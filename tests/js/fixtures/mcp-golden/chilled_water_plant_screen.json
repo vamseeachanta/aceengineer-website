@@ -1,0 +1,574 @@
+{
+ "tool": "chilled_water_plant_screen",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 71aa4269 thermal.chilled_water_plant.chilled_water_plant_screen (scripts/mcp-parity/adapters/chilled_water_plant_screen.py, 6 cases, no difference). Independent check: the hand arithmetic of the digitalmodel #8043 test written out in tests/js/mcp-tool-chilled-water-plant-screen.test.js. Case 1: NIST water at 10 degC, 999.702 kg/m3 and 4195.16 J/(kg K); m = 1e6 / (4195.16 x 6) = 39.7283 kg/s, 39.740 L/s; 0.2 m bore at 1.265 m/s; 4 chillers (N+1 on ceil(1000 / 350) = 3).",
+ "cases": [
+  {
+   "label": "Synthetic 1 MW hall, 7 to 13 degC, 350 kW chillers N+1, fixed f = 0.02 on a 200 m main (the tool example; digitalmodel test BASE)",
+   "arguments": {
+    "it_load_kw": 1000,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 350,
+    "redundancy": "N+1",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "main": {
+     "length_m": 200,
+     "friction_factor": 0.02,
+     "minor_loss_k": 10
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1000,
+     "water": {
+      "temperature_c": 10,
+      "density_kg_m3": 999.702,
+      "cp_j_kgk": 4195.16,
+      "dynamic_viscosity_pa_s": 0.0013059,
+      "kinematic_viscosity_m2_s": 0.0000013062892742037126
+     },
+     "flow": {
+      "delta_t_k": 6,
+      "mass_flow_kg_s": 39.728321843902656,
+      "volume_flow_l_s": 39.7401644128977,
+      "volume_flow_gpm": 629.8944476403262
+     },
+     "chillers": {
+      "redundancy": "N+1",
+      "required": 3,
+      "installed": 4,
+      "installed_capacity": 1400,
+      "spare_capacity": 400,
+      "spare_capacity_one_unit_out": 50
+     },
+     "pumps": {
+      "redundancy": "N+1",
+      "required": 2,
+      "installed": 3,
+      "installed_capacity": 0.07500000000000001,
+      "spare_capacity": 0.035259835587102314,
+      "spare_capacity_one_unit_out": 0.010259835587102306
+     },
+     "main": {
+      "status": "sized",
+      "bore_m": 0.2,
+      "velocity_m_s": 1.2649687211194593,
+      "flow_m3_s": 0.0397401644128977,
+      "reynolds": 193673.598352181,
+      "friction_factor": 0.02,
+      "friction_head_m": 1.6316946820887872,
+      "minor_head_m": 0.8158473410443936,
+      "head_loss_m": 2.447542023133181
+     },
+     "branch": null,
+     "pump_head_m": 17.44754202313318,
+     "pump_power": {
+      "status": "evaluated",
+      "hydraulic_power_w": 6797.592860230956,
+      "shaft_power_w": 9063.457146974608
+     },
+     "not_established": [
+      "glycol mixture properties",
+      "velocity limit basis (caller value)",
+      "equipment pressure drops (caller fixed head)",
+      "comparison with a published hydronic worked example"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
+     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
+     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+    ]
+   }
+  },
+  {
+   "label": "Colebrook-White main and quarter-flow branch, 6 to 12.5 degC (interpolated water), chillers and pumps 2N",
+   "arguments": {
+    "it_load_kw": 1000,
+    "supply_c": 6,
+    "return_c": 12.5,
+    "chiller_capacity_kw": 350,
+    "redundancy": "2N",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "main": {
+     "length_m": 350,
+     "roughness_m": 0.000046,
+     "minor_loss_k": 25
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75,
+    "branch": {
+     "length_m": 80,
+     "roughness_m": 0.000046,
+     "minor_loss_k": 8
+    },
+    "branch_flow_fraction": 0.25
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1000,
+     "water": {
+      "temperature_c": 9.25,
+      "density_kg_m3": 999.7635,
+      "cp_j_kgk": 4196.427500000001,
+      "dynamic_viscosity_pa_s": 0.00133476,
+      "kinematic_viscosity_m2_s": 0.0000013350757454137903
+     },
+     "flow": {
+      "delta_t_k": 6.5,
+      "mass_flow_kg_s": 36.66122048960784,
+      "volume_flow_l_s": 36.66989291928325,
+      "volume_flow_gpm": 581.2296523344354
+     },
+     "chillers": {
+      "redundancy": "2N",
+      "required": 3,
+      "installed": 6,
+      "installed_capacity": 2100,
+      "spare_capacity": 1100,
+      "spare_capacity_one_unit_out": 750
+     },
+     "pumps": {
+      "redundancy": "2N",
+      "required": 2,
+      "installed": 4,
+      "installed_capacity": 0.1,
+      "spare_capacity": 0.06333010708071676,
+      "spare_capacity_one_unit_out": 0.03833010708071676
+     },
+     "main": {
+      "status": "sized",
+      "bore_m": 0.2,
+      "velocity_m_s": 1.1672389441508841,
+      "flow_m3_s": 0.03666989291928325,
+      "reynolds": 174857.33647106483,
+      "friction_factor": 0.017602340660866585,
+      "friction_head_m": 2.1398204677240833,
+      "minor_head_m": 1.7366363038632853,
+      "head_loss_m": 3.8764567715873683
+     },
+     "branch": {
+      "status": "sized",
+      "bore_m": 0.15,
+      "velocity_m_s": 0.5187728640670597,
+      "flow_m3_s": 0.009167473229820812,
+      "reynolds": 58285.778823688284,
+      "friction_factor": 0.021338274795883613,
+      "friction_head_m": 0.15615714574682568,
+      "minor_head_m": 0.10977256636765459,
+      "head_loss_m": 0.26592971211448024
+     },
+     "pump_head_m": 19.14238648370185,
+     "pump_power": {
+      "status": "evaluated",
+      "hydraulic_power_w": 6882.142724070549,
+      "shaft_power_w": 9176.190298760732
+     },
+     "not_established": [
+      "glycol mixture properties",
+      "velocity limit basis (caller value)",
+      "equipment pressure drops (caller fixed head)",
+      "comparison with a published hydronic worked example"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
+     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
+     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+    ]
+   }
+  },
+  {
+   "label": "No candidate bore within 2 m/s: pipe, head and power not established",
+   "arguments": {
+    "it_load_kw": 1000,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 350,
+    "redundancy": "N+1",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.1
+    ],
+    "main": {
+     "length_m": 200,
+     "friction_factor": 0.02,
+     "minor_loss_k": 10
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1000,
+     "water": {
+      "temperature_c": 10,
+      "density_kg_m3": 999.702,
+      "cp_j_kgk": 4195.16,
+      "dynamic_viscosity_pa_s": 0.0013059,
+      "kinematic_viscosity_m2_s": 0.0000013062892742037126
+     },
+     "flow": {
+      "delta_t_k": 6,
+      "mass_flow_kg_s": 39.728321843902656,
+      "volume_flow_l_s": 39.7401644128977,
+      "volume_flow_gpm": 629.8944476403262
+     },
+     "chillers": {
+      "redundancy": "N+1",
+      "required": 3,
+      "installed": 4,
+      "installed_capacity": 1400,
+      "spare_capacity": 400,
+      "spare_capacity_one_unit_out": 50
+     },
+     "pumps": {
+      "redundancy": "N+1",
+      "required": 2,
+      "installed": 3,
+      "installed_capacity": 0.07500000000000001,
+      "spare_capacity": 0.035259835587102314,
+      "spare_capacity_one_unit_out": 0.010259835587102306
+     },
+     "main": {
+      "status": "not established",
+      "bore_m": null,
+      "velocity_m_s": null,
+      "gap": "no candidate bore keeps 0.0397402 m3/s at or below 2.000 m/s (largest 0.100 m gives 5.060 m/s)",
+      "flow_m3_s": 0.0397401644128977,
+      "head_loss_m": null
+     },
+     "branch": null,
+     "pump_head_m": null,
+     "pump_power": {
+      "status": "not established",
+      "gap": "a pipe could not be sized"
+     },
+     "not_established": [
+      "glycol mixture properties",
+      "velocity limit basis (caller value)",
+      "equipment pressure drops (caller fixed head)",
+      "comparison with a published hydronic worked example"
+     ]
+    },
+    "warnings": [
+     "no candidate bore keeps 0.0397402 m3/s at or below 2.000 m/s (largest 0.100 m gives 5.060 m/s)"
+    ],
+    "references": [
+     "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
+     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
+     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+    ]
+   }
+  },
+  {
+   "label": "1 kW loop in a 15 mm bore: transitional Re, Colebrook-White with the warning",
+   "arguments": {
+    "it_load_kw": 1,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 1,
+    "redundancy": "N",
+    "pump_capacity_m3_s": 0.0001,
+    "velocity_limit_m_s": 1.5,
+    "fixed_head_m": 5,
+    "pump_efficiency": 0.5,
+    "candidate_bores_m": [
+     0.015
+    ],
+    "main": {
+     "length_m": 20,
+     "roughness_m": 0.0000015,
+     "minor_loss_k": 2
+    }
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1,
+     "water": {
+      "temperature_c": 10,
+      "density_kg_m3": 999.702,
+      "cp_j_kgk": 4195.16,
+      "dynamic_viscosity_pa_s": 0.0013059,
+      "kinematic_viscosity_m2_s": 0.0000013062892742037126
+     },
+     "flow": {
+      "delta_t_k": 6,
+      "mass_flow_kg_s": 0.03972832184390266,
+      "volume_flow_l_s": 0.039740164412897704,
+      "volume_flow_gpm": 0.6298944476403262
+     },
+     "chillers": {
+      "redundancy": "N",
+      "required": 1,
+      "installed": 1,
+      "installed_capacity": 1,
+      "spare_capacity": 0,
+      "spare_capacity_one_unit_out": -1
+     },
+     "pumps": {
+      "redundancy": "N",
+      "required": 1,
+      "installed": 1,
+      "installed_capacity": 0.0001,
+      "spare_capacity": 0.000060259835587102305,
+      "spare_capacity_one_unit_out": -0.0000397401644128977
+     },
+     "main": {
+      "status": "sized",
+      "bore_m": 0.015,
+      "velocity_m_s": 0.22488332819901505,
+      "flow_m3_s": 0.0000397401644128977,
+      "reynolds": 2582.314644695747,
+      "friction_factor": 0.04567301630865023,
+      "friction_head_m": 0.15702264167406946,
+      "minor_head_m": 0.005156960970552219,
+      "head_loss_m": 0.16217960264462167
+     },
+     "branch": null,
+     "pump_head_m": 5.162179602644621,
+     "pump_power": {
+      "status": "evaluated",
+      "hydraulic_power_w": 2.011194193637226,
+      "shaft_power_w": 4.022388387274452
+     },
+     "not_established": [
+      "glycol mixture properties",
+      "velocity limit basis (caller value)",
+      "equipment pressure drops (caller fixed head)",
+      "comparison with a published hydronic worked example"
+     ]
+    },
+    "warnings": [
+     "Re 2582 is transitional; the turbulent correlation was used"
+    ],
+    "references": [
+     "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
+     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
+     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+    ]
+   }
+  },
+  {
+   "label": "1 kW loop in a 20 mm smooth bore: laminar f = 64 / Re",
+   "arguments": {
+    "it_load_kw": 1,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 1,
+    "redundancy": "N",
+    "pump_capacity_m3_s": 0.0001,
+    "velocity_limit_m_s": 1.5,
+    "fixed_head_m": 5,
+    "pump_efficiency": 0.5,
+    "candidate_bores_m": [
+     0.02
+    ],
+    "main": {
+     "length_m": 20,
+     "roughness_m": 0,
+     "minor_loss_k": 2
+    }
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1,
+     "water": {
+      "temperature_c": 10,
+      "density_kg_m3": 999.702,
+      "cp_j_kgk": 4195.16,
+      "dynamic_viscosity_pa_s": 0.0013059,
+      "kinematic_viscosity_m2_s": 0.0000013062892742037126
+     },
+     "flow": {
+      "delta_t_k": 6,
+      "mass_flow_kg_s": 0.03972832184390266,
+      "volume_flow_l_s": 0.039740164412897704,
+      "volume_flow_gpm": 0.6298944476403262
+     },
+     "chillers": {
+      "redundancy": "N",
+      "required": 1,
+      "installed": 1,
+      "installed_capacity": 1,
+      "spare_capacity": 0,
+      "spare_capacity_one_unit_out": -1
+     },
+     "pumps": {
+      "redundancy": "N",
+      "required": 1,
+      "installed": 1,
+      "installed_capacity": 0.0001,
+      "spare_capacity": 0.000060259835587102305,
+      "spare_capacity_one_unit_out": -0.0000397401644128977
+     },
+     "main": {
+      "status": "sized",
+      "bore_m": 0.02,
+      "velocity_m_s": 0.12649687211194593,
+      "flow_m3_s": 0.0000397401644128977,
+      "reynolds": 1936.7359835218106,
+      "friction_factor": 0.03304528884913924,
+      "friction_head_m": 0.026959911041614205,
+      "minor_head_m": 0.001631694682088788,
+      "head_loss_m": 0.028591605723702992
+     },
+     "branch": null,
+     "pump_head_m": 5.028591605723703,
+     "pump_power": {
+      "status": "evaluated",
+      "hydraulic_power_w": 1.9591480766037668,
+      "shaft_power_w": 3.9182961532075335
+     },
+     "not_established": [
+      "glycol mixture properties",
+      "velocity limit basis (caller value)",
+      "equipment pressure drops (caller fixed head)",
+      "comparison with a published hydronic worked example"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
+     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
+     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+    ]
+   }
+  },
+  {
+   "label": "Exact multiple 1050 / 350 kW at N, 5 to 15 degC (both table edges), no fittings",
+   "arguments": {
+    "it_load_kw": 1050,
+    "supply_c": 5,
+    "return_c": 15,
+    "chiller_capacity_kw": 350,
+    "redundancy": "N",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "main": {
+     "length_m": 120,
+     "friction_factor": 0.018
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1050,
+     "water": {
+      "temperature_c": 10,
+      "density_kg_m3": 999.702,
+      "cp_j_kgk": 4195.16,
+      "dynamic_viscosity_pa_s": 0.0013059,
+      "kinematic_viscosity_m2_s": 0.0000013062892742037126
+     },
+     "flow": {
+      "delta_t_k": 10,
+      "mass_flow_kg_s": 25.028842761658673,
+      "volume_flow_l_s": 25.03630358012555,
+      "volume_flow_gpm": 396.83350201340556
+     },
+     "chillers": {
+      "redundancy": "N",
+      "required": 3,
+      "installed": 3,
+      "installed_capacity": 1050,
+      "spare_capacity": 0,
+      "spare_capacity_one_unit_out": -350
+     },
+     "pumps": {
+      "redundancy": "N",
+      "required": 2,
+      "installed": 2,
+      "installed_capacity": 0.05,
+      "spare_capacity": 0.02496369641987445,
+      "spare_capacity_one_unit_out": -0.00003630358012554971
+     },
+     "main": {
+      "status": "sized",
+      "bore_m": 0.15,
+      "velocity_m_s": 1.4167649676537948,
+      "flow_m3_s": 0.02503630358012555,
+      "reynolds": 162685.82261583206,
+      "friction_factor": 0.018,
+      "friction_head_m": 1.4736944226327662,
+      "minor_head_m": 0,
+      "head_loss_m": 1.4736944226327662
+     },
+     "branch": null,
+     "pump_head_m": 16.473694422632768,
+     "pump_power": {
+      "status": "evaluated",
+      "hydraulic_power_w": 4043.453484019613,
+      "shaft_power_w": 5391.271312026151
+     },
+     "not_established": [
+      "glycol mixture properties",
+      "velocity limit basis (caller value)",
+      "equipment pressure drops (caller fixed head)",
+      "comparison with a published hydronic worked example"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
+     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
+     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+    ]
+   }
+  },
+  {
+   "label": "Return at the supply temperature (7 degC): refused",
+   "arguments": {
+    "it_load_kw": 1000,
+    "supply_c": 7,
+    "return_c": 7,
+    "chiller_capacity_kw": 350,
+    "redundancy": "N+1",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "main": {
+     "length_m": 200,
+     "friction_factor": 0.02,
+     "minor_loss_k": 10
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75
+   },
+   "refused": "Input refused. return_c: must be above supply_c (7). Received: supply_c 7 degC; return_c 7 degC. Correct the inputs named above and call again."
+  }
+ ]
+}

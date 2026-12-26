@@ -1,0 +1,32 @@
+[
+  {
+    "id": "chilled_water_plant_screen-1",
+    "question": "A data hall rejects 1000 kW of IT and other heat load to chilled water at 7 degC supply and 13 degC return. Chillers are 350 kW each with N+1 redundancy and pumps move 0.025 m3/s each. The 200 m main has a Darcy friction factor of 0.02 and fittings K = 10, chosen from 0.15, 0.2 or 0.25 m bores within 2 m/s, with 15 m of equipment head and a 75 % pump efficiency. What chilled-water flow, chiller count, main bore, pump head and pump shaft power result?",
+    "tools": [
+      "chilled_water_plant_screen"
+    ],
+    "recorded": [
+      {
+        "name": "chilled_water_plant_screen",
+        "arguments": {
+          "it_load_kw": 1000,
+          "supply_c": 7,
+          "return_c": 13,
+          "chiller_capacity_kw": 350,
+          "redundancy": "N+1",
+          "pump_capacity_m3_s": 0.025,
+          "velocity_limit_m_s": 2,
+          "candidate_bores_m": [0.15, 0.2, 0.25],
+          "main": { "length_m": 200, "friction_factor": 0.02, "minor_loss_k": 10 },
+          "fixed_head_m": 15,
+          "pump_efficiency": 0.75
+        }
+      }
+    ],
+    "numbers": [
+      { "source": "chilled_water_plant_screen.result.flow.volume_flow_l_s", "value": 39.740, "tolerance": 0.001 },
+      { "source": "chilled_water_plant_screen.result.chillers.installed", "value": 4, "tolerance": 0 },
+      { "source": "chilled_water_plant_screen.result.main.bore_m", "value": 0.2, "tolerance": 0 }
+    ]
+  }
+]

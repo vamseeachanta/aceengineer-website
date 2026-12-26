@@ -1,0 +1,645 @@
+{
+ "tool": "chilled_water_plant_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "71aa4269f815c83a7fe66f778c8526640ca701be",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.thermal.chilled_water_plant.chilled_water_plant_screen"
+ ],
+ "outputs": {
+  "load_kw": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "water.temperature_c": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "water.density_kg_m3": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "water.cp_j_kgk": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "water.dynamic_viscosity_pa_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "water.kinematic_viscosity_m2_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "flow.delta_t_k": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "flow.mass_flow_kg_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "flow.volume_flow_l_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "flow.volume_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_power.hydraulic_power_w": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_power.shaft_power_w": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "chillers.installed_capacity": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "chillers.spare_capacity": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "chillers.spare_capacity_one_unit_out": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pumps.installed_capacity": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pumps.spare_capacity": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pumps.spare_capacity_one_unit_out": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.bore_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.flow_m3_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.reynolds": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.friction_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.minor_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "main.head_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.bore_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.flow_m3_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.reynolds": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.friction_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.minor_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branch.head_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic and a converged Colebrook-White iteration in both engines; differences come from operation order and log10 rounding only"
+  },
+  "chillers.redundancy": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "chillers.required": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "chillers.installed": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "pumps.redundancy": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "pumps.required": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "pumps.installed": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "pump_power.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "branch": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "main.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  },
+  "branch.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, statuses and nulls: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 1 MW hall, 7 to 13 degC, 350 kW chillers N+1, fixed f = 0.02 on a 200 m main (the tool example; digitalmodel test BASE)",
+   "arguments": {
+    "it_load_kw": 1000,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 350,
+    "redundancy": "N+1",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "main": {
+     "length_m": 200,
+     "friction_factor": 0.02,
+     "minor_loss_k": 10
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75
+   },
+   "expected": {
+    "load_kw": 1000.0,
+    "water.temperature_c": 10.0,
+    "water.density_kg_m3": 999.702,
+    "water.cp_j_kgk": 4195.16,
+    "water.dynamic_viscosity_pa_s": 0.0013059,
+    "water.kinematic_viscosity_m2_s": 1.3062892742037126e-06,
+    "flow.delta_t_k": 6.0,
+    "flow.mass_flow_kg_s": 39.728321843902656,
+    "flow.volume_flow_l_s": 39.7401644128977,
+    "flow.volume_flow_gpm": 629.8944476403262,
+    "chillers.redundancy": "N+1",
+    "chillers.required": 3,
+    "chillers.installed": 4,
+    "chillers.installed_capacity": 1400.0,
+    "chillers.spare_capacity": 400.0,
+    "chillers.spare_capacity_one_unit_out": 50.0,
+    "pumps.redundancy": "N+1",
+    "pumps.required": 2,
+    "pumps.installed": 3,
+    "pumps.installed_capacity": 0.07500000000000001,
+    "pumps.spare_capacity": 0.035259835587102314,
+    "pumps.spare_capacity_one_unit_out": 0.010259835587102306,
+    "main.status": "sized",
+    "main.bore_m": 0.2,
+    "main.velocity_m_s": 1.2649687211194593,
+    "main.flow_m3_s": 0.0397401644128977,
+    "main.reynolds": 193673.598352181,
+    "main.friction_factor": 0.02,
+    "main.friction_head_m": 1.6316946820887872,
+    "main.minor_head_m": 0.8158473410443936,
+    "main.head_loss_m": 2.447542023133181,
+    "branch": null,
+    "pump_head_m": 17.44754202313318,
+    "pump_power.status": "evaluated",
+    "pump_power.hydraulic_power_w": 6797.592860230956,
+    "pump_power.shaft_power_w": 9063.457146974608,
+    "not_established[0]": "glycol mixture properties",
+    "not_established[1]": "velocity limit basis (caller value)",
+    "not_established[2]": "equipment pressure drops (caller fixed head)",
+    "not_established[3]": "comparison with a published hydronic worked example"
+   }
+  },
+  {
+   "label": "Colebrook-White main and quarter-flow branch, 6 to 12.5 degC (interpolated water), chillers and pumps 2N",
+   "arguments": {
+    "it_load_kw": 1000,
+    "supply_c": 6,
+    "return_c": 12.5,
+    "chiller_capacity_kw": 350,
+    "redundancy": "2N",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "main": {
+     "length_m": 350,
+     "roughness_m": 4.6e-05,
+     "minor_loss_k": 25
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75,
+    "branch": {
+     "length_m": 80,
+     "roughness_m": 4.6e-05,
+     "minor_loss_k": 8
+    },
+    "branch_flow_fraction": 0.25
+   },
+   "expected": {
+    "load_kw": 1000.0,
+    "water.temperature_c": 9.25,
+    "water.density_kg_m3": 999.7635,
+    "water.cp_j_kgk": 4196.427500000001,
+    "water.dynamic_viscosity_pa_s": 0.00133476,
+    "water.kinematic_viscosity_m2_s": 1.3350757454137903e-06,
+    "flow.delta_t_k": 6.5,
+    "flow.mass_flow_kg_s": 36.66122048960784,
+    "flow.volume_flow_l_s": 36.66989291928325,
+    "flow.volume_flow_gpm": 581.2296523344354,
+    "chillers.redundancy": "2N",
+    "chillers.required": 3,
+    "chillers.installed": 6,
+    "chillers.installed_capacity": 2100.0,
+    "chillers.spare_capacity": 1100.0,
+    "chillers.spare_capacity_one_unit_out": 750.0,
+    "pumps.redundancy": "2N",
+    "pumps.required": 2,
+    "pumps.installed": 4,
+    "pumps.installed_capacity": 0.1,
+    "pumps.spare_capacity": 0.06333010708071676,
+    "pumps.spare_capacity_one_unit_out": 0.03833010708071676,
+    "main.status": "sized",
+    "main.bore_m": 0.2,
+    "main.velocity_m_s": 1.1672389441508841,
+    "main.flow_m3_s": 0.03666989291928325,
+    "main.reynolds": 174857.33647106483,
+    "main.friction_factor": 0.017602340660866585,
+    "main.friction_head_m": 2.1398204677240833,
+    "main.minor_head_m": 1.7366363038632853,
+    "main.head_loss_m": 3.8764567715873683,
+    "branch.status": "sized",
+    "branch.bore_m": 0.15,
+    "branch.velocity_m_s": 0.5187728640670597,
+    "branch.flow_m3_s": 0.009167473229820812,
+    "branch.reynolds": 58285.778823688284,
+    "branch.friction_factor": 0.021338274795883613,
+    "branch.friction_head_m": 0.15615714574682568,
+    "branch.minor_head_m": 0.10977256636765459,
+    "branch.head_loss_m": 0.26592971211448024,
+    "pump_head_m": 19.14238648370185,
+    "pump_power.status": "evaluated",
+    "pump_power.hydraulic_power_w": 6882.142724070549,
+    "pump_power.shaft_power_w": 9176.190298760732,
+    "not_established[0]": "glycol mixture properties",
+    "not_established[1]": "velocity limit basis (caller value)",
+    "not_established[2]": "equipment pressure drops (caller fixed head)",
+    "not_established[3]": "comparison with a published hydronic worked example"
+   }
+  },
+  {
+   "label": "No candidate bore within 2 m/s: pipe, head and power not established",
+   "arguments": {
+    "it_load_kw": 1000,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 350,
+    "redundancy": "N+1",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.1
+    ],
+    "main": {
+     "length_m": 200,
+     "friction_factor": 0.02,
+     "minor_loss_k": 10
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75
+   },
+   "expected": {
+    "load_kw": 1000.0,
+    "water.temperature_c": 10.0,
+    "water.density_kg_m3": 999.702,
+    "water.cp_j_kgk": 4195.16,
+    "water.dynamic_viscosity_pa_s": 0.0013059,
+    "water.kinematic_viscosity_m2_s": 1.3062892742037126e-06,
+    "flow.delta_t_k": 6.0,
+    "flow.mass_flow_kg_s": 39.728321843902656,
+    "flow.volume_flow_l_s": 39.7401644128977,
+    "flow.volume_flow_gpm": 629.8944476403262,
+    "chillers.redundancy": "N+1",
+    "chillers.required": 3,
+    "chillers.installed": 4,
+    "chillers.installed_capacity": 1400.0,
+    "chillers.spare_capacity": 400.0,
+    "chillers.spare_capacity_one_unit_out": 50.0,
+    "pumps.redundancy": "N+1",
+    "pumps.required": 2,
+    "pumps.installed": 3,
+    "pumps.installed_capacity": 0.07500000000000001,
+    "pumps.spare_capacity": 0.035259835587102314,
+    "pumps.spare_capacity_one_unit_out": 0.010259835587102306,
+    "main.status": "not established",
+    "main.bore_m": null,
+    "main.velocity_m_s": null,
+    "main.flow_m3_s": 0.0397401644128977,
+    "main.head_loss_m": null,
+    "branch": null,
+    "pump_head_m": null,
+    "pump_power.status": "not established",
+    "not_established[0]": "glycol mixture properties",
+    "not_established[1]": "velocity limit basis (caller value)",
+    "not_established[2]": "equipment pressure drops (caller fixed head)",
+    "not_established[3]": "comparison with a published hydronic worked example"
+   }
+  },
+  {
+   "label": "1 kW loop in a 15 mm bore: transitional Re, Colebrook-White with the warning",
+   "arguments": {
+    "it_load_kw": 1,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 1,
+    "redundancy": "N",
+    "pump_capacity_m3_s": 0.0001,
+    "velocity_limit_m_s": 1.5,
+    "fixed_head_m": 5,
+    "pump_efficiency": 0.5,
+    "candidate_bores_m": [
+     0.015
+    ],
+    "main": {
+     "length_m": 20,
+     "roughness_m": 1.5e-06,
+     "minor_loss_k": 2
+    }
+   },
+   "expected": {
+    "load_kw": 1.0,
+    "water.temperature_c": 10.0,
+    "water.density_kg_m3": 999.702,
+    "water.cp_j_kgk": 4195.16,
+    "water.dynamic_viscosity_pa_s": 0.0013059,
+    "water.kinematic_viscosity_m2_s": 1.3062892742037126e-06,
+    "flow.delta_t_k": 6.0,
+    "flow.mass_flow_kg_s": 0.03972832184390266,
+    "flow.volume_flow_l_s": 0.039740164412897704,
+    "flow.volume_flow_gpm": 0.6298944476403262,
+    "chillers.redundancy": "N",
+    "chillers.required": 1,
+    "chillers.installed": 1,
+    "chillers.installed_capacity": 1.0,
+    "chillers.spare_capacity": 0.0,
+    "chillers.spare_capacity_one_unit_out": -1.0,
+    "pumps.redundancy": "N",
+    "pumps.required": 1,
+    "pumps.installed": 1,
+    "pumps.installed_capacity": 0.0001,
+    "pumps.spare_capacity": 6.0259835587102305e-05,
+    "pumps.spare_capacity_one_unit_out": -3.97401644128977e-05,
+    "main.status": "sized",
+    "main.bore_m": 0.015,
+    "main.velocity_m_s": 0.22488332819901505,
+    "main.flow_m3_s": 3.97401644128977e-05,
+    "main.reynolds": 2582.314644695747,
+    "main.friction_factor": 0.04567301630865023,
+    "main.friction_head_m": 0.15702264167406946,
+    "main.minor_head_m": 0.005156960970552219,
+    "main.head_loss_m": 0.16217960264462167,
+    "branch": null,
+    "pump_head_m": 5.162179602644621,
+    "pump_power.status": "evaluated",
+    "pump_power.hydraulic_power_w": 2.011194193637226,
+    "pump_power.shaft_power_w": 4.022388387274452,
+    "not_established[0]": "glycol mixture properties",
+    "not_established[1]": "velocity limit basis (caller value)",
+    "not_established[2]": "equipment pressure drops (caller fixed head)",
+    "not_established[3]": "comparison with a published hydronic worked example"
+   }
+  },
+  {
+   "label": "1 kW loop in a 20 mm smooth bore: laminar f = 64 / Re",
+   "arguments": {
+    "it_load_kw": 1,
+    "supply_c": 7,
+    "return_c": 13,
+    "chiller_capacity_kw": 1,
+    "redundancy": "N",
+    "pump_capacity_m3_s": 0.0001,
+    "velocity_limit_m_s": 1.5,
+    "fixed_head_m": 5,
+    "pump_efficiency": 0.5,
+    "candidate_bores_m": [
+     0.02
+    ],
+    "main": {
+     "length_m": 20,
+     "roughness_m": 0,
+     "minor_loss_k": 2
+    }
+   },
+   "expected": {
+    "load_kw": 1.0,
+    "water.temperature_c": 10.0,
+    "water.density_kg_m3": 999.702,
+    "water.cp_j_kgk": 4195.16,
+    "water.dynamic_viscosity_pa_s": 0.0013059,
+    "water.kinematic_viscosity_m2_s": 1.3062892742037126e-06,
+    "flow.delta_t_k": 6.0,
+    "flow.mass_flow_kg_s": 0.03972832184390266,
+    "flow.volume_flow_l_s": 0.039740164412897704,
+    "flow.volume_flow_gpm": 0.6298944476403262,
+    "chillers.redundancy": "N",
+    "chillers.required": 1,
+    "chillers.installed": 1,
+    "chillers.installed_capacity": 1.0,
+    "chillers.spare_capacity": 0.0,
+    "chillers.spare_capacity_one_unit_out": -1.0,
+    "pumps.redundancy": "N",
+    "pumps.required": 1,
+    "pumps.installed": 1,
+    "pumps.installed_capacity": 0.0001,
+    "pumps.spare_capacity": 6.0259835587102305e-05,
+    "pumps.spare_capacity_one_unit_out": -3.97401644128977e-05,
+    "main.status": "sized",
+    "main.bore_m": 0.02,
+    "main.velocity_m_s": 0.12649687211194593,
+    "main.flow_m3_s": 3.97401644128977e-05,
+    "main.reynolds": 1936.7359835218106,
+    "main.friction_factor": 0.03304528884913924,
+    "main.friction_head_m": 0.026959911041614205,
+    "main.minor_head_m": 0.001631694682088788,
+    "main.head_loss_m": 0.028591605723702992,
+    "branch": null,
+    "pump_head_m": 5.028591605723703,
+    "pump_power.status": "evaluated",
+    "pump_power.hydraulic_power_w": 1.9591480766037668,
+    "pump_power.shaft_power_w": 3.9182961532075335,
+    "not_established[0]": "glycol mixture properties",
+    "not_established[1]": "velocity limit basis (caller value)",
+    "not_established[2]": "equipment pressure drops (caller fixed head)",
+    "not_established[3]": "comparison with a published hydronic worked example"
+   }
+  },
+  {
+   "label": "Exact multiple 1050 / 350 kW at N, 5 to 15 degC (both table edges), no fittings",
+   "arguments": {
+    "it_load_kw": 1050,
+    "supply_c": 5,
+    "return_c": 15,
+    "chiller_capacity_kw": 350,
+    "redundancy": "N",
+    "pump_capacity_m3_s": 0.025,
+    "velocity_limit_m_s": 2,
+    "candidate_bores_m": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "main": {
+     "length_m": 120,
+     "friction_factor": 0.018
+    },
+    "fixed_head_m": 15,
+    "pump_efficiency": 0.75
+   },
+   "expected": {
+    "load_kw": 1050.0,
+    "water.temperature_c": 10.0,
+    "water.density_kg_m3": 999.702,
+    "water.cp_j_kgk": 4195.16,
+    "water.dynamic_viscosity_pa_s": 0.0013059,
+    "water.kinematic_viscosity_m2_s": 1.3062892742037126e-06,
+    "flow.delta_t_k": 10.0,
+    "flow.mass_flow_kg_s": 25.028842761658673,
+    "flow.volume_flow_l_s": 25.03630358012555,
+    "flow.volume_flow_gpm": 396.83350201340556,
+    "chillers.redundancy": "N",
+    "chillers.required": 3,
+    "chillers.installed": 3,
+    "chillers.installed_capacity": 1050.0,
+    "chillers.spare_capacity": 0.0,
+    "chillers.spare_capacity_one_unit_out": -350.0,
+    "pumps.redundancy": "N",
+    "pumps.required": 2,
+    "pumps.installed": 2,
+    "pumps.installed_capacity": 0.05,
+    "pumps.spare_capacity": 0.02496369641987445,
+    "pumps.spare_capacity_one_unit_out": -3.630358012554971e-05,
+    "main.status": "sized",
+    "main.bore_m": 0.15,
+    "main.velocity_m_s": 1.4167649676537948,
+    "main.flow_m3_s": 0.02503630358012555,
+    "main.reynolds": 162685.82261583206,
+    "main.friction_factor": 0.018,
+    "main.friction_head_m": 1.4736944226327662,
+    "main.minor_head_m": 0.0,
+    "main.head_loss_m": 1.4736944226327662,
+    "branch": null,
+    "pump_head_m": 16.473694422632768,
+    "pump_power.status": "evaluated",
+    "pump_power.hydraulic_power_w": 4043.453484019613,
+    "pump_power.shaft_power_w": 5391.271312026151,
+    "not_established[0]": "glycol mixture properties",
+    "not_established[1]": "velocity limit basis (caller value)",
+    "not_established[2]": "equipment pressure drops (caller fixed head)",
+    "not_established[3]": "comparison with a published hydronic worked example"
+   }
+  }
+ ],
+ "not_compared": "warnings, method, references, assumptions and validity range (text the tool writes); the gap texts of an unsized pipe and of the pump power; digitalmodel's tool name and water source text (the source is in the tool references)."
+}

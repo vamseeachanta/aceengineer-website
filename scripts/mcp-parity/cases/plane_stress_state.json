@@ -1,0 +1,187 @@
+{
+ "tool": "plane_stress_state",
+ "ported_from": [
+  "digitalmodel.structural.stress.plane_stress.plane_stress_state"
+ ],
+ "outputs": {
+  "sigma_x_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_y_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tau_xy_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_x_turned_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_y_turned_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tau_turned_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mohr_centre_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mohr_radius_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_1_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_2_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "principal_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "max_in_plane_shear_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "max_shear_overall_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "von_mises_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tresca_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "von_mises_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tresca_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "Check case 2 of #649 with a 30 deg turn and a 250 MPa allowable (the tool example)",
+   "arguments": {
+    "sigma_x_mpa": 80,
+    "sigma_y_mpa": 20,
+    "tau_xy_mpa": 40,
+    "angle_deg": 30,
+    "allowable_mpa": 250
+   }
+  },
+  {
+   "label": "Check case 1 of #649: biaxial tension, no shear (same-sign principals, out-of-plane shear governs)",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 50,
+    "tau_xy_mpa": 0
+   }
+  },
+  {
+   "label": "Pure shear 60 MPa: principals +/-60 at 45 deg, von Mises sqrt(3) x 60",
+   "arguments": {
+    "sigma_x_mpa": 0,
+    "sigma_y_mpa": 0,
+    "tau_xy_mpa": 60
+   }
+  },
+  {
+   "label": "Equal biaxial tension 120 MPa: every direction principal, angle reported 0",
+   "arguments": {
+    "sigma_x_mpa": 120,
+    "sigma_y_mpa": 120,
+    "tau_xy_mpa": 0,
+    "angle_deg": 17
+   }
+  },
+  {
+   "label": "Zero stress state",
+   "arguments": {
+    "sigma_x_mpa": 0,
+    "sigma_y_mpa": 0,
+    "tau_xy_mpa": 0
+   }
+  },
+  {
+   "label": "Tension and compression with negative shear, turned -45 deg, 355 MPa allowable",
+   "arguments": {
+    "sigma_x_mpa": 150,
+    "sigma_y_mpa": -90,
+    "tau_xy_mpa": -70,
+    "angle_deg": -45,
+    "allowable_mpa": 355
+   }
+  },
+  {
+   "label": "Biaxial compression with shear (same-sign principals)",
+   "arguments": {
+    "sigma_x_mpa": -200,
+    "sigma_y_mpa": -80,
+    "tau_xy_mpa": 30,
+    "angle_deg": 120
+   }
+  },
+  {
+   "label": "sigma_y above sigma_x with positive shear: principal angle beyond 45 deg",
+   "arguments": {
+    "sigma_x_mpa": -20,
+    "sigma_y_mpa": 60,
+    "tau_xy_mpa": 25,
+    "allowable_mpa": 100
+   }
+  },
+  {
+   "label": "Tension 300 MPa with shear 150 MPa, turned 360 deg (a full turn), 900 MPa allowable",
+   "arguments": {
+    "sigma_x_mpa": 300,
+    "sigma_y_mpa": -100,
+    "tau_xy_mpa": 150,
+    "angle_deg": 360,
+    "allowable_mpa": 900
+   }
+  }
+ ]
+}

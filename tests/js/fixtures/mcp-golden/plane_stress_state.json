@@ -1,0 +1,174 @@
+{
+ "tool": "plane_stress_state",
+ "review_basis": "Generated 2026-12-26 from digitalmodel main 93ef1b3bf4d5a123541284334462a6d064ee2121: structural.stress.plane_stress.plane_stress_state through scripts/mcp-parity/adapters/plane_stress_state.py. Every result value is the Python value (the tool returns the same values bit for bit on these cases); warnings and references are tool text. Independent check by hand (Lord et al., Strength of Materials, Chapter 12): case 1, sigma 100 and 50 MPa with no shear, gives c 75, R 25, principals 100 and 50, in-plane shear 25 and overall shear 100/2 = 50, von Mises sqrt(100^2 - 100 x 50 + 50^2) = 86.603 and Tresca 100. Case 2 (the example), 80, 20 and 40 MPa, gives c 50, R sqrt(30^2 + 40^2) = 50, principals 100 and 0 at 0.5 atan2(80, 60) = 26.565 deg, von Mises 100, and on the element turned 30 deg: 50 + 30 cos 60 + 40 sin 60 = 99.641 MPa, 50 - 30 cos 60 - 40 sin 60 = 0.359 MPa and -30 sin 60 + 40 cos 60 = -5.981 MPa; against 250 MPa both utilisations are 0.4. Pure shear 60 MPa gives principals +60 and -60 at 45 deg and von Mises sqrt(3) x 60 = 103.923. Equal biaxial tension gives R 0 and the principal angle reported as 0 with its warning. The refused case is the shared schema check (allowable_mpa must be greater than 0, as in the engine).",
+ "cases": [
+  {
+   "label": "Check case 2 of #649 with a 30 deg turn and a 250 MPa allowable, the tool example",
+   "arguments": {
+    "sigma_x_mpa": 80,
+    "sigma_y_mpa": 20,
+    "tau_xy_mpa": 40,
+    "angle_deg": 30,
+    "allowable_mpa": 250
+   },
+   "tool": "plane_stress_state",
+   "outcome": {
+    "result": {
+     "sigma_x_mpa": 80.0,
+     "sigma_y_mpa": 20.0,
+     "tau_xy_mpa": 40.0,
+     "angle_deg": 30.0,
+     "sigma_x_turned_mpa": 99.64101615137754,
+     "sigma_y_turned_mpa": 0.3589838486224579,
+     "tau_turned_mpa": -5.980762113533153,
+     "mohr_centre_mpa": 50.0,
+     "mohr_radius_mpa": 50.0,
+     "sigma_1_mpa": 100.0,
+     "sigma_2_mpa": 0.0,
+     "principal_angle_deg": 26.56505117707799,
+     "max_in_plane_shear_mpa": 50.0,
+     "max_shear_overall_mpa": 50.0,
+     "von_mises_mpa": 100.0,
+     "tresca_mpa": 100.0,
+     "allowable_mpa": 250.0,
+     "von_mises_utilisation": 0.4,
+     "tresca_utilisation": 0.4
+    },
+    "warnings": [
+     "Plane stress assumes the through-thickness stress is small: it does not hold for thick walls, where the radial stress must be included."
+    ],
+    "references": [
+     "Lord, J.K., Richardson, A., Davison, S. and Dillard, D.A. Strength of Materials, Engineering LibreTexts (CC BY-NC-SA 4.0), Chapter 12 'Stress Transformation': Sec. 12.2 Stress Transformation Equations, Sec. 12.3 Principal Stresses and Max/Min Shear Stress, Sec. 12.4 Mohr's Circle, Sec. 12.5 Mohr's Circle in 3D and Absolute Maximum Shear Stress. https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/12%3A_Stress_Transformation, retrieved 26 Dec 2026."
+    ]
+   }
+  },
+  {
+   "label": "Check case 1 of #649: 100 and 50 MPa, no shear",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 50,
+    "tau_xy_mpa": 0
+   },
+   "tool": "plane_stress_state",
+   "outcome": {
+    "result": {
+     "sigma_x_mpa": 100.0,
+     "sigma_y_mpa": 50.0,
+     "tau_xy_mpa": 0.0,
+     "angle_deg": null,
+     "sigma_x_turned_mpa": null,
+     "sigma_y_turned_mpa": null,
+     "tau_turned_mpa": null,
+     "mohr_centre_mpa": 75.0,
+     "mohr_radius_mpa": 25.0,
+     "sigma_1_mpa": 100.0,
+     "sigma_2_mpa": 50.0,
+     "principal_angle_deg": 0.0,
+     "max_in_plane_shear_mpa": 25.0,
+     "max_shear_overall_mpa": 50.0,
+     "von_mises_mpa": 86.60254037844386,
+     "tresca_mpa": 100.0,
+     "allowable_mpa": null,
+     "von_mises_utilisation": null,
+     "tresca_utilisation": null
+    },
+    "warnings": [
+     "Plane stress assumes the through-thickness stress is small: it does not hold for thick walls, where the radial stress must be included.",
+     "Both in-plane principal stresses have the same sign: the largest shear overall acts out of plane (with the zero through-thickness stress) and exceeds the largest in-plane shear."
+    ],
+    "references": [
+     "Lord, J.K., Richardson, A., Davison, S. and Dillard, D.A. Strength of Materials, Engineering LibreTexts (CC BY-NC-SA 4.0), Chapter 12 'Stress Transformation': Sec. 12.2 Stress Transformation Equations, Sec. 12.3 Principal Stresses and Max/Min Shear Stress, Sec. 12.4 Mohr's Circle, Sec. 12.5 Mohr's Circle in 3D and Absolute Maximum Shear Stress. https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/12%3A_Stress_Transformation, retrieved 26 Dec 2026."
+    ]
+   }
+  },
+  {
+   "label": "Pure shear 60 MPa",
+   "arguments": {
+    "sigma_x_mpa": 0,
+    "sigma_y_mpa": 0,
+    "tau_xy_mpa": 60
+   },
+   "tool": "plane_stress_state",
+   "outcome": {
+    "result": {
+     "sigma_x_mpa": 0.0,
+     "sigma_y_mpa": 0.0,
+     "tau_xy_mpa": 60.0,
+     "angle_deg": null,
+     "sigma_x_turned_mpa": null,
+     "sigma_y_turned_mpa": null,
+     "tau_turned_mpa": null,
+     "mohr_centre_mpa": 0.0,
+     "mohr_radius_mpa": 60.0,
+     "sigma_1_mpa": 60.0,
+     "sigma_2_mpa": -60.0,
+     "principal_angle_deg": 45.0,
+     "max_in_plane_shear_mpa": 60.0,
+     "max_shear_overall_mpa": 60.0,
+     "von_mises_mpa": 103.92304845413264,
+     "tresca_mpa": 120.0,
+     "allowable_mpa": null,
+     "von_mises_utilisation": null,
+     "tresca_utilisation": null
+    },
+    "warnings": [
+     "Plane stress assumes the through-thickness stress is small: it does not hold for thick walls, where the radial stress must be included."
+    ],
+    "references": [
+     "Lord, J.K., Richardson, A., Davison, S. and Dillard, D.A. Strength of Materials, Engineering LibreTexts (CC BY-NC-SA 4.0), Chapter 12 'Stress Transformation': Sec. 12.2 Stress Transformation Equations, Sec. 12.3 Principal Stresses and Max/Min Shear Stress, Sec. 12.4 Mohr's Circle, Sec. 12.5 Mohr's Circle in 3D and Absolute Maximum Shear Stress. https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/12%3A_Stress_Transformation, retrieved 26 Dec 2026."
+    ]
+   }
+  },
+  {
+   "label": "Equal biaxial tension 120 MPa, every direction principal",
+   "arguments": {
+    "sigma_x_mpa": 120,
+    "sigma_y_mpa": 120,
+    "tau_xy_mpa": 0
+   },
+   "tool": "plane_stress_state",
+   "outcome": {
+    "result": {
+     "sigma_x_mpa": 120.0,
+     "sigma_y_mpa": 120.0,
+     "tau_xy_mpa": 0.0,
+     "angle_deg": null,
+     "sigma_x_turned_mpa": null,
+     "sigma_y_turned_mpa": null,
+     "tau_turned_mpa": null,
+     "mohr_centre_mpa": 120.0,
+     "mohr_radius_mpa": 0.0,
+     "sigma_1_mpa": 120.0,
+     "sigma_2_mpa": 120.0,
+     "principal_angle_deg": 0.0,
+     "max_in_plane_shear_mpa": 0.0,
+     "max_shear_overall_mpa": 60.0,
+     "von_mises_mpa": 120.0,
+     "tresca_mpa": 120.0,
+     "allowable_mpa": null,
+     "von_mises_utilisation": null,
+     "tresca_utilisation": null
+    },
+    "warnings": [
+     "Plane stress assumes the through-thickness stress is small: it does not hold for thick walls, where the radial stress must be included.",
+     "Equal in-plane normal stresses and no shear: every direction is principal; principal_angle_deg is reported as 0.",
+     "Both in-plane principal stresses have the same sign: the largest shear overall acts out of plane (with the zero through-thickness stress) and exceeds the largest in-plane shear."
+    ],
+    "references": [
+     "Lord, J.K., Richardson, A., Davison, S. and Dillard, D.A. Strength of Materials, Engineering LibreTexts (CC BY-NC-SA 4.0), Chapter 12 'Stress Transformation': Sec. 12.2 Stress Transformation Equations, Sec. 12.3 Principal Stresses and Max/Min Shear Stress, Sec. 12.4 Mohr's Circle, Sec. 12.5 Mohr's Circle in 3D and Absolute Maximum Shear Stress. https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/12%3A_Stress_Transformation, retrieved 26 Dec 2026."
+    ]
+   }
+  },
+  {
+   "label": "Allowable of zero is refused",
+   "arguments": {
+    "sigma_x_mpa": 80,
+    "sigma_y_mpa": 20,
+    "tau_xy_mpa": 40,
+    "allowable_mpa": 0
+   },
+   "tool": "plane_stress_state",
+   "refused": "Input refused. allowable_mpa: must be greater than 0 MPa, received 0 MPa. Enter a value greater than 0 and at most 10000 MPa."
+  }
+ ]
+}

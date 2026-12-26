@@ -1,12 +1,16 @@
 # Exposure stages for Deckhand
 
-The server opens to outside users in three stages. Stage 1 (internal, now) needs only the install kit in `docs/mcp/INSTALL.md` and the Vercel firewall rule. Stage 2 (invited engineers, January 2027) needs edge rate limits, usage logging without personal data, an optional API key header for a paid tier and a status line on the /mcp page. Stage 3 (public listing, after stage 2 has run cleanly) needs terms, a plugin icon and a licence, then submissions to the Anthropic directory and the MCP Registry. Payment, prices and terms are owner decisions and are listed at the end.
+Deckhand is a public, general-purpose engineering service. Anyone can use the [hosted endpoint](INSTALL.md) without an invitation or sign-in. [Local mode](LOCAL.md) runs the same tools on the user's computer. We offer no private or client-specific MCP service.
 
-| Stage | Who | Start | Gate to the next stage |
+**Invitations to engineers are on hold until the owner sees sustained use of the public service.** The threshold and date are not established. Pricing and any free period are not established.
+
+The stages below cover reliability checks and directory listings. Passing a check does not trigger outreach.
+
+| Stage | Scope | Start | Gate to the next stage |
 |---|---|---|---|
-| 1. Internal | Owner's two Claude accounts and the team's clients | 20 Dec 2026 | `npm run mcp:smoke` passes every day for 7 days; every client in INSTALL.md checked once |
-| 2. Invited | Named engineers who receive the install link | January 2027 | 30 days with no unplanned outage, no personal data in logs, rate limits tested, terms published |
-| 3. Public | Anyone, through directories | After the stage 2 gate | None |
+| 1. Internal checks | Owner's two Claude accounts and the team's clients | 20 Dec 2026 | `npm run mcp:smoke` passes every day for 7 days and every client in INSTALL.md has been checked once |
+| 2. Public usage checks | Existing public endpoint | After the stage 1 checks | 30 days with no unplanned outage, no personal data in application logs, rate limits tested and terms published |
+| 3. Directory listings | Public discovery through directories | After the stage 2 checks | None |
 
 ## Current state (19 Dec 2026)
 
@@ -25,9 +29,9 @@ The function side of stage 2 access is in `mcp-server/access.js` and `mcp-server
 What is built:
 
 - **Per-IP limit for anonymous calls.** 300 POSTs per minute per IPv4 address or IPv6 /64 on each function instance, set by `MCP_RATE_LIMIT_ANON`. Above it: HTTP 429, `Retry-After`, and a JSON-RPC error with code -32029 and `data` giving the tier, limit and seconds to wait.
-- **Optional API key.** `Authorization: Bearer <key>`. Keys look like `ace_7f3a2c_<43 random characters>`, where `7f3a2c` is the key ID. The server holds only `MCP_API_KEYS`, a comma-separated list of `<key_id>:<tier>:<sha256 of the key>`, and compares hashes in constant time. A valid key gets 3,000 POSTs per minute per key on each instance (`MCP_RATE_LIMIT_KEY`), counted per key and not per address, and the reply carries `"_meta": {"com.aceengineer/tier": "<tier>"}`. An unknown or removed key, or a header with another scheme, gets HTTP 401 with JSON-RPC error -32001 and is not downgraded to the free tier. Refused keys spend the address's anonymous allowance. With `MCP_API_KEYS` unset or blank, keys are off and the header is ignored. Anonymous reply bodies have no tier field and are unchanged.
+- **Optional API key.** `Authorization: Bearer <key>`. Keys look like `ace_7f3a2c_<43 random characters>`, where `7f3a2c` is the key ID. The server holds only `MCP_API_KEYS`, a comma-separated list of `<key_id>:<tier>:<sha256 of the key>`, and compares hashes in constant time. A valid key gets 3,000 POSTs per minute per key on each instance (`MCP_RATE_LIMIT_KEY`), counted per key and not per address, and the reply carries `"_meta": {"com.aceengineer/tier": "<tier>"}`. An unknown or removed key, or a header with another scheme, gets HTTP 401 with JSON-RPC error -32001 and cannot fall back to anonymous access. Refused keys spend the address's anonymous allowance. With `MCP_API_KEYS` unset or blank, keys are off and the header is ignored. Anonymous reply bodies have no tier field and are unchanged.
 - **Usage log.** One JSON line per tool call through `console.log`, which Vercel keeps in its function logs: `{"event":"mcp_tool_call","tool":"pipe_burst","tier":"free","ok":true,"status":"ok","duration_ms":1,"ip_hash":"3f9c0a17b2de"}`. Keyed calls add `key_id` (`k_7f3a2c`). `ip_hash` is 12 hex characters of HMAC-SHA256 over the UTC date and the address (IPv4) or /64 (IPv6), keyed with `MCP_LOG_SALT`. It counts distinct clients in a day without holding the address, cannot be reversed without the salt, and changes every day. Refusals log `mcp_rate_limited` and `mcp_auth_failed` lines with the same fields. No inputs, results, input hash, headers or addresses are logged; a test runs every golden case and checks this.
-- **Key script.** `node scripts/mcp-keys.mjs mint --tier paid` prints a new key, its ID and the `MCP_API_KEYS` entry. `node scripts/mcp-keys.mjs hash --tier paid < key.txt` rebuilds the entry for an existing key.
+- **Key script.** `node scripts/mcp-keys.mjs mint --tier test` prints a new key, its ID and the `MCP_API_KEYS` entry. `node scripts/mcp-keys.mjs hash --tier test < key.txt` rebuilds the entry for an existing key.
 - **Smoke test with a key.** `MCP_API_KEY=<key> npm run mcp:smoke` sends the key and prints the tier on the `initialize` line.
 - **Tests.** `tests/js/mcp-access.test.js`: anonymous limit, burst of 400, configured limits, no header, valid key in both protocol eras, key limit, unknown key, revoked key, wrong scheme, keys switched off, malformed key list, CORS, log fields and the no-inputs-in-logs check, and the key script.
 
@@ -37,13 +41,13 @@ Not built in this step: the shared counter store (limits stay per instance), the
 
 Project settings, Environment Variables, Production. Mark each as Sensitive. A change takes effect on the next deployment.
 
-1. `MCP_LOG_SALT`: a random secret of at least 16 characters, for example the output of `openssl rand -hex 32`. Set it before the first invitation so the log hash is stable across instances for the day. Without it each instance uses its own random salt.
-2. `MCP_API_KEYS`: for each paid user, run `node scripts/mcp-keys.mjs mint --tier paid` on your own machine, send the key to the user by a private channel, and add the printed entry to the list, separated by commas. Record the key ID against the user outside this repository. To revoke a key, delete its entry and redeploy.
-3. `MCP_RATE_LIMIT_ANON` and `MCP_RATE_LIMIT_KEY`: leave unset for 300 and 3,000 per minute, or set whole numbers once prices and tier limits are decided.
+1. `MCP_LOG_SALT`: a random secret of at least 16 characters, for example the output of `openssl rand -hex 32`. Set it before measuring daily use so the log hash is stable across instances for the day. Without it each instance uses its own random salt.
+2. `MCP_API_KEYS`: to test keyed access, run `node scripts/mcp-keys.mjs mint --tier test` on your own machine and add the printed entry to the comma-separated list. Keep the key outside this repository. To revoke a key, delete its entry and redeploy.
+3. `MCP_RATE_LIMIT_ANON` and `MCP_RATE_LIMIT_KEY`: leave unset for 300 and 3,000 per minute, or set whole numbers to override the defaults.
 4. Vercel WAF: the edge rule of 300 requests per 60 s per IP would also cap keyed users. Limit the rule to requests without an `Authorization` header, or add a second, higher rule for requests that have one.
-5. After the deployment, run `npm run mcp:smoke` and `MCP_API_KEY=<a test key> npm run mcp:smoke`. The second should show `tier paid` on the initialize line. Then revoke the test key.
+5. After the deployment, run `npm run mcp:smoke` and `MCP_API_KEY=<a test key> npm run mcp:smoke`. The second should show `tier test` on the initialize line. Then revoke the test key.
 
-## Stage 1: internal (now)
+## Stage 1. Internal checks
 
 Needs:
 
@@ -53,20 +57,20 @@ Needs:
 
 No code change is needed for stage 1.
 
-## Stage 2: invited engineers (January 2027)
+## Stage 2. Public usage checks
 
 ### Rate limits per IP
 
 - Enforce at the edge with the Vercel WAF rule: POST `/api/mcp` and `/api/mcp/`, keyed by source IP, 300 requests per 60 s, HTTP 429. Keep the per-instance counter in `server.js` as a second line.
-- Add a key-based limit for the paid tier (below) in the function. A per-key quota that holds across instances needs a shared counter store (Vercel KV, Upstash Redis or similar). That is a new service with its own cost and needs owner approval. Until then, apply the paid-tier limit per instance and state that in the terms.
+- Check the per-key limit on each function instance. A quota shared across instances would require a shared counter store and owner approval.
 - Test: a scripted burst of 400 POSTs from one address returns HTTP 429 with `Retry-After` after request 300, from both the edge and the function.
 
-### Optional API key header for a paid tier
+### Optional API key header
 
 - Header: `Authorization: Bearer <key>`. Every client in INSTALL.md can send it: claude.ai connector request headers (`authorization` is on the pre-approved header list), `claude mcp add --header`, Codex `bearer_token_env_var`, Gemini `headers`. A custom header name such as `X-AceEngineer-Key` would need Anthropic approval before claude.ai sends it, so do not use one.
-- Behaviour: no header gives the free tier with today's limits. A valid key gives the paid tier with a higher limit. A header with an unknown or revoked key returns HTTP 401 with a JSON-RPC error and is not silently downgraded, so a mistyped key is visible.
+- Requests without a key use the anonymous limit. When keys are enabled, a valid key uses the per-key limit. A header with an unknown or revoked key returns HTTP 401 with a JSON-RPC error and is not silently downgraded, so a mistyped key is visible.
 - Storage: keep only SHA-256 hashes of keys, in an environment variable at first (a short list) and in the shared store once it exists. Compare in constant time. A key carries a short random ID prefix so logs can name the key without holding it.
-- The tools stay identical in both tiers. The tier changes only limits and support.
+- The same tools are available with or without a key. The `tier` field identifies the access configuration in logs and replies.
 - Tests: no header, valid key, unknown key, revoked key, header with the wrong scheme, and a 2026-07-28 request with the key.
 
 ### Usage logging without personal data
@@ -80,7 +84,7 @@ Log one JSON line per request with these fields only:
 | `method` | `tools/call` | |
 | `protocol` | `2025-11-25` | |
 | `client` | `claude-code` | `clientInfo.name` from `initialize`, cut to 40 characters, letters, digits, `-`, `_`, `.` only |
-| `tier` | `free` or `paid` | |
+| `tier` | `free` or `test` | Anonymous log label or configured key label |
 | `key_id` | `k_7f3a2c` | The key's ID prefix, never the key or its hash |
 | `status` | `ok`, `refused`, `error` | |
 | `duration_ms` | `4` | |
@@ -93,14 +97,15 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 - Each run writes `mcp-status.json` with `status`, `checked_utc`, `tools_passed` and `tools_total` (`scripts/mcp-live-status.js`) and keeps it for 90 days as the workflow artifact `mcp-status`. It commits nothing.
 - When the check starts to fail, the workflow opens one GitHub issue. When it passes again, the workflow closes that issue. The run is red while the server fails.
 - Not built: the status line itself. It changes the /mcp page and needs its own owner-approved issue, which also decides how the page reads the status.
-- Proposed: one line under "Server address": "Status: all N tools passed the reference check at 06:00 UTC, 12 Jan 2027." On failure: "Status: M of N tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
+- Proposed: one line under "Server address": "Status: all N tools passed the reference check at [checked_utc]." On failure: "Status: M of N tools failed the last reference check. Results may be unavailable." No uptime percentage until a month of data exists.
 
-### Invitations
+### Evidence of use
 
-- Send invited engineers the link to INSTALL.md and a feedback address. Record who was invited and when, outside this repository.
-- Publish the terms of use (owner step) before the first invitation.
+Review successful tool calls by day and by tool. Separate known smoke tests and internal checks where possible. The daily network hash changes at midnight UTC and can represent many people. It cannot show that an engineer returned on another day. Leave repeat use as **not established** where the logs cannot distinguish it.
 
-## Stage 3: public listing
+The owner decides when there is enough evidence to reconsider invitations. Update the privacy notice before any outreach.
+
+## Stage 3. Directory listings
 
 Needs, beyond stage 2:
 
@@ -128,11 +133,9 @@ These need the owner's accounts, money or signature. Nothing in this repository 
 |---|---|---|
 | Vercel WAF rate-limit rule | Stage 1 | Create or confirm the rule; accept any plan cost |
 | Shared counter store | Stage 2, if per-key quotas must hold across instances | Choose the service and accept its cost |
-| Payment provider account | Stage 2 paid tier | Choose a provider. A merchant-of-record provider (for example Paddle or Lemon Squeezy) handles sales tax and VAT; Stripe leaves tax registration with AceEngineer. Open the account and complete identity and bank checks |
-| Prices | Stage 2 paid tier | Free-tier limit, paid-tier limit, monthly price, annual price, trial or none |
-| Key issue and revocation | Stage 2 paid tier | Who issues keys after payment (manual at first or a payment webhook) and the refund rule |
+| API keys | If enabled | Control key issue and revocation |
 | Terms of use | Before listing | Verify the [MIT licence and screening notice](https://www.aceengineer.com/mcp/terms/) after deployment |
-| Privacy text update | Stage 2 | State the logged fields, Vercel log retention and that billing data stays with the payment provider |
+| Privacy text update | Stage 2 | State the logged fields and Vercel log retention |
 | Support address | Stage 3 | Confirm delivery to `support@aceengineer.com` |
 | Directory submissions | Stage 3 | Submit to the Anthropic directory and use GitHub authentication with `mcp-publisher` for the MCP Registry |
 | Icon artwork | Stage 3 | Approve the icon |

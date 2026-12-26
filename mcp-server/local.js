@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// Private local mode: the hosted tool handler (server.js createHandler) over
-// standard input and output, for MCP clients that start a local process.
+// Local mode runs the public server's tool handler (server.js createHandler)
+// over standard input and output for MCP clients that start a local process.
 //
 //   npm run mcp:local
 //   node mcp-server/local.js [--results-dir <folder>]

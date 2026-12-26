@@ -63,4 +63,23 @@ describe('semisub_heave', () => {
     const [zero, ninety] = [at(0), at(90)];
     zero.forEach((value, i) => expect(ninety[i]).toBeCloseTo(value, 12));
   });
+
+  test('a hull scaled to 1e-100 m: the sign test does not underflow (issue #532, as digitalmodel)', () => {
+    // rho g A for a 1e-100 m column is about 8e-200 kN/m, and the product of two such forces underflows to 0.
+    // digitalmodel _cancellation compares signs, (a < 0) != (b < 0), and returns None for this column.
+    const column = { members: [{ x_m: 0, y_m: 0, z_bottom_m: -20, z_top_m: 10, diameter_m: 1e-100 }], mass_t: 5000, added_mass_t: 0, damping_kn_s_m: 100 };
+    const out = tool.compute(column);
+    expect(out.result.cancellation_period_s).toBeNull();
+    expect(out.warnings.join(' ')).toMatch(/do not cancel between 3 and 60 s/);
+    // The column-on-plate case scaled by 1e-100 in diameter keeps the 4:1 area ratio, so T = 9.163 s still.
+    const plate = {
+      members: [
+        { x_m: 0, y_m: 0, z_bottom_m: -14, z_top_m: 10, diameter_m: 12e-100 },
+        { x_m: 0, y_m: 0, z_bottom_m: -20, z_top_m: -14, diameter_m: 24e-100 },
+      ],
+      mass_t: 5000, added_mass_t: 0, damping_kn_s_m: 100,
+    };
+    const k = Math.log(4 / 3) / 6;
+    expect(tool.compute(plate).result.cancellation_period_s).toBeCloseTo(2 * Math.PI / Math.sqrt(9.80665 * k), 6);
+  });
 });

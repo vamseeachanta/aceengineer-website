@@ -179,12 +179,13 @@ function cancellation(inp, a33, lo = 3, hi = 60) {
   let [prevT, prevF] = [periods[0], force(periods[0])];
   for (const t of periods.slice(1)) {
     const f = force(t);
-    if (prevF * f <= 0) {
+    // Compare signs, as digitalmodel: the product of two tiny forces can underflow to 0.
+    if ((prevF < 0) !== (f < 0)) {
       let [a, b, fa] = [t, prevT, f];
       for (let i = 0; i < 80; i += 1) {
         const mid = 0.5 * (a + b);
         const fm = force(mid);
-        if (fa * fm <= 0) b = mid;
+        if ((fa < 0) !== (fm < 0)) b = mid;
         else [a, fa] = [mid, fm];
       }
       return 0.5 * (a + b);

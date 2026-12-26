@@ -2,8 +2,8 @@ name: Nightly rebuild
 
 # C5 backstop (epic workspace-hub#3485, #3488): a scheduled Vercel rebuild so the site
 # picks up HF datasets updated out-of-band (i.e. not through a publish that fired the
-# deploy hook itself). The publish-time trigger lives in workspace-hub's
-# save_results_to_hf.py; this is the safety net.
+# deploy hook itself). The publish-time trigger is scripts/hf/save_results_to_hf.py
+# in worldenergydata.
 on:
   schedule:
     - cron: '17 7 * * *'   # 07:17 UTC daily

@@ -18,9 +18,9 @@
        "entered_last_30_days": 3
       },
       "in_proof": {
-       "now": 8,
-       "entered_last_7_days": 8,
-       "entered_last_30_days": 8
+       "now": 4,
+       "entered_last_7_days": 4,
+       "entered_last_30_days": 4
       },
       "in_build": {
        "now": 8,
@@ -117,26 +117,6 @@
       }
      ],
      "in_proof": [
-      {
-       "tool": "mudmat_vhm_capacity",
-       "pull_request": "aceengineer-website#555",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "asset_class_value_anchor",
-       "pull_request": "aceengineer-website#554",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "lateral_pile_response",
-       "pull_request": "aceengineer-website#553",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "ttr_static_screen",
-       "pull_request": "aceengineer-website#551",
-       "opened": "2026-12-25"
-      },
       {
        "tool": "riser_min_top_tension",
        "pull_request": "aceengineer-website#475",
@@ -277,9 +257,9 @@
        "entered_last_30_days": 1
       },
       "in_proof": {
-       "now": 8,
-       "entered_last_7_days": 8,
-       "entered_last_30_days": 8
+       "now": 4,
+       "entered_last_7_days": 4,
+       "entered_last_30_days": 4
       },
       "in_build": {
        "now": 8,
@@ -307,26 +287,6 @@
       }
      ],
      "in_proof": [
-      {
-       "tool": "mudmat_vhm_capacity",
-       "pull_request": "aceengineer-website#555",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "asset_class_value_anchor",
-       "pull_request": "aceengineer-website#554",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "lateral_pile_response",
-       "pull_request": "aceengineer-website#553",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "ttr_static_screen",
-       "pull_request": "aceengineer-website#551",
-       "opened": "2026-12-25"
-      },
       {
        "tool": "riser_min_top_tension",
        "pull_request": "aceengineer-website#475",

@@ -122,6 +122,8 @@ function curve(vu, n, k, pu, displacementScale, resistanceScale) {
 function pisaCurves(method, layers, depths, d, length) {
   return depths.map(z => {
     const layer = layers.find(item => item.top_m <= z && z <= item.bottom_m);
+    // A node a rounding step below the last layer (e.g. 30.03 * 120 / 120 = 30.030000000000005): refused, as digitalmodel.
+    if (!layer) throw new RefusedInput(`${method} layers do not cover depth ${Number(z.toPrecision(6))} m; extend the last layer slightly below embedded_length_m`);
     const zd = z / d;
     if (method in CLAY) {
       const c = CLAY[method];

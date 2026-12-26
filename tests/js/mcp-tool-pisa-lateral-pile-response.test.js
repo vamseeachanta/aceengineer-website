@@ -54,4 +54,11 @@ describe('pisa_lateral_pile_response', () => {
     expect(reply.isError).toBe(true);
     expect(JSON.stringify(reply)).toMatch(/not established/);
   });
+
+  test('a toe node a rounding step below the last layer is refused by name, as digitalmodel', () => {
+    const reply = run({ ...tool.example, embedded_length_m: 30.03,
+      layers: [{ top_m: 0, bottom_m: 12, su_kpa: 80, g0_kpa: 50000 }, { top_m: 12, bottom_m: 30.03, su_kpa: 120, g0_kpa: 50000 }] });
+    expect(reply.isError).toBe(true);
+    expect(JSON.stringify(reply)).toMatch(/layers do not cover depth 30\.03 m/);
+  });
 });

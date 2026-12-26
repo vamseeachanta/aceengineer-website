@@ -22,7 +22,7 @@ module.exports = {
     bearing_q_max_kpa: ['Peak bearing pressure', 'q_max', 'kPa'],
     bearing_q_min_kpa: ['Least bearing pressure', 'q_min', 'kPa'],
     bearing_allowable_kpa: ['Allowable bearing pressure used', 'q_a', 'kPa'],
-    bearing_utilisation: ['Bearing utilisation', 'q_max/q_a', '—'],
+    bearing_utilisation: ['Bearing utilisation', 'U_b', '1'],
     overturning_resisting_moment_knm: ['Resisting moment about the toe', 'M_R', 'kN m'],
     overturning_moment_knm: ['Overturning moment', 'M_OT', 'kN m'],
     overturning_ratio: ['Overturning ratio', 'M_R/M_OT', '—'],

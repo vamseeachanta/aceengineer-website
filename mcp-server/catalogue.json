@@ -4057,6 +4057,110 @@
       ]
     },
     {
+      "name": "riser_travel",
+      "title": "Riser travel at the tensioner",
+      "domain": "drilling_riser",
+      "purpose": "Riser travel at the tensioner (m), each part, margin to each stop. Screening only.",
+      "inputs": [
+        {
+          "name": "riser_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "top_tension_n",
+          "type": "number",
+          "unit": "N",
+          "required": true,
+          "description": "Effective [N]"
+        },
+        {
+          "name": "weight_in_water_n_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "Positive down [N/m]"
+        },
+        {
+          "name": "axial_stiffness_n",
+          "type": "number",
+          "unit": "N",
+          "required": true,
+          "description": "EA [N]"
+        },
+        {
+          "name": "steady_offset_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "dynamic_offset_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "heave_amplitude_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "tide_amplitude_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "draft_change_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "up_travel_available_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "down_travel_available_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "neutral_position_basis",
+          "type": "string",
+          "unit": "-",
+          "required": true,
+          "values": [
+            "tensioned",
+            "untensioned"
+          ],
+          "description": "Neutral position [-]"
+        }
+      ],
+      "method_references": [
+        "Set-down from Pythagoras on a straight riser of fixed length; static stretch from Hooke's law with the effective tension falling linearly by the weight in water, as implemented by digitalmodel riser_travel"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.drilling_riser.heave_response.riser_travel"
+      ]
+    },
+    {
       "name": "riser_viv_screen",
       "title": "Riser VIV screen",
       "domain": "viv_screening",

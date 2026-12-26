@@ -1,0 +1,54 @@
+[
+  {
+    "id": "riser_travel-1",
+    "question": "An invented riser is 1,500 m long with an effective top tension of 3,000,000 N, weighs 1,200 N per metre in water and has an axial stiffness of 2,400,000,000 N. The platform sits 45 m off its mean position with another 15 m in waves. Heave is 3.5 m, the tide 1.2 m and the draft change 0.8 m, against 7.5 m of up travel and 9 m of down travel at the tensioner, measured from a tensioned neutral position. What travel does the riser demand in each direction, and what is the margin to each stop?",
+    "tools": [
+      "riser_travel"
+    ],
+    "recorded": [
+      {
+        "name": "riser_travel",
+        "arguments": {
+          "riser_length_m": 1500,
+          "top_tension_n": 3000000,
+          "weight_in_water_n_m": 1200,
+          "axial_stiffness_n": 2400000000,
+          "steady_offset_m": 45,
+          "dynamic_offset_m": 15,
+          "heave_amplitude_m": 3.5,
+          "tide_amplitude_m": 1.2,
+          "draft_change_m": 0.8,
+          "up_travel_available_m": 7.5,
+          "down_travel_available_m": 9,
+          "neutral_position_basis": "tensioned"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "riser_travel.result.down_travel_m",
+        "value": 6.7005,
+        "unit": "m",
+        "tolerance": 0.001
+      },
+      {
+        "source": "riser_travel.result.up_travel_m",
+        "value": 5.5,
+        "unit": "m",
+        "tolerance": 0.001
+      },
+      {
+        "source": "riser_travel.result.down_margin_m",
+        "value": 2.2995,
+        "unit": "m",
+        "tolerance": 0.001
+      },
+      {
+        "source": "riser_travel.result.up_margin_m",
+        "value": 2.0,
+        "unit": "m",
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

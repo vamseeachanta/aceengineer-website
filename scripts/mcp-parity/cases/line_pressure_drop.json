@@ -1,0 +1,200 @@
+{
+ "tool": "line_pressure_drop",
+ "not_compared": "None: every result field is returned by digitalmodel (velocity_check flattened by the adapter).",
+ "ported_from": [
+  "digitalmodel.process_piping.floater_screen.line_pressure_drop"
+ ],
+ "outputs": {
+  "velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "reynolds": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "swamee_jain_friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "friction_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "minor_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "head_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "elevation_change_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "total_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "total_pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "velocity_limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "velocity_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "swamee_jain_spread_percent": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "100 (f_SJ / f_CW - 1): a difference of two close values, so the rounding of f is amplified by up to 1/spread"
+  },
+  "regime": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string; must be equal"
+  },
+  "velocity_check_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up 200 mm seawater line at 360 m3/h, 12 m rise, 3.5 m/s limit (the tool example)",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   }
+  },
+  {
+   "label": "same line with no velocity limit: check not established",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12
+   }
+  },
+  {
+   "label": "same line above a 2 m/s limit",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 2
+   }
+  },
+  {
+   "label": "laminar oil line, f = 64/Re",
+   "arguments": {
+    "flow_m3_h": 0.36,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.0001,
+    "velocity_limit_m_s": 3.5
+   }
+  },
+  {
+   "label": "transitional flow, 2300 <= Re < 4000",
+   "arguments": {
+    "flow_m3_h": 36,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 2e-05,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   }
+  },
+  {
+   "label": "smooth pipe, zero roughness",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 0,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   }
+  },
+  {
+   "label": "rough small bore, k/D 0.05, outlet 5 m below inlet",
+   "arguments": {
+    "flow_m3_h": 2,
+    "inner_diameter_m": 0.02,
+    "length_m": 150,
+    "roughness_m": 0.001,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 0,
+    "elevation_change_m": -5,
+    "velocity_limit_m_s": 3.5
+   }
+  },
+  {
+   "label": "large bore fire main at high Reynolds number",
+   "arguments": {
+    "flow_m3_h": 8000,
+    "inner_diameter_m": 1.2,
+    "length_m": 2000,
+    "roughness_m": 0.0005,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 4
+   }
+  }
+ ]
+}

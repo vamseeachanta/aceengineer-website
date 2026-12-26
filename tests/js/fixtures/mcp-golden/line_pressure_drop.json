@@ -1,0 +1,222 @@
+{
+ "tool": "line_pressure_drop",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is process_piping.floater_screen.line_pressure_drop(**arguments) at digitalmodel main 8fabc19c, run directly, with velocity_check flattened to velocity_check_status, velocity_limit_m_s and velocity_utilisation (null when the engine gives none) and the tool key dropped; the references are the engine references. The warnings are the engine warnings, then, when the engine velocity check is not established, \"velocity check not established: \" followed by the engine gap text. The refusal is a tool check that mirrors the engine relative_roughness bound [0, 0.1). Independent checks in tests/js/mcp-tool-line-pressure-drop.test.js: the Colebrook-White equation holds at the returned f to 1e-10, Swamee-Jain (1976) and 64/Re by hand, Hagen-Poiseuille head for the laminar case. Parity (scripts/mcp-parity/adapters/line_pressure_drop.py) covers 8 cases.",
+ "cases": [
+  {
+   "label": "made-up 200 mm seawater line at 360 m3/h, 12 m rise, 3.5 m/s limit (the tool example)",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 0.000045,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.00000105,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   },
+   "outcome": {
+    "result": {
+     "velocity_m_s": 3.1830988618379066,
+     "reynolds": 606304.5451119824,
+     "regime": "turbulent",
+     "friction_factor": 0.015422333836942758,
+     "swamee_jain_friction_factor": 0.01551040608689281,
+     "swamee_jain_spread_percent": 0.5710695338411398,
+     "friction_head_m": 5.975316949033246,
+     "minor_head_m": 2.3246742077596325,
+     "head_loss_m": 8.299991156792878,
+     "elevation_change_m": 12,
+     "total_head_m": 20.299991156792878,
+     "pressure_drop_kpa": 83.42998598470695,
+     "total_pressure_drop_kpa": 204.05178098470694,
+     "velocity_check_status": "within",
+     "velocity_limit_m_s": 3.5,
+     "velocity_utilisation": 0.9094568176679733
+    },
+    "warnings": [],
+    "references": [
+     "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+     "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+     "Laminar f = 64/Re (Hagen-Poiseuille)"
+    ]
+   }
+  },
+  {
+   "label": "same line with no velocity limit: check not established",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 0.000045,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.00000105,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12
+   },
+   "outcome": {
+    "result": {
+     "velocity_m_s": 3.1830988618379066,
+     "reynolds": 606304.5451119824,
+     "regime": "turbulent",
+     "friction_factor": 0.015422333836942758,
+     "swamee_jain_friction_factor": 0.01551040608689281,
+     "swamee_jain_spread_percent": 0.5710695338411398,
+     "friction_head_m": 5.975316949033246,
+     "minor_head_m": 2.3246742077596325,
+     "head_loss_m": 8.299991156792878,
+     "elevation_change_m": 12,
+     "total_head_m": 20.299991156792878,
+     "pressure_drop_kpa": 83.42998598470695,
+     "total_pressure_drop_kpa": 204.05178098470694,
+     "velocity_check_status": "not established",
+     "velocity_limit_m_s": null,
+     "velocity_utilisation": null
+    },
+    "warnings": [
+     "velocity check not established: velocity limit by service not supplied; no public table held"
+    ],
+    "references": [
+     "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+     "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+     "Laminar f = 64/Re (Hagen-Poiseuille)"
+    ]
+   }
+  },
+  {
+   "label": "same line above a 2 m/s limit",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 0.000045,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.00000105,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 2
+   },
+   "outcome": {
+    "result": {
+     "velocity_m_s": 3.1830988618379066,
+     "reynolds": 606304.5451119824,
+     "regime": "turbulent",
+     "friction_factor": 0.015422333836942758,
+     "swamee_jain_friction_factor": 0.01551040608689281,
+     "swamee_jain_spread_percent": 0.5710695338411398,
+     "friction_head_m": 5.975316949033246,
+     "minor_head_m": 2.3246742077596325,
+     "head_loss_m": 8.299991156792878,
+     "elevation_change_m": 12,
+     "total_head_m": 20.299991156792878,
+     "pressure_drop_kpa": 83.42998598470695,
+     "total_pressure_drop_kpa": 204.05178098470694,
+     "velocity_check_status": "exceeds",
+     "velocity_limit_m_s": 2,
+     "velocity_utilisation": 1.5915494309189533
+    },
+    "warnings": [],
+    "references": [
+     "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+     "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+     "Laminar f = 64/Re (Hagen-Poiseuille)"
+    ]
+   }
+  },
+  {
+   "label": "laminar oil line, f = 64/Re",
+   "arguments": {
+    "flow_m3_h": 0.36,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 0.000045,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.0001,
+    "velocity_limit_m_s": 3.5
+   },
+   "outcome": {
+    "result": {
+     "velocity_m_s": 0.0031830988618379063,
+     "reynolds": 6.366197723675812,
+     "regime": "laminar",
+     "friction_factor": 10.05309649148734,
+     "swamee_jain_friction_factor": 10.05309649148734,
+     "swamee_jain_spread_percent": 0,
+     "friction_head_m": 0.0038950290203132445,
+     "minor_head_m": 0,
+     "head_loss_m": 0.0038950290203132445,
+     "elevation_change_m": 0,
+     "total_head_m": 0.0038950290203132445,
+     "pressure_drop_kpa": 0.03915211600060625,
+     "total_pressure_drop_kpa": 0.03915211600060625,
+     "velocity_check_status": "within",
+     "velocity_limit_m_s": 3.5,
+     "velocity_utilisation": 0.0009094568176679733
+    },
+    "warnings": [],
+    "references": [
+     "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+     "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+     "Laminar f = 64/Re (Hagen-Poiseuille)"
+    ]
+   }
+  },
+  {
+   "label": "transitional flow, 2300 <= Re < 4000",
+   "arguments": {
+    "flow_m3_h": 36,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 0.000045,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.00002,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   },
+   "outcome": {
+    "result": {
+     "velocity_m_s": 0.31830988618379064,
+     "reynolds": 3183.0988618379065,
+     "regime": "transitional",
+     "friction_factor": 0.04294532280126623,
+     "swamee_jain_friction_factor": 0.04387078160980131,
+     "swamee_jain_spread_percent": 2.1549699668523603,
+     "friction_head_m": 0.16638980710002535,
+     "minor_head_m": 0.023246742077596323,
+     "head_loss_m": 0.18963654917762168,
+     "elevation_change_m": 12,
+     "total_head_m": 12.18963654917762,
+     "pressure_drop_kpa": 1.9061917466175415,
+     "total_pressure_drop_kpa": 122.52798674661753,
+     "velocity_check_status": "within",
+     "velocity_limit_m_s": 3.5,
+     "velocity_utilisation": 0.09094568176679732
+    },
+    "warnings": [
+     "transitional flow (2300 <= Re < 4000): turbulent correlation used"
+    ],
+    "references": [
+     "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+     "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+     "Laminar f = 64/Re (Hagen-Poiseuille)"
+    ]
+   }
+  },
+  {
+   "label": "roughness of a quarter of the bore is refused (Colebrook-White needs k/D below 0.1)",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.02,
+    "length_m": 150,
+    "roughness_m": 0.005,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.00000105,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   },
+   "refused": "Input refused. roughness_m must be below 0.1 inner_diameter_m. Received: inner_diameter_m 0.02 m; roughness_m 0.005 m. Correct the inputs named above and call again."
+  }
+ ]
+}

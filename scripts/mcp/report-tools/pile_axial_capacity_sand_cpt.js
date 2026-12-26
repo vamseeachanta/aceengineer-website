@@ -6,7 +6,6 @@ module.exports = {
     qc_kpa: ['Cone resistance', 'q_c', 'kPa'],
     sigma_v_kpa: ['Vertical effective stress', "σ'_v", 'kPa'],
     base_kn: ['Base capacity at 0.1 D', 'Q_b', 'kN'],
-    penetration_m: ['Pile penetration below the mudline', 'L', 'm'],
     load_direction: ['Load direction', 'dir', '—'],
     total_kn: ['Total axial capacity', 'Q_t', 'kN'],
     plug_length_ratio: ['Plug length ratio', 'PLR', '—'],

@@ -1,0 +1,17 @@
+{
+  "guidance": ["Unified CPT","Lehane 2020"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["depth_m","qc_kpa","sigma_v_kpa","outer_diameter_m","inner_diameter_m","penetration_m"]},
+    "$.depth_m": {"type":"array","minItems":2,"maxItems":400,"unit":"m"},
+    "$.depth_m[]": {"type":"number","minimum":0,"maximum":300},
+    "$.qc_kpa": {"type":"array","minItems":2,"maxItems":400,"unit":"kPa"},
+    "$.qc_kpa[]": {"type":"number","minimum":0,"maximum":200000},
+    "$.sigma_v_kpa": {"type":"array","minItems":2,"maxItems":400,"unit":"kPa"},
+    "$.sigma_v_kpa[]": {"type":"number","minimum":0,"maximum":10000},
+    "$.outer_diameter_m": {"type":"number","exclusiveMinimum":0,"maximum":3,"unit":"m"},
+    "$.inner_diameter_m": {"type":"number","minimum":0,"maximum":3,"unit":"m"},
+    "$.penetration_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.load_direction": {"enum":["compression","tension"]},
+    "$.plug_length_ratio": {"type":"number","minimum":0,"maximum":1,"unit":"-"}
+  }
+}

@@ -1,0 +1,174 @@
+{
+ "tool": "nonstructural_seismic_force",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main b59cccb2 structural.equipment_support.nonstructural_seismic_force (scripts/mcp-parity/adapters/nonstructural_seismic_force.py, 6 cases, 42 values, no difference). Independent check: ASCE 7-16 Eq. 13.3-1 to 13.3-3 written by hand in tests/js/mcp-tool-nonstructural-seismic-force.test.js. Case 1: Fp = 0.4 x 2.5 x 1.0 x 100 / (6 / 1.5) x (1 + 2 x 0.5) = 50 kN, between 0.3 x 1.0 x 1.5 x 100 = 45 kN and 1.6 x 1.0 x 1.5 x 100 = 240 kN.",
+ "cases": [
+  {
+   "label": "Synthetic flexible component at mid-height, 100 kN, SDS 1.0 g, ap 2.5, Rp 6, Ip 1.5 (the tool example)",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1,
+    "ap": 2.5,
+    "rp": 6,
+    "ip": 1.5,
+    "z_m": 5,
+    "h_m": 10
+   },
+   "outcome": {
+    "result": {
+     "fp_kn": 50,
+     "fp_equation_kn": 50,
+     "fp_min_kn": 44.99999999999999,
+     "fp_max_kn": 240.00000000000003,
+     "governing": "Eq. 13.3-1",
+     "z_over_h": 0.5,
+     "fv_kn": 20
+    },
+    "warnings": [
+     "ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held here"
+    ],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
+     "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
+     "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+    ]
+   }
+  },
+  {
+   "label": "Rigid component at grade, ap 1.0, Rp 2.5, Ip 1.0: lower bound governs",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1,
+    "ap": 1,
+    "rp": 2.5,
+    "ip": 1,
+    "z_m": 0,
+    "h_m": 10
+   },
+   "outcome": {
+    "result": {
+     "fp_kn": 30,
+     "fp_equation_kn": 16,
+     "fp_min_kn": 30,
+     "fp_max_kn": 160,
+     "governing": "Eq. 13.3-3 (lower bound)",
+     "z_over_h": 0,
+     "fv_kn": 20
+    },
+    "warnings": [
+     "ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held here"
+    ],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
+     "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
+     "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+    ]
+   }
+  },
+  {
+   "label": "Flexible component above the roof, Rp 1.5: z / h capped at 1, upper bound governs",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1,
+    "ap": 2.5,
+    "rp": 1.5,
+    "ip": 1.5,
+    "z_m": 12,
+    "h_m": 10
+   },
+   "outcome": {
+    "result": {
+     "fp_kn": 240.00000000000003,
+     "fp_equation_kn": 300,
+     "fp_min_kn": 44.99999999999999,
+     "fp_max_kn": 240.00000000000003,
+     "governing": "Eq. 13.3-2 (upper bound)",
+     "z_over_h": 1,
+     "fv_kn": 20
+    },
+    "warnings": [
+     "ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held here"
+    ],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
+     "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
+     "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+    ]
+   }
+  },
+  {
+   "label": "Below the base: z taken as 0",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1,
+    "ap": 1,
+    "rp": 1,
+    "ip": 1,
+    "z_m": -3,
+    "h_m": 10
+   },
+   "outcome": {
+    "result": {
+     "fp_kn": 40,
+     "fp_equation_kn": 40,
+     "fp_min_kn": 30,
+     "fp_max_kn": 160,
+     "governing": "Eq. 13.3-1",
+     "z_over_h": 0,
+     "fv_kn": 20
+    },
+    "warnings": [
+     "ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held here"
+    ],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
+     "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
+     "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+    ]
+   }
+  },
+  {
+   "label": "Generator skid on a roof, 250 kN, SDS 0.75 g, ap 1.0, Rp 2.5, Ip 1.5, z = h = 18 m",
+   "arguments": {
+    "wp_kn": 250,
+    "sds": 0.75,
+    "ap": 1,
+    "rp": 2.5,
+    "ip": 1.5,
+    "z_m": 18,
+    "h_m": 18
+   },
+   "outcome": {
+    "result": {
+     "fp_kn": 135.00000000000003,
+     "fp_equation_kn": 135.00000000000003,
+     "fp_min_kn": 84.37499999999999,
+     "fp_max_kn": 450.00000000000006,
+     "governing": "Eq. 13.3-1",
+     "z_over_h": 1,
+     "fv_kn": 37.50000000000001
+    },
+    "warnings": [
+     "ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held here"
+    ],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
+     "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
+     "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+    ]
+   }
+  },
+  {
+   "label": "Ip 1.25 is not an ASCE 7-16 13.1.3 importance factor: refused",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1,
+    "ap": 2.5,
+    "rp": 6,
+    "ip": 1.25,
+    "z_m": 5,
+    "h_m": 10
+   },
+   "refused": "Input refused. ip: must be one of 1, 1.5, received 1.25. Use one of these values."
+  }
+ ]
+}

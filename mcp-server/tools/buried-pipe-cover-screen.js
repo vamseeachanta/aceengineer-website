@@ -16,6 +16,11 @@
 //     Eq. (B.1) R = g H D + g D^2 (1/2 - pi/8) + f g (H + D/2)^2; Eq. (B.3) Rmax = (1 + f Hc/D) g Hc D, Hc = H + D/2
 //     f by K0 (B.5), KP (B.6, roughness r), lower bound (B.8), upper bound fLB + 0.38 (B.10), mean fLB + 0.19 (B.9),
 //     Schaminee lower bound 1.4 (tan phi - 0.5) (B.7); the lowest resistance governs (lower-tail f is unfavourable)
+//   ploughed clay uplift resistance (F110 App. B.4.3, Table B-8), port of uplift_resistance.ploughed_clay_uplift,
+//   given a remoulded shear strength sur and a roughness r in [0, 1], only for one clay layer from below the
+//   springline to the top of the cover, for 1 < H/D < 8:
+//     Rlocal = eta Nc sur D (B.22), eta 0.55, 0.65, 0.80; Nc = 2 pi [1 + arctan(Hc/D) (1 + r)/3] (B.23), Hc/D held
+//     at 4.5 above 4.5; Rglobal = g H D + 2 sur Hc; Rdrained = g H D + f g Hc^2, f 0.25 and 0.40; R = min of the three
 // The engine's berm above the seabed is not offered here (the stack must stay in the trench); berm is always none.
 // The tool returns the quantities as a list of { item, volume_m3 } in the engine's order; the engine returns a map.
 
@@ -28,8 +33,8 @@ const FINE = ['silt', 'clay'];
 const RESERVED = ['trench', 'bedding', 'pipe', 'open trench'];
 const MAX_LAYERS = 8;
 const LENGTH = 1000.0;
-// digitalmodel main holding buried_pipe_cover_screen after digitalmodel #7808 (F110 App. B.3 sand uplift).
-const DIGITALMODEL_REVISION = 'e0161057e85cc044c559e530e0b22702a069544b';
+// digitalmodel main holding buried_pipe_cover_screen after digitalmodel #8116 (F110 Table B-8 ploughed clay uplift).
+const DIGITALMODEL_REVISION = '401dbf07ca1da1278faf33780155c673a8ab124d';
 // cover_screen.F109 and F109_GAMMA_W: edition label and the Sec. 3.2 water flotation factor.
 const F109 = 'DNV-RP-F109 (October 2010)';
 const F109_GAMMA_W = 1.1;
@@ -38,6 +43,9 @@ const F110 = 'DNV-RP-F110 (October 2007)';
 const F_RANGE = 0.38;
 const F_MEAN_OFFSET = 0.19;
 const MOBILISATION_FRACTION = [0.005, 0.010];
+// uplift_resistance.CLAY_ETA (low, best estimate, high) and CLAY_F: F110 Table B-8 (ploughing) ranges.
+const CLAY_ETA = [0.55, 0.65, 0.80];
+const CLAY_F = [0.25, 0.40];
 
 // buried_pipe_cover_screen refuses these below zero, or at zero for POSITIVE (_finite_positive), and an empty stack;
 // checked in crossCheck, not in the schema, to keep the tool list short.
@@ -75,8 +83,10 @@ const inputSchema = {
     layers: { type: 'array', items: layerSchema },
     flotation_safety_factor: { type: 'number', description: '[-]' },
     required_download_n_per_m: { type: 'number', description: '[N/m]' },
-    uplift_friction_angle_deg: { type: 'number', description: '[deg] sand friction angle for the F110 uplift term' },
-    uplift_roughness: { type: 'number', description: '[-] KP-model roughness r, -1 to 0' },
+    uplift_friction_angle_deg: { type: 'number', description: '[deg]' },
+    uplift_roughness: { type: 'number', description: '[-]' },
+    uplift_remoulded_shear_strength_n_per_m2: { type: 'number', description: '[N/m2]' },
+    uplift_clay_roughness: { type: 'number', description: '[-]' },
   },
 };
 
@@ -126,6 +136,17 @@ function crossCheck(a) {
   }
   const r = a.uplift_roughness;
   if (r !== undefined && !(r >= -1 && r <= 0)) return `uplift_roughness: must lie between -1 and 0, got ${r}`;
+  const su = a.uplift_remoulded_shear_strength_n_per_m2;
+  if (su !== undefined) {
+    if (phi !== undefined) {
+      return 'uplift_remoulded_shear_strength_n_per_m2: give uplift_friction_angle_deg (sand) or '
+        + 'uplift_remoulded_shear_strength_n_per_m2 (clay), not both';
+    }
+    if (!(su > 0)) return `uplift_remoulded_shear_strength_n_per_m2: must be above 0, got ${su}`;
+    const rc = a.uplift_clay_roughness;
+    if (rc === undefined) return 'uplift_clay_roughness: required with uplift_remoulded_shear_strength_n_per_m2';
+    if (!(rc >= 0 && rc <= 1)) return `uplift_clay_roughness: must lie between 0 and 1, got ${rc}`;
+  }
   if (top > a.trench_depth_m + 1e-12) {
     return `layers: cover stack top ${top.toFixed(3)} m is above the seabed at ${a.trench_depth_m.toFixed(3)} m: `
       + 'a berm is not offered by this tool';
@@ -204,6 +225,61 @@ function sandUpliftSpread(d, h, g, phi, roughness) {
   };
 }
 
+// Python's format(x, 'g'): six significant digits, trailing zeros dropped, exponent form below 1e-4 or from 1e6.
+function pyG(x) {
+  if (x === 0) return '0';
+  const [mant, expo] = x.toExponential(5).split('e');
+  const e = Number(expo);
+  const trim = m => (m.includes('.') ? m.replace(/0+$/, '').replace(/\.$/, '') : m);
+  if (e < -4 || e >= 6) return `${trim(mant)}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+  return trim(x.toFixed(Math.max(0, 5 - e)));
+}
+
+// math.isclose(a, b, rel_tol=1e-9) with abs_tol 0.
+const isClose = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(Math.abs(x), Math.abs(y));
+
+// uplift_resistance.clay_bearing_factor: F110 Eq. (B.23).
+function clayBearingFactor(depth, r) {
+  const x = Math.min(depth, 4.5);
+  return 2.0 * Math.PI * (1.0 + Math.atan(x) * (1.0 + r) / 3.0);
+}
+
+// uplift_resistance.ploughed_clay_uplift: F110 App. B.4.3 and Table B-8, in the engine's key order.
+function ploughedClayUplift(d, h, g, su, r) {
+  const basis = `${F110} App. B.4.3, Eq. (B.22) to (B.24), Table B-8 (ploughing)`;
+  const ratio = h / d;
+  if ([1.0, 8.0].some(edge => isClose(ratio, edge)) || !(ratio > 1.0 && ratio < 8.0)) {
+    return { status: 'not established', h_over_d: ratio, basis, reason: 'Table B-8 formulae hold for 1 < H/D < 8' };
+  }
+  const nc = clayBearingFactor((h + d / 2.0) / d, r);
+  const hc = h + d / 2.0;
+  const local = {};
+  ['low', 'best_estimate', 'high'].forEach((k, i) => { local[k] = CLAY_ETA[i] * nc * su * d; });
+  const glob = g * h * d + 2.0 * su * hc;
+  const drained = {};
+  ['low', 'high'].forEach((k, i) => { drained[k] = g * h * d + CLAY_F[i] * g * hc * hc; });
+  const governing = {};
+  for (const end of ['low', 'high']) {
+    const cands = [['local', local[end]], ['global', glob], ['drained', drained[end]]];
+    let best = cands[0];
+    for (const c of cands) if (c[1] < best[1]) best = c;
+    governing[end] = { model: best[0], n_per_m: best[1] };
+  }
+  const warnings = [['sur (N/m^2)', su, 2000.0, 20000.0], ["gamma' (N/m^3)", g, 5500.0, 8500.0]]
+    .filter(([, v, lo, hi]) => !((lo <= v && v <= hi) || isClose(v, lo) || isClose(v, hi)))
+    .map(([label, v, lo, hi]) => `${label} ${pyG(v)} is outside the Table B-8 range [${pyG(lo)}, ${pyG(hi)}]`);
+  return {
+    status: 'established', h_over_d: ratio, roughness: r,
+    bearing_factor_nc: nc, eta: [...CLAY_ETA], drained_f: [...CLAY_F],
+    local_n_per_m: local, global_n_per_m: glob, drained_n_per_m: drained,
+    governing,
+    max_over_min: governing.high.n_per_m / governing.low.n_per_m,
+    mobilisation_displacement_m: [0.2 * d, 0.4 * d],
+    warnings, basis,
+    safety_factor: 'none applied; F110 Sec. 8.3 gamma_UR is not part of this screen',
+  };
+}
+
 function compute(a) {
   const d = a.pipe_outer_diameter_m;
   const wSub = a.pipe_submerged_weight_n_per_m;
@@ -232,7 +308,7 @@ function compute(a) {
   ];
   let overburden = 0.0;
   let springline = null;
-  const warnings = [];
+  let warnings = [];
   for (const [name, material, lo0, hi0, gamma] of parsed) {
     const inPipe = circleArea(radius, lo0 - zCentre, hi0 - zCentre);
     const area = trenchArea(width, slope, lo0, hi0) - inPipe;
@@ -286,7 +362,22 @@ function compute(a) {
   // The berm is always none here, so the engine's berm condition drops out.
   const top = parsed[parsed.length - 1];
   let uplift;
-  if (a.uplift_friction_angle_deg === undefined) {
+  const clay = a.uplift_remoulded_shear_strength_n_per_m2 !== undefined;
+  if (clay && !(springline === null || springline[0] !== top[0] || top[1] !== 'clay')) {
+    uplift = { ...ploughedClayUplift(d, cover, top[4], a.uplift_remoulded_shear_strength_n_per_m2,
+      a.uplift_clay_roughness), layer: top[0] };
+    if (uplift.status === 'established') {
+      const head = `layer ${pyRepr(top[0])} is clay:`;
+      warnings = warnings.map(w => (w.startsWith(head)
+        ? `${head} its liquefaction behaviour differs from sand and is not established in this screen; its uplift `
+          + 'is the DNV-RP-F110 Table B-8 ploughed-clay value'
+        : w));
+    }
+  } else if (clay) {
+    uplift = { status: 'not established',
+      reason: 'the DNV-RP-F110 Table B-8 ploughed-clay model is applied to one clay layer from below the springline '
+        + 'to the top of the cover, without a berm' };
+  } else if (a.uplift_friction_angle_deg === undefined) {
     uplift = { status: 'not established',
       reason: 'no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only '
         + '(DNV-RP-F110, October 2007, App. B.3)' };
@@ -327,21 +418,25 @@ function compute(a) {
       + 'download, pipe submerged weight plus block overburden, against a demand the caller gives; with a friction '
       + 'angle, the DNV-RP-F110 (October 2007) App. B.3 sand uplift resistance, Eq. (B.1) and (B.3), for every '
       + 'uplift factor model (Eq. (B.5) to (B.10)), the lowest governing, for one sand layer from below the '
-      + 'springline to the top of the cover; no gamma_UR factor is applied.',
+      + 'springline to the top of the cover; with a remoulded shear strength and a roughness, the F110 App. B.4.3 '
+      + 'ploughed clay uplift resistance of Table B-8 (local Eq. (B.22) with Nc by Eq. (B.23), global and drained '
+      + 'models, the lowest governing) for one clay layer, 1 < H/D < 8; no gamma_UR factor is applied.',
     references: [
       'Trapezoidal trench and circular segment areas, closed form',
       'Archimedes: specific gravity of saturated soil (gamma\' + rho_w g)/(rho_w g)',
       'DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), '
         + 'flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil',
       'DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, '
-        + 'Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)',
+        + 'Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); '
+        + 'App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'subsea.pipeline.cover_screen.buried_pipe_cover_screen',
       note: 'Closed-form geometry and Archimedes, the DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 vertical '
         + 'stability checks (#7785) and the DNV-RP-F110 (October 2007) App. B.3 sand uplift resistance '
-        + '(subsea.pipeline.uplift_resistance.sand_uplift_spread, #7808), as implemented in digitalmodel.',
+        + '(subsea.pipeline.uplift_resistance.sand_uplift_spread, #7808) and App. B.4.3 ploughed clay uplift '
+        + '(ploughed_clay_uplift, #8116), as implemented in digitalmodel.',
     }],
     assumptions: [
       `seawater density ${rhoW} kg/m^3, g = ${G} m/s^2`,
@@ -357,7 +452,10 @@ function compute(a) {
       'The F110 App. B.3 uplift resistance is for one sand layer from below the springline to the top of the '
         + 'cover; the values are characteristic, without the F110 Sec. 8.3 gamma_UR factor, and the download '
         + 'check keeps the zero-shear overburden.',
-      'Not established: uplift in clay, rock and layered covers, the DNV-RP-F114 comparison, the '
+      'The F110 Table B-8 ploughed clay uplift resistance is for one clay layer from below the springline to the '
+        + 'top of the cover and 1 < H/D < 8; Nc is held at its value at (H + D/2)/D = 4.5 above that depth (an '
+        + 'assumption of the engine); sur outside 2 to 20 kN/m2 and gamma\' outside 5.5 to 8.5 kN/m3 are warned.',
+      'Not established: uplift in jetted or intact clay, rock and layered covers, the DNV-RP-F114 comparison, the '
         + 'sinking depth (bearing check) of a pipe heavier than the liquefied layer and a calculated required '
         + 'download (digitalmodel #7717).',
       'The flotation factor and the required download are the caller\'s inputs; beside them the screen applies '
@@ -396,8 +494,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'buried_pipe_cover_screen',
   title: 'Buried pipe cover screen',
-  description: 'Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, F110 sand '
-    + 'uplift, download margin.',
+  description: 'Pipe cover: quantities, liquefied-backfill flotation, F109 stability, F110 uplift, download margin.',
   inputSchema,
   crossCheck,
   compute,
@@ -414,8 +511,9 @@ module.exports = {
         + 'overburden of the soil block over the pipe, flotation in water and in liquefied backfill and sinking '
         + '(DNV-RP-F109, October 2010, Sec. 3.2 and 3.3), and the available download against a demand the user '
         + 'gives. Given a friction angle, it adds the DNV-RP-F110 (October 2007) App. B.3 uplift resistance of one '
-        + 'sand cover layer for every uplift factor model and the spread between them. Uplift in clay, rock and '
-        + 'layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
+        + 'sand cover layer for every uplift factor model and the spread between them; given a remoulded shear strength, '
+        + 'the F110 App. B.4.3 ploughed clay uplift resistance of one clay layer. Uplift in jetted or intact clay, '
+        + 'rock and layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
       basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 and '
         + 'DNV-RP-F110 (October 2007) App. B.3, as implemented by digitalmodel; the required download is an input '
         + '(DNV-RP-F110, 2007, Sec. 8.3)',

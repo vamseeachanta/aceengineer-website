@@ -37,7 +37,7 @@
       {
         "source": "lateral_pile_response.result.max_moment_kn_m",
         "value": 276.28,
-        "unit": "kN",
+        "unit": "kN m",
         "tolerance": 0.01
       }
     ]

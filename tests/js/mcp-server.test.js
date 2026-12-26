@@ -12,7 +12,8 @@ const {
   createHandler, nodeHandler, TOOLS, INSTRUCTIONS, NOTICE, ENDPOINT, MAX_BODY_BYTES, LEGACY_VERSIONS,
 } = require('../../mcp-server/server');
 const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
-const { numberWord } = require('../../mcp-server/catalog');
+const { pageLocals } = require('../../mcp-server/catalog');
+const { statedToolCount } = require('./fixtures/tool-count-text');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
@@ -1526,13 +1527,16 @@ describe('deployment and client configuration files', () => {
     }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    // The page states no hard-coded tool count: a new tool never makes it stale. The intro names no number,
-    // and the page source writes no count in words or digits; tools/list gives the current list.
-    const source = fs.readFileSync(path.join(ROOT, 'content/mcp/index.html'), 'utf8');
-    const COUNT_WORD = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)(?:-[a-z]+)? (?:read-only )?(?:AceEngineer )?(?:MCP )?(?:engineering )?tools\b/i;
-    expect(source).not.toMatch(COUNT_WORD);
+    // The rendered page states no tool count, so a new tool never makes it stale and the build
+    // never needs a word for the count; tools/list gives the current list. The check reads the
+    // built page, not the source, where a {{{ placeholder }}} would hide a count. The generated rows
+    // are each tool's own text and are left out.
+    const { toolRows, exampleRows } = pageLocals(TOOLS);
+    expect(html).toContain(toolRows);
+    expect(statedToolCount(html.replace(toolRows, '').replace(exampleRows, ''))).toBeNull();
     expect(html).toContain('All tools are read-only and require no sign-in or API key; <code>tools/list</code> gives the current list.');
-    expect(html).not.toContain(`All ${numberWord(TOOLS.length)} tools are read-only`);
+    expect(html).toContain('Check that it lists the Deckhand tools.');
+    expect(html).toContain('Every tool declares read-only annotations.');
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);

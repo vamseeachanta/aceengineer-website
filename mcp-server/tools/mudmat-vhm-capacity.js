@@ -261,7 +261,7 @@ function compute(input) {
     method: (linear
       ? "su = su_mudline + κ z: Q = F (su_base Nc + κ B'/4) K_c A' with Nc = 5.14, K_c = 1 + s_c + d_c - i_c, F after Davis and Booker "
         + "(1973) interpolated on roughness, i_c = 0.5 - 0.5 √(1 - H / (A' su_base)); sliding A' su_base. "
-      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (Brinch Hansen 1970); sliding su A' or V tan δ + c' A'. ")
+      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity, attributed there to Brinch Hansen 1970; not checked against the bulletin); sliding su A' or V tan δ + c' A'. ")
       + "Effective area B' = B - 2|M|/V, L' = L - 2|M_other|/V (Meyerhof). Skirts, if asked for, add ΔH = K_ru su_ave D L "
       + "(undrained) or 0.5 (Kp - 1/Kp) γ' D² L (drained) to sliding, and the base carries H - ΔH. "
       + 'Utilisation is load over ultimate capacity; caller factors multiply it.',

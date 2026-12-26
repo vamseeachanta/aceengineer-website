@@ -7,6 +7,7 @@
 // digitalmodel.drilling_riser.riser_response_base_spring.solve_static_response_base_spring (stress joint as a
 // rotational spring). The finite-difference elimination below follows those functions operation by operation.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
+const { exceeds } = require('../limits');
 
 // ttr_screening.STANDARD_GRAVITY: standard acceleration of gravity [m/s2], 3rd CGPM (1901).
 const STANDARD_GRAVITY = 9.80665;
@@ -32,6 +33,8 @@ const BASE_SPRING_NOT_ESTABLISHED = [
 ];
 
 // Upper limits checked in crossCheck instead of the schema, which keeps the tools/list entry under 1,300 characters.
+// Compared with limits.js exceeds, as the schema maximum was: a value within 1e-9 (relative) of its limit is at it.
+// The arguments reach crossCheck only after validate.js, so each is absent or a finite number.
 const UPPER_LIMITS = { steel_kg_m3: [20000, 'kg/m3'], top_tension_n: [1e9, 'N'], tf: [10, ''], base_k_nm_rad: [1e12, 'N.m/rad'] };
 
 const diameter = (max, description) => ({ type: 'number', maximum: max, description });
@@ -68,7 +71,7 @@ const plain = value => Number(value.toPrecision(6)).toLocaleString('en-US', { ma
 
 function crossCheck(args) {
   for (const [name, [limit, unit]] of Object.entries(UPPER_LIMITS)) {
-    if (args[name] > limit) {
+    if (args[name] !== undefined && exceeds(args[name], limit)) {
       const u = unit ? ` ${unit}` : '';
       return `${name}: must be at most ${limit}${u}, received ${args[name]}${u}. Enter a value at most ${limit}${u}.`;
     }

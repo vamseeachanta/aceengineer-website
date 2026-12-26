@@ -81,7 +81,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `weld_preheat` | EN 1011-2:2001 Annex C method B, values from secondary sources | The edition was not established. Do not cite a clause from this result without checking it. |
 | `tug_push_alongside` | No standard clause; coefficients and push fraction are inputs | The edition was not established. Do not cite a clause from this result without checking it. |
 
-Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
+Table: `method.edition_basis` by tool, last updated 26 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 
 The table shows the line for the worked example. These tools use the second form for some inputs:
 

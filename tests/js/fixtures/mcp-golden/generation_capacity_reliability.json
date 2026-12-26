@@ -1,0 +1,322 @@
+{
+ "tool": "generation_capacity_reliability",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 7c168811 power.generation_screens.generation_capacity_reliability (scripts/mcp-parity/adapters/generation_capacity_reliability.py, 6 cases, 190 values, no difference over tolerance). Independent check: the capacity outage table written by hand in tests/js/mcp-tool-generation-capacity-reliability.test.js. Case 1: P(0 out) = 0.98^2 = 0.9604, P(50 MW out) = 2 x 0.02 x 0.98 = 0.0392, P(100 MW out) = 0.02^2 = 0.0004; LOLP at 60 MW = 0.0396, 346.896 h per year at constant load.",
+ "cases": [
+  {
+   "label": "Synthetic two 50 MW units, forced outage rate 0.02, 60 MW load, N+1 (the tool example)",
+   "arguments": {
+    "unit_ratings_mw": [
+     50,
+     50
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_mw": 60,
+    "n_plus_k": 1
+   },
+   "outcome": {
+    "result": {
+     "installed_capacity_mw": 100,
+     "load_mw": 60,
+     "capacity_outage_table": [
+      {
+       "capacity_out_mw": 0,
+       "capacity_available_mw": 100,
+       "probability": 0.9603999999999999,
+       "cumulative_probability": 0.9999999999999999
+      },
+      {
+       "capacity_out_mw": 50,
+       "capacity_available_mw": 50,
+       "probability": 0.0392,
+       "cumulative_probability": 0.039599999999999996
+      },
+      {
+       "capacity_out_mw": 100,
+       "capacity_available_mw": 0,
+       "probability": 0.0004,
+       "cumulative_probability": 0.0004
+      }
+     ],
+     "loss_of_load_probability": 0.039599999999999996,
+     "probability_load_served": 0.9604,
+     "loss_of_load_expectation_h_per_yr_constant_load": 346.89599999999996,
+     "expected_available_capacity_mw": 98,
+     "expected_capacity_availability": 0.98,
+     "n_plus_k": {
+      "k": 1,
+      "capacity_after_outage_mw": 50,
+      "margin_mw": -10,
+      "passes": false
+     }
+    },
+    "warnings": [
+     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
+     "Forced outage rates: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Two 50 MW units at 50 MW: one unit carries the load, N+1 passes at zero margin",
+   "arguments": {
+    "unit_ratings_mw": [
+     50,
+     50
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_mw": 50,
+    "n_plus_k": 1
+   },
+   "outcome": {
+    "result": {
+     "installed_capacity_mw": 100,
+     "load_mw": 50,
+     "capacity_outage_table": [
+      {
+       "capacity_out_mw": 0,
+       "capacity_available_mw": 100,
+       "probability": 0.9603999999999999,
+       "cumulative_probability": 0.9999999999999999
+      },
+      {
+       "capacity_out_mw": 50,
+       "capacity_available_mw": 50,
+       "probability": 0.0392,
+       "cumulative_probability": 0.039599999999999996
+      },
+      {
+       "capacity_out_mw": 100,
+       "capacity_available_mw": 0,
+       "probability": 0.0004,
+       "cumulative_probability": 0.0004
+      }
+     ],
+     "loss_of_load_probability": 0.0004,
+     "probability_load_served": 0.9996,
+     "loss_of_load_expectation_h_per_yr_constant_load": 3.504,
+     "expected_available_capacity_mw": 98,
+     "expected_capacity_availability": 0.98,
+     "n_plus_k": {
+      "k": 1,
+      "capacity_after_outage_mw": 50,
+      "margin_mw": 0,
+      "passes": true
+     }
+    },
+    "warnings": [
+     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
+     "Forced outage rates: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Unequal units 30 and 20 MW, N+0, four outage states",
+   "arguments": {
+    "unit_ratings_mw": [
+     30,
+     20
+    ],
+    "forced_outage_rates": [
+     0.1,
+     0.05
+    ],
+    "load_mw": 25,
+    "n_plus_k": 0
+   },
+   "outcome": {
+    "result": {
+     "installed_capacity_mw": 50,
+     "load_mw": 25,
+     "capacity_outage_table": [
+      {
+       "capacity_out_mw": 0,
+       "capacity_available_mw": 50,
+       "probability": 0.855,
+       "cumulative_probability": 1
+      },
+      {
+       "capacity_out_mw": 20,
+       "capacity_available_mw": 30,
+       "probability": 0.045000000000000005,
+       "cumulative_probability": 0.14500000000000002
+      },
+      {
+       "capacity_out_mw": 30,
+       "capacity_available_mw": 20,
+       "probability": 0.095,
+       "cumulative_probability": 0.1
+      },
+      {
+       "capacity_out_mw": 50,
+       "capacity_available_mw": 0,
+       "probability": 0.005000000000000001,
+       "cumulative_probability": 0.005000000000000001
+      }
+     ],
+     "loss_of_load_probability": 0.1,
+     "probability_load_served": 0.9,
+     "loss_of_load_expectation_h_per_yr_constant_load": 876,
+     "expected_available_capacity_mw": 46,
+     "expected_capacity_availability": 0.92,
+     "n_plus_k": {
+      "k": 0,
+      "capacity_after_outage_mw": 50,
+      "margin_mw": 25,
+      "passes": true
+     }
+    },
+    "warnings": [
+     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
+     "Forced outage rates: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Six 2.5 MW gensets and two 5 MW turbines, mixed outage rates, 18 MW load, N+2",
+   "arguments": {
+    "unit_ratings_mw": [
+     2.5,
+     2.5,
+     2.5,
+     2.5,
+     2.5,
+     2.5,
+     5,
+     5
+    ],
+    "forced_outage_rates": [
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.05,
+     0.05,
+     0.04,
+     0.04
+    ],
+    "load_mw": 18,
+    "n_plus_k": 2
+   },
+   "outcome": {
+    "result": {
+     "installed_capacity_mw": 25,
+     "load_mw": 18,
+     "capacity_outage_table": [
+      {
+       "capacity_out_mw": 0,
+       "capacity_available_mw": 25,
+       "probability": 0.7363369829606399,
+       "cumulative_probability": 0.9999999999999998
+      },
+      {
+       "capacity_out_mw": 2.5,
+       "capacity_available_mw": 22.5,
+       "probability": 0.16860239110655995,
+       "cumulative_probability": 0.2636630170393599
+      },
+      {
+       "capacity_out_mw": 5,
+       "capacity_available_mw": 20,
+       "probability": 0.07721586628031998,
+       "cumulative_probability": 0.09506062593279999
+      },
+      {
+       "capacity_out_mw": 7.5,
+       "capacity_available_mw": 17.5,
+       "probability": 0.014834508046079997,
+       "cumulative_probability": 0.017844759652479995
+      },
+      {
+       "capacity_out_mw": 10,
+       "capacity_available_mw": 15,
+       "probability": 0.00262111903204,
+       "cumulative_probability": 0.0030102516064
+      },
+      {
+       "capacity_out_mw": 12.5,
+       "capacity_available_mw": 12.5,
+       "probability": 0.00035838383431999996,
+       "cumulative_probability": 0.00038913257436
+      },
+      {
+       "capacity_out_mw": 15,
+       "capacity_available_mw": 10,
+       "probability": 0.00002932295164,
+       "cumulative_probability": 0.00003074874004
+      },
+      {
+       "capacity_out_mw": 17.5,
+       "capacity_available_mw": 7.5,
+       "probability": 0.0000013876708800000001,
+       "cumulative_probability": 0.0000014257884
+      },
+      {
+       "capacity_out_mw": 20,
+       "capacity_available_mw": 5,
+       "probability": 3.757212e-8,
+       "cumulative_probability": 3.811752e-8
+      },
+      {
+       "capacity_out_mw": 22.5,
+       "capacity_available_mw": 2.5,
+       "probability": 5.4216e-10,
+       "cumulative_probability": 5.454e-10
+      },
+      {
+       "capacity_out_mw": 25,
+       "capacity_available_mw": 0,
+       "probability": 3.2400000000000003e-12,
+       "cumulative_probability": 3.2400000000000003e-12
+      }
+     ],
+     "loss_of_load_probability": 0.017844759652479995,
+     "probability_load_served": 0.98215524034752,
+     "loss_of_load_expectation_h_per_yr_constant_load": 156.32009455572475,
+     "expected_available_capacity_mw": 24.05,
+     "expected_capacity_availability": 0.9620000000000001,
+     "n_plus_k": {
+      "k": 2,
+      "capacity_after_outage_mw": 15,
+      "margin_mw": -3,
+      "passes": false
+     }
+    },
+    "warnings": [
+     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
+     "Forced outage rates: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Refused: one forced outage rate for two units",
+   "arguments": {
+    "unit_ratings_mw": [
+     50,
+     50
+    ],
+    "forced_outage_rates": [
+     0.02
+    ],
+    "load_mw": 60
+   },
+   "refused": "Input refused. forced_outage_rates: give one forced outage rate per unit (2)."
+  }
+ ]
+}

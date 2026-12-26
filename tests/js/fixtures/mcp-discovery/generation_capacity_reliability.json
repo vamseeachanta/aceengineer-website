@@ -1,0 +1,12 @@
+{
+  "guidance": ["forced outage","not established","N+k"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["unit_ratings_mw","forced_outage_rates","load_mw"]},
+    "$.unit_ratings_mw": {"type":"array","minItems":1,"maxItems":24,"unit":"MW"},
+    "$.unit_ratings_mw[]": {"type":"number","exclusiveMinimum":0,"maximum":10000},
+    "$.forced_outage_rates": {"type":"array","minItems":1,"maxItems":24,"unit":"-"},
+    "$.forced_outage_rates[]": {"type":"number","minimum":0,"maximum":1},
+    "$.load_mw": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"MW"},
+    "$.n_plus_k": {"type":"integer","minimum":0,"maximum":23,"unit":"-","statedDefault":1}
+  }
+}

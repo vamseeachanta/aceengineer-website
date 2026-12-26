@@ -2230,6 +2230,51 @@
       ]
     },
     {
+      "name": "generation_capacity_reliability",
+      "title": "Generation capacity reliability (capacity outage table, LOLP, N+k)",
+      "domain": "power",
+      "purpose": "Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates (no default rates held: not established without your source).",
+      "inputs": [
+        {
+          "name": "unit_ratings_mw",
+          "type": "array",
+          "unit": "MW",
+          "required": true,
+          "description": "Rating of each generating unit [MW]"
+        },
+        {
+          "name": "forced_outage_rates",
+          "type": "array",
+          "unit": "-",
+          "required": true,
+          "description": "Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]"
+        },
+        {
+          "name": "load_mw",
+          "type": "number",
+          "unit": "MW",
+          "required": true,
+          "description": "Constant load to be served [MW]"
+        },
+        {
+          "name": "n_plus_k",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "Number of the largest units out in the deterministic check, default 1 [-]"
+        }
+      ],
+      "method_references": [
+        "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
+        "Forced outage rates: user supplied (IEEE 493 values not held here: not established)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.generation_screens.generation_capacity_reliability"
+      ]
+    },
+    {
       "name": "hole_stress_concentration",
       "title": "Stress concentration at a circular or elliptical hole",
       "domain": "structural",

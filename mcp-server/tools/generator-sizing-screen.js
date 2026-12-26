@@ -1,0 +1,197 @@
+'use strict';
+
+// Genset sizing screen: site derating, unit count with redundancy and the voltage dip on the largest step.
+// Port of digitalmodel.power.generator_sizing.generator_sizing_screen (part of digitalmodel#8065), with the same
+// order of arithmetic. No ISO 8528 or ISO 3046-1 derating factors are held: the caller gives the manufacturer's rates.
+
+const { EDITION_NOT_ESTABLISHED } = require('./common');
+
+const REFERENCES = [
+  'ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; '
+    + 'site derating from the manufacturer (factors not held here; edition not checked)',
+  'IEEE 3002.7: motor-starting studies, impedance method (edition not checked)',
+];
+
+const REDUNDANCY = { n: n => n, 'n+1': n => n + 1, 'n+2': n => n + 2, '2n': n => 2 * n };
+const MAX_PROFILE = 8784;
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['load_profile_kw', 'step_load_kw', 'motor_starting_kva', 'power_factor', 'altitude_m', 'ambient_temp_c'],
+  properties: {
+    load_profile_kw: {
+      type: 'array', minItems: 1, maxItems: MAX_PROFILE,
+      items: { type: 'number', minimum: 0, maximum: 1e7 },
+      description: 'Site load values; the peak is sized [kW]',
+    },
+    step_load_kw: { type: 'number', minimum: 0, maximum: 1e7, description: 'Largest block load step [kW]' },
+    motor_starting_kva: { type: 'number', minimum: 0, maximum: 1e7, description: 'Motor starting demand in the step [kVA]' },
+    power_factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Load power factor [-]' },
+    altitude_m: { type: 'number', minimum: -500, maximum: 11000, description: 'Site altitude [m]' },
+    ambient_temp_c: { type: 'number', minimum: -60, maximum: 60, description: 'Site ambient temperature [C]' },
+    redundancy: { enum: ['n', 'n+1', 'n+2', '2n'], description: 'Units added to the running count, default n+1' },
+    unit_rating_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Manufacturer unit rating [kW]' },
+    altitude_derate_pct_per_100m: { type: 'number', minimum: 0, maximum: 100, description: 'Manufacturer altitude rate [%/100 m]' },
+    derate_above_altitude_m: { type: 'number', minimum: -500, maximum: 11000, description: 'Altitude above which it applies [m]' },
+    temp_derate_pct_per_c: { type: 'number', minimum: 0, maximum: 100, description: 'Manufacturer temperature rate [%/C]' },
+    derate_above_temp_c: { type: 'number', minimum: -60, maximum: 60, description: 'Temperature above which it applies [C]' },
+    xd_subtransient_pu: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: "Unit Xd'' on its own kVA base [pu]" },
+  },
+};
+
+const PAIRS = [
+  ['altitude', 'altitude_derate_pct_per_100m', 'derate_above_altitude_m', 'altitude_m', 100.0],
+  ['temperature', 'temp_derate_pct_per_c', 'derate_above_temp_c', 'ambient_temp_c', 1.0],
+];
+
+// digitalmodel: f = 1 - r / 100 * max(0, site - above) / per.
+const factorOf = (rate, above, site, per) => 1.0 - rate / 100.0 * Math.max(0.0, site - above) / per;
+
+function crossCheck(a) {
+  if (!(Math.max(...a.load_profile_kw) > 0)) return 'load_profile_kw: must have a positive peak';
+  for (const [key, rateField, aboveField, siteField, per] of PAIRS) {
+    const rate = a[rateField];
+    const above = a[aboveField];
+    if ((rate === undefined) !== (above === undefined)) {
+      return `${rateField}: give both the ${key} derating rate and its threshold (${aboveField})`;
+    }
+    if (rate !== undefined && factorOf(rate, above, a[siteField], per) <= 0) {
+      return `${rateField}: the ${key} derating leaves no capacity at this site`;
+    }
+  }
+  return null;
+}
+
+// digitalmodel _count: units of rating that carry required; a ratio on a whole number counts as on it
+// (math.isclose with rel_tol 1e-9).
+function count(required, rating) {
+  const ratio = required / rating;
+  const nearest = Math.round(ratio);
+  if (Math.abs(ratio - nearest) <= 1e-9 * Math.max(Math.abs(ratio), Math.abs(nearest))) return Math.max(1, nearest);
+  return Math.max(1, Math.ceil(ratio));
+}
+
+function compute(a) {
+  const peak = Math.max(...a.load_profile_kw);
+  const step = a.step_load_kw;
+  const motor = a.motor_starting_kva;
+  const pf = a.power_factor;
+  const scheme = a.redundancy ?? 'n+1';
+  const rating = a.unit_rating_kw ?? null;
+  const xd = a.xd_subtransient_pu ?? null;
+
+  const warnings = [];
+  const factors = { altitude: null, temperature: null };
+  for (const [key, rateField, aboveField, siteField, per] of PAIRS) {
+    if (a[rateField] === undefined) {
+      warnings.push(`${key} derating not established: give the manufacturer's rate and threshold`);
+      continue;
+    }
+    factors[key] = factorOf(a[rateField], a[aboveField], a[siteField], per);
+  }
+  const combined = factors.altitude !== null && factors.temperature !== null ? factors.altitude * factors.temperature : null;
+
+  const ratedKw = combined === null ? null : peak / combined;
+  let running = null;
+  let total = null;
+  if (ratedKw !== null && rating !== null) {
+    running = count(ratedKw, rating);
+    total = REDUNDANCY[scheme](running);
+  } else if (rating === null) {
+    warnings.push('unit count not established: give unit_rating_kw');
+  }
+
+  const stepKva = motor + step / pf;
+  let dip = null;
+  if (xd === null) {
+    warnings.push('voltage dip not established: give xd_subtransient_pu from the unit data');
+  } else if (running !== null && stepKva > 0) {
+    const s = stepKva / (running * rating / pf);
+    dip = 100.0 * xd * s / (1.0 + xd * s);
+  } else if (running !== null) {
+    dip = 0.0;
+  }
+  warnings.push('voltage dip with the N running units and no regulator action; transient '
+    + 'frequency dip of the engine is not checked here');
+
+  return {
+    result: {
+      peak_load_kw: peak,
+      required_site_kw: peak,
+      required_site_kva: peak / pf,
+      derating_factor_altitude: factors.altitude,
+      derating_factor_temperature: factors.temperature,
+      derating_factor_combined: combined,
+      required_rated_kw: ratedKw,
+      required_rated_kva: ratedKw === null ? null : ratedKw / pf,
+      units_running: running,
+      units_total: total,
+      redundancy: scheme,
+      step_kva: stepKva,
+      voltage_dip_pct: dip,
+    },
+    method: 'Site derating: each manufacturer rate gives f = 1 - rate / 100 x max(0, site - threshold) / step (100 m for '
+      + 'altitude, 1 C for temperature), and the combined factor is their product. Required rated kW = peak load / combined '
+      + 'factor; running units N = ceil(required rated kW / unit rating), a ratio on a whole number counting as on it; the '
+      + 'total adds the redundancy (n, n+1, n+2 or 2n). Step kVA = motor starting kVA + step kW / power factor. Voltage dip '
+      + 'by the impedance method on the N running units: S = step kVA / (N x unit kW / power factor), '
+      + "dip = Xd'' S / (1 + Xd'' S).",
+    references: [...REFERENCES],
+    assumptions: [
+      'Site derating is linear in altitude and temperature above the thresholds the manufacturer gives.',
+      'The block load is a constant impedance behind the subtransient reactance of the N running units.',
+    ],
+    validity_range: [
+      'Screening of genset count and step voltage dip; not a manufacturer sizing or a motor-starting study.',
+      'Voltage regulator action, the motor power factor and the engine transient frequency dip are not modelled.',
+      'ISO 8528-1 site derating factors are not held: without the manufacturer rates the rated kW, unit count and dip are not established.',
+    ],
+    warnings,
+  };
+}
+
+// Synthetic site: 1800 kW peak at 0.8 power factor, 1500 m and 40 C, 1000 kW units derated 1 %/100 m above 1000 m and
+// 0.5 %/C above 25 C, Xd'' 0.15 pu, a 400 kW step with 600 kVA of motor starting.
+const EXAMPLE = {
+  load_profile_kw: [900, 1800, 1200],
+  step_load_kw: 400,
+  motor_starting_kva: 600,
+  power_factor: 0.8,
+  altitude_m: 1500,
+  ambient_temp_c: 40,
+  redundancy: 'n+1',
+  unit_rating_kw: 1000,
+  altitude_derate_pct_per_100m: 1,
+  derate_above_altitude_m: 1000,
+  temp_derate_pct_per_c: 0.5,
+  derate_above_temp_c: 25,
+  xd_subtransient_pu: 0.15,
+};
+
+module.exports = {
+  name: 'generator_sizing_screen',
+  title: 'Genset sizing (derating, unit count, step voltage dip)',
+  description: 'Genset count with n+1/n+2/2n redundancy and step voltage dip, from peak load and the maker derating rates.',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: ['digitalmodel.power.generator_sizing.generator_sizing_screen'],
+  source: 'mcp-server/tools/generator-sizing-screen.js',
+  links: {},
+  example: EXAMPLE,
+  // digitalmodel cites ISO 8528-1 and IEEE 3002.7 by title with the edition not checked.
+  editionBasis: EDITION_NOT_ESTABLISHED,
+  catalog: {
+    label: { text: 'genset sizing and step voltage dip', intro: 'size a genset set for a site load' },
+    page: {
+      summary: 'Required genset rating after site derating for altitude and temperature, the number of running and '
+        + 'installed units for n, n+1, n+2 or 2n redundancy, and the voltage dip on the largest block load step by the '
+        + 'impedance method, from the peak load, power factor and the manufacturer data the caller supplies.',
+      basis: 'linear manufacturer derating, unit count with redundancy and the impedance method of motor-starting studies, as ported by digitalmodel',
+      example: 'A site peaks at 1800 kW at 0.8 power factor, 1500 m and 40 C. The 1000 kW units derate 1 % per 100 m above '
+        + '1000 m and 0.5 % per C above 25 C, with Xd\'\' 0.15 pu. How many units are needed for n+1, and what is the voltage '
+        + 'dip on a 400 kW step with 600 kVA of motor starting?',
+    },
+  },
+};

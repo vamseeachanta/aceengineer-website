@@ -1,0 +1,20 @@
+{
+  "guidance": ["redundancy","voltage dip","maker derating"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["load_profile_kw","step_load_kw","motor_starting_kva","power_factor","altitude_m","ambient_temp_c"]},
+    "$.load_profile_kw": {"type":"array","minItems":1,"maxItems":8784,"unit":"kW"},
+    "$.load_profile_kw[]": {"type":"number","minimum":0,"maximum":10000000},
+    "$.step_load_kw": {"type":"number","minimum":0,"maximum":10000000,"unit":"kW"},
+    "$.motor_starting_kva": {"type":"number","minimum":0,"maximum":10000000,"unit":"kVA"},
+    "$.power_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.altitude_m": {"type":"number","minimum":-500,"maximum":11000,"unit":"m"},
+    "$.ambient_temp_c": {"type":"number","minimum":-60,"maximum":60,"unit":"C"},
+    "$.redundancy": {"enum":["n","n+1","n+2","2n"]},
+    "$.unit_rating_kw": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kW"},
+    "$.altitude_derate_pct_per_100m": {"type":"number","minimum":0,"maximum":100,"unit":"%/100 m"},
+    "$.derate_above_altitude_m": {"type":"number","minimum":-500,"maximum":11000,"unit":"m"},
+    "$.temp_derate_pct_per_c": {"type":"number","minimum":0,"maximum":100,"unit":"%/C"},
+    "$.derate_above_temp_c": {"type":"number","minimum":-60,"maximum":60,"unit":"C"},
+    "$.xd_subtransient_pu": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"pu"}
+  }
+}

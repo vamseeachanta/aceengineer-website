@@ -2,10 +2,10 @@
  "tool": "ovality_collapse",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "cb882d8b394d2aad21446148a9f1ff9b221f5002",
+  "commit": "43322f48dc1eef9e043911f5050f77fa26cdad91",
   "commit_is_origin_main": true,
-  "generated": "2026-12-19",
-  "python": "3.12.3"
+  "generated": "2026-12-24",
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure"
@@ -19,7 +19,7 @@
  },
  "cases": [
   {
-   "label": "hand root 28 MPa (digitalmodel test)",
+   "label": "hand root case (digitalmodel test; 28 MPa when f_y was SMYS)",
    "arguments": {
     "outside_diameter_m": 1,
     "wall_thickness_m": 0.05,
@@ -29,11 +29,11 @@
     "ovality_fraction": 0.005
    },
    "expected": {
-    "collapse_pressure_mpa": 28.0
+    "collapse_pressure_mpa": 27.33652558030562
    }
   },
   {
-   "label": "zero ovality, NPS 12, 15.9 mm wall, fy 450 MPa",
+   "label": "zero ovality, NPS 12, 15.9 mm wall, SMYS 450 MPa",
    "arguments": {
     "outside_diameter_m": 0.3239,
     "wall_thickness_m": 0.0159,
@@ -43,11 +43,11 @@
     "ovality_fraction": 0
    },
    "expected": {
-    "collapse_pressure_mpa": 44.180302562519294
+    "collapse_pressure_mpa": 42.41309046001852
    }
   },
   {
-   "label": "NPS 12, 15.9 mm wall, fy 450 MPa, 0.5 % ovality",
+   "label": "NPS 12, 15.9 mm wall, SMYS 450 MPa, 0.5 % ovality",
    "arguments": {
     "outside_diameter_m": 0.3239,
     "wall_thickness_m": 0.0159,
@@ -57,7 +57,7 @@
     "ovality_fraction": 0.005
    },
    "expected": {
-    "collapse_pressure_mpa": 37.41156344582387
+    "collapse_pressure_mpa": 36.29465521344676
    }
   },
   {
@@ -71,7 +71,7 @@
     "ovality_fraction": 0.01
    },
    "expected": {
-    "collapse_pressure_mpa": 20.961842133445977
+    "collapse_pressure_mpa": 20.616440482658128
    }
   },
   {
@@ -85,7 +85,7 @@
     "ovality_fraction": 0.03
    },
    "expected": {
-    "collapse_pressure_mpa": 92.07120412869367
+    "collapse_pressure_mpa": 88.54570564403457
    }
   }
  ],

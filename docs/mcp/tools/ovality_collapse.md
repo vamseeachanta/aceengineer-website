@@ -1,6 +1,6 @@
 # `ovality_collapse`
 
-`ovality_collapse` solves the cubic collapse interaction equation (EPRG 2022 Equation (3)) for the unfactored characteristic collapse pressure in MPa. Supply `outside_diameter_m`, `wall_thickness_m`, `smys_mpa`, `youngs_modulus_mpa`, `poisson_ratio` and the initial `ovality_fraction` f0 = (Dmax - Dmin)/D. No design factors are applied.
+`ovality_collapse` solves the cubic collapse interaction equation (EPRG 2022 Equation (3)) for the unfactored characteristic collapse pressure in MPa. Supply `outside_diameter_m`, `wall_thickness_m`, `smys_mpa`, `youngs_modulus_mpa`, `poisson_ratio` and the initial `ovality_fraction` f0 = (Dmax - Dmin)/D. The plastic term uses f_y = 0.96 SMYS (alpha_U 0.96, DNV-OS-F101 2013 Eq. 5.4, value assumed). No design factors are applied.
 
 Prompt:
 
@@ -23,9 +23,9 @@ Result:
 
 ```json
 {
-  "collapse_pressure_mpa": 28,
+  "collapse_pressure_mpa": 27.33652558030562,
   "elastic_collapse_pressure_mpa": 36.00000000000001,
-  "plastic_collapse_pressure_mpa": 35,
+  "plastic_collapse_pressure_mpa": 33.6,
   "d_over_t": 20
 }
 ```

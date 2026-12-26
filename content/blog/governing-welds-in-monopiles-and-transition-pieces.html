@@ -1,0 +1,254 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare the fatigue damage at a monopile girth weld and a transition piece attachment. Check how fit-up, attachment length and corrosion protection change the result.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Governing welds in monopiles and transition pieces">
+    <meta property="og:description" content="Compare the fatigue damage at a monopile girth weld and a transition piece attachment. Check how fit-up, attachment length and corrosion protection change the result.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/governing-welds-in-monopiles-and-transition-pieces.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Governing welds in monopiles and transition pieces">
+    <meta name="twitter:description" content="Compare the fatigue damage at a monopile girth weld and a transition piece attachment. Check how fit-up, attachment length and corrosion protection change the result.">
+
+    <title>Governing welds in monopiles and transition pieces | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/governing-welds-in-monopiles-and-transition-pieces.html#article",
+    "headline": "Governing welds in monopiles and transition pieces",
+    "description": "Compare the fatigue damage at a monopile girth weld and a transition piece attachment. Check how fit-up, attachment length and corrosion protection change the result.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/governing-welds-in-monopiles-and-transition-pieces.html",
+    "articleSection": "Fatigue series · Governing welds",
+    "isPartOf": {
+        "@id": "https://www.aceengineer.com/series/fatigue.html#series"
+    }
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Governing welds in monopiles and transition pieces",
+            "item": "https://www.aceengineer.com/blog/governing-welds-in-monopiles-and-transition-pieces.html"
+        }
+    ]
+}
+    </script>
+
+    <include src="partials/fatigue-series-style.html"></include>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-fatigue" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Fatigue series · Governing welds · Part 2</p>
+<h1>Governing welds in monopiles and transition pieces</h1>
+<nav class="series" aria-label="Series road map">
+<p><a href="../series/fatigue.html#wind">Fatigue series road map</a> · <a href="../series/fatigue.html#general">General fatigue</a></p>
+<p><a href="fatigue-of-welded-details-in-offshore-wind-foundations.html">Part 1 · Offshore wind overview</a> · <strong aria-current="page">Part 2 · Monopile and transition piece</strong> · <a href="../series/fatigue.html#jacket">Part 3 · Jacket nodes (planned)</a></p>
+</nav>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<p>The pile girth weld governs the first comparison. The transition piece attachment governs the second. The only change is the length of the attachment along the shell.</p>
+<ul>
+<li>At <a href="#comparison">200 mm</a>, the attachment accumulates 0.17634 damage against 0.20366 at the pile weld. At 350 mm the attachment falls into a lower fatigue class and its damage rises to 0.28320.</li>
+<li>With the longer attachment, the pile weld can regain first place if it loses corrosion protection. The <a href="#exposure">exposure calculation</a> shows which records would settle the question.</li>
+</ul>
+<p>Ask for the pile weld elevations, the fabrication detail at the ends of the attachment and evidence of protection at each face. A drawing that shows the foundation outline alone cannot resolve this comparison.</p>
+</section>
+
+<nav aria-label="Contents"><p class="small"><a href="#location">1. Weld locations</a> · <a href="#connection">2. Load transfer</a> · <a href="#comparison">3. Worked comparison</a> · <a href="#exposure">4. Exposure</a> · <a href="#records">5. Records</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="location">
+<h2 id="location">1. Locate the pile seam and the attachment end</h2>
+<p>A monopile consists of rolled steel cylinders called cans. Wind thrust and wave forces bend the pile. The resulting longitudinal stress crosses the circumferential butt weld between cans. Look on both sides of each seam, at the inside and outside surfaces, and repeat around the circumference as the bending direction changes <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>.</p>
+<p>Start near the mudline, where the pile enters the seabed, and continue into the soil. In the example in Figure 5 of Rezaei and colleagues <a href="#ref-3">[3]</a>, the maximum bending moment occurred about 8 m below the mudline. That depth depended on the soil model. Find the actual seams above and below the calculated peak and use the wall section at each. A thinner wall can carry a higher stress at a smaller moment.</p>
+<p>The transition piece carries the tower load to the pile. It also supports secondary steel such as boat landings and cable guides <a href="#ref-4">[4]</a>. At the end of a plate welded along the shell, the local stiffness changes abruptly. Look for a crack starting in the shell at the weld end even when the plate itself transmits little load.</p>
+
+<figure id="figure-1">
+<div class="fig-scroll" role="region" aria-label="Drawing of the two weld locations" tabindex="0">
+<svg class="chart" viewBox="0 0 740 344" role="img" aria-labelledby="drawing-title drawing-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="15" fill="var(--ink)">
+<title id="drawing-title">Pile girth weld and longitudinal plate on the transition piece</title>
+<desc id="drawing-desc">On the left the tower sits on the transition piece above a monopile. A marks a submerged girth weld just above the seabed. B marks a submerged plate on the transition piece. On the right, a view along the shell surface shows the length of the plate parallel to axial stress and both weld ends.</desc>
+<rect width="740" height="344" fill="var(--bg)"/>
+<rect x="0" y="96" width="380" height="170" fill="var(--band)"/>
+<path d="M0 96H380 M0 266H380 M380 0V344" stroke="var(--line)" stroke-width="2"/>
+<g fill="var(--bg)" stroke="var(--navy)" stroke-width="2">
+<path d="M109 8L105 54H175L171 8"/>
+<rect x="88" y="54" width="104" height="119"/>
+<path d="M95 173V332 M185 173V332 M95 209H185 M95 249H185 M95 299H185"/>
+<path d="M80 54H200 M80 173H200" stroke-width="5"/>
+</g>
+<g stroke="var(--teal)" stroke-width="4">
+<path d="M96 249H184 M194 113V151"/>
+</g>
+<g fill="var(--muted)" font-size="14">
+<text x="205" y="32">Tower</text><text x="205" y="77">Transition piece</text>
+<text x="8" y="89">Sea level</text><text x="205" y="204">Monopile</text>
+<text x="8" y="287">Seabed</text><text x="204" y="305">Buried seam</text>
+</g>
+<g fill="var(--teal)" font-weight="bold">
+<text x="207" y="138">B · Plate end</text><text x="205" y="254">A · Girth weld</text>
+<text x="405" y="37">B · View normal to the shell</text>
+</g>
+<rect x="410" y="59" width="302" height="238" fill="var(--band)" stroke="var(--line)"/>
+<g stroke="var(--navy)" stroke-width="2" fill="none">
+<path d="M452 83V212 M445 93L452 83L459 93 M445 202L452 212L459 202"/>
+<path d="M538 99V242H558V99Z M533 99V242 M563 99V242"/>
+<path d="M581 99H613 M581 242H613 M601 99V242 M596 109L601 99L606 109 M596 232L601 242L606 232"/>
+</g>
+<g fill="var(--teal)"><circle cx="533" cy="99" r="5"/><circle cx="533" cy="242" r="5"/></g>
+<g font-size="14"><text x="431" y="235">Axial</text><text x="431" y="252">stress</text><text x="617" y="166">Plate</text><text x="617" y="184">length</text>
+<text x="508" y="83">Upper end</text><text x="508" y="266">Lower end</text><text x="413" y="325">Check both ends on the shell surface.</text></g>
+</svg>
+</div>
+<figcaption><strong>Figure 1. Locations used in the comparison.</strong> Schematic of a flanged transition piece and an isolated longitudinal plate. The highlighted ends show one side of the plate. Check the opposite side too. Geometry follows the connection types in <a href="#ref-1">[1, Tables A-7 and A-9]</a> and <a href="#ref-4">[4]</a>. Dimensions are illustrative.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="connection">
+<h2 id="connection">2. Follow the load through the transition piece</h2>
+<p>Identify how the transition piece joins the pile before choosing a stress from the global model. The shell carries axial force from tower bending, but the connection determines how that force crosses the joint.</p>
+<ul>
+<li><strong>Bolted flange.</strong> Locate the circumferential weld at the flange neck. Trace shell force into the flange and through the bolt circle. Check contact, opening and preload when calculating local bending. The bolt thread and shell weld have separate fatigue checks <a href="#ref-5">[5]</a>.</li>
+<li><strong>Grouted overlap.</strong> Find both ends of the overlap and any welded shear keys. Bending changes where the steel bears against the grout. Check local shell bending near the ends and the welds at the keys using the contact reactions. Assess the grout separately <a href="#ref-6">[6]</a>.</li>
+<li><strong>Secondary steel.</strong> A boat landing or cable support applies a force and a moment to the shell. Check its toe and root under those reactions as well as global bending. The isolated plate below carries no such reaction.</li>
+</ul>
+<p>If the pile connects directly to the tower, follow the load into the pile flange and locate the attachments on the actual supporting shell.</p>
+</section>
+
+<section aria-labelledby="comparison">
+<h2 id="comparison">3. Worked comparison of the girth weld and the plate end</h2>
+<p>Compare A and B in <a href="#figure-1">Figure 1</a> over the same artificial sequence, with equal damage allowances and continuous cathodic protection (CP) on both outer faces. The calculation uses the October 2011 edition of DNV-RP-C203 <a href="#ref-1">[1]</a>. The chosen loads and dimensions define a sensitivity test.</p>
+
+<h3>A. Outer toe of the monopile girth weld</h3>
+<p>Use the <a href="fatigue-of-welded-details-in-offshore-wind-foundations.html#pile">class D example in Part 1</a>. The 50 mm wall has a trial offset of 7.5 mm. After allowing for the 5 mm already in the class, the stress concentration factor (SCF) is 1.15. The corrected ranges are 80 and 40 MPa multiplied by 1.15 × (50 / 25)<sup>0.20</sup>. This gives 105.68 and 52.84 MPa. The damage is 50,000 / 492,061 + 1,000,000 / 9,798,979 ≈ <strong>0.20366</strong>.</p>
+
+<h3>B. End of an unloaded longitudinal attachment</h3>
+<p>Take a flat plate fillet welded lengthwise on a 50 mm transition piece shell. Keep the plate clear of edges, openings, flanges and the overlap region. For this local check assume the shell acts as a plate. Use an edge distance of at least 10 mm as required by Table A-7, detail 1 <a href="#ref-1">[1]</a>.</p>
+<ul>
+<li><strong>Length along the stress.</strong> Choose 200 mm for the first plate and 350 mm for its replacement. A length above 120 mm through 300 mm gives class F1. Above 300 mm the class is F3. The step comes from the classification table. Actual fatigue strength varies with geometry.</li>
+<li><strong>Nominal range.</strong> Set the shell ranges at B to three quarters of those at A to represent a lower bending stress higher up. The ranges are 80 × 0.75 = 60 MPa and 40 × 0.75 = 30 MPa. This ratio is an example input. Obtain it from the loads and sections at the two elevations in an assessment.</li>
+<li><strong>Local stress.</strong> Use an added SCF of 1.0 because the nominal class includes the attachment end and we assume no other discontinuity. For both classes the thickness factor is (50 / 25)<sup>0.25</sup> = 1.18921. The S-N ranges are 71.35 and 35.68 MPa.</li>
+</ul>
+<p>For these CP curves, N = 10<sup>a</sup> / S<sup>m</sup>, where a is the tabulated base-ten log intercept and S is the corrected range in MPa. Table 2-2 gives a = 11.299 for F1 and 11.146 for F3 at m = 3 up to 1,000,000 cycles. Beyond that knee, use 14.832 and 14.576 respectively at m = 5 <a href="#ref-1">[1]</a>.</p>
+<div class="tbl-scroll" role="region" aria-label="Damage by plate length" tabindex="0">
+<table id="table-1">
+<caption>Table 1. Damage at the transition piece attachment end</caption>
+<thead><tr><th scope="col">Length and class</th><th scope="col">Cycles n</th><th scope="col">S (MPa)</th><th scope="col">m</th><th scope="col">Cycles N</th><th scope="col">n/N</th></tr></thead>
+<tbody>
+<tr><th scope="row">200 mm, F1</th><td>50,000</td><td>71.35</td><td>3</td><td>547,991</td><td>0.09124</td></tr>
+<tr><th scope="row">200 mm, F1</th><td>1,000,000</td><td>35.68</td><td>5</td><td>11,751,850</td><td>0.08509</td></tr>
+<tr><th scope="row">350 mm, F3</th><td>50,000</td><td>71.35</td><td>3</td><td>385,278</td><td>0.12978</td></tr>
+<tr><th scope="row">350 mm, F3</th><td>1,000,000</td><td>35.68</td><td>5</td><td>6,517,878</td><td>0.15342</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">For example, the smaller range on the longer plate gives N = 10<sup>14.576</sup> / [30 × (50 / 25)<sup>0.25</sup>]<sup>5</sup>. All sums use unrounded values.</p>
+<p>At 200 mm, adding the two n/N fractions gives <strong>0.17634</strong>, below A at 0.20366. At 350 mm the sum is <strong>0.28320</strong>, above A. The longer plate changes the priority even though the shell stress stays the same. Confirm the finished length and the way the plate ends before using the fabrication drawing to rank these sites.</p>
+
+<h3>What if the pile cans fit more closely?</h3>
+<p>Return to the 200 mm plate. Suppose a survey at A finds 5 mm offset, exactly the amount covered by class D. Then SCF = 1 + 3 × (5 − 5) / 50 = 1. The corrected ranges fall to 80 × (50 / 25)<sup>0.20</sup> = 91.90 MPa and half that value, 45.95 MPa. Using the <a href="fatigue-of-welded-details-in-offshore-wind-foundations.html#basis">class D equations</a> gives 50,000 / 748,363 + 1,000,000 / 19,709,248 = <strong>0.11755</strong>. The shorter plate now governs too. A fit-up survey can change the inspection priority without any change in the loads.</p>
+</section>
+
+<section aria-labelledby="exposure">
+<h2 id="exposure">4. How much loss of protection would reverse the result?</h2>
+<p>Keep the 350 mm plate at B protected. At A, compare continuous protection with free corrosion in seawater. Hold the stresses and wall thickness fixed to isolate the change of curve. Table 2-3 gives class D a single slope of 3 and log intercept of 11.687 for free corrosion <a href="#ref-1">[1]</a>.</p>
+<ul>
+<li>At 105.68 MPa, N = 10<sup>11.687</sup> / S<sup>3</sup> gives about 412,115 cycles. Damage = 50,000 / 412,115 = 0.12133.</li>
+<li>At 52.84 MPa, halving S multiplies N by 2<sup>3</sup> = 8. Damage = 1,000,000 / 3,296,921 = 0.30331.</li>
+<li>Free corrosion throughout gives <strong>0.42464</strong> at A. Continuous CP gives <strong>0.20366</strong>.</li>
+</ul>
+<p>Let f be the fraction of each block spent in free corrosion at A. The damage there is (1 − f) × 0.20366 + f × 0.42464. Set this equal to the longer plate's damage of 0.28320. The crossover is f = (0.28320 − 0.20366) / (0.42464 − 0.20366) ≈ <strong>0.36</strong>.</p>
+<p>That fraction describes the assumed cycles. It gives no allowable outage time. If protection fails during a storm, count the actual cycles in that interval. If both sites lose protection, recalculate both. Wall loss and pitting also require a fresh stress assessment.</p>
+<p>Check the inside independently. Seawater and oxygen can enter a nominally sealed monopile <a href="#ref-7">[7]</a>. Establish the water level, coating condition and protection on that face. The offset can produce different local bending at the opposite toe, so determine its stress before applying the relevant curve.</p>
+</section>
+
+<section aria-labelledby="records">
+<h2 id="records">5. What would settle the ranking?</h2>
+<div class="tbl-scroll" role="region" aria-label="Records for a foundation weld assessment" tabindex="0">
+<table class="details" id="table-2">
+<caption>Table 2. Evidence to take back to the calculation</caption>
+<thead><tr><th scope="col">Record</th><th scope="col">Decision</th></tr></thead>
+<tbody>
+<tr><th scope="row">Weld map, soil profile and scour survey</th><td>Place each seam in the bending model. Check the buried seams and calculate ranges at fixed positions around each can for each load direction.</td></tr>
+<tr><th scope="row">Fit-up survey and weld inspection</th><td>Resolve high and low sides of the offset. Check penetration, profile and access from each side. A weld made from one side needs a separate root classification.</td></tr>
+<tr><th scope="row">Transition piece fabrication drawing and survey</th><td>Measure the plate along the stress direction. Confirm edge distance and whether a bracket carries load. If it does, include its reactions and check the root.</td></tr>
+<tr><th scope="row">Coating surveys, potential measurements and water levels</th><td>Assign the exposure history separately to each face. Rebuild the stress history if corrosion has changed the section.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Only the selected toes have been ranked. Before choosing a repair or an inspection interval, assess the full load history, the applicable fatigue factors, the other failure sites and the ability to detect a crack. Verify the governing standard and its monopile provisions <a href="#ref-2">[2]</a>.</p>
+<p>Return to the <a href="fatigue-of-welded-details-in-offshore-wind-foundations.html#farm">wind farm component table</a> or follow the general fatigue road map for <a href="../series/fatigue.html#class">detail classification</a>, <a href="../series/fatigue.html#environment">exposure</a> and <a href="../series/fatigue.html#inspection">inspection</a>. The <a href="sn-curves-stress-concentration-girth-weld-fatigue.html#known-misalign">girth weld geometry example</a> covers measured misalignment.</p>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1">DNV, <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2011-10/RP-C203.pdf">DNV-RP-C203, Fatigue Design of Offshore Steel Structures</a>, October 2011. Equations 2.2.1, 2.4.3 and 3.1.1, Tables 2-2, 2-3, <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2011-10/RP-C203.pdf#page=82">A-7</a> and <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2011-10/RP-C203.pdf#page=89">A-9</a>.</li>
+<li id="ref-2">A. Mehmanparast and I. Lotsberg, <a href="https://strathprints.strath.ac.uk/92837/1/Mehmanparast-Lotsberg-ES-2025-Advances-in-fatigue-design-of-circumferential-welds-in-offshore-wind.pdf">Advances in fatigue design of circumferential welds in offshore wind turbine monopile support structures</a>, Engineering Structures, 2025. Figure 2, Table 1 and Section 3.1.</li>
+<li id="ref-3">R. Rezaei, P. Fromme and P. Duffour, <a href="https://discovery.ucl.ac.uk/id/eprint/10045262/1/Paper%20RE%202017%20OWT%20Damping%20Fatigue%20Life%20R2%20-%20Deposit.pdf#page=16">Fatigue life sensitivity of monopile-supported offshore wind turbines to damping</a>, Figure 5 and accompanying discussion.</li>
+<li id="ref-4">BVG Associates, <a href="https://bvgassociates.com/wp-content/uploads/2025/02/BVGA-16464-Fixed-Guide-rF.pdf#page=100">Guide to a Fixed Offshore Wind Farm</a>, transition piece and secondary steel.</li>
+<li id="ref-5"><a href="https://doi.org/10.1088/1757-899X/276/1/012034">Analytical and numerical investigation of bolted steel ring flange connection for offshore wind monopile foundations</a>, IOP Conference Series, Materials Science and Engineering.</li>
+<li id="ref-6">T. Chen and colleagues, <a href="https://doi.org/10.1016/j.marstruc.2018.03.005">Fatigue bending test on grouted connections for monopile offshore wind turbines</a>, Marine Structures, 2018.</li>
+<li id="ref-7">C. Canning, <a href="https://era.ed.ac.uk/items/38842388-dca3-4e2e-b03f-4262a52cc841">Corrosion and biofouling of offshore wind monopile foundations</a>, University of Edinburgh, 2020.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

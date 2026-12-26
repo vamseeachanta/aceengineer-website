@@ -1,0 +1,935 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How many days a month a monopile or a turbine can be installed at a US North Atlantic buoy, from ten years of public wave and wind records, and what waiting on weather costs a 50-unit campaign.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Installation weather windows for offshore wind farms: workable days and waiting on weather">
+    <meta property="og:description" content="How many days a month a monopile or a turbine can be installed at a US North Atlantic buoy, from ten years of public wave and wind records, and what waiting on weather costs a 50-unit campaign.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/installation-weather-windows-for-offshore-wind-farms.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Installation weather windows for offshore wind farms: workable days and waiting on weather">
+    <meta name="twitter:description" content="How many days a month a monopile or a turbine can be installed at a US North Atlantic buoy, from ten years of public wave and wind records, and what waiting on weather costs a 50-unit campaign.">
+
+    <title>Installation weather windows for offshore wind farms: workable days and waiting on weather | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/installation-weather-windows-for-offshore-wind-farms.html#article",
+    "headline": "Installation weather windows for offshore wind farms: workable days and waiting on weather",
+    "description": "How many days a month a monopile or a turbine can be installed at a US North Atlantic buoy, from ten years of public wave and wind records, and what waiting on weather costs a 50-unit campaign.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/installation-weather-windows-for-offshore-wind-farms.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "6150"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Installation weather windows for offshore wind farms: workable days and waiting on weather",
+            "item": "https://www.aceengineer.com/blog/installation-weather-windows-for-offshore-wind-farms.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-installation-weather-windows-for-offshore-wind-farms-reset">#ae-installation-weather-windows-for-offshore-wind-farms :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-installation-weather-windows-for-offshore-wind-farms{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-installation-weather-windows-for-offshore-wind-farms:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-installation-weather-windows-for-offshore-wind-farms[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-installation-weather-windows-for-offshore-wind-farms *{box-sizing:border-box}
+#ae-installation-weather-windows-for-offshore-wind-farms{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-installation-weather-windows-for-offshore-wind-farms a{color:var(--link);text-underline-offset:.13em}
+#ae-installation-weather-windows-for-offshore-wind-farms .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-installation-weather-windows-for-offshore-wind-farms .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-installation-weather-windows-for-offshore-wind-farms .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-installation-weather-windows-for-offshore-wind-farms h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-installation-weather-windows-for-offshore-wind-farms h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-installation-weather-windows-for-offshore-wind-farms h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-installation-weather-windows-for-offshore-wind-farms ul,#ae-installation-weather-windows-for-offshore-wind-farms ol{padding-left:1.4em}
+#ae-installation-weather-windows-for-offshore-wind-farms li{margin:.3em 0}
+#ae-installation-weather-windows-for-offshore-wind-farms li ul{margin:.2em 0}
+#ae-installation-weather-windows-for-offshore-wind-farms .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-installation-weather-windows-for-offshore-wind-farms .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-installation-weather-windows-for-offshore-wind-farms .series{border:1px solid var(--line);border-top:4px solid var(--teal);padding:8px 16px;margin:18px 0;font:14px/1.5 system-ui,sans-serif}
+#ae-installation-weather-windows-for-offshore-wind-farms .series p{margin:4px 0}
+#ae-installation-weather-windows-for-offshore-wind-farms .series ul{margin:4px 0}
+#ae-installation-weather-windows-for-offshore-wind-farms figure{margin:22px 0}
+#ae-installation-weather-windows-for-offshore-wind-farms .fig-scroll{overflow-x:auto}
+#ae-installation-weather-windows-for-offshore-wind-farms svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-installation-weather-windows-for-offshore-wind-farms figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-installation-weather-windows-for-offshore-wind-farms .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-installation-weather-windows-for-offshore-wind-farms .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-installation-weather-windows-for-offshore-wind-farms table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-installation-weather-windows-for-offshore-wind-farms caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-installation-weather-windows-for-offshore-wind-farms th,#ae-installation-weather-windows-for-offshore-wind-farms td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-installation-weather-windows-for-offshore-wind-farms th:first-child,#ae-installation-weather-windows-for-offshore-wind-farms td:first-child{text-align:left}
+#ae-installation-weather-windows-for-offshore-wind-farms td.t,#ae-installation-weather-windows-for-offshore-wind-farms th.t{text-align:left}
+#ae-installation-weather-windows-for-offshore-wind-farms thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-installation-weather-windows-for-offshore-wind-farms tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-installation-weather-windows-for-offshore-wind-farms .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-installation-weather-windows-for-offshore-wind-farms .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-installation-weather-windows-for-offshore-wind-farms .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-installation-weather-windows-for-offshore-wind-farms .li-box{border:1px dashed var(--box-line);padding:6px 18px 10px;margin:28px 0;font:15px/1.55 system-ui,sans-serif}
+#ae-installation-weather-windows-for-offshore-wind-farms .li-box h2{border:0;margin-top:8px;padding-top:0}
+#ae-installation-weather-windows-for-offshore-wind-farms .signoff{font:600 14px system-ui,sans-serif;color:var(--ink2);margin-top:22px}
+#ae-installation-weather-windows-for-offshore-wind-farms .follow{margin-top:28px}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-bg{fill:var(--bg)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-band{fill:var(--band)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-ink{fill:var(--ink)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-mut{fill:var(--muted)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .hit{fill:transparent}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .open{fill:var(--bg);stroke-width:2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .m-us.open{stroke:var(--s1)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .m-au.open{stroke:var(--s2)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .m-ot.open{stroke:var(--s3)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .l-us{stroke:var(--s1)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .l-au{stroke:var(--s2)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .l-ot{stroke:var(--s3)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .pt:hover .hit{fill:var(--grid)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .t-lo{fill:var(--s1)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .t-hi{fill:var(--s2)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .pt:hover .t-lo,#ae-installation-weather-windows-for-offshore-wind-farms svg .pt:hover .t-hi{opacity:.85}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .b-track{fill:var(--track)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .b-bar{fill:var(--teal)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .c-arrow{fill:var(--ink2)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .g-tur{fill:var(--s1)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .g-bos{fill:var(--s2)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .g-soft{fill:var(--s3)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .sea{fill:var(--note-bg)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .land{fill:var(--band);stroke:var(--line)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .ev-c{fill:var(--s2)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .ev-p{fill:var(--s1)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .ev-f{fill:var(--s3)}
+#ae-installation-weather-windows-for-offshore-wind-farms pre{overflow-x:auto;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ae-installation-weather-windows-for-offshore-wind-farms code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+#ae-installation-weather-windows-for-offshore-wind-farms{--s4:#7b4fc9}
+@media (prefers-color-scheme: dark){#ae-installation-weather-windows-for-offshore-wind-farms:not([data-theme="light"]){--s4:#a98be6}}
+#ae-installation-weather-windows-for-offshore-wind-farms[data-theme="dark"]{--s4:#a98be6}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .ln.k1{stroke:var(--s1)} #ae-installation-weather-windows-for-offshore-wind-farms svg .ln.k2{stroke:var(--s2)} #ae-installation-weather-windows-for-offshore-wind-farms svg .ln.k3{stroke:var(--s3)} #ae-installation-weather-windows-for-offshore-wind-farms svg .ln.k4{stroke:var(--s4)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .ln.dash{stroke-dasharray:6 4}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .mk.k1{fill:var(--s1)} #ae-installation-weather-windows-for-offshore-wind-farms svg .mk.k2{fill:var(--s2)} #ae-installation-weather-windows-for-offshore-wind-farms svg .mk.k3{fill:var(--s3)} #ae-installation-weather-windows-for-offshore-wind-farms svg .mk.k4{fill:var(--s4)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .mk{stroke:var(--bg);stroke-width:1.5}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .bar.k1{fill:var(--s1)} #ae-installation-weather-windows-for-offshore-wind-farms svg .bar.k2{fill:var(--s2)} #ae-installation-weather-windows-for-offshore-wind-farms svg .bar.k3{fill:var(--s3)} #ae-installation-weather-windows-for-offshore-wind-farms svg .bar.k4{fill:var(--s4)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .wsk{stroke:var(--ink);stroke-width:1.5}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .lim{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .win{fill:var(--s3);opacity:.22}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .hsl{fill:none;stroke:var(--s1);stroke-width:1.6}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .steel{fill:var(--band);stroke:var(--ink);stroke-width:1.5}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .det{fill:var(--s2);stroke:var(--bg);stroke-width:1.5}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .det2{fill:var(--s1);stroke:var(--bg);stroke-width:1.5}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .water{fill:var(--note-bg)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .soil{fill:var(--track)}
+#ae-installation-weather-windows-for-offshore-wind-farms svg .thin{stroke:var(--ink2);stroke-width:1}
+@media print{
+#ae-installation-weather-windows-for-offshore-wind-farms figure,#ae-installation-weather-windows-for-offshore-wind-farms table{break-inside:avoid}
+#ae-installation-weather-windows-for-offshore-wind-farms h2{break-after:avoid}
+}
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-installation-weather-windows-for-offshore-wind-farms" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 6</p>
+<h1>Installation weather windows for offshore wind farms: workable days and waiting on weather</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>At a buoy off Long Island, a monopile can be installed on about 23 days in a winter month and 30 in August; a blade lift on 13.4 to 14.7 days in a winter month.</strong>
+<ul>
+<li>The figures count days inside unbroken weather windows long enough for the job, from ten years of public NOAA buoy records, 2014 to 2023 (<a href="#figure-1">Figure 1</a>) <a href="#ref-1">[1]</a> to <a href="#ref-3">[3]</a>.</li>
+<li>Monopile: Hs within 2.0 m for 12 hours. Blade lift: hub-height wind within 13 m/s, the usual current maximum <a href="#ref-5">[5]</a>, for 5 hours.</li>
+<li>At 10 m/s, the single-blade limit of older practice <a href="#ref-7">[7]</a>, the blade lift has 7.7 to 10.4 workable days a month from November to March.</li>
+</ul></li>
+<li><strong>Wind, not waves, sets the turbine campaign.</strong> A 50-turbine campaign that needs 50 days of work takes a median 61 days from a June start and 114 days from a November start at 13 m/s, and 177 days from an October start at 10 m/s (<a href="#figure-3">Figure 3</a>).</li>
+<li><strong>Waiting on weather costs a turbine campaign USD 3 to 19 million, by start month alone.</strong> At USD 300,000 a day <a href="#ref-9">[9]</a>, the median wait is worth USD 3.2 million from June and USD 19.1 million from November (<a href="#figure-4">Figure 4</a>). The same 50 monopiles at Hs 2.0 m wait under a day from a July start and about 11 days from January.</li>
+<li><strong>The metocean record sets every number, and the choice of record matters more than a quarter metre of limit.</strong> For 50 monopiles from January, moving the Hs limit from 2.0 m to 1.75 m or 2.25 m changes the median campaign from 36.3 days to 43.0 or 33.5. Over the Januaries both records cover, a public model hindcast in place of the buoy cuts it from 38.9 to 30.8 days (<a href="#s6">Section 6</a>).</li>
+<li><strong>The tools give persistence from a record; they do not give the limit.</strong> The operation's Hs or wind limit comes from vessel motions, crane and blade data. The library's vessel envelope needs a vessel's response data, and no public installation vessel data were found (<a href="#s7">Section 7</a>).</li>
+</ul>
+</section>
+
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. What is weather limited</a> · <a href="#s2">2. The record and the call</a> · <a href="#s3">3. Workable days a month</a> · <a href="#s4">4. Calm hours against windows</a> · <a href="#s5">5. Waiting on weather for a campaign</a> · <a href="#s6">6. From metocean data to schedule and cost</a> · <a href="#s7">7. Where the tools stop</a> · <a href="#s8">8. Limits of this article</a> · <a href="#appendix">Appendix: record years used</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. What is weather limited in a wind farm installation</h2>
+<p>Installation is about 15% of a fixed farm's capital cost in NREL's US reference case, USD 830 per kW, more than the foundations it installs <a href="#ref-12">[12]</a>. Each step at sea stops when the sea or the wind passes a limit.</p>
+<ul>
+<li><strong>Foundations.</strong> A floating heavy lift vessel upends, places and drives each monopile; a jack-up can do the same from its legs.
+<ul>
+<li>The step times in the BVG Associates guide add to about 12 hours per monopile from a floating vessel: 2 hours to position, 1 to prepare, 1 to lift and place, 6 to drive and 2 to grout <a href="#ref-4">[4]</a>.</li>
+<li>The guide gives a full cycle of 2 to 3 days per monopile and 3 to 5 days per jacket, including mobilisation, loading and waiting on weather <a href="#ref-4">[4]</a>.</li>
+<li>The guide cites the "lower weather sensitivity" of foundation installation, compared with turbine installation, and the hours a jack-up spends jacking, as reasons to use a floating vessel <a href="#ref-6">[6]</a>. No public Hs limit for monopile installation was found; this article screens 2.0 m and 1.5 m (assumed).</li>
+</ul></li>
+<li><strong>Turbines.</strong> A jack-up turbine installation vessel jacks up beside the foundation and lifts tower, nacelle and blades.
+<ul>
+<li>One turbine takes about 24 hours from positioning to departure, with a cycle of 1.5 to 4 days including waiting on weather <a href="#ref-5">[5]</a>.</li>
+<li>Blade lifts are wind limited. The current maximum is "normally 13 m/s at hub height" <a href="#ref-5">[5]</a>. A 2015 study quotes 8 to 10 m/s for single-blade lifts and as low as 6 m/s for a full rotor <a href="#ref-7">[7]</a>.</li>
+<li>Jacking is wave limited because the legs touch the seabed. No public Hs limit was found; this article uses 1.5 m (assumed).</li>
+</ul></li>
+<li><strong>Cables.</strong> Cable lay and pull-in are also weather limited. They are left out here; their limits depend on the vessel and burial tool.</li>
+</ul>
+
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Operations screened, with limits, durations and their basis</caption>
+<thead><tr><th scope="col" class="t">Operation</th><th scope="col" class="t">Limit</th><th scope="col">Unbroken window</th><th scope="col" class="t">Basis</th></tr></thead>
+<tbody>
+<tr><td class="t">Monopile, floating heavy lift vessel</td><td class="t">Hs 2.0 m, and 1.5 m as a lower case</td><td>12 h</td><td class="t">Duration from step times <a href="#ref-4">[4]</a>; limits assumed</td></tr>
+<tr><td class="t">Jack-up jacking at a turbine</td><td class="t">Hs 1.5 m</td><td>4 h</td><td class="t">Positioning time for jack-ups <a href="#ref-4">[4]</a>; limit assumed</td></tr>
+<tr><td class="t">Tower, nacelle and blade lifts</td><td class="t">Hub wind 13 m/s, and 10 m/s as a lower case</td><td>4 x 5 h</td><td class="t">13 m/s <a href="#ref-5">[5]</a>; 8 to 10 m/s single blade <a href="#ref-7">[7]</a>; 24 h per turbine <a href="#ref-5">[5]</a> split into steps (assumed)</td></tr>
+</tbody>
+</table>
+<p class="tnote">Hub height 150 m, as for the IEA 15 MW reference turbine <a href="#ref-11">[11]</a>. A vessel model library from NREL sets example crane wind limits of 15 m/s and transport wave limits of 2.5 to 3 m <a href="#ref-10">[10]</a>; those are model defaults, not field limits, and are not used.</p>
+</div>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. The record and the call</h2>
+<ul>
+<li><strong>The site.</strong> NOAA NDBC buoy 44025, 30 nautical miles south of Islip, New York, at 40.258 N 73.175 W in 40.2 m of water <a href="#ref-1">[1]</a>. It sits in the New York Bight, near several US lease areas.
+<ul>
+<li>Hs is the mean of the highest third of waves in a 20-minute sample; wind is an 8-minute mean <a href="#ref-2">[2]</a>. The station page gives the anemometer at 4.1 m above the sea for the present buoy <a href="#ref-1">[1]</a>. The height on earlier deployments within the record was not checked here.</li>
+<li>Ten years of standard meteorological files, 2014 to 2023 <a href="#ref-3">[3]</a>. 2024 is left out: eight of its months are less than 90% recorded.</li>
+</ul></li>
+<li><strong>Data handling.</strong> Each hour takes the mean of its wave records and of its wind records. Gaps up to 3 hours are filled linearly; longer gaps count as not workable.</li>
+<li><strong>Year selection.</strong> Coverage is the share of hours in a calendar month with at least one record of the variable, counted before gap filling. The record years used are listed in <a href="#table-8">Table 8</a>.
+<ul>
+<li>Workable days (<a href="#table-2">Table 2</a>): a month-year counts for the monopile and jacking columns when at least 90% of its hours have a wave record, and for the blade lift columns when at least 90% have a wind record. December follows the same rule as the other months. This keeps 8 to 10 years a month for the wave operations and 7 to 9 for the blade lifts.</li>
+<li>Campaigns (<a href="#s5">Section 5</a>): a start year counts when every calendar month from the start to the finish of that year's campaign has at least 90% of hours recorded, for Hs in a monopile campaign and for both Hs and wind in a turbine campaign, and the campaign finishes before the end of 2023. This keeps 6 to 10 start years a month.</li>
+</ul></li>
+<li><strong>Hub wind.</strong> The buoy wind is scaled from 4.1 m to 150 m by a power law with exponent 0.14 (assumed), a factor of 1.66. So 13 m/s at the hub is 7.9 m/s at the buoy, and 10 m/s is 6.0 m/s. Stability, gusts and the change from an 8-minute mean are not modelled.
+<ul>
+<li>If the anemometer stood at 5 m for the whole record, the factor would be 1.61. The blade lift would gain 0.4 to 1.1 workable days a month. The 13 m/s turbine campaign from November would take a median 106 days instead of 114, with a wait cost of USD 16.9 million instead of 19.1; from June, 59 days and USD 2.8 million.</li>
+<li>4.1 m for every year is therefore the conservative case, and the figures below use it.</li>
+</ul></li>
+<li><strong>The tool.</strong> <code>digitalmodel</code> <code>weather_window/workflow.py</code>: <code>assess_weather_window</code> returns workability (<code>workability_pct</code>, the share of hours inside windows long enough for the job), the share of calm hours (<code>calm_hours_pct</code>, every hour within the limit), window statistics and the number of windows long enough for the job; <code>window_lengths_hours</code> returns every window. A run counts while the value is at or below the limit.</li>
+<li><strong>The call,</strong> for January 2022 and a 12-hour monopile installation at Hs 2.0 m:
+<pre><code>from digitalmodel.weather_window.workflow import assess_weather_window, window_lengths_hours
+hs = [...]   # 744 hourly Hs values, NDBC 44025, January 2022 (m)
+r = assess_weather_window(hs, hs_limit=2.0, required_duration_hours=12, time_step_hours=1.0)
+r["calm_hours_pct"], r["workability_pct"], r["longest_window_hours"], r["num_windows"], r["num_viable_windows"]
+# 72.7, 69.6, 119.0, 19, 13
+w = window_lengths_hours(hs, 2.0, 1.0)
+sum(x for x in w if x &gt;= 12), sum(int(x // 12) for x in w)    # 518.0 hours, 36 piles back to back</code></pre></li>
+<li><strong>Two limits at once.</strong> For wind, or for wave and wind together, the call takes a utilisation series, max(Hs / Hs limit, wind / wind limit), with a limit of 1.0. The function counts runs of any series, so the window logic is unchanged.</li>
+<li><strong>Without Python.</strong> The public read-only MCP server has <code>weather_window</code>, which takes up to 300 points: a month of 3-hourly values fits. Its <code>scatter_workability</code> tool works from a wave scatter table instead of a time series (<a href="#s4">Section 4</a>).
+<ul>
+<li><code>weather_window</code> finds the same windows. Its <code>workability_pct</code>, like that of <code>assess_weather_window</code>, counts only the hours inside windows long enough for the job, the measure of <a href="#table-2">Table 2</a>.</li>
+<li>On the hourly January 2022 series both give 69.6% (518 of 744 hours); the share of calm hours, <code>calm_hours_pct</code>, is 72.7% (541 of 744 hours).</li>
+</ul></li>
+</ul>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Workable days a month</h2>
+<p>A day is workable here only when it lies inside a window long enough for the job. <a href="#figure-1">Figure 1</a> and <a href="#table-2">Table 2</a> give the result.</p>
+<ul>
+<li><strong>Monopiles at Hs 2.0 m.</strong> 22 to 25 workable days a month from September to April, rising to 30 in August.
+<ul>
+<li>At 1.5 m, winter falls to 16 to 18 days. Half a metre of limit is worth 6 to 7 days a month in winter and 2 to 3 in summer.</li>
+</ul></li>
+<li><strong>Blade lifts at 13 m/s.</strong> 13.4 to 14.7 days from December to February, 25 to 27 in summer.
+<ul>
+<li>At 10 m/s, 7.7 days in December and 8.5 in January. A 3 m/s gain in the lift limit is worth 4.9 to 5.9 days in every month from November to March.</li>
+</ul></li>
+<li><strong>Jacking at Hs 1.5 m for 4 hours.</strong> 16.7 to 19.9 days a month from September to April (Table 2). Short windows are easy to find; long ones are not.</li>
+<li><strong>The winter turbine month is the binding one.</strong> In January the blade lift at 13 m/s has 13.4 days against 22.9 for the monopile at 2.0 m. The blade lift has fewer workable days than the monopile in every month, and the gap is widest from October to March.</li>
+</ul>
+
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 420" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Workable days a month by operation at NDBC buoy 44025, 2014 to 2023</title>
+<desc id="f1-d">Line chart of the mean number of days a month that lie inside weather windows long enough for each operation, NDBC buoy 44025, 2014 to 2023. Blade lift, hub wind 10 m/s, 5 h: Jan 8.5, Feb 9.5, Mar 10.4, Apr 14.0, May 17.6, Jun 18.5, Jul 20.8, Aug 19.0, Sep 14.1, Oct 10.8, Nov 8.8, Dec 7.7; Blade lift, hub wind 13 m/s, 5 h: Jan 13.4, Feb 14.7, Mar 16.0, Apr 20.0, May 24.7, Jun 25.0, Jul 27.2, Aug 25.9, Sep 20.8, Oct 17.0, Nov 14.3, Dec 13.6; Monopile, Hs 1.5 m, 12 h: Jan 16.1, Feb 16.0, Mar 17.4, Apr 19.1, May 24.6, Jun 26.4, Jul 27.7, Aug 27.7, Sep 19.1, Oct 18.7, Nov 18.5, Dec 17.8; Monopile, Hs 2.0 m, 12 h: Jan 22.9, Feb 22.2, Mar 23.7, Apr 24.4, May 27.7, Jun 28.8, Jul 29.8, Aug 30.3, Sep 24.7, Oct 24.7, Nov 24.1, Dec 23.7.</desc>
+<rect class="c-bg" width="760" height="420"/>
+<line class="ln k4 dash" x1="20" x2="44" y1="16" y2="16"/><circle class="mk k4" cx="32" cy="16" r="4"/><text class="c-ink" x="50" y="20">Blade lift, hub wind 10 m/s, 5 h</text>
+<line class="ln k2" x1="320" x2="344" y1="16" y2="16"/><circle class="mk k2" cx="332" cy="16" r="4"/><text class="c-ink" x="350" y="20">Blade lift, hub wind 13 m/s, 5 h</text>
+<line class="ln k3 dash" x1="20" x2="44" y1="38" y2="38"/><circle class="mk k3" cx="32" cy="38" r="4"/><text class="c-ink" x="50" y="42">Monopile, Hs 1.5 m, 12 h</text>
+<line class="ln k1" x1="320" x2="344" y1="38" y2="38"/><circle class="mk k1" cx="332" cy="38" r="4"/><text class="c-ink" x="350" y="42">Monopile, Hs 2.0 m, 12 h</text>
+<line class="c-grid" x1="80" x2="730" y1="360.0" y2="360.0"/><text class="c-mut" x="72" y="364.0" text-anchor="end">0</text>
+<line class="c-grid" x1="80" x2="730" y1="311.6" y2="311.6"/><text class="c-mut" x="72" y="315.6" text-anchor="end">5</text>
+<line class="c-grid" x1="80" x2="730" y1="263.2" y2="263.2"/><text class="c-mut" x="72" y="267.2" text-anchor="end">10</text>
+<line class="c-grid" x1="80" x2="730" y1="214.8" y2="214.8"/><text class="c-mut" x="72" y="218.8" text-anchor="end">15</text>
+<line class="c-grid" x1="80" x2="730" y1="166.5" y2="166.5"/><text class="c-mut" x="72" y="170.5" text-anchor="end">20</text>
+<line class="c-grid" x1="80" x2="730" y1="118.1" y2="118.1"/><text class="c-mut" x="72" y="122.1" text-anchor="end">25</text>
+<line class="c-grid" x1="80" x2="730" y1="69.7" y2="69.7"/><text class="c-mut" x="72" y="73.7" text-anchor="end">30</text>
+<line class="c-base" x1="80" x2="730" y1="360" y2="360"/>
+<text class="c-ink" transform="translate(32,210) rotate(-90)" text-anchor="middle">Days a month inside long enough windows</text>
+<text class="c-ink" x="405" y="400" text-anchor="middle">Month</text>
+<text class="c-mut" x="100.0" y="378" text-anchor="middle">Jan</text>
+<text class="c-mut" x="155.5" y="378" text-anchor="middle">Feb</text>
+<text class="c-mut" x="210.9" y="378" text-anchor="middle">Mar</text>
+<text class="c-mut" x="266.4" y="378" text-anchor="middle">Apr</text>
+<text class="c-mut" x="321.8" y="378" text-anchor="middle">May</text>
+<text class="c-mut" x="377.3" y="378" text-anchor="middle">Jun</text>
+<text class="c-mut" x="432.7" y="378" text-anchor="middle">Jul</text>
+<text class="c-mut" x="488.2" y="378" text-anchor="middle">Aug</text>
+<text class="c-mut" x="543.6" y="378" text-anchor="middle">Sep</text>
+<text class="c-mut" x="599.1" y="378" text-anchor="middle">Oct</text>
+<text class="c-mut" x="654.5" y="378" text-anchor="middle">Nov</text>
+<text class="c-mut" x="710.0" y="378" text-anchor="middle">Dec</text>
+<polyline class="ln k4 dash" points="100.0,277.3 155.5,267.7 210.9,258.9 266.4,224.4 321.8,189.4 377.3,181.1 432.7,158.4 488.2,176.5 543.6,223.8 599.1,255.6 654.5,274.9 710.0,285.7"/>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jan: 8.5 days</title><circle class="mk k4" cx="100.0" cy="277.3" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Feb: 9.5 days</title><circle class="mk k4" cx="155.5" cy="267.7" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Mar: 10.4 days</title><circle class="mk k4" cx="210.9" cy="258.9" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Apr: 14.0 days</title><circle class="mk k4" cx="266.4" cy="224.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, May: 17.6 days</title><circle class="mk k4" cx="321.8" cy="189.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jun: 18.5 days</title><circle class="mk k4" cx="377.3" cy="181.1" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Jul: 20.8 days</title><circle class="mk k4" cx="432.7" cy="158.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Aug: 19.0 days</title><circle class="mk k4" cx="488.2" cy="176.5" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Sep: 14.1 days</title><circle class="mk k4" cx="543.6" cy="223.8" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Oct: 10.8 days</title><circle class="mk k4" cx="599.1" cy="255.6" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Nov: 8.8 days</title><circle class="mk k4" cx="654.5" cy="274.9" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 10 m/s, 5 h, Dec: 7.7 days</title><circle class="mk k4" cx="710.0" cy="285.7" r="4.5"/></g>
+<polyline class="ln k2" points="100.0,229.9 155.5,217.4 210.9,204.7 266.4,166.3 321.8,120.6 377.3,118.3 432.7,97.0 488.2,109.0 543.6,158.4 599.1,195.6 654.5,221.8 710.0,228.7"/>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jan: 13.4 days</title><circle class="mk k2" cx="100.0" cy="229.9" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Feb: 14.7 days</title><circle class="mk k2" cx="155.5" cy="217.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Mar: 16.0 days</title><circle class="mk k2" cx="210.9" cy="204.7" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Apr: 20.0 days</title><circle class="mk k2" cx="266.4" cy="166.3" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, May: 24.7 days</title><circle class="mk k2" cx="321.8" cy="120.6" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jun: 25.0 days</title><circle class="mk k2" cx="377.3" cy="118.3" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Jul: 27.2 days</title><circle class="mk k2" cx="432.7" cy="97.0" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Aug: 25.9 days</title><circle class="mk k2" cx="488.2" cy="109.0" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Sep: 20.8 days</title><circle class="mk k2" cx="543.6" cy="158.4" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Oct: 17.0 days</title><circle class="mk k2" cx="599.1" cy="195.6" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Nov: 14.3 days</title><circle class="mk k2" cx="654.5" cy="221.8" r="4.5"/></g>
+<g class="pt"><title>Blade lift, hub wind 13 m/s, 5 h, Dec: 13.6 days</title><circle class="mk k2" cx="710.0" cy="228.7" r="4.5"/></g>
+<polyline class="ln k3 dash" points="100.0,204.6 155.5,205.5 210.9,191.6 266.4,175.5 321.8,122.0 377.3,104.7 432.7,92.0 488.2,91.5 543.6,175.5 599.1,178.8 654.5,181.3 710.0,187.6"/>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Jan: 16.1 days</title><circle class="mk k3" cx="100.0" cy="204.6" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Feb: 16.0 days</title><circle class="mk k3" cx="155.5" cy="205.5" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Mar: 17.4 days</title><circle class="mk k3" cx="210.9" cy="191.6" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Apr: 19.1 days</title><circle class="mk k3" cx="266.4" cy="175.5" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, May: 24.6 days</title><circle class="mk k3" cx="321.8" cy="122.0" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Jun: 26.4 days</title><circle class="mk k3" cx="377.3" cy="104.7" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Jul: 27.7 days</title><circle class="mk k3" cx="432.7" cy="92.0" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Aug: 27.7 days</title><circle class="mk k3" cx="488.2" cy="91.5" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Sep: 19.1 days</title><circle class="mk k3" cx="543.6" cy="175.5" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Oct: 18.7 days</title><circle class="mk k3" cx="599.1" cy="178.8" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Nov: 18.5 days</title><circle class="mk k3" cx="654.5" cy="181.3" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 1.5 m, 12 h, Dec: 17.8 days</title><circle class="mk k3" cx="710.0" cy="187.6" r="4.5"/></g>
+<polyline class="ln k1" points="100.0,138.4 155.5,145.3 210.9,130.3 266.4,124.3 321.8,91.5 377.3,80.9 432.7,71.6 488.2,66.8 543.6,120.7 599.1,120.9 654.5,127.0 710.0,130.8"/>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Jan: 22.9 days</title><circle class="mk k1" cx="100.0" cy="138.4" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Feb: 22.2 days</title><circle class="mk k1" cx="155.5" cy="145.3" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Mar: 23.7 days</title><circle class="mk k1" cx="210.9" cy="130.3" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Apr: 24.4 days</title><circle class="mk k1" cx="266.4" cy="124.3" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, May: 27.7 days</title><circle class="mk k1" cx="321.8" cy="91.5" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Jun: 28.8 days</title><circle class="mk k1" cx="377.3" cy="80.9" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Jul: 29.8 days</title><circle class="mk k1" cx="432.7" cy="71.6" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Aug: 30.3 days</title><circle class="mk k1" cx="488.2" cy="66.8" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Sep: 24.7 days</title><circle class="mk k1" cx="543.6" cy="120.7" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Oct: 24.7 days</title><circle class="mk k1" cx="599.1" cy="120.9" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Nov: 24.1 days</title><circle class="mk k1" cx="654.5" cy="127.0" r="4.5"/></g>
+<g class="pt"><title>Monopile, Hs 2.0 m, 12 h, Dec: 23.7 days</title><circle class="mk k1" cx="710.0" cy="130.8" r="4.5"/></g>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Workable days a month by operation at NDBC buoy 44025, 2014 to 2023</p>
+Mean over the month-years with at least 90% of hours recorded, for Hs in the wave operations and for wind in the blade lifts (7 to 10 years a month, listed in <a href="#table-8">Table 8</a>). A day counts when it lies inside an unbroken run of hours within the limit that is at least as long as the operation. Hub wind is the buoy wind at 4.1 m scaled to 150 m by a power law with exponent 0.14 (assumed). Limits and durations as in <a href="#table-1">Table 1</a>. Data <a href="#ref-1">[1]</a> to <a href="#ref-3">[3]</a>; calculation with <code>assess_weather_window</code> and <code>window_lengths_hours</code>.</figcaption>
+</figure>
+
+
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Workable days a month, mean of the record years, NDBC buoy 44025, 2014 to 2023</caption>
+<thead><tr><th scope="col">Month</th><th scope="col">Monopile, Hs 2.0 m, 12 h</th><th scope="col">Monopile, Hs 1.5 m, 12 h</th><th scope="col">Jacking, Hs 1.5 m, 4 h</th><th scope="col">Blades, 13 m/s, 5 h</th><th scope="col">Blades, 10 m/s, 5 h</th></tr></thead>
+<tbody>
+<tr><td>Jan</td><td>22.9</td><td>16.1</td><td>17.2</td><td>13.4</td><td>8.5</td></tr>
+<tr><td>Feb</td><td>22.2</td><td>16.0</td><td>16.7</td><td>14.7</td><td>9.5</td></tr>
+<tr><td>Mar</td><td>23.7</td><td>17.4</td><td>18.2</td><td>16.0</td><td>10.4</td></tr>
+<tr><td>Apr</td><td>24.4</td><td>19.1</td><td>19.9</td><td>20.0</td><td>14.0</td></tr>
+<tr><td>May</td><td>27.7</td><td>24.6</td><td>25.1</td><td>24.7</td><td>17.6</td></tr>
+<tr><td>Jun</td><td>28.8</td><td>26.4</td><td>26.6</td><td>25.0</td><td>18.5</td></tr>
+<tr><td>Jul</td><td>29.8</td><td>27.7</td><td>27.9</td><td>27.2</td><td>20.8</td></tr>
+<tr><td>Aug</td><td>30.3</td><td>27.7</td><td>28.0</td><td>25.9</td><td>19.0</td></tr>
+<tr><td>Sep</td><td>24.7</td><td>19.1</td><td>19.6</td><td>20.8</td><td>14.1</td></tr>
+<tr><td>Oct</td><td>24.7</td><td>18.7</td><td>19.5</td><td>17.0</td><td>10.8</td></tr>
+<tr><td>Nov</td><td>24.1</td><td>18.5</td><td>19.2</td><td>14.3</td><td>8.8</td></tr>
+<tr><td>Dec</td><td>23.7</td><td>17.8</td><td>18.6</td><td>13.6</td><td>7.7</td></tr>
+<tr><th scope="row">Share of the year in long enough windows</th><th>83.8%</th><th>67.8%</th><th>69.9%</th><th>63.8%</th><th>43.8%</th></tr>
+</tbody>
+</table>
+<p class="tnote">From <code>window_lengths_hours</code> per month-year; a window that crosses a month boundary is split, which slightly understates long windows. Years per month: 7 to 10.</p>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Calm hours against windows</h2>
+<p>A wave scatter table gives the share of hours below the limit. An operation needs those hours in one unbroken run. The earlier article <a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows</a> sets out the difference for a subsea lift. For a wind farm it looks like this.</p>
+<ul>
+<li><strong>January 2022, monopile at Hs 2.0 m</strong> (<a href="#figure-2">Figure 2</a>). 72.7% of hours are below 2.0 m. Of 19 calm runs, 13 last 12 hours or more, and they hold 518 hours, 21.6 days. A vessel working back to back inside them could place 36 piles.</li>
+<li><strong>Over the year, the gap is small for short jobs.</strong> The share of hours below the limit against the share inside long enough windows:
+<ul>
+<li>monopile at 2.0 m, 12 h: 85.6% against 83.8%;</li>
+<li>blade lift at 13 m/s, 5 h: 66.4% against 63.8%;</li>
+<li>blade lift at 10 m/s, 5 h: 47.8% against 43.8%.</li>
+</ul></li>
+<li><strong>The gap grows with the length of the job and the season.</strong> For a 24-hour job at Hs 2.0 m in January the share falls from 76.4% of hours to 70.0% in long enough windows, as means over the Januaries of 2015 to 2023 (same call, <code>required_duration_hours=24</code>). January 2022 alone gives 72.7% and 55.4%. The mudmat article shows the same effect on standby time.</li>
+<li><strong>Waiting is set by the order of the hours, not their share.</strong> A vessel ready at a bad moment waits for the next window. <a href="#s5">Section 5</a> replays the record in time order for that reason.</li>
+</ul>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 380" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Hourly Hs at NDBC buoy 44025 in January 2022, with the windows long enough for a 12-hour monopile installation</title>
+<desc id="f2-d">Line chart of hourly significant wave height for the 744 hours of January 2022, between 0.42 m and 5.72 m. A dashed line marks the 2.0 m limit. Shaded bands mark the 13 unbroken runs at or below 2.0 m that last at least 12 hours. 72.7% of hours are calm; 518 hours (69.6% workability), about 21.6 days, lie inside windows of 12 hours or more; the longest window is 119 hours.</desc>
+<rect class="c-bg" width="760" height="380"/>
+<g class="pt"><title>Window from hour 0 for 41 h</title><rect class="win" x="70.0" y="50" width="36.9" height="270"/></g>
+<g class="pt"><title>Window from hour 47 for 21 h</title><rect class="win" x="112.3" y="50" width="18.9" height="270"/></g>
+<g class="pt"><title>Window from hour 83 for 24 h</title><rect class="win" x="144.7" y="50" width="21.6" height="270"/></g>
+<g class="pt"><title>Window from hour 137 for 23 h</title><rect class="win" x="193.4" y="50" width="20.7" height="270"/></g>
+<g class="pt"><title>Window from hour 177 for 29 h</title><rect class="win" x="229.4" y="50" width="26.1" height="270"/></g>
+<g class="pt"><title>Window from hour 225 for 20 h</title><rect class="win" x="272.6" y="50" width="18.0" height="270"/></g>
+<g class="pt"><title>Window from hour 249 for 29 h</title><rect class="win" x="294.2" y="50" width="26.1" height="270"/></g>
+<g class="pt"><title>Window from hour 288 for 41 h</title><rect class="win" x="329.4" y="50" width="36.9" height="270"/></g>
+<g class="pt"><title>Window from hour 360 for 23 h</title><rect class="win" x="394.2" y="50" width="20.7" height="270"/></g>
+<g class="pt"><title>Window from hour 428 for 19 h</title><rect class="win" x="455.4" y="50" width="17.1" height="270"/></g>
+<g class="pt"><title>Window from hour 466 for 119 h</title><rect class="win" x="489.7" y="50" width="107.2" height="270"/></g>
+<g class="pt"><title>Window from hour 586 for 93 h</title><rect class="win" x="597.7" y="50" width="83.8" height="270"/></g>
+<g class="pt"><title>Window from hour 708 for 36 h</title><rect class="win" x="707.6" y="50" width="32.4" height="270"/></g>
+<line class="c-grid" x1="70" x2="740" y1="320.0" y2="320.0"/><text class="c-mut" x="62" y="324.0" text-anchor="end">0</text>
+<line class="c-grid" x1="70" x2="740" y1="275.0" y2="275.0"/><text class="c-mut" x="62" y="279.0" text-anchor="end">1</text>
+<line class="c-grid" x1="70" x2="740" y1="230.0" y2="230.0"/><text class="c-mut" x="62" y="234.0" text-anchor="end">2</text>
+<line class="c-grid" x1="70" x2="740" y1="185.0" y2="185.0"/><text class="c-mut" x="62" y="189.0" text-anchor="end">3</text>
+<line class="c-grid" x1="70" x2="740" y1="140.0" y2="140.0"/><text class="c-mut" x="62" y="144.0" text-anchor="end">4</text>
+<line class="c-grid" x1="70" x2="740" y1="95.0" y2="95.0"/><text class="c-mut" x="62" y="99.0" text-anchor="end">5</text>
+<line class="c-grid" x1="70" x2="740" y1="50.0" y2="50.0"/><text class="c-mut" x="62" y="54.0" text-anchor="end">6</text>
+<line class="c-base" x1="70" x2="740" y1="320" y2="320"/>
+<text class="c-ink" transform="translate(22,185) rotate(-90)" text-anchor="middle">Hs (m)</text>
+<text class="c-ink" x="405" y="360" text-anchor="middle">Day of January 2022 (UTC)</text>
+<text class="c-mut" x="70.0" y="338" text-anchor="middle">1</text>
+<text class="c-mut" x="178.1" y="338" text-anchor="middle">6</text>
+<text class="c-mut" x="286.1" y="338" text-anchor="middle">11</text>
+<text class="c-mut" x="394.2" y="338" text-anchor="middle">16</text>
+<text class="c-mut" x="502.3" y="338" text-anchor="middle">21</text>
+<text class="c-mut" x="610.3" y="338" text-anchor="middle">26</text>
+<text class="c-mut" x="718.4" y="338" text-anchor="middle">31</text>
+<polyline class="hsl" points="70.5,284.9 71.4,284.4 72.3,287.1 73.2,286.2 74.1,286.7 75.0,287.1 75.9,284.4 76.8,281.3 77.7,282.2 78.6,284.0 79.5,282.6 80.4,284.0 81.3,284.4 82.2,286.7 83.1,288.1 84.0,287.1 84.9,285.4 85.8,284.0 86.7,281.8 87.6,284.0 88.5,283.6 89.4,282.6 90.3,283.6 91.2,282.2 92.1,284.4 93.0,284.0 93.9,286.7 94.8,282.2 95.7,281.3 96.6,280.9 97.5,276.4 98.4,278.1 99.3,276.4 100.2,272.8 101.1,267.4 102.0,264.6 102.9,261.5 103.8,261.9 104.7,238.1 105.6,242.6 106.5,238.1 107.4,223.2 108.3,225.1 109.2,217.4 110.1,225.1 111.0,237.2 111.9,227.3 112.8,232.7 113.7,230.9 114.6,237.2 115.5,235.4 116.4,242.2 117.3,241.7 118.2,241.2 119.1,245.3 120.0,260.1 120.9,256.6 121.8,258.8 122.7,256.1 123.6,248.4 124.5,242.6 125.4,244.9 126.3,239.9 127.2,244.4 128.1,241.7 129.0,243.1 129.9,237.7 130.8,235.4 131.7,224.2 132.6,211.6 133.5,202.6 134.4,203.9 135.3,189.0 136.2,182.8 137.1,186.8 138.0,182.3 138.9,189.0 139.8,194.9 140.7,198.9 141.6,203.9 142.5,206.2 143.4,219.2 144.3,228.7 145.2,232.7 146.1,237.7 147.0,244.4 147.9,250.2 148.8,256.6 149.7,258.8 150.6,265.6 151.5,270.9 152.4,270.1 153.3,269.1 154.2,270.5 155.1,270.9 156.0,268.7 156.9,268.2 157.8,263.3 158.7,258.8 159.6,256.6 160.5,258.4 161.4,254.3 162.3,251.6 163.2,248.4 164.1,247.6 165.0,245.3 165.9,233.6 166.8,224.6 167.7,222.4 168.6,219.2 169.5,225.9 170.4,231.4 171.3,227.3 172.2,240.8 173.1,236.8 174.0,241.2 174.9,239.4 175.8,232.7 176.7,227.3 177.6,224.2 178.5,227.8 179.4,223.2 180.3,224.6 181.2,230.0 182.1,229.1 183.0,231.4 183.9,240.8 184.8,248.0 185.7,240.4 186.6,235.4 187.5,240.4 188.4,239.4 189.3,234.9 190.2,225.5 191.1,216.5 192.0,221.9 192.9,228.7 193.8,232.7 194.7,238.6 195.6,244.4 196.5,243.1 197.4,253.4 198.3,260.6 199.2,267.4 200.1,266.0 201.0,269.6 201.9,273.6 202.8,278.6 203.7,279.1 204.6,277.2 205.5,274.6 206.4,260.6 207.3,250.2 208.2,242.6 209.1,235.4 210.0,233.2 210.9,237.7 211.8,233.2 212.7,230.0 213.6,230.4 214.5,229.6 215.4,228.2 216.3,229.6 217.2,229.6 218.1,227.8 219.0,225.5 219.9,220.1 220.8,212.0 221.7,210.6 222.6,218.3 223.5,214.2 224.4,210.2 225.3,221.0 226.2,225.1 227.1,226.9 228.0,226.4 228.9,228.2 229.8,234.1 230.7,234.1 231.6,246.7 232.5,243.5 233.4,247.6 234.3,259.2 235.2,262.9 236.1,268.2 237.0,271.9 238.0,276.8 238.9,284.0 239.8,288.5 240.7,292.1 241.6,294.4 242.5,297.5 243.4,298.9 244.3,301.1 245.2,299.3 246.1,294.8 247.0,291.6 247.9,284.4 248.8,276.4 249.7,262.4 250.6,261.1 251.5,257.0 252.4,266.0 253.3,256.6 254.2,253.4 255.1,240.4 256.0,220.6 256.9,219.7 257.8,215.6 258.7,202.6 259.6,198.5 260.5,198.9 261.4,205.2 262.3,196.7 263.2,210.6 264.1,212.4 265.0,210.6 265.9,210.6 266.8,212.0 267.7,220.1 268.6,225.5 269.5,227.3 270.4,217.4 271.3,216.9 272.2,228.7 273.1,230.0 274.0,239.0 274.9,233.2 275.8,231.4 276.7,233.6 277.6,242.2 278.5,257.0 279.4,258.8 280.3,261.1 281.2,269.1 282.1,263.8 283.0,266.9 283.9,266.0 284.8,263.8 285.7,260.1 286.6,254.3 287.5,255.2 288.4,246.2 289.3,248.0 290.2,233.6 291.1,224.6 292.0,216.1 292.9,227.8 293.8,225.1 294.7,241.2 295.6,242.2 296.5,248.0 297.4,248.4 298.3,247.6 299.2,251.2 300.1,248.4 301.0,255.2 301.9,264.6 302.8,270.1 303.7,275.0 304.6,277.7 305.5,282.6 306.4,286.2 307.3,288.9 308.2,292.6 309.1,295.7 310.0,297.5 310.9,298.4 311.8,299.8 312.7,300.2 313.6,297.9 314.5,292.6 315.4,285.4 316.3,275.9 317.2,267.8 318.1,257.0 319.0,248.9 319.9,238.6 320.8,226.4 321.7,216.1 322.6,201.7 323.5,186.3 324.4,177.8 325.3,171.5 326.2,189.5 327.1,208.8 328.0,219.7 328.9,211.1 329.8,230.0 330.7,238.1 331.6,233.6 332.5,241.2 333.4,248.0 334.3,251.6 335.2,258.4 336.1,256.6 337.0,261.1 337.9,268.2 338.8,272.8 339.7,273.2 340.6,273.2 341.5,275.9 342.4,279.5 343.3,276.8 344.2,277.2 345.1,280.9 346.0,279.5 346.9,281.3 347.8,280.4 348.7,281.3 349.6,281.3 350.5,283.6 351.4,284.9 352.3,289.4 353.2,290.8 354.1,288.9 355.0,287.6 355.9,287.6 356.8,285.4 357.7,284.4 358.6,279.9 359.5,274.1 360.4,264.2 361.3,259.7 362.2,253.8 363.1,244.4 364.0,242.6 364.9,241.7 365.8,230.4 366.7,221.4 367.6,225.5 368.5,215.6 369.4,207.9 370.3,208.8 371.2,204.4 372.1,190.4 373.0,194.0 373.9,192.6 374.8,201.2 375.7,203.4 376.6,207.5 377.5,185.0 378.4,198.5 379.3,202.1 380.2,198.9 381.1,205.2 382.0,204.4 382.9,212.4 383.8,212.0 384.7,223.2 385.6,228.7 386.5,225.1 387.4,231.8 388.3,234.5 389.2,234.1 390.1,238.1 391.0,236.3 391.9,232.7 392.8,234.5 393.7,226.9 394.6,235.4 395.5,234.9 396.4,234.1 397.3,238.1 398.2,242.6 399.1,244.9 400.0,246.7 400.9,257.0 401.8,257.9 402.7,259.2 403.6,266.4 404.5,267.4 405.5,270.5 406.4,271.9 407.3,273.2 408.2,273.6 409.1,275.0 410.0,273.2 410.9,268.2 411.8,267.8 412.7,262.4 413.6,252.9 414.5,239.0 415.4,227.8 416.3,203.4 417.2,191.8 418.1,163.8 419.0,147.2 419.9,135.0 420.8,115.2 421.7,109.4 422.6,94.1 423.5,101.8 424.4,113.4 425.3,128.8 426.2,112.5 427.1,104.9 428.0,95.4 428.9,72.9 429.8,87.3 430.7,68.0 431.6,62.6 432.5,88.2 433.4,92.3 434.3,101.3 435.2,112.5 436.1,125.2 437.0,123.8 437.9,111.2 438.8,129.6 439.7,131.4 440.6,136.4 441.5,132.8 442.4,145.8 443.3,148.1 444.2,155.8 445.1,157.5 446.0,160.7 446.9,173.8 447.8,180.5 448.7,191.3 449.6,202.6 450.5,220.6 451.4,213.3 452.3,226.9 453.2,227.3 454.1,223.7 455.0,223.2 455.9,231.4 456.8,235.8 457.7,237.2 458.6,240.4 459.5,241.7 460.4,257.4 461.3,265.6 462.2,270.5 463.1,275.4 464.0,278.6 464.9,283.1 465.8,283.1 466.7,283.6 467.6,279.9 468.5,279.5 469.4,274.1 470.3,265.6 471.2,249.8 472.1,240.4 473.0,220.1 473.9,213.8 474.8,206.2 475.7,184.1 476.6,185.9 477.5,184.1 478.4,186.8 479.3,196.7 480.2,196.2 481.1,207.5 482.0,205.7 482.9,213.3 483.8,211.1 484.7,220.1 485.6,214.2 486.5,224.2 487.4,221.0 488.3,227.8 489.2,226.9 490.1,231.4 491.0,240.4 491.9,239.9 492.8,247.6 493.7,251.2 494.6,256.6 495.5,257.0 496.4,256.6 497.3,263.8 498.2,265.6 499.1,264.2 500.0,265.1 500.9,264.6 501.8,266.0 502.7,261.9 503.6,252.5 504.5,249.8 505.4,244.4 506.3,250.2 507.2,242.2 508.1,239.4 509.0,241.7 509.9,238.6 510.8,241.7 511.7,242.2 512.6,240.8 513.5,248.4 514.4,242.2 515.3,239.0 516.2,241.7 517.1,239.9 518.0,246.2 518.9,254.8 519.8,262.4 520.7,263.3 521.6,264.6 522.5,264.2 523.4,263.3 524.3,258.8 525.2,256.1 526.1,258.8 527.0,254.3 527.9,249.4 528.8,248.0 529.7,243.9 530.6,247.1 531.5,243.5 532.4,239.0 533.3,234.5 534.2,237.2 535.1,241.7 536.0,242.6 536.9,243.9 537.8,250.2 538.7,248.4 539.6,252.9 540.5,251.2 541.4,250.2 542.3,257.9 543.2,260.1 544.1,257.0 545.0,251.6 545.9,255.7 546.8,259.2 547.7,260.6 548.6,261.9 549.5,266.4 550.4,261.5 551.3,258.4 552.2,252.5 553.1,248.0 554.0,244.4 554.9,243.5 555.8,245.3 556.7,245.8 557.6,252.5 558.5,253.4 559.4,257.0 560.3,262.4 561.2,263.3 562.1,261.9 563.0,260.1 563.9,260.1 564.8,258.8 565.7,257.9 566.6,263.3 567.5,263.8 568.4,266.0 569.3,260.6 570.2,264.6 571.1,263.8 572.0,266.9 573.0,266.9 573.9,270.1 574.8,268.2 575.7,264.6 576.6,276.4 577.5,275.0 578.4,277.2 579.3,277.2 580.2,274.1 581.1,265.6 582.0,264.6 582.9,267.8 583.8,272.8 584.7,279.1 585.6,275.0 586.5,275.0 587.4,271.4 588.3,278.6 589.2,275.4 590.1,273.2 591.0,270.1 591.9,265.1 592.8,258.4 593.7,248.9 594.6,242.2 595.5,236.3 596.4,230.4 597.3,225.5 598.2,232.7 599.1,241.7 600.0,245.8 600.9,252.9 601.8,259.7 602.7,258.4 603.6,267.4 604.5,268.7 605.4,269.6 606.3,272.8 607.2,274.6 608.1,277.2 609.0,276.4 609.9,275.4 610.8,272.3 611.7,270.1 612.6,268.2 613.5,269.6 614.4,270.1 615.3,266.0 616.2,264.6 617.1,267.8 618.0,269.1 618.9,267.8 619.8,262.9 620.7,268.7 621.6,273.6 622.5,269.6 623.4,273.2 624.3,274.1 625.2,278.1 626.1,279.9 627.0,278.6 627.9,275.0 628.8,268.7 629.7,270.9 630.6,272.3 631.5,275.0 632.4,275.0 633.3,275.9 634.2,273.6 635.1,274.6 636.0,276.8 636.9,278.1 637.8,283.6 638.7,283.1 639.6,287.6 640.5,292.1 641.4,295.2 642.3,297.5 643.2,297.9 644.1,298.9 645.0,301.1 645.9,299.3 646.8,300.2 647.7,300.6 648.6,298.9 649.5,299.8 650.4,297.9 651.3,295.7 652.2,291.6 653.1,288.9 654.0,282.6 654.9,274.6 655.8,276.4 656.7,276.4 657.6,273.2 658.5,272.3 659.4,276.4 660.3,278.1 661.2,280.4 662.1,284.0 663.0,288.5 663.9,289.4 664.8,292.1 665.7,294.4 666.6,294.8 667.5,296.6 668.4,297.1 669.3,298.4 670.2,297.5 671.1,299.8 672.0,298.9 672.9,299.3 673.8,296.1 674.7,289.9 675.6,282.6 676.5,275.0 677.4,266.4 678.3,259.2 679.2,253.8 680.1,240.8 681.0,231.4 681.9,218.8 682.8,207.5 683.7,195.8 684.6,177.8 685.5,163.4 686.4,152.1 687.3,132.8 688.2,124.2 689.1,131.9 690.0,136.4 690.9,128.3 691.8,136.8 692.7,129.2 693.6,150.4 694.5,141.3 695.4,172.8 696.3,189.9 697.2,195.3 698.1,198.1 699.0,203.9 699.9,202.1 700.8,202.1 701.7,205.2 702.6,204.8 703.5,205.7 704.4,198.1 705.3,222.8 706.2,219.2 707.1,226.9 708.0,232.7 708.9,244.9 709.8,245.8 710.7,253.4 711.6,259.7 712.5,259.2 713.4,263.3 714.3,264.2 715.2,270.9 716.1,269.6 717.0,268.2 717.9,267.8 718.8,271.4 719.7,277.7 720.6,279.5 721.5,278.6 722.4,281.8 723.3,281.3 724.2,279.9 725.1,280.9 726.0,284.4 726.9,289.9 727.8,292.1 728.7,292.1 729.6,294.8 730.5,294.4 731.4,296.1 732.3,296.1 733.2,296.1 734.1,294.8 735.0,295.7 735.9,293.4 736.8,294.4 737.7,293.0 738.6,296.1 739.5,296.1"/>
+<line class="lim" x1="70" x2="740" y1="230.0" y2="230.0"/><text class="c-ink c-halo" x="736" y="224.0" text-anchor="end">Hs limit 2.0 m</text>
+<rect class="win" x="20" y="14" width="22" height="12"/><text class="c-ink" x="48" y="25">Window of 12 h or more within 2.0 m</text><line class="hsl" x1="330" x2="354" y1="20" y2="20"/><text class="c-ink" x="360" y="25">Hourly Hs</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Hourly Hs at NDBC buoy 44025 in January 2022, with the windows long enough for a 12-hour monopile installation</p>
+Hourly mean of the buoy's wave records; the highest value, 5.72 m, lies inside the plot range. <code>assess_weather_window</code> gives 72.7% calm hours, 69.6% workability (hours in windows of 12 hours or more), 19 windows, 13 of them at least 12 hours long, and a longest window of 119 hours. Data <a href="#ref-3">[3]</a>.</figcaption>
+</figure>
+
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Waiting on weather for a 50-unit campaign</h2>
+<p>NREL's US reference farm has 50 turbines <a href="#ref-12">[12]</a>. A single vessel installs 50 monopiles, or 50 turbines, in sequence. Each step waits for its first window of the full step length, then works.</p>
+<ul>
+<li><strong>The model.</strong> A short loop over the hourly utilisation series used above. Start at 00:00 UTC on the first of the month, in every record year that passes the campaign rule of <a href="#s2">Section 2</a> (6 to 10 start years a month, listed in <a href="#table-8">Table 8</a>). Transit, loading, port calls and breakdowns are left out, so only weather separates the result from 25 days (monopiles) or 50 days (turbines) of work.</li>
+<li><strong>The loop</strong>, with <code>ok[s]</code> the hourly pass or fail series of step <code>s</code> (utilisation at or below 1.0):
+<pre><code>for unit in range(50):
+    for s, D in steps:                    # e.g. [(jack, 4), (lift, 5), (lift, 5), (lift, 5), (lift, 5)]
+        while True:
+            if t + D &gt; len(ok[s]):        # window would run past the record
+                raise RecordTooShort      # campaign not counted
+            if all(ok[s][t:t + D]):       # an unbroken window of D hours
+                break
+            t += 1; wait += 1
+        t += D                            # work the step</code></pre>
+A campaign that would run past the end of the record is dropped, not cut short, so every counted campaign finished inside the data.</li>
+<li><strong>An open tool does the same.</strong> The loop's wait is the waiting time of <code>WeatherWindow</code> in MET Norway's open <code>metocean-stats</code> library, version 1.3.0 (MIT licence) <a href="#ref-13">[13]</a>: the time from a start to the next unbroken window of the step length, with the limit inclusive as here. A replay through <code>WeatherWindow</code> gave the same duration in all 466 start months and years whose campaign finishes inside the record (<a href="#table-6">Table 6</a>). It also takes several variables and staged operations directly.</li>
+<li><strong>Monopiles at Hs 2.0 m.</strong> Median 25 to 26 days from a June, July or August start, so about a day of waiting or less. From January, 36.3 days: 11.3 days waiting (<a href="#table-3">Table 3</a>).
+<ul>
+<li>At 1.5 m, January gives 51.2 days, double the work time.</li>
+<li>Per pile, the January wait at 2.0 m is about a fifth of a day. The guide's 2 to 3 days per monopile <a href="#ref-4">[4]</a> is therefore mostly logistics, not weather, at this site and limit.</li>
+</ul></li>
+<li><strong>Turbines at 13 m/s.</strong> Median 60.6 days from June against 113.5 from November (<a href="#figure-3">Figure 3</a>). An autumn start runs into winter; a spring start finishes in summer.</li>
+<li><strong>Turbines at 10 m/s.</strong> Median 82.6 days from June and 177.4 from October, more than three times the work.</li>
+<li><strong>The cost.</strong> At USD 300,000 a day <a href="#ref-9">[9]</a>, the median wait of the 13 m/s turbine campaign costs USD 3.2 million from June and USD 19.1 million from November (<a href="#figure-4">Figure 4</a>).
+<ul>
+<li>The USD 15.9 million difference is about USD 26 per kW for a 600 MW farm, 3% of NREL's USD 830 per kW installation line <a href="#ref-12">[12]</a> (this article's division).</li>
+<li>At 10 m/s from October, the median wait is 127.4 days, USD 38.2 million.</li>
+<li>Published day rates differ widely: USD 150,000 to 250,000 for a purpose-built jack-up in a 2021 review, which notes they may not reflect the market <a href="#ref-8">[8]</a>; an analyst model of USD 225,000 for 2023 and 2024, rising to USD 325,000 for 2026 <a href="#ref-9">[9]</a>. The cost scales linearly with the rate.</li>
+</ul></li>
+</ul>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 420" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Duration of a 50-unit installation campaign by start month, median of the record years</title>
+<desc id="f3-d">Line chart of the median duration in days of a one-vessel campaign of 50 units by start month, NDBC buoy 44025. 50 turbines, blade wind 10 m/s: Jan 146, Feb 127, Mar 112, Apr 97, May 85, Jun 83, Jul 85, Aug 119, Sep 164, Oct 177, Nov 172, Dec 161; 50 turbines, blade wind 13 m/s: Jan 108, Feb 97, Mar 85, Apr 72, May 63, Jun 61, Jul 61, Aug 73, Sep 98, Oct 113, Nov 114, Dec 110; 50 monopiles, Hs 1.5 m: Jan 51, Feb 51, Mar 50, Apr 42, May 32, Jun 29, Jul 28, Aug 29, Sep 44, Oct 44, Nov 47, Dec 51; 50 monopiles, Hs 2.0 m: Jan 36, Feb 33, Mar 36, Apr 32, May 28, Jun 26, Jul 25, Aug 26, Sep 31, Oct 33, Nov 34, Dec 36. Weather-free durations are 25 days for the monopiles and 50 days for the turbines.</desc>
+<rect class="c-bg" width="760" height="420"/>
+<line class="ln k4 dash" x1="20" x2="44" y1="16" y2="16"/><circle class="mk k4" cx="32" cy="16" r="4"/><text class="c-ink" x="50" y="20">50 turbines, blade wind 10 m/s</text>
+<line class="ln k2" x1="320" x2="344" y1="16" y2="16"/><circle class="mk k2" cx="332" cy="16" r="4"/><text class="c-ink" x="350" y="20">50 turbines, blade wind 13 m/s</text>
+<line class="ln k3 dash" x1="20" x2="44" y1="38" y2="38"/><circle class="mk k3" cx="32" cy="38" r="4"/><text class="c-ink" x="50" y="42">50 monopiles, Hs 1.5 m</text>
+<line class="ln k1" x1="320" x2="344" y1="38" y2="38"/><circle class="mk k1" cx="332" cy="38" r="4"/><text class="c-ink" x="350" y="42">50 monopiles, Hs 2.0 m</text>
+<line class="c-grid" x1="80" x2="730" y1="360.0" y2="360.0"/><text class="c-mut" x="72" y="364.0" text-anchor="end">0</text>
+<line class="c-grid" x1="80" x2="730" y1="322.5" y2="322.5"/><text class="c-mut" x="72" y="326.5" text-anchor="end">25</text>
+<line class="c-grid" x1="80" x2="730" y1="285.0" y2="285.0"/><text class="c-mut" x="72" y="289.0" text-anchor="end">50</text>
+<line class="c-grid" x1="80" x2="730" y1="247.5" y2="247.5"/><text class="c-mut" x="72" y="251.5" text-anchor="end">75</text>
+<line class="c-grid" x1="80" x2="730" y1="210.0" y2="210.0"/><text class="c-mut" x="72" y="214.0" text-anchor="end">100</text>
+<line class="c-grid" x1="80" x2="730" y1="172.5" y2="172.5"/><text class="c-mut" x="72" y="176.5" text-anchor="end">125</text>
+<line class="c-grid" x1="80" x2="730" y1="135.0" y2="135.0"/><text class="c-mut" x="72" y="139.0" text-anchor="end">150</text>
+<line class="c-grid" x1="80" x2="730" y1="97.5" y2="97.5"/><text class="c-mut" x="72" y="101.5" text-anchor="end">175</text>
+<line class="c-grid" x1="80" x2="730" y1="60.0" y2="60.0"/><text class="c-mut" x="72" y="64.0" text-anchor="end">200</text>
+<line class="c-base" x1="80" x2="730" y1="360" y2="360"/>
+<text class="c-ink" transform="translate(32,210) rotate(-90)" text-anchor="middle">Campaign duration (days)</text>
+<text class="c-ink" x="405" y="400" text-anchor="middle">Start month (first day, 00:00 UTC)</text>
+<text class="c-mut" x="100.0" y="378" text-anchor="middle">Jan</text>
+<text class="c-mut" x="155.5" y="378" text-anchor="middle">Feb</text>
+<text class="c-mut" x="210.9" y="378" text-anchor="middle">Mar</text>
+<text class="c-mut" x="266.4" y="378" text-anchor="middle">Apr</text>
+<text class="c-mut" x="321.8" y="378" text-anchor="middle">May</text>
+<text class="c-mut" x="377.3" y="378" text-anchor="middle">Jun</text>
+<text class="c-mut" x="432.7" y="378" text-anchor="middle">Jul</text>
+<text class="c-mut" x="488.2" y="378" text-anchor="middle">Aug</text>
+<text class="c-mut" x="543.6" y="378" text-anchor="middle">Sep</text>
+<text class="c-mut" x="599.1" y="378" text-anchor="middle">Oct</text>
+<text class="c-mut" x="654.5" y="378" text-anchor="middle">Nov</text>
+<text class="c-mut" x="710.0" y="378" text-anchor="middle">Dec</text>
+<line class="lim" x1="80" x2="730" y1="322.5" y2="322.5"/><text class="c-mut c-halo" x="355.1" y="337.5" text-anchor="middle">monopile work, no weather: 25 days</text>
+<line class="lim" x1="80" x2="730" y1="285.0" y2="285.0"/><text class="c-mut c-halo" x="355.1" y="280.0" text-anchor="middle">turbine work, no weather: 50 days</text>
+<polyline class="ln k4 dash" points="100.0,140.4 155.5,169.5 210.9,192.0 266.4,214.9 321.8,232.9 377.3,236.1 432.7,231.9 488.2,181.9 543.6,113.6 599.1,93.9 654.5,101.9 710.0,118.8"/>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Jan: median 146.4 days, P90 148.4 days</title><circle class="mk k4" cx="100.0" cy="140.4" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Feb: median 127.0 days, P90 131.9 days</title><circle class="mk k4" cx="155.5" cy="169.5" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Mar: median 112.0 days, P90 120.5 days</title><circle class="mk k4" cx="210.9" cy="192.0" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Apr: median 96.7 days, P90 103.3 days</title><circle class="mk k4" cx="266.4" cy="214.9" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start May: median 84.8 days, P90 88.7 days</title><circle class="mk k4" cx="321.8" cy="232.9" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Jun: median 82.6 days, P90 86.6 days</title><circle class="mk k4" cx="377.3" cy="236.1" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Jul: median 85.4 days, P90 103.5 days</title><circle class="mk k4" cx="432.7" cy="231.9" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Aug: median 118.7 days, P90 148.8 days</title><circle class="mk k4" cx="488.2" cy="181.9" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Sep: median 164.3 days, P90 175.1 days</title><circle class="mk k4" cx="543.6" cy="113.6" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Oct: median 177.4 days, P90 183.6 days</title><circle class="mk k4" cx="599.1" cy="93.9" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Nov: median 172.0 days, P90 182.0 days</title><circle class="mk k4" cx="654.5" cy="101.9" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 10 m/s, start Dec: median 160.8 days, P90 168.6 days</title><circle class="mk k4" cx="710.0" cy="118.8" r="4.5"/></g>
+<polyline class="ln k2" points="100.0,198.5 155.5,215.2 210.9,232.4 266.4,251.8 321.8,264.8 377.3,269.1 432.7,268.7 488.2,250.4 543.6,213.0 599.1,191.2 654.5,189.7 710.0,194.3"/>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Jan: median 107.7 days, P90 120.1 days</title><circle class="mk k2" cx="100.0" cy="198.5" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Feb: median 96.6 days, P90 103.6 days</title><circle class="mk k2" cx="155.5" cy="215.2" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Mar: median 85.1 days, P90 92.9 days</title><circle class="mk k2" cx="210.9" cy="232.4" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Apr: median 72.2 days, P90 76.0 days</title><circle class="mk k2" cx="266.4" cy="251.8" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start May: median 63.5 days, P90 67.4 days</title><circle class="mk k2" cx="321.8" cy="264.8" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Jun: median 60.6 days, P90 63.2 days</title><circle class="mk k2" cx="377.3" cy="269.1" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Jul: median 60.9 days, P90 64.6 days</title><circle class="mk k2" cx="432.7" cy="268.7" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Aug: median 73.0 days, P90 75.7 days</title><circle class="mk k2" cx="488.2" cy="250.4" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Sep: median 98.0 days, P90 112.6 days</title><circle class="mk k2" cx="543.6" cy="213.0" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Oct: median 112.6 days, P90 123.4 days</title><circle class="mk k2" cx="599.1" cy="191.2" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Nov: median 113.5 days, P90 119.3 days</title><circle class="mk k2" cx="654.5" cy="189.7" r="4.5"/></g>
+<g class="pt"><title>50 turbines, blade wind 13 m/s, start Dec: median 110.5 days, P90 125.2 days</title><circle class="mk k2" cx="710.0" cy="194.3" r="4.5"/></g>
+<polyline class="ln k3 dash" points="100.0,283.2 155.5,284.2 210.9,285.4 266.4,297.5 321.8,311.8 377.3,316.8 432.7,318.5 488.2,316.6 543.6,294.6 599.1,294.3 654.5,289.2 710.0,282.9"/>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Jan: median 51.2 days, P90 62.1 days</title><circle class="mk k3" cx="100.0" cy="283.2" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Feb: median 50.5 days, P90 54.7 days</title><circle class="mk k3" cx="155.5" cy="284.2" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Mar: median 49.8 days, P90 58.7 days</title><circle class="mk k3" cx="210.9" cy="285.4" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Apr: median 41.6 days, P90 49.2 days</title><circle class="mk k3" cx="266.4" cy="297.5" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start May: median 32.1 days, P90 37.1 days</title><circle class="mk k3" cx="321.8" cy="311.8" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Jun: median 28.8 days, P90 32.8 days</title><circle class="mk k3" cx="377.3" cy="316.8" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Jul: median 27.6 days, P90 32.2 days</title><circle class="mk k3" cx="432.7" cy="318.5" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Aug: median 29.0 days, P90 31.7 days</title><circle class="mk k3" cx="488.2" cy="316.6" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Sep: median 43.6 days, P90 47.8 days</title><circle class="mk k3" cx="543.6" cy="294.6" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Oct: median 43.8 days, P90 50.1 days</title><circle class="mk k3" cx="599.1" cy="294.3" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Nov: median 47.2 days, P90 54.0 days</title><circle class="mk k3" cx="654.5" cy="289.2" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 1.5 m, start Dec: median 51.4 days, P90 54.8 days</title><circle class="mk k3" cx="710.0" cy="282.9" r="4.5"/></g>
+<polyline class="ln k1" points="100.0,305.6 155.5,310.5 210.9,306.5 266.4,311.8 321.8,318.1 377.3,321.0 432.7,322.3 488.2,321.5 543.6,313.5 599.1,311.0 654.5,309.5 710.0,306.7"/>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Jan: median 36.3 days, P90 40.5 days</title><circle class="mk k1" cx="100.0" cy="305.6" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Feb: median 33.0 days, P90 37.8 days</title><circle class="mk k1" cx="155.5" cy="310.5" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Mar: median 35.7 days, P90 41.4 days</title><circle class="mk k1" cx="210.9" cy="306.5" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Apr: median 32.2 days, P90 35.5 days</title><circle class="mk k1" cx="266.4" cy="311.8" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start May: median 28.0 days, P90 32.6 days</title><circle class="mk k1" cx="321.8" cy="318.1" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Jun: median 26.0 days, P90 27.9 days</title><circle class="mk k1" cx="377.3" cy="321.0" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Jul: median 25.1 days, P90 28.0 days</title><circle class="mk k1" cx="432.7" cy="322.3" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Aug: median 25.6 days, P90 26.7 days</title><circle class="mk k1" cx="488.2" cy="321.5" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Sep: median 31.0 days, P90 34.0 days</title><circle class="mk k1" cx="543.6" cy="313.5" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Oct: median 32.7 days, P90 36.3 days</title><circle class="mk k1" cx="599.1" cy="311.0" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Nov: median 33.7 days, P90 37.7 days</title><circle class="mk k1" cx="654.5" cy="309.5" r="4.5"/></g>
+<g class="pt"><title>50 monopiles, Hs 2.0 m, start Dec: median 35.5 days, P90 38.2 days</title><circle class="mk k1" cx="710.0" cy="306.7" r="4.5"/></g>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Duration of a 50-unit installation campaign by start month, median of the record years</p>
+One vessel, units in sequence, each step waiting for its first window of the full step length. Monopile: one 12-hour step within the Hs limit. Turbine: 4 hours of jacking within Hs 1.5 m, then four 5-hour lifts within the hub wind limit. Transit, loading and port calls are left out. Median of 6 to 10 start years per month, selected by the rule in <a href="#s2">Section 2</a> and listed in <a href="#table-8">Table 8</a>. P90 values in the hover text and <a href="#table-3">Table 3</a>.</figcaption>
+</figure>
+
+
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Campaign duration and waiting on weather for 50 units, selected start months</caption>
+<thead><tr><th scope="col" class="t">Campaign</th><th scope="col">Start</th><th scope="col">Median days</th><th scope="col">P90 days</th><th scope="col">Median wait (days)</th><th scope="col">Median wait cost (USD million)</th><th scope="col">Start years</th></tr></thead>
+<tbody>
+<tr><td class="t">Monopiles, Hs 2.0 m</td><td>Jan</td><td>36.3</td><td>40.5</td><td>11.3</td><td>4.5</td><td>9</td></tr>
+<tr><td class="t">Monopiles, Hs 2.0 m</td><td>Jul</td><td>25.1</td><td>28.0</td><td>0.1</td><td>0.0</td><td>8</td></tr>
+<tr><td class="t">Monopiles, Hs 1.5 m</td><td>Jan</td><td>51.2</td><td>62.1</td><td>26.2</td><td>10.5</td><td>8</td></tr>
+<tr><td class="t">Monopiles, Hs 1.5 m</td><td>Jul</td><td>27.6</td><td>32.2</td><td>2.6</td><td>1.1</td><td>8</td></tr>
+<tr><td class="t">Turbines, 13 m/s</td><td>Jun</td><td>60.6</td><td>63.2</td><td>10.6</td><td>3.2</td><td>7</td></tr>
+<tr><td class="t">Turbines, 13 m/s</td><td>Nov</td><td>113.5</td><td>119.3</td><td>63.5</td><td>19.1</td><td>7</td></tr>
+<tr><td class="t">Turbines, 10 m/s</td><td>Jun</td><td>82.6</td><td>86.6</td><td>32.6</td><td>9.8</td><td>6</td></tr>
+<tr><td class="t">Turbines, 10 m/s</td><td>Oct</td><td>177.4</td><td>183.6</td><td>127.4</td><td>38.2</td><td>6</td></tr>
+</tbody>
+</table>
+<p class="tnote">Weather-free work: 25 days for 50 monopiles, 50 days for 50 turbines. P90 is the 90th percentile over the start years (linear interpolation) and is itself uncertain. Start years as listed in <a href="#table-8">Table 8</a>. Day rates as in <a href="#figure-4">Figure 4</a>.</p>
+</div>
+
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 400" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Median waiting-on-weather cost of a 50-unit campaign by start month</title>
+<desc id="f4-d">Grouped bar chart of the median waiting-on-weather cost of a 50-unit campaign by start month. Turbines at USD 300,000 a day, blade wind 13 m/s: Jan 17.3, Feb 14.0, Mar 10.5, Apr 6.7, May 4.0, Jun 3.2, Jul 3.3, Aug 6.9, Sep 14.4, Oct 18.8, Nov 19.1, Dec 18.1; blade wind 10 m/s: Jan 28.9, Feb 23.1, Mar 18.6, Apr 14.0, May 10.4, Jun 9.8, Jul 10.6, Aug 20.6, Sep 34.3, Oct 38.2, Nov 36.6, Dec 33.3; monopiles at USD 400,000 a day, Hs 2.0 m: Jan 4.5, Feb 3.2, Mar 4.3, Apr 2.9, May 1.2, Jun 0.4, Jul 0.0, Aug 0.3, Sep 2.4, Oct 3.1, Nov 3.5, Dec 4.2. Values in USD million.</desc>
+<rect class="c-bg" width="760" height="400"/>
+<line class="c-grid" x1="80" x2="740" y1="340.0" y2="340.0"/><text class="c-mut" x="72" y="344.0" text-anchor="end">0</text>
+<line class="c-grid" x1="80" x2="740" y1="270.0" y2="270.0"/><text class="c-mut" x="72" y="274.0" text-anchor="end">10</text>
+<line class="c-grid" x1="80" x2="740" y1="200.0" y2="200.0"/><text class="c-mut" x="72" y="204.0" text-anchor="end">20</text>
+<line class="c-grid" x1="80" x2="740" y1="130.0" y2="130.0"/><text class="c-mut" x="72" y="134.0" text-anchor="end">30</text>
+<line class="c-grid" x1="80" x2="740" y1="60.0" y2="60.0"/><text class="c-mut" x="72" y="64.0" text-anchor="end">40</text>
+<line class="c-base" x1="80" x2="740" y1="340" y2="340"/>
+<text class="c-ink" transform="translate(32,200) rotate(-90)" text-anchor="middle">Waiting on weather (USD million)</text>
+<text class="c-ink" x="410" y="380" text-anchor="middle">Start month</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Jan: USD 4.5 million</title><rect class="bar k1" x="86.6" y="308.5" width="12.1" height="31.5"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Jan: USD 17.3 million</title><rect class="bar k2" x="99.7" y="218.9" width="12.1" height="121.1"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Jan: USD 28.9 million</title><rect class="bar k4" x="112.8" y="137.6" width="12.1" height="202.4"/></g>
+<text class="c-mut" x="107.5" y="358" text-anchor="middle">Jan</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Feb: USD 3.2 million</title><rect class="bar k1" x="141.6" y="317.6" width="12.1" height="22.4"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Feb: USD 14.0 million</title><rect class="bar k2" x="154.7" y="242.2" width="12.1" height="97.8"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Feb: USD 23.1 million</title><rect class="bar k4" x="167.8" y="178.3" width="12.1" height="161.7"/></g>
+<text class="c-mut" x="162.5" y="358" text-anchor="middle">Feb</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Mar: USD 4.3 million</title><rect class="bar k1" x="196.6" y="310.1" width="12.1" height="29.9"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Mar: USD 10.5 million</title><rect class="bar k2" x="209.7" y="266.4" width="12.1" height="73.6"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Mar: USD 18.6 million</title><rect class="bar k4" x="222.8" y="209.8" width="12.1" height="130.2"/></g>
+<text class="c-mut" x="217.5" y="358" text-anchor="middle">Mar</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Apr: USD 2.9 million</title><rect class="bar k1" x="251.6" y="319.9" width="12.1" height="20.1"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Apr: USD 6.7 million</title><rect class="bar k2" x="264.7" y="293.4" width="12.1" height="46.6"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Apr: USD 14.0 million</title><rect class="bar k4" x="277.8" y="241.9" width="12.1" height="98.1"/></g>
+<text class="c-mut" x="272.5" y="358" text-anchor="middle">Apr</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start May: USD 1.2 million</title><rect class="bar k1" x="306.6" y="331.7" width="12.1" height="8.3"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start May: USD 4.0 million</title><rect class="bar k2" x="319.7" y="311.7" width="12.1" height="28.3"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start May: USD 10.4 million</title><rect class="bar k4" x="332.8" y="267.0" width="12.1" height="73.0"/></g>
+<text class="c-mut" x="327.5" y="358" text-anchor="middle">May</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Jun: USD 0.4 million</title><rect class="bar k1" x="361.6" y="337.2" width="12.1" height="2.8"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Jun: USD 3.2 million</title><rect class="bar k2" x="374.7" y="317.8" width="12.1" height="22.2"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Jun: USD 9.8 million</title><rect class="bar k4" x="387.8" y="271.6" width="12.1" height="68.4"/></g>
+<text class="c-mut" x="382.5" y="358" text-anchor="middle">Jun</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Jul: USD 0.0 million</title><rect class="bar k1" x="416.6" y="339.5" width="12.1" height="0.5"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Jul: USD 3.3 million</title><rect class="bar k2" x="429.7" y="317.2" width="12.1" height="22.8"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Jul: USD 10.6 million</title><rect class="bar k4" x="442.8" y="265.6" width="12.1" height="74.4"/></g>
+<text class="c-mut" x="437.5" y="358" text-anchor="middle">Jul</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Aug: USD 0.3 million</title><rect class="bar k1" x="471.6" y="338.2" width="12.1" height="1.8"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Aug: USD 6.9 million</title><rect class="bar k2" x="484.7" y="291.6" width="12.1" height="48.4"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Aug: USD 20.6 million</title><rect class="bar k4" x="497.8" y="195.7" width="12.1" height="144.3"/></g>
+<text class="c-mut" x="492.5" y="358" text-anchor="middle">Aug</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Sep: USD 2.4 million</title><rect class="bar k1" x="526.6" y="323.2" width="12.1" height="16.8"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Sep: USD 14.4 million</title><rect class="bar k2" x="539.7" y="239.2" width="12.1" height="100.8"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Sep: USD 34.3 million</title><rect class="bar k4" x="552.8" y="100.1" width="12.1" height="239.9"/></g>
+<text class="c-mut" x="547.5" y="358" text-anchor="middle">Sep</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Oct: USD 3.1 million</title><rect class="bar k1" x="581.6" y="318.5" width="12.1" height="21.5"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Oct: USD 18.8 million</title><rect class="bar k2" x="594.7" y="208.6" width="12.1" height="131.4"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Oct: USD 38.2 million</title><rect class="bar k4" x="607.8" y="72.4" width="12.1" height="267.6"/></g>
+<text class="c-mut" x="602.5" y="358" text-anchor="middle">Oct</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Nov: USD 3.5 million</title><rect class="bar k1" x="636.6" y="315.7" width="12.1" height="24.3"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Nov: USD 19.1 million</title><rect class="bar k2" x="649.7" y="206.6" width="12.1" height="133.4"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Nov: USD 36.6 million</title><rect class="bar k4" x="662.8" y="83.7" width="12.1" height="256.3"/></g>
+<text class="c-mut" x="657.5" y="358" text-anchor="middle">Nov</text>
+<g class="pt"><title>Monopiles, Hs 2.0 m, USD 400,000 a day, start Dec: USD 4.2 million</title><rect class="bar k1" x="691.6" y="310.5" width="12.1" height="29.5"/></g>
+<g class="pt"><title>Turbines, blade wind 13 m/s, USD 300,000 a day, start Dec: USD 18.1 million</title><rect class="bar k2" x="704.7" y="213.0" width="12.1" height="127.0"/></g>
+<g class="pt"><title>Turbines, blade wind 10 m/s, USD 300,000 a day, start Dec: USD 33.3 million</title><rect class="bar k4" x="717.8" y="107.2" width="12.1" height="232.8"/></g>
+<text class="c-mut" x="712.5" y="358" text-anchor="middle">Dec</text>
+<rect class="bar k1" x="20" y="14" width="12" height="12"/><text class="c-ink" x="38" y="25">Monopiles, Hs 2.0 m</text><rect class="bar k2" x="230" y="14" width="12" height="12"/><text class="c-ink" x="248" y="25">Turbines, 13 m/s</text><rect class="bar k4" x="420" y="14" width="12" height="12"/><text class="c-ink" x="438" y="25">Turbines, 10 m/s</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Median waiting-on-weather cost of a 50-unit campaign by start month</p>
+Median waiting days from <a href="#figure-3">Figure 3</a> times a day rate: USD 300,000 for a jack-up turbine installation vessel, the analyst rate modelled for 2025 <a href="#ref-9">[9]</a>, and USD 400,000 for a floating heavy lift vessel, within the published USD 280,000 to 500,000 range <a href="#ref-8">[8]</a> (this article's pick). Fuel, crew changes and the rest of the spread are left out.</figcaption>
+</figure>
+
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. From metocean data to schedule and cost</h2>
+<p>Every number in Sections 3 to 5 is a metocean record passed through an operational limit. Change the record or the limit and the schedule and cost move with it. At this site, using a public model hindcast in place of the buoy moves the January monopile campaign further than a 0.25 m change in the Hs limit does (<a href="#table-5">Table 5</a>).</p>
+
+<figure id="figure-5">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="f5-t f5-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+<title id="f5-t">Figure 5. The metocean chain from data to schedule and cost</title>
+<desc id="f5-d">Schematic of five boxes in a row joined by arrows. Metocean data, a buoy record or a hindcast, feeds the statistics: scatter diagram, persistence and extremes. The statistics meet the operational limits, Hs and hub wind from vessel and lift data. The limits give the weather windows: workable days, longest window and the wait for the next window. The windows give the schedule and cost: campaign days, median and P90, and the wait times the day rate. Two notes below show the sensitivities worked in this section: swapping the buoy for a hindcast changes the January campaign for 50 monopiles from 38.9 to 30.8 days; moving the Hs limit to 1.75 m or 2.25 m changes it from 36.3 days to 43.0 or 33.5. A third note marks extremes as setting the survival case, not the windows.</desc>
+<rect class="c-bg" width="760" height="330"/>
+<rect class="b-in" x="16" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="81" y="52" text-anchor="middle" font-weight="700">1. Metocean data</text>
+<text class="c-ink" x="26" y="76">Buoy: NDBC 44025,</text>
+<text class="c-ink" x="26" y="93">hourly, 10 years</text>
+<text class="c-ink" x="26" y="117">or a hindcast:</text>
+<text class="c-ink" x="26" y="134">a wave model run</text>
+<text class="c-ink" x="26" y="151">on past winds</text>
+<rect class="b-in" x="162" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="227" y="52" text-anchor="middle" font-weight="700">2. Statistics</text>
+<text class="c-ink" x="172" y="76">Scatter diagram:</text>
+<text class="c-mut" x="172" y="93">share of hours</text>
+<text class="c-ink" x="172" y="117">Persistence:</text>
+<text class="c-mut" x="172" y="134">spells in order</text>
+<text class="c-ink" x="172" y="158">Extremes:</text>
+<text class="c-mut" x="172" y="175">return values</text>
+<rect class="b-in" x="308" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="373" y="52" text-anchor="middle" font-weight="700">3. Limits</text>
+<text class="c-ink" x="318" y="76">Hs 2.0 m for 12 h</text>
+<text class="c-ink" x="318" y="93">(monopile)</text>
+<text class="c-ink" x="318" y="117">Hub wind 13 m/s</text>
+<text class="c-ink" x="318" y="134">for 5 h (blades)</text>
+<text class="c-mut" x="318" y="158">From vessel and</text>
+<text class="c-mut" x="318" y="175">lift data, Table 1</text>
+<rect class="b-in" x="454" y="30" width="130" height="160" rx="4"/>
+<text class="c-ink" x="519" y="52" text-anchor="middle" font-weight="700">4. Windows</text>
+<text class="c-ink" x="464" y="76">Workable days</text>
+<text class="c-ink" x="464" y="93">Longest window</text>
+<text class="c-ink" x="464" y="110">Wait for the</text>
+<text class="c-ink" x="464" y="127">next window</text>
+<text class="c-mut" x="464" y="158">Tables 2 and 5,</text>
+<text class="c-mut" x="464" y="175">Figures 1 and 2</text>
+<rect class="b-in" x="600" y="30" width="144" height="160" rx="4"/>
+<text class="c-ink" x="672" y="52" text-anchor="middle" font-weight="700">5. Schedule, cost</text>
+<text class="c-ink" x="610" y="76">Campaign days,</text>
+<text class="c-ink" x="610" y="93">median and P90</text>
+<text class="c-ink" x="610" y="110">Wait cost: waiting</text>
+<text class="c-ink" x="610" y="127">days times day rate</text>
+<text class="c-mut" x="610" y="158">Table 3,</text>
+<text class="c-mut" x="610" y="175">Figures 3 and 4</text>
+<line class="c-flow" x1="146" y1="110" x2="154" y2="110"/><polygon class="c-arrow" points="162,110 153,105 153,115"/>
+<line class="c-flow" x1="292" y1="110" x2="300" y2="110"/><polygon class="c-arrow" points="308,110 299,105 299,115"/>
+<line class="c-flow" x1="438" y1="110" x2="446" y2="110"/><polygon class="c-arrow" points="454,110 445,105 445,115"/>
+<line class="c-flow" x1="584" y1="110" x2="592" y2="110"/><polygon class="c-arrow" points="600,110 591,105 591,115"/>
+<rect class="b-out" x="16" y="228" width="210" height="82" rx="4"/>
+<line class="c-flow" x1="81" y1="228" x2="81" y2="199"/><polygon class="c-arrow" points="81,190 76,200 86,200"/>
+<text class="c-ink" x="26" y="250" font-weight="700">Swap the buoy for a hindcast</text>
+<text class="c-ink" x="26" y="270">50 monopiles from 1 Jan,</text>
+<text class="c-ink" x="26" y="288">2015 to 2019: 38.9 days</text>
+<text class="c-ink" x="26" y="306">(buoy), 30.8 (hindcast)</text>
+<rect class="b-out" x="238" y="228" width="184" height="82" rx="4"/>
+<line class="c-flow" x1="250" y1="228" x2="250" y2="199"/><polygon class="c-arrow" points="250,190 245,200 255,200"/>
+<text class="c-ink" x="248" y="250" font-weight="700">Extremes</text>
+<text class="c-ink" x="248" y="270">Set the storm a jacked-up</text>
+<text class="c-ink" x="248" y="288">vessel or a standing pile</text>
+<text class="c-ink" x="248" y="306">must ride out, not windows</text>
+<rect class="b-out" x="434" y="228" width="310" height="82" rx="4"/>
+<polygon class="c-arrow" points="373,190 368,200 378,200"/><line class="c-flow" x1="373" y1="199" x2="373" y2="214"/><line class="c-flow" x1="373" y1="214" x2="470" y2="214"/><line class="c-flow" x1="470" y1="214" x2="470" y2="228"/>
+<text class="c-ink" x="444" y="250" font-weight="700">Move the Hs limit by 0.25 m</text>
+<text class="c-ink" x="444" y="270">50 monopiles from 1 January, 2015 to 2023:</text>
+<text class="c-ink" x="444" y="288">43.0 days at 1.75 m, 36.3 at 2.0 m,</text>
+<text class="c-ink" x="444" y="306">33.5 at 2.25 m</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 5. The metocean chain from data to schedule and cost</p>
+Each box takes the output of the one before it. The notes below give the two sensitivities worked in <a href="#table-5">Table 5</a>: the data source (box 1) and the limit (box 3). Extremes branch off the chain: they size the survival case, not the windows. Campaign days are medians over the start years named.</figcaption>
+</figure>
+
+<ul>
+<li><strong>The data.</strong> A buoy measures the sea at one point for as long as it is moored; this one gives ten years, with gaps (<a href="#table-8">Table 8</a>). A hindcast is a wave model run on past winds: long and unbroken, at any grid point, but only as good as the model and its winds. A hindcast is normally checked against a buoy before its longer record is used. Public sources and their access terms are compared in an open register <a href="#ref-16">[16]</a>.</li>
+<li><strong>The statistics.</strong> Three statistics come from the same record and do different jobs (<a href="#table-4">Table 4</a>).
+<ul>
+<li>The scatter diagram counts hours by Hs and wave period. It gives the share of hours within a limit, which caps what a vessel can achieve, but it keeps no order in time.</li>
+<li>Persistence keeps the order: how long each calm spell lasts and how long a vessel waits for the next one. It sets the workable days, the wait and the campaign length. A wait worked out from the share of calm hours alone assumes the calm hours are spread evenly; storms cluster, so that estimate comes out short <a href="#ref-15">[15]</a>.</li>
+<li>Extremes give the largest sea to expect over a return period. They set the storm that a jacked-up vessel or a free-standing monopile must survive, not the windows.</li>
+</ul></li>
+<li><strong>The limits.</strong> The operational limit (<a href="#table-1">Table 1</a>) turns every hour of the record into workable or not. <a href="#s4">Section 4</a> shows how the share of calm hours overstates the usable hours once a job needs an unbroken window.</li>
+<li><strong>Windows, schedule and cost.</strong> The windows give the workable days, the order of the windows gives the wait, and the wait times the day rate gives the cost (<a href="#s5">Section 5</a>).</li>
+</ul>
+
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. What each metocean statistic sets, with values at NDBC buoy 44025</caption>
+<thead><tr><th scope="col" class="t">Statistic</th><th scope="col" class="t">What it gives</th><th scope="col" class="t">What it sets in the schedule</th><th scope="col" class="t">Value here</th><th scope="col" class="t"><code>metocean-stats</code> 1.3.0 function</th></tr></thead>
+<tbody>
+<tr><td class="t">Scatter diagram: hours by Hs and period</td><td class="t">Share of hours within a limit</td><td class="t">The ceiling on workability; with a period-dependent limit, the share by period</td><td class="t">85.6% of the 77,174 hours with Hs and period fall in bins below 2.0 m (0.25 m by 1 s bins)</td><td class="t"><code>calculate_scatter</code></td></tr>
+<tr><td class="t">Persistence: calm and rough spells in time order</td><td class="t">Windows long enough for the job; the wait for the next one</td><td class="t">Workable days, campaign length, wait cost</td><td class="t">83.8% of the year in 12-hour windows within 2.0 m; mean wait from a random January hour 8.6 hours</td><td class="t"><code>WeatherWindow</code></td></tr>
+<tr><td class="t">Extremes: annual maxima and return values</td><td class="t">Hs for a return period</td><td class="t">The survival case for the vessel and the part-built structure</td><td class="t">Largest hourly Hs 7.08 m (2020). Ten-year Hs 7.0 m (GEV) or 7.6 m (Gumbel) from the nine annual maxima of 2015 to 2023</td><td class="t"><code>return_levels_annual_max</code></td></tr>
+</tbody>
+</table>
+<p class="tnote">Months with at least 90% of hours recorded for Hs, as for <a href="#table-2">Table 2</a>; the annual maxima use the years with at least 90% of hours recorded (2014 has 31%). Nine annual maxima are too few to choose between the two extreme fits, and neither is a design value.</p>
+</div>
+
+<h3>Worked sensitivity: the limit and the data source</h3>
+<p>The case is the monopile at Hs 2.0 m for 12 hours, in January, the month that sets the winter schedule. <a href="#table-5">Table 5</a> moves the limit by 0.25 m each way, then keeps the limit at 2.0 m and changes the record.</p>
+
+<div class="tbl-scroll">
+<table id="table-5">
+<caption>Table 5. Monopile, 12-hour window, January: the Hs limit moved by 0.25 m, and a hindcast in place of the buoy</caption>
+<thead><tr><th scope="col" class="t">Case</th><th scope="col">Hours within the limit</th><th scope="col">Hours in 12 h windows (days)</th><th scope="col">Mean wait for a window (h)</th><th scope="col">50 monopiles from 1 Jan, median days</th><th scope="col">Median wait (days)</th><th scope="col">Wait cost (USD million)</th></tr></thead>
+<tbody>
+<tr class="grp"><th colspan="7" scope="colgroup">Buoy record, Januaries 2015 to 2023 (9 years)</th></tr>
+<tr><td class="t">Hs 1.75 m</td><td>68.1%</td><td>64.8% (20.1)</td><td>12.3</td><td>43.0</td><td>18.0</td><td>7.2</td></tr>
+<tr><td class="t">Hs 2.0 m (base case)</td><td>76.4%</td><td>73.8% (22.9)</td><td>8.6</td><td>36.3</td><td>11.3</td><td>4.5</td></tr>
+<tr><td class="t">Hs 2.25 m</td><td>83.2%</td><td>80.9% (25.1)</td><td>5.7</td><td>33.5</td><td>8.5</td><td>3.4</td></tr>
+<tr class="grp"><th colspan="7" scope="colgroup">Hs 2.0 m, Januaries 2015 to 2019 (5 years), both records</th></tr>
+<tr><td class="t">Buoy, NDBC 44025</td><td>73.1%</td><td>70.0% (21.7)</td><td>9.9</td><td>38.9</td><td>13.9</td><td>5.6</td></tr>
+<tr><td class="t">Hindcast, NOAA WAVEWATCH III at 44025</td><td>85.5%</td><td>84.8% (26.3)</td><td>4.4</td><td>30.8</td><td>5.8</td><td>2.3</td></tr>
+</tbody>
+</table>
+<p class="tnote">Shares are of all January hours in the years named. Mean wait: hours from a random January hour to the start of the next 12-hour window within the limit, zero when one is open (<code>WeatherWindow</code> waiting time). Campaigns as in <a href="#s5">Section 5</a>, at USD 400,000 a day. The hindcast is the NOAA production hindcast with GFS analysis winds, point output at the buoy <a href="#ref-14">[14]</a>; it ends in May 2019, so the second group uses the five Januaries both records cover. It gives Hs to 0.1 m.</p>
+</div>
+
+<ul>
+<li><strong>A quarter metre of limit.</strong> From 2.0 m down to 1.75 m, January loses 2.8 days in windows, the mean wait rises by 3.7 hours and the 50-pile campaign takes 6.7 days longer, USD 2.7 million more. From 2.0 m up to 2.25 m it gains 2.2 days, the wait falls by 2.9 hours and the campaign is 2.8 days shorter, USD 1.1 million less.
+<ul>
+<li>The response is not symmetric: a lower limit costs more than a higher one saves.</li>
+<li>Over the whole year the share of hours in 12-hour windows is 77.3%, 83.8% and 88.7% at the three limits. A July start hardly moves: 26.0, 25.1 and 25.0 days.</li>
+</ul></li>
+<li><strong>A different record.</strong> Over the 40,471 hours both records cover, January 2014 to May 2019, the hindcast follows the buoy (correlation 0.92) but reads lower: mean Hs 1.19 m against 1.30 m, with a root mean square difference of 0.32 m. Its largest hourly Hs in each year from 2015 to 2018 is 3.7 to 4.9 m, against 4.9 to 7.0 m at the buoy.
+<ul>
+<li>Used as it comes, the hindcast gives 26.3 January days in windows against 21.7 from the buoy over the same Januaries, and less than half the mean wait. The January campaign falls from 38.9 to 30.8 days, and its wait cost from USD 5.6 million to 2.3 million.</li>
+<li>That is a larger shift than the 0.25 m change in limit. Even at 1.75 m the hindcast puts more January hours in windows (74.5%) than the buoy does at 2.0 m (70.0%).</li>
+<li>Wind moves the turbine campaign the same way. The hindcast's 10 m wind, scaled to 150 m by the same power law, gives a median 87.2 days for 50 turbines at 13 m/s from a November start in 2015 to 2018, against 118.3 days from the buoy wind over the same four years; the wait cost falls from USD 20.5 million to 11.2 million. Brought to a common 10 m by the same law, the buoy wind averages 7.6 m/s and the model wind 6.8 m/s over the common hours. Part of the gap is the height rule, not the data alone.</li>
+</ul></li>
+<li><strong>What follows.</strong> A buoy is not the lease area, and a hindcast is not wrong because it differs from a buoy. The step that matters is to compare the two over their common years and correct the hindcast before its longer record is used. This article uses the buoy record and does not calibrate the hindcast. Used uncorrected at this point, the hindcast would put the January wait for 50 monopiles at less than half the buoy's.</li>
+</ul>
+
+<h3>Cross-check with <code>metocean-stats</code></h3>
+<p>The article's own run counts and campaign loop were rerun with MET Norway's open-source <code>metocean-stats</code> library, version 1.3.0 (MIT licence) <a href="#ref-13">[13]</a>, on the same hourly record (<a href="#table-6">Table 6</a>).</p>
+
+<div class="tbl-scroll">
+<table id="table-6">
+<caption>Table 6. The article's metocean numbers checked with <code>metocean-stats</code> 1.3.0</caption>
+<thead><tr><th scope="col" class="t">Numbers checked</th><th scope="col" class="t">Function</th><th scope="col" class="t">Result</th></tr></thead>
+<tbody>
+<tr><td class="t">Workable days, all 60 cells of <a href="#table-2">Table 2</a></td><td class="t"><code>WeatherWindow</code>: feasible starts, each covering its window</td><td class="t">Same in every cell</td></tr>
+<tr><td class="t">January 2022, monopile at 2.0 m (<a href="#s2">Section 2</a>)</td><td class="t"><code>WeatherWindow</code></td><td class="t">Same 518 hours in windows of 12 hours or more</td></tr>
+<tr><td class="t">Campaign durations (<a href="#figure-3">Figure 3</a>, <a href="#table-3">Table 3</a>)</td><td class="t"><code>WeatherWindow</code> waiting time, stepped through the campaign</td><td class="t">Same duration in all 466 start months and years whose campaign finishes inside the record</td></tr>
+<tr><td class="t">Share of hours below 2.0 m (<a href="#s4">Section 4</a>)</td><td class="t"><code>calculate_scatter</code>, <code>nb_hours_below_threshold</code></td><td class="t">85.6% from the scatter. Both functions count values strictly below the limit; the window tools here count a value at the limit as workable. 151 hours sit at exactly 2.00 m, 0.2% of those hours</td></tr>
+<tr><td class="t">Extremes (<a href="#table-4">Table 4</a>)</td><td class="t"><code>return_levels_annual_max</code></td><td class="t">New values, not used for the windows</td></tr>
+</tbody>
+</table>
+<p class="tnote"><code>nb_hours_below_threshold</code> multiplies the count by the mean time step of the index. It needs a regular hourly index with gaps kept as missing values: with the gap rows dropped, it returned 89.2% below 2.0 m instead of 85.6%.</p>
+</div>
+
+<p><strong>Related.</strong> The earlier article <a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows, forecast triggers and vessel standby</a> works the same chain for a subsea lift, with forecast triggers and a twelve-month downtime review. The evaluation of <code>metocean-stats</code> against the open <code>digitalmodel</code> extreme value and weather window code is public as a pull request, merged on 17 December 2026 <a href="#ref-15">[15]</a>.</p>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Where the tools stop</h2>
+<div class="tbl-scroll">
+<table id="table-7">
+<caption>Table 7. What a wind installation weather study needs, and what the open tools do</caption>
+<thead><tr><th scope="col" class="t">Need</th><th scope="col" class="t">Open tool</th><th scope="col" class="t">Status</th></tr></thead>
+<tbody>
+<tr><td class="t">Workability and windows from a record</td><td class="t"><code>assess_weather_window</code>, <code>window_lengths_hours</code>; MCP <code>weather_window</code></td><td class="t">Used here. One limit per call; several limits through a utilisation series. Both report workability as hours in long enough windows only; <code>assess_weather_window</code> also returns the share of calm hours</td></tr>
+<tr><td class="t">Workability from a scatter table</td><td class="t">MCP <code>scatter_workability</code>; <code>weather_window_operability</code></td><td class="t">Gives the share of hours only, not windows</td></tr>
+<tr><td class="t">The Hs limit of a floating installer against Tp</td><td class="t"><code>marine_ops/operation_envelope.py</code>: limiting Hs at each peak period from a vessel's motion response, with an operational factor</td><td class="t">Not run: it needs the installation vessel's response amplitude operators, and none were found in public. Its motion criteria are labelled unverified screening values</td></tr>
+<tr><td class="t">Crane tip and pile gripper motion, blade root alignment</td><td class="t">None</td><td class="t">Needs lift geometry and a coupled vessel and pile or blade model</td></tr>
+<tr><td class="t">Forecast uncertainty</td><td class="t">Forecast factor in the mudmat article's method</td><td class="t">Not applied here; it would lower every limit</td></tr>
+<tr><td class="t">Waiting time from a record, several variables, staged steps</td><td class="t"><code>metocean-stats</code> 1.3.0 <code>WeatherWindow</code> (MET Norway, MIT licence) <a href="#ref-13">[13]</a></td><td class="t">Used as the independent check in <a href="#s6">Section 6</a>, and for the mean waiting times of <a href="#table-5">Table 5</a>. Gives the same windows and waiting time as the article's own code</td></tr>
+<tr><td class="t">Scatter diagram and extremes from a record</td><td class="t"><code>metocean-stats</code> 1.3.0 <code>calculate_scatter</code>, <code>return_levels_annual_max</code> <a href="#ref-13">[13]</a></td><td class="t">Used in <a href="#table-4">Table 4</a>. Its hour counts need a regular time index with gaps kept as missing values</td></tr>
+<tr><td class="t">A hindcast at the site</td><td class="t">NOAA WAVEWATCH III production hindcast, point output at the buoy <a href="#ref-14">[14]</a></td><td class="t">Used in <a href="#table-5">Table 5</a>, uncorrected. It ends in May 2019 and reads lower than the buoy here; calibrating it against the buoy is not done</td></tr>
+<tr><td class="t">Campaign with logistics</td><td class="t">None</td><td class="t">The loop in Section 5 is this article's; NREL's open ORBIT model covers vessels, ports and logistics <a href="#ref-10">[10]</a></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Limits of this article</h2>
+<ul>
+<li><strong>Assumed limits.</strong> No public Hs limit for jacking or for floating monopile installation was found on an opened page, so 1.5 m and 2.0 m are assumptions. The results move with them: <a href="#table-2">Table 2</a> shows both for the monopile.</li>
+<li><strong>One buoy, ten years, hub wind by a rule.</strong> The buoy is near the lease areas, not in them. The figures use the buoy record alone; <a href="#s6">Section 6</a> shows that a model hindcast at the same point moves them further than a 0.25 m change in limit. The wind is scaled from 4.1 m with a fixed exponent, and the anemometer height of earlier deployments was not checked (<a href="#s2">Section 2</a>); real profiles vary with stability, and lift limits may be set on gusts. Wave period, direction, current and swell are not used.</li>
+<li><strong>Small samples.</strong> Each start month has 6 to 10 campaigns. Medians are a guide; P90 values are rough.</li>
+<li><strong>Not found, so left out.</strong> No public share of installation time or cost lost to weather was found on an opened page. One study attributes about 27% of recorded weather-window delays to the turbine installation vessel <a href="#ref-7">[7]</a>; that is a share of delays, not of time.</li>
+</ul>
+</section>
+
+<section aria-labelledby="appendix">
+<h2 id="appendix">Appendix: record years used</h2>
+<div class="tbl-scroll">
+<table id="table-8">
+<caption>Table 8. Record years used, by calendar month or start month and by operation</caption>
+<thead><tr><th scope="col">Month</th><th scope="col" class="t">Table 2: monopile and jacking (Hs screen)</th><th scope="col" class="t">Table 2: blade lifts (wind screen)</th><th scope="col" class="t">Campaign: monopiles, Hs 2.0 m</th><th scope="col" class="t">Campaign: monopiles, Hs 1.5 m</th><th scope="col" class="t">Campaign: turbines, 13 m/s</th><th scope="col" class="t">Campaign: turbines, 10 m/s</th></tr></thead>
+<tbody>
+<tr><td>Jan</td><td class="t">2015 to 2023</td><td class="t">2016 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2020, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td></tr>
+<tr><td>Feb</td><td class="t">2015 to 2023</td><td class="t">2016 to 2023</td><td class="t">2015 to 2020, 2022, 2023</td><td class="t">2015 to 2020, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td></tr>
+<tr><td>Mar</td><td class="t">2015 to 2020, 2022, 2023</td><td class="t">2016 to 2020, 2022, 2023</td><td class="t">2015 to 2020, 2022, 2023</td><td class="t">2016 to 2020, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td><td class="t">2016 to 2019, 2022, 2023</td></tr>
+<tr><td>Apr</td><td class="t">2016 to 2023</td><td class="t">2016 to 2019, 2021 to 2023</td><td class="t">2016 to 2023</td><td class="t">2016 to 2023</td><td class="t">2016 to 2019, 2021 to 2023</td><td class="t">2016 to 2019, 2021 to 2023</td></tr>
+<tr><td>May</td><td class="t">2015 to 2023</td><td class="t">2015 to 2019, 2021 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2019, 2021 to 2023</td><td class="t">2015, 2016, 2018, 2019, 2021 to 2023</td></tr>
+<tr><td>Jun</td><td class="t">2015 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015, 2016, 2018, 2019, 2021 to 2023</td><td class="t">2015, 2016, 2018, 2019, 2021, 2022</td></tr>
+<tr><td>Jul</td><td class="t">2015 to 2019, 2021 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2019, 2021 to 2023</td><td class="t">2015 to 2019, 2021 to 2023</td><td class="t">2015, 2016, 2018, 2019, 2021, 2022</td><td class="t">2015, 2016, 2018, 2019, 2021, 2022</td></tr>
+<tr><td>Aug</td><td class="t">2015, 2016, 2018 to 2023</td><td class="t">2015, 2016, 2018 to 2022</td><td class="t">2015, 2016, 2018 to 2023</td><td class="t">2015, 2016, 2018 to 2023</td><td class="t">2015, 2016, 2018 to 2022</td><td class="t">2015, 2016, 2018 to 2022</td></tr>
+<tr><td>Sep</td><td class="t">2015 to 2023</td><td class="t">2015 to 2022</td><td class="t">2015 to 2023</td><td class="t">2015 to 2023</td><td class="t">2015 to 2022</td><td class="t">2015 to 2022</td></tr>
+<tr><td>Oct</td><td class="t">2014 to 2023</td><td class="t">2014 to 2022</td><td class="t">2014 to 2023</td><td class="t">2014 to 2023</td><td class="t">2015 to 2022</td><td class="t">2015 to 2018, 2021, 2022</td></tr>
+<tr><td>Nov</td><td class="t">2014 to 2023</td><td class="t">2014 to 2022</td><td class="t">2014 to 2023</td><td class="t">2014 to 2022</td><td class="t">2015 to 2019, 2021, 2022</td><td class="t">2015 to 2018, 2021, 2022</td></tr>
+<tr><td>Dec</td><td class="t">2014 to 2022</td><td class="t">2015 to 2022</td><td class="t">2014 to 2022</td><td class="t">2014 to 2022</td><td class="t">2015 to 2019, 2021, 2022</td><td class="t">2015 to 2018, 2021, 2022</td></tr>
+</tbody>
+</table>
+<p class="tnote">Rules as in <a href="#s2">Section 2</a>. The Table 2 columns list month-years with at least 90% of hours recorded for the screened variable. The campaign columns list start years whose campaign months are all at least 90% recorded for Hs (monopiles) or for Hs and wind (turbines) and whose campaign finishes before the end of 2023. December 2014 has a full wave record but almost no wind record, so it counts for the wave operations and not for the blade lifts.</p>
+</div>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 16 December 2026 unless stated. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/weather_window/workflow.py</code>, as of 16 December 2026; the Section 2 call was rerun on the library of 25 December 2026, which returns <code>calm_hours_pct</code>, checked against <code>metocean-stats</code> 1.3.0 <a href="#ref-13">[13]</a>. The hindcast comparison uses <a href="#ref-14">[14]</a>.</p>
+<ol class="refs">
+<li id="ref-1">NOAA National Data Buoy Center (NDBC), "Station 44025 (LLNR 830): Long Island, 30 NM south of Islip, NY", station page. <a href="https://www.ndbc.noaa.gov/station_page.php?station=44025">https://www.ndbc.noaa.gov/station_page.php?station=44025</a>. Accessed 16 December 2026.</li>
+<li id="ref-2">NOAA NDBC, "Measurement descriptions and units". <a href="https://www.ndbc.noaa.gov/faq/measdes.shtml">https://www.ndbc.noaa.gov/faq/measdes.shtml</a>. Accessed 16 December 2026.</li>
+<li id="ref-3">NOAA NDBC, historical standard meteorological data, station 44025, files 44025h2014.txt.gz to 44025h2023.txt.gz. <a href="https://www.ndbc.noaa.gov/data/historical/stdmet/">https://www.ndbc.noaa.gov/data/historical/stdmet/</a>. Accessed 16 December 2026.</li>
+<li id="ref-4">BVG Associates, <em>Guide to an offshore wind farm</em>, "I.1 Foundation installation". <a href="https://guidetoanoffshorewindfarm.com/guide/i-installation-and-commissioning/i-1-foundation-installation/">https://guidetoanoffshorewindfarm.com/guide/i-installation-and-commissioning/i-1-foundation-installation/</a>. Accessed 16 December 2026.</li>
+<li id="ref-5">BVG Associates, <em>Guide to an offshore wind farm</em>, "I.6 Turbine installation". <a href="https://guidetoanoffshorewindfarm.com/guide/i-installation-and-commissioning/i-6-turbine-installation/">https://guidetoanoffshorewindfarm.com/guide/i-installation-and-commissioning/i-6-turbine-installation/</a>. Accessed 16 December 2026.</li>
+<li id="ref-6">BVG Associates, <em>Guide to an offshore wind farm</em>, "I.1.1 Foundation installation vessel". <a href="https://guidetoanoffshorewindfarm.com/guide/i-installation-and-commissioning/i-1-1-foundation-installation-vessel/">https://guidetoanoffshorewindfarm.com/guide/i-installation-and-commissioning/i-1-1-foundation-installation-vessel/</a>. Accessed 16 December 2026.</li>
+<li id="ref-7">E. Barlow et al., "Exploring the impact of innovative developments to the installation process for an offshore wind farm", <em>Ocean Engineering</em> 109 (2015) 623 to 634, doi:10.1016/j.oceaneng.2015.09.047, accepted manuscript pp. 19 and 23. <a href="https://strathprints.strath.ac.uk/54728/1/Barlow_etal_OE_2015_Exploring_the_impact_of_innovative_developments_to_the_installation_process.pdf">https://strathprints.strath.ac.uk/54728/1/Barlow_etal_OE_2015_Exploring_the_impact_of_innovative_developments_to_the_installation_process.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-8">Z. Jiang, "Installation of offshore wind turbines: a technical review", <em>Renewable and Sustainable Energy Reviews</em> 139 (2021) 110576, Table 1. <a href="https://tethys.pnnl.gov/sites/default/files/publications/Jiang-2021.pdf">https://tethys.pnnl.gov/sites/default/files/publications/Jiang-2021.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-9">Riviera Maritime Media, "Turbine installation titans set to jack up profits", quoting a Clarksons Securities note of 4 May 2023. <a href="https://www.rivieramm.com/editors-choice-brand/turbine-installation-titans-set-to-jack-up-profits-76058">https://www.rivieramm.com/editors-choice-brand/turbine-installation-titans-set-to-jack-up-profits-76058</a>. Accessed 16 December 2026.</li>
+<li id="ref-10">NREL, ORBIT offshore wind installation model, example vessel library (<code>example_wtiv.yaml</code>, <code>example_heavy_lift_vessel.yaml</code>). <a href="https://github.com/WISDEM/ORBIT/tree/main/library/vessels">https://github.com/WISDEM/ORBIT/tree/main/library/vessels</a>. Accessed 16 December 2026.</li>
+<li id="ref-11">IEA Wind TCP Task 37, IEA-15-240-RWT reference turbine definition (windIO YAML): hub height 150 m. <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/master/WT_Ontology/IEA-15-240-RWT.yaml">https://github.com/IEAWindSystems/IEA-15-240-RWT/blob/master/WT_Ontology/IEA-15-240-RWT.yaml</a>. Accessed 16 December 2026.</li>
+<li id="ref-12">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, 26 November 2024, fixed-bottom reference project (600 MW, 50 turbines; installation USD 830 per kW, 2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 15 December 2026.</li>
+<li id="ref-13">Norwegian Meteorological Institute (MET Norway), <code>metocean-stats</code>, open-source Python library for metocean statistics, version 1.3.0 (released 3 November 2026), MIT licence; <code>WeatherWindow</code>, <code>calculate_scatter</code>, <code>nb_hours_below_threshold</code> and <code>return_levels_annual_max</code>. Source: <a href="https://github.com/MET-OM/metocean-stats">https://github.com/MET-OM/metocean-stats</a>; release: <a href="https://pypi.org/project/metocean-stats/1.3.0/">https://pypi.org/project/metocean-stats/1.3.0/</a>. Accessed 16 December 2026.</li>
+<li id="ref-14">NOAA NCEP Environmental Modeling Center, WAVEWATCH III production hindcast archive, <code>multi_1</code> (GFS analysis winds), point output for station 44025, monthly files January 2014 to May 2019: hourly Hs, peak period and 10 m wind. Archive and file description: <a href="https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/">https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/</a>, <a href="https://polar.ncep.noaa.gov/waves/hindcasts/multi_1/README.txt">README.txt</a>. Accessed 16 December 2026.</li>
+<li id="ref-15"><code>digitalmodel</code> repository, pull request 4734, evaluation of MET Norway <code>metocean-stats</code> against the <code>digitalmodel</code> extreme value and weather window code (merged 17 December 2026). <a href="https://github.com/vamseeachanta/digitalmodel/pull/4734">https://github.com/vamseeachanta/digitalmodel/pull/4734</a>. Accessed 16 December 2026.</li>
+<li id="ref-16"><code>worldenergydata</code> repository, "Open metocean observations and source register". <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/docs/data-sources/metocean-open-observations.html">https://github.com/vamseeachanta/worldenergydata/blob/main/docs/data-sources/metocean-open-observations.html</a>. Accessed 16 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

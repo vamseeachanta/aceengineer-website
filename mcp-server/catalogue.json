@@ -3998,6 +3998,104 @@
       ]
     },
     {
+      "name": "ppa_vs_grid_cost_screen",
+      "title": "PPA against grid cost screen (levelised price, hourly CFE match)",
+      "domain": "economics",
+      "purpose": "Levelised PPA and grid price, hourly carbon-free match and avoided t CO2e from your prices and shapes; no price data held.",
+      "inputs": [
+        {
+          "name": "contract_price_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": true,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "term_years",
+          "type": "integer",
+          "unit": "yr",
+          "required": true,
+          "description": "[yr]"
+        },
+        {
+          "name": "escalation_pct",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        },
+        {
+          "name": "load_shape_mwh",
+          "type": "array",
+          "unit": "MWh",
+          "required": true,
+          "description": "[MWh]"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "carbon_free_shape_mwh",
+          "type": "array",
+          "unit": "MWh",
+          "required": true,
+          "description": "[MWh]"
+        },
+        {
+          "name": "discount_rate",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "grid_price_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": false,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "grid_escalation_pct",
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "description": "[%]"
+        },
+        {
+          "name": "emission_factor_t_per_mwh",
+          "type": "number",
+          "unit": "t CO2e/MWh",
+          "required": false,
+          "description": "[t CO2e/MWh]"
+        },
+        {
+          "name": "price_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "emission_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        }
+      ],
+      "method_references": [
+        "Levelised price of an escalating contract with equal energy each year, end-of-year discounting at the caller's real rate, as digitalmodel economics.ppa_vs_grid_screen",
+        "Prices, shapes and emission factor: caller supplied with their source (no EIA, ISO or EPA eGRID values held)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen"
+      ]
+    },
+    {
       "name": "production_profile",
       "title": "Field production profile: build-up, plateau and decline",
       "domain": "field_development",

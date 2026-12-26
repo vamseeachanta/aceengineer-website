@@ -4,7 +4,8 @@
 // sagitta over the die and substrate diagonals and the CTE-mismatch strain. Port of
 // digitalmodel.thermal.package_thermal.package_warpage_screen (part of digitalmodel#8060) with the same order of
 // arithmetic. The engine's three parallel lists (CTE, modulus, thickness) are one list of layer objects here; the
-// adapter splits them. A flat stack has an infinite radius in the engine; here radius_m is null.
+// adapter splits them. A flat stack has an infinite radius in the engine; here radius_m is null. die_layers (#8401):
+// the top n layers cover only the die, and beyond it the lower layers keep their own curvature.
 const { RefusedInput } = require('./common');
 
 const MM = 1e-3;
@@ -35,6 +36,10 @@ const inputSchema = {
     },
     reflow_delta_t_c: { type: 'number', description: '[K] from stress-free, negative on cooling' },
     warpage_limit_um: { type: 'number', exclusiveMinimum: 0, description: '[um]' },
+    die_layers: {
+      type: 'integer', minimum: 1, maximum: 19,
+      description: '[count] number of top layers that cover only the die (1 to one fewer than the layers); omit when every layer covers the substrate',
+    },
   },
 };
 
@@ -72,14 +77,51 @@ function sagittaUm(kappa, spanM) {
   return (radius - Math.sqrt(radius * radius - half * half)) * 1e6;
 }
 
+// digitalmodel _stepped_warpage_um: from the centre sin(phi) grows by kappa dx, and an arc between slopes phi0 and
+// phi1 rises dx (sin phi0 + sin phi1) / (cos phi0 + cos phi1); peak to valley over the half diagonal.
+function steppedWarpageUm(kappaIn, kappaOut, innerM, spanM) {
+  let w = 0.0; let s0 = 0.0;
+  const levels = [0.0];
+  for (const [kappa, dx] of [[kappaIn, innerM / 2.0], [kappaOut, (spanM - innerM) / 2.0]]) {
+    const s1 = s0 + kappa * dx;
+    if (!(Math.abs(s1) < 1.0)) throw new RefusedInput('stack_layers: the span exceeds the arc diameter; curvature too large for a sagitta');
+    if (s0 * s1 < 0) levels.push(w + -s0 / kappa * s0 / (Math.sqrt(1.0 - s0 * s0) + 1.0));
+    w += dx * (s0 + s1) / (Math.sqrt(1.0 - s0 * s0) + Math.sqrt(1.0 - s1 * s1));
+    levels.push(w);
+    s0 = s1;
+  }
+  return (Math.max(...levels) - Math.min(...levels)) * 1e6;
+}
+
+function crossCheck(a) {
+  if (a.die_layers === undefined) return null;
+  const n = a.stack_layers.length;
+  if (a.die_layers > n - 1) return `die_layers: must be a whole number from 1 to ${n - 1}, got ${a.die_layers}`;
+  const die = [...a.die_dims_mm].sort((x, y) => x - y);
+  const sub = [...a.substrate_dims_mm].sort((x, y) => x - y);
+  if (die.some((d, i) => d > sub[i])) return 'die_dims_mm: must fit in substrate_dims_mm when die_layers is given';
+  return null;
+}
+
 function compute(a) {
   const k = stackCurvature(a.stack_layers, a.reflow_delta_t_c);
   const kappa = k.kappa;
-  const warpage = {};
-  for (const [key, [l, w]] of [['die', a.die_dims_mm], ['substrate', a.substrate_dims_mm]]) {
-    const diag = Math.hypot(l, w);
-    warpage[key] = { diagonal_mm: diag, warpage_um: sagittaUm(kappa, diag * MM) };
+  const dDie = Math.hypot(...a.die_dims_mm);
+  const dSub = Math.hypot(...a.substrate_dims_mm);
+  let footprint = null;
+  let wSub;
+  if (a.die_layers !== undefined) {
+    const lower = a.stack_layers.length - a.die_layers;
+    const outside = lower === 1 ? 0.0 : stackCurvature(a.stack_layers.slice(0, lower), a.reflow_delta_t_c).kappa;
+    wSub = steppedWarpageUm(kappa, outside, dDie * MM, dSub * MM);
+    footprint = { die_layers: a.die_layers, curvature_outside_die_1_m: outside };
+  } else {
+    wSub = sagittaUm(kappa, dSub * MM);
   }
+  const warpage = {
+    die: { diagonal_mm: dDie, warpage_um: sagittaUm(kappa, dDie * MM) },
+    substrate: { diagonal_mm: dSub, warpage_um: wSub },
+  };
   const ctes = a.stack_layers.map(x => x.cte_ppm_per_k);
   const mismatch = (Math.max(...ctes) - Math.min(...ctes)) * 1e-6 * Math.abs(a.reflow_delta_t_c);
   let limit;
@@ -90,9 +132,12 @@ function compute(a) {
     limit = { status: governing <= a.warpage_limit_um ? 'within limit' : 'exceeds limit', limit_um: a.warpage_limit_um,
       governing_warpage_um: governing, basis: 'caller limit against the substrate-diagonal warpage' };
   }
-  const warnings = [
+  const warnings = footprint === null ? [
     'every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its '
-      + 'footprint, which is not established here',
+      + 'footprint; pass die_layers for that case',
+  ] : [
+    `the top ${footprint.die_layers} layer(s) cover only the die: the curvature is taken as uniform up to the die edge, `
+      + 'so the short edge zone where shear builds up is neglected',
   ];
   if (limit.status === 'exceeds limit') {
     warnings.push(`substrate-diagonal warpage ${limit.governing_warpage_um.toFixed(3)} um exceeds the limit ${limit.limit_um.toFixed(3)} um`);
@@ -105,18 +150,23 @@ function compute(a) {
       mid_plane_strain: k.midPlane,
       total_thickness_mm: k.totalMm,
       warpage,
+      die_footprint: footprint,
       cte_mismatch_strain: mismatch,
       limit,
       not_established: [
         'JEDEC JESD22-B112 warpage limits by package size',
-        'die smaller than substrate (local bending under the footprint)',
+        footprint === null ? 'die smaller than substrate (local bending under the footprint)'
+          : 'shear build-up zone at the die edge',
         'temperature-dependent CTE and modulus, viscoelastic mould compound',
       ],
     },
     method: 'Thin-layer beam theory: plane sections and a free thermal strain alpha_i dT in each layer give two linear '
       + 'equations (zero net force and moment) for the bottom-face strain and the curvature; for two layers this is '
       + 'Timoshenko\'s bi-metal formula (1925). Positive curvature: the top layer is convex. Warpage is the sagitta '
-      + 'R - sqrt(R^2 - (L/2)^2) over each diagonal. The CTE-mismatch strain is (max - min CTE) |dT|. '
+      + 'R - sqrt(R^2 - (L/2)^2) over each diagonal. With die_layers n the top n layers cover only the die: the full '
+      + 'stack bends under the die diagonal and the lower layers beyond it bend with their own stack curvature (zero for '
+      + 'one layer), with deflection and slope continuous at the die edge; the substrate warpage is peak to valley along '
+      + 'that strip. The CTE-mismatch strain is (max - min CTE) |dT|. '
       + SCREENING_NOTICE,
     references: [
       'S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255',
@@ -132,7 +182,7 @@ function compute(a) {
     ],
     validity_range: [
       'Screening of package bow after reflow; not a JESD22-B112 shadow-moire measurement.',
-      '2 to 20 layers, each covering the span; curvature below 2 / span.',
+      '2 to 20 layers, each covering the span unless die_layers is given; curvature below 2 / span.',
     ],
     warnings,
   };
@@ -155,8 +205,8 @@ module.exports = {
   title: 'Chip package warpage after reflow (layer-stack curvature)',
   description: 'Bow of a bonded chip package layer stack after a temperature change: curvature, sagitta over die and substrate diagonals, CTE-mismatch strain.',
   inputSchema,
-  // The engine adds no cross-check beyond the schema: a die larger than its substrate is not refused there either.
-  crossCheck: () => null,
+  // As the engine: die_layers below the layer count, and a die that fits in the substrate when die_layers is given.
+  crossCheck,
   compute,
   portedFrom: ['digitalmodel.thermal.package_thermal.package_warpage_screen'],
   source: 'mcp-server/tools/package-warpage-screen.js',

@@ -1,6 +1,6 @@
 {
  "tool": "package_warpage_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e71b505f thermal.package_thermal.package_warpage_screen (scripts/mcp-parity/adapters/package_warpage_screen.py, 6 cases, 94 values, largest difference 1.2e-16). Independent check: Timoshenko (1925) bi-metal curvature and the arc sagitta by hand in tests/js/mcp-tool-package-warpage-screen.test.js. Case 1 (heated 200 K): 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, top layer convex; sagitta over the 50 mm substrate diagonal = R - sqrt(R^2 - 0.025^2) = 1316.138 um.",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e1df6a02 thermal.package_thermal.package_warpage_screen (scripts/mcp-parity/adapters/package_warpage_screen.py, 13 cases, 221 values, largest difference 1.2e-16). Independent check: Timoshenko (1925) bi-metal curvature and the arc sagitta by hand in tests/js/mcp-tool-package-warpage-screen.test.js. Case 1 (heated 200 K): 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, top layer convex; sagitta over the 50 mm substrate diagonal = R - sqrt(R^2 - 0.025^2) = 1316.138 um. die_layers 1 case: half die diagonal 7.0711 mm, sin = 4.2 x 7.0711e-3 = 0.029698; arc 105.02 um plus the straight single-layer substrate 0.029712 x 17.9289 mm = 532.70 um, 637.72 um in all (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die).",
  "cases": [
   {
    "label": "Two equal layers heated 200 K (the tool example; digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal with the sign of dT reversed)",
@@ -44,6 +44,7 @@
        "warpage_um": 1316.1376585058838
       }
      },
+     "die_footprint": null,
      "cte_mismatch_strain": 0.0028,
      "limit": {
       "status": "not established",
@@ -56,7 +57,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -106,6 +107,7 @@
        "warpage_um": 1316.1376585058838
       }
      },
+     "die_footprint": null,
      "cte_mismatch_strain": 0.0028,
      "limit": {
       "status": "not established",
@@ -118,7 +120,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -169,6 +171,7 @@
        "warpage_um": 1316.1376585058838
       }
      },
+     "die_footprint": null,
      "cte_mismatch_strain": 0.0028,
      "limit": {
       "status": "exceeds limit",
@@ -183,7 +186,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here",
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case",
      "substrate-diagonal warpage 1316.138 um exceeds the limit 100.000 um"
     ],
     "references": [
@@ -240,6 +243,7 @@
        "warpage_um": 785.0570543224688
       }
      },
+     "die_footprint": null,
      "cte_mismatch_strain": 0.0060279999999999995,
      "limit": {
       "status": "within limit",
@@ -254,7 +258,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -314,6 +318,7 @@
        "warpage_um": 596.9378173067419
       }
      },
+     "die_footprint": null,
      "cte_mismatch_strain": 0.001152,
      "limit": {
       "status": "not established",
@@ -326,7 +331,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -376,6 +381,7 @@
        "warpage_um": 0
       }
      },
+     "die_footprint": null,
      "cte_mismatch_strain": 0,
      "limit": {
       "status": "not established",
@@ -388,7 +394,74 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
+    ],
+    "references": [
+     "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+     "warpage as the circular-arc sagitta over the diagonal"
+    ]
+   }
+  },
+  {
+   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "die_layers": 1
+   },
+   "outcome": {
+    "result": {
+     "curvature_1_m": -4.199999999999999,
+     "radius_m": 0.23809523809523814,
+     "convex_side": "bottom layer",
+     "mid_plane_strain": -0.002,
+     "total_thickness_mm": 1,
+     "warpage": {
+      "die": {
+       "diagonal_mm": 14.142135623730951,
+       "warpage_um": 105.02316271590595
+      },
+      "substrate": {
+       "diagonal_mm": 50,
+       "warpage_um": 637.7202542016923
+      }
+     },
+     "die_footprint": {
+      "die_layers": 1,
+      "curvature_outside_die_1_m": 0
+     },
+     "cte_mismatch_strain": 0.0028,
+     "limit": {
+      "status": "not established",
+      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+     },
+     "not_established": [
+      "JEDEC JESD22-B112 warpage limits by package size",
+      "shear build-up zone at the die edge",
+      "temperature-dependent CTE and modulus, viscoelastic mould compound"
+     ]
+    },
+    "warnings": [
+     "the top 1 layer(s) cover only the die: the curvature is taken as uniform up to the die edge, so the short edge zone where shear builds up is neglected"
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",

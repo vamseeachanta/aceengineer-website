@@ -3696,6 +3696,13 @@
           "unit": "um",
           "required": false,
           "description": "[um]"
+        },
+        {
+          "name": "die_layers",
+          "type": "integer",
+          "unit": null,
+          "required": false,
+          "description": "[count] number of top layers that cover only the die (1 to one fewer than the layers); omit when every layer covers the substrate"
         }
       ],
       "method_references": [

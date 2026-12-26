@@ -44,6 +44,21 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
+  "die_footprint": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "null without die_layers: equal"
+  },
+  "die_footprint.die_layers": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "die_footprint.curvature_outside_die_1_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
   "cte_mismatch_strain": {
    "rel": 1e-09,
    "abs": 1e-09,
@@ -258,6 +273,221 @@
      }
     ],
     "reflow_delta_t_c": -150
+   }
+  },
+  {
+   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "die_layers": 1
+   }
+  },
+  {
+   "label": "Two equal layers, die as wide as the substrate, die_layers 1 (digitalmodel test_die_as_wide_as_the_substrate_gives_the_full_arc)",
+   "arguments": {
+    "die_dims_mm": [
+     40,
+     30
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "die_layers": 1
+   }
+  },
+  {
+   "label": "Made-up three layers, CTE [17, 12, 3] ppm/K, die_layers 1 over a two-layer substrate (digitalmodel test_two_layer_substrate_matches_a_numerical_integration)",
+   "arguments": {
+    "die_dims_mm": [
+     20,
+     20
+    ],
+    "substrate_dims_mm": [
+     60,
+     60
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 25,
+      "thickness_mm": 0.4
+     },
+     {
+      "cte_ppm_per_k": 12,
+      "modulus_gpa": 20,
+      "thickness_mm": 0.4
+     },
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.7
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "die_layers": 1
+   }
+  },
+  {
+   "label": "Made-up three layers, CTE [12, 17, 3] ppm/K, die_layers 1 over a two-layer substrate (digitalmodel test_two_layer_substrate_matches_a_numerical_integration)",
+   "arguments": {
+    "die_dims_mm": [
+     20,
+     20
+    ],
+    "substrate_dims_mm": [
+     60,
+     60
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 12,
+      "modulus_gpa": 25,
+      "thickness_mm": 0.4
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 20,
+      "thickness_mm": 0.4
+     },
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.7
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "die_layers": 1
+   }
+  },
+  {
+   "label": "Made-up three layers, CTE [3, 17, 16] ppm/K, die_layers 1 over a two-layer substrate (digitalmodel test_two_layer_substrate_matches_a_numerical_integration)",
+   "arguments": {
+    "die_dims_mm": [
+     20,
+     20
+    ],
+    "substrate_dims_mm": [
+     60,
+     60
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 25,
+      "thickness_mm": 0.4
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 20,
+      "thickness_mm": 0.4
+     },
+     {
+      "cte_ppm_per_k": 16,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.7
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "die_layers": 1
+   }
+  },
+  {
+   "label": "Two equal layers on a 350 mm square substrate, die_layers 1: the substrate does not follow the full arc (digitalmodel test_a_wide_substrate_is_not_refused_for_the_arc_it_does_not_follow)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     350,
+     350
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "die_layers": 1
+   }
+  },
+  {
+   "label": "Made-up four-layer stack, two die layers (die and lid) over a two-layer substrate, 220 K cooling, 150 um limit",
+   "arguments": {
+    "die_dims_mm": [
+     15,
+     12
+    ],
+    "substrate_dims_mm": [
+     45,
+     45
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 16,
+      "modulus_gpa": 25,
+      "thickness_mm": 0.6
+     },
+     {
+      "cte_ppm_per_k": 22,
+      "modulus_gpa": 10,
+      "thickness_mm": 0.3
+     },
+     {
+      "cte_ppm_per_k": 2.6,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.75
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 120,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -220,
+    "warpage_limit_um": 150,
+    "die_layers": 2
    }
   }
  ]

@@ -12,6 +12,7 @@
     "$.stack_layers[].modulus_gpa": {"type":"number","exclusiveMinimum":0,"unit":"GPa"},
     "$.stack_layers[].thickness_mm": {"type":"number","exclusiveMinimum":0,"unit":"mm"},
     "$.reflow_delta_t_c": {"type":"number","unit":"K"},
-    "$.warpage_limit_um": {"type":"number","exclusiveMinimum":0,"unit":"um"}
+    "$.warpage_limit_um": {"type":"number","exclusiveMinimum":0,"unit":"um"},
+    "$.die_layers": {"type":"integer","minimum":1,"maximum":19,"unit":"count"}
   }
 }

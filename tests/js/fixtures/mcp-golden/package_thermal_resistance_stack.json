@@ -76,7 +76,7 @@
      ]
     },
     "warnings": [
-     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; the engine option include_spreading is not offered here)"
+     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; set include_spreading to add it)"
     ],
     "references": [
      "plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3",
@@ -176,7 +176,7 @@
      ]
     },
     "warnings": [
-     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; the engine option include_spreading is not offered here)",
+     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; set include_spreading to add it)",
      "junction temperature 117.500 degC exceeds the limit 100.000 degC"
     ],
     "references": [
@@ -308,7 +308,7 @@
      ]
     },
     "warnings": [
-     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; the engine option include_spreading is not offered here)"
+     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; set include_spreading to add it)"
     ],
     "references": [
      "plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3",
@@ -375,7 +375,7 @@
      ]
     },
     "warnings": [
-     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; the engine option include_spreading is not offered here)",
+     "one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it spreads heat; set include_spreading to add it)",
      "junction temperature 625.185 degC exceeds the limit 125.000 degC"
     ],
     "references": [

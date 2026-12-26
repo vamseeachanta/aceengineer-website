@@ -1,9 +1,10 @@
 'use strict';
 
 // Chip package thermal resistance stack: theta-JC, theta-CA, theta-JA, junction temperature and the per-layer split.
-// Port of digitalmodel.thermal.package_thermal.package_thermal_resistance_stack (part of digitalmodel#8060) without
-// the optional spreading term (include_spreading is not offered: one-dimensional conduction only), with the same
-// order of arithmetic (math.fsum of each segment sum). The sink is either a stated resistance (sink_rth_k_w) or a
+// Port of digitalmodel.thermal.package_thermal.package_thermal_resistance_stack (part of digitalmodel#8060), with the
+// same order of arithmetic (math.fsum of each segment sum). include_spreading (default false) adds the Lee, Song, Au
+// and Moran (1995) average spreading resistance of each layer wider than the one below it, as the engine's
+// _add_spreading with thermal.cold_plate.spreading_resistance. The sink is either a stated resistance (sink_rth_k_w) or a
 // convection coefficient on an area (sink_h_w_m2k with sink_area_mm2); the adapter renames them to the engine mapping.
 const { RefusedInput } = require('./common');
 const { fsum } = require('../numeric');
@@ -15,6 +16,10 @@ const SEGMENTS = ['junction_to_case', 'case_to_sink'];
 const SCREENING_NOTICE = 'Screening calculation only: a one-dimensional resistance network and thin-layer beam '
   + 'warpage from caller inputs. It is not a JEDEC JESD51 thermal test or a JESD22-B112 '
   + 'warpage measurement; package sign-off needs simulation or test.';
+
+const SPREADING_REFERENCE = 'S. Lee, S. Song, V. Au, K. P. Moran, Constriction/spreading resistance model for '
+  + 'electronics packaging, ASME/JSME Thermal Engineering Conference, 1995 (average '
+  + 'spreading resistance, circular equivalents)';
 
 const REFERENCES = [
   'plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3',
@@ -45,6 +50,7 @@ const inputSchema = {
     sink_area_mm2: { type: 'number', exclusiveMinimum: 0, description: '[mm2]' },
     ambient_temp_c: { type: 'number', description: '[degC]' },
     tj_limit_c: { type: 'number', description: '[degC]' },
+    include_spreading: { type: 'boolean', description: 'Lee 1995 spreading where a layer widens' },
   },
 };
 
@@ -63,7 +69,44 @@ function crossCheck(a) {
   return null;
 }
 
+// thermal.cold_plate.spreading_resistance, average value only: central circular source radius a on a plate radius b.
+function spreadingResistanceAvg(a, b, t, k, h) {
+  const eps = a / b;
+  const tau = t / b;
+  const bi = h * b / k;
+  const lam = Math.PI + 1.0 / (Math.sqrt(Math.PI) * eps);
+  const th = Math.tanh(lam * tau);
+  const phi = (th + lam / bi) / (1 + lam / bi * th);
+  const psiAvg = 0.5 * (1 - eps) ** 1.5 * phi;
+  return psiAvg / (Math.sqrt(Math.PI) * k * a);
+}
+
+// digitalmodel package_thermal._add_spreading: later layers still carry their plane-wall resistance when R_down is summed.
+function addSpreading(layers, rSink) {
+  for (const [i, x] of layers.entries()) {
+    x.conduction_resistance_k_w = x.resistance_k_w;
+    x.spreading_resistance_k_w = 0.0;
+    if (i === 0) continue;
+    const src = layers[i - 1].area_mm2;
+    const plate = x.area_mm2;
+    // math.isclose(src, plate, rel_tol=1e-9)
+    if (Math.abs(src - plate) <= 1e-9 * Math.max(Math.abs(src), Math.abs(plate))) continue;
+    if (plate < src) {
+      throw new RefusedInput(`layer_stack.${i}: layer '${x.name}' (${plate} mm2) is narrower than the layer below it `
+        + `(${src} mm2); constriction is not established`);
+    }
+    const rDown = fsum([...layers.slice(i + 1).map(y => y.resistance_k_w), rSink]);
+    const h = 1.0 / (rDown * (plate * MM2));
+    const rSp = spreadingResistanceAvg(Math.sqrt((src * MM2) / Math.PI), Math.sqrt((plate * MM2) / Math.PI),
+      x.thickness_mm * MM, x.conductivity_w_mk, h);
+    if (!Number.isFinite(rSp)) throw new RefusedInput(`layer_stack.${i}: spreading resistance is not finite`);
+    x.spreading_resistance_k_w = rSp;
+    x.resistance_k_w = x.conduction_resistance_k_w + rSp;
+  }
+}
+
 function compute(a) {
+  const spreading = a.include_spreading === true;
   const power = a.die_power_w;
   const layers = a.layer_stack.map((layer, i) => {
     const t = layer.thickness_mm;
@@ -87,6 +130,7 @@ function compute(a) {
     if (!Number.isFinite(rSink)) throw new RefusedInput('sink_h_w_m2k: h x area underflows; sink resistance is not finite');
     sinkBasis = 'convection R = 1 / (h A)';
   }
+  if (spreading) addSpreading(layers, rSink);
   const thetaJc = fsum(layers.filter(x => x.segment === 'junction_to_case').map(x => x.resistance_k_w));
   const thetaCs = fsum(layers.filter(x => x.segment === 'case_to_sink').map(x => x.resistance_k_w));
   const thetaCa = thetaCs + rSink;
@@ -101,10 +145,10 @@ function compute(a) {
   // Python max(): the first of equal largest resistances.
   const dominant = [...layers, sink].reduce((best, x) => (x.resistance_k_w > best.resistance_k_w ? x : best));
   const margin = a.tj_limit_c - tj;
-  const warnings = [
-    'one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it '
-      + 'spreads heat; the engine option include_spreading is not offered here)',
-  ];
+  const warnings = spreading
+    ? ['spreading: centred circular-equivalent sources (Lee et al. 1995); an off-centre source is not established']
+    : ['one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it '
+      + 'spreads heat; set include_spreading to add it)'];
   if (margin < 0) warnings.push(`junction temperature ${tj.toFixed(3)} degC exceeds the limit ${a.tj_limit_c.toFixed(3)} degC`);
 
   return {
@@ -122,16 +166,23 @@ function compute(a) {
       sink,
       dominant: { name: dominant.name, resistance_k_w: dominant.resistance_k_w,
         fraction_of_theta_ja: dominant.fraction_of_theta_ja },
-      not_established: ['spreading resistance', 'JESD51 test-board equivalence',
-        'contact resistance at interfaces unless given as a layer'],
+      not_established: spreading
+        ? ['JESD51 test-board equivalence', 'contact resistance at interfaces unless given as a layer',
+          'spreading from an off-centre source']
+        : ['spreading resistance', 'JESD51 test-board equivalence',
+          'contact resistance at interfaces unless given as a layer'],
     },
     method: 'Each layer is a plane wall, R = t / (k A), in series from the junction (Fundamentals of Heat and Mass '
       + 'Transfer, 7th ed., ch. 3). Layers marked junction_to_case (the default) sum to theta-JC; layers marked '
       + 'case_to_sink and the sink resistance sum to theta-CA; theta-JA = theta-JC + theta-CA and Tj = T_ambient + '
       + 'P theta-JA. The sink is a stated resistance or R = 1 / (h A). The names theta-JA and theta-JC are those of the '
       + 'JEDEC JESD51 series; here they are one-dimensional network sums, not JESD51 test-board values. '
+      + (spreading ? 'With include_spreading, each layer wider than the one below it adds the average spreading '
+        + 'resistance of Lee, Song, Au and Moran (1995) for circular equivalents a = sqrt(A_source / pi), '
+        + 'b = sqrt(A_layer / pi), with h = 1 / (R_down A_layer) on its far face (R_down: the plane-wall sum of '
+        + 'the later layers plus the sink); equal areas add nothing and a narrower layer is refused. ' : '')
       + SCREENING_NOTICE,
-    references: [...REFERENCES],
+    references: spreading ? [...REFERENCES, SPREADING_REFERENCE] : [...REFERENCES],
     citations: [{
       code_id: 'Fundamentals of Heat and Mass Transfer', revision: '7th ed.', section: 'chapter 3 (plane wall resistance)',
       note: 'Method locator as ported by digitalmodel thermal.package_thermal (#8060); the JESD51 clause for each theta '
@@ -143,7 +194,7 @@ function compute(a) {
     ],
     validity_range: [
       'Screening of a die-to-ambient temperature budget; not a package simulation or a JEDEC JESD51 test.',
-      'Up to 20 layers; no spreading or constriction term.',
+      'Up to 20 layers; spreading only with include_spreading, for a centred source on a wider layer; no constriction term.',
     ],
     warnings,
   };
@@ -164,7 +215,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'package_thermal_resistance_stack',
   title: 'Chip package thermal resistance stack (theta-JC, theta-JA, Tj)',
-  description: 'Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading.',
+  description: 'Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading unless include_spreading.',
   inputSchema,
   crossCheck,
   compute,

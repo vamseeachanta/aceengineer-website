@@ -1,0 +1,324 @@
+{
+ "tool": "critical_power_capacity_screen",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 9f3da726 power.datacenter.critical_power_capacity.critical_power_capacity_screen (scripts/mcp-parity/adapters/critical_power_capacity_screen.py, 9 cases, no difference). Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall.",
+ "cases": [
+  {
+   "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
+   "arguments": {
+    "design_it_load_kw": 1350,
+    "topology": "N+1",
+    "path_ratings_kw": [
+     500,
+     500,
+     500,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.95
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "design_it_load_kw": 1350,
+     "topology": "N+1",
+     "derating_product": 0.95,
+     "usable_kw_per_path": [
+      475,
+      475,
+      475,
+      475
+     ],
+     "usable_kw": 1900,
+     "path_load_kw": [
+      337.5,
+      337.5,
+      337.5,
+      337.5
+     ],
+     "utilisation": 0.7105263157894737,
+     "normal_shortfall_kw": 0,
+     "maintenance_unit": null,
+     "worst_single_failure": {
+      "unit": "module 1",
+      "remaining_kw": 1425,
+      "shortfall_kw": 0
+     },
+     "concurrently_maintainable": true,
+     "fault_tolerant": false,
+     "single_points_of_failure": [
+      "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+     ]
+    },
+    "warnings": [
+     "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
+    ],
+    "references": [
+     "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "2N, 2 x 1000 kW at 0.9 altitude derating, 1000 kW load: 100 kW short when a path is lost",
+   "arguments": {
+    "design_it_load_kw": 1000,
+    "topology": "2N",
+    "path_ratings_kw": [
+     1000,
+     1000
+    ],
+    "derating_factors": [
+     {
+      "name": "altitude",
+      "factor": 0.9
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "design_it_load_kw": 1000,
+     "topology": "2N",
+     "derating_product": 0.9,
+     "usable_kw_per_path": [
+      900,
+      900
+     ],
+     "usable_kw": 900,
+     "path_load_kw": [
+      500,
+      500
+     ],
+     "utilisation": 0.5555555555555556,
+     "normal_shortfall_kw": 0,
+     "maintenance_unit": null,
+     "worst_single_failure": {
+      "unit": "path A",
+      "remaining_kw": 900,
+      "shortfall_kw": 100
+     },
+     "concurrently_maintainable": false,
+     "fault_tolerant": false,
+     "single_points_of_failure": [
+      "path A: its loss leaves 100.0 kW of load not carried",
+      "path B: its loss leaves 100.0 kW of load not carried"
+     ]
+    },
+    "warnings": [
+     "2N assumes dual-corded loads; single-corded loads need a transfer switch, which is then a single point of failure for those loads",
+     "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
+    ],
+    "references": [
+     "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Block redundant, three 600 kW active blocks and a 600 kW reserve, 1500 kW",
+   "arguments": {
+    "design_it_load_kw": 1500,
+    "topology": "block_redundant",
+    "path_ratings_kw": [
+     600,
+     600,
+     600,
+     600
+    ]
+   },
+   "outcome": {
+    "result": {
+     "design_it_load_kw": 1500,
+     "topology": "block_redundant",
+     "derating_product": 1,
+     "usable_kw_per_path": [
+      600,
+      600,
+      600,
+      600
+     ],
+     "usable_kw": 1800,
+     "path_load_kw": [
+      500,
+      500,
+      500,
+      0
+     ],
+     "utilisation": 0.8333333333333334,
+     "normal_shortfall_kw": 0,
+     "maintenance_unit": null,
+     "worst_single_failure": {
+      "unit": "block 1",
+      "remaining_kw": 1800,
+      "shortfall_kw": 0
+     },
+     "concurrently_maintainable": true,
+     "fault_tolerant": true,
+     "single_points_of_failure": [
+      "transfer switch of each active block: its failure drops that block's load (assumed from the topology; not modelled)"
+     ]
+    },
+    "warnings": [
+     "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
+    ],
+    "references": [
+     "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "Block redundant with a 400 kW reserve in maintenance mode, 1200 kW",
+   "arguments": {
+    "design_it_load_kw": 1200,
+    "topology": "block_redundant",
+    "path_ratings_kw": [
+     600,
+     600,
+     600,
+     400
+    ],
+    "maintenance_mode": true
+   },
+   "outcome": {
+    "result": {
+     "design_it_load_kw": 1200,
+     "topology": "block_redundant",
+     "derating_product": 1,
+     "usable_kw_per_path": [
+      600,
+      600,
+      600,
+      400
+     ],
+     "usable_kw": 1600,
+     "path_load_kw": [
+      0,
+      400,
+      400,
+      400
+     ],
+     "utilisation": 1,
+     "normal_shortfall_kw": 0,
+     "maintenance_unit": "block 1",
+     "worst_single_failure": {
+      "unit": "block 2",
+      "remaining_kw": 1000,
+      "shortfall_kw": 400
+     },
+     "concurrently_maintainable": false,
+     "fault_tolerant": false,
+     "single_points_of_failure": [
+      "block 2: its loss leaves 400.0 kW of load not carried",
+      "block 3: its loss leaves 400.0 kW of load not carried",
+      "block 4 (reserve): its loss leaves 400.0 kW of load not carried",
+      "transfer switch of each active block: its failure drops that block's load (assumed from the topology; not modelled)"
+     ]
+    },
+    "warnings": [
+     "maintenance mode: block 1 is out for planned work; the result describes that state",
+     "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
+    ],
+    "references": [
+     "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "N+2 on unequal modules with two derating factors and a load above capacity",
+   "arguments": {
+    "design_it_load_kw": 2600,
+    "topology": "N+2",
+    "path_ratings_kw": [
+     800,
+     600,
+     600,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.97
+     },
+     {
+      "name": "continuous_load",
+      "factor": 0.8
+     }
+    ],
+    "maintenance_mode": true
+   },
+   "outcome": {
+    "result": {
+     "design_it_load_kw": 2600,
+     "topology": "N+2",
+     "derating_product": 0.776,
+     "usable_kw_per_path": [
+      620.8000000000001,
+      465.6,
+      465.6,
+      388
+     ],
+     "usable_kw": 1319.2,
+     "path_load_kw": [
+      0,
+      917.6470588235294,
+      917.6470588235294,
+      764.7058823529411
+     ],
+     "utilisation": 1.9708914493632503,
+     "normal_shortfall_kw": 1280.8,
+     "maintenance_unit": "module 1",
+     "worst_single_failure": {
+      "unit": "module 2",
+      "remaining_kw": 853.6,
+      "shortfall_kw": 1746.4
+     },
+     "concurrently_maintainable": false,
+     "fault_tolerant": false,
+     "single_points_of_failure": [
+      "module 2: its loss leaves 1746.4 kW of load not carried",
+      "module 3: its loss leaves 1746.4 kW of load not carried",
+      "module 4: its loss leaves 1668.8 kW of load not carried",
+      "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+     ]
+    },
+    "warnings": [
+     "maintenance mode: module 1 is out for planned work; the result describes that state",
+     "design IT load exceeds usable capacity: 1280.8 kW not carried with every in-service unit running",
+     "declared N+2 but 4 modules installed against 5 needed at the largest usable rating",
+     "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
+    ],
+    "references": [
+     "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+    ]
+   }
+  },
+  {
+   "label": "2N with three path ratings: refused (2N takes exactly two paths)",
+   "arguments": {
+    "design_it_load_kw": 1000,
+    "topology": "2N",
+    "path_ratings_kw": [
+     1000,
+     1000,
+     1000
+    ]
+   },
+   "refused": "Input refused. path_ratings_kw: 2N takes exactly two path ratings (A and B). Correct the inputs named above and call again."
+  }
+ ]
+}

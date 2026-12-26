@@ -1,0 +1,234 @@
+{
+ "tool": "critical_power_capacity_screen",
+ "ported_from": [
+  "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
+ ],
+ "outputs": {
+  "design_it_load_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_product": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "usable_kw_per_path[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "usable_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "path_load_kw[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "normal_shortfall_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "worst_single_failure.remaining_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "worst_single_failure.shortfall_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "topology": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "maintenance_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "worst_single_failure.unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "concurrently_maintainable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "fault_tolerant": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "single_points_of_failure[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
+   "arguments": {
+    "design_it_load_kw": 1350,
+    "topology": "N+1",
+    "path_ratings_kw": [
+     500,
+     500,
+     500,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.95
+     }
+    ]
+   }
+  },
+  {
+   "label": "N+1 overloaded after one failure: 1500 kW on 4 x 475 kW usable, 75 kW short",
+   "arguments": {
+    "design_it_load_kw": 1500,
+    "topology": "N+1",
+    "path_ratings_kw": [
+     500,
+     500,
+     500,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.95
+     }
+    ]
+   }
+  },
+  {
+   "label": "2N, 2 x 1000 kW at 0.9 altitude derating, 1000 kW load: 100 kW short when a path is lost",
+   "arguments": {
+    "design_it_load_kw": 1000,
+    "topology": "2N",
+    "path_ratings_kw": [
+     1000,
+     1000
+    ],
+    "derating_factors": [
+     {
+      "name": "altitude",
+      "factor": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "label": "2N in maintenance mode: one path out, the other carries 800 kW",
+   "arguments": {
+    "design_it_load_kw": 800,
+    "topology": "2N",
+    "path_ratings_kw": [
+     1000,
+     1000
+    ],
+    "derating_factors": [
+     {
+      "name": "altitude",
+      "factor": 0.9
+     }
+    ],
+    "maintenance_mode": true
+   }
+  },
+  {
+   "label": "Block redundant, three 600 kW active blocks and a 600 kW reserve, 1500 kW",
+   "arguments": {
+    "design_it_load_kw": 1500,
+    "topology": "block_redundant",
+    "path_ratings_kw": [
+     600,
+     600,
+     600,
+     600
+    ]
+   }
+  },
+  {
+   "label": "Block redundant with a 400 kW reserve in maintenance mode, 1200 kW",
+   "arguments": {
+    "design_it_load_kw": 1200,
+    "topology": "block_redundant",
+    "path_ratings_kw": [
+     600,
+     600,
+     600,
+     400
+    ],
+    "maintenance_mode": true
+   }
+  },
+  {
+   "label": "N on two unequal modules, 900 kW: every module a single point of failure",
+   "arguments": {
+    "design_it_load_kw": 900,
+    "topology": "N",
+    "path_ratings_kw": [
+     500,
+     450
+    ]
+   }
+  },
+  {
+   "label": "N+2 on unequal modules with two derating factors and a load above capacity",
+   "arguments": {
+    "design_it_load_kw": 2600,
+    "topology": "N+2",
+    "path_ratings_kw": [
+     800,
+     600,
+     600,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.97
+     },
+     {
+      "name": "continuous_load",
+      "factor": 0.8
+     }
+    ],
+    "maintenance_mode": true
+   }
+  },
+  {
+   "label": "N+3 declared with too few modules",
+   "arguments": {
+    "design_it_load_kw": 1000,
+    "topology": "N+3",
+    "path_ratings_kw": [
+     400,
+     400,
+     400,
+     400
+    ]
+   }
+  }
+ ]
+}

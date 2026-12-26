@@ -2074,6 +2074,68 @@
       ]
     },
     {
+      "name": "critical_power_capacity_screen",
+      "title": "Data-center critical power capacity and redundancy screen",
+      "domain": "power",
+      "purpose": "Usable kW, worst single failure, concurrent maintainability and single points of failure for N, N+k, 2N and block-redundant power paths.",
+      "inputs": [
+        {
+          "name": "design_it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Critical IT load the topology shall carry [kW]"
+        },
+        {
+          "name": "topology",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "N",
+            "N+1",
+            "N+2",
+            "N+3",
+            "2N",
+            "block_redundant"
+          ],
+          "description": "N or N+k: modules on one shared output bus; 2N: two independent paths A and B; block_redundant: active blocks plus one reserve block, given last"
+        },
+        {
+          "name": "path_ratings_kw",
+          "type": "array",
+          "unit": "kW",
+          "required": true,
+          "description": "Rating of each module, each path (2N: exactly two) or each block with the reserve last [kW]"
+        },
+        {
+          "name": "derating_factors",
+          "type": "array",
+          "unit": null,
+          "required": false,
+          "description": "Derating factors applied to every rating; their product is used. 0.8 applies the NEC 215.2(A)(1) 125 % continuous-load rule"
+        },
+        {
+          "name": "maintenance_mode",
+          "type": "boolean",
+          "unit": null,
+          "required": false,
+          "description": "Take the worst unit out for planned work first, then check a further failure; default false"
+        }
+      ],
+      "method_references": [
+        "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
+        "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
+        "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+        "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
+      ]
+    },
+    {
       "name": "deckhand_status",
       "title": "Deckhand status: live, in proof, in build and promised tools",
       "domain": "deckhand",

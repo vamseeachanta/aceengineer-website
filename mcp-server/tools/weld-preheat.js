@@ -4,8 +4,10 @@
 // Port of digitalmodel.materials.weld_preheat.weld_preheat. The formula, its validity ranges and the composition
 // limits are the engine's constants; digitalmodel read them from secondary public pages and names no equation number.
 const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
+const { atLeast, atMost, exceeds } = require('../limits');
 
-// weld_preheat.CET_METHOD_RANGES and CET_COMPOSITION_LIMITS (weight %), CE_IIW_SCREENING_FLAG.
+// weld_preheat.CET_METHOD_RANGES and CET_COMPOSITION_LIMITS (weight %), CE_IIW_SCREENING_FLAG, at digitalmodel
+// 69e44daf6 (B limit added there). Range ends and the flag compare with limits.js, as within_limit in the engine.
 const METHOD_RANGES = {
   cet: [0.20, 0.50],
   plate_thickness_mm: [10, 90],
@@ -15,6 +17,7 @@ const METHOD_RANGES = {
 const COMPOSITION_LIMITS = {
   C: [0.05, 0.32], Si: [0, 0.8], Mn: [0.5, 1.9], Cr: [0, 1.5], Cu: [0, 0.7],
   Ni: [0, 2.5], Mo: [0, 0.75], V: [0, 0.18], Nb: [0, 0.06], Ti: [0, 0.12],
+  B: [0, 0.005],
 };
 const CE_IIW_SCREENING_FLAG = 0.45;
 
@@ -37,7 +40,10 @@ const inputSchema = {
   },
 };
 
-// The schema checks every input on its own; no two inputs constrain each other.
+// Accepted domain: every input is a JSON number inside its schema bounds (elements 0 to 30 weight %, d, Q and HD
+// positive up to 500 mm, 20 kJ/mm and 100 ml/100 g). validate.js refuses everything else before compute runs:
+// booleans, null (NaN and infinities arrive as null in JSON), text (dates, times, complex numbers), lists and
+// objects. JSON carries no NumPy, masked, datetime or timedelta type. No two inputs constrain each other.
 function crossCheck() {
   return null;
 }
@@ -71,24 +77,24 @@ function compute(args) {
   for (const [name, v] of [['cet', cet], ['plate_thickness_mm', d], ['diffusible_hydrogen_ml_per_100g', hd],
     ['heat_input_kj_per_mm', q]]) {
     const [lo, hi] = METHOD_RANGES[name];
-    if (!(lo <= v && v <= hi)) {
+    if (!(atLeast(v, lo) && atMost(v, hi))) {
       inRange = false;
       warnings.push(`${name} = ${g(v)} is outside the method range ${g(lo)} to ${g(hi)}`);
     }
   }
   for (const [element, [lo, hi]] of Object.entries(COMPOSITION_LIMITS)) {
-    if (element in c && !(lo <= c[element] && c[element] <= hi)) {
+    if (element in c && !(atLeast(c[element], lo) && atMost(c[element], hi))) {
       inRange = false;
       warnings.push(`${element} = ${g(c[element])} % is outside the CET composition range ${g(lo)} to ${g(hi)} %`);
     }
   }
-  if (ceIiw > CE_IIW_SCREENING_FLAG) {
+  if (exceeds(ceIiw, CE_IIW_SCREENING_FLAG)) {
     warnings.push(`CE(IIW) = ${ceIiw.toFixed(3)} exceeds the screening flag ${CE_IIW_SCREENING_FLAG.toFixed(2)} `
       + 'of the tool specification (not a code limit)');
   }
   const notes = [];
   if (!('B' in c)) notes.push('B not given: the 5 B term of Pcm is omitted');
-  const unchecked = ['Nb', 'Ti'].filter(e => !(e in c));
+  const unchecked = OPTIONAL.filter(e => !(e in c));
   if (unchecked.length) notes.push(`${unchecked.join(', ')} not given: not checked against the CET composition range`);
 
   return {
@@ -115,8 +121,8 @@ function compute(args) {
       'EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were '
         + 'read from secondary public sources and the equation number is not established',
       'ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)',
-      'International Institute of Welding, Doc. IX-535-67 (CE(IIW))',
-      'Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)',
+      'International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)',
+      'Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)',
     ],
     citations: [
       {

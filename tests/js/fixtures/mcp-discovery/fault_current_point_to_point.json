@@ -1,0 +1,14 @@
+{
+  "guidance": ["X/R is not established","interrupting rating"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["transformer_kva","transformer_percent_z","secondary_volts_ll"]},
+    "$.transformer_kva": {"type":"number","minimum":1,"maximum":1000000,"unit":"kVA"},
+    "$.transformer_percent_z": {"type":"number","minimum":0.01,"maximum":100,"unit":"%"},
+    "$.secondary_volts_ll": {"type":"number","minimum":1,"maximum":1000000,"unit":"V"},
+    "$.primary_volts_ll": {"type":"number","minimum":1,"maximum":1000000,"unit":"V"},
+    "$.primary_short_circuit_a": {"type":"number","minimum":1,"maximum":10000000,"unit":"A"},
+    "$.transformer_percent_r": {"type":"number","minimum":0.001,"maximum":100,"unit":"%"},
+    "$.transformer_percent_x": {"type":"number","minimum":0.001,"maximum":100,"unit":"%"},
+    "$.equipment_rating_a": {"type":"number","minimum":1,"maximum":10000000,"unit":"A"}
+  }
+}

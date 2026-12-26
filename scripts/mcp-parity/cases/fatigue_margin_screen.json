@@ -197,6 +197,20 @@
     },
     "cycles": 500
    }
+  },
+  {
+   "label": "Nearly fully reversed, 70 MPa on 1e-6 MPa: Gerber tends to Se / sa (digitalmodel#8101)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "mean_stress_mpa": 1e-06,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 100000
+   }
   }
  ]
 }

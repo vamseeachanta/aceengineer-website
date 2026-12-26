@@ -3,7 +3,6 @@
 // Report entries for suction_caisson_installation (format in README.md).
 module.exports = {
   labels: {
-    penetration_m: ['Skirt penetration depth', 'z', 'm'],
     su_dss_avg_kpa: ['Average DSS shear strength over z', 's_u,D', 'kPa'],
     su_tip_avg_kpa: ['Average shear strength at skirt tip', 's_u,tip', 'kPa'],
     nc_tip: ['Tip bearing capacity factor', 'N_c', '—'],

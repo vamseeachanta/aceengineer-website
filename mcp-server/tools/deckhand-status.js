@@ -69,7 +69,11 @@ function compute({ domain }) {
         live_since: row.since,
       };
     });
-  const inProof = snap.in_proof.map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
+  // A pull request that was open at the snapshot may since have merged: a tool of this release is live, not in proof
+  // (the builder applies the same rule at build time). Applied before the counts, on all release tools, not the domain.
+  const released = new Set(releaseTools().map(tool => tool.name));
+  const inProof = snap.in_proof.filter(([tool]) => !released.has(tool))
+    .map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
   const inBuild = snap.in_build.map(([issue, engine_repo, opened, goal]) => ({ issue, engine_repo: engine_repo || 'not stated', opened, goal }));
   const newer = live.filter(r => !byName.has(r.tool)).map(r => r.tool);
   const promised = snap.promised.map(([issue, opened, goal]) => ({ issue, opened, goal }));
@@ -101,8 +105,8 @@ function compute({ domain }) {
     assumptions: [
       'Live means a tool of this release. live_since is the date its file first reached main at its current path (renames are not followed, so a tool moved from an older file shows the move date); null for a tool not yet on main at the snapshot.',
       'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
-        + 'A tool with no digitalmodel or worldenergydata engine has parity null.',
-      'In proof: an open pull request here that adds a tool file. In build: an open mcp-candidate issue in a public repo. '
+        + 'A tool with no case in the parity fixture sets (digitalmodel, worldenergydata, assethold) has parity null.',
+      'In proof: an open pull request here that adds a tool file, unless the tool is live in this release. In build: an open mcp-candidate issue in a public repo. '
         + 'Promised: an open mcp-candidate issue of digitalmodel programme #7286 that no Deckhand tool issue names yet.',
       'entered_last_7_days and entered_last_30_days count rows of the stage dated in that window before the snapshot. '
         + 'Rows that left the stage are not counted.',

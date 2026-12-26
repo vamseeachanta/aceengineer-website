@@ -1,6 +1,6 @@
 # `deckhand_status`
 
-`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. Counts per stage give the rows that entered the stage in the 7 and 30 days before the snapshot; rows that left a stage are not counted. The data are a release-time snapshot of public GitHub state, `mcp-server/data/deckhand_status.json`, built by `node scripts/mcp/build-deckhand-status.js` and checked with `--check --strict`; the tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
+`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. Counts per stage give the rows that entered the stage in the 7 and 30 days before the snapshot; rows that left a stage are not counted. The data are a release-time snapshot of public GitHub state, `mcp-server/data/deckhand_status.json`, built by `node scripts/mcp/build-deckhand-status.js` and checked with `--check --strict`; the tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
 
 Prompt:
 
@@ -27,9 +27,9 @@ Result:
       "entered_last_30_days": 3
     },
     "in_proof": {
-      "now": 8,
-      "entered_last_7_days": 8,
-      "entered_last_30_days": 8
+      "now": 4,
+      "entered_last_7_days": 4,
+      "entered_last_30_days": 4
     },
     "in_build": {
       "now": 8,
@@ -126,26 +126,6 @@ Result:
     }
   ],
   "in_proof": [
-    {
-      "tool": "mudmat_vhm_capacity",
-      "pull_request": "aceengineer-website#555",
-      "opened": "2026-12-25"
-    },
-    {
-      "tool": "asset_class_value_anchor",
-      "pull_request": "aceengineer-website#554",
-      "opened": "2026-12-25"
-    },
-    {
-      "tool": "lateral_pile_response",
-      "pull_request": "aceengineer-website#553",
-      "opened": "2026-12-25"
-    },
-    {
-      "tool": "ttr_static_screen",
-      "pull_request": "aceengineer-website#551",
-      "opened": "2026-12-25"
-    },
     {
       "tool": "riser_min_top_tension",
       "pull_request": "aceengineer-website#475",

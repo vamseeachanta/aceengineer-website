@@ -10,7 +10,7 @@ A campus with 1 GW of IT load costs about USD 45 billion. The date the power arr
 
 4. Return: about 5.6% a year after tax at 2025 contract prices, short of an 8% target. At late 2026 prices and equipment cost, about 15%. The rental rate moves the return more than the power price does.
 
-5. Progress: announced campuses add up to about 150 GW. Only 40 GW is under construction or running.
+5. Progress: announced campuses add up to about 151 GW. Only 41 GW is under construction or running.
 
 Secure the grid connection and the rental contract first, and time the chips to arrive with the power.
 

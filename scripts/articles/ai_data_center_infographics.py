@@ -18,7 +18,8 @@ ai_data_center_economics.json beside this file. Rebuild both from the public cod
     uv run --no-project python scripts/articles/ai_data_center_infographics.py \
         --refresh --digitalmodel ../digitalmodel --worldenergydata ../worldenergydata
 
-which runs digitalmodel.power.datacenter.campus_cost on the worldenergydata
+Use the revisions in Appendix A [82], [105], [115] and [116]. This runs
+digitalmodel.power.datacenter.campus_cost on the worldenergydata
 campus table, adds up the stated capacity by stage, and runs
 digitalmodel.power.datacenter.campus_economics on the worldenergydata input table. The equipment lead times
 in LEAD_TIMES are published figures; each carries its reference number in the
@@ -89,8 +90,11 @@ def refresh(digitalmodel: Path, worldenergydata: Path) -> dict:
         sized = [float(r["PLANNED_CAPACITY_MW"]) for r in rows if r["PLANNED_CAPACITY_MW"]]
         stages[key] = {"campuses": len(rows), "with_mw": len(sized), "mw": sum(sized)}
     rc = result["reference_class"]
+    it_only = campus_cost.reference_class(sites, bases=("IT",), exclude=campus_cost.NOT_COMPARABLE).summary()
+    it_mw = [float(r["IT_MW"]) for r in sites if r["IT_MW"]]
     return {
         "campuses": len(sites),
+        "it_load": {"campuses": len(it_mw), "mw": sum(it_mw)},
         "stages": stages,
         "bottom_up_usd_bn": {
             case: {k: round(v[f"{k}_mm"] / 1000, 2) for k in ("facility", "it", "base", "total")}
@@ -98,6 +102,8 @@ def refresh(digitalmodel: Path, worldenergydata: Path) -> dict:
         },
         "peak_draw_gw": {c: v["peak_draw_mw"] / 1000 for c, v in result["bottom_up"].items()},
         "reference_class": {k: round(rc[k], 2) for k in ("n", "min", "p25", "median", "p75", "max")},
+        "reference_class_it": {k: round(it_only[k], 2) for k in ("n", "median")},
+        "compared": rc["ids"],
         "reference_class_total_usd_bn": {
             c: round(v["total_mm"] / 1000, 1) for c, v in result["reference_class_estimate"].items()
         },
@@ -315,11 +321,16 @@ def part_4(d: dict) -> str:
     order = [("running", "Running, at least in part"), ("building", "Under construction"),
              ("sanctioned", "Committed, not yet building"), ("pre_fid", "Announced or proposed only"),
              ("stopped", "Paused or cancelled")]
-    counts = {k: round(st[k]["mw"] / 1000) for k, _ in order}
+    # Allocate whole squares by largest remainder so they add to the headline.
+    it = d["it_load"]
+    counts = {k: int(st[k]["mw"] // 1000) for k, _ in order}
+    by_remainder = sorted(counts, key=lambda k: st[k]["mw"] % 1000, reverse=True)
+    for k in by_remainder[:round(total) - sum(counts.values())]:
+        counts[k] += 1
     s = Svg(4, f"Figure 1. The {total:.0f} GW of announced AI campuses, one square per gigawatt",
-            "Each square is 1 GW of stated capacity. "
-            + " ".join(f"{label}: {num(st[k]['mw'] / 1000)} GW, {st[k]['campuses']} campuses." for k, label in order), 474)
-    s.text(14, 28, f"{total:.0f} GW announced: how much is real?", 19, 700, NAVY)
+            f"Each square is 1 GW of stated capacity. {it['campuses']} give IT load totalling {it['mw']:,.0f} MW. "
+            + " ".join(f"{label}: {st[k]['mw'] / 1000 + 1e-9:.1f} GW, {st[k]['campuses']} campuses." for k, label in order), 474)
+    s.text(14, 28, f"{total:.0f} GW of stated capacity by stage", 19, 700, NAVY)
     s.text(14, 48, "One square is 1 GW of stated capacity", 13, 400, MUTED)
 
     def cell(key, x, y, a=17):
@@ -348,23 +359,24 @@ def part_4(d: dict) -> str:
         cell(k, 14, y - 13)
         s.text(40, y, label, 14, 600)
         s.text(330, y, str(st[k]["campuses"]), 14, 400, INK, "end")
-        s.text(386, y, num(st[k]["mw"] / 1000), 14, 700, INK, "end")
+        s.text(386, y, f"{st[k]['mw'] / 1000 + 1e-9:.1f}", 14, 700, INK, "end")
     live = (st["running"]["mw"] + st["building"]["mw"]) / 1000
     sized = sum(v["with_mw"] for v in st.values())
     s.line(14, y + 14, 386, y + 14, GRID)
     s.text(14, y + 36, f"Building or running: {live:.0f} GW, about a quarter.", 14, 700)
-    s.text(14, y + 55, f"{sized} of the {d['campuses']} campuses state a capacity.", 13, 400, MUTED)
+    s.text(14, y + 55, f"{sized} report capacity. {it['campuses']} give IT load ({it['mw']:,.0f} MW).", 13, 400, MUTED)
     return s.done()
 
 
 def part_5(d: dict) -> str:
     rc, b = d["reference_class"], d["bottom_up_usd_bn"]
+    it = d["reference_class_it"]
     s = Svg(5, "Figure 1. Where an announced budget should fall, USD million per MW",
             f"Scale from 0 to 70 USD million per MW. Middle half of {rc['n']} announced budgets: {num(rc['p25'])} to "
             f"{num(rc['p75'])}, median {num(rc['median'])}. Facility estimate {num(b['low']['facility'])} to "
             f"{num(b['high']['facility'])}. Whole campus with IT equipment {num(b['low']['base'])} to "
-            f"{num(b['high']['base'])}. Below: three questions to ask of an announcement.", 448)
-    s.text(14, 28, "Is the announced budget plausible?", 19, 700, NAVY)
+            f"{num(b['high']['base'])}. Median for the {it['n']} with IT load: {it['median']:.1f}. Three checks follow.", 448)
+    s.text(14, 28, "Checking an announced budget", 19, 700, NAVY)
     s.text(14, 48, "Divide the budget by the megawatts: USD million per MW", 13, 400, MUTED)
     x0, k = 18, 364 / 70
     for v in range(0, 71, 10):
@@ -386,11 +398,11 @@ def part_5(d: dict) -> str:
     xm = x0 + rc["median"] * k
     s.line(xm, 83, xm, 109, PAPER, 3)
     s.text(x0 + rc["p75"] * k + 92, 101, f"median {num(rc['median'])}", 13.5, 700)
-    s.text(14, 286, "Three questions to ask", 16, 700, NAVY)
+    s.text(14, 281, f"Median for the {it['n']} with IT load: {it['median']:.1f} million per MW", 14, 700, NAVY)
     steps = [
-        ("Does the budget include the IT equipment?", "It adds USD 20 to 40 million per MW."),
-        ("Which megawatts are stated?", "IT load, grid supply and power plant differ."),
-        ("What stage is the campus at?", "Lease, financing or works count; plans do not."),
+        ("Check whether the budget covers IT.", "It adds USD 20 to 40 million per MW."),
+        ("Identify the capacity basis.", "IT load, grid supply and generation differ."),
+        ("Check the stage.", "Look for a lease, financing or construction."),
     ]
     for i, (q, a) in enumerate(steps):
         y = 316 + i * 52

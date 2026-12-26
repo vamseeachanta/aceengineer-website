@@ -1,0 +1,463 @@
+{
+ "tool": "equipment_support_load_screen",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main df44b175 structural.equipment_support.equipment_support_load_screen (scripts/mcp-parity/adapters/equipment_support_load_screen.py, 8 cases, 510 values, no difference). Independent check: the statics, ASD combinations and AISC 360-16 F2.1 written by hand in tests/js/mcp-tool-equipment-support-load-screen.test.js. Case 1: Fp = max(0.4 x 100 / 2.5, 0.3 x 100) = 30 kN (Eq. 13.3-3); 12.4.2.3 (5) per beam 1.14 x 50 + 0.7 x 30 x 1 / 1.5 = 71 kN, M = 71 x (8 - 2) / 8 = 53.25 kN m; Zx = 1.67 x 53.25 kN m / 50 ksi.",
+ "cases": [
+  {
+   "label": "Synthetic 100 kN skid on two 4 m beams 1.5 m apart, SDS 1.0 g at grade (the tool example)",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 1,
+    "importance_factor": 1,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1,
+    "rp": 2.5,
+    "cg_height_m": 1
+   },
+   "outcome": {
+    "result": {
+     "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "governing_beam_load_kn": 71,
+     "governing_beam_moment_knm": 53.25,
+     "governing_max_reaction_kn": 35.5,
+     "governing_min_reaction_kn": 21.500000000000004,
+     "uplift": false,
+     "combinations": [
+      {
+       "combination": "ASCE 7-16 2.4.1 (1): D",
+       "lateral_kn": 0,
+       "beam_load_kn": 50,
+       "light_beam_load_kn": 50,
+       "beam_moment_knm": 37.5,
+       "max_reaction_kn": 25,
+       "min_reaction_kn": 25,
+       "horizontal_per_support_kn": 0
+      },
+      {
+       "combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+       "lateral_kn": 21,
+       "beam_load_kn": 71,
+       "light_beam_load_kn": 43.00000000000001,
+       "beam_moment_knm": 53.25,
+       "max_reaction_kn": 35.5,
+       "min_reaction_kn": 21.500000000000004,
+       "horizontal_per_support_kn": 5.25
+      },
+      {
+       "combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+       "lateral_kn": 21,
+       "beam_load_kn": 37,
+       "light_beam_load_kn": 9,
+       "beam_moment_knm": 27.75,
+       "max_reaction_kn": 18.5,
+       "min_reaction_kn": 4.5,
+       "horizontal_per_support_kn": 5.25
+      }
+     ],
+     "seismic_fp_kn": 30,
+     "seismic_fp_governing": "Eq. 13.3-3 (lower bound)",
+     "seismic_fv_kn": 20,
+     "wind_qz_kpa": null,
+     "wind_force_kn": null,
+     "required_zx_in3": 15.741493927164965,
+     "fy_ksi": 50,
+     "omega_b": 1.67,
+     "flange_limit": 9.151611879882145,
+     "web_limit": 90.55279123251806,
+     "shortlist": [
+      {
+       "designation": "W14x22",
+       "weight_lb_per_ft": 22,
+       "zx_in3": 33.2,
+       "flange_ratio": 7.462686567164178,
+       "web_ratio": 53.17391304347825,
+       "utilisation": 0.47414138334834227
+      },
+      {
+       "designation": "W21x44",
+       "weight_lb_per_ft": 44,
+       "zx_in3": 95.4,
+       "flange_ratio": 7.222222222222222,
+       "web_ratio": 53.71428571428572,
+       "utilisation": 0.16500517743359502
+      },
+      {
+       "designation": "W14x48",
+       "weight_lb_per_ft": 48,
+       "zx_in3": 78.4,
+       "flange_ratio": 6.7478991596638656,
+       "web_ratio": 33.58823529411765,
+       "utilisation": 0.20078436131587965
+      }
+     ],
+     "noncompact_excluded": [
+      "W14x90",
+      "W12x65",
+      "W8x31",
+      "W6x15"
+     ],
+     "not_established": [
+      "lateral-torsional buckling (Lb <= Lp assumed)",
+      "beam self-weight and shear",
+      "anchor design (ASCE 7-16 13.4)"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
+     "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
+     "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
+    ]
+   }
+  },
+  {
+   "label": "Same skid with its centre of gravity 5 m up: uplift on the light beam",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 1,
+    "importance_factor": 1,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1,
+    "rp": 2.5,
+    "cg_height_m": 5
+   },
+   "outcome": {
+    "result": {
+     "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "governing_beam_load_kn": 127,
+     "governing_beam_moment_knm": 95.25,
+     "governing_max_reaction_kn": 63.5,
+     "governing_min_reaction_kn": -6.4999999999999964,
+     "uplift": true,
+     "combinations": [
+      {
+       "combination": "ASCE 7-16 2.4.1 (1): D",
+       "lateral_kn": 0,
+       "beam_load_kn": 50,
+       "light_beam_load_kn": 50,
+       "beam_moment_knm": 37.5,
+       "max_reaction_kn": 25,
+       "min_reaction_kn": 25,
+       "horizontal_per_support_kn": 0
+      },
+      {
+       "combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+       "lateral_kn": 21,
+       "beam_load_kn": 127,
+       "light_beam_load_kn": -12.999999999999993,
+       "beam_moment_knm": 95.25,
+       "max_reaction_kn": 63.5,
+       "min_reaction_kn": -6.4999999999999964,
+       "horizontal_per_support_kn": 5.25
+      },
+      {
+       "combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+       "lateral_kn": 21,
+       "beam_load_kn": 93,
+       "light_beam_load_kn": -47,
+       "beam_moment_knm": 69.75,
+       "max_reaction_kn": 46.5,
+       "min_reaction_kn": -23.5,
+       "horizontal_per_support_kn": 5.25
+      }
+     ],
+     "seismic_fp_kn": 30,
+     "seismic_fp_governing": "Eq. 13.3-3 (lower bound)",
+     "seismic_fv_kn": 20,
+     "wind_qz_kpa": null,
+     "wind_force_kn": null,
+     "required_zx_in3": 28.15732012323874,
+     "fy_ksi": 50,
+     "omega_b": 1.67,
+     "flange_limit": 9.151611879882145,
+     "web_limit": 90.55279123251806,
+     "shortlist": [
+      {
+       "designation": "W14x22",
+       "weight_lb_per_ft": 22,
+       "zx_in3": 33.2,
+       "flange_ratio": 7.462686567164178,
+       "web_ratio": 53.17391304347825,
+       "utilisation": 0.8481120519047812
+      },
+      {
+       "designation": "W21x44",
+       "weight_lb_per_ft": 44,
+       "zx_in3": 95.4,
+       "flange_ratio": 7.222222222222222,
+       "web_ratio": 53.71428571428572,
+       "utilisation": 0.29515010611361364
+      },
+      {
+       "designation": "W14x48",
+       "weight_lb_per_ft": 48,
+       "zx_in3": 78.4,
+       "flange_ratio": 6.7478991596638656,
+       "web_ratio": 33.58823529411765,
+       "utilisation": 0.3591494913678411
+      }
+     ],
+     "noncompact_excluded": [
+      "W14x90",
+      "W12x65",
+      "W8x31",
+      "W6x15"
+     ],
+     "not_established": [
+      "lateral-torsional buckling (Lb <= Lp assumed)",
+      "beam self-weight and shear",
+      "anchor design (ASCE 7-16 13.4)"
+     ]
+    },
+    "warnings": [
+     "A support reaction is negative (uplift) under a stability combination: the supports need a tension connection"
+    ],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
+     "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
+     "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
+    ]
+   }
+  },
+  {
+   "label": "Wind only, 40 m/s with Kz 1.0, Kd 0.85, Cf 1.3, Af 3 m2",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 0,
+    "importance_factor": 1,
+    "wind_speed_ms": 40,
+    "attachment_height_ratio": 0,
+    "ap": 1,
+    "rp": 2.5,
+    "cg_height_m": 1,
+    "kz": 1,
+    "kd": 0.85,
+    "cf": 1.3,
+    "projected_area_m2": 3
+   },
+   "outcome": {
+    "result": {
+     "governing_combination": "ASCE 7-16 2.4.1 (5): D + 0.6 W",
+     "governing_beam_load_kn": 51.106078930702544,
+     "governing_beam_moment_knm": 38.32955919802691,
+     "governing_max_reaction_kn": 25.553039465351272,
+     "governing_min_reaction_kn": 24.446960534648728,
+     "uplift": false,
+     "combinations": [
+      {
+       "combination": "ASCE 7-16 2.4.1 (1): D",
+       "lateral_kn": 0,
+       "beam_load_kn": 50,
+       "light_beam_load_kn": 50,
+       "beam_moment_knm": 37.5,
+       "max_reaction_kn": 25,
+       "min_reaction_kn": 25,
+       "horizontal_per_support_kn": 0
+      },
+      {
+       "combination": "ASCE 7-16 2.4.1 (5): D + 0.6 W",
+       "lateral_kn": 1.6591183960538156,
+       "beam_load_kn": 51.106078930702544,
+       "light_beam_load_kn": 48.893921069297456,
+       "beam_moment_knm": 38.32955919802691,
+       "max_reaction_kn": 25.553039465351272,
+       "min_reaction_kn": 24.446960534648728,
+       "horizontal_per_support_kn": 0.4147795990134539
+      },
+      {
+       "combination": "ASCE 7-16 2.4.1 (7): 0.6 D + 0.6 W",
+       "lateral_kn": 1.6591183960538156,
+       "beam_load_kn": 31.106078930702544,
+       "light_beam_load_kn": 28.893921069297456,
+       "beam_moment_knm": 23.329559198026907,
+       "max_reaction_kn": 15.553039465351272,
+       "min_reaction_kn": 14.446960534648728,
+       "horizontal_per_support_kn": 0.4147795990134539
+      }
+     ],
+     "seismic_fp_kn": null,
+     "seismic_fp_governing": null,
+     "seismic_fv_kn": null,
+     "wind_qz_kpa": 0.8341470065630044,
+     "wind_force_kn": 2.7651973267563594,
+     "required_zx_in3": 11.330789170829119,
+     "fy_ksi": 50,
+     "omega_b": 1.67,
+     "flange_limit": 9.151611879882145,
+     "web_limit": 90.55279123251806,
+     "shortlist": [
+      {
+       "designation": "W14x22",
+       "weight_lb_per_ft": 22,
+       "zx_in3": 33.2,
+       "flange_ratio": 7.462686567164178,
+       "web_ratio": 53.17391304347825,
+       "utilisation": 0.3412888304466602
+      },
+      {
+       "designation": "W21x44",
+       "weight_lb_per_ft": 44,
+       "zx_in3": 95.4,
+       "flange_ratio": 7.222222222222222,
+       "web_ratio": 53.71428571428572,
+       "utilisation": 0.11877137495628007
+      },
+      {
+       "designation": "W14x48",
+       "weight_lb_per_ft": 48,
+       "zx_in3": 78.4,
+       "flange_ratio": 6.7478991596638656,
+       "web_ratio": 33.58823529411765,
+       "utilisation": 0.14452537207690203
+      }
+     ],
+     "noncompact_excluded": [
+      "W14x90",
+      "W12x65",
+      "W8x31",
+      "W6x15"
+     ],
+     "not_established": [
+      "lateral-torsional buckling (Lb <= Lp assumed)",
+      "beam self-weight and shear",
+      "anchor design (ASCE 7-16 13.4)"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
+     "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
+     "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
+    ]
+   }
+  },
+  {
+   "label": "A 5000 kN module on 12 m beams: no compact shape carries the moment",
+   "arguments": {
+    "equipment_weight_kn": 5000,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 12,
+    "sds": 1,
+    "importance_factor": 1,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1,
+    "rp": 2.5,
+    "cg_height_m": 1
+   },
+   "outcome": {
+    "result": {
+     "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "governing_beam_load_kn": 3550.0000000000005,
+     "governing_beam_moment_knm": 9762.500000000002,
+     "governing_max_reaction_kn": 1775.0000000000002,
+     "governing_min_reaction_kn": 1075.0000000000002,
+     "uplift": false,
+     "combinations": [
+      {
+       "combination": "ASCE 7-16 2.4.1 (1): D",
+       "lateral_kn": 0,
+       "beam_load_kn": 2500,
+       "light_beam_load_kn": 2500,
+       "beam_moment_knm": 6875,
+       "max_reaction_kn": 1250,
+       "min_reaction_kn": 1250,
+       "horizontal_per_support_kn": 0
+      },
+      {
+       "combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+       "lateral_kn": 1050,
+       "beam_load_kn": 3550.0000000000005,
+       "light_beam_load_kn": 2150.0000000000005,
+       "beam_moment_knm": 9762.500000000002,
+       "max_reaction_kn": 1775.0000000000002,
+       "min_reaction_kn": 1075.0000000000002,
+       "horizontal_per_support_kn": 262.5
+      },
+      {
+       "combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+       "lateral_kn": 1050,
+       "beam_load_kn": 1850,
+       "light_beam_load_kn": 450,
+       "beam_moment_knm": 5087.5,
+       "max_reaction_kn": 925,
+       "min_reaction_kn": 225,
+       "horizontal_per_support_kn": 262.5
+      }
+     ],
+     "seismic_fp_kn": 1500,
+     "seismic_fp_governing": "Eq. 13.3-3 (lower bound)",
+     "seismic_fv_kn": 1000,
+     "wind_qz_kpa": null,
+     "wind_force_kn": null,
+     "required_zx_in3": 2885.940553313577,
+     "fy_ksi": 50,
+     "omega_b": 1.67,
+     "flange_limit": 9.151611879882145,
+     "web_limit": 90.55279123251806,
+     "shortlist": [],
+     "noncompact_excluded": [
+      "W14x90",
+      "W12x65",
+      "W8x31",
+      "W6x15"
+     ],
+     "not_established": [
+      "lateral-torsional buckling (Lb <= Lp assumed)",
+      "beam self-weight and shear",
+      "anchor design (ASCE 7-16 13.4)",
+      "no compact shape in the catalogue carries the moment"
+     ]
+    },
+    "warnings": [
+     "No compact shape in the held W-shape list carries the governing moment"
+    ],
+    "references": [
+     "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
+     "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
+     "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
+    ]
+   }
+  },
+  {
+   "label": "Footprint longer than the span: refused",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 5,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 1,
+    "importance_factor": 1,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1,
+    "rp": 2.5,
+    "cg_height_m": 1
+   },
+   "refused": "Input refused. footprint_length_m: must not exceed span_m. Received: footprint_length_m 5 m; span_m 4 m. Correct the inputs named above and call again."
+  }
+ ]
+}

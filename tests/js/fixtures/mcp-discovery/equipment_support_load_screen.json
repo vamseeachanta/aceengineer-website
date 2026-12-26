@@ -1,0 +1,22 @@
+{
+  "guidance": ["AISC 360-16 F2.1","compact W-shapes","0: no seismic"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["equipment_weight_kn","footprint_length_m","beam_spacing_m","span_m","sds","importance_factor","wind_speed_ms","attachment_height_ratio","ap","rp","cg_height_m"]},
+    "$.equipment_weight_kn": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kN"},
+    "$.footprint_length_m": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m"},
+    "$.beam_spacing_m": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m"},
+    "$.span_m": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m"},
+    "$.sds": {"type":"number","minimum":0,"maximum":3,"unit":"g"},
+    "$.importance_factor": {"enum":[1,1.5],"unit":"-"},
+    "$.wind_speed_ms": {"type":"number","minimum":0,"maximum":100,"unit":"m/s"},
+    "$.attachment_height_ratio": {"type":"number","minimum":0,"maximum":10,"unit":"-"},
+    "$.ap": {"type":"number","exclusiveMinimum":0,"maximum":2.5,"unit":"-"},
+    "$.rp": {"type":"number","exclusiveMinimum":0,"maximum":12,"unit":"-"},
+    "$.cg_height_m": {"type":"number","minimum":0,"maximum":50,"unit":"m"},
+    "$.kz": {"type":"number","exclusiveMinimum":0,"maximum":3,"unit":"-"},
+    "$.kd": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.cf": {"type":"number","exclusiveMinimum":0,"maximum":3,"unit":"-"},
+    "$.projected_area_m2": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"m2"},
+    "$.fy_ksi": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"ksi","statedDefault":50}
+  }
+}

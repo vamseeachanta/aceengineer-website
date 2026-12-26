@@ -1,0 +1,41 @@
+'use strict';
+
+// Report entries for equipment_support_load_screen (format in README.md).
+module.exports = {
+  labels: {
+    equipment_weight_kn: ['Equipment operating weight', 'W_e', 'kN'],
+    footprint_length_m: ['Footprint length along the beam span', 'a', 'm'],
+    beam_spacing_m: ['Beam spacing', 'B', 'm'],
+    span_m: ['Beam span', 'L', 'm'],
+    sds: ['Design short-period spectral acceleration', 'S_DS', 'g'],
+    importance_factor: ['Component importance factor', 'I_p', '—'],
+    wind_speed_ms: ['Basic wind speed', 'V', 'm/s'],
+    attachment_height_ratio: ['Attachment height ratio', 'z/h', '—'],
+    ap: ['Component amplification factor', 'a_p', '—'],
+    rp: ['Component response modification factor', 'R_p', '—'],
+    cg_height_m: ['Centre of gravity above the beam top', 'h', 'm'],
+    kz: ['Velocity pressure exposure coefficient', 'K_z', '—'],
+    cf: ['Force coefficient', 'C_f', '—'],
+    projected_area_m2: ['Projected area normal to the wind', 'A_f', 'm²'],
+    fy_ksi: ['Beam yield stress', 'F_y', 'ksi'],
+    governing_beam_load_kn: ['Load on the heavier beam, governing combination', 'P', 'kN'],
+    governing_beam_moment_knm: ['Beam moment, governing combination', 'M', 'kN m'],
+    governing_max_reaction_kn: ['Largest support reaction', 'R_max', 'kN'],
+    governing_min_reaction_kn: ['Least support reaction, governing combination', 'R_min', 'kN'],
+    seismic_fp_kn: ['Seismic design force', 'F_p', 'kN'],
+    seismic_fv_kn: ['Concurrent vertical seismic effect', 'E_v', 'kN'],
+    wind_qz_kpa: ['Velocity pressure', 'q_z', 'kPa'],
+    wind_force_kn: ['Nominal wind force', 'W', 'kN'],
+    required_zx_in3: ['Required plastic section modulus', 'Z_x,req', 'in³'],
+    omega_b: ['Flexure safety factor', 'Ω_b', '—'],
+    flange_limit: ['Compact flange limit', 'λ_pf', '—'],
+    web_limit: ['Compact web limit', 'λ_pw', '—'],
+  },
+  plot: ({ q }) => ({
+    checked: i => `Beam moment and reactions for ${q(i, 'equipment_weight_kn')} on two beams of ${q(i, 'span_m')} span`,
+    still: 'lateral-torsional buckling, beam self-weight and shear, and anchor design to ASCE 7-16 13.4',
+    limit: { none: 'No capacity is an input: the shortlist lists the compact W-shapes whose Zx meets the required value.' },
+    sweep: { input: 'equipment_weight_kn', span: [0.2, 1.8], y: 'governing_beam_moment_knm' },
+  }),
+  primary: 'governing_beam_moment_knm',
+};

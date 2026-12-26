@@ -1,0 +1,263 @@
+{
+ "tool": "plate_anchor_design_check",
+ "review_basis": "Expected values written 2026-12-26 by calling digitalmodel main cf1a5007 geotechnical.plate_anchor_cyclic (design_line_tension, characteristic_cyclic_loading_factor, plate_anchor_design_check) with each case's arguments; the warnings are the engine's CyclicLoadingFactor.notes, and the references are the tool's DNV-RP-E302 (December 2002) locators as the engine docstring gives them; no value is taken from the tool. Case 1 by hand: Td = 1000 x 1.10 + 500 x 1.50 = 1850 kN, Td,mean = 1100 kN (Eq. (2.2), Table 3-1 ULS class 1); the engine test gives Ucy 1.252084 at Neqv 10 with Ucy0 = a0 = 1.2415 - 0.1401 ln 10; Rd = 2100 x 1.252084 / 1.40 = 1878.126 kN against 1850 kN, so the check passes. Case 2 is the engine test with Rs 2000 kN (Rd 1788.69 kN, fails); case 3 the engine OCR test (Ucy 1.244638, KOCR 0.943980); case 4 the engine bisection test (x 0.879651, Ucy 1.256644). The refused case is the tool's own argument check (Td > 0, as the engine requires).",
+ "cases": [
+  {
+   "label": "Synthetic anchor, Rs 2100 kN, TC,mean 1000 kN, TC,dyn 500 kN, ULS class 1, Neqv 10, Ucy0 at the Drammen a0 (the tool example; engine test Td 1850 kN, Ucy 1.252084)",
+   "arguments": {
+    "static_resistance_kn": 2100,
+    "mean_tension_kn": 1000,
+    "dynamic_tension_kn": 500,
+    "limit_state": "ULS",
+    "consequence_class": "CC1",
+    "neqv": 10,
+    "ucy0": 0.9189078284715342
+   },
+   "outcome": {
+    "result": {
+     "design_tension_kn": 1850.0,
+     "design_mean_tension_kn": 1100.0,
+     "gamma_mean": 1.1,
+     "gamma_dyn": 1.5,
+     "gamma_m": 1.4,
+     "cyclic_loading_factor_ucy": 1.2520840292232287,
+     "tau_ratio": 0.7444823957543523,
+     "ucy_drammen": 1.2520840292232644,
+     "kocr": 1.0,
+     "ucy_solver": "fixed point (Sec. 3.2.5.3 Steps 1-5)",
+     "characteristic_resistance_kn": 2629.3764613687804,
+     "design_resistance_kn": 1878.1260438348434,
+     "margin_kn": 28.126043834843358,
+     "utilisation": 0.9850244109402719,
+     "resistance_adequate": true
+    },
+    "warnings": [
+     "Eq. (3.11) is fitted to Drammen clay; Ucy0 sets the clay in question (Eq. (3.19))"
+    ],
+    "references": [
+     "DNV-RP-E302 (December 2002), Eq. (2.2) and Table 3-1: design line tension and partial factors",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.1 Eqs. (3.11)-(3.13): Ucy of Drammen clay; Sec. 3.2.5.2 Eq. (3.16): OCR adjustment",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.3 Eqs. (3.18)-(3.19): characteristic Ucy by iteration",
+     "DNV-RP-E302 (December 2002), Sec. 3.3 Eqs. (3.20)-(3.21): design resistance Rd = Rs Ucy / gamma_m and Rd - Td >= 0"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic, Rs 2000 kN: the engine test case that fails Rd - Td >= 0",
+   "arguments": {
+    "static_resistance_kn": 2000,
+    "mean_tension_kn": 1000,
+    "dynamic_tension_kn": 500,
+    "limit_state": "ULS",
+    "consequence_class": "CC1",
+    "neqv": 10,
+    "ucy0": 0.9189078284715342
+   },
+   "outcome": {
+    "result": {
+     "design_tension_kn": 1850.0,
+     "design_mean_tension_kn": 1100.0,
+     "gamma_mean": 1.1,
+     "gamma_dyn": 1.5,
+     "gamma_m": 1.4,
+     "cyclic_loading_factor_ucy": 1.2520840292232287,
+     "tau_ratio": 0.7444823957543523,
+     "ucy_drammen": 1.2520840292232644,
+     "kocr": 1.0,
+     "ucy_solver": "fixed point (Sec. 3.2.5.3 Steps 1-5)",
+     "characteristic_resistance_kn": 2504.1680584464575,
+     "design_resistance_kn": 1788.6914703188984,
+     "margin_kn": -61.30852968110162,
+     "utilisation": 1.0342756314872856,
+     "resistance_adequate": false
+    },
+    "warnings": [
+     "Eq. (3.11) is fitted to Drammen clay; Ucy0 sets the clay in question (Eq. (3.19))"
+    ],
+    "references": [
+     "DNV-RP-E302 (December 2002), Eq. (2.2) and Table 3-1: design line tension and partial factors",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.1 Eqs. (3.11)-(3.13): Ucy of Drammen clay; Sec. 3.2.5.2 Eq. (3.16): OCR adjustment",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.3 Eqs. (3.18)-(3.19): characteristic Ucy by iteration",
+     "DNV-RP-E302 (December 2002), Sec. 3.3 Eqs. (3.20)-(3.21): design resistance Rd = Rs Ucy / gamma_m and Rd - Td >= 0"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic, OCR 4 and Ucy0 1.1 (engine test: Ucy 1.244638, KOCR 0.943980)",
+   "arguments": {
+    "static_resistance_kn": 2100,
+    "mean_tension_kn": 1000,
+    "dynamic_tension_kn": 500,
+    "limit_state": "ULS",
+    "consequence_class": "CC1",
+    "neqv": 10,
+    "ucy0": 1.1,
+    "ocr": 4
+   },
+   "outcome": {
+    "result": {
+     "design_tension_kn": 1850.0,
+     "design_mean_tension_kn": 1100.0,
+     "gamma_mean": 1.1,
+     "gamma_dyn": 1.5,
+     "gamma_m": 1.4,
+     "cyclic_loading_factor_ucy": 1.2446380547054872,
+     "tau_ratio": 0.740055059554614,
+     "ucy_drammen": 1.2542476059061738,
+     "kocr": 0.9439799979769434,
+     "ucy_solver": "fixed point (Sec. 3.2.5.3 Steps 1-5)",
+     "characteristic_resistance_kn": 2613.739914881523,
+     "design_resistance_kn": 1866.9570820582308,
+     "margin_kn": 16.957082058230753,
+     "utilisation": 0.990917261986796,
+     "resistance_adequate": true
+    },
+    "warnings": [
+     "Eq. (3.11) is fitted to Drammen clay; Ucy0 sets the clay in question (Eq. (3.19))"
+    ],
+    "references": [
+     "DNV-RP-E302 (December 2002), Eq. (2.2) and Table 3-1: design line tension and partial factors",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.1 Eqs. (3.11)-(3.13): Ucy of Drammen clay; Sec. 3.2.5.2 Eq. (3.16): OCR adjustment",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.3 Eqs. (3.18)-(3.19): characteristic Ucy by iteration",
+     "DNV-RP-E302 (December 2002), Sec. 3.3 Eqs. (3.20)-(3.21): design resistance Rd = Rs Ucy / gamma_m and Rd - Td >= 0"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic, ALS class 1, mean-dominated: Td,mean / Td 0.7, Neqv 3 (engine test: bisection, Ucy 1.256644)",
+   "arguments": {
+    "static_resistance_kn": 2000,
+    "mean_tension_kn": 700,
+    "dynamic_tension_kn": 272.72727272727275,
+    "limit_state": "ALS",
+    "consequence_class": "CC1",
+    "neqv": 3,
+    "ucy0": 1.087584418
+   },
+   "outcome": {
+    "result": {
+     "design_tension_kn": 1000.0,
+     "design_mean_tension_kn": 700.0,
+     "gamma_mean": 1.0,
+     "gamma_dyn": 1.1,
+     "gamma_m": 1.0,
+     "cyclic_loading_factor_ucy": 1.2566438057830662,
+     "tau_ratio": 0.8796506640481463,
+     "ucy_drammen": 1.2566438058327951,
+     "kocr": 1.0,
+     "ucy_solver": "bisection on [0, 1] after the fixed-point iteration left the range",
+     "characteristic_resistance_kn": 2513.2876115661325,
+     "design_resistance_kn": 2513.2876115661325,
+     "margin_kn": 1513.2876115661325,
+     "utilisation": 0.39788522228733664,
+     "resistance_adequate": true
+    },
+    "warnings": [
+     "Eq. (3.11) is fitted to Drammen clay; Ucy0 sets the clay in question (Eq. (3.19))"
+    ],
+    "references": [
+     "DNV-RP-E302 (December 2002), Eq. (2.2) and Table 3-1: design line tension and partial factors",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.1 Eqs. (3.11)-(3.13): Ucy of Drammen clay; Sec. 3.2.5.2 Eq. (3.16): OCR adjustment",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.3 Eqs. (3.18)-(3.19): characteristic Ucy by iteration",
+     "DNV-RP-E302 (December 2002), Sec. 3.3 Eqs. (3.20)-(3.21): design resistance Rd = Rs Ucy / gamma_m and Rd - Td >= 0"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic, ULS class 2, Neqv 40 outside the plotted range of Figure 3-4",
+   "arguments": {
+    "static_resistance_kn": 5000,
+    "mean_tension_kn": 800,
+    "dynamic_tension_kn": 900,
+    "limit_state": "ULS",
+    "consequence_class": "CC2",
+    "neqv": 40,
+    "ucy0": 0.8,
+    "ocr": 2
+   },
+   "outcome": {
+    "result": {
+     "design_tension_kn": 3010.0,
+     "design_mean_tension_kn": 1120.0,
+     "gamma_mean": 1.4,
+     "gamma_dyn": 2.1,
+     "gamma_m": 1.4,
+     "cyclic_loading_factor_ucy": 1.059561166427075,
+     "tau_ratio": 0.394255317740307,
+     "ucy_drammen": 1.0489428996901888,
+     "kocr": 0.9503004410081665,
+     "ucy_solver": "fixed point (Sec. 3.2.5.3 Steps 1-5)",
+     "characteristic_resistance_kn": 5297.805832135375,
+     "design_resistance_kn": 3784.1470229538395,
+     "margin_kn": 774.1470229538395,
+     "utilisation": 0.7954236401868039,
+     "resistance_adequate": true
+    },
+    "warnings": [
+     "Neqv = 40 is outside the range plotted in Figure 3-4 (3 to 25)",
+     "Eq. (3.11) is fitted to Drammen clay; Ucy0 sets the clay in question (Eq. (3.19))"
+    ],
+    "references": [
+     "DNV-RP-E302 (December 2002), Eq. (2.2) and Table 3-1: design line tension and partial factors",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.1 Eqs. (3.11)-(3.13): Ucy of Drammen clay; Sec. 3.2.5.2 Eq. (3.16): OCR adjustment",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.3 Eqs. (3.18)-(3.19): characteristic Ucy by iteration",
+     "DNV-RP-E302 (December 2002), Sec. 3.3 Eqs. (3.20)-(3.21): design resistance Rd = Rs Ucy / gamma_m and Rd - Td >= 0"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic, ALS class 2, purely dynamic tension",
+   "arguments": {
+    "static_resistance_kn": 1500,
+    "mean_tension_kn": 0,
+    "dynamic_tension_kn": 1000,
+    "limit_state": "ALS",
+    "consequence_class": "CC2",
+    "neqv": 1,
+    "ucy0": 1.2
+   },
+   "outcome": {
+    "result": {
+     "design_tension_kn": 1250.0,
+     "design_mean_tension_kn": 0.0,
+     "gamma_mean": 1.0,
+     "gamma_dyn": 1.25,
+     "gamma_m": 1.3,
+     "cyclic_loading_factor_ucy": 1.2,
+     "tau_ratio": 0.0,
+     "ucy_drammen": 1.2415,
+     "kocr": 1.0,
+     "ucy_solver": "fixed point (Sec. 3.2.5.3 Steps 1-5)",
+     "characteristic_resistance_kn": 1800.0,
+     "design_resistance_kn": 1384.6153846153845,
+     "margin_kn": 134.61538461538453,
+     "utilisation": 0.9027777777777778,
+     "resistance_adequate": true
+    },
+    "warnings": [
+     "Neqv = 1 is outside the range plotted in Figure 3-4 (3 to 25)",
+     "Eq. (3.11) is fitted to Drammen clay; Ucy0 sets the clay in question (Eq. (3.19))"
+    ],
+    "references": [
+     "DNV-RP-E302 (December 2002), Eq. (2.2) and Table 3-1: design line tension and partial factors",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.1 Eqs. (3.11)-(3.13): Ucy of Drammen clay; Sec. 3.2.5.2 Eq. (3.16): OCR adjustment",
+     "DNV-RP-E302 (December 2002), Sec. 3.2.5.3 Eqs. (3.18)-(3.19): characteristic Ucy by iteration",
+     "DNV-RP-E302 (December 2002), Sec. 3.3 Eqs. (3.20)-(3.21): design resistance Rd = Rs Ucy / gamma_m and Rd - Td >= 0"
+    ]
+   }
+  },
+  {
+   "label": "Refused: no tension (mean and dynamic both 0)",
+   "arguments": {
+    "static_resistance_kn": 2100,
+    "mean_tension_kn": 0,
+    "dynamic_tension_kn": 0,
+    "limit_state": "ULS",
+    "consequence_class": "CC1",
+    "neqv": 10,
+    "ucy0": 0.9189078284715342
+   },
+   "refused": "Input refused. mean_tension_kn, dynamic_tension_kn: at least one must be greater than 0. Received: mean_tension_kn 0 kN; dynamic_tension_kn 0 kN. Correct the inputs named above and call again."
+  }
+ ]
+}

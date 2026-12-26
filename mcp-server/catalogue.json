@@ -4483,6 +4483,91 @@
       ]
     },
     {
+      "name": "plate_anchor_design_check",
+      "title": "Plate anchor design check (DNV-RP-E302, cyclic Ucy)",
+      "domain": "geotechnical",
+      "purpose": "Plate anchor in clay: Td, cyclic Ucy and Rd = Rs Ucy / gamma_m against Td (DNV-RP-E302); Rs is your input.",
+      "inputs": [
+        {
+          "name": "static_resistance_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Rs, Sec. 3.2.1-3.2.4 [kN]"
+        },
+        {
+          "name": "mean_tension_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "TC,mean [kN]"
+        },
+        {
+          "name": "dynamic_tension_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "TC,dyn [kN]"
+        },
+        {
+          "name": "limit_state",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "ULS",
+            "ALS"
+          ],
+          "description": "Table 3-1"
+        },
+        {
+          "name": "consequence_class",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "CC1",
+            "CC2"
+          ],
+          "description": "Table 3-1"
+        },
+        {
+          "name": "neqv",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Equivalent cycles Neqv [-]"
+        },
+        {
+          "name": "ucy0",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Clay two-way mean Ucy0 [-]"
+        },
+        {
+          "name": "ocr",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "OCR, default 1 [-]"
+        }
+      ],
+      "method_references": [
+        "DNV-RP-E302 (December 2002), Eq. (2.2) and Table 3-1: design line tension and partial factors",
+        "DNV-RP-E302 (December 2002), Sec. 3.2.5.1 Eqs. (3.11)-(3.13): Ucy of Drammen clay; Sec. 3.2.5.2 Eq. (3.16): OCR adjustment",
+        "DNV-RP-E302 (December 2002), Sec. 3.2.5.3 Eqs. (3.18)-(3.19): characteristic Ucy by iteration",
+        "DNV-RP-E302 (December 2002), Sec. 3.3 Eqs. (3.20)-(3.21): design resistance Rd = Rs Ucy / gamma_m and Rd - Td >= 0"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.plate_anchor_cyclic.design_line_tension",
+        "digitalmodel.geotechnical.plate_anchor_cyclic.characteristic_cyclic_loading_factor",
+        "digitalmodel.geotechnical.plate_anchor_cyclic.plate_anchor_design_check"
+      ]
+    },
+    {
       "name": "power_path_availability",
       "title": "Power path availability and loss-of-load probability",
       "domain": "power",

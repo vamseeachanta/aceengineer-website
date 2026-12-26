@@ -1,0 +1,342 @@
+{
+ "tool": "fatigue_margin_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "7c168811b6258478be4decd409b4ddc0dcee61de",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen"
+ ],
+ "outputs": {
+  "fatigue_stress_concentration_kf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "marin_product": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "corrected_endurance_limit_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "local_stress_amplitude_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "local_mean_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "factor_of_safety.goodman": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "factor_of_safety.gerber": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "factor_of_safety.soderberg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing_factor_of_safety": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "first_cycle_yield_factor_of_safety": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "basquin.a_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "basquin.b": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "equivalent_reversed_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fatigue_strength_at_cycles_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "margin_of_safety": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "life_cycles": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "(S / a)^(1 / b) with b near -0.1: a power of about 10 amplifies one ulp of the base to about 2e-15 relative, inside 1e-9"
+  },
+  "governing_criterion": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "infinite_life": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "basquin.relation": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "margin_criterion": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic machined steel part, Sut 450 MPa, Se' 225 MPa, ka 0.8, 200 on 50 MPa, 1e5 cycles (the tool example)",
+   "arguments": {
+    "stress_amplitude_mpa": 200,
+    "mean_stress_mpa": 50,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 100000
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 0.8,
+    "corrected_endurance_limit_mpa": 180.0,
+    "local_stress_amplitude_mpa": 200.0,
+    "local_mean_stress_mpa": 50.0,
+    "factor_of_safety.goodman": 0.8181818181818181,
+    "factor_of_safety.gerber": 0.8911756223350664,
+    "factor_of_safety.soderberg": 0.7826086956521738,
+    "governing_criterion": "soderberg",
+    "governing_factor_of_safety": 0.7826086956521738,
+    "first_cycle_yield_factor_of_safety": 1.2,
+    "basquin.a_mpa": 911.25,
+    "basquin.b": -0.11739417270378749,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 225.0,
+    "infinite_life": false,
+    "life_cycles": 149448.11106274836,
+    "fatigue_strength_at_cycles_mpa": 235.86672547880073,
+    "margin_of_safety": 0.04829655768355878,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "Notched part, Kt 2.2 with q 0.8, ka 0.75 and kb 0.85, 1e6 cycles: infinite life",
+   "arguments": {
+    "stress_amplitude_mpa": 40,
+    "mean_stress_mpa": 60,
+    "ultimate_strength_mpa": 620,
+    "yield_strength_mpa": 480,
+    "endurance_limit_mpa": 310,
+    "kt": 2.2,
+    "notch_sensitivity": 0.8,
+    "surface_and_size_factors": {
+     "ka": 0.75,
+     "kb": 0.85
+    },
+    "fatigue_strength_fraction": 0.85
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.9600000000000002,
+    "marin_product": 0.6375,
+    "corrected_endurance_limit_mpa": 197.625,
+    "local_stress_amplitude_mpa": 78.4,
+    "local_mean_stress_mpa": 117.60000000000001,
+    "factor_of_safety.goodman": 1.7053544462182335,
+    "factor_of_safety.gerber": 2.1150378933714715,
+    "factor_of_safety.soderberg": 1.558334031511663,
+    "governing_criterion": "soderberg",
+    "governing_factor_of_safety": 1.558334031511663,
+    "first_cycle_yield_factor_of_safety": 2.4489795918367347,
+    "basquin.a_mpa": 1405.3333333333333,
+    "basquin.b": -0.1419895774240937,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 96.75159235668791,
+    "infinite_life": true,
+    "life_cycles": null,
+    "fatigue_strength_at_cycles_mpa": 197.625,
+    "margin_of_safety": 1.0426020408163263,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "No yield strength given: Soderberg and first-cycle yield not established",
+   "arguments": {
+    "stress_amplitude_mpa": 200,
+    "mean_stress_mpa": 50,
+    "ultimate_strength_mpa": 450,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 100000
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 0.8,
+    "corrected_endurance_limit_mpa": 180.0,
+    "local_stress_amplitude_mpa": 200.0,
+    "local_mean_stress_mpa": 50.0,
+    "factor_of_safety.goodman": 0.8181818181818181,
+    "factor_of_safety.gerber": 0.8911756223350664,
+    "factor_of_safety.soderberg": null,
+    "governing_criterion": "goodman",
+    "governing_factor_of_safety": 0.8181818181818181,
+    "first_cycle_yield_factor_of_safety": null,
+    "basquin.a_mpa": 911.25,
+    "basquin.b": -0.11739417270378749,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 225.0,
+    "infinite_life": false,
+    "life_cycles": 149448.11106274836,
+    "fatigue_strength_at_cycles_mpa": 235.86672547880073,
+    "margin_of_safety": 0.04829655768355878,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)",
+    "not_established[0]": "Soderberg factor and first-cycle yield: yield_strength_mpa not given"
+   }
+  },
+  {
+   "label": "Compressive mean stress, no mean-stress benefit",
+   "arguments": {
+    "stress_amplitude_mpa": 200,
+    "mean_stress_mpa": -80,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 100000
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 0.8,
+    "corrected_endurance_limit_mpa": 180.0,
+    "local_stress_amplitude_mpa": 200.0,
+    "local_mean_stress_mpa": -80.0,
+    "factor_of_safety.goodman": 0.9,
+    "factor_of_safety.gerber": 0.9,
+    "factor_of_safety.soderberg": 0.9,
+    "governing_criterion": "goodman",
+    "governing_factor_of_safety": 0.9,
+    "first_cycle_yield_factor_of_safety": 1.0714285714285714,
+    "basquin.a_mpa": 911.25,
+    "basquin.b": -0.11739417270378749,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 200.0,
+    "infinite_life": false,
+    "life_cycles": 407589.9745362512,
+    "fatigue_strength_at_cycles_mpa": 235.86672547880073,
+    "margin_of_safety": 0.1793336273940036,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "High stress, cycles above 1e6 and first-cycle yield exceeded",
+   "arguments": {
+    "stress_amplitude_mpa": 260,
+    "mean_stress_mpa": 90,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 10000000.0
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 0.8,
+    "corrected_endurance_limit_mpa": 180.0,
+    "local_stress_amplitude_mpa": 260.0,
+    "local_mean_stress_mpa": 90.0,
+    "factor_of_safety.goodman": 0.6081081081081081,
+    "factor_of_safety.gerber": 0.6795208099080536,
+    "factor_of_safety.soderberg": 0.5732484076433121,
+    "governing_criterion": "soderberg",
+    "governing_factor_of_safety": 0.5732484076433121,
+    "first_cycle_yield_factor_of_safety": 0.8571428571428571,
+    "basquin.a_mpa": 911.25,
+    "basquin.b": -0.11739417270378749,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 325.0,
+    "infinite_life": false,
+    "life_cycles": 6517.920853185949,
+    "fatigue_strength_at_cycles_mpa": 180.0,
+    "margin_of_safety": -0.4461538461538461,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "Cycles below 1e3: strength capped at f x Sut",
+   "arguments": {
+    "stress_amplitude_mpa": 200,
+    "mean_stress_mpa": 50,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 500
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 0.8,
+    "corrected_endurance_limit_mpa": 180.0,
+    "local_stress_amplitude_mpa": 200.0,
+    "local_mean_stress_mpa": 50.0,
+    "factor_of_safety.goodman": 0.8181818181818181,
+    "factor_of_safety.gerber": 0.8911756223350664,
+    "factor_of_safety.soderberg": 0.7826086956521738,
+    "governing_criterion": "soderberg",
+    "governing_factor_of_safety": 0.7826086956521738,
+    "first_cycle_yield_factor_of_safety": 1.2,
+    "basquin.a_mpa": 911.25,
+    "basquin.b": -0.11739417270378749,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 225.0,
+    "infinite_life": false,
+    "life_cycles": 149448.11106274836,
+    "fatigue_strength_at_cycles_mpa": 405.0,
+    "margin_of_safety": 0.8,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method, references and citations (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

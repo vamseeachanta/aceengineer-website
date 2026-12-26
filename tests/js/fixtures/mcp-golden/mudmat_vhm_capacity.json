@@ -1,0 +1,382 @@
+{
+ "tool": "mudmat_vhm_capacity",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main 017700131f9ae2be8b1a0b13ebb2ed5babbbc68c: geotechnical.mudmat_vhm.evaluate_case and _capacity through scripts/mcp-parity/adapters/mudmat_vhm_capacity.py. The adapter takes the drainage from the strength given and passes undrained_shear_strength_kpa as su_mudline_kpa when a gradient is given. Every result value is the Python value (the tool agrees exactly on all 100 compared values of the 11 parity cases); infinite or undefined utilisations are null in both, and factored_pass_fail is digitalmodel status_factored. Independent checks (digitalmodel tests/geotechnical): uniform clay 5 m x 5 m, su 20 kPa, 1000 kN: V_ult = 25 x 20 x (2 + pi) x 1.2 = 3084.96 kN, utilisation 0.32415 (test_mudmat_vhm_7319.py); two-way M 500 and 250 kNm: B' 4.0 m, L' 4.5 m, V_ult = 18 x 20 x (2 + pi) x (1 + 0.2 x 4/4.5) = 2180.04 kN, e/B 0.1, e_L/L 0.05; 6 m x 10 m surface base, su = 5 + 1.5 z: groundhog 0.15.0 V = 2133.19 kN (test_mudmat_groundhog_benchmark_7319.py); skirts K_ru 4 on 4 m x 6 m at 0.5 m: 480 + 240 = 720 kN sliding (test_mudmat_skirt_sliding_7319.py); 120 kN on A su = 300 kN: 0.4 unfactored, 0.6 with a sliding factor of 1.5 (test_mudmat_resistance_factors_7319.py). Resistance factors are caller examples, not code values. Warnings, references and the refusal text are tool text.",
+ "cases": [
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "su gradient, two-way moment: the tool example (base and soil of digitalmodel test_mudmat_resistance_factors_7319.py)",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 120,
+    "moment_knm": 300,
+    "moment_other_axis_knm": 200,
+    "undrained_shear_strength_kpa": 5
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.5385783790248201,
+     "sliding_utilisation": 0.48120300751879697,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 1485.3919710786095,
+     "sliding_capacity_kn": 249.375,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0.0625,
+     "eccentricity_ratio_l": 0.025
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "uniform clay, central load (digitalmodel test_mudmat_vhm_7319.py hand check)",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 1000
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.3241537747069523,
+     "sliding_utilisation": 0,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 3084.955592153876,
+     "sliding_capacity_kn": 500,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "uniform clay, two-way eccentricity B' 4.0 m, L' 4.5 m (test_mudmat_vhm_7319.py)",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 1000,
+    "moment_knm": 500,
+    "moment_other_axis_knm": 250
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.45870817175512113,
+     "sliding_utilisation": 0,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 2180.0352851220723,
+     "sliding_capacity_kn": 360,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0.1,
+     "eccentricity_ratio_l": 0.05
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "su gradient, surface base, H = 0: groundhog 2133.19 kN (test_mudmat_groundhog_benchmark_7319.py)",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 1000,
+    "undrained_shear_strength_kpa": 5
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.46878221502306167,
+     "sliding_utilisation": 0,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 2133.186729259354,
+     "sliding_capacity_kn": 300,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "su gradient with caller factors (test_mudmat_resistance_factors_7319.py)",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 120,
+    "resistance_factors": {
+     "bearing": 2,
+     "sliding": 1.5,
+     "source": "caller example, not a code value"
+    },
+    "undrained_shear_strength_kpa": 5
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.4229758020740436,
+     "sliding_utilisation": 0.4,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 1891.3611513406547,
+     "sliding_capacity_kn": 300,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0,
+     "bearing_utilisation_factored": 0.8459516041480872,
+     "sliding_utilisation_factored": 0.6000000000000001,
+     "factored_pass_fail": "pass",
+     "resistance_factor_source": "caller example, not a code value"
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "uniform clay with skirts, K_ru 4: 480 + 240 kN (test_mudmat_skirt_sliding_7319.py)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 0.5,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 1500,
+    "horizontal_load_kn": 600,
+    "skirt_side_resistance": true
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.6594397078230925,
+     "sliding_utilisation": 0.8333333333333334,
+     "governing_check": "sliding",
+     "vertical_capacity_kn": 2274.6582927978675,
+     "sliding_capacity_kn": 720,
+     "skirt_resistance_kn": 240,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "skirted base on su gradient, invented inputs",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 0.5,
+    "su_gradient_kpa_per_m": 4,
+    "vertical_load_kn": 1500,
+    "horizontal_load_kn": 210,
+    "moment_knm": 200,
+    "skirt_side_resistance": true,
+    "undrained_shear_strength_kpa": 10
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.8802346299481358,
+     "sliding_utilisation": 0.5239520958083833,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 1704.0911013559887,
+     "sliding_capacity_kn": 400.79999999999995,
+     "skirt_resistance_kn": 132,
+     "eccentricity_ratio_b": 0.03333333333333333,
+     "eccentricity_ratio_l": 0
+    },
+    "warnings": [],
+    "references": [
+     "API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "drained sand with skirts and two-way moment, invented inputs",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 1,
+    "submerged_unit_weight_kn_m3": 8,
+    "friction_angle_deg": 30,
+    "vertical_load_kn": 500,
+    "horizontal_load_kn": 200,
+    "moment_knm": 100,
+    "moment_other_axis_knm": 80,
+    "skirt_side_resistance": true
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.15195443779578668,
+     "sliding_utilisation": 0.5670941338968489,
+     "governing_check": "sliding",
+     "vertical_capacity_kn": 3290.460004017492,
+     "sliding_capacity_kn": 352.6751345948128,
+     "skirt_resistance_kn": 63.99999999999996,
+     "eccentricity_ratio_b": 0.05,
+     "eccentricity_ratio_l": 0.02666666666666667
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "drained sand, embedment deeper than B' (arctan depth factor), invented inputs",
+   "arguments": {
+    "width_b_m": 2,
+    "length_l_m": 3,
+    "embedment_depth_m": 3,
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 32,
+    "vertical_load_kn": 900,
+    "horizontal_load_kn": 50
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.13742756048580348,
+     "sliding_utilisation": 0.08890747383561393,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 6548.904723466816,
+     "sliding_capacity_kn": 562.3824167183947,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "su gradient base that slides: H above A' su_base",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 400,
+    "resistance_factors": {
+     "bearing": 2,
+     "sliding": 1.5,
+     "source": "caller example, not a code value"
+    },
+    "undrained_shear_strength_kpa": 5
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": null,
+     "sliding_utilisation": 1.3333333333333333,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 0,
+     "sliding_capacity_kn": 300,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0,
+     "bearing_utilisation_factored": null,
+     "sliding_utilisation_factored": 2,
+     "factored_pass_fail": "fail",
+     "resistance_factor_source": "caller example, not a code value"
+    },
+    "warnings": [
+     "The horizontal load exceeds the base sliding resistance: the base slides, the vertical capacity is zero and the bearing utilisation is null."
+    ],
+    "references": [
+     "API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "overturning about the other axis, with factors (test_mudmat_vhm_7319.py)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 6,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 100,
+    "moment_other_axis_knm": 350,
+    "resistance_factors": {
+     "bearing": 2,
+     "sliding": 1.5,
+     "source": "caller example, not a code value"
+    }
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": null,
+     "sliding_utilisation": null,
+     "governing_check": "overturning: L - 2e <= 0",
+     "vertical_capacity_kn": null,
+     "sliding_capacity_kn": null,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0.5833333333333334,
+     "bearing_utilisation_factored": null,
+     "sliding_utilisation_factored": null,
+     "factored_pass_fail": "fail",
+     "resistance_factor_source": "caller example, not a code value"
+    },
+    "warnings": [
+     "The load eccentricity falls outside the base (L - 2e <= 0): the foundation overturns. No capacity or utilisation is given."
+    ],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "su gradient outside the F fit range (x = 180): not established, digitalmodel refuses it too",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "undrained_shear_strength_kpa": 1,
+    "su_gradient_kpa_per_m": 30,
+    "vertical_load_kn": 100
+   },
+   "refused": "Input refused. capacity not established: su_gradient_kpa_per_m x B' / su at base = 180 is outside the fit range [0, 10] of F; use a smaller su_gradient_kpa_per_m or a uniform su. Received: su_gradient_kpa_per_m 30 kPa/m."
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "guidance": ["DNV-RP-E303","Plain skirt"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["diameter_m","wall_thickness_m","penetration_m","su_dss_avg_kpa","su_tip_avg_kpa","alpha","nc_tip","nc_heave","gamma_kn_m3","weight_kn"]},
+    "$.diameter_m": {"type":"number","minimum":0.5,"maximum":50,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"m"},
+    "$.penetration_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.su_dss_avg_kpa": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"kPa"},
+    "$.su_tip_avg_kpa": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"kPa"},
+    "$.alpha": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.nc_tip": {"type":"number","exclusiveMinimum":0,"maximum":20,"unit":"dimensionless"},
+    "$.nc_heave": {"type":"number","minimum":6.2,"maximum":9,"unit":"dimensionless"},
+    "$.gamma_kn_m3": {"type":"number","minimum":0,"maximum":15,"unit":"kN/m3"},
+    "$.weight_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN"},
+    "$.self_weight_depth_m": {"type":"number","minimum":0,"maximum":100,"unit":"m","statedDefault":0}
+  }
+}

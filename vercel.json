@@ -1,7 +1,7 @@
 {
   "version": 2,
   "git": {
-    "deploymentEnabled": { "main": true, "**": false }
+    "deploymentEnabled": { "main": true, "release": true, "**": false }
   },
   "build": {
     "env": { "NODEJS_HELPERS": "0" }
@@ -60,6 +60,11 @@
       "source": "/reports/diffraction/orcawave-aqwa-comparison.html",
       "destination": "/reports/diffraction/",
       "permanent": true
+    },
+    {
+      "source": "/deckhand.html",
+      "destination": "/mcp/",
+      "permanent": false
     },
     {
       "source": "/pricing.html",

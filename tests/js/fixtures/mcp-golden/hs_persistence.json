@@ -1,0 +1,155 @@
+{
+ "tool": "hs_persistence",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals, within 7.9e-16 relative, the value of digitalmodel main 825e3f83 weather_window.persistence.hs_persistence (scripts/mcp-parity/adapters/hs_persistence.py, 6 cases, 58 values, largest relative difference 7.9e-16); warnings and references are the text the tool writes. Independent check: the three cases are the golden cases of digitalmodel issue 7835, computed from the legacy workbook formulas with synthetic inputs, and P_below, tau_calm_mean_days and the CDF at x = 0.5, 1 and 1.5 agree with that table to 1e-6 relative (case 1: P = 0.77559454, tau_l = 4.46491738 days, CDF 0.6908663, 0.79196677, 0.84449843).",
+ "cases": [
+  {
+   "label": "the tool example: digitalmodel issue 7835 golden case 1, k = 1.8, lam = 2.0 m, h_t = 2.5 m",
+   "arguments": {
+    "k": 1.8,
+    "lam_m": 2,
+    "h_t_m": 2.5
+   },
+   "outcome": {
+    "result": {
+     "P_below": 0.7755945415356361,
+     "tau_calm_mean_days": 4.464917379102205,
+     "tau_storm_mean_days": 1.291850029629044,
+     "x": [
+      0.5,
+      1,
+      1.5
+     ],
+     "calm_duration_cdf": [
+      0.690866295961883,
+      0.7919667652358786,
+      0.8444984313658904
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
+     "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
+    ]
+   }
+  },
+  {
+   "label": "issue 7835 golden case 2: k = 1.5, lam = 1.2 m, h_t = 1.5 m",
+   "arguments": {
+    "k": 1.5,
+    "lam_m": 1.2,
+    "h_t_m": 1.5
+   },
+   "outcome": {
+    "result": {
+     "P_below": 0.7527962752955224,
+     "tau_calm_mean_days": 3.956804885180409,
+     "tau_storm_mean_days": 1.2993381312380783,
+     "x": [
+      0.5,
+      1,
+      1.5
+     ],
+     "calm_duration_cdf": [
+      0.7472233252574265,
+      0.8270579351585408,
+      0.8678326579270288
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
+     "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
+    ]
+   }
+  },
+  {
+   "label": "issue 7835 golden case 3: k = 2.2, lam = 3.0 m, h_t = 4.0 m",
+   "arguments": {
+    "k": 2.2,
+    "lam_m": 3,
+    "h_t_m": 4
+   },
+   "outcome": {
+    "result": {
+     "P_below": 0.847876807026549,
+     "tau_calm_mean_days": 6.535446581810113,
+     "tau_storm_mean_days": 1.1725677519343327,
+     "x": [
+      0.5,
+      1,
+      1.5
+     ],
+     "calm_duration_cdf": [
+      0.6329893428261357,
+      0.7573904555589335,
+      0.8233720577231213
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
+     "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
+    ]
+   }
+  },
+  {
+   "label": "case 1 with requested x = 0, 0.25, 1, 2, 4",
+   "arguments": {
+    "k": 1.8,
+    "lam_m": 2,
+    "h_t_m": 2.5,
+    "x": [
+     0,
+     0.25,
+     1,
+     2,
+     4
+    ]
+   },
+   "outcome": {
+    "result": {
+     "P_below": 0.7755945415356361,
+     "tau_calm_mean_days": 4.464917379102205,
+     "tau_storm_mean_days": 1.291850029629044,
+     "x": [
+      0,
+      0.25,
+      1,
+      2,
+      4
+     ],
+     "calm_duration_cdf": [
+      0,
+      0.5843130684088234,
+      0.7919667652358786,
+      0.8775142991670385,
+      0.9396850395728522
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
+     "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
+    ]
+   }
+  },
+  {
+   "label": "refused: a working limit of 30 m on a Weibull of scale 0.5 m, P_below rounds to 1 and the model is singular",
+   "arguments": {
+    "k": 2,
+    "lam_m": 0.5,
+    "h_t_m": 30
+   },
+   "refused": "Input refused. h_t_m: P_below = F(h_t) is 1; the persistence model is singular at 0 and 1. Choose a working limit inside the Hs distribution. Received: h_t_m 30 m. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a working limit of 0.00001 m, far below the mean Hs, where digitalmodel overflows on the storm-side constant",
+   "arguments": {
+    "k": 1.8,
+    "lam_m": 2,
+    "h_t_m": 0.00001
+   },
+   "refused": "Input refused. h_t_m: the working limit is too far below the mean Hs 1.779 m for the storm-duration shape; raise h_t_m. Received: h_t_m 0.00001 m. Correct the inputs named above and call again."
+  }
+ ]
+}

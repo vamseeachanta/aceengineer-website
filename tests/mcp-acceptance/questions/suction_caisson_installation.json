@@ -1,0 +1,41 @@
+[
+  {
+    "id": "suction_caisson_installation-1",
+    "question": "A 5 m diameter suction anchor with a 25 mm skirt is pushed 10 m into clay. The average DSS shear strength over the depth is 20 kPa and the average strength at the skirt tip is 30 kPa; alpha is 0.5, Nc is 7.5 at the tip and 9 for plug heave, gamma' is 6 kN/m3 and the submerged weight is 500 kN. What underpressure does DNV-RP-E303 give to reach 10 m, and is it below the allowable underpressure?",
+    "tools": [
+      "suction_caisson_installation"
+    ],
+    "recorded": [
+      {
+        "name": "suction_caisson_installation",
+        "arguments": {
+          "diameter_m": 5,
+          "wall_thickness_m": 0.025,
+          "penetration_m": 10,
+          "su_dss_avg_kpa": 20,
+          "su_tip_avg_kpa": 30,
+          "alpha": 0.5,
+          "nc_tip": 7.5,
+          "nc_heave": 9,
+          "gamma_kn_m3": 6,
+          "weight_kn": 500
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "suction_caisson_installation.result.required_underpressure_kpa",
+        "value": 142.237,
+        "tolerance": 0.001
+      },
+      {
+        "source": "suction_caisson_installation.result.allowable_underpressure_kpa",
+        "value": 260.808,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "Plain skirt"
+    ]
+  }
+]

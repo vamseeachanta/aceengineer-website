@@ -1,0 +1,260 @@
+{
+ "tool": "spudcan_clay_crust_punch_through",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main 3c267090 (soft_gradient_kpa_m, added with the gradient port, equals main 302017e4) geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (scripts/mcp-parity/adapters/spudcan_clay_crust_punch_through.py, 315 values, no difference). Independent hand check of the example (weak-layer paper 2015 equation 6, 4 alpha = 3): area = pi / 4 x 12^2 = 113.097 m2; governing N = 6.05: peak at the mudline (6.05 x 15 + 3 x 80 x 3 / 12) = 150.75 kPa, 17,049.423 kN; crust base (6.05 x 15 + 7 x 3) = 111.75 kPa, 12,638.627 kN; N = 6.34 peak 155.1 kPa, spread 155.1 / 150.75 = 1.0289; preload 30,000 kN is 1.7596 of the peak, so punch-through is flagged. Cone factor 1.7: crust 136 kPa, peak (90.75 + 3 x 136 x 3 / 12) = 192.75 kPa, 21,799.5 kN.",
+ "cases": [
+  {
+   "tool": "spudcan_clay_crust_punch_through",
+   "label": "the tool example: assumed 12 m spudcan, 3 m crust of 80 kPa over 15 kPa soft clay, 30,000 kN preload (digitalmodel #7713 contract)",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 3,
+    "su_crust_kpa": 80,
+    "su_soft_kpa": 15,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 30000
+   },
+   "outcome": {
+    "result": {
+     "governing_method": "punching_6.05",
+     "peak_reaction_kn": 17049.42333103181,
+     "peak_reaction_depth_m": 0,
+     "interface_load_kn": 12638.627245391737,
+     "interface_depth_m": 3,
+     "capacity_drop": true,
+     "peak_load_6_34_kn": 17541.39674058397,
+     "peak_load_6_05_kn": 17049.42333103181,
+     "spread_ratio": 1.0288557213930347,
+     "preload_kn": 30000,
+     "preload_to_peak_ratio": 1.759590305051358,
+     "punch_through_margin_kn": -12950.576668968191,
+     "punch_through_flag": true,
+     "crust_cone_factor": null,
+     "su_crust_used_kpa": 80,
+     "soft_gradient_kpa_m": 0,
+     "not_established": [
+      "iso_19905_1_2016",
+      "sname_5_5a_brown_meyerhof"
+     ],
+     "curve": [
+      {
+       "tip_depth_m": 0,
+       "pressure_kpa": 150.75,
+       "load_kn": 17049.42333103181,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 0.3,
+       "pressure_kpa": 146.85,
+       "load_kn": 16608.3437224678,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 0.6,
+       "pressure_kpa": 142.95,
+       "load_kn": 16167.264113903791,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 0.9,
+       "pressure_kpa": 139.05,
+       "load_kn": 15726.184505339788,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 1.2,
+       "pressure_kpa": 135.15,
+       "load_kn": 15285.10489677578,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 1.5,
+       "pressure_kpa": 131.25,
+       "load_kn": 14844.025288211773,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 1.8,
+       "pressure_kpa": 127.35,
+       "load_kn": 14402.945679647764,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 2.1,
+       "pressure_kpa": 123.45,
+       "load_kn": 13961.86607108376,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 2.4,
+       "pressure_kpa": 119.55,
+       "load_kn": 13520.78646251975,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 2.7,
+       "pressure_kpa": 115.65,
+       "load_kn": 13079.706853955746,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 3,
+       "pressure_kpa": 111.75,
+       "load_kn": 12638.627245391737,
+       "branch": "soft_clay_general_shear"
+      },
+      {
+       "tip_depth_m": 24,
+       "pressure_kpa": 237.75,
+       "load_kn": 26888.89152207504,
+       "branch": "soft_clay_general_shear"
+      }
+     ]
+    },
+    "warnings": [
+     "The preload reaches the governing peak in the crust and the resistance falls below it at the crust base: punch-through is possible. No dynamic run is made."
+    ],
+    "references": [
+     "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
+     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
+    ]
+   }
+  },
+  {
+   "tool": "spudcan_clay_crust_punch_through",
+   "label": "the example with the thin-crust cone factor 1.7 on the crust strength",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 3,
+    "su_crust_kpa": 80,
+    "su_soft_kpa": 15,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 30000,
+    "crust_cone_factor": 1.7
+   },
+   "outcome": {
+    "result": {
+     "governing_method": "punching_6.05",
+     "peak_reaction_kn": 21799.511423259573,
+     "peak_reaction_depth_m": 0,
+     "interface_load_kn": 12638.627245391737,
+     "interface_depth_m": 3,
+     "capacity_drop": true,
+     "peak_load_6_34_kn": 22291.484832811737,
+     "peak_load_6_05_kn": 21799.511423259573,
+     "spread_ratio": 1.0225680933852141,
+     "preload_kn": 30000,
+     "preload_to_peak_ratio": 1.3761776315771324,
+     "punch_through_margin_kn": -8200.488576740427,
+     "punch_through_flag": true,
+     "crust_cone_factor": 1.7,
+     "su_crust_used_kpa": 136,
+     "soft_gradient_kpa_m": 0,
+     "not_established": [
+      "iso_19905_1_2016",
+      "sname_5_5a_brown_meyerhof"
+     ],
+     "curve": [
+      {
+       "tip_depth_m": 0,
+       "pressure_kpa": 192.75,
+       "load_kn": 21799.511423259573,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 0.3,
+       "pressure_kpa": 184.65,
+       "load_kn": 20883.423005472792,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 0.6,
+       "pressure_kpa": 176.54999999999998,
+       "load_kn": 19967.334587686004,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 0.9,
+       "pressure_kpa": 168.45000000000002,
+       "load_kn": 19051.246169899227,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 1.2,
+       "pressure_kpa": 160.35,
+       "load_kn": 18135.157752112438,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 1.5,
+       "pressure_kpa": 152.25,
+       "load_kn": 17219.069334325657,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 1.8,
+       "pressure_kpa": 144.15,
+       "load_kn": 16302.980916538872,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 2.1,
+       "pressure_kpa": 136.04999999999998,
+       "load_kn": 15386.892498752088,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 2.4,
+       "pressure_kpa": 127.95,
+       "load_kn": 14470.804080965305,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 2.7,
+       "pressure_kpa": 119.85,
+       "load_kn": 13554.71566317852,
+       "branch": "crust_punching"
+      },
+      {
+       "tip_depth_m": 3,
+       "pressure_kpa": 111.75,
+       "load_kn": 12638.627245391737,
+       "branch": "soft_clay_general_shear"
+      },
+      {
+       "tip_depth_m": 24,
+       "pressure_kpa": 237.75,
+       "load_kn": 26888.89152207504,
+       "branch": "soft_clay_general_shear"
+      }
+     ]
+    },
+    "warnings": [
+     "The preload reaches the governing peak in the crust and the resistance falls below it at the crust base: punch-through is possible. No dynamic run is made."
+    ],
+    "references": [
+     "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
+     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
+    ]
+   }
+  },
+  {
+   "tool": "spudcan_clay_crust_punch_through",
+   "label": "a crust of 10 kPa, weaker than the soft clay: refused",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 3,
+    "su_crust_kpa": 10,
+    "su_soft_kpa": 15,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 30000
+   },
+   "refused": "Input refused. su_crust_kpa: the crust must be stronger than the soft clay (su_soft_kpa) for this screen. Received: su_crust_kpa 10 kPa; su_soft_kpa 15 kPa. Correct the inputs named above and call again."
+  }
+ ]
+}

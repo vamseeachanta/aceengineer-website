@@ -1,0 +1,91 @@
+{
+ "tool": "hs_persistence",
+ "ported_from": [
+  "digitalmodel.weather_window.persistence.hs_persistence"
+ ],
+ "outputs": {
+  "P_below": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  },
+  "tau_calm_mean_days": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  },
+  "tau_storm_mean_days": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  },
+  "x[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "echo of the requested x values: must be equal"
+  },
+  "calm_duration_cdf[]": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  }
+ },
+ "not_compared": "warnings, assumptions and references (text the tool writes); the engine's reference string.",
+ "cases": [
+  {
+   "label": "the tool example: digitalmodel issue 7835 golden case 1, k = 1.8, lam = 2.0 m, h_t = 2.5 m",
+   "arguments": {
+    "k": 1.8,
+    "lam_m": 2.0,
+    "h_t_m": 2.5
+   }
+  },
+  {
+   "label": "issue 7835 golden case 2: k = 1.5, lam = 1.2 m, h_t = 1.5 m",
+   "arguments": {
+    "k": 1.5,
+    "lam_m": 1.2,
+    "h_t_m": 1.5
+   }
+  },
+  {
+   "label": "issue 7835 golden case 3: k = 2.2, lam = 3.0 m, h_t = 4.0 m",
+   "arguments": {
+    "k": 2.2,
+    "lam_m": 3.0,
+    "h_t_m": 4.0
+   }
+  },
+  {
+   "label": "case 1 with requested x = 0, 0.25, 1, 2, 4",
+   "arguments": {
+    "k": 1.8,
+    "lam_m": 2.0,
+    "h_t_m": 2.5,
+    "x": [
+     0,
+     0.25,
+     1,
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "label": "low threshold, small P_below: k = 0.8, lam = 2.5 m, h_t = 0.3 m",
+   "arguments": {
+    "k": 0.8,
+    "lam_m": 2.5,
+    "h_t_m": 0.3
+   }
+  },
+  {
+   "label": "high threshold, P_below near 1: k = 3.0, lam = 1.5 m, h_t = 3.0 m",
+   "arguments": {
+    "k": 3.0,
+    "lam_m": 1.5,
+    "h_t_m": 3.0
+   }
+  }
+ ]
+}

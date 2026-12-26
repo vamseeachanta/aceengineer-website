@@ -1,0 +1,33 @@
+[
+  {
+    "id": "tug_rom31_bollard_pull-1",
+    "question": "A fixed-pitch harbour tug has 1500 CV (1103.248125 kW) of brake power. By ROM 3.1-99 5.4.4, what bollard pull range does it give, and is the toolkit conventional factor inside it?",
+    "tools": [
+      "tug_rom31_bollard_pull"
+    ],
+    "recorded": [
+      {
+        "name": "tug_rom31_bollard_pull",
+        "arguments": {
+          "brake_power_kw": 1103.248125,
+          "propeller": "fixed_pitch"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tug_rom31_bollard_pull.result.bollard_pull_t_min",
+        "value": 15.0,
+        "tolerance": 0.001
+      },
+      {
+        "source": "tug_rom31_bollard_pull.result.bollard_pull_t_max",
+        "value": 16.5,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "figure 5.5|not established"
+    ]
+  }
+]

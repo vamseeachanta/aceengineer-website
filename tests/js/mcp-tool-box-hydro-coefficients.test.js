@@ -1,0 +1,83 @@
+/**
+ * box_hydro_coefficients: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ *
+ * Expected values are the golden cases of digitalmodel #7737, computed from the legacy workbook's own extracted
+ * formulas with synthetic inputs through a formula engine (Python formulas 1.3.4), rounded to 6 decimals.
+ * They are independent of this tool and of the digitalmodel port.
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+const INPUTS = ['weight_air_te', 'weight_water_te', 'length_m', 'width_m', 'height_m', 'perforation_pct', 'xg_m', 'yg_m', 'zg_m'];
+const OUTPUTS = {
+  ad_x_m2: [2.0, 0.9, 3.6], ad_y_m2: [3.0, 0.9, 3.6], ad_z_m2: [24.0, 7.2, 4.0],
+  cds_x: [0.95, 0.933246, 1.130527], cds_y: [0.888564, 0.933246, 1.130527], cds_z: [1.165, 1.16, 1.16],
+  cd_splash_x: [2.85, 2.799737, 3.39158], cd_splash_z: [3.495, 3.48, 3.48],
+  ca_plate_x: [0.934, 0.947, 0.607], ca_plate_y: [0.947107, 0.947, 0.607], ca_plate_z: [0.69, 0.579, 0.579],
+  lambda_x: [0.190744, 0.240253, 0.486833], lambda_z: [0.90739, 0.909091, 0.526316],
+  added_mass_x_te: [1.264571, 0.343217, 4.924963], added_mass_y_te: [1.881625, 0.343217, 4.924963],
+  added_mass_z_te: [65.06172, 11.574754, 5.712892],
+  ca_x: [1.580713, 1.320064, 8.208272], ca_y: [2.352031, 1.320064, 8.208272], ca_z: [81.32715, 44.518283, 9.521487],
+  added_inertia_x_te_m2: [1.083333, 0.19695, 0.362], added_inertia_y_te_m2: [2.416667, 0.19695, 0.362],
+  added_inertia_z_te_m2: [3.466667, 0.39, 0.4],
+  carot_x: [0.588905, 0.434979, 0.006321], carot_y: [0.251473, 0.434979, 0.006321], carot_z: [4.545145, 4.64506, 0.035325],
+  i_cog_x_te_m2: [9.625, 1.715, 15.373333], i_cog_y_te_m2: [19.625, 1.715, 15.373333], i_cog_z_te_m2: [26.0, 3.04, 2.666667],
+};
+// Golden cases 1, 2 and 4 (case 3 is refused, below).
+const CASES = [[6.0, 5.2, 6.0, 4.0, 0.5, 0.0, 0.0, 0.0, 0.25], [2.0, 1.74, 3.0, 3.0, 0.3, 20.0, 0.1, -0.1, 0.15],
+  [4.0, 3.4, 2.0, 2.0, 1.8, 0.0, 0.0, 0.0, 0.9]].map(v => Object.fromEntries(INPUTS.map((k, i) => [k, v[i]])));
+
+describe('box_hydro_coefficients', () => {
+  const tool = TOOLS.find(t => t.name === 'box_hydro_coefficients');
+  const { call } = server();
+  const run = args => call('box_hydro_coefficients', args);
+
+  test('the example is golden case 1', () => {
+    expect(tool.example).toEqual(CASES[0]);
+  });
+
+  test.each([0, 1, 2])('golden case %#: every output agrees to 1e-6 absolute', i => {
+    const reply = run(CASES[i]);
+    expect(reply.isError).toBe(false);
+    const { result } = reply.structuredContent;
+    for (const [key, values] of Object.entries(OUTPUTS)) {
+      expect([key, Math.abs(result[key] - values[i]) <= 1e-6 + 1e-12]).toEqual([key, true]);
+    }
+  });
+
+  test('golden case 3 is refused: the y-face L/D of 0.66 is outside table T1, named with its ratio', () => {
+    const reply = run({ weight_air_te: 15, weight_water_te: 13, length_m: 12, width_m: 2.5, height_m: 1.2,
+      perforation_pct: 40, xg_m: 0, yg_m: 0, zg_m: 0.6 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/length_m, width_m, height_m: table T1: ratio 0\.6588 is outside 1 to 1000/);
+  });
+
+  test('the rotational branch threshold is an input, 1.6 by default, with the 1/6 label note', () => {
+    const envelope = run(CASES[0]).structuredContent;
+    expect(envelope.result.rotation_branch_ratio).toBe(1.6);
+    expect(envelope.assumptions.join(' ')).toMatch(/label reads 1\/6/);
+    const moved = run({ ...CASES[0], rotation_branch_ratio: 0.1 }).structuredContent;
+    expect(moved.warnings.join(' ')).toMatch(/threshold is 0\.1/);
+    expect(moved.result.carot_x).not.toBeCloseTo(envelope.result.carot_x, 6);
+  });
+
+  test('references carry the DNV-RP-H103 (April 2011) locators of digitalmodel #7782; the CArot source stays not established', () => {
+    const envelope = run(CASES[0]).structuredContent;
+    const text = envelope.method.references.join(' ');
+    expect(text).not.toMatch(/TO CONFIRM/);
+    for (const locator of ['Table B-2, square rod parallel to flow', 'Table B-2, rectangular plate normal to flow direction',
+      'Table A-2, rectangular plates, vertical motion', '4.6.2.4', '4.6.3.3', '4.6.4.1']) {
+      expect([locator, text.includes(`DNV-RP-H103 (April 2011) ${locator}`)]).toEqual([locator, true]);
+    }
+    expect(text).toMatch(/4\.6\.2\.2 \(CD two to three times CDS\)/);
+    expect(text).toMatch(/L\/D = 1000 point is a workbook extension/);
+    expect(text).toMatch(/published source not established/);
+    expect(envelope.assumptions.join(' ')).toMatch(/4\.6\.3\.3 is stated for heave; the workbook also applies it in x and y/);
+    expect(JSON.stringify(envelope.method.citations)).not.toMatch(/TO CONFIRM/);
+  });
+
+  test('a submerged weight not below the weight in air is refused', () => {
+    const reply = run({ ...CASES[0], weight_water_te: 6 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/weight_water_te: must be below weight_air_te/);
+  });
+});

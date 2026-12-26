@@ -1,0 +1,47 @@
+[
+  {
+    "id": "fatigue_margin_screen-1",
+    "question": "A machined steel part has Sut 450 MPa, Sy 300 MPa and an uncorrected endurance limit of 225 MPa, with a surface factor of 0.8. It sees 200 MPa alternating stress on a 50 MPa mean. What are the Goodman and Soderberg fatigue factors of safety, and what is the S-N life and the margin at 100,000 cycles?",
+    "tools": [
+      "fatigue_margin_screen"
+    ],
+    "recorded": [
+      {
+        "name": "fatigue_margin_screen",
+        "arguments": {
+          "stress_amplitude_mpa": 200,
+          "mean_stress_mpa": 50,
+          "ultimate_strength_mpa": 450,
+          "yield_strength_mpa": 300,
+          "endurance_limit_mpa": 225,
+          "surface_and_size_factors": {
+            "ka": 0.8
+          },
+          "cycles": 100000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "fatigue_margin_screen.result.factor_of_safety.goodman",
+        "value": 0.818,
+        "tolerance": 0.001
+      },
+      {
+        "source": "fatigue_margin_screen.result.factor_of_safety.soderberg",
+        "value": 0.783,
+        "tolerance": 0.001
+      },
+      {
+        "source": "fatigue_margin_screen.result.life_cycles",
+        "value": 149448,
+        "tolerance": 1
+      },
+      {
+        "source": "fatigue_margin_screen.result.margin_of_safety",
+        "value": 0.0483,
+        "tolerance": 0.0001
+      }
+    ]
+  }
+]

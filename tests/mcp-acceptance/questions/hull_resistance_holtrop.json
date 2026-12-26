@@ -1,0 +1,50 @@
+[
+  {
+    "id": "hull_resistance_holtrop-1",
+    "question": "A ship has a 205 m waterline length, 32 m beam, 10 m draught fore and aft and 37,500 m3 displacement volume, a midship coefficient of 0.98, a waterplane coefficient of 0.75 and its centre of buoyancy 0.75 % of the length aft of midships. Its stern shape coefficient is 10, its bulb has 20 m2 transverse area centred 4 m above the keel, the immersed transom is 16 m2 and the appendages are 50 m2 with a form factor of 1.5. What are the calm-water resistance and the effective power at 25 knots by Holtrop and Mennen?",
+    "tools": [
+      "hull_resistance_holtrop"
+    ],
+    "recorded": [
+      {
+        "name": "hull_resistance_holtrop",
+        "arguments": {
+          "length_waterline_m": 205,
+          "beam_m": 32,
+          "draft_m": 10,
+          "draft_forward_m": 10,
+          "displacement_volume_m3": 37500,
+          "midship_coefficient": 0.98,
+          "waterplane_coefficient": 0.75,
+          "lcb_aft_percent_lwl": 0.75,
+          "stern_shape_cstern": 10,
+          "bulb_transverse_area_m2": 20,
+          "bulb_centre_height_m": 4,
+          "transom_area_m2": 16,
+          "appendage_areas_m2": [
+            50
+          ],
+          "appendage_form_factors": [
+            1.5
+          ],
+          "speeds_knots": [
+            25
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "hull_resistance_holtrop.result.by_speed.0.rt_n",
+        "value": 1793260,
+        "unit": "N",
+        "tolerance": 1800
+      },
+      {
+        "source": "hull_resistance_holtrop.result.by_speed.0.pe_kw",
+        "value": 23063,
+        "tolerance": 23
+      }
+    ]
+  }
+]

@@ -9,6 +9,7 @@ const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'tr
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
+  days: /^days?\b/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
@@ -16,12 +17,15 @@ const units = {
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
+  'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
+  N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
+  te: /^(?:te|tonnes?)\b(?![- ]force)/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,

@@ -46,7 +46,7 @@ Documentation:
 | Build command | `NEWSLETTER_DEPLOY_CHECK=1 npm run build` |
 | Domain | aceengineer.com, DNS at GoDaddy |
 | Nightly rebuild | `.github/workflows/nightly-rebuild.yml`, 07:17 UTC, when the deploy hook secret is set |
-| Contact form | web3forms.com |
+| Contact form and `/mcp/` tool idea form | web3forms.com |
 
 ## Visual regression tests
 

@@ -1,0 +1,654 @@
+{
+ "tool": "weight_budget",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "d28bf0239fae441a7765cf08872ff8d55380aed7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-20",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.naval_architecture.weight_control.rollup"
+ ],
+ "outputs": {
+  "margined_weight_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_weight_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "growth_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "item_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "groups[].bare_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].growth_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].margined_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].bare_vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].bare_lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].bare_tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].group": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "groups[].count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "semisub_stability_arguments.weight_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "semisub_stability_arguments.kg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "semisub_stability_arguments.lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].group_name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented semisubmersible budget, SFI groups, with a displacement (the tool example)",
+   "arguments": {
+    "scheme": "SFI",
+    "items": [
+     {
+      "id": "pontoons and columns",
+      "group": "21",
+      "status": "calculated",
+      "vcg_m": 12,
+      "lcg_m": 0,
+      "item_mass_t": 8000
+     },
+     {
+      "id": "deck box",
+      "group": "26",
+      "status": "calculated",
+      "vcg_m": 38,
+      "lcg_m": 0,
+      "item_mass_t": 5000
+     },
+     {
+      "id": "drilling package",
+      "group": "41",
+      "status": "estimated",
+      "vcg_m": 44,
+      "lcg_m": 4,
+      "item_mass_t": 3000
+     },
+     {
+      "id": "living quarters",
+      "group": "51",
+      "status": "estimated",
+      "vcg_m": 42,
+      "lcg_m": -4,
+      "item_mass_t": 1500
+     },
+     {
+      "id": "thrusters and engines",
+      "group": "61",
+      "status": "weighed",
+      "vcg_m": 5,
+      "lcg_m": 0,
+      "item_mass_t": 1200
+     },
+     {
+      "id": "piping and cables",
+      "group": "81",
+      "status": "estimated",
+      "vcg_m": 25,
+      "lcg_m": 0,
+      "item_mass_t": 2000
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0.1,
+      "vcg_allowance_m": 0.3
+     },
+     "calculated": {
+      "weight_fraction": 0.05,
+      "vcg_allowance_m": 0.1
+     },
+     "weighed": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     }
+    },
+    "displacement_t": 24000
+   },
+   "expected": {
+    "margined_weight_t": 22000.0,
+    "bare_weight_t": 20700.0,
+    "growth_t": 1300.0,
+    "vcg_m": 26.332272727272727,
+    "lcg_m": 0.3,
+    "tcg_m": 0.0,
+    "bare_vcg_m": 25.942028985507246,
+    "bare_lcg_m": 0.2898550724637681,
+    "bare_tcg_m": 0.0,
+    "item_count": 6,
+    "groups[0].group": "2",
+    "groups[0].group_name": "Hull",
+    "groups[0].count": 2,
+    "groups[0].bare_t": 13000.0,
+    "groups[0].growth_t": 650.0,
+    "groups[0].margined_t": 13650.0,
+    "groups[0].bare_vcg_m": 22.0,
+    "groups[0].bare_lcg_m": 0.0,
+    "groups[0].bare_tcg_m": 0.0,
+    "groups[0].vcg_m": 22.1,
+    "groups[0].lcg_m": 0.0,
+    "groups[0].tcg_m": 0.0,
+    "groups[1].group": "4",
+    "groups[1].group_name": "Ship equipment",
+    "groups[1].count": 1,
+    "groups[1].bare_t": 3000.0,
+    "groups[1].growth_t": 300.0,
+    "groups[1].margined_t": 3300.0,
+    "groups[1].bare_vcg_m": 44.0,
+    "groups[1].bare_lcg_m": 4.0,
+    "groups[1].bare_tcg_m": 0.0,
+    "groups[1].vcg_m": 44.3,
+    "groups[1].lcg_m": 4.0,
+    "groups[1].tcg_m": 0.0,
+    "groups[2].group": "5",
+    "groups[2].group_name": "Equipment for crew and passengers",
+    "groups[2].count": 1,
+    "groups[2].bare_t": 1500.0,
+    "groups[2].growth_t": 150.0,
+    "groups[2].margined_t": 1650.0,
+    "groups[2].bare_vcg_m": 42.0,
+    "groups[2].bare_lcg_m": -4.0,
+    "groups[2].bare_tcg_m": 0.0,
+    "groups[2].vcg_m": 42.3,
+    "groups[2].lcg_m": -4.0,
+    "groups[2].tcg_m": 0.0,
+    "groups[3].group": "6",
+    "groups[3].group_name": "Machinery main components",
+    "groups[3].count": 1,
+    "groups[3].bare_t": 1200.0,
+    "groups[3].growth_t": 0.0,
+    "groups[3].margined_t": 1200.0,
+    "groups[3].bare_vcg_m": 5.0,
+    "groups[3].bare_lcg_m": 0.0,
+    "groups[3].bare_tcg_m": 0.0,
+    "groups[3].vcg_m": 5.0,
+    "groups[3].lcg_m": 0.0,
+    "groups[3].tcg_m": 0.0,
+    "groups[4].group": "8",
+    "groups[4].group_name": "Ship common systems",
+    "groups[4].count": 1,
+    "groups[4].bare_t": 2000.0,
+    "groups[4].growth_t": 200.0,
+    "groups[4].margined_t": 2200.0,
+    "groups[4].bare_vcg_m": 25.0,
+    "groups[4].bare_lcg_m": 0.0,
+    "groups[4].bare_tcg_m": 0.0,
+    "groups[4].vcg_m": 25.3,
+    "groups[4].lcg_m": 0.0,
+    "groups[4].tcg_m": 0.0,
+    "semisub_stability_arguments.weight_t": 22000.0,
+    "semisub_stability_arguments.kg_m": 26.332272727272727,
+    "semisub_stability_arguments.lcg_m": 0.3
+   }
+  },
+  {
+   "label": "the hand-checked register of digitalmodel test_weight_control.py: 630 t margined, VCG 2824/630 m, LCG 27950/630 m",
+   "arguments": {
+    "scheme": "SWBS",
+    "items": [
+     {
+      "id": "shell plating",
+      "group": "164",
+      "status": "calculated",
+      "vcg_m": 4,
+      "lcg_m": 50,
+      "item_mass_t": 400
+     },
+     {
+      "id": "main engine",
+      "group": "233",
+      "status": "weighed",
+      "vcg_m": 2,
+      "lcg_m": 20,
+      "item_mass_t": 100
+     },
+     {
+      "id": "switchboard",
+      "group": "310",
+      "status": "estimated",
+      "vcg_m": 6,
+      "lcg_m": 30,
+      "tcg_m": 1,
+      "item_mass_t": 50
+     },
+     {
+      "id": "joinery",
+      "group": "620",
+      "status": "estimated",
+      "vcg_m": 10,
+      "lcg_m": 60,
+      "tcg_m": -1,
+      "item_mass_t": 50
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0.1,
+      "vcg_allowance_m": 0.2
+     },
+     "calculated": {
+      "weight_fraction": 0.05,
+      "vcg_allowance_m": 0.1
+     },
+     "weighed": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     }
+    }
+   },
+   "expected": {
+    "margined_weight_t": 630.0,
+    "bare_weight_t": 600.0,
+    "growth_t": 30.0,
+    "vcg_m": 4.482539682539683,
+    "lcg_m": 44.36507936507937,
+    "tcg_m": 0.0,
+    "bare_vcg_m": 4.333333333333333,
+    "bare_lcg_m": 44.166666666666664,
+    "bare_tcg_m": 0.0,
+    "item_count": 4,
+    "groups[0].group": "100",
+    "groups[0].group_name": "Hull structure",
+    "groups[0].count": 1,
+    "groups[0].bare_t": 400.0,
+    "groups[0].growth_t": 20.0,
+    "groups[0].margined_t": 420.0,
+    "groups[0].bare_vcg_m": 4.0,
+    "groups[0].bare_lcg_m": 50.0,
+    "groups[0].bare_tcg_m": 0.0,
+    "groups[0].vcg_m": 4.1,
+    "groups[0].lcg_m": 50.0,
+    "groups[0].tcg_m": 0.0,
+    "groups[1].group": "200",
+    "groups[1].group_name": "Propulsion plant",
+    "groups[1].count": 1,
+    "groups[1].bare_t": 100.0,
+    "groups[1].growth_t": 0.0,
+    "groups[1].margined_t": 100.0,
+    "groups[1].bare_vcg_m": 2.0,
+    "groups[1].bare_lcg_m": 20.0,
+    "groups[1].bare_tcg_m": 0.0,
+    "groups[1].vcg_m": 2.0,
+    "groups[1].lcg_m": 20.0,
+    "groups[1].tcg_m": 0.0,
+    "groups[2].group": "300",
+    "groups[2].group_name": "Electric plant",
+    "groups[2].count": 1,
+    "groups[2].bare_t": 50.0,
+    "groups[2].growth_t": 5.0,
+    "groups[2].margined_t": 55.0,
+    "groups[2].bare_vcg_m": 6.0,
+    "groups[2].bare_lcg_m": 30.0,
+    "groups[2].bare_tcg_m": 1.0,
+    "groups[2].vcg_m": 6.2,
+    "groups[2].lcg_m": 30.0,
+    "groups[2].tcg_m": 1.0,
+    "groups[3].group": "600",
+    "groups[3].group_name": "Outfit and furnishings",
+    "groups[3].count": 1,
+    "groups[3].bare_t": 50.0,
+    "groups[3].growth_t": 5.0,
+    "groups[3].margined_t": 55.0,
+    "groups[3].bare_vcg_m": 10.0,
+    "groups[3].bare_lcg_m": 60.0,
+    "groups[3].bare_tcg_m": -1.0,
+    "groups[3].vcg_m": 10.2,
+    "groups[3].lcg_m": 60.0,
+    "groups[3].tcg_m": -1.0,
+    "semisub_stability_arguments.weight_t": 630.0,
+    "semisub_stability_arguments.kg_m": 4.482539682539683,
+    "semisub_stability_arguments.lcg_m": 44.36507936507937
+   }
+  },
+  {
+   "label": "the same register with zero growth equals the bare register",
+   "arguments": {
+    "scheme": "SWBS",
+    "items": [
+     {
+      "id": "shell plating",
+      "group": "164",
+      "status": "calculated",
+      "vcg_m": 4,
+      "lcg_m": 50,
+      "item_mass_t": 400
+     },
+     {
+      "id": "main engine",
+      "group": "233",
+      "status": "weighed",
+      "vcg_m": 2,
+      "lcg_m": 20,
+      "item_mass_t": 100
+     },
+     {
+      "id": "switchboard",
+      "group": "310",
+      "status": "estimated",
+      "vcg_m": 6,
+      "lcg_m": 30,
+      "tcg_m": 1,
+      "item_mass_t": 50
+     },
+     {
+      "id": "joinery",
+      "group": "620",
+      "status": "estimated",
+      "vcg_m": 10,
+      "lcg_m": 60,
+      "tcg_m": -1,
+      "item_mass_t": 50
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     },
+     "calculated": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     },
+     "weighed": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     }
+    }
+   },
+   "expected": {
+    "margined_weight_t": 600.0,
+    "bare_weight_t": 600.0,
+    "growth_t": 0.0,
+    "vcg_m": 4.333333333333333,
+    "lcg_m": 44.166666666666664,
+    "tcg_m": 0.0,
+    "bare_vcg_m": 4.333333333333333,
+    "bare_lcg_m": 44.166666666666664,
+    "bare_tcg_m": 0.0,
+    "item_count": 4,
+    "groups[0].group": "100",
+    "groups[0].group_name": "Hull structure",
+    "groups[0].count": 1,
+    "groups[0].bare_t": 400.0,
+    "groups[0].growth_t": 0.0,
+    "groups[0].margined_t": 400.0,
+    "groups[0].bare_vcg_m": 4.0,
+    "groups[0].bare_lcg_m": 50.0,
+    "groups[0].bare_tcg_m": 0.0,
+    "groups[0].vcg_m": 4.0,
+    "groups[0].lcg_m": 50.0,
+    "groups[0].tcg_m": 0.0,
+    "groups[1].group": "200",
+    "groups[1].group_name": "Propulsion plant",
+    "groups[1].count": 1,
+    "groups[1].bare_t": 100.0,
+    "groups[1].growth_t": 0.0,
+    "groups[1].margined_t": 100.0,
+    "groups[1].bare_vcg_m": 2.0,
+    "groups[1].bare_lcg_m": 20.0,
+    "groups[1].bare_tcg_m": 0.0,
+    "groups[1].vcg_m": 2.0,
+    "groups[1].lcg_m": 20.0,
+    "groups[1].tcg_m": 0.0,
+    "groups[2].group": "300",
+    "groups[2].group_name": "Electric plant",
+    "groups[2].count": 1,
+    "groups[2].bare_t": 50.0,
+    "groups[2].growth_t": 0.0,
+    "groups[2].margined_t": 50.0,
+    "groups[2].bare_vcg_m": 6.0,
+    "groups[2].bare_lcg_m": 30.0,
+    "groups[2].bare_tcg_m": 1.0,
+    "groups[2].vcg_m": 6.0,
+    "groups[2].lcg_m": 30.0,
+    "groups[2].tcg_m": 1.0,
+    "groups[3].group": "600",
+    "groups[3].group_name": "Outfit and furnishings",
+    "groups[3].count": 1,
+    "groups[3].bare_t": 50.0,
+    "groups[3].growth_t": 0.0,
+    "groups[3].margined_t": 50.0,
+    "groups[3].bare_vcg_m": 10.0,
+    "groups[3].bare_lcg_m": 60.0,
+    "groups[3].bare_tcg_m": -1.0,
+    "groups[3].vcg_m": 10.0,
+    "groups[3].lcg_m": 60.0,
+    "groups[3].tcg_m": -1.0,
+    "semisub_stability_arguments.weight_t": 600.0,
+    "semisub_stability_arguments.kg_m": 4.333333333333333,
+    "semisub_stability_arguments.lcg_m": 44.166666666666664
+   }
+  },
+  {
+   "label": "SFI codes with and without a dot, off-centre items, uneven decimals",
+   "arguments": {
+    "scheme": "SFI",
+    "items": [
+     {
+      "id": "A1",
+      "group": "2.11",
+      "status": "estimated",
+      "vcg_m": 7.7,
+      "lcg_m": -12.5,
+      "tcg_m": 3.3,
+      "item_mass_t": 123.4
+     },
+     {
+      "id": "A2",
+      "group": "211",
+      "status": "calculated",
+      "vcg_m": -1.2,
+      "lcg_m": 88.1,
+      "item_mass_t": 0.35
+     },
+     {
+      "id": "B1",
+      "group": "8",
+      "status": "weighed",
+      "vcg_m": 19.95,
+      "lcg_m": 40.4,
+      "tcg_m": -2.25,
+      "item_mass_t": 56.789
+     },
+     {
+      "id": "C1",
+      "group": "4.3",
+      "status": "estimated",
+      "vcg_m": 33.3,
+      "lcg_m": 0.1,
+      "item_mass_t": 9999.5
+     },
+     {
+      "id": "C2",
+      "group": "1",
+      "status": "calculated",
+      "vcg_m": 0.5,
+      "lcg_m": -150,
+      "item_mass_t": 3.21
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0.125,
+      "vcg_allowance_m": 0.45
+     },
+     "calculated": {
+      "weight_fraction": 0.033,
+      "vcg_allowance_m": 0.07
+     },
+     "weighed": {
+      "weight_fraction": 0.01,
+      "vcg_allowance_m": 0.0
+     }
+    }
+   },
+   "expected": {
+    "margined_weight_t": 11449.29687,
+    "bare_weight_t": 10183.249,
+    "growth_t": 1266.04787,
+    "vcg_m": 33.3597508384897,
+    "lcg_m": 0.10841824394059928,
+    "tcg_m": 0.028741459081408207,
+    "bare_vcg_m": 32.903806589625766,
+    "bare_lcg_m": 0.12776478312569986,
+    "bare_tcg_m": 0.027441610236575775,
+    "item_count": 5,
+    "groups[0].group": "1",
+    "groups[0].group_name": "Ship general",
+    "groups[0].count": 1,
+    "groups[0].bare_t": 3.21,
+    "groups[0].growth_t": 0.10593000000000001,
+    "groups[0].margined_t": 3.31593,
+    "groups[0].bare_vcg_m": 0.5,
+    "groups[0].bare_lcg_m": -150.0,
+    "groups[0].bare_tcg_m": 0.0,
+    "groups[0].vcg_m": 0.5700000000000001,
+    "groups[0].lcg_m": -150.0,
+    "groups[0].tcg_m": 0.0,
+    "groups[1].group": "2",
+    "groups[1].group_name": "Hull",
+    "groups[1].count": 2,
+    "groups[1].bare_t": 123.75,
+    "groups[1].growth_t": 15.43655,
+    "groups[1].margined_t": 139.18655,
+    "groups[1].bare_vcg_m": 7.674828282828284,
+    "groups[1].bare_lcg_m": -12.215474747474747,
+    "groups[1].bare_tcg_m": 3.2906666666666666,
+    "groups[1].vcg_m": 8.125894337491662,
+    "groups[1].lcg_m": -12.238682149963486,
+    "groups[1].tcg_m": 3.2914279432890607,
+    "groups[2].group": "4",
+    "groups[2].group_name": "Ship equipment",
+    "groups[2].count": 1,
+    "groups[2].bare_t": 9999.5,
+    "groups[2].growth_t": 1249.9375,
+    "groups[2].margined_t": 11249.4375,
+    "groups[2].bare_vcg_m": 33.3,
+    "groups[2].bare_lcg_m": 0.1,
+    "groups[2].bare_tcg_m": 0.0,
+    "groups[2].vcg_m": 33.75,
+    "groups[2].lcg_m": 0.1,
+    "groups[2].tcg_m": 0.0,
+    "groups[3].group": "8",
+    "groups[3].group_name": "Ship common systems",
+    "groups[3].count": 1,
+    "groups[3].bare_t": 56.789,
+    "groups[3].growth_t": 0.56789,
+    "groups[3].margined_t": 57.35689,
+    "groups[3].bare_vcg_m": 19.95,
+    "groups[3].bare_lcg_m": 40.4,
+    "groups[3].bare_tcg_m": -2.25,
+    "groups[3].vcg_m": 19.95,
+    "groups[3].lcg_m": 40.4,
+    "groups[3].tcg_m": -2.25,
+    "semisub_stability_arguments.weight_t": 11449.29687,
+    "semisub_stability_arguments.kg_m": 33.3597508384897,
+    "semisub_stability_arguments.lcg_m": 0.10841824394059928
+   }
+  }
+ ],
+ "not_compared": "groups[].share_of_total (margined group weight over the compared margined total), displacement_t, displacement_margin_t and displacement_margin_fraction (the displacement is an input; digitalmodel's roll-up takes none); warnings, method text and references: the tool's wording. The radii of gyration of the roll-up are not returned by the tool."
+}

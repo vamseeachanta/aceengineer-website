@@ -1,0 +1,264 @@
+{
+ "tool": "package_warpage_screen",
+ "ported_from": [
+  "digitalmodel.thermal.package_thermal.package_warpage_screen"
+ ],
+ "outputs": {
+  "curvature_1_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mid_plane_strain": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.die.diagonal_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.die.warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.substrate.diagonal_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.substrate.warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cte_mismatch_strain": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limit.limit_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limit.governing_warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "convex_side": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
+ "cases": [
+  {
+   "label": "Two equal layers heated 200 K (the tool example; digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal with the sign of dT reversed)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": 200
+   }
+  },
+  {
+   "label": "Two equal layers, 200 K cooling (digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200
+   }
+  },
+  {
+   "label": "Two equal layers with a 100 um caller limit, exceeded (digitalmodel test_caller_limit_is_compared)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "warpage_limit_um": 100
+   }
+  },
+  {
+   "label": "Made-up three-layer stack (substrate, underfill, die), 220 K cooling, limit met",
+   "arguments": {
+    "die_dims_mm": [
+     12,
+     8
+    ],
+    "substrate_dims_mm": [
+     35,
+     35
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 16,
+      "modulus_gpa": 25,
+      "thickness_mm": 0.8
+     },
+     {
+      "cte_ppm_per_k": 30,
+      "modulus_gpa": 8,
+      "thickness_mm": 0.05
+     },
+     {
+      "cte_ppm_per_k": 2.6,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.7
+     }
+    ],
+    "reflow_delta_t_c": -220,
+    "warpage_limit_um": 2000
+   }
+  },
+  {
+   "label": "Made-up four-layer stack heated 80 K, top layer convex",
+   "arguments": {
+    "die_dims_mm": [
+     20,
+     20
+    ],
+    "substrate_dims_mm": [
+     45,
+     45
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 2.6,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.3
+     },
+     {
+      "cte_ppm_per_k": 12,
+      "modulus_gpa": 20,
+      "thickness_mm": 0.2
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 110,
+      "thickness_mm": 0.035
+     },
+     {
+      "cte_ppm_per_k": 9,
+      "modulus_gpa": 15,
+      "thickness_mm": 0.4
+     }
+    ],
+    "reflow_delta_t_c": 80
+   }
+  },
+  {
+   "label": "Made-up uniform CTE stack: no curvature, radius null",
+   "arguments": {
+    "die_dims_mm": [
+     5,
+     5
+    ],
+    "substrate_dims_mm": [
+     15,
+     15
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 10,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 10,
+      "modulus_gpa": 50,
+      "thickness_mm": 0.3
+     }
+    ],
+    "reflow_delta_t_c": -150
+   }
+  }
+ ]
+}

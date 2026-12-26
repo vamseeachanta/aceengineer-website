@@ -2,9 +2,9 @@
  "tool": "sea_state_response",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "d28bf0239fae441a7765cf08872ff8d55380aed7",
+  "commit": "cf1a5007b7bff1b21d02cd0f04d08d2c2c5388a7",
   "commit_is_origin_main": true,
-  "generated": "2026-12-20",
+  "generated": "2026-12-26",
   "python": "3.12.3"
  },
  "ported_from": [

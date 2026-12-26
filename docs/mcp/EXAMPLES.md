@@ -56,11 +56,18 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `pipe_collapse` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `corrosion_capacity` | DNV-RP-F101, 2010-10 | Follows DNV-RP-F101 2010-10. A later edition (2019-09, amended 2025-09) exists and was not checked. |
 | `propagating_buckle` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
+| `pipeline_wall_check` | DNV-OS-F101, 2013-10, API RP 1111, 2009, and DNV-RP-F109, 2010-10, through its four steps | Follows DNV-OS-F101 2013-10; API RP 1111 2009; DNV-RP-F109 2010-10, amended 2011-11. A later edition (DNV-ST-F101 2021-08, amended 2021-12; 5th edition, September 2015, reaffirmed April 2026; 2021-05, amended 2025-09) exists and was not checked. |
 | `current_drag` | DNV-RP-C205, 2010-10 | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2012 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `box_hydro_coefficients` | DNV-RP-H103, 2011-04 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `buried_pipe_cover_screen` | DNV-RP-F109, 2010-10 (in `references`) | The edition was not established. Do not cite a clause from this result without checking it. |
+| `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `mudmat_vhm_capacity` | DNV-RP-C212, no edition, and API RP 2GEO, 2011 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pipe_embedment` | DNV-RP-F114, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pile_axial_capacity_clay` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `pile_axial_load_displacement` | API RP 2GEO, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_bending_external_pressure` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `pipe_combined_loading` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `towline_load` | DNV-ST-N001, 2023 | The edition was not established. Do not cite a clause from this result without checking it. |
@@ -68,9 +75,15 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `slay_strain` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `pipe_wall_thickness` | ASME B31.1, B31.3, B31.4 and B31.8, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `berthing_energy` | PIANC WG33, 2002 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `riser_viv_screen` | DNV-RP-C205, 2010-10; DNV-RP-F105, 2017; DNV-RP-C203, 2011-10 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `riser_top_tension` | ABS Guidance Notes on Drilling Riser Analysis, 2017; API RP 16Q, 1993 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `ttr_static_screen` | API STD 2RD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `weld_preheat` | EN 1011-2:2001 Annex C method B, values from secondary sources | The edition was not established. Do not cite a clause from this result without checking it. |
+| `tug_push_alongside` | No standard clause; coefficients and push fraction are inputs | The edition was not established. Do not cite a clause from this result without checking it. |
+| `suction_caisson_installation` | DNV-RP-E303, October 2005 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `sea_state_response` | DNV-RP-C205, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 
-Table: `method.edition_basis` by tool on 19 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
+Table: `method.edition_basis` by tool, last updated 26 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 
 The table shows the line for the worked example. These tools use the second form for some inputs:
 

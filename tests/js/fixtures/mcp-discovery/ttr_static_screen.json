@@ -1,0 +1,24 @@
+{
+  "guidance": ["API STD 2RD basis","No VIV or fatigue","end angles"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["length_m","od_m","wt_m","steel_kg_m3","e_gpa","fluid_kg_m3","sea_kg_m3","offset_m","current_n_m","tf_min","stroke_cap_m"]},
+    "$.length_m": {"type":"number","maximum":4000,"unit":"m"},
+    "$.od_m": {"type":"number","maximum":1.5,"unit":"m"},
+    "$.wt_m": {"type":"number","maximum":0.2,"unit":"m"},
+    "$.inner": {"type":"array"},
+    "$.inner[]": {"type":"object"},
+    "$.inner[].od_m": {"type":"number","unit":"m"},
+    "$.inner[].wt_m": {"type":"number","unit":"m"},
+    "$.steel_kg_m3": {"type":"number","unit":"kg/m3"},
+    "$.e_gpa": {"type":"number","maximum":1000,"unit":"GPa"},
+    "$.fluid_kg_m3": {"type":"number","maximum":3000,"unit":"kg/m3"},
+    "$.sea_kg_m3": {"type":"number","maximum":1100,"unit":"kg/m3"},
+    "$.offset_m": {"type":"number","maximum":400,"unit":"m"},
+    "$.current_n_m": {"type":"number","maximum":5000,"unit":"N/m"},
+    "$.tf_min": {"type":"number","unit":"-"},
+    "$.stroke_cap_m": {"type":"number","unit":"m"},
+    "$.top_tension_n": {"type":"number","unit":"N"},
+    "$.tf": {"type":"number","unit":"-"},
+    "$.base_k_nm_rad": {"type":"number","unit":"N.m/rad"}
+  }
+}

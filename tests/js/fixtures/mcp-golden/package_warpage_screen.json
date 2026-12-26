@@ -1,0 +1,427 @@
+{
+ "tool": "package_warpage_screen",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e71b505f thermal.package_thermal.package_warpage_screen (scripts/mcp-parity/adapters/package_warpage_screen.py, 6 cases, 94 values, largest difference 1.2e-16). Independent check: Timoshenko (1925) bi-metal curvature and the arc sagitta by hand in tests/js/mcp-tool-package-warpage-screen.test.js. Case 1 (heated 200 K): 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, top layer convex; sagitta over the 50 mm substrate diagonal = R - sqrt(R^2 - 0.025^2) = 1316.138 um.",
+ "cases": [
+  {
+   "label": "Two equal layers heated 200 K (the tool example; digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal with the sign of dT reversed)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": 200
+   },
+   "outcome": {
+    "result": {
+     "curvature_1_m": 4.199999999999999,
+     "radius_m": 0.23809523809523814,
+     "convex_side": "top layer",
+     "mid_plane_strain": 0.002,
+     "total_thickness_mm": 1,
+     "warpage": {
+      "die": {
+       "diagonal_mm": 14.142135623730951,
+       "warpage_um": 105.02316271590595
+      },
+      "substrate": {
+       "diagonal_mm": 50,
+       "warpage_um": 1316.1376585058838
+      }
+     },
+     "cte_mismatch_strain": 0.0028,
+     "limit": {
+      "status": "not established",
+      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+     },
+     "not_established": [
+      "JEDEC JESD22-B112 warpage limits by package size",
+      "die smaller than substrate (local bending under the footprint)",
+      "temperature-dependent CTE and modulus, viscoelastic mould compound"
+     ]
+    },
+    "warnings": [
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+    ],
+    "references": [
+     "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+     "warpage as the circular-arc sagitta over the diagonal"
+    ]
+   }
+  },
+  {
+   "label": "Two equal layers, 200 K cooling (digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200
+   },
+   "outcome": {
+    "result": {
+     "curvature_1_m": -4.199999999999999,
+     "radius_m": 0.23809523809523814,
+     "convex_side": "bottom layer",
+     "mid_plane_strain": -0.002,
+     "total_thickness_mm": 1,
+     "warpage": {
+      "die": {
+       "diagonal_mm": 14.142135623730951,
+       "warpage_um": 105.02316271590595
+      },
+      "substrate": {
+       "diagonal_mm": 50,
+       "warpage_um": 1316.1376585058838
+      }
+     },
+     "cte_mismatch_strain": 0.0028,
+     "limit": {
+      "status": "not established",
+      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+     },
+     "not_established": [
+      "JEDEC JESD22-B112 warpage limits by package size",
+      "die smaller than substrate (local bending under the footprint)",
+      "temperature-dependent CTE and modulus, viscoelastic mould compound"
+     ]
+    },
+    "warnings": [
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+    ],
+    "references": [
+     "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+     "warpage as the circular-arc sagitta over the diagonal"
+    ]
+   }
+  },
+  {
+   "label": "Two equal layers with a 100 um caller limit, exceeded (digitalmodel test_caller_limit_is_compared)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     }
+    ],
+    "reflow_delta_t_c": -200,
+    "warpage_limit_um": 100
+   },
+   "outcome": {
+    "result": {
+     "curvature_1_m": -4.199999999999999,
+     "radius_m": 0.23809523809523814,
+     "convex_side": "bottom layer",
+     "mid_plane_strain": -0.002,
+     "total_thickness_mm": 1,
+     "warpage": {
+      "die": {
+       "diagonal_mm": 14.142135623730951,
+       "warpage_um": 105.02316271590595
+      },
+      "substrate": {
+       "diagonal_mm": 50,
+       "warpage_um": 1316.1376585058838
+      }
+     },
+     "cte_mismatch_strain": 0.0028,
+     "limit": {
+      "status": "exceeds limit",
+      "limit_um": 100,
+      "governing_warpage_um": 1316.1376585058838,
+      "basis": "caller limit against the substrate-diagonal warpage"
+     },
+     "not_established": [
+      "JEDEC JESD22-B112 warpage limits by package size",
+      "die smaller than substrate (local bending under the footprint)",
+      "temperature-dependent CTE and modulus, viscoelastic mould compound"
+     ]
+    },
+    "warnings": [
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here",
+     "substrate-diagonal warpage 1316.138 um exceeds the limit 100.000 um"
+    ],
+    "references": [
+     "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+     "warpage as the circular-arc sagitta over the diagonal"
+    ]
+   }
+  },
+  {
+   "label": "Made-up three-layer stack (substrate, underfill, die), 220 K cooling, limit met",
+   "arguments": {
+    "die_dims_mm": [
+     12,
+     8
+    ],
+    "substrate_dims_mm": [
+     35,
+     35
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 16,
+      "modulus_gpa": 25,
+      "thickness_mm": 0.8
+     },
+     {
+      "cte_ppm_per_k": 30,
+      "modulus_gpa": 8,
+      "thickness_mm": 0.05
+     },
+     {
+      "cte_ppm_per_k": 2.6,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.7
+     }
+    ],
+    "reflow_delta_t_c": -220,
+    "warpage_limit_um": 2000
+   },
+   "outcome": {
+    "result": {
+     "curvature_1_m": 2.5608747823393494,
+     "radius_m": 0.39049156440460703,
+     "convex_side": "top layer",
+     "mid_plane_strain": -0.0018400223414279694,
+     "total_thickness_mm": 1.55,
+     "warpage": {
+      "die": {
+       "diagonal_mm": 14.422205101855958,
+       "warpage_um": 66.58842182316604
+      },
+      "substrate": {
+       "diagonal_mm": 49.49747468305833,
+       "warpage_um": 785.0570543224688
+      }
+     },
+     "cte_mismatch_strain": 0.0060279999999999995,
+     "limit": {
+      "status": "within limit",
+      "limit_um": 2000,
+      "governing_warpage_um": 785.0570543224688,
+      "basis": "caller limit against the substrate-diagonal warpage"
+     },
+     "not_established": [
+      "JEDEC JESD22-B112 warpage limits by package size",
+      "die smaller than substrate (local bending under the footprint)",
+      "temperature-dependent CTE and modulus, viscoelastic mould compound"
+     ]
+    },
+    "warnings": [
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+    ],
+    "references": [
+     "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+     "warpage as the circular-arc sagitta over the diagonal"
+    ]
+   }
+  },
+  {
+   "label": "Made-up four-layer stack heated 80 K, top layer convex",
+   "arguments": {
+    "die_dims_mm": [
+     20,
+     20
+    ],
+    "substrate_dims_mm": [
+     45,
+     45
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 2.6,
+      "modulus_gpa": 130,
+      "thickness_mm": 0.3
+     },
+     {
+      "cte_ppm_per_k": 12,
+      "modulus_gpa": 20,
+      "thickness_mm": 0.2
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 110,
+      "thickness_mm": 0.035
+     },
+     {
+      "cte_ppm_per_k": 9,
+      "modulus_gpa": 15,
+      "thickness_mm": 0.4
+     }
+    ],
+    "reflow_delta_t_c": 80
+   },
+   "outcome": {
+    "result": {
+     "curvature_1_m": 1.178721595199546,
+     "radius_m": 0.8483767533169779,
+     "convex_side": "top layer",
+     "mid_plane_strain": 0.0006490638205466615,
+     "total_thickness_mm": 0.935,
+     "warpage": {
+      "die": {
+       "diagonal_mm": 28.284271247461902,
+       "warpage_um": 117.88034914594903
+      },
+      "substrate": {
+       "diagonal_mm": 63.63961030678928,
+       "warpage_um": 596.9378173067419
+      }
+     },
+     "cte_mismatch_strain": 0.001152,
+     "limit": {
+      "status": "not established",
+      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+     },
+     "not_established": [
+      "JEDEC JESD22-B112 warpage limits by package size",
+      "die smaller than substrate (local bending under the footprint)",
+      "temperature-dependent CTE and modulus, viscoelastic mould compound"
+     ]
+    },
+    "warnings": [
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+    ],
+    "references": [
+     "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+     "warpage as the circular-arc sagitta over the diagonal"
+    ]
+   }
+  },
+  {
+   "label": "Made-up uniform CTE stack: no curvature, radius null",
+   "arguments": {
+    "die_dims_mm": [
+     5,
+     5
+    ],
+    "substrate_dims_mm": [
+     15,
+     15
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 10,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.5
+     },
+     {
+      "cte_ppm_per_k": 10,
+      "modulus_gpa": 50,
+      "thickness_mm": 0.3
+     }
+    ],
+    "reflow_delta_t_c": -150
+   },
+   "outcome": {
+    "result": {
+     "curvature_1_m": 0,
+     "radius_m": null,
+     "convex_side": "flat",
+     "mid_plane_strain": -0.0014999999999999987,
+     "total_thickness_mm": 0.7999999999999999,
+     "warpage": {
+      "die": {
+       "diagonal_mm": 7.0710678118654755,
+       "warpage_um": 0
+      },
+      "substrate": {
+       "diagonal_mm": 21.213203435596427,
+       "warpage_um": 0
+      }
+     },
+     "cte_mismatch_strain": 0,
+     "limit": {
+      "status": "not established",
+      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+     },
+     "not_established": [
+      "JEDEC JESD22-B112 warpage limits by package size",
+      "die smaller than substrate (local bending under the footprint)",
+      "temperature-dependent CTE and modulus, viscoelastic mould compound"
+     ]
+    },
+    "warnings": [
+     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint, which is not established here"
+    ],
+    "references": [
+     "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+     "warpage as the circular-arc sagitta over the diagonal"
+    ]
+   }
+  },
+  {
+   "label": "Refused: curvature too large for a sagitta over the die diagonal (0.02 mm stack, -200,000 K)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "stack_layers": [
+     {
+      "cte_ppm_per_k": 3,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.01
+     },
+     {
+      "cte_ppm_per_k": 17,
+      "modulus_gpa": 100,
+      "thickness_mm": 0.01
+     }
+    ],
+    "reflow_delta_t_c": -200000
+   },
+   "refused": "Input refused. stack_layers: the span exceeds the arc diameter; curvature too large for a sagitta. Correct the inputs named above and call again."
+  }
+ ]
+}

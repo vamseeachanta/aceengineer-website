@@ -1,0 +1,13 @@
+{
+  "guidance": ["ASCE 7-16","Fp"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["wp_kn","sds","ap","rp","ip","z_m","h_m"]},
+    "$.wp_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"},
+    "$.sds": {"type":"number","exclusiveMinimum":0,"maximum":5,"unit":"g"},
+    "$.ap": {"type":"number","exclusiveMinimum":0,"maximum":2.5,"unit":"dimensionless"},
+    "$.rp": {"type":"number","exclusiveMinimum":0,"maximum":12,"unit":"dimensionless"},
+    "$.ip": {"enum":[1,1.5],"unit":"dimensionless"},
+    "$.z_m": {"type":"number","minimum":-1000,"maximum":1000,"unit":"m"},
+    "$.h_m": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"m"}
+  }
+}

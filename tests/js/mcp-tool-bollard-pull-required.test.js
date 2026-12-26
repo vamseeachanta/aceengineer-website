@@ -16,4 +16,28 @@ describe('bollard_pull_required', () => {
     expect(noArea.warnings.join(' ')).toMatch(/no wind area/);
     expect(() => tool.compute({ ...tool.example, hs_m: NaN })).toThrow(/numeric range/);
   });
+
+  // Issue #511: local gravity scales the wave drift in kN only; a tonne-force is 9.80665 kN whatever
+  // the local gravity. Hand values: drift = 1.025 g B (R Hs)^2 / 8 / 9.80665 (DNV-RP-H103 (2011)
+  // 7.2.6.4), current = 0.5 x 1.025 x Cd S V^2 / 9.80665, as digitalmodel required_bollard_pull.
+  const still = { wind_parts: [], wind_speed_m_s: 0, current_speed_m_s: 0, bow_area_m2: 200, drag_coefficient: 1,
+    beam_m: 40, hs_m: 0, reflection_coefficient: 0.88, tug_efficiency: 1, gravity_m_s2: 9.78 };
+
+  test('local gravity scales the wave drift', () => {
+    const tool = TOOLS.find(t => t.name === 'bollard_pull_required');
+    const { call } = server();
+    const { result } = call(tool.name, { ...still, hs_m: 3, tug_efficiency: 0.75 }).structuredContent;
+    const drift = 1.025 * 9.78 * 40 * (0.88 * 3) ** 2 / 8 / 9.80665;
+    expect(result.wave_drift_force_tf).toBeCloseTo(drift, 10);
+    expect(result.wave_drift_force_tf).toBeCloseTo(35.6221, 4);
+    expect(result.required_bollard_pull_tf).toBeCloseTo(47.4962, 4);
+  });
+
+  test('local gravity leaves the current force in tonne-force unchanged', () => {
+    const tool = TOOLS.find(t => t.name === 'bollard_pull_required');
+    const { call } = server();
+    const { result } = call(tool.name, { ...still, current_speed_m_s: 1.5 }).structuredContent;
+    expect(result.current_force_tf).toBeCloseTo(0.5 * 1.025 * 200 * 1.5 ** 2 / 9.80665, 10);
+    expect(result.current_force_tf).toBeCloseTo(23.5172, 4);
+  });
 });

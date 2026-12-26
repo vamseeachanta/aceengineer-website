@@ -11,8 +11,9 @@ const { Readable } = require('stream');
 const {
   createHandler, nodeHandler, TOOLS, INSTRUCTIONS, NOTICE, ENDPOINT, MAX_BODY_BYTES, LEGACY_VERSIONS,
 } = require('../../mcp-server/server');
-const { pyRound, fsum, percentile } = require('../../mcp-server/numeric');
-const { numberWord } = require('../../mcp-server/catalog');
+const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
+const { pageLocals } = require('../../mcp-server/catalog');
+const { statedToolCount } = require('./fixtures/tool-count-text');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
@@ -214,6 +215,15 @@ describe('numeric helpers reproduce Python and numpy', () => {
     expect(fsum([1e100, 1, -1e100])).toBe(1);
   });
 
+  test('ulp matches Python math.ulp', () => {
+    // Values from CPython 3.12 math.ulp.
+    expect(ulp(1)).toBe(2 ** -52);
+    expect(ulp(-2)).toBe(2 ** -51);
+    expect(ulp(30700.8)).toBe(2 ** -38);
+    expect(ulp(0)).toBe(5e-324);
+    expect(ulp(Number.MAX_VALUE)).toBe(2 ** 971);
+  });
+
   test('percentile uses numpy linear interpolation', () => {
     expect(percentile([3, 1, 2, 4], 10)).toBeCloseTo(1.3, 12);
     expect(percentile([6, 12], 90)).toBeCloseTo(11.4, 12);
@@ -232,7 +242,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(status).toBe(200);
     expect(json.id).toBe(1);
     expect(json.result.protocolVersion).toBe('2025-06-18');
-    expect(json.result.capabilities).toEqual({ tools: { listChanged: false } });
+    expect(json.result.capabilities).toEqual({ tools: { listChanged: false }, prompts: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({
       name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
       description: expect.stringMatching(/read-only.*screening/i),
@@ -621,6 +631,12 @@ const BAD_INPUTS = {
     ['negative inertia coefficient', a => { a.cm = -1; }, /cm: must be at least 0/],
     ['high lift coefficient', a => { a.cl = SENTINEL; }, /cl: must be at most 10/],
     ['underflowing drag and lift', a => { a.water_velocity_m_s = Number.MIN_VALUE; }, /numeric range/],
+  ],
+  pipeline_wall_check: [
+    ['missing contents density', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
+    ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
+    ['SMTS below SMYS', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
+    ['steel density beyond the weight step', a => { a.steel_density_kg_m3 = 20000; }, /step submerged_pipe_weight: steel_density_kg_m3: must be at most 10000/],
   ],
   propagating_buckle: [
     ['missing strength', a => { delete a.smys_mpa; }, /smys_mpa: field required/],
@@ -1511,11 +1527,16 @@ describe('deployment and client configuration files', () => {
     }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    const count = numberWord(TOOLS.length);
-    const counts = [...html.matchAll(/\b([a-z]+(?:-[a-z]+)?) (?:read-only )?(?:AceEngineer )?(?:MCP )?tools\b/gi)].map(m => m[1].toLowerCase())
-      .filter(word => /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty)/.test(word));
-    expect(new Set(counts)).toEqual(new Set([count]));
-    expect(html).toContain(`All ${count} tools are read-only`);
+    // The rendered page states no tool count, so a new tool never makes it stale and the build
+    // never needs a word for the count; tools/list gives the current list. The check reads the
+    // built page, not the source, where a {{{ placeholder }}} would hide a count. The generated rows
+    // are each tool's own text and are left out.
+    const { toolRows, exampleRows } = pageLocals(TOOLS);
+    expect(html).toContain(toolRows);
+    expect(statedToolCount(html.replace(toolRows, '').replace(exampleRows, ''))).toBeNull();
+    expect(html).toContain('All tools are read-only and require no sign-in or API key; <code>tools/list</code> gives the current list.');
+    expect(html).toContain('Check that it lists the Deckhand tools.');
+    expect(html).toContain('Every tool declares read-only annotations.');
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);

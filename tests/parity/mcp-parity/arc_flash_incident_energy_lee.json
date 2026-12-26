@@ -1,0 +1,135 @@
+{
+ "tool": "arc_flash_incident_energy_lee",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "48796ee880c460c47a1e2c1550d2f43d902ac779",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.power.protection.arc_flash.arc_flash_incident_energy_lee"
+ ],
+ "outputs": {
+  "incident_energy_j_per_cm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "incident_energy_cal_per_cm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "arc_flash_boundary_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "boundary_energy_j_per_cm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "in_ieee_1584_voltage_range": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ppe_category": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "hand-worked case of digitalmodel test_arc_flash_lee_8056.py (the tool example)",
+   "arguments": {
+    "system_voltage_kv": 34.5,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   },
+   "expected": {
+    "incident_energy_j_per_cm2": 176.76493686320705,
+    "incident_energy_cal_per_cm2": 42.24783385831908,
+    "arc_flash_boundary_mm": 5425.60056504308,
+    "boundary_energy_j_per_cm2": 5.0208,
+    "ppe_category": null,
+    "in_ieee_1584_voltage_range": false
+   }
+  },
+  {
+   "label": "same bus, 4 cal/cm2 boundary energy",
+   "arguments": {
+    "system_voltage_kv": 34.5,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4,
+    "boundary_energy_cal_per_cm2": 4
+   },
+   "expected": {
+    "incident_energy_j_per_cm2": 176.76493686320705,
+    "incident_energy_cal_per_cm2": 42.24783385831908,
+    "arc_flash_boundary_mm": 2971.7238174868703,
+    "boundary_energy_j_per_cm2": 16.736,
+    "ppe_category": null,
+    "in_ieee_1584_voltage_range": false
+   }
+  },
+  {
+   "label": "15 kV, on the edge of the IEEE 1584-2018 range",
+   "arguments": {
+    "system_voltage_kv": 15,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   },
+   "expected": {
+    "incident_energy_j_per_cm2": 76.85432037530741,
+    "incident_energy_cal_per_cm2": 18.36862341666047,
+    "arc_flash_boundary_mm": 3577.5350690345554,
+    "boundary_energy_j_per_cm2": 5.0208,
+    "ppe_category": null,
+    "in_ieee_1584_voltage_range": true
+   }
+  },
+  {
+   "label": "480 V switchgear inside the IEEE 1584 range: flagged Lee fallback (made up)",
+   "arguments": {
+    "system_voltage_kv": 0.48,
+    "bolted_fault_current_ka": 30,
+    "clearing_time_s": 0.2,
+    "working_distance_mm": 455
+   },
+   "expected": {
+    "incident_energy_j_per_cm2": 29.798140321217243,
+    "incident_energy_cal_per_cm2": 7.121926463006033,
+    "arc_flash_boundary_mm": 1108.4586994275069,
+    "boundary_energy_j_per_cm2": 5.0208,
+    "ppe_category": null,
+    "in_ieee_1584_voltage_range": true
+   }
+  },
+  {
+   "label": "138 kV, 40 kA, 0.083 s at 3 m (made up)",
+   "arguments": {
+    "system_voltage_kv": 138,
+    "bolted_fault_current_ka": 40,
+    "clearing_time_s": 0.083,
+    "working_distance_mm": 3000,
+    "boundary_energy_cal_per_cm2": 1.2
+   },
+   "expected": {
+    "incident_energy_j_per_cm2": 109.04208,
+    "incident_energy_cal_per_cm2": 26.061682600382408,
+    "arc_flash_boundary_mm": 13980.794666358135,
+    "boundary_energy_j_per_cm2": 5.0208,
+    "ppe_category": null,
+    "in_ieee_1584_voltage_range": false
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

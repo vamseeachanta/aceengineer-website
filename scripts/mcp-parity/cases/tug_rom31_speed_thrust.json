@@ -1,0 +1,133 @@
+{
+ "tool": "tug_rom31_speed_thrust",
+ "ported_from": [
+  "digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed"
+ ],
+ "outputs": {
+  "speed_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "zero_speed_thrust_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "thrust_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fraction_of_own_bollard_pull": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "thrust_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uncertainty_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "band_percent_low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "band_percent_high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "propeller": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "legend": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the engine gaps reach the caller as warnings).",
+ "cases": [
+  {
+   "label": "Fixed pitch, 30 t bollard pull, 25 % speed: a separate-curve station (the tool example)",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.25,
+    "bollard_pull_t": 30
+   }
+  },
+  {
+   "label": "Fixed pitch, 52.5 % speed: between two stations",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.525
+   }
+  },
+  {
+   "label": "Voith-Schneider, 35 % speed: the dash gap of curve 6",
+   "arguments": {
+    "propeller": "voith_schneider",
+    "speed_fraction": 0.35,
+    "bollard_pull_t": 25
+   }
+  },
+  {
+   "label": "Fixed pitch, 55 % speed: the last separate station (digitalmodel #8036 regression)",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.55
+   }
+  },
+  {
+   "label": "Controllable pitch with nozzle, zero speed: the curve start",
+   "arguments": {
+    "propeller": "controllable_pitch_nozzle",
+    "speed_fraction": 0
+   }
+  },
+  {
+   "label": "Schottel, 30 t bollard pull, 60 % speed: band only",
+   "arguments": {
+    "propeller": "schottel",
+    "speed_fraction": 0.6,
+    "bollard_pull_t": 30
+   }
+  },
+  {
+   "label": "Fixed pitch with nozzle, 72 % speed: band only",
+   "arguments": {
+    "propeller": "fixed_pitch_nozzle",
+    "speed_fraction": 0.72
+   }
+  },
+  {
+   "label": "Voith-Schneider, 20 t bollard pull, 95 % speed: the common line",
+   "arguments": {
+    "propeller": "voith_schneider",
+    "speed_fraction": 0.95,
+    "bollard_pull_t": 20
+   }
+  },
+  {
+   "label": "Controllable pitch, 100 % speed: zero thrust",
+   "arguments": {
+    "propeller": "controllable_pitch",
+    "speed_fraction": 1
+   }
+  }
+ ]
+}

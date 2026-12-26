@@ -1,0 +1,45 @@
+[
+  {
+    "id": "tug_beam_coefficients-1",
+    "question": "A frigate 124.36 m on the waterline, 11.58 m beam and 4.389 m draft, midship coefficient 0.78, displacing 3555.7 cubic metres (Series 60 hull form), lies in 15 m of water. Above water the superstructure is 23.9 m high with 1203 square metres of side area and the hull 6.43 m high with 1036.1 square metres, 2239 square metres in all; take a typical ship with a midships superstructure. By UFC 4-159-03, what are the beam wind and beam current force coefficients?",
+    "tools": [
+      "tug_beam_coefficients"
+    ],
+    "recorded": [
+      {
+        "name": "tug_beam_coefficients",
+        "arguments": {
+          "wind_ship_type": "typical",
+          "wind_yaw_row": "others_midships_superstructure",
+          "current_hull": "series_60",
+          "water_depth_m": 15,
+          "super_height_m": 23.9,
+          "hull_height_m": 6.43,
+          "super_area_m2": 1203,
+          "hull_area_m2": 1036.1,
+          "side_area_m2": 2239,
+          "lwl_m": 124.36,
+          "beam_m": 11.58,
+          "draft_m": 4.389,
+          "midship_coef": 0.78,
+          "volume_m3": 3555.7
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tug_beam_coefficients.result.wind_cy",
+        "value": 0.8646,
+        "tolerance": 0.001
+      },
+      {
+        "source": "tug_beam_coefficients.result.cur_cy",
+        "value": 1.05021,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "sign (follows|convention)|ROM 3\\.1"
+    ]
+  }
+]

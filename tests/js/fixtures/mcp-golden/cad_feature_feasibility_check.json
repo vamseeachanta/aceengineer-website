@@ -1,0 +1,390 @@
+{
+ "tool": "cad_feature_feasibility_check",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e7bf7cd1 specialized.manufacturing.dfm_check.cad_feature_feasibility_check (scripts/mcp-parity/adapters/cad_feature_feasibility_check.py, 5 cases, no difference). Independent check: the Protolabs limits written by hand in tests/js/mcp-tool-cad-feature-feasibility-check.test.js. Case 1: hole 1.0 mm below t = 1.5 mm (warning); flange 5.0 mm below 4 t = 6.0 mm (error); tab 4.0 mm wide, at least max(2 t, 3.2) = 3.2 mm, and 12.0 mm long, at most 5 x 4.0 = 20 mm.",
+ "cases": [
+  {
+   "label": "Synthetic sheet-metal bracket, 1.5 mm stock (the tool example)",
+   "arguments": {
+    "process": "sheet_metal",
+    "features": [
+     {
+      "type": "hole",
+      "diameter": 1,
+      "thickness": 1.5,
+      "edge_distance": 4
+     },
+     {
+      "type": "flange",
+      "length": 5,
+      "thickness": 1.5
+     },
+     {
+      "type": "tab",
+      "width": 4,
+      "length": 12,
+      "thickness": 1.5
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "process": "sheet_metal",
+     "feasible": false,
+     "violations": [
+      {
+       "feature": 0,
+       "rule": "hole_diameter_min",
+       "value": 1,
+       "limit": 1.5,
+       "severity": "warning",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      },
+      {
+       "feature": 1,
+       "rule": "flange_length_min",
+       "value": 5,
+       "limit": 6,
+       "severity": "error",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      }
+     ],
+     "violation_count": 2,
+     "not_checked": []
+    },
+    "warnings": [],
+    "references": [
+     "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
+     "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+     "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+    ]
+   }
+  },
+  {
+   "label": "Thin 0.9 mm stock: edge distance against 1.574 mm, notch and tab limits",
+   "arguments": {
+    "process": "sheet_metal",
+    "features": [
+     {
+      "type": "hole",
+      "diameter": 0.9,
+      "thickness": 0.9,
+      "edge_distance": 1.5
+     },
+     {
+      "type": "notch",
+      "width": 0.8,
+      "length": 5,
+      "thickness": 0.9
+     },
+     {
+      "type": "tab",
+      "width": 3,
+      "length": 16,
+      "thickness": 0.9
+     },
+     {
+      "type": "hole",
+      "diameter": 2,
+      "thickness": 0.914,
+      "edge_distance": 1.574
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "process": "sheet_metal",
+     "feasible": false,
+     "violations": [
+      {
+       "feature": 0,
+       "rule": "hole_edge_distance_min",
+       "value": 1.5,
+       "limit": 1.574,
+       "severity": "warning",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      },
+      {
+       "feature": 1,
+       "rule": "notch_width_min",
+       "value": 0.8,
+       "limit": 1.016,
+       "severity": "error",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      },
+      {
+       "feature": 1,
+       "rule": "notch_length_max",
+       "value": 5,
+       "limit": 4,
+       "severity": "error",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      },
+      {
+       "feature": 2,
+       "rule": "tab_width_min",
+       "value": 3,
+       "limit": 3.2,
+       "severity": "error",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      },
+      {
+       "feature": 2,
+       "rule": "tab_length_max",
+       "value": 16,
+       "limit": 15,
+       "severity": "error",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      }
+     ],
+     "violation_count": 5,
+     "not_checked": []
+    },
+    "warnings": [],
+    "references": [
+     "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
+     "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+     "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+    ]
+   }
+  },
+  {
+   "label": "Injection moulding: ABS, nylon and an unheld material; drafts by texture; rib and boss",
+   "arguments": {
+    "process": "injection_moulding",
+    "features": [
+     {
+      "type": "wall",
+      "thickness": 1,
+      "material": "ABS"
+     },
+     {
+      "type": "wall",
+      "thickness": 3.5,
+      "material": "nylon"
+     },
+     {
+      "type": "wall",
+      "thickness": 2,
+      "material": "PEEK"
+     },
+     {
+      "type": "wall",
+      "thickness": 2
+     },
+     {
+      "type": "draft",
+      "angle_deg": 1,
+      "texture": "light"
+     },
+     {
+      "type": "draft",
+      "angle_deg": 0.5
+     },
+     {
+      "type": "draft",
+      "angle_deg": 4,
+      "texture": "heavy"
+     },
+     {
+      "type": "rib",
+      "thickness": 2,
+      "wall_thickness": 3
+     },
+     {
+      "type": "boss",
+      "thickness": 1.8,
+      "wall_thickness": 3
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "process": "injection_moulding",
+     "feasible": true,
+     "violations": [
+      {
+       "feature": 0,
+       "rule": "wall_thickness_min",
+       "value": 1,
+       "limit": 1.1429999999999998,
+       "severity": "warning",
+       "source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/"
+      },
+      {
+       "feature": 1,
+       "rule": "wall_thickness_max",
+       "value": 3.5,
+       "limit": 2.921,
+       "severity": "warning",
+       "source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/"
+      },
+      {
+       "feature": 4,
+       "rule": "draft_angle_min",
+       "value": 1,
+       "limit": 3,
+       "severity": "warning",
+       "source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/"
+      },
+      {
+       "feature": 6,
+       "rule": "draft_angle_min",
+       "value": 4,
+       "limit": 5,
+       "severity": "warning",
+       "source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/"
+      },
+      {
+       "feature": 7,
+       "rule": "rib_ratio_max",
+       "value": 0.6666666666666666,
+       "limit": 0.6,
+       "severity": "warning",
+       "source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/"
+      }
+     ],
+     "violation_count": 5,
+     "not_checked": [
+      "feature 2: no wall range held for 'PEEK'",
+      "feature 3: no wall range held for None"
+     ]
+    },
+    "warnings": [
+     "2 feature(s) not checked: no rule held (see not_checked)"
+    ],
+    "references": [
+     "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
+     "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+     "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+    ]
+   }
+  },
+  {
+   "label": "Machining: deep hole, thin wall, deep pocket and values on each limit",
+   "arguments": {
+    "process": "machining",
+    "features": [
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 70
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 60
+     },
+     {
+      "type": "wall",
+      "thickness": 0.4
+     },
+     {
+      "type": "wall",
+      "thickness": 0.5
+     },
+     {
+      "type": "pocket",
+      "depth": 60
+     },
+     {
+      "type": "pocket",
+      "depth": 51
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "process": "machining",
+     "feasible": true,
+     "violations": [
+      {
+       "feature": 0,
+       "rule": "hole_depth_ratio_max",
+       "value": 7,
+       "limit": 6,
+       "severity": "warning",
+       "source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+      },
+      {
+       "feature": 2,
+       "rule": "feature_thickness_min",
+       "value": 0.4,
+       "limit": 0.5,
+       "severity": "warning",
+       "source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+      },
+      {
+       "feature": 4,
+       "rule": "feature_depth_max",
+       "value": 60,
+       "limit": 51,
+       "severity": "warning",
+       "source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+      }
+     ],
+     "violation_count": 3,
+     "not_checked": []
+    },
+    "warnings": [],
+    "references": [
+     "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
+     "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+     "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+    ]
+   }
+  },
+  {
+   "label": "Sheet metal with no breach",
+   "arguments": {
+    "process": "sheet_metal",
+    "features": [
+     {
+      "type": "flange",
+      "length": 10,
+      "thickness": 2
+     },
+     {
+      "type": "hole",
+      "diameter": 3,
+      "thickness": 2,
+      "edge_distance": 5
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "process": "sheet_metal",
+     "feasible": true,
+     "violations": [],
+     "violation_count": 0,
+     "not_checked": []
+    },
+    "warnings": [],
+    "references": [
+     "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
+     "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+     "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+    ]
+   }
+  },
+  {
+   "label": "A flange is not a machining feature: refused",
+   "arguments": {
+    "process": "machining",
+    "features": [
+     {
+      "type": "flange",
+      "length": 5,
+      "thickness": 1
+     }
+    ]
+   },
+   "refused": "Input refused. features.0.type: must be one of hole, wall, pocket for machining. Correct the inputs named above and call again."
+  }
+ ]
+}

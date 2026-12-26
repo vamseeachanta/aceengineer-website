@@ -26,8 +26,8 @@ const inputSchema = {
     alpha: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: '[dimensionless]' },
     nc_tip: { type: 'number', exclusiveMinimum: 0, maximum: 20, description: '[dimensionless]' },
     nc_heave: { type: 'number', minimum: 6.2, maximum: 9, description: '[dimensionless]' },
-    gamma_kn_m3: { type: 'number', minimum: 0, maximum: 15, description: 'Soil γ\' [kN/m3]' },
-    weight_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Anchor W\' [kN]' },
+    gamma_kn_m3: { type: 'number', minimum: 0, maximum: 15, description: 'γ\' [kN/m3]' },
+    weight_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'W\' [kN]' },
     self_weight_depth_m: { type: 'number', minimum: 0, maximum: 100, description: 'Default 0 [m]' },
   },
 };
@@ -128,7 +128,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'suction_caisson_installation',
   title: 'Suction caisson installation in clay (DNV-RP-E303)',
-  description: 'Suction caisson install in clay, DNV-RP-E303 App. A. Plain skirt only.',
+  description: 'Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.',
   inputSchema,
   crossCheck,
   compute,

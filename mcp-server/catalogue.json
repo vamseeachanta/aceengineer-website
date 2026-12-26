@@ -5155,7 +5155,7 @@
       "name": "suction_caisson_installation",
       "title": "Suction caisson installation in clay (DNV-RP-E303)",
       "domain": "geotechnical",
-      "purpose": "Suction caisson install in clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.",
       "inputs": [
         {
           "name": "diameter_m",
@@ -5218,14 +5218,14 @@
           "type": "number",
           "unit": "kN/m3",
           "required": true,
-          "description": "Soil γ' [kN/m3]"
+          "description": "γ' [kN/m3]"
         },
         {
           "name": "weight_kn",
           "type": "number",
           "unit": "kN",
           "required": true,
-          "description": "Anchor W' [kN]"
+          "description": "W' [kN]"
         },
         {
           "name": "self_weight_depth_m",

@@ -5848,8 +5848,8 @@
       "method_references": [
         "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
         "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
-        "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
-        "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)"
+        "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
+        "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
       ],
       "status": "live",
       "version": "1.0.0",

@@ -21,6 +21,13 @@
 //   springline to the top of the cover, for 1 < H/D < 8:
 //     Rlocal = eta Nc sur D (B.22), eta 0.55, 0.65, 0.80; Nc = 2 pi [1 + arctan(Hc/D) (1 + r)/3] (B.23), Hc/D held
 //     at 4.5 above 4.5; Rglobal = g H D + 2 sur Hc; Rdrained = g H D + f g Hc^2, f 0.25 and 0.40; R = min of the three
+//   jetted clay uplift resistance (F110 App. B.4.3 and B.4.6, Table B-8 jetting row), port of
+//   uplift_resistance.jetted_clay_uplift through uplift_jetted_clay (digitalmodel #8359), alone and only for one clay layer
+//   from below the springline to the top of the cover, for 1 < H/D < 8:
+//     H' = min(sqrt(k_gamma Cv t), Ht) (B.31), tc = Ht^2 / (k_gamma Cv) (B.32), k_gamma 2 unless given;
+//     Hcons = max([1 - K0 tan(phi) (Ht - D/2) / B] H', 0), K0 = 1 - sin(phi) (B.33);
+//     Rlocal = eta Nc (su/s'v) g Hcons D, Rglobal = g Hcons (D + (su/s'v) Hcons), R = min; eta 0.55 and 0.80, su/s'v 0.22
+//     and 0.26 (low end with the low pair, high end with the high pair)
 // The engine's berm above the seabed is not offered here (the stack must stay in the trench); berm is always none.
 // The tool returns the quantities as a list of { item, volume_m3 } in the engine's order; the engine returns a map.
 
@@ -33,8 +40,8 @@ const FINE = ['silt', 'clay'];
 const RESERVED = ['trench', 'bedding', 'pipe', 'open trench'];
 const MAX_LAYERS = 8;
 const LENGTH = 1000.0;
-// digitalmodel main holding buried_pipe_cover_screen after digitalmodel #8116 (F110 Table B-8 ploughed clay uplift).
-const DIGITALMODEL_REVISION = '401dbf07ca1da1278faf33780155c673a8ab124d';
+// digitalmodel main holding buried_pipe_cover_screen after digitalmodel #8359 (F110 Table B-8 jetted clay uplift).
+const DIGITALMODEL_REVISION = 'e1df6a02497d9c616d683e665bc7aff8b3f8d931';
 // cover_screen.F109 and F109_GAMMA_W: edition label and the Sec. 3.2 water flotation factor.
 const F109 = 'DNV-RP-F109 (October 2010)';
 const F109_GAMMA_W = 1.1;
@@ -46,6 +53,12 @@ const MOBILISATION_FRACTION = [0.005, 0.010];
 // uplift_resistance.CLAY_ETA (low, best estimate, high) and CLAY_F: F110 Table B-8 (ploughing) ranges.
 const CLAY_ETA = [0.55, 0.65, 0.80];
 const CLAY_F = [0.25, 0.40];
+// uplift_resistance.JETTED_ETA and JETTED_SU_RATIO: F110 Table B-8 (jetting) ranges, low and high.
+const JETTED_ETA = [0.55, 0.80];
+const JETTED_SU_RATIO = [0.22, 0.26];
+// cover_screen.JETTED_CLAY_KEYS and JETTED_CLAY_OPTIONAL.
+const JETTED_CLAY_KEYS = ['roughness', 'trench_width_m', 'fluidised_height_m', 'consolidation_coefficient_m2_per_year',
+  'time_years', 'wall_friction_angle_deg'];
 
 // buried_pipe_cover_screen refuses these below zero, or at zero for POSITIVE (_finite_positive), and an empty stack;
 // checked in crossCheck, not in the schema, to keep the tool list short.
@@ -87,6 +100,20 @@ const inputSchema = {
     uplift_roughness: { type: 'number', description: '[-]' },
     uplift_remoulded_shear_strength_n_per_m2: { type: 'number', description: '[N/m2]' },
     uplift_clay_roughness: { type: 'number', description: '[-]' },
+    uplift_jetted_clay: {
+      type: 'object',
+      additionalProperties: false,
+      required: JETTED_CLAY_KEYS,
+      properties: {
+        roughness: { type: 'number', description: '[-]' },
+        trench_width_m: { type: 'number', description: '[m]' },
+        fluidised_height_m: { type: 'number', description: '[m]' },
+        consolidation_coefficient_m2_per_year: { type: 'number', description: '[m2/yr]' },
+        time_years: { type: 'number', description: '[yr]' },
+        wall_friction_angle_deg: { type: 'number', description: '[deg]' },
+        k_gamma: { type: 'number', description: '[-]' },
+      },
+    },
   },
 };
 
@@ -104,6 +131,18 @@ function circleArea(radius, z1, z2) {
 const pyRepr = s => (s.includes("'") && !s.includes('"') ? `"${s}"` : `'${s}'`);
 
 const stackTop = a => a.layers.reduce((z, l) => z + l.thickness_m, a.bedding_thickness_m);
+
+// True when the layer at the springline is the top layer of the cover and is clay (no berm is offered here).
+function oneClayLayer(a) {
+  const zCentre = a.bedding_thickness_m + a.pipe_outer_diameter_m / 2.0;
+  let z = a.bedding_thickness_m;
+  let at = -1;
+  a.layers.forEach((l, i) => {
+    if (z <= zCentre && zCentre < z + l.thickness_m) at = i;
+    z += l.thickness_m;
+  });
+  return at === a.layers.length - 1 && a.layers[at].material === 'clay';
+}
 
 // The refusals of the engine that the schema cannot express: they depend on two or more inputs.
 function crossCheck(a) {
@@ -129,6 +168,23 @@ function crossCheck(a) {
   const crown = a.bedding_thickness_m + d;
   if (top < crown) {
     return `layers: cover stack top ${top.toFixed(3)} m is below the pipe crown ${crown.toFixed(3)} m: pipe not covered`;
+  }
+  const jet = a.uplift_jetted_clay;
+  if (jet !== undefined) {
+    if (a.uplift_remoulded_shear_strength_n_per_m2 !== undefined || a.uplift_friction_angle_deg !== undefined) {
+      return 'uplift_jetted_clay: give uplift_jetted_clay alone: not with uplift_friction_angle_deg or '
+        + 'uplift_remoulded_shear_strength_n_per_m2';
+    }
+    // The engine checks the jetting inputs only where it applies the model: one clay layer to the top of the cover.
+    if (oneClayLayer(a)) {
+      if (!(jet.roughness >= 0 && jet.roughness <= 1)) return `uplift_jetted_clay.roughness: must lie between 0 and 1, got ${jet.roughness}`;
+      for (const k of ['trench_width_m', 'fluidised_height_m', 'consolidation_coefficient_m2_per_year', 'k_gamma']) {
+        if (jet[k] !== undefined && !(jet[k] > 0)) return `uplift_jetted_clay.${k}: must be above 0, got ${jet[k]}`;
+      }
+      if (!(jet.time_years >= 0)) return `uplift_jetted_clay.time_years: must be at least 0, got ${jet.time_years}`;
+      const w = jet.wall_friction_angle_deg;
+      if (!(w > 0 && w < 90)) return `uplift_jetted_clay.wall_friction_angle_deg: must lie between 0 and 90, got ${w}`;
+    }
   }
   const phi = a.uplift_friction_angle_deg;
   if (phi !== undefined && !(phi > 0 && phi < 90)) {
@@ -280,6 +336,57 @@ function ploughedClayUplift(d, h, g, su, r) {
   };
 }
 
+// uplift_resistance.jetted_clay_uplift: F110 App. B.4.3 and B.4.6, Table B-8 (jetting), in the engine's key order.
+function jettedClayUplift(d, h, g, jet) {
+  const r = jet.roughness;
+  const b = jet.trench_width_m;
+  const ht = jet.fluidised_height_m;
+  const cv = jet.consolidation_coefficient_m2_per_year;
+  const t = jet.time_years;
+  const kg = jet.k_gamma === undefined ? 2.0 : jet.k_gamma;
+  const basis = `${F110} App. B.4.3 and B.4.6, Eq. (B.23), (B.31) to (B.33), Table B-8 (jetting)`;
+  const ratio = h / d;
+  if ([1.0, 8.0].some(edge => isClose(ratio, edge)) || !(ratio > 1.0 && ratio < 8.0)) {
+    return { status: 'not established', h_over_d: ratio, basis, reason: 'Table B-8 formulae hold for 1 < H/D < 8' };
+  }
+  const tc = ht * ht / (kg * cv);
+  const hPrime = Math.min(Math.sqrt(kg * cv * t), ht);
+  const phi = jet.wall_friction_angle_deg * Math.PI / 180;
+  const k0 = 1.0 - Math.sin(phi);
+  const wallFactor = 1.0 - k0 * Math.tan(phi) * (ht - d / 2.0) / b;
+  const hcons = Math.max(wallFactor * hPrime, 0.0);
+  const nc = clayBearingFactor((h + d / 2.0) / d, r);
+  const local = {};
+  const glob = {};
+  const governing = {};
+  ['low', 'high'].forEach((end, i) => {
+    local[end] = JETTED_ETA[i] * nc * JETTED_SU_RATIO[i] * g * hcons * d;
+    glob[end] = g * hcons * (d + JETTED_SU_RATIO[i] * hcons);
+    governing[end] = { model: local[end] <= glob[end] ? 'local' : 'global', n_per_m: Math.min(local[end], glob[end]) };
+  });
+  const warnings = [];
+  if (!((g >= 4000.0 && g <= 8000.0) || isClose(g, 4000.0) || isClose(g, 8000.0))) {
+    warnings.push(`gamma' (N/m^3) ${pyG(g)} is outside the Table B-8 range [4000, 8000]`);
+  }
+  if (ht < h + d / 2.0) {
+    warnings.push('fluidised height is less than the depth to the pipe centre: Table B-8 assumes jetted clay around '
+      + 'and above the pipe');
+  }
+  return {
+    status: 'established', h_over_d: ratio, roughness: r,
+    consolidation_time_years: tc, consolidation_complete: t >= tc,
+    consolidated_height_m: hPrime, wall_factor: wallFactor,
+    consolidation_stress_height_m: hcons, bearing_factor_nc: nc,
+    eta: [...JETTED_ETA], su_over_sigma_v: [...JETTED_SU_RATIO],
+    local_n_per_m: local, global_n_per_m: glob, governing,
+    mobilisation_displacement_m: [0.03 * d, 0.07 * d],
+    hcons_condition: 'Eq. (B.33) applies for K0 s\'v tan(phi) < alpha su of the intact wall clay; this condition is '
+      + 'not checked here',
+    warnings, basis,
+    safety_factor: 'none applied; F110 Sec. 8.3 gamma_UR is not part of this screen',
+  };
+}
+
 function compute(a) {
   const d = a.pipe_outer_diameter_m;
   const wSub = a.pipe_submerged_weight_n_per_m;
@@ -363,7 +470,22 @@ function compute(a) {
   const top = parsed[parsed.length - 1];
   let uplift;
   const clay = a.uplift_remoulded_shear_strength_n_per_m2 !== undefined;
-  if (clay && !(springline === null || springline[0] !== top[0] || top[1] !== 'clay')) {
+  const jetted = a.uplift_jetted_clay !== undefined;
+  const oneClay = !(springline === null || springline[0] !== top[0] || top[1] !== 'clay');
+  if (jetted && oneClay) {
+    uplift = { ...jettedClayUplift(d, cover, top[4], a.uplift_jetted_clay), model: 'jetted clay', layer: top[0] };
+    if (uplift.status === 'established') {
+      const head = `layer ${pyRepr(top[0])} is clay:`;
+      warnings = warnings.map(w => (w.startsWith(head)
+        ? `${head} its liquefaction behaviour differs from sand and is not established in this screen; its uplift `
+          + 'is the DNV-RP-F110 Table B-8 jetted-clay value'
+        : w));
+    }
+  } else if (jetted) {
+    uplift = { status: 'not established', model: 'jetted clay',
+      reason: 'the DNV-RP-F110 Table B-8 jetting model is applied to one clay layer from below the springline to the '
+        + 'top of the cover, without a berm' };
+  } else if (clay && !(springline === null || springline[0] !== top[0] || top[1] !== 'clay')) {
     uplift = { ...ploughedClayUplift(d, cover, top[4], a.uplift_remoulded_shear_strength_n_per_m2,
       a.uplift_clay_roughness), layer: top[0] };
     if (uplift.status === 'established') {
@@ -420,7 +542,9 @@ function compute(a) {
       + 'uplift factor model (Eq. (B.5) to (B.10)), the lowest governing, for one sand layer from below the '
       + 'springline to the top of the cover; with a remoulded shear strength and a roughness, the F110 App. B.4.3 '
       + 'ploughed clay uplift resistance of Table B-8 (local Eq. (B.22) with Nc by Eq. (B.23), global and drained '
-      + 'models, the lowest governing) for one clay layer, 1 < H/D < 8; no gamma_UR factor is applied.',
+      + 'models, the lowest governing) for one clay layer, 1 < H/D < 8; with uplift_jetted_clay, the Table B-8 '
+      + 'jetting row (local and global models on the consolidation stress height Hcons of Eq. (B.31) to (B.33), the '
+      + 'lower governing) for one clay layer, 1 < H/D < 8; no gamma_UR factor is applied.',
     references: [
       'Trapezoidal trench and circular segment areas, closed form',
       'Archimedes: specific gravity of saturated soil (gamma\' + rho_w g)/(rho_w g)',
@@ -428,7 +552,8 @@ function compute(a) {
         + 'flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil',
       'DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, '
         + 'Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); '
-        + 'App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8',
+        + 'App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, '
+        + 'Eq. (B.31) to (B.33), Table B-8 (jetting)',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
@@ -436,7 +561,8 @@ function compute(a) {
       note: 'Closed-form geometry and Archimedes, the DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 vertical '
         + 'stability checks (#7785) and the DNV-RP-F110 (October 2007) App. B.3 sand uplift resistance '
         + '(subsea.pipeline.uplift_resistance.sand_uplift_spread, #7808) and App. B.4.3 ploughed clay uplift '
-        + '(ploughed_clay_uplift, #8116), as implemented in digitalmodel.',
+        + '(ploughed_clay_uplift, #8116) and jetted clay uplift (jetted_clay_uplift, #8359), as implemented in '
+        + 'digitalmodel.',
     }],
     assumptions: [
       `seawater density ${rhoW} kg/m^3, g = ${G} m/s^2`,
@@ -455,7 +581,10 @@ function compute(a) {
       'The F110 Table B-8 ploughed clay uplift resistance is for one clay layer from below the springline to the '
         + 'top of the cover and 1 < H/D < 8; Nc is held at its value at (H + D/2)/D = 4.5 above that depth (an '
         + 'assumption of the engine); sur outside 2 to 20 kN/m2 and gamma\' outside 5.5 to 8.5 kN/m3 are warned.',
-      'Not established: uplift in jetted or intact clay, rock and layered covers, the DNV-RP-F114 comparison, the '
+      'The F110 Table B-8 jetted clay uplift resistance is for one clay layer from below the springline to the top of '
+        + 'the cover and 1 < H/D < 8; Ht is the fluidised height after the settlement loss F110 B.4.6 notes, which the '
+        + 'caller applies; the Eq. (B.33) condition K0 s\'v tan(phi) < alpha su of the wall clay is not checked.',
+      'Not established: uplift in intact clay, rock and layered covers, the DNV-RP-F114 comparison, the '
         + 'sinking depth (bearing check) of a pipe heavier than the liquefied layer and a calculated required '
         + 'download (digitalmodel #7717).',
       'The flotation factor and the required download are the caller\'s inputs; beside them the screen applies '
@@ -512,7 +641,8 @@ module.exports = {
         + '(DNV-RP-F109, October 2010, Sec. 3.2 and 3.3), and the available download against a demand the user '
         + 'gives. Given a friction angle, it adds the DNV-RP-F110 (October 2007) App. B.3 uplift resistance of one '
         + 'sand cover layer for every uplift factor model and the spread between them; given a remoulded shear strength, '
-        + 'the F110 App. B.4.3 ploughed clay uplift resistance of one clay layer. Uplift in jetted or intact clay, '
+        + 'the F110 App. B.4.3 ploughed clay uplift resistance of one clay layer; given uplift_jetted_clay, the Table '
+        + 'B-8 jetted clay uplift resistance of one clay layer. Uplift in intact clay, '
         + 'rock and layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
       basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 and '
         + 'DNV-RP-F110 (October 2007) App. B.3, as implemented by digitalmodel; the required download is an input '

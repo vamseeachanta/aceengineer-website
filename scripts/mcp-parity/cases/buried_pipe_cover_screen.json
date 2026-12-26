@@ -548,6 +548,56 @@
    "rel": 0,
    "abs": 0,
    "basis": "strings and statuses are equal"
+  },
+  "uplift_shear_resistance.consolidation_time_years": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.consolidated_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.wall_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.consolidation_stress_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.su_over_sigma_v[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.global_n_per_m.low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.global_n_per_m.high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.consolidation_complete": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "uplift_shear_resistance.model": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "uplift_shear_resistance.hcons_condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
   }
  },
  "cases": [
@@ -993,6 +1043,217 @@
     ],
     "uplift_remoulded_shear_strength_n_per_m2": 5000,
     "uplift_clay_roughness": 0.5
+   }
+  },
+  {
+   "label": "one jetted clay layer, H/D 2, Cv 0.75 m2/yr, 1 year, phi 25 deg (digitalmodel #8359 test case, F110 Table B-8 jetting)",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "clay",
+      "thickness_m": 1.5,
+      "submerged_unit_weight_n_per_m3": 6000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 0,
+     "trench_width_m": 1.5,
+     "fluidised_height_m": 1.5,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 1,
+     "wall_friction_angle_deg": 25
+    }
+   }
+  },
+  {
+   "label": "jetted clay after 5 years with k_gamma 1, rough pipe: consolidation complete",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "clay",
+      "thickness_m": 1.5,
+      "submerged_unit_weight_n_per_m3": 6000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 1,
+     "trench_width_m": 1.5,
+     "fluidised_height_m": 1.5,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 5,
+     "wall_friction_angle_deg": 25,
+     "k_gamma": 1
+    }
+   }
+  },
+  {
+   "label": "jetted clay at t = 0: no consolidation, no resistance (F110 B.4.2.3)",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "clay",
+      "thickness_m": 1.5,
+      "submerged_unit_weight_n_per_m3": 6000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 0,
+     "trench_width_m": 1.5,
+     "fluidised_height_m": 1.5,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 0,
+     "wall_friction_angle_deg": 25
+    }
+   }
+  },
+  {
+   "label": "jetted clay, narrow 0.2 m trench and 3 m fluidised height: wall friction removes Hcons",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "clay",
+      "thickness_m": 1.5,
+      "submerged_unit_weight_n_per_m3": 6000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 0,
+     "trench_width_m": 0.2,
+     "fluidised_height_m": 3.0,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 1,
+     "wall_friction_angle_deg": 25
+    }
+   }
+  },
+  {
+   "label": "jetted clay with a fluidised height below the pipe centre, heavy clay outside the Table B-8 range",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "clay",
+      "thickness_m": 1.5,
+      "submerged_unit_weight_n_per_m3": 9000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 0,
+     "trench_width_m": 1.5,
+     "fluidised_height_m": 0.9,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 1,
+     "wall_friction_angle_deg": 25
+    }
+   }
+  },
+  {
+   "label": "jetted clay, shallow cover H/D 0.6: Table B-8 not established",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "clay",
+      "thickness_m": 0.8,
+      "submerged_unit_weight_n_per_m3": 6000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 0,
+     "trench_width_m": 1.5,
+     "fluidised_height_m": 1.5,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 1,
+     "wall_friction_angle_deg": 25
+    }
+   }
+  },
+  {
+   "label": "jetting inputs on a sand layer: the model is not applied, and its inputs are not checked",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "sand",
+      "thickness_m": 1.5,
+      "submerged_unit_weight_n_per_m3": 6000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 0,
+     "trench_width_m": 1.5,
+     "fluidised_height_m": 1.5,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 1,
+     "wall_friction_angle_deg": 90
+    }
    }
   }
  ]

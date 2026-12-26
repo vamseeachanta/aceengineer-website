@@ -1,6 +1,6 @@
 {
  "tool": "buried_pipe_cover_screen",
- "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Every result value and the warnings are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); the references are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Every result value and the warnings are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); the references are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m. The jetted clay case was added on 2026-12-26 from digitalmodel main e1df6a02497d9c616d683e665bc7aff8b3f8d931 (subsea.pipeline.uplift_resistance.jetted_clay_uplift through uplift_jetted_clay, digitalmodel #8359) through the same adapter, with the inputs of digitalmodel tests/subsea/pipeline/test_cover_screen_jetted_clay_7717.py. Hand check: H' = sqrt(2 x 0.75 x 1) = 1.2247 m; K0 = 1 - sin 25 deg = 0.5774; Hcons = [1 - 0.5774 x tan 25 deg x (1.5 - 0.25)/1.5] x 1.2247 = 0.94996 m; Nc = 2 pi [1 + arctan(2.5)/3] = 8.776; low end min(0.55 x 8.775 x 0.22 x 6000 x 0.94996 x 0.5, 6000 x 0.94996 x (0.5 + 0.22 x 0.94996)) (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The references of every case are the tool's, with the F110 App. B.4.3 and B.4.6 jetting locators added.",
  "cases": [
   {
    "label": "digitalmodel #7717 test case with a factor of 1.0 and a 6 kN/m demand (the tool example)",
@@ -101,7 +101,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -204,7 +204,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -304,7 +304,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -407,7 +407,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -510,7 +510,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -606,7 +606,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -699,7 +699,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -874,7 +874,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -1060,7 +1060,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -1164,7 +1164,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -1298,7 +1298,7 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },
@@ -1434,7 +1434,153 @@
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
      "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
+    ]
+   }
+  },
+  {
+   "label": "one jetted clay layer of 1.5 m, Cv 0.75 m2/yr after 1 year, phi 25 deg: DNV-RP-F110 Table B-8 jetting row",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "jetted clay",
+      "material": "clay",
+      "thickness_m": 1.5,
+      "submerged_unit_weight_n_per_m3": 6000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000,
+    "uplift_jetted_clay": {
+     "roughness": 0,
+     "trench_width_m": 1.5,
+     "fluidised_height_m": 1.5,
+     "consolidation_coefficient_m2_per_year": 0.75,
+     "time_years": 1,
+     "wall_friction_angle_deg": 25
+    }
+   },
+   "outcome": {
+    "result": {
+     "cover_over_crown_m": 1.0,
+     "overburden_block_n_per_m": 3160.9513774519137,
+     "berm": {
+      "status": "none",
+      "height_m": 0.0
+     },
+     "liquefied_backfill": {
+      "layer": "jetted clay",
+      "soil_specific_gravity": 1.5969070514992751,
+      "ratio": 1.377663150735357,
+      "f109_minimum_ratio": 1.0,
+      "f109_status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "required_ratio": 1.0,
+      "status": "pass"
+     },
+     "vertical_stability_in_water": {
+      "safety_factor": 1.1,
+      "utilisation": 0.5,
+      "status": "pass",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+     },
+     "sinking": {
+      "status": "not established",
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.5969070514992751
+     },
+     "uplift_shear_resistance": {
+      "status": "established",
+      "h_over_d": 2.0,
+      "roughness": 0.0,
+      "consolidation_time_years": 1.5,
+      "consolidation_complete": false,
+      "consolidated_height_m": 1.224744871391589,
+      "wall_factor": 0.7756353948090361,
+      "consolidation_stress_height_m": 0.9499554718621572,
+      "bearing_factor_nc": 8.776122748222525,
+      "eta": [
+       0.55,
+       0.8
+      ],
+      "su_over_sigma_v": [
+       0.22,
+       0.26
+      ],
+      "local_n_per_m": {
+       "low": 3026.304074986083,
+       "high": 5202.241715678556
+      },
+      "global_n_per_m": {
+       "low": 4041.0547416339987,
+       "high": 4257.634437279004
+      },
+      "governing": {
+       "low": {
+        "model": "local",
+        "n_per_m": 3026.304074986083
+       },
+       "high": {
+        "model": "global",
+        "n_per_m": 4257.634437279004
+       }
+      },
+      "mobilisation_displacement_m": [
+       0.015,
+       0.035
+      ],
+      "hcons_condition": "Eq. (B.33) applies for K0 s'v tan(phi) < alpha su of the intact wall clay; this condition is not checked here",
+      "warnings": [],
+      "basis": "DNV-RP-F110 (October 2007) App. B.4.3 and B.4.6, Eq. (B.23), (B.31) to (B.33), Table B-8 (jetting)",
+      "safety_factor": "none applied; F110 Sec. 8.3 gamma_UR is not part of this screen",
+      "model": "jetted clay",
+      "layer": "jetted clay"
+     },
+     "download": {
+      "available_n_per_m": 4660.951377451914,
+      "required_n_per_m": 6000.0,
+      "margin_n_per_m": -1339.0486225480863,
+      "status": "fail"
+     },
+     "quantities_per_km": [
+      {
+       "item": "trench",
+       "volume_per_km_m3": 8000.0
+      },
+      {
+       "item": "bedding",
+       "volume_per_km_m3": 260.0
+      },
+      {
+       "item": "pipe",
+       "volume_per_km_m3": 196.34954084936206
+      },
+      {
+       "item": "jetted clay",
+       "volume_per_km_m3": 5578.650459150637
+      },
+      {
+       "item": "open trench",
+       "volume_per_km_m3": 1965.0000000000005
+      }
+     ]
+    },
+    "warnings": [
+     "layer 'jetted clay' is clay: its liquefaction behaviour differs from sand and is not established in this screen; its uplift is the DNV-RP-F110 Table B-8 jetted-clay value"
+    ],
+    "references": [
+     "Trapezoidal trench and circular segment areas, closed form",
+     "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
+     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8; App. B.4.3 and B.4.6, jetted clay, Eq. (B.31) to (B.33), Table B-8 (jetting)"
     ]
    }
   },

@@ -354,6 +354,49 @@ describe('code_values_needed', () => {
     }
   });
 
+  // Issue #509: a code identifier leads to the calculation that takes values from that code.
+  test.each([
+    ['DNV-RP-C203', SN, { detail_class: 'F', environment: 'air' }],
+    ['dnv rp c203', SN, {}],
+    ['DNV-ST-F101', DNV, { safety_class: 'low' }],
+    ['DNV-OS-F101', DNV, { safety_class: 'high' }],
+    ['DNV.RP.B401', ANODE, { b401_edition: '2010' }],
+    // The DNV GL numbers of the same codes (2014 to 2020) lead to the same calculation (second reader, round 2, point 2).
+    ['DNVGL-RP-B401', ANODE, {}],
+    ['DNVGL-RP-B401', ANODE, { b401_edition: '2017' }],
+    ['dnvgl st f101', DNV, { safety_class: 'normal' }],
+    ['DNVGL-ST-F101', DNV, {}],
+    ['DNVGL-RP-C203', SN, { detail_class: 'W3', environment: 'seawater_cp' }],
+    // DNVGL-RP-0005 is the DNV GL number of DNV-RP-C203 from 2014 (second reader, round 3, point 1).
+    ['DNVGL-RP-0005', SN, { detail_class: 'F', environment: 'air' }],
+    ['dnvgl rp 0005', SN, {}],
+  ])('code_id %s lists the values of %s', (code_id, calculation, choice) => {
+    const byCode = envelope('code_values_needed', { code_id, ...choice });
+    const byName = envelope('code_values_needed', { calculation, ...choice });
+    expect(byCode.result).toEqual(byName.result);
+    expect(byCode.method.edition_basis).toEqual(byName.method.edition_basis);
+    expect(list({ calculation, code_id, ...choice })).toEqual(byName.result);
+  });
+
+  test('a code that no calculation takes values from is refused with the codes covered, and nothing is guessed', () => {
+    for (const code_id of ['NFPA 70', 'NFPA 70E', 'UL 1741', 'ASHRAE TC 9.9', 'ASME B31.3', 'ASME Y14.5-2018', 'AASHTO LRFD', 'AREMA',
+      '49 CFR Part 237', 'ISO 31000', 'ANSI-ANS-8', 'DNV-RP-C20', 'DNVGL-RP-C20', 'DNVGL-OS-F102', 'DNVGL-RP-0004', 'DNVGL-RP-005', '0']) {
+      const text = refusal('code_values_needed', { code_id });
+      expect(text).toMatch(/^Input refused\. code_id: no calculation here takes values from that code yet\. Codes covered: DNV-RP-C203, DNVGL-RP-C203, DNVGL-RP-0005, DNV-ST-F101, DNVGL-ST-F101, DNV-OS-F101, DNV-RP-B401, DNVGL-RP-B401\. /);
+      expect(text.replace(/Codes covered: [^.]*\./, '')).not.toContain(code_id);
+    }
+  });
+
+  test('code_id refuses a code of another calculation, inputs of another calculation and malformed values', () => {
+    expect(refusal('code_values_needed', { calculation: SN, code_id: 'DNV-ST-F101' })).toMatch(/code_id: that code belongs to pipe_pressure_containment_dnv/);
+    expect(refusal('code_values_needed', { code_id: 'DNV-RP-C203', safety_class: 'low' })).toMatch(/safety_class: not an input of this calculation/);
+    expect(refusal('code_values_needed', {})).toMatch(/calculation: field required, not given\. Add it, or give code_id/);
+    for (const code_id of [true, false, 0, -1, NaN, Infinity, -Infinity, null, 101, 2 ** 53, {}, [], ['DNV-RP-C203'], { id: 'DNV-RP-C203' },
+      '', ' ', '-DNV', 'DNV;RP', 'DNV-RP-C203:2016', 'DNV\u00a0RP', 'DNV-RP-C203\n', 'x'.repeat(41)]) {
+      expect([code_id, refusal('code_values_needed', { code_id })]).toEqual([code_id, expect.stringMatching(/code_id: /)]);
+    }
+  });
+
   test('the edition we checked is the edition of the tool', () => {
     expect(list({ calculation: SN }).edition_we_checked).toBe('2011-10');
     expect(list({ calculation: DNV }).edition_we_checked).toBe('2013-10');

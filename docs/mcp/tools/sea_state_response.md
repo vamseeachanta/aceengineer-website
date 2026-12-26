@@ -81,7 +81,7 @@ Result:
   "bandwidth_epsilon": 0.29517295092950363,
   "response_m0": 0.16298426862913065,
   "response_m2": 0.061856741946255414,
-  "spectrum_share_covered": 0.9933962448017509,
+  "spectrum_share_covered": 0.9933962448017624,
   "table_period_range_s": [
     3,
     40

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "energization_readiness_check-1",
+    "question": "A switchgear line-up has its visual and mechanical inspection, insulation resistance, protective device test and ground resistance records, measures 2.4 ohm to ground, has its protective-device settings applied from the coordination study and its as-builts issued, but the NFPA 70E electrically safe work condition is not yet confirmed. Is it ready to energize, and what is still open?",
+    "tools": [
+      "energization_readiness_check"
+    ],
+    "recorded": [
+      {
+        "name": "energization_readiness_check",
+        "arguments": {
+          "equipment_type": "switchgear",
+          "test_records_present": [
+            "visual_and_mechanical_inspection",
+            "insulation_resistance",
+            "protective_device_test",
+            "ground_resistance"
+          ],
+          "grounding_resistance_ohm": 2.4,
+          "protection_settings_set": true,
+          "as_builts": true
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "energization_readiness_check.result.ground_resistance_threshold_ohm",
+        "value": 5,
+        "tolerance": 0
+      }
+    ],
+    "warning": [
+      "not ready: 1 gap named in result.readiness_gaps"
+    ]
+  }
+]

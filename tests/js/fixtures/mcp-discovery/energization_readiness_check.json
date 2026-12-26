@@ -1,0 +1,14 @@
+{
+  "guidance": ["Not a sign-off"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["equipment_type","test_records_present","protection_settings_set","as_builts"]},
+    "$.equipment_type": {"enum":["air_handling_unit","automatic_transfer_switch","chiller","cooling_tower","crah","generator","pump","switchgear","transformer","ups"]},
+    "$.test_records_present": {"type":"array","maxItems":32},
+    "$.test_records_present[]": {"enum":["battery_acceptance","contact_resistance","ground_resistance","insulation_resistance","motor_insulation_resistance","protective_device_test","rotation_check","safety_interlock_test","turns_ratio","visual_and_mechanical_inspection"]},
+    "$.grounding_resistance_ohm": {"type":"number","minimum":0,"maximum":1000000,"unit":"ohm"},
+    "$.protection_settings_set": {"type":"boolean"},
+    "$.as_builts": {"type":"boolean"},
+    "$.ground_resistance_limit_ohm": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"ohm","statedDefault":5},
+    "$.safe_work_condition_confirmed": {"type":"boolean","default":false}
+  }
+}

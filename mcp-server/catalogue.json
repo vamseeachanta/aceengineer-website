@@ -2260,6 +2260,85 @@
       "digitalmodel_source": []
     },
     {
+      "name": "energization_readiness_check",
+      "title": "Energization readiness screen (commissioning gates)",
+      "domain": "power",
+      "purpose": "Ready or not ready to energize one switchgear, transformer, UPS, generator, ATS, chiller, pump or AHU, with each missing record or gate named. Not a sign-off.",
+      "inputs": [
+        {
+          "name": "equipment_type",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "air_handling_unit",
+            "automatic_transfer_switch",
+            "chiller",
+            "cooling_tower",
+            "crah",
+            "generator",
+            "pump",
+            "switchgear",
+            "transformer",
+            "ups"
+          ],
+          "description": "Equipment type"
+        },
+        {
+          "name": "test_records_present",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Acceptance records on hand"
+        },
+        {
+          "name": "grounding_resistance_ohm",
+          "type": "number",
+          "unit": "ohm",
+          "required": false,
+          "description": "Measured ground resistance; omit if none [ohm]"
+        },
+        {
+          "name": "protection_settings_set",
+          "type": "boolean",
+          "unit": null,
+          "required": true,
+          "description": "Protection or interlock settings applied"
+        },
+        {
+          "name": "as_builts",
+          "type": "boolean",
+          "unit": null,
+          "required": true,
+          "description": "As-builts and one-line issued"
+        },
+        {
+          "name": "ground_resistance_limit_ohm",
+          "type": "number",
+          "unit": "ohm",
+          "required": false,
+          "description": "Project limit, default 5 [ohm]"
+        },
+        {
+          "name": "safe_work_condition_confirmed",
+          "type": "boolean",
+          "unit": null,
+          "required": false,
+          "description": "NFPA 70E safe work condition confirmed (electrical), default false"
+        }
+      ],
+      "method_references": [
+        "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
+        "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+        "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.datacenter.commissioning.energization_readiness_check"
+      ]
+    },
+    {
       "name": "energy_tech_screen",
       "title": "Energy technology levelised cost screen (CRF, LCOE band)",
       "domain": "economics",

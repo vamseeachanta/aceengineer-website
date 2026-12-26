@@ -1,0 +1,368 @@
+{
+ "tool": "generator_sizing_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "fdeec718ae5d13710fc39079e426313f447a7dd1",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.power.generator_sizing.generator_sizing_screen"
+ ],
+ "outputs": {
+  "peak_load_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_site_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_site_kva": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_factor_altitude": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_factor_temperature": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_factor_combined": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_rated_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_rated_kva": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "step_kva": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "voltage_dip_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "units_running": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and the scheme name must be equal"
+  },
+  "units_total": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and the scheme name must be equal"
+  },
+  "redundancy": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and the scheme name must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 1800 kW site at 1500 m and 40 C, 1000 kW units, n+1 (the tool example)",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1",
+    "unit_rating_kw": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   },
+   "expected": {
+    "peak_load_kw": 1800.0,
+    "required_site_kw": 1800.0,
+    "required_site_kva": 2250.0,
+    "required_rated_kw": 2048.364153627311,
+    "required_rated_kva": 2560.4551920341387,
+    "units_running": 3,
+    "units_total": 4,
+    "redundancy": "n+1",
+    "step_kva": 1100.0,
+    "voltage_dip_pct": 4.21455938697318,
+    "derating_factor_altitude": 0.95,
+    "derating_factor_temperature": 0.925,
+    "derating_factor_combined": 0.87875
+   }
+  },
+  {
+   "label": "Synthetic, 2n redundancy",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "2n",
+    "unit_rating_kw": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   },
+   "expected": {
+    "peak_load_kw": 1800.0,
+    "required_site_kw": 1800.0,
+    "required_site_kva": 2250.0,
+    "required_rated_kw": 2048.364153627311,
+    "required_rated_kva": 2560.4551920341387,
+    "units_running": 3,
+    "units_total": 6,
+    "redundancy": "2n",
+    "step_kva": 1100.0,
+    "voltage_dip_pct": 4.21455938697318,
+    "derating_factor_altitude": 0.95,
+    "derating_factor_temperature": 0.925,
+    "derating_factor_combined": 0.87875
+   }
+  },
+  {
+   "label": "Synthetic, n+2 at 3000 m and 50 C, Xd'' 0.25 pu",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 3000,
+    "ambient_temp_c": 50,
+    "redundancy": "n+2",
+    "unit_rating_kw": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.25
+   },
+   "expected": {
+    "peak_load_kw": 1800.0,
+    "required_site_kw": 1800.0,
+    "required_site_kva": 2250.0,
+    "required_rated_kw": 2571.428571428571,
+    "required_rated_kva": 3214.2857142857138,
+    "units_running": 3,
+    "units_total": 5,
+    "redundancy": "n+2",
+    "step_kva": 1100.0,
+    "voltage_dip_pct": 6.832298136645963,
+    "derating_factor_altitude": 0.8,
+    "derating_factor_temperature": 0.875,
+    "derating_factor_combined": 0.7000000000000001
+   }
+  },
+  {
+   "label": "Synthetic, site at both thresholds, 3000 kW peak on a whole number of units",
+   "arguments": {
+    "load_profile_kw": [
+     3000
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   },
+   "expected": {
+    "peak_load_kw": 3000.0,
+    "required_site_kw": 3000.0,
+    "required_site_kva": 3750.0,
+    "required_rated_kw": 3000.0,
+    "required_rated_kva": 3750.0,
+    "units_running": 3,
+    "units_total": 4,
+    "redundancy": "n+1",
+    "step_kva": 1100.0,
+    "voltage_dip_pct": 4.21455938697318,
+    "derating_factor_altitude": 1.0,
+    "derating_factor_temperature": 1.0,
+    "derating_factor_combined": 1.0
+   }
+  },
+  {
+   "label": "Synthetic, zero step: zero dip",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 0,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1",
+    "unit_rating_kw": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   },
+   "expected": {
+    "peak_load_kw": 1800.0,
+    "required_site_kw": 1800.0,
+    "required_site_kva": 2250.0,
+    "required_rated_kw": 2048.364153627311,
+    "required_rated_kva": 2560.4551920341387,
+    "units_running": 3,
+    "units_total": 4,
+    "redundancy": "n+1",
+    "step_kva": 0.0,
+    "voltage_dip_pct": 0.0,
+    "derating_factor_altitude": 0.95,
+    "derating_factor_temperature": 0.925,
+    "derating_factor_combined": 0.87875
+   }
+  },
+  {
+   "label": "Synthetic, no manufacturer data: rated kW, units and dip not established",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1"
+   },
+   "expected": {
+    "peak_load_kw": 1800.0,
+    "required_site_kw": 1800.0,
+    "required_site_kva": 2250.0,
+    "required_rated_kw": null,
+    "required_rated_kva": null,
+    "units_running": null,
+    "units_total": null,
+    "redundancy": "n+1",
+    "step_kva": 1100.0,
+    "voltage_dip_pct": null,
+    "derating_factor_altitude": null,
+    "derating_factor_temperature": null,
+    "derating_factor_combined": null
+   }
+  },
+  {
+   "label": "Synthetic, unit rating without derating rates: units not established",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n",
+    "unit_rating_kw": 1000,
+    "xd_subtransient_pu": 0.15
+   },
+   "expected": {
+    "peak_load_kw": 1800.0,
+    "required_site_kw": 1800.0,
+    "required_site_kva": 2250.0,
+    "required_rated_kw": null,
+    "required_rated_kva": null,
+    "units_running": null,
+    "units_total": null,
+    "redundancy": "n",
+    "step_kva": 1100.0,
+    "voltage_dip_pct": null,
+    "derating_factor_altitude": null,
+    "derating_factor_temperature": null,
+    "derating_factor_combined": null
+   }
+  },
+  {
+   "label": "Synthetic, 0.95 power factor, 8000 kW profile on 2500 kW units",
+   "arguments": {
+    "load_profile_kw": [
+     5200,
+     8000,
+     6100,
+     7400
+    ],
+    "step_load_kw": 1500,
+    "motor_starting_kva": 0,
+    "power_factor": 0.95,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1",
+    "unit_rating_kw": 2500,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   },
+   "expected": {
+    "peak_load_kw": 8000.0,
+    "required_site_kw": 8000.0,
+    "required_site_kva": 8421.052631578948,
+    "required_rated_kw": 9103.840682788052,
+    "required_rated_kva": 9582.990192408475,
+    "units_running": 4,
+    "units_total": 5,
+    "redundancy": "n+1",
+    "step_kva": 1578.9473684210527,
+    "voltage_dip_pct": 2.2004889975550124,
+    "derating_factor_altitude": 0.95,
+    "derating_factor_temperature": 0.925,
+    "derating_factor_combined": 0.87875
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the golden fixture checks that the engine warnings reach the caller)."
+}

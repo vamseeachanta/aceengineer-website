@@ -2702,6 +2702,120 @@
       ]
     },
     {
+      "name": "generator_sizing_screen",
+      "title": "Genset sizing (derating, unit count, step voltage dip)",
+      "domain": "power",
+      "purpose": "Genset count with n+1/n+2/2n redundancy and step voltage dip, from peak load and the maker derating rates.",
+      "inputs": [
+        {
+          "name": "load_profile_kw",
+          "type": "array",
+          "unit": "kW",
+          "required": true,
+          "description": "Site load values; the peak is sized [kW]"
+        },
+        {
+          "name": "step_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Largest block load step [kW]"
+        },
+        {
+          "name": "motor_starting_kva",
+          "type": "number",
+          "unit": "kVA",
+          "required": true,
+          "description": "Motor starting demand in the step [kVA]"
+        },
+        {
+          "name": "power_factor",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Load power factor [-]"
+        },
+        {
+          "name": "altitude_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Site altitude [m]"
+        },
+        {
+          "name": "ambient_temp_c",
+          "type": "number",
+          "unit": "C",
+          "required": true,
+          "description": "Site ambient temperature [C]"
+        },
+        {
+          "name": "redundancy",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "n",
+            "n+1",
+            "n+2",
+            "2n"
+          ],
+          "description": "Units added to the running count, default n+1"
+        },
+        {
+          "name": "unit_rating_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": false,
+          "description": "Manufacturer unit rating [kW]"
+        },
+        {
+          "name": "altitude_derate_pct_per_100m",
+          "type": "number",
+          "unit": "%/100 m",
+          "required": false,
+          "description": "Manufacturer altitude rate [%/100 m]"
+        },
+        {
+          "name": "derate_above_altitude_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Altitude above which it applies [m]"
+        },
+        {
+          "name": "temp_derate_pct_per_c",
+          "type": "number",
+          "unit": "%/C",
+          "required": false,
+          "description": "Manufacturer temperature rate [%/C]"
+        },
+        {
+          "name": "derate_above_temp_c",
+          "type": "number",
+          "unit": "C",
+          "required": false,
+          "description": "Temperature above which it applies [C]"
+        },
+        {
+          "name": "xd_subtransient_pu",
+          "type": "number",
+          "unit": "pu",
+          "required": false,
+          "description": "Unit Xd'' on its own kVA base [pu]"
+        }
+      ],
+      "method_references": [
+        "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (factors not held here; edition not checked)",
+        "IEEE 3002.7: motor-starting studies, impedance method (edition not checked)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.generator_sizing.generator_sizing_screen"
+      ]
+    },
+    {
       "name": "hole_stress_concentration",
       "title": "Stress concentration at a circular or elliptical hole",
       "domain": "structural",

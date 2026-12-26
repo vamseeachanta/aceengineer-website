@@ -20,6 +20,14 @@
     "$.uplift_friction_angle_deg": {"type":"number","unit":"deg"},
     "$.uplift_roughness": {"type":"number","unit":"-"},
     "$.uplift_remoulded_shear_strength_n_per_m2": {"type":"number","unit":"N/m2"},
-    "$.uplift_clay_roughness": {"type":"number","unit":"-"}
+    "$.uplift_clay_roughness": {"type":"number","unit":"-"},
+    "$.uplift_jetted_clay": {"type":"object","additionalProperties":false,"required":["roughness","trench_width_m","fluidised_height_m","consolidation_coefficient_m2_per_year","time_years","wall_friction_angle_deg"]},
+    "$.uplift_jetted_clay.roughness": {"type":"number","unit":"-"},
+    "$.uplift_jetted_clay.trench_width_m": {"type":"number","unit":"m"},
+    "$.uplift_jetted_clay.fluidised_height_m": {"type":"number","unit":"m"},
+    "$.uplift_jetted_clay.consolidation_coefficient_m2_per_year": {"type":"number","unit":"m2/yr"},
+    "$.uplift_jetted_clay.time_years": {"type":"number","unit":"yr"},
+    "$.uplift_jetted_clay.wall_friction_angle_deg": {"type":"number","unit":"deg"},
+    "$.uplift_jetted_clay.k_gamma": {"type":"number","unit":"-"}
   }
 }

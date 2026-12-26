@@ -189,6 +189,51 @@ describe('buried_pipe_cover_screen', () => {
     expect(run({ ...clayOnly, uplift_remoulded_shear_strength_n_per_m2: 0 }).isError).toBe(true);
   });
 
+  // digitalmodel tests/subsea/pipeline/test_cover_screen_jetted_clay_7717.py: one 1.5 m jetted clay layer of 6 kN/m3 on
+  // 0.2 m bedding (H = 1.0 m), B 1.5 m, Ht 1.5 m, Cv 0.75 m2/yr, t 1 yr, phi 25 deg, r 0. Hand expansion of F110 Eq. (B.23),
+  // (B.31) to (B.33) and Table B-8 (jetting): H' = sqrt(2 Cv t), Hcons = [1 - K0 tan(phi) (Ht - D/2)/B] H', K0 = 1 - sin(phi);
+  // Rlocal = eta Nc (su/s'v) g Hcons D, Rglobal = g Hcons (D + (su/s'v) Hcons), R = min; eta 0.55/0.80, su/s'v 0.22/0.26.
+  test('jetted clay: F110 Table B-8 jetting row for one clay layer, by hand expansion', () => {
+    const jetCase = {
+      ...tool.example,
+      layers: [{ name: 'jetted clay', material: 'clay', thickness_m: 1.5, submerged_unit_weight_n_per_m3: 6000 }],
+      uplift_jetted_clay: { roughness: 0, trench_width_m: 1.5, fluidised_height_m: 1.5,
+        consolidation_coefficient_m2_per_year: 0.75, time_years: 1, wall_friction_angle_deg: 25 },
+    };
+    const res = ok(jetCase);
+    const up = res.result.uplift_shear_resistance;
+    const [d, h, g, b, ht, cv, phi] = [0.5, 1.0, 6000, 1.5, 1.5, 0.75, 25 * Math.PI / 180];
+    const hPrime = Math.min(Math.sqrt(2 * cv * 1), ht);
+    const hcons = (1 - (1 - Math.sin(phi)) * Math.tan(phi) * (ht - d / 2) / b) * hPrime;
+    const nc = 2 * Math.PI * (1 + Math.atan((h + d / 2) / d) / 3);
+    const low = Math.min(0.55 * nc * 0.22 * g * hcons * d, g * hcons * (d + 0.22 * hcons));
+    const high = Math.min(0.80 * nc * 0.26 * g * hcons * d, g * hcons * (d + 0.26 * hcons));
+    expect(up.status).toBe('established');
+    expect(up.model).toBe('jetted clay');
+    expect(up.layer).toBe('jetted clay');
+    expect(Math.abs(up.consolidation_stress_height_m - 0.949955)).toBeLessThan(1e-6);
+    expect(Math.abs(up.governing.low.n_per_m - low) / low).toBeLessThan(1e-12);
+    expect(Math.abs(up.governing.high.n_per_m - high) / high).toBeLessThan(1e-12);
+    expect(up.consolidation_time_years).toBeCloseTo(1.5 ** 2 / (2 * 0.75), 12);
+    expect(res.warnings.join(' ')).toMatch(/Table B-8 jetted-clay value/);
+    // The download keeps the zero-shear overburden.
+    const { uplift_jetted_clay: _j, ...plain } = jetCase;
+    expect(res.result.download).toEqual(ok(plain).result.download);
+    // Not at t = 0 (F110 B.4.2.3): no consolidation, no resistance; k_gamma is passed through.
+    const now = ok({ ...jetCase, uplift_jetted_clay: { ...jetCase.uplift_jetted_clay, time_years: 0 } }).result.uplift_shear_resistance;
+    expect(now.governing.low.n_per_m).toBe(0);
+    const kOne = ok({ ...jetCase, uplift_jetted_clay: { ...jetCase.uplift_jetted_clay, k_gamma: 1 } }).result.uplift_shear_resistance;
+    expect(kOne.consolidated_height_m).toBeCloseTo(Math.sqrt(0.75), 12);
+    // On a sand layer the jetting model is not applied; with another uplift model it is refused.
+    const sand = ok({ ...jetCase, layers: [{ ...jetCase.layers[0], material: 'sand' }] }).result.uplift_shear_resistance;
+    expect(sand).toEqual({ status: 'not established', model: 'jetted clay', reason: expect.stringMatching(/jetting model/) });
+    expect(run({ ...jetCase, uplift_friction_angle_deg: 30 }).content[0].text).toMatch(/give uplift_jetted_clay alone/);
+    expect(run({ ...jetCase, uplift_remoulded_shear_strength_n_per_m2: 5000, uplift_clay_roughness: 0.5 }).isError).toBe(true);
+    expect(run({ ...jetCase, uplift_jetted_clay: { ...jetCase.uplift_jetted_clay, wall_friction_angle_deg: 90 } }).isError).toBe(true);
+    const { time_years: _t, ...noTime } = jetCase.uplift_jetted_clay;
+    expect(run({ ...jetCase, uplift_jetted_clay: noTime }).isError).toBe(true);
+  });
+
   test('cover thinner than D and clay backfill are warned; a berm is not offered', () => {
     expect(ok(tool.example).result.berm.status).toBe('none');
     expect(run({ ...tool.example, berm_crest_width_m: 1.0 }).isError).toBe(true);

@@ -131,6 +131,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "workability-scatter-article",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/workability-scatter-article.test.js"]
+      },
+      {
         "displayName": "lng-export-terminals",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/lng-export-terminals.test.js"]

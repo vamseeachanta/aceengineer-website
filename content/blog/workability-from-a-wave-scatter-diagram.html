@@ -1,0 +1,335 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Calculate workability from an Hs-Tp scatter table. Weight each sea state by occurrence, apply a wave height or motion limit and repeat the example in Python or MCP.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Workability from a wave scatter diagram">
+    <meta property="og:description" content="Calculate workability from an Hs-Tp scatter table. Weight each sea state by occurrence, apply a wave height or motion limit and repeat the example in Python or MCP.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/workability-from-a-wave-scatter-diagram.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Workability from a wave scatter diagram">
+    <meta name="twitter:description" content="Calculate workability from an Hs-Tp scatter table. Weight each sea state by occurrence, apply a wave height or motion limit and repeat the example in Python or MCP.">
+
+    <title>Workability from a wave scatter diagram | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "@id": "https://www.aceengineer.com/blog/workability-from-a-wave-scatter-diagram.html#article",
+        "headline": "Workability from a wave scatter diagram",
+        "description": "Calculate workability from an Hs-Tp scatter table. Weight each sea state by occurrence, apply a wave height or motion limit and repeat the example in Python or MCP.",
+        "author": {
+            "@type": "Person",
+            "name": "Vamsee Achanta",
+            "honorificSuffix": "P.E.",
+            "url": "https://www.aceengineer.com/about.html"
+        },
+        "publisher": { "@id": "https://www.aceengineer.com/#organization" },
+        "datePublished": "2026-12-15",
+        "dateModified": "2026-12-15",
+        "mainEntityOfPage": "https://www.aceengineer.com/blog/workability-from-a-wave-scatter-diagram.html",
+        "keywords": ["wave scatter diagram", "workability", "significant wave height", "peak period", "RAOs"],
+        "articleSection": "Marine operations",
+        "wordCount": "865"
+    }
+    </script>
+
+    <!-- BreadcrumbList Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.aceengineer.com/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.aceengineer.com/blog/"},
+            {"@type": "ListItem", "position": 3, "name": "Workability from a wave scatter diagram", "item": "https://www.aceengineer.com/blog/workability-from-a-wave-scatter-diagram.html"}
+        ]
+    }
+    </script>
+
+    <style>
+        .article-content { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .article-header { border-bottom: 2px solid #E95420; padding-bottom: 20px; margin-bottom: 30px; }
+        .article-meta { color: #666; font-size: 14px; margin-top: 10px; }
+        .highlight-box { background-color: #f8f9fa; border-left: 4px solid #E95420; padding: 15px 20px; margin: 20px 0; }
+        .article-content h2 { margin-top: 1.5em; font-size: 1.5em; }
+        .article-content ul, .article-content ol { padding-left: 1.4em; }
+        .article-content li { margin-top: 0.45em; }
+        .article-content a { text-decoration: underline; }
+        .article-content code { overflow-wrap: anywhere; }
+        .article-content [id] { scroll-margin-top: 5em; }
+        .article-content caption, .article-content figcaption { color: #0b3d5c; text-align: left; font-size: 0.95em; }
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .comparison-table th, .comparison-table td { border: 1px solid #d0d7de; padding: 8px 4px; text-align: center; font-variant-numeric: tabular-nums; }
+        .comparison-table th { background-color: #0b3d5c; color: white; }
+        .comparison-table tfoot { background-color: #eef4f8; font-weight: bold; }
+        .article-content figure { margin: 20px auto; }
+        .article-content svg { display: block; margin: auto; width: 100%; max-width: 560px; height: auto; }
+        .article-content figcaption { margin-top: 10px; }
+        .code-example { background-color: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <main id="main">
+    <div class="container article-content">
+
+        <article>
+            <header class="article-header">
+                <h1>Workability from a wave scatter diagram</h1>
+                <div class="article-meta">
+                    <strong>Author:</strong> Vamsee Achanta, P.E. |
+                    <strong>Published:</strong> December 2026 |
+                    <strong>Reading Time:</strong> 4 minutes |
+                    <strong>Category:</strong> Marine operations
+                </div>
+            </header>
+
+            <p class="highlight-box">
+                <strong>Workability is 90%.</strong> Four of the six cells meet the lift's operating limit. They account for 27 of the 30 observations. The scatter diagram cannot show whether the lift has enough uninterrupted time.
+            </p>
+
+            <section>
+                <h2>1. Count the observations within the limit</h2>
+                <ul>
+                    <li><em><a href="#table-1">Table 1</a></em> groups observations by significant wave height (Hs) in metres and peak period (Tp) in seconds.
+                        <ul>
+                            <li>Compare the Hs bin centre in each row with the limit at the foot of its column. Count the whole cell when <strong>Hs &le; Hs limit at that Tp</strong>.</li>
+                            <li>At 6 s, the 12 observations at 1 m lie on the limit. The 2 m row exceeds it.</li>
+                            <li>At 8 s, both rows qualify. The seven observations at 2 m lie on the limit, giving 3 + 7 = 10.</li>
+                            <li>At 10 s, the 1.5 m limit falls between the rows. Only the 5 observations at 1 m qualify.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <table id="table-1" class="comparison-table">
+                    <caption><strong>Table 1.</strong> Observation counts and maximum allowable Hs by peak period (Tp).</caption>
+                    <thead>
+                        <tr><th scope="col">Hs</th><th scope="col">6 s</th><th scope="col">8 s</th><th scope="col">10 s</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">1 m</th><td>12</td><td>3</td><td>5</td></tr>
+                        <tr><th scope="row">2 m</th><td>1</td><td>7</td><td>2</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><th scope="row">Hs limit</th><td>1 m</td><td>2 m</td><td>1.5 m</td></tr>
+                    </tfoot>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>Workability</strong> = 100 &times; qualifying occurrence / total occurrence<br>
+                    = 100 &times; (12 + 10 + 5) / (12 + 3 + 5 + 1 + 7 + 2) = <strong>90%</strong>
+                </div>
+                <p>Use counts, hours or relative weights consistently. Sum across all columns before dividing. Averaging column percentages gives rare periods as much weight as common ones.</p>
+            </section>
+
+            <section>
+                <h2>2. Compare the height limits</h2>
+                <ul>
+                    <li><em><a href="#figure-1">Figure 1</a></em> shows why replacing the three height limits with their mean of 1.5 m reduces the qualifying count from 27 to 20.
+                        <ul>
+                            <li>At 6 s, raising the limit from 1 m to 1.5 m adds no observations. The next row is at 2 m.</li>
+                            <li>At 8 s, lowering the limit from 2 m to 1.5 m excludes all seven observations in the upper row.</li>
+                            <li>At 10 s, the limit stays at 1.5 m. The same 5 observations qualify.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <figure id="figure-1">
+                    <svg viewBox="-12 0 452 298" role="img" aria-labelledby="scatter-title scatter-desc" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="17" fill="#0b3d5c">
+                        <title id="scatter-title">Occurrence counts against the operating limit by peak period</title>
+                        <desc id="scatter-desc">The solid limit rises from 1 m at 6 s to 2 m at 8 s and falls to 1.5 m at 10 s. All counts in the 1 m row pass. In the 2 m row only the seven observations at 8 s pass. The dashed mean limit of 1.5 m would exclude them.</desc>
+                        <circle cx="24" cy="18" r="8" fill="#0d7680"/>
+                        <text x="40" y="24">Within limit</text>
+                        <rect x="245" y="10" width="16" height="16" fill="#8a450b"/>
+                        <text x="270" y="24">Above limit</text>
+                        <path d="M16 48H46" stroke="#0b3d5c" stroke-width="3"/>
+                        <text x="54" y="54">Hs limit</text>
+                        <path d="M239 48H267" stroke="#5a6b76" stroke-width="2" stroke-dasharray="6 4"/>
+                        <text x="275" y="54">Mean limit</text>
+                        <path d="M76 217L230 97L384 157V241H76Z" fill="#e1f3f1"/>
+                        <path d="M48 97H408M48 217H408M76 73V241M230 73V241M384 73V241" fill="none" stroke="#bdcdd6"/>
+                        <path d="M48 157H408" stroke="#5a6b76" stroke-width="2" stroke-dasharray="6 4"/>
+                        <path d="M48 73V241H408" fill="none" stroke="#0b3d5c" stroke-width="1.5"/>
+                        <path d="M76 217L230 97L384 157" fill="none" stroke="#0b3d5c" stroke-width="3.5"/>
+                        <circle cx="384" cy="157" r="5" fill="#0b3d5c"/>
+                        <g fill="#0d7680">
+                            <circle cx="76" cy="217" r="18"/>
+                            <circle cx="230" cy="217" r="18"/>
+                            <circle cx="384" cy="217" r="18"/>
+                            <circle cx="230" cy="97" r="18"/>
+                        </g>
+                        <g fill="#8a450b">
+                            <rect x="59" y="80" width="34" height="34"/>
+                            <rect x="367" y="80" width="34" height="34"/>
+                        </g>
+                        <g text-anchor="middle">
+                            <g fill="white" font-weight="bold" font-size="19">
+                                <text x="76" y="224">12</text><text x="230" y="224">3</text><text x="384" y="224">5</text>
+                                <text x="76" y="104">1</text><text x="230" y="104">7</text><text x="384" y="104">2</text>
+                            </g>
+                            <text x="31" y="103">2</text><text x="31" y="163">1.5</text><text x="31" y="223">1</text>
+                            <text transform="translate(1 157) rotate(-90)">Hs (m)</text>
+                            <text x="76" y="263">6</text><text x="230" y="263">8</text><text x="384" y="263">10</text>
+                            <text x="230" y="289">Peak period, Tp (s)</text>
+                        </g>
+                    </svg>
+                    <figcaption><strong>Figure 1.</strong> Each marker shows the count in one cell. The solid line includes the seven observations at 2 m and 8 s. Only the lower row falls below the dashed mean limit of 1.5 m.</figcaption>
+                </figure>
+                <p>If the limit cuts through a bin with many observations, check the original values or split the bin before using its centre for the whole count.</p>
+            </section>
+
+            <section>
+                <h2>3. Calculate workability with fractional weights</h2>
+                <ul>
+                    <li><em><a href="#table-2">Table 2</a></em> uses a constant Hs limit of 1.5 m at both 7 s and 9 s.
+                        <ul>
+                            <li>The 0.5 m row contributes 0.10 + 0.25 and the 1.5 m row contributes 0.30 + 0.10. The qualifying weight is 0.75.</li>
+                            <li>The 2 m row adds 0.05 + 0.40 to the denominator only. The total weight is 1.20.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <table id="table-2" class="comparison-table">
+                    <caption><strong>Table 2.</strong> Relative occurrence weights by wave height and peak period.</caption>
+                    <thead>
+                        <tr><th scope="col">Hs</th><th scope="col">7 s</th><th scope="col">9 s</th><th scope="col">Within limit</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">0.5 m</th><td>0.10</td><td>0.25</td><td>Yes</td></tr>
+                        <tr><th scope="row">1.5 m</th><td>0.30</td><td>0.10</td><td>Yes</td></tr>
+                        <tr><th scope="row">2 m</th><td>0.05</td><td>0.40</td><td>No</td></tr>
+                    </tbody>
+                </table>
+                <p class="highlight-box"><strong>Workability</strong> = 100 &times; 0.75 / 1.20 = <strong>62.5%</strong></p>
+            </section>
+
+            <section>
+                <h2>4. Derive height limits from crane tip motion</h2>
+                <p>A response amplitude operator (RAO) gives motion per unit wave amplitude at each frequency and heading. Changing Tp shifts wave energy across the response curve, so two seas with the same Hs can produce different crane tip motions.</p>
+                <ul>
+                    <li>To derive a limit curve like the one in <em><a href="#figure-1">Figure 1</a></em>, calculate the highest allowable Hs at each Tp.
+                        <ol>
+                            <li>Fix the heading and crane position. Combine heave, roll and pitch at the crane tip, retaining their relative phases.</li>
+                            <li>For a trial Hs and Tp, multiply the wave spectrum by the squared magnitude of the tip RAO. Integrate over angular frequency to obtain motion variance. The digitalmodel calculation <em><a href="#ref-1">[1]</a></em> takes twice the square root of the variance to obtain significant motion amplitude.</li>
+                            <li>Increase Hs until the motion exceeds the allowable amplitude. Keep the highest passing Hs.</li>
+                            <li>If vertical velocity also has a limit, weight the response spectrum by angular frequency squared and repeat the check. Use the lower of the two height limits.</li>
+                            <li>Repeat for each Tp. Apply the operational allowance once before passing the limits to the scatter calculation.</li>
+                        </ol>
+                    </li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>5. Check the continuous weather window</h2>
+                <ul>
+                    <li><em><a href="#figure-2">Figure 2</a></em> shows two possible sequences for the 30 observations in <em><a href="#table-1">Table 1</a></em>. The scatter diagram discards their time order.
+                        <ul>
+                            <li>In the first sequence, all 27 qualifying observations occur together. In the second, rough seas interrupt the run. Both give 90% workability.</li>
+                            <li>To check whether the lift can finish, apply the limit to the time record and compare each uninterrupted run with the required duration.</li>
+                            <li>For a fixed Hs limit, <code>weather_window</code> accepts an equally spaced height record. The mudmat installation example <em><a href="#ref-2">[2]</a></em> shows how to count lift windows.</li>
+                        </ul>
+                    </li>
+                </ul>
+                <figure id="figure-2">
+                    <svg viewBox="0 0 450 148" role="img" aria-labelledby="window-title window-desc" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="17" fill="#0b3d5c">
+                        <title id="window-title">Two possible time sequences with 90% workability</title>
+                        <desc id="window-desc">The first sequence has 27 observations within the limit followed by three above it. The second has three runs of nine within the limit, each followed by one above it.</desc>
+                        <defs>
+                            <pattern id="observations" width="14" height="20" patternUnits="userSpaceOnUse">
+                                <rect width="12" height="20" fill="#0d7680"/>
+                            </pattern>
+                        </defs>
+                        <text x="14" y="19">One run of 27</text>
+                        <text x="14" y="79">Three runs of 9</text>
+                        <g fill="url(#observations)">
+                            <rect x="14" y="26" width="378" height="20"/>
+                            <rect x="14" y="86" width="126" height="20"/>
+                            <rect x="154" y="86" width="126" height="20"/>
+                            <rect x="294" y="86" width="126" height="20"/>
+                        </g>
+                        <path d="M393 31l10 10m0 -10l-10 10 M407 31l10 10m0 -10l-10 10 M421 31l10 10m0 -10l-10 10
+                                 M141 91l10 10m0 -10l-10 10 M281 91l10 10m0 -10l-10 10 M421 91l10 10m0 -10l-10 10
+                                 M247 127l10 10m0 -10l-10 10" stroke="#8a450b" stroke-width="3"/>
+                        <rect x="14" y="122" width="12" height="20" fill="#0d7680"/>
+                        <text x="35" y="138">Within limit</text>
+                        <text x="267" y="138">Above limit</text>
+                    </svg>
+                    <figcaption><strong>Figure 2.</strong> Illustrative weather windows. Each mark represents one observation. Time runs from left to right.</figcaption>
+                </figure>
+            </section>
+
+            <section>
+                <h2>6. Try it</h2>
+                <p>For Anthropic, add <em><a href="/mcp/">Deckhand, the AceEngineer MCP server,</a></em> via HTTP in Claude Code or as a custom connector in Claude Desktop or claude.ai.<br>
+                For OpenAI, add a custom MCP server in ChatGPT or use <code>codex mcp add</code> with <code>--url</code> in Codex CLI.</p>
+                <ul>
+                    <li>Call <code>scatter_workability</code> with the <em><a href="#table-1">Table 1</a></em> inputs from the reference cases <em><a href="#ref-3">[3]</a></em>.
+                        <ul>
+                            <li>Supply a single height, a list of limits in column order or a curve of paired Tp and Hs arrays.</li>
+                            <li>For a curve, the tool interpolates linearly. A rise from 1 m at 6 s to 2 m at 8 s gives a 1.5 m limit at 7 s. Outside the curve, the tool holds the nearest limit and returns a warning.</li>
+                        </ul>
+                    </li>
+                </ul>
+                <pre class="code-example"><code>{
+  "Hs": [1, 2],
+  "Tp": [6, 8, 10],
+  "counts": [[12, 3, 5], [1, 7, 2]],
+  "limits": [1, 2, 1.5]
+}</code></pre>
+                <p>To repeat the calculation in Python, call <code>weather_window_operability</code> from digitalmodel <em><a href="#ref-4">[4]</a></em>. In this version, <code>tp_limits_s</code> holds height limits in metres. The periods in seconds go in <code>details["tp_range_s"]</code>.</p>
+                <pre class="code-example"><code>import numpy as np
+from digitalmodel.marine_ops.installation.operability import (
+    OperabilityResult, weather_window_operability,
+)
+
+hs = np.array([1, 2])
+tp = np.array([6, 8, 10])
+counts = np.array([[12, 3, 5], [1, 7, 2]])
+limits = OperabilityResult(
+    hs_limit_m=1,
+    tp_limits_s=np.array([1, 2, 1.5]),
+    governing_criterion="supplied limits",
+    operability_pct=0.0,
+    details={"tp_range_s": tp},
+)
+print(weather_window_operability(limits, hs, tp, counts))</code></pre>
+                <p>Python prints <code>90.0</code>. The MCP result gives the same percentage in <code>operability_pct</code>.</p>
+                <p>Screening result. Verify with a qualified engineer before use.</p>
+            </section>
+
+            <section>
+                <h2>7. References</h2>
+                <ol>
+                    <li id="ref-1"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/marine_ops/installation/crane_tip_motion.py">digitalmodel crane tip motion calculation</a></em></li>
+                    <li id="ref-2"><em><a href="mudmat-installation-weather-windows.html">Mudmat installation weather windows</a></em></li>
+                    <li id="ref-3"><em><a href="https://github.com/vamseeachanta/aceengineer-website/blob/e6ba3dd9ca79a1473f2e6530b75e80d2a188e471/tests/js/fixtures/mcp-golden/scatter_workability.json">Deckhand <code>scatter_workability</code> reference cases</a></em></li>
+                    <li id="ref-4"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/marine_ops/installation/operability.py">digitalmodel <code>weather_window_operability</code></a></em></li>
+                </ol>
+            </section>
+        </article>
+
+    </div>
+    </main>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

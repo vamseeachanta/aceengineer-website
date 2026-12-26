@@ -4,7 +4,9 @@
  * two-support statics F_fwd + F_aft = F, F_fwd x_fwd + F_aft x_aft = M, after tests/tug/test_push_alongside_7718.py
  * in digitalmodel. 1 tf = 9.80665 kN (exact).
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const fs = require('fs');
+const path = require('path');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 
 const TF_N = 9806.65;
 const WIND_F = 0.5 * 1.222 * 20 ** 2 * 3000 * 0.9; // 659 880 N
@@ -18,7 +20,7 @@ describe('tug_push_alongside', () => {
   const tool = TOOLS.find(t => t.name === 'tug_push_alongside');
   const { call } = server();
   const run = args => call('tug_push_alongside', args);
-  const ok = args => run(args).structuredContent;
+  const ok = (args, name = 'tug_push_alongside') => call(name, args).structuredContent;
 
   test('the tool is listed', () => {
     expect(tool).toBeDefined();
@@ -73,6 +75,61 @@ describe('tug_push_alongside', () => {
     const text = ok(tool.example).validity_range.join(' ');
     expect(text).toMatch(/coefficients .*not established/);
     expect(text).toMatch(/push fraction .*not established/);
+  });
+
+  // Review point 1 after #588: the page compared the air density with the website tool bollard_pull_required,
+  // which still uses 0.00122 t/m^3 (1.220 kg/m^3). Same wind, 3000 m^2 and coefficient 0.9 at 20 m/s:
+  // 0.5 x 1.220 x 400 x 2700 = 658 800 N there, 0.5 x 1.222 x 400 x 2700 = 659 880 N here.
+  test('the density statement names the engine, not the website bollard_pull_required, while their forces differ', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'docs', 'mcp', 'tools', 'tug_push_alongside.md'), 'utf8');
+    const refs = tool.compute(tool.example).references.join(' ');
+    const bollard = ok({
+      wind_parts: [{ area_m2: 3000, shape_coefficient: 0.9, height_coefficient: 1 }], wind_speed_m_s: 20,
+      current_speed_m_s: 0, bow_area_m2: 0, drag_coefficient: 0, beam_m: 10, hs_m: 0, reflection_coefficient: 0,
+      tug_efficiency: 1,
+    }, 'bollard_pull_required');
+    const bollardKn = bollard.result.wind_force_tf * 9.80665;
+    expect(bollardKn).toBeCloseTo(658.8, 9);
+    expect(ok(tool.example).result.wind_force_kn).toBeCloseTo(659.88, 9);
+    for (const text of [page, refs]) {
+      expect(text).not.toMatch(/as in bollard_pull_required/);
+      expect(text).toMatch(/digitalmodel required_bollard_pull/);
+    }
+    // The page states the website tool's value, so it must stay what that tool computes.
+    expect(page).toMatch(/bollard_pull_required uses 1\.220 kg\/m\^3/);
+    expect(bollardKn / (0.5 * 20 ** 2 * 3000 * 0.9) * 1000).toBeCloseTo(1.22, 12);
+  });
+
+  // Review point 2 after #588: the density is checked against IMO A.649(16) 3.2.3; the DNV clause is not.
+  test('the DNV-OS-C301 B101 attribution is marked assumed and the checked IMO source is cited', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'docs', 'mcp', 'tools', 'tug_push_alongside.md'), 'utf8');
+    const refs = tool.compute(tool.example).references.join(' ');
+    for (const text of [page, refs]) {
+      expect(text).toMatch(/IMO Resolution A\.649\(16\)[^.]*3\.2\.3/);
+      expect(text).toMatch(/DNV-OS-C301 \(April 2011\) Ch\. 2 Sec\. 1 B101[^.]*assumed, not verified/);
+    }
+  });
+
+  // Accepted domain: every field a finite JSON number within its schema range (n_fwd, n_aft whole numbers 1 or
+  // more), fwd_m + aft_m above 0. The server's schema validator (mcp-server/validate.js) refuses everything else
+  // before compute: booleans, null (JSON's form of NaN and of a masked or missing entry), Infinity, text (numbers
+  // as text, dates, times, durations, complex numbers, malformed text), objects (complex as real/imag) and lists.
+  const BAD = [true, false, null, NaN, Infinity, -Infinity, '20', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3x', '',
+    { real: 1, imag: 2 }, {}, [], [1]];
+  test.each(Object.keys(tool.inputSchema.properties))('%s refuses booleans, null, NaN, text, objects and lists', field => {
+    for (const bad of BAD) {
+      const reply = run({ ...tool.example, n_fwd: 2, n_aft: 2, [field]: bad });
+      expect([field, bad, reply.isError]).toEqual([field, bad, true]);
+    }
+  });
+
+  test('a fully missing required field is refused, and the fleet counts must be whole numbers', () => {
+    for (const field of tool.inputSchema.required) {
+      const { [field]: _gone, ...rest } = tool.example;
+      expect([field, run(rest).isError]).toEqual([field, true]);
+    }
+    expect(run({ ...tool.example, n_fwd: 1.5, n_aft: 1 }).isError).toBe(true);
+    expect(run({ ...tool.example, n_fwd: 2, n_aft: 1 }).isError).toBeFalsy();
   });
 
   test('tools/list keeps the entry under 1,850 characters and states the units', () => {

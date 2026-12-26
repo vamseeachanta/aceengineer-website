@@ -1,6 +1,6 @@
 {
  "tool": "tug_push_alongside",
- "review_basis": "Generated 2026-12-25 from digitalmodel main ae139fbdc56f8338c825829fdb1587c95753ea56: tug.push_alongside.tug_push_alongside through scripts/mcp-parity/adapters/tug_push_alongside.py. The forces, moment, push per position, tugs needed, utilisations, statuses and the limiting wind speed are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/tug_push_alongside.json). The warnings are the tool's, in the engine's wording (tests/js/mcp-tool-tug-push-alongside.test.js). Hand check of the first case (tests/tug/test_push_alongside_7718.py comparators): wind 0.5 x 1.222 x 20^2 x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m; forward push (7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf, which needs 2 tugs of 40 tf push. The coefficients and push fraction are invented inputs; their published values are not established. The refusals are checks of the tool.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main ae139fbdc56f8338c825829fdb1587c95753ea56: tug.push_alongside.tug_push_alongside through scripts/mcp-parity/adapters/tug_push_alongside.py. The forces, moment, push per position, tugs needed, utilisations, statuses and the limiting wind speed are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/tug_push_alongside.json). The warnings are the tool's, in the engine's wording (tests/js/mcp-tool-tug-push-alongside.test.js). Hand check of the first case (tests/tug/test_push_alongside_default_density_7718.py, the comparators for the 1.222 kg/m^3 default; the older tests/tug/test_push_alongside_7718.py comparators keep 1.225): wind 0.5 x 1.222 x 20^2 x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m; forward push (7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf, which needs 2 tugs of 40 tf push. Air density 1.222 kg/m^3 is checked in IMO Resolution A.649(16) 3.2.3; the DNV-OS-C301 Ch. 2 Sec. 1 B101 attribution is assumed, not verified. The coefficients and push fraction are invented inputs; their published values are not established. The refusals are checks of the tool.",
  "cases": [
   {
    "label": "generic 200 m ship after tests/tug/test_push_alongside_7718.py, 20 m/s wind, 0.5 m/s current, 50 tf tugs at 0.8 push (the tool example)",
@@ -40,7 +40,8 @@
     "warnings": [],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+     "IMO Resolution A.649(16) (MODU Code 1989), 3.2.3: air density 1.222 kg/m^3, the default and that of the digitalmodel required_bollard_pull engine. The website tool bollard_pull_required uses 1.220 kg/m^3",
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101, cited by digitalmodel for the air density: assumed, not verified"
     ]
    }
   },
@@ -84,7 +85,8 @@
     "warnings": [],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+     "IMO Resolution A.649(16) (MODU Code 1989), 3.2.3: air density 1.222 kg/m^3, the default and that of the digitalmodel required_bollard_pull engine. The website tool bollard_pull_required uses 1.220 kg/m^3",
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101, cited by digitalmodel for the air density: assumed, not verified"
     ]
    }
   },
@@ -130,7 +132,8 @@
     ],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+     "IMO Resolution A.649(16) (MODU Code 1989), 3.2.3: air density 1.222 kg/m^3, the default and that of the digitalmodel required_bollard_pull engine. The website tool bollard_pull_required uses 1.220 kg/m^3",
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101, cited by digitalmodel for the air density: assumed, not verified"
     ]
    }
   },
@@ -176,7 +179,8 @@
     ],
     "references": [
      "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+     "IMO Resolution A.649(16) (MODU Code 1989), 3.2.3: air density 1.222 kg/m^3, the default and that of the digitalmodel required_bollard_pull engine. The website tool bollard_pull_required uses 1.220 kg/m^3",
+     "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101, cited by digitalmodel for the air density: assumed, not verified"
     ]
    }
   },

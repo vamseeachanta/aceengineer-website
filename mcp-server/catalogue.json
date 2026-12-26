@@ -6522,7 +6522,8 @@
       ],
       "method_references": [
         "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-        "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+        "IMO Resolution A.649(16) (MODU Code 1989), 3.2.3: air density 1.222 kg/m^3, the default and that of the digitalmodel required_bollard_pull engine. The website tool bollard_pull_required uses 1.220 kg/m^3",
+        "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101, cited by digitalmodel for the air density: assumed, not verified"
       ],
       "status": "live",
       "version": "1.0.0",

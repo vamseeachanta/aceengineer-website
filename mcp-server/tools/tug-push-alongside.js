@@ -7,7 +7,9 @@
 const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
 
 // push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact). push_alongside.DEFAULT_AIR_DENSITY_KG_M3: the tug toolkit
-// value 1.222 kg/m^3 (DNV-OS-C301 Ch. 2 Sec. 1 B101), shared with required_bollard_pull since digitalmodel #7752.
+// value 1.222 kg/m^3, shared with the digitalmodel engine required_bollard_pull since digitalmodel #7752 (the website
+// tool bollard_pull_required still uses 1.220). Checked in IMO Resolution A.649(16) 3.2.3; digitalmodel's
+// attribution to DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101 is assumed, not verified.
 const TF_N = 1000 * 9.80665;
 const RHO_AIR = 1.222;
 const RHO_WATER = 1025;
@@ -147,7 +149,9 @@ function compute(args) {
     references: [
       'digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads '
         + 'and two-support statics',
-      'DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)',
+      'IMO Resolution A.649(16) (MODU Code 1989), 3.2.3: air density 1.222 kg/m^3, the default and that of the '
+        + 'digitalmodel required_bollard_pull engine. The website tool bollard_pull_required uses 1.220 kg/m^3',
+      'DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101, cited by digitalmodel for the air density: assumed, not verified',
     ],
     assumptions: [
       'Steady beam wind and current act in the same lateral direction, away from the pushing tugs.',

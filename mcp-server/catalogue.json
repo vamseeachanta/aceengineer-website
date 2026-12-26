@@ -4999,6 +4999,102 @@
       ]
     },
     {
+      "name": "suction_caisson_installation",
+      "title": "Suction caisson installation in clay (DNV-RP-E303)",
+      "domain": "geotechnical",
+      "purpose": "Suction caisson install in clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "inputs": [
+        {
+          "name": "diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wall_thickness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "penetration_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "z [m]"
+        },
+        {
+          "name": "su_dss_avg_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "su_tip_avg_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "nc_tip",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "nc_heave",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "gamma_kn_m3",
+          "type": "number",
+          "unit": "kN/m3",
+          "required": true,
+          "description": "Soil γ' [kN/m3]"
+        },
+        {
+          "name": "weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Anchor W' [kN]"
+        },
+        {
+          "name": "self_weight_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Default 0 [m]"
+        }
+      ],
+      "method_references": [
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+        "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
+      ]
+    },
+    {
       "name": "thermal_growth",
       "title": "Free thermal growth (linear expansion)",
       "domain": "subsea",

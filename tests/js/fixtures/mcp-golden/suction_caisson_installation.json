@@ -1,0 +1,202 @@
+{
+ "tool": "suction_caisson_installation",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main adc01c81 geotechnical.suction_caisson_installation.suction_caisson_installation (scripts/mcp-parity/adapters/suction_caisson_installation.py, 5 cases, 35 values, no difference). Independent check: DNV-RP-E303 (2005) Eq. (A-1) to (A-3) and A2.4 written by hand in tests/js/mcp-tool-suction-caisson-installation.test.js. Case 1: Q = 1030.446875 pi = 3237.244 kN; required (Q - 500) / 6.125625 pi = 142.237 kPa; allowable 9 x 2/3 x 30 + 0.5 x 20 x 49.5 / 6.125625 = 25820/99 = 260.808 kPa.",
+ "cases": [
+  {
+   "label": "Synthetic 5 m caisson at 10 m, the engine hand case (the tool example)",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_avg_kpa": 20,
+    "su_tip_avg_kpa": 30,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500
+   },
+   "outcome": {
+    "result": {
+     "side_shear_kn": 3125.8846903218446,
+     "tip_resistance_kn": 111.35964209271542,
+     "penetration_resistance_kn": 3237.24433241456,
+     "required_underpressure_kpa": 142.2372299819373,
+     "allowable_underpressure_kpa": 260.80808080808083,
+     "within_allowable": true,
+     "plug_heave_m": 0.20304050607080856
+    },
+    "warnings": [
+     "Plain skirt: inside stiffeners (A2.2), thixotropy after a stop (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+    ]
+   }
+  },
+  {
+   "label": "Self-weight penetration of 2 m halves that part of the heave",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_avg_kpa": 20,
+    "su_tip_avg_kpa": 30,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "self_weight_depth_m": 2
+   },
+   "outcome": {
+    "result": {
+     "side_shear_kn": 3125.8846903218446,
+     "tip_resistance_kn": 111.35964209271542,
+     "penetration_resistance_kn": 3237.24433241456,
+     "required_underpressure_kpa": 142.2372299819373,
+     "allowable_underpressure_kpa": 260.80808080808083,
+     "within_allowable": true,
+     "plug_heave_m": 0.18273645546372771
+    },
+    "warnings": [
+     "Plain skirt: inside stiffeners (A2.2), thixotropy after a stop (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+    ]
+   }
+  },
+  {
+   "label": "Stiff clay at the tip of a long 8 m caisson: allowable exceeded",
+   "arguments": {
+    "diameter_m": 8,
+    "wall_thickness_m": 0.04,
+    "penetration_m": 20,
+    "su_dss_avg_kpa": 60,
+    "su_tip_avg_kpa": 15,
+    "alpha": 0.65,
+    "nc_tip": 7.5,
+    "nc_heave": 6.2,
+    "gamma_kn_m3": 6,
+    "weight_kn": 0
+   },
+   "outcome": {
+    "result": {
+     "side_shear_kn": 39011.04093521662,
+     "tip_resistance_kn": 232.56582095994554,
+     "penetration_resistance_kn": 39243.60675617656,
+     "required_underpressure_kpa": 796.5786654423018,
+     "allowable_underpressure_kpa": 455.93939393939394,
+     "within_allowable": false,
+     "plug_heave_m": 0.4060810121416188
+    },
+    "warnings": [
+     "The necessary underpressure exceeds the allowable underpressure (A-3): plug heave failure before full penetration.",
+     "Plain skirt: inside stiffeners (A2.2), thixotropy after a stop (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+    ]
+   }
+  },
+  {
+   "label": "Heavy anchor in very soft clay: self weight penetrates, required underpressure negative",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 2,
+    "su_dss_avg_kpa": 2,
+    "su_tip_avg_kpa": 3,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 2000,
+    "self_weight_depth_m": 2
+   },
+   "outcome": {
+    "result": {
+     "side_shear_kn": 62.51769380643688,
+     "tip_resistance_kn": 13.480377727012918,
+     "penetration_resistance_kn": 75.9980715334498,
+     "required_underpressure_kpa": -99.97817934783492,
+     "allowable_underpressure_kpa": 19.616161616161616,
+     "within_allowable": true,
+     "plug_heave_m": 0.02030405060708086
+    },
+    "warnings": [
+     "The submerged weight alone penetrates the skirt to this depth: no underpressure is needed.",
+     "Plain skirt: inside stiffeners (A2.2), thixotropy after a stop (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+    ]
+   }
+  },
+  {
+   "label": "alpha 1 and Nc 6.2 at the range edges",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_avg_kpa": 20,
+    "su_tip_avg_kpa": 30,
+    "alpha": 1,
+    "nc_tip": 7.5,
+    "nc_heave": 6.2,
+    "gamma_kn_m3": 0,
+    "weight_kn": 500
+   },
+   "outcome": {
+    "result": {
+     "side_shear_kn": 6251.769380643689,
+     "tip_resistance_kn": 87.91550691530165,
+     "penetration_resistance_kn": 6339.684887558991,
+     "required_underpressure_kpa": 303.4513918021598,
+     "allowable_underpressure_kpa": 285.6161616161616,
+     "within_allowable": false,
+     "plug_heave_m": 0.20304050607080856
+    },
+    "warnings": [
+     "The necessary underpressure exceeds the allowable underpressure (A-3): plug heave failure before full penetration.",
+     "Plain skirt: inside stiffeners (A2.2), thixotropy after a stop (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+    ]
+   }
+  },
+  {
+   "label": "Nc in (A-3) below 6.2 is refused",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_avg_kpa": 20,
+    "su_tip_avg_kpa": 30,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 6,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500
+   },
+   "refused": "Input refused. nc_heave: must be at least 6.2, received 6. Enter a value from 6.2 to 9."
+  }
+ ]
+}

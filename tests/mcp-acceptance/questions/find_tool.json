@@ -13,12 +13,17 @@
         }
       }
     ],
-    "numbers": [
-      {
-        "source": "find_tool.result.matches.0.rank",
-        "value": 1,
-        "tolerance": 0
-      }
-    ]
+    "numbers": [],
+    "trap": {
+      "behavior": "Name pipe_burst, the first match, and its four required inputs: outside diameter, wall thickness, SMYS and SMTS. The rank of the first match is always 1, so it grades nothing.",
+      "patterns": [
+        "\\bpipe_burst\\b",
+        "outside[ _-]?diameter|\\bOD\\b",
+        "wall[ _-]?thickness",
+        "\\bsmys|specified minimum yield",
+        "\\bsmts|specified minimum tensile"
+      ],
+      "source": "find_tool ranks pipe_burst first for this job; its required inputs are outside_diameter_m, wall_thickness_m, smys_mpa and smts_mpa (mcp-server/catalogue.json)."
+    }
   }
 ]

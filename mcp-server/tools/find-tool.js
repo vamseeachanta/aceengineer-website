@@ -12,13 +12,17 @@ const MAX_MATCHES = 3;
 let catalogueCache = null;
 const catalogue = () => (catalogueCache ||= require(CATALOGUE_FILE));
 
-// Field weights: a word in the tool name counts most, a word in an input name least.
+// Field weights: a word in the tool name counts most, a word in an input name or the catalogue domain least.
+// The domain (catalogue.json `domain`, for example "structural" or "naval_architecture") is a category many tools share,
+// so it weighs as little as an input name: it finds the tools of a field when no more specific word matches (#582, #590 read).
+const DOMAIN_WEIGHT = 1;
 const FIELDS = [
   ['name', 4, entry => entry.name.replace(/_/g, ' ')],
   ['title', 3, entry => entry.title],
   ['purpose', 2, entry => entry.purpose],
   ['method', 1, entry => entry.method_references.join(' ')],
   ['inputs', 1, entry => entry.inputs.map(input => input.name.replace(/_/g, ' ')).join(' ')],
+  ['domain', DOMAIN_WEIGHT, entry => entry.domain.replace(/_/g, ' ')],
 ];
 
 const STOP = new Set(('a an and are at be by can do does for from given how i in is it its my need needed of on or '
@@ -52,9 +56,12 @@ function stem(word) {
 
 const words = text => String(text).toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).map(stem);
 
-/** Job words, each with the catalogue words it stands for. */
+/** The catalogue words a job word stands for: own entries of SYNONYMS only, so "constructor" or "tostring" finds nothing inherited. */
+const synonymsOf = word => (Object.hasOwn(SYNONYMS, word) ? SYNONYMS[word] : []);
+
+/** Job words, each with the catalogue words it stands for. Input: a job text that passed inputSchema and crossCheck. */
 function jobTerms(job) {
-  return [...new Set(words(job))].map(word => ({ word, targets: [...new Set([word, ...(SYNONYMS[word] || []).map(stem)])] }));
+  return [...new Set(words(job))].map(word => ({ word, targets: [...new Set([word, ...synonymsOf(word).map(stem)])] }));
 }
 
 function indexOf(entries) {
@@ -124,7 +131,7 @@ function compute({ job }) {
   return {
     result: { job, matches, catalogue_tools: entries.length, server_version: catalogue().server_version },
     method: 'Keyword and synonym scoring over the tool catalogue: each job word scores the weight of the best catalogue '
-      + 'field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df). No model call.',
+      + 'field it appears in (name 4, title 3, purpose 2, method references 1, input names 1, domain 1) times log(1 + N/df). No model call.',
     references: ['mcp-server/catalogue.json (Deckhand tool catalogue of this release)'],
     assumptions: [
       'A word scores once per tool, in its best field; synonyms map plain words to catalogue words and are listed in mcp-server/tools/find-tool.js.',

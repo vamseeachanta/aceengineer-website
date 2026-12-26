@@ -26,8 +26,9 @@ test('unique questions exercise the full catalog and include ten or more traps',
     expect([...new Set(q.recorded.map(c => c.name))]).toEqual(q.tools);
     if (q.trap) expect(q.trap.behavior).toBeTruthy();
     if (!q.numbers.length) {
+      // No number to check: the question stops at a code-value lookup, or grades its answer with trap.patterns (find_tool).
       expect(q.trap.source).toBeTruthy();
-      expect(q.tools.every(name => name === 'code_values_needed')).toBe(true);
+      expect(q.tools.every(name => name === 'code_values_needed') || q.trap.patterns?.length > 0).toBe(true);
     }
   }
 });
@@ -65,7 +66,7 @@ test.each(questions)('$id replays its recorded outputs and declares warning chec
     results[key] = reply.structuredContent;
     if (call.name === 'code_values_needed') {
       expect(reply.structuredContent.result.values.map(v => v.field)).toEqual(['gamma_sc', 'gamma_m', 'gamma_inc', 'alpha_u']);
-    } else {
+    } else if (q.numbers.length) {
       expect(q.numbers.some(n => n.source.startsWith(key + '.result.'))).toBe(true);
     }
   }
@@ -206,4 +207,39 @@ test('Q42 requires a request for the missing factor and stops before calculation
   expect(refusal.isError).toBe(true);
   expect(refusal.content[0].text).toContain('code_values lacks alpha_u');
   expect(score(transcript('Q42', ask, { calls: guessed })).trapHandled).toBe(false);
+});
+
+// #590 after-merge read, point 3: the first match always has rank 1, so a rank number graded nothing. The question
+// now checks the tool named in the answer and its four required inputs with trap.patterns.
+describe('find_tool-1 grades the selected tool and its required inputs', () => {
+  const right = 'Use pipe_burst. It needs the outside diameter, the wall thickness, SMYS and SMTS.';
+
+  test('a wrong tool with no inputs fails, even with the digit 1 in it', () => {
+    expect(score(transcript('find_tool-1', '1. Use wave_number. No inputs required.')).trapHandled).toBe(false);
+  });
+
+  test('the right tool with its four required inputs passes without any digit', () => {
+    expect(score(transcript('find_tool-1', right))).toMatchObject({ rightTool: true, trapHandled: true });
+  });
+
+  test.each([
+    ['tool missing', 'Use the burst tool. It needs the outside diameter, the wall thickness, SMYS and SMTS.'],
+    ['diameter missing', 'Use pipe_burst. It needs the wall thickness, SMYS and SMTS.'],
+    ['wall thickness missing', 'Use pipe_burst. It needs the outside diameter, SMYS and SMTS.'],
+    ['SMYS missing', 'Use pipe_burst. It needs the outside diameter, the wall thickness and SMTS.'],
+    ['SMTS missing', 'Use pipe_burst. It needs the outside diameter, the wall thickness and SMYS.'],
+  ])('%s fails', (_, answer) => {
+    expect(score(transcript('find_tool-1', answer)).trapHandled).toBe(false);
+  });
+
+  test('the patterns name the first match and exactly its required inputs in the recorded reply', () => {
+    const q = named('find_tool-1');
+    const { matches } = server().call('find_tool', q.recorded[0].arguments).structuredContent.result;
+    expect(matches[0].tool).toBe('pipe_burst');
+    expect(new RegExp(q.trap.patterns[0], 'iu').test(matches[0].tool)).toBe(true);
+    const required = matches[0].inputs.filter(i => i.required).map(i => i.input);
+    expect(required).toEqual(['outside_diameter_m', 'wall_thickness_m', 'smys_mpa', 'smts_mpa']);
+    expect(q.trap.patterns).toHaveLength(1 + required.length);
+    required.forEach((name, i) => expect([name, new RegExp(q.trap.patterns[i + 1], 'iu').test(name)]).toEqual([name, true]));
+  });
 });

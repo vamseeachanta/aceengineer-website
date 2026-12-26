@@ -1,6 +1,6 @@
 # `find_tool`
 
-`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df), where N is the number of tools and df the number of tools whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning. On the 30 hand-written requests in `tests/js/fixtures/find-tool-requests.json` (issue #582, pilot P198) the first tool is the expected one for 27 (hit@1 90.0 %) and the expected tool is in the first three for 30 (hit@3 100.0 %).
+`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1, catalogue domain 1) times log(1 + N/df), where N is the number of tools and df the number of tools whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning. On the 30 hand-written requests in `tests/js/fixtures/find-tool-requests.json` (issue #582, pilot P198) the first tool is the expected one for 27 (hit@1 90.0 %) and the expected tool is in the first three for 30 (hit@3 100.0 %).
 
 Prompt:
 
@@ -24,7 +24,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 26.073,
+      "score": 28.037,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -62,13 +62,13 @@ Result:
           "required": false
         }
       ],
-      "reason": "Matched burst (name), pressure (title), pipeline as pipe (name)."
+      "reason": "Matched burst (name), pressure (title), subsea (domain), pipeline as pipe (name)."
     },
     {
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 24.575,
+      "score": 26.583,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -131,13 +131,13 @@ Result:
           "required": true
         }
       ],
-      "reason": "Matched burst (title), pressure (method), pipeline (name)."
+      "reason": "Matched burst (title), pressure (method), subsea (domain), pipeline (name)."
     },
     {
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-ST-F101)",
-      "score": 22.189,
+      "score": 24.061,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -190,10 +190,10 @@ Result:
           "required": false
         }
       ],
-      "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
+      "reason": "Matched burst (purpose), pressure (name), subsea (domain), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 90,
+  "catalogue_tools": 93,
   "server_version": "1.0.0"
 }
 ```

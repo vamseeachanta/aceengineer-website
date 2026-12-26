@@ -1,0 +1,417 @@
+{
+ "tool": "interconnection_queue_screen",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel economics.interconnection_queue_screen.interconnection_queue_screen (digitalmodel main 567509ec, #8411; scripts/mcp-parity/adapters/interconnection_queue_screen.py, 6 parity cases, no difference over tolerance). Independent check: the counts, durations and headroom by hand in tests/js/mcp-tool-interconnection-queue-screen.test.js. Case 1: queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two exited solar entries withdrew, 0.5; 500 - (200 + 150) = 150 MW remaining headroom.",
+ "cases": [
+  {
+   "label": "ISO-A solar in Texas, five invented records, 500 MW headroom (the tool example)",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   },
+   "outcome": {
+    "result": {
+     "iso": "ISO-A",
+     "state_or_county": "TX",
+     "resource_type": "solar",
+     "mw_requested": 120,
+     "nearby_entries_any_type": 5,
+     "matched_entries": 4,
+     "active_entries": 2,
+     "active_mw": 350,
+     "withdrawn_entries": 1,
+     "withdrawal_share_of_exited": 0.5,
+     "withdrawal_share_of_matched": 0.25,
+     "study_durations_days": [
+      366,
+      730
+     ],
+     "median_study_duration_days": 548,
+     "headroom_mw": 500,
+     "remaining_headroom_mw": 150,
+     "headroom_flag": "within headroom",
+     "queue_basis": "not established",
+     "retrieval_date": "not established"
+    },
+    "warnings": [
+     "median study duration rests on 2 entries",
+     "queue_basis not given: the queue source is not established; cite the file and its retrieval date"
+    ],
+    "references": [
+     "Selection, withdrawal share, queue-to-agreement duration and headroom as defined in digitalmodel economics.interconnection_queue_screen (this screen's definitions, not a published queue statistic's)",
+     "Queue records and headroom: caller supplied with their source and retrieval date (no ISO, RTO, FERC or LBNL data held)"
+    ]
+   }
+  },
+  {
+   "label": "County match with the resource-type filter off, no headroom, source and retrieval date named",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "alpha",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "same_resource_type_only": false,
+    "queue_basis": "invented queue export, file q.csv",
+    "retrieval_date": "2026-12-26"
+   },
+   "outcome": {
+    "result": {
+     "iso": "ISO-A",
+     "state_or_county": "alpha",
+     "resource_type": "solar",
+     "mw_requested": 120,
+     "nearby_entries_any_type": 4,
+     "matched_entries": 4,
+     "active_entries": 1,
+     "active_mw": 150,
+     "withdrawn_entries": 2,
+     "withdrawal_share_of_exited": 0.6666666666666666,
+     "withdrawal_share_of_matched": 0.5,
+     "study_durations_days": [
+      366
+     ],
+     "median_study_duration_days": 366,
+     "headroom_mw": null,
+     "remaining_headroom_mw": null,
+     "headroom_flag": "not established: no headroom_mw given",
+     "queue_basis": "invented queue export, file q.csv",
+     "retrieval_date": "2026-12-26"
+    },
+    "warnings": [
+     "median study duration rests on 1 entries"
+    ],
+    "references": [
+     "Selection, withdrawal share, queue-to-agreement duration and headroom as defined in digitalmodel economics.interconnection_queue_screen (this screen's definitions, not a published queue statistic's)",
+     "Queue records and headroom: caller supplied with their source and retrieval date (no ISO, RTO, FERC or LBNL data held)"
+    ]
+   }
+  },
+  {
+   "label": "Request above the remaining headroom: 160 MW against 150 MW",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 160,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   },
+   "outcome": {
+    "result": {
+     "iso": "ISO-A",
+     "state_or_county": "TX",
+     "resource_type": "solar",
+     "mw_requested": 160,
+     "nearby_entries_any_type": 5,
+     "matched_entries": 4,
+     "active_entries": 2,
+     "active_mw": 350,
+     "withdrawn_entries": 1,
+     "withdrawal_share_of_exited": 0.5,
+     "withdrawal_share_of_matched": 0.25,
+     "study_durations_days": [
+      366,
+      730
+     ],
+     "median_study_duration_days": 548,
+     "headroom_mw": 500,
+     "remaining_headroom_mw": 150,
+     "headroom_flag": "exceeds headroom",
+     "queue_basis": "not established",
+     "retrieval_date": "not established"
+    },
+    "warnings": [
+     "median study duration rests on 2 entries",
+     "queue_basis not given: the queue source is not established; cite the file and its retrieval date"
+    ],
+    "references": [
+     "Selection, withdrawal share, queue-to-agreement duration and headroom as defined in digitalmodel economics.interconnection_queue_screen (this screen's definitions, not a published queue statistic's)",
+     "Queue records and headroom: caller supplied with their source and retrieval date (no ISO, RTO, FERC or LBNL data held)"
+    ]
+   }
+  },
+  {
+   "label": "No record in the place given",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "NM",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   },
+   "outcome": {
+    "result": {
+     "iso": "ISO-A",
+     "state_or_county": "NM",
+     "resource_type": "solar",
+     "mw_requested": 120,
+     "nearby_entries_any_type": 0,
+     "matched_entries": 0,
+     "active_entries": 0,
+     "active_mw": 0,
+     "withdrawn_entries": 0,
+     "withdrawal_share_of_exited": null,
+     "withdrawal_share_of_matched": null,
+     "study_durations_days": [],
+     "median_study_duration_days": null,
+     "headroom_mw": 500,
+     "remaining_headroom_mw": 500,
+     "headroom_flag": "within headroom",
+     "queue_basis": "not established",
+     "retrieval_date": "not established"
+    },
+    "warnings": [
+     "no queue entry matches the ISO, place and resource type given",
+     "queue_basis not given: the queue source is not established; cite the file and its retrieval date"
+    ],
+    "references": [
+     "Selection, withdrawal share, queue-to-agreement duration and headroom as defined in digitalmodel economics.interconnection_queue_screen (this screen's definitions, not a published queue statistic's)",
+     "Queue records and headroom: caller supplied with their source and retrieval date (no ISO, RTO, FERC or LBNL data held)"
+    ]
+   }
+  },
+  {
+   "label": "Agreement date before the queue date",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2019-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   },
+   "refused": "Input refused. queue_entries.0.agreement_date: 2019-01-01 is before its queue_date 2020-01-01. Correct the inputs named above and call again."
+  },
+  {
+   "label": "A status outside active, withdrawn and operational",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "suspended",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   },
+   "refused": "Input refused. queue_entries.0.status: must be one of \"active\", \"withdrawn\", \"operational\", received \"suspended\". Use one of these values."
+  }
+ ]
+}

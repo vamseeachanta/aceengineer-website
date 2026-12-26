@@ -1,0 +1,527 @@
+{
+ "tool": "interconnection_queue_screen",
+ "ported_from": [
+  "digitalmodel.economics.interconnection_queue_screen.interconnection_queue_screen"
+ ],
+ "outputs": {
+  "mw_requested": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "active_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "withdrawal_share_of_exited": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "withdrawal_share_of_matched": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "median_study_duration_days": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "headroom_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "remaining_headroom_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "iso": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "state_or_county": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "resource_type": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "nearby_entries_any_type": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "matched_entries": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "active_entries": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "withdrawn_entries": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "study_durations_days[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "headroom_flag": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "queue_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "retrieval_date": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
+ "cases": [
+  {
+   "label": "ISO-A solar in Texas, five invented records, 500 MW headroom (the tool example)",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   }
+  },
+  {
+   "label": "County match with the resource-type filter off, no headroom, source and retrieval date named",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "alpha",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "same_resource_type_only": false,
+    "queue_basis": "invented queue export, file q.csv",
+    "retrieval_date": "2026-12-26"
+   }
+  },
+  {
+   "label": "Request above the remaining headroom: 160 MW against 150 MW",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 160,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   }
+  },
+  {
+   "label": "No record in the place given",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "NM",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01",
+      "agreement_date": "2021-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01",
+      "agreement_date": "2023-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   }
+  },
+  {
+   "label": "Invented 12-record queue in ISO-C: wind in New York, 300 MW headroom",
+   "arguments": {
+    "iso": "iso-c",
+    "state_or_county": "ny",
+    "mw_requested": 75.25,
+    "resource_type": "WIND",
+    "queue_entries": [
+     {
+      "iso": "ISO-C",
+      "state": "PA",
+      "county": "County 0",
+      "resource_type": "solar",
+      "mw": 25.5,
+      "status": "active",
+      "queue_date": "2016-01-15",
+      "agreement_date": "2017-01-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 1",
+      "resource_type": "wind",
+      "mw": 51.0,
+      "status": "withdrawn",
+      "queue_date": "2017-02-15",
+      "agreement_date": "2019-06-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 2",
+      "resource_type": "solar",
+      "mw": 76.5,
+      "status": "operational",
+      "queue_date": "2018-03-15",
+      "agreement_date": "2021-11-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "PA",
+      "county": "County 3",
+      "resource_type": "wind",
+      "mw": 102.0,
+      "status": "active",
+      "queue_date": "2019-04-15"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 0",
+      "resource_type": "solar",
+      "mw": 127.5,
+      "status": "withdrawn",
+      "queue_date": "2020-05-15",
+      "agreement_date": "2021-09-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 1",
+      "resource_type": "wind",
+      "mw": 153.0,
+      "status": "operational",
+      "queue_date": "2021-06-15",
+      "agreement_date": "2023-02-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "PA",
+      "county": "County 2",
+      "resource_type": "solar",
+      "mw": 178.5,
+      "status": "active",
+      "queue_date": "2022-07-15",
+      "agreement_date": "2025-07-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 3",
+      "resource_type": "wind",
+      "mw": 204.0,
+      "status": "withdrawn",
+      "queue_date": "2016-08-15"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 0",
+      "resource_type": "solar",
+      "mw": 229.5,
+      "status": "operational",
+      "queue_date": "2017-09-15",
+      "agreement_date": "2018-05-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "PA",
+      "county": "County 1",
+      "resource_type": "wind",
+      "mw": 255.0,
+      "status": "active",
+      "queue_date": "2018-10-15",
+      "agreement_date": "2020-10-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 2",
+      "resource_type": "solar",
+      "mw": 280.5,
+      "status": "withdrawn",
+      "queue_date": "2019-11-15",
+      "agreement_date": "2022-03-10"
+     },
+     {
+      "iso": "ISO-C",
+      "state": "NY",
+      "county": "County 3",
+      "resource_type": "wind",
+      "mw": 306.0,
+      "status": "operational",
+      "queue_date": "2020-12-15"
+     }
+    ],
+    "headroom_mw": 300,
+    "queue_basis": "invented records",
+    "retrieval_date": "2026-12-01"
+   }
+  },
+  {
+   "label": "Matched entries with no agreement date: duration not established",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 120,
+    "resource_type": "solar",
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 100,
+      "status": "operational",
+      "queue_date": "2020-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Beta",
+      "resource_type": "solar",
+      "mw": 200,
+      "status": "active",
+      "queue_date": "2021-03-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 50,
+      "status": "withdrawn",
+      "queue_date": "2019-06-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar",
+      "mw": 150,
+      "status": "active",
+      "queue_date": "2024-01-01"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "withdrawn",
+      "queue_date": "2022-01-01"
+     }
+    ],
+    "headroom_mw": 500
+   }
+  }
+ ]
+}

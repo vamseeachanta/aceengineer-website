@@ -162,7 +162,7 @@ function compute(args) {
     ],
     citations: [{
       code_id: 'dnv-rp-c212', publisher: 'DNV', revision: null, section: null,
-      note: 'Cited by digitalmodel without an edition or clause. The factors are the Brinch Hansen (1970) forms listed in the method.',
+      note: 'Cited by digitalmodel without an edition or clause. The factors listed in the method are those of digitalmodel mudmat_bearing_capacity, attributed there to Brinch Hansen (1970); not checked against the bulletin.',
     }],
     assumptions: [
       'One uniform soil with one strength. Strength that increases with depth and layered soil are not modelled.',

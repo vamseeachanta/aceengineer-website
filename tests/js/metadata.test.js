@@ -5,7 +5,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { hiddenElements } = require('../setup/hidden-elements');
 const yaml = require('js-yaml');
-const { builtPages, SITEMAP_EXCLUDE, PAGE_DESCRIPTION_PATTERNS } = require('../../build');
+const { builtPages, canonicalUrlFor, SITEMAP_EXCLUDE, PAGE_DESCRIPTION_PATTERNS } = require('../../build');
 const { COPIED_PAGES } = require('../../scripts/copy-digitalmodel-pages');
 const { buildDrilldown, buildHub } = require('../../scripts/build-drilldown');
 
@@ -403,6 +403,128 @@ test('source metadata meets the required coverage floors', () => {
     }
   }
   for (const count of Object.values(counts)) expect(count).toBeGreaterThanOrEqual(107);
+});
+
+describe('offshore wind articles', () => {
+  const anchors = 'blog/anchors-and-suction-caissons-for-offshore-wind.html';
+  const cables = 'blog/dynamic-inter-array-cables-for-floating-wind.html';
+  const sections = fs.readFileSync(path.join(distDir, 'llms-full.txt'), 'utf8').split('\nURL: ');
+
+  test.each([anchors, cables])('%s excludes editorial material and placeholders', page => {
+    const doc = documents.get(page);
+    const section = sections.find(text => text.startsWith(canonicalUrlFor(page) + '\n'));
+    expect(section).toBeDefined();
+    expect(doc.querySelector('#article .series, #article .signoff, #article .li-box')).toBeNull();
+    for (const text of [doc.documentElement.outerHTML, section]) {
+      expect(text).not.toMatch(/owner (?:review|brief|sign.off)|for linkedin|one part a week|\(planned\)|\[link\]/i);
+    }
+  });
+
+  test('the Mk6 example and Figure 2 use the reference design equation', () => {
+    const doc = documents.get(anchors);
+    const capacity = Math.round(509.96 * 40.36 ** 0.93).toLocaleString('en-US') + ' kN';
+    expect(doc.querySelector('[aria-labelledby="s2"] > ul').textContent).toContain('≈ ' + capacity);
+    const chart = doc.querySelector('#figure-2 svg');
+    expect(chart.querySelector('desc').textContent).toContain(capacity);
+    expect(chart.querySelector('#mk6 title').textContent).toContain(capacity);
+    expect([...chart.querySelectorAll('text')].some(label => label.textContent.includes(capacity))).toBe(true);
+    expect(doc.querySelector('#article').textContent).not.toMatch(/15,?691|no uplift allowed|cannot take uplift/i);
+  });
+
+  test('the local bend radius and curvature limits are reciprocal', () => {
+    const doc = documents.get(cables);
+    const radius = Number(doc.querySelector('#table-1 tbody tr').cells[5].textContent);
+    expect(radius).toBe(2.8);
+    const check = doc.querySelector('#s2 + p').textContent;
+    expect(check).toContain(`R ≥ ${radius} m`);
+    expect(check).toContain(`≤ 1/(${radius} m) ≈ ${(1 / radius).toFixed(3)} m−1`);
+  });
+
+  test('Table 3 distinguishes the shedding frequency ratio from the mode 6 screen', () => {
+    const doc = documents.get(cables);
+    const table = doc.querySelector('#table-3');
+    expect(table.tHead.textContent).toContain('Frequency ratio');
+    expect(doc.querySelector('#article').textContent).not.toMatch(/excited mode|excites mode|locks in some mode|VIV-active/i);
+    const rows = table.tBodies[0].rows;
+    expect(rows).toHaveLength(12);
+    for (const row of rows) {
+      const [tension, speed, shedding, ratio, reduced, band] = [...row.cells].map(cell => cell.textContent);
+      const f1 = { 100: 0.0631, 150: 0.0773 }[tension];
+      const frequency = 0.2 * Number(speed) / 0.184;
+      const vr = Number(speed) / (f1 * 0.184);
+      expect(shedding).toBe(frequency.toFixed(3));
+      expect(ratio).toBe((frequency / f1).toFixed(1));
+      expect(Number(reduced)).toBeCloseTo(vr, 1);
+      // digitalmodel check_lock_in: DNV-RP-C205 cross-flow band 3 to 16, marginal less than 1 outside.
+      const vr6 = vr / 6;
+      expect(band).toBe(vr6 >= 3 && vr6 <= 16 ? 'Inside' : vr6 > 2 && vr6 < 17 ? 'Marginal' : 'Outside');
+    }
+    expect(doc.querySelector('#table-3 + .tnote').textContent).toContain('between 3 and 16');
+  });
+
+  test('the watch circle screen is described as the catenary check on both sides', () => {
+    const doc = documents.get(cables);
+    const text = doc.querySelector('#article').textContent;
+    expect(text).not.toMatch(/cannot fail|near side only|between 4 and 8|band of 4 to 8/i);
+    // The far excursion of a 70 m watch circle: chord from 185 m height over a 270 m span.
+    const chord = Math.hypot(185, 200 + 70).toFixed(3);
+    expect(doc.querySelector('[aria-labelledby="s2"] pre').textContent)
+      .toContain(`far excursion chord ${chord} m exceeds suspended length 300.000 m`);
+  });
+
+  test('Table 2 follows the straightening and folding geometry', () => {
+    const doc = documents.get(cables);
+    for (const row of doc.querySelector('#table-2').tBodies[0].rows) {
+      const cells = [...row.cells].map(cell => cell.textContent);
+      const length = Number(cells[0]);
+      const straight = Math.sqrt(length ** 2 - 185 ** 2) - 200;
+      expect(cells[6]).toBe(straight.toFixed(1));
+      const largest = Number(cells[5]);
+      // Exact limits, found by bisection on digitalmodel check_watch_circle_vs_cable (26ff572f4):
+      // 300 m is set by the far side going straight, 330 m and 360 m by the 2.8 m near-side limit.
+      const limit = { 300: straight, 330: 44.0623, 360: 14.0623 }[length];
+      expect(largest).toBeLessThanOrEqual(limit);
+      expect(largest).toBe(Math.floor(limit * 10) / 10);
+      const figure = doc.querySelector('#f2-d').textContent;
+      expect(figure).toContain(`${largest.toFixed(1)} m ${length === 300 ? '26.9' : '2.8'} m`);
+      expect(doc.querySelector('[aria-labelledby="s2"]').textContent).toContain(`${largest.toFixed(1)} m`);
+      [25, 40, 70].forEach((offset, i) => {
+        const cell = cells[2 + i];
+        if (offset > straight) expect(cell).toMatch(/far side straight/);
+        // The bending-free catenary folds once the span is at most the length less the 185 m height.
+        else if (200 - offset <= length - 185) expect(cell).toBe('0 (folds)');
+        else expect(Number(cell) >= 2.8).toBe(offset <= largest);
+      });
+    }
+  });
+
+  test('claims say what their sources support', () => {
+    // Ref [2] analyses the lazy-wave cable to a 30% excursion; 35% is its mooring offset limit.
+    const cablesText = documents.get(cables).querySelector('#article').textContent;
+    expect(cablesText).not.toMatch(/reaches it with a lazy wave/);
+    expect(cablesText).toContain('analysed to a 30% excursion, with mooring offsets kept within 35%');
+    // The NAVFAC SP-2209 wording was transcribed by the library, not read in the handbook.
+    const anchorsText = documents.get(anchors).querySelector('#article').textContent;
+    expect(anchorsText).not.toMatch(/The handbook warns|The handbook curves end|handbook's printed curves/);
+    expect((anchorsText.match(/not checked against the handbook/g) || []).length).toBeGreaterThanOrEqual(1);
+    // Every handbook scope fact (100-kip end, horizontal pull, soil groups) rests on the library's
+    // transcription; Section 8 says so, and no sentence states one as the handbook's own.
+    const limit = documents.get(anchors).querySelector('#lim-handbook');
+    expect(limit).not.toBeNull();
+    expect(limit.textContent).toContain(
+      'the end of the curves at 100 kips (45.4 t), the horizontal-pull condition and the soil groups are as transcribed in the library'
+    );
+    expect(anchorsText).not.toMatch(
+      /published curves|handbook curves (end|assume|up to)|end of the handbook curves|The handbook groups|The handbook curves group|within the handbook curves/
+    );
+  });
+
+  test('the pile call states the tip condition the library requires', () => {
+    const doc = documents.get(anchors);
+    const call = [...doc.querySelectorAll('pre')].find(pre => pre.textContent.includes('axial_capacity('));
+    expect(call.textContent).toContain('tip_condition="plugged"');
+    expect(doc.querySelector('#article').textContent).not.toMatch(/has no limiting unit friction/);
+  });
 });
 
 test('every built page has a nonempty meta description', () => {

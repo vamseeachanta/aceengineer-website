@@ -1,0 +1,272 @@
+'use strict';
+
+// Head response of a monopile on the PISA distributed lateral load (p-y) springs: Euler beam, central differences,
+// secant iteration. Port of digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case with
+// soil.pisa_components = 'distributed_load' (springs: lateral_pile_cases._pisa_curves and pisa_py.pisa_cowden_clay_py,
+// pisa_bothkennar_clay_py and pisa_dunkirk_sand_py; solver py_curves.solve_lateral_pile). The PISA distributed moment,
+// base shear and base moment springs are not applied (#538). A separate tool from lateral_pile_response, so that its
+// fields fit the per-tool tools/list budget.
+const { RefusedInput, listSchema } = require('./common');
+const { NUMERICS, grid, solve } = require('../lateral-pile-beam');
+
+const DIGITALMODEL_REVISION = '1f304e13d0c3';
+
+// pisa_py calibrations, cited there through OpenPile 1.0.3 (Byrne et al. 2020; Burd et al. 2020).
+const CLAY = {
+  pisa_cowden_clay_py: { name: 'Cowden', v_pu: 241.4, k_p1: 10.6, k_p2: -1.650, n_p1: 0.9390, n_p2: -0.03345, p_u1: 10.7, p_u2: -7.101, p_u_decay: -0.3085 },
+  pisa_bothkennar_clay_py: { name: 'Bothkennar', v_pu: 173.8, k_p1: 12.05, k_p2: -1.547, n_p1: 0.7204, n_p2: -0.002679, p_u1: 7.743, p_u2: -3.945, p_u_decay: -0.8456 },
+};
+const SAND = {
+  v_pu_0: 146.1, v_pu_dr: -92.11, k_p1_0: 8.731, k_p1_dr: -0.6982, k_p2: -0.9178, n_p_0: 0.917, n_p_dr: 0.06193,
+  p_u1_0: 0.3667, p_u1_dr: 25.89, p_u2_0: 0.3375, p_u2_dr: -8.9,
+};
+// pisa_py.DEFAULT_NORMALIZED_DISPLACEMENTS: fractions of the ultimate normalised displacement at which the conic is sampled.
+const FRACTIONS = [0.0001, 0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+
+// Fields each layer needs, by method (lateral_pile_cases._PISA_INPUTS); crossCheck asks for these, no defaults.
+const METHOD_FIELDS = {
+  pisa_cowden_clay_py: ['top_m', 'bottom_m', 'su_kpa', 'g0_kpa'],
+  pisa_bothkennar_clay_py: ['top_m', 'bottom_m', 'su_kpa', 'g0_kpa'],
+  pisa_dunkirk_sand_py: ['top_m', 'bottom_m', 'gamma_kn_m3', 'relative_density', 'g0_kpa'],
+};
+const ALL_FIELDS = ['su_kpa', 'g0_kpa', 'gamma_kn_m3', 'relative_density'];
+const LAYER_MAXIMA = { su_kpa: [1000, 'kPa'], g0_kpa: [1e6, 'kPa'], gamma_kn_m3: [15, 'kN/m3'] };
+const HEAD_LIMITS = { head_shear_kn: [1e5, 'kN'], head_moment_kn_m: [1e6, 'kN m'] };
+
+const depth = { type: 'number', minimum: 0, maximum: 200, description: '[m]' };
+const kpa = { type: 'number', minimum: 0, description: '[kPa]' };
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['embedded_length_m', 'diameter_m', 'ei_kn_m2', 'head_shear_kn', 'soil_method', 'layers'],
+  properties: {
+    embedded_length_m: { type: 'number', minimum: 1, maximum: 120, description: '[m]' },
+    diameter_m: { type: 'number', minimum: 0.1, maximum: 15, description: '[m]' },
+    ei_kn_m2: { type: 'number', minimum: 100, maximum: 1e10, description: '[kN m2]' },
+    head_shear_kn: { type: 'number', description: '[kN]' },
+    head_moment_kn_m: { type: 'number', description: '[kN m]' },
+    soil_method: { enum: Object.keys(METHOD_FIELDS) },
+    layers: {
+      type: 'array', minItems: 1,
+      items: {
+        type: 'object', additionalProperties: false,
+        properties: {
+          top_m: depth,
+          bottom_m: depth,
+          su_kpa: kpa,
+          g0_kpa: kpa,
+          gamma_kn_m3: { type: 'number', minimum: 0, description: '[kN/m3]' },
+          relative_density: { type: 'number', minimum: 0, maximum: 1, description: '[-]' },
+        },
+      },
+    },
+  },
+};
+
+function crossCheck(args) {
+  for (const [name, [limit, unit]] of Object.entries(HEAD_LIMITS)) {
+    if (name in args && Math.abs(args[name]) > limit) {
+      return `${name}: must be between -${limit} and ${limit} [${unit}]; received ${args[name]}`;
+    }
+  }
+  if (args.layers.length > 20) return 'layers: at most 20 layers';
+  const method = args.soil_method;
+  const needed = METHOD_FIELDS[method];
+  for (const [index, layer] of args.layers.entries()) {
+    const missing = needed.filter(name => !(name in layer));
+    if (missing.length) return `layers[${index}]: ${method} needs ${missing.join(', ')}; there are no defaults`;
+    const other = ALL_FIELDS.find(name => name in layer && !needed.includes(name));
+    if (other) return `layers[${index}]: ${other} is not an input of ${method}`;
+    if (!(layer.bottom_m > layer.top_m)) return `layers[${index}]: bottom_m must be below top_m`;
+    for (const [name, [maximum, unit]] of Object.entries(LAYER_MAXIMA)) {
+      if (name in layer && !(layer[name] > 0 && layer[name] <= maximum)) {
+        return `layers[${index}].${name}: must be greater than 0 and at most ${maximum} [${unit}]; received ${layer[name]}`;
+      }
+    }
+  }
+  if (args.layers[0].top_m !== 0) return 'layers: the first layer must start at the mudline (top_m = 0)';
+  for (let i = 1; i < args.layers.length; i += 1) {
+    if (args.layers[i].top_m !== args.layers[i - 1].bottom_m) {
+      return `layers[${i}]: top_m must equal bottom_m of the layer above; list the layers from the mudline down, without gaps or overlaps`;
+    }
+  }
+  if (args.layers[args.layers.length - 1].bottom_m < args.embedded_length_m) {
+    return 'layers: the layers must cover the embedded length; extend the last layer to embedded_length_m or below';
+  }
+  return null;
+}
+
+// pisa_py.pisa_conic: normalised resistance of the PISA four-parameter conic; refused where it is not defined.
+function conic(x, xu, n, k, yu) {
+  if (!(n >= 0 && n < 1)) throw new RefusedInput(`not established: the PISA conic curvature n = ${n} is outside [0, 1) here`);
+  if (!(Number.isFinite(k) && k >= (yu / xu) * (1 - 1e-12))) {
+    throw new RefusedInput(`not established: the PISA conic needs initial stiffness k = ${k} above p_u/v_u = ${yu / xu}`);
+  }
+  if (x >= xu) return yu;
+  const a = 1 - 2 * n;
+  const b = (2 * n * x) / xu - (1 - n) * (1 + (x * k) / yu);
+  const c = x * (k / yu) * (1 - n) - n * (x / xu) ** 2;
+  return (yu * 2 * c) / (-b + Math.sqrt(b * b - 4 * a * c));
+}
+
+// pisa_py._curve: conic points at FRACTIONS of v_u, scaled to m and kN/m.
+function curve(vu, n, k, pu, displacementScale, resistanceScale) {
+  const xs = [0, ...FRACTIONS.map(f => f * vu)];
+  const ys = [0, ...xs.slice(1).map(x => conic(x, vu, n, k, pu))];
+  return { x: xs.map(x => x * displacementScale), p: ys.map(y => y * resistanceScale) };
+}
+
+// lateral_pile_cases._pisa_curves: a node on an interface takes the upper layer; sigma'_v integrated layer by layer;
+// at the mudline sigma'_v = 0 and the sand spring is a zero curve.
+function pisaCurves(method, layers, depths, d, length) {
+  return depths.map(z => {
+    const layer = layers.find(item => item.top_m <= z && z <= item.bottom_m);
+    const zd = z / d;
+    if (method in CLAY) {
+      const c = CLAY[method];
+      const k = c.k_p1 + c.k_p2 * zd;
+      const n = c.n_p1 + c.n_p2 * zd;
+      const pu = c.p_u1 + c.p_u2 * Math.exp(c.p_u_decay * zd);
+      if (pu <= 0 || k <= pu / c.v_pu) {
+        throw new RefusedInput(`not established: the ${c.name} calibration gives k = ${k.toPrecision(4)}, p_u = ${pu.toPrecision(4)} at z/D = ${zd.toPrecision(4)}`);
+      }
+      return curve(c.v_pu, n, k, pu, (layer.su_kpa * d) / layer.g0_kpa, layer.su_kpa * d);
+    }
+    let sigma = 0;
+    for (const item of layers) if (z > item.top_m) sigma += item.gamma_kn_m3 * (Math.min(z, item.bottom_m) - item.top_m);
+    if (sigma === 0) return { x: [0, 1], p: [0, 0] };
+    const s = SAND;
+    const dr = layer.relative_density;
+    const vu = s.v_pu_0 + s.v_pu_dr * dr;
+    const k = s.k_p1_0 + s.k_p1_dr * dr + s.k_p2 * zd;
+    const n = s.n_p_0 + s.n_p_dr * dr;
+    const pu = s.p_u1_0 + s.p_u1_dr * dr + ((s.p_u2_0 + s.p_u2_dr * dr) * z) / length;
+    if (pu <= 0 || k <= pu / vu) {
+      throw new RefusedInput(`not established: the Dunkirk sand calibration gives k = ${k.toPrecision(4)}, p_u = ${pu.toPrecision(4)} at z/D = ${zd.toPrecision(4)}`);
+    }
+    return curve(vu, n, k, pu, (sigma * d) / layer.g0_kpa, sigma * d);
+  });
+}
+
+function compute(args) {
+  const length = args.embedded_length_m;
+  const d = args.diameter_m;
+  const ei = args.ei_kn_m2;
+  const moment = args.head_moment_kn_m === undefined ? 0 : args.head_moment_kn_m;
+  const n = NUMERICS.nodes;
+  const depths = Array.from({ length: n }, (_, i) => (length * i) / (n - 1));
+  const curves = pisaCurves(args.soil_method, args.layers, depths, d, length);
+  const solution = solve(depths, ei, curves, args.head_shear_kn, moment);
+  const { y } = solution;
+  const h = depths[1];
+  const moments = [0];
+  for (let i = 1; i < n - 1; i += 1) moments.push((ei * (y[i - 1] - 2 * y[i] + y[i + 1])) / h ** 2);
+  moments.push(0);
+  let peak = 0;
+  for (let i = 1; i < n; i += 1) if (Math.abs(moments[i]) > Math.abs(moments[peak])) peak = i;
+  const result = {
+    head_displacement_m: y[0],
+    max_moment_kn_m: Math.abs(moments[peak]),
+    max_moment_depth_m: depths[peak],
+    iterations: solution.iterations,
+    residual_kn: solution.residual,
+    force_balance_kn: solution.forceBalance,
+    moment_balance_kn_m: solution.momentBalance,
+  };
+  if (![result.head_displacement_m, result.max_moment_kn_m].every(Number.isFinite)) {
+    throw new RefusedInput('The response falls outside the numeric range of this screen');
+  }
+  const warnings = [];
+  const ratio = Math.abs(y[0]) / d;
+  if (ratio > 0.1) {
+    warnings.push(`The head displacement is ${(100 * ratio).toFixed(1)} % of the diameter: the springs are far along their backbones, `
+      + 'and small-strain beam theory may not hold.');
+  }
+  // As lateral_pile_response: digitalmodel sets the head-node moment to zero, so a larger applied moment governs.
+  if (Math.abs(moment) > result.max_moment_kn_m) {
+    const m0 = Number(Math.abs(moment).toPrecision(6));
+    const pk = Number(result.max_moment_kn_m.toPrecision(6));
+    warnings.push(`The peak moment excludes the applied head moment of ${m0} kN m at the mudline (0 m): the bending moment there `
+      + `is ${m0} kN m, above the reported ${pk} kN m at ${result.max_moment_depth_m} m. Use ${m0} kN m at 0 m as the peak moment.`);
+  }
+  return {
+    result,
+    method: 'Free-head, free-toe Euler beam on the PISA distributed lateral load springs only, discretised by central '
+      + `differences on ${n} equally spaced nodes; secant stiffness iteration with relaxation ${NUMERICS.relaxation} until the `
+      + `displacement increment is at most ${NUMERICS.displacement_tolerance_m} m and the nodal, force and moment residuals at most `
+      + `${NUMERICS.force_tolerance_kn} kN. Spring: the PISA four-parameter conic, -n (p/p_u - v/v_u)² + (1 - n) (p/p_u - v k/p_u) (p/p_u - 1) = 0, `
+      + "in normalised form; Cowden and Bothkennar clay normalise p by su D and v by su D/G0 (k, n linear in z/D, p_u exponential "
+      + "in z/D); Dunkirk sand normalises by σ'v D and σ'v D/G0 (parameters linear in relative density, p_u linear in z/L), with "
+      + "σ'v integrated layer by layer. Each spring is sampled at 16 fractions of v_u, from 0.0001 to 1. The peak moment is EI "
+      + 'times the central-difference curvature at the interior nodes; the head node is taken as zero, as digitalmodel.',
+    references: [
+      'Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)',
+      'Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)',
+    ],
+    citations: [{
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
+      section: 'geotechnical.lateral_pile_cases.run_lateral_pile_case (pisa_components = distributed_load)',
+      note: 'Research screen. No comparison with a published field test or 3D finite element benchmark is made in digitalmodel.',
+    }],
+    assumptions: [
+      'Static (monotonic) loading on the backbone curves.',
+      'A node on a layer interface takes the upper layer, as digitalmodel.',
+      'Each layer gives its own su (clay) or effective unit weight and relative density (sand) and its own G0; none has a default.',
+    ],
+    validity_range: [
+      'Distributed lateral load springs only: the PISA distributed moment, base shear and base moment springs are not applied, so the result does not reproduce a PISA monopile analysis and understates the support of a short, rigid pile.',
+      'Single pile, free head and free toe. Group effects, scour, cyclic accumulation and design acceptance are not evaluated.',
+      'The relative-density calibration range of the Dunkirk sand model is not established in digitalmodel.',
+      'No safety factor or allowable displacement is applied; the result approves no design.',
+    ],
+    warnings,
+  };
+}
+
+const unitChecks = [
+  {
+    field: 'ei_kn_m2', unit: 'kN m2', low: 1e3, high: 5e9,
+    basis: 'a 0.3 m steel pipe pile has EI of about 2e4 kN m2 and a 10 m monopile about 1e9 kN m2',
+    hint: 'EI in N m2 must be divided by 1000; in MN m2 multiplied by 1000.',
+  },
+];
+
+// Invented inputs: the two-layer clay profile of digitalmodel test test_lateral_pile_pisa_7317.py, at 2,000 kN.
+const EXAMPLE = {
+  embedded_length_m: 32,
+  diameter_m: 8,
+  ei_kn_m2: 3000000000,
+  head_shear_kn: 2000,
+  soil_method: 'pisa_cowden_clay_py',
+  layers: [
+    { top_m: 0, bottom_m: 12, su_kpa: 80, g0_kpa: 50000 },
+    { top_m: 12, bottom_m: 32, su_kpa: 120, g0_kpa: 50000 },
+  ],
+};
+
+module.exports = {
+  name: 'pisa_lateral_pile_response',
+  title: 'Monopile on PISA p-y springs',
+  description: 'Monopile head displacement (m), peak moment (kN m) on PISA p-y springs only, static.',
+  inputSchema,
+  listSchema: listSchema(inputSchema, { z: depth, p: kpa }),
+  crossCheck,
+  compute,
+  unitChecks,
+  portedFrom: ['digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case'],
+  source: 'mcp-server/tools/pisa-lateral-pile-response.js',
+  links: {},
+  example: EXAMPLE,
+  catalog: {
+    label: { text: 'PISA monopile response', intro: 'solve a monopile on PISA p-y springs' },
+    page: {
+      summary: 'Head displacement, peak bending moment and its depth of a monopile under a mudline shear and moment, on the '
+        + 'PISA distributed lateral load springs over a layered profile (Cowden or Bothkennar clay, Dunkirk sand). Research '
+        + 'screen, static loading, no moment or base springs, no safety factor.',
+      basis: 'PISA (2020) p-y conic on an Euler beam, as implemented by digitalmodel',
+      example: 'An 8 m monopile, EI 3,000,000,000 kN m², is embedded 32 m in clay (su 80 kPa to 12 m, then 120 kPa; G0 50,000 kPa). '
+        + 'What are the head displacement and peak moment under 2,000 kN at the mudline on the Cowden PISA p-y springs?',
+    },
+  },
+};

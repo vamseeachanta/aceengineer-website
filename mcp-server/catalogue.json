@@ -3919,6 +3919,75 @@
       ]
     },
     {
+      "name": "pisa_lateral_pile_response",
+      "title": "Monopile on PISA p-y springs",
+      "domain": "geotechnical",
+      "purpose": "Monopile head displacement (m), peak moment (kN m) on PISA p-y springs only, static.",
+      "inputs": [
+        {
+          "name": "embedded_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "ei_kn_m2",
+          "type": "number",
+          "unit": "kN m2",
+          "required": true,
+          "description": "[kN m2]"
+        },
+        {
+          "name": "head_shear_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "head_moment_kn_m",
+          "type": "number",
+          "unit": "kN m",
+          "required": false,
+          "description": "[kN m]"
+        },
+        {
+          "name": "soil_method",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "pisa_cowden_clay_py",
+            "pisa_bothkennar_clay_py",
+            "pisa_dunkirk_sand_py"
+          ]
+        },
+        {
+          "name": "layers",
+          "type": "array",
+          "unit": null,
+          "required": true
+        }
+      ],
+      "method_references": [
+        "Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)",
+        "Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
+      ]
+    },
+    {
       "name": "production_profile",
       "title": "Field production profile: build-up, plateau and decline",
       "domain": "field_development",

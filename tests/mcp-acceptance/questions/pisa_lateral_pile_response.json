@@ -1,0 +1,29 @@
+[
+  {
+    "id": "pisa_lateral_pile_response-1",
+    "question": "An 8 m monopile with a bending stiffness of 3,000,000,000 kN m2 is embedded 32 m in clay: undrained shear strength 80 kPa to 12 m and 120 kPa below, small-strain shear modulus 50,000 kPa throughout. On the Cowden PISA p-y springs alone, what are the head displacement and the peak bending moment under 2,000 kN horizontal load at the mudline?",
+    "tools": [
+      "pisa_lateral_pile_response"
+    ],
+    "recorded": [
+      {
+        "name": "pisa_lateral_pile_response",
+        "arguments": {
+          "embedded_length_m": 32,
+          "diameter_m": 8,
+          "ei_kn_m2": 3000000000,
+          "head_shear_kn": 2000,
+          "soil_method": "pisa_cowden_clay_py",
+          "layers": [
+            {"top_m": 0, "bottom_m": 12, "su_kpa": 80, "g0_kpa": 50000},
+            {"top_m": 12, "bottom_m": 32, "su_kpa": 120, "g0_kpa": 50000}
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {"source": "pisa_lateral_pile_response.result.head_displacement_m", "value": 0.001439, "unit": "m", "tolerance": 1e-06},
+      {"source": "pisa_lateral_pile_response.result.max_moment_kn_m", "value": 9784.94, "unit": "kN m", "tolerance": 0.01}
+    ]
+  }
+]

@@ -1,0 +1,238 @@
+{
+ "tool": "equipment_pad_bearing_check",
+ "ported_from": [
+  "digitalmodel.structural.equipment_support.equipment_pad_bearing_check"
+ ],
+ "outputs": {
+  "bearing_vertical_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_eccentricity_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_contact_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_q_max_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_q_min_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_allowable_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overturning_resisting_moment_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overturning_moment_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "overturning_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sliding_demand_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sliding_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sliding_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "anchor_tension_per_side_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "anchor_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "soil_vertical_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "soil_friction_coefficient": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "soil_cohesion_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "within_limits": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "failed_checks[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "lateral_load": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "bearing_combination": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "bearing_full_contact": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "bearing_allowable_source": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "overturning_combination": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "soil_class": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "sliding_basis (the engine words it as basis or note), warnings, assumptions, method, references and citations (text the tool writes).",
+ "cases": [
+  {
+   "label": "Synthetic 200 kN skid on a 4 m x 3 m pad on IBC class 4 sand, Fp 40 kN at 1.5 m, SDS 1.0 g (the tool example)",
+   "arguments": {
+    "equipment_weight_kn": 200,
+    "pad_length_m": 4,
+    "pad_width_m": 3,
+    "soil_class": 4,
+    "lateral_load": "seismic",
+    "lateral_force_kn": 40,
+    "sds": 1.0,
+    "force_height_m": 1.5,
+    "pad_weight_kn": 72,
+    "anchor_spacing_m": 2
+   }
+  },
+  {
+   "label": "Wind on a 150 kN unit, user allowable 150 kPa, class 3 gravel, W 60 kN at 2 m, 0.2 m offset: anchor uplift",
+   "arguments": {
+    "equipment_weight_kn": 150,
+    "pad_length_m": 3,
+    "pad_width_m": 2.5,
+    "soil_allowable_bearing_kpa": 150,
+    "soil_class": 3,
+    "lateral_load": "wind",
+    "lateral_force_kn": 60,
+    "force_height_m": 2,
+    "eccentricity_m": 0.2,
+    "pad_weight_kn": 50,
+    "anchor_spacing_m": 1.5
+   }
+  },
+  {
+   "label": "Class 5 clay: cohesion sliding capped at half the stability dead load, SDS 0.5 g",
+   "arguments": {
+    "equipment_weight_kn": 300,
+    "pad_length_m": 3,
+    "pad_width_m": 3,
+    "soil_class": 5,
+    "lateral_force_kn": 60,
+    "sds": 0.5,
+    "force_height_m": 1.2,
+    "pad_weight_kn": 54
+   }
+  },
+  {
+   "label": "User allowable only, no soil class: sliding not established",
+   "arguments": {
+    "equipment_weight_kn": 120,
+    "pad_length_m": 2.5,
+    "pad_width_m": 2,
+    "soil_allowable_bearing_kpa": 100,
+    "lateral_force_kn": 30,
+    "sds": 0.8,
+    "force_height_m": 1.0
+   }
+  },
+  {
+   "label": "Wind on a light unit on a small pad: triangular contact and overturning fails",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "pad_length_m": 2,
+    "pad_width_m": 2,
+    "soil_class": 2,
+    "lateral_load": "wind",
+    "lateral_force_kn": 80,
+    "force_height_m": 2.0
+   }
+  },
+  {
+   "label": "Resultant outside the pad: no bearing, bearing fails",
+   "arguments": {
+    "equipment_weight_kn": 50,
+    "pad_length_m": 2,
+    "pad_width_m": 2,
+    "soil_class": 1,
+    "lateral_load": "wind",
+    "lateral_force_kn": 100,
+    "force_height_m": 3.0
+   }
+  },
+  {
+   "label": "Gravity only with a 0.3 m negative offset on class 4 sand: D governs bearing",
+   "arguments": {
+    "equipment_weight_kn": 180,
+    "pad_length_m": 3,
+    "pad_width_m": 2,
+    "soil_class": 4,
+    "lateral_load": "wind",
+    "eccentricity_m": -0.3,
+    "pad_weight_kn": 36
+   }
+  }
+ ]
+}

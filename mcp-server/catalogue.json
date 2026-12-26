@@ -2359,6 +2359,120 @@
       ]
     },
     {
+      "name": "equipment_pad_bearing_check",
+      "title": "Equipment pad bearing, overturning and sliding (ASCE 7-16, IBC 1806)",
+      "domain": "structural",
+      "purpose": "Equipment pad on soil: bearing, overturning, sliding and anchor uplift under seismic or wind load (ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2).",
+      "inputs": [
+        {
+          "name": "equipment_weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Equipment weight [kN]"
+        },
+        {
+          "name": "pad_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Pad length L, along the force [m]"
+        },
+        {
+          "name": "pad_width_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Pad width B [m]"
+        },
+        {
+          "name": "soil_allowable_bearing_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": false,
+          "description": "Allowable bearing; give this or soil_class [kPa]"
+        },
+        {
+          "name": "soil_class",
+          "type": "enum",
+          "unit": "-",
+          "required": false,
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "description": "IBC 2021 Table 1806.2 class, 1 rock to 5 clay; needed for sliding [-]"
+        },
+        {
+          "name": "lateral_load",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "seismic",
+            "wind"
+          ],
+          "description": "Default seismic"
+        },
+        {
+          "name": "lateral_force_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": false,
+          "description": "Nominal Fp or W; default 0 [kN]"
+        },
+        {
+          "name": "sds",
+          "type": "number",
+          "unit": "g",
+          "required": false,
+          "description": "SDS, needed for seismic [g]"
+        },
+        {
+          "name": "force_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Force height above the pad base; default 0 [m]"
+        },
+        {
+          "name": "eccentricity_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Weight offset along L, + with the force; default 0 [m]"
+        },
+        {
+          "name": "pad_weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": false,
+          "description": "Pad weight; default 0 [kN]"
+        },
+        {
+          "name": "anchor_spacing_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Anchor line spacing, optional [m]"
+        }
+      ],
+      "method_references": [
+        "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh for bearing, (0.6 - 0.14 SDS) D + 0.7 Eh for stability",
+        "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W for bearing, 0.6 D + 0.6 W for stability",
+        "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
+        "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.structural.equipment_support.equipment_pad_bearing_check"
+      ]
+    },
+    {
       "name": "extreme_wave_height",
       "title": "Extreme wave height from yearly maxima",
       "domain": "hydrodynamics",

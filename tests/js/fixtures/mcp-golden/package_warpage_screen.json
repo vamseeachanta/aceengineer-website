@@ -465,7 +465,8 @@
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
-     "warpage as the circular-arc sagitta over the diagonal"
+     "die-diagonal warpage as the circular-arc sagitta over the die diagonal",
+     "substrate-diagonal warpage as the peak-to-valley deflection of the stepped curvature along the half diagonal (full-stack arc under the die, lower-stack curvature beyond it), as digitalmodel _stepped_warpage_um (#8401)"
     ]
    }
   },

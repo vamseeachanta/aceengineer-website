@@ -82,3 +82,130 @@ describe('tug_push_alongside', () => {
     expect(listed.inputSchema.properties.bollard_tf.title).toContain('[tf]');
   });
 });
+
+// Follow-up to #575 (after-merge read). Hand values: qw = 0.5 x 1.222 x 3000 = 1833 N per (m/s)^2.
+describe('tug_push_alongside after-merge read of #575', () => {
+  const tool = TOOLS.find(t => t.name === 'tug_push_alongside');
+  const { call } = server();
+  const run = args => call('tug_push_alongside', args);
+  const ok = args => run(args).structuredContent;
+  const { answer } = require('../../scripts/mcp/report-answer');
+
+  test('1. the limiting wind speed stops where the aft push reaches zero, not at the forward capacity', () => {
+    // Tugs 15 m forward and 60 m aft, span 75 m. Aft wind share (1649.7 x 15 - 36660) / 75 = -158.86 N per
+    // (m/s)^2, aft current share 153750 x 15 / 75 = 30750 N: zero push at V = sqrt(30750 / 158.86) = 13.912824 m/s.
+    const fleet = { ...tool.example, wind_cn: 0.1, fwd_m: 15, wind_m_s: 10, n_fwd: 3, n_aft: 1 };
+    const out = ok(fleet);
+    expect(out.result.status_forward).toBe('pass');
+    expect(out.result.status_aft).toBe('pass');
+    expect(out.result.limiting_wind_speed_m_s).toBeCloseTo(Math.sqrt(30750 / 158.86), 9);
+    expect(out.result.limiting_wind_speed_m_s).toBeCloseTo(13.912824, 6);
+    expect(out.result.minimum_wind_speed_m_s).toBe(0);
+    const atLimit = ok({ ...fleet, wind_m_s: out.result.limiting_wind_speed_m_s }).result;
+    expect(Math.abs(atLimit.push_required_aft_tf)).toBeLessThan(1e-9);
+    expect(ok({ ...fleet, wind_m_s: 14 }).result.status_aft).toBe('not established');
+  });
+
+  test('1. a current that needs a pull aft at low wind gives a minimum wind speed', () => {
+    // 1 m/s current, Cn 0.5: fc = 615000 N, mc = 102.5e6 N m. Aft current share (615000 x 60 - 102.5e6) / 120
+    // = -546666.67 N, wind share 1649.7 x 60 / 120 = 824.85 N per (m/s)^2, so V >= sqrt(546666.67 / 824.85)
+    // = 25.744 m/s. Forward: (6 x 392266 - 1161666.67) / 824.85 = 1445.03, V <= 38.013 m/s.
+    const fleet = { ...tool.example, wind_cn: 0, wind_m_s: 30, cur_m_s: 1, cur_cn: 0.5, n_fwd: 6, n_aft: 1 };
+    const r = ok(fleet).result;
+    const cap = 40 * TF_N;
+    expect(r.minimum_wind_speed_m_s).toBeCloseTo(Math.sqrt((102.5e6 - 615000 * 60) / 120 / 824.85), 9);
+    expect(r.minimum_wind_speed_m_s).toBeCloseTo(25.7441, 3);
+    expect(r.limiting_wind_speed_m_s).toBeCloseTo(Math.sqrt((cap + (102.5e6 - 615000 * 60) / 120) / 824.85), 9);
+    expect(r.limiting_wind_speed_m_s).toBeCloseTo(33.7389, 3);
+    const none = ok({ ...fleet, n_fwd: 3 });
+    expect(none.result.limiting_wind_speed_m_s).toBeNull();
+    expect(none.result.minimum_wind_speed_m_s).toBeNull();
+    expect(none.warnings.join(' ')).toMatch(/no feasible wind speed for push alone with this fleet/);
+  });
+
+  test('1. a current above the forward capacity leaves no feasible wind speed, not a limit of 0', () => {
+    const out = ok({ ...tool.example, cur_m_s: 2, cur_cn: 0.05, n_fwd: 1, n_aft: 2 });
+    expect(out.result.limiting_wind_speed_m_s).toBeNull();
+    expect(out.warnings.join(' ')).toMatch(/no feasible wind speed/);
+  });
+
+  test('2. the loads are stated to act toward the tugs, and the tugs push against them', () => {
+    const out = ok({ ...tool.example, wind_cn: 0, cur_m_s: 0, n_fwd: 1, n_aft: 1 });
+    // 659.88 kN wind toward the tugs, no yaw: each position pushes 329.94 kN = 33.644517 tf away from the tugs.
+    expect(out.result.push_required_forward_tf).toBeCloseTo(329940 / TF_N, 9);
+    expect(out.result.push_required_aft_tf).toBeCloseTo(329940 / TF_N, 9);
+    const text = [...out.assumptions, out.method.description].join(' ');
+    expect(text).toMatch(/act toward the tugs/);
+    expect(text).not.toMatch(/away from the pushing tugs/);
+    expect(text).toMatch(/push acts away from the tugs/);
+  });
+
+  test('3. a resultant exactly at the forward tug gives zero aft push and a total of two tugs', () => {
+    // 200 x 0.21 / 0.7 = 60 m, the forward tug position.
+    const out = ok({ ...tool.example, wind_cy: 0.7, wind_cn: 0.21, cur_m_s: 0 });
+    expect(out.result.push_required_aft_tf).toBe(0);
+    expect(out.result.tugs_needed_aft).toBe(0);
+    expect(out.result.tugs_needed_total).toBe(2);
+    expect(out.warnings.join(' ')).not.toMatch(/pull/);
+  });
+
+  test('3. a genuine pull and a genuine push either side of that boundary keep their signs', () => {
+    const above = ok({ ...tool.example, wind_cy: 0.7, wind_cn: 0.21 * (1 + 1e-9), cur_m_s: 0 }).result;
+    const below = ok({ ...tool.example, wind_cy: 0.7, wind_cn: 0.21 * (1 - 1e-9), cur_m_s: 0 }).result;
+    expect(above.push_required_aft_tf).toBeLessThan(0);
+    expect(above.status_aft).toBe('not established');
+    expect(below.push_required_aft_tf).toBeGreaterThan(0);
+    expect(below.tugs_needed_aft).toBe(1);
+  });
+
+  test('4. the returned limiting wind speed passes with the fleet it was computed for', () => {
+    const fleet = { ...tool.example, bollard_tf: 35, n_fwd: 1, n_aft: 1 };
+    const v = ok(fleet).result.limiting_wind_speed_m_s;
+    const r = ok({ ...fleet, wind_m_s: v }).result;
+    expect(r.utilisation_forward).toBeCloseTo(1, 9);
+    expect(r.status_forward).toBe('pass');
+    expect(r.tugs_needed_forward).toBe(1);
+  });
+
+  test('4. utilisation within 1e-9 of 1 passes on one tug; 2e-9 beyond fails and needs two', () => {
+    // Example forward push 467915 N = 47.714051 tf; bollard pull chosen so one tug's utilisation is 1 + d.
+    const req = 467915 / TF_N;
+    const at = d => ok({ ...tool.example, push_frac: 1, bollard_tf: req / (1 + d), n_fwd: 1, n_aft: 2 }).result;
+    const sized = d => ok({ ...tool.example, push_frac: 1, bollard_tf: req / (1 + d) }).result;
+    expect(at(5e-10).status_forward).toBe('pass');
+    expect(at(5e-10).tugs_needed_forward).toBe(1);
+    expect(sized(5e-10).tugs_needed_forward).toBe(1);
+    expect(at(2e-9).status_forward).toBe('fail');
+    expect(at(2e-9).tugs_needed_forward).toBe(2);
+    expect(sized(2e-9).tugs_needed_forward).toBe(2);
+  });
+
+  test('4. a push fraction within 1e-9 of 1 counts as 1, as in the engine', () => {
+    expect(ok({ ...tool.example, push_frac: 1 + 5e-10 }).result.push_capacity_per_tug_tf).toBe(50);
+  });
+
+  test('5. the report states a pull as a positive pull at the named position', () => {
+    const args = { ...tool.example, wind_cn: 0.5, n_fwd: 3, n_aft: 1 };
+    const r = ok(args).result;
+    const text = answer({ tool: 'tug_push_alongside', inputs: args, result: r });
+    expect(text).not.toMatch(/-\d/);
+    expect(text).toMatch(/aft position needs a pull of 20\.82 tf/);
+    expect(text).toMatch(/fleet size cannot be established/);
+    expect(text).not.toMatch(/not established tugs/);
+  });
+
+  test('5. the report labels the aft distance apart from the signed x_aft of the equation', () => {
+    const { labels } = require('../../scripts/mcp/report-tools/tug_push_alongside');
+    expect(labels.aft_m[1]).not.toBe('x_aft');
+    expect(ok(tool.example).method.description).toMatch(/x_aft = -aft_m/);
+  });
+
+  test('the domain: Cy below 0, a tug off the ship, booleans, null, NaN, text and lists are refused', () => {
+    const refused = [
+      { wind_cy: -0.1 }, { cur_cy: -0.1 }, { fwd_m: 101 }, { aft_m: 101 }, { wind_cn: true }, { n_fwd: null },
+      { wind_m_s: NaN }, { bollard_tf: '50' }, { cur_cn: [0] }, { length_m: '2026-12-26' }, { n_aft: 0 },
+    ];
+    for (const change of refused) expect(run({ ...tool.example, ...change }).isError).toBe(true);
+    expect(run({ ...tool.example, fwd_m: 100, aft_m: 100 }).isError).toBeFalsy();
+  });
+});

@@ -1,10 +1,13 @@
 'use strict';
 
 // Push needed at a forward and an aft tug to hold a ship alongside in beam wind and current.
-// Port of digitalmodel.tug.push_alongside.tug_push_alongside (first slice of digitalmodel#7718), with the same
-// order of arithmetic. The force and yaw coefficients and the push fraction are caller inputs: their published
-// values (ROM 3.1, tug push-mode papers) are not established in digitalmodel, so the tool names them as gaps.
+// Port of digitalmodel.tug.push_alongside.tug_push_alongside (first slice of digitalmodel#7718, as corrected by
+// digitalmodel#8633), with the same order of arithmetic. Wind and current act toward the tugs; F and M are the
+// resisting force and moment the tugs supply, away from the tugs. The force and yaw coefficients and the push
+// fraction are caller inputs: their published values (ROM 3.1, tug push-mode papers) are not established in
+// digitalmodel, so the tool names them as gaps.
 const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
+const { atMost, exceeds } = require('../limits');
 
 // push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact). push_alongside.DEFAULT_AIR_DENSITY_KG_M3: the tug toolkit
 // value 1.222 kg/m^3 (DNV-OS-C301 Ch. 2 Sec. 1 B101), shared with required_bollard_pull since digitalmodel #7752.
@@ -14,6 +17,8 @@ const RHO_WATER = 1025;
 
 // Shared field objects: tools/list shows each once (listSchema).
 const coef = { type: 'number', description: '[-]' };
+// Lateral force coefficients are magnitudes toward the tugs (the engine refuses a negative one).
+const cy = { type: 'number', minimum: 0, description: '[-]' };
 const area = { type: 'number', minimum: 0, description: '[m^2]' };
 const count = { type: 'integer', minimum: 1, description: '[-]' };
 const pos = { type: 'number', minimum: -300, maximum: 300, description: '[m]' };
@@ -29,11 +34,11 @@ const inputSchema = {
     length_m: { type: 'number', exclusiveMinimum: 0, maximum: 500, description: '[m]' },
     wind_m_s: { type: 'number', minimum: 0, maximum: 80, description: '[m/s]' },
     wind_area_m2: area,
-    wind_cy: coef,
+    wind_cy: cy,
     wind_cn: coef,
     cur_m_s: { type: 'number', minimum: 0, maximum: 5, description: '[m/s]' },
     cur_area_m2: area,
-    cur_cy: coef,
+    cur_cy: cy,
     cur_cn: coef,
     fwd_m: pos,
     aft_m: pos,
@@ -44,12 +49,33 @@ const inputSchema = {
   },
 };
 
+// Accepted domain (validate.js, before compute): every field a finite JSON number, and n_fwd, n_aft whole
+// numbers of 1 or more; booleans, null, text, lists and objects are refused. length_m in (0, 500], wind_m_s in
+// [0, 80], cur_m_s in [0, 5], areas and Cy at least 0, Cn any finite number, positions in [-300, 300],
+// bollard_tf above 0, push_frac in (0, 1]. Then, as in the engine: both tugs on the ship and the forward tug
+// forward of the aft tug.
 function crossCheck(args) {
   // Positions from midships: forward positive for fwd_m, aft positive for aft_m.
+  const half = args.length_m / 2;
+  if (exceeds(args.fwd_m, half) || exceeds(args.aft_m, half)) {
+    return 'fwd_m and aft_m: both tugs must lie on the ship, within half the length (length_m / 2) of midships';
+  }
   return args.fwd_m <= -args.aft_m
     ? 'fwd_m and aft_m: the forward tug must lie forward of the aft tug (fwd_m + aft_m above 0)'
     : null;
 }
+
+// Fewest tugs whose utilisation passes atMost(util, 1), the rule of the verdict (engine _tugs_needed).
+function tugsNeeded(reqTf, capacityTf) {
+  if (reqTf <= 0) return 0;
+  let needed = Math.ceil(reqTf / capacityTf);
+  while (needed > 1 && atMost(reqTf / ((needed - 1) * capacityTf), 1)) needed -= 1;
+  return needed;
+}
+
+// Math.ulp(1) in Python: 2^-52. Python math.isclose(a, b, rel_tol=4 ulp), abs_tol 0.
+const CLOSE = 4 * 2 ** -52;
+const isClose = (a, b) => a === b || Math.abs(a - b) <= CLOSE * Math.max(Math.abs(a), Math.abs(b));
 
 function compute(args) {
   const length = args.length_m;
@@ -75,14 +101,15 @@ function compute(args) {
   const force = fw + fc;
   const moment = mw + mc;
 
-  const share = (f, m) => {
-    const fFwd = (m - f * xA) / span;
-    return [fFwd, f - fFwd];
-  };
+  // Each reaction is a difference of two moments; when they agree to roundoff (4 ulp relative to the larger),
+  // the resultant passes through the other station and the reaction is zero (engine share).
+  const reaction = (left, right) => (isClose(left, right) ? 0 : (left - right) / span);
+  const share = (f, m) => [reaction(m, f * xA), reaction(f * xF, m)];
   const [fFwd, fAft] = share(force, moment);
   const [aFwd, aAft] = share(fwUnit, mwUnit);
   const [bFwd, bAft] = share(fc, mc);
-  const capacityTf = args.push_frac * args.bollard_tf;
+  // A push fraction within 1e-9 of 1 (accepted by validate.js) counts as 1, as in the engine.
+  const capacityTf = Math.min(args.push_frac, 1) * args.bollard_tf;
 
   const warnings = [];
   const result = {};
@@ -97,10 +124,10 @@ function compute(args) {
       warnings.push(`${name} position needs a pull of ${(-reqTf).toFixed(3)} tf, not a push: `
         + 'pulling tugs are outside this screen');
     } else {
-      needed = reqTf > 0 ? Math.ceil(reqTf / capacityTf - 1e-12) : 0;
+      needed = tugsNeeded(reqTf, capacityTf);
       if (n !== undefined) {
         util = reqTf / (n * capacityTf);
-        status = util <= 1 ? 'pass' : 'fail';
+        status = atMost(util, 1) ? 'pass' : 'fail';
       } else {
         util = needed ? reqTf / (needed * capacityTf) : 0;
         status = 'sized';
@@ -114,16 +141,34 @@ function compute(args) {
     });
   }
 
+  // The feasible wind range: 0 <= a V^2 + b <= capacity at both positions, with V^2 >= 0 (engine). Below the
+  // minimum or above the limit a position needs a pull or more push than its tugs give.
+  let minimum = null;
   let limiting = null;
   if (counts.forward !== undefined && counts.aft !== undefined) {
-    const limits = [];
+    let low = 0;
+    let high = Infinity;
     for (const [a, b, n] of [[aFwd, bFwd, counts.forward], [aAft, bAft, counts.aft]]) {
       const cap = n * capacityTf * TF_N;
-      if (b > cap) limits.push(0);
-      else if (a > 0) limits.push(Math.sqrt((cap - b) / a));
+      if (a === 0) {
+        if (b < 0 || !atMost(b, cap)) {
+          high = -1;
+          break;
+        }
+        continue;
+      }
+      const [lower, upper] = [-b / a, (cap - b) / a].sort((x, y) => x - y);
+      low = Math.max(low, lower);
+      high = Math.min(high, upper);
     }
-    if (limits.length) limiting = Math.min(...limits);
-    else warnings.push('the wind does not load either position toward the tugs: no limiting wind speed');
+    if (low <= high) {
+      minimum = Math.sqrt(low);
+      // JSON holds no infinity: no wind speed limits the fleet.
+      if (high !== Infinity) limiting = Math.sqrt(high);
+      else warnings.push('the wind does not load either position toward the tugs: no limiting wind speed');
+    } else {
+      warnings.push('no feasible wind speed for push alone with this fleet');
+    }
   }
 
   const neededTotal = result.tugs_needed_forward === null || result.tugs_needed_aft === null
@@ -138,20 +183,25 @@ function compute(args) {
       push_capacity_per_tug_tf: capacityTf,
       ...result,
       tugs_needed_total: neededTotal,
+      minimum_wind_speed_m_s: minimum,
       limiting_wind_speed_m_s: limiting,
     },
-    method: 'F = 1/2 rho V^2 A_L C_y and M = 1/2 rho V^2 A_L L C_n for wind and current, the moment about midships, '
-      + 'bow away from the tugs positive. Two-support statics: F_fwd = (M - F x_aft) / (x_fwd - x_aft), '
-      + 'F_aft = F - F_fwd. Push capacity per tug = push fraction x bollard pull; tugs needed = ceil(push / capacity). '
-      + 'The limiting wind speed is where the governing position uses the whole capacity of the given fleet.',
+    method: 'Wind and current act toward the tugs. F = 1/2 rho V^2 A_L C_y and M = 1/2 rho V^2 A_L L C_n are the '
+      + 'resisting force and yaw moment the tugs supply, the push acting away from the tugs and positive M turning '
+      + 'the bow away from the tugs about midships. Two-support statics with x from midships, forward positive '
+      + '(x_fwd = fwd_m, x_aft = -aft_m): F_fwd = (M - F x_aft) / (x_fwd - x_aft), F_aft = (F x_fwd - M) / (x_fwd - '
+      + 'x_aft), a reaction within roundoff of zero counted as zero. Push capacity per tug = push fraction x bollard '
+      + 'pull; tugs needed = the fewest whose utilisation passes. For a given fleet, the minimum and limiting wind '
+      + 'speeds bound the range in which both positions push (0 or more) within their capacity.',
     references: [
       'digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads '
         + 'and two-support statics',
       'DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)',
     ],
     assumptions: [
-      'Steady beam wind and current act in the same lateral direction, away from the pushing tugs.',
-      'Two pushing positions; the yaw moment is about midships, bow away from the tugs positive.',
+      'Steady beam wind and current act toward the tugs, pressing the ship onto their bows.',
+      'The required push acts away from the tugs; positive resisting yaw turns the bow away from the tugs about '
+        + 'midships.',
       `Air density ${rhoA} kg/m^3, water density ${rhoW} kg/m^3; 1 tf = 9.80665 kN.`,
     ],
     validity_range: [
@@ -201,7 +251,8 @@ module.exports = {
   title: 'Tug push to hold a ship alongside in beam wind and current',
   description: 'Tug push (tf) holding a ship in beam wind, current.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { coef, area, count, pos }),
+  // One-letter keys keep the tools/list entry within its budget.
+  listSchema: listSchema(inputSchema, { c: coef, y: cy, a: area, n: count, p: pos }),
   crossCheck,
   compute,
   unitChecks,

@@ -25,10 +25,23 @@ NAMES = {
 
 
 def tug_push_alongside(a):
+    """Accepted domain: the tool's; every value is checked by digitalmodel's own helpers.
+
+    Each argument goes to the engine unchanged, which refuses booleans, NumPy booleans, masked values, NaN,
+    None, timedelta, datetime, complex values and text (``tug._inputs._checked``, ``_count``). Two cases
+    are checked here first, with the same helpers: aft_m is negated, and ``-True`` would reach the engine
+    as -1, so it is checked as finite before the sign changes; and a null fleet count, which the engine
+    reads as absent but the tool refuses, is refused by ``_number``.
+    """
+    from digitalmodel.common import validate
+    from digitalmodel.tug._inputs import _checked, _number
     from digitalmodel.tug.push_alongside import tug_push_alongside as engine
 
+    for k in ("n_fwd", "n_aft"):
+        if k in a:
+            _number(k, a[k])
     # aft_m is the distance aft of midships; the engine takes the position, forward positive.
-    r = engine(**{NAMES[k]: (-v if k == "aft_m" else v) for k, v in a.items()})
+    r = engine(**{NAMES[k]: (-_checked(validate.finite, k, v) if k == "aft_m" else v) for k, v in a.items()})
     out = {
         "lateral_force_kn": r["lateral_force_kn"],
         "yaw_moment_kn_m": r["yaw_moment_kn_m"],
@@ -43,6 +56,7 @@ def tug_push_alongside(a):
         out[f"utilisation_{name}"] = p["utilisation"]
         out[f"status_{name}"] = p["status"]
     out["tugs_needed_total"] = r["tugs_needed_total"]
+    out["minimum_wind_speed_m_s"] = r["minimum_wind_speed_m_s"]
     limiting = r["limiting_wind_speed_m_s"]
     # JSON holds no infinity: the tool answers null with a warning where no wind speed limits the fleet.
     out["limiting_wind_speed_m_s"] = None if limiting is None or math.isinf(limiting) else limiting

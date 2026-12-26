@@ -6,14 +6,14 @@ time, pulls each dataset from the Hugging Face **datasets-server** `/rows` API, 
 renders one indexable page per capability under `/capabilities/`.
 
 > **The going-forward contract.** Adding a new algorithm to the website is two steps:
-> 1. **Publish** its results as a Hugging Face dataset (use the `hf-dataset-publishing`
->    skill in `workspace-hub`).
+> 1. **Publish** its results as a Hugging Face dataset (use the
+>    [`hf-dataset-publishing` skill](https://github.com/vamseeachanta/worldenergydata/blob/main/.claude/skills/hf-dataset-publishing/SKILL.md) in `worldenergydata`).
 > 2. **Register** it — add one entry to `config/capabilities.yaml`.
 >
 > CI validates every entry (see [C7](https://github.com/vamseeachanta/aceengineer-website/issues/54)).
 > No per-algorithm website code is required.
 >
-> Epic: [workspace-hub#3485](https://github.com/vamseeachanta/workspace-hub/issues/3485).
+> Epic: workspace-hub #3485.
 
 ## Why Hugging Face + build-time
 
@@ -23,7 +23,8 @@ renders one indexable page per capability under `/capabilities/`.
   makes it **resilient to HF downtime** (a committed last-good snapshot survives an
   outage — see [C2](https://github.com/vamseeachanta/aceengineer-website/issues/50)).
 - Freshness comes from **rebuild-on-publish**: publishing a dataset pings a Vercel Deploy
-  Hook ([C5](https://github.com/vamseeachanta/workspace-hub/issues/3488)). An optional
+  Hook (C5, workspace-hub #3488; the trigger is `trigger_deploy_hook()` in worldenergydata's
+  `scripts/hf/save_results_to_hf.py`). An optional
   client-side "refresh to latest" is progressive enhancement only
   ([C6](https://github.com/vamseeachanta/aceengineer-website/issues/53)).
 
@@ -113,7 +114,8 @@ Tables preview up to 50 rows and link to the full dataset on Hugging Face.
 
 ## Adding a capability (checklist)
 
-1. Publish the dataset to `aceengineer/<repo>-<projection>` (public) via the skill.
+1. Publish the dataset to `aceengineer/<repo>-<projection>` (public) via the
+   [`hf-dataset-publishing` skill](https://github.com/vamseeachanta/worldenergydata/blob/main/.claude/skills/hf-dataset-publishing/SKILL.md) in `worldenergydata`.
 2. **Sanity-check the numbers** before publishing — "faithful to source" ≠ "correct"
    (lesson from worldenergydata#971).
 3. Add an entry here with accurate `highlight_columns` (copy real column names from the

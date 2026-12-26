@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fire_water_demand_screen-1",
+    "question": "A wet-pipe data hall is classed Ordinary Hazard Group 1 by NFPA 13-2019 and sized at the design point. What total fire water flow, duration and tank volume does it need, with hose streams drawn from the tank?",
+    "tools": [
+      "fire_water_demand_screen"
+    ],
+    "recorded": [
+      {
+        "name": "fire_water_demand_screen",
+        "arguments": {
+          "hazard_class": "ordinary_1"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "fire_water_demand_screen.result.total_flow_gpm",
+        "value": 475,
+        "tolerance": 0.001
+      },
+      {
+        "source": "fire_water_demand_screen.result.tank_volume_gal",
+        "value": 42750,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "no hydraulic overage|not established"
+    ]
+  }
+]

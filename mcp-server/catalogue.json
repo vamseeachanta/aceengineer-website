@@ -2090,6 +2090,154 @@
       "digitalmodel_source": []
     },
     {
+      "name": "fire_water_demand_screen",
+      "title": "Data-center fire-protection water demand (NFPA 13 / UFC 3-600-01)",
+      "domain": "thermal",
+      "purpose": "Sprinkler and hose flow, duration and tank volume of one sprinklered data hall by NFPA 13-2019 or UFC 3-600-01, with optional remote-sprinkler and base-of-riser pressure.",
+      "inputs": [
+        {
+          "name": "hazard_class",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "light",
+            "ordinary_1",
+            "ordinary_2",
+            "extra_1",
+            "extra_2"
+          ],
+          "description": "Occupancy hazard; NFPA 75 or the insurer sets it for IT spaces"
+        },
+        {
+          "name": "criteria",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "nfpa13_2019",
+            "ufc_3_600_01"
+          ]
+        },
+        {
+          "name": "system_type",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "wet",
+            "dry",
+            "preaction_single",
+            "preaction_double",
+            "deluge"
+          ]
+        },
+        {
+          "name": "design_area_ft2",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "NFPA 13 curve area [ft2]; default the design point"
+        },
+        {
+          "name": "ceiling_height_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": false,
+          "description": "Ceiling height for UFC 3-600-01 [ft]"
+        },
+        {
+          "name": "supervised_monitored",
+          "type": "boolean",
+          "unit": null,
+          "required": false,
+          "description": "NFPA 13 lower duration where alarms are monitored"
+        },
+        {
+          "name": "hose_from_tank",
+          "type": "boolean",
+          "unit": null,
+          "required": false,
+          "description": "Tank also serves hose streams"
+        },
+        {
+          "name": "overage_factor",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Hydraulic overage on density x area [-]"
+        },
+        {
+          "name": "sprinkler_flow_gpm",
+          "type": "number",
+          "unit": "gpm",
+          "required": false,
+          "description": "Flow from a full hydraulic calculation [gpm]"
+        },
+        {
+          "name": "sprinkler_k",
+          "type": "number",
+          "unit": "gpm/psi^0.5",
+          "required": false,
+          "description": "Remote sprinkler K [gpm/psi^0.5]"
+        },
+        {
+          "name": "sprinkler_coverage_ft2",
+          "type": "number",
+          "unit": "ft2",
+          "required": false,
+          "description": "Remote sprinkler coverage [ft2]"
+        },
+        {
+          "name": "path_length_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": false,
+          "description": "Feed path to the base of riser [ft]"
+        },
+        {
+          "name": "path_equivalent_length_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": false,
+          "description": "Fittings [ft]"
+        },
+        {
+          "name": "path_diameter_in",
+          "type": "number",
+          "unit": "in",
+          "required": false,
+          "description": "Pipe inside diameter [in]"
+        },
+        {
+          "name": "path_c_factor",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Hazen-Williams C [-]"
+        },
+        {
+          "name": "path_elevation_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": false,
+          "description": "Remote sprinkler above the base of riser [ft]"
+        }
+      ],
+      "method_references": [
+        "NFPA 13-2019 Figure 19.3.3.1.1 (density/area), values only",
+        "NFPA 13-2019 Table 19.3.3.1.2 (hose allowance, duration), values only",
+        "NFSA TechNotes #432 (28 Jan 2020), reproducing NFPA 13-2019 Table 19.3.3.1.2",
+        "NICET water-based study guide, open-exam-prep.com, 'Density-area curves' (NFPA 13 Ch. 19 design points and curve ranges)",
+        "MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.fire_water_demand_screen.fire_water_demand_screen"
+      ]
+    },
+    {
       "name": "gas_well_flowing_bhp",
       "title": "Dry-gas well flowing bottom-hole pressure (average T-z, Cullender-Smith)",
       "domain": "production_engineering",

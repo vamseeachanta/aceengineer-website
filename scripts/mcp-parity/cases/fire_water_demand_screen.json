@@ -1,0 +1,199 @@
+{
+ "tool": "fire_water_demand_screen",
+ "ported_from": [
+  "digitalmodel.thermal.fire_water_demand_screen.fire_water_demand_screen"
+ ],
+ "outputs": {
+  "density_gpm_ft2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "design_area_ft2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sprinkler_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hose_allowance_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "duration_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tank_volume_gal": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tank_volume_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "end_sprinkler_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "end_sprinkler_pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "friction_loss_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "elevation_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "base_of_riser_pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "criteria": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings: equal"
+  },
+  "hazard_class": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings: equal"
+  },
+  "system_type": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions (the value_status and requirements_set_elsewhere text), method and references (text the tool writes; the tool test checks the engine flags reach the caller).",
+ "cases": [
+  {
+   "label": "Ordinary Hazard Group 1, wet, NFPA 13-2019 design point (the tool example)",
+   "arguments": {
+    "hazard_class": "ordinary_1"
+   }
+  },
+  {
+   "label": "Ordinary Hazard Group 1, supervised and monitored: the 60 min duration",
+   "arguments": {
+    "hazard_class": "ordinary_1",
+    "supervised_monitored": true
+   }
+  },
+  {
+   "label": "Light hazard, 2,000 ft2 on the curve, overage 1.1, tank for sprinklers only",
+   "arguments": {
+    "hazard_class": "light",
+    "design_area_ft2": 2000,
+    "overage_factor": 1.1,
+    "hose_from_tank": false
+   }
+  },
+  {
+   "label": "Ordinary Hazard Group 2, dry pipe: area 30 % larger",
+   "arguments": {
+    "hazard_class": "ordinary_2",
+    "system_type": "dry"
+   }
+  },
+  {
+   "label": "Extra Hazard Group 1, double-interlock preaction, 4,000 ft2 on the curve",
+   "arguments": {
+    "hazard_class": "extra_1",
+    "system_type": "preaction_double",
+    "design_area_ft2": 4000
+   }
+  },
+  {
+   "label": "Extra Hazard Group 2, flow from a hydraulic calculation",
+   "arguments": {
+    "hazard_class": "extra_2",
+    "sprinkler_flow_gpm": 1450
+   }
+  },
+  {
+   "label": "UFC 3-600-01, ordinary, wet, 20 ft ceiling",
+   "arguments": {
+    "hazard_class": "ordinary_1",
+    "criteria": "ufc_3_600_01",
+    "ceiling_height_ft": 20
+   }
+  },
+  {
+   "label": "UFC 3-600-01, extra, deluge (dry column), 50 ft ceiling",
+   "arguments": {
+    "hazard_class": "extra_2",
+    "criteria": "ufc_3_600_01",
+    "ceiling_height_ft": 50,
+    "system_type": "deluge"
+   }
+  },
+  {
+   "label": "UFC 3-600-01, light, single-interlock preaction (wet column), 40 ft ceiling",
+   "arguments": {
+    "hazard_class": "light",
+    "criteria": "ufc_3_600_01",
+    "ceiling_height_ft": 40,
+    "system_type": "preaction_single"
+   }
+  },
+  {
+   "label": "Ordinary Hazard Group 1 with a K 5.6 remote sprinkler and a 4 in feed path, 20 ft rise",
+   "arguments": {
+    "hazard_class": "ordinary_1",
+    "sprinkler_k": 5.6,
+    "sprinkler_coverage_ft2": 130,
+    "path_length_ft": 250,
+    "path_equivalent_length_ft": 60,
+    "path_diameter_in": 4.026,
+    "path_c_factor": 120,
+    "path_elevation_ft": 20
+   }
+  },
+  {
+   "label": "Ordinary Hazard Group 1, remote sprinkler only, no feed path",
+   "arguments": {
+    "hazard_class": "ordinary_1",
+    "sprinkler_k": 8.0,
+    "sprinkler_coverage_ft2": 100
+   }
+  },
+  {
+   "label": "Light hazard, feed path without fittings or elevation, sprinkler below the base of riser",
+   "arguments": {
+    "hazard_class": "light",
+    "sprinkler_k": 5.6,
+    "sprinkler_coverage_ft2": 200,
+    "path_length_ft": 120,
+    "path_diameter_in": 2.067,
+    "path_c_factor": 100,
+    "path_elevation_ft": -10
+   }
+  }
+ ]
+}

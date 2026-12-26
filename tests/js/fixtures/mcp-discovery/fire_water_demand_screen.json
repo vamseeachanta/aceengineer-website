@@ -1,0 +1,22 @@
+{
+  "guidance": ["NFPA 13-2019","UFC 3-600-01","base-of-riser pressure"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["hazard_class"]},
+    "$.hazard_class": {"enum":["light","ordinary_1","ordinary_2","extra_1","extra_2"]},
+    "$.criteria": {"enum":["nfpa13_2019","ufc_3_600_01"],"default":"nfpa13_2019"},
+    "$.system_type": {"enum":["wet","dry","preaction_single","preaction_double","deluge"],"default":"wet"},
+    "$.design_area_ft2": {"type":"number","exclusiveMinimum":0,"maximum":5000,"unit":"ft2"},
+    "$.ceiling_height_ft": {"type":"number","exclusiveMinimum":0,"maximum":60,"unit":"ft"},
+    "$.supervised_monitored": {"type":"boolean","default":false},
+    "$.hose_from_tank": {"type":"boolean","default":true},
+    "$.overage_factor": {"type":"number","minimum":1,"maximum":2,"default":1,"unit":"-"},
+    "$.sprinkler_flow_gpm": {"type":"number","exclusiveMinimum":0,"maximum":20000,"unit":"gpm"},
+    "$.sprinkler_k": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"gpm/psi^0.5"},
+    "$.sprinkler_coverage_ft2": {"type":"number","exclusiveMinimum":0,"maximum":400,"unit":"ft2"},
+    "$.path_length_ft": {"type":"number","exclusiveMinimum":0,"maximum":5000,"unit":"ft"},
+    "$.path_equivalent_length_ft": {"type":"number","minimum":0,"maximum":5000,"unit":"ft"},
+    "$.path_diameter_in": {"type":"number","exclusiveMinimum":0,"maximum":24,"unit":"in"},
+    "$.path_c_factor": {"type":"number","exclusiveMinimum":0,"maximum":150,"unit":"-"},
+    "$.path_elevation_ft": {"type":"number","minimum":-500,"maximum":500,"unit":"ft"}
+  }
+}

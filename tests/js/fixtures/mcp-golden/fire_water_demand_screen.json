@@ -1,0 +1,254 @@
+{
+ "tool": "fire_water_demand_screen",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main c2f9e647 thermal.fire_water_demand_screen.fire_water_demand_screen (scripts/mcp-parity/adapters/fire_water_demand_screen.py, 12 cases, 204 values, no difference; sweep 81 answered by both the same of 300 calls, none differing). Independent check: the NFPA 13-2019 Figure 19.3.3.1.1 and Table 19.3.3.1.2 and UFC 3-600-01 Table 9-3 and 9-4 values, worked by hand in tests/js/mcp-tool-fire-water-demand-screen.test.js. Case 1: Ordinary Hazard Group 1, wet, 0.15 gpm/ft2 x 1,500 ft2 = 225 gpm plus 250 gpm hose = 475 gpm for 90 min, 42,750 gal (161.826 m3).",
+ "cases": [
+  {
+   "label": "Ordinary Hazard Group 1, wet, NFPA 13-2019 design point (the tool example)",
+   "arguments": {
+    "hazard_class": "ordinary_1"
+   },
+   "outcome": {
+    "result": {
+     "criteria": "nfpa13_2019",
+     "hazard_class": "ordinary_1",
+     "system_type": "wet",
+     "density_gpm_ft2": 0.15,
+     "design_area_ft2": 1500,
+     "sprinkler_flow_gpm": 225,
+     "hose_allowance_gpm": 250,
+     "total_flow_gpm": 475,
+     "duration_min": 90,
+     "tank_volume_gal": 42750,
+     "tank_volume_m3": 161.826353766,
+     "total_flow_m3_h": 107.884235844,
+     "end_sprinkler_flow_gpm": null,
+     "end_sprinkler_pressure_psi": null,
+     "friction_loss_psi": null,
+     "elevation_psi": null,
+     "base_of_riser_pressure_psi": null
+    },
+    "warnings": [
+     "Sprinkler flow is density x area with no hydraulic overage; a full calculation gives a higher flow (not established here)"
+    ],
+    "references": [
+     "NFPA 13-2019 Figure 19.3.3.1.1 (density/area), values only",
+     "NFPA 13-2019 Table 19.3.3.1.2 (hose allowance, duration), values only",
+     "NFSA TechNotes #432 (28 Jan 2020), reproducing NFPA 13-2019 Table 19.3.3.1.2",
+     "NICET water-based study guide, open-exam-prep.com, 'Density-area curves' (NFPA 13 Ch. 19 design points and curve ranges)",
+     "MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2)"
+    ]
+   }
+  },
+  {
+   "label": "Light hazard, 2,000 ft2 on the curve, overage 1.1, tank for sprinklers only",
+   "arguments": {
+    "hazard_class": "light",
+    "design_area_ft2": 2000,
+    "overage_factor": 1.1,
+    "hose_from_tank": false
+   },
+   "outcome": {
+    "result": {
+     "criteria": "nfpa13_2019",
+     "hazard_class": "light",
+     "system_type": "wet",
+     "density_gpm_ft2": 0.09000000000000001,
+     "design_area_ft2": 2000,
+     "sprinkler_flow_gpm": 198.00000000000006,
+     "hose_allowance_gpm": 100,
+     "total_flow_gpm": 298.00000000000006,
+     "duration_min": 30,
+     "tank_volume_gal": 5940.000000000002,
+     "tank_volume_m3": 22.485345996960007,
+     "total_flow_m3_h": 67.68316269792001,
+     "end_sprinkler_flow_gpm": null,
+     "end_sprinkler_pressure_psi": null,
+     "friction_loss_psi": null,
+     "elevation_psi": null,
+     "base_of_riser_pressure_psi": null
+    },
+    "warnings": [
+     "Tank serves sprinklers only; hose excluded (MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2))"
+    ],
+    "references": [
+     "NFPA 13-2019 Figure 19.3.3.1.1 (density/area), values only",
+     "NFPA 13-2019 Table 19.3.3.1.2 (hose allowance, duration), values only",
+     "NFSA TechNotes #432 (28 Jan 2020), reproducing NFPA 13-2019 Table 19.3.3.1.2",
+     "NICET water-based study guide, open-exam-prep.com, 'Density-area curves' (NFPA 13 Ch. 19 design points and curve ranges)",
+     "MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2)"
+    ]
+   }
+  },
+  {
+   "label": "Extra Hazard Group 1, double-interlock preaction, 4,000 ft2 on the curve",
+   "arguments": {
+    "hazard_class": "extra_1",
+    "system_type": "preaction_double",
+    "design_area_ft2": 4000
+   },
+   "outcome": {
+    "result": {
+     "criteria": "nfpa13_2019",
+     "hazard_class": "extra_1",
+     "system_type": "preaction_double",
+     "density_gpm_ft2": 0.24,
+     "design_area_ft2": 5200,
+     "sprinkler_flow_gpm": 1248,
+     "hose_allowance_gpm": 500,
+     "total_flow_gpm": 1748,
+     "duration_min": 120,
+     "tank_volume_gal": 209760,
+     "tank_volume_m3": 794.0279758118401,
+     "total_flow_m3_h": 397.01398790592003,
+     "end_sprinkler_flow_gpm": null,
+     "end_sprinkler_pressure_psi": null,
+     "friction_loss_psi": null,
+     "elevation_psi": null,
+     "base_of_riser_pressure_psi": null
+    },
+    "warnings": [
+     "Design area increased 30 % for a dry or double-interlock system (NFPA 13-2019 Ch. 19); assumed, one free source (NICET water-based study guide, open-exam-prep.com, 'Density-area curves' (NFPA 13 Ch. 19 design points and curve ranges))",
+     "Sprinkler flow is density x area with no hydraulic overage; a full calculation gives a higher flow (not established here)"
+    ],
+    "references": [
+     "NFPA 13-2019 Figure 19.3.3.1.1 (density/area), values only",
+     "NFPA 13-2019 Table 19.3.3.1.2 (hose allowance, duration), values only",
+     "NFSA TechNotes #432 (28 Jan 2020), reproducing NFPA 13-2019 Table 19.3.3.1.2",
+     "NICET water-based study guide, open-exam-prep.com, 'Density-area curves' (NFPA 13 Ch. 19 design points and curve ranges)",
+     "MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2)"
+    ]
+   }
+  },
+  {
+   "label": "UFC 3-600-01, ordinary, wet, 20 ft ceiling",
+   "arguments": {
+    "hazard_class": "ordinary_1",
+    "criteria": "ufc_3_600_01",
+    "ceiling_height_ft": 20
+   },
+   "outcome": {
+    "result": {
+     "criteria": "ufc_3_600_01",
+     "hazard_class": "ordinary_1",
+     "system_type": "wet",
+     "density_gpm_ft2": 0.2,
+     "design_area_ft2": 2500,
+     "sprinkler_flow_gpm": 500,
+     "hose_allowance_gpm": 250,
+     "total_flow_gpm": 750,
+     "duration_min": 60,
+     "tank_volume_gal": 45000,
+     "tank_volume_m3": 170.34353028,
+     "total_flow_m3_h": 170.34353028,
+     "end_sprinkler_flow_gpm": null,
+     "end_sprinkler_pressure_psi": null,
+     "friction_loss_psi": null,
+     "elevation_psi": null,
+     "base_of_riser_pressure_psi": null
+    },
+    "warnings": [
+     "UFC maps NFPA 13 groups 1 and 2 to one ordinary class",
+     "Sprinkler flow is density x area with no hydraulic overage; a full calculation gives a higher flow (not established here)"
+    ],
+    "references": [
+     "UFC 3-600-01 (8 Aug 2016, Change 6, 6 May 2021) Table 9-3, Table 9-4, para 4-15",
+     "MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2)"
+    ]
+   }
+  },
+  {
+   "label": "UFC 3-600-01, extra, deluge (dry column), 50 ft ceiling",
+   "arguments": {
+    "hazard_class": "extra_2",
+    "criteria": "ufc_3_600_01",
+    "ceiling_height_ft": 50,
+    "system_type": "deluge"
+   },
+   "outcome": {
+    "result": {
+     "criteria": "ufc_3_600_01",
+     "hazard_class": "extra_2",
+     "system_type": "deluge",
+     "density_gpm_ft2": 0.5,
+     "design_area_ft2": 4000,
+     "sprinkler_flow_gpm": 2000,
+     "hose_allowance_gpm": 500,
+     "total_flow_gpm": 2500,
+     "duration_min": 90,
+     "tank_volume_gal": 225000,
+     "tank_volume_m3": 851.7176514,
+     "total_flow_m3_h": 567.8117676,
+     "end_sprinkler_flow_gpm": null,
+     "end_sprinkler_pressure_psi": null,
+     "friction_loss_psi": null,
+     "elevation_psi": null,
+     "base_of_riser_pressure_psi": null
+    },
+    "warnings": [
+     "UFC maps NFPA 13 groups 1 and 2 to one extra class",
+     "Sprinkler flow is density x area with no hydraulic overage; a full calculation gives a higher flow (not established here)"
+    ],
+    "references": [
+     "UFC 3-600-01 (8 Aug 2016, Change 6, 6 May 2021) Table 9-3, Table 9-4, para 4-15",
+     "MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2)"
+    ]
+   }
+  },
+  {
+   "label": "Ordinary Hazard Group 1 with a K 5.6 remote sprinkler and a 4 in feed path, 20 ft rise",
+   "arguments": {
+    "hazard_class": "ordinary_1",
+    "sprinkler_k": 5.6,
+    "sprinkler_coverage_ft2": 130,
+    "path_length_ft": 250,
+    "path_equivalent_length_ft": 60,
+    "path_diameter_in": 4.026,
+    "path_c_factor": 120,
+    "path_elevation_ft": 20
+   },
+   "outcome": {
+    "result": {
+     "criteria": "nfpa13_2019",
+     "hazard_class": "ordinary_1",
+     "system_type": "wet",
+     "density_gpm_ft2": 0.15,
+     "design_area_ft2": 1500,
+     "sprinkler_flow_gpm": 225,
+     "hose_allowance_gpm": 250,
+     "total_flow_gpm": 475,
+     "duration_min": 90,
+     "tank_volume_gal": 42750,
+     "tank_volume_m3": 161.826353766,
+     "total_flow_m3_h": 107.884235844,
+     "end_sprinkler_flow_gpm": 19.5,
+     "end_sprinkler_pressure_psi": 12.12531887755102,
+     "friction_loss_psi": 5.0794561953710025,
+     "elevation_psi": 8.66,
+     "base_of_riser_pressure_psi": 25.864775072922022
+    },
+    "warnings": [
+     "Sprinkler flow is density x area with no hydraulic overage; a full calculation gives a higher flow (not established here)",
+     "Minimum operating pressure and maximum coverage come from the sprinkler listing and NFPA 13; not checked here",
+     "Whole design-area flow carried over the full path: an upper bound of the branch-line calculation"
+    ],
+    "references": [
+     "NFPA 13-2019 Figure 19.3.3.1.1 (density/area), values only",
+     "NFPA 13-2019 Table 19.3.3.1.2 (hose allowance, duration), values only",
+     "NFSA TechNotes #432 (28 Jan 2020), reproducing NFPA 13-2019 Table 19.3.3.1.2",
+     "NICET water-based study guide, open-exam-prep.com, 'Density-area curves' (NFPA 13 Ch. 19 design points and curve ranges)",
+     "MeyerFire, 'Tank sizing: where to add hose allowance' (NFPA 13-2016 A.11.1.5.2, 2022 A.19.1.5.2)",
+     "Sprinkler discharge q = K p^0.5",
+     "Hazen-Williams, US form 4.52 Q^1.85/(C^1.85 d^4.87) psi/ft"
+    ]
+   }
+  },
+  {
+   "label": "a design area below the Ordinary Hazard Group 1 curve: refused",
+   "arguments": {
+    "hazard_class": "ordinary_1",
+    "design_area_ft2": 1000
+   },
+   "refused": "Input refused. design_area_ft2: 1000 is outside the ordinary_1 curve 1500-4000 ft2; not established. Received: design_area_ft2 1000 ft2. Correct the inputs named above and call again."
+  }
+ ]
+}

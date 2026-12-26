@@ -8,7 +8,8 @@
 //
 // Every field comes from the tool module; nothing is typed in by hand:
 //   name, title, purpose      name, title and description of the module
-//   domain                    engine domain of the first ported digitalmodel function (deckhand when none)
+//   domain                    engine domain of the first ported digitalmodel function (deckhand when none);
+//                             it must be one of PUBLIC_DOMAINS, else the build fails
 //   inputs                    the top-level properties of inputSchema; unit from the closing [unit] of the
 //                             description, null when the description gives none (enums, nested objects)
 //   method_references         the references the tool returns for its own example
@@ -16,6 +17,8 @@
 //                             in-build and promised stages are in the deckhand_status snapshot.
 //   version                   the server version of this release (tools carry no version of their own)
 //   digitalmodel_source       portedFrom of the module
+//
+// PUBLIC_FIELDS overrides public fields of a named tool; the override is checked against PUBLIC_DOMAINS too.
 
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +26,26 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const CATALOGUE_FILE = path.join(ROOT, 'mcp-server', 'catalogue.json');
 const STATUSES = ['in build', 'in proof', 'live', 'retired'];
+
+// Domain names a catalogue entry may carry. A tool with any other domain fails the build.
+const PUBLIC_DOMAINS = [
+  'asset_integrity', 'bsee', 'cathodic_protection', 'cost', 'current_loads', 'deckhand', 'drilling_riser',
+  'economics', 'fatigue', 'field_development', 'geotechnical', 'hydrodynamics', 'hydrostatics', 'infrastructure',
+  'marine_operations', 'marine_ops', 'materials', 'modules', 'naval_architecture', 'power', 'process_piping',
+  'production_engineering', 'riser', 'specialized', 'structural', 'subsea', 'thermal', 'tug', 'viv_screening',
+  'weather_window', 'well', 'wind_energy',
+];
+
+// Public fields that replace the generated ones, keyed by tool name.
+const PUBLIC_FIELDS = {
+  cash_flow_value: {
+    domain: 'economics',
+    digitalmodel_source: [
+      'worldenergydata field economics: net present value and payback',
+      'worldenergydata.common.finance.internal_rates_of_return',
+    ],
+  },
+};
 
 const { loadTools, domainOf } = require(path.join(ROOT, 'mcp-server', 'catalog'));
 
@@ -56,16 +79,21 @@ function methodReferences(tool) {
 }
 
 function entryOf(tool, version) {
+  const override = PUBLIC_FIELDS[tool.name] || {};
+  const domain = override.domain || domainOf(tool);
+  if (!PUBLIC_DOMAINS.includes(domain)) {
+    throw new Error(`${tool.name}: domain ${domain} is not in PUBLIC_DOMAINS of scripts/mcp/build-catalogue.js`);
+  }
   return {
     name: tool.name,
     title: tool.title,
-    domain: domainOf(tool),
+    domain,
     purpose: tool.description,
     inputs: inputsOf(tool),
     method_references: methodReferences(tool),
     status: 'live',
     version,
-    digitalmodel_source: tool.portedFrom || [],
+    digitalmodel_source: override.digitalmodel_source || tool.portedFrom || [],
   };
 }
 
@@ -127,4 +155,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildCatalogue, catalogueProblems, unitOf, CATALOGUE_FILE, STATUSES };
+module.exports = { buildCatalogue, catalogueProblems, unitOf, CATALOGUE_FILE, STATUSES, PUBLIC_DOMAINS, PUBLIC_FIELDS };

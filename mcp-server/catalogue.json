@@ -1265,7 +1265,7 @@
     {
       "name": "cash_flow_value",
       "title": "Cash flow value, rate of return and payback",
-      "domain": "fdas",
+      "domain": "economics",
       "purpose": "NPV, IRR and payback of equally spaced cash flows; no IRR if none or several. Arithmetic, not investment advice.",
       "inputs": [
         {
@@ -1299,8 +1299,7 @@
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
-        "worldenergydata.fdas.core.financial.calculate_npv",
-        "worldenergydata.fdas.core.financial.payback_analysis",
+        "worldenergydata field economics: net present value and payback",
         "worldenergydata.common.finance.internal_rates_of_return"
       ]
     },

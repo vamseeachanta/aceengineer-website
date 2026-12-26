@@ -53,3 +53,18 @@ test('a unit is read only from a closing bracket in the input description', () =
   expect(unitOf('Seamless/ERW 0.7, DSAW 0.6')).toBeNull();
   expect(unitOf(undefined)).toBeNull();
 });
+
+test('cash_flow_value carries its public domain and source names', () => {
+  const entry = committed.tools.find(e => e.name === 'cash_flow_value');
+  expect(entry.domain).toBe('economics');
+  expect(entry.digitalmodel_source).toStrictEqual([
+    'worldenergydata field economics: net present value and payback',
+    'worldenergydata.common.finance.internal_rates_of_return',
+  ]);
+});
+
+test('a tool whose domain is not a public domain name fails the build', () => {
+  const unknown = { ...tools.find(t => t.name === 'berthing_energy'), name: 'unknown_domain_tool',
+    portedFrom: ['digitalmodel.no_such_domain.module.function'] };
+  expect(() => buildCatalogue([...tools, unknown])).toThrow('unknown_domain_tool: domain no_such_domain is not in PUBLIC_DOMAINS');
+});

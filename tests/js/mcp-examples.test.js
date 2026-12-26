@@ -37,7 +37,7 @@ const has = (list, n) => list.some(x => Math.abs(x - n) <= 1e-9 * Math.abs(n));
 // find_tool's tool count and scores move with every new tool; the record is checked against the catalogue
 // in mcp-server.test.js, so the page must agree with it on everything else, including the match order.
 const unpinned = (name, r) => (name === 'find_tool' && r
-  ? { ...r, catalogue_tools: null, matches: (r.matches || []).map(({ score, ...m }) => m) } : r);
+  ? { ...r, catalogue_tools: null, matches: Array.isArray(r.matches) ? r.matches.map(({ score, ...m }) => m) : r.matches } : r);
 
 function problems(docs, tools) {
   const found = [];
@@ -65,6 +65,63 @@ function problems(docs, tools) {
   }
   return found;
 }
+
+// The find_tool page dates its tool count and scores: "the catalogue of <date>, which lists N tools besides
+// `find_tool`". The page must agree with a run on the committed catalogue on everything but those, and on those
+// too while the catalogue still lists N tools. A page that names no catalogue, or one larger than the committed
+// one, is reported.
+const CATALOGUE_NOTE = /catalogue of (\d{1,2} [A-Z][a-z]+ \d{4}), which lists (\d+) tools besides `find_tool`/;
+const findTool = TOOLS.find(tool => tool.name === 'find_tool');
+
+function findToolPage(text) {
+  const example = examples(new Map([['find_tool', text]])).get('find_tool');
+  const live = findTool.compute(example.args).result;
+  const note = CATALOGUE_NOTE.exec(text);
+  if (!note) return ['find_tool: the page does not name the catalogue its tool count and scores come from'];
+  const count = Number(note[2]);
+  const found = [];
+  if (example.result.catalogue_tools !== count) found.push(`find_tool: the note gives ${count} tools, the result ${example.result.catalogue_tools}`);
+  if (count > live.catalogue_tools) found.push(`find_tool: the note gives ${count} tools, the catalogue lists ${live.catalogue_tools}`);
+  if (!isDeepStrictEqual(unpinned('find_tool', example.result), unpinned('find_tool', live))) found.push('find_tool: matches differ from a run on the catalogue');
+  else if (count === live.catalogue_tools && !isDeepStrictEqual(example.result, live)) found.push('find_tool: scores differ from a run on the catalogue');
+  return found;
+}
+
+test('the find_tool page dates its count and scores, and equals a run while the catalogue has that count', () => {
+  expect(findToolPage(pages.get('find_tool'))).toEqual([]);
+});
+
+const live = findTool.compute({ job: 'Burst pressure of a subsea pipeline' }).result;
+const shownCount = live.catalogue_tools;
+test.each([
+  ['no catalogue note', [/catalogue of [^,]+, which lists \d+ tools besides `find_tool`/, 'committed catalogue'],
+    ['find_tool: the page does not name the catalogue its tool count and scores come from']],
+  ['a changed score', [`"score": ${live.matches[0].score}`, '"score": 26.073'], ['find_tool: scores differ from a run on the catalogue']],
+  ['a note and count that disagree', [`"catalogue_tools": ${shownCount}`, `"catalogue_tools": ${shownCount - 1}`],
+    [`find_tool: the note gives ${shownCount} tools, the result ${shownCount - 1}`, 'find_tool: scores differ from a run on the catalogue']],
+  ['a count above the catalogue', [`lists ${shownCount} tools`, `lists ${shownCount + 1} tools`],
+    [`find_tool: the note gives ${shownCount + 1} tools, the result ${shownCount}`, `find_tool: the note gives ${shownCount + 1} tools, the catalogue lists ${shownCount}`]],
+  ['a changed match', ['"tool": "pipe_burst"', '"tool": "pipe_burst_x"'], ['find_tool: matches differ from a run on the catalogue']],
+])('find_tool page with %s is reported', (_label, [before, after], expected) => {
+  const text = pages.get('find_tool');
+  expect(text).toMatch(before);
+  expect(findToolPage(text.replace(before, after))).toEqual(expected);
+});
+
+test('an older dated find_tool page passes on its count and match order alone', () => {
+  // As tools land the page keeps its dated count and scores; only what the tool decides is checked.
+  // Each edit must hit the page, or the test would compare the unchanged page and pass on nothing.
+  const edits = [[`lists ${shownCount} tools`, `lists ${shownCount - 1} tools`],
+    [`"catalogue_tools": ${shownCount}`, `"catalogue_tools": ${shownCount - 1}`],
+    [`"score": ${live.matches[0].score}`, '"score": 26.073']];
+  let text = pages.get('find_tool');
+  for (const [before, after] of edits) {
+    expect(text).toContain(before);
+    text = text.replace(before, after);
+  }
+  expect(text).not.toEqual(pages.get('find_tool'));
+  expect(findToolPage(text)).toEqual([]);
+});
 
 const edited = (name, before, after) => new Map([...pages].map(([n, text]) => [n, n === name ? text.replace(before, after) : text]));
 

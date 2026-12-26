@@ -130,7 +130,7 @@ describe('pile_axial_load_displacement', () => {
 
   test('the clause locators are stated as assumed', () => {
     const envelope = ok(tool.example);
-    expect(tool.description).toMatch(/§8\.4 assumed/);
+    expect(tool.description).toMatch(/§8\.4 t-z, Q-z \(assumed\)/);
     expect(envelope.method.references[0]).toMatch(/assumed and not checked/);
     expect(envelope.method.citations[0].note).toMatch(/6\.7\.3, is also assumed/);
     expect(tool.catalog.page.basis).toMatch(/assumed, not checked/);

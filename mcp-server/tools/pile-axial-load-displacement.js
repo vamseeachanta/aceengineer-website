@@ -242,7 +242,7 @@ const EXAMPLE_LAYERS = [
 module.exports = {
   name: 'pile_axial_load_displacement',
   title: 'Pile axial load-displacement (t-z, Q-z)',
-  description: 'Axial pile settlement, t-z, Q-z (API RP 2GEO §8.4 assumed). Layers from mudline. Static.',
+  description: 'API RP 2GEO §8.4 t-z, Q-z (assumed). Settlement, axial compression. Layers from mudline. Static.',
   inputSchema,
   crossCheck,
   compute,

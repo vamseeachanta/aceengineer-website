@@ -619,6 +619,12 @@ labels.value_usd_mm_2026 = ['Restated amount', 'C', 'million USD (2026)'];
 labels.capex_usd_mm = ['Capital cost', 'C', 'million USD'];
 labels.well_count = ['Well count', 'n', 'wells'];
 labels.escalation_factor = ['Escalation factor', 'F'];
+// Two tools return a field named limit: cad_feature_feasibility_check the guideline limit of each breach
+// (mm or deg by rule), package_warpage_screen a limit-check group (status, limit_um, gap). One meaning
+// for both: the limit a value is checked against, in the unit of that value.
+labels.limit = ['Limit', 'x_lim', 'unit of the checked value'];
+// pile_axial_capacity_sand_cpt (pile) and suction_caisson_installation (skirt): the same depth below the mudline.
+labels.penetration_m = ['Penetration below the mudline', 'z', 'm'];
 
 for (const [prefix, type] of Object.entries({ n: 'Bearing', s: 'Shape', d: 'Depth', i: 'Inclination' })) {
   for (const [suffix, symbol] of Object.entries({ c: 'c', q: 'q', gamma: 'γ' })) {

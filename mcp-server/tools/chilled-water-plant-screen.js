@@ -48,7 +48,7 @@ const legSchema = {
   additionalProperties: false,
   required: ['length_m'],
   properties: {
-    length_m: positive(100000, 'Supply plus return [m]'),
+    length_m: positive(100000, 'Supply + return [m]'),
     roughness_m: nonNegative(0.01, 'Colebrook-White [m]'),
     friction_factor: positive(1, 'Darcy f [-]'),
     minor_loss_k: nonNegative(10000, '[-]'),
@@ -295,7 +295,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'chilled_water_plant_screen',
   title: 'Data-center chilled-water plant and loop sizing screen',
-  description: 'Chilled-water flow (NIST water, 5 to 15 degC), chiller and pump counts, bores, pump head and power.',
+  description: 'Chilled-water flow (NIST water, 5 to 15 degC), chiller and pump counts, bores, pump head, power.',
   inputSchema,
   listSchema: listSchema(inputSchema, { leg: legSchema }),
   crossCheck,

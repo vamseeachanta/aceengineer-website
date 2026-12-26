@@ -1958,7 +1958,7 @@
       "name": "chilled_water_plant_screen",
       "title": "Data-center chilled-water plant and loop sizing screen",
       "domain": "thermal",
-      "purpose": "Chilled-water flow (NIST water, 5 to 15 degC), chiller and pump counts, bores, pump head and power.",
+      "purpose": "Chilled-water flow (NIST water, 5 to 15 degC), chiller and pump counts, bores, pump head, power.",
       "inputs": [
         {
           "name": "it_load_kw",

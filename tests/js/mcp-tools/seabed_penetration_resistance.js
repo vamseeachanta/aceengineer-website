@@ -5,8 +5,8 @@ const { SENTINEL } = require('./_sentinel');
 
 module.exports = {
   badInputs: [
-    ['no penetration', a => { delete a.penetration_m; }, /penetration_m: field required/],
-    ['negative penetration', a => { a.penetration_m = -0.01; }, /penetration_m: must be at least 0/],
+    ['no penetration', a => { delete a.pipe_penetration_m; }, /pipe_penetration_m: field required/],
+    ['negative penetration', a => { a.pipe_penetration_m = -0.01; }, /pipe_penetration_m: must be at least 0/],
     ['diameter in millimetres', a => { a.contact_diameter_m = 500; }, /contact_diameter_m: must be at most 2/],
     ['strength as text', a => { a.su_mudline_kpa = '1'; }, /su_mudline_kpa: must be a number/],
     ['zero strength profile', a => { a.su_mudline_kpa = 0; a.su_gradient_kpa_per_m = 0; }, /cannot both be 0/],

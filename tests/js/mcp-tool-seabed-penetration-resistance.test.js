@@ -8,7 +8,7 @@
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const SOFT_CLAY = {
-  penetration_m: 0.05, contact_diameter_m: 0.5, su_mudline_kpa: 1, su_gradient_kpa_per_m: 1.5,
+  pipe_penetration_m: 0.05, contact_diameter_m: 0.5, su_mudline_kpa: 1, su_gradient_kpa_per_m: 1.5,
   bearing_a: 6, bearing_b: 0.25, k_max: 200,
 };
 
@@ -34,7 +34,7 @@ describe('seabed_penetration_resistance', () => {
   });
 
   test('the shallow branch is Nc(0.1) (10 z/D)^0.5', () => {
-    const { result } = ok({ ...SOFT_CLAY, penetration_m: 0.0125 }); // z/D = 0.025
+    const { result } = ok({ ...SOFT_CLAY, pipe_penetration_m: 0.0125 }); // z/D = 0.025
     rel(result.bearing_factor, 6 * 0.1 ** 0.25 * 0.5, 1e-14);
   });
 
@@ -42,7 +42,7 @@ describe('seabed_penetration_resistance', () => {
     'the normalised secant stiffness at z/D %s matches the paper value %s',
     (zOverD, published) => {
       const d = 0.5;
-      const { result } = ok({ ...SOFT_CLAY, penetration_m: zOverD * d });
+      const { result } = ok({ ...SOFT_CLAY, pipe_penetration_m: zOverD * d });
       const normalised = result.secant_stiffness_kpa / (result.ultimate_resistance_kn_per_m / d);
       expect(Math.abs(normalised - published)).toBeLessThanOrEqual(0.5);
       rel(normalised, 200 / (1 + 200 * zOverD), 1e-12);
@@ -50,7 +50,7 @@ describe('seabed_penetration_resistance', () => {
   );
 
   test('the resistance and secant stiffness are 0 at the mudline', () => {
-    const { result } = ok({ ...SOFT_CLAY, penetration_m: 0 });
+    const { result } = ok({ ...SOFT_CLAY, pipe_penetration_m: 0 });
     expect(result.resistance_kn_per_m).toBe(0);
     expect(result.secant_stiffness_kpa).toBe(0);
   });

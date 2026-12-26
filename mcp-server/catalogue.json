@@ -4838,7 +4838,7 @@
       "purpose": "Initial-penetration resistance (kN/m) and secant stiffness of a pipe on clay, Randolph and Quiggin (2009) model. Screen, no verdict.",
       "inputs": [
         {
-          "name": "penetration_m",
+          "name": "pipe_penetration_m",
           "type": "number",
           "unit": "m",
           "required": true,

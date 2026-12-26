@@ -9,7 +9,7 @@
       {
         "name": "seabed_penetration_resistance",
         "arguments": {
-          "penetration_m": 0.05,
+          "pipe_penetration_m": 0.05,
           "contact_diameter_m": 0.5,
           "su_mudline_kpa": 1,
           "su_gradient_kpa_per_m": 1.5,

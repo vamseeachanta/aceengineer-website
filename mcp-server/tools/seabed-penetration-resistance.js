@@ -13,9 +13,9 @@ const SHALLOW_Z_OVER_D = 0.1;
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['penetration_m', 'contact_diameter_m', 'su_mudline_kpa', 'su_gradient_kpa_per_m', 'bearing_a', 'bearing_b', 'k_max'],
+  required: ['pipe_penetration_m', 'contact_diameter_m', 'su_mudline_kpa', 'su_gradient_kpa_per_m', 'bearing_a', 'bearing_b', 'k_max'],
   properties: {
-    penetration_m: { type: 'number', minimum: 0, maximum: 4, description: 'Pipe invert below the mudline, z [m]' },
+    pipe_penetration_m: { type: 'number', minimum: 0, maximum: 4, description: 'Pipe invert below the mudline, z [m]' },
     contact_diameter_m: { type: 'number', minimum: 0.05, maximum: 2, description: 'Contact diameter, D [m]' },
     su_mudline_kpa: { type: 'number', minimum: 0, maximum: 200, description: 'Undrained shear strength at the mudline, su0 [kPa]' },
     su_gradient_kpa_per_m: { type: 'number', minimum: 0, maximum: 50, description: 'Strength gradient, rho [kPa/m]' },
@@ -45,7 +45,7 @@ function bearingFactor(x, a, b) {
 function compute(args) {
   const problem = crossCheck(args);
   if (problem) throw new RefusedInput(problem);
-  const z = args.penetration_m;
+  const z = args.pipe_penetration_m;
   const d = args.contact_diameter_m;
   const nc = bearingFactor(z / d, args.bearing_a, args.bearing_b);
   const pu = nc * (args.su_mudline_kpa + args.su_gradient_kpa_per_m * z) * d;
@@ -98,7 +98,7 @@ const unitChecks = [
 
 // Invented inputs: soft clay with the rounded paper values a 6, b 0.25 and Kmax 200 (digitalmodel test_seabed_nonlinear_soil_7322.py).
 const EXAMPLE = {
-  penetration_m: 0.05,
+  pipe_penetration_m: 0.05,
   contact_diameter_m: 0.5,
   su_mudline_kpa: 1,
   su_gradient_kpa_per_m: 1.5,

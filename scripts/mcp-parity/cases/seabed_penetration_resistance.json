@@ -32,7 +32,7 @@
   {
    "label": "soft clay at the branch edge z/D = 0.1, the tool example (digitalmodel test_seabed_nonlinear_soil_7322.py)",
    "arguments": {
-    "penetration_m": 0.05,
+    "pipe_penetration_m": 0.05,
     "contact_diameter_m": 0.5,
     "su_mudline_kpa": 1,
     "su_gradient_kpa_per_m": 1.5,
@@ -44,7 +44,7 @@
   {
    "label": "shallow branch z/D = 0.025",
    "arguments": {
-    "penetration_m": 0.0125,
+    "pipe_penetration_m": 0.0125,
     "contact_diameter_m": 0.5,
     "su_mudline_kpa": 1,
     "su_gradient_kpa_per_m": 1.5,
@@ -56,7 +56,7 @@
   {
    "label": "paper stiffness check z/D = 0.001 (Randolph and Quiggin 2009 p. 5)",
    "arguments": {
-    "penetration_m": 0.0005,
+    "pipe_penetration_m": 0.0005,
     "contact_diameter_m": 0.5,
     "su_mudline_kpa": 1,
     "su_gradient_kpa_per_m": 1.5,
@@ -68,7 +68,7 @@
   {
    "label": "paper stiffness check z/D = 0.02",
    "arguments": {
-    "penetration_m": 0.01,
+    "pipe_penetration_m": 0.01,
     "contact_diameter_m": 0.5,
     "su_mudline_kpa": 1,
     "su_gradient_kpa_per_m": 1.5,
@@ -80,7 +80,7 @@
   {
    "label": "at the mudline, z = 0",
    "arguments": {
-    "penetration_m": 0,
+    "pipe_penetration_m": 0,
     "contact_diameter_m": 0.5,
     "su_mudline_kpa": 1,
     "su_gradient_kpa_per_m": 1.5,
@@ -92,7 +92,7 @@
   {
    "label": "deep penetration z/D = 0.5, upper paper values a 6.5, b 0.3, Kmax 250",
    "arguments": {
-    "penetration_m": 0.25,
+    "pipe_penetration_m": 0.25,
     "contact_diameter_m": 0.5,
     "su_mudline_kpa": 1,
     "su_gradient_kpa_per_m": 1.5,
@@ -104,7 +104,7 @@
   {
    "label": "invented: 0.3 m riser on uniform clay su0 5 kPa, no gradient, a 5, b 0.2, Kmax 150",
    "arguments": {
-    "penetration_m": 0.06,
+    "pipe_penetration_m": 0.06,
     "contact_diameter_m": 0.3,
     "su_mudline_kpa": 5,
     "su_gradient_kpa_per_m": 0,
@@ -116,7 +116,7 @@
   {
    "label": "invented: 1.0 m pipe, zero mudline strength, gradient 2 kPa/m",
    "arguments": {
-    "penetration_m": 0.3,
+    "pipe_penetration_m": 0.3,
     "contact_diameter_m": 1.0,
     "su_mudline_kpa": 0,
     "su_gradient_kpa_per_m": 2,

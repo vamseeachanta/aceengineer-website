@@ -49,6 +49,9 @@
         "unit": "m",
         "tolerance": 0.001
       }
+    ],
+    "warning": [
+      "static stretch|neutral position is given as tensioned"
     ]
   }
 ]

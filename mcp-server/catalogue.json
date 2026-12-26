@@ -1365,6 +1365,59 @@
       ]
     },
     {
+      "name": "arc_flash_incident_energy_lee",
+      "title": "Arc-flash incident energy and boundary (Ralph Lee method)",
+      "domain": "power",
+      "purpose": "Lee-method arc-flash incident energy at a working distance and the arc-flash boundary from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
+      "inputs": [
+        {
+          "name": "system_voltage_kv",
+          "type": "number",
+          "unit": "kV",
+          "required": true,
+          "description": "System L-L voltage [kV]"
+        },
+        {
+          "name": "bolted_fault_current_ka",
+          "type": "number",
+          "unit": "kA",
+          "required": true,
+          "description": "Bolted 3-phase fault current [kA]"
+        },
+        {
+          "name": "clearing_time_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "Arcing (clearing) time [s]"
+        },
+        {
+          "name": "working_distance_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "Arc to person [mm]"
+        },
+        {
+          "name": "boundary_energy_cal_per_cm2",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "Boundary energy [cal/cm2], default 1.2"
+        }
+      ],
+      "method_references": [
+        "R. H. Lee, \"The Other Electrical Hazard: Electric Arc Blast Burns\", IEEE Trans. Industry Applications IA-18(3), 1982",
+        "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
+        "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.protection.arc_flash.arc_flash_incident_energy_lee"
+      ]
+    },
+    {
       "name": "berthing_energy",
       "title": "Berthing energy and fender check (PIANC WG33)",
       "domain": "tug",

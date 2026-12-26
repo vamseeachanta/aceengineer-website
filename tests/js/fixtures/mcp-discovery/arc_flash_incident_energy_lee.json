@@ -1,0 +1,11 @@
+{
+  "guidance": ["Not IEEE 1584-2018","no PPE category"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["system_voltage_kv","bolted_fault_current_ka","clearing_time_s","working_distance_mm"]},
+    "$.system_voltage_kv": {"type":"number","minimum":0.001,"maximum":1000,"unit":"kV"},
+    "$.bolted_fault_current_ka": {"type":"number","minimum":0.001,"maximum":1000,"unit":"kA"},
+    "$.clearing_time_s": {"type":"number","minimum":0.001,"maximum":10,"unit":"s"},
+    "$.working_distance_mm": {"type":"number","minimum":1,"maximum":100000,"unit":"mm"},
+    "$.boundary_energy_cal_per_cm2": {"type":"number","minimum":0.01,"maximum":100,"default":1.2,"unit":"cal/cm2","statedDefault":1.2}
+  }
+}

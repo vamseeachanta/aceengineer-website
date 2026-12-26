@@ -6,7 +6,8 @@
 // (tz_curve, qz_curve, mobilised). Engine issue: vamseeachanta/digitalmodel#7316.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
 
-// pile_load_transfer: API RP 2GEO (2011) Sec. 8.4 ordinates, as held by digitalmodel (values only).
+// pile_load_transfer: t-z and Q-z ordinates as held by digitalmodel (values only). digitalmodel cites
+// API RP 2GEO Sec. 8.4; that locator and the values were not checked against the published text.
 const TZ_CLAY = [[0.0, 0.0], [0.0016, 0.30], [0.0031, 0.50], [0.0057, 0.75], [0.0080, 0.90], [0.0100, 1.00]];
 const TZ_CLAY_RESIDUAL_Z_OVER_D = 0.0200;
 const SAND_TZ_PEAK_M = 0.00254;
@@ -14,9 +15,15 @@ const QZ = [[0.0, 0.0], [0.002, 0.25], [0.013, 0.50], [0.042, 0.75], [0.073, 0.9
 // pile_load_displacement: iteration limits of the element marching.
 const MAX_ITERATIONS = 200;
 const TOLERANCE_M = 1e-14;
-// Tool rule (not in the engine): each layer is split into equal elements no longer than this.
+// Tool rules (not in the engine): each layer is split into equal elements no longer than 0.5 m
+// and no longer than MAX_LAMBDA_H / lambda, lambda = sqrt(k p / EA) with k the initial t-z slope,
+// so that the march is not coarse on a compressible pile. Above MAX_ELEMENTS the call is refused.
 const MAX_ELEMENT_M = 0.5;
+const MAX_LAMBDA_H = 0.1;
+const MAX_ELEMENTS = 3000;
 const MAX_EMBEDDED_M = 150;
+// The bisected head load must match the load asked for to this relative tolerance.
+const LOAD_TOLERANCE = 1e-9;
 
 const layer = {
   type: 'object',
@@ -48,7 +55,7 @@ const inputSchema = {
 function crossCheck(args) {
   for (const [i, l] of args.layers.entries()) {
     if (l.soil_type === 'clay' && l.residual_ratio === undefined) {
-      return `layers[${i}].residual_ratio: clay needs t_res/tmax, 0.70 to 0.90. API RP 2GEO Sec. 8.4 gives a range, not a value`;
+      return `layers[${i}].residual_ratio: clay needs t_res/tmax, 0.70 to 0.90. The digitalmodel curves (API RP 2GEO Sec. 8.4 assumed, not checked) set a range, not a value`;
     }
     if (l.soil_type === 'sand' && l.residual_ratio !== undefined) {
       return `layers[${i}].residual_ratio: give it for clay only. The sand t-z curve has no residual branch`;
@@ -57,6 +64,19 @@ function crossCheck(args) {
   const embedded = args.layers.reduce((sum, l) => sum + l.thickness_m, 0);
   if (embedded > MAX_EMBEDDED_M) return `layers: embedded length is at most ${MAX_EMBEDDED_M} m in this tool`;
   return null;
+}
+
+// Elements per layer: no longer than 0.5 m, and lambda h <= MAX_LAMBDA_H on the initial t-z slope.
+// Domain: args already checked by the server against inputSchema (finite numbers inside the bounds;
+// null, booleans, text, lists and objects refused there), and by crossCheck.
+function elementCounts(args) {
+  const perimeter = Math.PI * args.diameter_m;
+  return args.layers.map(l => {
+    const [, [z1, t1]] = tzCurve(l, args.diameter_m);
+    const lambda = Math.sqrt((t1 / z1) * perimeter / args.ea_kn);
+    const longest = Math.min(MAX_ELEMENT_M, MAX_LAMBDA_H / lambda);
+    return Math.max(1, Math.ceil(l.thickness_m / longest));
+  });
 }
 
 // pile_load_transfer.tz_curve and qz_curve.
@@ -114,7 +134,7 @@ function march(segments, tip, ea, tipDisplacement, freeLength) {
 // pile_load_displacement.head_displacement_at_load: bisection on the rising branch.
 function atLoad(points, peak, model, target) {
   if (target > peak) {
-    return { status: 'not established', head_load_kn: target, head_displacement_m: null };
+    return { status: 'not established', head_load_kn: target, head_displacement_m: null, below_traced: false };
   }
   let low = 0.0;
   let high = null;
@@ -132,7 +152,13 @@ function atLoad(points, peak, model, target) {
     else high = mid;
     if (high - low <= 1e-15 + 1e-13 * high) break;
   }
-  return { status: 'established', ...run(high) };
+  const found = run(high);
+  // Tool check (not in the engine): the bisection can end at the bottom of its bracket on a head load
+  // that is not the one asked for, when the march cannot trace loads that low.
+  if (!(Math.abs(found.head_load_kn - target) <= LOAD_TOLERANCE * target)) {
+    return { status: 'not established', head_load_kn: target, head_displacement_m: null, below_traced: true };
+  }
+  return { status: 'established', ...found };
 }
 
 function compute(args) {
@@ -142,8 +168,13 @@ function compute(args) {
   const ea = args.ea_kn;
   const free = args.free_length_m === undefined ? 0.0 : args.free_length_m;
   const perimeter = Math.PI * d;
-  const segments = args.layers.flatMap(l => {
-    const n = Math.max(1, Math.ceil(l.thickness_m / MAX_ELEMENT_M));
+  const counts = elementCounts(args);
+  if (counts.reduce((sum, n) => sum + n, 0) > MAX_ELEMENTS) {
+    throw new RefusedInput(`ea_kn: the pile is too compressible for its shaft springs: elements with lambda h <= ${MAX_LAMBDA_H} `
+      + `would number more than ${MAX_ELEMENTS}. Check that EA is in kN (not MN), or shorten the pile`);
+  }
+  const segments = args.layers.flatMap((l, index) => {
+    const n = counts[index];
     const tz = tzCurve(l, d);
     return Array.from({ length: n }, () => ({ thickness_m: l.thickness_m / n, perimeter_m: perimeter, tz }));
   });
@@ -159,9 +190,13 @@ function compute(args) {
   const result = { peak_head_load_kn: peak, element_count: segments.length, points };
   const warnings = [];
   if (args.head_load_kn !== undefined) {
-    result.at_head_load = atLoad(points, peak, { segments, tip, ea, free }, args.head_load_kn);
-    if (result.at_head_load.status !== 'established') {
-      warnings.push('head_load_kn is above the peak traced head load. The head displacement at that load is not established.');
+    const { below_traced: below, ...at } = atLoad(points, peak, { segments, tip, ea, free }, args.head_load_kn);
+    result.at_head_load = at;
+    if (at.status !== 'established') {
+      warnings.push(below
+        ? 'The march from the tip cannot trace a head load this low: the upper shaft carries it with the tip at rest. '
+          + 'The head displacement at that load is not established.'
+        : 'head_load_kn is above the peak traced head load. The head displacement at that load is not established.');
     }
   }
   if (points[points.length - 1].head_load_kn < peak) {
@@ -172,15 +207,17 @@ function compute(args) {
     method: 'Load-transfer marching from the tip over t-z and Q-z springs (digitalmodel pile_load_displacement). '
       + 'For each tip displacement the tip carries Q(z); each element adds t(z_mid) π D h and shortens by the mean axial force h/EA. '
       + 'A free length shortens by P L_f / EA. Springs: clay t-z to tmax at 0.01 D, residual at 0.02 D; sand t-z to tmax at 2.54 mm; '
-      + 'Q-z to q A at 0.1 D. Each layer is split into equal elements of at most 0.5 m; 40 tip displacements, '
-      + 'log-spaced from 1e-4 D to 0.1 D. The head displacement at a load is bisected on the rising branch.',
+      + 'Q-z to q A at 0.1 D. Each layer is split into equal elements of at most 0.5 m and at most 0.1/λ, '
+      + 'λ = sqrt(k π D / EA) on the initial t-z slope k; 40 tip displacements, '
+      + 'log-spaced from 1e-4 D to 0.1 D. The head displacement at a load is bisected on the rising branch '
+      + 'and is established only where the bisected head load matches the load asked for.',
     references: [
-      'API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)',
+      'API RP 2GEO Sec. 8.4, assumed and not checked here (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)',
       'digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)',
     ],
     citations: [{
       code_id: 'api-rp-2geo', publisher: 'API', revision: null, section: '8.4',
-      note: 'Section number as cited by digitalmodel. The values are also given in API RP 2A-WSD 21st edition, Sec. 6.7.2 and 6.7.3. The published edition was not checked here.',
+      note: 'Section number as cited by digitalmodel, assumed and not checked here. The cross-reference to API RP 2A-WSD 21st edition, Sec. 6.7.2 and 6.7.3, is also assumed and not checked. The published edition was not checked here.',
     }],
     assumptions: [
       'tmax of each layer and the unit end bearing q are inputs: the static capacity method that gives them is not part of this tool.',
@@ -205,7 +242,7 @@ const EXAMPLE_LAYERS = [
 module.exports = {
   name: 'pile_axial_load_displacement',
   title: 'Pile axial load-displacement (t-z, Q-z)',
-  description: 'API RP 2GEO §8.4 t-z, Q-z. Pile settlement in axial compression. Layers from mudline. Static.',
+  description: 'Axial pile settlement, t-z, Q-z (API RP 2GEO §8.4 assumed). Layers from mudline. Static.',
   inputSchema,
   crossCheck,
   compute,
@@ -233,10 +270,10 @@ module.exports = {
     },
     page: {
       summary:
-        'Head load against head displacement of a single pile in static axial compression, from API RP 2GEO t-z and Q-z '
-        + 'springs on each layer and the pile EA, with the head displacement at a given load. The caller gives the peak '
+        'Head load against head displacement of a single pile in static axial compression, from the digitalmodel t-z and Q-z '
+        + 'springs (API RP 2GEO Sec. 8.4 assumed, not checked) on each layer and the pile EA, with the head displacement at a given load. The caller gives the peak '
         + 'unit shaft friction of each layer and the unit end bearing. Cyclic loading, tension and groups are not covered.',
-      basis: 'API RP 2GEO Section 8.4 curves as implemented by digitalmodel',
+      basis: 't-z and Q-z curves as implemented by digitalmodel; the API RP 2GEO Section 8.4 locator is assumed, not checked',
       example:
         'A pile of 1.2 m diameter with an axial stiffness EA of 15,000,000 kN has 5 m of clay with a peak unit shaft friction '
         + 'of 15 kPa over 10 m of clay at 35 kPa, both with a residual ratio of 0.8, over 10 m of sand at 60 kPa. The unit end '

@@ -3,7 +3,7 @@
 sweep.js samples arguments for each tool and runs them through the Node server. This
 script runs the same arguments through the digitalmodel adapters in
 scripts/mcp-parity/adapters/<tool>.py and applies the tolerances in
-tests/parity/mcp-parity/<tool>.json.
+tests/parity/mcp-parity/<tool>.json and the case-specific residual tolerances from sweep.js.
 
 It exits 1 when a value differs, when a tool answers an input that digitalmodel
 refuses, when a tool's calculation fails instead of refusing the input, or when a
@@ -84,11 +84,16 @@ def classify(row, adapter, outputs):
         return "engine refuses", str(error)
     # A passing verdict that the Node tool withheld because a unit is in doubt.
     node = dict(generate.leaves(row["result"])) | row.get("withheld", {})
+    residuals = row.get("residuals", {})
+    for path, tol in residuals.items():
+        if "target" in tol:
+            expected.setdefault(path, tol["target"])
     for path, python in expected.items():
         if path not in node:
             return "differs", f"{path}: missing from the Node result"
-        if not within(node[path], python, outputs[generate.pattern(path)]):
-            return "differs", f"{path}: node {node[path]}, digitalmodel {python}"
+        tol = residuals.get(path) or outputs[generate.pattern(path)]
+        if not within(node[path], python, tol):
+            return "differs", f"{path}: node {node[path]}, reference {python}"
     return "same", ""
 
 

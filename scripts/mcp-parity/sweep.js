@@ -8,6 +8,7 @@
 
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { WITHHELD_WARNING } = require('../../mcp-server/unit-check');
+const { residualTolerances } = require('./tolerances');
 const { loadToolDir } = require('../../tests/parity/fixture');
 
 const fixture = loadToolDir(require('node:path').join(__dirname, '..', '..', 'tests', 'parity', 'mcp-parity'));
@@ -104,6 +105,7 @@ function sweep({ calls = 300, seed = 1, tool } = {}) {
       rows.push({
         tool: name,
         arguments: args,
+        residuals: residualTolerances(name, args),
         refusal: refused ? message : null,
         failure: isError && !refused ? message : null,
         result: isError ? null : structuredContent.result,

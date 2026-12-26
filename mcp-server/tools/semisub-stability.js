@@ -416,6 +416,8 @@ function compute(args) {
   // displacement onto 0, the reserve or the total (the first of the nearest, as Python's min).
   const boundary = [0, remaining, total].reduce((best, m) => (Math.abs(required - m) < Math.abs(required - best) ? m : best));
   if (Math.abs(required - boundary) <= 4 * ulp(disp)) required = boundary;
+  // A weight above the displacement is a deficit no ballast removes: it is the margin (ballast_balance, #513).
+  const margin = required >= 0 ? remaining - required : required;
   const fill = total > 0 && required > 0 ? required / total : 0;
   let bKg = null, bLcg = null, bTcg = null;
   if (required > 0 && fill > 0 && fill <= 1) {
@@ -473,7 +475,7 @@ function compute(args) {
       },
       ballast: {
         required_t: required, usable_t: total, worst_unavailable_tank: worst, usable_with_one_unavailable_t: remaining,
-        margin_with_one_unavailable_t: remaining - required, fill_fraction: fill, sufficient_with_one_unavailable: remaining >= required,
+        margin_with_one_unavailable_t: margin, fill_fraction: fill, sufficient_with_one_unavailable: margin >= 0,
         ballast_kg_m: bKg, ballast_lcg_m: bLcg, ballast_tcg_m: bTcg,
         assumptions: ['Water needed = displacement at draft_m - weight_t; each tank in turn taken as unavailable; sea water 1.025 t/m3.'],
       },

@@ -1,0 +1,190 @@
+{
+ "tool": "riser_travel",
+ "ported_from": [
+  "digitalmodel.drilling_riser.heave_response.riser_travel"
+ ],
+ "outputs": {
+  "set_down_steady_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "set_down_total_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "stretch_in_up_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "bottom_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_set_down_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_heave_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_tide_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_draft_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_heave_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_tide_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_draft_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "up_margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "down_margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (square root, products and sums); differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string; must be equal"
+  },
+  "summary": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string with margins to 3 decimals in both engines; digitalmodel's verdict text without its PASS prefix; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented 6,000 ft riser, tensioned at neutral (digitalmodel hand case)",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 54.864,
+    "offset_dyn_m": 36.576,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 7.5,
+    "neutral": "tensioned"
+   }
+  },
+  {
+   "label": "invented 10,000 ft riser, untensioned at neutral, past the down stop (digitalmodel hand case)",
+   "arguments": {
+    "length_m": 3048,
+    "tension_kn": 7000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 91.44,
+    "offset_dyn_m": 60.96,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 6.5,
+    "neutral": "untensioned"
+   }
+  },
+  {
+   "label": "invented: stretch alone in up-travel against a 0.5 m up stroke",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 0.0,
+    "offset_dyn_m": 0.0,
+    "heave_m": 0.0,
+    "tide_m": 0.0,
+    "draft_m": 0.0,
+    "up_stroke_m": 0.5,
+    "down_stroke_m": 7.5,
+    "neutral": "untensioned"
+   }
+  },
+  {
+   "label": "invented: past both stops (2 m stroke each way, untensioned)",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "ea_kn": 8000000,
+    "offset_mean_m": 54.864,
+    "offset_dyn_m": 36.576,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 2.0,
+    "down_stroke_m": 2.0,
+    "neutral": "untensioned"
+   }
+  },
+  {
+   "label": "invented: 500 m riser, 25 m offset, heavy riser",
+   "arguments": {
+    "length_m": 500,
+    "tension_kn": 1200,
+    "weight_kn_m": 2.0,
+    "ea_kn": 3000000,
+    "offset_mean_m": 15,
+    "offset_dyn_m": 10,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_m": 1.0,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 7.5,
+    "neutral": "tensioned"
+   }
+  }
+ ]
+}

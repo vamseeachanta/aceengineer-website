@@ -1,0 +1,28 @@
+{
+  "guidance": ["NIST","Colebrook-White","5 to 15"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["it_load_kw","supply_c","return_c","chiller_capacity_kw","redundancy","pump_capacity_m3_s","velocity_limit_m_s","candidate_bores_m","main","fixed_head_m","pump_efficiency"]},
+    "$.it_load_kw": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kW"},
+    "$.supply_c": {"type":"number","minimum":5,"maximum":15,"unit":"degC"},
+    "$.return_c": {"type":"number","minimum":5,"maximum":15,"unit":"degC"},
+    "$.chiller_capacity_kw": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kW"},
+    "$.redundancy": {"enum":["N","N+1","2N"]},
+    "$.pump_capacity_m3_s": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m3/s"},
+    "$.velocity_limit_m_s": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"m/s"},
+    "$.candidate_bores_m": {"type":"array","minItems":1,"maxItems":30},
+    "$.candidate_bores_m[]": {"type":"number","exclusiveMinimum":0,"maximum":5,"unit":"m"},
+    "$.main": {"type":"object","additionalProperties":false,"required":["length_m"]},
+    "$.main.length_m": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m"},
+    "$.main.roughness_m": {"type":"number","minimum":0,"maximum":0.01,"unit":"m"},
+    "$.main.friction_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.main.minor_loss_k": {"type":"number","minimum":0,"maximum":10000,"unit":"-"},
+    "$.branch": {"type":"object","additionalProperties":false,"required":["length_m"]},
+    "$.branch.length_m": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m"},
+    "$.branch.roughness_m": {"type":"number","minimum":0,"maximum":0.01,"unit":"m"},
+    "$.branch.friction_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.branch.minor_loss_k": {"type":"number","minimum":0,"maximum":10000,"unit":"-"},
+    "$.branch_flow_fraction": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.fixed_head_m": {"type":"number","minimum":0,"maximum":1000,"unit":"m"},
+    "$.pump_efficiency": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"}
+  }
+}

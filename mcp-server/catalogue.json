@@ -1955,6 +1955,117 @@
       ]
     },
     {
+      "name": "chilled_water_plant_screen",
+      "title": "Data-center chilled-water plant and loop sizing screen",
+      "domain": "thermal",
+      "purpose": "Chilled-water flow (NIST water, 5 to 15 degC), chiller and pump counts, bores, pump head and power.",
+      "inputs": [
+        {
+          "name": "it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "IT plus other [kW]"
+        },
+        {
+          "name": "supply_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "return_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "chiller_capacity_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "[kW]"
+        },
+        {
+          "name": "redundancy",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "N",
+            "N+1",
+            "2N"
+          ]
+        },
+        {
+          "name": "pump_capacity_m3_s",
+          "type": "number",
+          "unit": "m3/s",
+          "required": true,
+          "description": "[m3/s]"
+        },
+        {
+          "name": "velocity_limit_m_s",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "[m/s]"
+        },
+        {
+          "name": "candidate_bores_m",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "main",
+          "type": "object",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "branch",
+          "type": "object",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "branch_flow_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "fixed_head_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "pump_efficiency",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        }
+      ],
+      "method_references": [
+        "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+        "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
+        "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
+        "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.chilled_water_plant.chilled_water_plant_screen"
+      ]
+    },
+    {
       "name": "code_values_needed",
       "title": "Values needed from your own edition of a code",
       "domain": "deckhand",

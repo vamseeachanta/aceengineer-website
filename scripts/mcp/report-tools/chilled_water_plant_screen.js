@@ -1,0 +1,57 @@
+'use strict';
+
+// Report entries for chilled_water_plant_screen (format in README.md). Shared fields (it_load_kw, branch, length_m,
+// load_kw, density_kg_m3, kinematic_viscosity_m2_s, bore_m, status, gap, not_established) keep their shared entries.
+module.exports = {
+  labels: {
+    supply_c: ['Chilled-water supply temperature', 'T_s', '°C'],
+    return_c: ['Chilled-water return temperature', 'T_r', '°C'],
+    chiller_capacity_kw: ['Capacity of one chiller', 'Q_ch', 'kW'],
+    redundancy: ['Chiller redundancy', 'redundancy', '—'],
+    pump_capacity_m3_s: ['Flow of one pump', 'Q_p', 'm³/s'],
+    velocity_limit_m_s: ['Mean velocity limit', 'V_max', 'm/s'],
+    candidate_bores_m: ['Candidate internal bores', 'D', 'm'],
+    main: ['Main loop pipe', 'main', '—'],
+    roughness_m: ['Absolute pipe roughness', 'k', 'm'],
+    friction_factor: ['Darcy friction factor', 'f', '1'],
+    minor_loss_k: ['Sum of fitting loss coefficients', 'K', '1'],
+    branch_flow_fraction: ['Share of the plant flow in the branch', 'x_b', '1'],
+    fixed_head_m: ['Chiller, coil and valve head', 'H_fix', 'm'],
+    pump_efficiency: ['Pump efficiency', 'η', '1'],
+    water: ['Water properties at the mean temperature', 'water', '—'],
+    temperature_c: ['Mean water temperature', 'T_m', '°C'],
+    cp_j_kgk: ['Specific heat capacity', 'c_p', 'J/(kg K)'],
+    dynamic_viscosity_pa_s: ['Dynamic viscosity', 'μ', 'Pa s'],
+    flow: ['Chilled-water flow', 'flow', '—'],
+    delta_t_k: ['Supply to return temperature rise', 'ΔT', 'K'],
+    mass_flow_kg_s: ['Mass flow', 'ṁ', 'kg/s'],
+    volume_flow_l_s: ['Volume flow', 'Q_v', 'L/s'],
+    volume_flow_gpm: ['Volume flow', 'Q_gpm', 'US gpm'],
+    chillers: ['Chiller count', 'chillers', '—'],
+    pumps: ['Pump count', 'pumps', '—'],
+    installed: ['Units installed', 'n_inst', '—'],
+    installed_capacity: ['Installed capacity (kW for chillers, m³/s for pumps)', 'C_inst', '—'],
+    spare_capacity: ['Spare capacity above the duty', 'C_spare', '—'],
+    spare_capacity_one_unit_out: ['Spare capacity with one unit out', 'C_spare,1', '—'],
+    velocity_m_s: ['Mean velocity', 'V', 'm/s'],
+    flow_m3_s: ['Pipe flow', 'Q', 'm³/s'],
+    reynolds: ['Reynolds number', 'Re', '1'],
+    friction_head_m: ['Friction head loss', 'h_f', 'm'],
+    minor_head_m: ['Fitting head loss', 'h_m', 'm'],
+    head_loss_m: ['Pipe head loss', 'h_L', 'm'],
+    pump_head_m: ['Pump head', 'H', 'm'],
+    pump_power: ['Pump power', 'pump power', '—'],
+    hydraulic_power_w: ['Hydraulic power', 'P_h', 'W'],
+    shaft_power_w: ['Pump shaft power', 'P_s', 'W'],
+  },
+  plot: ({ q }) => ({
+    checked: i => `Chilled-water plant and loop sizing for ${q(i, 'it_load_kw')} of IT load`,
+    still: 'the velocity limit basis, equipment pressure drops, glycol properties and the redundancy the site requires',
+    limit: { none: 'The velocity limit only selects the bore; no head or power limit is an input.' },
+    sweep: { input: 'it_load_kw', span: [0.5, 1.5], y: 'pump_head_m' },
+  }),
+  answer: (i, r, n) => (r.pump_head_m === null
+    ? `Chilled-water flow is ${n(r.flow.volume_flow_l_s)} L/s; a pipe could not be sized, so pump head and power are not established.`
+    : `Chilled-water flow is ${n(r.flow.volume_flow_l_s)} L/s on ${r.chillers.installed} chillers (${r.chillers.redundancy}); `
+      + `pump head ${n(r.pump_head_m)} m, shaft power ${n(r.pump_power.shaft_power_w)} W.`),
+};

@@ -83,4 +83,11 @@ describe('fatigue_margin_screen', () => {
     expect(out.result.factor_of_safety.goodman).toBeCloseTo(SE / 200, 12);
     expect(out.warnings.join(' ')).toMatch(/compressive mean stress/);
   });
+
+  test('a near-zero tensile mean gives the zero-mean Gerber factor Se / sa, not 0 (digitalmodel#8101)', () => {
+    // 70 MPa on 1e-6 MPa: 1 + r^2 rounds to 1 in the unrationalised form; the root tends to Se / sa = 180 / 70.
+    const r = ok({ ...CASE, stress_amplitude_mpa: 70, mean_stress_mpa: 1e-6 }).result;
+    expect(r.factor_of_safety.gerber).toBeCloseTo(SE / 70, 9);
+    expect(r.factor_of_safety.gerber).toBeGreaterThan(r.factor_of_safety.goodman);
+  });
 });

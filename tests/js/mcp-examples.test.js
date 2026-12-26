@@ -91,36 +91,60 @@ test('the find_tool page dates its count and scores, and equals a run while the 
   expect(findToolPage(pages.get('find_tool'))).toEqual([]);
 });
 
+// The meta-tests below must not depend on whether the page is current: they read the count and the first score
+// from the page itself, and the cases that need a current page first build one from it, with the note's count
+// and the Result block set to a run on the committed catalogue. A tool landing on main then leaves them green.
 const live = findTool.compute({ job: 'Burst pressure of a subsea pipeline' }).result;
-const shownCount = live.catalogue_tools;
+const RESULT_BLOCK = /(Result:\n\n```json\n)[\s\S]*?(^```$)/m;
+function currentPage(text, count = live.catalogue_tools, result = live) {
+  const shown = CATALOGUE_NOTE.exec(text)[2];
+  return text.split(`lists ${shown} tools`).join(`lists ${count} tools`)
+    .replace(RESULT_BLOCK, (_m, head, tail) => `${head}${JSON.stringify(result, null, 2)}\n${tail}`);
+}
+const page = pages.get('find_tool');
+const shownCount = Number(CATALOGUE_NOTE.exec(page)[2]);
+const shownScore = examples(new Map([['find_tool', page]])).get('find_tool').result.matches[0].score;
+const current = currentPage(page);
+const liveCount = live.catalogue_tools;
+
+test('the synthesized current find_tool page holds the live run and passes', () => {
+  const example = examples(new Map([['find_tool', current]])).get('find_tool');
+  expect(example.result).toEqual(live);
+  expect(Number(CATALOGUE_NOTE.exec(current)[2])).toBe(liveCount);
+  expect(findToolPage(current)).toEqual([]);
+});
+
 test.each([
-  ['no catalogue note', [/catalogue of [^,]+, which lists \d+ tools besides `find_tool`/, 'committed catalogue'],
+  ['no catalogue note', page, [/catalogue of [^,]+, which lists \d+ tools besides `find_tool`/, 'committed catalogue'],
     ['find_tool: the page does not name the catalogue its tool count and scores come from']],
-  ['a changed score', [`"score": ${live.matches[0].score}`, '"score": 26.073'], ['find_tool: scores differ from a run on the catalogue']],
-  ['a note and count that disagree', [`"catalogue_tools": ${shownCount}`, `"catalogue_tools": ${shownCount - 1}`],
-    [`find_tool: the note gives ${shownCount} tools, the result ${shownCount - 1}`, 'find_tool: scores differ from a run on the catalogue']],
-  ['a count above the catalogue', [`lists ${shownCount} tools`, `lists ${shownCount + 1} tools`],
-    [`find_tool: the note gives ${shownCount + 1} tools, the result ${shownCount}`, `find_tool: the note gives ${shownCount + 1} tools, the catalogue lists ${shownCount}`]],
-  ['a changed match', ['"tool": "pipe_burst"', '"tool": "pipe_burst_x"'], ['find_tool: matches differ from a run on the catalogue']],
-])('find_tool page with %s is reported', (_label, [before, after], expected) => {
-  const text = pages.get('find_tool');
+  ['a changed score', current, [`"score": ${live.matches[0].score}`, '"score": 26.073'], ['find_tool: scores differ from a run on the catalogue']],
+  ['a note and count that disagree', current, [`"catalogue_tools": ${liveCount}`, `"catalogue_tools": ${liveCount - 1}`],
+    [`find_tool: the note gives ${liveCount} tools, the result ${liveCount - 1}`, 'find_tool: scores differ from a run on the catalogue']],
+  ['a count above the catalogue', page, [`lists ${shownCount} tools`, `lists ${liveCount + 1} tools`],
+    [`find_tool: the note gives ${liveCount + 1} tools, the result ${shownCount}`, `find_tool: the note gives ${liveCount + 1} tools, the catalogue lists ${liveCount}`]],
+  ['a changed match', page, ['"tool": "pipe_burst"', '"tool": "pipe_burst_x"'], ['find_tool: matches differ from a run on the catalogue']],
+])('find_tool page with %s is reported', (_label, text, [before, after], expected) => {
   expect(text).toMatch(before);
-  expect(findToolPage(text.replace(before, after))).toEqual(expected);
+  const changed = text.replace(before, after);
+  expect(changed).not.toEqual(text);
+  expect(findToolPage(changed)).toEqual(expected);
 });
 
 test('an older dated find_tool page passes on its count and match order alone', () => {
   // As tools land the page keeps its dated count and scores; only what the tool decides is checked.
-  // Each edit must hit the page, or the test would compare the unchanged page and pass on nothing.
-  const edits = [[`lists ${shownCount} tools`, `lists ${shownCount - 1} tools`],
-    [`"catalogue_tools": ${shownCount}`, `"catalogue_tools": ${shownCount - 1}`],
-    [`"score": ${live.matches[0].score}`, '"score": 26.073']];
-  let text = pages.get('find_tool');
-  for (const [before, after] of edits) {
-    expect(text).toContain(before);
-    text = text.replace(before, after);
-  }
-  expect(text).not.toEqual(pages.get('find_tool'));
+  // Start from a current page, date it one tool back with a different score; every edit must hit the page.
+  const older = { ...live, catalogue_tools: liveCount - 1, matches: live.matches.map((m, i) => (i ? m : { ...m, score: 26.073 })) };
+  const text = currentPage(current, liveCount - 1, older);
+  expect(text).toContain(`lists ${liveCount - 1} tools`);
+  expect(text).toContain(`"catalogue_tools": ${liveCount - 1}`);
+  expect(text).toContain('"score": 26.073');
+  expect(text).not.toEqual(current);
   expect(findToolPage(text)).toEqual([]);
+});
+
+test('the page shows a count and a first score of its own (read from the page, not the live run)', () => {
+  expect(Number.isInteger(shownCount) && shownCount > 0 && shownCount <= liveCount).toBe(true);
+  expect(typeof shownScore === 'number' && shownScore > 0).toBe(true);
 });
 
 const edited = (name, before, after) => new Map([...pages].map(([n, text]) => [n, n === name ? text.replace(before, after) : text]));

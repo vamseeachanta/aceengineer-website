@@ -14,7 +14,7 @@ Arguments:
 }
 ```
 
-The result below is the reply for the catalogue of 26 December 2026, which lists 92 tools besides `find_tool`. The tool count and the scores change as tools are added; the tests check the match order, the titles, the inputs and the reasons, and check the scores only while the catalogue still lists 92 tools.
+The result below is the reply for the catalogue of 26 December 2026, which lists 93 tools besides `find_tool`. The tool count and the scores change as tools are added; the tests check the match order, the titles, the inputs and the reasons, and check the scores only while the catalogue still lists 93 tools.
 
 Result:
 
@@ -26,7 +26,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 26.111,
+      "score": 26.218,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -70,7 +70,7 @@ Result:
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 24.682,
+      "score": 24.764,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -139,7 +139,7 @@ Result:
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-ST-F101)",
-      "score": 22.146,
+      "score": 22.241,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -195,7 +195,7 @@ Result:
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 92,
+  "catalogue_tools": 93,
   "server_version": "1.0.0"
 }
 ```

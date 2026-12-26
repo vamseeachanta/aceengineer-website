@@ -1,0 +1,354 @@
+{
+ "tool": "sea_state_response",
+ "review_basis": "Generated 2026-12-20 from digitalmodel main d28bf0239fae441a7765cf08872ff8d55380aed7 through scripts/mcp-parity/adapters/sea_state_response.py: WaveSpectra.jonswap and pierson_moskowitz on the one-sea-state grid of seakeeping.operability_analysis, seakeeping.compute_response_spectrum, spectral_moments and significant_amplitude, and orcawave.motion_statistics.short_term_statistics. Moments, amplitudes, Tz, both maxima and the bandwidth are the Python values; response_cycles is the duration over the Python Tz. spectrum_share_covered is digitalmodel's value: the parity adapter records band m0 / reference m0 from the two spectral_moment calls of WaveSpectra._check_band_coverage (digitalmodel cf1a5007b), which returns no value; the JONSWAP share is also checked against a Simpson integral of the DNV-RP-C205 shape in tests/js/mcp-tool-sea-state-response.test.js. Hand check of the second case: the RAO is 1 m/m over the whole table and the band is renormalised to Hs, so m0 = 3^2/16 = 0.5625 m^2 and the significant amplitude = 2 sqrt(0.5625) = 1.5 m; the Pierson-Moskowitz share between 3 and 40 s is exp(-1.25 (0.6283/2.0944)^4) - exp(-1.25 (0.6283/0.1571)^4) = 0.98994. The expected largest is the most probable plus 0.5772 m0 / most probable (narrow-band Rayleigh; Longuet-Higgins 1952). Inputs are invented. The refusals are tool checks: the 95 % energy share asked by aceengineer-website #462 (digitalmodel refuses below 50 %), the missing peak (as digitalmodel), gamma, and a repeated period.",
+ "cases": [
+  {
+   "tool": "sea_state_response",
+   "label": "invented heave RAO, JONSWAP Hs 3 m, Tp 10 s, gamma 3.3, 3 h (the tool example)",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "gamma": 3.3,
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 0.02
+     },
+     {
+      "period_s": 4,
+      "amplitude": 0.05
+     },
+     {
+      "period_s": 6,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 8,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 10,
+      "amplitude": 0.6
+     },
+     {
+      "period_s": 12,
+      "amplitude": 0.85
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.95
+     },
+     {
+      "period_s": 16,
+      "amplitude": 1
+     },
+     {
+      "period_s": 20,
+      "amplitude": 1
+     },
+     {
+      "period_s": 25,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "outcome": {
+    "result": {
+     "significant_amplitude": 0.8074262037589086,
+     "significant_double_amplitude": 1.6148524075178172,
+     "rms": 0.4037131018794543,
+     "most_probable_largest": 1.5067758582806,
+     "expected_largest": 1.569211868565903,
+     "response_unit": "m",
+     "response_period_tz_s": 10.199037569440248,
+     "exposure_hours": 3,
+     "response_cycles": 1058.9234451258849,
+     "bandwidth_epsilon": 0.29517295092950363,
+     "response_m0": 0.16298426862913065,
+     "response_m2": 0.061856741946255414,
+     "spectrum_share_covered": 0.9933962448017624,
+     "table_period_range_s": [
+      3,
+      40
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-C205, sections 3.5.1 and 3.5.2: Pierson-Moskowitz and JONSWAP spectra, as cited by digitalmodel",
+     "Longuet-Higgins, M.S., On the statistical distribution of the heights of sea waves, J. Marine Research 11(3), 1952"
+    ]
+   }
+  },
+  {
+   "tool": "sea_state_response",
+   "label": "constant RAO 1 m/m from 3 to 40 s, Pierson-Moskowitz Hs 3 m, Tp 10 s: m0 = Hs^2/16 by the band renormalisation",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "pierson_moskowitz",
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 1
+     },
+     {
+      "period_s": 10,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "outcome": {
+    "result": {
+     "significant_amplitude": 1.5,
+     "significant_double_amplitude": 3,
+     "rms": 0.75,
+     "most_probable_largest": 2.8601861801541126,
+     "expected_largest": 2.9737045985563784,
+     "response_unit": "m",
+     "response_period_tz_s": 7.505223194584972,
+     "exposure_hours": 3,
+     "response_cycles": 1438.9978445667298,
+     "bandwidth_epsilon": 0.6164264666013457,
+     "response_m0": 0.5625,
+     "response_m2": 0.3942348740469199,
+     "spectrum_share_covered": 0.989926134756063,
+     "table_period_range_s": [
+      3,
+      40
+     ]
+    },
+    "warnings": [
+     "The response is broad-banded (bandwidth 0.6164): the maxima assume Rayleigh peaks of a narrow-band response; check them against a peak distribution for this bandwidth."
+    ],
+    "references": [
+     "DNV-RP-C205, sections 3.5.1 and 3.5.2: Pierson-Moskowitz and JONSWAP spectra, as cited by digitalmodel",
+     "Longuet-Higgins, M.S., On the statistical distribution of the heights of sea waves, J. Marine Research 11(3), 1952"
+    ]
+   }
+  },
+  {
+   "tool": "sea_state_response",
+   "label": "table from 6 to 40 s holds too little of a Tp 10 s spectrum",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "gamma": 3.3,
+    "rao": [
+     {
+      "period_s": 6,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 8,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 10,
+      "amplitude": 0.6
+     },
+     {
+      "period_s": 12,
+      "amplitude": 0.85
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.95
+     },
+     {
+      "period_s": 16,
+      "amplitude": 1
+     },
+     {
+      "period_s": 20,
+      "amplitude": 1
+     },
+     {
+      "period_s": 25,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "refused": "Input refused. rao: the table covers periods 6 to 40 s, which hold 90.2 % of the spectrum energy; at least 95 % is needed. Extend the table to shorter and longer periods; amplitudes outside the table are not extrapolated. Correct the inputs named above and call again."
+  },
+  {
+   "tool": "sea_state_response",
+   "label": "table misses the spectral peak",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "gamma": 3.3,
+    "rao": [
+     {
+      "period_s": 12,
+      "amplitude": 0.85
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.95
+     },
+     {
+      "period_s": 16,
+      "amplitude": 1
+     },
+     {
+      "period_s": 20,
+      "amplitude": 1
+     },
+     {
+      "period_s": 25,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "refused": "Input refused. rao: the table covers periods 12 to 40 s and misses the spectral peak at Tp = 10 s. Extend the table to periods on both sides of Tp. Correct the inputs named above and call again."
+  },
+  {
+   "tool": "sea_state_response",
+   "label": "JONSWAP without gamma",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 0.02
+     },
+     {
+      "period_s": 4,
+      "amplitude": 0.05
+     },
+     {
+      "period_s": 6,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 8,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 10,
+      "amplitude": 0.6
+     },
+     {
+      "period_s": 12,
+      "amplitude": 0.85
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.95
+     },
+     {
+      "period_s": 16,
+      "amplitude": 1
+     },
+     {
+      "period_s": 20,
+      "amplitude": 1
+     },
+     {
+      "period_s": 25,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "refused": "Input refused. gamma is required for a JONSWAP spectrum (3.3 is the mean JONSWAP value; 1 gives the Pierson-Moskowitz shape). Correct the inputs named above and call again."
+  },
+  {
+   "tool": "sea_state_response",
+   "label": "the same period twice",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "gamma": 3.3,
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 0.02
+     },
+     {
+      "period_s": 4,
+      "amplitude": 0.05
+     },
+     {
+      "period_s": 6,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 8,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 10,
+      "amplitude": 0.6
+     },
+     {
+      "period_s": 12,
+      "amplitude": 0.85
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.95
+     },
+     {
+      "period_s": 16,
+      "amplitude": 1
+     },
+     {
+      "period_s": 20,
+      "amplitude": 1
+     },
+     {
+      "period_s": 25,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     },
+     {
+      "period_s": 10,
+      "amplitude": 0.7
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "refused": "Input refused. rao: the period 10 s appears twice. Give one amplitude per period."
+  }
+ ]
+}

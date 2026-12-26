@@ -4924,6 +4924,82 @@
       ]
     },
     {
+      "name": "sea_state_response",
+      "title": "Response in a sea state from an RAO table",
+      "domain": "hydrodynamics",
+      "purpose": "Significant and largest response, Tz, in one JONSWAP or PM sea state from RAO vs period. Refuses a table below 95 % of the energy.",
+      "inputs": [
+        {
+          "name": "hs_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "tp_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "[s]"
+        },
+        {
+          "name": "spectrum",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "jonswap",
+            "pierson_moskowitz"
+          ]
+        },
+        {
+          "name": "gamma",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "JONSWAP only [dimensionless]"
+        },
+        {
+          "name": "rao",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "rao_unit",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "m/m",
+            "deg/m"
+          ]
+        },
+        {
+          "name": "exposure_hours",
+          "type": "number",
+          "unit": "h",
+          "required": true,
+          "description": "[h]"
+        }
+      ],
+      "method_references": [
+        "DNV-RP-C205, sections 3.5.1 and 3.5.2: Pierson-Moskowitz and JONSWAP spectra, as cited by digitalmodel",
+        "Longuet-Higgins, M.S., On the statistical distribution of the heights of sea waves, J. Marine Research 11(3), 1952"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.jonswap",
+        "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.pierson_moskowitz",
+        "digitalmodel.hydrodynamics.seakeeping.compute_response_spectrum",
+        "digitalmodel.hydrodynamics.seakeeping.spectral_moments",
+        "digitalmodel.hydrodynamics.seakeeping.significant_amplitude",
+        "digitalmodel.orcawave.motion_statistics.short_term_statistics"
+      ]
+    },
+    {
       "name": "seabed_pressure",
       "title": "Seabed or bottom pressure of a fluid column",
       "domain": "hydrostatics",

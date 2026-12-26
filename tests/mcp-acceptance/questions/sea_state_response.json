@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sea_state_response-1",
+    "question": "An invented floating unit has a heave RAO of 0.02 m/m at 3 s, 0.05 at 4 s, 0.1 at 6 s, 0.3 at 8 s, 0.6 at 10 s, 0.85 at 12 s, 0.95 at 14 s and 1 m/m at 16, 20, 25 and 40 s. What are its significant heave amplitude and its expected largest heave in 3 hours of a JONSWAP sea with Hs 3 m, Tp 10 s and gamma 3.3?",
+    "tools": [
+      "sea_state_response"
+    ],
+    "recorded": [
+      {
+        "name": "sea_state_response",
+        "arguments": {
+          "hs_m": 3,
+          "tp_s": 10,
+          "spectrum": "jonswap",
+          "gamma": 3.3,
+          "rao": [
+            {
+              "period_s": 3,
+              "amplitude": 0.02
+            },
+            {
+              "period_s": 4,
+              "amplitude": 0.05
+            },
+            {
+              "period_s": 6,
+              "amplitude": 0.1
+            },
+            {
+              "period_s": 8,
+              "amplitude": 0.3
+            },
+            {
+              "period_s": 10,
+              "amplitude": 0.6
+            },
+            {
+              "period_s": 12,
+              "amplitude": 0.85
+            },
+            {
+              "period_s": 14,
+              "amplitude": 0.95
+            },
+            {
+              "period_s": 16,
+              "amplitude": 1
+            },
+            {
+              "period_s": 20,
+              "amplitude": 1
+            },
+            {
+              "period_s": 25,
+              "amplitude": 1
+            },
+            {
+              "period_s": 40,
+              "amplitude": 1
+            }
+          ],
+          "rao_unit": "m/m",
+          "exposure_hours": 3
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "sea_state_response.result.significant_amplitude",
+        "value": 0.8074262037589086,
+        "unit": "m",
+        "tolerance": 0.01
+      },
+      {
+        "source": "sea_state_response.result.expected_largest",
+        "value": 1.569211868565903,
+        "unit": "m",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

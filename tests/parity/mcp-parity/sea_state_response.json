@@ -1,0 +1,336 @@
+{
+ "tool": "sea_state_response",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "cf1a5007b7bff1b21d02cd0f04d08d2c2c5388a7",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.jonswap",
+  "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.pierson_moskowitz",
+  "digitalmodel.hydrodynamics.seakeeping.compute_response_spectrum",
+  "digitalmodel.hydrodynamics.seakeeping.spectral_moments",
+  "digitalmodel.hydrodynamics.seakeeping.significant_amplitude",
+  "digitalmodel.orcawave.motion_statistics.short_term_statistics"
+ ],
+ "outputs": {
+  "response_m0": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "significant_amplitude": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "significant_double_amplitude": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "rms": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "response_period_tz_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "most_probable_largest": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "expected_largest": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "bandwidth_epsilon": {
+   "rel": 1e-06,
+   "abs": 1e-09,
+   "basis": "sqrt(1 - m2^2/(m0 m4)): the difference of two nearly equal numbers loses digits, so rel 1e-6"
+  },
+  "response_m2": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "spectrum_share_covered": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "band m0 over the 0 to 50 omega_p reference m0, both trapezoids of the same arrays in both engines; recorded from the two spectral_moment calls of WaveSpectra._check_band_coverage"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented heave RAO, JONSWAP Hs 3 m, Tp 10 s, gamma 3.3, 3 h (the tool example)",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "gamma": 3.3,
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 0.02
+     },
+     {
+      "period_s": 4,
+      "amplitude": 0.05
+     },
+     {
+      "period_s": 6,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 8,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 10,
+      "amplitude": 0.6
+     },
+     {
+      "period_s": 12,
+      "amplitude": 0.85
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.95
+     },
+     {
+      "period_s": 16,
+      "amplitude": 1
+     },
+     {
+      "period_s": 20,
+      "amplitude": 1
+     },
+     {
+      "period_s": 25,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "expected": {
+    "response_m0": 0.16298426862913065,
+    "response_m2": 0.061856741946255414,
+    "significant_amplitude": 0.8074262037589086,
+    "significant_double_amplitude": 1.6148524075178172,
+    "rms": 0.4037131018794543,
+    "response_period_tz_s": 10.199037569440248,
+    "most_probable_largest": 1.5067758582806,
+    "expected_largest": 1.569211868565903,
+    "bandwidth_epsilon": 0.29517295092950363,
+    "spectrum_share_covered": 0.9933962448017624
+   }
+  },
+  {
+   "label": "constant RAO 1 m/m from 3 to 40 s, Pierson-Moskowitz Hs 3 m, Tp 10 s: m0 = Hs^2/16 by the band renormalisation",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "pierson_moskowitz",
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 1
+     },
+     {
+      "period_s": 10,
+      "amplitude": 1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "expected": {
+    "response_m0": 0.5625,
+    "response_m2": 0.3942348740469199,
+    "significant_amplitude": 1.5,
+    "significant_double_amplitude": 3.0,
+    "rms": 0.75,
+    "response_period_tz_s": 7.505223194584972,
+    "most_probable_largest": 2.8601861801541126,
+    "expected_largest": 2.9737045985563784,
+    "bandwidth_epsilon": 0.6164264666013457,
+    "spectrum_share_covered": 0.989926134756063
+   }
+  },
+  {
+   "label": "invented roll RAO with a resonance at 18 s, JONSWAP Hs 5 m, Tp 14 s, gamma 2, 1 h",
+   "arguments": {
+    "hs_m": 5,
+    "tp_s": 14,
+    "spectrum": "jonswap",
+    "gamma": 2,
+    "rao": [
+     {
+      "period_s": 4,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 8,
+      "amplitude": 0.4
+     },
+     {
+      "period_s": 12,
+      "amplitude": 1.2
+     },
+     {
+      "period_s": 16,
+      "amplitude": 3.5
+     },
+     {
+      "period_s": 18,
+      "amplitude": 6.0
+     },
+     {
+      "period_s": 20,
+      "amplitude": 3.0
+     },
+     {
+      "period_s": 25,
+      "amplitude": 1.5
+     },
+     {
+      "period_s": 35,
+      "amplitude": 1.0
+     },
+     {
+      "period_s": 60,
+      "amplitude": 0.8
+     }
+    ],
+    "rao_unit": "deg/m",
+    "exposure_hours": 1
+   },
+   "expected": {
+    "response_m0": 8.493118415607189,
+    "response_m2": 1.517909703904135,
+    "significant_amplitude": 5.828591052941419,
+    "significant_double_amplitude": 11.657182105882837,
+    "rms": 2.9142955264707093,
+    "response_period_tz_s": 14.8624528310003,
+    "most_probable_largest": 9.656702846608583,
+    "expected_largest": 10.164366908682716,
+    "bandwidth_epsilon": 0.34224172415492154,
+    "spectrum_share_covered": 0.993339547992177
+   }
+  },
+  {
+   "label": "unsorted table, short-period sea: JONSWAP Hs 1.5 m, Tp 6 s, gamma 5, 12 h",
+   "arguments": {
+    "hs_m": 1.5,
+    "tp_s": 6,
+    "spectrum": "jonswap",
+    "gamma": 5,
+    "rao": [
+     {
+      "period_s": 30,
+      "amplitude": 1
+     },
+     {
+      "period_s": 2,
+      "amplitude": 0.0
+     },
+     {
+      "period_s": 5,
+      "amplitude": 0.4
+     },
+     {
+      "period_s": 3,
+      "amplitude": 0.05
+     },
+     {
+      "period_s": 8,
+      "amplitude": 0.9
+     },
+     {
+      "period_s": 12,
+      "amplitude": 1
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 12
+   },
+   "expected": {
+    "response_m0": 0.044902401859007735,
+    "response_m2": 0.04938370413387774,
+    "significant_amplitude": 0.42380373693023393,
+    "significant_double_amplitude": 0.8476074738604679,
+    "rms": 0.21190186846511697,
+    "response_period_tz_s": 5.991324240229796,
+    "most_probable_largest": 0.8931749627869866,
+    "expected_largest": 0.9221932076153565,
+    "bandwidth_epsilon": 0.2869103067737784,
+    "spectrum_share_covered": 0.9917598458645142
+   }
+  },
+  {
+   "label": "long swell: Pierson-Moskowitz Hs 2 m, Tp 18 s, 24 h",
+   "arguments": {
+    "hs_m": 2,
+    "tp_s": 18,
+    "spectrum": "pierson_moskowitz",
+    "rao": [
+     {
+      "period_s": 5,
+      "amplitude": 0.2
+     },
+     {
+      "period_s": 10,
+      "amplitude": 0.5
+     },
+     {
+      "period_s": 15,
+      "amplitude": 0.8
+     },
+     {
+      "period_s": 20,
+      "amplitude": 1.1
+     },
+     {
+      "period_s": 30,
+      "amplitude": 1.0
+     },
+     {
+      "period_s": 80,
+      "amplitude": 1.0
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 24
+   },
+   "expected": {
+    "response_m0": 0.1813775936396534,
+    "response_m2": 0.0281337233592321,
+    "significant_amplitude": 0.8517689678302524,
+    "significant_double_amplitude": 1.7035379356605047,
+    "rms": 0.4258844839151262,
+    "response_period_tz_s": 15.953577260492905,
+    "most_probable_largest": 1.7659637775377557,
+    "expected_largest": 1.8252481126088436,
+    "bandwidth_epsilon": 0.5325219209828888,
+    "spectrum_share_covered": 0.9925855515354705
+   }
+  }
+ ],
+ "not_compared": "response_cycles (duration / Tz of compared values), table_period_range_s, exposure_hours and response_unit (inputs); warnings, method text and references: the tool's wording."
+}

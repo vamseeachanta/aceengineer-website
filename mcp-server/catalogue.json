@@ -5278,6 +5278,53 @@
       ]
     },
     {
+      "name": "tug_rom31_speed_thrust",
+      "title": "Tug ahead thrust against speed (ROM 3.1-99)",
+      "domain": "tug",
+      "purpose": "Ahead thrust of a tug against its speed by ROM 3.1-99 Figure 5.05, six propulsion systems, with the band where curves are not resolved.",
+      "inputs": [
+        {
+          "name": "propeller",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "fixed_pitch",
+            "controllable_pitch",
+            "fixed_pitch_nozzle",
+            "controllable_pitch_nozzle",
+            "schottel",
+            "voith_schneider"
+          ],
+          "description": "ROM 3.1-99 Figure 5.05 propulsion system curve"
+        },
+        {
+          "name": "speed_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Tug speed as a fraction of the figure 100 % speed [-]"
+        },
+        {
+          "name": "bollard_pull_t",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "Optional bollard pull of the tug at zero speed [t]; the thrust in t is given when it is set"
+        }
+      ],
+      "method_references": [
+        "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+        "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
+        "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed"
+      ]
+    },
+    {
       "name": "wave_number",
       "title": "Wave number and wavelength in finite depth (linear wave theory)",
       "domain": "hydrodynamics",

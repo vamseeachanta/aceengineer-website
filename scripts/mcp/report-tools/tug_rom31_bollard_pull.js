@@ -4,7 +4,7 @@
 module.exports = {
   labels: {
     brake_power_kw: ['Brake power', 'W_R', 'kW'],
-    propeller: ['Propeller system (ROM 5.4.4 row)', 'row', '—'],
+    propeller: ['Propeller system (ROM 3.1-99 row or curve)', 'row', '—'],
     brake_power_cv: ['Brake power in metric horsepower', 'W_R', 'CV'],
     rom_row: ['ROM 5.4.4 row as printed', 'row', '—'],
     band_cv: ['ROM 5.4.4 power band', 'band', 'CV'],

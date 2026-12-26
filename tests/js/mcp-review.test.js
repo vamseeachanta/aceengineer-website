@@ -11,6 +11,7 @@ const { resultDigest, recordDigest, provisionalReview } = require('../../mcp-ser
 const { main } = require('../../scripts/mcp-review');
 const golden = require('./fixtures/mcp-golden');
 
+const { version } = require('../../package.json');
 const SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'mcp-review.js');
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -30,7 +31,7 @@ describe('the review block', () => {
       const { result } = reply(c.tool, c.arguments);
       const envelope = result.structuredContent;
       expect(envelope.review).toEqual({
-        status: 'provisional', digest: resultDigest(envelope), tool_version: '1.0.0+0123456',
+        status: 'provisional', digest: resultDigest(envelope), tool_version: version + '+0123456',
         reviewer: null, date: null, decision: null, change: null,
       });
       expect(envelope.review.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
@@ -57,7 +58,7 @@ describe('the review block', () => {
   });
 
   test('without a commit the tool version is the server version', () => {
-    expect(reply(burst.name, burst.example, {}).result.structuredContent.review.tool_version).toBe('1.0.0');
+    expect(reply(burst.name, burst.example, {}).result.structuredContent.review.tool_version).toBe(version);
   });
 
   test('a refused call has no review block, and a caller cannot supply one', () => {

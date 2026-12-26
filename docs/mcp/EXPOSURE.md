@@ -1,6 +1,6 @@
 # Exposure stages for Deckhand
 
-The server opens to outside users in three stages. Stage 1 (internal, now) needs only the install kit in `docs/mcp/INSTALL.md` and the Vercel firewall rule. Stage 2 (invited engineers, January 2027) needs edge rate limits, usage logging without personal data, an optional API key header for a paid tier and a status line on the /mcp page. Stage 3 (public listing, after stage 2 has run cleanly) needs terms, a plugin icon and a licence, then submissions to the Anthropic directory and the MCP Registry. Payment, prices and terms are owner decisions and are listed at the end.
+The server opens to outside users in three stages. Stage 1 (internal, now) needs only the install kit in `docs/mcp/INSTALL.md` and the Vercel firewall rule. Stage 2 (invited engineers, January 2027) needs edge rate limits, usage logging without personal data, an optional API key header for a paid tier and a status line on the /mcp page. Stage 3 (public listing, after stage 2 has run cleanly) needs terms, a plugin icon and a licence, then the [vendor submission checks](SUBMISSION.md) and MCP Registry verification. Payment, prices and terms are owner decisions and are listed at the end.
 
 | Stage | Who | Start | Gate to the next stage |
 |---|---|---|---|
@@ -16,7 +16,7 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 - Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
 - Application log per tool call: tool name, tier, duration, success and status, plus a keyed daily hash of the client network. The input hash is returned to the caller and not logged. Vercel keeps its own request logs, which include the client IP.
 - The /mcp page has no status line.
-- `claude plugin validate --strict` passes for the marketplace and the plugin. The directory profile warns that the plugin has no icon and the repository has no licence file.
+- The stage 3 package files include a draft icon and the MIT licence that the [terms page](https://www.aceengineer.com/mcp/terms/) publishes. The revised bundles still need client checks.
 
 ## Stage 2 access: built (19 Dec 2026)
 
@@ -102,22 +102,14 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 
 ## Stage 3: public listing
 
-Needs, beyond stage 2:
+Use [SUBMISSION.md](SUBMISSION.md) for the package files, vendor checklists, reviewer cases and release notes. The terms, MIT licence and support address are published on the [terms page](https://www.aceengineer.com/mcp/terms/). The owner approves the icon. Public listing waits for stage 2 and client tests.
 
-1. Terms of use, privacy text and support address published at stable URLs.
-2. Plugin icon: a square PNG, 512 to 2048 px, under 2 MB, at `plugins/aceengineer/.claude-plugin/icon.png`, with `"icon"` in `plugin.json`. The directory uses the first icon it sees and does not update it later.
-3. A licence file at the repository root, and `termsOfServiceUrl`, `supportUrl` and `documentationUrl` in `plugin.json`.
-4. `claude plugin validate --strict --profile directory ./plugins/aceengineer` passes.
-5. Every tool exercised in the MCP Inspector and as a claude.ai custom connector.
-
-Directories, in order of reach:
-
-| Directory | What to submit | Requirements |
+| Directory | Package or entry | Owner action |
 |---|---|---|
-| Anthropic directory (connectors and plugins) | The remote server as a connector and `plugins/aceengineer` as a plugin, from <https://claude.ai/directory/manage> | Paid claude.ai plan; remote HTTPS server; tool titles and read-only hints; tested as a custom connector. [Submission guide](https://claude.com/docs/directory/publish) |
+| Anthropic | Remote MCP connector and separate Claude Code bundle | Paid claude.ai plan. Test each tool in MCP Inspector and a custom connector. Submit both from the same organization ([submission guide](https://claude.com/docs/directory/publish)). |
+| OpenAI | One ChatGPT and Codex package | Verify the domain, provide the video and submit the reviewed ZIP. |
+| Google | Gemini extension and Antigravity plugin | Publish the small repository with its topic and release tag. Antigravity has a separate intake. |
 | MCP Registry (registry.modelcontextprotocol.io) | The root [server.json](../../server.json) describes the hosted Streamable HTTP endpoint. Keep its version in sync with `package.json`. | The name `io.github.vamseeachanta/deckhand` uses GitHub authentication as `vamseeachanta`. See [remote server ownership](https://modelcontextprotocol.io/registry/remote-servers). |
-| OpenAI (ChatGPT apps and connectors) | The remote server | Check the current submission route and requirements at the time of stage 3. |
-| Gemini CLI extensions gallery | A `gemini-extension.json` at the root of a public repository and the topic `gemini-cli-extension` | Optional. The manifest is `plugins/aceengineer/gemini-extension.json`; a listing needs it at a repository root. |
 | Community lists (Smithery, PulseMCP, Glama, mcp.so) | The URL and README | Optional. Several index the MCP Registry automatically. |
 
 ## Owner-only steps

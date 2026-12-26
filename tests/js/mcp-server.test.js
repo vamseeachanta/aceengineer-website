@@ -248,7 +248,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false }, prompts: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({
-      name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
+      name: 'aceengineer', version: require('../../package.json').version, title: 'Deckhand',
       description: expect.stringMatching(/read-only.*screening/i),
     });
     expect(json.result.instructions).toBe(INSTRUCTIONS);
@@ -285,6 +285,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     const files = fs.readdirSync(path.join(ROOT, 'mcp-server', 'tools')).filter(f => f.endsWith('.js') && f !== 'common.js');
     expect(tools).toHaveLength(files.length);
     for (const tool of tools) {
+      expect(tool.name.length).toBeLessThanOrEqual(64);
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
       expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
@@ -1454,9 +1455,13 @@ describe('deployment and client configuration files', () => {
     expect(marketplace.name).toBe('aceengineer');
     expect(marketplace.owner.name).toBeTruthy();
     const entry = marketplace.plugins.find(p => p.name === 'aceengineer');
-    expect(entry.source).toBe('./plugins/aceengineer');
+    expect(entry.source).toEqual({
+      source: 'git-subdir', url: 'https://github.com/vamseeachanta/aceengineer-website.git',
+      path: 'plugins/aceengineer', ref: 'main',
+    });
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
+    expect(plugin.documentationUrl).toBe('https://www.aceengineer.com/mcp/#add');
     for (const manifest of [entry, plugin]) {
       // The tool list is generated; the manifests point at it instead of repeating it.
       expect(manifest.description).toMatch(/read-only.*offshore, pipeline, mooring, fatigue, cost and production screening/i);

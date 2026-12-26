@@ -32,7 +32,7 @@ const SERVER_INFO = {
   name: 'aceengineer',
   title: 'Deckhand',
   description: 'Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.',
-  version: '1.0.0',
+  version: require('../package.json').version,
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';

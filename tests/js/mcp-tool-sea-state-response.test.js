@@ -28,6 +28,42 @@ describe('sea_state_response', () => {
     }
   });
 
+  test('the share of the energy equals the share digitalmodel computes in every parity case', () => {
+    // The parity file records the share from the two spectral_moment calls of
+    // WaveSpectra._check_band_coverage (scripts/mcp-parity/adapters/sea_state_response.py).
+    const parity = require('../parity/mcp-parity/sea_state_response.json');
+    const jonswap = parity.cases.filter(c => c.arguments.spectrum === 'jonswap');
+    expect(jonswap.length).toBeGreaterThan(0);
+    for (const c of parity.cases) {
+      const expected = c.expected.spectrum_share_covered;
+      expect(typeof expected).toBe('number');
+      expect(Math.abs(run(c.arguments).result.spectrum_share_covered - expected)).toBeLessThanOrEqual(1e-9 * expected);
+    }
+  });
+
+  test('the JONSWAP share agrees with a Simpson integral of the DNV-RP-C205 shape written here', () => {
+    // S(w) ~ w^-5 exp(-1.25 (wp/w)^4) gamma^exp(-(w - wp)^2 / (2 sigma^2 wp^2)), sigma 0.07 / 0.09.
+    const simpson = (f, a, b, n = 200000) => {
+      const h = (b - a) / n;
+      let s = f(a) + f(b);
+      for (let i = 1; i < n; i += 1) s += (i % 2 ? 4 : 2) * f(a + i * h);
+      return s * h / 3;
+    };
+    const tp = 10;
+    const wp = 2 * Math.PI / tp;
+    const shape = gamma => w => {
+      if (!(w > 0)) return 0;
+      const sigma = w <= wp ? 0.07 : 0.09;
+      return w ** -5 * Math.exp(-1.25 * (wp / w) ** 4) * gamma ** Math.exp(-((w - wp) ** 2) / (2 * sigma ** 2 * wp ** 2));
+    };
+    for (const [lo, hi] of [[3, 40], [4, 25]]) {
+      const S = shape(3.3);
+      const expected = simpson(S, 2 * Math.PI / hi, 2 * Math.PI / lo) / simpson(S, 0, 50 * wp);
+      const share = run({ ...pm, spectrum: 'jonswap', gamma: 3.3, rao: flat([lo, 10, hi], 1) }).result.spectrum_share_covered;
+      expect(share).toBeCloseTo(expected, 4);
+    }
+  });
+
   test('the maxima follow the narrow-band Rayleigh formulas from m0, Tz and the duration', () => {
     const { result } = run(tool.example);
     const s = Math.sqrt(result.response_m0);

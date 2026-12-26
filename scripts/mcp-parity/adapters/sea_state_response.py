@@ -5,6 +5,44 @@ from __future__ import annotations
 import math
 
 
+def _share_recorder_class():
+    from digitalmodel.hydrodynamics.wave_spectra import WaveSpectra
+
+    class ShareRecorder(WaveSpectra):
+        """WaveSpectra that keeps the share _check_band_coverage computes and returns none of.
+
+        The share is band m0 / reference m0, from the two spectral_moment calls the check
+        makes (reference band first, then the sampled band). Nothing is recomputed here.
+        """
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.shares = []
+
+        def _check_band_coverage(self, frequencies, spectrum, tp, raw_shape):
+            moments = []
+            original = self.spectral_moment
+
+            def recording(*args, **kwargs):
+                value = original(*args, **kwargs)
+                moments.append(value)
+                return value
+
+            self.spectral_moment = recording
+            try:
+                super()._check_band_coverage(frequencies, spectrum, tp, raw_shape)
+            finally:
+                del self.spectral_moment
+            full_m0, band_m0 = moments
+            self.shares.append(band_m0 / full_m0)
+
+    return ShareRecorder
+
+
+def _ShareRecorder():
+    return _share_recorder_class()()
+
+
 def sea_state_response(a):
     import numpy as np
 
@@ -28,7 +66,7 @@ def sea_state_response(a):
     freq_min, freq_max = float(rao_freqs[0]), float(rao_freqs[-1])
     step = SPECTRUM_STEP_PER_PEAK * 2.0 * math.pi / tp
     n_points = max(len(rao_freqs), math.ceil((freq_max - freq_min) / step) + 1)
-    ws = WaveSpectra()
+    ws = _ShareRecorder()
     if a["spectrum"] == "jonswap":
         omega, s_wave = ws.jonswap(hs=hs, tp=tp, gamma=a["gamma"], freq_min=freq_min, freq_max=freq_max, n_points=n_points)
     else:
@@ -54,4 +92,5 @@ def sea_state_response(a):
         "most_probable_largest": stats.most_probable_maximum,
         "expected_largest": stats.expected_maximum,
         "bandwidth_epsilon": stats.spectral_bandwidth,
+        "spectrum_share_covered": ws.shares[0],
     }

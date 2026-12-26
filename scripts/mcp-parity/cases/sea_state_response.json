@@ -53,9 +53,14 @@
    "rel": 1e-09,
    "abs": 1e-12,
    "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+  },
+  "spectrum_share_covered": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "band m0 over the 0 to 50 omega_p reference m0, both trapezoids of the same arrays in both engines; recorded from the two spectral_moment calls of WaveSpectra._check_band_coverage"
   }
  },
- "not_compared": "spectrum_share_covered (digitalmodel computes it inside WaveSpectra._check_band_coverage and returns no value; the tool test checks it against the closed-form Pierson-Moskowitz share), response_cycles (duration / Tz of compared values), table_period_range_s, exposure_hours and response_unit (inputs); warnings, method text and references: the tool's wording.",
+ "not_compared": "response_cycles (duration / Tz of compared values), table_period_range_s, exposure_hours and response_unit (inputs); warnings, method text and references: the tool's wording.",
  "cases": [
   {
    "label": "invented heave RAO, JONSWAP Hs 3 m, Tp 10 s, gamma 3.3, 3 h (the tool example)",

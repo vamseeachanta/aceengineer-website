@@ -1,6 +1,6 @@
 {
  "tool": "sea_state_response",
- "review_basis": "Generated 2026-12-20 from digitalmodel main d28bf0239fae441a7765cf08872ff8d55380aed7 through scripts/mcp-parity/adapters/sea_state_response.py: WaveSpectra.jonswap and pierson_moskowitz on the one-sea-state grid of seakeeping.operability_analysis, seakeeping.compute_response_spectrum, spectral_moments and significant_amplitude, and orcawave.motion_statistics.short_term_statistics. Moments, amplitudes, Tz, both maxima and the bandwidth are the Python values; response_cycles is the duration over the Python Tz. spectrum_share_covered is the tool's value: digitalmodel computes the same share inside WaveSpectra._check_band_coverage but returns none. Hand check of the second case: the RAO is 1 m/m over the whole table and the band is renormalised to Hs, so m0 = 3^2/16 = 0.5625 m^2 and the significant amplitude = 2 sqrt(0.5625) = 1.5 m; the Pierson-Moskowitz share between 3 and 40 s is exp(-1.25 (0.6283/2.0944)^4) - exp(-1.25 (0.6283/0.1571)^4) = 0.98994. The expected largest is the most probable plus 0.5772 m0 / most probable (narrow-band Rayleigh; Longuet-Higgins 1952). Inputs are invented. The refusals are tool checks: the 95 % energy share asked by aceengineer-website #462 (digitalmodel refuses below 50 %), the missing peak (as digitalmodel), gamma, and a repeated period.",
+ "review_basis": "Generated 2026-12-20 from digitalmodel main d28bf0239fae441a7765cf08872ff8d55380aed7 through scripts/mcp-parity/adapters/sea_state_response.py: WaveSpectra.jonswap and pierson_moskowitz on the one-sea-state grid of seakeeping.operability_analysis, seakeeping.compute_response_spectrum, spectral_moments and significant_amplitude, and orcawave.motion_statistics.short_term_statistics. Moments, amplitudes, Tz, both maxima and the bandwidth are the Python values; response_cycles is the duration over the Python Tz. spectrum_share_covered is digitalmodel's value: the parity adapter records band m0 / reference m0 from the two spectral_moment calls of WaveSpectra._check_band_coverage (digitalmodel cf1a5007b), which returns no value; the JONSWAP share is also checked against a Simpson integral of the DNV-RP-C205 shape in tests/js/mcp-tool-sea-state-response.test.js. Hand check of the second case: the RAO is 1 m/m over the whole table and the band is renormalised to Hs, so m0 = 3^2/16 = 0.5625 m^2 and the significant amplitude = 2 sqrt(0.5625) = 1.5 m; the Pierson-Moskowitz share between 3 and 40 s is exp(-1.25 (0.6283/2.0944)^4) - exp(-1.25 (0.6283/0.1571)^4) = 0.98994. The expected largest is the most probable plus 0.5772 m0 / most probable (narrow-band Rayleigh; Longuet-Higgins 1952). Inputs are invented. The refusals are tool checks: the 95 % energy share asked by aceengineer-website #462 (digitalmodel refuses below 50 %), the missing peak (as digitalmodel), gamma, and a repeated period.",
  "cases": [
   {
    "tool": "sea_state_response",
@@ -73,7 +73,7 @@
      "bandwidth_epsilon": 0.29517295092950363,
      "response_m0": 0.16298426862913065,
      "response_m2": 0.061856741946255414,
-     "spectrum_share_covered": 0.9933962448017509,
+     "spectrum_share_covered": 0.9933962448017624,
      "table_period_range_s": [
       3,
       40
@@ -124,7 +124,7 @@
      "bandwidth_epsilon": 0.6164264666013457,
      "response_m0": 0.5625,
      "response_m2": 0.3942348740469199,
-     "spectrum_share_covered": 0.9899261347560468,
+     "spectrum_share_covered": 0.989926134756063,
      "table_period_range_s": [
       3,
       40

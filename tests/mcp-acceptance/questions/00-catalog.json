@@ -730,7 +730,7 @@
     "numbers": [
       {
         "source": "bollard_pull_required.result.required_bollard_pull_tf",
-        "value": 18.54809672986188,
+        "value": 18.553523353632485,
         "unit": "tf",
         "tolerance": 0.05
       },

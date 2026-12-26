@@ -3377,6 +3377,58 @@
       ]
     },
     {
+      "name": "package_warpage_screen",
+      "title": "Chip package warpage after reflow (layer-stack curvature)",
+      "domain": "thermal",
+      "purpose": "Bow of a bonded chip package layer stack after a temperature change: curvature, sagitta over die and substrate diagonals, CTE-mismatch strain.",
+      "inputs": [
+        {
+          "name": "die_dims_mm",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[mm] length, width"
+        },
+        {
+          "name": "substrate_dims_mm",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[mm] length, width"
+        },
+        {
+          "name": "stack_layers",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "bottom to top"
+        },
+        {
+          "name": "reflow_delta_t_c",
+          "type": "number",
+          "unit": null,
+          "required": true,
+          "description": "[K] from stress-free, negative on cooling"
+        },
+        {
+          "name": "warpage_limit_um",
+          "type": "number",
+          "unit": "um",
+          "required": false,
+          "description": "[um]"
+        }
+      ],
+      "method_references": [
+        "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+        "warpage as the circular-arc sagitta over the diagonal"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.package_thermal.package_warpage_screen"
+      ]
+    },
+    {
       "name": "pile_axial_capacity_clay",
       "title": "Pile axial capacity in clay (API RP 2GEO alpha method)",
       "domain": "geotechnical",

@@ -36,7 +36,7 @@ const inputSchema = {
     sigma_x_mpa: { type: 'number', minimum: -10000, maximum: 10000, description: 'Normal stress on x faces, tension positive [MPa]' },
     sigma_y_mpa: { type: 'number', minimum: -10000, maximum: 10000, description: 'Normal stress on y faces, tension positive [MPa]' },
     tau_xy_mpa: { type: 'number', minimum: -10000, maximum: 10000, description: 'In-plane shear stress [MPa]' },
-    angle_deg: { type: 'number', minimum: -360, maximum: 360, description: 'Optional counter-clockwise turn of the element from x [deg]' },
+    element_angle_deg: { type: 'number', minimum: -360, maximum: 360, description: 'Optional counter-clockwise turn of the element from x [deg]' },
     allowable_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Optional allowable stress you supply [MPa]' },
   },
 };
@@ -50,7 +50,7 @@ function compute(args) {
   const sx = args.sigma_x_mpa;
   const sy = args.sigma_y_mpa;
   const txy = args.tau_xy_mpa;
-  const thetaDeg = args.angle_deg ?? null;
+  const thetaDeg = args.element_angle_deg ?? null;
   const allow = args.allowable_mpa ?? null;
   if (allow !== null && !(allow > 0)) throw new RefusedInput(`allowable_mpa must be positive, got ${allow}`);
 
@@ -91,7 +91,7 @@ function compute(args) {
     sigma_x_mpa: sx,
     sigma_y_mpa: sy,
     tau_xy_mpa: txy,
-    angle_deg: thetaDeg,
+    element_angle_deg: thetaDeg,
     sigma_x_turned_mpa: sxT,
     sigma_y_turned_mpa: syT,
     tau_turned_mpa: tT,
@@ -154,7 +154,7 @@ const EXAMPLE = {
   sigma_x_mpa: 80,
   sigma_y_mpa: 20,
   tau_xy_mpa: 40,
-  angle_deg: 30,
+  element_angle_deg: 30,
   allowable_mpa: 250,
 };
 

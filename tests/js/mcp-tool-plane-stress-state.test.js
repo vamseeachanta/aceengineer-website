@@ -47,7 +47,7 @@ describe('plane_stress_state', () => {
     [-20, 60, 25, 10],
     [0, 0, 60, 90],
   ])('σx %d, σy %d, τxy %d, θ %d agree with the tensor eigenvalues and rotation', (sx, sy, t, th) => {
-    const { result } = ok({ sigma_x_mpa: sx, sigma_y_mpa: sy, tau_xy_mpa: t, angle_deg: th });
+    const { result } = ok({ sigma_x_mpa: sx, sigma_y_mpa: sy, tau_xy_mpa: t, element_angle_deg: th });
     const tr = sx + sy;
     const det = sx * sy - t * t;
     const disc = Math.sqrt(tr * tr / 4 - det);

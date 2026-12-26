@@ -13,7 +13,7 @@ Arguments:
   "sigma_x_mpa": 80,
   "sigma_y_mpa": 20,
   "tau_xy_mpa": 40,
-  "angle_deg": 30,
+  "element_angle_deg": 30,
   "allowable_mpa": 250
 }
 ```
@@ -25,7 +25,7 @@ Result:
   "sigma_x_mpa": 80,
   "sigma_y_mpa": 20,
   "tau_xy_mpa": 40,
-  "angle_deg": 30,
+  "element_angle_deg": 30,
   "sigma_x_turned_mpa": 99.64101615137754,
   "sigma_y_turned_mpa": 0.3589838486224579,
   "tau_turned_mpa": -5.980762113533153,

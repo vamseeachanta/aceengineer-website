@@ -2,7 +2,7 @@
  "tool": "plane_stress_state",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "93ef1b3bf4d5a123541284334462a6d064ee2121",
+  "commit": "d9d15b76f3f2175468a8679c55171429c9efc2b3",
   "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"
@@ -26,7 +26,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "angle_deg": {
+  "element_angle_deg": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
@@ -114,14 +114,14 @@
     "sigma_x_mpa": 80,
     "sigma_y_mpa": 20,
     "tau_xy_mpa": 40,
-    "angle_deg": 30,
+    "element_angle_deg": 30,
     "allowable_mpa": 250
    },
    "expected": {
     "sigma_x_mpa": 80.0,
     "sigma_y_mpa": 20.0,
     "tau_xy_mpa": 40.0,
-    "angle_deg": 30.0,
+    "element_angle_deg": 30.0,
     "sigma_x_turned_mpa": 99.64101615137754,
     "sigma_y_turned_mpa": 0.3589838486224579,
     "tau_turned_mpa": -5.980762113533153,
@@ -150,7 +150,7 @@
     "sigma_x_mpa": 100.0,
     "sigma_y_mpa": 50.0,
     "tau_xy_mpa": 0.0,
-    "angle_deg": null,
+    "element_angle_deg": null,
     "sigma_x_turned_mpa": null,
     "sigma_y_turned_mpa": null,
     "tau_turned_mpa": null,
@@ -179,7 +179,7 @@
     "sigma_x_mpa": 0.0,
     "sigma_y_mpa": 0.0,
     "tau_xy_mpa": 60.0,
-    "angle_deg": null,
+    "element_angle_deg": null,
     "sigma_x_turned_mpa": null,
     "sigma_y_turned_mpa": null,
     "tau_turned_mpa": null,
@@ -203,13 +203,13 @@
     "sigma_x_mpa": 120,
     "sigma_y_mpa": 120,
     "tau_xy_mpa": 0,
-    "angle_deg": 17
+    "element_angle_deg": 17
    },
    "expected": {
     "sigma_x_mpa": 120.0,
     "sigma_y_mpa": 120.0,
     "tau_xy_mpa": 0.0,
-    "angle_deg": 17.0,
+    "element_angle_deg": 17.0,
     "sigma_x_turned_mpa": 120.0,
     "sigma_y_turned_mpa": 120.0,
     "tau_turned_mpa": 0.0,
@@ -238,7 +238,7 @@
     "sigma_x_mpa": 0.0,
     "sigma_y_mpa": 0.0,
     "tau_xy_mpa": 0.0,
-    "angle_deg": null,
+    "element_angle_deg": null,
     "sigma_x_turned_mpa": null,
     "sigma_y_turned_mpa": null,
     "tau_turned_mpa": null,
@@ -262,14 +262,14 @@
     "sigma_x_mpa": 150,
     "sigma_y_mpa": -90,
     "tau_xy_mpa": -70,
-    "angle_deg": -45,
+    "element_angle_deg": -45,
     "allowable_mpa": 355
    },
    "expected": {
     "sigma_x_mpa": 150.0,
     "sigma_y_mpa": -90.0,
     "tau_xy_mpa": -70.0,
-    "angle_deg": -45.0,
+    "element_angle_deg": -45.0,
     "sigma_x_turned_mpa": 100.0,
     "sigma_y_turned_mpa": -40.00000000000001,
     "tau_turned_mpa": 120.0,
@@ -293,13 +293,13 @@
     "sigma_x_mpa": -200,
     "sigma_y_mpa": -80,
     "tau_xy_mpa": 30,
-    "angle_deg": 120
+    "element_angle_deg": 120
    },
    "expected": {
     "sigma_x_mpa": -200.0,
     "sigma_y_mpa": -80.0,
     "tau_xy_mpa": 30.0,
-    "angle_deg": 120.0,
+    "element_angle_deg": 120.0,
     "sigma_x_turned_mpa": -135.98076211353313,
     "sigma_y_turned_mpa": -144.01923788646687,
     "tau_turned_mpa": -66.96152422706632,
@@ -329,7 +329,7 @@
     "sigma_x_mpa": -20.0,
     "sigma_y_mpa": 60.0,
     "tau_xy_mpa": 25.0,
-    "angle_deg": null,
+    "element_angle_deg": null,
     "sigma_x_turned_mpa": null,
     "sigma_y_turned_mpa": null,
     "tau_turned_mpa": null,
@@ -353,14 +353,14 @@
     "sigma_x_mpa": 300,
     "sigma_y_mpa": -100,
     "tau_xy_mpa": 150,
-    "angle_deg": 360,
+    "element_angle_deg": 360,
     "allowable_mpa": 900
    },
    "expected": {
     "sigma_x_mpa": 300.0,
     "sigma_y_mpa": -100.0,
     "tau_xy_mpa": 150.0,
-    "angle_deg": 360.0,
+    "element_angle_deg": 360.0,
     "sigma_x_turned_mpa": 299.99999999999994,
     "sigma_y_turned_mpa": -99.99999999999993,
     "tau_turned_mpa": 150.00000000000009,

@@ -6,7 +6,7 @@ module.exports = {
     sigma_x_mpa: ['Normal stress on x faces', 'σx', 'MPa'],
     sigma_y_mpa: ['Normal stress on y faces', 'σy', 'MPa'],
     tau_xy_mpa: ['In-plane shear stress', 'τxy', 'MPa'],
-    angle_deg: ['Turn of the element from x, counter-clockwise', 'θ', 'deg'],
+    element_angle_deg: ['Turn of the element from x, counter-clockwise', 'θ', 'deg'],
     allowable_mpa: ['Allowable stress (caller)', 'σ_allow', 'MPa'],
     sigma_x_turned_mpa: ['Normal stress on the turned x face', "σx'", 'MPa'],
     sigma_y_turned_mpa: ['Normal stress on the turned y face', "σy'", 'MPa'],

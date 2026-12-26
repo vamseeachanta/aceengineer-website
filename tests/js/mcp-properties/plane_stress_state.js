@@ -9,7 +9,7 @@ module.exports = {
     sigma_x_mpa: uniform(r, -400, 400),
     sigma_y_mpa: uniform(r, -400, 400),
     tau_xy_mpa: uniform(r, -200, 200),
-    angle_deg: uniform(r, -180, 180),
+    element_angle_deg: uniform(r, -180, 180),
     allowable_mpa: uniform(r, 100, 500),
   }),
   // A larger allowable lowers both utilisations (the stresses are signed, so no direction is set on them).
@@ -30,7 +30,7 @@ module.exports = {
       && notBelow(b.von_mises_mpa, (Math.sqrt(3) / 2) * b.tresca_mpa) }),
     // Turning the element by 90 degrees swaps the two normal stresses.
     args => ({
-      args: { ...args, angle_deg: args.angle_deg + 90 },
+      args: { ...args, element_angle_deg: args.element_angle_deg + 90 },
       check: (a, b) => Math.abs(b.sigma_x_turned_mpa - a.sigma_y_turned_mpa) < 1e-9 * Math.max(1, Math.abs(a.sigma_y_turned_mpa)),
     }),
   ],

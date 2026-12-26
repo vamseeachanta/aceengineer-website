@@ -4510,7 +4510,7 @@
           "description": "In-plane shear stress [MPa]"
         },
         {
-          "name": "angle_deg",
+          "name": "element_angle_deg",
           "type": "number",
           "unit": "deg",
           "required": false,

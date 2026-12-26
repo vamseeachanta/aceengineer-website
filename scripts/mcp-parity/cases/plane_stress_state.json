@@ -19,7 +19,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "angle_deg": {
+  "element_angle_deg": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
@@ -108,7 +108,7 @@
     "sigma_x_mpa": 80,
     "sigma_y_mpa": 20,
     "tau_xy_mpa": 40,
-    "angle_deg": 30,
+    "element_angle_deg": 30,
     "allowable_mpa": 250
    }
   },
@@ -134,7 +134,7 @@
     "sigma_x_mpa": 120,
     "sigma_y_mpa": 120,
     "tau_xy_mpa": 0,
-    "angle_deg": 17
+    "element_angle_deg": 17
    }
   },
   {
@@ -151,7 +151,7 @@
     "sigma_x_mpa": 150,
     "sigma_y_mpa": -90,
     "tau_xy_mpa": -70,
-    "angle_deg": -45,
+    "element_angle_deg": -45,
     "allowable_mpa": 355
    }
   },
@@ -161,7 +161,7 @@
     "sigma_x_mpa": -200,
     "sigma_y_mpa": -80,
     "tau_xy_mpa": 30,
-    "angle_deg": 120
+    "element_angle_deg": 120
    }
   },
   {
@@ -179,7 +179,7 @@
     "sigma_x_mpa": 300,
     "sigma_y_mpa": -100,
     "tau_xy_mpa": 150,
-    "angle_deg": 360,
+    "element_angle_deg": 360,
     "allowable_mpa": 900
    }
   }

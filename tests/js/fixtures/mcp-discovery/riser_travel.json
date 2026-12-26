@@ -1,0 +1,101 @@
+{
+ "guidance": [
+  "each part",
+  "margin to each stop",
+  "Screening only"
+ ],
+ "fields": {
+  "$": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "riser_length_m",
+    "top_tension_n",
+    "weight_in_water_n_m",
+    "axial_stiffness_n",
+    "steady_offset_m",
+    "dynamic_offset_m",
+    "heave_amplitude_m",
+    "tide_amplitude_m",
+    "draft_change_m",
+    "up_travel_available_m",
+    "down_travel_available_m",
+    "neutral_position_basis"
+   ]
+  },
+  "$.riser_length_m": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 5000,
+   "unit": "m"
+  },
+  "$.top_tension_n": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 20000000,
+   "unit": "N"
+  },
+  "$.weight_in_water_n_m": {
+   "type": "number",
+   "minimum": -5000,
+   "maximum": 20000,
+   "unit": "N/m"
+  },
+  "$.axial_stiffness_n": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 100000000000,
+   "unit": "N"
+  },
+  "$.steady_offset_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1000,
+   "unit": "m"
+  },
+  "$.dynamic_offset_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1000,
+   "unit": "m"
+  },
+  "$.heave_amplitude_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 30,
+   "unit": "m"
+  },
+  "$.tide_amplitude_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 15,
+   "unit": "m"
+  },
+  "$.draft_change_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 15,
+   "unit": "m"
+  },
+  "$.up_travel_available_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 30,
+   "unit": "m"
+  },
+  "$.down_travel_available_m": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 30,
+   "unit": "m"
+  },
+  "$.neutral_position_basis": {
+   "type": "string",
+   "enum": [
+    "tensioned",
+    "untensioned"
+   ],
+   "unit": "-"
+  }
+ }
+}

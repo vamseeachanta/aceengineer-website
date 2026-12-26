@@ -1,0 +1,145 @@
+{
+ "tool": "riser_travel",
+ "ported_from": [
+  "digitalmodel.drilling_riser.heave_response.riser_travel"
+ ],
+ "outputs": {
+  "set_down_steady_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "set_down_total_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "static_stretch_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "stretch_in_up_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "up_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "down_travel_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "up_margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "down_margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bottom_tension_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "a tension in newtons; the same subtraction in both engines"
+  },
+  "verdict": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: the verdict sentence is built from the same margins with the same formatting, including the sub-millimetre case Python writes with %.3g"
+  }
+ },
+ "cases": [
+  {
+   "label": "digitalmodel riser_travel golden case 1: 1,500 m riser, tensioned neutral position (the tool example)",
+   "arguments": {
+    "riser_length_m": 1500,
+    "top_tension_n": 3000000,
+    "weight_in_water_n_m": 1200,
+    "axial_stiffness_n": 2400000000,
+    "steady_offset_m": 45,
+    "dynamic_offset_m": 15,
+    "heave_amplitude_m": 3.5,
+    "tide_amplitude_m": 1.2,
+    "draft_change_m": 0.8,
+    "up_travel_available_m": 7.5,
+    "down_travel_available_m": 9,
+    "neutral_position_basis": "tensioned"
+   }
+  },
+  {
+   "label": "the same riser with the neutral position untensioned: the stretch joins the up-travel",
+   "arguments": {
+    "riser_length_m": 1500,
+    "top_tension_n": 3000000,
+    "weight_in_water_n_m": 1200,
+    "axial_stiffness_n": 2400000000,
+    "steady_offset_m": 45,
+    "dynamic_offset_m": 15,
+    "heave_amplitude_m": 3.5,
+    "tide_amplitude_m": 1.2,
+    "draft_change_m": 0.8,
+    "up_travel_available_m": 7.5,
+    "down_travel_available_m": 9,
+    "neutral_position_basis": "untensioned"
+   }
+  },
+  {
+   "label": "a heavier sea state than the stops allow: FAIL in both directions",
+   "arguments": {
+    "riser_length_m": 1500,
+    "top_tension_n": 3000000,
+    "weight_in_water_n_m": 1200,
+    "axial_stiffness_n": 2400000000,
+    "steady_offset_m": 45,
+    "dynamic_offset_m": 15,
+    "heave_amplitude_m": 6,
+    "tide_amplitude_m": 1.2,
+    "draft_change_m": 0.8,
+    "up_travel_available_m": 5,
+    "down_travel_available_m": 6,
+    "neutral_position_basis": "tensioned"
+   }
+  },
+  {
+   "label": "a large offset, where the factored set-down form matters",
+   "arguments": {
+    "riser_length_m": 1500,
+    "top_tension_n": 3000000,
+    "weight_in_water_n_m": 1200,
+    "axial_stiffness_n": 2400000000,
+    "steady_offset_m": 800,
+    "dynamic_offset_m": 250,
+    "heave_amplitude_m": 3.5,
+    "tide_amplitude_m": 1.2,
+    "draft_change_m": 0.8,
+    "up_travel_available_m": 7.5,
+    "down_travel_available_m": 9,
+    "neutral_position_basis": "tensioned"
+   }
+  },
+  {
+   "label": "a sub-millimetre up margin, where the verdict keeps the direction visible",
+   "arguments": {
+    "riser_length_m": 1500,
+    "top_tension_n": 3000000,
+    "weight_in_water_n_m": 1200,
+    "axial_stiffness_n": 2400000000,
+    "steady_offset_m": 45,
+    "dynamic_offset_m": 15,
+    "heave_amplitude_m": 3.5,
+    "tide_amplitude_m": 1.2,
+    "draft_change_m": 0.8,
+    "up_travel_available_m": 5.5002,
+    "down_travel_available_m": 9,
+    "neutral_position_basis": "tensioned"
+   }
+  }
+ ]
+}

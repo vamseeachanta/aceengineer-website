@@ -1,0 +1,48 @@
+[
+  {
+    "id": "stiffened_caisson_installation-1",
+    "question": "A 5 m diameter suction anchor with a 25 mm skirt and one inside ring stiffener 0.1 m wide and 0.02 m high, 3 m above the skirt tip, is pushed 10 m into clay. The DSS shear strength is 5 + 1.5 z kPa and the average of compression, extension and DSS strength is 5 + 2 z kPa; alpha is 0.5, Nc is 7.5 at the tip and the stiffener and 9 for plug heave, gamma' is 6 kN/m3 and the submerged weight is 500 kN. The plug stands 2 m before it deforms back to the wall. What underpressure does DNV-RP-E303 give to reach 10 m, and is it below the allowable underpressure?",
+    "tools": [
+      "stiffened_caisson_installation"
+    ],
+    "recorded": [
+      {
+        "name": "stiffened_caisson_installation",
+        "arguments": {
+          "diameter_m": 5,
+          "wall_thickness_m": 0.025,
+          "penetration_m": 10,
+          "su_dss_0_kpa": 5,
+          "su_dss_k_kpa_m": 1.5,
+          "su_av_0_kpa": 5,
+          "su_av_k_kpa_m": 2,
+          "alpha": 0.5,
+          "nc_tip": 7.5,
+          "nc_heave": 9,
+          "gamma_kn_m3": 6,
+          "weight_kn": 500,
+          "ring_heights_m": [3],
+          "ring_width_m": 0.1,
+          "ring_height_m": 0.02,
+          "nc_ring": 7.5,
+          "plug_stand_m": 2
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "stiffened_caisson_installation.result.required_underpressure_kpa",
+        "value": 86.594,
+        "tolerance": 0.001
+      },
+      {
+        "source": "stiffened_caisson_installation.result.allowable_underpressure_kpa",
+        "value": 195.253,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "Inside stiffeners only"
+    ]
+  }
+]

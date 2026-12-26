@@ -5738,6 +5738,158 @@
       ]
     },
     {
+      "name": "stiffened_caisson_installation",
+      "title": "Stiffened suction caisson installation in clay (DNV-RP-E303)",
+      "domain": "geotechnical",
+      "purpose": "Suction caisson with inside ring stiffeners, clay, DNV-RP-E303 A2.2.",
+      "inputs": [
+        {
+          "name": "diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wall_thickness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "penetration_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "su_dss_0_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "su_dss_k_kpa_m",
+          "type": "number",
+          "unit": "kPa/m",
+          "required": true,
+          "description": "[kPa/m]"
+        },
+        {
+          "name": "su_av_0_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "su_av_k_kpa_m",
+          "type": "number",
+          "unit": "kPa/m",
+          "required": true,
+          "description": "[kPa/m]"
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "nc_tip",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "nc_heave",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "gamma_kn_m3",
+          "type": "number",
+          "unit": "kN/m3",
+          "required": true,
+          "description": "[kN/m3]"
+        },
+        {
+          "name": "weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "ring_heights_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "Above tip [m]"
+        },
+        {
+          "name": "ring_width_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "ring_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "nc_ring",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "plug_stand_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "su_r_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": false,
+          "description": "[kPa]"
+        },
+        {
+          "name": "self_weight_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        }
+      ],
+      "method_references": [
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): wall shear alpha su,DSS on the outside and inside wall plus tip bearing (Nc su,tip + gamma' z) Atip",
+        "DNV-RP-E303 (October 2005) Appendix A, Section A2.2: inside stiffeners, inside wall shear by trapped water or clay and stiffener bearing Nc su Aring",
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) and (A-3): necessary (Qtot - W') / Ain and allowable Nc (2/3) su,tip + Qinside / Ain underpressure",
+        "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave from the skirt and stiffener volumes, 50 % of the self-weight penetration volume"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.suction_caisson_installation.stiffened_caisson_installation"
+      ]
+    },
+    {
       "name": "stress_joint_profile",
       "title": "Flexible-joint and stress-joint moment profile below a riser hang-off",
       "domain": "riser",

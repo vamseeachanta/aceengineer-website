@@ -136,6 +136,11 @@
         "testMatch": ["<rootDir>/tests/js/lng-export-terminals.test.js"]
       },
       {
+        "displayName": "lng-terminal-typical-designs",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/lng-terminal-typical-designs.test.js"]
+      },
+      {
         "displayName": "node",
         "testMatch": ["<rootDir>/tests/js/build.test.js", "<rootDir>/tests/js/theme.test.js"]
       },

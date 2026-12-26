@@ -1659,7 +1659,7 @@
       "name": "buried_pipe_cover_screen",
       "title": "Buried pipe cover screen",
       "domain": "subsea",
-      "purpose": "Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, F110 sand uplift, download margin.",
+      "purpose": "Pipe cover: quantities, liquefied-backfill flotation, F109 stability, F110 uplift, download margin.",
       "inputs": [
         {
           "name": "pipe_outer_diameter_m",
@@ -1733,23 +1733,37 @@
         {
           "name": "uplift_friction_angle_deg",
           "type": "number",
-          "unit": null,
+          "unit": "deg",
           "required": false,
-          "description": "[deg] sand friction angle for the F110 uplift term"
+          "description": "[deg]"
         },
         {
           "name": "uplift_roughness",
           "type": "number",
-          "unit": null,
+          "unit": "-",
           "required": false,
-          "description": "[-] KP-model roughness r, -1 to 0"
+          "description": "[-]"
+        },
+        {
+          "name": "uplift_remoulded_shear_strength_n_per_m2",
+          "type": "number",
+          "unit": "N/m2",
+          "required": false,
+          "description": "[N/m2]"
+        },
+        {
+          "name": "uplift_clay_roughness",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
         }
       ],
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
         "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-        "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
+        "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
       ],
       "status": "live",
       "version": "1.0.0",
@@ -2373,6 +2387,80 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen"
+      ]
+    },
+    {
+      "name": "fault_current_point_to_point",
+      "title": "Fault current at a transformer secondary bus (point-to-point, transformer and source)",
+      "domain": "power",
+      "purpose": "Bolted 3-phase fault current at a transformer secondary from kVA, %Z and utility fault current; optional interrupting rating check. X/R is not established without your %R and %X.",
+      "inputs": [
+        {
+          "name": "transformer_kva",
+          "type": "number",
+          "unit": "kVA",
+          "required": true,
+          "description": "Transformer rating [kVA]"
+        },
+        {
+          "name": "transformer_percent_z",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "Transformer impedance [%]"
+        },
+        {
+          "name": "secondary_volts_ll",
+          "type": "number",
+          "unit": "V",
+          "required": true,
+          "description": "Secondary L-L voltage [V]"
+        },
+        {
+          "name": "primary_volts_ll",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "Primary L-L voltage [V], with the utility current"
+        },
+        {
+          "name": "primary_short_circuit_a",
+          "type": "number",
+          "unit": "A",
+          "required": false,
+          "description": "Utility fault current at primary [A]"
+        },
+        {
+          "name": "transformer_percent_r",
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "description": "Transformer resistance [%]"
+        },
+        {
+          "name": "transformer_percent_x",
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "description": "Transformer reactance [%]"
+        },
+        {
+          "name": "equipment_rating_a",
+          "type": "number",
+          "unit": "A",
+          "required": false,
+          "description": "Interrupting rating [A]"
+        }
+      ],
+      "method_references": [
+        "James Phillips, \"Short-circuit calculations using transformer and source impedance\", IAEI Magazine, July/August 2018: SCA_secondary = 100 FLA_secondary / (%Z_transformer + %Z_source); %Z_source = 100 kVA_transformer / kVA_short-circuit",
+        "IEEE 141 and IEEE 551 point-to-point method (locators not held here; the free article above is the comparator)",
+        "Transformer impedance, utility short-circuit current and equipment ratings: caller supplied"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.protection.fault_current.fault_current_point_to_point"
       ]
     },
     {
@@ -3320,6 +3408,71 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure"
+      ]
+    },
+    {
+      "name": "package_thermal_resistance_stack",
+      "title": "Chip package thermal resistance stack (theta-JC, theta-JA, Tj)",
+      "domain": "thermal",
+      "purpose": "Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading.",
+      "inputs": [
+        {
+          "name": "die_power_w",
+          "type": "number",
+          "unit": "W",
+          "required": true,
+          "description": "[W]"
+        },
+        {
+          "name": "layer_stack",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "sink_rth_k_w",
+          "type": "number",
+          "unit": "K/W",
+          "required": false,
+          "description": "[K/W]"
+        },
+        {
+          "name": "sink_h_w_m2k",
+          "type": "number",
+          "unit": "W/(m2 K)",
+          "required": false,
+          "description": "[W/(m2 K)]"
+        },
+        {
+          "name": "sink_area_mm2",
+          "type": "number",
+          "unit": "mm2",
+          "required": false,
+          "description": "[mm2]"
+        },
+        {
+          "name": "ambient_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "tj_limit_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        }
+      ],
+      "method_references": [
+        "plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3",
+        "theta-JA, theta-JC named as in the JEDEC JESD51 series (clause not established)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.package_thermal.package_thermal_resistance_stack"
       ]
     },
     {
@@ -5135,6 +5288,62 @@
       ]
     },
     {
+      "name": "tolerance_stackup_1d",
+      "title": "Tolerance stack-up, one dimension (worst case and RSS)",
+      "domain": "specialized",
+      "purpose": "1D gap stack-up: worst case, RSS, out-of-spec % and Cp/Cpk. No GD&T.",
+      "inputs": [
+        {
+          "name": "dimension_chain",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "method",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "worst_case",
+            "rss"
+          ],
+          "description": "Default worst_case"
+        },
+        {
+          "name": "lower_spec",
+          "type": "number",
+          "unit": "length",
+          "required": false,
+          "description": "[length]"
+        },
+        {
+          "name": "upper_spec",
+          "type": "number",
+          "unit": "length",
+          "required": false,
+          "description": "[length]"
+        },
+        {
+          "name": "sigma_level",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Default 3 [-]"
+        }
+      ],
+      "method_references": [
+        "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+        "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+        "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d"
+      ]
+    },
+    {
       "name": "towline_load",
       "title": "Required towline breaking load (DNV-ST-N001)",
       "domain": "marine_operations",
@@ -5947,8 +6156,8 @@
       "method_references": [
         "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
         "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
-        "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
-        "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)"
+        "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
+        "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
       ],
       "status": "live",
       "version": "1.0.0",

@@ -34,7 +34,7 @@ Result:
   "time_to_nadir_s": 1.2091995761561452,
   "damping_ratio": 0.5,
   "natural_frequency_rad_s": 2,
-  "settling_time_s": 4.055864041654036,
+  "settling_time_s": 4.055864041654037,
   "settling_band_pct": 2,
   "nadir_within_limit": null,
   "load_shed_required_mw": 0

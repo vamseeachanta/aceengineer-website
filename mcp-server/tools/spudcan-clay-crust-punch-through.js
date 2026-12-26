@@ -145,7 +145,7 @@ function compute(a) {
       + 'crust base is below the peak and the preload reaches the peak.',
     references: [
       `Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: ${WEAK_LAYER_URL}`,
-      'Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)',
+      'Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,

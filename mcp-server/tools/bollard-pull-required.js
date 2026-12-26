@@ -99,11 +99,11 @@ function compute(args) {
       + 'The tow force is their sum. The required continuous bollard pull is the tow force divided by the tug efficiency. '
       + 'ρa = 1.22 kg/m3 and ρw = 1025 kg/m3. Forces are in tonnes-force (tf).',
     references: [
-      'DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull',
+      'DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull',
       'DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull',
     ],
     citations: [
-      { code_id: 'dnv-os-c301', publisher: 'Det Norske Veritas', revision: '2012', section: 'Ch. 2 Sec. 1 B101', note: 'Wind force on each part.' },
+      { code_id: 'dnv-os-c301', publisher: 'Det Norske Veritas', revision: '2011-04', section: 'Ch. 2 Sec. 1 B101', note: 'Wind force on each part.' },
       { code_id: 'dnv-rp-h103', publisher: 'Det Norske Veritas', revision: '2011-04', section: '3.2.4.1, 7.2.6.3, 7.2.6.4, Table 7-1', note: 'Quadratic drag, tug efficiency and zero-speed wave drift with typical reflection coefficients.' },
     ],
     assumptions: [
@@ -153,7 +153,7 @@ module.exports = {
         + 'wind, current and wave drift. Enter the exposed wind areas, the submerged frontal area, the '
         + 'wave reflection coefficient and the tug efficiency. The tool does not give towing speed or '
         + 'towline strength.',
-      basis: 'DNV-RP-H103 (2011) and DNV-OS-C301 (2012) as implemented by digitalmodel',
+      basis: 'DNV-RP-H103 (2011) and DNV-OS-C301 (April 2011) as implemented by digitalmodel',
       example:
         'What continuous bollard pull holds a 24 m wide barge with a raked bow (reflection coefficient '
         + '0.67) in 18 m/s head wind, 1.3 m/s current and Hs of 2.4 m? Wind areas are 72 m² (Cs 1.0, Ch '

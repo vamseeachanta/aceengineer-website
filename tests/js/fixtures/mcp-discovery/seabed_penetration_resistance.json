@@ -1,0 +1,13 @@
+{
+  "guidance": ["Randolph and Quiggin (2009) model","Screen, no verdict"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["penetration_m","contact_diameter_m","su_mudline_kpa","su_gradient_kpa_per_m","bearing_a","bearing_b","k_max"]},
+    "$.penetration_m": {"type":"number","minimum":0,"maximum":4,"unit":"m"},
+    "$.contact_diameter_m": {"type":"number","minimum":0.05,"maximum":2,"unit":"m"},
+    "$.su_mudline_kpa": {"type":"number","minimum":0,"maximum":200,"unit":"kPa"},
+    "$.su_gradient_kpa_per_m": {"type":"number","minimum":0,"maximum":50,"unit":"kPa/m"},
+    "$.bearing_a": {"type":"number","exclusiveMinimum":0,"maximum":20,"unit":"-"},
+    "$.bearing_b": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.k_max": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"-"}
+  }
+}

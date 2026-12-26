@@ -1,0 +1,184 @@
+{
+ "tool": "seabed_penetration_resistance",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "71aa4269f815c83a7fe66f778c8526640ca701be",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.seabed_nonlinear_soil.bearing_factor",
+  "digitalmodel.geotechnical.seabed_nonlinear_soil.ultimate_penetration_resistance_kn_per_m",
+  "digitalmodel.geotechnical.seabed_nonlinear_soil.initial_penetration_curve"
+ ],
+ "outputs": {
+  "bearing_factor": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, the same operations in both engines; differences come from operation order and pow only"
+  },
+  "ultimate_resistance_kn_per_m": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, the same operations in both engines; differences come from operation order and pow only"
+  },
+  "resistance_kn_per_m": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, the same operations in both engines; differences come from operation order and pow only"
+  },
+  "secant_stiffness_kpa": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, the same operations in both engines; differences come from operation order and pow only"
+  }
+ },
+ "cases": [
+  {
+   "label": "soft clay at the branch edge z/D = 0.1, the tool example (digitalmodel test_seabed_nonlinear_soil_7322.py)",
+   "arguments": {
+    "penetration_m": 0.05,
+    "contact_diameter_m": 0.5,
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bearing_a": 6,
+    "bearing_b": 0.25,
+    "k_max": 200
+   },
+   "expected": {
+    "bearing_factor": 3.3740479511420944,
+    "ultimate_resistance_kn_per_m": 1.8135507737388756,
+    "resistance_kn_per_m": 1.7271912130846434,
+    "secant_stiffness_kpa": 34.54382426169287
+   }
+  },
+  {
+   "label": "shallow branch z/D = 0.025",
+   "arguments": {
+    "penetration_m": 0.0125,
+    "contact_diameter_m": 0.5,
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bearing_a": 6,
+    "bearing_b": 0.25,
+    "k_max": 200
+   },
+   "expected": {
+    "bearing_factor": 1.6870239755710472,
+    "ultimate_resistance_kn_per_m": 0.8593278375565022,
+    "resistance_kn_per_m": 0.7161065312970852,
+    "secant_stiffness_kpa": 57.28852250376681
+   }
+  },
+  {
+   "label": "paper stiffness check z/D = 0.001 (Randolph and Quiggin 2009 p. 5)",
+   "arguments": {
+    "penetration_m": 0.0005,
+    "contact_diameter_m": 0.5,
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bearing_a": 6,
+    "bearing_b": 0.25,
+    "k_max": 200
+   },
+   "expected": {
+    "bearing_factor": 0.33740479511420945,
+    "ultimate_resistance_kn_per_m": 0.16882892435527255,
+    "resistance_kn_per_m": 0.028138154059212096,
+    "secant_stiffness_kpa": 56.27630811842419
+   }
+  },
+  {
+   "label": "paper stiffness check z/D = 0.02",
+   "arguments": {
+    "penetration_m": 0.01,
+    "contact_diameter_m": 0.5,
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bearing_a": 6,
+    "bearing_b": 0.25,
+    "k_max": 200
+   },
+   "expected": {
+    "bearing_factor": 1.5089201156195224,
+    "ultimate_resistance_kn_per_m": 0.7657769586769075,
+    "resistance_kn_per_m": 0.612621566941526,
+    "secant_stiffness_kpa": 61.2621566941526
+   }
+  },
+  {
+   "label": "at the mudline, z = 0",
+   "arguments": {
+    "penetration_m": 0,
+    "contact_diameter_m": 0.5,
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bearing_a": 6,
+    "bearing_b": 0.25,
+    "k_max": 200
+   },
+   "expected": {
+    "bearing_factor": 0.0,
+    "ultimate_resistance_kn_per_m": 0.0,
+    "resistance_kn_per_m": 0.0,
+    "secant_stiffness_kpa": 0.0
+   }
+  },
+  {
+   "label": "deep penetration z/D = 0.5, upper paper values a 6.5, b 0.3, Kmax 250",
+   "arguments": {
+    "penetration_m": 0.25,
+    "contact_diameter_m": 0.5,
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bearing_a": 6.5,
+    "bearing_b": 0.3,
+    "k_max": 250
+   },
+   "expected": {
+    "bearing_factor": 5.279640576315531,
+    "ultimate_resistance_kn_per_m": 3.6297528962169276,
+    "resistance_kn_per_m": 3.6009453335485393,
+    "secant_stiffness_kpa": 14.403781334194157
+   }
+  },
+  {
+   "label": "invented: 0.3 m riser on uniform clay su0 5 kPa, no gradient, a 5, b 0.2, Kmax 150",
+   "arguments": {
+    "penetration_m": 0.06,
+    "contact_diameter_m": 0.3,
+    "su_mudline_kpa": 5,
+    "su_gradient_kpa_per_m": 0,
+    "bearing_a": 5,
+    "bearing_b": 0.2,
+    "k_max": 150
+   },
+   "expected": {
+    "bearing_factor": 3.623898318388478,
+    "ultimate_resistance_kn_per_m": 5.435847477582716,
+    "resistance_kn_per_m": 5.260497558951016,
+    "secant_stiffness_kpa": 87.67495931585027
+   }
+  },
+  {
+   "label": "invented: 1.0 m pipe, zero mudline strength, gradient 2 kPa/m",
+   "arguments": {
+    "penetration_m": 0.3,
+    "contact_diameter_m": 1.0,
+    "su_mudline_kpa": 0,
+    "su_gradient_kpa_per_m": 2,
+    "bearing_a": 6,
+    "bearing_b": 0.25,
+    "k_max": 200
+   },
+   "expected": {
+    "bearing_factor": 4.440496826953711,
+    "ultimate_resistance_kn_per_m": 2.6642980961722267,
+    "resistance_kn_per_m": 2.62062107820219,
+    "secant_stiffness_kpa": 8.7354035940073
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

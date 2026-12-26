@@ -102,7 +102,10 @@ function compute(args) {
   const area = bEff * lEff;
   const shorter = Math.min(bEff, lEff);
   const ratio = shorter / Math.max(bEff, lEff);
-  const k = Math.min(args.embedment_depth_m / shorter, 1);
+  // Brinch Hansen depth parameter as digitalmodel computes it (digitalmodel #6027, #620):
+  // k = D/B' up to D/B' = 1 and arctan(D/B') above. The switch follows digitalmodel bit for bit.
+  const dOverB = args.embedment_depth_m / shorter;
+  const k = dOverB <= 1 ? dOverB : Math.atan(dOverB);
 
   const phi = undrained ? 0 : radians(args.friction_angle_deg);
   const delta = args.interface_friction_angle_deg === undefined ? phi : radians(args.interface_friction_angle_deg);
@@ -134,7 +137,7 @@ function compute(args) {
     warnings.push('The vertical load exceeds the ultimate bearing capacity.');
   }
   if (exceeds(args.embedment_depth_m, shorter)) {
-    warnings.push('The embedment exceeds the shorter effective plan dimension. The depth factors are held at their value for a ratio of 1.');
+    warnings.push('The embedment exceeds the shorter effective plan dimension. The depth factors use k = arctan(D/B\') in place of D/B\'.');
   }
   return {
     result: {
@@ -154,7 +157,7 @@ function compute(args) {
     },
     method: "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ on the effective area A' = B' L', where the dimension along the "
       + 'eccentricity is reduced by 2 M / V. Nq = exp(π tan φ) tan²(45° + φ/2), Nc = (Nq - 1) / tan φ (2 + π for undrained), '
-      + "Nγ = 1.5 (Nq - 1) tan φ. Sliding resistance is su A' (undrained) or V tan δ + c' A' (drained). "
+      + "Nγ = 1.5 (Nq - 1) tan φ. Depth factors use k = D/B' for D/B' up to 1 and arctan(D/B') above. Sliding resistance is su A' (undrained) or V tan δ + c' A' (drained). "
       + 'Utilisation is the load divided by the ultimate capacity.',
     references: [
       'Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)',

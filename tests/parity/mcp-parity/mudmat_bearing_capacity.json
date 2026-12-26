@@ -3,9 +3,9 @@
  "not_compared": "Outputs computed only by the Node tool: the two utilisations and the governing check.",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "5f209c11fb7975d1d98811203e86c48f1b913d36",
+  "commit": "beab8cd4cff4b2f5d3e4fa4ba65b4fa120bcdc59",
   "commit_is_origin_main": true,
-  "generated": "2026-12-19",
+  "generated": "2026-12-26",
   "python": "3.12.16"
  },
  "ported_from": [
@@ -424,9 +424,9 @@
     "horizontal_load_kn": 300
    },
    "expected": {
-    "vertical_capacity_kn": 367550.8629342144,
+    "vertical_capacity_kn": 366764.1065022482,
     "sliding_capacity_kn": 2160,
-    "ultimate_bearing_pressure_kpa": 11485.9644666942,
+    "ultimate_bearing_pressure_kpa": 11461.378328195256,
     "effective_width_m": 4,
     "effective_length_m": 8,
     "effective_area_m2": 32,
@@ -436,8 +436,8 @@
     "shape_factors.sc": 1.503734859608575,
     "shape_factors.sq": 1.5,
     "shape_factors.sgamma": 0.8,
-    "depth_factors.dc": 1.172854476457235,
-    "depth_factors.dq": 1.17157287525381,
+    "depth_factors.dc": 1.1698802944973739,
+    "depth_factors.dq": 1.1686207448789414,
     "depth_factors.dgamma": 1,
     "inclination_factors.ic": 0.6955111932320032,
     "inclination_factors.iq": 0.6977687756168012,
@@ -473,6 +473,72 @@
     "depth_factors.dq": 1,
     "depth_factors.dgamma": 1,
     "inclination_factors.ic": 0.5,
+    "inclination_factors.iq": 1,
+    "inclination_factors.igamma": 1
+   }
+  },
+  {
+   "label": "drained sand embedded below one width, D/B' = 1.25 (arctan depth factor, #620)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 5,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300
+   },
+   "expected": {
+    "vertical_capacity_kn": 40419.15927555262,
+    "sliding_capacity_kn": 1314.7005383792514,
+    "ultimate_bearing_pressure_kpa": 1263.0987273610194,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 30.139627791519086,
+    "bearing_factors.nq": 18.401122218708668,
+    "bearing_factors.ngamma": 15.069813895759541,
+    "shape_factors.sc": 1.305264589629181,
+    "shape_factors.sq": 1.2886751345948129,
+    "shape_factors.sgamma": 0.8,
+    "depth_factors.dc": 1.2735339792561893,
+    "depth_factors.dq": 1.2586689087455394,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 0.6946711948296502,
+    "inclination_factors.iq": 0.7112641396262408,
+    "inclination_factors.igamma": 0.6164525359496442
+   }
+  },
+  {
+   "label": "undrained clay with D/B' exactly 1 (linear depth factor)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 4,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800
+   },
+   "expected": {
+    "vertical_capacity_kn": 3301.77685968905,
+    "sliding_capacity_kn": 320,
+    "ultimate_bearing_pressure_kpa": 103.18052686528281,
+    "effective_width_m": 4,
+    "effective_length_m": 8,
+    "effective_area_m2": 32,
+    "bearing_factors.nc": 5.141592653589793,
+    "bearing_factors.nq": 1,
+    "bearing_factors.ngamma": 0,
+    "shape_factors.sc": 1.1,
+    "shape_factors.sq": 1,
+    "shape_factors.sgamma": 1,
+    "depth_factors.dc": 1.4,
+    "depth_factors.dq": 1,
+    "depth_factors.dgamma": 1,
+    "inclination_factors.ic": 1,
     "inclination_factors.iq": 1,
     "inclination_factors.igamma": 1
    }

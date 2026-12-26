@@ -1,6 +1,6 @@
 # `mudmat_bearing_capacity`
 
-`mudmat_bearing_capacity` returns the ultimate vertical and sliding capacity in kN of a rectangular mudmat with Brinch Hansen (1970) factors on the effective area, both utilisations, the governing check and every factor. Supply the plan size, embedment, submerged unit weight, `vertical_load_kn` and `condition`: `undrained` needs `undrained_shear_strength_kpa`, `drained` needs `friction_angle_deg`. Horizontal load and moment default to zero. No safety factor is applied. Layered soil, skirts and settlement are not covered.
+`mudmat_bearing_capacity` returns the ultimate vertical and sliding capacity in kN of a rectangular mudmat with Brinch Hansen (1970) factors on the effective area, both utilisations, the governing check and every factor. Supply the plan size, embedment, submerged unit weight, `vertical_load_kn` and `condition`: `undrained` needs `undrained_shear_strength_kpa`, `drained` needs `friction_angle_deg`. Horizontal load and moment default to zero. The depth factors use k = D/B' up to D/B' = 1 and k = arctan(D/B') above, as digitalmodel does. No safety factor is applied. Layered soil, skirts and settlement are not covered.
 
 Prompt:
 

@@ -42,8 +42,8 @@
       },
       {
        "capacity_out_kw": 1800,
-       "probability": 0.000008000000000000001,
-       "cumulative_probability": 0.000008000000000087798
+       "probability": 8.000000000000001e-06,
+       "cumulative_probability": 8.000000000087798e-06
       }
      ],
      "loss_of_load_probability": 0.001184,
@@ -53,6 +53,10 @@
     },
     "warnings": [
      "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
     ]
    }
   },
@@ -100,6 +104,10 @@
     },
     "warnings": [
      "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
     ]
    }
   },
@@ -150,6 +158,10 @@
     },
     "warnings": [
      "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
     ]
    }
   },
@@ -193,8 +205,8 @@
       },
       {
        "capacity_out_kw": 1800,
-       "probability": 0.000008000000000000001,
-       "cumulative_probability": 0.000008000000000087798
+       "probability": 8.000000000000001e-06,
+       "cumulative_probability": 8.000000000087798e-06
       }
      ],
      "loss_of_load_probability": 0.9999999999999999,
@@ -205,6 +217,10 @@
     "warnings": [
      "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower",
      "installed capacity does not carry the load with every unit running"
+    ],
+    "references": [
+     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
     ]
    }
   },

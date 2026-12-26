@@ -10,7 +10,7 @@ module.exports = {
     ['a negative outage rate', a => { a.forced_outage_rates[0] = -0.1; }, /forced_outage_rates\.0: must be at least 0/],
     ['a zero rating', a => { a.unit_ratings_kw[0] = 0; }, /unit_ratings_kw\.0: must be greater than 0/],
     ['no units', a => { a.unit_ratings_kw = []; a.forced_outage_rates = []; }, /unit_ratings_kw: must have at least 1 items/],
-    ['a fractional k', a => { a.n_plus_k = 1.5; }, /n_plus_k: must be an integer/],
+    ['a fractional k', a => { a.n_plus_k = 1.5; }, /n_plus_k: must be a whole number/],
     ['too many distinct outages', a => {
       a.unit_ratings_kw = Array.from({ length: 12 }, (_, i) => 100 * 2 ** (i / 12));
       a.forced_outage_rates = a.unit_ratings_kw.map(() => 0.02);

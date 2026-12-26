@@ -3284,6 +3284,87 @@
       ]
     },
     {
+      "name": "line_pressure_drop",
+      "title": "Line pressure drop",
+      "domain": "process_piping",
+      "purpose": "Darcy-Weisbach line head loss, Colebrook-White f, Swamee-Jain check. K and velocity limit are inputs.",
+      "inputs": [
+        {
+          "name": "flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": true,
+          "description": "[m3/h]"
+        },
+        {
+          "name": "inner_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "roughness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "kinematic_viscosity_m2_s",
+          "type": "number",
+          "unit": "m2/s",
+          "required": true,
+          "description": "[m2/s]"
+        },
+        {
+          "name": "minor_loss_k",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Fittings sum, default 0 [dimensionless]"
+        },
+        {
+          "name": "elevation_change_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Rise, default 0 [m]"
+        },
+        {
+          "name": "velocity_limit_m_s",
+          "type": "number",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        }
+      ],
+      "method_references": [
+        "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+        "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+        "Laminar f = 64/Re (Hagen-Poiseuille)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.line_pressure_drop"
+      ]
+    },
+    {
       "name": "microgrid_load_step_screen",
       "title": "Microgrid load step (RoCoF, nadir, load shed)",
       "domain": "power",

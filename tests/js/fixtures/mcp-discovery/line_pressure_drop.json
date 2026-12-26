@@ -1,0 +1,15 @@
+{
+  "guidance": ["Colebrook-White","Swamee-Jain","K and velocity limit are inputs"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["flow_m3_h","inner_diameter_m","length_m","roughness_m","density_kg_m3","kinematic_viscosity_m2_s"]},
+    "$.flow_m3_h": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m3/h"},
+    "$.inner_diameter_m": {"type":"number","minimum":0.005,"maximum":5,"unit":"m"},
+    "$.length_m": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m"},
+    "$.roughness_m": {"type":"number","minimum":0,"maximum":0.01,"unit":"m"},
+    "$.density_kg_m3": {"type":"number","minimum":100,"maximum":2500,"unit":"kg/m3"},
+    "$.kinematic_viscosity_m2_s": {"type":"number","minimum":1e-8,"maximum":0.01,"unit":"m2/s"},
+    "$.minor_loss_k": {"type":"number","minimum":0,"maximum":1000,"unit":"dimensionless","statedDefault":0},
+    "$.elevation_change_m": {"type":"number","minimum":-10000,"maximum":10000,"unit":"m","statedDefault":0},
+    "$.velocity_limit_m_s": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m/s"}
+  }
+}

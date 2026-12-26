@@ -1,0 +1,39 @@
+[
+  {
+    "id": "equipment_support_load_screen-1",
+    "question": "A 100 kN skid with a 2 m by 1.5 m footprint sits on two simply supported steel beams of 4 m span, 1.5 m apart. SDS is 1.0 g, ap 1.0, Rp 2.5 and Ip 1.0, it is at grade, there is no wind case, and its centre of gravity is 1 m above the beam top. Which ASCE 7-16 ASD combination governs the beam moment, what is that moment, and which W-shapes carry it with Fy 50 ksi?",
+    "tools": [
+      "equipment_support_load_screen"
+    ],
+    "recorded": [
+      {
+        "name": "equipment_support_load_screen",
+        "arguments": {
+          "equipment_weight_kn": 100,
+          "footprint_length_m": 2,
+          "beam_spacing_m": 1.5,
+          "span_m": 4,
+          "sds": 1.0,
+          "importance_factor": 1.0,
+          "wind_speed_ms": 0,
+          "attachment_height_ratio": 0,
+          "ap": 1.0,
+          "rp": 2.5,
+          "cg_height_m": 1.0
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "equipment_support_load_screen.result.governing_beam_moment_knm",
+        "value": 53.25,
+        "tolerance": 0.001
+      },
+      {
+        "source": "equipment_support_load_screen.result.seismic_fp_kn",
+        "value": 30,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

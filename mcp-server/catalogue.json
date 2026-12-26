@@ -2358,6 +2358,143 @@
       ]
     },
     {
+      "name": "equipment_support_load_screen",
+      "title": "Equipment support beams: ASD reactions and W-shape shortlist (ASCE 7-16, AISC 360-16)",
+      "domain": "structural",
+      "purpose": "Equipment on two beams: ASD reactions, uplift, lightest compact W-shapes (ASCE 7-16, AISC 360-16 F2.1).",
+      "inputs": [
+        {
+          "name": "equipment_weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Weight [kN]"
+        },
+        {
+          "name": "footprint_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Footprint a along span [m]"
+        },
+        {
+          "name": "beam_spacing_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Beam spacing B [m]"
+        },
+        {
+          "name": "span_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Beam span L [m]"
+        },
+        {
+          "name": "sds",
+          "type": "number",
+          "unit": "g",
+          "required": true,
+          "description": "0: no seismic [g]"
+        },
+        {
+          "name": "importance_factor",
+          "type": "enum",
+          "unit": "-",
+          "required": true,
+          "values": [
+            1,
+            1.5
+          ],
+          "description": "Ip [-]"
+        },
+        {
+          "name": "wind_speed_ms",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "V; 0: no wind [m/s]"
+        },
+        {
+          "name": "attachment_height_ratio",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "z / h [-]"
+        },
+        {
+          "name": "ap",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "rp",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "cg_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "CG above beam top [m]"
+        },
+        {
+          "name": "kz",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "With wind [-]"
+        },
+        {
+          "name": "kd",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "With wind [-]"
+        },
+        {
+          "name": "cf",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "With wind [-]"
+        },
+        {
+          "name": "projected_area_m2",
+          "type": "number",
+          "unit": "m2",
+          "required": false,
+          "description": "Af, with wind [m2]"
+        },
+        {
+          "name": "fy_ksi",
+          "type": "number",
+          "unit": "ksi",
+          "required": false,
+          "description": "Default 50 [ksi]"
+        }
+      ],
+      "method_references": [
+        "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
+        "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
+        "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+        "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+        "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
+        "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.structural.equipment_support.equipment_support_load_screen"
+      ]
+    },
+    {
       "name": "extreme_wave_height",
       "title": "Extreme wave height from yearly maxima",
       "domain": "hydrodynamics",

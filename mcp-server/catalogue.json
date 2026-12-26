@@ -3238,6 +3238,71 @@
       ]
     },
     {
+      "name": "package_thermal_resistance_stack",
+      "title": "Chip package thermal resistance stack (theta-JC, theta-JA, Tj)",
+      "domain": "thermal",
+      "purpose": "Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading.",
+      "inputs": [
+        {
+          "name": "die_power_w",
+          "type": "number",
+          "unit": "W",
+          "required": true,
+          "description": "[W]"
+        },
+        {
+          "name": "layer_stack",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "sink_rth_k_w",
+          "type": "number",
+          "unit": "K/W",
+          "required": false,
+          "description": "[K/W]"
+        },
+        {
+          "name": "sink_h_w_m2k",
+          "type": "number",
+          "unit": "W/(m2 K)",
+          "required": false,
+          "description": "[W/(m2 K)]"
+        },
+        {
+          "name": "sink_area_mm2",
+          "type": "number",
+          "unit": "mm2",
+          "required": false,
+          "description": "[mm2]"
+        },
+        {
+          "name": "ambient_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "tj_limit_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        }
+      ],
+      "method_references": [
+        "plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3",
+        "theta-JA, theta-JC named as in the JEDEC JESD51 series (clause not established)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.package_thermal.package_thermal_resistance_stack"
+      ]
+    },
+    {
       "name": "pile_axial_capacity_clay",
       "title": "Pile axial capacity in clay (API RP 2GEO alpha method)",
       "domain": "geotechnical",

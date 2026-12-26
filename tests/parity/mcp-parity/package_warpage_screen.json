@@ -1,0 +1,374 @@
+{
+ "tool": "package_warpage_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "e71b505fd7c884cc9257869dd3e419181274b64d",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.thermal.package_thermal.package_warpage_screen"
+ ],
+ "outputs": {
+  "curvature_1_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only (a 2x2 solve; abs 1e-9 covers a near-flat stack)"
+  },
+  "radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mid_plane_strain": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.die.diagonal_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.die.warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.substrate.diagonal_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.substrate.warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cte_mismatch_strain": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limit.limit_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limit.governing_warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "convex_side": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic equal-layer stack, dT +100 K (the tool example; digitalmodel test_equal_layers_give_three_halves_delta_alpha_dt_over_h)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     100,
+     100
+    ],
+    "layer_thicknesses_mm": [
+     0.5,
+     0.5
+    ],
+    "reflow_delta_t_c": 100
+   },
+   "expected": {
+    "curvature_1_m": 2.0999999999999996,
+    "radius_m": 0.4761904761904763,
+    "convex_side": "top layer",
+    "mid_plane_strain": 0.001,
+    "total_thickness_mm": 1.0,
+    "warpage.die.diagonal_mm": 14.142135623730951,
+    "warpage.die.warpage_um": 52.502894381634135,
+    "warpage.substrate.diagonal_mm": 50.0,
+    "warpage.substrate.warpage_um": 656.7028215255788,
+    "cte_mismatch_strain": 0.0014,
+    "limit.status": "not established",
+    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
+    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
+    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+   }
+  },
+  {
+   "label": "Same stack cooled by 200 K (digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     100,
+     100
+    ],
+    "layer_thicknesses_mm": [
+     0.5,
+     0.5
+    ],
+    "reflow_delta_t_c": -200
+   },
+   "expected": {
+    "curvature_1_m": -4.199999999999999,
+    "radius_m": 0.23809523809523814,
+    "convex_side": "bottom layer",
+    "mid_plane_strain": -0.002,
+    "total_thickness_mm": 1.0,
+    "warpage.die.diagonal_mm": 14.142135623730951,
+    "warpage.die.warpage_um": 105.02316271590595,
+    "warpage.substrate.diagonal_mm": 50.0,
+    "warpage.substrate.warpage_um": 1316.1376585058838,
+    "cte_mismatch_strain": 0.0028,
+    "limit.status": "not established",
+    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
+    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
+    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+   }
+  },
+  {
+   "label": "Same stack with a 100 um caller limit (digitalmodel test_caller_limit_is_compared)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     100,
+     100
+    ],
+    "layer_thicknesses_mm": [
+     0.5,
+     0.5
+    ],
+    "reflow_delta_t_c": -200,
+    "warpage_limit_um": 100
+   },
+   "expected": {
+    "curvature_1_m": -4.199999999999999,
+    "radius_m": 0.23809523809523814,
+    "convex_side": "bottom layer",
+    "mid_plane_strain": -0.002,
+    "total_thickness_mm": 1.0,
+    "warpage.die.diagonal_mm": 14.142135623730951,
+    "warpage.die.warpage_um": 105.02316271590595,
+    "warpage.substrate.diagonal_mm": 50.0,
+    "warpage.substrate.warpage_um": 1316.1376585058838,
+    "cte_mismatch_strain": 0.0028,
+    "limit.status": "exceeds limit",
+    "limit.limit_um": 100.0,
+    "limit.governing_warpage_um": 1316.1376585058838,
+    "limit.basis": "caller limit against the substrate-diagonal warpage",
+    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
+    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+   }
+  },
+  {
+   "label": "Synthetic unequal two-layer stack, t 0.3/0.9 mm, E 130/25 GPa (digitalmodel test_two_layer_curvature_matches_timoshenko)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     130,
+     25
+    ],
+    "layer_thicknesses_mm": [
+     0.3,
+     0.9
+    ],
+    "reflow_delta_t_c": -200,
+    "warpage_limit_um": 2000
+   },
+   "expected": {
+    "curvature_1_m": -3.450100706923108,
+    "radius_m": 0.2898466117216117,
+    "convex_side": "bottom layer",
+    "mid_plane_strain": -0.0024195963824493517,
+    "total_thickness_mm": 1.2000000000000002,
+    "warpage.die.diagonal_mm": 14.142135623730951,
+    "warpage.die.warpage_um": 86.26535500005916,
+    "warpage.substrate.diagonal_mm": 50.0,
+    "warpage.substrate.warpage_um": 1080.1692001533024,
+    "cte_mismatch_strain": 0.0028,
+    "limit.status": "within limit",
+    "limit.limit_um": 2000.0,
+    "limit.governing_warpage_um": 1080.1692001533024,
+    "limit.basis": "caller limit against the substrate-diagonal warpage",
+    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
+    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+   }
+  },
+  {
+   "label": "Synthetic uniform-CTE three-layer stack stays flat (digitalmodel test_uniform_cte_stack_does_not_bend)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     10,
+     10,
+     10
+    ],
+    "layer_moduli_gpa": [
+     100,
+     20,
+     5
+    ],
+    "layer_thicknesses_mm": [
+     0.3,
+     0.6,
+     0.1
+    ],
+    "reflow_delta_t_c": -200
+   },
+   "expected": {
+    "curvature_1_m": 2.205227023810442e-15,
+    "radius_m": 453468050773333.25,
+    "convex_side": "top layer",
+    "mid_plane_strain": -0.001999999999999999,
+    "total_thickness_mm": 1.0,
+    "warpage.die.diagonal_mm": 14.142135623730951,
+    "warpage.die.warpage_um": 0.0,
+    "warpage.substrate.diagonal_mm": 50.0,
+    "warpage.substrate.warpage_um": 0.0,
+    "cte_mismatch_strain": 0.0,
+    "limit.status": "not established",
+    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
+    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
+    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+   }
+  },
+  {
+   "label": "Synthetic four-layer stack (mould, die, attach, substrate), heating by 100 K",
+   "arguments": {
+    "die_dims_mm": [
+     12,
+     8
+    ],
+    "substrate_dims_mm": [
+     35,
+     35
+    ],
+    "layer_cte_ppm_per_k": [
+     16,
+     30,
+     3,
+     9
+    ],
+    "layer_moduli_gpa": [
+     25,
+     5,
+     130,
+     20
+    ],
+    "layer_thicknesses_mm": [
+     0.6,
+     0.03,
+     0.4,
+     0.5
+    ],
+    "reflow_delta_t_c": 100,
+    "warpage_limit_um": 150
+   },
+   "expected": {
+    "curvature_1_m": -0.8807634821892689,
+    "radius_m": 1.1353785893964983,
+    "convex_side": "bottom layer",
+    "mid_plane_strain": 0.0006532698643740122,
+    "total_thickness_mm": 1.5299999999999998,
+    "warpage.die.diagonal_mm": 14.422205101855956,
+    "warpage.die.warpage_um": 22.900081479093615,
+    "warpage.substrate.diagonal_mm": 49.49747468305833,
+    "warpage.substrate.warpage_um": 269.7658645947065,
+    "cte_mismatch_strain": 0.0026999999999999997,
+    "limit.status": "exceeds limit",
+    "limit.limit_um": 150.0,
+    "limit.governing_warpage_um": 269.7658645947065,
+    "limit.basis": "caller limit against the substrate-diagonal warpage",
+    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
+    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings)."
+}

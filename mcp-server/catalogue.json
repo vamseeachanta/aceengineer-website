@@ -3377,6 +3377,72 @@
       ]
     },
     {
+      "name": "package_warpage_screen",
+      "title": "Chip package warpage screen (layer-stack curvature, sagitta)",
+      "domain": "thermal",
+      "purpose": "Bow of a bonded chip package layer stack after reflow: curvature, warpage over die and substrate diagonals.",
+      "inputs": [
+        {
+          "name": "die_dims_mm",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[mm] length, width"
+        },
+        {
+          "name": "substrate_dims_mm",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[mm] length, width"
+        },
+        {
+          "name": "layer_cte_ppm_per_k",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[ppm/K] bottom to top"
+        },
+        {
+          "name": "layer_moduli_gpa",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[GPa] E, or E/(1-nu) for a plate"
+        },
+        {
+          "name": "layer_thicknesses_mm",
+          "type": "array",
+          "unit": "mm",
+          "required": true,
+          "description": "[mm]"
+        },
+        {
+          "name": "reflow_delta_t_c",
+          "type": "number",
+          "unit": null,
+          "required": true,
+          "description": "[K] from stress-free; negative on cooling"
+        },
+        {
+          "name": "warpage_limit_um",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "[um] optional caller limit"
+        }
+      ],
+      "method_references": [
+        "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255 (two-layer curvature; the n-layer solve reduces to it)",
+        "warpage as the circular-arc sagitta over the diagonal"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.package_thermal.package_warpage_screen"
+      ]
+    },
+    {
       "name": "pile_axial_capacity_clay",
       "title": "Pile axial capacity in clay (API RP 2GEO alpha method)",
       "domain": "geotechnical",

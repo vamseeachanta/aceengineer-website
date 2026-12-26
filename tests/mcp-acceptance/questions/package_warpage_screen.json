@@ -1,0 +1,52 @@
+[
+  {
+    "id": "package_warpage_screen-1",
+    "question": "A package stack has two bonded layers, each 0.5 mm thick with a modulus of 100 GPa, with CTE 3 ppm/K below and 17 ppm/K above. The substrate is 40 x 30 mm and the die 10 x 10 mm. The stack is heated by 100 K from its stress-free state. What are the curvature and the warpage over the substrate diagonal?",
+    "tools": [
+      "package_warpage_screen"
+    ],
+    "recorded": [
+      {
+        "name": "package_warpage_screen",
+        "arguments": {
+          "die_dims_mm": [
+            10,
+            10
+          ],
+          "substrate_dims_mm": [
+            40,
+            30
+          ],
+          "layer_cte_ppm_per_k": [
+            3,
+            17
+          ],
+          "layer_moduli_gpa": [
+            100,
+            100
+          ],
+          "layer_thicknesses_mm": [
+            0.5,
+            0.5
+          ],
+          "reflow_delta_t_c": 100
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "package_warpage_screen.result.curvature_1_m",
+        "value": 2.1,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "package_warpage_screen.result.warpage.substrate.warpage_um",
+        "value": 656.7028,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "JESD22-B112"
+    ]
+  }
+]

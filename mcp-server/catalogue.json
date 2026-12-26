@@ -5050,6 +5050,62 @@
       ]
     },
     {
+      "name": "tolerance_stackup_1d",
+      "title": "Tolerance stack-up, one dimension (worst case and RSS)",
+      "domain": "specialized",
+      "purpose": "1D gap stack-up: worst case, RSS, out-of-spec % and Cp/Cpk. No GD&T.",
+      "inputs": [
+        {
+          "name": "dimension_chain",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "method",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "worst_case",
+            "rss"
+          ],
+          "description": "Default worst_case"
+        },
+        {
+          "name": "lower_spec",
+          "type": "number",
+          "unit": "length",
+          "required": false,
+          "description": "[length]"
+        },
+        {
+          "name": "upper_spec",
+          "type": "number",
+          "unit": "length",
+          "required": false,
+          "description": "[length]"
+        },
+        {
+          "name": "sigma_level",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Default 3 [-]"
+        }
+      ],
+      "method_references": [
+        "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+        "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+        "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d"
+      ]
+    },
+    {
       "name": "towline_load",
       "title": "Required towline breaking load (DNV-ST-N001)",
       "domain": "marine_operations",

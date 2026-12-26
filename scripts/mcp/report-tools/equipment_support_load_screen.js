@@ -25,7 +25,7 @@ module.exports = {
     seismic_fp_kn: ['Seismic design force', 'F_p', 'kN'],
     seismic_fv_kn: ['Concurrent vertical seismic effect', 'E_v', 'kN'],
     wind_qz_kpa: ['Velocity pressure', 'q_z', 'kPa'],
-    wind_force_kn: ['Nominal wind force', 'W', 'kN'],
+    wind_force_kn: ['Wind lateral force', 'Fw', 'kN'],
     required_zx_in3: ['Required plastic section modulus', 'Z_x,req', 'in³'],
     omega_b: ['Flexure safety factor', 'Ω_b', '—'],
     flange_limit: ['Compact flange limit', 'λ_pf', '—'],

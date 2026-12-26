@@ -2,9 +2,16 @@
 
 // Critical power capacity and redundancy screen for data-center power paths: N, N+k, 2N and block redundant.
 // Port of digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen (#8074, part of
-// digitalmodel#8057), with the same order of arithmetic. Capacity view only; no failure-rate data are held.
+// digitalmodel#8057), with the same order of arithmetic except where noted (#610 follow-up): sums are exact (fsum),
+// the worst unit is the true maximum before any tolerance, and a block-redundant state's usable capacity is the load
+// it carries under equal shares. Capacity view only; no failure-rate data are held.
 
+const { fsum, ulp } = require('../numeric');
+
+// Shortfall tolerance [kW]: 1e-9 kW, widened to 4 ulp of the load above about 2.1e6 kW, where 1e-9 kW is less than
+// the rounding of the load itself.
 const TOL = 1e-9;
+const tolFor = load => Math.max(TOL, 4 * ulp(load));
 const TOPOLOGIES = ['N', 'N+1', 'N+2', 'N+3', '2N', 'block_redundant'];
 const MAX_PATHS = 32;
 
@@ -15,10 +22,6 @@ const REFERENCES = [
   'NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % '
     + '(a user derating factor of 0.8); Article 645 (information technology equipment) '
     + 'and Article 708 (critical operations power systems) cited by article only',
-  'Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), '
-    + 'Chapter 2: capacity outage probability table and loss-of-load probability',
-  'Forced-outage and failure-rate data: user supplied (IEEE 493 values not held '
-    + 'here: not established)',
 ];
 
 const inputSchema = {
@@ -42,7 +45,7 @@ const inputSchema = {
       items: {
         type: 'object', additionalProperties: false, required: ['name', 'factor'],
         properties: {
-          name: { type: 'string', minLength: 1, maxLength: 40, description: 'For example ambient, altitude, continuous_load' },
+          name: { type: 'string', minLength: 1, maxLength: 40, pattern: '\\S', description: 'For example ambient, altitude, continuous_load' },
           factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Factor in (0, 1] on every rating [-]' },
         },
       },
@@ -79,7 +82,8 @@ function fmt1(x) {
   return x.toFixed(1);
 }
 
-const sum = xs => xs.reduce((s, x) => s + x, 0);
+// Exact sums, so that units that meet a demand exactly are not reported short by rounding (#610 follow-up, point 2).
+const sum = xs => fsum(xs);
 
 function shortfall(kind, usable, out, load) {
   const n = usable.length;
@@ -106,20 +110,33 @@ function shortfall(kind, usable, out, load) {
 }
 
 function remaining(kind, usable, out) {
+  if (kind === 'block') return usableCapacity(kind, usable, out);
   const live = usable.filter((_, i) => !out.has(i));
   if (kind === '2N') return live.length === 2 ? Math.min(...live) : (live.length ? live[0] : 0.0);
   return sum(live);
 }
 
+// Usable capacity of the state: the largest load it carries with no shortfall under the topology's sharing rule
+// (2N: the smaller path, which can carry the whole load alone). Block redundant: each active block takes
+// load / n_active and the reserve takes the shares of the lost blocks, so the smallest block per share sets the
+// capacity, not the sum of the ratings (#610 follow-up, point 3).
 function usableCapacity(kind, usable, out) {
   if (kind === 'parallel') return sum(usable.filter((_, i) => !out.has(i)));
   if (kind === '2N') return remaining(kind, usable, out);
   const reserve = usable.length - 1;
-  const actives = [];
-  for (let i = 0; i < reserve; i += 1) if (!out.has(i)) actives.push(i);
-  let total = sum(actives.map(i => usable[i]));
-  if (!out.has(reserve) && actives.length < reserve) total += usable[reserve];
-  return total;
+  let perShare = Infinity;
+  let lost = 0;
+  for (let i = 0; i < reserve; i += 1) {
+    if (out.has(i)) lost += 1;
+    else perShare = Math.min(perShare, usable[i]);
+  }
+  if (lost) perShare = out.has(reserve) ? 0.0 : Math.min(perShare, usable[reserve] / lost);
+  return reserve * perShare;
+}
+
+// Sum of the usable ratings of the units in service, whether or not the sharing rule can use them.
+function installedCapacity(usable, out) {
+  return sum(usable.filter((_, i) => !out.has(i)));
 }
 
 function pathLoads(kind, usable, out, load) {
@@ -151,7 +168,8 @@ function worst(kind, usable, baseOut, load) {
   for (let i = 0; i < usable.length; i += 1) {
     if (baseOut.has(i)) continue;
     const s = shortfall(kind, usable, new Set([...baseOut, i]), load);
-    if (s > ws + TOL) {
+    // The true maximum; the tolerance applies only to the verdict (#610 follow-up, point 1). Exact ties keep the first.
+    if (s > ws) {
       wi = i;
       ws = s;
     }
@@ -179,7 +197,7 @@ function compute(a) {
     let bestS = -1.0;
     for (let m = 0; m < n; m += 1) {
       const s = Math.max(worst(kind, usable, new Set([m]), load)[1], shortfall(kind, usable, new Set([m]), load));
-      if (s > bestS + TOL) {
+      if (s > bestS) {
         bestI = m;
         bestS = s;
       }
@@ -189,17 +207,27 @@ function compute(a) {
     warnings.push(`maintenance mode: ${names[bestI]} is out for planned work; the result describes that state`);
   }
 
+  const tol = tolFor(load);
   const normalShort = shortfall(kind, usable, out, load);
-  if (normalShort > TOL) {
-    warnings.push(`design IT load exceeds usable capacity: ${fmt1(normalShort)} kW not carried `
-      + 'with every in-service unit running');
+  const usableKw = usableCapacity(kind, usable, out);
+  const installedKw = installedCapacity(usable, out);
+  if (normalShort > tol) {
+    warnings.push(`design IT load exceeds usable capacity (${fmt1(usableKw)} kW): ${fmt1(normalShort)} kW not carried `
+      + `with every in-service unit running${maint === null ? '' : `, ${names[maint]} out`}`);
+  }
+  if (kind === 'block') {
+    const loaded = sum(pathLoads(kind, usable, out, load).map((pl, i) => (pl > 0 ? usable[i] : 0.0)));
+    if (usableKw < loaded - tol) {
+      warnings.push(`block redundant: equal shares let ${fmt1(usableKw)} kW of the ${fmt1(loaded)} kW rating of the `
+        + 'loaded blocks be used; the smallest block per share sets the capacity');
+    }
   }
   const [wi, ws] = worst(kind, usable, out, load);
   const spofs = [];
   for (let i = 0; i < n; i += 1) {
     if (out.has(i)) continue;
     const s = shortfall(kind, usable, new Set([...out, i]), load);
-    if (s > normalShort + TOL || (s > TOL && n - out.size === 1)) {
+    if (s > normalShort + tol || (s > tol && n - out.size === 1)) {
       spofs.push(`${names[i]}: its loss leaves ${fmt1(s)} kW of load not carried`);
     }
   }
@@ -215,7 +243,7 @@ function compute(a) {
     warnings.push('2N assumes dual-corded loads; single-corded loads need a transfer switch, '
       + 'which is then a single point of failure for those loads');
   }
-  const maintainable = ws <= TOL && normalShort <= TOL;
+  const maintainable = ws <= tol && normalShort <= tol;
   const faultTolerant = maintainable && (kind === '2N' || kind === 'block');
   if (kind === 'parallel' && k) {
     const nNeeded = Math.ceil(load / Math.max(...usable) - TOL);
@@ -236,7 +264,8 @@ function compute(a) {
       topology: a.topology,
       derating_product: factor,
       usable_kw_per_path: usable,
-      usable_kw: usableCapacity(kind, usable, out),
+      usable_kw: usableKw,
+      installed_kw: installedKw,
       path_load_kw: loads,
       utilisation: util,
       normal_shortfall_kw: normalShort,
@@ -253,8 +282,10 @@ function compute(a) {
     method: 'Usable rating = rating x product of the derating factors. N and N+k: modules on one shared output bus, load '
       + 'shared in proportion to usable rating, usable capacity the sum. 2N: two independent paths, dual-corded load split '
       + 'equally, either path carries the whole load, usable capacity the smaller path. Block redundant: equal shares on the '
-      + 'active blocks; the reserve block (last rating) picks up a lost block. Each unit is removed in turn; the shortfall is '
-      + 'the load not carried. Concurrently maintainable (capacity view): no shortfall for any single removal; fault tolerant: '
+      + 'active blocks; the reserve block (last rating) picks up a lost block; usable capacity is the number of active blocks times '
+      + 'the smallest load per share any loaded block can take. Installed capacity is the sum of the in-service usable ratings. Each unit is removed in turn; the shortfall is '
+      + 'the load not carried; the worst unit is the largest shortfall, and a shortfall above 1e-9 kW (4 ulp of the load '
+      + 'above about 2.1e6 kW) fails a verdict. Concurrently maintainable (capacity view): no shortfall for any single removal; fault tolerant: '
       + 'that and no shared output bus. Maintenance mode removes the unit that leaves the worst further failure first. '
       + 'Utilisation is the highest load-to-usable ratio of the units in the evaluated state.',
     references: [...REFERENCES],

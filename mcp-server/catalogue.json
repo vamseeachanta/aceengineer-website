@@ -2227,9 +2227,7 @@
       ],
       "method_references": [
         "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
-        "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
-        "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
-        "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+        "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only"
       ],
       "status": "live",
       "version": "1.0.0",

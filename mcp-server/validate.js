@@ -7,7 +7,7 @@ const { declaredUnit } = require('./unit-check');
 // Covers the subset the tools use: object (properties, required,
 // additionalProperties false), array (items, minItems, maxItems), number and
 // integer (minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf),
-// string (maxLength, pattern), enum and null. A value outside its bounds is refused, never
+// string (minLength, maxLength, pattern), enum and null. A value outside its bounds is refused, never
 // clipped. An inclusive bound allows for rounding (limits.js).
 //
 // Each message names the input, the value received, what is allowed with its unit (the unit
@@ -145,6 +145,10 @@ function check(schema, value, where, errors, ctx) {
     return;
   }
   if (actual === 'string') {
+    if (schema.minLength !== undefined && Array.from(value).length < schema.minLength) {
+      errors.push(`${where}: must have at least ${schema.minLength} character${schema.minLength === 1 ? '' : 's'}${ctx.quiet ? '' : `, received ${Array.from(value).length}`}. Give a name or text.`);
+      return;
+    }
     if (schema.maxLength !== undefined && Array.from(value).length > schema.maxLength) {
       errors.push(`${where}: must have at most ${schema.maxLength} characters${ctx.quiet ? '' : `, received ${Array.from(value).length}`}. Shorten it.`);
       return;

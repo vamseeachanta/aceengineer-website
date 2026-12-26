@@ -1,6 +1,6 @@
 {
  "tool": "critical_power_capacity_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 9f3da726 power.datacenter.critical_power_capacity.critical_power_capacity_screen (scripts/mcp-parity/adapters/critical_power_capacity_screen.py, 9 cases, no difference). Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall.",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 9f3da726 power.datacenter.critical_power_capacity.critical_power_capacity_screen (scripts/mcp-parity/adapters/critical_power_capacity_screen.py, 9 cases, no difference). Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall. Follow-up to #610 (after-merge read), by hand: installed_kw is the sum of the in-service usable ratings (4 x 475 = 1900, 2 x 900 = 1800, 4 x 600 = 2400, 600 + 600 + 400 = 1600, 465.6 + 465.6 + 388 = 1319.2 kW). Block redundant with block 1 out: usable 3 x min(600, 400 / 1) = 1200 kW (was the sum 1600), and after the further loss of block 2 3 x min(600, 400 / 2) = 600 kW (was 1000); these two differ from digitalmodel by design (digitalmodel#8735).",
  "cases": [
   {
    "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
@@ -32,6 +32,7 @@
       475
      ],
      "usable_kw": 1900,
+     "installed_kw": 1900,
      "path_load_kw": [
       337.5,
       337.5,
@@ -57,9 +58,7 @@
     ],
     "references": [
      "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
-     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
-     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
-     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only"
     ]
    }
   },
@@ -89,6 +88,7 @@
       900
      ],
      "usable_kw": 900,
+     "installed_kw": 1800,
      "path_load_kw": [
       500,
       500
@@ -114,9 +114,7 @@
     ],
     "references": [
      "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
-     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
-     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
-     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only"
     ]
    }
   },
@@ -144,6 +142,7 @@
       600
      ],
      "usable_kw": 1800,
+     "installed_kw": 2400,
      "path_load_kw": [
       500,
       500,
@@ -169,9 +168,7 @@
     ],
     "references": [
      "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
-     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
-     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
-     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only"
     ]
    }
   },
@@ -199,7 +196,8 @@
       600,
       400
      ],
-     "usable_kw": 1600,
+     "usable_kw": 1200,
+     "installed_kw": 1600,
      "path_load_kw": [
       0,
       400,
@@ -211,7 +209,7 @@
      "maintenance_unit": "block 1",
      "worst_single_failure": {
       "unit": "block 2",
-      "remaining_kw": 1000,
+      "remaining_kw": 600,
       "shortfall_kw": 400
      },
      "concurrently_maintainable": false,
@@ -225,13 +223,12 @@
     },
     "warnings": [
      "maintenance mode: block 1 is out for planned work; the result describes that state",
+     "block redundant: equal shares let 1200.0 kW of the 1600.0 kW rating of the loaded blocks be used; the smallest block per share sets the capacity",
      "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
     ],
     "references": [
      "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
-     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
-     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
-     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only"
     ]
    }
   },
@@ -270,6 +267,7 @@
       388
      ],
      "usable_kw": 1319.2,
+     "installed_kw": 1319.2,
      "path_load_kw": [
       0,
       917.6470588235294,
@@ -295,15 +293,13 @@
     },
     "warnings": [
      "maintenance mode: module 1 is out for planned work; the result describes that state",
-     "design IT load exceeds usable capacity: 1280.8 kW not carried with every in-service unit running",
+     "design IT load exceeds usable capacity (1319.2 kW): 1280.8 kW not carried with every in-service unit running, module 1 out",
      "declared N+2 but 4 modules installed against 5 needed at the largest usable rating",
      "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
     ],
     "references": [
      "Uptime Institute Tier Standard: Topology, concepts of concurrent maintainability and fault tolerance (cited by concept; no text reproduced)",
-     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only",
-     "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
-     "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+     "NEC (NFPA 70), 2020 edition, 215.2(A)(1) and 215.3: continuous load at 125 % (a user derating factor of 0.8); Article 645 (information technology equipment) and Article 708 (critical operations power systems) cited by article only"
     ]
    }
   },

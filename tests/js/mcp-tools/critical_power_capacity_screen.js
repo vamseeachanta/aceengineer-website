@@ -13,6 +13,7 @@ module.exports = {
     ['a repeated derating name', a => { a.derating_factors.push({ name: 'ambient', factor: 0.9 }); }, /derating_factors: each name once/],
     ['an unknown topology', a => { a.topology = '3N'; }, /topology: must be one of/],
     ['no path ratings', a => { a.path_ratings_kw = []; }, /path_ratings_kw: must have at least 1 items/],
+    ['an empty derating name', a => { a.derating_factors[0].name = ''; }, /derating_factors\.0\.name: must have at least 1 character/],
     ['a zero rating', a => { a.path_ratings_kw[0] = 0; }, /path_ratings_kw\.0: must be greater than 0/],
   ],
   overflowFields: ['design_it_load_kw'],

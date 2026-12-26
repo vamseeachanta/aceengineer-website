@@ -230,5 +230,13 @@
     ]
    }
   }
- ]
+ ],
+ "known_drift": {
+  "issue": "digitalmodel#8735",
+  "outputs": [
+   "usable_kw",
+   "worst_single_failure.remaining_kw"
+  ],
+  "reason": "Block-redundant usable and remaining capacity are the load carried under equal shares (website #610 follow-up, point 3); digitalmodel still sums the ratings."
+ }
 }

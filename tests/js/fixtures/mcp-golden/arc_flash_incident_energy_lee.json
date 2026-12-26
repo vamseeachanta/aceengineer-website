@@ -1,0 +1,131 @@
+{
+ "tool": "arc_flash_incident_energy_lee",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result, warning list and reference list is as_dict(power.protection.arc_flash.arc_flash_incident_energy_lee(**arguments)) run directly at digitalmodel main 48796ee8, without the equation_set label and the empty review block, with within_ieee_1584_voltage_range returned as in_ieee_1584_voltage_range, and with the closing sentence \"Screening result. Verify with a qualified engineer before use.\" left out of the last warning because the envelope notice states it once. The tool's output equals these values; parity (scripts/mcp-parity/adapters/arc_flash_incident_energy_lee.py) covers 5 cases. Independent check: the Lee closed form in the cal/cm2 form of C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11), written in tests/js/mcp-tool-arc-flash-incident-energy-lee.test.js. Case 1: V I_bf t = 34.5 x 20 x 0.1 = 69; 2.142e6 x 69 = 147,798,000; 914.4^2 = 836,127.36; E = 176.765 J/cm2 = 42.248 cal/cm2; boundary at 1.2 cal/cm2 (5.0208 J/cm2) = sqrt(147,798,000 / 5.0208) = 5425.60 mm.",
+ "cases": [
+  {
+   "label": "hand-worked case of digitalmodel test_arc_flash_lee_8056.py (the tool example)",
+   "arguments": {
+    "system_voltage_kv": 34.5,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   },
+   "outcome": {
+    "result": {
+     "incident_energy_j_per_cm2": 176.76493686320705,
+     "incident_energy_cal_per_cm2": 42.24783385831908,
+     "arc_flash_boundary_mm": 5425.60056504308,
+     "boundary_energy_j_per_cm2": 5.0208,
+     "ppe_category": null,
+     "in_ieee_1584_voltage_range": false
+    },
+    "warnings": [
+     "PPE category not established: NFPA 70E assigns categories by its table method, not by incident energy",
+     "screening value from the caller's data; the arcing time is the caller's clearing time and no arcing-current reduction is applied; this is not an arc-flash study."
+    ],
+    "references": [
+     "R. H. Lee, \"The Other Electrical Hazard: Electric Arc Blast Burns\", IEEE Trans. Industry Applications IA-18(3), 1982",
+     "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
+     "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
+    ]
+   }
+  },
+  {
+   "label": "same bus, 4 cal/cm2 boundary energy",
+   "arguments": {
+    "system_voltage_kv": 34.5,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4,
+    "boundary_energy_cal_per_cm2": 4
+   },
+   "outcome": {
+    "result": {
+     "incident_energy_j_per_cm2": 176.76493686320705,
+     "incident_energy_cal_per_cm2": 42.24783385831908,
+     "arc_flash_boundary_mm": 2971.7238174868703,
+     "boundary_energy_j_per_cm2": 16.736,
+     "ppe_category": null,
+     "in_ieee_1584_voltage_range": false
+    },
+    "warnings": [
+     "PPE category not established: NFPA 70E assigns categories by its table method, not by incident energy",
+     "screening value from the caller's data; the arcing time is the caller's clearing time and no arcing-current reduction is applied; this is not an arc-flash study."
+    ],
+    "references": [
+     "R. H. Lee, \"The Other Electrical Hazard: Electric Arc Blast Burns\", IEEE Trans. Industry Applications IA-18(3), 1982",
+     "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
+     "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
+    ]
+   }
+  },
+  {
+   "label": "15 kV, on the edge of the IEEE 1584-2018 range",
+   "arguments": {
+    "system_voltage_kv": 15,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   },
+   "outcome": {
+    "result": {
+     "incident_energy_j_per_cm2": 76.85432037530741,
+     "incident_energy_cal_per_cm2": 18.36862341666047,
+     "arc_flash_boundary_mm": 3577.5350690345554,
+     "boundary_energy_j_per_cm2": 5.0208,
+     "ppe_category": null,
+     "in_ieee_1584_voltage_range": true
+    },
+    "warnings": [
+     "system voltage is within the IEEE 1584-2018 empirical range (0.208 kV to 15 kV), which governs there and is not implemented here; the Lee value is a fallback and published comparisons find it higher than the empirical model",
+     "PPE category not established: NFPA 70E assigns categories by its table method, not by incident energy",
+     "screening value from the caller's data; the arcing time is the caller's clearing time and no arcing-current reduction is applied; this is not an arc-flash study."
+    ],
+    "references": [
+     "R. H. Lee, \"The Other Electrical Hazard: Electric Arc Blast Burns\", IEEE Trans. Industry Applications IA-18(3), 1982",
+     "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
+     "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
+    ]
+   }
+  },
+  {
+   "label": "480 V switchgear inside the IEEE 1584 range: flagged Lee fallback (made up)",
+   "arguments": {
+    "system_voltage_kv": 0.48,
+    "bolted_fault_current_ka": 30,
+    "clearing_time_s": 0.2,
+    "working_distance_mm": 455
+   },
+   "outcome": {
+    "result": {
+     "incident_energy_j_per_cm2": 29.798140321217243,
+     "incident_energy_cal_per_cm2": 7.121926463006033,
+     "arc_flash_boundary_mm": 1108.4586994275069,
+     "boundary_energy_j_per_cm2": 5.0208,
+     "ppe_category": null,
+     "in_ieee_1584_voltage_range": true
+    },
+    "warnings": [
+     "system voltage is within the IEEE 1584-2018 empirical range (0.208 kV to 15 kV), which governs there and is not implemented here; the Lee value is a fallback and published comparisons find it higher than the empirical model",
+     "PPE category not established: NFPA 70E assigns categories by its table method, not by incident energy",
+     "screening value from the caller's data; the arcing time is the caller's clearing time and no arcing-current reduction is applied; this is not an arc-flash study."
+    ],
+    "references": [
+     "R. H. Lee, \"The Other Electrical Hazard: Electric Arc Blast Burns\", IEEE Trans. Industry Applications IA-18(3), 1982",
+     "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
+     "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
+    ]
+   }
+  },
+  {
+   "label": "Refused: a zero system voltage",
+   "arguments": {
+    "system_voltage_kv": 0,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   },
+   "refused": "Input refused. system_voltage_kv: must be at least 0.001 kV, received 0 kV. Enter a value from 0.001 to 1000 kV."
+  }
+ ]
+}

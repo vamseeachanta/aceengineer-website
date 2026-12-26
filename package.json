@@ -131,6 +131,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "drilling-riser-series",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/drilling-riser-series.test.js"]
+      },
+      {
         "displayName": "lng-export-terminals",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/lng-export-terminals.test.js"]

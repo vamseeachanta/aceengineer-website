@@ -1,0 +1,868 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What limits a deepwater drilling riser in each rig operation, from running it to riding out a storm, with envelopes, drift-off times and public Gulf examples.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Drilling riser analysis: which limit governs in each rig operation">
+    <meta property="og:description" content="What limits a deepwater drilling riser in each rig operation, from running it to riding out a storm, with envelopes, drift-off times and public Gulf examples.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/drilling-riser-analysis-operations-and-limits.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Drilling riser analysis: which limit governs in each rig operation">
+    <meta name="twitter:description" content="What limits a deepwater drilling riser in each rig operation, from running it to riding out a storm, with envelopes, drift-off times and public Gulf examples.">
+
+    <title>Drilling riser analysis: which limit governs in each rig operation | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://www.aceengineer.com/blog/drilling-riser-analysis-operations-and-limits.html#article",
+    "headline": "Drilling riser analysis: which limit governs in each rig operation",
+    "description": "What limits a deepwater drilling riser in each rig operation, from running it to riding out a storm, with envelopes, drift-off times and public Gulf examples.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-18",
+    "dateModified": "2026-12-18",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/drilling-riser-analysis-operations-and-limits.html",
+    "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Drilling riser analysis"
+    },
+    "articleSection": "Drilling riser analysis · Part 1",
+    "wordCount": "3808"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Drilling riser analysis: which limit governs in each rig operation",
+            "item": "https://www.aceengineer.com/blog/drilling-riser-analysis-operations-and-limits.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-riser-series-reset">#ae-riser-series :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-riser-series{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed;--r1:#d3e5fb;--r2:#8dbcf2;--r3:#1c62b4;--on:#ffffff;--mid:#10243c;--tf:#c9d4dc;--ty:#f0b429;--tr:#c8372d}
+@media (prefers-color-scheme: dark){#ae-riser-series:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236;--r1:#1e3550;--r2:#2f6cae;--r3:#9cc8f7;--on:#0d1a28;--mid:#f2f7fc;--tf:#4a555c;--ty:#e0a526;--tr:#e2574c}}
+#ae-riser-series[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236;--r1:#1e3550;--r2:#2f6cae;--r3:#9cc8f7;--on:#0d1a28;--mid:#f2f7fc;--tf:#4a555c;--ty:#e0a526;--tr:#e2574c}
+#ae-riser-series *{box-sizing:border-box}
+#ae-riser-series{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-riser-series a{color:var(--link);text-underline-offset:.13em}
+#ae-riser-series .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-riser-series .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-riser-series .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-riser-series h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-riser-series h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-riser-series h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-riser-series ul,#ae-riser-series ol{padding-left:1.4em}
+#ae-riser-series li{margin:.3em 0}
+#ae-riser-series li ul{margin:.2em 0}
+#ae-riser-series .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-riser-series .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-riser-series .summary h3{margin-top:12px}
+#ae-riser-series figure{margin:22px 0}
+#ae-riser-series .fig-scroll{overflow-x:auto}
+#ae-riser-series svg.chart{display:block;width:100%;min-width:780px;height:auto;border:1px solid var(--line)}
+#ae-riser-series figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-riser-series .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-riser-series .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-riser-series table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-riser-series caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-riser-series th,#ae-riser-series td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-riser-series th:first-child,#ae-riser-series td:first-child{text-align:left}
+#ae-riser-series td.t,#ae-riser-series th.t{text-align:left}
+#ae-riser-series thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-riser-series .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-riser-series .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-riser-series .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-riser-series .masthead-line{margin:2px 0 6px}
+#ae-riser-series .tagline{margin:.4rem 0 1.6rem;text-align:center}
+#ae-riser-series .series-line{margin:.8em 0}
+#ae-riser-series .signoff{margin-top:1.2em}
+#ae-riser-series .rm{--dk-rim:var(--navy);--dk-core:#2BB2A6;--dk-surface:var(--bg);--dk-tint:var(--band);--dk-line:var(--line);--dk-kick:var(--teal);--dk-head:var(--navy);--dk-now:#0d7680;--dk-on-now:#fff;--dk-gap:14px;margin:0 0 20px}
+#ae-riser-series .rm h2{margin-bottom:.5em}
+#ae-riser-series .rm-cat{margin:0 0 .4em;font:14px/1.5 system-ui,sans-serif}
+#ae-riser-series .rm-row{list-style:none;margin:0 0 14px;padding:22px 0 0;display:grid;gap:var(--dk-gap);grid-template-columns:1.2fr 1fr 1fr}
+#ae-riser-series .rm-c{position:relative;margin:0;font-family:system-ui,sans-serif;border:1px solid var(--dk-line);background:var(--dk-surface);padding:0 10px 8px}
+#ae-riser-series .rm-c::before{content:"";position:absolute;z-index:0;top:-5px;left:32px;right:calc(-1 * var(--dk-gap) - 1px);height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-riser-series .rm-c:last-child::before{display:none}
+#ae-riser-series .rm-c:not(:first-child)::after{content:"";position:absolute;z-index:0;top:-5px;left:-1px;width:33px;height:10px;background:var(--dk-core);border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-sizing:border-box}
+#ae-riser-series .rm-h{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+#ae-riser-series .rm .ic{position:relative;z-index:1;display:block;width:44px;height:44px;margin:-22px 0 4px;flex:none}
+#ae-riser-series .rm .rm-h .ic{margin:-22px 0 0}
+#ae-riser-series .rm .ic-ring{fill:var(--dk-surface);stroke:var(--dk-rim);stroke-width:2.5}
+#ae-riser-series .rm .ic-g{fill:none;stroke:var(--dk-head);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ae-riser-series .rm .ic-g .ic-fill{fill:var(--dk-now);stroke:none}
+#ae-riser-series .rm-k{font-weight:700;color:var(--dk-kick);margin:0;font-size:.95em;text-transform:uppercase;letter-spacing:.05em}
+#ae-riser-series .rm-c ul{margin:.2em 0 0;padding-left:1.1em}
+#ae-riser-series .rm-c li{margin:.25em 0;font-size:.9em;line-height:1.4}
+#ae-riser-series .rm-now{background:var(--dk-now);border-color:var(--dk-now);color:var(--dk-on-now)}
+#ae-riser-series .rm-now .rm-k{color:var(--dk-on-now)}
+#ae-riser-series .rm-now .ic-ring{fill:#fff;stroke:var(--dk-core);stroke-width:3.5}
+#ae-riser-series .rm-now li{font-size:.98em}
+#ae-riser-series .rm-now a{color:var(--dk-on-now)}
+#ae-riser-series .rm-next{border-style:dashed;border-color:var(--dk-rim)}
+@media (max-width:640px){
+#ae-riser-series .rm-row{grid-template-columns:1fr;gap:10px;padding-top:0}
+#ae-riser-series .rm-c{padding-top:8px}
+#ae-riser-series .rm .ic,#ae-riser-series .rm .rm-h .ic{margin:0}
+#ae-riser-series .rm-c::before,#ae-riser-series .rm-c:not(:first-child)::after{display:none}
+}
+#ae-riser-series .follow{margin-top:28px}
+#ae-riser-series svg .c-bg{fill:var(--bg)}
+#ae-riser-series svg .c-band{fill:var(--band)}
+#ae-riser-series svg .c-ink{fill:var(--ink)}
+#ae-riser-series svg .c-mut{fill:var(--muted)}
+#ae-riser-series svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-riser-series svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-riser-series svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-riser-series svg .hit{fill:transparent}
+#ae-riser-series details.data{margin:8px 0 18px;font:14px/1.5 system-ui,sans-serif}
+#ae-riser-series details.data summary{cursor:pointer;color:var(--link)}
+@media print{
+#ae-riser-series figure,#ae-riser-series table{break-inside:avoid}
+#ae-riser-series h2{break-after:avoid}
+}
+#ae-riser-series .answer{font:600 19px/1.45 system-ui,sans-serif;border-left:4px solid var(--teal);background:var(--note-bg);padding:12px 16px;margin:14px 0 18px}
+#ae-riser-series .rm a{overflow-wrap:break-word}
+#ae-riser-series [hidden]{display:none !important}
+#ae-riser-series .r-sur{fill:var(--r1);stroke:var(--bg);stroke-width:2}
+#ae-riser-series .r-con{fill:var(--r2);stroke:var(--bg);stroke-width:2}
+#ae-riser-series .r-dri{fill:var(--r3);stroke:var(--bg);stroke-width:2}
+#ae-riser-series .t-on{fill:var(--on)}
+#ae-riser-series .t-mid{fill:var(--mid)}
+#ae-riser-series .env-point{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-riser-series .tl-free{fill:var(--tf)}
+#ae-riser-series .tl-yellow{fill:var(--ty)}
+#ae-riser-series .tl-red{fill:var(--tr)}
+#ae-riser-series .l-a{fill:none;stroke:var(--s1);stroke-width:2}
+#ae-riser-series .l-b{fill:none;stroke:var(--s2);stroke-width:2}
+#ae-riser-series .l-a-dot{fill:var(--s1)}
+#ae-riser-series .l-b-dot{fill:var(--s2)}
+#ae-riser-series .pt:hover .hit{fill:var(--grid)}
+#ae-riser-series .answer{font:600 19px/1.45 system-ui,sans-serif;border-left:4px solid var(--teal);background:var(--note-bg);padding:12px 16px;margin:14px 0 18px}
+#ae-riser-series .ops{border:1px solid var(--line);background:var(--band);padding:14px;margin:20px 0}
+#ae-riser-series .ops>h2{border:0;margin:0 0 4px;padding:0;font-size:20px}
+#ae-riser-series .op-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin:12px 0;padding:0;list-style:none}
+#ae-riser-series .op-tabs li{margin:0;display:flex}
+#ae-riser-series .op-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-height:104px;padding:6px 4px;border:1px solid var(--box-line);background:var(--bg);color:var(--ink);font:600 13px/1.25 system-ui,sans-serif;text-decoration:none}
+#ae-riser-series .op-tabs a:hover{border-color:var(--teal)}
+#ae-riser-series .op-tabs a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+#ae-riser-series .op-tabs a[aria-selected="true"]{border:2px solid var(--teal);background:var(--note-bg);box-shadow:inset 0 -4px 0 var(--teal)}
+#ae-riser-series .op-ic{width:56px;height:56px;display:block}
+#ae-riser-series .op-ic *{vector-effect:non-scaling-stroke}
+#ae-riser-series .i-sea{stroke:var(--s1);stroke-width:1.5}
+#ae-riser-series .i-bed{stroke:var(--muted);stroke-width:1.5}
+#ae-riser-series .i-hull{fill:var(--navy)}
+#ae-riser-series .i-line{stroke:var(--navy);stroke-width:2}
+#ae-riser-series .i-riser{fill:none;stroke:var(--teal);stroke-width:3}
+#ae-riser-series .i-bop{fill:var(--s2)}
+#ae-riser-series .i-arrow{fill:none;stroke:var(--ink2);stroke-width:2}
+#ae-riser-series .op-panel{background:var(--bg);border:1px solid var(--line);padding:4px 16px 12px;margin:10px 0}
+#ae-riser-series .op-panel h3{font-size:19px;margin:12px 0 2px;color:var(--navy)}
+#ae-riser-series .op-panel .lead{font:600 16px/1.45 system-ui,sans-serif;margin:4px 0 10px}
+#ae-riser-series .op-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+#ae-riser-series .op-grid h4{font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--teal);margin:8px 0 2px}
+#ae-riser-series .op-grid ul{margin:0;font:15px/1.45 system-ui,sans-serif}
+#ae-riser-series .op-grid p{margin:0;font:15px/1.45 system-ui,sans-serif}
+#ae-riser-series .op-grid>div:nth-child(3){grid-column:1/-1}
+#ae-riser-series .op-case{grid-column:1/-1;border-top:1px solid var(--line);margin-top:8px}
+#ae-riser-series .tool{border:1px solid var(--line);background:var(--band);padding:10px 14px;margin:14px 0;font:15px/1.5 system-ui,sans-serif}
+#ae-riser-series .tool .row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+#ae-riser-series .tool label{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+#ae-riser-series .tool select{min-height:40px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--box-line)}
+#ae-riser-series .tool input[type=range]{width:170px;min-height:40px}
+#ae-riser-series .tool output{min-width:8.5em}
+#ae-riser-series td.over{color:var(--tr);font-weight:700}
+#ae-riser-series .verdict{font-weight:600}
+@media (max-width:640px){
+#ae-riser-series .op-grid{grid-template-columns:1fr}
+#ae-riser-series .tool label{flex-wrap:wrap;gap:2px 8px}
+#ae-riser-series .tool input[type=range]{width:min(240px,100%)}
+#ae-riser-series .tool output{min-width:0}
+#ae-riser-series .op-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-riser-series" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Drilling riser analysis, Part 1</p>
+<p class="small">18 Dec 2026</p>
+<h1>Drilling riser analysis: which limit governs in each rig operation</h1>
+<p class="masthead-line small masthead"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+<p class="tagline label">Make engineering enjoyable again</p>
+
+<p class="answer">A drilling riser has no single limit. Flex-joint angle governs while drilling, stroke governs while connected and idle, time governs a loss of position, and axial tension governs in hang-off.</p>
+
+<div class="ops" id="operations">
+<h2>Pick the operation</h2>
+<p class="small">Each panel gives the governing limit, what to watch, and what to do when the rig cannot hold position. Numbers marked as "this example" come from the generic riser below and are illustrative.</p>
+<ul class="op-tabs">
+<li><a href="#op-transit"><!-- gen:icon-transit --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M17 13h26l-4 8h-18z"/><path class="i-line" d="M30 13V4"/><path class="i-arrow" d="M46 10h14M55 6l5 4-5 4"/></svg><!-- /gen:icon-transit --><span>Transit</span></a></li>
+<li><a href="#op-position"><!-- gen:icon-position --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M23 13h26l-4 8h-18z"/><path class="i-line" d="M36 13V4"/><path class="i-arrow" d="M28 24L10 60M44 24l18 36"/></svg><!-- /gen:icon-position --><span>Anchor or position</span></a></li>
+<li><a href="#op-run"><!-- gen:icon-run --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M23 13h26l-4 8h-18z"/><path class="i-line" d="M36 13V4"/><path class="i-riser" d="M36 21Q36 33.5 36 46"/><rect class="i-bop" x="32" y="46" width="8" height="8"/></svg><!-- /gen:icon-run --><span>Run and latch</span></a></li>
+<li><a href="#op-drill"><!-- gen:icon-drill --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M23 13h26l-4 8h-18z"/><path class="i-line" d="M36 13V4"/><rect class="i-bop" x="32" y="54" width="8" height="8"/><path class="i-riser" d="M36 21Q36 36.5 36 52"/><path class="i-arrow" d="M36 62v8"/></svg><!-- /gen:icon-drill --><span>Drilling</span></a></li>
+<li><a href="#op-connected"><!-- gen:icon-connected --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M29 13h26l-4 8h-18z"/><path class="i-line" d="M42 13V4"/><rect class="i-bop" x="32" y="54" width="8" height="8"/><path class="i-riser" d="M42 21Q39 36.5 36 52"/></svg><!-- /gen:icon-connected --><span>Connected, not drilling</span></a></li>
+<li><a href="#op-disconnect"><!-- gen:icon-disconnect --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M37 13h26l-4 8h-18z"/><path class="i-line" d="M50 13V4"/><rect class="i-bop" x="32" y="54" width="8" height="8"/><path class="i-riser" d="M50 21Q48 31.5 46 42"/><rect class="i-bop" x="42" y="42" width="8" height="5"/></svg><!-- /gen:icon-disconnect --><span>Disconnect</span></a></li>
+<li><a href="#op-hang"><!-- gen:icon-hang --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M23 13h26l-4 8h-18z"/><path class="i-line" d="M36 13V4"/><rect class="i-bop" x="32" y="54" width="8" height="8"/><path class="i-riser" d="M36 21Q34.5 31.5 33 42"/><rect class="i-bop" x="29" y="42" width="8" height="5"/><path class="i-arrow" d="M6 30q5-6 10 0t10 0M46 30q5-6 10 0t10 0"/></svg><!-- /gen:icon-hang --><span>Hang-off</span></a></li>
+<li><a href="#op-return"><!-- gen:icon-return --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M33 13h26l-4 8h-18z"/><path class="i-line" d="M46 13V4"/><path class="i-arrow" d="M30 10H16M21 6l-5 4 5 4"/></svg><!-- /gen:icon-return --><span>Retrieve and leave</span></a></li>
+<li><a href="#op-loop"><!-- gen:icon-loop --><svg class="op-ic" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><line class="i-sea" x1="4" x2="68" y1="18" y2="18"/><line class="i-bed" x1="4" x2="68" y1="62" y2="62"/><path class="i-hull" d="M23 13h26l-4 8h-18z"/><path class="i-line" d="M36 13V4"/><rect class="i-bop" x="32" y="54" width="8" height="8"/><path class="i-riser" d="M36 21Q48 36.5 36 52"/><path class="i-arrow" d="M6 28h18M19 24l5 4-5 4M6 40h11M12 36l5 4-5 4"/></svg><!-- /gen:icon-loop --><span>Loop Current</span></a></li>
+</ul>
+<section class="op-panel" id="op-transit">
+<h3>Transit to location</h3>
+<p class="lead">No riser is in the water, so the riser limits are those of storage and the next step.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>Sea-fastening of joints, the BOP and the LMRP for the transit motions</li><li>The weather window needed to run the riser, including the time to pull it again</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Forecast for the whole running time plus landing</li><li>Current on location, from a survey or the last rig there</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>No connection to a well exists. The marine limits of the rig apply.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>In the Gulf, the drilling application for a floating rig in more than 400 m of water must state the current speeds that stop work, and the riser angles and watch circles used to decide <a href="#ref-7">[7]</a>. Those numbers exist before the rig leaves.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-position">
+<h3>Anchoring or positioning</h3>
+<p class="lead">Station-keeping sets the offset that the riser has to accept later.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>Offset with one mooring line or one thruster group lost</li><li>Thruster power left in reserve in the design weather</li><li>Seabed depth along the drift path, for a riser that is hung off later</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Position reference agreement during dynamic positioning trials</li><li>Measured drift speed and direction with the rig free to drift</li><li>Power use against the limit agreed for the well</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>Nothing is connected yet. This is the time to measure a drift-off and to time the disconnect sequence on deck.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>At a 2015 BSEE workshop, two emergency disconnects from 2006 were shown. In one, with one engine already offline, current above 2 knots and 30 knots of wind took power use past 80 % before the order to disconnect. In the other, an electrical fault tripped the thrusters <a href="#ref-17">[17]</a>.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-run">
+<h3>Run the riser and latch</h3>
+<p class="lead">Current pushes the hanging riser to one side, and vessel heave sets the landing load.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>Riser contact with the diverter housing or the moonpool</li><li>Hook and spider load with the BOP on the end</li><li>Stack tilt and speed at the moment of landing</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Current through the top 300 m, where most of the drag acts</li><li>Heave at the moonpool, not only wave height</li><li>BOP position from the remotely operated vehicle before landing</li><li>Function tests done on deck, with the LMRP connector locked out</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>The riser is free at the bottom and moves with the rig.</li><li>Move with the current to reduce riser angle, and check seabed depth ahead.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>MMS counted nine accidental drilling riser disconnects in about five years to May 2005. Human error contributed to more than half of the events, and missed function tests before the BOP entered the water led to many of them <a href="#ref-19">[19]</a>.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-drill">
+<h3>Connected, drilling</h3>
+<p class="lead">The mean angle at a flex joint governs, because the drill string turns inside it.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>Mean flex-joint angle of 2° and maximum of 4° <a href="#ref-2">[2]</a></li><li>In this example, the lower joint sets an offset window of about ±2.4 % of depth in slack water</li><li>Top tension for the mud weight in use, with one tensioner lost</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Lower and upper flex-joint angles, not offset alone</li><li>Current profile in real time, not only the surface speed</li><li>Tensioner stroke at mean position</li><li>Yellow and red circles worked out for the weather forecast, not for the weather now</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>Stop rotating, pick up and space out so that the shear rams face pipe they can cut.</li><li>In the winter storm of Table 3, a drift in 1,500 m reaches the riser limit in about 146 s. The sequence must start by 86 s, at 52 m.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>On 3 April 2013, wind in a thunderstorm rose from 30 to 78 knots. The drillship drifted 147 ft (45 m) in about 3 minutes and disconnected at the edge of its red circle <a href="#ref-14">[14]</a>.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-connected">
+<h3>Connected, not drilling</h3>
+<p class="lead">Stroke and the rated angle of the flex joint take over from the drilling angle.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>90 % of flex-joint capacity, taken here as 9° of 10° <a href="#ref-2">[2]</a></li><li>Tensioner and telescopic joint stroke: in this example it limits offset to about 7 % of 1,500 m and 5 % of 3,000 m</li><li>Bending in the wellhead and conductor, more so with a stiff soil or a high bottom tension</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Stroke left after heave and tide</li><li>Time needed to displace the riser to seawater, compared with the time to the limit</li><li>Pipe hung off and clear of the rams</li><li>Power use and thruster status</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>Displace the riser to seawater while there is time.</li><li>Disconnect on the planned criterion. Waiting for the red circle in a building storm gives up the choice of timing.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>On 5 July 2005, drilling had been suspended for 18 hours when a semi-submersible could no longer hold position. The disconnect sequence took about 4 minutes by one record, with a flex joint seen at 5°, and 710 barrels of mud were lost because the riser was only partly displaced <a href="#ref-16">[16]</a>.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-disconnect">
+<h3>Disconnect</h3>
+<p class="lead">The point of disconnect is the offset where the first component reaches its limit. The sequence must finish before it.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>Time of the emergency disconnect sequence: API Standard 53, in the edition quoted at a 2015 BSEE workshop, requires less than 90 s <a href="#ref-17">[17]</a></li><li>Upward pull left at the LMRP connector, and its angle</li><li>Recoil: the tensioners must lift the LMRP clear without driving the telescopic joint into its stop</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Which sequence is armed, and whether the pipe in the rams can be cut</li><li>Anti-recoil setting for the present mud weight and tension</li><li>Red circle position against the measured sequence time of this rig</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>Red means start the sequence at once.</li><li>In a drive-off, the red circle can come 40 s after the fault (Table 3). There is no time to discuss it.</li><li>After release, check seabed depth along the drift path.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>On 17 July 2021, a drillship in 9,352 ft (2,850 m) of water lost all power. The LMRP released within 35 s of the command. The rig drifted about 1,000 m, and the LMRP dragged on the rising seabed for 320 ft (98 m) <a href="#ref-13">[13]</a>.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-hang">
+<h3>Hang-off in severe weather</h3>
+<p class="lead">The riser is a long spring with a weight on its end. Heave near its axial period can take it into compression.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>Axial tension range, highest at the rig and lowest near the bottom</li><li>Hard hang-off: compression and peak load at the support</li><li>Soft hang-off: stroke of the tensioners and the telescopic joint</li><li>Contact with the moonpool as the rig moves ahead</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Heave period and amplitude. In 3,000 m this example goes slack at 1.2 m heave amplitude with an 8 s period, against 2.4 m in 1,500 m</li><li>Number of joints already pulled</li><li>Speed through the water with the riser hanging</li><li>Water depth along the escape route</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>Hang-off is for limited seas and not for a hurricane or tropical storm <a href="#ref-2">[2]</a>.</li><li>Leave early enough to pull the riser. Count the time to secure the well, pull, and sail, with a margin for breakdowns.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>Ahead of Hurricane Ida in August 2021, one drillship first counted 104 hours, including a 20 % margin, to secure the well and leave; two days later its count stood at 127 hours <a href="#ref-11">[11]</a>. Equipment trouble stopped the riser pull. The rig met hurricane wind with 12 joints still hanging, and 11 joints and the LMRP were lost <a href="#ref-12">[12]</a>.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-return">
+<h3>Retrieve and transit away</h3>
+<p class="lead">The running limits return, with less time and a used riser.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>The same contact and hook-load limits as running the riser</li><li>Time to pull every joint before the weather arrives</li><li>Fatigue and wear collected on this well, joint by joint</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Bolt and connector condition during the pull</li><li>Joint records: position in the string, hours connected, hours in high current</li><li>Damage to foam, choke and kill lines</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>The well is closed and the riser is free. Move to deep water, away from rising seabed.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>In spring 2003, a riser in about 6,000 ft (1,800 m) of water parted between two joints near 3,200 ft, and again just above the LMRP. The deadman system closed the well <a href="#ref-18">[18]</a>. The alert gives no cause, because the investigation was still open.</p></div>
+</div>
+</section>
+<section class="op-panel" id="op-loop">
+<h3>Any time: a Loop Current eddy</h3>
+<p class="lead">Strong current over several hundred metres bends the top of the riser, shakes it, and takes thruster power.</p>
+<div class="op-grid">
+<div><h4>What governs</h4><ul><li>Upper flex-joint angle, which the rig cannot correct by offset alone</li><li>Vortex-induced vibration of the riser and of the BOP stack, and the fatigue it causes at the wellhead</li><li>Thruster power. The same current also speeds up a drift-off</li></ul></div>
+<div><h4>What to watch</h4><ul><li>Current profile from the surface to about 1,000 m, which BSEE requires in real time <a href="#ref-7">[7]</a></li><li>Both flex-joint angles together</li><li>Vibration monitors on the riser and stack, if fitted</li><li>Eddy forecasts for the length of the next hole section</li></ul></div>
+<div><h4>If position cannot be held</h4><ul><li>In this example, drilling stops between 1.0 and 1.125 m/s at the surface in 1,500 m, and between 1.4 and 1.5 m/s in 3,000 m.</li><li>More top tension widens the window. A small down-current offset relieves the upper joint and loads the lower one. Fairings cut drag and vibration. Beyond that, the choice is to disconnect and wait.</li></ul></div>
+<div class="op-case"><h4>On the public record</h4><p>In 2014, currents of up to 4.3 knots (2.2 m/s) stopped many deepwater rigs for 70 to 80 days. One rig unlatched because of vibration. Another hung its riser with a packer inside and filled it with 16 lb/gal mud to keep it taut and near vertical <a href="#ref-8">[8]</a>. In 2011, an eddy with more than 4 knots also stopped work <a href="#ref-9">[9]</a>.</p></div>
+</div>
+</section>
+</div>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<p><strong>Scope.</strong> This article finds the limit that governs a deepwater drilling riser in each rig operation, for one generic 21 in riser in 1,500 m and 3,000 m of Gulf of Mexico water. The limits come from public guidance, mainly the 2° mean and 4° maximum flex-joint angles for drilling. The calculation is quasi-static and the results are illustrative.</p>
+<ul>
+<li><strong>Drilling.</strong> The lower flex joint limits offset to about 2.4 % of water depth in 1,500 m and 2.3 % in 3,000 m in slack water. In a Loop Current profile the upper joint closes the window at a surface speed between 1.0 and 1.125 m/s in 1,500 m, and between 1.4 and 1.5 m/s in 3,000 m.</li>
+<li><strong>Connected, not drilling.</strong> Stroke limits offset to about 7 % in 1,500 m and 5 % in 3,000 m.</li>
+<li><strong>Loss of position.</strong> In a winter storm, beam to the weather, the riser reaches its limit 146 s after thrust is lost in 1,500 m and 177 s in 3,000 m. With a 60 s disconnect sequence, the red circle sits at 52 m and 94 m.</li>
+<li><strong>Hang-off.</strong> At an 8 s heave period, the 3,000 m riser goes slack at half the heave of the 1,500 m riser.</li>
+</ul>
+<p><strong>Recommendation.</strong> Set the watch circles for the forecast weather and the measured disconnect time of the rig, and fix the criterion for leaving one operation before starting it. Run the dynamic analysis in Table 4 for the real rig and well before using any number.</p>
+</section>
+
+<h2 id="method">The analysis, step by step</h2>
+<p>The order matters, because each step gives the next one its input.</p>
+<ol>
+<li><strong>Space-out and tension.</strong> List the joints from the wellhead to the drill floor. Find the minimum top tension that keeps the riser in positive effective tension with the heaviest mud and one tensioner lost <a href="#ref-2">[2]</a>.</li>
+<li><strong>Conductor and soil.</strong> Model the well below the seabed. The riser pulls on the top of the BOP stack, and the largest bending moment is below the mudline.</li>
+<li><strong>Drilling and connected envelopes.</strong> Move the rig in steps of offset for each current, sea state and mud weight. Record both flex-joint angles, stroke, stress and conductor moment. The envelope is the area inside every limit.</li>
+<li><strong>Survival envelope.</strong> Repeat with component capacities in place of operating limits. This gives the point of disconnect.</li>
+<li><strong>Drift-off and drive-off.</strong> Simulate the rig from the moment of failure. Step back from the point of disconnect by the sequence time to get the red circle, then by the preparation time to get the yellow circle <a href="#ref-2">[2]</a>.</li>
+<li><strong>Recoil and hang-off.</strong> Check that the LMRP clears the BOP after release, and that the hanging riser stays in tension in the storm.</li>
+<li><strong>Weak point.</strong> Assume that the disconnect fails. Find which component breaks first, and prefer a failure above the BOP.</li>
+<li><strong>Fatigue.</strong> Add wave and vortex-induced damage at the riser welds, the wellhead and the conductor.</li>
+</ol>
+
+<h3>Guidance used</h3>
+<div class="tbl-scroll"><table id="table-1"><caption>Table 1. Public guidance and its use here</caption>
+<thead><tr><th class="t" scope="col">Document</th><th class="t" scope="col">Use</th></tr></thead>
+<tbody>
+<tr><th class="t" scope="row">API RP 16Q, 2nd edition <a href="#ref-1">[1]</a></th><td class="t">Base practice for floating drilling with a subsea BOP: tension, angles, stress and operating modes</td></tr>
+<tr><th class="t" scope="row">ABS guidance notes, 2017 <a href="#ref-2">[2]</a></th><td class="t">Free to read. Restates the API angle, stress and tension rules, and gives the procedure for each analysis. Source of the limits in this article</td></tr>
+<tr><th class="t" scope="row">ISO 13624-1 and ISO/TR 13624-2 <a href="#ref-3">[3]</a></th><td class="t">The international counterpart. The technical report covers drift-off method and coupled riser and well models</td></tr>
+<tr><th class="t" scope="row">AMJIG guideline <a href="#ref-6">[6]</a></th><td class="t">Riser integrity guideline of the Atlantic Margin Joint Industry Group, formed in 1997 for deep water west of the UK. It is used here for the idea of setting limits by operating condition. Its report went to the group’s 21 oil company and drilling contractor participants <a href="#ref-6">[6]</a>. We found no public copy, so its values are not repeated</td></tr>
+<tr><th class="t" scope="row">DNV-RP-F206 and DNV-RP-E104 <a href="#ref-4">[4]</a> <a href="#ref-5">[5]</a></th><td class="t">Riser integrity management through life, and wellhead fatigue</td></tr>
+</tbody></table></div>
+
+<h2 id="envelopes">Offset envelopes</h2>
+<p>The generic riser is a 21 in pipe with foam on all but the top 70 m and the bottom 120 m. The model <a href="#ref-21">[21]</a> is a tensioned beam with tension that falls towards the seabed, drag on the foam diameter, and a current that varies with depth. Both refinements matter. With one average tension, the lower angle of a bare riser comes out at about half its value.</p>
+
+<figure id="figure-1">
+<!-- gen:fig-envelopes -->
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 820 655" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Offset windows of a generic riser by operation, in two water depths and two currents</title>
+<desc id="f1-d">Four panels. Each shows the allowed vessel offset against surface current for drilling, connected without drilling, and survival. The drilling window closes first as current rises, and it closes at a lower speed in the Loop Current profile.</desc>
+<rect class="c-bg" width="820" height="655"/>
+<text class="c-ink" x="58.0" y="48.0" text-anchor="start" font-weight="700" font-size="14">1,500 m, background current</text>
+<line class="c-grid" x1="58" x2="398" y1="287.0" y2="287.0"/>
+<text class="c-mut" x="50.0" y="291.0" text-anchor="end">0</text>
+<line class="c-grid" x1="58" x2="398" y1="237.0" y2="237.0"/>
+<text class="c-mut" x="50.0" y="241.0" text-anchor="end">0.5</text>
+<line class="c-grid" x1="58" x2="398" y1="187.0" y2="187.0"/>
+<text class="c-mut" x="50.0" y="191.0" text-anchor="end">1</text>
+<line class="c-grid" x1="58" x2="398" y1="137.0" y2="137.0"/>
+<text class="c-mut" x="50.0" y="141.0" text-anchor="end">1.5</text>
+<line class="c-grid" x1="58" x2="398" y1="87.0" y2="87.0"/>
+<text class="c-mut" x="50.0" y="91.0" text-anchor="end">2</text>
+<g class="pt"><title>survival: -9.36 to 9.36 % of depth in still water; window exists up to 2.25 m/s</title><polygon class="r-sur" points="68.9,287.0 68.7,274.5 68.7,262.0 68.5,249.5 68.4,237.0 68.0,224.5 67.9,212.0 67.5,199.5 67.2,187.0 66.8,174.5 66.7,162.0 66.3,149.5 66.2,137.0 66.0,124.5 66.2,112.0 66.3,99.5 66.7,87.0 85.9,74.5 116.0,62.0 354.1,62.0 358.1,74.5 362.0,87.0 365.5,99.5 368.9,112.0 372.0,124.5 374.9,137.0 377.6,149.5 380.0,162.0 382.2,174.5 384.2,187.0 385.4,199.5 385.9,212.0 386.4,224.5 386.6,237.0 386.9,249.5 387.1,262.0 387.1,274.5 387.1,287.0"/></g>
+<g class="pt"><title>connected: -7.08 to 7.08 % of depth in still water; window exists up to 2.25 m/s</title><polygon class="r-con" points="107.6,287.0 107.6,274.5 107.5,262.0 107.5,249.5 107.1,237.0 107.0,224.5 106.6,212.0 106.4,199.5 106.1,187.0 105.9,174.5 105.8,162.0 105.6,149.5 105.6,137.0 105.8,124.5 106.1,112.0 106.6,99.5 107.6,87.0 134.7,74.5 164.6,62.0 325.8,62.0 329.5,74.5 332.7,87.0 335.4,99.5 337.8,112.0 339.9,124.5 341.6,137.0 342.9,149.5 344.1,162.0 345.1,174.5 345.8,187.0 346.5,199.5 347.0,212.0 347.5,224.5 347.9,237.0 348.0,249.5 348.2,262.0 348.4,274.5 348.4,287.0"/></g>
+<g class="pt"><title>drilling: -2.41 to 2.41 % of depth in still water; window exists up to 1.375 m/s</title><polygon class="r-dri" points="187.0,287.0 187.0,274.5 186.7,262.0 186.0,249.5 185.3,237.0 184.1,224.5 182.9,212.0 181.4,199.5 185.3,187.0 199.9,174.5 216.3,162.0 234.3,149.5 254.9,149.5 257.2,162.0 259.5,174.5 261.5,187.0 263.2,199.5 264.7,212.0 266.1,224.5 267.1,237.0 267.8,249.5 268.5,262.0 268.8,274.5 269.0,287.0"/></g>
+<line class="c-grid" x1="58.0" x2="58.0" y1="287" y2="292"/>
+<text class="c-mut" x="58.0" y="306.0" text-anchor="middle">-10</text>
+<line class="c-grid" x1="143.0" x2="143.0" y1="287" y2="292"/>
+<text class="c-mut" x="143.0" y="306.0" text-anchor="middle">-5</text>
+<line class="c-grid" x1="228.0" x2="228.0" y1="287" y2="292"/>
+<text class="c-mut" x="228.0" y="306.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="313.0" x2="313.0" y1="287" y2="292"/>
+<text class="c-mut" x="313.0" y="306.0" text-anchor="middle">5</text>
+<line class="c-grid" x1="398.0" x2="398.0" y1="287" y2="292"/>
+<text class="c-mut" x="398.0" y="306.0" text-anchor="middle">10</text>
+<line class="c-base" x1="58" x2="398" y1="287" y2="287"/>
+<text class="c-mut" x="228.0" y="324.0" text-anchor="middle">Vessel offset, % of water depth (+ is down-current)</text>
+<text class="t-on" x="228.0" y="275.0" text-anchor="middle" font-weight="700">Drilling</text>
+<text class="t-mid" x="147.3" y="275.0" text-anchor="middle" font-size="11.5">Connected</text>
+<circle class="env-point" data-panel="1500-background" data-box="58 62 340 225" cx="228.0" cy="287.0" r="6" visibility="hidden"/>
+<text class="c-ink" x="458.0" y="48.0" text-anchor="start" font-weight="700" font-size="14">1,500 m, Loop Current eddy</text>
+<line class="c-grid" x1="458" x2="798" y1="287.0" y2="287.0"/>
+<text class="c-mut" x="450.0" y="291.0" text-anchor="end">0</text>
+<line class="c-grid" x1="458" x2="798" y1="237.0" y2="237.0"/>
+<text class="c-mut" x="450.0" y="241.0" text-anchor="end">0.5</text>
+<line class="c-grid" x1="458" x2="798" y1="187.0" y2="187.0"/>
+<text class="c-mut" x="450.0" y="191.0" text-anchor="end">1</text>
+<line class="c-grid" x1="458" x2="798" y1="137.0" y2="137.0"/>
+<text class="c-mut" x="450.0" y="141.0" text-anchor="end">1.5</text>
+<line class="c-grid" x1="458" x2="798" y1="87.0" y2="87.0"/>
+<text class="c-mut" x="450.0" y="91.0" text-anchor="end">2</text>
+<g class="pt"><title>survival: -9.36 to 9.36 % of depth in still water; window exists up to 2.125 m/s</title><polygon class="r-sur" points="468.9,287.0 468.7,274.5 468.5,262.0 468.2,249.5 467.9,237.0 467.5,224.5 467.0,212.0 466.7,199.5 466.3,187.0 466.2,174.5 466.2,162.0 466.5,149.5 467.4,137.0 495.4,124.5 536.5,112.0 580.7,99.5 627.8,87.0 678.0,74.5 728.8,74.5 736.0,87.0 742.8,99.5 749.0,112.0 754.8,124.5 760.3,137.0 765.4,149.5 770.0,162.0 774.0,174.5 777.6,187.0 781.0,199.5 783.7,212.0 785.4,224.5 786.1,237.0 786.6,249.5 787.0,262.0 787.1,274.5 787.1,287.0"/></g>
+<g class="pt"><title>connected: -7.08 to 7.08 % of depth in still water; window exists up to 2.0 m/s</title><polygon class="r-con" points="507.6,287.0 507.6,274.5 507.5,262.0 507.1,249.5 506.8,237.0 506.4,224.5 505.9,212.0 505.8,199.5 505.6,187.0 505.8,174.5 506.3,162.0 507.3,149.5 509.0,137.0 544.2,124.5 585.3,112.0 629.4,99.5 676.6,87.0 695.1,87.0 706.9,99.5 715.9,112.0 723.2,124.5 729.0,137.0 733.6,149.5 737.1,162.0 740.0,174.5 742.2,187.0 744.1,199.5 745.5,212.0 746.5,224.5 747.2,237.0 747.7,249.5 748.0,262.0 748.2,274.5 748.4,287.0"/></g>
+<g class="pt"><title>drilling: -2.41 to 2.41 % of depth in still water; window exists up to 1.0 m/s</title><polygon class="r-dri" points="587.0,287.0 586.9,274.5 586.2,262.0 585.2,249.5 583.6,237.0 581.8,224.5 585.3,212.0 605.2,199.5 628.0,187.0 655.0,187.0 658.3,199.5 661.1,212.0 663.5,224.5 665.4,237.0 666.9,249.5 668.0,262.0 668.6,274.5 669.0,287.0"/></g>
+<line class="c-grid" x1="458.0" x2="458.0" y1="287" y2="292"/>
+<text class="c-mut" x="458.0" y="306.0" text-anchor="middle">-10</text>
+<line class="c-grid" x1="543.0" x2="543.0" y1="287" y2="292"/>
+<text class="c-mut" x="543.0" y="306.0" text-anchor="middle">-5</text>
+<line class="c-grid" x1="628.0" x2="628.0" y1="287" y2="292"/>
+<text class="c-mut" x="628.0" y="306.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="713.0" x2="713.0" y1="287" y2="292"/>
+<text class="c-mut" x="713.0" y="306.0" text-anchor="middle">5</text>
+<line class="c-grid" x1="798.0" x2="798.0" y1="287" y2="292"/>
+<text class="c-mut" x="798.0" y="306.0" text-anchor="middle">10</text>
+<line class="c-base" x1="458" x2="798" y1="287" y2="287"/>
+<text class="c-mut" x="628.0" y="324.0" text-anchor="middle">Vessel offset, % of water depth (+ is down-current)</text>
+<text class="t-on" x="628.0" y="275.0" text-anchor="middle" font-weight="700">Drilling</text>
+<text class="t-mid" x="547.3" y="275.0" text-anchor="middle" font-size="11.5">Connected</text>
+<circle class="env-point" data-panel="1500-loop_current" data-box="458 62 340 225" cx="628.0" cy="287.0" r="6" visibility="hidden"/>
+<text class="c-ink" x="58.0" y="373.0" text-anchor="start" font-weight="700" font-size="14">3,000 m, background current</text>
+<line class="c-grid" x1="58" x2="398" y1="612.0" y2="612.0"/>
+<text class="c-mut" x="50.0" y="616.0" text-anchor="end">0</text>
+<line class="c-grid" x1="58" x2="398" y1="562.0" y2="562.0"/>
+<text class="c-mut" x="50.0" y="566.0" text-anchor="end">0.5</text>
+<line class="c-grid" x1="58" x2="398" y1="512.0" y2="512.0"/>
+<text class="c-mut" x="50.0" y="516.0" text-anchor="end">1</text>
+<line class="c-grid" x1="58" x2="398" y1="462.0" y2="462.0"/>
+<text class="c-mut" x="50.0" y="466.0" text-anchor="end">1.5</text>
+<line class="c-grid" x1="58" x2="398" y1="412.0" y2="412.0"/>
+<text class="c-mut" x="50.0" y="416.0" text-anchor="end">2</text>
+<g class="pt"><title>survival: -6.6 to 6.6 % of depth in still water; window exists up to 2.25 m/s</title><polygon class="r-sur" points="115.8,612.0 115.8,599.5 115.6,587.0 115.6,574.5 115.5,562.0 115.5,549.5 115.3,537.0 115.1,524.5 114.8,512.0 114.6,499.5 114.4,487.0 114.3,474.5 114.1,462.0 113.9,449.5 113.8,437.0 113.6,424.5 113.4,412.0 113.4,399.5 113.6,387.0 332.0,387.0 333.2,399.5 334.2,412.0 335.1,424.5 336.0,437.0 336.6,449.5 337.3,462.0 337.8,474.5 338.3,487.0 338.7,499.5 339.0,512.0 339.4,524.5 339.7,537.0 339.9,549.5 340.0,562.0 340.0,574.5 340.2,587.0 340.2,599.5 340.2,612.0"/></g>
+<g class="pt"><title>connected: -4.99 to 4.99 % of depth in still water; window exists up to 2.25 m/s</title><polygon class="r-con" points="143.2,612.0 143.2,599.5 143.2,587.0 143.0,574.5 143.0,562.0 142.8,549.5 142.7,537.0 142.5,524.5 142.3,512.0 142.2,499.5 142.0,487.0 141.8,474.5 141.6,462.0 141.5,449.5 141.5,437.0 141.5,424.5 141.5,412.0 141.6,399.5 142.0,387.0 303.6,387.0 305.0,399.5 306.2,412.0 307.4,424.5 308.2,437.0 309.1,449.5 309.8,462.0 310.3,474.5 310.8,487.0 311.3,499.5 311.6,512.0 312.0,524.5 312.1,537.0 312.5,549.5 312.5,562.0 312.7,574.5 312.8,587.0 312.8,599.5 312.8,612.0"/></g>
+<g class="pt"><title>drilling: -2.32 to 2.32 % of depth in still water; window exists up to 1.75 m/s</title><polygon class="r-dri" points="188.6,612.0 188.4,599.5 188.2,587.0 187.9,574.5 187.4,562.0 186.9,549.5 186.0,537.0 185.2,524.5 184.1,512.0 182.9,499.5 185.7,487.0 197.1,474.5 209.6,462.0 223.4,449.5 238.2,437.0 253.8,437.0 255.7,449.5 257.4,462.0 258.9,474.5 260.5,487.0 261.8,499.5 263.0,512.0 264.0,524.5 264.9,537.0 265.7,549.5 266.4,562.0 266.8,574.5 267.3,587.0 267.4,599.5 267.4,612.0"/></g>
+<line class="c-grid" x1="58.0" x2="58.0" y1="612" y2="617"/>
+<text class="c-mut" x="58.0" y="631.0" text-anchor="middle">-10</text>
+<line class="c-grid" x1="143.0" x2="143.0" y1="612" y2="617"/>
+<text class="c-mut" x="143.0" y="631.0" text-anchor="middle">-5</text>
+<line class="c-grid" x1="228.0" x2="228.0" y1="612" y2="617"/>
+<text class="c-mut" x="228.0" y="631.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="313.0" x2="313.0" y1="612" y2="617"/>
+<text class="c-mut" x="313.0" y="631.0" text-anchor="middle">5</text>
+<line class="c-grid" x1="398.0" x2="398.0" y1="612" y2="617"/>
+<text class="c-mut" x="398.0" y="631.0" text-anchor="middle">10</text>
+<line class="c-base" x1="58" x2="398" y1="612" y2="612"/>
+<text class="c-mut" x="228.0" y="649.0" text-anchor="middle">Vessel offset, % of water depth (+ is down-current)</text>
+<text class="t-on" x="228.0" y="600.0" text-anchor="middle" font-weight="700">Drilling</text>
+<text class="t-mid" x="165.9" y="600.0" text-anchor="middle" font-size="11.5">Conn.</text>
+<circle class="env-point" data-panel="3000-background" data-box="58 387 340 225" cx="228.0" cy="612.0" r="6" visibility="hidden"/>
+<text class="c-ink" x="458.0" y="373.0" text-anchor="start" font-weight="700" font-size="14">3,000 m, Loop Current eddy</text>
+<line class="c-grid" x1="458" x2="798" y1="612.0" y2="612.0"/>
+<text class="c-mut" x="450.0" y="616.0" text-anchor="end">0</text>
+<line class="c-grid" x1="458" x2="798" y1="562.0" y2="562.0"/>
+<text class="c-mut" x="450.0" y="566.0" text-anchor="end">0.5</text>
+<line class="c-grid" x1="458" x2="798" y1="512.0" y2="512.0"/>
+<text class="c-mut" x="450.0" y="516.0" text-anchor="end">1</text>
+<line class="c-grid" x1="458" x2="798" y1="462.0" y2="462.0"/>
+<text class="c-mut" x="450.0" y="466.0" text-anchor="end">1.5</text>
+<line class="c-grid" x1="458" x2="798" y1="412.0" y2="412.0"/>
+<text class="c-mut" x="450.0" y="416.0" text-anchor="end">2</text>
+<g class="pt"><title>survival: -6.6 to 6.6 % of depth in still water; window exists up to 2.25 m/s</title><polygon class="r-sur" points="515.8,612.0 515.8,599.5 515.6,587.0 515.6,574.5 515.5,562.0 515.3,549.5 515.1,537.0 514.8,524.5 514.6,512.0 514.4,499.5 514.3,487.0 514.3,474.5 514.3,462.0 514.4,449.5 514.6,437.0 515.1,424.5 515.8,412.0 516.8,399.5 546.7,387.0 722.7,387.0 725.6,399.5 728.1,412.0 730.2,424.5 732.0,437.0 733.6,449.5 734.9,462.0 736.0,474.5 737.0,487.0 737.6,499.5 738.3,512.0 738.8,524.5 739.2,537.0 739.5,549.5 739.9,562.0 740.0,574.5 740.2,587.0 740.2,599.5 740.2,612.0"/></g>
+<g class="pt"><title>connected: -4.99 to 4.99 % of depth in still water; window exists up to 2.25 m/s</title><polygon class="r-con" points="543.2,612.0 543.2,599.5 543.0,587.0 543.0,574.5 542.8,562.0 542.7,549.5 542.5,537.0 542.3,524.5 542.1,512.0 542.0,499.5 542.0,487.0 542.1,474.5 542.3,462.0 542.7,449.5 543.2,437.0 544.2,424.5 545.4,412.0 562.2,399.5 595.4,387.0 691.6,387.0 695.3,399.5 698.5,412.0 701.3,424.5 703.5,437.0 705.4,449.5 706.9,462.0 708.2,474.5 709.3,487.0 710.1,499.5 710.8,512.0 711.5,524.5 711.8,537.0 712.1,549.5 712.5,562.0 712.7,574.5 712.7,587.0 712.8,599.5 712.8,612.0"/></g>
+<g class="pt"><title>drilling: -2.32 to 2.32 % of depth in still water; window exists up to 1.375 m/s</title><polygon class="r-dri" points="588.6,612.0 588.4,599.5 588.2,587.0 587.9,574.5 587.2,562.0 586.5,549.5 585.7,537.0 584.6,524.5 591.6,512.0 607.8,499.5 625.8,487.0 645.7,474.5 657.8,474.5 659.5,487.0 661.0,499.5 662.3,512.0 663.5,524.5 664.5,537.0 665.4,549.5 666.2,562.0 666.8,574.5 667.1,587.0 667.4,599.5 667.4,612.0"/></g>
+<line class="c-grid" x1="458.0" x2="458.0" y1="612" y2="617"/>
+<text class="c-mut" x="458.0" y="631.0" text-anchor="middle">-10</text>
+<line class="c-grid" x1="543.0" x2="543.0" y1="612" y2="617"/>
+<text class="c-mut" x="543.0" y="631.0" text-anchor="middle">-5</text>
+<line class="c-grid" x1="628.0" x2="628.0" y1="612" y2="617"/>
+<text class="c-mut" x="628.0" y="631.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="713.0" x2="713.0" y1="612" y2="617"/>
+<text class="c-mut" x="713.0" y="631.0" text-anchor="middle">5</text>
+<line class="c-grid" x1="798.0" x2="798.0" y1="612" y2="617"/>
+<text class="c-mut" x="798.0" y="631.0" text-anchor="middle">10</text>
+<line class="c-base" x1="458" x2="798" y1="612" y2="612"/>
+<text class="c-mut" x="628.0" y="649.0" text-anchor="middle">Vessel offset, % of water depth (+ is down-current)</text>
+<text class="t-on" x="628.0" y="600.0" text-anchor="middle" font-weight="700">Drilling</text>
+<text class="t-mid" x="565.9" y="600.0" text-anchor="middle" font-size="11.5">Conn.</text>
+<circle class="env-point" data-panel="3000-loop_current" data-box="458 387 340 225" cx="628.0" cy="612.0" r="6" visibility="hidden"/>
+<text class="c-mut" x="58.0" y="24.0" text-anchor="start">Surface current, m/s</text>
+<rect class="r-dri" x="330" y="13" width="14" height="14"/><text class="c-ink" x="350.0" y="25.0" text-anchor="start">Drilling</text>
+<rect class="r-con" x="430" y="13" width="14" height="14"/><text class="c-ink" x="450.0" y="25.0" text-anchor="start">Connected, not drilling</text>
+<rect class="r-sur" x="615" y="13" width="14" height="14"/><text class="c-ink" x="635.0" y="25.0" text-anchor="start">Survival</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Offset windows of a generic riser by operation, in two water depths and two currents</p>
+Generic 21 in riser, 1,440 kg/m³ (12 lb/gal) mud, top tension at the calculated minimum with one of six tensioners lost. 1 m/s is 1.94 knots. Each window is the widest run of offsets inside all five limits of Table 2. Illustrative; not for use on a rig.</figcaption>
+<!-- /gen:fig-envelopes -->
+</figure>
+
+<form id="envelope-check" class="tool" hidden aria-label="Check one point">
+<p><strong>Check a point.</strong> The orange dot in Figure 1 shows the point.</p>
+<div class="row">
+<label>Water depth <select name="depth"><option value="1500">1,500 m</option><option value="3000">3,000 m</option></select></label>
+<label>Current <select name="profile"><option value="background">Background</option><option value="loop_current">Loop Current eddy</option></select></label>
+</div>
+<div class="row">
+<label>Surface speed <input type="range" name="current" min="0" max="2" step="0.05" value="0.5"> <output id="check-current"></output></label>
+<label>Offset <input type="range" name="offset" min="-8" max="8" step="0.1" value="2"> <output id="check-offset"></output></label>
+</div>
+<div id="envelope-check-result" aria-live="polite">
+<p class="verdict"></p>
+<div class="tbl-scroll"><table><caption>Demand divided by limit at this point</caption><thead><tr><th scope="col">Check</th><th scope="col">Drilling</th><th scope="col">Connected</th><th scope="col">Survival</th></tr></thead><tbody></tbody></table></div>
+</div>
+</form>
+
+<div class="tbl-scroll"><table id="table-2"><caption>Table 2. Limits behind the envelopes</caption>
+<thead><tr><th class="t" scope="col">Check</th><th class="t" scope="col">Drilling</th><th class="t" scope="col">Connected, not drilling</th><th class="t" scope="col">Survival</th><th class="t" scope="col">Basis</th></tr></thead>
+<tbody>
+<tr><th class="t" scope="row">Flex-joint angle</th><td class="t">2° mean, 4° maximum</td><td class="t">9°</td><td class="t">9°</td><td class="t">ABS, with an assumed 10° joint <a href="#ref-2">[2]</a></td></tr>
+<tr><th class="t" scope="row">Riser stress over yield</th><td class="t">0.67</td><td class="t">0.67</td><td class="t">1.0</td><td class="t">ABS for the first two; survival assumed</td></tr>
+<tr><th class="t" scope="row">Conductor bending over yield</th><td class="t">0.67</td><td class="t">0.67</td><td class="t">1.0</td><td class="t">Assumed</td></tr>
+<tr><th class="t" scope="row">Stroke-out</th><td class="t">7.5 m</td><td class="t">7.5 m</td><td class="t">9.0 m</td><td class="t">Assumed, of a 15 m to 18 m total</td></tr>
+<tr><th class="t" scope="row">Wave allowance: angle, heave</th><td class="t">1°, 2.0 m</td><td class="t">2°, 3.5 m</td><td class="t">1°, 2.0 m</td><td class="t">Assumed, to be replaced by dynamic analysis</td></tr>
+</tbody></table></div>
+
+<ul>
+<li><strong>Deeper water changes the limit.</strong> The same percentage offset uses twice the stroke in 3,000 m, so the connected window narrows from 7 % to 5 %.</li>
+<li><strong>An eddy attacks the top.</strong> The upper joint reaches its limit first. An up-current offset relieves the lower joint and loads the upper one, so the window closes from the up-current side.</li>
+<li><strong>Tension helps drilling.</strong> In 1,500 m with 0.5 m/s of background current, 30 % more tension moves the down-current limit from 2.3 % to 2.8 %. It also raises recoil energy and the pull on the well.</li>
+<li><strong>Conductor bending does not govern here.</strong> It stays below its limit everywhere inside the windows, for this soft soil and 36 in conductor. A stiffer soil, a taller stack or a smaller conductor can reverse that.</li>
+</ul>
+
+<h2 id="station-loss">Loss of position</h2>
+<p>A drift-off follows a loss of power. A drive-off follows a thruster or control fault, and the rig pushes itself away. The weather speeds up the first. The second can happen on a calm day.</p>
+
+<figure id="figure-2">
+<!-- gen:fig-timeline -->
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 820 612" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Time from loss of position to the point of disconnect, by scenario</title>
+<desc id="f2-d">Bars for five scenarios in 1,500 m and 3,000 m of water. Each bar shows the time before the yellow circle, the preparation time and the disconnect sequence, ending where the riser reaches a limit.</desc>
+<rect class="c-bg" width="820" height="612"/>
+<rect class="tl-free" x="220" y="12" width="14" height="14"/><text class="c-ink" x="240.0" y="24.0" text-anchor="start">Before the yellow circle</text>
+<rect class="tl-yellow" x="410" y="12" width="14" height="14"/><text class="c-ink" x="430.0" y="24.0" text-anchor="start">Yellow: prepare</text>
+<rect class="tl-red" x="560" y="12" width="14" height="14"/><text class="c-ink" x="580.0" y="24.0" text-anchor="start">Red: disconnect sequence</text>
+<text class="c-ink" x="12.0" y="58.0" text-anchor="start" font-weight="700" font-size="14">1,500 m of water</text>
+<g class="tl-row" data-depth="1500" data-scenario="fair_weather" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="83.0" text-anchor="end">Drift-off, fair weather</text>
+<rect class="tl-free" x="220.0" y="70" width="360.7" height="18"/>
+<rect class="tl-yellow" x="580.7" y="70" width="49.2" height="18"/>
+<rect class="tl-red" x="629.9" y="70" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="103.0" text-anchor="start" font-size="12">Yellow 88 m, red 113 m, limit 140 m at 560 s</text>
+</g>
+<g class="tl-row" data-depth="1500" data-scenario="winter_storm" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="128.0" text-anchor="end">Drift-off, winter storm</text>
+<rect class="tl-free" x="220.0" y="115" width="21.2" height="18"/>
+<rect class="tl-yellow" x="241.2" y="115" width="49.2" height="18"/>
+<rect class="tl-red" x="290.4" y="115" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="148.0" text-anchor="start" font-size="12">Yellow 5 m, red 52 m, limit 140 m at 146 s</text>
+</g>
+<g class="tl-row" data-depth="1500" data-scenario="loop_current" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="173.0" text-anchor="end">Drift-off, Loop Current eddy</text>
+<rect class="tl-free" x="220.0" y="160" width="39.4" height="18"/>
+<rect class="tl-yellow" x="259.4" y="160" width="49.2" height="18"/>
+<rect class="tl-red" x="308.6" y="160" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="193.0" text-anchor="start" font-size="12">Yellow 14 m, red 56 m, limit 117 m at 168 s</text>
+</g>
+<g class="tl-row" data-depth="1500" data-scenario="squall" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="218.0" text-anchor="end">Drift-off, sudden squall</text>
+<rect class="tl-free" x="220.0" y="205" width="17.8" height="18"/>
+<rect class="tl-yellow" x="237.8" y="205" width="49.2" height="18"/>
+<rect class="tl-red" x="287.0" y="205" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="238.0" text-anchor="start" font-size="12">Yellow 4 m, red 51 m, limit 140 m at 142 s</text>
+</g>
+<g class="tl-row" data-depth="1500" data-scenario="drive_off" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="263.0" text-anchor="end">Drive-off with thrusters ahead</text>
+<rect class="tl-free" x="220.0" y="250" width="0.0" height="18"/>
+<rect class="tl-yellow" x="220.0" y="250" width="33.1" height="18"/>
+<rect class="tl-red" x="253.1" y="250" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="283.0" text-anchor="start" font-size="12">Yellow 0 m, red 23 m, limit 140 m at 100 s</text>
+</g>
+<text class="c-ink" x="12.0" y="317.0" text-anchor="start" font-weight="700" font-size="14">3,000 m of water</text>
+<g class="tl-row" data-depth="3000" data-scenario="fair_weather" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="342.0" text-anchor="end">Drift-off, fair weather</text>
+<rect class="tl-free" x="220.0" y="329" width="451.4" height="18"/>
+<rect class="tl-yellow" x="671.4" y="329" width="49.2" height="18"/>
+<rect class="tl-red" x="720.6" y="329" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="362.0" text-anchor="start" font-size="12">Yellow 136 m, red 165 m, limit 198 m at 670 s</text>
+</g>
+<g class="tl-row" data-depth="3000" data-scenario="winter_storm" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="387.0" text-anchor="end">Drift-off, winter storm</text>
+<rect class="tl-free" x="220.0" y="374" width="47.1" height="18"/>
+<rect class="tl-yellow" x="267.1" y="374" width="49.2" height="18"/>
+<rect class="tl-red" x="316.3" y="374" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="407.0" text-anchor="start" font-size="12">Yellow 24 m, red 94 m, limit 197 m at 177 s</text>
+</g>
+<g class="tl-row" data-depth="3000" data-scenario="loop_current" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="432.0" text-anchor="end">Drift-off, Loop Current eddy</text>
+<rect class="tl-free" x="220.0" y="419" width="88.1" height="18"/>
+<rect class="tl-yellow" x="308.1" y="419" width="49.2" height="18"/>
+<rect class="tl-red" x="357.3" y="419" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="452.0" text-anchor="start" font-size="12">Yellow 56 m, red 116 m, limit 189 m at 227 s</text>
+</g>
+<g class="tl-row" data-depth="3000" data-scenario="squall" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="477.0" text-anchor="end">Drift-off, sudden squall</text>
+<rect class="tl-free" x="220.0" y="464" width="43.9" height="18"/>
+<rect class="tl-yellow" x="263.9" y="464" width="49.2" height="18"/>
+<rect class="tl-red" x="313.1" y="464" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="497.0" text-anchor="start" font-size="12">Yellow 22 m, red 94 m, limit 198 m at 174 s</text>
+</g>
+<g class="tl-row" data-depth="3000" data-scenario="drive_off" data-x0="220" data-scale="0.82">
+<text class="c-ink" x="210.0" y="522.0" text-anchor="end">Drive-off with thrusters ahead</text>
+<rect class="tl-free" x="220.0" y="509" width="3.3" height="18"/>
+<rect class="tl-yellow" x="223.3" y="509" width="49.2" height="18"/>
+<rect class="tl-red" x="272.5" y="509" width="49.2" height="18"/>
+<text class="c-mut tl-note" x="220.0" y="542.0" text-anchor="start" font-size="12">Yellow 0 m, red 58 m, limit 198 m at 124 s</text>
+</g>
+<line class="c-grid" x1="220.0" x2="220.0" y1="556" y2="562"/>
+<text class="c-mut" x="220.0" y="577.0" text-anchor="middle">0</text>
+<line class="c-grid" x1="302.0" x2="302.0" y1="556" y2="562"/>
+<text class="c-mut" x="302.0" y="577.0" text-anchor="middle">100</text>
+<line class="c-grid" x1="384.0" x2="384.0" y1="556" y2="562"/>
+<text class="c-mut" x="384.0" y="577.0" text-anchor="middle">200</text>
+<line class="c-grid" x1="466.0" x2="466.0" y1="556" y2="562"/>
+<text class="c-mut" x="466.0" y="577.0" text-anchor="middle">300</text>
+<line class="c-grid" x1="548.0" x2="548.0" y1="556" y2="562"/>
+<text class="c-mut" x="548.0" y="577.0" text-anchor="middle">400</text>
+<line class="c-grid" x1="630.0" x2="630.0" y1="556" y2="562"/>
+<text class="c-mut" x="630.0" y="577.0" text-anchor="middle">500</text>
+<line class="c-grid" x1="712.0" x2="712.0" y1="556" y2="562"/>
+<text class="c-mut" x="712.0" y="577.0" text-anchor="middle">600</text>
+<line class="c-grid" x1="794.0" x2="794.0" y1="556" y2="562"/>
+<text class="c-mut" x="794.0" y="577.0" text-anchor="middle">700</text>
+<line class="c-base" x1="220" x2="794.0" y1="556" y2="556"/>
+<text class="c-mut" x="507.0" y="595.0" text-anchor="middle">Seconds after thrust is lost, or after the thruster fault starts</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Time from loss of position to the point of disconnect, by scenario</p>
+Generic 100,000 t drillship. The bar ends where the survival limits are reached. The red circle is 60 s before that point and the yellow circle 60 s before the red. Weather for each row is in Table 3. Illustrative; not for use on a rig.</figcaption>
+<!-- /gen:fig-timeline -->
+</figure>
+
+<form id="timeline-check" class="tool" hidden aria-label="Change the disconnect times">
+<p><strong>Change the times.</strong> Figure 2 updates with the sliders.</p>
+<div class="row">
+<label>Disconnect sequence <input type="range" name="sequence" min="20" max="120" step="5" value="60"> <output id="check-sequence"></output></label>
+<label>Preparation <input type="range" name="preparation" min="0" max="180" step="10" value="60"> <output id="check-preparation"></output></label>
+</div>
+</form>
+
+<!-- gen:table-scenarios -->
+<div class="tbl-scroll"><table id="table-3"><caption>Table 3. Loss-of-position scenarios and results, 60 s disconnect sequence</caption>
+<thead><tr><th class="t" scope="col">Scenario</th><th class="t" scope="col">Weather on</th><th scope="col">Wind, m/s</th><th scope="col">Current, m/s</th><th scope="col">Hs, m</th><th scope="col">Force at start, MN</th><th scope="col">Red circle in 1,500 m, m</th><th scope="col">Time to limit, s</th><th scope="col">Red circle in 3,000 m, m</th><th scope="col">Time to limit, s</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="t">Drift-off in fair weather</th><td class="t">bow</td><td>10</td><td>0.5</td><td>1.5</td><td>0.1</td><td>113 (7.5 %)</td><td>560</td><td>165 (5.5 %)</td><td>670</td></tr>
+<tr><th scope="row" class="t">Drift-off in a winter storm</th><td class="t">beam</td><td>20</td><td>0.7</td><td>4.5</td><td>3.0</td><td>52 (3.4 %)</td><td>146</td><td>94 (3.1 %)</td><td>177</td></tr>
+<tr><th scope="row" class="t">Drift-off in a Loop Current eddy</th><td class="t">beam</td><td>10</td><td>1.5</td><td>2</td><td>2.8</td><td>56 (3.8 %)</td><td>168</td><td>116 (3.9 %)</td><td>227</td></tr>
+<tr><th scope="row" class="t">Drift-off in a sudden squall</th><td class="t">beam</td><td>31</td><td>0.5</td><td>2</td><td>3.2</td><td>51 (3.4 %)</td><td>142</td><td>94 (3.1 %)</td><td>174</td></tr>
+<tr><th scope="row" class="t">Drive-off with thrusters ahead</th><td class="t">bow</td><td>10</td><td>0.5</td><td>1.5</td><td>3.1</td><td>23 (1.6 %)</td><td>100</td><td>58 (1.9 %)</td><td>124</td></tr>
+</tbody></table></div>
+<!-- /gen:table-scenarios -->
+
+<ul>
+<li><strong>Shallow water has less time.</strong> Half the depth cuts the offset at the limit by about 30 % in the storm cases, and the time by about 30 s.</li>
+<li><strong>A yellow circle near the well is a stop sign.</strong> In the winter storm in 1,500 m, the yellow circle falls 5 m from the well. Normal position keeping would cross it. Drilling should have stopped before that weather.</li>
+<li><strong>Drive-off leaves no preparation time.</strong> In 1,500 m, the sequence must start 40 s after the fault. The defence is early detection and an operator with authority to press the button.</li>
+</ul>
+
+<h3>Comparison with public cases</h3>
+<ul>
+<li><strong>Drift time.</strong> In a November 2006 power failure in 6,037 ft of water, the rig passed 81 ft about 2 minutes after the thrusters tripped and 136 ft (41 m) about 1 minute later, in 1.6 knots of current and 23 knots of wind <a href="#ref-17">[17]</a>. This drift model takes 138 s to reach 136 ft with the weather on the beam and 248 s on the bow. The hull and sea state are assumed, so this is a bracket and not a validation.</li>
+<li><strong>Stroke-out.</strong> A published study of a 21 in riser in 5,000 ft of Gulf water found the tensioners at the end of their stroke near 10 % offset and the riser pipe as the first component to fail, near 14 % <a href="#ref-20">[20]</a>. The survival window here ends at 9.4 % in 1,500 m, also on stroke.</li>
+<li><strong>Red circle.</strong> In the October 2020 hurricane case, the red circle was 159 ft (48 m) in 5,594 ft (1,705 m) of water and the disconnect took about 24 s <a href="#ref-10">[10]</a>. In May 2025, a squall of 60 knots hit a rig whose forecast was 10 knots or less, and its red circle was 48 m <a href="#ref-15">[15]</a>. The storm cases here give 51 m and 52 m in 1,500 m.</li>
+</ul>
+
+<h2 id="hang-off">Hang-off</h2>
+<p>After a disconnect, the riser hangs from the rig with the LMRP on its end. In a hard hang-off it follows the heave of the rig. The longer the riser, the closer its axial period comes to the waves.</p>
+
+<figure id="figure-3">
+<!-- gen:fig-hang-off -->
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 820 360" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Heave amplitude that takes a hung-off riser to zero tension</title>
+<desc id="f3-d">Two lines against wave period from 5 to 16 seconds. The 3,000 m riser allows about half the heave of the 1,500 m riser at 8 seconds.</desc>
+<rect class="c-bg" width="820" height="360"/>
+<text class="c-mut" x="12.0" y="22.0" text-anchor="start">Heave amplitude at the rig floor, m</text>
+<line class="c-grid" x1="62" x2="702" y1="294.0" y2="294.0"/>
+<text class="c-mut" x="54.0" y="298.0" text-anchor="end">0</text>
+<line class="c-grid" x1="62" x2="702" y1="244.0" y2="244.0"/>
+<text class="c-mut" x="54.0" y="248.0" text-anchor="end">2</text>
+<line class="c-grid" x1="62" x2="702" y1="194.0" y2="194.0"/>
+<text class="c-mut" x="54.0" y="198.0" text-anchor="end">4</text>
+<line class="c-grid" x1="62" x2="702" y1="144.0" y2="144.0"/>
+<text class="c-mut" x="54.0" y="148.0" text-anchor="end">6</text>
+<line class="c-grid" x1="62" x2="702" y1="94.0" y2="94.0"/>
+<text class="c-mut" x="54.0" y="98.0" text-anchor="end">8</text>
+<line class="c-grid" x1="62" x2="702" y1="44.0" y2="44.0"/>
+<text class="c-mut" x="54.0" y="48.0" text-anchor="end">10</text>
+<text class="c-mut" x="62.0" y="312.0" text-anchor="middle">5</text>
+<text class="c-mut" x="120.2" y="312.0" text-anchor="middle">6</text>
+<text class="c-mut" x="178.4" y="312.0" text-anchor="middle">7</text>
+<text class="c-mut" x="236.5" y="312.0" text-anchor="middle">8</text>
+<text class="c-mut" x="294.7" y="312.0" text-anchor="middle">9</text>
+<text class="c-mut" x="352.9" y="312.0" text-anchor="middle">10</text>
+<text class="c-mut" x="411.1" y="312.0" text-anchor="middle">11</text>
+<text class="c-mut" x="469.3" y="312.0" text-anchor="middle">12</text>
+<text class="c-mut" x="527.5" y="312.0" text-anchor="middle">13</text>
+<text class="c-mut" x="585.6" y="312.0" text-anchor="middle">14</text>
+<text class="c-mut" x="643.8" y="312.0" text-anchor="middle">15</text>
+<text class="c-mut" x="702.0" y="312.0" text-anchor="middle">16</text>
+<line class="c-base" x1="62" x2="702" y1="294" y2="294"/>
+<text class="c-mut" x="382.0" y="334.0" text-anchor="middle">Heave period, s</text>
+<polyline class="l-a" points="62.0,274.0 91.1,268.8 120.2,263.0 149.3,256.8 178.4,250.0 207.5,242.8 236.5,235.2 265.6,227.0 294.7,218.2 323.8,209.0 352.9,199.2 382.0,189.0 411.1,178.5 440.2,167.2 469.3,155.5 498.4,143.5 527.5,130.8 556.5,117.5 585.6,103.8 614.7,89.8 643.8,75.0 672.9,59.8 702.0,44.2"/>
+<g class="pt"><title>1,500 m, 5 s: 0.80 m</title><circle class="hit" cx="62.0" cy="274.0" r="10"/><circle class="l-a-dot" cx="62.0" cy="274.0" r="3"/></g>
+<g class="pt"><title>1,500 m, 5.5 s: 1.01 m</title><circle class="hit" cx="91.1" cy="268.8" r="10"/><circle class="l-a-dot" cx="91.1" cy="268.8" r="3"/></g>
+<g class="pt"><title>1,500 m, 6 s: 1.24 m</title><circle class="hit" cx="120.2" cy="263.0" r="10"/><circle class="l-a-dot" cx="120.2" cy="263.0" r="3"/></g>
+<g class="pt"><title>1,500 m, 6.5 s: 1.49 m</title><circle class="hit" cx="149.3" cy="256.8" r="10"/><circle class="l-a-dot" cx="149.3" cy="256.8" r="3"/></g>
+<g class="pt"><title>1,500 m, 7 s: 1.76 m</title><circle class="hit" cx="178.4" cy="250.0" r="10"/><circle class="l-a-dot" cx="178.4" cy="250.0" r="3"/></g>
+<g class="pt"><title>1,500 m, 7.5 s: 2.05 m</title><circle class="hit" cx="207.5" cy="242.8" r="10"/><circle class="l-a-dot" cx="207.5" cy="242.8" r="3"/></g>
+<g class="pt"><title>1,500 m, 8 s: 2.35 m</title><circle class="hit" cx="236.5" cy="235.2" r="10"/><circle class="l-a-dot" cx="236.5" cy="235.2" r="3"/></g>
+<g class="pt"><title>1,500 m, 8.5 s: 2.68 m</title><circle class="hit" cx="265.6" cy="227.0" r="10"/><circle class="l-a-dot" cx="265.6" cy="227.0" r="3"/></g>
+<g class="pt"><title>1,500 m, 9 s: 3.03 m</title><circle class="hit" cx="294.7" cy="218.2" r="10"/><circle class="l-a-dot" cx="294.7" cy="218.2" r="3"/></g>
+<g class="pt"><title>1,500 m, 9.5 s: 3.40 m</title><circle class="hit" cx="323.8" cy="209.0" r="10"/><circle class="l-a-dot" cx="323.8" cy="209.0" r="3"/></g>
+<g class="pt"><title>1,500 m, 10 s: 3.79 m</title><circle class="hit" cx="352.9" cy="199.2" r="10"/><circle class="l-a-dot" cx="352.9" cy="199.2" r="3"/></g>
+<g class="pt"><title>1,500 m, 10.5 s: 4.20 m</title><circle class="hit" cx="382.0" cy="189.0" r="10"/><circle class="l-a-dot" cx="382.0" cy="189.0" r="3"/></g>
+<g class="pt"><title>1,500 m, 11 s: 4.62 m</title><circle class="hit" cx="411.1" cy="178.5" r="10"/><circle class="l-a-dot" cx="411.1" cy="178.5" r="3"/></g>
+<g class="pt"><title>1,500 m, 11.5 s: 5.07 m</title><circle class="hit" cx="440.2" cy="167.2" r="10"/><circle class="l-a-dot" cx="440.2" cy="167.2" r="3"/></g>
+<g class="pt"><title>1,500 m, 12 s: 5.54 m</title><circle class="hit" cx="469.3" cy="155.5" r="10"/><circle class="l-a-dot" cx="469.3" cy="155.5" r="3"/></g>
+<g class="pt"><title>1,500 m, 12.5 s: 6.02 m</title><circle class="hit" cx="498.4" cy="143.5" r="10"/><circle class="l-a-dot" cx="498.4" cy="143.5" r="3"/></g>
+<g class="pt"><title>1,500 m, 13 s: 6.53 m</title><circle class="hit" cx="527.5" cy="130.8" r="10"/><circle class="l-a-dot" cx="527.5" cy="130.8" r="3"/></g>
+<g class="pt"><title>1,500 m, 13.5 s: 7.06 m</title><circle class="hit" cx="556.5" cy="117.5" r="10"/><circle class="l-a-dot" cx="556.5" cy="117.5" r="3"/></g>
+<g class="pt"><title>1,500 m, 14 s: 7.61 m</title><circle class="hit" cx="585.6" cy="103.8" r="10"/><circle class="l-a-dot" cx="585.6" cy="103.8" r="3"/></g>
+<g class="pt"><title>1,500 m, 14.5 s: 8.17 m</title><circle class="hit" cx="614.7" cy="89.8" r="10"/><circle class="l-a-dot" cx="614.7" cy="89.8" r="3"/></g>
+<g class="pt"><title>1,500 m, 15 s: 8.76 m</title><circle class="hit" cx="643.8" cy="75.0" r="10"/><circle class="l-a-dot" cx="643.8" cy="75.0" r="3"/></g>
+<g class="pt"><title>1,500 m, 15.5 s: 9.37 m</title><circle class="hit" cx="672.9" cy="59.8" r="10"/><circle class="l-a-dot" cx="672.9" cy="59.8" r="3"/></g>
+<g class="pt"><title>1,500 m, 16 s: 9.99 m</title><circle class="hit" cx="702.0" cy="44.2" r="10"/><circle class="l-a-dot" cx="702.0" cy="44.2" r="3"/></g>
+<text class="c-ink" x="712.0" y="48.2" text-anchor="start" font-weight="700">1,500 m</text>
+<polyline class="l-b" points="62.0,289.8 91.1,286.2 120.2,282.2 149.3,278.0 178.4,273.5 207.5,268.5 236.5,263.5 265.6,258.0 294.7,252.5 323.8,246.2 352.9,240.0 382.0,233.2 411.1,226.2 440.2,219.0 469.3,211.5 498.4,203.5 527.5,195.2 556.5,186.5 585.6,177.8 614.7,168.5 643.8,159.0 672.9,149.0 702.0,138.8"/>
+<g class="pt"><title>3,000 m, 5 s: 0.17 m</title><circle class="hit" cx="62.0" cy="289.8" r="10"/><circle class="l-b-dot" cx="62.0" cy="289.8" r="3"/></g>
+<g class="pt"><title>3,000 m, 5.5 s: 0.31 m</title><circle class="hit" cx="91.1" cy="286.2" r="10"/><circle class="l-b-dot" cx="91.1" cy="286.2" r="3"/></g>
+<g class="pt"><title>3,000 m, 6 s: 0.47 m</title><circle class="hit" cx="120.2" cy="282.2" r="10"/><circle class="l-b-dot" cx="120.2" cy="282.2" r="3"/></g>
+<g class="pt"><title>3,000 m, 6.5 s: 0.64 m</title><circle class="hit" cx="149.3" cy="278.0" r="10"/><circle class="l-b-dot" cx="149.3" cy="278.0" r="3"/></g>
+<g class="pt"><title>3,000 m, 7 s: 0.82 m</title><circle class="hit" cx="178.4" cy="273.5" r="10"/><circle class="l-b-dot" cx="178.4" cy="273.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 7.5 s: 1.02 m</title><circle class="hit" cx="207.5" cy="268.5" r="10"/><circle class="l-b-dot" cx="207.5" cy="268.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 8 s: 1.22 m</title><circle class="hit" cx="236.5" cy="263.5" r="10"/><circle class="l-b-dot" cx="236.5" cy="263.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 8.5 s: 1.44 m</title><circle class="hit" cx="265.6" cy="258.0" r="10"/><circle class="l-b-dot" cx="265.6" cy="258.0" r="3"/></g>
+<g class="pt"><title>3,000 m, 9 s: 1.66 m</title><circle class="hit" cx="294.7" cy="252.5" r="10"/><circle class="l-b-dot" cx="294.7" cy="252.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 9.5 s: 1.91 m</title><circle class="hit" cx="323.8" cy="246.2" r="10"/><circle class="l-b-dot" cx="323.8" cy="246.2" r="3"/></g>
+<g class="pt"><title>3,000 m, 10 s: 2.16 m</title><circle class="hit" cx="352.9" cy="240.0" r="10"/><circle class="l-b-dot" cx="352.9" cy="240.0" r="3"/></g>
+<g class="pt"><title>3,000 m, 10.5 s: 2.43 m</title><circle class="hit" cx="382.0" cy="233.2" r="10"/><circle class="l-b-dot" cx="382.0" cy="233.2" r="3"/></g>
+<g class="pt"><title>3,000 m, 11 s: 2.71 m</title><circle class="hit" cx="411.1" cy="226.2" r="10"/><circle class="l-b-dot" cx="411.1" cy="226.2" r="3"/></g>
+<g class="pt"><title>3,000 m, 11.5 s: 3.00 m</title><circle class="hit" cx="440.2" cy="219.0" r="10"/><circle class="l-b-dot" cx="440.2" cy="219.0" r="3"/></g>
+<g class="pt"><title>3,000 m, 12 s: 3.30 m</title><circle class="hit" cx="469.3" cy="211.5" r="10"/><circle class="l-b-dot" cx="469.3" cy="211.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 12.5 s: 3.62 m</title><circle class="hit" cx="498.4" cy="203.5" r="10"/><circle class="l-b-dot" cx="498.4" cy="203.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 13 s: 3.95 m</title><circle class="hit" cx="527.5" cy="195.2" r="10"/><circle class="l-b-dot" cx="527.5" cy="195.2" r="3"/></g>
+<g class="pt"><title>3,000 m, 13.5 s: 4.30 m</title><circle class="hit" cx="556.5" cy="186.5" r="10"/><circle class="l-b-dot" cx="556.5" cy="186.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 14 s: 4.65 m</title><circle class="hit" cx="585.6" cy="177.8" r="10"/><circle class="l-b-dot" cx="585.6" cy="177.8" r="3"/></g>
+<g class="pt"><title>3,000 m, 14.5 s: 5.02 m</title><circle class="hit" cx="614.7" cy="168.5" r="10"/><circle class="l-b-dot" cx="614.7" cy="168.5" r="3"/></g>
+<g class="pt"><title>3,000 m, 15 s: 5.40 m</title><circle class="hit" cx="643.8" cy="159.0" r="10"/><circle class="l-b-dot" cx="643.8" cy="159.0" r="3"/></g>
+<g class="pt"><title>3,000 m, 15.5 s: 5.80 m</title><circle class="hit" cx="672.9" cy="149.0" r="10"/><circle class="l-b-dot" cx="672.9" cy="149.0" r="3"/></g>
+<g class="pt"><title>3,000 m, 16 s: 6.21 m</title><circle class="hit" cx="702.0" cy="138.8" r="10"/><circle class="l-b-dot" cx="702.0" cy="138.8" r="3"/></g>
+<text class="c-ink" x="712.0" y="142.8" text-anchor="start" font-weight="700">3,000 m</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Heave amplitude that takes a hung-off riser to zero tension</p>
+Riser full of seawater with the lower marine riser package on its end, held rigidly at the rig (hard hang-off), 5 % damping. The axial natural period is 2.4 s in 1,500 m and 4.4 s in 3,000 m. Illustrative; not for use on a rig.</figcaption>
+<!-- /gen:fig-hang-off -->
+</figure>
+
+<p>The October 2020 case shows what follows. After the disconnect, the hanging riser struck the hull in the moonpool within half an hour, the telescopic joint closed fully, and the LMRP hit the seabed twice, the second time as the rig moved back to the safe zone <a href="#ref-10">[10]</a>.</p>
+
+<h2 id="orcaflex">The OrcaFlex analysis to run next</h2>
+<p>The charts above are a first look. A decision for a rig needs a dynamic model. Table 4 lists the cases for the generic riser. Static and modal runs come first, and cases that are clearly inside or outside the limits need no long simulation.</p>
+
+<!-- gen:table-matrix -->
+<div class="tbl-scroll"><table id="table-4"><caption>Table 4. OrcaFlex analysis matrix for the generic riser (2,864 cases, none run yet)</caption>
+<thead><tr><th class="t" scope="col">Analysis</th><th class="t" scope="col">Model</th><th class="t" scope="col">Variables</th><th scope="col">Cases</th><th class="t" scope="col">Environment</th><th class="t" scope="col">Acceptance</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="t">M1. Static tension budget and space-out</th><td class="t">Line from drill floor to wellhead; statics only</td><td class="t">2 depths x 3 mud weights x 2 tensioner states</td><td>12</td><td class="t">None</td><td class="t">ABS 2017 Eqs. 3.1 to 3.3; positive effective tension with one tensioner lost; agreement with the hand calculation within 2 %</td></tr>
+<tr><th scope="row" class="t">M2. Deployment and landing</th><td class="t">Riser hung from the drill floor with BOP and LMRP at four depths</td><td class="t">2 depths x 4 deployed lengths x 4 currents x 3 sea states</td><td>96</td><td class="t">Current to 1.0 m/s; Hs 1 to 3 m</td><td class="t">Clearance; hoisting and spider ratings; wellhead connector angle for latching</td></tr>
+<tr><th scope="row" class="t">M3. Drilling envelope</th><td class="t">Coupled riser and conductor with p-y soil; offset imposed</td><td class="t">2 depths x 3 mud weights x 2 tensions x 9 offsets x 5 currents x 3 sea states</td><td>1,620</td><td class="t">Background and Loop Current profiles; Hs to the drilling limit</td><td class="t">2 deg mean and 4 deg maximum; 0.67 of yield; stroke and conductor limits</td></tr>
+<tr><th scope="row" class="t">M4. Connected envelope</th><td class="t">As M3 with seawater and mud cases</td><td class="t">2 depths x 2 fluids x 9 offsets x 5 currents x 3 sea states</td><td>540</td><td class="t">1-year to 10-year winter storm; eddy with 10 % exceedance speed</td><td class="t">90 % of flex-joint capacity; 0.67 of yield</td></tr>
+<tr><th scope="row" class="t">M5. Drift-off</th><td class="t">Fully coupled vessel and riser; load RAOs and wave-drift QTFs; thrust set to zero</td><td class="t">2 depths x 4 environments x 3 headings x 2 fluids x 3 wave seeds</td><td>144</td><td class="t">Fair weather; winter storm; squall; Loop Current</td><td class="t">Point of disconnect less sequence time and preparation time</td></tr>
+<tr><th scope="row" class="t">M6. Drive-off</th><td class="t">As M5 with thruster fault force and cut-out time</td><td class="t">2 depths x 3 thrust faults x 2 cut-out times x 2 fluids</td><td>24</td><td class="t">Mild weather</td><td class="t">As M5</td></tr>
+<tr><th scope="row" class="t">M7. Weak point</th><td class="t">M5 model with the disconnect disabled; non-linear pipe and tensioner stroke stops</td><td class="t">2 depths x 2 fluids x 2 conductor sizes</td><td>8</td><td class="t">Offset increased until failure</td><td class="t">First failure above the BOP</td></tr>
+<tr><th scope="row" class="t">M8. Recoil</th><td class="t">Axial riser model with tensioner gas and valve characteristics; mud column discharge</td><td class="t">2 depths x 2 fluids x 3 tensions x 4 release phases x 2 sea states</td><td>96</td><td class="t">Hs 2 m and the disconnect limit</td><td class="t">No re-contact; no hard stop; no slack tensioner</td></tr>
+<tr><th scope="row" class="t">M9. Storm hang-off</th><td class="t">Disconnected riser with LMRP; hard and soft support</td><td class="t">2 depths x 2 supports x 3 hung lengths x 5 sea states x 3 wave seeds</td><td>180</td><td class="t">Hs 3 to 9 m with matching periods</td><td class="t">Positive tension; support rating; clearance</td></tr>
+<tr><th scope="row" class="t">M10. Wave fatigue</th><td class="t">M3 and M9 models; irregular waves; rainflow counting</td><td class="t">2 depths x 2 states x 20 scatter blocks</td><td>80</td><td class="t">Local wave scatter diagram</td><td class="t">Safety factor 3 for inspected riser joints; a higher factor where inspection is not possible</td></tr>
+<tr><th scope="row" class="t">M11. Vortex-induced vibration</th><td class="t">Modal analysis in OrcaFlex; VIV solver such as SHEAR7; BOP stack included</td><td class="t">2 depths x 2 tensions x 8 profiles x 2 (bare or with fairings)</td><td>64</td><td class="t">Background and eddy profiles with exceedance</td><td class="t">Fatigue budget for the well; fairing coverage</td></tr>
+</tbody></table></div>
+<!-- /gen:table-matrix -->
+
+<h2 id="limits">What this calculation leaves out</h2>
+<ul>
+<li>Waves enter as fixed allowances. There is no dynamic analysis.</li>
+<li>Top tension stays constant. Tensioner stiffness is left out, so the tension rise at stroke-out is not shown.</li>
+<li>The weight of the BOP stack on a leaning conductor is left out, which makes the conductor moment too low.</li>
+<li>Vortex-induced vibration, fatigue, recoil, weak point and moonpool contact are not calculated. They are cases M7 to M11, with moonpool contact in M2 and M9.</li>
+<li>Minimum tension uses the wire-rope tensioner equation. Direct-acting cylinders need extra terms <a href="#ref-2">[2]</a>.</li>
+<li>The rig, riser, soil, current profiles and weather are generic. No result describes a real rig or well.</li>
+</ul>
+
+<section class="smap" id="road" aria-labelledby="road-h">
+<h2 id="road-h">Drilling riser analysis: the series</h2>
+<ol>
+<li aria-current="page"><strong>Part 1. Which limit governs in each rig operation.</strong> This article.</li>
+<li>Part 2. Connected drilling in a rising sea, with one mud weight. In preparation.</li>
+<li>Later parts take one operation each, then move from the Gulf of Mexico to Brazil, West Africa, the Atlantic Margin and Norway, and Australia. Planned.</li>
+</ol>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">Sources</h2>
+<ol class="refs">
+<li id="ref-1">API RP 16Q, Design, Selection, Operation, and Maintenance of Marine Drilling Riser Systems, second edition, April 2017. <a href="https://standards.globalspec.com/std/10153226/api-rp-16q">https://standards.globalspec.com/std/10153226/api-rp-16q</a>. Catalogue entry. The limits used here are taken from [2], which restates them. Accessed 18 December 2026.</li>
+<li id="ref-2">ABS, Guidance Notes on Drilling Riser Analysis, 2017. Sections 3, 5 to 7 and 10 to 13. <a href="https://ww2.eagle.org/content/dam/eagle/rules-and-guides/current/offshore/280_Guidance_Notes_on_Drilling_Riser_Analysis_2017/Drilling_Riser_Analysis_GN_e-July17.pdf">https://ww2.eagle.org/content/dam/eagle/rules-and-guides/current/offshore/280_Guidance_Notes_on_Drilling_Riser_Analysis_2017/Drilling_Riser_Analysis_GN_e-July17.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-3">ISO 13624-1:2009, Design and operation of marine drilling riser equipment, and ISO/TR 13624-2:2009, Deepwater drilling riser methodologies, operations, and integrity technical report.</li>
+<li id="ref-4">DNV-RP-F206, Riser integrity management. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-f206-riser-integrity-management/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-f206-riser-integrity-management/</a>. Accessed 18 December 2026.</li>
+<li id="ref-5">DNV-RP-E104, Wellhead fatigue analysis. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-rp-e104-wellhead-fatigue-analysis/">https://www.dnv.com/energy/standards-guidelines/dnv-rp-e104-wellhead-fatigue-analysis/</a>. Accessed 18 December 2026.</li>
+<li id="ref-6">AADE 01-NC-HO-06, Riser system wear: an unrecognized drilling risk, 2001. Describes the Atlantic Margin Joint Industry Group and its riser integrity guideline. <a href="https://www.aade.org/application/files/4615/7304/5778/AADE_06.pdf">https://www.aade.org/application/files/4615/7304/5778/AADE_06.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-7">BSEE, NTL 2018-G01, Ocean Current Monitoring, 7 August 2018. Also cites 30 CFR 250.713(g). <a href="https://www.bsee.gov/notices-to-lessees-ntl/ntl-2018-g01-ocean-current-monitoring-august-7-2018">https://www.bsee.gov/notices-to-lessees-ntl/ntl-2018-g01-ocean-current-monitoring-august-7-2018</a>. Accessed 18 December 2026.</li>
+<li id="ref-8">gCaptain, Major downtime for Gulf of Mexico energy majors as Loop Current halts operations, 27 October 2014. <a href="https://gcaptain.com/major-downtime-gulf-mexico-energy-majors-loop-current-halts-operations">https://gcaptain.com/major-downtime-gulf-mexico-energy-majors-loop-current-halts-operations</a>. Accessed 18 December 2026.</li>
+<li id="ref-9">MarineLink, Loop Current eddy halts work at GoM projects, 26 August 2011. <a href="https://www.marinelink.com/news/projects-current-halts340156">https://www.marinelink.com/news/projects-current-halts340156</a>. Accessed 18 December 2026.</li>
+<li id="ref-10">BSEE, Accident investigation report, Green Canyon 895, 28 October 2020. <a href="https://www.bsee.gov/sites/bsee.gov/files/gc-895-boe-28-oct-2020.pdf">https://www.bsee.gov/sites/bsee.gov/files/gc-895-boe-28-oct-2020.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-11">BSEE, Accident investigation report, Mississippi Canyon 809, 29 August 2021. <a href="https://www.bsee.gov/sites/bsee.gov/files/mc-809-globetrotterii-shell-offshore-29-aug-2021.pdf">https://www.bsee.gov/sites/bsee.gov/files/mc-809-globetrotterii-shell-offshore-29-aug-2021.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-12">gCaptain, report on USCG and BSEE Safety Alert 05-22. <a href="https://gcaptain.com/uscg-bsee-issue-safety-alert-in-response-to-drillships-unsuccessful-attempt-to-avoid-hurricane-ida">https://gcaptain.com/uscg-bsee-issue-safety-alert-in-response-to-drillships-unsuccessful-attempt-to-avoid-hurricane-ida</a>. Accessed 18 December 2026.</li>
+<li id="ref-13">BSEE, Accident investigation report, Alaminos Canyon 815, 17 July 2021. <a href="https://www.bsee.gov/sites/bsee.gov/files/ac815-17july2021-shell.pdf">https://www.bsee.gov/sites/bsee.gov/files/ac815-17july2021-shell.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-14">BSEE, Accident investigation report, Green Canyon 683, 3 April 2013. <a href="https://www.bsee.gov/sites/bsee.gov/files/reports/safety/gc-683-anadarko-03-april-2013.pdf">https://www.bsee.gov/sites/bsee.gov/files/reports/safety/gc-683-anadarko-03-april-2013.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-15">BSEE, Accident investigation report, Mississippi Canyon 300, 29 May 2025. <a href="https://www.bsee.gov/sites/bsee.gov/files/2026-01/MC%20300%20Murphy%20Exploration%2029-May-2025.pdf">https://www.bsee.gov/sites/bsee.gov/files/2026-01/MC%20300%20Murphy%20Exploration%2029-May-2025.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-16">MMS, Investigation of Riser Disconnect and Spill, Green Canyon Block 652, July 5, 2005, OCS Report MMS 2006-058. <a href="https://www.boem.gov/newsroom/2006-058">https://www.boem.gov/newsroom/2006-058</a>. Accessed 18 December 2026.</li>
+<li id="ref-17">Case study of emergency disconnect sequence in the Gulf of Mexico, BSEE Standards Workshop, 8 May 2015. <a href="https://www.bsee.gov/sites/bsee.gov/files/technical-presentations/standards/fleece-eds-presentation-final-draft.pdf">https://www.bsee.gov/sites/bsee.gov/files/technical-presentations/standards/fleece-eds-presentation-final-draft.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-18">MMS, Safety Alert No. 213, Marine Riser Failure, 11 June 2003. <a href="https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-213.pdf">https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-213.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-19">MMS, Safety Alert No. 231, Human engineering factors result in increasing number of riser disconnects, 31 May 2005. <a href="https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-231.pdf">https://www.bsee.gov/sites/bsee.gov/files/safety-alerts/safety/safety-alert-no-231.pdf</a>. Accessed 18 December 2026.</li>
+<li id="ref-20">Drilling Contractor, Riser failure study IDs well control weak links, 15 March 2012. <a href="https://drillingcontractor.org/riser-failure-study-ids-well-control-weak-links-14604">https://drillingcontractor.org/riser-failure-study-ids-well-control-weak-links-14604</a>. Accessed 18 December 2026.</li>
+<li id="ref-21">digitalmodel, drilling_riser.operations_envelope, operations_events and operations_generic.yml, with tests and results. <a href="https://github.com/vamseeachanta/digitalmodel/pull/4916">https://github.com/vamseeachanta/digitalmodel/pull/4916</a>. Open source. Accessed 18 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+<!-- gen:data -->
+<script type="application/json" id="riser-data">{"grid_currents_m_s":[0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0],"grid_offsets_pct":[-8.0,-7.0,-6.0,-5.0,-4.0,-3.0,-2.0,-1.0,0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0],"criteria":{"drilling":{"mean_angle_limit_deg":2.0,"max_angle_limit_deg":4.0,"stress_fraction_of_yield":0.67,"conductor_fraction_of_yield":0.67,"stroke_limit_m":7.5,"wave_angle_allowance_deg":1.0,"heave_allowance_m":2.0},"connected":{"mean_angle_limit_deg":9.0,"max_angle_limit_deg":9.0,"stress_fraction_of_yield":0.67,"conductor_fraction_of_yield":0.67,"stroke_limit_m":7.5,"wave_angle_allowance_deg":2.0,"heave_allowance_m":3.5},"survival":{"mean_angle_limit_deg":9.0,"max_angle_limit_deg":9.0,"stress_fraction_of_yield":1.0,"conductor_fraction_of_yield":1.0,"stroke_limit_m":9.0,"wave_angle_allowance_deg":1.0,"heave_allowance_m":2.0}},"conductor_yield_moment_mnm":8.52,"depths":{"1500":{"grid":{"background":{"lower_angle_deg":[[-6.652,-5.82,-4.989,-4.157,-3.326,-2.494,-1.663,-0.831,0.0,0.831,1.663,2.494,3.326,4.157,4.989,5.82,6.652],[-6.629,-5.798,-4.966,-4.135,-3.303,-2.472,-1.64,-0.809,0.023,0.854,1.686,2.517,3.348,4.18,5.011,5.843,6.674],[-6.561,-5.73,-4.898,-4.067,-3.235,-2.404,-1.572,-0.741,0.091,0.922,1.753,2.585,3.416,4.248,5.079,5.911,6.742],[-6.448,-5.616,-4.785,-3.954,-3.122,-2.291,-1.459,-0.628,0.204,1.035,1.867,2.698,3.53,4.361,5.193,6.024,6.855],[-6.289,-5.458,-4.627,-3.795,-2.964,-2.132,-1.301,-0.469,0.362,1.194,2.025,2.857,3.688,4.52,5.351,6.183,7.014],[-6.086,-5.254,-4.423,-3.591,-2.76,-1.928,-1.097,-0.265,0.566,1.397,2.229,3.06,3.892,4.723,5.555,6.386,7.218],[-5.837,-5.005,-4.174,-3.342,-2.511,-1.679,-0.848,-0.016,0.815,1.647,2.478,3.309,4.141,4.972,5.804,6.635,7.467],[-5.542,-4.711,-3.879,-3.048,-2.216,-1.385,-0.554,0.278,1.109,1.941,2.772,3.604,4.435,5.267,6.098,6.93,7.761],[-5.203,-4.371,-3.54,-2.708,-1.877,-1.045,-0.214,0.618,1.449,2.28,3.112,3.943,4.775,5.606,6.438,7.269,8.101]],"upper_angle_deg":[[-2.792,-2.443,-2.094,-1.745,-1.396,-1.047,-0.698,-0.349,0.0,0.349,0.698,1.047,1.396,1.745,2.094,2.443,2.792],[-2.862,-2.513,-2.164,-1.815,-1.466,-1.117,-0.768,-0.419,-0.07,0.279,0.628,0.977,1.326,1.675,2.024,2.373,2.722],[-3.074,-2.725,-2.376,-2.026,-1.677,-1.328,-0.979,-0.63,-0.281,0.068,0.417,0.766,1.115,1.464,1.813,2.162,2.511],[-3.425,-3.076,-2.727,-2.378,-2.029,-1.68,-1.331,-0.982,-0.633,-0.284,0.065,0.414,0.763,1.112,1.461,1.81,2.159],[-3.918,-3.569,-3.22,-2.871,-2.522,-2.173,-1.824,-1.475,-1.126,-0.777,-0.428,-0.079,0.27,0.619,0.968,1.317,1.666],[-4.551,-4.202,-3.853,-3.504,-3.155,-2.806,-2.457,-2.108,-1.759,-1.41,-1.061,-0.712,-0.363,-0.014,0.335,0.684,1.033],[-5.325,-4.976,-4.627,-4.278,-3.929,-3.58,-3.231,-2.882,-2.533,-2.184,-1.835,-1.486,-1.137,-0.788,-0.439,-0.09,0.259],[-6.24,-5.891,-5.542,-5.193,-4.844,-4.494,-4.145,-3.796,-3.447,-3.098,-2.749,-2.4,-2.051,-1.702,-1.353,-1.004,-0.655],[-7.295,-6.946,-6.597,-6.248,-5.899,-5.55,-5.201,-4.852,-4.503,-4.154,-3.805,-3.456,-3.107,-2.758,-2.409,-2.06,-1.711]],"stroke_out_m":[[5.109,3.912,2.874,1.996,1.277,0.718,0.319,0.08,0.0,0.08,0.319,0.718,1.277,1.996,2.874,3.912,5.109],[5.1,3.904,2.867,1.99,1.273,0.715,0.317,0.079,0.0,0.081,0.322,0.722,1.282,2.002,2.881,3.92,5.119],[5.074,3.881,2.848,1.975,1.261,0.707,0.312,0.077,0.002,0.086,0.331,0.734,1.298,2.021,2.904,3.946,5.148],[5.036,3.849,2.821,1.954,1.246,0.697,0.309,0.08,0.01,0.1,0.35,0.76,1.329,2.058,2.947,3.995,5.203],[4.993,3.814,2.795,1.935,1.235,0.695,0.314,0.093,0.032,0.13,0.388,0.806,1.384,2.121,3.017,4.074,5.29],[4.955,3.787,2.778,1.929,1.24,0.71,0.34,0.129,0.078,0.187,0.455,0.884,1.471,2.219,3.126,4.193,5.419],[4.937,3.782,2.786,1.949,1.272,0.755,0.398,0.2,0.162,0.284,0.565,1.006,1.606,2.367,3.286,4.366,5.605],[4.955,3.814,2.833,2.012,1.35,0.848,0.506,0.323,0.3,0.437,0.733,1.189,1.805,2.58,3.515,4.61,5.864],[5.028,3.904,2.941,2.137,1.493,1.008,0.683,0.518,0.512,0.666,0.98,1.453,2.086,2.879,3.831,4.943,6.215]],"conductor_moment_mnm":[[4.156,3.637,3.117,2.598,2.078,1.559,1.039,0.52,0.0,0.52,1.039,1.559,2.078,2.598,3.117,3.637,4.156],[4.142,3.622,3.103,2.583,2.064,1.544,1.025,0.505,0.014,0.534,1.053,1.573,2.092,2.612,3.131,3.651,4.17],[4.099,3.58,3.06,2.541,2.021,1.502,0.982,0.463,0.057,0.576,1.096,1.615,2.135,2.654,3.174,3.693,4.213],[4.028,3.509,2.989,2.47,1.95,1.431,0.911,0.392,0.128,0.647,1.167,1.686,2.206,2.725,3.245,3.764,4.284],[3.929,3.409,2.89,2.37,1.851,1.331,0.812,0.292,0.227,0.747,1.266,1.786,2.305,2.825,3.344,3.864,4.383],[3.801,3.281,2.762,2.242,1.723,1.203,0.684,0.164,0.355,0.875,1.394,1.914,2.433,2.953,3.472,3.992,4.511],[3.645,3.125,2.606,2.086,1.567,1.047,0.528,0.008,0.511,1.031,1.55,2.07,2.589,3.109,3.628,4.148,4.668],[3.46,2.94,2.421,1.901,1.382,0.862,0.343,0.177,0.696,1.216,1.735,2.255,2.774,3.294,3.813,4.333,4.852],[3.247,2.727,2.208,1.688,1.169,0.649,0.13,0.39,0.909,1.429,1.948,2.468,2.987,3.507,4.026,4.546,5.065]],"stress_ratio":[[0.342,0.311,0.281,0.251,0.222,0.201,0.197,0.193,0.189,0.193,0.197,0.201,0.222,0.251,0.281,0.311,0.342],[0.341,0.31,0.28,0.25,0.222,0.202,0.198,0.194,0.19,0.192,0.197,0.201,0.223,0.252,0.282,0.312,0.343],[0.339,0.308,0.277,0.248,0.219,0.205,0.201,0.197,0.192,0.19,0.194,0.198,0.225,0.254,0.284,0.314,0.345],[0.334,0.304,0.273,0.244,0.215,0.209,0.205,0.201,0.197,0.192,0.19,0.201,0.229,0.258,0.288,0.319,0.35],[0.328,0.298,0.268,0.238,0.219,0.215,0.211,0.207,0.202,0.198,0.194,0.207,0.235,0.264,0.294,0.324,0.355],[0.321,0.29,0.26,0.231,0.227,0.222,0.218,0.214,0.21,0.206,0.202,0.213,0.242,0.271,0.301,0.332,0.363],[0.312,0.281,0.252,0.24,0.236,0.232,0.227,0.223,0.219,0.215,0.211,0.222,0.25,0.28,0.31,0.341,0.372],[0.301,0.271,0.255,0.251,0.247,0.242,0.238,0.234,0.23,0.226,0.222,0.232,0.261,0.291,0.321,0.352,0.384],[0.289,0.272,0.267,0.263,0.259,0.255,0.251,0.247,0.243,0.238,0.234,0.244,0.273,0.303,0.334,0.365,0.396]]},"loop_current":{"lower_angle_deg":[[-6.652,-5.82,-4.989,-4.157,-3.326,-2.494,-1.663,-0.831,0.0,0.831,1.663,2.494,3.326,4.157,4.989,5.82,6.652],[-6.609,-5.778,-4.946,-4.115,-3.283,-2.452,-1.62,-0.789,0.042,0.874,1.705,2.537,3.368,4.2,5.031,5.863,6.694],[-6.482,-5.65,-4.819,-3.988,-3.156,-2.325,-1.493,-0.662,0.17,1.001,1.833,2.664,3.496,4.327,5.159,5.99,6.822],[-6.27,-5.438,-4.607,-3.775,-2.944,-2.112,-1.281,-0.449,0.382,1.213,2.045,2.876,3.708,4.539,5.371,6.202,7.034],[-5.973,-5.141,-4.31,-3.478,-2.647,-1.815,-0.984,-0.152,0.679,1.511,2.342,3.174,4.005,4.836,5.668,6.499,7.331],[-5.591,-4.759,-3.928,-3.096,-2.265,-1.433,-0.602,0.23,1.061,1.893,2.724,3.556,4.387,5.218,6.05,6.881,7.713],[-5.124,-4.292,-3.461,-2.629,-1.798,-0.966,-0.135,0.697,1.528,2.36,3.191,4.022,4.854,5.685,6.517,7.348,8.18],[-4.572,-3.74,-2.909,-2.077,-1.246,-0.415,0.417,1.248,2.08,2.911,3.743,4.574,5.406,6.237,7.069,7.9,8.732],[-3.935,-3.104,-2.272,-1.441,-0.609,0.222,1.054,1.885,2.717,3.548,4.38,5.211,6.042,6.874,7.705,8.537,9.368]],"upper_angle_deg":[[-2.792,-2.443,-2.094,-1.745,-1.396,-1.047,-0.698,-0.349,0.0,0.349,0.698,1.047,1.396,1.745,2.094,2.443,2.792],[-2.917,-2.568,-2.219,-1.87,-1.521,-1.172,-0.823,-0.474,-0.125,0.224,0.573,0.922,1.271,1.62,1.969,2.318,2.667],[-3.292,-2.943,-2.594,-2.245,-1.896,-1.547,-1.198,-0.849,-0.5,-0.151,0.198,0.547,0.896,1.245,1.594,1.943,2.292],[-3.917,-3.568,-3.219,-2.87,-2.521,-2.172,-1.823,-1.474,-1.125,-0.775,-0.426,-0.077,0.272,0.621,0.97,1.319,1.668],[-4.791,-4.442,-4.093,-3.744,-3.395,-3.046,-2.697,-2.348,-1.999,-1.65,-1.301,-0.952,-0.603,-0.254,0.095,0.444,0.793],[-5.916,-5.567,-5.218,-4.869,-4.52,-4.171,-3.822,-3.473,-3.124,-2.775,-2.426,-2.077,-1.728,-1.379,-1.03,-0.681,-0.332],[-7.29,-6.941,-6.592,-6.243,-5.894,-5.545,-5.196,-4.847,-4.498,-4.149,-3.8,-3.451,-3.102,-2.753,-2.404,-2.055,-1.706],[-8.914,-8.565,-8.216,-7.867,-7.518,-7.169,-6.82,-6.471,-6.122,-5.773,-5.424,-5.075,-4.726,-4.377,-4.028,-3.679,-3.33],[-10.789,-10.44,-10.091,-9.742,-9.393,-9.044,-8.695,-8.346,-7.997,-7.647,-7.298,-6.949,-6.6,-6.251,-5.902,-5.553,-5.204]],"stroke_out_m":[[5.109,3.912,2.874,1.996,1.277,0.718,0.319,0.08,0.0,0.08,0.319,0.718,1.277,1.996,2.874,3.912,5.109],[5.091,3.896,2.86,1.984,1.268,0.712,0.315,0.078,0.001,0.083,0.325,0.726,1.287,2.008,2.889,3.929,5.129],[5.042,3.854,2.826,1.957,1.248,0.698,0.309,0.079,0.008,0.098,0.347,0.755,1.324,2.052,2.939,3.986,5.193],[4.981,3.805,2.789,1.932,1.235,0.697,0.319,0.101,0.043,0.144,0.405,0.825,1.405,2.145,3.044,4.104,5.322],[4.941,3.781,2.781,1.941,1.26,0.739,0.378,0.177,0.135,0.252,0.53,0.967,1.564,2.32,3.236,4.312,5.547],[4.964,3.826,2.847,2.028,1.369,0.87,0.53,0.349,0.329,0.468,0.766,1.225,1.843,2.621,3.558,4.655,5.912],[5.109,3.997,3.044,2.251,1.618,1.144,0.83,0.676,0.682,0.847,1.172,1.656,2.3,3.104,4.067,5.19,6.473],[5.444,4.362,3.44,2.678,2.076,1.633,1.35,1.227,1.263,1.459,1.814,2.33,3.004,3.839,4.833,5.987,7.301],[6.051,5.005,4.119,3.392,2.825,2.418,2.171,2.083,2.154,2.386,2.777,3.328,4.038,4.908,5.938,7.127,8.476]],"conductor_moment_mnm":[[4.156,3.637,3.117,2.598,2.078,1.559,1.039,0.52,0.0,0.52,1.039,1.559,2.078,2.598,3.117,3.637,4.156],[4.13,3.61,3.09,2.571,2.051,1.532,1.012,0.493,0.027,0.546,1.066,1.585,2.105,2.624,3.144,3.663,4.183],[4.05,3.53,3.011,2.491,1.972,1.452,0.933,0.413,0.106,0.626,1.145,1.665,2.184,2.704,3.223,3.743,4.262],[3.917,3.398,2.878,2.359,1.839,1.319,0.8,0.28,0.239,0.759,1.278,1.798,2.317,2.837,3.356,3.876,4.395],[3.731,3.212,2.692,2.173,1.653,1.134,0.614,0.095,0.425,0.944,1.464,1.983,2.503,3.022,3.542,4.061,4.581],[3.492,2.973,2.453,1.934,1.414,0.895,0.375,0.144,0.664,1.183,1.703,2.222,2.742,3.262,3.781,4.301,4.82],[3.2,2.68,2.161,1.641,1.122,0.602,0.083,0.437,0.956,1.476,1.995,2.515,3.034,3.554,4.073,4.593,5.112],[2.855,2.335,1.816,1.296,0.777,0.257,0.262,0.782,1.301,1.821,2.34,2.86,3.379,3.899,4.418,4.938,5.457],[2.456,1.937,1.417,0.898,0.378,0.141,0.661,1.18,1.7,2.219,2.739,3.258,3.778,4.297,4.817,5.336,5.856]],"stress_ratio":[[0.342,0.311,0.281,0.251,0.222,0.201,0.197,0.193,0.189,0.193,0.197,0.201,0.222,0.251,0.281,0.311,0.342],[0.34,0.31,0.279,0.25,0.221,0.203,0.199,0.195,0.191,0.192,0.196,0.2,0.224,0.253,0.282,0.313,0.344],[0.336,0.305,0.275,0.245,0.217,0.207,0.203,0.199,0.195,0.191,0.191,0.2,0.228,0.257,0.287,0.317,0.348],[0.328,0.297,0.267,0.238,0.219,0.215,0.211,0.207,0.202,0.198,0.194,0.207,0.235,0.265,0.295,0.325,0.356],[0.317,0.286,0.256,0.234,0.229,0.225,0.221,0.217,0.213,0.209,0.205,0.217,0.246,0.275,0.305,0.336,0.367],[0.303,0.272,0.251,0.247,0.243,0.239,0.234,0.23,0.226,0.222,0.218,0.23,0.259,0.289,0.32,0.351,0.382],[0.286,0.272,0.267,0.263,0.259,0.255,0.251,0.247,0.242,0.238,0.234,0.246,0.276,0.306,0.337,0.368,0.399],[0.295,0.291,0.287,0.283,0.278,0.274,0.27,0.266,0.262,0.258,0.253,0.266,0.296,0.327,0.358,0.389,0.42],[0.317,0.313,0.309,0.305,0.301,0.296,0.292,0.288,0.284,0.28,0.276,0.289,0.319,0.35,0.381,0.413,0.445]]}},"station_loss":{"fair_weather":{"disconnect_time_s":559.9,"disconnect_offset_m":140.0,"track_step_s":5.0,"track_offset_m":[0.0,0.0,0.1,0.1,0.2,0.3,0.4,0.6,0.8,1.0,1.2,1.5,1.8,2.1,2.4,2.8,3.2,3.6,4.0,4.4,4.9,5.4,5.9,6.5,7.0,7.6,8.2,8.9,9.5,10.2,10.9,11.6,12.4,13.1,13.9,14.7,15.6,16.4,17.3,18.2,19.1,20.1,21.1,22.1,23.1,24.1,25.1,26.2,27.3,28.4,29.6,30.7,31.9,33.1,34.4,35.6,36.9,38.2,39.5,40.8,42.1,43.5,44.9,46.3,47.8,49.2,50.7,52.2,53.7,55.2,56.8,58.4,60.0,61.6,63.2,64.9,66.5,68.2,70.0,71.7,73.4,75.2,77.0,78.8,80.7,82.5,84.4,86.3,88.2,90.2,92.1,94.1,96.1,98.1,100.1,102.2,104.3,106.3,108.5,110.6,112.7,114.9,117.1,119.3,121.5,123.8,126.1,128.3,130.6,133.0,135.3,137.7,140.1,142.5,144.9,147.3,149.8,152.3,154.7,157.3,159.8,162.4,164.9,167.5,170.1,172.8,175.4,178.1,180.8,183.5]},"winter_storm":{"disconnect_time_s":145.8,"disconnect_offset_m":139.5,"track_step_s":5.0,"track_offset_m":[0.0,0.2,0.8,1.7,3.1,4.7,6.8,9.1,11.8,14.9,18.2,21.9,25.9,30.3,34.9,39.9,45.2,50.7,56.6,62.8,69.2,75.9,82.9,90.1,97.6,105.3,113.2,121.3,129.7,138.2,146.8,155.7,164.7,173.9,183.2]},"loop_current":{"disconnect_time_s":168.1,"disconnect_offset_m":116.8,"track_step_s":5.0,"track_offset_m":[0.0,0.2,0.7,1.5,2.7,4.1,5.7,7.6,9.8,12.1,14.7,17.4,20.3,23.4,26.7,30.1,33.7,37.4,41.3,45.3,49.4,53.7,58.1,62.6,67.2,71.9,76.7,81.7,86.7,91.8,97.0,102.4,107.8,113.3,118.8,124.5,130.3,136.1,142.0,148.0]},"squall":{"disconnect_time_s":141.7,"disconnect_offset_m":140.0,"track_step_s":5.0,"track_offset_m":[0.0,0.2,0.8,1.8,3.2,5.0,7.2,9.7,12.6,15.9,19.6,23.6,28.0,32.7,37.7,43.1,48.8,54.8,61.0,67.6,74.4,81.5,88.8,96.4,104.1,112.1,120.2,128.6,137.1,145.7,154.5,163.4,172.5,181.7]},"drive_off":{"disconnect_time_s":100.4,"disconnect_offset_m":140.0,"track_step_s":5.0,"track_offset_m":[0.0,0.4,1.4,3.2,5.7,9.0,12.9,17.5,22.9,28.9,35.7,43.1,51.3,60.1,69.6,79.8,90.6,102.1,114.2,126.6,139.0,151.3,163.5,175.7,187.9]}}},"3000":{"grid":{"background":{"lower_angle_deg":[[-6.892,-6.03,-5.169,-4.307,-3.446,-2.584,-1.723,-0.861,0.0,0.861,1.723,2.584,3.446,4.307,5.169,6.03,6.892],[-6.878,-6.016,-5.155,-4.293,-3.432,-2.57,-1.709,-0.847,0.014,0.876,1.737,2.599,3.46,4.321,5.183,6.044,6.906],[-6.835,-5.974,-5.112,-4.251,-3.389,-2.528,-1.666,-0.805,0.057,0.918,1.78,2.641,3.503,4.364,5.225,6.087,6.948],[-6.764,-5.903,-5.041,-4.18,-3.318,-2.457,-1.595,-0.734,0.127,0.989,1.85,2.712,3.573,4.435,5.296,6.158,7.019],[-6.665,-5.804,-4.942,-4.081,-3.219,-2.358,-1.496,-0.635,0.227,1.088,1.95,2.811,3.672,4.534,5.395,6.257,7.118],[-6.538,-5.676,-4.815,-3.953,-3.092,-2.23,-1.369,-0.507,0.354,1.216,2.077,2.939,3.8,4.661,5.523,6.384,7.246],[-6.382,-5.52,-4.659,-3.797,-2.936,-2.074,-1.213,-0.351,0.51,1.371,2.233,3.094,3.956,4.817,5.679,6.54,7.402],[-6.198,-5.336,-4.475,-3.613,-2.752,-1.89,-1.029,-0.167,0.694,1.556,2.417,3.279,4.14,5.001,5.863,6.724,7.586],[-5.985,-5.124,-4.262,-3.401,-2.539,-1.678,-0.816,0.045,0.907,1.768,2.63,3.491,4.352,5.214,6.075,6.937,7.798]],"upper_angle_deg":[[-2.798,-2.448,-2.099,-1.749,-1.399,-1.049,-0.7,-0.35,0.0,0.35,0.7,1.049,1.399,1.749,2.099,2.448,2.798],[-2.843,-2.493,-2.144,-1.794,-1.444,-1.094,-0.745,-0.395,-0.045,0.305,0.654,1.004,1.354,1.704,2.053,2.403,2.753],[-2.979,-2.629,-2.279,-1.929,-1.579,-1.23,-0.88,-0.53,-0.18,0.169,0.519,0.869,1.219,1.568,1.918,2.268,2.618],[-3.204,-2.854,-2.505,-2.155,-1.805,-1.455,-1.106,-0.756,-0.406,-0.056,0.294,0.643,0.993,1.343,1.693,2.042,2.392],[-3.52,-3.17,-2.82,-2.471,-2.121,-1.771,-1.421,-1.072,-0.722,-0.372,-0.022,0.328,0.677,1.027,1.377,1.727,2.076],[-3.926,-3.576,-3.226,-2.877,-2.527,-2.177,-1.827,-1.478,-1.128,-0.778,-0.428,-0.078,0.271,0.621,0.971,1.321,1.67],[-4.422,-4.072,-3.723,-3.373,-3.023,-2.673,-2.323,-1.974,-1.624,-1.274,-0.924,-0.575,-0.225,0.125,0.475,0.824,1.174],[-5.009,-4.659,-4.309,-3.959,-3.609,-3.26,-2.91,-2.56,-2.21,-1.861,-1.511,-1.161,-0.811,-0.462,-0.112,0.238,0.588],[-5.685,-5.335,-4.986,-4.636,-4.286,-3.936,-3.587,-3.237,-2.887,-2.537,-2.188,-1.838,-1.488,-1.138,-0.788,-0.439,-0.089]],"stroke_out_m":[[10.279,7.87,5.782,4.015,2.57,1.446,0.642,0.161,0.0,0.161,0.642,1.446,2.57,4.015,5.782,7.87,10.279],[10.27,7.862,5.775,4.009,2.565,1.442,0.64,0.159,0.0,0.162,0.645,1.449,2.575,4.022,5.79,7.879,10.289],[10.241,7.837,5.754,3.992,2.551,1.432,0.634,0.157,0.001,0.166,0.653,1.461,2.59,4.041,5.812,7.905,10.319],[10.196,7.798,5.721,3.965,2.531,1.417,0.625,0.154,0.005,0.176,0.669,1.483,2.618,4.075,5.853,7.952,10.372],[10.138,7.748,5.68,3.933,2.507,1.402,0.618,0.156,0.015,0.195,0.696,1.519,2.663,4.128,5.914,8.022,10.45],[10.072,7.693,5.635,3.899,2.484,1.39,0.618,0.166,0.036,0.227,0.74,1.573,2.728,4.204,6.001,8.12,10.56],[10.003,7.638,5.594,3.871,2.469,1.389,0.63,0.192,0.075,0.28,0.806,1.653,2.821,4.31,6.121,8.253,10.706],[9.941,7.591,5.563,3.856,2.47,1.406,0.662,0.24,0.139,0.36,0.901,1.764,2.948,4.454,6.28,8.428,10.897],[9.893,7.561,5.551,3.863,2.495,1.449,0.724,0.32,0.238,0.476,1.036,1.918,3.12,4.644,6.488,8.655,11.142]],"conductor_moment_mnm":[[6.816,5.964,5.112,4.26,3.408,2.556,1.704,0.852,0.0,0.852,1.704,2.556,3.408,4.26,5.112,5.964,6.816],[6.802,5.95,5.098,4.246,3.394,2.542,1.69,0.838,0.014,0.866,1.718,2.57,3.422,4.274,5.126,5.978,6.83],[6.76,5.908,5.056,4.204,3.352,2.5,1.648,0.796,0.056,0.908,1.76,2.612,3.464,4.316,5.168,6.02,6.872],[6.69,5.838,4.986,4.134,3.282,2.43,1.578,0.726,0.127,0.979,1.831,2.683,3.535,4.387,5.239,6.091,6.943],[6.591,5.739,4.887,4.035,3.183,2.331,1.479,0.627,0.225,1.077,1.929,2.781,3.633,4.485,5.337,6.189,7.041],[6.465,5.613,4.761,3.909,3.057,2.205,1.353,0.501,0.351,1.203,2.055,2.907,3.759,4.612,5.464,6.316,7.168],[6.31,5.458,4.606,3.754,2.902,2.05,1.198,0.346,0.506,1.358,2.21,3.062,3.914,4.766,5.618,6.47,7.322],[6.127,5.275,4.423,3.571,2.719,1.867,1.015,0.163,0.689,1.541,2.393,3.245,4.097,4.949,5.801,6.653,7.505],[5.917,5.065,4.212,3.36,2.508,1.656,0.804,0.048,0.9,1.752,2.604,3.456,4.308,5.16,6.012,6.864,7.716]],"stress_ratio":[[0.444,0.415,0.387,0.359,0.348,0.344,0.34,0.336,0.332,0.336,0.34,0.344,0.348,0.359,0.387,0.415,0.444],[0.443,0.414,0.386,0.359,0.349,0.345,0.341,0.337,0.332,0.335,0.34,0.344,0.348,0.36,0.387,0.415,0.444],[0.442,0.413,0.385,0.358,0.351,0.346,0.342,0.338,0.334,0.334,0.338,0.342,0.346,0.361,0.388,0.417,0.446],[0.439,0.411,0.382,0.357,0.353,0.349,0.345,0.341,0.337,0.333,0.335,0.34,0.344,0.363,0.391,0.419,0.448],[0.436,0.407,0.379,0.361,0.357,0.353,0.349,0.345,0.34,0.336,0.332,0.336,0.34,0.366,0.394,0.422,0.452],[0.432,0.403,0.375,0.366,0.362,0.358,0.354,0.349,0.345,0.341,0.337,0.333,0.344,0.37,0.398,0.427,0.456],[0.427,0.398,0.376,0.372,0.368,0.364,0.359,0.355,0.351,0.347,0.343,0.339,0.349,0.375,0.403,0.432,0.461],[0.42,0.392,0.383,0.379,0.375,0.371,0.366,0.362,0.358,0.354,0.35,0.346,0.354,0.381,0.409,0.438,0.468],[0.413,0.395,0.391,0.387,0.383,0.379,0.374,0.37,0.366,0.362,0.358,0.354,0.361,0.388,0.416,0.445,0.475]]},"loop_current":{"lower_angle_deg":[[-6.892,-6.03,-5.169,-4.307,-3.446,-2.584,-1.723,-0.861,0.0,0.861,1.723,2.584,3.446,4.307,5.169,6.03,6.892],[-6.875,-6.014,-5.152,-4.291,-3.43,-2.568,-1.707,-0.845,0.016,0.878,1.739,2.601,3.462,4.324,5.185,6.047,6.908],[-6.826,-5.965,-5.103,-4.242,-3.381,-2.519,-1.658,-0.796,0.065,0.927,1.788,2.65,3.511,4.373,5.234,6.095,6.957],[-6.745,-5.883,-5.022,-4.16,-3.299,-2.438,-1.576,-0.715,0.147,1.008,1.87,2.731,3.593,4.454,5.316,6.177,7.039],[-6.631,-5.769,-4.908,-4.046,-3.185,-2.323,-1.462,-0.6,0.261,1.123,1.984,2.845,3.707,4.568,5.43,6.291,7.153],[-6.484,-5.622,-4.761,-3.899,-3.038,-2.176,-1.315,-0.453,0.408,1.269,2.131,2.992,3.854,4.715,5.577,6.438,7.3],[-6.304,-5.443,-4.581,-3.72,-2.858,-1.997,-1.135,-0.274,0.587,1.449,2.31,3.172,4.033,4.895,5.756,6.618,7.479],[-6.092,-5.231,-4.369,-3.508,-2.646,-1.785,-0.923,-0.062,0.8,1.661,2.523,3.384,4.245,5.107,5.968,6.83,7.691],[-5.847,-4.986,-4.124,-3.263,-2.401,-1.54,-0.679,0.183,1.044,1.906,2.767,3.629,4.49,5.352,6.213,7.075,7.936]],"upper_angle_deg":[[-2.798,-2.448,-2.099,-1.749,-1.399,-1.049,-0.7,-0.35,0.0,0.35,0.7,1.049,1.399,1.749,2.099,2.448,2.798],[-2.876,-2.526,-2.177,-1.827,-1.477,-1.127,-0.778,-0.428,-0.078,0.272,0.621,0.971,1.321,1.671,2.02,2.37,2.72],[-3.111,-2.761,-2.411,-2.061,-1.712,-1.362,-1.012,-0.662,-0.313,0.037,0.387,0.737,1.086,1.436,1.786,2.136,2.486],[-3.501,-3.152,-2.802,-2.452,-2.102,-1.753,-1.403,-1.053,-0.703,-0.354,-0.004,0.346,0.696,1.046,1.395,1.745,2.095],[-4.048,-3.699,-3.349,-2.999,-2.649,-2.3,-1.95,-1.6,-1.25,-0.901,-0.551,-0.201,0.149,0.499,0.848,1.198,1.548],[-4.752,-4.402,-4.052,-3.702,-3.353,-3.003,-2.653,-2.303,-1.954,-1.604,-1.254,-0.904,-0.555,-0.205,0.145,0.495,0.845],[-5.611,-5.262,-4.912,-4.562,-4.212,-3.862,-3.513,-3.163,-2.813,-2.463,-2.114,-1.764,-1.414,-1.064,-0.715,-0.365,-0.015],[-6.627,-6.277,-5.928,-5.578,-5.228,-4.878,-4.529,-4.179,-3.829,-3.479,-3.13,-2.78,-2.43,-2.08,-1.73,-1.381,-1.031],[-7.799,-7.45,-7.1,-6.75,-6.4,-6.05,-5.701,-5.351,-5.001,-4.651,-4.302,-3.952,-3.602,-3.252,-2.903,-2.553,-2.203]],"stroke_out_m":[[10.279,7.87,5.782,4.015,2.57,1.446,0.642,0.161,0.0,0.161,0.642,1.446,2.57,4.015,5.782,7.87,10.279],[10.265,7.858,5.772,4.007,2.563,1.44,0.639,0.159,0.0,0.163,0.646,1.451,2.577,4.025,5.793,7.883,10.294],[10.225,7.823,5.742,3.983,2.544,1.427,0.631,0.156,0.003,0.171,0.66,1.47,2.601,4.054,5.828,7.923,10.34],[10.166,7.773,5.701,3.95,2.52,1.412,0.625,0.16,0.015,0.192,0.69,1.509,2.649,4.111,5.894,7.998,10.423],[10.098,7.717,5.658,3.92,2.503,1.407,0.633,0.179,0.047,0.237,0.747,1.579,2.732,4.206,6.001,8.118,10.556],[10.037,7.673,5.63,3.907,2.507,1.427,0.669,0.231,0.116,0.321,0.847,1.695,2.864,4.355,6.166,8.299,10.753],[10.004,7.659,5.636,3.933,2.552,1.492,0.753,0.336,0.24,0.465,1.011,1.878,3.067,4.577,6.408,8.561,11.034],[10.022,7.701,5.7,4.021,2.663,1.627,0.911,0.517,0.444,0.692,1.262,2.152,3.364,4.898,6.752,8.928,11.424],[10.121,7.826,5.853,4.201,2.869,1.86,1.171,0.804,0.757,1.033,1.629,2.546,3.785,5.345,7.226,9.429,11.953]],"conductor_moment_mnm":[[6.816,5.964,5.112,4.26,3.408,2.556,1.704,0.852,0.0,0.852,1.704,2.556,3.408,4.26,5.112,5.964,6.816],[6.8,5.948,5.096,4.244,3.392,2.54,1.688,0.836,0.016,0.868,1.72,2.572,3.424,4.276,5.128,5.98,6.832],[6.751,5.899,5.047,4.195,3.343,2.491,1.639,0.787,0.065,0.917,1.769,2.621,3.473,4.325,5.177,6.029,6.881],[6.671,5.819,4.967,4.115,3.263,2.411,1.559,0.707,0.145,0.998,1.85,2.702,3.554,4.406,5.258,6.11,6.962],[6.558,5.705,4.853,4.001,3.149,2.297,1.445,0.593,0.259,1.111,1.963,2.815,3.667,4.519,5.371,6.223,7.075],[6.412,5.56,4.708,3.856,3.004,2.152,1.3,0.448,0.404,1.256,2.108,2.96,3.812,4.664,5.516,6.368,7.22],[6.234,5.382,4.53,3.678,2.826,1.974,1.122,0.27,0.582,1.434,2.286,3.138,3.99,4.842,5.694,6.546,7.398],[6.024,5.172,4.32,3.468,2.616,1.764,0.912,0.06,0.792,1.644,2.496,3.348,4.2,5.052,5.904,6.756,7.608],[5.782,4.93,4.078,3.226,2.373,1.521,0.669,0.183,1.035,1.887,2.739,3.591,4.443,5.295,6.147,6.999,7.851]],"stress_ratio":[[0.444,0.415,0.387,0.359,0.348,0.344,0.34,0.336,0.332,0.336,0.34,0.344,0.348,0.359,0.387,0.415,0.444],[0.443,0.414,0.386,0.359,0.349,0.345,0.341,0.337,0.333,0.335,0.339,0.343,0.348,0.36,0.387,0.415,0.444],[0.442,0.413,0.384,0.357,0.352,0.348,0.344,0.34,0.336,0.332,0.336,0.341,0.345,0.361,0.389,0.417,0.446],[0.439,0.41,0.382,0.361,0.357,0.353,0.349,0.344,0.34,0.336,0.332,0.336,0.34,0.364,0.391,0.42,0.449],[0.435,0.406,0.378,0.367,0.363,0.359,0.355,0.351,0.347,0.343,0.338,0.334,0.341,0.367,0.395,0.423,0.453],[0.43,0.401,0.38,0.376,0.372,0.368,0.363,0.359,0.355,0.351,0.347,0.343,0.346,0.372,0.4,0.428,0.458],[0.424,0.395,0.39,0.386,0.382,0.378,0.374,0.369,0.365,0.361,0.357,0.353,0.351,0.378,0.406,0.434,0.464],[0.417,0.406,0.402,0.398,0.394,0.39,0.386,0.381,0.377,0.373,0.369,0.365,0.361,0.385,0.413,0.442,0.471],[0.424,0.42,0.416,0.412,0.408,0.404,0.4,0.395,0.391,0.387,0.383,0.379,0.375,0.392,0.421,0.45,0.48]]}},"station_loss":{"fair_weather":{"disconnect_time_s":670.5,"disconnect_offset_m":197.6,"track_step_s":5.0,"track_offset_m":[0.0,0.0,0.1,0.1,0.2,0.3,0.4,0.6,0.8,1.0,1.2,1.5,1.8,2.1,2.4,2.8,3.2,3.6,4.0,4.4,4.9,5.4,5.9,6.5,7.0,7.6,8.2,8.9,9.5,10.2,10.9,11.6,12.4,13.1,13.9,14.7,15.6,16.4,17.3,18.2,19.1,20.1,21.1,22.1,23.1,24.1,25.1,26.2,27.3,28.4,29.6,30.7,31.9,33.1,34.4,35.6,36.9,38.2,39.5,40.8,42.1,43.5,44.9,46.3,47.8,49.2,50.7,52.2,53.7,55.2,56.8,58.4,60.0,61.6,63.2,64.9,66.5,68.2,70.0,71.7,73.4,75.2,77.0,78.8,80.7,82.5,84.4,86.3,88.2,90.2,92.1,94.1,96.1,98.1,100.1,102.2,104.3,106.3,108.5,110.6,112.7,114.9,117.1,119.3,121.5,123.8,126.1,128.3,130.6,133.0,135.3,137.7,140.1,142.5,144.9,147.3,149.8,152.3,154.7,157.3,159.8,162.4,164.9,167.5,170.1,172.8,175.4,178.1,180.8,183.5,186.2,188.9,191.7,194.5,197.3,200.1,202.9,205.8,208.7,211.6,214.5,217.4,220.4,223.3,226.3,229.3,232.3,235.4,238.5,241.5,244.6,247.8,250.9,254.0,257.2,260.4]},"winter_storm":{"disconnect_time_s":177.4,"disconnect_offset_m":197.1,"track_step_s":5.0,"track_offset_m":[0.0,0.2,0.8,1.7,3.1,4.7,6.8,9.1,11.8,14.9,18.2,21.9,25.9,30.3,34.9,39.9,45.2,50.7,56.6,62.8,69.2,75.9,82.9,90.1,97.6,105.3,113.2,121.3,129.7,138.2,146.8,155.7,164.7,173.9,183.2,192.6,202.2,211.9,221.6,231.5,241.5,251.6]},"loop_current":{"disconnect_time_s":227.4,"disconnect_offset_m":188.7,"track_step_s":5.0,"track_offset_m":[0.0,0.2,0.7,1.5,2.7,4.1,5.7,7.6,9.8,12.1,14.7,17.4,20.3,23.4,26.7,30.1,33.7,37.4,41.3,45.3,49.4,53.7,58.1,62.6,67.2,71.9,76.7,81.7,86.7,91.8,97.0,102.4,107.8,113.3,118.8,124.5,130.3,136.1,142.0,148.0,154.1,160.2,166.4,172.7,179.1,185.5,192.0,198.6,205.3,212.0,218.8,225.6,232.5,239.5]},"squall":{"disconnect_time_s":173.5,"disconnect_offset_m":197.6,"track_step_s":5.0,"track_offset_m":[0.0,0.2,0.8,1.8,3.2,5.0,7.2,9.7,12.6,15.9,19.6,23.6,28.0,32.7,37.7,43.1,48.8,54.8,61.0,67.6,74.4,81.5,88.8,96.4,104.1,112.1,120.2,128.6,137.1,145.7,154.5,163.4,172.5,181.7,191.0,200.4,209.9,219.4,229.1,238.8,248.6]},"drive_off":{"disconnect_time_s":124.0,"disconnect_offset_m":197.6,"track_step_s":5.0,"track_offset_m":[0.0,0.4,1.4,3.2,5.7,9.0,12.9,17.5,22.9,28.9,35.7,43.1,51.3,60.1,69.6,79.8,90.6,102.1,114.2,126.6,139.0,151.3,163.5,175.7,187.9,200.0,212.0,224.0,235.9,247.8]}}}}}</script>
+<!-- /gen:data -->
+    <script src="../assets/js/drilling-riser-operations.js" defer></script>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

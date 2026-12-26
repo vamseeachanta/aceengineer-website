@@ -1,0 +1,38 @@
+[
+  {
+    "id": "package_warpage_screen-1",
+    "question": "A 40 x 30 mm package substrate is two bonded 0.5 mm layers, both of modulus 100 GPa, with CTE 3 ppm/K at the bottom and 17 ppm/K on top, under a 10 x 10 mm die. It cools 200 K from the stress-free reflow state. What is the stack curvature, which side is convex, and what is the warpage over the substrate diagonal?",
+    "tools": [
+      "package_warpage_screen"
+    ],
+    "recorded": [
+      {
+        "name": "package_warpage_screen",
+        "arguments": {
+          "die_dims_mm": [10, 10],
+          "substrate_dims_mm": [40, 30],
+          "stack_layers": [
+            { "cte_ppm_per_k": 3, "modulus_gpa": 100, "thickness_mm": 0.5 },
+            { "cte_ppm_per_k": 17, "modulus_gpa": 100, "thickness_mm": 0.5 }
+          ],
+          "reflow_delta_t_c": -200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "package_warpage_screen.result.curvature_1_m",
+        "value": -4.2,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "package_warpage_screen.result.warpage.substrate.warpage_um",
+        "value": 1316.138,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "footprint"
+    ]
+  }
+]

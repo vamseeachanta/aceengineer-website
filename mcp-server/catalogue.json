@@ -3259,6 +3259,98 @@
       ]
     },
     {
+      "name": "microgrid_load_step_screen",
+      "title": "Microgrid load step (RoCoF, nadir, load shed)",
+      "domain": "power",
+      "purpose": "Island frequency after a load step: RoCoF, nadir, settling, shed, from H, droop, Tg (limits are your inputs).",
+      "inputs": [
+        {
+          "name": "inertia_constant_h_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "Inertia H [s]"
+        },
+        {
+          "name": "droop_pct",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "Governor droop [%]"
+        },
+        {
+          "name": "system_mva",
+          "type": "number",
+          "unit": "MVA",
+          "required": true,
+          "description": "Base [MVA]"
+        },
+        {
+          "name": "step_load_mw",
+          "type": "number",
+          "unit": "MW",
+          "required": true,
+          "description": "Load step [MW]"
+        },
+        {
+          "name": "spinning_reserve_mw",
+          "type": "number",
+          "unit": "MW",
+          "required": true,
+          "description": "Reserve [MW]"
+        },
+        {
+          "name": "governor_time_constant_s",
+          "type": "number",
+          "unit": "s",
+          "required": false,
+          "description": "Governor Tg [s]"
+        },
+        {
+          "name": "load_damping_pu",
+          "type": "number",
+          "unit": "pu/pu",
+          "required": false,
+          "description": "D, default 0 [pu/pu]"
+        },
+        {
+          "name": "nominal_frequency_hz",
+          "type": "enum",
+          "unit": "Hz",
+          "required": false,
+          "values": [
+            50,
+            60
+          ],
+          "description": "f0, default 60 [Hz]"
+        },
+        {
+          "name": "nadir_limit_hz",
+          "type": "number",
+          "unit": "Hz",
+          "required": false,
+          "description": "Min [Hz]"
+        },
+        {
+          "name": "rocof_limit_hz_per_s",
+          "type": "number",
+          "unit": "Hz/s",
+          "required": false,
+          "description": "Max |RoCoF| [Hz/s]"
+        }
+      ],
+      "method_references": [
+        "Kundur, Power System Stability and Control (1994), section 3.9: swing equation, inertia constant H",
+        "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
+        "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.generation_screens.microgrid_load_step_screen"
+      ]
+    },
+    {
       "name": "mudmat_bearing_capacity",
       "title": "Mudmat bearing capacity and sliding (Brinch Hansen)",
       "domain": "geotechnical",

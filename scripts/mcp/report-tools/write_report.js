@@ -11,6 +11,8 @@ module.exports = {
     steps: ['Steps in the report', 'n', 'steps'],
     tools: ['Tools of the steps', '—', '—'],
     governing: ['Governing check', '—', '—'],
+    highest_utilisation: ['Highest utilisation', '—', '—'],
+    step: ['Step number', '—', '—'],
     markdown: ['Report as Markdown', '—', '—'],
     html: ['Report as HTML', '—', '—'],
   },

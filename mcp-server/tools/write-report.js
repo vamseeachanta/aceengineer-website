@@ -94,10 +94,18 @@ function checked(given, i) {
   return { tool, envelope: fresh };
 }
 
-/** The governing check: the highest utilisation over all steps, and every pass/fail verdict. */
+/**
+ * The governing check and the highest utilisation, and every pass/fail verdict.
+ * Input domain: steps as returned by checked(), so each envelope is the tool's own recomputed result, never the
+ * caller's copy; every input of write_report has already passed validate.js against inputSchema.
+ * A step whose result states its own governing check by required wall (pipeline_wall_check: governing_check with
+ * governing_required_wall_thickness_m, the check that needs the thickest wall) governs by that definition; the highest utilisation is then listed separately, because the
+ * two can name different checks. With no such step, the governing check is the highest utilisation.
+ */
 function answer(steps) {
   const utilisations = [];
   const verdicts = [];
+  const stated = [];
   steps.forEach(({ envelope }, i) => {
     const flat = leaves(envelope.result);
     const byKey = new Map(flat);
@@ -114,12 +122,27 @@ function answer(steps) {
       }
       if (typeof value === 'string' && VERDICT.test(field)) verdicts.push({ step: i + 1, tool: envelope.tool, field: key, value });
     }
+    // Only a result that defines its governing check by the wall it needs (pipeline_wall_check); a governing_check of a
+    // single tool (stability_weight, mudmat_*) is its highest utilisation, which the line below already names.
+    const own = envelope.result.governing_check;
+    if (typeof own === 'string' && Object.prototype.hasOwnProperty.call(envelope.result, 'governing_required_wall_thickness_m')) {
+      const wall = envelope.result.governing_required_wall_thickness_m;
+      stated.push({ step: i + 1, tool: envelope.tool, check: own, wall: typeof wall === 'number' ? wall : null });
+    }
   });
   const top = utilisations.reduce((best, u) => (best && best.value >= u.value ? best : u), null);
   const lines = [];
+  for (const s of stated) {
+    lines.push(`Governing check: ${s.check} in step ${s.step} (${s.tool}), the check that needs the thickest wall`
+      + `${s.wall === null ? ' (not met at any wall within the tool limits)' : ` (governing_required_wall_thickness_m = ${g6(s.wall)} m)`}, as that step defines it.`);
+  }
+  if (stated.length > 1) {
+    lines.push(`${stated.length} steps state their own governing check; each holds for its own inputs, so no single governing check is named across them.`);
+  }
   if (top) {
-    lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
-      + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
+    const where = `${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
+      + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`;
+    lines.push(stated.length ? `Highest utilisation: ${where}` : `Governing check: ${where}`);
     lines.push(top.value <= 1
       ? 'Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).'
       : `Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
@@ -128,10 +151,13 @@ function answer(steps) {
   if (!lines.length) {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   }
-  return {
-    lines,
-    governing: top ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value } : null,
-  };
+  const highest = top ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value, check: top.check } : null;
+  let governing = top ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value } : null;
+  if (stated.length === 1) {
+    const [s] = stated;
+    governing = { step: s.step, tool: s.tool, field: 'governing_check', check: s.check, required_wall_thickness_m: s.wall };
+  } else if (stated.length > 1) governing = null;
+  return { lines, governing, highest_utilisation: highest };
 }
 
 // The report as blocks, written out once as Markdown and once as HTML.
@@ -281,14 +307,17 @@ function compute(args) {
       steps: steps.length,
       tools: steps.map(s => s.envelope.tool),
       governing: summary.governing,
+      highest_utilisation: summary.highest_utilisation,
       markdown: markdown(list),
       html: html(list, title),
     },
     method: 'Each result is checked, then written out. Checks: the input_hash is recomputed from the tool name and inputs; '
       + 'the review digest, when given, is recomputed from the result; the tool is run again on the same inputs and its result '
-      + 'and warnings must be identical. The governing check is the highest numeric result field named utilisation or '
-      + 'unity_check over all steps, with the check its row names; pass/fail verdict fields and a workflow\'s overall verdict are '
-      + 'listed as given. A workflow result also brings the assumptions and validity range of each tool it ran. '
+      + 'and warnings must be identical. Where a step states its own governing check by required wall (pipeline_wall_check: '
+      + 'governing_check, the check that needs the thickest wall), that is the governing check; with several such steps each is named and governing '
+      + 'is null. Otherwise the governing check is the highest numeric result field named utilisation or unity_check over all steps. '
+      + 'The highest utilisation, with the check its row names, is listed separately; pass/fail verdict fields and a workflow\'s '
+      + 'overall verdict are listed as given. A workflow result also brings the assumptions and validity range of each tool it ran. '
       + 'Nothing is calculated beyond that.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [

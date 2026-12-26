@@ -147,7 +147,7 @@ const EXAMPLE = { unit_ratings_mw: [50, 50], forced_outage_rates: [0.02, 0.02], 
 module.exports = {
   name: 'generation_capacity_reliability',
   title: 'Generation capacity reliability (capacity outage table, LOLP, N+k)',
-  description: 'Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates (no default rates held: not established without your source).',
+  description: 'Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates; not established without them.',
   inputSchema,
   crossCheck,
   compute,

@@ -307,8 +307,8 @@ function compute(args) {
 module.exports = {
   name: NAME,
   title: 'One-page calculation report from earlier Deckhand results',
-  description: 'Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, '
-    + 'warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.',
+  description: 'Markdown and print-ready HTML report from earlier Deckhand results, with a blank '
+    + 'review block. Each result is recomputed; an edited result is refused. Stores nothing.',
   inputSchema,
   crossCheck: () => null,
   comparison,

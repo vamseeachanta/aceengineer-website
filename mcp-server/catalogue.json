@@ -1367,7 +1367,7 @@
       "name": "arc_flash_incident_energy_lee",
       "title": "Arc-flash incident energy and boundary (Ralph Lee method)",
       "domain": "power",
-      "purpose": "Lee-method arc-flash incident energy at a working distance and the arc-flash boundary from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
+      "purpose": "Lee-method arc-flash incident energy at a working distance, and the boundary, from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
       "inputs": [
         {
           "name": "system_voltage_kv",
@@ -2241,7 +2241,7 @@
       "name": "deckhand_status",
       "title": "Deckhand status: live, in proof, in build and promised tools",
       "domain": "deckhand",
-      "purpose": "What Deckhand does today and what is coming: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.",
+      "purpose": "What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.",
       "inputs": [
         {
           "name": "domain",
@@ -2796,7 +2796,7 @@
       "name": "generation_capacity_reliability",
       "title": "Generation capacity reliability (capacity outage table, LOLP, N+k)",
       "domain": "power",
-      "purpose": "Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates (no default rates held: not established without your source).",
+      "purpose": "Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates; not established without them.",
       "inputs": [
         {
           "name": "unit_ratings_mw",
@@ -2950,7 +2950,7 @@
       "name": "hull_resistance_holtrop",
       "title": "Calm-water hull resistance, Holtrop-Mennen",
       "domain": "naval_architecture",
-      "purpose": "Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement hull over a list of speeds. Fn above 0.4 is not established.",
+      "purpose": "Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement hull at listed speeds. Fn above 0.4 is not established.",
       "inputs": [
         {
           "name": "length_waterline_m",
@@ -4629,7 +4629,7 @@
       "name": "power_path_availability",
       "title": "Power path availability and loss-of-load probability",
       "domain": "power",
-      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of paralleled power units from the caller's forced outage rates.",
+      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of parallel power units from your forced outage rates.",
       "inputs": [
         {
           "name": "unit_ratings_kw",
@@ -6765,7 +6765,7 @@
       "name": "write_report",
       "title": "One-page calculation report from earlier Deckhand results",
       "domain": "deckhand",
-      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
+      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results, with a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
       "inputs": [
         {
           "name": "results",

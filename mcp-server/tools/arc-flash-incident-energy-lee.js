@@ -7,6 +7,7 @@
 
 const LEE_CONSTANT_J = 2.142e6;
 const CAL_PER_CM2_IN_J = 4.184;
+const IEEE_1584_MIN_KV = 0.208;
 const IEEE_1584_MAX_KV = 15.0;
 
 const REFERENCES = [
@@ -43,9 +44,16 @@ function compute(a) {
   const energyJ = numerator / a.working_distance_mm / a.working_distance_mm;
   const boundaryJ = boundaryCal * CAL_PER_CM2_IN_J;
   const boundaryMm = Math.sqrt(numerator / boundaryJ);
-  const within = volts <= IEEE_1584_MAX_KV || isClose(volts, IEEE_1584_MAX_KV);
+  const below = volts < IEEE_1584_MIN_KV && !isClose(volts, IEEE_1584_MIN_KV);
+  const above = volts > IEEE_1584_MAX_KV && !isClose(volts, IEEE_1584_MAX_KV);
+  const within = !below && !above;
 
   const warnings = [];
+  if (below) {
+    warnings.push('system voltage is below the IEEE 1584-2018 empirical range (0.208 kV to 15 kV); '
+      + 'the Lee value is reported, and its accuracy at this voltage is not established '
+      + 'by this module');
+  }
   if (within) {
     warnings.push('system voltage is within the IEEE 1584-2018 empirical range (0.208 kV to 15 kV), '
       + 'which governs there and is not implemented here; the Lee value is a fallback and '
@@ -83,6 +91,7 @@ function compute(a) {
     validity_range: [
       'Screening of incident energy and boundary by the Lee method; not an arc-flash study and no PPE is selected by it.',
       'From 0.208 kV to 15 kV the IEEE 1584-2018 empirical model governs and is not implemented; the Lee value there is a flagged fallback.',
+      'Below 0.208 kV the Lee value is reported with a warning; its accuracy there is not established by this tool.',
     ],
     warnings,
   };

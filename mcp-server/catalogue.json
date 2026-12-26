@@ -2171,6 +2171,105 @@
       "digitalmodel_source": []
     },
     {
+      "name": "energy_tech_screen",
+      "title": "Energy technology levelised cost screen (CRF, LCOE band)",
+      "domain": "economics",
+      "purpose": "LCOE from your capex, O&M, fuel, capacity factor, WACC and life; no cost data held.",
+      "inputs": [
+        {
+          "name": "technology",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "capacity_factor",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "capex_usd_per_kw",
+          "type": "number",
+          "unit": "USD/kW",
+          "required": true,
+          "description": "[USD/kW]"
+        },
+        {
+          "name": "fixed_om_usd_per_kw_yr",
+          "type": "number",
+          "unit": "USD/kW-yr",
+          "required": true,
+          "description": "[USD/kW-yr]"
+        },
+        {
+          "name": "variable_om_usd_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": true,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "fuel_usd_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": true,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "wacc",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "life_years",
+          "type": "number",
+          "unit": "yr",
+          "required": true,
+          "description": "[yr]"
+        },
+        {
+          "name": "trl",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "cost_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "capacity_factor_range",
+          "type": "array",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "wacc_range",
+          "type": "array",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        }
+      ],
+      "method_references": [
+        "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
+        "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.energy_tech_screen.energy_tech_screen"
+      ]
+    },
+    {
       "name": "extreme_wave_height",
       "title": "Extreme wave height from yearly maxima",
       "domain": "hydrodynamics",
@@ -3446,6 +3545,85 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
         "digitalmodel.geotechnical.piles.tip_resistance"
+      ]
+    },
+    {
+      "name": "pile_axial_capacity_sand_cpt",
+      "title": "Pile axial capacity in sand from a CPT (Unified method)",
+      "domain": "geotechnical",
+      "purpose": "Driven pile shaft, base and total capacity in sand from a qc profile, Unified CPT method (Lehane 2020).",
+      "inputs": [
+        {
+          "name": "depth_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "From 0, increasing, to L + 1.5 D [m]"
+        },
+        {
+          "name": "qc_kpa",
+          "type": "array",
+          "unit": "kPa",
+          "required": true,
+          "description": "Cone qc per depth [kPa]"
+        },
+        {
+          "name": "sigma_v_kpa",
+          "type": "array",
+          "unit": "kPa",
+          "required": true,
+          "description": "s'v per depth [kPa]"
+        },
+        {
+          "name": "outer_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "No data above 3 m [m]"
+        },
+        {
+          "name": "inner_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "0 for closed-ended [m]"
+        },
+        {
+          "name": "penetration_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "load_direction",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "compression",
+            "tension"
+          ],
+          "description": "Default compression"
+        },
+        {
+          "name": "plug_length_ratio",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Measured PLR; default Table 4 [-]"
+        }
+      ],
+      "method_references": [
+        "Lehane et al. (2020), Unified CPT-based method, Proc. 4th ISFOG pp. 462-477, Table 4 (shaft) and Table 5 (base)",
+        "PLR = tanh[0.3 (Di / dCPT)^0.5], dCPT = 35.7 mm; Are = 1 - PLR (Di / D)^2 (Table 4)",
+        "tau_f = (ft/fc) [(qc / 44) Are^0.3 max(1, h / D)^-0.4 + (qc / 10) (qc / s_v)^-0.33 (dCPT / D)] tan 29 deg (Table 4)",
+        "q_b0.1 = (0.12 + 0.38 Are) qp, qp the mean qc within 1.5 D of the tip (Table 5)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.pile_axial_cpt.unified_axial_capacity"
       ]
     },
     {

@@ -300,6 +300,11 @@
         "testMatch": ["<rootDir>/tests/js/commercial-copy.test.js"]
       },
       {
+        "displayName": "offshore-wind-articles",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/offshore-wind-articles.test.js"]
+      },
+      {
         "displayName": "mcp-server",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/mcp-*.test.js"]

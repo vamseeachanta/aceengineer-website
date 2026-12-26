@@ -260,6 +260,11 @@
         "testMatch": ["<rootDir>/tests/js/fatigue-sn-dnv-curves.test.js"]
       },
       {
+        "displayName": "powering-ai-data-centers",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/powering-ai-data-centers.test.js"]
+        },
+        {
         "displayName": "fatigue-sn-curve",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/fatigue-sn-curve.test.js"]

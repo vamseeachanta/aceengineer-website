@@ -85,6 +85,9 @@ function outageTable(ratings, fors) {
   return rows.reverse();
 }
 
+// One tolerance for every capacity-against-load comparison, as _MW_TOL in digitalmodel (#8118).
+const MW_TOL = 1e-9;
+
 function compute(a) {
   const ratings = a.unit_ratings_mw;
   const fors = a.forced_outage_rates;
@@ -93,12 +96,12 @@ function compute(a) {
   const table = outageTable(ratings, fors);
   const installed = ratings.reduce((s, c) => s + c, 0);
   let lolp = 0;
-  for (const row of table) if (row.capacity_available_mw < load - 1e-9) lolp += row.probability;
+  for (const row of table) if (row.capacity_available_mw < load - MW_TOL) lolp += row.probability;
   const expected = ratings.reduce((s, c, i) => s + c * (1.0 - fors[i]), 0);
   const largest = [...ratings].sort((x, y) => y - x).slice(0, k).reduce((s, c) => s + c, 0);
   const after = installed - largest;
   const warnings = [];
-  if (installed < load) warnings.push(`installed capacity ${installed.toFixed(3)} MW is below the load ${load.toFixed(3)} MW`);
+  if (installed < load - MW_TOL) warnings.push(`installed capacity ${installed.toFixed(3)} MW is below the load ${load.toFixed(3)} MW`);
   warnings.push('independent two-state units: common-cause outages, fuel supply, derated states '
     + 'and planned maintenance are not modelled; each raises the true LOLP');
 
@@ -112,7 +115,7 @@ function compute(a) {
       loss_of_load_expectation_h_per_yr_constant_load: lolp * HOURS_PER_YEAR,
       expected_available_capacity_mw: expected,
       expected_capacity_availability: expected / installed,
-      n_plus_k: { k, capacity_after_outage_mw: after, margin_mw: after - load, passes: after >= load },
+      n_plus_k: { k, capacity_after_outage_mw: after, margin_mw: after - load, passes: after >= load - MW_TOL },
     },
     method: 'Each unit is in service, or on forced outage with probability equal to its forced outage rate, independently '
       + 'of the others. The exact capacity outage probability table is built by adding one unit at a time: P\'(X) = '

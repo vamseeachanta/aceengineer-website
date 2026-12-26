@@ -1,0 +1,223 @@
+{
+ "tool": "energization_readiness_check",
+ "ported_from": [
+  "digitalmodel.power.datacenter.commissioning.energization_readiness_check"
+ ],
+ "outputs": {
+  "discipline": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "energized_work_gate": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "equipment_type": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ground_resistance_limit_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ground_resistance_threshold_ohm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the caller's limit or the 5 ohm default, passed through without arithmetic"
+  },
+  "missing_records[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "readiness_gaps[].gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "readiness_gaps[].source": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ready": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "required_records[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "safe_work_gate_applies": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "sign_off": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; result.readiness_gaps and result.not_established carry the engine text and are compared), the engine's input echo, screening notice and empty review block.",
+ "cases": [
+  {
+   "label": "synthetic switchgear with every record, 2.4 ohm, settings, as-builts and the safe work condition (the tool example)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 2.4,
+    "protection_settings_set": true,
+    "as_builts": true,
+    "safe_work_condition_confirmed": true
+   }
+  },
+  {
+   "label": "same switchgear, safe work condition left at its default (not confirmed)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 2.4,
+    "protection_settings_set": true,
+    "as_builts": true
+   }
+  },
+  {
+   "label": "transformer at 7.5 ohm against the 5 ohm default, turns ratio missing (made up)",
+   "arguments": {
+    "equipment_type": "transformer",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 7.5,
+    "protection_settings_set": true,
+    "as_builts": false,
+    "safe_work_condition_confirmed": true
+   }
+  },
+  {
+   "label": "UPS at 7.5 ohm against a 10 ohm project limit (made up)",
+   "arguments": {
+    "equipment_type": "ups",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "battery_acceptance",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 7.5,
+    "ground_resistance_limit_ohm": 10,
+    "protection_settings_set": true,
+    "as_builts": true,
+    "safe_work_condition_confirmed": true
+   }
+  },
+  {
+   "label": "generator with the ground record but no measured value (made up)",
+   "arguments": {
+    "equipment_type": "generator",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "protection_settings_set": true,
+    "as_builts": true,
+    "safe_work_condition_confirmed": true
+   }
+  },
+  {
+   "label": "automatic transfer switch with no records at all (made up)",
+   "arguments": {
+    "equipment_type": "automatic_transfer_switch",
+    "test_records_present": [],
+    "protection_settings_set": false,
+    "as_builts": false
+   }
+  },
+  {
+   "label": "chiller with every record: the NFPA 70E gate does not apply (made up)",
+   "arguments": {
+    "equipment_type": "chiller",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance",
+     "rotation_check",
+     "safety_interlock_test"
+    ],
+    "protection_settings_set": true,
+    "as_builts": true
+   }
+  },
+  {
+   "label": "pump without its rotation check and interlock set points (made up)",
+   "arguments": {
+    "equipment_type": "pump",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance"
+    ],
+    "protection_settings_set": false,
+    "as_builts": true
+   }
+  },
+  {
+   "label": "switchgear reading exactly the 5 ohm limit passes (made up)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 5,
+    "ground_resistance_limit_ohm": 5,
+    "protection_settings_set": true,
+    "as_builts": true,
+    "safe_work_condition_confirmed": true
+   }
+  },
+  {
+   "label": "UPS at 649620.5 ohm: the message rounds the exact tie half to even, as Python :g (sweep seed 1)",
+   "arguments": {
+    "equipment_type": "ups",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "battery_acceptance",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 649620.5,
+    "ground_resistance_limit_ohm": 13.81225,
+    "protection_settings_set": true,
+    "as_builts": true,
+    "safe_work_condition_confirmed": true
+   }
+  }
+ ]
+}

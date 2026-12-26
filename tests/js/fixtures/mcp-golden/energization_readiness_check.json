@@ -1,0 +1,236 @@
+{
+ "tool": "energization_readiness_check",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007, with grounding_resistance_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 10 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm default, equal-limit pass, NFPA 70E gate on electrical types only).",
+ "cases": [
+  {
+   "label": "synthetic switchgear with every record, 2.4 ohm, settings, as-builts and the safe work condition (the tool example)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 2.4,
+    "protection_settings_set": true,
+    "as_builts": true,
+    "safe_work_condition_confirmed": true
+   },
+   "outcome": {
+    "result": {
+     "equipment_type": "switchgear",
+     "discipline": "electrical",
+     "required_records": [
+      "visual_and_mechanical_inspection",
+      "insulation_resistance",
+      "protective_device_test",
+      "ground_resistance"
+     ],
+     "missing_records": [],
+     "ground_resistance_threshold_ohm": 5.0,
+     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ready": true,
+     "energized_work_gate": "an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
+     "safe_work_gate_applies": true,
+     "not_established": [
+      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ],
+     "sign_off": false,
+     "readiness_gaps": []
+    },
+    "warnings": [
+     "ready is a screening verdict on the records and gates given; it is not a release to energize and not a sign-off",
+     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+    ],
+    "references": [
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
+     "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+     "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+    ]
+   }
+  },
+  {
+   "label": "same switchgear, safe work condition left at its default (not confirmed)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 2.4,
+    "protection_settings_set": true,
+    "as_builts": true
+   },
+   "outcome": {
+    "result": {
+     "equipment_type": "switchgear",
+     "discipline": "electrical",
+     "required_records": [
+      "visual_and_mechanical_inspection",
+      "insulation_resistance",
+      "protective_device_test",
+      "ground_resistance"
+     ],
+     "missing_records": [],
+     "ground_resistance_threshold_ohm": 5.0,
+     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ready": false,
+     "energized_work_gate": "an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
+     "safe_work_gate_applies": true,
+     "not_established": [
+      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ],
+     "sign_off": false,
+     "readiness_gaps": [
+      {
+       "gap": "safe_work_condition: not confirmed: an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
+       "source": "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+      }
+     ]
+    },
+    "warnings": [
+     "not ready: 1 gap named in result.readiness_gaps",
+     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+    ],
+    "references": [
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
+     "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+     "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+    ]
+   }
+  },
+  {
+   "label": "transformer at 7.5 ohm against the 5 ohm default, turns ratio missing (made up)",
+   "arguments": {
+    "equipment_type": "transformer",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "ground_resistance"
+    ],
+    "grounding_resistance_ohm": 7.5,
+    "protection_settings_set": true,
+    "as_builts": false,
+    "safe_work_condition_confirmed": true
+   },
+   "outcome": {
+    "result": {
+     "equipment_type": "transformer",
+     "discipline": "electrical",
+     "required_records": [
+      "visual_and_mechanical_inspection",
+      "insulation_resistance",
+      "turns_ratio",
+      "ground_resistance"
+     ],
+     "missing_records": [
+      "turns_ratio"
+     ],
+     "ground_resistance_threshold_ohm": 5.0,
+     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ready": false,
+     "energized_work_gate": "an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
+     "safe_work_gate_applies": true,
+     "not_established": [
+      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ],
+     "sign_off": false,
+     "readiness_gaps": [
+      {
+       "gap": "turns_ratio: acceptance record not present",
+       "source": "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories"
+      },
+      {
+       "gap": "measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: IEEE 142 commonly used value)",
+       "source": "IEEE 142 (Green Book), grounding resistance practice for industrial and commercial power systems"
+      },
+      {
+       "gap": "as-built drawings and the one-line diagram not issued for this scope",
+       "source": "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)"
+      }
+     ]
+    },
+    "warnings": [
+     "not ready: 3 gaps named in result.readiness_gaps",
+     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+    ],
+    "references": [
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
+     "IEEE 142 (Green Book), grounding resistance practice for industrial and commercial power systems",
+     "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+     "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+    ]
+   }
+  },
+  {
+   "label": "chiller with every record: the NFPA 70E gate does not apply (made up)",
+   "arguments": {
+    "equipment_type": "chiller",
+    "test_records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance",
+     "rotation_check",
+     "safety_interlock_test"
+    ],
+    "protection_settings_set": true,
+    "as_builts": true
+   },
+   "outcome": {
+    "result": {
+     "equipment_type": "chiller",
+     "discipline": "mechanical",
+     "required_records": [
+      "visual_and_mechanical_inspection",
+      "motor_insulation_resistance",
+      "rotation_check",
+      "safety_interlock_test"
+     ],
+     "missing_records": [],
+     "ground_resistance_threshold_ohm": 5.0,
+     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ready": true,
+     "energized_work_gate": "stored energy shall be isolated and the equipment locked out before any work inside the enclosure",
+     "safe_work_gate_applies": false,
+     "not_established": [
+      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ],
+     "sign_off": false,
+     "readiness_gaps": []
+    },
+    "warnings": [
+     "ready is a screening verdict on the records and gates given; it is not a release to energize and not a sign-off",
+     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+    ],
+    "references": [
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
+     "ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process"
+    ]
+   }
+  },
+  {
+   "label": "Refused: an unknown acceptance record name",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "test_records_present": [
+     "megger_test"
+    ],
+    "grounding_resistance_ohm": 2.4,
+    "protection_settings_set": true,
+    "as_builts": true,
+    "safe_work_condition_confirmed": true
+   },
+   "refused": "Input refused. test_records_present.0: must be one of \"battery_acceptance\", \"contact_resistance\", \"ground_resistance\", \"insulation_resistance\", \"motor_insulation_resistance\", \"protective_device_test\", \"rotation_check\", \"safety_interlock_test\", \"turns_ratio\", \"visual_and_mechanical_inspection\", received \"megger_test\". Use one of these values."
+  }
+ ]
+}

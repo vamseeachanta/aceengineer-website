@@ -2091,9 +2091,9 @@
     },
     {
       "name": "fire_water_demand_screen",
-      "title": "Data-center fire-protection water demand (NFPA 13 / UFC 3-600-01)",
+      "title": "Data-center fire water demand",
       "domain": "thermal",
-      "purpose": "Sprinkler and hose flow, duration and tank volume of one sprinklered data hall by NFPA 13-2019 or UFC 3-600-01, with optional remote-sprinkler and base-of-riser pressure.",
+      "purpose": "Data-hall sprinkler and hose flow, duration and tank by NFPA 13-2019 or UFC 3-600-01; base-of-riser pressure.",
       "inputs": [
         {
           "name": "hazard_class",
@@ -2106,8 +2106,7 @@
             "ordinary_2",
             "extra_1",
             "extra_2"
-          ],
-          "description": "Occupancy hazard; NFPA 75 or the insurer sets it for IT spaces"
+          ]
         },
         {
           "name": "criteria",
@@ -2135,93 +2134,93 @@
         {
           "name": "design_area_ft2",
           "type": "number",
-          "unit": null,
+          "unit": "ft2",
           "required": false,
-          "description": "NFPA 13 curve area [ft2]; default the design point"
+          "description": "NFPA 13 curve [ft2]"
         },
         {
           "name": "ceiling_height_ft",
           "type": "number",
           "unit": "ft",
           "required": false,
-          "description": "Ceiling height for UFC 3-600-01 [ft]"
+          "description": "For UFC [ft]"
         },
         {
           "name": "supervised_monitored",
           "type": "boolean",
           "unit": null,
           "required": false,
-          "description": "NFPA 13 lower duration where alarms are monitored"
+          "description": "Alarms monitored"
         },
         {
           "name": "hose_from_tank",
           "type": "boolean",
           "unit": null,
           "required": false,
-          "description": "Tank also serves hose streams"
+          "description": "Hose from tank"
         },
         {
           "name": "overage_factor",
           "type": "number",
           "unit": "-",
           "required": false,
-          "description": "Hydraulic overage on density x area [-]"
+          "description": "[-]"
         },
         {
           "name": "sprinkler_flow_gpm",
           "type": "number",
           "unit": "gpm",
           "required": false,
-          "description": "Flow from a full hydraulic calculation [gpm]"
+          "description": "[gpm]"
         },
         {
           "name": "sprinkler_k",
           "type": "number",
           "unit": "gpm/psi^0.5",
           "required": false,
-          "description": "Remote sprinkler K [gpm/psi^0.5]"
+          "description": "[gpm/psi^0.5]"
         },
         {
           "name": "sprinkler_coverage_ft2",
           "type": "number",
           "unit": "ft2",
           "required": false,
-          "description": "Remote sprinkler coverage [ft2]"
+          "description": "[ft2]"
         },
         {
           "name": "path_length_ft",
           "type": "number",
           "unit": "ft",
           "required": false,
-          "description": "Feed path to the base of riser [ft]"
+          "description": "[ft]"
         },
         {
           "name": "path_equivalent_length_ft",
           "type": "number",
           "unit": "ft",
           "required": false,
-          "description": "Fittings [ft]"
+          "description": "[ft]"
         },
         {
           "name": "path_diameter_in",
           "type": "number",
           "unit": "in",
           "required": false,
-          "description": "Pipe inside diameter [in]"
+          "description": "Bore [in]"
         },
         {
           "name": "path_c_factor",
           "type": "number",
           "unit": "-",
           "required": false,
-          "description": "Hazen-Williams C [-]"
+          "description": "[-]"
         },
         {
           "name": "path_elevation_ft",
           "type": "number",
           "unit": "ft",
           "required": false,
-          "description": "Remote sprinkler above the base of riser [ft]"
+          "description": "[ft]"
         }
       ],
       "method_references": [

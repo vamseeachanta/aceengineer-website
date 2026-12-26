@@ -3094,6 +3094,77 @@
       ]
     },
     {
+      "name": "nonstructural_seismic_force",
+      "title": "Seismic force on equipment (ASCE 7-16 Fp)",
+      "domain": "structural",
+      "purpose": "Horizontal seismic design force Fp on a nonstructural component, with its bounds and Ev (ASCE 7-16 13.3).",
+      "inputs": [
+        {
+          "name": "wp_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Component operating weight Wp [kN]"
+        },
+        {
+          "name": "sds",
+          "type": "number",
+          "unit": "g",
+          "required": true,
+          "description": "Design short-period spectral acceleration SDS [g]"
+        },
+        {
+          "name": "ap",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]"
+        },
+        {
+          "name": "rp",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "Component response modification factor Rp [dimensionless]"
+        },
+        {
+          "name": "ip",
+          "type": "enum",
+          "unit": "dimensionless",
+          "required": true,
+          "values": [
+            1,
+            1.5
+          ],
+          "description": "Component importance factor Ip, 1.0 or 1.5 (13.1.3) [dimensionless]"
+        },
+        {
+          "name": "z_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Attachment height above the base; 0 at or below it [m]"
+        },
+        {
+          "name": "h_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Average roof height above the base [m]"
+        }
+      ],
+      "method_references": [
+        "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
+        "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
+        "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.structural.equipment_support.nonstructural_seismic_force"
+      ]
+    },
+    {
       "name": "ovality_collapse",
       "title": "Collapse pressure with ovality (cubic interaction root)",
       "domain": "subsea",

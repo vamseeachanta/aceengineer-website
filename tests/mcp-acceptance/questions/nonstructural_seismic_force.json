@@ -1,0 +1,38 @@
+[
+  {
+    "id": "nonstructural_seismic_force-1",
+    "question": "A 100 kN flexible component with ap 2.5, Rp 6.0 and Ip 1.5 is attached at 5 m in a building whose average roof height is 10 m, and SDS is 1.0 g. What ASCE 7-16 seismic design force Fp acts on it, which equation governs, and what is the concurrent vertical effect?",
+    "tools": [
+      "nonstructural_seismic_force"
+    ],
+    "recorded": [
+      {
+        "name": "nonstructural_seismic_force",
+        "arguments": {
+          "wp_kn": 100,
+          "sds": 1.0,
+          "ap": 2.5,
+          "rp": 6.0,
+          "ip": 1.5,
+          "z_m": 5,
+          "h_m": 10
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "nonstructural_seismic_force.result.fp_kn",
+        "value": 50,
+        "tolerance": 0.001
+      },
+      {
+        "source": "nonstructural_seismic_force.result.fv_kn",
+        "value": 20,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "ap and Rp are user inputs"
+    ]
+  }
+]

@@ -1,0 +1,179 @@
+{
+ "tool": "nonstructural_seismic_force",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "b59cccb2946b7fa0633e0f2963f68c77b8ba0407",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.structural.equipment_support.nonstructural_seismic_force"
+ ],
+ "outputs": {
+  "fp_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fp_equation_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fp_min_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fp_max_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "z_over_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fv_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic flexible component at mid-height, 100 kN, SDS 1.0 g, ap 2.5, Rp 6, Ip 1.5 (the tool example)",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 2.5,
+    "rp": 6.0,
+    "ip": 1.5,
+    "z_m": 5,
+    "h_m": 10
+   },
+   "expected": {
+    "fp_kn": 50.0,
+    "fp_equation_kn": 50.0,
+    "fp_min_kn": 44.99999999999999,
+    "fp_max_kn": 240.00000000000003,
+    "governing": "Eq. 13.3-1",
+    "z_over_h": 0.5,
+    "fv_kn": 20.0
+   }
+  },
+  {
+   "label": "Rigid component at grade, ap 1.0, Rp 2.5, Ip 1.0: lower bound governs",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "ip": 1.0,
+    "z_m": 0,
+    "h_m": 10
+   },
+   "expected": {
+    "fp_kn": 30.0,
+    "fp_equation_kn": 16.0,
+    "fp_min_kn": 30.0,
+    "fp_max_kn": 160.0,
+    "governing": "Eq. 13.3-3 (lower bound)",
+    "z_over_h": 0.0,
+    "fv_kn": 20.0
+   }
+  },
+  {
+   "label": "Flexible component above the roof, Rp 1.5: z / h capped at 1, upper bound governs",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 2.5,
+    "rp": 1.5,
+    "ip": 1.5,
+    "z_m": 12,
+    "h_m": 10
+   },
+   "expected": {
+    "fp_kn": 240.00000000000003,
+    "fp_equation_kn": 300.0,
+    "fp_min_kn": 44.99999999999999,
+    "fp_max_kn": 240.00000000000003,
+    "governing": "Eq. 13.3-2 (upper bound)",
+    "z_over_h": 1.0,
+    "fv_kn": 20.0
+   }
+  },
+  {
+   "label": "Below the base: z taken as 0",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 1.0,
+    "rp": 1.0,
+    "ip": 1.0,
+    "z_m": -3,
+    "h_m": 10
+   },
+   "expected": {
+    "fp_kn": 40.0,
+    "fp_equation_kn": 40.0,
+    "fp_min_kn": 30.0,
+    "fp_max_kn": 160.0,
+    "governing": "Eq. 13.3-1",
+    "z_over_h": 0.0,
+    "fv_kn": 20.0
+   }
+  },
+  {
+   "label": "Generator skid on a roof, 250 kN, SDS 0.75 g, ap 1.0, Rp 2.5, Ip 1.5, z = h = 18 m",
+   "arguments": {
+    "wp_kn": 250,
+    "sds": 0.75,
+    "ap": 1.0,
+    "rp": 2.5,
+    "ip": 1.5,
+    "z_m": 18,
+    "h_m": 18
+   },
+   "expected": {
+    "fp_kn": 135.00000000000003,
+    "fp_equation_kn": 135.00000000000003,
+    "fp_min_kn": 84.37499999999999,
+    "fp_max_kn": 450.00000000000006,
+    "governing": "Eq. 13.3-1",
+    "z_over_h": 1.0,
+    "fv_kn": 37.50000000000001
+   }
+  },
+  {
+   "label": "Light pipe-rack item at 7.2 m of 21.6 m, 3.4 kN, SDS 0.42 g, ap 2.5, Rp 9, Ip 1.0",
+   "arguments": {
+    "wp_kn": 3.4,
+    "sds": 0.42,
+    "ap": 2.5,
+    "rp": 9.0,
+    "ip": 1.0,
+    "z_m": 7.2,
+    "h_m": 21.6
+   },
+   "expected": {
+    "fp_kn": 0.4284,
+    "fp_equation_kn": 0.26444444444444437,
+    "fp_min_kn": 0.4284,
+    "fp_max_kn": 2.2848,
+    "governing": "Eq. 13.3-3 (lower bound)",
+    "z_over_h": 0.3333333333333333,
+    "fv_kn": 0.2856
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method, references and citations (text the tool writes)."
+}

@@ -1,0 +1,20 @@
+{
+  "guidance": ["Protolabs","DFM"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["process","features"]},
+    "$.process": {"enum":["sheet_metal","injection_moulding","machining"]},
+    "$.features": {"type":"array","minItems":1,"maxItems":100},
+    "$.features[]": {"type":"object","additionalProperties":false,"required":["type"]},
+    "$.features[].type": {"enum":["hole","flange","notch","tab","wall","draft","rib","boss","pocket"]},
+    "$.features[].thickness": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.features[].diameter": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.features[].edge_distance": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.features[].length": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.features[].width": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.features[].depth": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.features[].wall_thickness": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.features[].angle_deg": {"type":"number","minimum":0,"maximum":90,"unit":"deg"},
+    "$.features[].texture": {"enum":["none","light","heavy","shutoff"]},
+    "$.features[].material": {"type":"string","maxLength":40,"pattern":"^[A-Za-z0-9 .-]*$"}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "guidance": ["sagitta","bottom to top","CTE-mismatch"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["die_dims_mm","substrate_dims_mm","stack_layers","reflow_delta_t_c"]},
+    "$.die_dims_mm": {"type":"array","minItems":2,"maxItems":2,"unit":"mm"},
+    "$.die_dims_mm[]": {"type":"number","exclusiveMinimum":0},
+    "$.substrate_dims_mm": {"type":"array","minItems":2,"maxItems":2,"unit":"mm"},
+    "$.substrate_dims_mm[]": {"type":"number","exclusiveMinimum":0},
+    "$.stack_layers": {"type":"array","minItems":2,"maxItems":20},
+    "$.stack_layers[]": {"type":"object","additionalProperties":false,"required":["cte_ppm_per_k","modulus_gpa","thickness_mm"]},
+    "$.stack_layers[].cte_ppm_per_k": {"type":"number","unit":"ppm/K"},
+    "$.stack_layers[].modulus_gpa": {"type":"number","exclusiveMinimum":0,"unit":"GPa"},
+    "$.stack_layers[].thickness_mm": {"type":"number","exclusiveMinimum":0,"unit":"mm"},
+    "$.reflow_delta_t_c": {"type":"number","unit":"K"},
+    "$.warpage_limit_um": {"type":"number","exclusiveMinimum":0,"unit":"um"}
+  }
+}

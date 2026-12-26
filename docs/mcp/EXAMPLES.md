@@ -80,6 +80,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `ttr_static_screen` | API STD 2RD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `weld_preheat` | EN 1011-2:2001 Annex C method B, values from secondary sources | The edition was not established. Do not cite a clause from this result without checking it. |
 | `tug_push_alongside` | No standard clause; coefficients and push fraction are inputs | The edition was not established. Do not cite a clause from this result without checking it. |
+| `suction_caisson_installation` | DNV-RP-E303, October 2005 | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool, last updated 26 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 

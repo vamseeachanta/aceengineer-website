@@ -1365,6 +1365,59 @@
       ]
     },
     {
+      "name": "arc_flash_incident_energy_lee",
+      "title": "Arc-flash incident energy and boundary (Ralph Lee method)",
+      "domain": "power",
+      "purpose": "Lee-method arc-flash incident energy at a working distance and the arc-flash boundary from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
+      "inputs": [
+        {
+          "name": "system_voltage_kv",
+          "type": "number",
+          "unit": "kV",
+          "required": true,
+          "description": "System L-L voltage [kV]"
+        },
+        {
+          "name": "bolted_fault_current_ka",
+          "type": "number",
+          "unit": "kA",
+          "required": true,
+          "description": "Bolted 3-phase fault current [kA]"
+        },
+        {
+          "name": "clearing_time_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "Arcing (clearing) time [s]"
+        },
+        {
+          "name": "working_distance_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "Arc to person [mm]"
+        },
+        {
+          "name": "boundary_energy_cal_per_cm2",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "Boundary energy [cal/cm2], default 1.2"
+        }
+      ],
+      "method_references": [
+        "R. H. Lee, \"The Other Electrical Hazard: Electric Arc Blast Burns\", IEEE Trans. Industry Applications IA-18(3), 1982",
+        "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
+        "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.protection.arc_flash.arc_flash_incident_energy_lee"
+      ]
+    },
+    {
       "name": "berthing_energy",
       "title": "Berthing energy and fender check (PIANC WG33)",
       "domain": "tug",
@@ -1769,6 +1822,42 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen"
+      ]
+    },
+    {
+      "name": "cad_feature_feasibility_check",
+      "title": "Design-for-manufacture feature check (sheet metal, moulding, machining)",
+      "domain": "specialized",
+      "purpose": "DFM screen of part features against Protolabs guideline limits: rule, limit, severity, source. mm, deg.",
+      "inputs": [
+        {
+          "name": "process",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "sheet_metal",
+            "injection_moulding",
+            "machining"
+          ]
+        },
+        {
+          "name": "features",
+          "type": "array",
+          "unit": null,
+          "required": true
+        }
+      ],
+      "method_references": [
+        "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
+        "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+        "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check"
       ]
     },
     {
@@ -3476,6 +3565,58 @@
       ]
     },
     {
+      "name": "package_warpage_screen",
+      "title": "Chip package warpage after reflow (layer-stack curvature)",
+      "domain": "thermal",
+      "purpose": "Bow of a bonded chip package layer stack after a temperature change: curvature, sagitta over die and substrate diagonals, CTE-mismatch strain.",
+      "inputs": [
+        {
+          "name": "die_dims_mm",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[mm] length, width"
+        },
+        {
+          "name": "substrate_dims_mm",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "[mm] length, width"
+        },
+        {
+          "name": "stack_layers",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "bottom to top"
+        },
+        {
+          "name": "reflow_delta_t_c",
+          "type": "number",
+          "unit": null,
+          "required": true,
+          "description": "[K] from stress-free, negative on cooling"
+        },
+        {
+          "name": "warpage_limit_um",
+          "type": "number",
+          "unit": "um",
+          "required": false,
+          "description": "[um]"
+        }
+      ],
+      "method_references": [
+        "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
+        "warpage as the circular-arc sagitta over the diagonal"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.package_thermal.package_warpage_screen"
+      ]
+    },
+    {
       "name": "pile_axial_capacity_clay",
       "title": "Pile axial capacity in clay (API RP 2GEO alpha method)",
       "domain": "geotechnical",
@@ -4247,6 +4388,51 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure",
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
+      ]
+    },
+    {
+      "name": "power_path_availability",
+      "title": "Power path availability and loss-of-load probability",
+      "domain": "power",
+      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of paralleled power units from the caller's forced outage rates.",
+      "inputs": [
+        {
+          "name": "unit_ratings_kw",
+          "type": "array",
+          "unit": "kW",
+          "required": true,
+          "description": "Rating of each paralleled unit (UPS module, generator, feed) [kW]"
+        },
+        {
+          "name": "forced_outage_rates",
+          "type": "array",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "Forced outage rate (unavailability) of each unit, in the order of the ratings, from the caller's own source [dimensionless]"
+        },
+        {
+          "name": "load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Load the available units shall carry [kW]"
+        },
+        {
+          "name": "n_plus_k",
+          "type": "integer",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Redundancy k to check the installed count against N + k [dimensionless]"
+        }
+      ],
+      "method_references": [
+        "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+        "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.datacenter.critical_power_capacity.power_path_availability"
       ]
     },
     {
@@ -5425,6 +5611,102 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.stress_joint_profile"
+      ]
+    },
+    {
+      "name": "suction_caisson_installation",
+      "title": "Suction caisson installation in clay (DNV-RP-E303)",
+      "domain": "geotechnical",
+      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "inputs": [
+        {
+          "name": "diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wall_thickness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "penetration_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "z [m]"
+        },
+        {
+          "name": "su_dss_avg_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "su_tip_avg_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "nc_tip",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "nc_heave",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "gamma_kn_m3",
+          "type": "number",
+          "unit": "kN/m3",
+          "required": true,
+          "description": "γ' [kN/m3]"
+        },
+        {
+          "name": "weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "W' [kN]"
+        },
+        {
+          "name": "self_weight_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Default 0 [m]"
+        }
+      ],
+      "method_references": [
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+        "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
       ]
     },
     {

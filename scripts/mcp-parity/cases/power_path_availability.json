@@ -1,0 +1,187 @@
+{
+ "tool": "power_path_availability",
+ "ported_from": [
+  "digitalmodel.power.datacenter.critical_power_capacity.power_path_availability"
+ ],
+ "outputs": {
+  "load_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "installed_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_outage_table[].capacity_out_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_outage_table[].probability": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "products and sums of probabilities in the same order in both engines (Python 3.12 sum is compensated, as the port)"
+  },
+  "capacity_outage_table[].cumulative_probability": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "products and sums of probabilities in the same order in both engines (Python 3.12 sum is compensated, as the port)"
+  },
+  "loss_of_load_probability": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "products and sums of probabilities in the same order in both engines (Python 3.12 sum is compensated, as the port)"
+  },
+  "availability": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "products and sums of probabilities in the same order in both engines (Python 3.12 sum is compensated, as the port)"
+  },
+  "loss_of_load_h_per_yr": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "units_installed": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "units_required_n": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "meets_n_plus_k": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "Synthetic three 600 kW units at q = 0.02 carrying 1000 kW, N+1 (the tool example)",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "load_kw": 1000,
+    "n_plus_k": 1
+   }
+  },
+  {
+   "label": "Two 600 kW units at q = 0.02 carrying 1000 kW: N only, LOLP 0.0396",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_kw": 1000,
+    "n_plus_k": 1
+   }
+  },
+  {
+   "label": "Unequal units 1000 and 500 kW at q = 0.1 and 0.2 carrying 900 kW",
+   "arguments": {
+    "unit_ratings_kw": [
+     1000,
+     500
+    ],
+    "forced_outage_rates": [
+     0.1,
+     0.2
+    ],
+    "load_kw": 900
+   }
+  },
+  {
+   "label": "Load above installed capacity: 2000 kW on three 600 kW units",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "load_kw": 2000,
+    "n_plus_k": 0
+   }
+  },
+  {
+   "label": "Six 2.5 MW generators, mixed outage rates, 10 MW load, N+1",
+   "arguments": {
+    "unit_ratings_kw": [
+     2500,
+     2500,
+     2500,
+     2500,
+     2500,
+     2500
+    ],
+    "forced_outage_rates": [
+     0.01,
+     0.015,
+     0.02,
+     0.01,
+     0.03,
+     0.05
+    ],
+    "load_kw": 10000,
+    "n_plus_k": 1
+   }
+  },
+  {
+   "label": "Mixed ratings with decimal kW, one unit never out (q = 0), load at the edge of the installed capacity",
+   "arguments": {
+    "unit_ratings_kw": [
+     750.5,
+     750.5,
+     1200.25,
+     333.3
+    ],
+    "forced_outage_rates": [
+     0.0,
+     0.04,
+     0.025,
+     0.1
+    ],
+    "load_kw": 3034.55
+   }
+  },
+  {
+   "label": "Load equal to installed capacity minus one 600 kW unit exactly (1200 kW on three units)",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "load_kw": 1200,
+    "n_plus_k": 1
+   }
+  }
+ ]
+}

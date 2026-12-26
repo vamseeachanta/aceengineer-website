@@ -20,6 +20,22 @@ const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden
 const REL_TOL = 1e-9;
 const EXACT_KEYS = /(oil_bbl|gas_mcf|water_bbl|year|months|number_of|cycles|mass|initial_current|final_current)$/;
 const REWORDED = new Set(['r_squared_basis']);
+const CATALOGUE = path.join(__dirname, '..', 'mcp-server', 'catalogue.json');
+
+// find_tool ranks the committed catalogue, so its tool count and its scores move with every new tool.
+// Its records are compared on what the tool decides: the count follows catalogue.json, and the matches
+// keep their order and fields but not their scores. Returns [actual, expected, diffs] to compare.
+function followCatalogue(tool, actual, expected) {
+  if (tool !== 'find_tool' || !actual || !expected) return [actual, expected, []];
+  const diffs = [];
+  const scores = (actual.matches || []).map(m => m.score);
+  if (!scores.every((s, k) => Number.isFinite(s) && s > 0 && (k === 0 || s <= scores[k - 1]))) {
+    diffs.push(`result.matches: scores ${scores.join(', ')} are not positive and descending`);
+  }
+  const unscored = r => ({ ...r, matches: (r.matches || []).map(({ score, ...m }) => m) });
+  const count = JSON.parse(fs.readFileSync(CATALOGUE, 'utf8')).tools.filter(t => t.name !== tool).length;
+  return [unscored(actual), { ...unscored(expected), catalogue_tools: count }, diffs];
+}
 
 function compare(actual, expected, where, diffs) {
   if (typeof expected === 'number') {
@@ -65,7 +81,8 @@ function checkCase(result, golden) {
   }
   if (result.isError) return [`refused: ${result.content[0].text}`];
   const envelope = result.structuredContent;
-  const diffs = compare(envelope.result, golden.outcome.result, 'result', []);
+  const [actual, expected, diffs] = followCatalogue(golden.tool, envelope.result, golden.outcome.result);
+  compare(actual, expected, 'result', diffs);
   if (JSON.stringify(envelope.warnings) !== JSON.stringify(golden.outcome.warnings)) diffs.push('warnings differ');
   if (JSON.stringify(envelope.method.references) !== JSON.stringify(golden.outcome.references)) diffs.push('references differ');
   return diffs;
@@ -136,7 +153,7 @@ async function main(argv) {
   return report.failed === 0 ? 0 : 1;
 }
 
-module.exports = { compare, checkCase, runCheck, httpCaller, REL_TOL, DEFAULT_ENDPOINT };
+module.exports = { compare, checkCase, followCatalogue, runCheck, httpCaller, REL_TOL, DEFAULT_ENDPOINT };
 
 if (require.main === module) {
   main(process.argv.slice(2)).then(code => { process.exitCode = code; }, error => {

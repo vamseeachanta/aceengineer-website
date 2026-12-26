@@ -19,7 +19,6 @@ module.exports = {
     diagonal_mm: ['Diagonal', 'L', 'mm'],
     warpage_um: ['Warpage (arc sagitta)', 'w', 'um'],
     cte_mismatch_strain: ['CTE-mismatch strain', 'd_alpha dT', '—'],
-    limit: ['Limit check', 'limit', '—'],
     limit_um: ['Warpage limit', 'w_max', 'um'],
     governing_warpage_um: ['Substrate-diagonal warpage', 'w_sub', 'um'],
     gap: ['Gap', 'gap', '—'],

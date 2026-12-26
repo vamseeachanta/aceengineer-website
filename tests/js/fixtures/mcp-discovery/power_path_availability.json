@@ -1,0 +1,12 @@
+{
+  "guidance": ["loss-of-load probability", "forced outage rate", "N+k"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["unit_ratings_kw","forced_outage_rates","load_kw"]},
+    "$.unit_ratings_kw": {"type":"array","minItems":1,"maxItems":24,"unit":"kW"},
+    "$.unit_ratings_kw[]": {"type":"number","exclusiveMinimum":0,"maximum":1000000},
+    "$.forced_outage_rates": {"type":"array","minItems":1,"maxItems":24,"unit":"dimensionless"},
+    "$.forced_outage_rates[]": {"type":"number","minimum":0,"maximum":1},
+    "$.load_kw": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"kW"},
+    "$.n_plus_k": {"type":"integer","minimum":0,"maximum":8,"unit":"dimensionless"}
+  }
+}

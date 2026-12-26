@@ -4250,6 +4250,51 @@
       ]
     },
     {
+      "name": "power_path_availability",
+      "title": "Power path availability and loss-of-load probability",
+      "domain": "power",
+      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of paralleled power units from the caller's forced outage rates.",
+      "inputs": [
+        {
+          "name": "unit_ratings_kw",
+          "type": "array",
+          "unit": "kW",
+          "required": true,
+          "description": "Rating of each paralleled unit (UPS module, generator, feed) [kW]"
+        },
+        {
+          "name": "forced_outage_rates",
+          "type": "array",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "Forced outage rate (unavailability) of each unit, in the order of the ratings, from the caller's own source [dimensionless]"
+        },
+        {
+          "name": "load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Load the available units shall carry [kW]"
+        },
+        {
+          "name": "n_plus_k",
+          "type": "integer",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Redundancy k to check the installed count against N + k [dimensionless]"
+        }
+      ],
+      "method_references": [
+        "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
+        "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.datacenter.critical_power_capacity.power_path_availability"
+      ]
+    },
+    {
       "name": "production_profile",
       "title": "Field production profile: build-up, plateau and decline",
       "domain": "field_development",

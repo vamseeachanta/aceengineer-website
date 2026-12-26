@@ -96,4 +96,58 @@ describe('package_warpage_screen', () => {
     expect(out.result.not_established.join(' ')).toMatch(/JESD22-B112/);
     expect(out.warnings.join(' ')).toMatch(/every layer covers the substrate/);
   });
+
+  // die_layers (digitalmodel #8401): the top n layers cover only the die. By hand, as in digitalmodel
+  // test_single_layer_substrate_runs_straight_beyond_the_die: half die diagonal 7.0711 mm, sin = 4.2 x 7.0711e-3
+  // = 0.029698; the arc rises 105.02 um and the straight single-layer substrate beyond adds 0.029712 x 17.9289 mm
+  // = 532.70 um, 637.72 um in all.
+  test('die_layers 1: the single-layer substrate runs straight beyond the die, 637.72 um over its diagonal', () => {
+    const out = ok({ ...CASE, die_layers: 1 });
+    const r = out.result;
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(637.72, 2);
+    expect(r.warpage.die.warpage_um).toBeCloseTo(105.02, 2);
+    expect(r.die_footprint).toEqual({ die_layers: 1, curvature_outside_die_1_m: 0 });
+    expect(r.not_established.join(' ')).not.toMatch(/die smaller/);
+    expect(r.not_established.join(' ')).toMatch(/shear build-up zone at the die edge/);
+    expect(out.warnings.join(' ')).not.toMatch(/every layer covers the substrate/);
+    expect(ok(CASE).result.die_footprint).toBeNull();
+  });
+
+  test('die_layers with a die as wide as the substrate gives the full arc', () => {
+    const full = { ...CASE, die_dims_mm: [40, 30] };
+    expect(ok({ ...full, die_layers: 1 }).result.warpage.substrate.warpage_um)
+      .toBeCloseTo(ok(full).result.warpage.substrate.warpage_um, 9);
+  });
+
+  // Two lower layers keep their own curvature beyond the die: midpoint rule on dy/dx = tan(phi), as in digitalmodel
+  // test_two_layer_substrate_matches_a_numerical_integration.
+  test.each([[[17, 12, 3]], [[12, 17, 3]], [[3, 17, 16]]])('die_layers 1 over a two-layer substrate, CTE %j, matches a numerical integration', cte => {
+    const e = [25, 20, 130]; const t = [0.4, 0.4, 0.7];
+    const layers = cte.map((c, i) => ({ cte_ppm_per_k: c, modulus_gpa: e[i], thickness_mm: t[i] }));
+    const args = { die_dims_mm: [20, 20], substrate_dims_mm: [60, 60], stack_layers: layers, reflow_delta_t_c: -200 };
+    const r = ok({ ...args, die_layers: 1 }).result;
+    const kIn = ok(args).result.curvature_1_m;
+    const kOut = ok({ ...args, stack_layers: layers.slice(0, 2) }).result.curvature_1_m;
+    expect(r.die_footprint.curvature_outside_die_1_m).toBe(kOut);
+    const n = 40000; const half = 0.03 * Math.SQRT2; const edge = 0.01 * Math.SQRT2;
+    let y = 0; let lo = 0; let hi = 0;
+    for (let i = 0; i < n; i += 1) {
+      const x = (i + 0.5) * half / n;
+      const s = kIn * Math.min(x, edge) + kOut * Math.max(x - edge, 0);
+      y += s / Math.sqrt(1 - s * s) * half / n;
+      lo = Math.min(lo, y); hi = Math.max(hi, y);
+    }
+    expect(Math.abs(r.warpage.substrate.warpage_um / ((hi - lo) * 1e6) - 1)).toBeLessThan(1e-6);
+  });
+
+  test('a wide substrate is not refused for the arc it does not follow when die_layers is given', () => {
+    const wide = { ...CASE, substrate_dims_mm: [350, 350] };
+    expect(call('package_warpage_screen', wide).isError).toBe(true);
+    expect(ok({ ...wide, die_layers: 1 }).result.warpage.substrate.warpage_um).toBeGreaterThan(0);
+  });
+
+  test.each([[[10, 10], 0], [[10, 10], 2], [[10, 10], 1.5], [[35, 35], 1]])('die %j with die_layers %s is refused', (die, n) => {
+    const res = call('package_warpage_screen', { ...CASE, die_dims_mm: die, die_layers: n });
+    expect(res.isError).toBe(true);
+  });
 });

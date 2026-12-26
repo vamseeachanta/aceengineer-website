@@ -138,7 +138,7 @@ Result:
     {
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
-      "title": "Pipe pressure containment (DNV-ST-F101)",
+      "title": "Pipe pressure containment (DNV-OS-F101)",
       "score": 22.241,
       "inputs": [
         {

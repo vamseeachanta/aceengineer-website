@@ -1,0 +1,43 @@
+[
+  {
+    "id": "plate_anchor_design_check-1",
+    "question": "A plate anchor in clay has a static resistance of 2,100 kN. The characteristic mean line tension is 1,000 kN and the dynamic part 500 kN, at ULS in consequence class CC1, with 10 equivalent load cycles and a two-way mean cyclic loading factor Ucy0 of 0.9189078284715342 for the clay. What are the design tension, the cyclic loading factor and the design resistance, and does the anchor pass the DNV-RP-E302 check?",
+    "tools": [
+      "plate_anchor_design_check"
+    ],
+    "recorded": [
+      {
+        "name": "plate_anchor_design_check",
+        "arguments": {
+          "static_resistance_kn": 2100,
+          "mean_tension_kn": 1000,
+          "dynamic_tension_kn": 500,
+          "limit_state": "ULS",
+          "consequence_class": "CC1",
+          "neqv": 10,
+          "ucy0": 0.9189078284715342
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "plate_anchor_design_check.result.design_tension_kn",
+        "value": 1850,
+        "tolerance": 1e-06
+      },
+      {
+        "source": "plate_anchor_design_check.result.cyclic_loading_factor_ucy",
+        "value": 1.252084,
+        "tolerance": 1e-06
+      },
+      {
+        "source": "plate_anchor_design_check.result.design_resistance_kn",
+        "value": 1878.126,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "fitted to Drammen clay"
+    ]
+  }
+]

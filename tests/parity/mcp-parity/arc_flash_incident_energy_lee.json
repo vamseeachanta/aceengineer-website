@@ -2,7 +2,7 @@
  "tool": "arc_flash_incident_energy_lee",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "48796ee880c460c47a1e2c1550d2f43d902ac779",
+  "commit": "fdeec718ae5d13710fc39079e426313f447a7dd1",
   "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"
@@ -107,6 +107,40 @@
     "incident_energy_j_per_cm2": 29.798140321217243,
     "incident_energy_cal_per_cm2": 7.121926463006033,
     "arc_flash_boundary_mm": 1108.4586994275069,
+    "boundary_energy_j_per_cm2": 5.0208,
+    "ppe_category": null,
+    "in_ieee_1584_voltage_range": true
+   }
+  },
+  {
+   "label": "0.12 kV, below the IEEE 1584-2018 range: flag false (made up)",
+   "arguments": {
+    "system_voltage_kv": 0.12,
+    "bolted_fault_current_ka": 10,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 455
+   },
+   "expected": {
+    "incident_energy_j_per_cm2": 1.2415891800507184,
+    "incident_energy_cal_per_cm2": 0.2967469359585847,
+    "arc_flash_boundary_mm": 226.2631845455383,
+    "boundary_energy_j_per_cm2": 5.0208,
+    "ppe_category": null,
+    "in_ieee_1584_voltage_range": false
+   }
+  },
+  {
+   "label": "0.208 kV, on the bottom edge of the IEEE 1584-2018 range (made up)",
+   "arguments": {
+    "system_voltage_kv": 0.208,
+    "bolted_fault_current_ka": 10,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 455
+   },
+   "expected": {
+    "incident_energy_j_per_cm2": 2.152087912087912,
+    "incident_energy_cal_per_cm2": 0.5143613556615468,
+    "arc_flash_boundary_mm": 297.88932460427833,
     "boundary_energy_j_per_cm2": 5.0208,
     "ppe_category": null,
     "in_ieee_1584_voltage_range": true

@@ -55,4 +55,17 @@ describe('arc_flash_incident_energy_lee', () => {
     expect(ok(CASE).warnings.join(' ')).not.toMatch(/IEEE 1584-2018 empirical range/);
     expect(ok(CASE).warnings.join(' ')).toMatch(/PPE category not established/);
   });
+
+  test('0.208 kV is the bottom of the IEEE 1584-2018 range; below it the flag is false and a warning says so', () => {
+    const bottom = ok({ ...CASE, system_voltage_kv: 0.208 });
+    expect(bottom.result.in_ieee_1584_voltage_range).toBe(true);
+    expect(bottom.warnings.join(' ')).toMatch(/within the IEEE 1584-2018 empirical range/);
+    for (const kv of [0.12, 0.207999]) {
+      const low = ok({ ...CASE, system_voltage_kv: kv });
+      expect(low.result.in_ieee_1584_voltage_range).toBe(false);
+      expect(low.warnings.join(' ')).not.toMatch(/within the IEEE 1584-2018 empirical range/);
+      expect(low.warnings.join(' ')).toMatch(/below the IEEE 1584-2018 empirical range \(0\.208 kV to 15 kV\)/);
+    }
+    expect(ok(CASE).warnings.join(' ')).not.toMatch(/below the IEEE 1584-2018/);
+  });
 });

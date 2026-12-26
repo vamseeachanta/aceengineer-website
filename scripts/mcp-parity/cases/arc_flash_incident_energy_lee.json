@@ -75,6 +75,24 @@
    }
   },
   {
+   "label": "0.12 kV, below the IEEE 1584-2018 range: flag false (made up)",
+   "arguments": {
+    "system_voltage_kv": 0.12,
+    "bolted_fault_current_ka": 10,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 455
+   }
+  },
+  {
+   "label": "0.208 kV, on the bottom edge of the IEEE 1584-2018 range (made up)",
+   "arguments": {
+    "system_voltage_kv": 0.208,
+    "bolted_fault_current_ka": 10,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 455
+   }
+  },
+  {
    "label": "138 kV, 40 kA, 0.083 s at 3 m (made up)",
    "arguments": {
     "system_voltage_kv": 138,

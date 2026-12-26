@@ -1,0 +1,33 @@
+[
+  {
+    "id": "liquid_cooling_loop_screen-1",
+    "question": "A 100 kW direct-to-chip rack loop runs water from 30 degC with a 10 K rise through two equal branches, each 10 m of 25 mm smooth tube (roughness 0.0000015 m) with a minor-loss K of 5. What coolant mass flow does it need, and which ASHRAE liquid-cooling class does the supply fall in?",
+    "tools": [
+      "liquid_cooling_loop_screen"
+    ],
+    "recorded": [
+      {
+        "name": "liquid_cooling_loop_screen",
+        "arguments": {
+          "it_load_kw": 100,
+          "supply_temp_c": 30,
+          "target_dt_c": 10,
+          "branches": [
+            {"segments": [{"length_m": 10, "diameter_m": 0.025, "roughness_m": 0.0000015}], "k_factor": 5},
+            {"segments": [{"length_m": 10, "diameter_m": 0.025, "roughness_m": 0.0000015}], "k_factor": 5}
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "liquid_cooling_loop_screen.result.mass_flow_kg_s",
+        "value": 2.393,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "not established|not modelled"
+    ]
+  }
+]

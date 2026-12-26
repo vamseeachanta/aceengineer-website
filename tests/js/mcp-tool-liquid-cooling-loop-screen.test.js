@@ -1,0 +1,106 @@
+/**
+ * liquid_cooling_loop_screen: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ *
+ * Comparators are worked by hand, not read from the tool: the NIST SRD 69 water row at 35 degC
+ * (994.033 kg/m3, 4.17926 J/(g K), 0.000719126 Pa s, as tabulated in digitalmodel thermal/liquid_cooling_loop.py,
+ * #8058), the energy balance m = Q / (cp dT), the Colebrook-White equation checked by its residual,
+ * Darcy-Weisbach dp = (f L/D + K) rho V^2 / 2 and the ASHRAE TC9.9 class names (class number = upper supply degC).
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+describe('liquid_cooling_loop_screen', () => {
+  const tool = TOOLS.find(t => t.name === 'liquid_cooling_loop_screen');
+  const { call } = server();
+  const run = args => call('liquid_cooling_loop_screen', args);
+  const ok = args => run(args).structuredContent;
+  const seg = (L, d, k = 1.5e-6) => ({ length_m: L, diameter_m: d, roughness_m: k });
+  const refusal = args => {
+    const reply = run(args);
+    expect(reply.isError).toBe(true);
+    return reply.content.map(c => c.text).join(' ');
+  };
+
+  test('the tool is listed, ported from liquid_cooling_loop_screen, with a 100 kW two-branch loop', () => {
+    expect(tool).toBeDefined();
+    expect(tool.portedFrom).toEqual(['digitalmodel.thermal.liquid_cooling_loop.liquid_cooling_loop_screen']);
+    expect(tool.example.it_load_kw).toBe(100);
+  });
+
+  test('100 kW, 30 degC + 10 K: water at 35 degC, m = 100,000 / (4,179.26 x 10), split in half, Darcy-Weisbach dp', () => {
+    const r = ok(tool.example).result;
+    const [rho, cp, mu] = [994.033, 4179.26, 0.000719126];
+    expect(r.density_kg_m3).toBeCloseTo(rho, 9);
+    expect(r.cp_j_kgk).toBeCloseTo(cp, 9);
+    expect(r.dynamic_viscosity_pa_s).toBeCloseTo(mu, 15);
+    const m = 100000 / (cp * 10);
+    const q = m / rho;
+    expect(r.mass_flow_kg_s).toBeCloseTo(m, 12);
+    expect(r.total_flow_lpm).toBeCloseTo(q * 60000, 9);
+    expect(r.branches.map(b => b.flow_fraction)).toEqual([expect.closeTo(0.5, 12), expect.closeTo(0.5, 12)]);
+    expect(r.flow_imbalance_ratio).toBeCloseTo(1, 9);
+    const v = q / 2 / (Math.PI * 0.025 ** 2 / 4);
+    const re = rho * v * 0.025 / mu;
+    const s = r.branches[0].segments[0];
+    expect(s.velocity_m_s).toBeCloseTo(v, 9);
+    expect(s.reynolds).toBeCloseTo(re, 6);
+    expect(s.regime).toBe('turbulent');
+    // Colebrook-White residual: 1/sqrt(f) + 2 log10(k/D / 3.7 + 2.51 / (Re sqrt(f))) = 0.
+    const f = s.friction_factor;
+    expect(1 / Math.sqrt(f) + 2 * Math.log10(1.5e-6 / 0.025 / 3.7 + 2.51 / (re * Math.sqrt(f)))).toBeCloseTo(0, 10);
+    const dp = (f * 10 / 0.025 + 5) * rho * v * v / 2 / 1000;
+    expect(s.pressure_drop_kpa).toBeCloseTo(dp, 9);
+    expect(r.loop_pressure_drop_kpa).toBeCloseTo(dp, 6);
+    expect(r.ashrae_class).toBe('W32');
+    expect(r.ashrae_temperature_basis).toBe('supply_temp_c');
+  });
+
+  test('junction T_j = 40 + 0.02 x 1,000 = 60 degC, 25 K headroom to 85 degC; approach 32 - 25 = 7 K; class W27', () => {
+    const r = ok({
+      it_load_kw: 60, supply_temp_c: 32, target_dt_c: 8,
+      branches: [{ segments: [seg(6, 0.032), seg(3, 0.02)], k_factor: 4 }],
+      facility_supply_temp_c: 25, coldplate_thermal_resistance_c_per_w: 0.02, chip_power_w: 1000, junction_limit_c: 85,
+    }).result;
+    expect(r.return_temp_c).toBe(40);
+    expect(r.junction_temp_c).toBeCloseTo(60, 12);
+    expect(r.junction_headroom_k).toBeCloseTo(25, 12);
+    expect(r.approach_temp_k).toBe(7);
+    expect(r.ashrae_class).toBe('W27');
+    // One branch: the loop drop is the sum of its two segments.
+    expect(r.loop_pressure_drop_kpa).toBeCloseTo(r.branches[0].segments[0].pressure_drop_kpa + r.branches[0].segments[1].pressure_drop_kpa, 9);
+  });
+
+  test('parallel branches share one pressure drop and their flows sum to the total', () => {
+    const r = ok({
+      it_load_kw: 150, supply_temp_c: 40, target_dt_c: 10,
+      branches: [{ segments: [seg(8, 0.03)], k_factor: 6 }, { segments: [seg(12, 0.03)], k_factor: 6 },
+        { segments: [seg(10, 0.025, 1e-5)], k_factor: 3 }],
+      pump_curve: [[0, 250], [200, 220], [400, 150], [600, 40]],
+    }).result;
+    const drops = r.branches.map(b => b.pressure_drop_kpa);
+    for (const d of drops) expect(d).toBeCloseTo(r.loop_pressure_drop_kpa, 6);
+    expect(r.branches.reduce((s, b) => s + b.flow_lpm, 0)).toBeCloseTo(r.total_flow_lpm, 9);
+    expect(r.branches[0].flow_lpm).toBeGreaterThan(r.branches[1].flow_lpm);
+    expect(r.pump_meets_required_flow).toBe(true);
+    expect(r.pump_flow_lpm).toBeGreaterThan(r.total_flow_lpm);
+  });
+
+  test('a weak pump is flagged, and a curve that does not cross leaves the pump point not established', () => {
+    const weak = ok({ ...tool.example, pump_curve: [[0, 30], [100, 20], [300, 0]] });
+    expect(weak.result.pump_meets_required_flow).toBe(false);
+    expect(weak.warnings.join(' ')).toMatch(/pump delivers .* L\/min required/);
+    const none = ok({ it_load_kw: 40, supply_temp_c: 25, target_dt_c: 5,
+      branches: [{ segments: [seg(5, 0.025)], k_factor: 2 }], pump_curve: [[0, 500], [20, 480]] });
+    expect(none.result.pump_flow_lpm).toBeNull();
+    expect(none.result.not_established.join(' ')).toMatch(/curves do not cross/);
+  });
+
+  test('inputs the engine refuses are refused', () => {
+    const ex = tool.example;
+    expect(refusal({ ...ex, target_dt_c: 40 })).toMatch(/target_dt_c/);
+    expect(refusal({ ...ex, supply_temp_c: 55, target_dt_c: 12 })).toMatch(/15 to 60 degC/);
+    expect(refusal({ ...ex, coolant: 'stated' })).toMatch(/unknown field/);
+    expect(refusal({ ...ex, branches: [{ segments: [seg(5, 0.025)] }] })).toMatch(/k_factor/);
+    expect(refusal({ ...ex, branches: [{ segments: [seg(5, 0.02, 0.005)], k_factor: 1 }] })).toMatch(/roughness \/ diameter/);
+    expect(refusal({ ...ex, pump_curve: [[0, 100], [50, 120]] })).toMatch(/must not rise with flow/);
+  });
+});

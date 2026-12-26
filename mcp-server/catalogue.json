@@ -2676,6 +2676,87 @@
       ]
     },
     {
+      "name": "liquid_cooling_loop_screen",
+      "title": "Direct-to-chip cooling loop screen",
+      "domain": "thermal",
+      "purpose": "Direct-to-chip water loop before CFD: flow, Colebrook-White pressure drop, pump point, junction, ASHRAE W class.",
+      "inputs": [
+        {
+          "name": "it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Loop heat [kW]"
+        },
+        {
+          "name": "supply_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "Supply [degC]"
+        },
+        {
+          "name": "target_dt_c",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Rise [K]"
+        },
+        {
+          "name": "branches",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "coldplate_thermal_resistance_c_per_w",
+          "type": "number",
+          "unit": "K/W",
+          "required": false,
+          "description": "[K/W]"
+        },
+        {
+          "name": "chip_power_w",
+          "type": "number",
+          "unit": "W",
+          "required": false,
+          "description": "[W]"
+        },
+        {
+          "name": "junction_limit_c",
+          "type": "number",
+          "unit": "degC",
+          "required": false,
+          "description": "[degC]"
+        },
+        {
+          "name": "facility_supply_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": false,
+          "description": "[degC]"
+        },
+        {
+          "name": "pump_curve",
+          "type": "array",
+          "unit": "L/min, kPa",
+          "required": false,
+          "description": "Pump points [L/min, kPa]"
+        }
+      ],
+      "method_references": [
+        "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)",
+        "Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction",
+        "Darcy-Weisbach with minor losses; K values are caller supplied",
+        "ASHRAE TC9.9 liquid-cooling classes W17 to W45 and W+, cited by class name (class number = upper facility water supply temperature, degC)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.liquid_cooling_loop.liquid_cooling_loop_screen"
+      ]
+    },
+    {
       "name": "mudmat_bearing_capacity",
       "title": "Mudmat bearing capacity and sliding (Brinch Hansen)",
       "domain": "geotechnical",

@@ -1,0 +1,648 @@
+{
+ "tool": "liquid_cooling_loop_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "7c168811b6258478be4decd409b4ddc0dcee61de",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.thermal.liquid_cooling_loop.liquid_cooling_loop_screen"
+ ],
+ "outputs": {
+  "coolant_evaluated_at_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "density_kg_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "cp_j_kgk": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "dynamic_viscosity_pa_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "mass_flow_kg_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "total_flow_lpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "total_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "loop_pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "flow_imbalance_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_flow_lpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_flow_margin_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "return_temp_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "approach_temp_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "junction_temp_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "junction_headroom_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "ashrae_temperature_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].flow_lpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].flow_gpm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].flow_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].reynolds": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "branches[].segments[].pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_meets_required_flow": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "ashrae_class": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "ashrae_temperature_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "branches[].segments[].regime": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "coolant": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "100 kW, two equal branches of 10 m x 25 mm, K 5 each (the tool example)",
+   "arguments": {
+    "it_load_kw": 100,
+    "supply_temp_c": 30,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     },
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     }
+    ]
+   },
+   "expected": {
+    "coolant": "water",
+    "coolant_evaluated_at_c": 35.0,
+    "density_kg_m3": 994.033,
+    "cp_j_kgk": 4179.26,
+    "dynamic_viscosity_pa_s": 0.000719126,
+    "mass_flow_kg_s": 2.3927680977015067,
+    "total_flow_lpm": 144.42788706420248,
+    "total_flow_gpm": 38.153811343501246,
+    "loop_pressure_drop_kpa": 37.5494957584947,
+    "flow_imbalance_ratio": 1.0,
+    "branches[0].flow_lpm": 72.21394353210124,
+    "branches[0].flow_gpm": 19.076905671750623,
+    "branches[0].flow_fraction": 0.5,
+    "branches[0].pressure_drop_kpa": 37.549495758494714,
+    "branches[0].segments[0].velocity_m_s": 2.451883962302489,
+    "branches[0].segments[0].reynolds": 84729.71255035383,
+    "branches[0].segments[0].friction_factor": 0.01891763467682168,
+    "branches[0].segments[0].regime": "turbulent",
+    "branches[0].segments[0].pressure_drop_kpa": 37.549495758494714,
+    "branches[1].flow_lpm": 72.21394353210124,
+    "branches[1].flow_gpm": 19.076905671750623,
+    "branches[1].flow_fraction": 0.5,
+    "branches[1].pressure_drop_kpa": 37.549495758494714,
+    "branches[1].segments[0].velocity_m_s": 2.451883962302489,
+    "branches[1].segments[0].reynolds": 84729.71255035383,
+    "branches[1].segments[0].friction_factor": 0.01891763467682168,
+    "branches[1].segments[0].regime": "turbulent",
+    "branches[1].segments[0].pressure_drop_kpa": 37.549495758494714,
+    "pump_flow_lpm": null,
+    "pump_flow_gpm": null,
+    "pump_pressure_kpa": null,
+    "pump_flow_margin_pct": null,
+    "pump_meets_required_flow": null,
+    "return_temp_c": 40.0,
+    "approach_temp_k": null,
+    "junction_temp_c": null,
+    "junction_headroom_k": null,
+    "ashrae_class": "W32",
+    "ashrae_temperature_c": 30.0,
+    "ashrae_temperature_basis": "supply_temp_c",
+    "not_established[0]": "header, CDU and quick-disconnect pressure losses (not modelled)",
+    "not_established[1]": "pump operating point (no pump_curve given)",
+    "not_established[2]": "junction temperature (needs coldplate_thermal_resistance_c_per_w and chip_power_w)",
+    "not_established[3]": "CDU approach temperature (no facility_supply_temp_c given)"
+   }
+  },
+  {
+   "label": "60 kW, one branch of two segments with K per segment, facility supply 25 degC, junction",
+   "arguments": {
+    "it_load_kw": 60,
+    "supply_temp_c": 32,
+    "target_dt_c": 8,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 6,
+        "diameter_m": 0.032,
+        "roughness_m": 1.5e-06
+       },
+       {
+        "length_m": 3,
+        "diameter_m": 0.02,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 4
+     }
+    ],
+    "facility_supply_temp_c": 25,
+    "coldplate_thermal_resistance_c_per_w": 0.02,
+    "chip_power_w": 1000,
+    "junction_limit_c": 85
+   },
+   "expected": {
+    "coolant": "water",
+    "coolant_evaluated_at_c": 36.0,
+    "density_kg_m3": 993.685,
+    "cp_j_kgk": 4179.24,
+    "dynamic_viscosity_pa_s": 0.000704992,
+    "mass_flow_kg_s": 1.7945846613259828,
+    "total_flow_lpm": 108.3593690953964,
+    "total_flow_gpm": 28.625516926164988,
+    "loop_pressure_drop_kpa": 60.00281235271466,
+    "flow_imbalance_ratio": 1.0,
+    "branches[0].flow_lpm": 108.3593690953964,
+    "branches[0].flow_gpm": 28.625516926164988,
+    "branches[0].flow_fraction": 1.0,
+    "branches[0].pressure_drop_kpa": 60.00281235271466,
+    "branches[0].segments[0].velocity_m_s": 2.2455637007619136,
+    "branches[0].segments[0].reynolds": 101283.78039996377,
+    "branches[0].segments[0].friction_factor": 0.01819388555075112,
+    "branches[0].segments[0].regime": "turbulent",
+    "branches[0].segments[0].pressure_drop_kpa": 18.56808125127153,
+    "branches[0].segments[1].velocity_m_s": 5.748643073950499,
+    "branches[0].segments[1].reynolds": 162054.04863994205,
+    "branches[0].segments[1].friction_factor": 0.016823789970389143,
+    "branches[0].segments[1].regime": "turbulent",
+    "branches[0].segments[1].pressure_drop_kpa": 41.434731101443134,
+    "pump_flow_lpm": null,
+    "pump_flow_gpm": null,
+    "pump_pressure_kpa": null,
+    "pump_flow_margin_pct": null,
+    "pump_meets_required_flow": null,
+    "return_temp_c": 40.0,
+    "approach_temp_k": 7.0,
+    "junction_temp_c": 60.0,
+    "junction_headroom_k": 25.0,
+    "ashrae_class": "W27",
+    "ashrae_temperature_c": 25.0,
+    "ashrae_temperature_basis": "facility_supply_temp_c",
+    "not_established[0]": "header, CDU and quick-disconnect pressure losses (not modelled)",
+    "not_established[1]": "pump operating point (no pump_curve given)"
+   }
+  },
+  {
+   "label": "150 kW, three unequal branches, a pump curve that crosses the system curve",
+   "arguments": {
+    "it_load_kw": 150,
+    "supply_temp_c": 40,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 8,
+        "diameter_m": 0.03,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 6
+     },
+     {
+      "segments": [
+       {
+        "length_m": 12,
+        "diameter_m": 0.03,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 6
+     },
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1e-05
+       }
+      ],
+      "k_factor": 3
+     }
+    ],
+    "pump_curve": [
+     [
+      0,
+      250
+     ],
+     [
+      200,
+      220
+     ],
+     [
+      400,
+      150
+     ],
+     [
+      600,
+      40
+     ]
+    ]
+   },
+   "expected": {
+    "coolant": "water",
+    "coolant_evaluated_at_c": 45.0,
+    "density_kg_m3": 990.213,
+    "cp_j_kgk": 4180.139999999999,
+    "dynamic_viscosity_pa_s": 0.000595769,
+    "mass_flow_kg_s": 3.5883965608807364,
+    "total_flow_lpm": 217.43179866639215,
+    "total_flow_gpm": 57.43940450162453,
+    "loop_pressure_drop_kpa": 21.224256079338367,
+    "flow_imbalance_ratio": 1.4618580039835911,
+    "branches[0].flow_lpm": 84.19240658458664,
+    "branches[0].flow_gpm": 22.24128084042194,
+    "branches[0].flow_fraction": 0.387212942637539,
+    "branches[0].pressure_drop_kpa": 21.22425607933836,
+    "branches[0].segments[0].velocity_m_s": 1.9851315079614225,
+    "branches[0].segments[0].reynolds": 98983.14745612832,
+    "branches[0].segments[0].friction_factor": 0.018293085121341684,
+    "branches[0].segments[0].regime": "turbulent",
+    "branches[0].segments[0].pressure_drop_kpa": 21.22425607933836,
+    "branches[1].flow_lpm": 75.64665300922753,
+    "branches[1].flow_gpm": 19.98373157947234,
+    "branches[1].flow_fraction": 0.34790979733968425,
+    "branches[1].pressure_drop_kpa": 21.224256079338375,
+    "branches[1].segments[0].velocity_m_s": 1.7836353710779203,
+    "branches[1].segments[0].reynolds": 88936.09427653237,
+    "branches[1].segments[0].friction_factor": 0.018686951027777215,
+    "branches[1].segments[0].regime": "turbulent",
+    "branches[1].segments[0].pressure_drop_kpa": 21.224256079338375,
+    "branches[2].flow_lpm": 57.592739072578,
+    "branches[2].flow_gpm": 15.214392081730256,
+    "branches[2].flow_fraction": 0.26487726002277673,
+    "branches[2].pressure_drop_kpa": 21.224256079338367,
+    "branches[2].segments[0].velocity_m_s": 1.9554494100485393,
+    "branches[2].segments[0].reynolds": 81252.6090931382,
+    "branches[2].segments[0].friction_factor": 0.020527262961830738,
+    "branches[2].segments[0].regime": "turbulent",
+    "branches[2].segments[0].pressure_drop_kpa": 21.224256079338367,
+    "pump_flow_lpm": 490.4227139085157,
+    "pump_flow_gpm": 129.55597485626564,
+    "pump_pressure_kpa": 100.26750735031638,
+    "pump_flow_margin_pct": 125.55243387420818,
+    "pump_meets_required_flow": true,
+    "return_temp_c": 50.0,
+    "approach_temp_k": null,
+    "junction_temp_c": null,
+    "junction_headroom_k": null,
+    "ashrae_class": "W40",
+    "ashrae_temperature_c": 40.0,
+    "ashrae_temperature_basis": "supply_temp_c",
+    "not_established[0]": "header, CDU and quick-disconnect pressure losses (not modelled)",
+    "not_established[1]": "junction temperature (needs coldplate_thermal_resistance_c_per_w and chip_power_w)",
+    "not_established[2]": "CDU approach temperature (no facility_supply_temp_c given)"
+   }
+  },
+  {
+   "label": "5 kW, one 12 mm branch, water from 20 degC",
+   "arguments": {
+    "it_load_kw": 5,
+    "supply_temp_c": 20,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 4,
+        "diameter_m": 0.012,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 2
+     }
+    ]
+   },
+   "expected": {
+    "coolant": "water",
+    "coolant_evaluated_at_c": 25.0,
+    "density_kg_m3": 997.048,
+    "cp_j_kgk": 4181.3099999999995,
+    "dynamic_viscosity_pa_s": 0.000890022,
+    "mass_flow_kg_s": 0.11957974893035916,
+    "total_flow_lpm": 7.196027609324275,
+    "total_flow_gpm": 1.900989382381094,
+    "loop_pressure_drop_kpa": 6.4277669298022735,
+    "flow_imbalance_ratio": 1.0,
+    "branches[0].flow_lpm": 7.196027609324275,
+    "branches[0].flow_gpm": 1.900989382381094,
+    "branches[0].flow_fraction": 1.0,
+    "branches[0].pressure_drop_kpa": 6.4277669298022735,
+    "branches[0].segments[0].velocity_m_s": 1.0604475598608452,
+    "branches[0].segments[0].reynolds": 14255.608764693045,
+    "branches[0].segments[0].friction_factor": 0.02839671043832964,
+    "branches[0].segments[0].regime": "turbulent",
+    "branches[0].segments[0].pressure_drop_kpa": 6.4277669298022735,
+    "pump_flow_lpm": null,
+    "pump_flow_gpm": null,
+    "pump_pressure_kpa": null,
+    "pump_flow_margin_pct": null,
+    "pump_meets_required_flow": null,
+    "return_temp_c": 30.0,
+    "approach_temp_k": null,
+    "junction_temp_c": null,
+    "junction_headroom_k": null,
+    "ashrae_class": "W27",
+    "ashrae_temperature_c": 20.0,
+    "ashrae_temperature_basis": "supply_temp_c",
+    "not_established[0]": "header, CDU and quick-disconnect pressure losses (not modelled)",
+    "not_established[1]": "pump operating point (no pump_curve given)",
+    "not_established[2]": "junction temperature (needs coldplate_thermal_resistance_c_per_w and chip_power_w)",
+    "not_established[3]": "CDU approach temperature (no facility_supply_temp_c given)"
+   }
+  },
+  {
+   "label": "100 kW, a weak pump that does not meet the required flow, W45 facility class",
+   "arguments": {
+    "it_load_kw": 100,
+    "supply_temp_c": 45,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     },
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     }
+    ],
+    "facility_supply_temp_c": 44,
+    "pump_curve": [
+     [
+      0,
+      30
+     ],
+     [
+      100,
+      20
+     ],
+     [
+      300,
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "coolant": "water",
+    "coolant_evaluated_at_c": 50.0,
+    "density_kg_m3": 988.035,
+    "cp_j_kgk": 4181.339999999999,
+    "dynamic_viscosity_pa_s": 0.000546516,
+    "mass_flow_kg_s": 2.3915778195506707,
+    "total_flow_lpm": 145.23237453434368,
+    "total_flow_gpm": 38.366334449584855,
+    "loop_pressure_drop_kpa": 36.55223433704603,
+    "flow_imbalance_ratio": 1.0,
+    "branches[0].flow_lpm": 72.61618726717184,
+    "branches[0].flow_gpm": 19.183167224792427,
+    "branches[0].flow_fraction": 0.5,
+    "branches[0].pressure_drop_kpa": 36.55223433704603,
+    "branches[0].segments[0].velocity_m_s": 2.4655413657721916,
+    "branches[0].segments[0].reynolds": 111435.03407634576,
+    "branches[0].segments[0].friction_factor": 0.017928953585577747,
+    "branches[0].segments[0].regime": "turbulent",
+    "branches[0].segments[0].pressure_drop_kpa": 36.55223433704603,
+    "branches[1].flow_lpm": 72.61618726717184,
+    "branches[1].flow_gpm": 19.183167224792427,
+    "branches[1].flow_fraction": 0.5,
+    "branches[1].pressure_drop_kpa": 36.55223433704603,
+    "branches[1].segments[0].velocity_m_s": 2.4655413657721916,
+    "branches[1].segments[0].reynolds": 111435.03407634576,
+    "branches[1].segments[0].friction_factor": 0.017928953585577747,
+    "branches[1].segments[0].regime": "turbulent",
+    "branches[1].segments[0].pressure_drop_kpa": 36.55223433704603,
+    "pump_flow_lpm": 104.23465317887079,
+    "pump_flow_gpm": 27.535882257102095,
+    "pump_pressure_kpa": 19.57653468211292,
+    "pump_flow_margin_pct": -28.229051192561748,
+    "pump_meets_required_flow": false,
+    "return_temp_c": 55.0,
+    "approach_temp_k": 1.0,
+    "junction_temp_c": null,
+    "junction_headroom_k": null,
+    "ashrae_class": "W45",
+    "ashrae_temperature_c": 44.0,
+    "ashrae_temperature_basis": "facility_supply_temp_c",
+    "not_established[0]": "header, CDU and quick-disconnect pressure losses (not modelled)",
+    "not_established[1]": "junction temperature (needs coldplate_thermal_resistance_c_per_w and chip_power_w)"
+   }
+  },
+  {
+   "label": "40 kW, a pump curve that does not cross inside its range",
+   "arguments": {
+    "it_load_kw": 40,
+    "supply_temp_c": 25,
+    "target_dt_c": 5,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 5,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 2
+     }
+    ],
+    "pump_curve": [
+     [
+      0,
+      500
+     ],
+     [
+      20,
+      480
+     ]
+    ]
+   },
+   "expected": {
+    "coolant": "water",
+    "coolant_evaluated_at_c": 27.5,
+    "density_kg_m3": 996.376,
+    "cp_j_kgk": 4180.44,
+    "dynamic_viscosity_pa_s": 0.0008416420000000001,
+    "mass_flow_kg_s": 1.9136741587009982,
+    "total_flow_lpm": 115.23807229606082,
+    "total_flow_gpm": 30.44267806824707,
+    "loop_pressure_drop_kpa": 42.401540500763915,
+    "flow_imbalance_ratio": 1.0,
+    "branches[0].flow_lpm": 115.23807229606082,
+    "branches[0].flow_gpm": 30.44267806824707,
+    "branches[0].flow_fraction": 1.0,
+    "branches[0].pressure_drop_kpa": 42.401540500763915,
+    "branches[0].segments[0].velocity_m_s": 3.912684552170513,
+    "branches[0].segments[0].reynolds": 115800.57148269236,
+    "branches[0].segments[0].friction_factor": 0.017797689909358823,
+    "branches[0].segments[0].regime": "turbulent",
+    "branches[0].segments[0].pressure_drop_kpa": 42.401540500763915,
+    "pump_flow_lpm": null,
+    "pump_flow_gpm": null,
+    "pump_pressure_kpa": null,
+    "pump_flow_margin_pct": null,
+    "pump_meets_required_flow": null,
+    "return_temp_c": 30.0,
+    "approach_temp_k": null,
+    "junction_temp_c": null,
+    "junction_headroom_k": null,
+    "ashrae_class": "W27",
+    "ashrae_temperature_c": 25.0,
+    "ashrae_temperature_basis": "supply_temp_c",
+    "not_established[0]": "header, CDU and quick-disconnect pressure losses (not modelled)",
+    "not_established[1]": "pump operating point (curves do not cross in the given range)",
+    "not_established[2]": "junction temperature (needs coldplate_thermal_resistance_c_per_w and chip_power_w)",
+    "not_established[3]": "CDU approach temperature (no facility_supply_temp_c given)"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes from the engine flags and not_established list, which is compared)."
+}

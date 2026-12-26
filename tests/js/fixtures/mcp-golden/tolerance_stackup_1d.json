@@ -1,0 +1,841 @@
+{
+ "tool": "tolerance_stackup_1d",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 1f304e13 specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d (scripts/mcp-parity/adapters/tolerance_stackup_1d.py, 8 cases, largest relative difference 1.11e-15 on a 3.6e-31 % tail). Independent check: the linear stack closed forms written by hand in tests/js/mcp-tool-tolerance-stackup-1d.test.js. Case 1: gap 30.5 - 10 - 20 = 0.5; worst case 30.3 - 10.1 - 20.2 = 0 to 30.7 - 9.9 - 19.8 = 1; RSS half-band sqrt(0.2^2 + 0.1^2 + 0.2^2) = 0.3, gap sigma 0.1, Cp = 1 / 0.6 = 1.667, Cpk = 0.5 / 0.3 = 1.667.",
+ "cases": [
+  {
+   "label": "Synthetic housing, spacer and shaft, RSS, gap 0 to 1 (the tool example)",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "housing",
+      "nominal": 30.5,
+      "tol": 0.2
+     },
+     {
+      "name": "spacer",
+      "nominal": 10,
+      "tol": 0.1,
+      "direction": -1
+     },
+     {
+      "name": "shaft",
+      "nominal": 20,
+      "tol": 0.2,
+      "direction": -1
+     }
+    ],
+    "method": "rss",
+    "lower_spec": 0,
+    "upper_spec": 1
+   },
+   "outcome": {
+    "result": {
+     "method": "rss",
+     "gap_nominal": 0.5,
+     "limits": {
+      "min": 0.19999999999999996,
+      "max": 0.8
+     },
+     "worst_case": {
+      "min": 1.7763568394002505e-15,
+      "max": 0.9999999999999982,
+      "within_spec": true
+     },
+     "rss": {
+      "mean": 0.5,
+      "half_band": 0.30000000000000004,
+      "min": 0.19999999999999996,
+      "max": 0.8,
+      "sigma": 0.1,
+      "percent_out_of_spec": 0.00005733031437583913,
+      "capability": {
+       "cp": 1.6666666666666665,
+       "cpk": 1.6666666666666665,
+       "cpu": 1.6666666666666665,
+       "cpl": 1.6666666666666665
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "housing",
+       "percent": 44.444444444444436
+      },
+      {
+       "name": "spacer",
+       "percent": 11.111111111111109
+      },
+      {
+       "name": "shaft",
+       "percent": 44.444444444444436
+      }
+     ],
+     "links": [
+      {
+       "name": "housing",
+       "nominal": 30.5,
+       "plus": 0.2,
+       "minus": 0.2,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 30.5,
+       "half_band": 0.2,
+       "sigma": 0.06666666666666667
+      },
+      {
+       "name": "spacer",
+       "nominal": 10,
+       "plus": 0.1,
+       "minus": 0.1,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 10,
+       "half_band": 0.1,
+       "sigma": 0.03333333333333333
+      },
+      {
+       "name": "shaft",
+       "nominal": 20,
+       "plus": 0.2,
+       "minus": 0.2,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 20,
+       "half_band": 0.2,
+       "sigma": 0.06666666666666667
+      }
+     ],
+     "specification": {
+      "lower": 0,
+      "upper": 1
+     }
+    },
+    "warnings": [
+     "RSS out-of-specification fraction takes the gap as normal"
+    ],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "Same chain by worst case: the band just fits the specification",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "housing",
+      "nominal": 30.5,
+      "tol": 0.2
+     },
+     {
+      "name": "spacer",
+      "nominal": 10,
+      "tol": 0.1,
+      "direction": -1
+     },
+     {
+      "name": "shaft",
+      "nominal": 20,
+      "tol": 0.2,
+      "direction": -1
+     }
+    ],
+    "method": "worst_case",
+    "lower_spec": 0,
+    "upper_spec": 1
+   },
+   "outcome": {
+    "result": {
+     "method": "worst_case",
+     "gap_nominal": 0.5,
+     "limits": {
+      "min": 1.7763568394002505e-15,
+      "max": 0.9999999999999982
+     },
+     "worst_case": {
+      "min": 1.7763568394002505e-15,
+      "max": 0.9999999999999982,
+      "within_spec": true
+     },
+     "rss": {
+      "mean": 0.5,
+      "half_band": 0.30000000000000004,
+      "min": 0.19999999999999996,
+      "max": 0.8,
+      "sigma": 0.1,
+      "percent_out_of_spec": 0.00005733031437583913,
+      "capability": {
+       "cp": 1.6666666666666665,
+       "cpk": 1.6666666666666665,
+       "cpu": 1.6666666666666665,
+       "cpl": 1.6666666666666665
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "housing",
+       "percent": 44.444444444444436
+      },
+      {
+       "name": "spacer",
+       "percent": 11.111111111111109
+      },
+      {
+       "name": "shaft",
+       "percent": 44.444444444444436
+      }
+     ],
+     "links": [
+      {
+       "name": "housing",
+       "nominal": 30.5,
+       "plus": 0.2,
+       "minus": 0.2,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 30.5,
+       "half_band": 0.2,
+       "sigma": 0.06666666666666667
+      },
+      {
+       "name": "spacer",
+       "nominal": 10,
+       "plus": 0.1,
+       "minus": 0.1,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 10,
+       "half_band": 0.1,
+       "sigma": 0.03333333333333333
+      },
+      {
+       "name": "shaft",
+       "nominal": 20,
+       "plus": 0.2,
+       "minus": 0.2,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 20,
+       "half_band": 0.2,
+       "sigma": 0.06666666666666667
+      }
+     ],
+     "specification": {
+      "lower": 0,
+      "upper": 1
+     }
+    },
+    "warnings": [
+     "RSS out-of-specification fraction takes the gap as normal"
+    ],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "Asymmetric deviations, two links, no specification",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "nominal": 10,
+      "plus": 0.3,
+      "minus": 0.1
+     },
+     {
+      "nominal": 4,
+      "plus": 0,
+      "minus": 0.2,
+      "direction": -1
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "method": "worst_case",
+     "gap_nominal": 6,
+     "limits": {
+      "min": 5.9,
+      "max": 6.500000000000001
+     },
+     "worst_case": {
+      "min": 5.9,
+      "max": 6.500000000000001,
+      "within_spec": null
+     },
+     "rss": {
+      "mean": 6.199999999999999,
+      "half_band": 0.223606797749979,
+      "min": 5.97639320225002,
+      "max": 6.4236067977499784,
+      "sigma": 0.07453559924999299,
+      "percent_out_of_spec": null,
+      "capability": {
+       "cp": null,
+       "cpk": null,
+       "cpu": null,
+       "cpl": null
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "link 1",
+       "percent": 79.99999999999999
+      },
+      {
+       "name": "link 2",
+       "percent": 19.999999999999996
+      }
+     ],
+     "links": [
+      {
+       "name": "link 1",
+       "nominal": 10,
+       "plus": 0.3,
+       "minus": 0.1,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 10.1,
+       "half_band": 0.2,
+       "sigma": 0.06666666666666667
+      },
+      {
+       "name": "link 2",
+       "nominal": 4,
+       "plus": 0,
+       "minus": 0.2,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 3.9,
+       "half_band": 0.1,
+       "sigma": 0.03333333333333333
+      }
+     ],
+     "specification": {
+      "lower": null,
+      "upper": null
+     }
+    },
+    "warnings": [],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "Uniform and triangular links with an upper limit only",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "plate",
+      "nominal": 12,
+      "tol": 0.05,
+      "distribution": "uniform"
+     },
+     {
+      "name": "shim",
+      "nominal": 1.5,
+      "plus": 0.02,
+      "minus": 0.04,
+      "distribution": "triangular"
+     },
+     {
+      "name": "bore",
+      "nominal": 13.4,
+      "tol": 0.03,
+      "direction": -1
+     }
+    ],
+    "method": "rss",
+    "upper_spec": 0.2
+   },
+   "outcome": {
+    "result": {
+     "method": "rss",
+     "gap_nominal": 0.09999999999999964,
+     "limits": {
+      "min": 0.02442561475697963,
+      "max": 0.15557438524301964
+     },
+     "worst_case": {
+      "min": -0.020000000000000462,
+      "max": 0.19999999999999973,
+      "within_spec": true
+     },
+     "rss": {
+      "mean": 0.08999999999999964,
+      "half_band": 0.06557438524302,
+      "min": 0.02442561475697963,
+      "max": 0.15557438524301964,
+      "sigma": 0.03291402943021917,
+      "percent_out_of_spec": 0.04158255081629217,
+      "capability": {
+       "cp": null,
+       "cpk": 1.114013303792037,
+       "cpu": 1.114013303792037,
+       "cpl": null
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "plate",
+       "percent": 76.9230769230769
+      },
+      {
+       "name": "shim",
+       "percent": 13.846153846153843
+      },
+      {
+       "name": "bore",
+       "percent": 9.230769230769228
+      }
+     ],
+     "links": [
+      {
+       "name": "plate",
+       "nominal": 12,
+       "plus": 0.05,
+       "minus": 0.05,
+       "direction": 1,
+       "distribution": "uniform",
+       "mean": 12,
+       "half_band": 0.05,
+       "sigma": 0.02886751345948129
+      },
+      {
+       "name": "shim",
+       "nominal": 1.5,
+       "plus": 0.02,
+       "minus": 0.04,
+       "direction": 1,
+       "distribution": "triangular",
+       "mean": 1.49,
+       "half_band": 0.03,
+       "sigma": 0.012247448713915891
+      },
+      {
+       "name": "bore",
+       "nominal": 13.4,
+       "plus": 0.03,
+       "minus": 0.03,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 13.4,
+       "half_band": 0.03,
+       "sigma": 0.01
+      }
+     ],
+     "specification": {
+      "lower": null,
+      "upper": 0.2
+     }
+    },
+    "warnings": [
+     "RSS limits use the half-bands; gap sigma uses each link's own distribution (the RSS band is then not 3 gap sigma)",
+     "RSS out-of-specification fraction takes the gap as normal"
+    ],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "Per-link sigma level 2 against a default of 6, lower limit only near the mean",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "a",
+      "nominal": 50,
+      "tol": 0.4,
+      "sigma_level": 2
+     },
+     {
+      "name": "b",
+      "nominal": 49.8,
+      "tol": 0.3,
+      "direction": -1
+     }
+    ],
+    "sigma_level": 6,
+    "lower_spec": 0.1,
+    "method": "rss"
+   },
+   "outcome": {
+    "result": {
+     "method": "rss",
+     "gap_nominal": 0.20000000000000284,
+     "limits": {
+      "min": -0.29999999999999716,
+      "max": 0.7000000000000028
+     },
+     "worst_case": {
+      "min": -0.4999999999999929,
+      "max": 0.8999999999999986,
+      "within_spec": false
+     },
+     "rss": {
+      "mean": 0.20000000000000284,
+      "half_band": 0.5,
+      "min": -0.29999999999999716,
+      "max": 0.7000000000000028,
+      "sigma": 0.20615528128088306,
+      "percent_out_of_spec": 31.381290251417482,
+      "capability": {
+       "cp": null,
+       "cpk": 0.16169041669089323,
+       "cpu": null,
+       "cpl": 0.16169041669089323
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "a",
+       "percent": 94.11764705882351
+      },
+      {
+       "name": "b",
+       "percent": 5.8823529411764675
+      }
+     ],
+     "links": [
+      {
+       "name": "a",
+       "nominal": 50,
+       "plus": 0.4,
+       "minus": 0.4,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 50,
+       "half_band": 0.4,
+       "sigma": 0.2
+      },
+      {
+       "name": "b",
+       "nominal": 49.8,
+       "plus": 0.3,
+       "minus": 0.3,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 49.8,
+       "half_band": 0.3,
+       "sigma": 0.049999999999999996
+      }
+     ],
+     "specification": {
+      "lower": 0.1,
+      "upper": null
+     }
+    },
+    "warnings": [
+     "RSS out-of-specification fraction takes the gap as normal"
+    ],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "Two links with one name: their variance shares are summed",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "washer",
+      "nominal": 2,
+      "tol": 0.1
+     },
+     {
+      "name": "washer",
+      "nominal": 2,
+      "tol": 0.1
+     },
+     {
+      "name": "bolt",
+      "nominal": 5,
+      "tol": 0.2,
+      "direction": -1
+     }
+    ],
+    "lower_spec": -1.5,
+    "upper_spec": -0.5
+   },
+   "outcome": {
+    "result": {
+     "method": "worst_case",
+     "gap_nominal": -1,
+     "limits": {
+      "min": -1.4000000000000004,
+      "max": -0.5999999999999996
+     },
+     "worst_case": {
+      "min": -1.4000000000000004,
+      "max": -0.5999999999999996,
+      "within_spec": true
+     },
+     "rss": {
+      "mean": -1,
+      "half_band": 0.24494897427831783,
+      "min": -1.2449489742783177,
+      "max": -0.7550510257216821,
+      "sigma": 0.0816496580927726,
+      "percent_out_of_spec": 9.141298408246592e-8,
+      "capability": {
+       "cp": 2.041241452319315,
+       "cpk": 2.041241452319315,
+       "cpu": 2.041241452319315,
+       "cpl": 2.041241452319315
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "washer",
+       "percent": 33.333333333333336
+      },
+      {
+       "name": "bolt",
+       "percent": 66.66666666666667
+      }
+     ],
+     "links": [
+      {
+       "name": "washer",
+       "nominal": 2,
+       "plus": 0.1,
+       "minus": 0.1,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 2,
+       "half_band": 0.1,
+       "sigma": 0.03333333333333333
+      },
+      {
+       "name": "washer",
+       "nominal": 2,
+       "plus": 0.1,
+       "minus": 0.1,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 2,
+       "half_band": 0.1,
+       "sigma": 0.03333333333333333
+      },
+      {
+       "name": "bolt",
+       "nominal": 5,
+       "plus": 0.2,
+       "minus": 0.2,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 5,
+       "half_band": 0.2,
+       "sigma": 0.06666666666666667
+      }
+     ],
+     "specification": {
+      "lower": -1.5,
+      "upper": -0.5
+     }
+    },
+    "warnings": [
+     "RSS out-of-specification fraction takes the gap as normal"
+    ],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "Zero tolerance on every link: capability not defined, gap outside the limits",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "nominal": 5,
+      "tol": 0
+     },
+     {
+      "nominal": 3,
+      "tol": 0,
+      "direction": -1
+     }
+    ],
+    "lower_spec": 2.5,
+    "upper_spec": 3,
+    "method": "rss"
+   },
+   "outcome": {
+    "result": {
+     "method": "rss",
+     "gap_nominal": 2,
+     "limits": {
+      "min": 2,
+      "max": 2
+     },
+     "worst_case": {
+      "min": 2,
+      "max": 2,
+      "within_spec": false
+     },
+     "rss": {
+      "mean": 2,
+      "half_band": 0,
+      "min": 2,
+      "max": 2,
+      "sigma": 0,
+      "percent_out_of_spec": 100,
+      "capability": {
+       "cp": null,
+       "cpk": null,
+       "cpu": null,
+       "cpl": null
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "link 1",
+       "percent": 0
+      },
+      {
+       "name": "link 2",
+       "percent": 0
+      }
+     ],
+     "links": [
+      {
+       "name": "link 1",
+       "nominal": 5,
+       "plus": 0,
+       "minus": 0,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 5,
+       "half_band": 0,
+       "sigma": 0
+      },
+      {
+       "name": "link 2",
+       "nominal": 3,
+       "plus": 0,
+       "minus": 0,
+       "direction": -1,
+       "distribution": "normal",
+       "mean": 3,
+       "half_band": 0,
+       "sigma": 0
+      }
+     ],
+     "specification": {
+      "lower": 2.5,
+      "upper": 3
+     }
+    },
+    "warnings": [
+     "RSS out-of-specification fraction takes the gap as normal"
+    ],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "Deep tail: limits 12 gap sigma away",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "nominal": 1,
+      "tol": 0.1
+     }
+    ],
+    "lower_spec": 0.6,
+    "upper_spec": 1.4,
+    "method": "rss"
+   },
+   "outcome": {
+    "result": {
+     "method": "rss",
+     "gap_nominal": 1,
+     "limits": {
+      "min": 0.9,
+      "max": 1.1
+     },
+     "worst_case": {
+      "min": 0.9,
+      "max": 1.1,
+      "within_spec": true
+     },
+     "rss": {
+      "mean": 1,
+      "half_band": 0.1,
+      "min": 0.9,
+      "max": 1.1,
+      "sigma": 0.03333333333333333,
+      "percent_out_of_spec": 3.552964224155408e-31,
+      "capability": {
+       "cp": 3.9999999999999996,
+       "cpk": 3.999999999999999,
+       "cpu": 3.999999999999999,
+       "cpl": 4
+      }
+     },
+     "variance_contribution": [
+      {
+       "name": "link 1",
+       "percent": 100
+      }
+     ],
+     "links": [
+      {
+       "name": "link 1",
+       "nominal": 1,
+       "plus": 0.1,
+       "minus": 0.1,
+       "direction": 1,
+       "distribution": "normal",
+       "mean": 1,
+       "half_band": 0.1,
+       "sigma": 0.03333333333333333
+      }
+     ],
+     "specification": {
+      "lower": 0.6,
+      "upper": 1.4
+     }
+    },
+    "warnings": [
+     "RSS out-of-specification fraction takes the gap as normal"
+    ],
+    "references": [
+     "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6 'What is Process Capability?': Cp, Cpk, Cpu, Cpl",
+     "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
+     "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
+    ]
+   }
+  },
+  {
+   "label": "tol given together with plus and minus: refused",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "shim",
+      "nominal": 1.5,
+      "tol": 0.02,
+      "plus": 0.02,
+      "minus": 0.04
+     }
+    ]
+   },
+   "refused": "Input refused. dimension_chain.0: give tol or plus and minus, not both."
+  }
+ ]
+}

@@ -180,7 +180,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'power_path_availability',
   title: 'Power path availability and loss-of-load probability',
-  description: 'Capacity-outage probability table, loss-of-load probability, availability and N+k check of paralleled power units from the caller\'s forced outage rates.',
+  description: 'Capacity-outage probability table, loss-of-load probability, availability and N+k check of parallel power units from your forced outage rates.',
   inputSchema,
   crossCheck,
   compute,

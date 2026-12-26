@@ -1,0 +1,351 @@
+{
+ "tool": "line_pressure_drop",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "8fabc19c8dd8eafd5d2c9d9cada76971ebda322c",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.process_piping.floater_screen.line_pressure_drop"
+ ],
+ "outputs": {
+  "velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "reynolds": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "swamee_jain_friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "friction_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "minor_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "head_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "elevation_change_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "total_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "total_pressure_drop_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "velocity_limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "velocity_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+  },
+  "swamee_jain_spread_percent": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "100 (f_SJ / f_CW - 1): a difference of two close values, so the rounding of f is amplified by up to 1/spread"
+  },
+  "regime": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string; must be equal"
+  },
+  "velocity_check_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "string; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up 200 mm seawater line at 360 m3/h, 12 m rise, 3.5 m/s limit (the tool example)",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   },
+   "expected": {
+    "velocity_m_s": 3.1830988618379066,
+    "reynolds": 606304.5451119824,
+    "regime": "turbulent",
+    "friction_factor": 0.015422333836942758,
+    "swamee_jain_friction_factor": 0.01551040608689281,
+    "swamee_jain_spread_percent": 0.5710695338411398,
+    "friction_head_m": 5.975316949033246,
+    "minor_head_m": 2.3246742077596325,
+    "head_loss_m": 8.299991156792878,
+    "elevation_change_m": 12.0,
+    "total_head_m": 20.299991156792878,
+    "pressure_drop_kpa": 83.42998598470695,
+    "total_pressure_drop_kpa": 204.05178098470694,
+    "velocity_check_status": "within",
+    "velocity_limit_m_s": 3.5,
+    "velocity_utilisation": 0.9094568176679733
+   }
+  },
+  {
+   "label": "same line with no velocity limit: check not established",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12
+   },
+   "expected": {
+    "velocity_m_s": 3.1830988618379066,
+    "reynolds": 606304.5451119824,
+    "regime": "turbulent",
+    "friction_factor": 0.015422333836942758,
+    "swamee_jain_friction_factor": 0.01551040608689281,
+    "swamee_jain_spread_percent": 0.5710695338411398,
+    "friction_head_m": 5.975316949033246,
+    "minor_head_m": 2.3246742077596325,
+    "head_loss_m": 8.299991156792878,
+    "elevation_change_m": 12.0,
+    "total_head_m": 20.299991156792878,
+    "pressure_drop_kpa": 83.42998598470695,
+    "total_pressure_drop_kpa": 204.05178098470694,
+    "velocity_check_status": "not established",
+    "velocity_limit_m_s": null,
+    "velocity_utilisation": null
+   }
+  },
+  {
+   "label": "same line above a 2 m/s limit",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 2
+   },
+   "expected": {
+    "velocity_m_s": 3.1830988618379066,
+    "reynolds": 606304.5451119824,
+    "regime": "turbulent",
+    "friction_factor": 0.015422333836942758,
+    "swamee_jain_friction_factor": 0.01551040608689281,
+    "swamee_jain_spread_percent": 0.5710695338411398,
+    "friction_head_m": 5.975316949033246,
+    "minor_head_m": 2.3246742077596325,
+    "head_loss_m": 8.299991156792878,
+    "elevation_change_m": 12.0,
+    "total_head_m": 20.299991156792878,
+    "pressure_drop_kpa": 83.42998598470695,
+    "total_pressure_drop_kpa": 204.05178098470694,
+    "velocity_check_status": "exceeds",
+    "velocity_limit_m_s": 2.0,
+    "velocity_utilisation": 1.5915494309189533
+   }
+  },
+  {
+   "label": "laminar oil line, f = 64/Re",
+   "arguments": {
+    "flow_m3_h": 0.36,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 0.0001,
+    "velocity_limit_m_s": 3.5
+   },
+   "expected": {
+    "velocity_m_s": 0.0031830988618379063,
+    "reynolds": 6.366197723675812,
+    "regime": "laminar",
+    "friction_factor": 10.05309649148734,
+    "swamee_jain_friction_factor": 10.05309649148734,
+    "swamee_jain_spread_percent": 0.0,
+    "friction_head_m": 0.0038950290203132445,
+    "minor_head_m": 0.0,
+    "head_loss_m": 0.0038950290203132445,
+    "elevation_change_m": 0.0,
+    "total_head_m": 0.0038950290203132445,
+    "pressure_drop_kpa": 0.03915211600060625,
+    "total_pressure_drop_kpa": 0.03915211600060625,
+    "velocity_check_status": "within",
+    "velocity_limit_m_s": 3.5,
+    "velocity_utilisation": 0.0009094568176679733
+   }
+  },
+  {
+   "label": "transitional flow, 2300 <= Re < 4000",
+   "arguments": {
+    "flow_m3_h": 36,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 4.5e-05,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 2e-05,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   },
+   "expected": {
+    "velocity_m_s": 0.31830988618379064,
+    "reynolds": 3183.0988618379065,
+    "regime": "transitional",
+    "friction_factor": 0.04294532280126623,
+    "swamee_jain_friction_factor": 0.04387078160980131,
+    "swamee_jain_spread_percent": 2.1549699668523603,
+    "friction_head_m": 0.16638980710002535,
+    "minor_head_m": 0.023246742077596323,
+    "head_loss_m": 0.18963654917762168,
+    "elevation_change_m": 12.0,
+    "total_head_m": 12.18963654917762,
+    "pressure_drop_kpa": 1.9061917466175415,
+    "total_pressure_drop_kpa": 122.52798674661753,
+    "velocity_check_status": "within",
+    "velocity_limit_m_s": 3.5,
+    "velocity_utilisation": 0.09094568176679732
+   }
+  },
+  {
+   "label": "smooth pipe, zero roughness",
+   "arguments": {
+    "flow_m3_h": 360,
+    "inner_diameter_m": 0.2,
+    "length_m": 150,
+    "roughness_m": 0,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 3.5
+   },
+   "expected": {
+    "velocity_m_s": 3.1830988618379066,
+    "reynolds": 606304.5451119824,
+    "regime": "turbulent",
+    "friction_factor": 0.012709722984815897,
+    "swamee_jain_friction_factor": 0.012650184368610554,
+    "swamee_jain_spread_percent": -0.46844936177187213,
+    "friction_head_m": 4.924327535095213,
+    "minor_head_m": 2.3246742077596325,
+    "head_loss_m": 7.249001742854846,
+    "elevation_change_m": 12.0,
+    "total_head_m": 19.249001742854844,
+    "pressure_drop_kpa": 72.86563351510667,
+    "total_pressure_drop_kpa": 193.48742851510664,
+    "velocity_check_status": "within",
+    "velocity_limit_m_s": 3.5,
+    "velocity_utilisation": 0.9094568176679733
+   }
+  },
+  {
+   "label": "rough small bore, k/D 0.05, outlet 5 m below inlet",
+   "arguments": {
+    "flow_m3_h": 2,
+    "inner_diameter_m": 0.02,
+    "length_m": 150,
+    "roughness_m": 0.001,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 0,
+    "elevation_change_m": -5,
+    "velocity_limit_m_s": 3.5
+   },
+   "expected": {
+    "velocity_m_s": 1.768388256576615,
+    "reynolds": 33683.58583955457,
+    "regime": "turbulent",
+    "friction_factor": 0.07223074656351063,
+    "swamee_jain_friction_factor": 0.07273350543800018,
+    "swamee_jain_spread_percent": 0.6960455185763603,
+    "friction_head_m": 86.37497610258018,
+    "minor_head_m": 0.0,
+    "head_loss_m": 86.37497610258018,
+    "elevation_change_m": -5.0,
+    "total_head_m": 81.37497610258018,
+    "pressure_drop_kpa": 868.2253883812771,
+    "total_pressure_drop_kpa": 817.9663071312771,
+    "velocity_check_status": "within",
+    "velocity_limit_m_s": 3.5,
+    "velocity_utilisation": 0.5052537875933185
+   }
+  },
+  {
+   "label": "large bore fire main at high Reynolds number",
+   "arguments": {
+    "flow_m3_h": 8000,
+    "inner_diameter_m": 1.2,
+    "length_m": 2000,
+    "roughness_m": 0.0005,
+    "density_kg_m3": 1025,
+    "kinematic_viscosity_m2_s": 1.05e-06,
+    "minor_loss_k": 4.5,
+    "elevation_change_m": 12,
+    "velocity_limit_m_s": 4
+   },
+   "expected": {
+    "velocity_m_s": 1.9648758406406832,
+    "reynolds": 2245572.389303638,
+    "regime": "turbulent",
+    "friction_factor": 0.016303343579758045,
+    "swamee_jain_friction_factor": 0.01637084490226678,
+    "swamee_jain_spread_percent": 0.4140336132800737,
+    "friction_head_m": 5.348659915226779,
+    "minor_head_m": 0.8857926412740561,
+    "head_loss_m": 6.234452556500836,
+    "elevation_change_m": 12.0,
+    "total_head_m": 18.234452556500834,
+    "pressure_drop_kpa": 62.66757151728914,
+    "total_pressure_drop_kpa": 183.28936651728912,
+    "velocity_check_status": "within",
+    "velocity_limit_m_s": 4.0,
+    "velocity_utilisation": 0.4912189601601708
+   }
+  }
+ ],
+ "not_compared": "None: every result field is returned by digitalmodel (velocity_check flattened by the adapter)."
+}

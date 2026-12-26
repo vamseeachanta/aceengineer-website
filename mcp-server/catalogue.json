@@ -1367,7 +1367,7 @@
       "name": "arc_flash_incident_energy_lee",
       "title": "Arc-flash incident energy and boundary (Ralph Lee method)",
       "domain": "power",
-      "purpose": "Lee-method arc-flash incident energy at a working distance and the arc-flash boundary from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
+      "purpose": "Lee-method arc-flash incident energy at a working distance, and the boundary, from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
       "inputs": [
         {
           "name": "system_voltage_kv",
@@ -2241,7 +2241,7 @@
       "name": "deckhand_status",
       "title": "Deckhand status: live, in proof, in build and promised tools",
       "domain": "deckhand",
-      "purpose": "What Deckhand does today and what is coming: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.",
+      "purpose": "What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.",
       "inputs": [
         {
           "name": "domain",
@@ -2796,7 +2796,7 @@
       "name": "generation_capacity_reliability",
       "title": "Generation capacity reliability (capacity outage table, LOLP, N+k)",
       "domain": "power",
-      "purpose": "Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates (no default rates held: not established without your source).",
+      "purpose": "Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates; not established without them.",
       "inputs": [
         {
           "name": "unit_ratings_mw",
@@ -2950,7 +2950,7 @@
       "name": "hull_resistance_holtrop",
       "title": "Calm-water hull resistance, Holtrop-Mennen",
       "domain": "naval_architecture",
-      "purpose": "Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement hull over a list of speeds. Fn above 0.4 is not established.",
+      "purpose": "Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement hull at listed speeds. Fn above 0.4 is not established.",
       "inputs": [
         {
           "name": "length_waterline_m",
@@ -3281,6 +3281,87 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
+      ]
+    },
+    {
+      "name": "line_pressure_drop",
+      "title": "Line pressure drop",
+      "domain": "process_piping",
+      "purpose": "Darcy-Weisbach line head loss, Colebrook-White f, Swamee-Jain check. K and velocity limit are inputs.",
+      "inputs": [
+        {
+          "name": "flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": true,
+          "description": "[m3/h]"
+        },
+        {
+          "name": "inner_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "roughness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "kinematic_viscosity_m2_s",
+          "type": "number",
+          "unit": "m2/s",
+          "required": true,
+          "description": "[m2/s]"
+        },
+        {
+          "name": "minor_loss_k",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Fittings sum, default 0 [dimensionless]"
+        },
+        {
+          "name": "elevation_change_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Rise, default 0 [m]"
+        },
+        {
+          "name": "velocity_limit_m_s",
+          "type": "number",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        }
+      ],
+      "method_references": [
+        "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+        "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+        "Laminar f = 64/Re (Hagen-Poiseuille)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.line_pressure_drop"
       ]
     },
     {
@@ -4629,7 +4710,7 @@
       "name": "power_path_availability",
       "title": "Power path availability and loss-of-load probability",
       "domain": "power",
-      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of paralleled power units from the caller's forced outage rates.",
+      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of parallel power units from your forced outage rates.",
       "inputs": [
         {
           "name": "unit_ratings_kw",
@@ -6765,7 +6846,7 @@
       "name": "write_report",
       "title": "One-page calculation report from earlier Deckhand results",
       "domain": "deckhand",
-      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
+      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results, with a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
       "inputs": [
         {
           "name": "results",

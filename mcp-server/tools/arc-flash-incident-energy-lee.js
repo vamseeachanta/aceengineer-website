@@ -94,7 +94,7 @@ const EXAMPLE = { system_voltage_kv: 34.5, bolted_fault_current_ka: 20, clearing
 module.exports = {
   name: 'arc_flash_incident_energy_lee',
   title: 'Arc-flash incident energy and boundary (Ralph Lee method)',
-  description: 'Lee-method arc-flash incident energy at a working distance and the arc-flash boundary from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.',
+  description: 'Lee-method arc-flash incident energy at a working distance, and the boundary, from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.',
   inputSchema,
   crossCheck: () => null,
   compute,

@@ -1,0 +1,259 @@
+{
+ "tool": "package_warpage_screen",
+ "ported_from": [
+  "digitalmodel.thermal.package_thermal.package_warpage_screen"
+ ],
+ "outputs": {
+  "curvature_1_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only (a 2x2 solve; abs 1e-9 covers a near-flat stack)"
+  },
+  "radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mid_plane_strain": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.die.diagonal_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.die.warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.substrate.diagonal_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "warpage.substrate.warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cte_mismatch_strain": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limit.limit_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limit.governing_warpage_um": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "convex_side": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "limit.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
+ "cases": [
+  {
+   "label": "Synthetic equal-layer stack, dT +100 K (the tool example; digitalmodel test_equal_layers_give_three_halves_delta_alpha_dt_over_h)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     100,
+     100
+    ],
+    "layer_thicknesses_mm": [
+     0.5,
+     0.5
+    ],
+    "reflow_delta_t_c": 100
+   }
+  },
+  {
+   "label": "Same stack cooled by 200 K (digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     100,
+     100
+    ],
+    "layer_thicknesses_mm": [
+     0.5,
+     0.5
+    ],
+    "reflow_delta_t_c": -200
+   }
+  },
+  {
+   "label": "Same stack with a 100 um caller limit (digitalmodel test_caller_limit_is_compared)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     100,
+     100
+    ],
+    "layer_thicknesses_mm": [
+     0.5,
+     0.5
+    ],
+    "reflow_delta_t_c": -200,
+    "warpage_limit_um": 100
+   }
+  },
+  {
+   "label": "Synthetic unequal two-layer stack, t 0.3/0.9 mm, E 130/25 GPa (digitalmodel test_two_layer_curvature_matches_timoshenko)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     3,
+     17
+    ],
+    "layer_moduli_gpa": [
+     130,
+     25
+    ],
+    "layer_thicknesses_mm": [
+     0.3,
+     0.9
+    ],
+    "reflow_delta_t_c": -200,
+    "warpage_limit_um": 2000
+   }
+  },
+  {
+   "label": "Synthetic uniform-CTE three-layer stack stays flat (digitalmodel test_uniform_cte_stack_does_not_bend)",
+   "arguments": {
+    "die_dims_mm": [
+     10,
+     10
+    ],
+    "substrate_dims_mm": [
+     40,
+     30
+    ],
+    "layer_cte_ppm_per_k": [
+     10,
+     10,
+     10
+    ],
+    "layer_moduli_gpa": [
+     100,
+     20,
+     5
+    ],
+    "layer_thicknesses_mm": [
+     0.3,
+     0.6,
+     0.1
+    ],
+    "reflow_delta_t_c": -200
+   }
+  },
+  {
+   "label": "Synthetic four-layer stack (mould, die, attach, substrate), heating by 100 K",
+   "arguments": {
+    "die_dims_mm": [
+     12,
+     8
+    ],
+    "substrate_dims_mm": [
+     35,
+     35
+    ],
+    "layer_cte_ppm_per_k": [
+     16,
+     30,
+     3,
+     9
+    ],
+    "layer_moduli_gpa": [
+     25,
+     5,
+     130,
+     20
+    ],
+    "layer_thicknesses_mm": [
+     0.6,
+     0.03,
+     0.4,
+     0.5
+    ],
+    "reflow_delta_t_c": 100,
+    "warpage_limit_um": 150
+   }
+  }
+ ]
+}

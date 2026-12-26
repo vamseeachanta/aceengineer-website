@@ -1,0 +1,18 @@
+{
+  "guidance": ["reflow","curvature","diagonals"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["die_dims_mm","substrate_dims_mm","layer_cte_ppm_per_k","layer_moduli_gpa","layer_thicknesses_mm","reflow_delta_t_c"]},
+    "$.die_dims_mm": {"type":"array","minItems":2,"maxItems":2,"unit":"mm"},
+    "$.die_dims_mm[]": {"type":"number","exclusiveMinimum":0},
+    "$.substrate_dims_mm": {"type":"array","minItems":2,"maxItems":2,"unit":"mm"},
+    "$.substrate_dims_mm[]": {"type":"number","exclusiveMinimum":0},
+    "$.layer_cte_ppm_per_k": {"type":"array","minItems":2,"maxItems":20,"unit":"ppm/K"},
+    "$.layer_cte_ppm_per_k[]": {"type":"number"},
+    "$.layer_moduli_gpa": {"type":"array","minItems":2,"maxItems":20,"unit":"GPa"},
+    "$.layer_moduli_gpa[]": {"type":"number","exclusiveMinimum":0},
+    "$.layer_thicknesses_mm": {"type":"array","minItems":2,"maxItems":20,"unit":"mm"},
+    "$.layer_thicknesses_mm[]": {"type":"number","exclusiveMinimum":0},
+    "$.reflow_delta_t_c": {"type":"number","unit":"K"},
+    "$.warpage_limit_um": {"type":"number","exclusiveMinimum":0,"unit":"um"}
+  }
+}

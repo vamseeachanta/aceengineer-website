@@ -1,6 +1,6 @@
 {
  "tool": "cad_feature_feasibility_check",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e71b505f specialized.manufacturing.dfm_check.cad_feature_feasibility_check (scripts/mcp-parity/adapters/cad_feature_feasibility_check.py, 5 cases, no difference). Independent check: the Protolabs limits written by hand in tests/js/mcp-tool-cad-feature-feasibility-check.test.js. Case 1: hole 1.0 mm below t = 1.5 mm (warning); flange 5.0 mm below 4 t = 6.0 mm (error); tab 4.0 mm wide, at least max(2 t, 3.2) = 3.2 mm, and 12.0 mm long, at most 5 x 4.0 = 20 mm.",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e7bf7cd1 specialized.manufacturing.dfm_check.cad_feature_feasibility_check (scripts/mcp-parity/adapters/cad_feature_feasibility_check.py, 5 cases, no difference). Independent check: the Protolabs limits written by hand in tests/js/mcp-tool-cad-feature-feasibility-check.test.js. Case 1: hole 1.0 mm below t = 1.5 mm (warning); flange 5.0 mm below 4 t = 6.0 mm (error); tab 4.0 mm wide, at least max(2 t, 3.2) = 3.2 mm, and 12.0 mm long, at most 5 x 4.0 = 20 mm.",
  "cases": [
   {
    "label": "Synthetic sheet-metal bracket, 1.5 mm stock (the tool example)",

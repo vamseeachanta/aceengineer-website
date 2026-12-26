@@ -2,7 +2,7 @@
  "tool": "cad_feature_feasibility_check",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "e71b505fd7c884cc9257869dd3e419181274b64d",
+  "commit": "e7bf7cd1c2c9864418e4310a2e88526a415279e8",
   "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"

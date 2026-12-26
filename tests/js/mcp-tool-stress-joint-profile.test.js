@@ -64,6 +64,67 @@ describe('stress_joint_profile', () => {
     expect(envelope.warnings.join(' ')).toMatch(/semi-infinite far-end condition is poor/);
   });
 
+  // After-merge read of #598, point 1. Comparators: independent bisection on the physical branch (second reader).
+  test('a soft joint on a small pipe takes the physical root, not a wrapped rotation', () => {
+    const { result: r } = ok({ ...BASE, od_m: 0.168, wt_m: 0.01, wt_top_m: 0.0175, k_fj_knm_deg: 0.5, theta_deg: 10 });
+    expect(r.theta_fj_deg).toBeCloseTo(9.901692, 5);
+    expect(r.phi_0_deg).toBeCloseTo(0.098308, 5);
+    expect(r.k_sj_knm_deg / 50.360767 - 1).toBeLessThan(1e-6);
+    expect(r.m_0_knm).toBeCloseTo(4.950846, 5);
+  });
+
+  test('a 1 m middle step (the schema maximum) keeps the physical taper-end moment', () => {
+    const { result: r } = ok({ ...BASE, steps_m: [0.025, 1, 0.06] });
+    expect(r.m_l_knm).toBeCloseTo(67.861, 3);
+    expect(r.phi_0_deg).toBeGreaterThan(0);
+    expect(r.phi_0_deg).toBeLessThan(6);
+  });
+
+  // Point 2: the closure scales with the imposed rotation, so the joint share keeps its sign.
+  test('a 1e-9 deg rotation closes relative to theta and the joint moment matches its rotation', () => {
+    const { result: r } = ok({ ...BASE, theta_deg: 1e-9, k_fj_knm_deg: 500, steps_m: [0.025, 0.04, 0.12] });
+    expect(r.theta_fj_deg).toBeGreaterThan(0);
+    expect(r.phi_0_deg).toBeLessThan(1e-9);
+    expect(Math.abs(r.m_0_knm / (500 * r.theta_fj_deg) - 1)).toBeLessThan(1e-6);
+    expect(r.residual_deg).toBeLessThanOrEqual(1e-10 * 1e-9);
+  });
+
+  // Point 3: (0.03 - 0.02)/(3 - 1)^2 = 0.0025 exactly; binary arithmetic gives 0.0024999999999999996.
+  test('a taper exactly at the monotonic limit is accepted (inclusive atMost)', () => {
+    const reply = run({ ...BASE, wt_top_m: 0.03, l1_m: 1, taper_k_per_m: 0.0025 });
+    expect(reply.isError).toBeFalsy();
+    expect(reply.structuredContent.result.m_0_knm).toBeCloseTo(142.039725, 5);
+  });
+
+  // Point 4: z is measured down from the joint; M and phi fall with z.
+  test('the method states the equations with the signs of the downward z', () => {
+    const { description: method } = ok(BASE).method;
+    expect(method).toMatch(/dM\/dz = -T sin\(phi\)/);
+    expect(method).toMatch(/dphi\/dz = -M\/\(E I\)/);
+  });
+
+  // Accepted input domain: finite JSON numbers inside the schema bounds (validate.js), steps_m a list of three.
+  const NOT_NUMBERS = [true, false, null, '', '0.254', '6 deg', 'NaN', '2026-12-26', '12:00:00', 'P1D', {}, [],
+    { re: 1, im: 0 }];
+  test.each(Object.keys(BASE))('%s refuses booleans, null, text, dates, durations and objects', field => {
+    for (const bad of NOT_NUMBERS) {
+      const reply = run({ ...BASE, [field]: bad });
+      expect([field, bad, reply.isError]).toEqual([field, bad, true]);
+      expect(reply.content[0].text).toMatch(new RegExp(`${field}: must`));
+    }
+  });
+
+  test('each step length refuses the same values, and NaN arrives as null', () => {
+    for (const j of [0, 1, 2]) {
+      for (const bad of [...NOT_NUMBERS, NaN, Infinity]) {
+        const steps = [0.025, 0.04, 0.06];
+        steps[j] = bad;
+        const reply = run({ ...BASE, steps_m: steps });
+        expect([j, bad, reply.isError]).toEqual([j, bad, true]);
+      }
+    }
+  });
+
   test('steps too short to reach the end of the stress joint are refused', () => {
     const reply = run({ ...BASE, steps_m: [0.005, 0.008, 0.012] });
     expect(reply.isError).toBe(true);

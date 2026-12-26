@@ -3,12 +3,18 @@
 // Moment and rotation below a riser flexible joint with a tapered stress joint, linear (secant) joint stiffness.
 // Port of digitalmodel.riser.flex_joint_profile.stress_joint_profile (digitalmodel#7829, #7885) with its building
 // blocks in digitalmodel.riser.flex_joint_fatigue, in the same order of arithmetic. SI inside (m, N, Pa, rad).
+//
+// Accepted input domain: the arguments pass validate.js against inputSchema first (finite JSON numbers inside the
+// bounds; booleans, null, text, objects and lists of the wrong size are refused there), then crossCheck below.
 const { RefusedInput } = require('./common');
+const { atMost } = require('../limits');
 
 // flex_joint_profile.DEFAULT_COUNTS: 80, 121 and 104 steps of h1, h2 and h3 (306 nodes).
 const COUNTS = [80, 121, 104];
-// flex_joint_profile._CLOSURE_TOL: 1e-9 deg in rad.
+// flex_joint_profile._CLOSURE_TOL: 1e-9 deg in rad. The closure is also held to 1e-10 of theta, so that a small
+// imposed rotation cannot be met by the first guess (after-merge read of #598, point 2).
 const CLOSURE_TOL = 1e-9 * Math.PI / 180;
+const CLOSURE_REL = 1e-10;
 const DEFAULT_STEPS = [0.025, 0.04, 0.06];
 const DEG = Math.PI / 180;
 const KNM_DEG = 1000 / DEG; // N m/rad per kN m/deg
@@ -46,7 +52,7 @@ function crossCheck(a) {
   if (!(a.wt_top_m >= a.wt_m)) return 'wt_top_m: must be at least wt_m';
   if (!(a.wt_top_m < a.od_m / 2 + a.wt_m)) return 'wt_top_m: the stress-joint OD (bore + 2 wt_top_m) must stay plausible';
   const limit = taperLimit(a);
-  if (a.taper_k_per_m > limit) {
+  if (!atMost(a.taper_k_per_m, limit)) {
     return `taper_k_per_m: must be at most (wt_top_m - wt_m)/(l_m - l1_m)^2 = ${Number(limit.toPrecision(6))} 1/m, `
       + `received ${a.taper_k_per_m}`;
   }
@@ -127,20 +133,43 @@ function compute(a) {
     const [m, phi] = march(phiN, z, ei, T, kInf);
     return phi[0] + m[0] / kFj - theta;
   };
+  // The physical profile: with z down from the joint, M and phi are positive and fall with z, so every rotation lies
+  // in [0, theta] (phi_0 < theta because M_0 > 0). On that set the residual rises with phiN, so its root is unique.
+  // Beyond it sin(phi) wraps and the secant can close on a nonphysical root (point 1 of the after-merge read).
+  const physical = phiN => {
+    const [m, phi] = march(phiN, z, ei, T, kInf);
+    return phi.every(p => p >= 0 && p <= theta) && m.every(v => v >= 0);
+  };
+  const tol = Math.min(CLOSURE_TOL, CLOSURE_REL * theta);
   let x0 = 1e-3 * theta;
   let x1 = 1e-2 * theta;
   let f0 = residual(x0);
   let f1 = residual(x1);
   for (let it = 0; it < 100; it += 1) {
-    if (Math.abs(f1) < CLOSURE_TOL || f1 === f0) break;
+    if (Math.abs(f1) < tol || f1 === f0) break;
     const x2 = x1 - f1 * (x1 - x0) / (f1 - f0);
     x0 = x1;
     x1 = x2;
     f0 = f1;
     f1 = residual(x1);
   }
-  if (!(Math.abs(f1) < CLOSURE_TOL)) {
-    throw new RefusedInput(`far-end rotation did not converge (residual ${f1.toExponential(3)} rad)`);
+  if (!(Math.abs(f1) < tol && physical(x1))) {
+    // Bracket the physical root: phiN = 0 gives residual -theta; phiN = theta gives phi_0 >= theta, so it is either
+    // nonphysical or has a positive residual. Bisect on "physical with a negative residual" to the last bit.
+    let lo = 0;
+    let hi = theta;
+    for (let it = 0; it < 2200; it += 1) {
+      const mid = lo + (hi - lo) / 2;
+      if (mid <= lo || mid >= hi) break;
+      if (physical(mid) && residual(mid) < 0) lo = mid;
+      else hi = mid;
+    }
+    const fLo = residual(lo);
+    const fHi = physical(hi) ? residual(hi) : Infinity;
+    [x1, f1] = Math.abs(fHi) < Math.abs(fLo) ? [hi, fHi] : [lo, fLo];
+  }
+  if (!(Math.abs(f1) < tol && physical(x1))) {
+    throw new RefusedInput(`far-end rotation did not converge on a physical profile (residual ${f1.toExponential(3)} rad)`);
   }
   const [m, phi] = march(x1, z, ei, T, kInf);
   const iL = z.indexOf(a.l_m);
@@ -164,9 +193,11 @@ function compute(a) {
     result,
     method: 'Shooting solve along a tensioned pipe of varying section: 306 nodes down from the joint centre (80, 121 and 104 '
       + 'steps of h1, h2, h3, ending on l1 and l), wall from the taper t = k u^2 + (t - t_top - k (L - L1)^2)/(L - L1) u + t_top, '
-      + 'far end M = sqrt(E I T) phi (semi-infinite tensioned beam), predictor-corrector march of dM/dz = T sin(phi) and '
-      + 'dphi/dz = M/(E I) to the top, and a secant solve on the far-end rotation so that phi_0 + M_0/k_fj = theta '
-      + 'to 1e-9 deg. K_sj = M_0/phi_0 and theta_fj = theta - phi_0.',
+      + 'far end M = sqrt(E I T) phi (semi-infinite tensioned beam), predictor-corrector march of dM/dz = -T sin(phi) and '
+      + 'dphi/dz = -M/(E I) (z down from the joint, M and phi positive and falling with z) up to the top, and a secant '
+      + 'solve on the far-end rotation so that phi_0 + M_0/k_fj = theta to 1e-9 deg or 1e-10 theta, whichever is '
+      + 'smaller, on the physical profile (every rotation in 0 to theta, every moment positive), bisected between '
+      + 'phi_N = 0 and theta where the secant leaves it. K_sj = M_0/phi_0 and theta_fj = theta - phi_0.',
     references: [
       'Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of '
         + 'Materials); edition and section not established',

@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { validate } = require('../mcp-server/validate');
 
 const DEFAULT_ENDPOINT = 'https://www.aceengineer.com/api/mcp';
 const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden.js');
@@ -25,14 +26,62 @@ const CATALOGUE = path.join(__dirname, '..', 'mcp-server', 'catalogue.json');
 // find_tool ranks the committed catalogue, so its tool count and its scores move with every new tool.
 // Its records are compared on what the tool decides: the count follows catalogue.json, and the matches
 // keep their order and fields but not their scores. Returns [actual, expected, diffs] to compare.
+//
+// Accepted input: tool any value (only 'find_tool' is followed; anything else passes through unchanged).
+// For find_tool, actual and expected must be a find_tool result as FIND_TOOL_RESULT describes, checked
+// with the server's own schema validator (mcp-server/validate.js): a JSON object with job, matches,
+// catalogue_tools and server_version, each match with a whole rank of at least 1 and a finite score
+// above 0. Booleans, null, NaN, Infinity, strings and Date objects in place of a number, a missing or
+// null matches list and unknown keys are refused as a diff. A refused record passes through unmapped.
+const FIND_TOOL_RESULT = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['job', 'matches', 'catalogue_tools', 'server_version'],
+  properties: {
+    job: { type: 'string' },
+    matches: {
+      type: 'array',
+      maxItems: 3,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['rank', 'tool', 'title', 'score', 'inputs', 'reason'],
+        properties: {
+          rank: { type: 'integer', minimum: 1, maximum: 3 },
+          tool: { type: 'string' },
+          title: { type: 'string' },
+          score: { type: 'number', exclusiveMinimum: 0 },
+          inputs: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['input', 'unit', 'required'],
+              properties: { input: { type: 'string' }, unit: { type: ['string', 'null'] }, required: { type: 'boolean' } },
+            },
+          },
+          reason: { type: 'string' },
+        },
+      },
+    },
+    catalogue_tools: { type: 'integer', minimum: 0 },
+    server_version: { type: 'string' },
+  },
+};
+
 function followCatalogue(tool, actual, expected) {
-  if (tool !== 'find_tool' || !actual || !expected) return [actual, expected, []];
+  if (tool !== 'find_tool') return [actual, expected, []];
   const diffs = [];
-  const scores = (actual.matches || []).map(m => m.score);
-  if (!scores.every((s, k) => Number.isFinite(s) && s > 0 && (k === 0 || s <= scores[k - 1]))) {
-    diffs.push(`result.matches: scores ${scores.join(', ')} are not positive and descending`);
+  const refusedActual = validate(FIND_TOOL_RESULT, actual);
+  const refusedExpected = validate(FIND_TOOL_RESULT, expected);
+  if (refusedActual) diffs.push(`result: not a find_tool result. ${refusedActual}`);
+  if (refusedExpected) diffs.push(`expected: not a find_tool result. ${refusedExpected}`);
+  if (refusedActual || refusedExpected) return [actual, expected, diffs];
+  const scores = actual.matches.map(m => m.score);
+  if (!scores.every((s, k) => k === 0 || s <= scores[k - 1])) {
+    diffs.push(`result.matches: scores ${scores.join(', ')} are not descending`);
   }
-  const unscored = r => ({ ...r, matches: (r.matches || []).map(({ score, ...m }) => m) });
+  const unscored = r => ({ ...r, matches: r.matches.map(({ score, ...m }) => m) });
   const count = JSON.parse(fs.readFileSync(CATALOGUE, 'utf8')).tools.filter(t => t.name !== tool).length;
   return [unscored(actual), { ...unscored(expected), catalogue_tools: count }, diffs];
 }

@@ -107,7 +107,7 @@ test files below that every tool needs.
 | File | Holds |
 |---|---|
 | `mcp-server/tools/<slug>.js` | `name`, `title`, `description`, `inputSchema`, `compute`, `portedFrom`, `example`, `unitChecks`, `verdicts` if it gives one, `editionBasis` if it cites a standard (a string, or a function of the arguments where the inputs decide it; see `tools/common.js` and `editions.js`) and `catalog` (list text and ranks, see `catalog.js`) |
-| `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case |
+| `docs/mcp/tools/<tool>.md` | Inputs, limits and one worked example; `tests/js/mcp-examples.test.js` checks it against the first golden result case (the `find_tool` page names the catalogue its tool count and scores come from; they are checked only while the catalogue still has that count) |
 | `tests/js/fixtures/mcp-golden/<tool>.json` | Golden cases from digitalmodel or a hand calculation, and their review basis |
 | `scripts/mcp-parity/cases/<tool>.json`, `scripts/mcp-parity/adapters/<tool>.py`, `tests/parity/mcp-parity/<tool>.json` | Parity cases, the digitalmodel adapter and the generated expected values (`generate.py --tool <tool>`) |
 | `tests/js/mcp-tools/<tool>.js` | Refused inputs and overflow fields for the shared input tests; for a tool with `verdicts`, its `limitCases` (both sides of each limit) and `unitSlips` (a unit slip that withholds the verdict); `uncited: true` for a method with no code clause to cite; see its `README.md` |

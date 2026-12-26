@@ -381,6 +381,45 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
   }
 });
 
+describe.each([
+  'blog/turbine-and-tower-loads-where-the-tools-stop.html',
+  'blog/offshore-wind-decommissioning-and-repowering.html',
+])('offshore wind article %s', page => {
+  const doc = documents.get(page);
+
+  test('omits review notes, release schedules and unfinished social posts', () => {
+    expect(doc.querySelector('.signoff, .li-box, #linkedin')).toBeNull();
+    expect(doc.documentElement.outerHTML).not.toMatch(
+      /owner review|owner brief|publishes the week of|one part a week|\(planned\)|for LinkedIn|\[link\]/i,
+    );
+  });
+
+  test('local article links resolve to built pages and existing fragments', () => {
+    const base = new URL(page, 'https://www.aceengineer.com/');
+    const broken = [];
+    for (const link of doc.querySelector('article').querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      const url = new URL(href, base);
+      if (url.origin !== base.origin) continue;
+      const target = documents.get(url.pathname.replace(/\/$/, '/index.html').slice(1));
+      if (!target || (url.hash && !target.getElementById(decodeURIComponent(url.hash.slice(1))))) {
+        broken.push(href);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  test('the series map links the article and marks it on the site', () => {
+    const map = documents.get(
+      'blog/offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html',
+    );
+    const href = `../${page.replace(/^blog\//, '')}`;
+    const row = map.querySelector(`#table-d1 a[href="${href}"]`)?.closest('tr');
+    expect(row?.lastElementChild.textContent).toBe('On the site');
+    expect(map.querySelector(`#road .rm-now a[href="${href}"]`)).not.toBeNull();
+  });
+});
+
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'));

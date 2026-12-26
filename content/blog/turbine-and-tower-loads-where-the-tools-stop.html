@@ -1,0 +1,650 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What sets the tower and foundation loads of a 15 MW offshore wind turbine, what open static tools give for the public IEA 15 MW reference turbine, and which loads need an aero-servo-elastic code.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Turbine and tower loads in brief: where the tools stop">
+    <meta property="og:description" content="What sets the tower and foundation loads of a 15 MW offshore wind turbine, what open static tools give for the public IEA 15 MW reference turbine, and which loads need an aero-servo-elastic code.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/turbine-and-tower-loads-where-the-tools-stop.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Turbine and tower loads in brief: where the tools stop">
+    <meta name="twitter:description" content="What sets the tower and foundation loads of a 15 MW offshore wind turbine, what open static tools give for the public IEA 15 MW reference turbine, and which loads need an aero-servo-elastic code.">
+
+    <title>Turbine and tower loads in brief: where the tools stop | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/turbine-and-tower-loads-where-the-tools-stop.html#article",
+    "headline": "Turbine and tower loads in brief: where the tools stop",
+    "description": "What sets the tower and foundation loads of a 15 MW offshore wind turbine, what open static tools give for the public IEA 15 MW reference turbine, and which loads need an aero-servo-elastic code.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/turbine-and-tower-loads-where-the-tools-stop.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "3080"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Turbine and tower loads in brief: where the tools stop",
+            "item": "https://www.aceengineer.com/blog/turbine-and-tower-loads-where-the-tools-stop.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-turbine-and-tower-loads-where-the-tools-stop-reset">#ae-turbine-and-tower-loads-where-the-tools-stop :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-turbine-and-tower-loads-where-the-tools-stop{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-turbine-and-tower-loads-where-the-tools-stop:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-turbine-and-tower-loads-where-the-tools-stop[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-turbine-and-tower-loads-where-the-tools-stop *{box-sizing:border-box}
+#ae-turbine-and-tower-loads-where-the-tools-stop{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-turbine-and-tower-loads-where-the-tools-stop a{color:var(--link);text-underline-offset:.13em}
+#ae-turbine-and-tower-loads-where-the-tools-stop .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-turbine-and-tower-loads-where-the-tools-stop .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-turbine-and-tower-loads-where-the-tools-stop .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-turbine-and-tower-loads-where-the-tools-stop h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-turbine-and-tower-loads-where-the-tools-stop h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-turbine-and-tower-loads-where-the-tools-stop h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-turbine-and-tower-loads-where-the-tools-stop ul,#ae-turbine-and-tower-loads-where-the-tools-stop ol{padding-left:1.4em}
+#ae-turbine-and-tower-loads-where-the-tools-stop li{margin:.3em 0}
+#ae-turbine-and-tower-loads-where-the-tools-stop li ul{margin:.2em 0}
+#ae-turbine-and-tower-loads-where-the-tools-stop .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-turbine-and-tower-loads-where-the-tools-stop .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-turbine-and-tower-loads-where-the-tools-stop figure{margin:22px 0}
+#ae-turbine-and-tower-loads-where-the-tools-stop .fig-scroll{overflow-x:auto}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-turbine-and-tower-loads-where-the-tools-stop figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-turbine-and-tower-loads-where-the-tools-stop .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-turbine-and-tower-loads-where-the-tools-stop .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-turbine-and-tower-loads-where-the-tools-stop table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-turbine-and-tower-loads-where-the-tools-stop caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-turbine-and-tower-loads-where-the-tools-stop th,#ae-turbine-and-tower-loads-where-the-tools-stop td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-turbine-and-tower-loads-where-the-tools-stop th:first-child,#ae-turbine-and-tower-loads-where-the-tools-stop td:first-child{text-align:left}
+#ae-turbine-and-tower-loads-where-the-tools-stop td.t,#ae-turbine-and-tower-loads-where-the-tools-stop th.t{text-align:left}
+#ae-turbine-and-tower-loads-where-the-tools-stop thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-turbine-and-tower-loads-where-the-tools-stop tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-turbine-and-tower-loads-where-the-tools-stop .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-turbine-and-tower-loads-where-the-tools-stop .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-turbine-and-tower-loads-where-the-tools-stop .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-turbine-and-tower-loads-where-the-tools-stop .follow{margin-top:28px}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-bg{fill:var(--bg)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-band{fill:var(--band)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-ink{fill:var(--ink)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-mut{fill:var(--muted)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .hit{fill:transparent}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .open{fill:var(--bg);stroke-width:2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .m-us.open{stroke:var(--s1)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .m-au.open{stroke:var(--s2)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .m-ot.open{stroke:var(--s3)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .l-us{stroke:var(--s1)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .l-au{stroke:var(--s2)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .l-ot{stroke:var(--s3)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .pt:hover .hit{fill:var(--grid)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .t-lo{fill:var(--s1)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .t-hi{fill:var(--s2)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .pt:hover .t-lo,#ae-turbine-and-tower-loads-where-the-tools-stop svg .pt:hover .t-hi{opacity:.85}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .b-track{fill:var(--track)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .b-bar{fill:var(--teal)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-arrow{fill:var(--ink2)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .g-tur{fill:var(--s1)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .g-bos{fill:var(--s2)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .g-soft{fill:var(--s3)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .sea{fill:var(--note-bg)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .land{fill:var(--band);stroke:var(--line)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .ev-c{fill:var(--s2)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .ev-p{fill:var(--s1)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .ev-f{fill:var(--s3)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-line{fill:none;stroke:var(--ink);stroke-width:1.5}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-soil{fill:var(--band);stroke:var(--line)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-steel{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-buoy{fill:var(--s3);stroke:var(--ink);stroke-width:1}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-load{stroke:var(--s2);stroke-width:3}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .c-loadhead{fill:var(--s2)}
+#ae-turbine-and-tower-loads-where-the-tools-stop svg .zone{fill:var(--s2);opacity:.18}
+#ae-turbine-and-tower-loads-where-the-tools-stop pre{overflow-x:auto;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ae-turbine-and-tower-loads-where-the-tools-stop code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+@media print{
+#ae-turbine-and-tower-loads-where-the-tools-stop figure,#ae-turbine-and-tower-loads-where-the-tools-stop table{break-inside:avoid}
+#ae-turbine-and-tower-loads-where-the-tools-stop h2{break-after:avoid}
+}
+</style>
+
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-turbine-and-tower-loads-where-the-tools-stop" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+
+<p class="label">Energy Street · Offshore wind · Part 10</p>
+<h1>Turbine and tower loads in brief: where the tools stop</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>Tower and foundation loads are set by a rotating, controlled rotor in turbulent wind, acting together with waves. Open static tools give the steady part only.</strong>
+<ul>
+<li>For the public IEA 15 MW reference turbine, steady thrust peaks at 2,457 kN at the rated wind speed of 10.66 m/s. Times the 135 m lever from hub to tower base, that is 332 MN·m (<a href="#figure-2">Figure 2</a>).</li>
+<li>The published coupled simulations put the peak tower-base fore-aft moment at about 400 MN·m on a monopile and about 640 MN·m on the floating platform <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>. The steady moment is about half the floating peak in magnitude. Different turbine revisions and load cases prevent a breakdown of that peak into steady and dynamic loads.</li>
+</ul></li>
+<li><strong>On a floater, steady thrust also tilts and moves the platform.</strong> The open equilibrium solver puts the VolturnUS-S semi-submersible at 22.3 m of mean surge and 5.3 degrees of mean pitch at rated, with the windward mooring line at 4,389 kN (<a href="#figure-4">Figure 4</a>).</li>
+<li><strong>Frequencies decide the tower.</strong> The calculated heave, pitch and yaw periods differ by at most 2.4% from the published values. The surge period is 5.3% shorter, within the rounding range of the published frequency (<a href="#table-2">Table 2</a>). The monopile tower sits at 0.17 Hz, between the rotor's 1P and 3P bands. The floating tower had to move above 3P, to 0.496 Hz, and is 47% heavier <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a> (<a href="#figure-3">Figure 3</a>).</li>
+<li><strong>Where the tools stop.</strong> Turbulent wind, blade aerodynamics, the controller, flexible blade and tower dynamics, and the offshore design load cases in <a href="#table-1">Table 1</a> need an aero-servo-elastic code such as OpenFAST. The <code>digitalmodel</code> library has none, and this article says so line by line (<a href="#table-4">Table 4</a>).</li>
+</ul>
+</section>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. What sets the loads</a> · <a href="#s2">2. Steady rotor thrust</a> · <a href="#s3">3. What the floater adds</a> · <a href="#s4">4. Frequencies and the tower</a> · <a href="#s5">5. Where the tools stop</a> · <a href="#s6">6. Limits of this article</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. What sets turbine and tower loads</h2>
+<p>The design of foundations, moorings, anchors and cables depends on turbine loads. This article traces those loads using the public IEA 15 MW reference turbine <a href="#ref-1">[1]</a> on the UMaine VolturnUS-S semi-submersible <a href="#ref-2">[2]</a>, and sets out which parts open static tools can and cannot reach.</p>
+<ul>
+<li><strong>The turbine.</strong> 15 MW, IEC Class 1B, 240 m rotor, 150 m hub, rotor speed 5.0 to 7.56 rpm <a href="#ref-1">[1]</a>.
+<ul>
+<li>The rotor-nacelle assembly (RNA) is 946 t in the turbine's tabular data, of which the rotor is 273 t and the nacelle 673 t <a href="#ref-3">[3]</a>. Its centre of mass sits about 7.3 m upwind of the tower axis.</li>
+</ul></li>
+<li><strong>The load sources</strong> (<a href="#figure-1">Figure 1</a>).
+<ul>
+<li>Aerodynamic thrust and torque on the rotor, which change with wind speed, turbulence, wind shear, yaw error and blade pitch.</li>
+<li>Gravity and inertia of the RNA and tower, which bend the tower when the platform tilts or accelerates.</li>
+<li>Waves and current on the monopile or hull, and on a floater the restoring force of the moorings.</li>
+<li>Control actions: start, stop, pitch and torque changes, and faults.</li>
+</ul></li>
+<li><strong>The design standards.</strong> IEC 61400-1 sets general turbine design requirements <a href="#ref-4">[4]</a>. IEC 61400-3-1 covers fixed offshore turbines <a href="#ref-5">[5]</a> and IEC 61400-3-2 covers floating turbines <a href="#ref-6">[6]</a>. The standards are sold by IEC and were not read for this part, so no clause numbers are cited. Offshore design load cases (DLCs) combine wind, waves, operating states and faults for strength or fatigue checks.</li>
+<li><strong>What drives which component.</strong>
+<ul>
+<li>For the monopile turbine, the reference report runs ultimate-load cases only. "Yaw-misaligned parked conditions with extreme wind speeds and extreme coherent gust with a direction change result in the worst-case loading" <a href="#ref-1">[1]</a>.</li>
+<li>Fatigue is a separate matter. A monopile reliability study states that "large monopile design is driven by fatigue limit state" <a href="#ref-9">[9]</a>.</li>
+</ul></li>
+</ul>
+
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 470" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Where turbine and tower loads come from, and which part the open tools cover</title>
+<desc id="f1-d">Schematic, not to scale. A floating wind turbine on a semi-submersible in 200 m of water. Rotor thrust acts at the 150 m hub, gravity of the rotor-nacelle assembly acts 7.3 m upwind of the tower axis, and waves, current and mooring act on the hull. Boxes on the right list each load source. Solid boxes are covered by open static tools: steady thrust table, mean offset and pitch, rigid-body natural periods, gravity bending of the tower. Dashed boxes need an aero-servo-elastic code: turbulent wind and rotor aerodynamics, controller action, blade and tower flexible dynamics, wave loads in time, and the fatigue and extreme design load cases.</desc>
+<rect class="c-bg" width="760" height="470"/>
+<rect class="sea" x="20" y="250" width="380" height="190"/>
+<rect class="c-soil" x="20" y="430" width="380" height="20"/>
+<line class="c-grid" x1="20" x2="400" y1="250" y2="250"/>
+<text class="c-mut" x="28.0" y="266.0" text-anchor="start">still water level</text>
+<rect class="c-steel" x="150" y="230" width="22" height="60"/>
+<rect class="c-steel" x="250" y="230" width="22" height="60"/>
+<rect class="c-steel" x="140" y="282" width="142" height="12"/>
+<path class="c-line" d="M150 288 Q90 360 40 430"/><path class="c-line" d="M272 288 Q330 360 380 430"/>
+<path class="c-steel" d="M154 230 L168 230 L164 80 L158 80 Z"/>
+<rect class="c-steel" x="150" y="68" width="34" height="14" rx="3"/>
+<line class="c-line" x1="146" y1="20" x2="142" y2="128"/>
+<circle class="c-steel" cx="146" cy="75" r="5"/>
+<line class="c-load" x1="70" y1="75" x2="128" y2="75"/><path class="c-loadhead" d="M136 75 L126 69 L126 81 Z"/>
+<text class="c-ink" x="118.0" y="60.0" text-anchor="end">rotor thrust at hub</text>
+<text class="c-mut" x="118.0" y="98.0" text-anchor="end">2,457 kN at rated</text>
+<line class="c-load" x1="160" y1="40" x2="160" y2="58" /><path class="c-loadhead" d="M160 66 L154 56 L166 56 Z"/>
+<text class="c-mut" x="190.0" y="44.0" text-anchor="start">RNA weight, 7.3 m upwind of tower axis</text>
+<line class="c-load" x1="40" y1="300" x2="120" y2="300"/><path class="c-loadhead" d="M130 300 L120 294 L120 306 Z"/>
+<text class="c-mut" x="28.0" y="322.0" text-anchor="start">waves and</text>
+<text class="c-mut" x="28.0" y="338.0" text-anchor="start">current</text>
+<text class="c-mut" x="200.0" y="380.0" text-anchor="start">mooring restoring force</text>
+<text class="c-ink" x="180.0" y="160.0" text-anchor="start">tower base moment</text>
+<text class="c-mut" x="180.0" y="176.0" text-anchor="start">thrust x 135 m lever + gravity</text>
+<text class="c-ink" x="430.0" y="34.0" text-anchor="start">Open static tools (this article)</text>
+<rect class="b-in" x="430" y="44" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="64.0" text-anchor="start">Steady thrust and power table</text>
+<rect class="b-in" x="430" y="82" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="102.0" text-anchor="start">Mean offset, pitch and line tension</text>
+<rect class="b-in" x="430" y="120" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="140.0" text-anchor="start">Rigid-body natural periods</text>
+<rect class="b-in" x="430" y="158" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="178.0" text-anchor="start">Tower bending under gravity alone</text>
+<text class="c-ink" x="430.0" y="210.0" text-anchor="start">Need an aero-servo-elastic code</text>
+<rect class="b-out" x="430" y="220" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="240.0" text-anchor="start">Turbulent wind on a rotating rotor</text>
+<rect class="b-out" x="430" y="258" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="278.0" text-anchor="start">Controller: pitch, torque, shutdown</text>
+<rect class="b-out" x="430" y="296" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="316.0" text-anchor="start">Flexible blades and tower in time</text>
+<rect class="b-out" x="430" y="334" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="354.0" text-anchor="start">Wave and wind loads together in time</text>
+<rect class="b-out" x="430" y="372" width="310" height="30" rx="4"/><text class="c-ink" x="442.0" y="392.0" text-anchor="start">Fatigue and extreme load cases</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Where turbine and tower loads come from, and which part the open tools cover</p>
+Schematic, not to scale. Thrust, hub height and RNA position from the turbine's tabular data <a href="#ref-3">[3]</a>; hull and mooring of the VolturnUS-S semi-submersible <a href="#ref-2">[2]</a>. Solid boxes: covered by the open static tools used in this article. Dashed boxes: need an aero-servo-elastic code.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Design load cases run for the public reference designs</caption>
+<thead><tr><th scope="col" class="t">Design load case</th><th scope="col" class="t">Condition</th><th scope="col" class="t">Monopile turbine [1]</th><th scope="col" class="t">Floating turbine [2]</th></tr></thead>
+<tbody>
+<tr><td class="t">DLC 1.1 and 1.3</td><td class="t">Power production in normal and extreme turbulence</td><td class="t">Run</td><td class="t">Run</td></tr>
+<tr><td class="t">DLC 1.4</td><td class="t">Power production with an extreme coherent gust and direction change</td><td class="t">Run; drives the peak tower-base fore-aft moment, about 400 MN·m</td><td class="t">Run</td></tr>
+<tr><td class="t">DLC 1.5</td><td class="t">Power production with extreme wind shear</td><td class="t">Run</td><td class="t">Not listed</td></tr>
+<tr><td class="t">DLC 1.6</td><td class="t">Power production in a severe sea state</td><td class="t">Not listed</td><td class="t">Run; drives the peak tower-base fore-aft moment, about 640 MN·m</td></tr>
+<tr><td class="t">DLC 6.1</td><td class="t">Parked, 50-year extreme wind and waves</td><td class="t">Run</td><td class="t">Run: 47.5 m/s wind, H<sub>s</sub> 10.7 m, yaw &plusmn;8&deg;</td></tr>
+<tr><td class="t">DLC 6.3</td><td class="t">Parked, 1-year extreme wind with large yaw misalignment</td><td class="t">Run; with 6.1 drives the side-side moment, about 410 MN·m</td><td class="t">Run: 38.0 m/s wind, yaw &plusmn;20&deg;</td></tr>
+</tbody>
+</table>
+<p class="tnote">From the reference reports' load case tables <a href="#ref-1">[1]</a> Table 6-1, <a href="#ref-2">[2]</a> Table 12. Moments are read off the reports' charts (<a href="#ref-1">[1]</a> Figure 6-1, <a href="#ref-2">[2]</a> Figure 23) and are approximate. Neither set is a full design basis: no fatigue cases and no fault cases are reported.</p>
+</div>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. Steady rotor thrust: the one load the open tools have</h2>
+<p>The turbine's public tabular data include a steady rotor performance table: blade pitch, rotor speed, thrust and power at 50 wind speeds from 3 to 25 m/s <a href="#ref-3">[3]</a>. <code>digitalmodel</code> holds it in <code>docs/domains/orcaflex/wind/fowt-volturnus/generator_data.yml</code> and interpolates it.</p>
+<ul>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.floating_wind.iea15_orcaflex_spec import load_sources, thrust_at
+basis, data = load_sources()
+thrust_at(data, 10.659)    # 2,457.1 kN, rated
+thrust_at(data, 12.0)      # 1,695.9 kN
+thrust_at(data, 25.0)      # 773.7 kN, cut-out</code></pre></li>
+<li><strong>The shape</strong> (<a href="#figure-2">Figure 2</a>).
+<ul>
+<li>Below rated, the blades hold their pitch and thrust rises with the square of wind speed, roughly.</li>
+<li>At rated, 10.66 m/s in the table, thrust peaks at 2,457 kN and power reaches 15 MW.</li>
+<li>Above rated, the controller pitches the blades to shed power, and thrust falls: to 1,696 kN at 12 m/s and 774 kN at 25 m/s.</li>
+</ul></li>
+<li><strong>The steady moment.</strong> The floating tower runs from 15 m to 144.4 m above still water <a href="#ref-3">[3]</a>. With the hub at 150 m, the lever to the tower base is 135 m and the steady thrust moment at rated is 2,457 kN &times; 135 m = 332 MN·m, before gravity and before any dynamics.</li>
+<li><strong>Comparison with peak loads.</strong> The 332 MN·m steady moment is about 83% of the monopile peak of 400 MN·m in DLC 1.4 <a href="#ref-1">[1]</a> and 52% of the floating peak of 640 MN·m in DLC 1.6 <a href="#ref-2">[2]</a>. These ratios illustrate scale only. The rated thrust comes from a later turbine revision, and neither peak represents steady rated operation. Isolating the dynamic contribution would require matching the turbine revision, support structure and load case.</li>
+<li><strong>Two readings of rated.</strong> The 2020 report prints a rated wind speed of 10.59 m/s and its thrust chart peaks near 2.8 MN <a href="#ref-1">[1]</a>. The tabular data at the revision held in <code>digitalmodel</code> give 10.66 m/s and 2,457 kN <a href="#ref-3">[3]</a>. This article uses the tabular data because the tools run on them; the difference is a reminder that the reference turbine has been revised since 2020.</li>
+</ul>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 520" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Steady rotor thrust and electrical power of the IEA 15 MW reference turbine against hub-height wind speed</title>
+<desc id="f2-d">Two stacked line charts sharing the wind speed axis from 3 to 25 m/s. Top: rotor thrust in kN rises from 202 kN at 3 m/s to a peak of 2,457 kN at the rated wind speed of 10.66 m/s, then falls as the blades pitch, to 1,696 kN at 12 m/s, 931 kN at 20 m/s and 774 kN at 25 m/s. Bottom: electrical power rises from 0.04 MW at 3 m/s to 15 MW at rated and stays at 15 MW to 25 m/s.</desc>
+<rect class="c-bg" width="760" height="520"/>
+<line class="c-grid" x1="148.2" x2="148.2" y1="30" y2="250"/>
+<text class="c-mut" x="148.2" y="268" text-anchor="middle">5</text>
+<line class="c-grid" x1="293.6" x2="293.6" y1="30" y2="250"/>
+<text class="c-mut" x="293.6" y="268" text-anchor="middle">10</text>
+<line class="c-grid" x1="439.1" x2="439.1" y1="30" y2="250"/>
+<text class="c-mut" x="439.1" y="268" text-anchor="middle">15</text>
+<line class="c-grid" x1="584.5" x2="584.5" y1="30" y2="250"/>
+<text class="c-mut" x="584.5" y="268" text-anchor="middle">20</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="30" y2="250"/>
+<text class="c-mut" x="730.0" y="268" text-anchor="middle">25</text>
+<line class="c-grid" x1="90" x2="730" y1="250.0" y2="250.0"/>
+<text class="c-mut" x="82" y="254.0" text-anchor="end">0</text>
+<line class="c-grid" x1="90" x2="730" y1="207.7" y2="207.7"/>
+<text class="c-mut" x="82" y="211.7" text-anchor="end">500</text>
+<line class="c-grid" x1="90" x2="730" y1="165.4" y2="165.4"/>
+<text class="c-mut" x="82" y="169.4" text-anchor="end">1,000</text>
+<line class="c-grid" x1="90" x2="730" y1="123.1" y2="123.1"/>
+<text class="c-mut" x="82" y="127.1" text-anchor="end">1,500</text>
+<line class="c-grid" x1="90" x2="730" y1="80.8" y2="80.8"/>
+<text class="c-mut" x="82" y="84.8" text-anchor="end">2,000</text>
+<line class="c-grid" x1="90" x2="730" y1="38.5" y2="38.5"/>
+<text class="c-mut" x="82" y="42.5" text-anchor="end">2,500</text>
+<line class="c-base" x1="90" x2="730" y1="250" y2="250"/>
+<line class="c-base" x1="90" x2="90" y1="30" y2="250"/>
+<text class="c-ink" transform="translate(34 140.0) rotate(-90)" text-anchor="middle">Rotor thrust (kN)</text>
+<line class="c-ref" x1="312.8" x2="312.8" y1="30" y2="470"/>
+<text class="c-mut c-halo" x="318.8" y="455.0" text-anchor="start">rated 10.66 m/s</text>
+<g class="pt"><title>Rotor thrust: 202 kN at 3 m/s, peak 2,457 kN at 10.66 m/s, 774 kN at 25 m/s</title><path class="ln l-us" d="M90.0 232.9 L106.0 226.7 L121.1 219.5 L135.2 211.6 L148.4 203.4 L160.5 195.2 L171.7 187.1 L181.7 179.5 L190.7 172.3 L198.6 165.8 L205.4 160.1 L211.0 155.4 L215.5 151.3 L218.8 148.2 L220.9 146.2 L221.9 145.2 L222.1 145.1 L223.5 143.7 L226.0 141.3 L229.7 137.6 L234.6 132.8 L240.6 126.6 L247.7 119.1 L256.0 110.1 L265.3 99.6 L275.8 87.4 L287.2 73.5 L299.7 57.6 L312.8 42.1 L313.2 48.6 L327.7 84.3 L343.1 100.2 L359.4 111.9 L376.5 121.4 L394.4 129.5 L413.2 136.4 L432.6 142.6 L452.8 148.1 L473.6 153.0 L495.0 157.4 L516.9 161.4 L539.3 165.0 L562.2 168.3 L585.4 171.3 L609.0 174.1 L632.9 176.6 L656.9 178.8 L681.2 180.9 L705.6 182.8 L730.0 184.5"/></g>
+<g class="pt"><title>Peak thrust 2,457 kN at rated wind speed 10.66 m/s</title><circle class="hit" cx="312.8" cy="42.1" r="12"/><circle class="m-us" cx="312.8" cy="42.1" r="5"/></g>
+<text class="c-ink c-halo" x="302.8" y="46.1" text-anchor="end">2,457 kN</text>
+<text class="c-mut c-halo" x="526.4" y="144.2" text-anchor="middle">blades pitch, thrust falls</text>
+<line class="c-grid" x1="148.2" x2="148.2" y1="300" y2="470"/>
+<text class="c-mut" x="148.2" y="488" text-anchor="middle">5</text>
+<line class="c-grid" x1="293.6" x2="293.6" y1="300" y2="470"/>
+<text class="c-mut" x="293.6" y="488" text-anchor="middle">10</text>
+<line class="c-grid" x1="439.1" x2="439.1" y1="300" y2="470"/>
+<text class="c-mut" x="439.1" y="488" text-anchor="middle">15</text>
+<line class="c-grid" x1="584.5" x2="584.5" y1="300" y2="470"/>
+<text class="c-mut" x="584.5" y="488" text-anchor="middle">20</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="300" y2="470"/>
+<text class="c-mut" x="730.0" y="488" text-anchor="middle">25</text>
+<line class="c-grid" x1="90" x2="730" y1="470.0" y2="470.0"/>
+<text class="c-mut" x="82" y="474.0" text-anchor="end">0</text>
+<line class="c-grid" x1="90" x2="730" y1="416.9" y2="416.9"/>
+<text class="c-mut" x="82" y="420.9" text-anchor="end">5</text>
+<line class="c-grid" x1="90" x2="730" y1="363.8" y2="363.8"/>
+<text class="c-mut" x="82" y="367.8" text-anchor="end">10</text>
+<line class="c-grid" x1="90" x2="730" y1="310.6" y2="310.6"/>
+<text class="c-mut" x="82" y="314.6" text-anchor="end">15</text>
+<line class="c-base" x1="90" x2="730" y1="470" y2="470"/>
+<line class="c-base" x1="90" x2="90" y1="300" y2="470"/>
+<text class="c-ink" x="410.0" y="510" text-anchor="middle">Hub-height wind speed (m/s)</text>
+<text class="c-ink" transform="translate(34 385.0) rotate(-90)" text-anchor="middle">Power (MW)</text>
+<g class="pt"><title>Electrical power: 0.04 MW at 3 m/s, 15 MW from 10.66 m/s to 25 m/s</title><path class="ln l-au" d="M90.0 469.5 L106.0 466.9 L121.1 463.5 L135.2 459.6 L148.4 455.1 L160.5 450.3 L171.7 445.2 L181.7 440.0 L190.7 434.9 L198.6 430.0 L205.4 425.6 L211.0 421.7 L215.5 418.6 L218.8 416.1 L220.9 414.5 L221.9 413.7 L222.1 413.6 L223.5 412.5 L226.0 410.5 L229.7 407.5 L234.6 403.4 L240.6 398.1 L247.7 391.4 L256.0 383.2 L265.3 373.2 L275.8 361.3 L287.2 347.0 L299.7 330.0 L312.8 310.6 L313.2 310.6 L327.7 310.6 L343.1 310.6 L359.4 310.6 L376.5 310.6 L394.4 310.6 L413.2 310.6 L432.6 310.6 L452.8 310.6 L473.6 310.6 L495.0 310.6 L516.9 310.6 L539.3 310.6 L562.2 310.6 L585.4 310.6 L609.0 310.6 L632.9 310.6 L656.9 310.6 L681.2 310.6 L705.6 310.6 L730.0 310.6"/></g>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Steady rotor thrust and electrical power of the IEA 15 MW reference turbine against hub-height wind speed</p>
+All 50 rows of the rotor performance table <a href="#ref-3">[3]</a>, as held in <code>generator_data.yml</code> and read by <code>thrust_at</code>. Steady values: no turbulence, shear or yaw error.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. What the floater adds: mean offset, pitch and tower bending</h2>
+<p>A monopile takes the thrust moment into the seabed. A floater answers it by moving: it surges downwind until the moorings balance the thrust, and pitches until the hull's buoyancy balances the moment. Both change the tower loads, because the RNA weight now acts off the tower axis.</p>
+<ul>
+<li><strong>The tool.</strong> <code>floating_wind/fowt_static_checks.py</code> solves the static equilibrium of the hull in surge, heave and pitch, with elastic catenary moorings, linear hydrostatics and the steady thrust applied at the hub with the 6&deg; shaft tilt.</li>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.floating_wind.iea15_orcaflex_spec import build_spec
+from digitalmodel.floating_wind.fowt_static_checks import run_checks
+spec = build_spec(basis, data)
+hub = [-12.0313, 0.0, 150.0]               # upwind overhang, hub height (m)
+r = run_checks(spec, data, 2_457_229.4, hub, tilt_deg=6.0)
+r["loaded_free"]["position"]                # surge 22.34 m, heave -0.57 m, pitch 0.0931 rad
+[l["tension"] for l in r["loaded_free"]["lines"]]   # 4,389 kN windward; 1,970 kN each leeward</code></pre></li>
+<li><strong>The result</strong> (<a href="#figure-4">Figure 4</a>, <a href="#table-3">Table 3</a>).
+<ul>
+<li>Mean surge and pitch follow the thrust curve: both peak at rated, at 22.3 m and 5.33&deg;, and fall above it.</li>
+<li>The model trims 1.4&deg; upwind in still water, so thrust swings the platform through about 6.7&deg; at rated. The published design keeps its peak pitch, dynamics included, under 6&deg; <a href="#ref-2">[2]</a>.</li>
+<li>The windward line tension rises from 2,415 kN in still water to 4,389 kN at rated.</li>
+</ul></li>
+<li><strong>Tower bending from gravity.</strong> <code>floating_wind/fowt_flexible_body.py</code> builds the tower as a cantilever from the 20 tabulated stations and loads it with its own weight and the RNA weight, for a given hull tilt.
+<pre><code>from digitalmodel.floating_wind.iea15_flexible_spec import build_flexible_spec
+from digitalmodel.floating_wind.fowt_flexible_body import tower_top_deflection
+from digitalmodel.solvers.orcaflex.modular_generator.schema.fowt import FowtSpec
+fowt = FowtSpec.model_validate(build_flexible_spec(basis, data)["fowt"])
+tower_top_deflection(fowt)["top_displacement_x"]                      # -0.174 m, upright
+tower_top_deflection(fowt, (0.0, 0.0931, 0.0))["top_displacement_x"]  #  0.010 m, at rated pitch</code></pre>
+<ul>
+<li>Upright, the RNA's upwind overhang bends the tower top 0.17 m upwind. Tilted 5.3&deg; downwind at rated, the weight component along the tilt cancels it: 0.01 m.</li>
+<li>The function is linear, excludes P-delta and applies no thrust to the tower. It shows how much gravity alone does, not the tower's response to wind.</li>
+</ul></li>
+<li><strong>A mass basis caveat.</strong> <code>floating_wind/iea15_mass_basis.py</code> compares the model with the published masses. It reports the tabulated tower integrating to 1,483 t against 1,263 t published <a href="#ref-2">[2]</a>, and the RNA at 946 t against 991 t, so the system is 0.87% heavier and the model floats 0.38 m deeper. The module records the source discrepancy as unresolved. Mean offsets above carry that difference.</li>
+</ul>
+
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 520" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Mean platform surge and pitch of the IEA 15 MW floating turbine under steady rotor thrust</title>
+<desc id="f4-d">Two stacked line charts sharing the wind speed axis from 4 to 25 m/s, from the open static equilibrium with the steady thrust table, waves and current excluded. Top: mean surge rises from 4.8 m at 4 m/s to 22.3 m at rated 10.66 m/s, then falls to 9.4 m at 25 m/s. Bottom: mean pitch rises from minus 0.5 degrees at 4 m/s to 5.3 degrees at rated, then falls to 0.7 degrees at 25 m/s.</desc>
+<rect class="c-bg" width="760" height="520"/>
+<line class="c-grid" x1="120.5" x2="120.5" y1="30" y2="250"/>
+<text class="c-mut" x="120.5" y="268" text-anchor="middle">5</text>
+<line class="c-grid" x1="272.9" x2="272.9" y1="30" y2="250"/>
+<text class="c-mut" x="272.9" y="268" text-anchor="middle">10</text>
+<line class="c-grid" x1="425.2" x2="425.2" y1="30" y2="250"/>
+<text class="c-mut" x="425.2" y="268" text-anchor="middle">15</text>
+<line class="c-grid" x1="577.6" x2="577.6" y1="30" y2="250"/>
+<text class="c-mut" x="577.6" y="268" text-anchor="middle">20</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="30" y2="250"/>
+<text class="c-mut" x="730.0" y="268" text-anchor="middle">25</text>
+<line class="c-grid" x1="90" x2="730" y1="250.0" y2="250.0"/>
+<text class="c-mut" x="82" y="254.0" text-anchor="end">0</text>
+<line class="c-grid" x1="90" x2="730" y1="206.0" y2="206.0"/>
+<text class="c-mut" x="82" y="210.0" text-anchor="end">5</text>
+<line class="c-grid" x1="90" x2="730" y1="162.0" y2="162.0"/>
+<text class="c-mut" x="82" y="166.0" text-anchor="end">10</text>
+<line class="c-grid" x1="90" x2="730" y1="118.0" y2="118.0"/>
+<text class="c-mut" x="82" y="122.0" text-anchor="end">15</text>
+<line class="c-grid" x1="90" x2="730" y1="74.0" y2="74.0"/>
+<text class="c-mut" x="82" y="78.0" text-anchor="end">20</text>
+<line class="c-grid" x1="90" x2="730" y1="30.0" y2="30.0"/>
+<text class="c-mut" x="82" y="34.0" text-anchor="end">25</text>
+<line class="c-base" x1="90" x2="730" y1="250" y2="250"/>
+<line class="c-base" x1="90" x2="90" y1="30" y2="250"/>
+<text class="c-ink" transform="translate(34 140.0) rotate(-90)" text-anchor="middle">Mean surge (m)</text>
+<g class="pt"><title>Mean surge: 4.8 m at 4 m/s, 22.3 m at rated, 9.4 m at 25 m/s</title><path class="ln l-us" d="M90.0 208.1 L120.5 187.9 L151.0 165.1 L181.4 141.4 L211.9 116.7 L242.4 91.8 L272.9 67.6 L293.0 53.4 L303.3 71.9 L333.8 96.3 L364.3 109.6 L394.8 119.6 L455.7 134.3 L516.7 144.9 L577.6 153.1 L638.6 159.5 L730.0 166.9"/></g>
+<g class="pt"><title>Rated: surge 22.3 m, windward line tension 4,389 kN</title><circle class="hit" cx="293.0" cy="53.4" r="12"/><circle class="m-us" cx="293.0" cy="53.4" r="5"/></g>
+<text class="c-ink c-halo" x="303.0" y="47.4" text-anchor="start">22.3 m at rated</text>
+<line class="c-grid" x1="120.5" x2="120.5" y1="300" y2="470"/>
+<text class="c-mut" x="120.5" y="488" text-anchor="middle">5</text>
+<line class="c-grid" x1="272.9" x2="272.9" y1="300" y2="470"/>
+<text class="c-mut" x="272.9" y="488" text-anchor="middle">10</text>
+<line class="c-grid" x1="425.2" x2="425.2" y1="300" y2="470"/>
+<text class="c-mut" x="425.2" y="488" text-anchor="middle">15</text>
+<line class="c-grid" x1="577.6" x2="577.6" y1="300" y2="470"/>
+<text class="c-mut" x="577.6" y="488" text-anchor="middle">20</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="300" y2="470"/>
+<text class="c-mut" x="730.0" y="488" text-anchor="middle">25</text>
+<line class="c-grid" x1="90" x2="730" y1="470.0" y2="470.0"/>
+<text class="c-mut" x="82" y="474.0" text-anchor="end">-1</text>
+<line class="c-grid" x1="90" x2="730" y1="445.7" y2="445.7"/>
+<text class="c-mut" x="82" y="449.7" text-anchor="end">0</text>
+<line class="c-grid" x1="90" x2="730" y1="421.4" y2="421.4"/>
+<text class="c-mut" x="82" y="425.4" text-anchor="end">1</text>
+<line class="c-grid" x1="90" x2="730" y1="397.1" y2="397.1"/>
+<text class="c-mut" x="82" y="401.1" text-anchor="end">2</text>
+<line class="c-grid" x1="90" x2="730" y1="372.9" y2="372.9"/>
+<text class="c-mut" x="82" y="376.9" text-anchor="end">3</text>
+<line class="c-grid" x1="90" x2="730" y1="348.6" y2="348.6"/>
+<text class="c-mut" x="82" y="352.6" text-anchor="end">4</text>
+<line class="c-grid" x1="90" x2="730" y1="324.3" y2="324.3"/>
+<text class="c-mut" x="82" y="328.3" text-anchor="end">5</text>
+<line class="c-grid" x1="90" x2="730" y1="300.0" y2="300.0"/>
+<text class="c-mut" x="82" y="304.0" text-anchor="end">6</text>
+<line class="c-base" x1="90" x2="730" y1="470" y2="470"/>
+<line class="c-base" x1="90" x2="90" y1="300" y2="470"/>
+<text class="c-ink" x="410.0" y="510" text-anchor="middle">Hub-height wind speed (m/s)</text>
+<text class="c-ink" transform="translate(34 385.0) rotate(-90)" text-anchor="middle">Mean pitch (deg)</text>
+<g class="pt"><title>Mean pitch: -0.45 deg at 4 m/s, 5.33 deg at rated, 0.72 deg at 25 m/s</title><path class="ln l-au" d="M90.0 456.6 L120.5 443.2 L151.0 426.8 L181.4 408.1 L211.9 386.5 L242.4 361.9 L272.9 334.4 L293.0 316.2 L303.3 339.6 L333.8 366.6 L364.3 379.9 L394.8 389.2 L455.7 402.2 L516.7 411.1 L577.6 417.6 L638.6 422.6 L730.0 428.2"/></g>
+<g class="pt"><title>Rated: pitch 5.33 deg</title><circle class="hit" cx="293.0" cy="316.2" r="12"/><circle class="m-au" cx="293.0" cy="316.2" r="5"/></g>
+<text class="c-ink c-halo" x="303.0" y="310.2" text-anchor="start">5.3 deg at rated</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Mean platform surge and pitch of the IEA 15 MW floating turbine under steady rotor thrust</p>
+From <code>equilibrium</code> in <code>fowt_static_checks.py</code> at 17 wind speeds, with the thrust of <a href="#figure-2">Figure 2</a> at the hub and the 6&deg; shaft tilt. No waves, current or wind load on the tower and hull. Pitch positive is downwind.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Steady thrust, mean offset, mean pitch and windward line tension against wind speed</caption>
+<thead><tr><th scope="col">Wind speed (m/s)</th><th scope="col">Thrust (kN)</th><th scope="col">Mean surge (m)</th><th scope="col">Mean pitch (deg)</th><th scope="col">Windward line tension (kN)</th></tr></thead>
+<tbody>
+<tr><td>6</td><td>794</td><td>9.6</td><td>0.78</td><td>2,991</td></tr>
+<tr><td>8</td><td>1,396</td><td>15.1</td><td>2.44</td><td>3,478</td></tr>
+<tr><td>10</td><td>2,182</td><td>20.7</td><td>4.58</td><td>4,149</td></tr>
+<tr><td>10.66 (rated)</td><td>2,457</td><td>22.3</td><td>5.33</td><td>4,389</td></tr>
+<tr><td>12</td><td>1,696</td><td>17.5</td><td>3.26</td><td>3,731</td></tr>
+<tr><td>16</td><td>1,162</td><td>13.1</td><td>1.79</td><td>3,285</td></tr>
+<tr><td>20</td><td>931</td><td>11.0</td><td>1.16</td><td>3,099</td></tr>
+<tr><td>25</td><td>774</td><td>9.4</td><td>0.72</td><td>2,975</td></tr>
+</tbody>
+</table>
+<p class="tnote">From <code>thrust_at</code> and <code>equilibrium</code>, model mass basis as stated in the text. Still water: surge 0.39 m, pitch -1.42&deg;, windward line 2,415 kN.</p>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Frequencies: where the tower must sit</h2>
+<p>A tower is designed as much by its natural frequency as by its strength. The rotor excites it once per revolution (1P, from rotor imbalance) and three times per revolution (3P, as each blade passes the tower). Waves excite the foundation and, on a floater, the whole platform.</p>
+<ul>
+<li><strong>The platform modes.</strong> <code>natural_periods</code> in <code>fowt_static_checks.py</code> finds the coupled surge, heave and pitch periods, and yaw, from the mooring stiffness at equilibrium, the hydrostatics and frequency-dependent added mass.
+<pre><code>r = run_checks(spec, data, None, None)
+r["natural"]["periods"]    # surge 135.3 s, heave 20.45 s, pitch 28.10 s, yaw 88.77 s</code></pre>
+<ul>
+<li>All four sit well below the wave peaks and the rotor bands (<a href="#figure-3">Figure 3</a>). <a href="#table-2">Table 2</a> compares them with the published values.</li>
+</ul></li>
+<li><strong>The monopile tower.</strong> On the monopile, "the first tower-monopile mode, 0.170 Hz, lies between the 1P and 3P blade passing frequency ranges for all wind speeds" <a href="#ref-1">[1]</a>. The controller holds the rotor at no less than 5 rpm "to avoid 3-period (3P) interference" with that mode <a href="#ref-1">[1]</a>.</li>
+<li><strong>The floating tower.</strong> Platform motion widened the rotor speed range that the tower had to avoid, to 3.97 to 8.86 rpm. The designers found the gap between 1P and 3P too narrow and chose "a stiff-stiff tower, with 1st natural frequencies above 3P" <a href="#ref-2">[2]</a>.
+<ul>
+<li>The result is a first fore-aft mode of 0.496 Hz and side-side of 0.483 Hz, and a tower of 1,263 t, 47% heavier than the monopile tower <a href="#ref-2">[2]</a>.</li>
+<li>The controller changed too: a low-pass filter at the platform pitch frequency, a notch at the tower fore-aft frequency, and tower-top velocity feedback <a href="#ref-2">[2]</a>. That is why the floating loads depend on the controller as much as on the steel.</li>
+</ul></li>
+<li><strong>What the open tools give.</strong> The rigid-body periods, the 1P and 3P bands from the performance table, and the tower's stiffness and mass by section. No open function in <code>digitalmodel</code> returns the tower's own natural frequency; the values above are published.</li>
+</ul>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 400" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Frequencies that matter for a floating 15 MW turbine: rigid-body modes, waves, rotor 1P and 3P, and the first tower mode</title>
+<desc id="f3-d">Logarithmic frequency axis from 0.005 to 1 Hz. Rigid-body natural frequencies computed by the open tool: surge 0.0074 Hz, yaw 0.0113 Hz, pitch 0.0356 Hz, heave 0.0489 Hz. Peak wave frequency of the operating sea state 0.134 Hz and of the 50-year sea state 0.070 Hz. Rotor 1P band 0.083 to 0.125 Hz and 3P band 0.250 to 0.376 Hz from the rotor speed range. Tower first fore-aft mode: 0.17 Hz on the monopile, 0.496 Hz on the floating platform, both published.</desc>
+<rect class="c-bg" width="760" height="400"/>
+<line class="c-grid" x1="150.0" x2="150.0" y1="40" y2="330"/>
+<text class="c-mut" x="150.0" y="348" text-anchor="middle">0.005</text>
+<line class="c-grid" x1="225.9" x2="225.9" y1="40" y2="330"/>
+<text class="c-mut" x="225.9" y="348" text-anchor="middle">0.01</text>
+<line class="c-grid" x1="301.8" x2="301.8" y1="40" y2="330"/>
+<text class="c-mut" x="301.8" y="348" text-anchor="middle">0.02</text>
+<line class="c-grid" x1="402.1" x2="402.1" y1="40" y2="330"/>
+<text class="c-mut" x="402.1" y="348" text-anchor="middle">0.05</text>
+<line class="c-grid" x1="477.9" x2="477.9" y1="40" y2="330"/>
+<text class="c-mut" x="477.9" y="348" text-anchor="middle">0.1</text>
+<line class="c-grid" x1="553.8" x2="553.8" y1="40" y2="330"/>
+<text class="c-mut" x="553.8" y="348" text-anchor="middle">0.2</text>
+<line class="c-grid" x1="654.1" x2="654.1" y1="40" y2="330"/>
+<text class="c-mut" x="654.1" y="348" text-anchor="middle">0.5</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="40" y2="330"/>
+<text class="c-mut" x="730.0" y="348" text-anchor="middle">1</text>
+<line class="c-base" x1="150" x2="730" y1="330" y2="330"/>
+<line class="c-base" x1="150" x2="150" y1="40" y2="330"/>
+<text class="c-ink" x="440.0" y="370" text-anchor="middle">Frequency (Hz), logarithmic</text>
+<line class="c-grid" x1="150" x2="730" y1="70" y2="70" stroke-dasharray="2 4"/><text class="c-ink" x="142.0" y="74.0" text-anchor="end">Rigid-body modes</text>
+<line class="c-grid" x1="150" x2="730" y1="126" y2="126" stroke-dasharray="2 4"/><text class="c-ink" x="142.0" y="130.0" text-anchor="end">Peak wave</text>
+<line class="c-grid" x1="150" x2="730" y1="182" y2="182" stroke-dasharray="2 4"/><text class="c-ink" x="142.0" y="186.0" text-anchor="end">Rotor 1P</text>
+<line class="c-grid" x1="150" x2="730" y1="238" y2="238" stroke-dasharray="2 4"/><text class="c-ink" x="142.0" y="242.0" text-anchor="end">Blade passing 3P</text>
+<line class="c-grid" x1="150" x2="730" y1="294" y2="294" stroke-dasharray="2 4"/><text class="c-ink" x="142.0" y="298.0" text-anchor="end">Tower first mode</text>
+<g class="pt"><title>surge: 135.3 s, 0.0074 Hz (open tool)</title><circle class="hit" cx="192.7" cy="70" r="12"/><circle class="m-us" cx="192.7" cy="70" r="5"/></g>
+<text class="c-mut c-halo" x="192.7" y="58.0" text-anchor="middle">surge</text>
+<g class="pt"><title>yaw: 88.8 s, 0.0113 Hz (open tool)</title><circle class="hit" cx="238.9" cy="70" r="12"/><circle class="m-us" cx="238.9" cy="70" r="5"/></g>
+<text class="c-mut c-halo" x="238.9" y="58.0" text-anchor="middle">yaw</text>
+<g class="pt"><title>pitch: 28.1 s, 0.0356 Hz (open tool)</title><circle class="hit" cx="364.9" cy="70" r="12"/><circle class="m-us" cx="364.9" cy="70" r="5"/></g>
+<text class="c-mut c-halo" x="364.9" y="58.0" text-anchor="middle">pitch</text>
+<g class="pt"><title>heave: 20.5 s, 0.0489 Hz (open tool)</title><circle class="hit" cx="399.6" cy="70" r="12"/><circle class="m-us" cx="399.6" cy="70" r="5"/></g>
+<text class="c-mut c-halo" x="399.6" y="92.0" text-anchor="middle">heave</text>
+<g class="pt"><title>operating Tp 7.44 s: 0.134 Hz</title><circle class="hit" cx="510.3" cy="126" r="12"/><circle class="m-ot" cx="510.3" cy="126" r="5"/></g>
+<g class="pt"><title>50-year Tp 14.2 s: 0.070 Hz</title><circle class="hit" cx="439.6" cy="126" r="12"/><circle class="m-ot" cx="439.6" cy="126" r="5"/></g>
+<text class="c-mut c-halo" x="439.6" y="114.0" text-anchor="end">50-year, 14.2 s</text>
+<text class="c-mut c-halo" x="514.3" y="148.0" text-anchor="start">operating, 7.44 s</text>
+<g class="pt"><title>5.0 to 7.52 rpm: 0.083 to 0.125 Hz</title><line class="c-rng l-au" x1="458.0" x2="502.6" y1="182" y2="182"/></g><text class="c-mut c-halo" x="510.6" y="186.0" text-anchor="start">0.083 to 0.125 Hz</text>
+<g class="pt"><title>three blades: 0.250 to 0.376 Hz</title><line class="c-rng l-au" x1="578.2" x2="622.9" y1="238" y2="238"/></g><text class="c-mut c-halo" x="630.9" y="242.0" text-anchor="start">0.250 to 0.376 Hz</text>
+<g class="pt"><title>1P, floating constraining range 3.97 to 8.86 rpm [2]: 0.066 to 0.148 Hz</title><line class="c-grow l-au" x1="432.7" x2="520.6" y1="194" y2="194"/></g><g class="pt"><title>3P, floating constraining range [2]: 0.199 to 0.443 Hz</title><line class="c-grow l-au" x1="553.0" x2="640.9" y1="250" y2="250"/></g><g class="pt"><title>0.17 Hz, monopile tower [1]</title><circle class="hit" cx="536.0" cy="294" r="12"/><circle class="m-ot" cx="536.0" cy="294" r="5"/></g>
+<g class="pt"><title>0.496 Hz, floating tower [2]</title><circle class="hit" cx="653.2" cy="294" r="12"/><circle class="m-au" cx="653.2" cy="294" r="5"/></g>
+<text class="c-mut c-halo" x="526.0" y="298.0" text-anchor="end">0.17 Hz, monopile tower [1]</text>
+<text class="c-mut c-halo" x="653.2" y="318.0" text-anchor="middle">0.496 Hz, floating tower [2]</text>
+<text class="c-mut" x="150.0" y="386.0" text-anchor="start">Solid: rotor speed range in the performance table [3]. Dashed: wider range with platform motion [2].</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Frequencies that matter for a floating 15 MW turbine: rigid-body modes, waves, rotor 1P and 3P, and the first tower mode</p>
+Rigid-body modes from <code>natural_periods</code>. Peak wave periods of the operating (DLC 1.1 at 12 m/s) and 50-year (DLC 6.1) sea states <a href="#ref-2">[2]</a>. Solid rotor bands: 5.0 to 7.52 rpm from the performance table <a href="#ref-3">[3]</a>; dashed: 3.97 to 8.86 rpm with platform motion <a href="#ref-2">[2]</a>. Tower modes published <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>; the 0.17 Hz mode belongs to the monopile configuration, not to this platform.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Rigid-body natural periods of the VolturnUS-S platform: open tool against published</caption>
+<thead><tr><th scope="col" class="t">Mode</th><th scope="col">Open tool (s)</th><th scope="col">Published frequency (Hz)</th><th scope="col">Published period (s)</th><th scope="col">Difference</th></tr></thead>
+<tbody>
+<tr><td class="t">Surge</td><td>135.3</td><td>0.007</td><td>142.9</td><td>-5.3%</td></tr>
+<tr><td class="t">Heave</td><td>20.45</td><td>0.049</td><td>20.41</td><td>+0.2%</td></tr>
+<tr><td class="t">Pitch</td><td>28.10</td><td>0.036</td><td>27.78</td><td>+1.1%</td></tr>
+<tr><td class="t">Yaw</td><td>88.77</td><td>0.011</td><td>90.91</td><td>-2.4%</td></tr>
+</tbody>
+</table>
+<p class="tnote">Published frequencies from <a href="#ref-2">[2]</a> Table 11, printed to three decimals; periods are their reciprocals. A frequency of 0.007 Hz printed to three decimals covers 133 s to 154 s, so the surge difference is within the rounding.</p>
+</div>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Where the tools stop</h2>
+<p>The open tools give steady and static answers, and they reproduce the published platform well. Every design load in <a href="#table-1">Table 1</a> is a time-domain result of a coupled model: turbulent wind on a flexible, controlled rotor, on a tower and foundation that move with the waves. OpenFAST, the public reference code for this turbine, describes itself as coupling "aerodynamics, hydrodynamics for offshore structures, control and electrical system (servo) dynamics, and structural dynamics" for "coupled nonlinear aero-hydro-servo-elastic simulation in the time domain" <a href="#ref-7">[7]</a>. The reference controller is ROSCO <a href="#ref-8">[8]</a>.</p>
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. Turbine and tower load items, the open tool for each, and its status</caption>
+<thead><tr><th scope="col" class="t">Load item</th><th scope="col" class="t">What is needed</th><th scope="col" class="t">Open tool in <code>digitalmodel</code></th><th scope="col" class="t">Status</th></tr></thead>
+<tbody>
+<tr><td class="t">Steady thrust and power</td><td class="t">Thrust against wind speed</td><td class="t"><code>iea15_orcaflex_spec.thrust_at</code></td><td class="t">Covered, steady only</td></tr>
+<tr><td class="t">Mean platform offset and pitch</td><td class="t">Static equilibrium with moorings</td><td class="t"><code>fowt_static_checks.equilibrium</code></td><td class="t">Covered, no wave drift or current</td></tr>
+<tr><td class="t">Platform natural periods</td><td class="t">Rigid-body modes</td><td class="t"><code>fowt_static_checks.natural_periods</code></td><td class="t">Covered. Surge differs by -5.3%, consistent with frequency rounding in <a href="#table-2">Table 2</a></td></tr>
+<tr><td class="t">Tower section properties</td><td class="t">Stiffness and mass by station</td><td class="t"><code>iea15_flexible_spec.tower_sections</code></td><td class="t">Covered</td></tr>
+<tr><td class="t">Tower bending under gravity</td><td class="t">Deflection for a given tilt</td><td class="t"><code>fowt_flexible_body.tower_top_deflection</code></td><td class="t">Linear, no thrust, no P-delta</td></tr>
+<tr><td class="t">Tower natural frequency</td><td class="t">Flexible tower on its support</td><td class="t">None</td><td class="t">Published value used</td></tr>
+<tr><td class="t">Turbulent wind and rotor aerodynamics</td><td class="t">Blade element momentum on a turbulent field</td><td class="t">None</td><td class="t">Aero-servo-elastic code</td></tr>
+<tr><td class="t">Controller and faults</td><td class="t">Pitch and torque control, shutdowns</td><td class="t">None</td><td class="t">Aero-servo-elastic code</td></tr>
+<tr><td class="t">Coupled wind and wave response</td><td class="t">Time-domain simulation of the DLCs</td><td class="t">OrcaFlex model builders for the platform; need a licence and an external turbine model</td><td class="t">Not run here</td></tr>
+<tr><td class="t">Fatigue of tower and foundation</td><td class="t">Moment time series, rainflow, S-N</td><td class="t"><code>fatigue/rainflow.py</code>, <code>fatigue/sn_curves.py</code></td><td class="t">Need the moment time series first</td></tr>
+</tbody>
+</table>
+<p class="tnote">Status from the module docstrings and this article's runs. The OrcaFlex builders are <code>floating_wind/iea15_orcaflex_spec.py</code> and <code>iea15_flexible_spec.py</code>; their load case matrix includes rated thrust as a steady force, not a rotor.</p>
+</div>
+<ul>
+<li><strong>Use of the static tools.</strong>
+<ul>
+<li>They check a model before a coupled run: mass, draft, pretension, periods and mean offset should match before any time-domain load is trusted.</li>
+<li>They give the steady part of the load, which sets the order of size. They do not give a design load.</li>
+</ul></li>
+<li><strong>What an owner should ask for.</strong> Tower and foundation design loads should come from a coupled model run with the turbine's own controller, for the site's wind, waves, soil and water depth. The foundation designer can use the frequency map in <a href="#figure-3">Figure 3</a> to check for possible resonance.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Limits of this article</h2>
+<ul>
+<li><strong>Static and steady only.</strong> Every computed number here is a mean or a linear static value. Peak moments are approximate readings from the published charts. Neither report gives tower-base fatigue loads.</li>
+<li><strong>Mixed revisions.</strong> The tools use the turbine's tabular data at a pinned 2026 revision of the public repository <a href="#ref-3">[3]</a>; the reports describe the 2020 design. Rated wind speed, peak thrust and tower mass differ between them, as stated in the text.</li>
+<li><strong>Model mass basis.</strong> The open model is 0.87% heavier than the published platform system; mean offsets and line tensions carry that difference.</li>
+<li><strong>Not found.</strong> No tower natural frequency, tower-base moment or fatigue load from the open tools. The reports print no mean platform pitch at rated and no tower-base fatigue loads.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 16 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/floating_wind/</code> (<code>iea15_orcaflex_spec.py</code>, <code>iea15_flexible_spec.py</code>, <code>iea15_mass_basis.py</code>, <code>fowt_static_checks.py</code>, <code>fowt_flexible_body.py</code>) and the sourced inputs in <code>docs/domains/orcaflex/wind/fowt-volturnus/</code>, as of 16 December 2026.</p>
+<ol class="refs">
+<li id="ref-1">E. Gaertner et al., <em>Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-75698, National Renewable Energy Laboratory, 2020, Table ES-1, Sections 3.1, 4 and 6, Table 6-1 and Figure 6-1, pp. iv, 17, 21 and 32 to 33. <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">https://docs.nlr.gov/docs/fy20osti/75698.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-2">C. Allen, A. Viselli, H. Dagher, A. Goupee, E. Gaertner, N. Abbas, M. Hall and G. Barter, <em>Definition of the UMaine VolturnUS-S Reference Platform Developed for the IEA Wind 15-Megawatt Offshore Reference Wind Turbine</em>, NREL/TP-5000-76773, July 2020, Tables 1, 8, 11 and 12, Section 2.4 and Figure 23, pp. 16 to 17, 19, 21, 26 to 27 and 31. <a href="https://docs.nlr.gov/docs/fy20osti/76773.pdf">https://docs.nlr.gov/docs/fy20osti/76773.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-3">IEA Wind TCP Task 37, IEA-15-240-RWT repository, <code>Documentation/IEA-15-240-RWT_tabular.xlsx</code> (Overview, Rotor Performance, Floating Tower Properties and Nacelle Mass Properties sheets), revision e4993d6, Apache License 2.0. <a href="https://github.com/IEAWindTask37/IEA-15-240-RWT/tree/e4993d63de10f165389534461dd544006750fe60">https://github.com/IEAWindTask37/IEA-15-240-RWT/tree/e4993d63de10f165389534461dd544006750fe60</a>. Retrieved into <code>digitalmodel</code> 12 November 2026.</li>
+<li id="ref-4">IEC 61400-1:2019, <em>Wind energy generation systems, Part 1: Design requirements</em>, edition 4.0, 8 February 2019. <a href="https://webstore.iec.ch/en/publication/26423">https://webstore.iec.ch/en/publication/26423</a>. Accessed 16 December 2026.</li>
+<li id="ref-5">IEC 61400-3-1:2019, <em>Wind energy generation systems, Part 3-1: Design requirements for fixed offshore wind turbines</em>, edition 1.0, 5 April 2019. <a href="https://webstore.iec.ch/en/publication/29360">https://webstore.iec.ch/en/publication/29360</a>. Accessed 16 December 2026.</li>
+<li id="ref-6">IEC 61400-3-2:2025, <em>Wind energy generation systems, Part 3-2: Design requirements for floating offshore wind turbines</em>, edition 1.0, 22 January 2025, replacing IEC TS 61400-3-2:2019. <a href="https://webstore.iec.ch/en/publication/67761">https://webstore.iec.ch/en/publication/67761</a>. Accessed 16 December 2026.</li>
+<li id="ref-7">OpenFAST documentation, main page. <a href="https://openfast.readthedocs.io/en/main/">https://openfast.readthedocs.io/en/main/</a>. Accessed 16 December 2026.</li>
+<li id="ref-8">NREL, ROSCO (Reference OpenSource Controller) repository, README. <a href="https://github.com/NREL/ROSCO">https://github.com/NREL/ROSCO</a>. Accessed 16 December 2026.</li>
+<li id="ref-9">Velarde et al., "Fatigue reliability of large monopiles for offshore wind turbines", <em>International Journal of Fatigue</em> 134 (2020) 105487, accepted manuscript, Introduction. <a href="https://vbn.aau.dk/ws/files/320959608/Fatigue_reliability_of_large_monopiles_for_offshore_wind_turbines.pdf">https://vbn.aau.dk/ws/files/320959608/Fatigue_reliability_of_large_monopiles_for_offshore_wind_turbines.pdf</a>. Accessed 16 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

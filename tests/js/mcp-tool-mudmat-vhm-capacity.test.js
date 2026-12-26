@@ -71,6 +71,29 @@ describe('mudmat_vhm_capacity', () => {
     expect(factored.factored_pass_fail).toBe('fail');
   });
 
+  // #555 after-merge read, CHANGES 1: every "= expression = number kN" hand check stated in the golden
+  // fixture's review_basis must equal its own expression at the decimals it states.
+  test('the hand checks stated in the golden fixture equal their own expressions', () => {
+    const { review_basis: basis } = require('./fixtures/mcp-golden/mudmat_vhm_capacity.json');
+    const checks = [...basis.matchAll(/=\s*([0-9.\s+\-x/()pi]+?)\s*=\s*(\d+\.\d+)\s*kN/g)];
+    expect(checks.length).toBeGreaterThanOrEqual(2);
+    for (const [, expression, stated] of checks) {
+      const js = expression.replace(/\bx\b/g, '*').replace(/\bpi\b/g, String(Math.PI));
+      expect(js).toMatch(/^[0-9.\s+\-*/()]+$/);
+      const value = Function(`"use strict"; return (${js});`)();
+      const decimals = stated.split('.')[1].length;
+      expect(`${expression} = ${value.toFixed(decimals)}`).toBe(`${expression} = ${stated}`);
+    }
+  });
+
+  // #555 after-merge read, CHANGES 2: the factor forms (sq = 1 + (B'/L') tan φ) are digitalmodel's;
+  // they were not checked against Brinch Hansen (1970), so the reply must not attribute them as fact.
+  test('the uniform-soil method attributes its factors to digitalmodel, not to Brinch Hansen as fact', () => {
+    const { method } = ok({ ...CLAY5, vertical_load_kn: 1000 });
+    expect(method.description).not.toMatch(/\(Brinch Hansen 1970\)/);
+    expect(method.description).toMatch(/as implemented by digitalmodel mudmat_bearing_capacity, attributed there to Brinch Hansen 1970; not checked against the bulletin/);
+  });
+
   test.each([
     ['both a clay strength and a friction angle', { ...LINEAR, friction_angle_deg: 30, vertical_load_kn: 100 }, /give exactly one of undrained_shear_strength_kpa/],
     ['a gradient outside the F fit range', { ...LINEAR, undrained_shear_strength_kpa: 1, su_gradient_kpa_per_m: 30, vertical_load_kn: 100 },

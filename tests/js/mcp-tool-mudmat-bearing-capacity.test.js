@@ -25,6 +25,9 @@ describe('mudmat_bearing_capacity', () => {
     const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
     const envelope = server().call(tool.name, tool.example).structuredContent;
     expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c212', revision: null });
+    // #555 after-merge read, CHANGES 2: the factor forms are digitalmodel's, not checked against the 1970 paper.
+    expect(envelope.method.citations[0].note).not.toMatch(/factors are the Brinch Hansen \(1970\) forms/);
+    expect(envelope.method.citations[0].note).toMatch(/attributed there to Brinch Hansen \(1970\); not checked against the bulletin/);
     expect(envelope.validity_range.join(' ')).toMatch(/unfactored.*not an acceptance/);
     const deep = server().call(tool.name, { ...tool.example, embedment_depth_m: 4 }).structuredContent;
     expect(deep.warnings.join(' ')).toMatch(/embedment exceeds/);

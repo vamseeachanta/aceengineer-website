@@ -5,11 +5,13 @@
 // Port of digitalmodel.geotechnical.mudmat_vhm.evaluate_case (#7319), which calls mudmat_vhm._capacity:
 // uniform soil through mudmat.mudmat_bearing_capacity (Brinch Hansen 1970), su increasing with depth through
 // mudmat_linear_su.undrained_capacity_linear_su (API RP 2GEO form). Same equations, branches and refusals.
+// Torsion (undrained only): mudmat_torsion.horizontal_torsion_sliding (Dunne 2016, Sec. 3.1, Eqs. (1)-(5)) on
+// B' x L' with su at base level, as mudmat_vhm._evaluate_unfactored calls it.
 // The live mudmat_bearing_capacity keeps its one-axis arguments and golden cases; this sibling takes the two-way shape.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
 const { atMost, exceeds } = require('../limits');
 
-const DIGITALMODEL_REVISION = '017700131f9ae2be8b1a0b13ebb2ed5babbbc68c';
+const DIGITALMODEL_REVISION = '401dbf07ca1da1278faf33780155c673a8ab124d';
 // Held at the digitalmodel defaults, not inputs of this tool (tool-list size): K_ru 4 (full contact), roughness 0.67,
 // c' 0 and delta = phi. Every result states them.
 const SKIRT_REACTION_COEFFICIENT = 4;
@@ -29,6 +31,7 @@ const inputSchema = {
     horizontal_load_kn: { type: 'number', description: '[kN]' },
     moment_knm: { type: 'number', description: '[kNm]' },
     moment_other_axis_knm: { type: 'number', description: '[kNm]' },
+    torsion_knm: { type: 'number', description: '[kNm]' },
     submerged_unit_weight_kn_m3: { type: 'number', description: '[kN/m3]' },
     undrained_shear_strength_kpa: { type: 'number', minimum: 0.1, description: '[kPa]' },
     su_gradient_kpa_per_m: { type: 'number', exclusiveMinimum: 0, description: '[kPa/m]' },
@@ -39,8 +42,8 @@ const inputSchema = {
       additionalProperties: false,
       required: ['bearing', 'sliding', 'source'],
       properties: {
-        bearing: { type: 'number', minimum: 1, description: '[dimensionless]' },
-        sliding: { type: 'number', minimum: 1, description: '[dimensionless]' },
+        bearing: { type: 'number', minimum: 1, description: '[-]' },
+        sliding: { type: 'number', minimum: 1, description: '[-]' },
         source: { type: 'string' },
       },
     },
@@ -69,6 +72,9 @@ function crossCheck(args) {
   }
   if (!linearForm(args) && args.submerged_unit_weight_kn_m3 === undefined) {
     return 'submerged_unit_weight_kn_m3 is required unless su_gradient_kpa_per_m is given';
+  }
+  if (args.torsion_knm !== undefined && args.friction_angle_deg !== undefined) {
+    return "torsion_knm needs condition 'undrained': drained torsion is not established here";
   }
   if (args.skirt_side_resistance === true && !(args.embedment_depth_m > 0)) {
     return 'skirt_side_resistance needs a skirt depth: give embedment_depth_m above 0';
@@ -193,6 +199,57 @@ function capacity(args, vertical, horizontal, moment, other) {
   return { ...base(args, vertical, horizontal, moment, other), skirt };
 }
 
+// mudmat_torsion: integral of sqrt(x^2 + y^2) over [0, u] x [0, |v|], signed by v.
+function polarIntegral(u, v) {
+  const w = Math.abs(v);
+  if (w === 0) return 0;
+  const d = Math.hypot(u, w);
+  const value = (2 * u * w * d + u ** 3 * Math.asinh(w / u) + w ** 3 * Math.asinh(u / w)) / 6;
+  return v < 0 ? -value : value;
+}
+
+// mudmat_torsion._q: integral of sqrt(x^2 + c^2) over x in [0, a].
+function lineIntegral(a, c0) {
+  const c = Math.abs(c0);
+  return c > 0 ? 0.5 * (a * Math.hypot(a, c) + c * c * Math.asinh(a / c)) : 0.5 * a * a;
+}
+
+// mudmat_torsion._resultants: H_c / su and T_c / su for rotation about (0, y0).
+function resultants(a, b, y0) {
+  const low = -b - y0;
+  const high = b - y0;
+  const horizontal = 2 * (lineIntegral(a, low) - lineIntegral(a, high));
+  const polar = 2 * (polarIntegral(a, high) - polarIntegral(a, low));
+  return [horizontal, polar - y0 * horizontal];
+}
+
+// mudmat_torsion.horizontal_torsion_sliding: utilisation of (H, T) on its radial path.
+function torsionSlidingUtilisation(width, length, su, horizontal, torsion0) {
+  const torsion = Math.abs(torsion0);
+  const a = 0.5 * width;
+  const b = 0.5 * length;
+  const hMax = su * width * length;
+  if (torsion === 0) return horizontal / hMax;
+  const tMax = su * resultants(a, b, 0)[1];
+  if (horizontal === 0) return torsion / tMax;
+  const ratio = torsion / horizontal;
+  const scale = Math.hypot(a, b);
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 200; i += 1) {
+    const middle = 0.5 * (low + high);
+    const [hc, tc] = resultants(a, b, (scale * middle) / (1 - middle));
+    if (tc > ratio * hc) low = middle;
+    else high = middle;
+    if (high - low <= 1e-16) break;
+  }
+  const y0 = (scale * low) / (1 - low);
+  return horizontal / (su * resultants(a, b, y0)[0]);
+}
+
+// math.isclose(x, 1.0, rel_tol=1e-9).
+const closeToOne = x => Math.abs(x - 1) <= 1e-9 * Math.max(Math.abs(x), 1);
+
 const finiteOrNull = v => (Number.isFinite(v) ? v : null);
 
 function compute(input) {
@@ -217,6 +274,7 @@ function compute(input) {
   const warnings = [];
   let bearing;
   let sliding;
+  let torsionUtilisation = null;
   try {
     const cap = capacity(args, vertical, horizontal, moment, other);
     bearing = cap.vertical > 0 ? vertical / cap.vertical : Infinity;
@@ -228,6 +286,15 @@ function compute(input) {
       vertical_capacity_kn: cap.vertical,
       sliding_capacity_kn: cap.sliding,
     });
+    if (args.torsion_knm !== undefined) {
+      // mudmat_vhm._su_base: su at base level.
+      const suBase = linear ? args.undrained_shear_strength_kpa + args.su_gradient_kpa_per_m * args.embedment_depth_m
+        : args.undrained_shear_strength_kpa;
+      torsionUtilisation = torsionSlidingUtilisation(args.width_b_m - (2 * Math.abs(moment)) / vertical,
+        args.length_l_m - (2 * Math.abs(other)) / vertical, suBase, horizontal, args.torsion_knm);
+      result.torsion_sliding_utilisation = torsionUtilisation;
+      if (torsionUtilisation > Math.max(bearing, sliding)) result.governing_check = 'sliding with torsion';
+    }
     if (!(cap.vertical > 0)) {
       warnings.push('The horizontal load exceeds the base sliding resistance: the base slides, the vertical capacity is zero '
         + 'and the bearing utilisation is null.');
@@ -242,14 +309,22 @@ function compute(input) {
   }
   if (args.resistance_factors) {
     const { bearing: fb, sliding: fs } = args.resistance_factors;
-    const factoredBearing = bearing * fb;
-    const factoredSliding = sliding * fs;
+    // mudmat_vhm.evaluate_case: gamma_b V / V_ult(V, gamma_s H, M) and gamma_s H / H_slide, the convention of the
+    // factored envelope of vh_envelope; an overturned case has bearing inf and sliding NaN.
+    let factoredBearing = Infinity;
+    let factoredSliding = NaN;
+    if (Number.isFinite(bearing) || !Number.isNaN(sliding)) {
+      const factored = capacity(args, vertical, fs * horizontal, moment, other);
+      factoredBearing = factored.vertical > 0 ? (fb * vertical) / factored.vertical : Infinity;
+      factoredSliding = factored.sliding > 0 ? (fs * horizontal) / factored.sliding : Infinity;
+    }
     const worst = Number.isNaN(factoredSliding) ? factoredBearing : Math.max(factoredBearing, factoredSliding);
     // digitalmodel status_factored; the factored fields exist only when the caller gives factors.
     Object.assign(result, {
       bearing_utilisation_factored: finiteOrNull(factoredBearing),
       sliding_utilisation_factored: finiteOrNull(factoredSliding),
-      factored_pass_fail: atMost(worst, 1) ? 'pass' : 'fail',
+      factored_pass_fail: atMost(worst, 1) && !(torsionUtilisation !== null && torsionUtilisation > 1
+        && !closeToOne(torsionUtilisation)) ? 'pass' : 'fail',
       resistance_factor_source: args.resistance_factors.source,
     });
   }
@@ -264,12 +339,16 @@ function compute(input) {
       : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity, attributed there to Brinch Hansen 1970; not checked against the bulletin); sliding su A' or V tan δ + c' A'. ")
       + "Effective area B' = B - 2|M|/V, L' = L - 2|M_other|/V (Meyerhof). Skirts, if asked for, add ΔH = K_ru su_ave D L "
       + "(undrained) or 0.5 (Kp - 1/Kp) γ' D² L (drained) to sliding, and the base carries H - ΔH. "
-      + 'Utilisation is load over ultimate capacity; caller factors multiply it.',
-    references: linear
+      + 'Utilisation is load over ultimate capacity; caller factors multiply it. With torsion (undrained only), the base '
+      + "interface H-T sliding utilisation on B' x L' with su at base level (Dunne 2016), unfactored; skirts not counted.",
+    references: [...(linear
       ? ['API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by '
         + 'groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established']
       : ['Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)',
-        'DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)'],
+        'DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)']),
+    ...(args.torsion_knm === undefined ? [] : ['Dunne (2016), Finite element limit analysis of offshore mudmat foundations '
+      + 'subject to combined loads, Proc. 25th European Young Geotechnical Engineers Conference, Sibiu, Sec. 3.1, '
+      + 'Eqs. (1)-(5): undrained horizontal-torsion interface sliding of a rectangular base'])],
     citations: [{
       code_id: linear ? 'api-rp-2geo' : 'dnv-rp-c212', publisher: linear ? 'API' : 'DNV', revision: linear ? '2011' : null, section: null,
       note: 'Cited by digitalmodel without a clause; the clause locator is not established.',
@@ -278,7 +357,10 @@ function compute(input) {
       note: 'The skirt form is API RP 2GEO (2011) as implemented in groundhog 0.15.0; agreement with groundhog is a second implementation, not a validation.',
     }],
     assumptions: [
-      'Rigid rectangular base on a level seabed; H acts along B. Torsion is not modelled.',
+      args.torsion_knm === undefined ? 'Rigid rectangular base on a level seabed; H acts along B. Torsion is not modelled.'
+        : 'Rigid rectangular base on a level seabed; H acts along B. Torsion: fully rough base interface carrying su at '
+          + 'base level on B\' x L\'; torsion does not reduce the vertical capacity and skirt side resistance is not counted '
+          + 'in the torsion check.',
       `Held at the digitalmodel defaults: skirt reaction coefficient K_ru ${SKIRT_REACTION_COEFFICIENT} (full contact; 2 if the active side `
         + `cannot be relied on), base roughness ${ROUGHNESS} for the su gradient form, effective cohesion 0 and interface friction equal to φ.`,
       linear ? 'Skirted base with su increasing linearly below the mudline: no overburden term; su above base level is averaged for the depth factor.'
@@ -290,7 +372,8 @@ function compute(input) {
       'Capacities are ultimate. A status is given only with caller resistance factors and approves no design.',
       'su gradient form: κ B\' / su_base within [0, 10]; H within A\' su_base. Under a moment the sliding limit uses the effective area; '
         + 'which area the API RP 2GEO clause takes is not established.',
-      'Settlement, cyclic loading, layered soil and published closed-form V-H-M envelopes are outside this screen.',
+      'Settlement, cyclic loading, layered soil and published closed-form V-H-M envelopes are outside this screen; so '
+        + 'are drained torsion and the reduction of bearing capacity by torsion (not established).',
     ],
     warnings,
   };

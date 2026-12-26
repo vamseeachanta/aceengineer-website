@@ -1,6 +1,6 @@
 {
  "tool": "mudmat_vhm_capacity",
- "review_basis": "Generated 2026-12-25 from digitalmodel main 017700131f9ae2be8b1a0b13ebb2ed5babbbc68c: geotechnical.mudmat_vhm.evaluate_case and _capacity through scripts/mcp-parity/adapters/mudmat_vhm_capacity.py. The adapter takes the drainage from the strength given and passes undrained_shear_strength_kpa as su_mudline_kpa when a gradient is given. Every result value is the Python value (the tool agrees exactly on all 100 compared values of the 11 parity cases); infinite or undefined utilisations are null in both, and factored_pass_fail is digitalmodel status_factored. Independent checks (digitalmodel tests/geotechnical): uniform clay 5 m x 5 m, su 20 kPa, 1000 kN: V_ult = 25 x 20 x (2 + pi) x 1.2 = 3084.96 kN, utilisation 0.32415 (test_mudmat_vhm_7319.py); two-way M 500 and 250 kNm: B' 4.0 m, L' 4.5 m, V_ult = 18 x 20 x (2 + pi) x (1 + 0.2 x 4/4.5) = 2180.04 kN, e/B 0.1, e_L/L 0.05; 6 m x 10 m surface base, su = 5 + 1.5 z: groundhog 0.15.0 V = 2133.19 kN (test_mudmat_groundhog_benchmark_7319.py); skirts K_ru 4 on 4 m x 6 m at 0.5 m: 480 + 240 = 720 kN sliding (test_mudmat_skirt_sliding_7319.py); 120 kN on A su = 300 kN: 0.4 unfactored, 0.6 with a sliding factor of 1.5 (test_mudmat_resistance_factors_7319.py). Resistance factors are caller examples, not code values. Warnings, references and the refusal text are tool text.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main 017700131f9ae2be8b1a0b13ebb2ed5babbbc68c: geotechnical.mudmat_vhm.evaluate_case and _capacity through scripts/mcp-parity/adapters/mudmat_vhm_capacity.py. The adapter takes the drainage from the strength given and passes undrained_shear_strength_kpa as su_mudline_kpa when a gradient is given. Every result value is the Python value (the tool agrees exactly on all 100 compared values of the 11 parity cases); infinite or undefined utilisations are null in both, and factored_pass_fail is digitalmodel status_factored. Independent checks (digitalmodel tests/geotechnical): uniform clay 5 m x 5 m, su 20 kPa, 1000 kN: V_ult = 25 x 20 x (2 + pi) x 1.2 = 3084.96 kN, utilisation 0.32415 (test_mudmat_vhm_7319.py); two-way M 500 and 250 kNm: B' 4.0 m, L' 4.5 m, V_ult = 18 x 20 x (2 + pi) x (1 + 0.2 x 4/4.5) = 2180.04 kN, e/B 0.1, e_L/L 0.05; 6 m x 10 m surface base, su = 5 + 1.5 z: groundhog 0.15.0 V = 2133.19 kN (test_mudmat_groundhog_benchmark_7319.py); skirts K_ru 4 on 4 m x 6 m at 0.5 m: 480 + 240 = 720 kN sliding (test_mudmat_skirt_sliding_7319.py); 120 kN on A su = 300 kN: 0.4 unfactored, 0.6 with a sliding factor of 1.5 (test_mudmat_resistance_factors_7319.py). Resistance factors are caller examples, not code values. Warnings, references and the refusal text are tool text. On 2026-12-26 the fixture was regenerated from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d: the factored case follows the factored-envelope convention of digitalmodel #8096 (gamma_b V / V_ult(V, gamma_s H, M)), and two torsion cases were added (digitalmodel #8105, mudmat_torsion.horizontal_torsion_sliding, Dunne 2016 Sec. 3.1). Hand check of the first: T_max is su B^3 (sqrt 2 + ln(1 + sqrt 2)) / 6, 956.49 kNm for su 20 kPa and B 5 m, so the utilisation is 100 / 956.49 = 0.10455.",
  "cases": [
   {
    "tool": "mudmat_vhm_capacity",
@@ -148,8 +148,8 @@
      "skirt_resistance_kn": 0,
      "eccentricity_ratio_b": 0,
      "eccentricity_ratio_l": 0,
-     "bearing_utilisation_factored": 0.8459516041480872,
-     "sliding_utilisation_factored": 0.6000000000000001,
+     "bearing_utilisation_factored": 0.9201409581021511,
+     "sliding_utilisation_factored": 0.6,
      "factored_pass_fail": "pass",
      "resistance_factor_source": "caller example, not a code value"
     },
@@ -367,6 +367,80 @@
   },
   {
    "tool": "mudmat_vhm_capacity",
+   "label": "torsion only on a 5 m square, uniform su 20 kPa (digitalmodel #8105, Dunne 2016): T_max closed form",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "torsion_knm": 100
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.2593230197655618,
+     "sliding_utilisation": 0,
+     "governing_check": "bearing",
+     "vertical_capacity_kn": 3084.955592153876,
+     "sliding_capacity_kn": 500,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0,
+     "torsion_sliding_utilisation": 0.10454841588719414
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)",
+     "Dunne (2016), Finite element limit analysis of offshore mudmat foundations subject to combined loads, Proc. 25th European Young Geotechnical Engineers Conference, Sibiu, Sec. 3.1, Eqs. (1)-(5): undrained horizontal-torsion interface sliding of a rectangular base"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "H 300 kN with T 900 kNm and factors 1: sliding with torsion governs and fails (digitalmodel test_case_matrix_torsion_check)",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 300,
+    "torsion_knm": 900,
+    "resistance_factors": {
+     "bearing": 1,
+     "sliding": 1,
+     "source": "test factors"
+    }
+   },
+   "outcome": {
+    "result": {
+     "bearing_utilisation": 0.3177091377705132,
+     "sliding_utilisation": 0.6,
+     "governing_check": "sliding with torsion",
+     "vertical_capacity_kn": 2518.02641124491,
+     "sliding_capacity_kn": 500,
+     "skirt_resistance_kn": 0,
+     "eccentricity_ratio_b": 0,
+     "eccentricity_ratio_l": 0,
+     "torsion_sliding_utilisation": 1.1716833037935366,
+     "bearing_utilisation_factored": 0.3177091377705132,
+     "sliding_utilisation_factored": 0.6,
+     "factored_pass_fail": "fail",
+     "resistance_factor_source": "test factors"
+    },
+    "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)",
+     "Dunne (2016), Finite element limit analysis of offshore mudmat foundations subject to combined loads, Proc. 25th European Young Geotechnical Engineers Conference, Sibiu, Sec. 3.1, Eqs. (1)-(5): undrained horizontal-torsion interface sliding of a rectangular base"
+    ]
+   }
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
    "label": "su gradient outside the F fit range (x = 180): not established, digitalmodel refuses it too",
    "arguments": {
     "width_b_m": 6,
@@ -377,6 +451,20 @@
     "vertical_load_kn": 100
    },
    "refused": "Input refused. capacity not established: su_gradient_kpa_per_m x B' / su at base = 180 is outside the fit range [0, 10] of F; use a smaller su_gradient_kpa_per_m or a uniform su. Received: su_gradient_kpa_per_m 30 kPa/m."
+  },
+  {
+   "tool": "mudmat_vhm_capacity",
+   "label": "refused: torsion on drained sand",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "vertical_load_kn": 800,
+    "torsion_knm": 10
+   },
+   "refused": "Input refused. torsion_knm needs condition 'undrained': drained torsion is not established here. Received: torsion_knm 10 kNm. Correct the inputs named above and call again."
   }
  ]
 }

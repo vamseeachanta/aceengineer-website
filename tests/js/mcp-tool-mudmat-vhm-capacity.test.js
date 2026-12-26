@@ -50,13 +50,16 @@ describe('mudmat_vhm_capacity', () => {
     rel(skirted.skirt_resistance_kn, 240, 1e-12);
   });
 
-  test('caller factors scale the utilisations and give a status with their source', () => {
+  test('caller factors: gamma_b V / V_ult(V, gamma_s H, M) and gamma_s H / H_slide (digitalmodel #8096), with their source', () => {
     const factors = { bearing: 2, sliding: 1.5, source: 'caller example, not a code value' };
     const plain = ok({ ...LINEAR, vertical_load_kn: 800, horizontal_load_kn: 120 }).result;
     const { result } = ok({ ...LINEAR, vertical_load_kn: 800, horizontal_load_kn: 120, resistance_factors: factors });
     rel(plain.sliding_utilisation, 0.4, 1e-12);
     rel(result.sliding_utilisation_factored, 0.6, 1e-12);
-    rel(result.bearing_utilisation_factored, 2 * plain.bearing_utilisation, 1e-12);
+    // The factored bearing is taken on the capacity under the factored H = 1.5 x 120 = 180 kN.
+    const atFactoredH = ok({ ...LINEAR, vertical_load_kn: 800, horizontal_load_kn: 180 }).result;
+    rel(result.bearing_utilisation_factored, 2 * atFactoredH.bearing_utilisation, 1e-12);
+    expect(result.bearing_utilisation_factored).toBeGreaterThan(2 * plain.bearing_utilisation);
     expect(result.resistance_factor_source).toBe(factors.source);
     expect(['pass', 'fail']).toContain(result.factored_pass_fail);
     expect(plain.factored_pass_fail).toBeUndefined();
@@ -104,5 +107,36 @@ describe('mudmat_vhm_capacity', () => {
     const reply = run(args);
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toMatch(message);
+  });
+
+  // Torsion (digitalmodel #8105): undrained base-interface H-T sliding, Dunne (2016) Sec. 3.1, Eqs. (1)-(5).
+  test('pure torsion on a square base: T_max = su B^3 (sqrt 2 + ln(1 + sqrt 2)) / 6', () => {
+    const r = ok({ ...CLAY5, vertical_load_kn: 800, torsion_knm: 100 }).result;
+    const tMax = 20 * 125 * (Math.SQRT2 + Math.log(1 + Math.SQRT2)) / 6;
+    expect(Math.abs(tMax - 956.49)).toBeLessThan(0.01);
+    rel(r.torsion_sliding_utilisation, 100 / tMax, 1e-9);
+  });
+
+  test('Dunne (2016) corner load on L/B = 2: T = 0.48 B^2 L su along B, so H_c = 0.96 B^2 su', () => {
+    // H = 100 kN at the corner, T/H = L/2 = 5 m; 0.48 is the paper's value to two decimals.
+    const base = { ...CLAY5, length_l_m: 10, vertical_load_kn: 800 };
+    const r = ok({ ...base, horizontal_load_kn: 100, torsion_knm: 500 }).result;
+    rel(r.torsion_sliding_utilisation, 100 / (0.96 * 25 * 20), 0.011);
+    const plain = ok({ ...base, horizontal_load_kn: 100, torsion_knm: 0 }).result;
+    rel(plain.torsion_sliding_utilisation, plain.sliding_utilisation, 1e-12);
+  });
+
+  test('torsion above the sliding limit governs and fails the factored status; drained torsion is refused', () => {
+    const r = ok({ ...CLAY5, vertical_load_kn: 800, horizontal_load_kn: 300, torsion_knm: 900,
+      resistance_factors: { bearing: 1, sliding: 1, source: 'test factors' } }).result;
+    rel(r.sliding_utilisation, 0.6, 1e-12);
+    expect(r.torsion_sliding_utilisation).toBeGreaterThan(1);
+    expect(r.governing_check).toBe('sliding with torsion');
+    expect(r.factored_pass_fail).toBe('fail');
+    expect(ok({ ...CLAY5, vertical_load_kn: 800 }).result.torsion_sliding_utilisation).toBeUndefined();
+    const sand = { width_b_m: 5, length_l_m: 5, embedment_depth_m: 0, submerged_unit_weight_kn_m3: 9, friction_angle_deg: 30 };
+    const refused = run({ ...sand, vertical_load_kn: 800, torsion_knm: 10 });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toMatch(/drained torsion is not established/);
   });
 });

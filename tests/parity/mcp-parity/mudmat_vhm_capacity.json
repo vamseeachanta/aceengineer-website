@@ -2,9 +2,9 @@
  "tool": "mudmat_vhm_capacity",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "017700131f9ae2be8b1a0b13ebb2ed5babbbc68c",
+  "commit": "401dbf07ca1da1278faf33780155c673a8ab124d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
+  "generated": "2026-12-26",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -71,6 +71,11 @@
    "rel": 0,
    "abs": 0,
    "basis": "text from the same branch in both engines"
+  },
+  "torsion_sliding_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form interface integrals in both engines and a bisection on the rotation centre to 1e-16; differences come from operation order only"
   }
  },
  "cases": [
@@ -188,8 +193,8 @@
     "skirt_resistance_kn": 0.0,
     "eccentricity_ratio_b": 0.0,
     "eccentricity_ratio_l": 0.0,
-    "bearing_utilisation_factored": 0.8459516041480872,
-    "sliding_utilisation_factored": 0.6000000000000001,
+    "bearing_utilisation_factored": 0.9201409581021511,
+    "sliding_utilisation_factored": 0.6,
     "factored_pass_fail": "pass",
     "resistance_factor_source": "caller example, not a code value"
    }
@@ -348,6 +353,137 @@
     "sliding_utilisation_factored": null,
     "factored_pass_fail": "fail",
     "resistance_factor_source": "caller example, not a code value"
+   }
+  },
+  {
+   "label": "torsion only on a 5 m square, su 20 kPa (digitalmodel #8105): T_max closed form",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "torsion_knm": 100
+   },
+   "expected": {
+    "bearing_utilisation": 0.2593230197655618,
+    "sliding_utilisation": 0.0,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 3084.955592153876,
+    "sliding_capacity_kn": 500.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0,
+    "torsion_sliding_utilisation": 0.10454841588719414
+   }
+  },
+  {
+   "label": "torsion 0 with H: the torsion check equals the sliding utilisation",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "torsion_knm": 0
+   },
+   "expected": {
+    "bearing_utilisation": 0.27377459635034695,
+    "sliding_utilisation": 0.2,
+    "governing_check": "bearing",
+    "vertical_capacity_kn": 2922.1118784017744,
+    "sliding_capacity_kn": 500.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0,
+    "torsion_sliding_utilisation": 0.2
+   }
+  },
+  {
+   "label": "H 300 kN with T 900 kNm and factors 1: sliding with torsion governs and fails (digitalmodel test_case_matrix_torsion_check)",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 300,
+    "torsion_knm": 900,
+    "resistance_factors": {
+     "bearing": 1,
+     "sliding": 1,
+     "source": "test factors"
+    }
+   },
+   "expected": {
+    "bearing_utilisation": 0.3177091377705132,
+    "sliding_utilisation": 0.6,
+    "governing_check": "sliding with torsion",
+    "vertical_capacity_kn": 2518.02641124491,
+    "sliding_capacity_kn": 500.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0,
+    "torsion_sliding_utilisation": 1.1716833037935366,
+    "bearing_utilisation_factored": 0.3177091377705132,
+    "sliding_utilisation_factored": 0.6,
+    "factored_pass_fail": "fail",
+    "resistance_factor_source": "test factors"
+   }
+  },
+  {
+   "label": "Dunne (2016) corner load on a 5 m x 10 m base, T/H = L/2",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "torsion_knm": 500
+   },
+   "expected": {
+    "bearing_utilisation": 0.1451738412430915,
+    "sliding_utilisation": 0.1,
+    "governing_check": "sliding with torsion",
+    "vertical_capacity_kn": 5510.6346511863085,
+    "sliding_capacity_kn": 1000.0,
+    "skirt_resistance_kn": 0.0,
+    "eccentricity_ratio_b": 0.0,
+    "eccentricity_ratio_l": 0.0,
+    "torsion_sliding_utilisation": 0.2103762731794049
+   }
+  },
+  {
+   "label": "su gradient, skirted 1 m, two-way moment and negative torsion: B' x L' with su at base level",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 1.0,
+    "undrained_shear_strength_kpa": 5,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 120,
+    "moment_knm": 300,
+    "moment_other_axis_knm": 200,
+    "torsion_knm": -400,
+    "skirt_side_resistance": true
+   },
+   "expected": {
+    "bearing_utilisation": 0.3574596200492073,
+    "sliding_utilisation": 0.21653321303710388,
+    "governing_check": "sliding with torsion",
+    "vertical_capacity_kn": 2238.015023598675,
+    "sliding_capacity_kn": 554.1875,
+    "skirt_resistance_kn": 230.0,
+    "eccentricity_ratio_b": 0.0625,
+    "eccentricity_ratio_l": 0.025,
+    "torsion_sliding_utilisation": 0.6186230315759985
    }
   }
  ],

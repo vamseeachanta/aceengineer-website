@@ -3057,6 +3057,13 @@
           "description": "[kNm]"
         },
         {
+          "name": "torsion_knm",
+          "type": "number",
+          "unit": "kNm",
+          "required": false,
+          "description": "[kNm]"
+        },
+        {
           "name": "submerged_unit_weight_kn_m3",
           "type": "number",
           "unit": "kN/m3",

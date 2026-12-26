@@ -1,0 +1,18 @@
+{
+  "guidance": ["IBC 2021 Table 1806.2","ASCE 7-16 ASD combinations","give this or soil_class"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["equipment_weight_kn","pad_length_m","pad_width_m"]},
+    "$.equipment_weight_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"},
+    "$.pad_length_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.pad_width_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.soil_allowable_bearing_kpa": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"kPa"},
+    "$.soil_class": {"enum":[1,2,3,4,5],"unit":"-"},
+    "$.lateral_load": {"enum":["seismic","wind"]},
+    "$.lateral_force_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN","statedDefault":0},
+    "$.sds": {"type":"number","minimum":0,"maximum":3,"unit":"g"},
+    "$.force_height_m": {"type":"number","minimum":0,"maximum":100,"unit":"m","statedDefault":0},
+    "$.eccentricity_m": {"type":"number","minimum":-50,"maximum":50,"unit":"m","statedDefault":0},
+    "$.pad_weight_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN","statedDefault":0},
+    "$.anchor_spacing_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"}
+  }
+}

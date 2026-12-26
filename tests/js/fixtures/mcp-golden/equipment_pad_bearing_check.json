@@ -1,0 +1,237 @@
+{
+ "tool": "equipment_pad_bearing_check",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main fdeec718 structural.equipment_support.equipment_pad_bearing_check (scripts/mcp-parity/adapters/equipment_pad_bearing_check.py, 7 cases, no difference). Independent check: the statics and ASD combinations written by hand in tests/js/mcp-tool-equipment-pad-bearing-check.test.js. Case 1: D = 272 kN; bearing combination 1.14 x 272 = 310.08 kN with M = 0.7 x 40 x 1.5 = 42 kN m, e = 0.1354 m <= L / 6, q_max = 310.08 / 12 x (1 + 6 x 0.1354 / 4) = 31.09 kPa against 2000 psf = 95.76 kPa.",
+ "cases": [
+  {
+   "label": "Synthetic 200 kN skid on a 4 m x 3 m pad on IBC class 4 sand, Fp 40 kN at 1.5 m, SDS 1.0 g (the tool example)",
+   "arguments": {
+    "equipment_weight_kn": 200,
+    "pad_length_m": 4,
+    "pad_width_m": 3,
+    "soil_class": 4,
+    "lateral_load": "seismic",
+    "lateral_force_kn": 40,
+    "sds": 1,
+    "force_height_m": 1.5,
+    "pad_weight_kn": 72,
+    "anchor_spacing_m": 2
+   },
+   "outcome": {
+    "result": {
+     "within_limits": true,
+     "failed_checks": [],
+     "not_established": [],
+     "lateral_load": "seismic",
+     "bearing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "bearing_vertical_kn": 310.08000000000004,
+     "bearing_eccentricity_m": 0.1354489164086687,
+     "bearing_full_contact": true,
+     "bearing_contact_length_m": 4,
+     "bearing_q_max_kpa": 31.090000000000003,
+     "bearing_q_min_kpa": 20.590000000000003,
+     "bearing_allowable_kpa": 95.76051796067168,
+     "bearing_allowable_source": "IBC 2021 Table 1806.2, class 4",
+     "bearing_utilisation": 0.3246640751543188,
+     "overturning_combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "overturning_resisting_moment_knm": 250.23999999999998,
+     "overturning_moment_knm": 42,
+     "overturning_ratio": 5.958095238095238,
+     "sliding_demand_kn": 28,
+     "sliding_resistance_kn": 31.279999999999998,
+     "sliding_ratio": 1.117142857142857,
+     "sliding_basis": "friction coefficient x dead load (IBC Table 1806.2)",
+     "anchor_tension_per_side_kn": 0,
+     "anchor_shear_kn": 28,
+     "soil_class": 4,
+     "soil_vertical_kpa": 95.76051796067168,
+     "soil_friction_coefficient": 0.25,
+     "soil_cohesion_kpa": null
+    },
+    "warnings": [],
+    "references": [
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh for bearing, (0.6 - 0.14 SDS) D + 0.7 Eh for stability",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W for bearing, 0.6 D + 0.6 W for stability",
+     "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
+     "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
+    ]
+   }
+  },
+  {
+   "label": "Wind on a 150 kN unit, user allowable 150 kPa, class 3 gravel, W 60 kN at 2 m, 0.2 m offset: anchor uplift",
+   "arguments": {
+    "equipment_weight_kn": 150,
+    "pad_length_m": 3,
+    "pad_width_m": 2.5,
+    "soil_allowable_bearing_kpa": 150,
+    "soil_class": 3,
+    "lateral_load": "wind",
+    "lateral_force_kn": 60,
+    "force_height_m": 2,
+    "eccentricity_m": 0.2,
+    "pad_weight_kn": 50,
+    "anchor_spacing_m": 1.5
+   },
+   "outcome": {
+    "result": {
+     "within_limits": true,
+     "failed_checks": [],
+     "not_established": [],
+     "lateral_load": "wind",
+     "bearing_combination": "ASCE 7-16 2.4.1 (5): D + 0.6 W",
+     "bearing_vertical_kn": 200,
+     "bearing_eccentricity_m": 0.51,
+     "bearing_full_contact": false,
+     "bearing_contact_length_m": 2.9699999999999998,
+     "bearing_q_max_kpa": 53.872053872053876,
+     "bearing_q_min_kpa": 0,
+     "bearing_allowable_kpa": 150,
+     "bearing_allowable_source": "user supplied",
+     "bearing_utilisation": 0.3591470258136925,
+     "overturning_combination": "ASCE 7-16 2.4.1 (7): 0.6 D + 0.6 W",
+     "overturning_resisting_moment_knm": 162,
+     "overturning_moment_knm": 72,
+     "overturning_ratio": 2.25,
+     "sliding_demand_kn": 36,
+     "sliding_resistance_kn": 42,
+     "sliding_ratio": 1.1666666666666667,
+     "sliding_basis": "friction coefficient x dead load (IBC Table 1806.2)",
+     "anchor_tension_per_side_kn": 3,
+     "anchor_shear_kn": 36,
+     "soil_class": 3,
+     "soil_vertical_kpa": 143.64077694100752,
+     "soil_friction_coefficient": 0.35,
+     "soil_cohesion_kpa": null
+    },
+    "warnings": [],
+    "references": [
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh for bearing, (0.6 - 0.14 SDS) D + 0.7 Eh for stability",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W for bearing, 0.6 D + 0.6 W for stability",
+     "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
+     "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
+    ]
+   }
+  },
+  {
+   "label": "Class 5 clay: cohesion sliding capped at half the stability dead load, SDS 0.5 g",
+   "arguments": {
+    "equipment_weight_kn": 300,
+    "pad_length_m": 3,
+    "pad_width_m": 3,
+    "soil_class": 5,
+    "lateral_force_kn": 60,
+    "sds": 0.5,
+    "force_height_m": 1.2,
+    "pad_weight_kn": 54
+   },
+   "outcome": {
+    "result": {
+     "within_limits": true,
+     "failed_checks": [],
+     "not_established": [],
+     "lateral_load": "seismic",
+     "bearing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "bearing_vertical_kn": 378.78000000000003,
+     "bearing_eccentricity_m": 0.13305876762236654,
+     "bearing_full_contact": true,
+     "bearing_contact_length_m": 3,
+     "bearing_q_max_kpa": 53.286666666666676,
+     "bearing_q_min_kpa": 30.88666666666667,
+     "bearing_allowable_kpa": 71.82038847050376,
+     "bearing_allowable_source": "IBC 2021 Table 1806.2, class 5",
+     "bearing_utilisation": 0.74194344811364,
+     "overturning_combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "overturning_resisting_moment_knm": 281.43,
+     "overturning_moment_knm": 50.4,
+     "overturning_ratio": 5.583928571428571,
+     "sliding_demand_kn": 42,
+     "sliding_resistance_kn": 56.019903006992934,
+     "sliding_ratio": 1.3338072144522126,
+     "sliding_basis": "cohesion x contact area, not more than half the dead load (IBC 1806.3.2)",
+     "anchor_tension_per_side_kn": null,
+     "anchor_shear_kn": null,
+     "soil_class": 5,
+     "soil_vertical_kpa": 71.82038847050376,
+     "soil_friction_coefficient": null,
+     "soil_cohesion_kpa": 6.224433667443659
+    },
+    "warnings": [],
+    "references": [
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh for bearing, (0.6 - 0.14 SDS) D + 0.7 Eh for stability",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W for bearing, 0.6 D + 0.6 W for stability",
+     "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
+     "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
+    ]
+   }
+  },
+  {
+   "label": "User allowable only, no soil class: sliding not established",
+   "arguments": {
+    "equipment_weight_kn": 120,
+    "pad_length_m": 2.5,
+    "pad_width_m": 2,
+    "soil_allowable_bearing_kpa": 100,
+    "lateral_force_kn": 30,
+    "sds": 0.8,
+    "force_height_m": 1
+   },
+   "outcome": {
+    "result": {
+     "within_limits": null,
+     "failed_checks": [],
+     "not_established": [
+      "sliding"
+     ],
+     "lateral_load": "seismic",
+     "bearing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "bearing_vertical_kn": 133.44,
+     "bearing_eccentricity_m": 0.15737410071942445,
+     "bearing_full_contact": true,
+     "bearing_contact_length_m": 2.5,
+     "bearing_q_max_kpa": 36.767999999999994,
+     "bearing_q_min_kpa": 16.608,
+     "bearing_allowable_kpa": 100,
+     "bearing_allowable_source": "user supplied",
+     "bearing_utilisation": 0.36767999999999995,
+     "overturning_combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "overturning_resisting_moment_knm": 73.2,
+     "overturning_moment_knm": 21,
+     "overturning_ratio": 3.4857142857142858,
+     "sliding_demand_kn": 21,
+     "sliding_resistance_kn": null,
+     "sliding_ratio": null,
+     "sliding_basis": "not established: sliding resistance needs a soil class",
+     "anchor_tension_per_side_kn": null,
+     "anchor_shear_kn": null,
+     "soil_class": null,
+     "soil_vertical_kpa": null,
+     "soil_friction_coefficient": null,
+     "soil_cohesion_kpa": null
+    },
+    "warnings": [
+     "Sliding is not established: give soil_class for the IBC Table 1806.2 resistance"
+    ],
+    "references": [
+     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh for bearing, (0.6 - 0.14 SDS) D + 0.7 Eh for stability",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W for bearing, 0.6 D + 0.6 W for stability",
+     "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
+     "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
+    ]
+   }
+  },
+  {
+   "label": "Neither an allowable nor a soil class: refused",
+   "arguments": {
+    "equipment_weight_kn": 200,
+    "pad_length_m": 4,
+    "pad_width_m": 3,
+    "lateral_load": "seismic",
+    "lateral_force_kn": 40,
+    "sds": 1,
+    "force_height_m": 1.5,
+    "pad_weight_kn": 72,
+    "anchor_spacing_m": 2
+   },
+   "refused": "Input refused. soil_allowable_bearing_kpa or soil_class: give at least one."
+  }
+ ]
+}

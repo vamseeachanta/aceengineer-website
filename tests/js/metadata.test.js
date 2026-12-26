@@ -806,6 +806,18 @@ test('only the three retired Deckhand pages leave the index for this review', ()
   expect(config.redirects).toContainEqual({source: '/pricing.html', destination: '/contact.html', permanent: true});
 });
 
+test('the MCP setup guide names the connector Deckhand, as the /mcp/ page does', () => {
+  const doc = documents.get('blog/aceengineer-mcp-server-engineering-calculations.html');
+  const main = doc.querySelector('main').textContent;
+  // "AceEngineer" names the company only (title suffix); the server is Deckhand (#508).
+  expect(main).not.toMatch(/AceEngineer/);
+  expect(doc.querySelector('meta[name="description"]').content).toContain('Deckhand MCP server');
+  for (const step of ['Enter Deckhand when asked for a name', 'Name it Deckhand', 'select Deckhand', 'turn on Deckhand'])
+    expect(main.replace(/\s+/g, ' ')).toContain(step);
+  const mcp = documents.get('mcp/index.html').querySelector('main').textContent;
+  expect(mcp).toContain('Deckhand');
+});
+
 test('public module count is dated and the draft card is never used by metadata', () => {
   const summary = JSON.parse(fs.readFileSync('assets/data/module-catalogue-summary.json', 'utf8'));
   expect(summary).toMatchObject({date: '2026-10-17', outward: 35, modules: 196, criteria_revision: '2026-10-17-third-review-engineering-reference'});

@@ -95,6 +95,8 @@ function anchor(method, x) {
 function realReturn(a, horizon) {
   const base = (1.0 + a.income_yield) * (1.0 + a.real_growth);
   if (!a.reverts) return base - 1.0;
+  // As the engine (_finite on valuation_gap): an overflowed gap is refused, not turned into -100 %/yr.
+  if (!Number.isFinite(a.valuation_gap)) throw new RefusedInput('the price gap must be finite; check the scale of the inputs');
   if (a.valuation_gap <= -1.0) throw new RefusedInput('the price gap must be above -100 %');
   return base * (1.0 + a.valuation_gap) ** (-1.0 / horizon) - 1.0;
 }
@@ -158,8 +160,12 @@ function compute(args) {
     : method === 'real_price_reversion' ? base.diagnostics.real_price : base.diagnostics.real_yield;
 
   const warnings = [];
+  // Only a reverting class has a reversion term in its return; the bond gap is a duration estimate, reported only.
   if (base.price_vs_anchor_pct !== null && Math.abs(base.price_vs_anchor_pct) > 50) {
-    warnings.push(`The base price is ${base.price_vs_anchor_pct > 0 ? 'more than 50 % above' : 'more than 50 % below'} its anchor; the reversion term dominates the return.`);
+    const side = base.price_vs_anchor_pct > 0 ? 'more than 50 % above' : 'more than 50 % below';
+    warnings.push(base.reverts
+      ? `The base price is ${side} its anchor; the reversion term dominates the return.`
+      : `The duration estimate puts the base price ${side} its anchor; this gap is reported only and is not part of the return.`);
   }
   if (base.reverts && horizon < 5) warnings.push('A horizon under 5 years makes the closing of the price gap dominate the return.');
 

@@ -110,9 +110,16 @@ test.each([
 
 test('an older dated find_tool page passes on its count and match order alone', () => {
   // As tools land the page keeps its dated count and scores; only what the tool decides is checked.
-  const text = pages.get('find_tool').replace(`lists ${shownCount} tools`, `lists ${shownCount - 1} tools`)
-    .replace(`"catalogue_tools": ${shownCount}`, `"catalogue_tools": ${shownCount - 1}`)
-    .replace(`"score": ${live.matches[0].score}`, '"score": 26.073');
+  // Each edit must hit the page, or the test would compare the unchanged page and pass on nothing.
+  const edits = [[`lists ${shownCount} tools`, `lists ${shownCount - 1} tools`],
+    [`"catalogue_tools": ${shownCount}`, `"catalogue_tools": ${shownCount - 1}`],
+    [`"score": ${live.matches[0].score}`, '"score": 26.073']];
+  let text = pages.get('find_tool');
+  for (const [before, after] of edits) {
+    expect(text).toContain(before);
+    text = text.replace(before, after);
+  }
+  expect(text).not.toEqual(pages.get('find_tool'));
   expect(findToolPage(text)).toEqual([]);
 });
 

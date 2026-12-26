@@ -82,10 +82,77 @@ describe('ttr_static_screen', () => {
       'base_k_nm_rad: must be at most 1000000000000 N.m/rad, received 2000000000000 N.m/rad');
     refused({ ...tool.example, tf: 11 }, 'tf: must be at most 10, received 11');
     refused({ ...tool.example, steel_kg_m3: 3e4 }, 'steel_kg_m3: must be at most 20000 kg/m3, received 30000 kg/m3');
-    expect(run({ ...bare, top_tension_n: 1e9 }).isError).toBeFalsy();
+    // 1e9 N passes the field cap but is a tension factor of 583, above the tool's limit of 10 (#551 after-merge read).
+    expect(run({ ...bare, top_tension_n: 1e9 }).content[0].text).toContain('top_tension_n: the tension factor 583.309 is above');
   });
 
   test('the result is a screen and approves no design', () => {
     expect(ok(tool.example).validity_range.join(' ')).toMatch(/approves no design/);
+  });
+
+  // #551 after-merge read, point 1: a factor or stroke at its limit is within it (mcp-server/limits.js).
+  test('a tension factor equal to the minimum is not reported below it', () => {
+    const r = ok({ ...tool.example, tf: 1.5, tf_min: 1.5 });
+    // 1.5 * total / total comes back as 1.4999999999999998, one ulp low.
+    expect(r.result.tension_factor).toBeCloseTo(1.5, 12);
+    expect(r.warnings.join(' ')).not.toMatch(/below the minimum/);
+    // A factor below the minimum by more than rounding still warns.
+    expect(ok({ ...tool.example, tf: 1.5 * (1 - 1e-8), tf_min: 1.5 }).warnings.join(' ')).toMatch(/below the minimum 1\.5/);
+  });
+
+  test('a stroke equal to the capacity is not reported above it', () => {
+    // sqrt(1500^2 + 150^2) - 1500 = 7.48134 m; the tool's X^2 / (hypot(L, X) + L) is 1.4e-14 relative higher.
+    const cap = Math.sqrt(1500 ** 2 + 150 ** 2) - 1500;
+    const r = ok({ ...tool.example, offset_m: 150, current_n_m: 0, stroke_cap_m: cap });
+    expect(r.result.geometric_stroke_m).toBeCloseTo(7.481343168, 9);
+    expect(r.warnings.join(' ')).not.toMatch(/stroke capacity/);
+    expect(ok({ ...tool.example, offset_m: 150, current_n_m: 0, stroke_cap_m: cap * (1 - 1e-8) }).warnings.join(' '))
+      .toMatch(/above the stroke capacity/);
+  });
+
+  // #551 after-merge read, point 2: the stated tool limits are the limits enforced.
+  test('the length limit of 10 m is enforced at its boundary', () => {
+    const refusal = args => run(args).content[0].text;
+    expect(refusal({ ...tool.example, length_m: 9.99 })).toContain('length_m: must be at least 10 m');
+    expect(refusal({ ...tool.example, length_m: 5, offset_m: 0.01, current_n_m: 0 })).toContain('length_m: must be at least 10 m');
+    expect(run({ ...tool.example, length_m: 10, offset_m: 0.01, current_n_m: 0 }).isError).toBeFalsy();
+  });
+
+  test('a tension factor computed from top_tension_n is held to the limit of 10', () => {
+    const { tf, ...bare } = tool.example;
+    const total = ws * 1500;
+    // 1e8 N / 1,714,356 N = 58.3309.
+    expect(run({ ...bare, top_tension_n: 1e8 }).content[0].text)
+      .toContain('top_tension_n: the tension factor 58.3309 is above the tool limit of 10');
+    // Exactly ten times the submerged weight is at the limit and answered; 1e-6 relative above it is refused.
+    const atLimit = run({ ...bare, top_tension_n: 10 * total });
+    expect(atLimit.isError).toBeFalsy();
+    expect(atLimit.structuredContent.result.tension_factor).toBeCloseTo(10, 12);
+    expect(run({ ...bare, top_tension_n: 10 * total * (1 + 1e-6) }).isError).toBe(true);
+    // The refusal gives a top tension the tool accepts: 10 x 1,714,355.78 N = 17,143,557.8 N, rounded down.
+    const text = run({ ...bare, top_tension_n: 1e8 }).content[0].text;
+    expect(text).toContain('more than 10 times the 1,714,356 N submerged weight. Enter a top tension of at most 17,143,557 N');
+    expect(run({ ...bare, top_tension_n: 17143557 }).isError).toBeFalsy();
+    // A near-neutral riser (review NOTES): 2.4e6 N over 0.02365 N of weight is refused, not run near the closed-form switch.
+    const neutral = run({ ...bare, steel_kg_m3: 1025.0001, fluid_kg_m3: 1025, inner: [], top_tension_n: 2.4e6 }).content[0].text;
+    expect(neutral).toMatch(/tension factor 101,477,000 is above the tool limit of 10/);
+    expect(neutral).toMatch(/the 0\.02365\d* N submerged weight\. Enter a top tension of at most 10 times the submerged weight/);
+    // The tf path keeps its limit: 10 is answered.
+    expect(run({ ...tool.example, tf: 10 }).isError).toBeFalsy();
+  });
+
+  test('the limits line names only limits the tool enforces or warns on', () => {
+    const line = ok(tool.example).validity_range.join(' ');
+    expect(line).toMatch(/length 10 to 4,000 m/);
+    expect(line).toMatch(/tension factor above 1 to 10, from tf or top_tension_n/);
+    expect(line).toMatch(/end angles above 10 deg are answered with a warning/);
+  });
+
+  test('the new limits refuse non-numbers through the shared validator', () => {
+    const { tf, ...bare } = tool.example;
+    for (const bad of [true, null, '1e8', [1e8], { n: 1e8 }]) {
+      expect(run({ ...bare, top_tension_n: bad }).isError).toBe(true);
+      expect(run({ ...tool.example, length_m: bad }).isError).toBe(true);
+    }
   });
 });

@@ -7,6 +7,7 @@
 // digitalmodel.drilling_riser.riser_response_base_spring.solve_static_response_base_spring (stress joint as a
 // rotational spring). The finite-difference elimination below follows those functions operation by operation.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
+const { below, exceeds } = require('../limits');
 
 // ttr_screening.STANDARD_GRAVITY: standard acceleration of gravity [m/s2], 3rd CGPM (1901).
 const STANDARD_GRAVITY = 9.80665;
@@ -33,6 +34,10 @@ const BASE_SPRING_NOT_ESTABLISHED = [
 
 // Upper limits checked in crossCheck instead of the schema, which keeps the tools/list entry under 1,300 characters.
 const UPPER_LIMITS = { steel_kg_m3: [20000, 'kg/m3'], top_tension_n: [1e9, 'N'], tf: [10, ''], base_k_nm_rad: [1e12, 'N.m/rad'] };
+
+// Tool limits stated in validity_range: the shortest riser [m] and the largest tension factor, from tf or top_tension_n.
+const MIN_LENGTH_M = 10;
+const MAX_TF = UPPER_LIMITS.tf[0];
 
 const diameter = (max, description) => ({ type: 'number', maximum: max, description });
 
@@ -65,6 +70,8 @@ const inputSchema = {
 };
 
 const plain = value => Number(value.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+// A force of 10 kN or more in whole newtons, so that refusal text adds up: 1,500,000 - 1,714,356 = -214,356.
+const newtons = value => (Math.abs(value) >= 1e4 ? Math.round(value).toLocaleString('en-US') : plain(value));
 
 function crossCheck(args) {
   for (const [name, [limit, unit]] of Object.entries(UPPER_LIMITS)) {
@@ -79,6 +86,9 @@ function crossCheck(args) {
   const positive = ['length_m', 'od_m', 'wt_m', 'steel_kg_m3', 'e_gpa', 'sea_kg_m3', 'stroke_cap_m', 'top_tension_n']
     .find(k => args[k] !== undefined && !(args[k] > 0));
   if (positive) return `${positive}: must be positive`;
+  if (below(args.length_m, MIN_LENGTH_M)) {
+    return `length_m: must be at least ${MIN_LENGTH_M} m, received ${args.length_m} m. Enter a riser length of ${MIN_LENGTH_M} to 4,000 m.`;
+  }
   if (args.fluid_kg_m3 < 0) return 'fluid_kg_m3: must be at least 0';
   if (args.base_k_nm_rad < 0) return 'base_k_nm_rad: must be at least 0 (0 is the pinned end)';
   if (!(args.tf_min >= 1 && args.tf_min <= 5)) return 'tf_min: a minimum tension factor is between 1 and 5';
@@ -248,7 +258,15 @@ function compute(args) {
   const tBase = tTop - total;
   if (!(tBase > 0)) {
     throw new RefusedInput(`top_tension_n: the base effective tension is ${plain(tBase)} N: the top tension `
-      + `${plain(tTop)} N does not carry the ${plain(total)} N submerged weight of the riser`);
+      + `${newtons(tTop)} N does not carry the ${newtons(total)} N submerged weight of the riser`);
+  }
+  // A factor computed from top_tension_n is held to the same limit as the tf input. This also keeps the screen away
+  // from the near-neutral riser, where digitalmodel switches to its constant-tension closed form.
+  if (exceeds(tTop / total, MAX_TF)) {
+    throw new RefusedInput(`top_tension_n: the tension factor ${plain(tTop / total)} is above the tool limit of ${MAX_TF}: the top `
+      + `tension ${newtons(tTop)} N is more than ${MAX_TF} times the ${newtons(total)} N submerged weight. Enter a top tension `
+      + (MAX_TF * total >= 1e4 ? `of at most ${Math.floor(MAX_TF * total).toLocaleString('en-US')} N` // rounded down: accepted
+        : `of at most ${MAX_TF} times the submerged weight`));
   }
   const od = args.od_m;
   const bore = od - 2 * args.wt_m;
@@ -270,10 +288,10 @@ function compute(args) {
     warnings.push(`An end angle of ${plain(largestAngle)} deg is above the ${SMALL_ANGLE_LIMIT_DEG} deg small-angle limit; `
       + 'the linear beam is not valid there and the angles and moments are not a valid result.');
   }
-  if (tf < args.tf_min) {
+  if (below(tf, args.tf_min)) {
     warnings.push(`The tension factor ${plain(tf)} is below the minimum ${plain(args.tf_min)} you gave.`);
   }
-  if (stroke > args.stroke_cap_m) {
+  if (exceeds(stroke, args.stroke_cap_m)) {
     warnings.push(`The geometric stroke ${plain(stroke)} m is above the stroke capacity ${plain(args.stroke_cap_m)} m.`);
   }
 
@@ -334,7 +352,7 @@ function compute(args) {
       'A static screen of one top-tensioned riser: no dynamic tensioner response, keel-joint contact, VIV or fatigue; the '
         + 'stroke is the geometric component only, without elastic stretch. It approves no design.',
       'Tool limits: length 10 to 4,000 m, outer diameter to 1.5 m, offset to 400 m, current load to 5,000 N/m, '
-        + 'tension factor above 1 to 10, end angles to 10 deg.',
+        + 'tension factor above 1 to 10, from tf or top_tension_n; end angles above 10 deg are answered with a warning.',
     ],
     warnings,
   };

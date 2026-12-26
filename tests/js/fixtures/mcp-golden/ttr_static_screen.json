@@ -216,7 +216,7 @@
     "top_tension_n": 1500000,
     "e_gpa": 207
    },
-   "refused": "Input refused. top_tension_n: the base effective tension is -214,356 N: the top tension 1,500,000 N does not carry the 1,714,360 N submerged weight of the riser. Received: top_tension_n 1500000 N. Correct the inputs named above and call again."
+   "refused": "Input refused. top_tension_n: the base effective tension is -214,356 N: the top tension 1,500,000 N does not carry the 1,714,356 N submerged weight of the riser. Received: top_tension_n 1500000 N. Correct the inputs named above and call again."
   },
   {
    "tool": "ttr_static_screen",

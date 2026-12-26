@@ -1,0 +1,35 @@
+[
+  {
+    "id": "shut_in_wellhead_pressure-1",
+    "question": "A gas well is 15,000 ft deep with 10,000 psia at the bottom hole, 250 degF at the bottom and 60 degF at surface. The gas is 1 % N2, 90 % C1, 2 % CO2, 4 % C2, 2 % C3, 0.5 % iC4 and 0.5 % nC4. With a Hall-Yarborough static column, what is the shut-in wellhead pressure, and what is the Z factor at the bottom hole?",
+    "tools": [
+      "shut_in_wellhead_pressure"
+    ],
+    "recorded": [
+      {
+        "name": "shut_in_wellhead_pressure",
+        "arguments": {
+          "composition": { "N2": 1, "C1": 90, "CO2": 2, "C2": 4, "C3": 2, "iC4": 0.5, "nC4": 0.5 },
+          "p_bh_psia": 10000,
+          "t_bh_f": 250,
+          "t_s_f": 60,
+          "tvd_ft": 15000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "shut_in_wellhead_pressure.result.wellhead_pressure_psia",
+        "value": 8049.43,
+        "unit": "psia",
+        "tolerance": 0.01
+      },
+      {
+        "source": "shut_in_wellhead_pressure.result.z_bottom",
+        "value": 1.388,
+        "unit": "",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

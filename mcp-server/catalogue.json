@@ -4937,6 +4937,69 @@
       ]
     },
     {
+      "name": "shut_in_wellhead_pressure",
+      "title": "Shut-in wellhead pressure of a real-gas column (Hall-Yarborough)",
+      "domain": "well",
+      "purpose": "Shut-in wellhead pressure from bottom-hole pressure and gas composition, Hall-Yarborough Z static column.",
+      "inputs": [
+        {
+          "name": "composition",
+          "type": "object",
+          "unit": null,
+          "required": true,
+          "description": "Mole fraction or percent by component, normalised to 1; C7+ is refused"
+        },
+        {
+          "name": "p_bh_psia",
+          "type": "number",
+          "unit": "psia",
+          "required": true,
+          "description": "Bottom-hole pressure [psia]"
+        },
+        {
+          "name": "t_bh_f",
+          "type": "number",
+          "unit": "degF",
+          "required": true,
+          "description": "Bottom-hole temperature [degF]"
+        },
+        {
+          "name": "t_s_f",
+          "type": "number",
+          "unit": "degF",
+          "required": true,
+          "description": "Surface temperature [degF]"
+        },
+        {
+          "name": "tvd_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "True vertical depth of the gas column [ft]"
+        },
+        {
+          "name": "step_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": false,
+          "description": "Integration step, default 100 [ft]"
+        }
+      ],
+      "method_references": [
+        "Hall and Yarborough, Oil & Gas Journal, 18 June 1973 (not confirmed against the publication)",
+        "Wichert and Aziz, Hydrocarbon Processing, May 1972 (not confirmed against the publication)",
+        "Kay, Ind. Eng. Chem. 28 (1936) (not confirmed against the publication)",
+        "Critical properties: GPSA Engineering Data Book, physical constants table, older edition (edition not established)",
+        "Port of a legacy workbook method (digitalmodel issue 7827); golden cases from its macro functions with synthetic inputs"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.gas_column.pseudo_criticals",
+        "digitalmodel.well.gas_column.pressure_profile"
+      ]
+    },
+    {
       "name": "slay_strain",
       "title": "S-lay overbend and sagbend bending strain",
       "domain": "subsea",

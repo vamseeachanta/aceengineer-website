@@ -272,7 +272,7 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 1,
+       "now": 2,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
@@ -304,6 +304,15 @@
         "total_cases": 9
        },
        "live_since": "2026-12-19"
+      },
+      {
+       "tool": "shut_in_wellhead_pressure",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Hall and Yarborough, Oil & Gas Journal, 18 June 1973 (not confirmed against the publication)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
       }
      ],
      "in_proof": [
@@ -442,7 +451,9 @@
       "deckhand-sandbox"
      ]
     },
-    "warnings": [],
+    "warnings": [
+     "shut_in_wellhead_pressure: newer than the snapshot, so live_since and parity are not established here."
+    ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",
      "scripts/mcp-parity/cases/ (parity cases per tool)"

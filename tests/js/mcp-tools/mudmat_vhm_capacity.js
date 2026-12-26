@@ -34,9 +34,10 @@ module.exports = {
   limitCases: [
     ['factored bearing utilisation', s => ({ ...CLAY5, resistance_factors: { bearing: s / U0, sliding: 1, source: 'limit case' } }),
       'factored_pass_fail', 'pass', 'fail'],
-    // 120 kN against A su = 60 x 5 = 300 kN: unfactored sliding 0.4, so a sliding factor of 2.5 s puts it at s.
-    ['factored sliding utilisation', s => ({ width_b_m: 6, length_l_m: 10, embedment_depth_m: 0, undrained_shear_strength_kpa: 5,
-      su_gradient_kpa_per_m: 1.5, vertical_load_kn: 300, horizontal_load_kn: 120,
+    // 200 kN against A su = 25 x 20 = 500 kN: unfactored sliding 0.4, so a sliding factor of 2.5 s puts it at s. Uniform
+    // clay: since digitalmodel #8096 the factored bearing is taken under the factored H, and on the su gradient form a
+    // factored H above A' su_base gives zero vertical capacity at once (strict, as in the engine).
+    ['factored sliding utilisation', s => ({ ...CLAY5, vertical_load_kn: 300, horizontal_load_kn: 200,
       resistance_factors: { bearing: 1, sliding: 2.5 * s, source: 'limit case' } }), 'factored_pass_fail', 'pass', 'fail'],
   ],
   unitSlips: [

@@ -25,6 +25,8 @@ def mudmat_vhm_capacity(a):
         soil[key] = a["undrained_shear_strength_kpa"]
     load = {"name": "l", "vertical_kn": a["vertical_load_kn"], "horizontal_kn": a.get("horizontal_load_kn", 0.0),
             "moment_knm": a.get("moment_knm", 0.0), "moment_other_axis_knm": a.get("moment_other_axis_knm", 0.0)}
+    if "torsion_knm" in a:
+        load["torsion_knm"] = a["torsion_knm"]
     case = {"case_id": "c", "geometry": geometry, "soil": soil, "load_case": load, "method": "m"}
     if "resistance_factors" in a:
         case["resistance_factors"] = a["resistance_factors"]
@@ -42,6 +44,8 @@ def mudmat_vhm_capacity(a):
         "eccentricity_ratio_b": r["eccentricity_ratio"],
         "eccentricity_ratio_l": r["eccentricity_ratio_l"],
     }
+    if "torsion_sliding_utilisation" in r:
+        out["torsion_sliding_utilisation"] = r["torsion_sliding_utilisation"]
     if "status_factored" in r:
         out.update(bearing_utilisation_factored=_finite(r["bearing_utilisation_factored"]),
                    sliding_utilisation_factored=_finite(r["sliding_utilisation_factored"]),

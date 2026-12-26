@@ -75,7 +75,7 @@ function mutate(schema, base, share, rnd) {
 function sweep({ calls = 300, seed = 1, tool } = {}) {
   const handle = createHandler({ env: {}, callsPerMinute: Number.MAX_SAFE_INTEGER });
   const rows = [];
-  for (const { name, inputSchema, verdicts = [] } of TOOLS) {
+  for (const { name, inputSchema, verdicts = [], compute } of TOOLS) {
     if (!(name in fixture.tools) || (tool && tool !== name)) continue;
     const rnd = generator(seed);
     const { cases } = fixture.tools[name];
@@ -96,10 +96,11 @@ function sweep({ calls = 300, seed = 1, tool } = {}) {
       const message = isError ? content.map(x => x.text).join(' ') : null;
       // Any other error text means that the calculation itself failed.
       const refused = isError && message.startsWith('Input refused.');
-      // A passing verdict withheld for a doubtful unit: the engine must still say it passes.
+      // A passing verdict withheld for a doubtful unit: the engine must still say it passes. A verdict that is null
+      // before the unit check (no limit given, or not resolved) was not withheld and is compared as it is.
       const withheld = !isError && structuredContent.warnings.includes(WITHHELD_WARNING)
-        ? Object.fromEntries(verdicts.filter(v => [null, 'CHECK_UNITS'].includes(structuredContent.result[v.field]))
-          .map(v => [v.field, v.pass])) : {};
+        ? Object.fromEntries(verdicts.filter(v => [null, 'CHECK_UNITS'].includes(structuredContent.result[v.field])
+          && compute(args).result[v.field] === v.pass).map(v => [v.field, v.pass])) : {};
       rows.push({
         tool: name,
         arguments: args,

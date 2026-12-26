@@ -12,6 +12,7 @@
     "$.subsystems[].k_units": {"type":"integer","minimum":1,"maximum":50,"unit":"-"},
     "$.subsystems[].mtbf_h": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"h"},
     "$.subsystems[].mttr_h": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"h"},
+    "$.subsystems[].failure_data_item": {"enum":["H10-000","H10-200","H14-000","H26-000","H26-100"]},
     "$.header": {"enum":["single","looped"]},
     "$.header_mtbf_h": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"h"},
     "$.header_mttr_h": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"h"}

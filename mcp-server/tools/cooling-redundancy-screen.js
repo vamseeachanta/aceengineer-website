@@ -2,7 +2,8 @@
 
 // Cooling redundancy and availability screen for a data-center cooling plant: N, N+1, N+2, 2N and k-out-of-n.
 // Port of digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen (#8048, part of digitalmodel#8044),
-// with the same order of arithmetic. Failure-rate data are user inputs; no database values are held.
+// with the same order of arithmetic. Failure-rate data are user inputs, or one of five TM 5-698-5 rows
+// copied from digitalmodel.thermal.cooling_reliability_data (#8307).
 
 const HOURS_PER_YEAR = 8760.0;
 const CONFIGURATIONS = ['N', 'N+1', 'N+2', '2N'];
@@ -16,6 +17,22 @@ const REFERENCES = [
     + 'and repair, independent repair per unit',
   'Failure-rate data: user supplied (IEEE 493 values not held here: not established)',
 ];
+
+// digitalmodel.thermal.cooling_reliability_data.TM_5_698_5: US Army TM 5-698-5 (22 July 2006), appendix B,
+// PREP database version 4.2; printed MTBF [h] and MTTR [h] (repair downtime, no logistics delay).
+const TM5_SOURCE = 'TM 5-698-5 (22 July 2006), appendix B';
+const TM5 = {
+  'H10-000': ['chiller, all types', 'B-4', 74109.90, 12.62],
+  'H10-200': ['chiller, centrifugal', 'B-4', 190872.1, 14.52],
+  'H14-000': ['cooling tower, all types', 'B-5', 272229.7, 80.89],
+  'H26-000': ['pump, all types', 'B-9', 1387387.0, 7.09],
+  'H26-100': ['pump, centrifugal', 'B-9', 1507638.0, 6.75],
+};
+
+function failureData(item) {
+  const [name, page, mtbf, mttr] = TM5[item];
+  return { item, name, mtbf_h: mtbf, mttr_h: mttr, locator: `${TM5_SOURCE}, page ${page}, Item ${item}` };
+}
 
 const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
 
@@ -34,6 +51,7 @@ const subsystemSchema = {
     k_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, description: 'Units that carry the load, k_of_n only; default N [-]' },
     mtbf_h: positive(1e7, 'Unit mean time between failures, from your reliability source [h]'),
     mttr_h: positive(1e5, 'Unit mean time to restore [h]'),
+    failure_data_item: { enum: Object.keys(TM5), description: 'TM 5-698-5 appendix B item for MTBF and MTTR, instead of mtbf_h and mttr_h' },
   },
 };
 
@@ -66,6 +84,9 @@ function units(load, cap, configuration, n, k) {
 function crossCheck(a) {
   for (const [i, s] of a.subsystems.entries()) {
     const at = `subsystems.${i}`;
+    if (s.failure_data_item !== undefined && (s.mtbf_h !== undefined || s.mttr_h !== undefined)) {
+      return `${at}: give failure_data_item or mtbf_h and mttr_h, not both`;
+    }
     if ((s.mtbf_h === undefined) !== (s.mttr_h === undefined)) return `${at}: give both mtbf_h and mttr_h, or neither`;
     if (s.configuration === 'k_of_n') {
       if (s.n_units === undefined) return `${at}.n_units: field required for configuration k_of_n`;
@@ -152,10 +173,20 @@ function compute(a) {
   const spof = [];
   const subsystems = [];
   let plantA = 1.0;
+  let tm5Used = false;
   for (const s of a.subsystems) {
-    const row = evaluate(load, s.unit_capacity_kw, s.configuration, s.mtbf_h, s.mttr_h, s.n_units, s.k_units);
+    const data = s.failure_data_item === undefined ? null : failureData(s.failure_data_item);
+    const mtbf = data ? data.mtbf_h : s.mtbf_h;
+    const mttr = data ? data.mttr_h : s.mttr_h;
+    const row = evaluate(load, s.unit_capacity_kw, s.configuration, mtbf, mttr, s.n_units, s.k_units);
     row.name = s.name;
-    row.comparison = CONFIGURATIONS.map(c => evaluate(load, s.unit_capacity_kw, c, s.mtbf_h, s.mttr_h));
+    row.comparison = CONFIGURATIONS.map(c => evaluate(load, s.unit_capacity_kw, c, mtbf, mttr));
+    if (data) {
+      row.failure_data = data;
+      tm5Used = true;
+      warnings.push(`${s.name}: ${data.item}: TM 5-698-5 category average over surveyed commercial, industrial and `
+        + 'utility sites, not data-center plant data; MTTR excludes logistics delay, so availability is inherent');
+    }
     if (row.availability === null) {
       warnings.push(`${s.name}: availability not established; MTBF and MTTR not given `
         + '(failure-rate data are not held here)');
@@ -204,12 +235,17 @@ function compute(a) {
       + 'w = C(n, k) A^k (1 - A)^(n - k) k / MTBF per hour, times 8760 h per year (frequency balance, derived in digitalmodel; '
       + 'no published locator held). Subsystems and the header are in series: plant availability is the product. A subsystem '
       + 'is concurrently maintainable when n - 1 >= k (2N always); the plant also needs a looped header.',
-    references: [...REFERENCES],
+    references: tm5Used ? [...REFERENCES, 'US Army TM 5-698-5 (22 July 2006), appendix B, PREP database version 4.2: '
+      + 'failure_data_item rows (pages B-4, B-5, B-9)'] : [...REFERENCES],
     citations: [{
       code_id: 'Rausand System Reliability Theory Ch. 4', publisher: 'NTNU RAMS Group', revision: 'slides v0.1',
       section: 'slide 12 (k-out-of-n); slides 29 and 32 (koon MTTF)',
       note: 'Method locators as ported by digitalmodel thermal.cooling_redundancy (#8048); no failure-rate values.',
-    }],
+    }, ...(tm5Used ? [{
+      code_id: 'US Army TM 5-698-5', publisher: 'US Army (approved for public release)', revision: '22 July 2006',
+      section: 'appendix B, PREP database version 4.2, pages B-4, B-5 and B-9',
+      note: 'Printed MTBF and MTTR of the failure_data_item rows, as held by digitalmodel thermal.cooling_reliability_data (#8307).',
+    }] : [])],
     assumptions: [
       'Identical, independent units in each subsystem, each with its own repair crew.',
       'Exponential failure and repair times; steady state.',
@@ -218,7 +254,7 @@ function compute(a) {
     validity_range: [
       'Screening of redundancy configurations; not a reliability block diagram of a specific plant.',
       `Up to 8 subsystems in series and ${MAX_UNITS} units in each, across the N to 2N comparison.`,
-      'MTBF and MTTR come from the caller with their source; without them availability is not established.',
+      'MTBF and MTTR come from the caller with their source, or from a TM 5-698-5 item; without them availability is not established.',
     ],
     warnings,
   };

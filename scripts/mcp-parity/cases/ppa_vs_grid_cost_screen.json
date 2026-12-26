@@ -1,0 +1,201 @@
+{
+ "tool": "ppa_vs_grid_cost_screen",
+ "ported_from": [
+  "digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen"
+ ],
+ "outputs": {
+  "levelised_contract_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "levelised_grid_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "premium_over_grid_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "load_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "matched_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "match_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "avoided_tco2e": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "region": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "basis_risk_band": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "price_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "emission_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
+ "cases": [
+  {
+   "label": "Synthetic 3-year contract, 50 USD/MWh at 2 %, 7 %, four hours (the tool example)",
+   "arguments": {
+    "contract_price_per_mwh": 50,
+    "term_years": 3,
+    "escalation_pct": 2,
+    "load_shape_mwh": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "region": "synthetic region",
+    "carbon_free_shape_mwh": [
+     0,
+     5,
+     10,
+     20
+    ],
+    "discount_rate": 0.07,
+    "grid_price_per_mwh": 55,
+    "emission_factor_t_per_mwh": 0.4
+   }
+  },
+  {
+   "label": "Synthetic contract with no grid price and no emission factor, zero escalation at zero rate",
+   "arguments": {
+    "contract_price_per_mwh": 50,
+    "term_years": 3,
+    "escalation_pct": 0,
+    "load_shape_mwh": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "region": "synthetic region",
+    "carbon_free_shape_mwh": [
+     0,
+     5,
+     10,
+     20
+    ],
+    "discount_rate": 0
+   }
+  },
+  {
+   "label": "Made-up 15-year contract at 42 USD/MWh, 2.5 %, against an escalating 60 USD/MWh grid price, one made-up solar day",
+   "arguments": {
+    "contract_price_per_mwh": 42,
+    "term_years": 15,
+    "escalation_pct": 2.5,
+    "load_shape_mwh": [
+     29.393,
+     27.01,
+     25.511,
+     25.0,
+     25.511,
+     27.01,
+     29.393,
+     32.5,
+     36.118,
+     40.0,
+     43.882,
+     47.5,
+     50.607,
+     52.99,
+     54.489,
+     55.0,
+     54.489,
+     52.99,
+     50.607,
+     47.5,
+     43.882,
+     40.0,
+     36.118,
+     32.5
+    ],
+    "region": "made-up region",
+    "carbon_free_shape_mwh": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.0,
+     18.117,
+     35.0,
+     49.497,
+     60.622,
+     67.615,
+     70.0,
+     67.615,
+     60.622,
+     49.497,
+     35.0,
+     18.117,
+     0.0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "discount_rate": 0.06,
+    "grid_price_per_mwh": 60,
+    "grid_escalation_pct": 3,
+    "emission_factor_t_per_mwh": 0.38,
+    "price_basis": "made-up prices for a parity case",
+    "emission_basis": "made-up factor"
+   }
+  },
+  {
+   "label": "Made-up 25-year contract with a falling price (-1.5 %), 9 % rate, supply above load in every hour",
+   "arguments": {
+    "contract_price_per_mwh": 75,
+    "term_years": 25,
+    "escalation_pct": -1.5,
+    "load_shape_mwh": [
+     5,
+     6,
+     7
+    ],
+    "region": "made-up region",
+    "carbon_free_shape_mwh": [
+     9,
+     9,
+     9
+    ],
+    "discount_rate": 0.09,
+    "grid_price_per_mwh": 68.5,
+    "emission_factor_t_per_mwh": 0.7
+   }
+  }
+ ]
+}

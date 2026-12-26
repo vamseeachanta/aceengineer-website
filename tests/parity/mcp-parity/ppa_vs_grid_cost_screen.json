@@ -1,0 +1,260 @@
+{
+ "tool": "ppa_vs_grid_cost_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "e71b505fd7c884cc9257869dd3e419181274b64d",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen"
+ ],
+ "outputs": {
+  "levelised_contract_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "levelised_grid_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "premium_over_grid_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "load_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "matched_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "match_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "avoided_tco2e": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "region": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "basis_risk_band": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "price_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "emission_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 3-year contract, 50 USD/MWh at 2 %, 7 %, four hours (the tool example)",
+   "arguments": {
+    "contract_price_per_mwh": 50,
+    "term_years": 3,
+    "escalation_pct": 2,
+    "load_shape_mwh": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "region": "synthetic region",
+    "carbon_free_shape_mwh": [
+     0,
+     5,
+     10,
+     20
+    ],
+    "discount_rate": 0.07,
+    "grid_price_per_mwh": 55,
+    "emission_factor_t_per_mwh": 0.4
+   },
+   "expected": {
+    "region": "synthetic region",
+    "levelised_contract_usd_per_mwh": 50.96114964695636,
+    "levelised_grid_usd_per_mwh": 54.99999999999999,
+    "premium_over_grid_usd_per_mwh": -4.038850353043635,
+    "load_mwh": 40.0,
+    "matched_mwh": 25.0,
+    "match_pct": 62.5,
+    "avoided_tco2e": 10.0,
+    "basis_risk_band": "not established: a basis-risk band needs hourly node and hub price series for the contract's settlement points, which this screen does not read.",
+    "price_basis": "not established",
+    "emission_basis": "not established"
+   }
+  },
+  {
+   "label": "Synthetic contract with no grid price and no emission factor, zero escalation at zero rate",
+   "arguments": {
+    "contract_price_per_mwh": 50,
+    "term_years": 3,
+    "escalation_pct": 0,
+    "load_shape_mwh": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "region": "synthetic region",
+    "carbon_free_shape_mwh": [
+     0,
+     5,
+     10,
+     20
+    ],
+    "discount_rate": 0
+   },
+   "expected": {
+    "region": "synthetic region",
+    "levelised_contract_usd_per_mwh": 50.0,
+    "levelised_grid_usd_per_mwh": null,
+    "premium_over_grid_usd_per_mwh": null,
+    "load_mwh": 40.0,
+    "matched_mwh": 25.0,
+    "match_pct": 62.5,
+    "avoided_tco2e": null,
+    "basis_risk_band": "not established: a basis-risk band needs hourly node and hub price series for the contract's settlement points, which this screen does not read.",
+    "price_basis": "not established",
+    "emission_basis": "not established"
+   }
+  },
+  {
+   "label": "Made-up 15-year contract at 42 USD/MWh, 2.5 %, against an escalating 60 USD/MWh grid price, one made-up solar day",
+   "arguments": {
+    "contract_price_per_mwh": 42,
+    "term_years": 15,
+    "escalation_pct": 2.5,
+    "load_shape_mwh": [
+     29.393,
+     27.01,
+     25.511,
+     25.0,
+     25.511,
+     27.01,
+     29.393,
+     32.5,
+     36.118,
+     40.0,
+     43.882,
+     47.5,
+     50.607,
+     52.99,
+     54.489,
+     55.0,
+     54.489,
+     52.99,
+     50.607,
+     47.5,
+     43.882,
+     40.0,
+     36.118,
+     32.5
+    ],
+    "region": "made-up region",
+    "carbon_free_shape_mwh": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.0,
+     18.117,
+     35.0,
+     49.497,
+     60.622,
+     67.615,
+     70.0,
+     67.615,
+     60.622,
+     49.497,
+     35.0,
+     18.117,
+     0.0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "discount_rate": 0.06,
+    "grid_price_per_mwh": 60,
+    "grid_escalation_pct": 3,
+    "emission_factor_t_per_mwh": 0.38,
+    "price_basis": "made-up prices for a parity case",
+    "emission_basis": "made-up factor"
+   },
+   "expected": {
+    "region": "made-up region",
+    "levelised_contract_usd_per_mwh": 48.88784602937056,
+    "levelised_grid_usd_per_mwh": 72.05635517165145,
+    "premium_over_grid_usd_per_mwh": -23.16850914228089,
+    "load_mwh": 960.0,
+    "matched_mwh": 445.19900000000007,
+    "match_pct": 46.37489583333334,
+    "avoided_tco2e": 169.17562000000004,
+    "basis_risk_band": "not established: a basis-risk band needs hourly node and hub price series for the contract's settlement points, which this screen does not read.",
+    "price_basis": "made-up prices for a parity case",
+    "emission_basis": "made-up factor"
+   }
+  },
+  {
+   "label": "Made-up 25-year contract with a falling price (-1.5 %), 9 % rate, supply above load in every hour",
+   "arguments": {
+    "contract_price_per_mwh": 75,
+    "term_years": 25,
+    "escalation_pct": -1.5,
+    "load_shape_mwh": [
+     5,
+     6,
+     7
+    ],
+    "region": "made-up region",
+    "carbon_free_shape_mwh": [
+     9,
+     9,
+     9
+    ],
+    "discount_rate": 0.09,
+    "grid_price_per_mwh": 68.5,
+    "emission_factor_t_per_mwh": 0.7
+   },
+   "expected": {
+    "region": "made-up region",
+    "levelised_contract_usd_per_mwh": 66.93925764929931,
+    "levelised_grid_usd_per_mwh": 68.49999999999999,
+    "premium_over_grid_usd_per_mwh": -1.5607423507006786,
+    "load_mwh": 18.0,
+    "matched_mwh": 18.0,
+    "match_pct": 100.0,
+    "avoided_tco2e": 12.6,
+    "basis_risk_band": "not established: a basis-risk band needs hourly node and hub price series for the contract's settlement points, which this screen does not read.",
+    "price_basis": "not established",
+    "emission_basis": "not established"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings)."
+}

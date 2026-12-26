@@ -1,0 +1,20 @@
+{
+  "guidance": ["carbon-free match","no price data held","levelised"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["contract_price_per_mwh","term_years","escalation_pct","load_shape_mwh","region","carbon_free_shape_mwh","discount_rate"]},
+    "$.contract_price_per_mwh": {"type":"number","minimum":0,"unit":"USD/MWh"},
+    "$.term_years": {"type":"integer","minimum":1,"maximum":60,"unit":"yr"},
+    "$.escalation_pct": {"type":"number","exclusiveMinimum":-100,"maximum":100,"unit":"%"},
+    "$.load_shape_mwh": {"type":"array","minItems":1,"unit":"MWh"},
+    "$.load_shape_mwh[]": {"type":"number","minimum":0},
+    "$.region": {"type":"string","maxLength":80},
+    "$.carbon_free_shape_mwh": {"type":"array","minItems":1,"unit":"MWh"},
+    "$.carbon_free_shape_mwh[]": {"type":"number","minimum":0},
+    "$.discount_rate": {"type":"number","minimum":0,"unit":"-"},
+    "$.grid_price_per_mwh": {"type":"number","minimum":0,"unit":"USD/MWh"},
+    "$.grid_escalation_pct": {"type":"number","exclusiveMinimum":-100,"maximum":100,"unit":"%"},
+    "$.emission_factor_t_per_mwh": {"type":"number","minimum":0,"unit":"t CO2e/MWh"},
+    "$.price_basis": {"type":"string"},
+    "$.emission_basis": {"type":"string"}
+  }
+}

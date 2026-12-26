@@ -2277,6 +2277,80 @@
       ]
     },
     {
+      "name": "fault_current_point_to_point",
+      "title": "Fault current at a transformer secondary bus (point-to-point, transformer and source)",
+      "domain": "power",
+      "purpose": "Bolted 3-phase fault current at a transformer secondary from kVA, %Z and utility fault current; optional interrupting rating check. X/R is not established without your %R and %X.",
+      "inputs": [
+        {
+          "name": "transformer_kva",
+          "type": "number",
+          "unit": "kVA",
+          "required": true,
+          "description": "Transformer rating [kVA]"
+        },
+        {
+          "name": "transformer_percent_z",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "Transformer impedance [%]"
+        },
+        {
+          "name": "secondary_volts_ll",
+          "type": "number",
+          "unit": "V",
+          "required": true,
+          "description": "Secondary L-L voltage [V]"
+        },
+        {
+          "name": "primary_volts_ll",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "Primary L-L voltage [V], with the utility current"
+        },
+        {
+          "name": "primary_short_circuit_a",
+          "type": "number",
+          "unit": "A",
+          "required": false,
+          "description": "Utility fault current at primary [A]"
+        },
+        {
+          "name": "transformer_percent_r",
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "description": "Transformer resistance [%]"
+        },
+        {
+          "name": "transformer_percent_x",
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "description": "Transformer reactance [%]"
+        },
+        {
+          "name": "equipment_rating_a",
+          "type": "number",
+          "unit": "A",
+          "required": false,
+          "description": "Interrupting rating [A]"
+        }
+      ],
+      "method_references": [
+        "James Phillips, \"Short-circuit calculations using transformer and source impedance\", IAEI Magazine, July/August 2018: SCA_secondary = 100 FLA_secondary / (%Z_transformer + %Z_source); %Z_source = 100 kVA_transformer / kVA_short-circuit",
+        "IEEE 141 and IEEE 551 point-to-point method (locators not held here; the free article above is the comparator)",
+        "Transformer impedance, utility short-circuit current and equipment ratings: caller supplied"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.protection.fault_current.fault_current_point_to_point"
+      ]
+    },
+    {
       "name": "find_tool",
       "title": "Find the Deckhand tool for a job",
       "domain": "deckhand",

@@ -1,13 +1,26 @@
 'use strict';
 
+const { below, exceeds } = require('../limits');
+
 // Arc-flash incident energy and boundary by the Ralph Lee method (screening).
 // Port of digitalmodel.power.protection.arc_flash.arc_flash_incident_energy_lee (part of digitalmodel#8056), with the
 // same order of arithmetic. The engine's last warning ends with the screening notice, which the envelope states once,
 // so the port leaves that sentence out. The IEEE 1584-2018 empirical model is not implemented; no PPE category is assigned.
+// Two warnings are the tool's own (#648 after-merge read): the in-range warning states voltage eligibility only, and
+// a boundary energy other than 1.2 cal/cm2 is named as such, because the NFPA 70E arc flash boundary is at 1.2 cal/cm2.
+//
+// Accepted domain: each input is a JSON number inside its schema bounds (system_voltage_kv 0.001 to 1000 kV,
+// bolted_fault_current_ka 0.001 to 1000 kA, clearing_time_s 0.001 to 10 s, working_distance_mm 1 to 100000 mm,
+// boundary_energy_cal_per_cm2 0.01 to 100 cal/cm2, optional). The server checks it with mcp-server/validate.js before
+// compute runs: booleans, null, text, arrays, objects, missing required keys, unknown keys and non-finite numbers are
+// refused. JSON carries no NaN, NumPy, masked, date, timedelta or complex values.
 
 const LEE_CONSTANT_J = 2.142e6;
 const CAL_PER_CM2_IN_J = 4.184;
+const IEEE_1584_MIN_KV = 0.208;
 const IEEE_1584_MAX_KV = 15.0;
+// NFPA 70E arc flash boundary: the distance at which the incident energy equals 1.2 cal/cm2 (5 J/cm2).
+const NFPA_70E_BOUNDARY_CAL = 1.2;
 
 const REFERENCES = [
   'R. H. Lee, "The Other Electrical Hazard: Electric Arc Blast Burns", '
@@ -33,23 +46,33 @@ const inputSchema = {
   },
 };
 
-// math.isclose(a, b, rel_tol=1e-9) with abs_tol 0, as in digitalmodel.
-const isClose = (a, b) => a === b || Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
-
 function compute(a) {
   const volts = a.system_voltage_kv;
-  const boundaryCal = a.boundary_energy_cal_per_cm2 === undefined ? 1.2 : a.boundary_energy_cal_per_cm2;
+  const boundaryCal = a.boundary_energy_cal_per_cm2 === undefined ? NFPA_70E_BOUNDARY_CAL : a.boundary_energy_cal_per_cm2;
   const numerator = LEE_CONSTANT_J * volts * a.bolted_fault_current_ka * a.clearing_time_s;
   const energyJ = numerator / a.working_distance_mm / a.working_distance_mm;
   const boundaryJ = boundaryCal * CAL_PER_CM2_IN_J;
   const boundaryMm = Math.sqrt(numerator / boundaryJ);
-  const within = volts <= IEEE_1584_MAX_KV || isClose(volts, IEEE_1584_MAX_KV);
+  // digitalmodel: below and above use math.isclose(rel_tol=1e-9), the tolerance of limits.js.
+  const isBelow = below(volts, IEEE_1584_MIN_KV);
+  const within = !isBelow && !exceeds(volts, IEEE_1584_MAX_KV);
 
   const warnings = [];
+  if (isBelow) {
+    warnings.push('system voltage is below the IEEE 1584-2018 empirical range (0.208 kV to 15 kV); '
+      + 'the Lee value is reported, and its accuracy at this voltage is not established '
+      + 'by this module');
+  }
   if (within) {
-    warnings.push('system voltage is within the IEEE 1584-2018 empirical range (0.208 kV to 15 kV), '
-      + 'which governs there and is not implemented here; the Lee value is a fallback and '
-      + 'published comparisons find it higher than the empirical model');
+    warnings.push('system voltage is within the voltage range of the IEEE 1584-2018 empirical model (0.208 kV to 15 kV); '
+      + 'whether that model applies also depends on its bolted fault current, electrode gap and working distance ranges, '
+      + 'which are not checked here, and the model is not implemented here; the Lee value is reported, and that it is '
+      + 'higher than the empirical model is assumed, not shown by a cited comparison');
+  }
+  if (boundaryCal !== NFPA_70E_BOUNDARY_CAL) {
+    warnings.push(`boundary energy is ${boundaryCal} cal/cm2, not the 1.2 cal/cm2 of the NFPA 70E arc flash boundary; `
+      + `arc_flash_boundary_mm is the distance at which the incident energy equals ${boundaryCal} cal/cm2, `
+      + 'not the arc flash boundary');
   }
   warnings.push('PPE category not established: NFPA 70E assigns categories by its table method, '
     + 'not by incident energy');
@@ -69,7 +92,8 @@ function compute(a) {
     method: 'Ralph Lee (1982) theoretical method: incident energy E = 2.142e6 V I_bf t / D^2 [J/cm2], with V the system '
       + 'line-to-line voltage [kV], I_bf the three-phase bolted fault current [kA], t the arcing (clearing) time [s] and '
       + 'D the distance from the arc to the person [mm]; in cal/cm2 the constant is 5.12e5 (1 cal = 4.184 J). '
-      + 'Arc-flash boundary D_B = sqrt(2.142e6 V I_bf t / E_B) [mm] at the boundary energy E_B, 1.2 cal/cm2 unless given.',
+      + 'Distance D_B = sqrt(2.142e6 V I_bf t / E_B) [mm] at the boundary energy E_B, 1.2 cal/cm2 unless given; '
+      + 'only at 1.2 cal/cm2 is D_B the NFPA 70E arc flash boundary.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'Inshaw and Wilson 2004', publisher: 'ABB (free library paper)', revision: '2004',
@@ -82,7 +106,8 @@ function compute(a) {
     ],
     validity_range: [
       'Screening of incident energy and boundary by the Lee method; not an arc-flash study and no PPE is selected by it.',
-      'From 0.208 kV to 15 kV the IEEE 1584-2018 empirical model governs and is not implemented; the Lee value there is a flagged fallback.',
+      'From 0.208 kV to 15 kV the voltage is in the IEEE 1584-2018 empirical model range; its current, gap and distance ranges are not checked and the model is not implemented, so the Lee value there is flagged.',
+      'Below 0.208 kV the voltage is below the IEEE 1584-2018 range and the accuracy of the Lee value is not established.',
     ],
     warnings,
   };

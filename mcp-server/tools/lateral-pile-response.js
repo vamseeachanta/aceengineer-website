@@ -70,7 +70,9 @@ const inputSchema = {
 
 function crossCheck(args) {
   for (const [name, [limit, unit]] of Object.entries(HEAD_LIMITS)) {
-    if (name in args && Math.abs(args[name]) > limit) return `${name}: must be between -${limit} and ${limit} [${unit}]`;
+    if (name in args && Math.abs(args[name]) > limit) {
+      return `${name}: must be between -${limit} and ${limit} [${unit}]; received ${args[name]}`;
+    }
   }
   if (args.layers.length > 20) return 'layers: at most 20 layers';
   const method = args.soil_method;
@@ -292,6 +294,15 @@ function compute(args) {
     warnings.push(`The head displacement is ${(100 * ratio).toFixed(1)} % of the diameter: the springs are far along their backbones, `
       + 'and small-strain beam theory and the p-y method may not hold.');
   }
+  // digitalmodel sets the head-node moment to zero (moments = [0] + interior + [0]), but just below the mudline
+  // the pile carries the applied moment M0, so the true peak is at least |M0|. Until the engine is fixed the value
+  // stays the engine's (port rule) and a governing head moment is stated here (#553 after-merge read, CHANGES 1).
+  if (Math.abs(moment) > result.max_moment_kn_m) {
+    const m0 = Number(Math.abs(moment).toPrecision(6));
+    const peak = Number(result.max_moment_kn_m.toPrecision(6));
+    warnings.push(`The peak moment excludes the applied head moment of ${m0} kN m at the mudline (0 m): the bending moment there `
+      + `is ${m0} kN m, above the reported ${peak} kN m at ${result.max_moment_depth_m} m. Use ${m0} kN m at 0 m as the peak moment.`);
+  }
   return {
     result,
     method: 'Free-head, free-toe Euler beam on nonlinear lateral springs, discretised by central differences on '
@@ -299,9 +310,10 @@ function compute(args) {
       + `increment is at most ${NUMERICS.displacement_tolerance_m} m and the nodal, force and moment residuals at most `
       + `${NUMERICS.force_tolerance_kn} kN. Springs: Matlock (1970) static soft clay, p_u = min((3 su + σ'v) D + J su z, 9 su D), `
       + "p/p_u = 0.5 (y / 2.5 ε50 D)^(1/3) up to 1; or API sand, p = A p_u tanh(k z y / (A p_u)), A = max(3 - 0.8 z/D, 0.9), "
-      + "p_u = min((C1 z + C2 D) σ'v, C3 D σ'v), with σ'v integrated layer by layer. The peak moment is EI times the central-difference curvature.",
+      + "p_u = min((C1 z + C2 D) σ'v, C3 D σ'v), with σ'v integrated layer by layer. The peak moment is EI times the central-difference curvature at the interior nodes; "
+      + 'the head node is taken as zero, as digitalmodel, so a larger applied head moment is stated in a warning.',
     references: [
-      'Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)',
+      'Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)',
       'API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs',
       'Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel',
     ],
@@ -313,7 +325,7 @@ function compute(args) {
     assumptions: [
       'Static (monotonic) loading on the backbone curves; cyclic degradation is not applied.',
       'A node on a layer interface takes the deeper layer for soft clay and the upper layer for sand, as digitalmodel.',
-      'Spring curves are sampled at 101 displacements from 1e-5 m rising by a factor 1.15 and held constant beyond the last.',
+      'Spring curves are sampled at 101 displacements, at 0 m and at 100 displacements from 1e-5 m rising by a factor 1.15, and held constant beyond the last.',
     ],
     validity_range: [
       'Single pile, free head and free toe. Group effects, scour, cyclic accumulation, axial-lateral coupling and design acceptance are not evaluated.',

@@ -13,7 +13,7 @@ def liquid_cooling_loop_screen(a):
     else:
         coolant = "water"
     segments = [b["segments"] for b in a["branches"]]
-    k_factors = [b["k_per_segment"] if "k_per_segment" in b else b["k_factor"] for b in a["branches"]]
+    k_factors = [b["k_factor"] for b in a["branches"]]
     pump_curve = None if "pump_curve" not in a else [tuple(p) for p in a["pump_curve"]]
     r = engine(a["it_load_kw"], coolant, a["supply_temp_c"], a["target_dt_c"], segments, k_factors,
                a.get("coldplate_thermal_resistance_c_per_w"), pump_curve,

@@ -50,65 +50,44 @@ const inputSchema = {
   additionalProperties: false,
   required: ['it_load_kw', 'supply_temp_c', 'target_dt_c', 'branches'],
   properties: {
-    it_load_kw: num(0, 5000, 'Heat carried by the loop [kW]'),
-    supply_temp_c: num(15, 60, 'Loop supply temperature [degC]', false),
-    target_dt_c: num(0, 30, 'Loop temperature rise [K]'),
-    coolant: { enum: ['water', 'stated'], default: 'water', description: 'water uses the NIST rows; stated needs the four coolant_ fields' },
-    coolant_density_kg_m3: num(0, 2000, 'Stated coolant density [kg/m3]'),
-    coolant_cp_j_kgk: num(0, 10000, 'Stated coolant specific heat [J/(kg K)]'),
-    coolant_viscosity_pa_s: num(0, 1, 'Stated coolant dynamic viscosity [Pa s]'),
-    coolant_source: { type: 'string', minLength: 1, maxLength: 200, description: 'Source of the stated properties' },
+    it_load_kw: num(0, 5000, 'Loop heat [kW]'),
+    supply_temp_c: num(15, 60, 'Supply [degC]', false),
+    target_dt_c: num(0, 30, 'Rise [K]'),
     branches: {
-      type: 'array', minItems: 1, maxItems: 8, description: 'Parallel branches between one supply and one return header',
+      type: 'array', minItems: 1, maxItems: 4,
       items: {
-        type: 'object', additionalProperties: false, required: ['segments'],
+        type: 'object', additionalProperties: false, required: ['segments', 'k_factor'],
         properties: {
           segments: {
-            type: 'array', minItems: 1, maxItems: 10,
+            type: 'array', minItems: 1, maxItems: 4,
             items: {
               type: 'object', additionalProperties: false, required: ['length_m', 'diameter_m', 'roughness_m'],
               properties: {
-                length_m: num(0, 1000, 'Segment length [m]'),
-                diameter_m: num(0, 1, 'Internal diameter [m]'),
-                roughness_m: num(0, 0.01, 'Wall roughness [m]', false),
+                length_m: num(0, 1000, '[m]'),
+                diameter_m: num(0, 1, 'Bore [m]'),
+                roughness_m: num(0, 0.01, '[m]', false),
               },
             },
           },
-          k_factor: num(0, 1000, 'Sum of minor-loss K at the first segment velocity [-]', false),
-          k_per_segment: { type: 'array', minItems: 1, maxItems: 10, items: num(0, 1000, 'K of one segment [-]', false) },
+          k_factor: num(0, 1000, 'Sum of K at segment 1 [-]', false),
         },
       },
     },
-    coldplate_thermal_resistance_c_per_w: num(0, 10, 'Cold plate, junction to local coolant [K/W]'),
-    chip_power_w: num(0, 5000, 'Power of the hottest chip on one cold plate [W]'),
-    junction_limit_c: num(0, 150, 'Allowed junction temperature [degC]'),
-    facility_supply_temp_c: num(0, 60, 'Facility water supply to the CDU [degC]', false),
+    coldplate_thermal_resistance_c_per_w: num(0, 10, '[K/W]'),
+    chip_power_w: num(0, 5000, '[W]'),
+    junction_limit_c: num(0, 150, '[degC]'),
+    facility_supply_temp_c: num(0, 60, '[degC]', false),
     pump_curve: {
-      type: 'array', minItems: 2, maxItems: 20, description: 'Pump curve points [flow L/min, pressure kPa]',
-      items: { type: 'array', minItems: 2, maxItems: 2, items: num(0, 100000, 'flow L/min or pressure kPa', false) },
+      type: 'array', minItems: 2, maxItems: 20, description: 'Pump points [L/min, kPa]',
+      items: { type: 'array', minItems: 2, maxItems: 2, items: num(0, 100000, '[L/min | kPa]', false) },
     },
   },
 };
 
-const STATED = ['coolant_density_kg_m3', 'coolant_cp_j_kgk', 'coolant_viscosity_pa_s', 'coolant_source'];
-
 function crossCheck(a) {
-  if (a.coolant === 'stated') {
-    const missing = STATED.find(f => a[f] === undefined);
-    if (missing) return `${missing}: required with coolant stated`;
-  } else {
-    const extra = STATED.find(f => a[f] !== undefined);
-    if (extra) return `${extra}: only with coolant stated`;
-    const mean = a.supply_temp_c + a.target_dt_c / 2.0;
-    if (mean > 60) return 'target_dt_c: the mean coolant temperature must be within the tabulated 15 to 60 degC';
-  }
+  const mean = a.supply_temp_c + a.target_dt_c / 2.0;
+  if (mean > 60) return 'target_dt_c: the mean coolant temperature must be within the tabulated 15 to 60 degC';
   for (const [i, b] of a.branches.entries()) {
-    if ((b.k_factor === undefined) === (b.k_per_segment === undefined)) {
-      return `branches.${i}: give k_factor or k_per_segment, one of them`;
-    }
-    if (b.k_per_segment !== undefined && b.k_per_segment.length !== b.segments.length) {
-      return `branches.${i}.k_per_segment: ${b.k_per_segment.length} K values for ${b.segments.length} segments`;
-    }
     for (const [j, s] of b.segments.entries()) {
       if (s.roughness_m / s.diameter_m >= 0.1) return `branches.${i}.segments.${j}: roughness / diameter must be below 0.1`;
     }
@@ -212,13 +191,10 @@ function compute(a) {
   const dt = a.target_dt_c;
   const tRet = tSup + dt;
   const mean = tSup + dt / 2.0;
-  const stated = a.coolant === 'stated';
-  const props = stated
-    ? { density_kg_m3: a.coolant_density_kg_m3, cp_j_kgk: a.coolant_cp_j_kgk, dynamic_viscosity_pa_s: a.coolant_viscosity_pa_s }
-    : waterProperties(mean);
+  const props = waterProperties(mean);
   const { density_kg_m3: rho, cp_j_kgk: cp, dynamic_viscosity_pa_s: mu } = props;
   const branches = a.branches.map(b => b.segments.map((s, j) => [s.length_m, s.diameter_m, s.roughness_m,
-    b.k_per_segment ? b.k_per_segment[j] : (j === 0 ? b.k_factor : 0.0)]));
+    j === 0 ? b.k_factor : 0.0]));
   const pts = a.pump_curve ? [...a.pump_curve].map(p => [p[0], p[1]]).sort((x, y) => x[0] - y[0] || x[1] - y[1]) : null;
 
   // thermal.liquid_cooling.coolant_flow
@@ -303,11 +279,10 @@ function compute(a) {
     if (approach <= 0) flags.push('loop supply is not above the facility supply: no CDU approach');
   }
   const [classT, basis] = tFac !== undefined ? [tFac, 'facility_supply_temp_c'] : [tSup, 'supply_temp_c'];
-  const source = stated ? a.coolant_source : WATER_SOURCE;
 
   return {
     result: {
-      coolant: stated ? 'stated coolant' : 'water',
+      coolant: 'water',
       coolant_evaluated_at_c: mean,
       density_kg_m3: rho,
       cp_j_kgk: cp,
@@ -339,7 +314,7 @@ function compute(a) {
       + 'crossing the system curve of the same branches (closed loop, no static head). T_j = T_return + R P. '
       + 'ASHRAE W class by name for the facility supply (or the loop supply). Header and CDU losses are not modelled.',
     references: [
-      source,
+      WATER_SOURCE,
       'Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction',
       'Darcy-Weisbach with minor losses; K values are caller supplied',
       ASHRAE_SOURCE,
@@ -351,13 +326,13 @@ function compute(a) {
     }],
     assumptions: [
       NOTICE,
-      `Coolant properties at the mean temperature ${mean} degC${stated ? `, as stated (${a.coolant_source})` : ''}.`,
+      `Water properties at the mean temperature ${mean} degC.`,
       'Minor-loss K values are the caller\'s; none is built in.',
-      'Glycol mixture properties are not established: a glycol loop needs its stated properties and source.',
+      'Water only: glycol mixture properties are not established, and stated coolant properties are not an input of this tool.',
     ],
     validity_range: [
       'Water: mean coolant temperature 15 to 60 degC (the NIST rows).',
-      'Parallel branches between one supply and one return header; header, CDU and quick-disconnect losses are not modelled.',
+      'Up to 4 parallel branches of up to 4 segments between one supply and one return header (call time); header, CDU and quick-disconnect losses are not modelled.',
       'Closed loop without static head; pump efficiency and power are not computed.',
     ],
     warnings: [...flags, ...notEstablished.map(x => `not established: ${x}`)],
@@ -375,9 +350,8 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'liquid_cooling_loop_screen',
-  title: 'Direct-to-chip liquid cooling loop screen',
-  description: 'Flow, pressure drop, branch split, pump point, CDU approach, junction headroom and ASHRAE W class of a '
-    + 'direct-to-chip cooling loop before CFD; water by NIST rows, Colebrook-White friction.',
+  title: 'Direct-to-chip cooling loop screen',
+  description: 'Direct-to-chip water loop before CFD: flow, Colebrook-White pressure drop, pump point, junction, ASHRAE W class.',
   inputSchema,
   crossCheck,
   compute,

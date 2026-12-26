@@ -141,11 +141,6 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
   },
-  "coolant": {
-   "rel": 0,
-   "abs": 0,
-   "basis": "strings, booleans and nulls: equal"
-  },
   "pump_meets_required_flow": {
    "rel": 0,
    "abs": 0,
@@ -167,6 +162,11 @@
    "basis": "strings, booleans and nulls: equal"
   },
   "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
+  },
+  "coolant": {
    "rel": 0,
    "abs": 0,
    "basis": "strings, booleans and nulls: equal"
@@ -269,10 +269,7 @@
         "roughness_m": 1.5e-06
        }
       ],
-      "k_per_segment": [
-       4,
-       2.5
-      ]
+      "k_factor": 4
      }
     ],
     "facility_supply_temp_c": 25,
@@ -289,12 +286,12 @@
     "mass_flow_kg_s": 1.7945846613259828,
     "total_flow_lpm": 108.3593690953964,
     "total_flow_gpm": 28.625516926164988,
-    "loop_pressure_drop_kpa": 101.05056989760665,
+    "loop_pressure_drop_kpa": 60.00281235271466,
     "flow_imbalance_ratio": 1.0,
     "branches[0].flow_lpm": 108.3593690953964,
     "branches[0].flow_gpm": 28.625516926164988,
     "branches[0].flow_fraction": 1.0,
-    "branches[0].pressure_drop_kpa": 101.05056989760665,
+    "branches[0].pressure_drop_kpa": 60.00281235271466,
     "branches[0].segments[0].velocity_m_s": 2.2455637007619136,
     "branches[0].segments[0].reynolds": 101283.78039996377,
     "branches[0].segments[0].friction_factor": 0.01819388555075112,
@@ -304,7 +301,7 @@
     "branches[0].segments[1].reynolds": 162054.04863994205,
     "branches[0].segments[1].friction_factor": 0.016823789970389143,
     "branches[0].segments[1].regime": "turbulent",
-    "branches[0].segments[1].pressure_drop_kpa": 82.48248864633511,
+    "branches[0].segments[1].pressure_drop_kpa": 41.434731101443134,
     "pump_flow_lpm": null,
     "pump_flow_gpm": null,
     "pump_pressure_kpa": null,
@@ -434,16 +431,11 @@
    }
   },
   {
-   "label": "5 kW, one 12 mm branch, stated coolant properties",
+   "label": "5 kW, one 12 mm branch, water from 20 degC",
    "arguments": {
     "it_load_kw": 5,
     "supply_temp_c": 20,
     "target_dt_c": 10,
-    "coolant": "stated",
-    "coolant_density_kg_m3": 1030,
-    "coolant_cp_j_kgk": 3800,
-    "coolant_viscosity_pa_s": 0.003,
-    "coolant_source": "invented properties for a parity case",
     "branches": [
      {
       "segments": [
@@ -458,25 +450,25 @@
     ]
    },
    "expected": {
-    "coolant": "stated coolant",
+    "coolant": "water",
     "coolant_evaluated_at_c": 25.0,
-    "density_kg_m3": 1030.0,
-    "cp_j_kgk": 3800.0,
-    "dynamic_viscosity_pa_s": 0.003,
-    "mass_flow_kg_s": 0.13157894736842105,
-    "total_flow_lpm": 7.664793050587633,
-    "total_flow_gpm": 2.0248241110742082,
-    "loop_pressure_drop_kpa": 9.705036035314844,
+    "density_kg_m3": 997.048,
+    "cp_j_kgk": 4181.3099999999995,
+    "dynamic_viscosity_pa_s": 0.000890022,
+    "mass_flow_kg_s": 0.11957974893035916,
+    "total_flow_lpm": 7.196027609324275,
+    "total_flow_gpm": 1.900989382381094,
+    "loop_pressure_drop_kpa": 6.4277669298022735,
     "flow_imbalance_ratio": 1.0,
-    "branches[0].flow_lpm": 7.664793050587633,
-    "branches[0].flow_gpm": 2.0248241110742082,
+    "branches[0].flow_lpm": 7.196027609324275,
+    "branches[0].flow_gpm": 1.900989382381094,
     "branches[0].flow_fraction": 1.0,
-    "branches[0].pressure_drop_kpa": 9.705036035314844,
-    "branches[0].segments[0].velocity_m_s": 1.1295275016457682,
-    "branches[0].segments[0].reynolds": 4653.653306780565,
-    "branches[0].segments[0].friction_factor": 0.03831161296522417,
+    "branches[0].pressure_drop_kpa": 6.4277669298022735,
+    "branches[0].segments[0].velocity_m_s": 1.0604475598608452,
+    "branches[0].segments[0].reynolds": 14255.608764693045,
+    "branches[0].segments[0].friction_factor": 0.02839671043832964,
     "branches[0].segments[0].regime": "turbulent",
-    "branches[0].segments[0].pressure_drop_kpa": 9.705036035314844,
+    "branches[0].segments[0].pressure_drop_kpa": 6.4277669298022735,
     "pump_flow_lpm": null,
     "pump_flow_gpm": null,
     "pump_pressure_kpa": null,

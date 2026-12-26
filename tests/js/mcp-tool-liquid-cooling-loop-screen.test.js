@@ -57,7 +57,7 @@ describe('liquid_cooling_loop_screen', () => {
   test('junction T_j = 40 + 0.02 x 1,000 = 60 degC, 25 K headroom to 85 degC; approach 32 - 25 = 7 K; class W27', () => {
     const r = ok({
       it_load_kw: 60, supply_temp_c: 32, target_dt_c: 8,
-      branches: [{ segments: [seg(6, 0.032), seg(3, 0.02)], k_per_segment: [4, 2.5] }],
+      branches: [{ segments: [seg(6, 0.032), seg(3, 0.02)], k_factor: 4 }],
       facility_supply_temp_c: 25, coldplate_thermal_resistance_c_per_w: 0.02, chip_power_w: 1000, junction_limit_c: 85,
     }).result;
     expect(r.return_temp_c).toBe(40);
@@ -98,9 +98,8 @@ describe('liquid_cooling_loop_screen', () => {
     const ex = tool.example;
     expect(refusal({ ...ex, target_dt_c: 40 })).toMatch(/target_dt_c/);
     expect(refusal({ ...ex, supply_temp_c: 55, target_dt_c: 12 })).toMatch(/15 to 60 degC/);
-    expect(refusal({ ...ex, coolant: 'stated' })).toMatch(/coolant_density_kg_m3: required/);
-    expect(refusal({ ...ex, branches: [{ segments: [seg(5, 0.025)] }] })).toMatch(/give k_factor or k_per_segment/);
-    expect(refusal({ ...ex, branches: [{ segments: [seg(5, 0.025)], k_per_segment: [1, 2] }] })).toMatch(/2 K values for 1 segments/);
+    expect(refusal({ ...ex, coolant: 'stated' })).toMatch(/unknown field/);
+    expect(refusal({ ...ex, branches: [{ segments: [seg(5, 0.025)] }] })).toMatch(/k_factor/);
     expect(refusal({ ...ex, branches: [{ segments: [seg(5, 0.02, 0.005)], k_factor: 1 }] })).toMatch(/roughness \/ diameter/);
     expect(refusal({ ...ex, pump_curve: [[0, 100], [50, 120]] })).toMatch(/must not rise with flow/);
   });

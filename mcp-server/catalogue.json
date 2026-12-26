@@ -4084,6 +4084,92 @@
       ]
     },
     {
+      "name": "pile_axial_capacity_sand_icp05",
+      "title": "Pile axial capacity in sand from a CPT (ICP-05)",
+      "domain": "geotechnical",
+      "purpose": "Driven pile shaft, base and total capacity in sand from a qc profile, ICP-05 (Jardine 2005).",
+      "inputs": [
+        {
+          "name": "depth_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "From 0, increasing, to L + 1.5 D [m]"
+        },
+        {
+          "name": "qc_kpa",
+          "type": "array",
+          "unit": "kPa",
+          "required": true,
+          "description": "Cone qc per depth [kPa]"
+        },
+        {
+          "name": "sigma_v_kpa",
+          "type": "array",
+          "unit": "kPa",
+          "required": true,
+          "description": "s'v per depth [kPa]"
+        },
+        {
+          "name": "outer_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "inner_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "0 for closed-ended [m]"
+        },
+        {
+          "name": "penetration_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "delta_f_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "Interface friction angle at failure [deg]"
+        },
+        {
+          "name": "relative_density",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Dr for the plug test; open-ended only [-]"
+        },
+        {
+          "name": "load_direction",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "compression",
+            "tension"
+          ],
+          "description": "Default compression"
+        }
+      ],
+      "method_references": [
+        "ICP-05, Jardine et al. (2005), as restated in Gandina (2018), TU Delft MSc thesis, Table 2.1 (shaft, p. 13) and Table 2.2 (base, p. 15)",
+        "tau_f = a (0.029 b qc (s'v / pref)^0.13 max(h / R*, 8)^-0.38 + ds'rd) tan delta_f; a = 0.9 open-ended in tension, b = 0.8 in tension (Table 2.1)",
+        "ds'rd = 4 G0 dy / D, dy = 0.02 mm, G0 = 185 qc qc1N^-0.7, qc1N = (qc / pref) / (s'v / pref)^0.5, pref = 100 kPa (Table 2.1 notes)",
+        "Closed-ended qb0.1 / qc,avg = max(1 - 0.5 log(D / D_CPT), 0.3), D_CPT = 0.036 m; open-ended unplugged qb0.1 / qc,avg = Ar, plugged max(0.5 - 0.25 log(D / D_CPT), 0.15, Ar) (Table 2.2)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.pile_axial_icp05.icp05_axial_capacity"
+      ]
+    },
+    {
       "name": "pile_axial_load_displacement",
       "title": "Pile axial load-displacement (t-z, Q-z)",
       "domain": "geotechnical",

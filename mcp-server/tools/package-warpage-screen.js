@@ -7,6 +7,7 @@
 // adapter splits them. A flat stack has an infinite radius in the engine; here radius_m is null. die_layers (#8401):
 // the top n layers cover only the die, and beyond it the lower layers keep their own curvature.
 const { RefusedInput } = require('./common');
+const { atMost } = require('../limits');
 
 const MM = 1e-3;
 
@@ -99,7 +100,7 @@ function crossCheck(a) {
   if (a.die_layers > n - 1) return `die_layers: must be a whole number from 1 to ${n - 1}, got ${a.die_layers}`;
   const die = [...a.die_dims_mm].sort((x, y) => x - y);
   const sub = [...a.substrate_dims_mm].sort((x, y) => x - y);
-  if (die.some((d, i) => d > sub[i])) return 'die_dims_mm: must fit in substrate_dims_mm when die_layers is given';
+  if (die.some((d, i) => !atMost(d, sub[i]))) return 'die_dims_mm: must fit in substrate_dims_mm when die_layers is given';
   return null;
 }
 
@@ -129,7 +130,7 @@ function compute(a) {
     limit = { status: 'not established', gap: 'JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um' };
   } else {
     const governing = warpage.substrate.warpage_um;
-    limit = { status: governing <= a.warpage_limit_um ? 'within limit' : 'exceeds limit', limit_um: a.warpage_limit_um,
+    limit = { status: atMost(governing, a.warpage_limit_um) ? 'within limit' : 'exceeds limit', limit_um: a.warpage_limit_um,
       governing_warpage_um: governing, basis: 'caller limit against the substrate-diagonal warpage' };
   }
   const warnings = footprint === null ? [
@@ -162,15 +163,19 @@ function compute(a) {
     },
     method: 'Thin-layer beam theory: plane sections and a free thermal strain alpha_i dT in each layer give two linear '
       + 'equations (zero net force and moment) for the bottom-face strain and the curvature; for two layers this is '
-      + 'Timoshenko\'s bi-metal formula (1925). Positive curvature: the top layer is convex. Warpage is the sagitta '
-      + 'R - sqrt(R^2 - (L/2)^2) over each diagonal. With die_layers n the top n layers cover only the die: the full '
-      + 'stack bends under the die diagonal and the lower layers beyond it bend with their own stack curvature (zero for '
-      + 'one layer), with deflection and slope continuous at the die edge; the substrate warpage is peak to valley along '
-      + 'that strip. The CTE-mismatch strain is (max - min CTE) |dT|. '
+      + 'Timoshenko\'s bi-metal formula (1925). Positive curvature: the top layer is convex. The die-diagonal warpage, '
+      + 'and without die_layers the substrate-diagonal warpage, is the sagitta R - sqrt(R^2 - (L/2)^2). With '
+      + 'die_layers n the top n layers cover only the die: the full stack bends under the die diagonal and the lower '
+      + 'layers beyond it bend with their own stack curvature (zero for one layer), with deflection and slope '
+      + 'continuous at the die edge; the substrate warpage is peak to valley along that strip. The CTE-mismatch strain is (max - min CTE) |dT|. '
       + SCREENING_NOTICE,
     references: [
       'S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255',
-      'warpage as the circular-arc sagitta over the diagonal',
+      ...(footprint === null ? ['warpage as the circular-arc sagitta over the diagonal'] : [
+        'die-diagonal warpage as the circular-arc sagitta over the die diagonal',
+        'substrate-diagonal warpage as the peak-to-valley deflection of the stepped curvature along the half diagonal '
+          + '(full-stack arc under the die, lower-stack curvature beyond it), as digitalmodel _stepped_warpage_um (#8401)',
+      ]),
     ],
     citations: [{
       code_id: 'Timoshenko 1925', revision: 'J. Opt. Soc. Am. 11(3)', section: 'pp. 233-255 (bi-metal curvature 1/rho)',
@@ -182,7 +187,11 @@ function compute(a) {
     ],
     validity_range: [
       'Screening of package bow after reflow; not a JESD22-B112 shadow-moire measurement.',
-      '2 to 20 layers, each covering the span unless die_layers is given; curvature below 2 / span.',
+      '2 to 20 layers, each covering the span unless die_layers is given.',
+      footprint === null ? 'Curvature below 2 / substrate diagonal (one circular arc over the substrate diagonal).'
+        : 'With die_layers: the absolute sine of the slope, accumulated from the centre, below 1 at both segment ends: '
+          + '|kappa| x die diagonal / 2 at the die edge and |kappa x die diagonal / 2 + kappa_out x (substrate diagonal '
+          + '- die diagonal) / 2| at the substrate corner. The 2 / span bound applies to the die diagonal only.',
     ],
     warnings,
   };
@@ -215,8 +224,9 @@ module.exports = {
   catalog: {
     label: { text: 'chip package warpage after reflow', intro: 'check the bow of a package layer stack' },
     page: {
-      summary: 'Curvature of a bonded layer stack after cooling from reflow by thin-layer beam theory, the warpage as '
-        + 'the arc sagitta over the die and substrate diagonals, the CTE-mismatch strain and a caller warpage limit.',
+      summary: 'Curvature of a bonded layer stack after cooling from reflow by thin-layer beam theory, the warpage over '
+        + 'the die and substrate diagonals (arc sagitta, or the stepped deflection when only the top layers cover the '
+        + 'die), the CTE-mismatch strain and a caller warpage limit.',
       basis: 'n-layer thin-beam curvature reducing to Timoshenko (1925) for two layers, as ported by digitalmodel',
       example: 'A 40 x 30 mm substrate of two equal 0.5 mm layers (E 100 GPa, CTE 3 and 17 ppm/K) under a 10 x 10 mm '
         + 'die is heated 200 K from its stress-free state. What is the curvature and the warpage over each diagonal?',

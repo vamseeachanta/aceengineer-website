@@ -34,6 +34,11 @@ const leaves = value => (value && typeof value === 'object' ? Object.values(valu
 const numbersIn = text => (text.match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => Number(n.replace(/,/g, '')));
 const has = (list, n) => list.some(x => Math.abs(x - n) <= 1e-9 * Math.abs(n));
 
+// find_tool's tool count and scores move with every new tool; the record is checked against the catalogue
+// in mcp-server.test.js, so the page must agree with it on everything else, including the match order.
+const unpinned = (name, r) => (name === 'find_tool' && r
+  ? { ...r, catalogue_tools: null, matches: (r.matches || []).map(({ score, ...m }) => m) } : r);
+
 function problems(docs, tools) {
   const found = [];
   const shown = examples(docs);
@@ -47,7 +52,7 @@ function problems(docs, tools) {
     if (example.title !== name) found.push(`${name}: page title differs`);
     const reference = golden.cases.find(c => c.tool === name && c.outcome);
     if (!isDeepStrictEqual(example.args, reference.arguments)) found.push(`${name}: arguments differ`);
-    if (!isDeepStrictEqual(example.result, reference.outcome.result)) found.push(`${name}: result differs`);
+    if (!isDeepStrictEqual(unpinned(name, example.result), unpinned(name, reference.outcome.result))) found.push(`${name}: result differs`);
     if (!isDeepStrictEqual(example.warnings, reference.outcome.warnings)) found.push(`${name}: warnings differ`);
 
     // Standard names such as DNV-RP-C203 carry digits that are not inputs.

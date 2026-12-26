@@ -19,6 +19,7 @@ const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
+const { followCatalogue } = require('../../scripts/mcp-live-check');
 
 // tools/list order as published before the list was generated from the tool modules.
 const FIRST_TOOLS = [
@@ -116,7 +117,10 @@ describe('golden parity with the documented reference calculations', () => {
     }
     expect(result.isError).toBe(false);
     const envelope = result.structuredContent;
-    expectClose(stripReworded(envelope.result), stripReworded(c.outcome.result), 'result');
+    // find_tool: the count follows catalogue.json and the matches are compared by order, not score.
+    const [actual, expected, diffs] = followCatalogue(tool, envelope.result, c.outcome.result);
+    expect(diffs).toEqual([]);
+    expectClose(stripReworded(actual), stripReworded(expected), 'result');
     // Preserve the adjacent floating-point ratios around 15 even within the pressure tolerance.
     if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);

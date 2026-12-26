@@ -1938,6 +1938,63 @@
       "digitalmodel_source": []
     },
     {
+      "name": "cooling_redundancy_screen",
+      "title": "Data-center cooling redundancy and availability screen",
+      "domain": "thermal",
+      "purpose": "Cooling plant availability and maintainability for N, N+1, N+2, 2N and k-of-n units, from your MTBF and MTTR.",
+      "inputs": [
+        {
+          "name": "it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Cooling load the plant shall carry [kW]"
+        },
+        {
+          "name": "subsystems",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Subsystems in series in the cooling path; without MTBF and MTTR availability is not established"
+        },
+        {
+          "name": "header",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "single",
+            "looped"
+          ],
+          "description": "Distribution header, default single"
+        },
+        {
+          "name": "header_mtbf_h",
+          "type": "number",
+          "unit": "h",
+          "required": false,
+          "description": "Header mean time between failures [h]"
+        },
+        {
+          "name": "header_mttr_h",
+          "type": "number",
+          "unit": "h",
+          "required": false,
+          "description": "Header mean time to restore [h]"
+        }
+      ],
+      "method_references": [
+        "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
+        "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
+        "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen"
+      ]
+    },
+    {
       "name": "cost_scope_crosscheck",
       "title": "Cost cross-check of a subsea or field-development scope",
       "domain": "cost",

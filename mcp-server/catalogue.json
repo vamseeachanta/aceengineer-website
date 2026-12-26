@@ -4832,6 +4832,73 @@
       ]
     },
     {
+      "name": "seabed_penetration_resistance",
+      "title": "Catenary pipe penetration resistance on clay (non-linear seabed)",
+      "domain": "geotechnical",
+      "purpose": "Initial-penetration resistance (kN/m) and secant stiffness of a pipe on clay, Randolph and Quiggin (2009) model. Screen, no verdict.",
+      "inputs": [
+        {
+          "name": "pipe_penetration_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Pipe invert below the mudline, z [m]"
+        },
+        {
+          "name": "contact_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Contact diameter, D [m]"
+        },
+        {
+          "name": "su_mudline_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "Undrained shear strength at the mudline, su0 [kPa]"
+        },
+        {
+          "name": "su_gradient_kpa_per_m",
+          "type": "number",
+          "unit": "kPa/m",
+          "required": true,
+          "description": "Strength gradient, rho [kPa/m]"
+        },
+        {
+          "name": "bearing_a",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Bearing factor coefficient a, Nc = a (z/D)^b [-]"
+        },
+        {
+          "name": "bearing_b",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Bearing factor exponent b [-]"
+        },
+        {
+          "name": "k_max",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Normalised maximum stiffness, Kmax [-]"
+        }
+      ],
+      "method_references": [
+        "Randolph, M. and Quiggin, P. (2009), Non-linear hysteretic seabed model for catenary pipeline contact, OMAE2009-79259, Eqs (1), (3) and (4), p. 4 (public copy at www.orcina.com/wp-content/uploads/OMAE2009-79259.pdf)"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.seabed_nonlinear_soil.bearing_factor",
+        "digitalmodel.geotechnical.seabed_nonlinear_soil.ultimate_penetration_resistance_kn_per_m",
+        "digitalmodel.geotechnical.seabed_nonlinear_soil.initial_penetration_curve"
+      ]
+    },
+    {
       "name": "seabed_pressure",
       "title": "Seabed or bottom pressure of a fluid column",
       "domain": "hydrostatics",

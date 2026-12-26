@@ -1,6 +1,6 @@
 'use strict';
 
-// Calm-water resistance and effective power of a displacement hull over a list of speeds, Holtrop and Mennen (1982).
+// Calm-water resistance and effective power of a displacement hull at listed speeds, Holtrop and Mennen (1982).
 // Port of digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop (issue digitalmodel #7715), in the
 // same order of arithmetic and with the same refusals. The tool takes LCB aft of 0.5 LWL as positive (the engine
 // takes it forward) so that the H82 ship, 0.75 % aft, is written without a sign. CB = V/(L B T) and CP = CB/CM, as in H82.
@@ -266,7 +266,7 @@ module.exports = {
   name: 'hull_resistance_holtrop',
   title: 'Calm-water hull resistance, Holtrop-Mennen',
   description: 'Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement '
-    + 'hull over a list of speeds. Fn above 0.4 is not established.',
+    + 'hull at listed speeds. Fn above 0.4 is not established.',
   inputSchema,
   crossCheck,
   compute,

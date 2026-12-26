@@ -1825,6 +1825,42 @@
       ]
     },
     {
+      "name": "cad_feature_feasibility_check",
+      "title": "Design-for-manufacture feature check (sheet metal, moulding, machining)",
+      "domain": "specialized",
+      "purpose": "DFM screen of part features against Protolabs guideline limits: rule, limit, severity, source. mm, deg.",
+      "inputs": [
+        {
+          "name": "process",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "sheet_metal",
+            "injection_moulding",
+            "machining"
+          ]
+        },
+        {
+          "name": "features",
+          "type": "array",
+          "unit": null,
+          "required": true
+        }
+      ],
+      "method_references": [
+        "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
+        "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+        "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check"
+      ]
+    },
+    {
       "name": "casing_kick_tolerance",
       "title": "Static kick tolerance of one open-hole section",
       "domain": "well",

@@ -1938,6 +1938,178 @@
       "digitalmodel_source": []
     },
     {
+      "name": "cooling_plant_annual_energy",
+      "title": "Data-center cooling plant annual energy and water",
+      "domain": "power",
+      "purpose": "Annual cooling energy, partial PUE, tower water and WUE of air- or water-cooled chillers, with or without economizer, from binned weather.",
+      "inputs": [
+        {
+          "name": "weather_bins",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Hours at coincident dry and wet bulb from a public weather file; totals over 0 h and at most 8784 h"
+        },
+        {
+          "name": "it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Constant IT load, all of it heat to the cooling plant [kW]"
+        },
+        {
+          "name": "plant",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "air_cooled",
+            "air_cooled_economizer",
+            "water_cooled",
+            "water_cooled_economizer"
+          ],
+          "description": "Chiller plant type; economizer plants have a series economizer on the return water"
+        },
+        {
+          "name": "chw_supply_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "Chilled-water supply temperature [degC]"
+        },
+        {
+          "name": "chw_return_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "Chilled-water return temperature, above the supply [degC]"
+        },
+        {
+          "name": "evaporator_approach_k",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Chilled-water supply minus evaporating temperature [K]"
+        },
+        {
+          "name": "air_cooled_condenser_approach_k",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Condensing temperature minus dry bulb, air-cooled [K]"
+        },
+        {
+          "name": "water_cooled_condenser_approach_k",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Condensing temperature minus condenser water leaving, water-cooled [K]"
+        },
+        {
+          "name": "tower_approach_k",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Condenser water supply minus wet bulb [K]"
+        },
+        {
+          "name": "condenser_water_range_k",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Condenser water temperature rise [K]"
+        },
+        {
+          "name": "economizer_approach_k",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Economizer fluid minus dry bulb (air) or minus tower water (water) [K]"
+        },
+        {
+          "name": "minimum_lift_k",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Chiller minimum lift held by head pressure control [K]"
+        },
+        {
+          "name": "carnot_efficiency",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Chiller COP over reversed-Carnot COP, from your chiller data [-]"
+        },
+        {
+          "name": "chw_pump_kw_per_kw",
+          "type": "number",
+          "unit": "kW/kW",
+          "required": true,
+          "description": "Chilled-water pump power per kW of IT load [kW/kW]"
+        },
+        {
+          "name": "heat_rejection_kw_per_kw",
+          "type": "number",
+          "unit": "kW/kW",
+          "required": true,
+          "description": "Fan and condenser-water pump power per kW of heat rejected [kW/kW]"
+        },
+        {
+          "name": "installed_cooling_capacity_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Installed chiller cooling capacity [kW]"
+        },
+        {
+          "name": "cycles_of_concentration",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Tower cycles of concentration, above 1 [-]"
+        },
+        {
+          "name": "drift_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Drift as a fraction of circulating water [-]"
+        },
+        {
+          "name": "latent_heat_kj_per_kg",
+          "type": "number",
+          "unit": "kJ/kg",
+          "required": true,
+          "description": "Latent heat of evaporation of water, from your property source [kJ/kg]"
+        },
+        {
+          "name": "water_specific_heat_kj_per_kgk",
+          "type": "number",
+          "unit": "kJ/(kg K)",
+          "required": true,
+          "description": "Specific heat of the condenser water [kJ/(kg K)]"
+        },
+        {
+          "name": "water_density_kg_per_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "Density of the make-up water [kg/m3]"
+        }
+      ],
+      "method_references": [
+        "Chiller COP: reversed-Carnot COP times a second-law efficiency supplied as an input (thermodynamics closed form, no manufacturer curve).",
+        "Cooling tower make-up: evaporation + drift + blowdown mass balance with cycles of concentration, B = E/(C-1) - D.",
+        "Partial PUE (cooling): The Green Grid partial PUE; PUE per ISO/IEC 30134-2.",
+        "WUE: The Green Grid White Paper 35; ISO/IEC 30134-9 (site water / IT energy)."
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.datacenter.cooling_plant_annual.cooling_plant_annual_energy"
+      ]
+    },
+    {
       "name": "cooling_redundancy_screen",
       "title": "Data-center cooling redundancy and availability screen",
       "domain": "thermal",

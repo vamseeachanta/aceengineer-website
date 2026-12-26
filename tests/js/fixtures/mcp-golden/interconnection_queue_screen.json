@@ -1,6 +1,6 @@
 {
  "tool": "interconnection_queue_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel economics.interconnection_queue_screen.interconnection_queue_screen (digitalmodel #8411; scripts/mcp-parity/adapters/interconnection_queue_screen.py, 6 parity cases, no difference over tolerance). Independent check: the counts, durations and headroom by hand in tests/js/mcp-tool-interconnection-queue-screen.test.js. Case 1: queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two exited solar entries withdrew, 0.5; 500 - (200 + 150) = 150 MW remaining headroom.",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel economics.interconnection_queue_screen.interconnection_queue_screen (digitalmodel main 567509ec, #8411; scripts/mcp-parity/adapters/interconnection_queue_screen.py, 6 parity cases, no difference over tolerance). Independent check: the counts, durations and headroom by hand in tests/js/mcp-tool-interconnection-queue-screen.test.js. Case 1: queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two exited solar entries withdrew, 0.5; 500 - (200 + 150) = 150 MW remaining headroom.",
  "cases": [
   {
    "label": "ISO-A solar in Texas, five invented records, 500 MW headroom (the tool example)",

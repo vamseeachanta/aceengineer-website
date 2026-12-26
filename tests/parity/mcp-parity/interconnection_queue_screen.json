@@ -2,8 +2,8 @@
  "tool": "interconnection_queue_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "7d8a1a9bbc11da1009a9d14d66a9d190ceeb9ded",
-  "commit_is_origin_main": false,
+  "commit": "567509eccc37e50f56a2ca898a16c7b31248f1bf",
+  "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"
  },

@@ -31,7 +31,7 @@ Result:
 {
   "set_down_steady_m": 0.6751519433822175,
   "set_down_total_m": 1.2004803843844305,
-  "stretch_m": 1.3125,
+  "static_stretch_m": 1.3125,
   "stretch_in_up_travel_m": 0,
   "bottom_tension_n": 1200000,
   "up_parts_m": {
@@ -59,4 +59,4 @@ Result:
 
 Warning: The static stretch is 1.3125 m and is not counted in the up-travel, because the neutral position is given as tensioned (the stretch is already taken up). Give untensioned where the stroke is measured on a slack riser.
 
-The set-down is the vertical drop of the riser top, `L - sqrt(L^2 - X^2)`, for the steady and dynamic offsets added into one peak offset, because set-down is not linear in offset. The stretch is `(T_top L - w L^2 / 2) / EA` from Hooke's law with the effective tension falling linearly by the weight in water; it is counted in the up-travel only where `neutral_position_basis` is `untensioned`, because a tensioned neutral position has already taken it up. The bottom tension `T_top - w L` is returned as a check: a riser whose top tension does not carry its submerged weight is refused.
+The set-down is the vertical drop of the riser top, `L - sqrt(L^2 - X^2)`, for the steady and dynamic offsets added into one peak offset, because set-down is not linear in offset. The static stretch `static_stretch_m` is `(T_top L - w L^2 / 2) / EA` from Hooke's law with the effective tension falling linearly by the weight in water; it is counted in the up-travel only where `neutral_position_basis` is `untensioned`, because a tensioned neutral position has already taken it up. The bottom tension `T_top - w L` is returned as a check: a riser whose top tension does not carry its submerged weight is refused.

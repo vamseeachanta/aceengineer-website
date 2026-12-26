@@ -14,7 +14,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "stretch_m": {
+  "static_stretch_m": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"

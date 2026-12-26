@@ -10,7 +10,7 @@ def riser_travel(a):
     return {
         "set_down_steady_m": r.set_down_steady_m,
         "set_down_total_m": r.set_down_total_m,
-        "stretch_m": r.stretch_m,
+        "static_stretch_m": r.stretch_m,
         "stretch_in_up_travel_m": r.stretch_in_up_travel_m,
         "bottom_tension_n": r.bottom_tension_n,
         "up_travel_m": r.up_travel_m,

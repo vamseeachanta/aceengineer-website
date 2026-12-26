@@ -32,9 +32,9 @@ module.exports = {
     draft_change_m: ['+up_travel_m', '+down_travel_m'],
     up_travel_available_m: ['+up_margin_m'],
     down_travel_available_m: ['+down_margin_m'],
-    top_tension_n: ['+stretch_m', '+bottom_tension_n'],
-    axial_stiffness_n: ['-stretch_m'],
+    top_tension_n: ['+static_stretch_m', '+bottom_tension_n'],
+    axial_stiffness_n: ['-static_stretch_m'],
   },
   // Heave, tide and draft change enter both totals metre for metre.
-  scale: [{ by: { axial_stiffness_n: 2 }, expect: { stretch_m: 0.5 } }],
+  scale: [{ by: { axial_stiffness_n: 2 }, expect: { static_stretch_m: 0.5 } }],
 };

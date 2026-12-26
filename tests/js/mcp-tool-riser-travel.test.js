@@ -14,7 +14,7 @@ describe('riser_travel', () => {
     // set-down = 1500 - sqrt(1500^2 - 60^2); stretch = (3e6 x 1500 - 1200 x 1500^2 / 2) / 2.4e9.
     expect(result.set_down_total_m).toBeCloseTo(1500 - Math.sqrt(1500 ** 2 - 60 ** 2), 12);
     expect(result.set_down_steady_m).toBeCloseTo(1500 - Math.sqrt(1500 ** 2 - 45 ** 2), 12);
-    expect(result.stretch_m).toBeCloseTo(1.3125, 12);
+    expect(result.static_stretch_m).toBeCloseTo(1.3125, 12);
     expect(result.bottom_tension_n).toBeCloseTo(3e6 - 1200 * 1500, 6);
     expect(result.up_travel_m).toBeCloseTo(5.5, 12);
     expect(result.down_travel_m).toBeCloseTo(1.2004803843844305 + 5.5, 12);

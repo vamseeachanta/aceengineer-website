@@ -2,7 +2,7 @@
  "tool": "riser_travel",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "b59cccb2946b7fa0633e0f2963f68c77b8ba0407",
+  "commit": "c03c451c638fee5dea6428fee657ce23d47da73f",
   "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"
@@ -21,7 +21,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "stretch_m": {
+  "static_stretch_m": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
@@ -82,7 +82,7 @@
    "expected": {
     "set_down_steady_m": 0.6751519433822175,
     "set_down_total_m": 1.2004803843844305,
-    "stretch_m": 1.3125,
+    "static_stretch_m": 1.3125,
     "stretch_in_up_travel_m": 0.0,
     "bottom_tension_n": 1200000.0,
     "up_travel_m": 5.5,
@@ -111,7 +111,7 @@
    "expected": {
     "set_down_steady_m": 0.6751519433822175,
     "set_down_total_m": 1.2004803843844305,
-    "stretch_m": 1.3125,
+    "static_stretch_m": 1.3125,
     "stretch_in_up_travel_m": 1.3125,
     "bottom_tension_n": 1200000.0,
     "up_travel_m": 6.8125,
@@ -140,7 +140,7 @@
    "expected": {
     "set_down_steady_m": 0.6751519433822175,
     "set_down_total_m": 1.2004803843844305,
-    "stretch_m": 1.3125,
+    "static_stretch_m": 1.3125,
     "stretch_in_up_travel_m": 0.0,
     "bottom_tension_n": 1200000.0,
     "up_travel_m": 8.0,
@@ -169,7 +169,7 @@
    "expected": {
     "set_down_steady_m": 231.14224595504797,
     "set_down_total_m": 428.78573571857254,
-    "stretch_m": 1.3125,
+    "static_stretch_m": 1.3125,
     "stretch_in_up_travel_m": 0.0,
     "bottom_tension_n": 1200000.0,
     "up_travel_m": 5.5,
@@ -198,7 +198,7 @@
    "expected": {
     "set_down_steady_m": 0.6751519433822175,
     "set_down_total_m": 1.2004803843844305,
-    "stretch_m": 1.3125,
+    "static_stretch_m": 1.3125,
     "stretch_in_up_travel_m": 0.0,
     "bottom_tension_n": 1200000.0,
     "up_travel_m": 5.5,

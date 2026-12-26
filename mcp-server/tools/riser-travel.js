@@ -122,7 +122,7 @@ function compute(args) {
     result: {
       set_down_steady_m: setDownSteady,
       set_down_total_m: setDownTotal,
-      stretch_m: stretch,
+      static_stretch_m: stretch,
       stretch_in_up_travel_m: stretchUp,
       bottom_tension_n: bottom,
       up_parts_m: upParts,

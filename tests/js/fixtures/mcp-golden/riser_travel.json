@@ -23,7 +23,7 @@
     "result": {
      "set_down_steady_m": 0.6751519433822175,
      "set_down_total_m": 1.2004803843844305,
-     "stretch_m": 1.3125,
+     "static_stretch_m": 1.3125,
      "stretch_in_up_travel_m": 0,
      "bottom_tension_n": 1200000,
      "up_parts_m": {
@@ -76,7 +76,7 @@
     "result": {
      "set_down_steady_m": 0.6751519433822175,
      "set_down_total_m": 1.2004803843844305,
-     "stretch_m": 1.3125,
+     "static_stretch_m": 1.3125,
      "stretch_in_up_travel_m": 1.3125,
      "bottom_tension_n": 1200000,
      "up_parts_m": {
@@ -127,7 +127,7 @@
     "result": {
      "set_down_steady_m": 0.6751519433822175,
      "set_down_total_m": 1.2004803843844305,
-     "stretch_m": 1.3125,
+     "static_stretch_m": 1.3125,
      "stretch_in_up_travel_m": 0,
      "bottom_tension_n": 1200000,
      "up_parts_m": {

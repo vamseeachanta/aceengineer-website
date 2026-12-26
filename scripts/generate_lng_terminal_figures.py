@@ -14,7 +14,8 @@ Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-const
 * ``land_world_110m.json`` and ``land_gulf_50m.json``: simplified Natural Earth
   land (public domain), made by ``--land-source`` from the Natural Earth GeoJSON.
 
-The series is five parts and four appendix pages (``PAGES``). Each generated block
+The series is five generated parts and four appendix pages (``PAGES``); Part 6 is
+written by hand and only linked from the road map (``OTHER_PARTS``). Each generated block
 replaces the text between ``<!-- gen:NAME -->`` and ``<!-- /gen:NAME -->`` on the one
 page that carries it. Blocks are written with the series-wide numbers in ``FIGURES``,
 ``TABLES`` and ``SECTIONS``; ``relabel`` turns them into the numbers and links of the
@@ -64,8 +65,11 @@ PARTS = (
     ("4", "Where US LNG goes and what one cargo is worth"),
     ("5", "How many years of exports pay back an LNG terminal"),
 )
+# Published parts written by hand, outside this generator: number -> (file slug, title)
+OTHER_PARTS = {
+    "6": ("why-lng-terminals-overrun-reference-class", "Why LNG terminals overrun: a reference class from public projects"),
+}
 LATER = (
-    ("6", "Why LNG terminals overrun: a reference class from public projects", "in preparation"),
     ("7", "What an LNG terminal looks like: typical designs", "in preparation"),
     ("8", "Choosing the solution: onshore, nearshore or floating; train size; modular or stick-built", "planned"),
     ("9", "The sanctioned pipeline: what comes online from 2027", "planned"),
@@ -1349,6 +1353,7 @@ def road_map(page: str) -> str:
                 + "\n".join(items) + "</ul></li>")
     now = [f'<li aria-current="page">Part {n}: {title}{"" if title.endswith("?") else "."}</li>' for n, title in PARTS if n == page]
     others = [f'<li><a href="{PAGES[n][0]}.html">Part {n}: {title}</a></li>' for n, title in PARTS if n != page]
+    others += [f'<li><a href="{slug}.html">Part {n}: {title}</a></li>' for n, (slug, title) in OTHER_PARTS.items()]
     later = [f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER]
     apps = " · ".join(f'<a href="{PAGES[k][0]}.html">Appendix {k}: {title}</a>' for k, title in APPENDICES)
     head = "Next in this series" if page == "1" else "The other parts"
@@ -1361,7 +1366,8 @@ def road_map(page: str) -> str:
 
 
 def appendix_nav(page: str) -> str:
-    parts = " · ".join(f'<a href="{PAGES[n][0]}.html">Part {n}: {title}</a>' for n, title in PARTS)
+    parts = " · ".join([f'<a href="{PAGES[n][0]}.html">Part {n}: {title}</a>' for n, title in PARTS]
+                       + [f'<a href="{slug}.html">Part {n}: {title}</a>' for n, (slug, title) in OTHER_PARTS.items()])
     apps = " · ".join(f"Appendix {k}: {title} (this page)" if k == page else f'<a href="{PAGES[k][0]}.html">Appendix {k}: {title}</a>' for k, title in APPENDICES)
     return f'<section class="smap" id="road" aria-labelledby="road-h">\n<h2 id="road-h">LNG export terminals: the series</h2>\n<p class="small">{parts}</p>\n<p class="small">{apps}</p>\n</section>'
 

@@ -15,6 +15,8 @@ const PAGES = {
   D: 'lng-series-appendix-d-method-limits-and-sources',
 };
 const PARTS = ['1', '2', '3', '4', '5'];
+// Published parts outside the generated set, linked from every road map.
+const OTHER_PARTS = { 6: 'why-lng-terminals-overrun-reference-class' };
 const read = (dir, slug) => fs.readFileSync(path.resolve(__dirname, '../..', dir, 'blog', `${slug}.html`), 'utf8');
 const articles = Object.fromEntries(Object.entries(PAGES)
   .map(([key, slug]) => [key, new JSDOM(read('dist', slug)).window.document.querySelector('article')]));
@@ -248,7 +250,8 @@ test('each part lists the series, marks itself and links the other parts and eve
     const parts = Array.from(map.querySelectorAll('.rm-c li'), li => Number(li.textContent.match(/^Part (\d):/)[1]));
     expect(parts.sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const links = Array.from(map.querySelectorAll('a'), a => a.getAttribute('href'));
-    expect(links.sort()).toEqual(Object.entries(PAGES).filter(([k]) => k !== key).map(([, slug]) => `${slug}.html`).sort());
+    const expected = [...Object.entries(PAGES).filter(([k]) => k !== key).map(([, slug]) => slug), ...Object.values(OTHER_PARTS)];
+    expect(links.sort()).toEqual(expected.map(slug => `${slug}.html`).sort());
   }
   expect(articles['1'].querySelector('#road h2').textContent).toBe('Next in this series');
 });

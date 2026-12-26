@@ -1659,7 +1659,7 @@
       "name": "buried_pipe_cover_screen",
       "title": "Buried pipe cover screen",
       "domain": "subsea",
-      "purpose": "Pipe cover: quantities, overburden, liquefied-backfill flotation, F109 vertical stability, F110 sand uplift, download margin.",
+      "purpose": "Pipe cover: quantities, liquefied-backfill flotation, F109 stability, F110 uplift, download margin.",
       "inputs": [
         {
           "name": "pipe_outer_diameter_m",
@@ -1733,23 +1733,37 @@
         {
           "name": "uplift_friction_angle_deg",
           "type": "number",
-          "unit": null,
+          "unit": "deg",
           "required": false,
-          "description": "[deg] sand friction angle for the F110 uplift term"
+          "description": "[deg]"
         },
         {
           "name": "uplift_roughness",
           "type": "number",
-          "unit": null,
+          "unit": "-",
           "required": false,
-          "description": "[-] KP-model roughness r, -1 to 0"
+          "description": "[-]"
+        },
+        {
+          "name": "uplift_remoulded_shear_strength_n_per_m2",
+          "type": "number",
+          "unit": "N/m2",
+          "required": false,
+          "description": "[N/m2]"
+        },
+        {
+          "name": "uplift_clay_roughness",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
         }
       ],
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
         "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-        "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7)"
+        "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
       ],
       "status": "live",
       "version": "1.0.0",

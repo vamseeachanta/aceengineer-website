@@ -12,7 +12,8 @@ function files(dir) {
 function prose(text) {
   // Split into words first: one pattern that finds the word around "deckhand"
   // rescans every long embedded picture from each of its characters.
-  return text.replace(/<!--[^]*?-->/g, '').replace(/[^\s<>"']+/g, word => (/deckhand/i.test(word) ? '' : word))
+  return text.replace(/<!--[^]*?-->/g, '').replace(/[^\s<>"']+/g, word =>
+    /^(?:https?:\/\/|\/|\.{1,2}\/|domains\/)/i.test(word) && /deckhand/i.test(word) ? '' : word)
     .replace(/(?:href|data-src)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 }
 const unsupportedStandardsClaims = [
@@ -60,17 +61,64 @@ test('published fatigue class counts match the calculator engine', () => {
   assert.match(read('about'), new RegExp(`\\b${count} DNV-RP-C203 classes Air, CP, free corrosion\\b`));
   assert.match(read('calculators/fatigue-sn-curve'), new RegExp(`\\b${count} DNV-RP-C203 S-N classes in air, seawater with cathodic protection and free corrosion\\b`));
 });
+function hasRetiredPromise(page, html) {
+  // The current MCP tool list uses the same name as the retired chat service.
+  if (page === 'content/mcp/index.html') {
+    html = html.replace('<summary>Tasks Deckhand can help with</summary>', '')
+      .replace('<p>Ask Deckhand to {{{ mcp.intro }}}.</p>', '');
+  }
+  let text = prose(html);
+  if (page === 'content/newsletter/issue-001-energy-street/index.html') {
+    text = text.replace(/(^|[.!?])\s*Deckhand is our AI-assisted way of working\.(?=\s|$)/, '$1');
+  }
+  if (page === 'content/newsletter/issue-002-energy-street/index.html') {
+    text = text.replace(/(^|[.!?])\s*Deckhand is the name of the assistants on our team; Corrosion Deckhand prepared this study\.(?=\s|$)/, '$1');
+  }
+  const patterns = [/ask deckhand/i, /deckhand (?:is(?! not currently)|runs|can|selects|reports|estimates|summarises)/i,
+    /(?:run|runs|analysis|checks|standards)[^.!?]{0,70}from (?:a )?chat/i,
+    /live deckhand channel/i, /engine behind deckhand/i, /(?:try|run it on) open deck/i,
+    /every workflow is an api path you can call/i, /what you can ask it to do/i];
+  return patterns.some(pattern => pattern.test(text));
+}
+test('retired-copy guard catches plain and marked-up promises', () => {
+  for (const claim of ['Deckhand runs analysis', 'Ask <strong>Deckhand</strong>', 'DECKHAND can help']) {
+    assert.ok(hasRetiredPromise('content/index.html', claim), claim);
+  }
+  assert.ok(!hasRetiredPromise('content/index.html', 'Deckhand is not currently offered.'));
+});
+test('retired-copy guard ignores Deckhand URLs and paths but checks their link text', () => {
+  for (const url of ['https://example.org/deckhand', '/deckhand.html', '../deckhand', 'domains/deckhand']) {
+    assert.equal(prose(url), '', url);
+    assert.ok(hasRetiredPromise('content/index.html', `<a href="${url}">Deckhand</a> runs analysis`));
+  }
+});
+test('newsletter descriptions are exceptions only on their own pages and in their exact wording', () => {
+  const first = 'content/newsletter/issue-001-energy-street/index.html';
+  const second = 'content/newsletter/issue-002-energy-street/index.html';
+  for (const [page, other, description] of [
+    [first, second, 'Deckhand is our AI-assisted way of working.'],
+    [second, first, 'Deckhand is the name of the assistants on our team; Corrosion Deckhand prepared this study.'],
+  ]) {
+    assert.ok(!hasRetiredPromise(page, description));
+    assert.ok(hasRetiredPromise(other, description));
+    assert.ok(hasRetiredPromise(page, description.replace('is', 'is now')));
+    assert.ok(hasRetiredPromise(page, 'Today ' + description));
+    assert.ok(hasRetiredPromise(page, description + ' Deckhand runs analysis.'));
+  }
+});
+test('the MCP tool prompt does not exempt other Deckhand promises', () => {
+  const page = 'content/mcp/index.html';
+  const prompt = '<summary>Tasks Deckhand can help with</summary><p>Ask Deckhand to {{{ mcp.intro }}}.</p>';
+  assert.ok(!hasRetiredPromise(page, prompt));
+  assert.ok(hasRetiredPromise('content/index.html', prompt));
+  assert.ok(hasRetiredPromise(page, prompt.replace('{{{ mcp.intro }}}', 'run analysis')));
+  assert.ok(hasRetiredPromise(page, prompt + ' Deckhand can run analysis.'));
+});
 test('published copy contains no active retired-agent or chat-service promises', () => {
   const paths = ['content', 'brand', 'config/seo'].flatMap(dir => files(path.join(root, dir)))
     .filter(file => /\.(html|yaml|md)$/.test(file));
-  const defects = paths.flatMap(file => {
-    const text = prose(fs.readFileSync(file, 'utf8'));
-    const patterns = [/ask deckhand/i, /deckhand (?:is(?! not currently)|runs|can|selects|reports|estimates|summarises)/i,
-      /(?:run|runs|analysis|checks|standards)[^.!?]{0,70}from (?:a )?chat/i,
-      /live deckhand channel/i, /engine behind deckhand/i, /(?:try|run it on) open deck/i,
-      /every workflow is an api path you can call/i, /what you can ask it to do/i];
-    return patterns.some(pattern => pattern.test(text)) ? [path.relative(root, file)] : [];
-  });
+  const defects = paths.map(file => path.relative(root, file).split(path.sep).join('/'))
+    .filter(page => hasRetiredPromise(page, fs.readFileSync(path.join(root, page), 'utf8')));
   assert.deepEqual(defects, []);
 });
 test('the old Deckhand page redirects to the server page without a status notice', () => {

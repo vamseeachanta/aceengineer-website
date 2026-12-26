@@ -22,6 +22,7 @@ const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
+const { sensitivity } = require('./sensitivity');
 
 // The catalog sets tool order. Each module supplies its description and schema.
 // Vercel bundles mcp-server/** (vercel.json).
@@ -38,7 +39,7 @@ const SERVER_INFO = {
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
   + 'Ask the user for a missing input. Do not guess it. Only stated defaults apply. '
-  + 'Report warnings, assumptions, method references and edition basis with results. '
+  + 'Report sensitivity, warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
   + 'Leave review to a person. Never fill in the review block. '
   + `Show this notice word for word: "${NOTICE}"`;
@@ -93,6 +94,7 @@ function buildEnvelope(tool, args, outcome, env) {
     notice: NOTICE,
     tool: tool.name,
     result: outcome.result,
+    sensitivity: sensitivity(tool, args),
     warnings: outcome.warnings,
     method: {
       description: outcome.method,

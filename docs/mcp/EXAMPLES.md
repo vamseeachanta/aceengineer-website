@@ -8,6 +8,8 @@ The numbers are the first reference case of each tool in `tests/js/fixtures/mcp-
 
 Every reply shows this notice: "Screening result. Verify with a qualified engineer before use."
 
+Each successful reply also carries a [sensitivity line](SENSITIVITY.md). Sweep percentages describe a named example. They do not predict how the result will change for the inputs in the worked example.
+
 ## Values at a limit, and units
 
 A value within 1e-9 (relative) of its limit counts as at the limit, so rounding in the arithmetic does not turn a PASS into a FAIL. A value beyond the limit by 1e-6 (relative) fails. Every reply states this in `method.limit_comparison`.

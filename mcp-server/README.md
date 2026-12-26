@@ -23,6 +23,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Numerical comparisons use a relative tolerance of 10⁻⁹.
   The parity suite in `scripts/mcp-parity/README.md` compares each ported tool with
   digitalmodel main on every pull request (`npm run test:mcp-parity`).
+- Every successful reply includes a [sensitivity line](../docs/mcp/SENSITIVITY.md).
+  `sensitivity.js` reads the bundled `data/sensitivity.json` before the review digest
+  is computed. Rebuild the file with `scripts/mcp/build_sensitivity.py`.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
   checks. Out-of-range values are refused, never clipped. A refusal names the input, the value
   received, what is allowed with its unit and the next step (#431), so that the caller can correct

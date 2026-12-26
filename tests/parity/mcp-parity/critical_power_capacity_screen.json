@@ -1,0 +1,449 @@
+{
+ "tool": "critical_power_capacity_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "9f3da726bf1428e7f8112095adb0eabdef394079",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
+ ],
+ "outputs": {
+  "design_it_load_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_product": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "usable_kw_per_path[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "usable_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "path_load_kw[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "normal_shortfall_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "worst_single_failure.remaining_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "worst_single_failure.shortfall_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "topology": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "maintenance_unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "worst_single_failure.unit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "concurrently_maintainable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "fault_tolerant": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "single_points_of_failure[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
+   "arguments": {
+    "design_it_load_kw": 1350,
+    "topology": "N+1",
+    "path_ratings_kw": [
+     500,
+     500,
+     500,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.95
+     }
+    ]
+   },
+   "expected": {
+    "design_it_load_kw": 1350.0,
+    "topology": "N+1",
+    "derating_product": 0.95,
+    "usable_kw_per_path[0]": 475.0,
+    "usable_kw_per_path[1]": 475.0,
+    "usable_kw_per_path[2]": 475.0,
+    "usable_kw_per_path[3]": 475.0,
+    "usable_kw": 1900.0,
+    "path_load_kw[0]": 337.5,
+    "path_load_kw[1]": 337.5,
+    "path_load_kw[2]": 337.5,
+    "path_load_kw[3]": 337.5,
+    "utilisation": 0.7105263157894737,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": null,
+    "worst_single_failure.unit": "module 1",
+    "worst_single_failure.remaining_kw": 1425.0,
+    "worst_single_failure.shortfall_kw": 0.0,
+    "concurrently_maintainable": true,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+   }
+  },
+  {
+   "label": "N+1 overloaded after one failure: 1500 kW on 4 x 475 kW usable, 75 kW short",
+   "arguments": {
+    "design_it_load_kw": 1500,
+    "topology": "N+1",
+    "path_ratings_kw": [
+     500,
+     500,
+     500,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.95
+     }
+    ]
+   },
+   "expected": {
+    "design_it_load_kw": 1500.0,
+    "topology": "N+1",
+    "derating_product": 0.95,
+    "usable_kw_per_path[0]": 475.0,
+    "usable_kw_per_path[1]": 475.0,
+    "usable_kw_per_path[2]": 475.0,
+    "usable_kw_per_path[3]": 475.0,
+    "usable_kw": 1900.0,
+    "path_load_kw[0]": 375.0,
+    "path_load_kw[1]": 375.0,
+    "path_load_kw[2]": 375.0,
+    "path_load_kw[3]": 375.0,
+    "utilisation": 0.7894736842105263,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": null,
+    "worst_single_failure.unit": "module 1",
+    "worst_single_failure.remaining_kw": 1425.0,
+    "worst_single_failure.shortfall_kw": 75.0,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "module 1: its loss leaves 75.0 kW of load not carried",
+    "single_points_of_failure[1]": "module 2: its loss leaves 75.0 kW of load not carried",
+    "single_points_of_failure[2]": "module 3: its loss leaves 75.0 kW of load not carried",
+    "single_points_of_failure[3]": "module 4: its loss leaves 75.0 kW of load not carried",
+    "single_points_of_failure[4]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+   }
+  },
+  {
+   "label": "2N, 2 x 1000 kW at 0.9 altitude derating, 1000 kW load: 100 kW short when a path is lost",
+   "arguments": {
+    "design_it_load_kw": 1000,
+    "topology": "2N",
+    "path_ratings_kw": [
+     1000,
+     1000
+    ],
+    "derating_factors": [
+     {
+      "name": "altitude",
+      "factor": 0.9
+     }
+    ]
+   },
+   "expected": {
+    "design_it_load_kw": 1000.0,
+    "topology": "2N",
+    "derating_product": 0.9,
+    "usable_kw_per_path[0]": 900.0,
+    "usable_kw_per_path[1]": 900.0,
+    "usable_kw": 900.0,
+    "path_load_kw[0]": 500.0,
+    "path_load_kw[1]": 500.0,
+    "utilisation": 0.5555555555555556,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": null,
+    "worst_single_failure.unit": "path A",
+    "worst_single_failure.remaining_kw": 900.0,
+    "worst_single_failure.shortfall_kw": 100.0,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "path A: its loss leaves 100.0 kW of load not carried",
+    "single_points_of_failure[1]": "path B: its loss leaves 100.0 kW of load not carried"
+   }
+  },
+  {
+   "label": "2N in maintenance mode: one path out, the other carries 800 kW",
+   "arguments": {
+    "design_it_load_kw": 800,
+    "topology": "2N",
+    "path_ratings_kw": [
+     1000,
+     1000
+    ],
+    "derating_factors": [
+     {
+      "name": "altitude",
+      "factor": 0.9
+     }
+    ],
+    "maintenance_mode": true
+   },
+   "expected": {
+    "design_it_load_kw": 800.0,
+    "topology": "2N",
+    "derating_product": 0.9,
+    "usable_kw_per_path[0]": 900.0,
+    "usable_kw_per_path[1]": 900.0,
+    "usable_kw": 900.0,
+    "path_load_kw[0]": 0.0,
+    "path_load_kw[1]": 800.0,
+    "utilisation": 0.8888888888888888,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": "path A",
+    "worst_single_failure.unit": "path B",
+    "worst_single_failure.remaining_kw": 0.0,
+    "worst_single_failure.shortfall_kw": 800.0,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "path B: its loss leaves 800.0 kW of load not carried"
+   }
+  },
+  {
+   "label": "Block redundant, three 600 kW active blocks and a 600 kW reserve, 1500 kW",
+   "arguments": {
+    "design_it_load_kw": 1500,
+    "topology": "block_redundant",
+    "path_ratings_kw": [
+     600,
+     600,
+     600,
+     600
+    ]
+   },
+   "expected": {
+    "design_it_load_kw": 1500.0,
+    "topology": "block_redundant",
+    "derating_product": 1.0,
+    "usable_kw_per_path[0]": 600.0,
+    "usable_kw_per_path[1]": 600.0,
+    "usable_kw_per_path[2]": 600.0,
+    "usable_kw_per_path[3]": 600.0,
+    "usable_kw": 1800.0,
+    "path_load_kw[0]": 500.0,
+    "path_load_kw[1]": 500.0,
+    "path_load_kw[2]": 500.0,
+    "path_load_kw[3]": 0.0,
+    "utilisation": 0.8333333333333334,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": null,
+    "worst_single_failure.unit": "block 1",
+    "worst_single_failure.remaining_kw": 1800.0,
+    "worst_single_failure.shortfall_kw": 0.0,
+    "concurrently_maintainable": true,
+    "fault_tolerant": true,
+    "single_points_of_failure[0]": "transfer switch of each active block: its failure drops that block's load (assumed from the topology; not modelled)"
+   }
+  },
+  {
+   "label": "Block redundant with a 400 kW reserve in maintenance mode, 1200 kW",
+   "arguments": {
+    "design_it_load_kw": 1200,
+    "topology": "block_redundant",
+    "path_ratings_kw": [
+     600,
+     600,
+     600,
+     400
+    ],
+    "maintenance_mode": true
+   },
+   "expected": {
+    "design_it_load_kw": 1200.0,
+    "topology": "block_redundant",
+    "derating_product": 1.0,
+    "usable_kw_per_path[0]": 600.0,
+    "usable_kw_per_path[1]": 600.0,
+    "usable_kw_per_path[2]": 600.0,
+    "usable_kw_per_path[3]": 400.0,
+    "usable_kw": 1600.0,
+    "path_load_kw[0]": 0.0,
+    "path_load_kw[1]": 400.0,
+    "path_load_kw[2]": 400.0,
+    "path_load_kw[3]": 400.0,
+    "utilisation": 1.0,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": "block 1",
+    "worst_single_failure.unit": "block 2",
+    "worst_single_failure.remaining_kw": 1000.0,
+    "worst_single_failure.shortfall_kw": 400.0,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "block 2: its loss leaves 400.0 kW of load not carried",
+    "single_points_of_failure[1]": "block 3: its loss leaves 400.0 kW of load not carried",
+    "single_points_of_failure[2]": "block 4 (reserve): its loss leaves 400.0 kW of load not carried",
+    "single_points_of_failure[3]": "transfer switch of each active block: its failure drops that block's load (assumed from the topology; not modelled)"
+   }
+  },
+  {
+   "label": "N on two unequal modules, 900 kW: every module a single point of failure",
+   "arguments": {
+    "design_it_load_kw": 900,
+    "topology": "N",
+    "path_ratings_kw": [
+     500,
+     450
+    ]
+   },
+   "expected": {
+    "design_it_load_kw": 900.0,
+    "topology": "N",
+    "derating_product": 1.0,
+    "usable_kw_per_path[0]": 500.0,
+    "usable_kw_per_path[1]": 450.0,
+    "usable_kw": 950.0,
+    "path_load_kw[0]": 473.6842105263158,
+    "path_load_kw[1]": 426.3157894736842,
+    "utilisation": 0.9473684210526316,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": null,
+    "worst_single_failure.unit": "module 1",
+    "worst_single_failure.remaining_kw": 450.0,
+    "worst_single_failure.shortfall_kw": 450.0,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "module 1: its loss leaves 450.0 kW of load not carried",
+    "single_points_of_failure[1]": "module 2: its loss leaves 400.0 kW of load not carried",
+    "single_points_of_failure[2]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+   }
+  },
+  {
+   "label": "N+2 on unequal modules with two derating factors and a load above capacity",
+   "arguments": {
+    "design_it_load_kw": 2600,
+    "topology": "N+2",
+    "path_ratings_kw": [
+     800,
+     600,
+     600,
+     500
+    ],
+    "derating_factors": [
+     {
+      "name": "ambient",
+      "factor": 0.97
+     },
+     {
+      "name": "continuous_load",
+      "factor": 0.8
+     }
+    ],
+    "maintenance_mode": true
+   },
+   "expected": {
+    "design_it_load_kw": 2600.0,
+    "topology": "N+2",
+    "derating_product": 0.776,
+    "usable_kw_per_path[0]": 620.8000000000001,
+    "usable_kw_per_path[1]": 465.6,
+    "usable_kw_per_path[2]": 465.6,
+    "usable_kw_per_path[3]": 388.0,
+    "usable_kw": 1319.2,
+    "path_load_kw[0]": 0.0,
+    "path_load_kw[1]": 917.6470588235294,
+    "path_load_kw[2]": 917.6470588235294,
+    "path_load_kw[3]": 764.7058823529411,
+    "utilisation": 1.9708914493632503,
+    "normal_shortfall_kw": 1280.8,
+    "maintenance_unit": "module 1",
+    "worst_single_failure.unit": "module 2",
+    "worst_single_failure.remaining_kw": 853.6,
+    "worst_single_failure.shortfall_kw": 1746.4,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "module 2: its loss leaves 1746.4 kW of load not carried",
+    "single_points_of_failure[1]": "module 3: its loss leaves 1746.4 kW of load not carried",
+    "single_points_of_failure[2]": "module 4: its loss leaves 1668.8 kW of load not carried",
+    "single_points_of_failure[3]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+   }
+  },
+  {
+   "label": "N+3 declared with too few modules",
+   "arguments": {
+    "design_it_load_kw": 1000,
+    "topology": "N+3",
+    "path_ratings_kw": [
+     400,
+     400,
+     400,
+     400
+    ]
+   },
+   "expected": {
+    "design_it_load_kw": 1000.0,
+    "topology": "N+3",
+    "derating_product": 1.0,
+    "usable_kw_per_path[0]": 400.0,
+    "usable_kw_per_path[1]": 400.0,
+    "usable_kw_per_path[2]": 400.0,
+    "usable_kw_per_path[3]": 400.0,
+    "usable_kw": 1600.0,
+    "path_load_kw[0]": 250.0,
+    "path_load_kw[1]": 250.0,
+    "path_load_kw[2]": 250.0,
+    "path_load_kw[3]": 250.0,
+    "utilisation": 0.625,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": null,
+    "worst_single_failure.unit": "module 1",
+    "worst_single_failure.remaining_kw": 1200.0,
+    "worst_single_failure.shortfall_kw": 0.0,
+    "concurrently_maintainable": true,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

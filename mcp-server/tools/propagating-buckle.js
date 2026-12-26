@@ -4,7 +4,7 @@
 // api_transition_water_depth, api_arrestor_limit and api_water_pressure. Gravity is fixed at the
 // digitalmodel default of 9.81 m/s2.
 const { SITE, RefusedInput } = require('./common');
-const { exceeds } = require('../limits');
+const { atLeast, exceeds } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const G = 9.81;
@@ -61,7 +61,9 @@ function compute(args) {
     const pw = depth <= 0 ? 0.0 : rho * G * depth / 1.0e6;
     result.external_pressure_mpa = pw;
     result.external_to_arrestor_limit_ratio = pw / arrestorPressure;
-    result.depth_exceeds_arrestor_limit = exceeds(depth, arrestorDepth);
+    // Equation (18) reads p_o - p_i >= 0.80 p_p, equality included, as digitalmodel api_propagating_buckle_check
+    // does: a depth at the limit (within 1e-9 relative) is flagged (issue #515). The name is kept for callers.
+    result.depth_exceeds_arrestor_limit = atLeast(depth, arrestorDepth);
     result.external_to_propagating_ratio = pw / pp;
     result.depth_exceeds_transition = exceeds(depth, transition);
     if (result.depth_exceeds_arrestor_limit && !result.depth_exceeds_transition) {
@@ -87,7 +89,8 @@ function compute(args) {
     }],
     assumptions: [
       'The pipe is empty: internal pressure is zero, so the full hydrostatic pressure acts across the wall.',
-      'The arrestor limit is the design limit: arrestors come into question from 0.80 p_p (Equation (18)). '
+      'The arrestor limit is the design limit: arrestors come into question from 0.80 p_p (Equation (18)), '
+        + 'so depth_exceeds_arrestor_limit is true at or beyond the arrestor depth limit, the limit itself included. '
         + 'The transition depth has no design factor: it is the depth at which hydrostatic pressure equals p_p, and is not a design limit.',
       'The calculation uses the supplied dimensions and strength without deductions for tolerance or corrosion.',
     ],

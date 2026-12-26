@@ -54,13 +54,16 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and the same secant iteration in both engines, converged to 1e-9 deg; differences come from operation order only"
   },
+  "residual_deg": {
+   "basis": "Absolute rotation closure against zero from scripts/mcp-parity/tolerances.js"
+  },
   "nodes": {
    "rel": 0,
    "abs": 0,
    "basis": "a count: equal"
   }
  },
- "not_compared": "residual_deg (the closure residual each engine reaches below 1e-9 deg); the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes).",
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes).",
  "cases": [
   {
    "label": "digitalmodel#7829 golden case 1: 254 x 20 mm pipe, linear taper, 30 kNm/deg joint, 6 deg (the tool example)",

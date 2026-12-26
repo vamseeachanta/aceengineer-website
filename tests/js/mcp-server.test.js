@@ -19,6 +19,7 @@ const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
+const { residualTolerances, withinGoldenTolerance } = require('../../scripts/mcp-parity/tolerances');
 const { followCatalogue } = require('../../scripts/mcp-live-check');
 
 // tools/list order as published before the list was generated from the tool modules.
@@ -55,7 +56,7 @@ function server(options = {}) {
   return { handle, post, call };
 }
 
-function expectClose(actual, expected, where) {
+function expectClose(actual, expected, where, residuals = {}) {
   if (typeof expected === 'number') {
     expect(Number.isFinite(actual)).toBe(true);
     if (Number.isInteger(expected) && Math.abs(expected) < 2 ** 53 && Number.isInteger(actual) && !where.includes('_bopd')) {
@@ -65,19 +66,19 @@ function expectClose(actual, expected, where) {
         return;
       }
     }
-    if (Math.abs(actual - expected) > 1e-9 * Math.abs(expected)) {
+    if (!withinGoldenTolerance(actual, expected, where, residuals)) {
       throw new Error(`${where}: ${actual} differs from ${expected}`);
     }
     return;
   }
   if (Array.isArray(expected)) {
     expect([where, Array.isArray(actual) && actual.length]).toEqual([where, expected.length]);
-    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`));
+    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`, residuals));
     return;
   }
   if (expected && typeof expected === 'object') {
     expect([where, Object.keys(actual).sort()]).toEqual([where, Object.keys(expected).sort()]);
-    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`);
+    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`, residuals);
     return;
   }
   expect([where, actual]).toEqual([where, expected]);
@@ -91,6 +92,18 @@ function stripReworded(result) {
 }
 
 describe('golden parity with the documented reference calculations', () => {
+  test('a pure head moment supplies both closure scales and leaves other fields strict', () => {
+    const limits = residualTolerances('lateral_pile_response', {
+      head_shear_kn: 0, head_moment_kn_m: -500, embedded_length_m: 25,
+    });
+    const expected = { moment_balance_kn_m: 0, force_balance_kn: 0, max_moment_depth_m: 0 };
+    const check = changes => expectClose({ ...expected, ...changes }, expected, 'result', limits);
+    check({ moment_balance_kn_m: 4e-7, force_balance_kn: 1e-8 });
+    expect(() => check({ moment_balance_kn_m: 0.5 })).toThrow(/moment_balance_kn_m/);
+    expect(() => check({ force_balance_kn: 3e-8 })).toThrow(/force_balance_kn/);
+    expect(() => check({ max_moment_depth_m: 1e-15 })).toThrow(/max_moment_depth_m/);
+  });
+
   // One server per tool keeps each tool's calls under the per-client rate limit
   // however many tools and cases there are.
   const servers = new Map();
@@ -120,7 +133,7 @@ describe('golden parity with the documented reference calculations', () => {
     // find_tool: the count follows catalogue.json and the matches are compared by order, not score.
     const [actual, expected, diffs] = followCatalogue(tool, envelope.result, c.outcome.result);
     expect(diffs).toEqual([]);
-    expectClose(stripReworded(actual), stripReworded(expected), 'result');
+    expectClose(stripReworded(actual), stripReworded(expected), 'result', residualTolerances(tool, c.arguments));
     // Preserve the adjacent floating-point ratios around 15 even within the pressure tolerance.
     if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);

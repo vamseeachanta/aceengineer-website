@@ -3414,7 +3414,7 @@
       "name": "package_thermal_resistance_stack",
       "title": "Chip package thermal resistance stack (theta-JC, theta-JA, Tj)",
       "domain": "thermal",
-      "purpose": "Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading.",
+      "purpose": "Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading unless include_spreading.",
       "inputs": [
         {
           "name": "die_power_w",
@@ -3463,6 +3463,13 @@
           "unit": "degC",
           "required": true,
           "description": "[degC]"
+        },
+        {
+          "name": "include_spreading",
+          "type": "boolean",
+          "unit": null,
+          "required": false,
+          "description": "Lee 1995 spreading where a layer widens"
         }
       ],
       "method_references": [

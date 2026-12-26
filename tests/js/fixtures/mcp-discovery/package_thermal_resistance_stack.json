@@ -14,6 +14,7 @@
     "$.sink_h_w_m2k": {"type":"number","exclusiveMinimum":0,"unit":"W/(m2 K)"},
     "$.sink_area_mm2": {"type":"number","exclusiveMinimum":0,"unit":"mm2"},
     "$.ambient_temp_c": {"type":"number","unit":"degC"},
-    "$.tj_limit_c": {"type":"number","unit":"degC"}
+    "$.tj_limit_c": {"type":"number","unit":"degC"},
+    "$.include_spreading": {"type":"boolean"}
   }
 }

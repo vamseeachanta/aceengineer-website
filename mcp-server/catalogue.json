@@ -3630,7 +3630,7 @@
       "name": "pile_axial_load_displacement",
       "title": "Pile axial load-displacement (t-z, Q-z)",
       "domain": "geotechnical",
-      "purpose": "API RP 2GEO §8.4 t-z, Q-z. Pile settlement in axial compression. Layers from mudline. Static.",
+      "purpose": "API RP 2GEO §8.4 t-z, Q-z (assumed). Settlement, axial compression. Layers from mudline. Static.",
       "inputs": [
         {
           "name": "ea_kn",
@@ -3682,7 +3682,7 @@
         }
       ],
       "method_references": [
-        "API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+        "API RP 2GEO Sec. 8.4, assumed and not checked here (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
         "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
       ],
       "status": "live",

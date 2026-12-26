@@ -1,0 +1,228 @@
+{
+ "tool": "power_path_availability",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e71b505f power.datacenter.critical_power_capacity.power_path_availability (scripts/mcp-parity/adapters/power_path_availability.py, 7 cases, 168 values, no difference). Independent check: the binomial capacity-outage arithmetic written by hand in tests/js/mcp-tool-power-path-availability.test.js. Case 1: P(2 or 3 of 3 units out) = 3(0.02)^2(0.98) + 0.02^3 = 0.001184; availability 0.998816.",
+ "cases": [
+  {
+   "label": "Synthetic three 600 kW units at q = 0.02 carrying 1000 kW, N+1 (the tool example)",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "load_kw": 1000,
+    "n_plus_k": 1
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1000,
+     "installed_kw": 1800,
+     "units_installed": 3,
+     "units_required_n": 2,
+     "capacity_outage_table": [
+      {
+       "capacity_out_kw": 0,
+       "probability": 0.9411919999999999,
+       "cumulative_probability": 1
+      },
+      {
+       "capacity_out_kw": 600,
+       "probability": 0.057623999999999995,
+       "cumulative_probability": 0.05880800000000008
+      },
+      {
+       "capacity_out_kw": 1200,
+       "probability": 0.001176,
+       "cumulative_probability": 0.0011840000000000878
+      },
+      {
+       "capacity_out_kw": 1800,
+       "probability": 0.000008000000000000001,
+       "cumulative_probability": 0.000008000000000087798
+      }
+     ],
+     "loss_of_load_probability": 0.001184,
+     "availability": 0.998816,
+     "loss_of_load_h_per_yr": 10.371839999999999,
+     "meets_n_plus_k": true
+    },
+    "warnings": [
+     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+    ]
+   }
+  },
+  {
+   "label": "Two 600 kW units at q = 0.02 carrying 1000 kW: N only, LOLP 2(0.02)(0.98) + 0.02^2 = 0.0396",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_kw": 1000,
+    "n_plus_k": 1
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 1000,
+     "installed_kw": 1200,
+     "units_installed": 2,
+     "units_required_n": 2,
+     "capacity_outage_table": [
+      {
+       "capacity_out_kw": 0,
+       "probability": 0.9603999999999999,
+       "cumulative_probability": 1
+      },
+      {
+       "capacity_out_kw": 600,
+       "probability": 0.0392,
+       "cumulative_probability": 0.03960000000000008
+      },
+      {
+       "capacity_out_kw": 1200,
+       "probability": 0.0004,
+       "cumulative_probability": 0.00040000000000008085
+      }
+     ],
+     "loss_of_load_probability": 0.039599999999999996,
+     "availability": 0.9604,
+     "loss_of_load_h_per_yr": 346.89599999999996,
+     "meets_n_plus_k": false
+    },
+    "warnings": [
+     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+    ]
+   }
+  },
+  {
+   "label": "Unequal units 1000 and 500 kW at q = 0.1 and 0.2 carrying 900 kW: lost only with the 1000 kW unit out (LOLP 0.1)",
+   "arguments": {
+    "unit_ratings_kw": [
+     1000,
+     500
+    ],
+    "forced_outage_rates": [
+     0.1,
+     0.2
+    ],
+    "load_kw": 900
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 900,
+     "installed_kw": 1500,
+     "units_installed": 2,
+     "units_required_n": 2,
+     "capacity_outage_table": [
+      {
+       "capacity_out_kw": 0,
+       "probability": 0.7200000000000001,
+       "cumulative_probability": 1
+      },
+      {
+       "capacity_out_kw": 500,
+       "probability": 0.18000000000000002,
+       "cumulative_probability": 0.2799999999999999
+      },
+      {
+       "capacity_out_kw": 1000,
+       "probability": 0.08000000000000002,
+       "cumulative_probability": 0.0999999999999999
+      },
+      {
+       "capacity_out_kw": 1500,
+       "probability": 0.020000000000000004,
+       "cumulative_probability": 0.01999999999999988
+      }
+     ],
+     "loss_of_load_probability": 0.10000000000000002,
+     "availability": 0.9,
+     "loss_of_load_h_per_yr": 876.0000000000001
+    },
+    "warnings": [
+     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+    ]
+   }
+  },
+  {
+   "label": "Load above installed capacity: 2000 kW on three 600 kW units",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "load_kw": 2000,
+    "n_plus_k": 0
+   },
+   "outcome": {
+    "result": {
+     "load_kw": 2000,
+     "installed_kw": 1800,
+     "units_installed": 3,
+     "units_required_n": null,
+     "capacity_outage_table": [
+      {
+       "capacity_out_kw": 0,
+       "probability": 0.9411919999999999,
+       "cumulative_probability": 1
+      },
+      {
+       "capacity_out_kw": 600,
+       "probability": 0.057623999999999995,
+       "cumulative_probability": 0.05880800000000008
+      },
+      {
+       "capacity_out_kw": 1200,
+       "probability": 0.001176,
+       "cumulative_probability": 0.0011840000000000878
+      },
+      {
+       "capacity_out_kw": 1800,
+       "probability": 0.000008000000000000001,
+       "cumulative_probability": 0.000008000000000087798
+      }
+     ],
+     "loss_of_load_probability": 0.9999999999999999,
+     "availability": 1.1102230246251565e-16,
+     "loss_of_load_h_per_yr": 8759.999999999998,
+     "meets_n_plus_k": false
+    },
+    "warnings": [
+     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower",
+     "installed capacity does not carry the load with every unit running"
+    ]
+   }
+  },
+  {
+   "label": "Three ratings with two outage rates: refused (one rate per unit)",
+   "arguments": {
+    "unit_ratings_kw": [
+     600,
+     600,
+     600
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_kw": 1000
+   },
+   "refused": "Input refused. forced_outage_rates: give one forced outage rate per unit rating (2 rates for 3 ratings); list them in the order of unit_ratings_kw."
+  }
+ ]
+}

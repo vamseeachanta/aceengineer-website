@@ -1,0 +1,16 @@
+{
+  "guidance": ["limits are your inputs","shed","droop"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["inertia_constant_h_s","droop_pct","system_mva","step_load_mw","spinning_reserve_mw"]},
+    "$.inertia_constant_h_s": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"s"},
+    "$.droop_pct": {"type":"number","exclusiveMinimum":0,"maximum":20,"unit":"%"},
+    "$.system_mva": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"MVA"},
+    "$.step_load_mw": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"MW"},
+    "$.spinning_reserve_mw": {"type":"number","minimum":0,"maximum":100000,"unit":"MW"},
+    "$.governor_time_constant_s": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"s"},
+    "$.load_damping_pu": {"type":"number","minimum":0,"maximum":10,"unit":"pu/pu","statedDefault":0},
+    "$.nominal_frequency_hz": {"enum":[50,60],"unit":"Hz","statedDefault":60},
+    "$.nadir_limit_hz": {"type":"number","exclusiveMinimum":0,"maximum":60,"unit":"Hz"},
+    "$.rocof_limit_hz_per_s": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"Hz/s"}
+  }
+}

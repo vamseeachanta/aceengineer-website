@@ -1,0 +1,353 @@
+{
+ "tool": "microgrid_load_step_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "adc01c816c61394cf2a332fd133c1774527fc32f",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.power.generation_screens.microgrid_load_step_screen"
+ ],
+ "outputs": {
+  "per_unit_step": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "nominal_frequency_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rocof_hz_per_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steady_state_deviation_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steady_state_frequency_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "frequency_nadir_deviation_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "frequency_nadir_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "time_to_nadir_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "damping_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "natural_frequency_rad_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "settling_band_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "load_shed_required_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "settling_time_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection of the same envelope with the same bracket and 200 halvings in both engines; differences come from operation order only"
+  },
+  "rocof_within_limit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts: equal"
+  },
+  "nadir_within_limit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 100 MVA island, H 5 s, 5 % droop, Tg 0.5 s, 10 MW step, 20 MW reserve (the tool example)",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 60.0,
+    "rocof_hz_per_s": -0.6,
+    "rocof_within_limit": null,
+    "steady_state_deviation_hz": -0.3,
+    "steady_state_frequency_hz": 59.7,
+    "frequency_nadir_deviation_hz": -0.38953081775768245,
+    "frequency_nadir_hz": 59.61046918224232,
+    "time_to_nadir_s": 1.2091995761561452,
+    "damping_ratio": 0.5,
+    "natural_frequency_rad_s": 2.0,
+    "settling_time_s": 4.055864041654037,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": null,
+    "load_shed_required_mw": 0.0
+   }
+  },
+  {
+   "label": "Synthetic, no governor time constant: nadir and settling not established",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 60.0,
+    "rocof_hz_per_s": -0.6,
+    "rocof_within_limit": null,
+    "steady_state_deviation_hz": -0.3,
+    "steady_state_frequency_hz": 59.7,
+    "frequency_nadir_deviation_hz": null,
+    "frequency_nadir_hz": null,
+    "time_to_nadir_s": null,
+    "damping_ratio": null,
+    "natural_frequency_rad_s": null,
+    "settling_time_s": null,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": null,
+    "load_shed_required_mw": 0.0
+   }
+  },
+  {
+   "label": "Synthetic underdamped, H 3 s, 4 % droop, D 1, Tg 2 s, 50 Hz",
+   "arguments": {
+    "inertia_constant_h_s": 3,
+    "droop_pct": 4,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 2,
+    "load_damping_pu": 1,
+    "nominal_frequency_hz": 50
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 50.0,
+    "rocof_hz_per_s": -0.8333333333333334,
+    "rocof_within_limit": null,
+    "steady_state_deviation_hz": -0.19230769230769232,
+    "steady_state_frequency_hz": 49.80769230769231,
+    "frequency_nadir_deviation_hz": -0.5673802266873689,
+    "frequency_nadir_hz": 49.43261977331263,
+    "time_to_nadir_s": 1.1763269676483756,
+    "damping_ratio": 0.22645540682891913,
+    "natural_frequency_rad_s": 1.4719601443879744,
+    "settling_time_s": 14.995429920812713,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": null,
+    "load_shed_required_mw": 0.0
+   }
+  },
+  {
+   "label": "Synthetic overdamped, Tg 0.05 s",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.05
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 60.0,
+    "rocof_hz_per_s": -0.6,
+    "rocof_within_limit": null,
+    "steady_state_deviation_hz": -0.3,
+    "steady_state_frequency_hz": 59.7,
+    "frequency_nadir_deviation_hz": -0.3,
+    "frequency_nadir_hz": 59.7,
+    "time_to_nadir_s": null,
+    "damping_ratio": 1.5811388300841895,
+    "natural_frequency_rad_s": 6.324555320336759,
+    "settling_time_s": 1.7427816084143029,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": null,
+    "load_shed_required_mw": 0.0
+   }
+  },
+  {
+   "label": "Synthetic critically damped, H 5 s, 5 % droop, D 0, Tg 0.125 s (zeta = 1)",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.125
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 60.0,
+    "rocof_hz_per_s": -0.6,
+    "rocof_within_limit": null,
+    "steady_state_deviation_hz": -0.3,
+    "steady_state_frequency_hz": 59.7,
+    "frequency_nadir_deviation_hz": -0.3,
+    "frequency_nadir_hz": 59.7,
+    "time_to_nadir_s": null,
+    "damping_ratio": 1.0,
+    "natural_frequency_rad_s": 4.0,
+    "settling_time_s": 1.2979550272708347,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": null,
+    "load_shed_required_mw": 0.0
+   }
+  },
+  {
+   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: shed 10 MW, limit unresolved",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 30,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "nadir_limit_hz": 59.5
+   },
+   "expected": {
+    "per_unit_step": 0.3,
+    "nominal_frequency_hz": 60.0,
+    "rocof_hz_per_s": -1.7999999999999998,
+    "rocof_within_limit": null,
+    "steady_state_deviation_hz": -0.8999999999999999,
+    "steady_state_frequency_hz": 59.1,
+    "frequency_nadir_deviation_hz": -1.1685924532730472,
+    "frequency_nadir_hz": 58.83140754672695,
+    "time_to_nadir_s": 1.2091995761561452,
+    "damping_ratio": 0.5,
+    "natural_frequency_rad_s": 2.0,
+    "settling_time_s": 4.055864041654037,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": null,
+    "load_shed_required_mw": 10.0
+   }
+  },
+  {
+   "label": "Synthetic nadir limit 59.8 Hz breached: shed by linearity",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "nadir_limit_hz": 59.8
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 60.0,
+    "rocof_hz_per_s": -0.6,
+    "rocof_within_limit": null,
+    "steady_state_deviation_hz": -0.3,
+    "steady_state_frequency_hz": 59.7,
+    "frequency_nadir_deviation_hz": -0.38953081775768245,
+    "frequency_nadir_hz": 59.61046918224232,
+    "time_to_nadir_s": 1.2091995761561452,
+    "damping_ratio": 0.5,
+    "natural_frequency_rad_s": 2.0,
+    "settling_time_s": 4.055864041654037,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": false,
+    "load_shed_required_mw": 4.865618049136797
+   }
+  },
+  {
+   "label": "Synthetic RoCoF limit 0.1 Hz/s with reserve shortfall",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 5,
+    "governor_time_constant_s": 0.5,
+    "rocof_limit_hz_per_s": 0.1
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 60.0,
+    "rocof_hz_per_s": -0.6,
+    "rocof_within_limit": false,
+    "steady_state_deviation_hz": -0.3,
+    "steady_state_frequency_hz": 59.7,
+    "frequency_nadir_deviation_hz": -0.38953081775768245,
+    "frequency_nadir_hz": 59.61046918224232,
+    "time_to_nadir_s": 1.2091995761561452,
+    "damping_ratio": 0.5,
+    "natural_frequency_rad_s": 2.0,
+    "settling_time_s": 4.055864041654037,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": null,
+    "load_shed_required_mw": 8.333333333333332
+   }
+  },
+  {
+   "label": "Synthetic both limits met, D 2, 50 Hz",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "load_damping_pu": 2,
+    "nominal_frequency_hz": 50,
+    "nadir_limit_hz": 49,
+    "rocof_limit_hz_per_s": 1
+   },
+   "expected": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 50.0,
+    "rocof_hz_per_s": -0.5,
+    "rocof_within_limit": true,
+    "steady_state_deviation_hz": -0.2272727272727273,
+    "steady_state_frequency_hz": 49.77272727272727,
+    "frequency_nadir_deviation_hz": -0.29206936201438566,
+    "frequency_nadir_hz": 49.70793063798561,
+    "time_to_nadir_s": 1.1408155173157788,
+    "damping_ratio": 0.5244044240850758,
+    "natural_frequency_rad_s": 2.0976176963403033,
+    "settling_time_s": 3.7025589249926156,
+    "settling_band_pct": 2.0,
+    "nadir_within_limit": true,
+    "load_shed_required_mw": 0.0
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

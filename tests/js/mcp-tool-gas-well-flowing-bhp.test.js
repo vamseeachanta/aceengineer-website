@@ -61,6 +61,65 @@ describe('gas_well_flowing_bhp', () => {
     expect(reply.content[0].text).toMatch(/Brill-Beggs z needs Tpr > 0\.92, got 0\.8926/);
   });
 
+  test('the refusal names the colder endpoint, in either temperature order (#596 read, point 3)', () => {
+    // gas_sg 1.2: Tpc = 168 + 390 - 18 = 540 degR. Wellhead 120 degF: 580/540 = 1.0741; bottom 20 degF: 480/540 = 0.8889.
+    const cold = run({ ...CASES[0][0], gas_sg: 1.2, bht_f: 20 });
+    expect(cold.isError).toBe(true);
+    expect(cold.content[0].text).toMatch(/bht_f: Brill-Beggs z needs Tpr > 0\.92, got 0\.8889/);
+    // Raising the wellhead temperature leaves the bottom the colder end; the refusal still names bht_f.
+    expect(run({ ...CASES[0][0], gas_sg: 1.2, wht_f: 300, bht_f: 20 }).content[0].text).toMatch(/bht_f: .*got 0\.8889/);
+    // Swapped order: wellhead 20 degF, bottom 180 degF; the wellhead is the colder end.
+    expect(run({ ...CASES[0][0], gas_sg: 1.2, wht_f: 20 }).content[0].text).toMatch(/wht_f: .*got 0\.8889/);
+    // Equal temperatures: (20 + 460)/540 = 0.8889 at both ends; the wellhead is named.
+    expect(run({ ...CASES[0][0], gas_sg: 1.2, wht_f: 20, bht_f: 20 }).content[0].text).toMatch(/wht_f: .*got 0\.8889/);
+  });
+
+  test('a nonpositive Brill-Beggs z is refused, not integrated through (#596 read, point 1)', () => {
+    // gas_sg 1.2: Tpc = 540 degR, Ppc = 677 + 18 - 54 = 641 psia. Wellhead (37 + 460)/540 = 0.920370 passes the Tpr
+    // check, but z at 800 psia is -0.224831: I_hf = -136.356 and bisection converged on the pole I_mf = -I_hf.
+    const a = { ...CASES[0][0], gas_sg: 1.2, wht_f: 37, whp_psia: 800 };
+    const reply = run(a);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/Brill-Beggs z is not positive/);
+  });
+
+  test('every returned Cullender-Smith step satisfies its own equation (#596 read, point 1)', () => {
+    for (const [a] of CASES) {
+      const { result: r } = ok(a);
+      const rhs = 18.75 * a.gas_sg * a.md_ft;
+      expect(Math.abs((r.pmf_cs_psia - a.whp_psia) * (r.i_mf + r.i_hf) / rhs - 1)).toBeLessThan(1e-9);
+      expect(Math.abs((r.pwf_cs_psia - r.pmf_cs_psia) * (r.i_wf + r.i_mf) / rhs - 1)).toBeLessThan(1e-9);
+    }
+  });
+
+  test('near horizontal the average T-z answer keeps its friction term (#596 read, point 2)', () => {
+    // 89.99999999999999 deg: s = 1.0054e-16 and exp(s) - 1 rounds to 0, which dropped friction and returned p_hf.
+    // With expm1 the answer tends to the horizontal limit p^2 = p_hf^2 + 6.67e-4 (0.0375 sg L/(T z)) f q_M^2 z^2 T^2/d^5.
+    const a = { ...CASES[0][0], inclination_deg: 89.99999999999999 };
+    const { result: r } = ok(a);
+    expect(r.s).toBeGreaterThan(0);
+    expect(r.s).toBeLessThan(1e-15);
+    expect(Math.abs(r.pwf_atz_psia - 1064.586654)).toBeLessThan(1e-5);
+    expect(Math.abs(r.pwf_cs_psia - 1064.496984)).toBeLessThan(1e-5);
+    // The horizontal limit, evaluated at the returned z_avg, gives the same pressure.
+    const qM = 3000;
+    const limit = Math.sqrt(1e6 + (6.67e-4 * 0.0375 * 0.65 * 8000 * r.f_moody * qM * qM * r.z_avg * r.t_avg_r) / 2.441 ** 5);
+    expect(Math.abs(r.pwf_atz_psia / limit - 1)).toBeLessThan(1e-9);
+  });
+
+  // Input domain of compute and crossCheck: the nine fields of inputSchema, each a finite JSON number in its range, as
+  // checked by mcp-server/validate.js before either runs. The JSON forms of booleans, None, NaN, timedeltas, datetimes,
+  // complex values, masked entries and malformed text are refused for every field.
+  const NOT_NUMBERS = [true, false, null, NaN, Infinity, '1', '3 MMscf/d', 'P1D', '2026-12-26T00:00:00', '1+2j',
+    { real: 1, imag: 2 }, { mask: true, data: 1 }, [1]];
+  test.each(Object.keys(CASES[0][0]))('%s refuses every value that is not a finite number', field => {
+    for (const bad of NOT_NUMBERS) {
+      const reply = run({ ...CASES[0][0], [field]: bad });
+      expect([field, String(bad), reply.isError]).toEqual([field, String(bad), true]);
+      expect(reply.content[0].text).toMatch(new RegExp(`^Input refused\\. ${field}: must`));
+    }
+  });
+
   test('the references are named unconfirmed and the units are US field units', () => {
     const envelope = ok(CASES[0][0]);
     expect(envelope.method.references.join(' ')).toMatch(/Cullender and Smith \(1956\)/);

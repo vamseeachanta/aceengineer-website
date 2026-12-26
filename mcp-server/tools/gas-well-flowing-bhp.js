@@ -3,7 +3,9 @@
 // Flowing bottom-hole pressure of a dry-gas well by the average temperature and z method and by two-step
 // Cullender-Smith. Port of digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz and
 // gas_bhp_cullender_smith (digitalmodel #7836, #7877), with the same order of arithmetic, the same bisection and exact
-// radians (the engine default). US field units, as the engine.
+// radians (the engine default). US field units, as the engine. Beyond the engine (after-merge read of website #596):
+// e^s - 1 as expm1(s), a refusal when z <= 0 at a node the answer uses, and a refusal when a solved pressure does not
+// satisfy its own equation. Both numerical faults are still in digitalmodel main at the time of writing.
 const { RefusedInput } = require('./common');
 
 const RANKINE = 460;
@@ -20,6 +22,16 @@ const ex = x => {
   if (!Number.isFinite(v)) throw new RefusedInput(OVERFLOW);
   return v;
 };
+// exp(x) - 1 without cancellation: near horizontal s is about 1e-16 and exp(s) - 1 rounds to 0, dropping friction.
+const exm1 = x => {
+  const v = Math.expm1(x);
+  if (!Number.isFinite(v)) throw new RefusedInput(OVERFLOW);
+  return v;
+};
+
+// A solved pressure must satisfy its own equation; bisection can otherwise converge on a pole or a jump.
+const RESIDUAL_TOL = 1e-9;
+const NOT_SOLVED = 'The pressure equation has no root in the bracket that satisfies it';
 
 // gas_well_bhp._standing_pseudo_criticals: [Ppc psia, Tpc degR], Standing (1977).
 const standing = sg => [677 + 15 * sg - 37.5 * sg * sg, 168 + 325 * sg - 12.5 * sg * sg];
@@ -35,6 +47,18 @@ function zBrillBeggs(tR, p, tpc, ppc) {
   const c = 0.132 - 0.32 * Math.log10(t);
   const d = pw(10, 0.3106 - 0.49 * t + 0.1824 * t * t);
   return a + (1 - a) * ex(-b) + c * pw(pr, d);
+}
+
+// The correlation can turn negative (just above Tpr 0.92 at moderate Ppr; above Tpr 2.59 at high Ppr, where C < 0).
+// Bisection may probe such pressures on its way, but every z the answer is built on must be positive: with z <= 0,
+// p/(zT) changes sign and the Cullender-Smith step can converge on a pole instead of a root.
+function zPositive(tR, p, tpc, ppc) {
+  const z = zBrillBeggs(tR, p, tpc, ppc);
+  if (!(z > 0)) {
+    throw new RefusedInput(`Brill-Beggs z is not positive (${z.toFixed(4)}) at Tpr ${(tR / tpc).toFixed(4)}, Ppr `
+      + `${(p / ppc).toFixed(4)}; raise the temperature or lower gas_sg`);
+  }
+  return z;
 }
 
 const moodyFullyRough = e => pw(1 / (1.74 - 2 * Math.log10(2 * e)), 2);
@@ -80,11 +104,13 @@ const inputSchema = {
   },
 };
 
-// gas_well_bhp._z_brill_beggs refuses Tpr <= 0.92; the coldest temperature on the profile is checked before the solve.
+// gas_well_bhp._z_brill_beggs refuses Tpr <= 0.92; the coldest temperature on the profile is checked before the solve,
+// and the refusal names that end (the wellhead when both are equal).
 function crossCheck(a) {
   const [, tpc] = standing(a.gas_sg);
-  const t = (Math.min(a.wht_f, a.bht_f) + RANKINE) / tpc;
-  if (t <= 0.92) return `wht_f: Brill-Beggs z needs Tpr > 0.92, got ${t.toFixed(4)} (raise the temperature or lower gas_sg)`;
+  const field = a.bht_f < a.wht_f ? 'bht_f' : 'wht_f';
+  const t = (a[field] + RANKINE) / tpc;
+  if (t <= 0.92) return `${field}: Brill-Beggs z needs Tpr > 0.92, got ${t.toFixed(4)} (raise the temperature or lower gas_sg)`;
   return null;
 }
 
@@ -102,33 +128,41 @@ function compute(a) {
   // gas_bhp_average_tz.
   const tAvg = 0.5 * (a.wht_f + a.bht_f) + RANKINE;
   const qM = 1000 * q;
-  const terms = pWf => {
-    const z = zBrillBeggs(tAvg, 0.5 * (pHf + pWf), tpc, ppc);
+  const terms = (pWf, zOf = zBrillBeggs) => {
+    const z = zOf(tAvg, 0.5 * (pHf + pWf), tpc, ppc);
     return [z, (0.0375 * sg * L * cosT) / (tAvg * z)];
   };
   const residual = pWf => {
     const [z, s] = terms(pWf);
-    const es = ex(s);
-    return pWf * pWf - (es * pHf * pHf + (6.67e-4 * (es - 1) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
+    return pWf * pWf - (ex(s) * pHf * pHf + (6.67e-4 * exm1(s) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
   };
   const pwfAtz = bisect(residual, pHf, hi);
-  const [zAvg, s] = terms(pwfAtz);
+  const [zAvg, s] = terms(pwfAtz, zPositive);
+  if (!(Math.abs(residual(pwfAtz)) <= RESIDUAL_TOL * pwfAtz * pwfAtz)) throw new RefusedInput(NOT_SOLVED);
 
   // gas_bhp_cullender_smith.
   const friction = (0.6666 * f * q * q) / pw(d, 5);
   const tMf = 0.5 * (a.wht_f + a.bht_f);
-  const integrand = (p, tF) => {
+  const integrand = (p, tF, zOf = zBrillBeggs) => {
     const T = tF + RANKINE;
-    const x = p / (zBrillBeggs(T, p, tpc, ppc) * T);
+    const x = p / (zOf(T, p, tpc, ppc) * T);
     return x / (0.001 * cosT * x * x + friction);
   };
   const rhs = 18.75 * sg * L;
-  const iHf = integrand(pHf, a.wht_f);
+  // Each step must satisfy (p_lo - p_up)(I_lo + I_up) = 18.75 sg L, to RESIDUAL_TOL plus what the bisection's own
+  // resolution (about 1e-12 p_lo) can move it; at a pole of the step function it misses by the whole right side.
+  const solved = (pLo, pUp, iLo, iUp) => {
+    const miss = Math.abs((pLo - pUp) * (iLo + iUp) - rhs);
+    if (!(miss <= RESIDUAL_TOL * rhs + 1e-11 * pLo * Math.abs(iLo + iUp))) throw new RefusedInput(NOT_SOLVED);
+  };
+  const iHf = integrand(pHf, a.wht_f, zPositive);
   const pMf = bisect(p => p - pHf - rhs / (integrand(p, tMf) + iHf), pHf, hi);
-  const iMf = integrand(pMf, tMf);
+  const iMf = integrand(pMf, tMf, zPositive);
+  solved(pMf, pHf, iMf, iHf);
   const pWf = bisect(p => p - pMf - rhs / (integrand(p, a.bht_f) + iMf), pMf, hi);
-  const iWf = integrand(pWf, a.bht_f);
-  const zWf = zBrillBeggs(a.bht_f + RANKINE, pWf, tpc, ppc);
+  const iWf = integrand(pWf, a.bht_f, zPositive);
+  solved(pWf, pMf, iWf, iMf);
+  const zWf = zPositive(a.bht_f + RANKINE, pWf, tpc, ppc);
 
   const result = {
     pwf_atz_psia: pwfAtz,
@@ -152,7 +186,8 @@ function compute(a) {
       + 'ending in -0.101); fully rough Moody f = [1/(1.74 - 2 log10(2 e/d))]^2. Average T-z: s = 0.0375 sg L cos(theta)/(T z), '
       + 'p_wf^2 = e^s p_hf^2 + 6.67e-4 (e^s - 1) f q_M^2 z^2 T^2/(d^5 cos(theta)) at the mean temperature and mean pressure, '
       + 'q_M in Mscf/d. Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
-      + 'mid-depth node, p_lo - p_up = 18.75 sg L/(I_lo + I_up). Each implicit pressure by bisection on [p_upper, 10 p_hf + 5000].',
+      + 'mid-depth node, p_lo - p_up = 18.75 sg L/(I_lo + I_up). Each implicit pressure by bisection on [p_upper, 10 p_hf + 5000], '
+      + 'refused unless it satisfies its equation to 1e-9 relative; e^s - 1 is evaluated as expm1(s).',
     references: [
       'Cullender and Smith (1956), Trans. AIME 207 (not confirmed)',
       'Katz et al. (1959), Handbook of Natural Gas Engineering, average temperature and z method (not confirmed)',
@@ -170,7 +205,7 @@ function compute(a) {
       'Fully rough friction factor, independent of the Reynolds number.',
     ],
     validity_range: [
-      'Brill-Beggs z needs a reduced temperature above 0.92; pressures are bracketed between the upper node and 10 p_hf + 5000 psia.',
+      'Brill-Beggs z needs a reduced temperature above 0.92 and a positive z at every node the answer uses; pressures are bracketed between the upper node and 10 p_hf + 5000 psia.',
       'No liquid loading, no condensate, no non-Darcy or kinetic-energy terms.',
     ],
     warnings: ['The published sources of both methods and of the Brill-Beggs -0.101 term are not confirmed (digitalmodel #7836).'],

@@ -381,6 +381,85 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
   }
 });
 
+describe('offshore wind part 0, geotechnics', () => {
+  const page = 'blog/offshore-wind-foundations-start-with-the-soil.html';
+
+  test('keeps editorial material out of the article', () => {
+    const article = documents.get(page).querySelector('article');
+    expect(article.querySelector('.signoff, .li-box, #linkedin')).toBeNull();
+    expect(article.textContent).not.toMatch(/owner review|publishes the week|\(planned\)|\[link\]/i);
+    expect(article.textContent).not.toMatch(/[\u2013\u2014]|\bwe\b/i);
+  });
+
+  test('matches each accessible chart title to its caption', () => {
+    const figures = documents.get(page).querySelectorAll('article figure');
+    expect(figures).toHaveLength(4);
+    figures.forEach((figure, index) => {
+      const number = index + 1;
+      const svg = figure.querySelector('svg');
+      expect(figure.id).toBe(`figure-${number}`);
+      expect(svg.getAttribute('aria-labelledby')).toBe(`f${number}-t f${number}-d`);
+      expect(svg.querySelector(`title#f${number}-t`).textContent)
+        .toBe(figure.querySelector('figcaption .fig-title').textContent);
+      expect(svg.querySelector(`desc#f${number}-d`).textContent).toBeTruthy();
+    });
+  });
+
+  // Reference values from digitalmodel geotechnical/crosscheck.py and its tests.
+  test('cross-check tables keep the published-case results', () => {
+    const doc = documents.get(page);
+    const cells = id => Array.from(doc.querySelectorAll(`#${id} tbody tr`), row =>
+      Array.from(row.cells, cell => cell.textContent.trim()));
+    expect(cells('table-3')).toContainEqual(
+      ['Clay', 'groundhog, alpha capped at 1.0', '556.2', '45.9', '602.0', '0.0%']);
+    expect(cells('table-5')[0]).toEqual(['Head deflection (in)', '1.99', '2.03', '2.0 to 2.1']);
+    // Since digitalmodel #5183 (19 Dec 2026) the sand method uses the API RP 2GEO limits
+    // and matches groundhog; the pre-fix row is kept as history.
+    const sand = cells('table-3').filter(row => row[0] === 'Sand');
+    const row = method => sand.find(r => r[1].startsWith(method));
+    const current = row('digitalmodel, API RP 2GEO medium dense');
+    expect(current.slice(2, 5)).toEqual(['1,621.6', '1,330.6', '2,952.2']);
+    expect(row('groundhog, API RP 2GEO medium dense').slice(2)).toEqual([...current.slice(2, 5), '0.0%']);
+    const total = r => Number(r[4].replace(/,/g, ''));
+    const old = row('digitalmodel to 19 December 2026');
+    const ratio = ((total(old) / total(current) - 1) * 100).toFixed(0);
+    expect(old[5]).toBe(`+${ratio}%`);
+    expect(doc.querySelector('[aria-labelledby="s5"]').textContent).toContain(`${ratio}% more total capacity`);
+  });
+
+  test('names the MCP product Deckhand and its geotechnical tools', () => {
+    const text = documents.get(page).querySelector('article').textContent;
+    expect(text).not.toMatch(/AceEngineer MCP/);
+    expect(text).not.toMatch(/No MCP tool yet covers a geotechnical/);
+    expect(text).toContain('pile_axial_capacity_clay');
+  });
+
+  test('states the uncapped clay gain from the Table 3 cells', () => {
+    const doc = documents.get(page);
+    const clay = Array.from(doc.querySelectorAll('#table-3 tbody tr'), row =>
+      Array.from(row.cells, cell => cell.textContent.trim())).filter(row => row[0] === 'Clay');
+    const num = s => Number(s.replace(/,/g, ''));
+    const capped = clay.find(r => r[1] === 'groundhog, alpha capped at 1.0');
+    const uncapped = clay.find(r => r[1].startsWith('groundhog 0.15.0'));
+    const gain = col => ((num(uncapped[col]) / num(capped[col]) - 1) * 100).toFixed(0);
+    expect(uncapped[5]).toBe(`+${gain(4)}%`);
+    const s5 = doc.querySelector('[aria-labelledby="s5"]').textContent;
+    expect(s5).toContain(`${gain(2)}% more shaft capacity and ${gain(4)}% more total capacity`);
+  });
+
+  test('names every geotechnical Deckhand tool in the catalogue', () => {
+    const { loadTools, numberWord } = require('../../mcp-server/catalog');
+    const geo = /^(pile_|lateral_pile|mudmat_|spudcan_|pipe_embedment|suction_|anchor_capacity|caisson)/;
+    const names = loadTools().map(t => t.name).filter(n => geo.test(n));
+    const text = documents.get(page).querySelector('article').textContent;
+    const sentence = text.match(/As of 25 December 2026, (\w+) Deckhand tools cover geotechnical screens:[^.]*\./);
+    expect(sentence).not.toBeNull();
+    expect(sentence[1]).toBe(numberWord(names.length));
+    names.forEach(name => expect(sentence[0]).toContain(name));
+    expect(text).not.toMatch(/p-y curves[^.]*not yet covered/);
+  });
+});
+
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'));

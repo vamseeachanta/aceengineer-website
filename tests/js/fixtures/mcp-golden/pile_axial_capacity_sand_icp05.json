@@ -1,6 +1,6 @@
 {
  "tool": "pile_axial_capacity_sand_icp05",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 3a8af295 geotechnical.pile_axial_icp05.icp05_axial_capacity (scripts/mcp-parity/adapters/pile_axial_capacity_sand_icp05.py, 9 cases, largest relative difference 1.9e-15). Independent check: ICP-05 Tables 2.1 and 2.2 of Gandina (2018) written by hand in tests/js/mcp-tool-pile-axial-capacity-sand-icp05.test.js. Case 1: base 0.3 x 10000 x pi / 4 = 2356.19 kN (1 - 0.5 log10(1 / 0.036) = 0.278 is below the 0.3 floor); the shaft is checked within 1e-4 of a Simpson integral of Table 2.1 on 20 000 intervals.",
+ "review_basis": "Result values are the digitalmodel main 3a8af295 values of geotechnical.pile_axial_icp05.icp05_axial_capacity, copied from tests/parity/mcp-parity/pile_axial_capacity_sand_icp05.json (scripts/mcp-parity/adapters/pile_axial_capacity_sand_icp05.py, 9 cases); the tool matches them within 1.9e-15 relative. Warnings, references and the refusal text are the tool's own words. Independent check: ICP-05 Tables 2.1 and 2.2 of Gandina (2018) written by hand in tests/js/mcp-tool-pile-axial-capacity-sand-icp05.test.js. Case 1: base 0.3 x 10000 x pi / 4 = 2356.19 kN (1 - 0.5 log10(1 / 0.036) = 0.278 is below the 0.3 floor); the shaft is checked within 1e-4 of a Simpson integral of Table 2.1 on 20 000 intervals.",
  "cases": [
   {
    "label": "Synthetic uniform sand on a 1 m grid, qc 10 MPa, closed-ended 1 m pile at 20 m, delta_f 29 deg (the tool example)",
@@ -88,13 +88,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 3602.8461692287156,
+     "shaft_kn": 3602.8461692287133,
      "base_kn": 2356.194490192345,
-     "total_kn": 5959.04065942106,
+     "total_kn": 5959.040659421058,
      "plugged": null,
      "equivalent_radius_m": 0.5,
-     "qc_avg_kpa": 10000,
-     "delta_f_deg": 29
+     "qc_avg_kpa": 10000.0,
+     "delta_f_deg": 29.0
     },
     "warnings": [],
     "references": [
@@ -770,13 +770,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 3602.846169228714,
+     "shaft_kn": 3602.8461692287133,
      "base_kn": 2356.194490192345,
-     "total_kn": 5959.040659421059,
+     "total_kn": 5959.040659421058,
      "plugged": null,
      "equivalent_radius_m": 0.5,
-     "qc_avg_kpa": 10000,
-     "delta_f_deg": 29
+     "qc_avg_kpa": 10000.0,
+     "delta_f_deg": 29.0
     },
     "warnings": [],
     "references": [
@@ -937,13 +937,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 2585.6031777160356,
+     "shaft_kn": 2585.6031777160365,
      "base_kn": 765.7632093125123,
-     "total_kn": 3351.366387028548,
+     "total_kn": 3351.366387028549,
      "plugged": false,
      "equivalent_radius_m": 0.15612494995995999,
-     "qc_avg_kpa": 10000,
-     "delta_f_deg": 29
+     "qc_avg_kpa": 10000.0,
+     "delta_f_deg": 29.0
     },
     "warnings": [],
     "references": [
@@ -1105,13 +1105,13 @@
    "outcome": {
     "result": {
      "load_direction": "tension",
-     "shaft_kn": 1896.5073934319726,
-     "base_kn": 0,
-     "total_kn": 1896.5073934319726,
+     "shaft_kn": 1896.5073934319762,
+     "base_kn": 0.0,
+     "total_kn": 1896.5073934319762,
      "plugged": false,
      "equivalent_radius_m": 0.15612494995995999,
-     "qc_avg_kpa": 10000,
-     "delta_f_deg": 29
+     "qc_avg_kpa": 10000.0,
+     "delta_f_deg": 29.0
     },
     "warnings": [
      "tension: no base resistance; pile and plug weight not added"
@@ -1211,13 +1211,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 6406.85851436306,
+     "shaft_kn": 6406.8585143630535,
      "base_kn": 14294.24657383356,
-     "total_kn": 20701.10508819662,
+     "total_kn": 20701.105088196615,
      "plugged": true,
      "equivalent_radius_m": 0.47696960070847283,
-     "qc_avg_kpa": 20000,
-     "delta_f_deg": 27
+     "qc_avg_kpa": 20000.0,
+     "delta_f_deg": 27.0
     },
     "warnings": [],
     "references": [
@@ -1429,13 +1429,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 7191.254280456605,
+     "shaft_kn": 7191.254280456601,
      "base_kn": 3063.0528372500494,
-     "total_kn": 10254.307117706654,
+     "total_kn": 10254.30711770665,
      "plugged": false,
      "equivalent_radius_m": 0.31224989991991997,
-     "qc_avg_kpa": 10000,
-     "delta_f_deg": 28
+     "qc_avg_kpa": 10000.0,
+     "delta_f_deg": 28.0
     },
     "warnings": [],
     "references": [
@@ -1592,13 +1592,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 2517.3600382438603,
+     "shaft_kn": 2517.360038243856,
      "base_kn": 2591.8139392115795,
-     "total_kn": 5109.17397745544,
+     "total_kn": 5109.173977455435,
      "plugged": null,
      "equivalent_radius_m": 0.5,
-     "qc_avg_kpa": 11000,
-     "delta_f_deg": 29
+     "qc_avg_kpa": 11000.0,
+     "delta_f_deg": 29.0
     },
     "warnings": [],
     "references": [
@@ -1810,13 +1810,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 2770.944852911243,
+     "shaft_kn": 2770.9448529112383,
      "base_kn": 1922.0452687795996,
-     "total_kn": 4692.990121690842,
+     "total_kn": 4692.990121690838,
      "plugged": true,
      "equivalent_radius_m": 0.13704287650221011,
      "qc_avg_kpa": 24999.999999999996,
-     "delta_f_deg": 26
+     "delta_f_deg": 26.0
     },
     "warnings": [],
     "references": [
@@ -1868,13 +1868,13 @@
    "outcome": {
     "result": {
      "load_direction": "compression",
-     "shaft_kn": 678.3508175930639,
+     "shaft_kn": 678.3508175930637,
      "base_kn": 2356.194490192345,
      "total_kn": 3034.5453077854086,
      "plugged": null,
      "equivalent_radius_m": 0.5,
-     "qc_avg_kpa": 10000,
-     "delta_f_deg": 30
+     "qc_avg_kpa": 10000.0,
+     "delta_f_deg": 30.0
     },
     "warnings": [],
     "references": [

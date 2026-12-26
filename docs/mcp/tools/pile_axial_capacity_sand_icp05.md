@@ -97,13 +97,13 @@ Result:
 ```json
 {
   "load_direction": "compression",
-  "shaft_kn": 3602.8461692287156,
+  "shaft_kn": 3602.8461692287133,
   "base_kn": 2356.194490192345,
-  "total_kn": 5959.04065942106,
+  "total_kn": 5959.040659421058,
   "plugged": null,
   "equivalent_radius_m": 0.5,
-  "qc_avg_kpa": 10000,
-  "delta_f_deg": 29
+  "qc_avg_kpa": 10000.0,
+  "delta_f_deg": 29.0
 }
 ```
 

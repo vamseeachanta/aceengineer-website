@@ -92,15 +92,44 @@ describe('pile_axial_load_displacement', () => {
     layers: [{ thickness_m: 40, soil_type: 'sand', tmax_kpa: 100 }],
   };
 
-  test('a head load below what the march can trace is not established', () => {
-    // The first traced point carries about 12,219 kN: the upper shaft carries 3,769.9 kN with the tip at rest.
-    // On main the bisection ended at its bracket floor and reported 5,170.2 kN as established.
+  test('a head load carried with the tip almost at rest is established at the closed form', () => {
+    // Second reader, round 2: the first traced point carries about 12,219 kN, so 3,769.9 kN (12 m x pi x 1 m x 100 kPa)
+    // needs a tip displacement of about 5.6e-17 m. A bisection stop with an absolute 1e-15 m floor could not reach it.
+    // Closed form (elastic below, plastic above): lambda = 1.11214 /m; the plastic zone Lp solves
+    // p tmax Lp + EA lambda u_y tanh(lambda (L - Lp)) = P, giving Lp = 11.1008 m and N_y = 282.483 kN;
+    // w = u_y + (N_y Lp + 0.5 p tmax Lp^2) / EA = 0.00254 + (3135.79 + 19355.7) / 1e5 = 0.227463 m.
     const envelope = ok({ ...SOFT, head_load_kn: 3769.9 });
     const at = envelope.result.at_head_load;
-    expect(at.status).toBe('not established');
-    expect(at.head_load_kn).toBe(3769.9);
-    expect(at.head_displacement_m).toBeNull();
-    expect(envelope.warnings.join(' ')).toMatch(/cannot trace a head load this low/);
+    expect(at.status).toBe('established');
+    rel(at.head_load_kn, 3769.9, 1e-9);
+    rel(at.head_displacement_m, 0.227463, 1e-4);
+    expect(at.tip_displacement_m).toBeLessThan(1e-15);
+    expect(envelope.warnings.join(' ')).not.toMatch(/not established/);
+  });
+
+  test('a tiny head load on a long compressible pile is established', () => {
+    // Second reader, round 2: D 1.2 m, EA 1.5e7 kN, 150 m of sand at 60 kPa (lambda L = 11.56).
+    // The PR refused every load from 2.2 to 8,225.5 kN on this pile; main gave 5,000 kN.
+    const LONG = { ...SOFT, ea_kn: 1.5e7, diameter_m: 1.2, tip_area_m2: 1.131, end_bearing_kpa: 3000,
+      layers: [{ thickness_m: 100, soil_type: 'sand', tmax_kpa: 60 }, { thickness_m: 50, soil_type: 'sand', tmax_kpa: 60 }] };
+    for (const load of [1, 2.2, 100, 5000, 8225.5]) {
+      const at = ok({ ...LONG, head_load_kn: load }).result.at_head_load;
+      expect(at.status).toBe('established');
+      rel(at.head_load_kn, load, 1e-9);
+    }
+  });
+
+  test('a load whose tip displacement is below the bisection resolution is not established', () => {
+    // EA = k pi D / lambda^2 = 39370.08 x pi / 4 = 30,921.19 kN gives lambda = 2 /m: 150 m of 0.05 m elements = 3,000.
+    // At 3,000 kN the plastic zone is (3000 - EA lambda u_y) / (pi 100) = (3000 - 157.08) / 314.16 = 9.05 m, so the
+    // elastic length is 140.95 m and lambda Le = 281.9: the tip needs about u_y / cosh(281.9), near 1e-125 m, while
+    // 200 halvings of the 1e-4 m bracket reach 1e-4 x 2^-200 = 6.2e-65 m.
+    const at = ok({ ...SOFT, ea_kn: 100 / 0.00254 * Math.PI / 4, head_load_kn: 3000,
+      layers: [{ thickness_m: 100, soil_type: 'sand', tmax_kpa: 100 }, { thickness_m: 50, soil_type: 'sand', tmax_kpa: 100 }] });
+    expect(at.result.element_count).toBe(3000);
+    expect(at.result.at_head_load.status).toBe('not established');
+    expect(at.result.at_head_load.head_displacement_m).toBeNull();
+    expect(at.warnings.join(' ')).toMatch(/below what 200 halvings of the bracket resolve/);
   });
 
   test('an established head load is the load asked for', () => {

@@ -134,7 +134,7 @@ function march(segments, tip, ea, tipDisplacement, freeLength) {
 // pile_load_displacement.head_displacement_at_load: bisection on the rising branch.
 function atLoad(points, peak, model, target) {
   if (target > peak) {
-    return { status: 'not established', head_load_kn: target, head_displacement_m: null, below_traced: false };
+    return { status: 'not established', head_load_kn: target, head_displacement_m: null, unresolved: false };
   }
   let low = 0.0;
   let high = null;
@@ -150,13 +150,15 @@ function atLoad(points, peak, model, target) {
     const mid = 0.5 * (low + high);
     if (run(mid).head_load_kn < target) low = mid;
     else high = mid;
-    if (high - low <= 1e-15 + 1e-13 * high) break;
+    // Relative stop only: an absolute floor would stop the bracket near 1e-15 m, short of the tip displacement
+    // that a long or compressible pile needs for a small head load (second reader, PR #618 round 2).
+    if (high - low <= 1e-13 * high) break;
   }
   const found = run(high);
-  // Tool check (not in the engine): the bisection can end at the bottom of its bracket on a head load
-  // that is not the one asked for, when the march cannot trace loads that low.
+  // Guard (digitalmodel has the same 1e-9 check since #8160): if the 200 bisection steps end on a head load
+  // that is not the one asked for, the head displacement is not reported.
   if (!(Math.abs(found.head_load_kn - target) <= LOAD_TOLERANCE * target)) {
-    return { status: 'not established', head_load_kn: target, head_displacement_m: null, below_traced: true };
+    return { status: 'not established', head_load_kn: target, head_displacement_m: null, unresolved: true };
   }
   return { status: 'established', ...found };
 }
@@ -190,11 +192,12 @@ function compute(args) {
   const result = { peak_head_load_kn: peak, element_count: segments.length, points };
   const warnings = [];
   if (args.head_load_kn !== undefined) {
-    const { below_traced: below, ...at } = atLoad(points, peak, { segments, tip, ea, free }, args.head_load_kn);
+    const { unresolved, ...at } = atLoad(points, peak, { segments, tip, ea, free }, args.head_load_kn);
     result.at_head_load = at;
     if (at.status !== 'established') {
-      warnings.push(below
-        ? 'The march from the tip cannot trace a head load this low: the upper shaft carries it with the tip at rest. '
+      warnings.push(unresolved
+        ? 'The bisection on the tip displacement did not reach this head load within 1e-9 of it in 200 steps: '
+          + 'the tip displacement it needs is below what 200 halvings of the bracket resolve (a long, compressible pile). '
           + 'The head displacement at that load is not established.'
         : 'head_load_kn is above the peak traced head load. The head displacement at that load is not established.');
     }

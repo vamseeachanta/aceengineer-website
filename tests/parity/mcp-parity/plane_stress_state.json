@@ -1,0 +1,383 @@
+{
+ "tool": "plane_stress_state",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "d9d15b76f3f2175468a8679c55171429c9efc2b3",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.structural.stress.plane_stress.plane_stress_state"
+ ],
+ "outputs": {
+  "sigma_x_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_y_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tau_xy_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "element_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_x_turned_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_y_turned_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tau_turned_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mohr_centre_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mohr_radius_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_1_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sigma_2_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "principal_angle_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "max_in_plane_shear_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "max_shear_overall_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "von_mises_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tresca_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "von_mises_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tresca_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "Check case 2 of #649 with a 30 deg turn and a 250 MPa allowable (the tool example)",
+   "arguments": {
+    "sigma_x_mpa": 80,
+    "sigma_y_mpa": 20,
+    "tau_xy_mpa": 40,
+    "element_angle_deg": 30,
+    "allowable_mpa": 250
+   },
+   "expected": {
+    "sigma_x_mpa": 80.0,
+    "sigma_y_mpa": 20.0,
+    "tau_xy_mpa": 40.0,
+    "element_angle_deg": 30.0,
+    "sigma_x_turned_mpa": 99.64101615137754,
+    "sigma_y_turned_mpa": 0.3589838486224579,
+    "tau_turned_mpa": -5.980762113533153,
+    "mohr_centre_mpa": 50.0,
+    "mohr_radius_mpa": 50.0,
+    "sigma_1_mpa": 100.0,
+    "sigma_2_mpa": 0.0,
+    "principal_angle_deg": 26.56505117707799,
+    "max_in_plane_shear_mpa": 50.0,
+    "max_shear_overall_mpa": 50.0,
+    "von_mises_mpa": 100.0,
+    "tresca_mpa": 100.0,
+    "allowable_mpa": 250.0,
+    "von_mises_utilisation": 0.4,
+    "tresca_utilisation": 0.4
+   }
+  },
+  {
+   "label": "Check case 1 of #649: biaxial tension, no shear (same-sign principals, out-of-plane shear governs)",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 50,
+    "tau_xy_mpa": 0
+   },
+   "expected": {
+    "sigma_x_mpa": 100.0,
+    "sigma_y_mpa": 50.0,
+    "tau_xy_mpa": 0.0,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 75.0,
+    "mohr_radius_mpa": 25.0,
+    "sigma_1_mpa": 100.0,
+    "sigma_2_mpa": 50.0,
+    "principal_angle_deg": 0.0,
+    "max_in_plane_shear_mpa": 25.0,
+    "max_shear_overall_mpa": 50.0,
+    "von_mises_mpa": 86.60254037844386,
+    "tresca_mpa": 100.0,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Pure shear 60 MPa: principals +/-60 at 45 deg, von Mises sqrt(3) x 60",
+   "arguments": {
+    "sigma_x_mpa": 0,
+    "sigma_y_mpa": 0,
+    "tau_xy_mpa": 60
+   },
+   "expected": {
+    "sigma_x_mpa": 0.0,
+    "sigma_y_mpa": 0.0,
+    "tau_xy_mpa": 60.0,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 0.0,
+    "mohr_radius_mpa": 60.0,
+    "sigma_1_mpa": 60.0,
+    "sigma_2_mpa": -60.0,
+    "principal_angle_deg": 45.0,
+    "max_in_plane_shear_mpa": 60.0,
+    "max_shear_overall_mpa": 60.0,
+    "von_mises_mpa": 103.92304845413264,
+    "tresca_mpa": 120.0,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Equal biaxial tension 120 MPa: every direction principal, angle reported 0",
+   "arguments": {
+    "sigma_x_mpa": 120,
+    "sigma_y_mpa": 120,
+    "tau_xy_mpa": 0,
+    "element_angle_deg": 17
+   },
+   "expected": {
+    "sigma_x_mpa": 120.0,
+    "sigma_y_mpa": 120.0,
+    "tau_xy_mpa": 0.0,
+    "element_angle_deg": 17.0,
+    "sigma_x_turned_mpa": 120.0,
+    "sigma_y_turned_mpa": 120.0,
+    "tau_turned_mpa": 0.0,
+    "mohr_centre_mpa": 120.0,
+    "mohr_radius_mpa": 0.0,
+    "sigma_1_mpa": 120.0,
+    "sigma_2_mpa": 120.0,
+    "principal_angle_deg": 0.0,
+    "max_in_plane_shear_mpa": 0.0,
+    "max_shear_overall_mpa": 60.0,
+    "von_mises_mpa": 120.0,
+    "tresca_mpa": 120.0,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Zero stress state",
+   "arguments": {
+    "sigma_x_mpa": 0,
+    "sigma_y_mpa": 0,
+    "tau_xy_mpa": 0
+   },
+   "expected": {
+    "sigma_x_mpa": 0.0,
+    "sigma_y_mpa": 0.0,
+    "tau_xy_mpa": 0.0,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 0.0,
+    "mohr_radius_mpa": 0.0,
+    "sigma_1_mpa": 0.0,
+    "sigma_2_mpa": 0.0,
+    "principal_angle_deg": 0.0,
+    "max_in_plane_shear_mpa": 0.0,
+    "max_shear_overall_mpa": 0.0,
+    "von_mises_mpa": 0.0,
+    "tresca_mpa": 0.0,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Tension and compression with negative shear, turned -45 deg, 355 MPa allowable",
+   "arguments": {
+    "sigma_x_mpa": 150,
+    "sigma_y_mpa": -90,
+    "tau_xy_mpa": -70,
+    "element_angle_deg": -45,
+    "allowable_mpa": 355
+   },
+   "expected": {
+    "sigma_x_mpa": 150.0,
+    "sigma_y_mpa": -90.0,
+    "tau_xy_mpa": -70.0,
+    "element_angle_deg": -45.0,
+    "sigma_x_turned_mpa": 100.0,
+    "sigma_y_turned_mpa": -40.00000000000001,
+    "tau_turned_mpa": 120.0,
+    "mohr_centre_mpa": 30.0,
+    "mohr_radius_mpa": 138.92443989449805,
+    "sigma_1_mpa": 168.92443989449805,
+    "sigma_2_mpa": -108.92443989449805,
+    "principal_angle_deg": -15.128218581764632,
+    "max_in_plane_shear_mpa": 138.92443989449805,
+    "max_shear_overall_mpa": 138.92443989449805,
+    "von_mises_mpa": 242.4871130596428,
+    "tresca_mpa": 277.8488797889961,
+    "allowable_mpa": 355.0,
+    "von_mises_utilisation": 0.683062290308853,
+    "tresca_utilisation": 0.7826729008140735
+   }
+  },
+  {
+   "label": "Biaxial compression with shear (same-sign principals)",
+   "arguments": {
+    "sigma_x_mpa": -200,
+    "sigma_y_mpa": -80,
+    "tau_xy_mpa": 30,
+    "element_angle_deg": 120
+   },
+   "expected": {
+    "sigma_x_mpa": -200.0,
+    "sigma_y_mpa": -80.0,
+    "tau_xy_mpa": 30.0,
+    "element_angle_deg": 120.0,
+    "sigma_x_turned_mpa": -135.98076211353313,
+    "sigma_y_turned_mpa": -144.01923788646687,
+    "tau_turned_mpa": -66.96152422706632,
+    "mohr_centre_mpa": -140.0,
+    "mohr_radius_mpa": 67.08203932499369,
+    "sigma_1_mpa": -72.91796067500631,
+    "sigma_2_mpa": -207.08203932499367,
+    "principal_angle_deg": 76.717474411461,
+    "max_in_plane_shear_mpa": 67.08203932499369,
+    "max_shear_overall_mpa": 103.54101966249684,
+    "von_mises_mpa": 181.9340539866025,
+    "tresca_mpa": 207.08203932499367,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "sigma_y above sigma_x with positive shear: principal angle beyond 45 deg",
+   "arguments": {
+    "sigma_x_mpa": -20,
+    "sigma_y_mpa": 60,
+    "tau_xy_mpa": 25,
+    "allowable_mpa": 100
+   },
+   "expected": {
+    "sigma_x_mpa": -20.0,
+    "sigma_y_mpa": 60.0,
+    "tau_xy_mpa": 25.0,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 20.0,
+    "mohr_radius_mpa": 47.16990566028302,
+    "sigma_1_mpa": 67.16990566028302,
+    "sigma_2_mpa": -27.16990566028302,
+    "principal_angle_deg": 73.99730839595826,
+    "max_in_plane_shear_mpa": 47.16990566028302,
+    "max_shear_overall_mpa": 47.16990566028302,
+    "von_mises_mpa": 84.1130192063036,
+    "tresca_mpa": 94.33981132056604,
+    "allowable_mpa": 100.0,
+    "von_mises_utilisation": 0.8411301920630361,
+    "tresca_utilisation": 0.9433981132056605
+   }
+  },
+  {
+   "label": "Tension 300 MPa with shear 150 MPa, turned 360 deg (a full turn), 900 MPa allowable",
+   "arguments": {
+    "sigma_x_mpa": 300,
+    "sigma_y_mpa": -100,
+    "tau_xy_mpa": 150,
+    "element_angle_deg": 360,
+    "allowable_mpa": 900
+   },
+   "expected": {
+    "sigma_x_mpa": 300.0,
+    "sigma_y_mpa": -100.0,
+    "tau_xy_mpa": 150.0,
+    "element_angle_deg": 360.0,
+    "sigma_x_turned_mpa": 299.99999999999994,
+    "sigma_y_turned_mpa": -99.99999999999993,
+    "tau_turned_mpa": 150.00000000000009,
+    "mohr_centre_mpa": 100.0,
+    "mohr_radius_mpa": 250.0,
+    "sigma_1_mpa": 350.0,
+    "sigma_2_mpa": -150.0,
+    "principal_angle_deg": 18.43494882292201,
+    "max_in_plane_shear_mpa": 250.0,
+    "max_shear_overall_mpa": 250.0,
+    "von_mises_mpa": 444.40972086577943,
+    "tresca_mpa": 500.0,
+    "allowable_mpa": 900.0,
+    "von_mises_utilisation": 0.4937885787397549,
+    "tresca_utilisation": 0.5555555555555556
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

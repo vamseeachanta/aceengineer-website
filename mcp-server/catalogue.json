@@ -4483,6 +4483,57 @@
       ]
     },
     {
+      "name": "plane_stress_state",
+      "title": "Plane stress state at a point (principal stresses, Mohr's circle)",
+      "domain": "structural",
+      "purpose": "Principal stresses, max shear, von Mises and Tresca of a plane stress state (Mohr's circle). Allowable is your input; no verdict.",
+      "inputs": [
+        {
+          "name": "sigma_x_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Normal stress on x faces, tension positive [MPa]"
+        },
+        {
+          "name": "sigma_y_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Normal stress on y faces, tension positive [MPa]"
+        },
+        {
+          "name": "tau_xy_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "In-plane shear stress [MPa]"
+        },
+        {
+          "name": "element_angle_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": false,
+          "description": "Optional counter-clockwise turn of the element from x [deg]"
+        },
+        {
+          "name": "allowable_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": false,
+          "description": "Optional allowable stress you supply [MPa]"
+        }
+      ],
+      "method_references": [
+        "Lord, J.K., Richardson, A., Davison, S. and Dillard, D.A. Strength of Materials, Engineering LibreTexts (CC BY-NC-SA 4.0), Chapter 12 'Stress Transformation': Sec. 12.2 Stress Transformation Equations, Sec. 12.3 Principal Stresses and Max/Min Shear Stress, Sec. 12.4 Mohr's Circle, Sec. 12.5 Mohr's Circle in 3D and Absolute Maximum Shear Stress. https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/12%3A_Stress_Transformation, retrieved 26 Dec 2026."
+      ],
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.structural.stress.plane_stress.plane_stress_state"
+      ]
+    },
+    {
       "name": "power_path_availability",
       "title": "Power path availability and loss-of-load probability",
       "domain": "power",

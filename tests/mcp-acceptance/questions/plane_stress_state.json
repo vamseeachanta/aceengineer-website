@@ -1,0 +1,44 @@
+[
+  {
+    "id": "plane_stress_state-1",
+    "question": "At a point in a steel plate the normal stresses are 80 MPa in x and 20 MPa in y, with an in-plane shear of 40 MPa. What are the principal stresses, the angle of the major principal plane from x and the von Mises stress?",
+    "tools": [
+      "plane_stress_state"
+    ],
+    "recorded": [
+      {
+        "name": "plane_stress_state",
+        "arguments": {
+          "sigma_x_mpa": 80,
+          "sigma_y_mpa": 20,
+          "tau_xy_mpa": 40
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "plane_stress_state.result.sigma_1_mpa",
+        "value": 100,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "plane_stress_state.result.sigma_2_mpa",
+        "value": 0,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "plane_stress_state.result.principal_angle_deg",
+        "value": 26.565,
+        "tolerance": 0.001
+      },
+      {
+        "source": "plane_stress_state.result.von_mises_mpa",
+        "value": 100,
+        "tolerance": 0.000001
+      }
+    ],
+    "warning": [
+      "Plane stress assumes the through-thickness stress is small"
+    ]
+  }
+]

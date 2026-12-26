@@ -48,6 +48,21 @@ describe('generation_capacity_reliability', () => {
     expect(r.n_plus_k).toEqual({ k: 1, capacity_after_outage_mw: 50, margin_mw: 0, passes: true });
   });
 
+  test('decimal ratings at zero margin: N+1 passes within 1e-9 MW, as in digitalmodel#8118', () => {
+    // 10.1 + 20.2 = 30.299999999999997 in floating point; the remaining units carry exactly the 30.3 MW load.
+    const r = ok({ unit_ratings_mw: [10.1, 20.2, 60.7], forced_outage_rates: [0.02, 0.02, 0.02], load_mw: 30.3, n_plus_k: 1 }).result;
+    expect(r.n_plus_k.capacity_after_outage_mw).toBeCloseTo(30.3, 12);
+    expect(r.n_plus_k.passes).toBe(true);
+    const short = ok({ unit_ratings_mw: [10.1, 20.2, 60.7], forced_outage_rates: [0.02, 0.02, 0.02], load_mw: 30.300001, n_plus_k: 1 }).result;
+    expect(short.n_plus_k.passes).toBe(false);
+  });
+
+  test('installed capacity equal to the load within 1e-9 MW is not flagged as below it', () => {
+    const out = ok({ unit_ratings_mw: [10.1, 20.2], forced_outage_rates: [0.02, 0.02], load_mw: 30.3, n_plus_k: 0 });
+    expect(out.result.n_plus_k.passes).toBe(true);
+    expect(out.warnings.join(' ')).not.toMatch(/below the load/);
+  });
+
   test('unequal units: 30 and 20 MW give four states; N+0 keeps the installed capacity', () => {
     const r = ok({ unit_ratings_mw: [30, 20], forced_outage_rates: [0.1, 0.05], load_mw: 25, n_plus_k: 0 }).result;
     expect(r.capacity_outage_table.map(row => row.capacity_out_mw)).toEqual([0, 20, 30, 50]);

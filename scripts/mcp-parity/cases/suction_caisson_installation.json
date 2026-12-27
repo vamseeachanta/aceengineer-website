@@ -1,7 +1,8 @@
 {
  "tool": "suction_caisson_installation",
  "ported_from": [
-  "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
+  "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation",
+  "digitalmodel.geotechnical.suction_caisson_installation.stiffened_caisson_installation"
  ],
  "outputs": {
   "side_shear_kn": {
@@ -38,6 +39,31 @@
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
+  },
+  "outside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "stiffener_bearing_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inside_wall_condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text the engine returns, copied: equal"
   }
  },
  "not_compared": "warnings, assumptions, method, references and citations (text the tool writes).",
@@ -117,6 +143,169 @@
     "nc_heave": 6.2,
     "gamma_kn_m3": 0,
     "weight_kn": 500
+   }
+  },
+  {
+   "label": "Stiffened: one 0.1 m ring 3 m above the tip, plug standing 2 m (digitalmodel #8264 hand case)",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      3
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 2,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   }
+  },
+  {
+   "label": "Stiffened: two rings 3 m apart, plug standing 2 m, clay trapped at 4 kPa remoulded",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      6,
+      3
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 2,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2,
+     "su_remoulded_upper_kpa": 4
+    }
+   }
+  },
+  {
+   "label": "Stiffened: two rings 3 m apart, plug standing 4 m, water trapped",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      3,
+      6
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 4,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   }
+  },
+  {
+   "label": "Stiffened: three rings 1 m apart, water trapped, closer than 10 widths",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      1,
+      2,
+      3
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 4,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   }
+  },
+  {
+   "label": "Stiffened: one ring above the mudline at this penetration adds nothing",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      3,
+      12
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 2,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   }
+  },
+  {
+   "label": "Stiffened: self weight 4 m, 12 m caisson with a deeper ring",
+   "arguments": {
+    "diameter_m": 12,
+    "wall_thickness_m": 0.06,
+    "penetration_m": 20,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 3000,
+    "stiffeners": {
+     "heights_m": [
+      8
+     ],
+     "width_m": 0.25,
+     "height_m": 0.03,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 5,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    },
+    "self_weight_depth_m": 4
    }
   }
  ]

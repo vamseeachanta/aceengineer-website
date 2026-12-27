@@ -1,6 +1,6 @@
 # `suction_caisson_installation`
 
-`suction_caisson_installation` checks the installation of a suction caisson (skirted anchor) in clay at one penetration depth, to DNV-RP-E303 (October 2005) Appendix A. Eq. (A-1) gives the penetration resistance as side shear alpha su,D on the inside and outside skirt wall area plus tip bearing (Nc su,tip + gamma' z) on the rim area. Eq. (A-2) gives the necessary underpressure (Qtot - W') on the inside plan area, and Eq. (A-3) the allowable underpressure against plug heave, Nc (2/3) su,tip plus the inside wall shear over the inside plan area, with Nc from 6.2 to 9 by depth/diameter ratio. Section A2.4 gives the plug heave from the skirt volume, with half of the self-weight penetration volume going inside. It is a port of digitalmodel `geotechnical.suction_caisson_installation.suction_caisson_installation`, part of digitalmodel issue 7318. Not checked: inside stiffeners (A2.2), outside stiffeners (A2.3), thixotropy after a stop (A3.1), cavitation and wall buckling under suction (A3.2), sand layers and holding capacity. The inputs below are a synthetic caisson chosen for hand arithmetic.
+`suction_caisson_installation` checks the installation of a suction caisson (skirted anchor) in clay at one penetration depth, to DNV-RP-E303 (October 2005) Appendix A. Eq. (A-1) gives the penetration resistance as side shear alpha su,D on the inside and outside skirt wall area plus tip bearing (Nc su,tip + gamma' z) on the rim area. Eq. (A-2) gives the necessary underpressure (Qtot - W') on the inside plan area, and Eq. (A-3) the allowable underpressure against plug heave, Nc (2/3) su,tip plus the inside wall shear over the inside plan area, with Nc from 6.2 to 9 by depth/diameter ratio. Section A2.4 gives the plug heave from the skirt volume, with half of the self-weight penetration volume going inside. It is a port of digitalmodel `geotechnical.suction_caisson_installation.suction_caisson_installation`, part of digitalmodel issue 7318. With the optional `stiffeners` object it ports `geotechnical.suction_caisson_installation.stiffened_caisson_installation` (digitalmodel #8264) for inside ring stiffeners by Section A2.2; see below. Not checked: outside stiffeners (A2.3), thixotropy after a stop (A3.1), cavitation and wall buckling under suction (A3.2), sand layers and holding capacity. The inputs below are a synthetic caisson chosen for hand arithmetic.
 
 Prompt:
 
@@ -40,3 +40,52 @@ Result:
 Warning: Plain skirt: inside stiffeners (A2.2), thixotropy after a stop (A3.1), cavitation and wall buckling are not checked.
 
 The penetration resistance is Q = 99.5 pi x 0.5 x 20 + (7.5 x 30 + 6 x 10) x 0.124375 pi = 1030.446875 pi = 3237.244 kN. On the inside plan area of 6.125625 pi m2 the necessary underpressure is (3237.244 - 500) / 19.244 = 142.237 kPa, below the allowable 9 x 2/3 x 30 + 0.5 x 20 x 49.5 / 6.125625 = 260.808 kPa.
+
+## Inside ring stiffeners (Section A2.2)
+
+With `stiffeners` the strengths are linear profiles below the mudline instead of the two averages: `su_dss_mudline_kpa` and `su_dss_gradient_kpa_m` (DSS, for wall shear) and `su_av_mudline_kpa` and `su_av_gradient_kpa_m` (mean of triaxial compression, extension and DSS, for tip and stiffener bearing). `su_dss_avg_kpa` and `su_tip_avg_kpa` are then left out. `heights_m` are measured up from the skirt tip. Inside the skirt the wall shear is as outside below the lowest stiffener. Above it, with one stiffener, the shear is zero from the mudline to `plug_stand_depth_m`. With more stiffeners it is zero when water is trapped (plug stand depth larger than every spacing), or `su_remoulded_upper_kpa` when clay is trapped (plug stand depth at most every spacing), and then only the lowest stiffener bears. Spacings that trap water in one compartment and clay in another are refused. Each stiffener bears `nc_stiffener` su_av on the ring area; stiffeners closer than about 10 widths are flagged, not reduced. Eq. (A-3) uses the inside shear so found, and the A2.4 heave adds the stiffener volume. The plug stand depth and the stiffener bearing factor are inputs, because A2.2 gives no number for either; the result lists these and the other items not established.
+
+Arguments (the digitalmodel #8264 hand case: su_DSS = 5 + 1.5 z kPa, su_av = 5 + 2 z kPa, one 0.1 m by 0.02 m ring 3 m above the tip, plug standing 2 m):
+
+```json
+{
+  "diameter_m": 5,
+  "wall_thickness_m": 0.025,
+  "penetration_m": 10,
+  "alpha": 0.5,
+  "nc_tip": 7.5,
+  "nc_heave": 9,
+  "gamma_kn_m3": 6,
+  "weight_kn": 500,
+  "stiffeners": {
+    "heights_m": [3],
+    "width_m": 0.1,
+    "height_m": 0.02,
+    "nc_stiffener": 7.5,
+    "plug_stand_depth_m": 2,
+    "su_dss_mudline_kpa": 5,
+    "su_dss_gradient_kpa_m": 1.5,
+    "su_av_mudline_kpa": 5,
+    "su_av_gradient_kpa_m": 2
+  }
+}
+```
+
+Result (without `not_established`):
+
+```json
+{
+  "outside_shear_kn": 981.7477042468104,
+  "inside_shear_kn": 870.8494835750907,
+  "stiffener_bearing_kn": 217.1233222712247,
+  "tip_resistance_kn": 96.70705760683181,
+  "penetration_resistance_kn": 2166.4275676999578,
+  "required_underpressure_kpa": 86.59367320201689,
+  "allowable_underpressure_kpa": 195.25252525252526,
+  "within_allowable": true,
+  "plug_heave_m": 0.20462401795735077,
+  "inside_wall_condition": "gap above first stiffener to plug return depth"
+}
+```
+
+The skirt resistance is Q = 312.5 pi (outside) + 277.2 pi (inside, 0.5 su_DSS over 2 to 10 m) + 69.1125 pi (ring at 7 m, 7.5 x 19 kPa x 0.485 pi) + 30.7828125 pi (tip) = 689.5953125 pi = 2166.428 kN. The allowable underpressure is 9 x 2/3 x 25 + 277.2 / 6.125625 = 195.253 kPa, above the necessary 86.594 kPa.

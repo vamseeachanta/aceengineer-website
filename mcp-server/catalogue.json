@@ -6098,7 +6098,7 @@
       "name": "suction_caisson_installation",
       "title": "Suction caisson installation in clay (DNV-RP-E303)",
       "domain": "geotechnical",
-      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt or rings.",
       "inputs": [
         {
           "name": "diameter_m",
@@ -6125,14 +6125,14 @@
           "name": "su_dss_avg_kpa",
           "type": "number",
           "unit": "kPa",
-          "required": true,
+          "required": false,
           "description": "[kPa]"
         },
         {
           "name": "su_tip_avg_kpa",
           "type": "number",
           "unit": "kPa",
-          "required": true,
+          "required": false,
           "description": "[kPa]"
         },
         {
@@ -6176,6 +6176,13 @@
           "unit": "m",
           "required": false,
           "description": "Default 0 [m]"
+        },
+        {
+          "name": "stiffeners",
+          "type": "object",
+          "unit": null,
+          "required": false,
+          "description": "Inside rings (A2.2); replaces su_*_avg"
         }
       ],
       "method_references": [
@@ -6188,7 +6195,8 @@
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
-        "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
+        "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation",
+        "digitalmodel.geotechnical.suction_caisson_installation.stiffened_caisson_installation"
       ]
     },
     {

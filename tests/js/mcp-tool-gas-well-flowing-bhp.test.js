@@ -92,6 +92,40 @@ describe('gas_well_flowing_bhp', () => {
     }
   });
 
+  test('the published Cullender-Smith allowance is the one applied: 1e-9 relative plus 1e-11 p_lo |I_lo + I_up| (#676 read 2, point 1)', () => {
+    // Golden case 1 at 89.99 deg and zero rate: the second step gives (1000.0310280 - 1000.0160668) x (3369025.10 +
+    // 3147807.14) = 97500.002086 against 18.75 x 0.65 x 8000 = 97500, a miss of 2.14e-8 relative, beyond 1e-9 alone.
+    // The bisection term 1e-11 x 1000.031 x 6516832.24 = 0.06517 makes the allowance (0.0000975 + 0.06517)/97500 = 6.69e-7.
+    const envelope = ok({ ...CASES[0][0], inclination_deg: 89.99, rate_mmscfd: 0 });
+    const r = envelope.result;
+    const rhs = 18.75 * 0.65 * 8000;
+    const miss = Math.abs((r.pwf_cs_psia - r.pmf_cs_psia) * (r.i_wf + r.i_mf) - rhs);
+    expect(miss / rhs).toBeGreaterThan(2e-8);
+    expect(miss / rhs).toBeLessThan(2.2e-8);
+    const allowance = 1e-9 * rhs + 1e-11 * r.pwf_cs_psia * Math.abs(r.i_wf + r.i_mf);
+    expect(Math.abs(allowance / rhs - 6.694e-7)).toBeLessThan(1e-10);
+    expect(miss).toBeLessThan(allowance);
+    // The pressure itself is accurate: the static column at s ~ 0.0375 sg L cos(theta)/(T z) is p_hf exp(s/2).
+    expect(Math.abs(r.pwf_cs_psia / r.pwf_atz_psia - 1)).toBeLessThan(1e-6);
+    expect(envelope.method.description)
+      .toMatch(/1e-9 x 18\.75 sg L plus 1e-11 p_lo \|I_lo \+ I_up\|/);
+  });
+
+  test('a negative z at high reduced temperature is refused without advice to heat the well or lighten the gas (#676 read 2, point 2)', () => {
+    // gas_sg 0.56: Ppc = 677 + 8.4 - 11.76 = 673.64 psia, Tpc = 168 + 182 - 3.92 = 346.08 degR. At 470 degF,
+    // Tpr = 930/346.08 = 2.6872 and C = 0.132 - 0.32 log10(2.6872) < 0; at Ppr 14.8999 z = -0.3138. At that pressure a
+    // hotter well (475 degF, z = -0.6186) or a lighter gas (0.555, z = -0.5658) is worse, and both calls are refused too.
+    const a = { ...CASES[0][0], gas_sg: 0.56, bht_f: 470, whp_psia: 7000, md_ft: 18000 };
+    for (const b of [a, { ...a, bht_f: 475 }, { ...a, gas_sg: 0.555 }]) {
+      const reply = run(b);
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toMatch(/Brill-Beggs z is not positive/);
+      expect(reply.content[0].text).toMatch(/check the input conditions \(gas_sg, wht_f, bht_f, whp_psia, md_ft\) and use a z correlation valid at this temperature and pressure/);
+      expect(reply.content[0].text).not.toMatch(/raise the temperature|lower gas_sg/);
+    }
+    expect(run(a).content[0].text).toMatch(/\(-0\.3138\) at Tpr 2\.6872, Ppr 14\.8999/);
+  });
+
   test('near horizontal the average T-z answer keeps its friction term (#596 read, point 2)', () => {
     // 89.99999999999999 deg: s = 1.0054e-16 and exp(s) - 1 rounds to 0, which dropped friction and returned p_hf.
     // With expm1 the answer tends to the horizontal limit p^2 = p_hf^2 + 6.67e-4 (0.0375 sg L/(T z)) f q_M^2 z^2 T^2/d^5.

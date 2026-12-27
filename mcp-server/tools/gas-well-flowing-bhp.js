@@ -51,12 +51,14 @@ function zBrillBeggs(tR, p, tpc, ppc) {
 
 // The correlation can turn negative (just above Tpr 0.92 at moderate Ppr; above Tpr 2.59 at high Ppr, where C < 0).
 // Bisection may probe such pressures on its way, but every z the answer is built on must be positive: with z <= 0,
-// p/(zT) changes sign and the Cullender-Smith step can converge on a pole instead of a root.
+// p/(zT) changes sign and the Cullender-Smith step can converge on a pole instead of a root. The refusal gives no
+// direction: at high Tpr a hotter well or a lighter gas makes z more negative, near Tpr 0.92 it makes it less negative.
 function zPositive(tR, p, tpc, ppc) {
   const z = zBrillBeggs(tR, p, tpc, ppc);
   if (!(z > 0)) {
     throw new RefusedInput(`Brill-Beggs z is not positive (${z.toFixed(4)}) at Tpr ${(tR / tpc).toFixed(4)}, Ppr `
-      + `${(p / ppc).toFixed(4)}; raise the temperature or lower gas_sg`);
+      + `${(p / ppc).toFixed(4)}; check the input conditions (gas_sg, wht_f, bht_f, whp_psia, md_ft) and use a z `
+      + 'correlation valid at this temperature and pressure');
   }
   return z;
 }
@@ -150,7 +152,8 @@ function compute(a) {
   };
   const rhs = 18.75 * sg * L;
   // Each step must satisfy (p_lo - p_up)(I_lo + I_up) = 18.75 sg L, to RESIDUAL_TOL plus what the bisection's own
-  // resolution (about 1e-12 p_lo) can move it; at a pole of the step function it misses by the whole right side.
+  // resolution (5e-13 p_lo) can move it, with a margin of 20; at a pole of the step function it misses by the whole
+  // right side. The method text states this allowance; a test pins a case where it, not RESIDUAL_TOL, admits the answer.
   const solved = (pLo, pUp, iLo, iUp) => {
     const miss = Math.abs((pLo - pUp) * (iLo + iUp) - rhs);
     if (!(miss <= RESIDUAL_TOL * rhs + 1e-11 * pLo * Math.abs(iLo + iUp))) throw new RefusedInput(NOT_SOLVED);
@@ -187,7 +190,11 @@ function compute(a) {
       + 'p_wf^2 = e^s p_hf^2 + 6.67e-4 (e^s - 1) f q_M^2 z^2 T^2/(d^5 cos(theta)) at the mean temperature and mean pressure, '
       + 'q_M in Mscf/d. Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
       + 'mid-depth node, p_lo - p_up = 18.75 sg L/(I_lo + I_up). Each implicit pressure by bisection on [p_upper, 10 p_hf + 5000], '
-      + 'refused unless it satisfies its equation to 1e-9 relative; e^s - 1 is evaluated as expm1(s).',
+      + 'refused unless it satisfies its equation: the average T-z equation to 1e-9 p_wf^2, each Cullender-Smith step to '
+      + '1e-9 x 18.75 sg L plus 1e-11 p_lo |I_lo + I_up|, the bisection\'s pressure resolution (5e-13 p, half its '
+      + 'last bracket) times the slope of the step equation, with a margin of 20. Near horizontal at low rate the step '
+      + 'is small, I is large and that allowance dominates (golden case 1 at 89.99 deg and zero rate: the second step misses by 2.1e-8 relative, inside '
+      + 'an allowance of 6.7e-7). e^s - 1 is evaluated as expm1(s).',
     references: [
       'Cullender and Smith (1956), Trans. AIME 207 (not confirmed)',
       'Katz et al. (1959), Handbook of Natural Gas Engineering, average temperature and z method (not confirmed)',

@@ -5827,7 +5827,7 @@
       "name": "spudcan_stiff_over_soft_zheng_2016",
       "title": "Spudcan peak in stiff over soft clay (Zheng 2016 fit)",
       "domain": "geotechnical",
-      "purpose": "Spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016) fit.",
+      "purpose": "Net spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016).",
       "inputs": [
         {
           "name": "diameter_m",
@@ -5869,13 +5869,12 @@
           "type": "number",
           "unit": "kPa",
           "required": false,
-          "description": "Lower bound q_u0 [kPa]"
+          "description": "Net lower bound q_u0 [kPa]"
         }
       ],
       "method_references": [
-        "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
-        "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
-        "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+        "Zheng, Hossain and Wang (2016), Eqs. 3-5 (https://api.research-repository.uwa.edu.au/ws/files/18094301/Zheng_et_al_2016_Prediction_of_spudcan_penetration_resistance_profile_in_stiff_over_soft_clays.pdf)",
+        "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)"
       ],
       "edition_basis": null,
       "status": "live",

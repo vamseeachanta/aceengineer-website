@@ -1,0 +1,101 @@
+{
+  "tool": "line_pressure_drop",
+  "ported_from": [
+    "digitalmodel.process_piping.floater_screen.line_pressure_drop"
+  ],
+  "not_compared": "None: every result field is returned by digitalmodel (velocity_check flattened by the adapter).",
+  "tolerance_groups": {
+    "arithmetic": {
+      "rel": 1e-09,
+      "abs": 1e-12,
+      "basis": "closed-form arithmetic, and the same Colebrook-White fixed-point iteration stopped at 1e-13 relative; differences come from operation order and the libm log10 only"
+    },
+    "spread": {
+      "rel": 1e-07,
+      "abs": 1e-09,
+      "basis": "100 (f_SJ / f_CW - 1): a difference of two close values, so the rounding of f is amplified by up to 1/spread"
+    },
+    "exact": {
+      "rel": 0,
+      "abs": 0,
+      "basis": "string; must be equal"
+    }
+  },
+  "outputs": {
+    "velocity_m_s": "arithmetic",
+    "reynolds": "arithmetic",
+    "friction_factor": "arithmetic",
+    "swamee_jain_friction_factor": "arithmetic",
+    "friction_head_m": "arithmetic",
+    "minor_head_m": "arithmetic",
+    "head_loss_m": "arithmetic",
+    "elevation_change_m": "arithmetic",
+    "total_head_m": "arithmetic",
+    "pressure_drop_kpa": "arithmetic",
+    "total_pressure_drop_kpa": "arithmetic",
+    "velocity_limit_m_s": "arithmetic",
+    "velocity_utilisation": "arithmetic",
+    "swamee_jain_spread_percent": "spread",
+    "regime": "exact",
+    "velocity_check_status": "exact"
+  },
+  "cases": [
+    {
+      "golden": "made-up 200 mm seawater line at 360 m3/h, 12 m rise, 3.5 m/s limit (the tool example)"
+    },
+    {
+      "golden": "same line with no velocity limit: check not established"
+    },
+    {
+      "golden": "same line above a 2 m/s limit"
+    },
+    {
+      "golden": "laminar oil line, f = 64/Re"
+    },
+    {
+      "golden": "transitional flow, 2300 <= Re < 4000"
+    },
+    {
+      "label": "smooth pipe, zero roughness",
+      "arguments": {
+        "flow_m3_h": 360,
+        "inner_diameter_m": 0.2,
+        "length_m": 150,
+        "roughness_m": 0,
+        "density_kg_m3": 1025,
+        "kinematic_viscosity_m2_s": 1.05e-06,
+        "minor_loss_k": 4.5,
+        "elevation_change_m": 12,
+        "velocity_limit_m_s": 3.5
+      }
+    },
+    {
+      "label": "rough small bore, k/D 0.05, outlet 5 m below inlet",
+      "arguments": {
+        "flow_m3_h": 2,
+        "inner_diameter_m": 0.02,
+        "length_m": 150,
+        "roughness_m": 0.001,
+        "density_kg_m3": 1025,
+        "kinematic_viscosity_m2_s": 1.05e-06,
+        "minor_loss_k": 0,
+        "elevation_change_m": -5,
+        "velocity_limit_m_s": 3.5
+      }
+    },
+    {
+      "label": "large bore fire main at high Reynolds number",
+      "arguments": {
+        "flow_m3_h": 8000,
+        "inner_diameter_m": 1.2,
+        "length_m": 2000,
+        "roughness_m": 0.0005,
+        "density_kg_m3": 1025,
+        "kinematic_viscosity_m2_s": 1.05e-06,
+        "minor_loss_k": 4.5,
+        "elevation_change_m": 12,
+        "velocity_limit_m_s": 4
+      }
+    }
+  ]
+}

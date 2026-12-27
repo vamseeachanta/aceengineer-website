@@ -95,6 +95,12 @@ function compute(a) {
     utilisation = sGiven !== null ? 0.0 : null;
     status = 'pass';
     warnings.push("the line's own friction holds its horizontal load: no mattress is needed");
+  } else if (q === 0.0 && hM === 0.0 && restraintN === 0.0 && normalFreeKn > 0.0) {
+    // No horizontal load on line or mattress and no mattress friction: the net line uplift alone limits the
+    // spacing (digitalmodel #9054).
+    maxSpacing = upliftLimit;
+    utilisation = sGiven === null ? null : sGiven / maxSpacing;
+    status = utilisation === null || atMost(utilisation, 1.0) ? 'pass' : 'fail';
   } else if (restraintN <= 0.0) {
     maxSpacing = null;
     utilisation = null;

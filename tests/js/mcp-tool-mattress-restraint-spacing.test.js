@@ -69,3 +69,17 @@ describe('mattress_restraint_spacing after the Codex review of #686', () => {
     expect(env.result.pass_fail).not.toBe('PASS');
   });
 });
+
+describe('mattress_restraint_spacing, uplift only with zero mattress friction (digitalmodel #9054)', () => {
+  test('the lift-off spacing governs when no horizontal load acts and the mattress has no friction', () => {
+    // p = 2000 N/m; lift-off at 50 x 1000 / 2000 = 25 m; at 10 m N = 30 kN, utilisation 0.4.
+    const args = { ...BASE, line_h_n_per_m: 0, line_lift_n_per_m: 2500, mat_mu: 0, spacing_m: 10 };
+    const r = server().call('mattress_restraint_spacing', args).structuredContent.result;
+    expect(r.max_spacing_m).toBeCloseTo(25, 9);
+    expect(r.utilisation).toBeCloseTo(0.4, 9);
+    expect(r.pass_fail).toBe('PASS');
+    expect(server().call('mattress_restraint_spacing', { ...args, spacing_m: 30 }).structuredContent.result.pass_fail).toBe('FAIL');
+    // Its own horizontal load and no friction: it slides.
+    expect(server().call('mattress_restraint_spacing', { ...args, mat_h_kn: 1 }).structuredContent.result.pass_fail).toBe('FAIL');
+  });
+});

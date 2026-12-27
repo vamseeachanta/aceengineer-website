@@ -1,0 +1,34 @@
+[
+  {
+    "id": "spudcan_stiff_over_soft_zheng_2016-1",
+    "question": "A jack-up spudcan of 12 m diameter without a skirt rests on a 12 m thick stiff clay layer with an undrained shear strength of 36 kPa over soft clay of 14 kPa at the interface, with no strength gradient. By the Zheng et al. (2016) empirical fit, what is the peak load and at what depth does it occur?",
+    "tools": [
+      "spudcan_stiff_over_soft_zheng_2016"
+    ],
+    "recorded": [
+      {
+        "name": "spudcan_stiff_over_soft_zheng_2016",
+        "arguments": {
+          "diameter_m": 12,
+          "crust_thickness_m": 12,
+          "su_crust_kpa": 36,
+          "su_soft_kpa": 14
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "spudcan_stiff_over_soft_zheng_2016.result.peak_force_kn",
+        "value": 26437.026,
+        "unit": "kN",
+        "tolerance": 0.01
+      },
+      {
+        "source": "spudcan_stiff_over_soft_zheng_2016.result.d_peak_m",
+        "value": 3.783,
+        "unit": "m",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

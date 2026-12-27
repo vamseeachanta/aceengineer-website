@@ -1,0 +1,219 @@
+{
+ "tool": "microgrid_load_step_screen",
+ "review_basis": "Expected values written 2026-12-26 by calling digitalmodel main 48796ee8 power.generation_screens.microgrid_load_step_screen with each case's arguments (result keys, warnings and references taken from the engine's return value; none from the tool). Independent check: tests/js/mcp-tool-microgrid-load-step-screen.test.js integrates the swing equation and droop governor by fourth-order Runge-Kutta. Case 1 by hand: p = 10 / 100 = 0.1 pu; RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s; steady state = -0.1 / (1 / 0.05) x 60 = -0.3 Hz; a2 = 5, a1 = 10, a0 = 20 give wn = 2 rad/s and zeta = 0.5. The refused case is the tool's own argument check (nadir_limit_hz below f0, as in the engine).",
+ "cases": [
+  {
+   "label": "Synthetic 100 MVA island, H 5 s, 5 % droop, Tg 0.5 s, 10 MW step, 20 MW reserve (the tool example)",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5
+   },
+   "outcome": {
+    "result": {
+     "per_unit_step": 0.1,
+     "nominal_frequency_hz": 60.0,
+     "rocof_hz_per_s": -0.6,
+     "rocof_within_limit": null,
+     "steady_state_deviation_hz": -0.3,
+     "steady_state_frequency_hz": 59.7,
+     "frequency_nadir_deviation_hz": -0.38953081775768245,
+     "frequency_nadir_hz": 59.61046918224232,
+     "time_to_nadir_s": 1.2091995761561452,
+     "damping_ratio": 0.5,
+     "natural_frequency_rad_s": 2.0,
+     "settling_time_s": 4.055864041654037,
+     "settling_band_pct": 2.0,
+     "nadir_within_limit": null,
+     "load_shed_required_mw": 0.0
+    },
+    "warnings": [
+     "no frequency or RoCoF limit given: limits are not held here; give the values from the governing interconnection or island rule",
+     "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
+    ],
+    "references": [
+     "Kundur, Power System Stability and Control (1994), section 3.9: swing equation, inertia constant H",
+     "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
+     "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic underdamped, H 3 s, 4 % droop, D 1, Tg 2 s, 50 Hz",
+   "arguments": {
+    "inertia_constant_h_s": 3,
+    "droop_pct": 4,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 2,
+    "load_damping_pu": 1,
+    "nominal_frequency_hz": 50
+   },
+   "outcome": {
+    "result": {
+     "per_unit_step": 0.1,
+     "nominal_frequency_hz": 50.0,
+     "rocof_hz_per_s": -0.8333333333333334,
+     "rocof_within_limit": null,
+     "steady_state_deviation_hz": -0.19230769230769232,
+     "steady_state_frequency_hz": 49.80769230769231,
+     "frequency_nadir_deviation_hz": -0.5673802266873689,
+     "frequency_nadir_hz": 49.43261977331263,
+     "time_to_nadir_s": 1.1763269676483756,
+     "damping_ratio": 0.22645540682891913,
+     "natural_frequency_rad_s": 1.4719601443879744,
+     "settling_time_s": 14.995429920812713,
+     "settling_band_pct": 2.0,
+     "nadir_within_limit": null,
+     "load_shed_required_mw": 0.0
+    },
+    "warnings": [
+     "no frequency or RoCoF limit given: limits are not held here; give the values from the governing interconnection or island rule",
+     "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
+    ],
+    "references": [
+     "Kundur, Power System Stability and Control (1994), section 3.9: swing equation, inertia constant H",
+     "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
+     "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic overdamped, Tg 0.05 s",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.05
+   },
+   "outcome": {
+    "result": {
+     "per_unit_step": 0.1,
+     "nominal_frequency_hz": 60.0,
+     "rocof_hz_per_s": -0.6,
+     "rocof_within_limit": null,
+     "steady_state_deviation_hz": -0.3,
+     "steady_state_frequency_hz": 59.7,
+     "frequency_nadir_deviation_hz": -0.3,
+     "frequency_nadir_hz": 59.7,
+     "time_to_nadir_s": null,
+     "damping_ratio": 1.5811388300841895,
+     "natural_frequency_rad_s": 6.324555320336759,
+     "settling_time_s": 1.7427816084143029,
+     "settling_band_pct": 2.0,
+     "nadir_within_limit": null,
+     "load_shed_required_mw": 0.0
+    },
+    "warnings": [
+     "no frequency or RoCoF limit given: limits are not held here; give the values from the governing interconnection or island rule",
+     "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
+    ],
+    "references": [
+     "Kundur, Power System Stability and Control (1994), section 3.9: swing equation, inertia constant H",
+     "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
+     "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: shed 10 MW, limit unresolved",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 30,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "nadir_limit_hz": 59.5
+   },
+   "outcome": {
+    "result": {
+     "per_unit_step": 0.3,
+     "nominal_frequency_hz": 60.0,
+     "rocof_hz_per_s": -1.7999999999999998,
+     "rocof_within_limit": null,
+     "steady_state_deviation_hz": -0.8999999999999999,
+     "steady_state_frequency_hz": 59.1,
+     "frequency_nadir_deviation_hz": -1.1685924532730472,
+     "frequency_nadir_hz": 58.83140754672695,
+     "time_to_nadir_s": 1.2091995761561452,
+     "damping_ratio": 0.5,
+     "natural_frequency_rad_s": 2.0,
+     "settling_time_s": 4.055864041654037,
+     "settling_band_pct": 2.0,
+     "nadir_within_limit": null,
+     "load_shed_required_mw": 10.0
+    },
+    "warnings": [
+     "step 30.000 MW exceeds spinning reserve 20.000 MW: shed at least 10.000 MW; the linear nadir is not valid beyond the reserve",
+     "nadir limit not resolved: the step exceeds the spinning reserve, so the linear nadir is not valid; judge the limit on the post-shed step",
+     "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
+    ],
+    "references": [
+     "Kundur, Power System Stability and Control (1994), section 3.9: swing equation, inertia constant H",
+     "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
+     "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic RoCoF limit 0.1 Hz/s with reserve shortfall",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 5,
+    "governor_time_constant_s": 0.5,
+    "rocof_limit_hz_per_s": 0.1
+   },
+   "outcome": {
+    "result": {
+     "per_unit_step": 0.1,
+     "nominal_frequency_hz": 60.0,
+     "rocof_hz_per_s": -0.6,
+     "rocof_within_limit": false,
+     "steady_state_deviation_hz": -0.3,
+     "steady_state_frequency_hz": 59.7,
+     "frequency_nadir_deviation_hz": -0.38953081775768245,
+     "frequency_nadir_hz": 59.61046918224232,
+     "time_to_nadir_s": 1.2091995761561452,
+     "damping_ratio": 0.5,
+     "natural_frequency_rad_s": 2.0,
+     "settling_time_s": 4.055864041654037,
+     "settling_band_pct": 2.0,
+     "nadir_within_limit": null,
+     "load_shed_required_mw": 8.333333333333332
+    },
+    "warnings": [
+     "step 10.000 MW exceeds spinning reserve 5.000 MW: shed at least 5.000 MW; the linear nadir is not valid beyond the reserve",
+     "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
+    ],
+    "references": [
+     "Kundur, Power System Stability and Control (1994), section 3.9: swing equation, inertia constant H",
+     "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
+     "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
+    ]
+   }
+  },
+  {
+   "label": "Refused: nadir limit at the nominal frequency",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "nadir_limit_hz": 60
+   },
+   "refused": "Input refused. nadir_limit_hz: must be below nominal_frequency_hz (60 Hz). Received: nadir_limit_hz 60 Hz. Correct the inputs named above and call again."
+  }
+ ]
+}

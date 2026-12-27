@@ -1,0 +1,210 @@
+{
+ "tool": "tug_rom31_beam_coefficients",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main a21ee9dc tug.rom31_beam_coefficients.beam_coefficients (scripts/mcp-parity/adapters/tug_rom31_beam_coefficients.py, 5 cases, 95 values, no difference). Independent check: the ROM 3.1-99 forms and values, written by hand in tests/js/mcp-tool-tug-rom31-beam-coefficients.test.js: Table 4.1 C_VF 1.0 to 1.3 and K_ev at 90 deg, the 1/16000 wind force form within 0.11 %, Tables 4.2 and 4.3 C_CT + C_r (Lpp + 2D) B/(Lpp D). Case 1: wind Cy 1.3, current Cy 1.011299.",
+ "cases": [
+  {
+   "label": "UFC Figure 4-5 destroyer windage on the Figure 4-11 FFG-7 hull, deep water, CG not given (the tool example)",
+   "arguments": {
+    "wind_area_m2": 2239,
+    "loa_m": 135.6,
+    "superstructure": "centred",
+    "loading": "full_load",
+    "c_ct": 1,
+    "lpp_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389
+   },
+   "outcome": {
+    "result": {
+     "wind_area_m2": 2239,
+     "wind_cy": 1.3,
+     "wind_cn": 0.026000000000000002,
+     "wind_cy_cvf_1_0": 1,
+     "wind_cy_cvf_1_3": 1.3,
+     "wind_cn_low": -0.026000000000000002,
+     "wind_cn_high": 0.026000000000000002,
+     "wind_kev": 0.02,
+     "cur_area_m2": 545.81604,
+     "cur_cy": 1.011298590931846,
+     "cur_cn": 0,
+     "cur_cy_new_hull": 1.0028246477329614,
+     "cur_cy_in_service": 1.011298590931846,
+     "cur_friction_part": 0.01129859093184583,
+     "length_m": 135.6,
+     "yaw_about": "centre_of_gravity",
+     "holding_load_factor": 1.25,
+     "air_density_kg_m3": 1.2249999999999999,
+     "water_density_kg_m3": 1030
+    },
+    "warnings": [
+     "The yaw coefficients are about the centre of gravity (Tables 4.1 and 4.2); the transfer to midships, which tug_push_alongside uses, needs cg_fwd_m, which was not given.",
+     "The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not transcribed; C_CT is a caller input within 1.00 to 6.00.",
+     "The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition (1.25 at 90 deg) only.",
+     "The tug push-mode loss with speed (ROM 3.1-99 Figure 5.05) is a curve, not transcribed; push fractions in waves and with speed are not established.",
+     "ROM densities are air 1.225 kg/m3 and salt water 1030 kg/m3; tug_push_alongside uses its own defaults (1.222 and 1025), so its forces differ from ROM forces by those ratios."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
+    ]
+   }
+  },
+  {
+   "label": "same ship, CG 2 m aft of midships: yaw moved to midships (digitalmodel test case)",
+   "arguments": {
+    "wind_area_m2": 2239,
+    "loa_m": 135.6,
+    "superstructure": "centred",
+    "loading": "full_load",
+    "c_ct": 1,
+    "lpp_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "cg_fwd_m": -2
+   },
+   "outcome": {
+    "result": {
+     "wind_area_m2": 2239,
+     "wind_cy": 1.3,
+     "wind_cn": 0.006825958702064899,
+     "wind_cy_cvf_1_0": 1,
+     "wind_cy_cvf_1_3": 1.3,
+     "wind_cn_low": -0.045174041297935105,
+     "wind_cn_high": 0.006825958702064899,
+     "wind_kev": 0.02,
+     "cur_area_m2": 545.81604,
+     "cur_cy": 1.011298590931846,
+     "cur_cn": -0.014915908420823687,
+     "cur_cy_new_hull": 1.0028246477329614,
+     "cur_cy_in_service": 1.011298590931846,
+     "cur_friction_part": 0.01129859093184583,
+     "length_m": 135.6,
+     "yaw_about": "midships",
+     "holding_load_factor": 1.25,
+     "air_density_kg_m3": 1.2249999999999999,
+     "water_density_kg_m3": 1030
+    },
+    "warnings": [
+     "The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not transcribed; C_CT is a caller input within 1.00 to 6.00.",
+     "The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition (1.25 at 90 deg) only.",
+     "The tug push-mode loss with speed (ROM 3.1-99 Figure 5.05) is a curve, not transcribed; push fractions in waves and with speed are not established.",
+     "ROM densities are air 1.225 kg/m3 and salt water 1030 kg/m3; tug_push_alongside uses its own defaults (1.222 and 1025), so its forces differ from ROM forces by those ratios."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
+    ]
+   }
+  },
+  {
+   "label": "same ship, forward superstructure, ballast, C_VF 1.0, new hull C_r 0.001, CG at midships",
+   "arguments": {
+    "wind_area_m2": 2239,
+    "loa_m": 135.6,
+    "superstructure": "forward",
+    "loading": "ballast",
+    "c_ct": 1,
+    "lpp_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "wind_form_factor": 1,
+    "friction_coef": 0.001,
+    "cg_fwd_m": 0
+   },
+   "outcome": {
+    "result": {
+     "wind_area_m2": 2239,
+     "wind_cy": 1,
+     "wind_cn": -0.04,
+     "wind_cy_cvf_1_0": 1,
+     "wind_cy_cvf_1_3": 1.3,
+     "wind_cn_low": -0.04,
+     "wind_cn_high": 0.16,
+     "wind_kev": -0.04,
+     "cur_area_m2": 545.81604,
+     "cur_cy": 1.0028246477329614,
+     "cur_cn": 0,
+     "cur_cy_new_hull": 1.0028246477329614,
+     "cur_cy_in_service": 1.011298590931846,
+     "cur_friction_part": 0.0028246477329614576,
+     "length_m": 135.6,
+     "yaw_about": "midships",
+     "holding_load_factor": 1.25,
+     "air_density_kg_m3": 1.2249999999999999,
+     "water_density_kg_m3": 1030
+    },
+    "warnings": [
+     "The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not transcribed; C_CT is a caller input within 1.00 to 6.00.",
+     "The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition (1.25 at 90 deg) only.",
+     "The tug push-mode loss with speed (ROM 3.1-99 Figure 5.05) is a curve, not transcribed; push fractions in waves and with speed are not established.",
+     "ROM densities are air 1.225 kg/m3 and salt water 1030 kg/m3; tug_push_alongside uses its own defaults (1.222 and 1025), so its forces differ from ROM forces by those ratios."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
+    ]
+   }
+  },
+  {
+   "label": "invented 250 m tanker, aft superstructure, full load, C_CT 6 at depth/draft 1, CG 5 m forward",
+   "arguments": {
+    "wind_area_m2": 4500,
+    "loa_m": 260,
+    "superstructure": "aft",
+    "loading": "full_load",
+    "c_ct": 6,
+    "lpp_m": 250,
+    "beam_m": 44,
+    "draft_m": 15,
+    "cg_fwd_m": 5
+   },
+   "outcome": {
+    "result": {
+     "wind_area_m2": 4500,
+     "wind_cy": 1.3,
+     "wind_cn": -0.18300000000000002,
+     "wind_cy_cvf_1_0": 1,
+     "wind_cy_cvf_1_3": 1.3,
+     "wind_cn_low": -0.18300000000000002,
+     "wind_cn_high": -0.027000000000000003,
+     "wind_kev": -0.16,
+     "cur_area_m2": 3750,
+     "cur_cy": 6.0131413333333334,
+     "cur_cn": 0.11563733333333334,
+     "cur_cy_new_hull": 6.003285333333333,
+     "cur_cy_in_service": 6.0131413333333334,
+     "cur_friction_part": 0.013141333333333335,
+     "length_m": 260,
+     "yaw_about": "midships",
+     "holding_load_factor": 1.25,
+     "air_density_kg_m3": 1.2249999999999999,
+     "water_density_kg_m3": 1030
+    },
+    "warnings": [
+     "The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not transcribed; C_CT is a caller input within 1.00 to 6.00.",
+     "The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition (1.25 at 90 deg) only.",
+     "The tug push-mode loss with speed (ROM 3.1-99 Figure 5.05) is a curve, not transcribed; push fractions in waves and with speed are not established.",
+     "ROM densities are air 1.225 kg/m3 and salt water 1030 kg/m3; tug_push_alongside uses its own defaults (1.222 and 1025), so its forces differ from ROM forces by those ratios."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
+    ]
+   }
+  },
+  {
+   "label": "C_CT 6.5, above the Table 4.2 range of 1.00 to 6.00: refused",
+   "arguments": {
+    "wind_area_m2": 2239,
+    "loa_m": 135.6,
+    "superstructure": "centred",
+    "loading": "full_load",
+    "c_ct": 6.5,
+    "lpp_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389
+   },
+   "refused": "Input refused. c_ct: must be at most 6, received 6.5. Enter a value from 1 to 6."
+  }
+ ]
+}

@@ -26,4 +26,7 @@ def hole_stress_concentration(a):
         "peak_polar_angle_deg": r.peak_polar_angle_deg,
         "hole_width_across_load_mm": r.hole_width_across_load_mm,
         "width_ratio": r.width_ratio,
+        "kt_finite_width": r.kt_finite_width,
+        "kt_net_finite_width": r.kt_net_finite_width,
+        "peak_stress_finite_width_mpa": r.peak_stress_finite_width_mpa,
     }

@@ -105,6 +105,8 @@ function buildEnvelope(tool, args, outcome, env) {
     validity_range: outcome.validity_range,
     inputs: args,
     input_hash: sha256Of([tool.name, args]),
+    // A workflow (tool.stepCount) returns each step's own envelope, unchanged.
+    ...(outcome.steps ? { steps: outcome.steps } : {}),
     code: {
       server: `${SERVER_INFO.name} ${SERVER_INFO.version}`,
       commit,
@@ -259,7 +261,7 @@ function calculate(params, env) {
     if (cross) {
       return { state: 'invalid_input', result: textResult(calculationRefusal(tool, args, cross), true) };
     }
-    const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.compute(args));
+    const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.stepCount ? tool.compute(args, env) : tool.compute(args));
     const envelope = buildEnvelope(tool, args, outcome, env);
     return {
       state: 'ok',
@@ -317,7 +319,31 @@ const TOOL_LIST = TOOLS.map(tool => ({
 // ---------------------------------------------------------------------------
 
 function capabilities() {
-  return { tools: { listChanged: false } };
+  return { tools: { listChanged: false }, prompts: { listChanged: false } };
+}
+
+// MCP prompts: a tool that exports `prompt` (name, title, description, arguments, text(args)) offers one.
+const PROMPTS = TOOLS.filter(tool => tool.prompt).map(tool => tool.prompt);
+const PROMPT_LIST = PROMPTS.map(({ text, ...listed }) => listed);
+
+function getPrompt(params) {
+  const prompt = PROMPTS.find(p => p.name === params.name);
+  if (!prompt) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown prompt: use a name from prompts/list' } };
+  const given = params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments) ? params.arguments : {};
+  const known = {};
+  for (const arg of prompt.arguments) {
+    if (given[arg.name] === undefined) continue;
+    if (typeof given[arg.name] !== 'string' || given[arg.name].length > 500) {
+      return { error: { code: ERR.INVALID_PARAMS, message: `Prompt argument ${arg.name} must be text of at most 500 characters` } };
+    }
+    known[arg.name] = given[arg.name];
+  }
+  return {
+    result: {
+      description: prompt.description,
+      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(known) } }],
+    },
+  };
 }
 
 function legacyDispatch(message) {
@@ -339,6 +365,10 @@ function legacyDispatch(message) {
       return { result: {} };
     case 'tools/list':
       return { result: { tools: TOOL_LIST } };
+    case 'prompts/list':
+      return { result: { prompts: PROMPT_LIST } };
+    case 'prompts/get':
+      return getPrompt(params);
     default:
       return { error: { code: ERR.METHOD_NOT_FOUND, message: 'Method not found' } };
   }
@@ -361,6 +391,12 @@ function modernDispatch(message) {
       };
     case 'tools/list':
       return { result: { resultType: 'complete', tools: TOOL_LIST, ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
+    case 'prompts/list':
+      return { result: { resultType: 'complete', prompts: PROMPT_LIST, ttlMs: 3600000, cacheScope: 'public', _meta: serverMeta } };
+    case 'prompts/get': {
+      const answer = getPrompt(message.params && typeof message.params === 'object' ? message.params : {});
+      return answer.error ? answer : { result: { resultType: 'complete', ...answer.result } };
+    }
     case 'ping':
       return { result: { resultType: 'complete' } };
     default:
@@ -547,7 +583,7 @@ function createEndpoint(options) {
           }),
         };
       }
-      who = { tier: decided.tier, keyId: decided.keyId, ipHash };
+      who = { tier: decided.tier, keyId: decided.keyId, ipHash, rateKey: clientKey };
       const allowed = who.keyId ? ctx.keyRate.allowKey(`key:${who.keyId}`) : ctx.rate.allowKey(clientKey);
       if (!allowed) {
         return who.keyId
@@ -619,6 +655,14 @@ function createEndpoint(options) {
       if (!isCall) return finish(route.modern ? modernDispatch(message) : legacyDispatch(message));
 
       const params = message.params || {};
+      // A workflow counts one call per step: the request spent one, the further steps spend the rest.
+      const workflow = TOOL_BY_NAME.get(params.name);
+      if (workflow && workflow.stepCount > 1 && who.rateKey) {
+        for (let step = 1; step < workflow.stepCount; step += 1) {
+          const allowed = who.keyId ? ctx.keyRate.allowKey(`key:${who.keyId}`) : ctx.rate.allowKey(who.rateKey);
+          if (!allowed) return who.keyId ? rateLimited(who, ctx.keyRate, limits.key) : rateLimited(who, ctx.rate, limits.anon);
+        }
+      }
       const started = Date.now();
       function complete(answer) {
         if (answer.state) recordCall(params.name, answer.state, started, { ...ctx, access: who });

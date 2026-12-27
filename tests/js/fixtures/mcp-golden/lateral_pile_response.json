@@ -34,7 +34,7 @@
     },
     "warnings": [],
     "references": [
-     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
      "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
      "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
     ]
@@ -79,9 +79,11 @@
      "force_balance_kn": -0.000009654517796775508,
      "moment_balance_kn_m": -0.00004720557848258977
     },
-    "warnings": [],
+    "warnings": [
+     "The peak moment excludes the applied head moment of 500 kN m at the mudline (0 m): the bending moment there is 500 kN m, above the reported 474.81 kN m at 0.25 m. Use 500 kN m at 0 m as the peak moment."
+    ],
     "references": [
-     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
      "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
      "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
     ]
@@ -120,7 +122,7 @@
     },
     "warnings": [],
     "references": [
-     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
      "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
      "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
     ]
@@ -169,7 +171,7 @@
     },
     "warnings": [],
     "references": [
-     "Matlock H. (1970), Correlations for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
+     "Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
      "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
      "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
     ]

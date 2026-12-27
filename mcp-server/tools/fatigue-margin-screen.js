@@ -1,0 +1,223 @@
+'use strict';
+
+// Fatigue margin screen of an unwelded part: Goodman, Gerber and Soderberg factors of safety, Basquin life and
+// margin at a cycle count. Port of digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen (#8070, part of
+// digitalmodel#8062), with the same order of arithmetic. Material strengths are user inputs; no data are held.
+
+const MARIN_KEYS = ['ka', 'kb', 'kc', 'kd', 'ke', 'kf'];
+const MARIN_NAMES = { ka: 'Surface', kb: 'Size', kc: 'Load', kd: 'Temperature', ke: 'Reliability', kf: 'Miscellaneous' };
+
+const REFERENCES = [
+  "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Marin endurance-limit modifying factors",
+  "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: idealised S-N line, f Sut at 1e3 to Se at 1e6 cycles (Basquin form)",
+  "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: fluctuating-stress criteria (Soderberg, modified Goodman, Gerber)",
+  "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress",
+];
+
+const strength = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 5000, description });
+const factor = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 1, description });
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['stress_amplitude_mpa', 'mean_stress_mpa', 'ultimate_strength_mpa', 'endurance_limit_mpa'],
+  properties: {
+    stress_amplitude_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Nominal alternating stress amplitude [MPa]' },
+    mean_stress_mpa: { type: 'number', minimum: -5000, maximum: 5000, description: 'Nominal mean stress, compression negative [MPa]' },
+    ultimate_strength_mpa: strength('Ultimate tensile strength Sut [MPa]'),
+    endurance_limit_mpa: strength("Uncorrected endurance limit Se' [MPa]"),
+    kt: { type: 'number', minimum: 1, maximum: 20, description: 'Stress concentration factor Kt, default 1 [dimensionless]' },
+    surface_and_size_factors: {
+      type: 'object',
+      additionalProperties: false,
+      description: 'Marin factors in (0, 1], 1 if missing',
+      properties: Object.fromEntries(MARIN_KEYS.map(k => [k, factor(`${MARIN_NAMES[k]} factor ${k} [dimensionless]`)])),
+    },
+    cycles: { type: 'number', exclusiveMinimum: 0, maximum: 1e12, description: 'Required cycles for the margin, default 1e6 [cycles]' },
+    yield_strength_mpa: strength('Yield strength Sy, for Soderberg and first-cycle yield [MPa]'),
+    notch_sensitivity: { type: 'number', minimum: 0, maximum: 1, description: 'Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]' },
+    fatigue_strength_fraction: factor('Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]'),
+  },
+};
+
+function defaults(a) {
+  return {
+    kt: a.kt ?? 1.0,
+    cycles: a.cycles ?? 1e6,
+    q: a.notch_sensitivity ?? 1.0,
+    f: a.fatigue_strength_fraction ?? 0.9,
+  };
+}
+
+function marinProduct(factors) {
+  let product = 1.0;
+  for (const v of Object.values(factors || {})) product *= v;
+  return product;
+}
+
+function crossCheck(a) {
+  const { kt, q, f } = defaults(a);
+  const sut = a.ultimate_strength_mpa;
+  if (a.yield_strength_mpa !== undefined && a.yield_strength_mpa > sut) {
+    return 'yield_strength_mpa: must not exceed ultimate_strength_mpa';
+  }
+  const se = marinProduct(a.surface_and_size_factors) * a.endurance_limit_mpa;
+  if (se >= f * sut) {
+    return 'endurance_limit_mpa: the corrected endurance limit must be below f x Sut; check endurance_limit_mpa';
+  }
+  const kf = 1.0 + q * (kt - 1.0);
+  if (kf * a.mean_stress_mpa >= sut) {
+    return 'mean_stress_mpa: mean stress (with Kf) reaches Sut: static failure, not a fatigue case';
+  }
+  return null;
+}
+
+function compute(a) {
+  const { kt, cycles: nReq, q, f } = defaults(a);
+  const saNom = a.stress_amplitude_mpa;
+  const smNom = a.mean_stress_mpa;
+  const sut = a.ultimate_strength_mpa;
+  const sePrime = a.endurance_limit_mpa;
+  const sy = a.yield_strength_mpa ?? null;
+  const marinUsed = { ...(a.surface_and_size_factors || {}) };
+  const marin = marinProduct(marinUsed);
+  const se = marin * sePrime;
+
+  const kf = 1.0 + q * (kt - 1.0);
+  const sa = kf * saNom;
+  const sm = kf * smNom;
+
+  const warnings = [];
+  const notEstablished = [];
+
+  let nGood;
+  let nGerb;
+  let nSod;
+  if (sm <= 0.0) {
+    nGood = se / sa;
+    nGerb = nGood;
+    nSod = sy !== null ? se / sa : null;
+    if (sm < 0.0) warnings.push('compressive mean stress: no mean-stress benefit taken (n = Se / sigma_a)');
+  } else {
+    nGood = 1.0 / (sa / se + sm / sut);
+    const r = (2.0 * sm * se) / (sut * sa);
+    nGerb = 0.5 * (sut / sm) ** 2 * (sa / se) * (-1.0 + Math.sqrt(1.0 + r * r));
+    nSod = sy !== null ? 1.0 / (sa / se + sm / sy) : null;
+  }
+
+  let nYield = null;
+  if (sy === null) {
+    notEstablished.push('Soderberg factor and first-cycle yield: yield_strength_mpa not given');
+  } else {
+    nYield = sy / (sa + Math.abs(sm));
+    if (nYield < 1.0) warnings.push('first-cycle yield: sigma_max exceeds Sy');
+  }
+
+  const fos = { goodman: nGood, gerber: nGerb, soderberg: nSod };
+  let governing = null;
+  for (const k of Object.keys(fos)) {
+    if (fos[k] !== null && (governing === null || fos[k] < fos[governing])) governing = k;
+  }
+
+  // Basquin line through (1e3, f Sut) and (1e6, Se)
+  const aB = (f * sut) ** 2 / se;
+  const b = -Math.log10((f * sut) / se) / 3.0;
+  const sRev = sm > 0.0 ? sa / (1.0 - sm / sut) : sa;
+  const infinite = sRev <= se;
+  let life = null;
+  if (!infinite) {
+    life = (sRev / aB) ** (1.0 / b);
+    if (life < 1e3) warnings.push('Basquin life below 1e3 cycles: low-cycle regime, outside the high-cycle line');
+  }
+
+  let sf;
+  if (nReq <= 1e6) {
+    if (nReq < 1e3) warnings.push('cycles below 1e3: S-N line not valid; strength capped at f x Sut');
+    sf = aB * Math.max(nReq, 1e3) ** b;
+  } else {
+    sf = se;
+    warnings.push('cycles above 1e6: Se taken as the fatigue strength (steels with a knee); '
+      + 'materials without an endurance limit need a test-based S-N curve');
+  }
+  const margin = sf / sRev - 1.0;
+
+  return {
+    result: {
+      fatigue_stress_concentration_kf: kf,
+      marin_product: marin,
+      surface_and_size_factors: marinUsed,
+      corrected_endurance_limit_mpa: se,
+      local_stress_amplitude_mpa: sa,
+      local_mean_stress_mpa: sm,
+      factor_of_safety: fos,
+      governing_criterion: governing,
+      governing_factor_of_safety: fos[governing],
+      first_cycle_yield_factor_of_safety: nYield,
+      basquin: { a_mpa: aB, b, relation: 'Sf = a N^b, 1e3 <= N <= 1e6' },
+      equivalent_reversed_stress_mpa: sRev,
+      infinite_life: infinite,
+      life_cycles: life,
+      fatigue_strength_at_cycles_mpa: sf,
+      margin_of_safety: margin,
+      margin_criterion: 'MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)',
+      not_established: notEstablished,
+    },
+    method: 'Stress-life method of Shigley Ch. 6. Corrected endurance limit Se = (product of Marin factors) x Se\'. '
+      + 'Both stresses are multiplied by Kf = 1 + q (Kt - 1). Modified Goodman 1 / n = sa / Se + sm / Sut; Soderberg '
+      + '1 / n = sa / Se + sm / Sy; Gerber n = (1/2) (Sut / sm)^2 (sa / Se) (-1 + sqrt(1 + (2 sm Se / (Sut sa))^2)); for a '
+      + 'compressive mean n = Se / sa (no benefit taken). The governing criterion is the lowest factor. Basquin line '
+      + 'Sf = a N^b through (1e3, f Sut) and (1e6, Se); life from the Goodman equivalent reversed stress '
+      + 'sigma_rev = sa / (1 - sm / Sut); margin of safety Sf(N) / sigma_rev - 1, with Sf = Se above 1e6 cycles.',
+    references: [...REFERENCES],
+    citations: [{
+      code_id: "Shigley's Mechanical Engineering Design", publisher: 'McGraw-Hill (Budynas and Nisbett)', revision: '10th ed.',
+      section: 'Ch. 6 (stress-life method; fluctuating-stress criteria)',
+      note: 'Chapter-level locators as ported by digitalmodel fatigue.fatigue_margin (#8070); equation numbers not checked against the text.',
+    }],
+    assumptions: [
+      'Unwelded parent material: the mean-stress criteria do not apply to as-welded details (use sn_fatigue_life with a weld class).',
+      'Uniaxial stress; Kf applied to both the alternating and the mean stress.',
+      `Fraction f = ${f} of Sut at 1e3 cycles; Shigley gives 0.9 below about 490 MPa Sut and a figure above that.`,
+    ],
+    validity_range: [
+      'High-cycle fatigue, 1e3 to 1e6 cycles on the S-N line; Se taken above 1e6 cycles (materials with a knee).',
+      'Screening of one stress state; not a design verification.',
+    ],
+    warnings,
+  };
+}
+
+// Synthetic steel part chosen for hand arithmetic: Se = 0.8 x 225 = 180 MPa, sigma_rev = 200 / (1 - 50 / 450) = 225 MPa.
+const EXAMPLE = {
+  stress_amplitude_mpa: 200,
+  mean_stress_mpa: 50,
+  ultimate_strength_mpa: 450,
+  yield_strength_mpa: 300,
+  endurance_limit_mpa: 225,
+  surface_and_size_factors: { ka: 0.8 },
+  cycles: 100000,
+};
+
+module.exports = {
+  name: 'fatigue_margin_screen',
+  title: 'Fatigue margin of an unwelded part (Goodman, Basquin)',
+  description: 'Goodman, Gerber, Soderberg factors, S-N life and margin of an unwelded part (Shigley Ch. 6).',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: ['digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen'],
+  source: 'mcp-server/tools/fatigue-margin-screen.js',
+  links: {},
+  example: EXAMPLE,
+  catalog: {
+    label: { text: 'fatigue margin of an unwelded part', intro: 'check a shaft or bracket against Goodman, Gerber and Soderberg' },
+    page: {
+      summary: 'Modified Goodman, Gerber and Soderberg factors of safety, first-cycle yield, the corrected endurance limit, '
+        + 'Basquin life and the margin of safety at a cycle count, for one alternating plus mean stress on an unwelded part.',
+      basis: "Stress-life method of Shigley's Mechanical Engineering Design, 10th ed., Ch. 6, as ported by digitalmodel",
+      example: 'A machined steel part with Sut 450 MPa, Sy 300 MPa and an uncorrected endurance limit of 225 MPa (surface '
+        + 'factor 0.8) sees 200 MPa alternating on a 50 MPa mean. What are its fatigue factors of safety, and what is its '
+        + 'life and margin at 100,000 cycles?',
+    },
+  },
+};

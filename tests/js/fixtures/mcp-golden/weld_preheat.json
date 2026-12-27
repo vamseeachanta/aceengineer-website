@@ -32,15 +32,15 @@
      "interpass_range": "minimum 79 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
      "notes": [
       "B not given: the 5 B term of Pcm is omitted",
-      "Nb, Ti not given: not checked against the CET composition range"
+      "B, Nb, Ti not given: not checked against the CET composition range"
      ]
     },
     "warnings": [],
     "references": [
      "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
      "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
-     "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
-     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)"
+     "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
+     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
     ]
    }
   },
@@ -81,8 +81,8 @@
     "references": [
      "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
      "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
-     "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
-     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)"
+     "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
+     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
     ]
    }
   },
@@ -116,15 +116,15 @@
      "interpass_range": "minimum 14 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
      "notes": [
       "B not given: the 5 B term of Pcm is omitted",
-      "Nb, Ti not given: not checked against the CET composition range"
+      "B, Nb, Ti not given: not checked against the CET composition range"
      ]
     },
     "warnings": [],
     "references": [
      "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
      "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
-     "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
-     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)"
+     "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
+     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
     ]
    }
   },
@@ -158,7 +158,7 @@
      "interpass_range": "minimum 158 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
      "notes": [
       "B not given: the 5 B term of Pcm is omitted",
-      "Nb, Ti not given: not checked against the CET composition range"
+      "B, Nb, Ti not given: not checked against the CET composition range"
      ]
     },
     "warnings": [
@@ -168,8 +168,8 @@
     "references": [
      "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
      "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
-     "International Institute of Welding, Doc. IX-535-67 (CE(IIW))",
-     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)"
+     "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
+     "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
     ]
    }
   },

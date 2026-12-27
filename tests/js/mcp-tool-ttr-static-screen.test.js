@@ -85,6 +85,42 @@ describe('ttr_static_screen', () => {
     expect(run({ ...bare, top_tension_n: 1e9 }).isError).toBeFalsy();
   });
 
+  // limits.js: a value within 1e-9 (relative) of its limit is at the limit; 1e-6 above is refused.
+  describe.each([
+    ['steel_kg_m3', 20000, false],
+    ['top_tension_n', 1e9, true],
+    ['tf', 10, false],
+    ['base_k_nm_rad', 1e12, false],
+  ])('%s upper limit %d', (name, limit, dropTf) => {
+    const { tf, ...bare } = tool.example;
+    const base = dropTf ? bare : tool.example;
+    const refusal = value => run({ ...base, [name]: value });
+    test.each([
+      ['exactly at the limit', 1],
+      ['one rounding step above (1e-12 relative)', 1 + 1e-12],
+      ['9e-10 relative above', 1 + 9e-10],
+    ])('%s gives a result', (_, factor) => {
+      const value = limit * factor;
+      if (factor !== 1) expect(value).toBeGreaterThan(limit);
+      const reply = refusal(value);
+      expect(reply.content[0].text).not.toMatch(/Input refused/);
+      expect(reply.isError).toBeFalsy();
+    });
+    test.each([1 + 1e-6, 2])('limit x %d is refused', factor => {
+      const reply = refusal(limit * factor);
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toContain(`${name}: must be at most ${limit}`);
+    });
+    // Accepted domain: a finite JSON number. validate.js refuses everything else before crossCheck runs.
+    test.each([[true, 'must be a number'], [false, 'must be a number'], [null, 'must not be null'],
+      ['10', 'must be a number'], ['', 'must be a number'], [[limit], 'must be a number'], [{}, 'must be a number']])(
+      'a non-number %j is refused by the schema check', (value, text) => {
+        const reply = refusal(value);
+        expect(reply.isError).toBe(true);
+        expect(reply.content[0].text).toContain(`${name}: ${text}`);
+      });
+  });
+
   test('the result is a screen and approves no design', () => {
     expect(ok(tool.example).validity_range.join(' ')).toMatch(/approves no design/);
   });

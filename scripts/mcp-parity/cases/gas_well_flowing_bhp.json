@@ -1,0 +1,133 @@
+{
+ "tool": "gas_well_flowing_bhp",
+ "ported_from": [
+  "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz",
+  "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_cullender_smith"
+ ],
+ "outputs": {
+  "pwf_atz_psia": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "pwf_cs_psia": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "pmf_cs_psia": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "ppc_psia": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "tpc_r": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "f_moody": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "t_avg_r": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "z_avg": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "s": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "i_hf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "i_mf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "i_wf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  },
+  "z_wf": {
+   "rel": 1e-9,
+   "abs": 1e-9,
+   "basis": "closed-form arithmetic and the same bisection in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "warnings, assumptions and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "the tool example: digitalmodel #7836 golden case 1 (synthetic), vertical 8000 ft of 2.441 in tubing, 1000 psia, 3 MMscf/d",
+   "arguments": {
+    "gas_sg": 0.65,
+    "tubing_id_in": 2.441,
+    "rel_roughness": 0.0007,
+    "md_ft": 8000,
+    "inclination_deg": 0,
+    "whp_psia": 1000,
+    "wht_f": 120,
+    "bht_f": 180,
+    "rate_mmscfd": 3
+   }
+  },
+  {
+   "label": "digitalmodel #7836 golden case 2 (synthetic), 20 deg from vertical, 12000 ft of 1.995 in tubing, 1500 psia, 5 MMscf/d",
+   "arguments": {
+    "gas_sg": 0.7,
+    "tubing_id_in": 1.995,
+    "rel_roughness": 0.0005,
+    "md_ft": 12000,
+    "inclination_deg": 20,
+    "whp_psia": 1500,
+    "wht_f": 100,
+    "bht_f": 240,
+    "rate_mmscfd": 5
+   }
+  },
+  {
+   "label": "digitalmodel #7836 golden case 3 (synthetic), vertical 6000 ft of 2.992 in tubing, 500 psia, 1.5 MMscf/d",
+   "arguments": {
+    "gas_sg": 0.6,
+    "tubing_id_in": 2.992,
+    "rel_roughness": 0.0004,
+    "md_ft": 6000,
+    "inclination_deg": 0,
+    "whp_psia": 500,
+    "wht_f": 80,
+    "bht_f": 160,
+    "rate_mmscfd": 1.5
+   }
+  },
+  {
+   "label": "golden case 1 shut in (zero rate): the static gas column",
+   "arguments": {
+    "gas_sg": 0.65,
+    "tubing_id_in": 2.441,
+    "rel_roughness": 0.0007,
+    "md_ft": 8000,
+    "inclination_deg": 0,
+    "whp_psia": 1000,
+    "wht_f": 120,
+    "bht_f": 180,
+    "rate_mmscfd": 0
+   }
+  }
+ ]
+}

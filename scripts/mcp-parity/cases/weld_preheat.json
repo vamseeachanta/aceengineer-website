@@ -149,6 +149,55 @@
     "heat_input_kj_mm": 1.5,
     "hd_ml_100g": 5
    }
+  },
+  {
+   "label": "example steel with B 0.01 %: above the CET composition limit B 0.005 % (outside the method)",
+   "arguments": {
+    "c_pct": 0.15,
+    "mn_pct": 1.4,
+    "cr_pct": 0.05,
+    "mo_pct": 0.02,
+    "v_pct": 0.01,
+    "ni_pct": 0.1,
+    "cu_pct": 0.1,
+    "si_pct": 0.3,
+    "thickness_mm": 30,
+    "heat_input_kj_mm": 1.5,
+    "hd_ml_100g": 5,
+    "b_pct": 0.01
+   }
+  },
+  {
+   "label": "two-decimal composition with CET exactly 0.20 (computes to 0.19999999999999998): a range end is inside",
+   "arguments": {
+    "c_pct": 0.05,
+    "mn_pct": 0.85,
+    "cr_pct": 0.3,
+    "mo_pct": 0.3,
+    "v_pct": 0,
+    "ni_pct": 0.2,
+    "cu_pct": 0.3,
+    "si_pct": 0.3,
+    "thickness_mm": 30,
+    "heat_input_kj_mm": 1.5,
+    "hd_ml_100g": 5
+   }
+  },
+  {
+   "label": "two-decimal composition with CE(IIW) exactly 0.45 (computes to 0.45000000000000007): not above the flag",
+   "arguments": {
+    "c_pct": 0.08,
+    "mn_pct": 1.5,
+    "cr_pct": 0.2,
+    "mo_pct": 0.3,
+    "v_pct": 0,
+    "ni_pct": 0,
+    "cu_pct": 0.3,
+    "si_pct": 0.3,
+    "thickness_mm": 30,
+    "heat_input_kj_mm": 1.5,
+    "hd_ml_100g": 5
+   }
   }
  ]
 }

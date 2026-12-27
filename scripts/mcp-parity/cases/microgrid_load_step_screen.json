@@ -1,0 +1,193 @@
+{
+ "tool": "microgrid_load_step_screen",
+ "ported_from": [
+  "digitalmodel.power.generation_screens.microgrid_load_step_screen"
+ ],
+ "outputs": {
+  "per_unit_step": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "nominal_frequency_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rocof_hz_per_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steady_state_deviation_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steady_state_frequency_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "frequency_nadir_deviation_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "frequency_nadir_hz": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "time_to_nadir_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "damping_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "natural_frequency_rad_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "settling_band_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "load_shed_required_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "settling_time_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection of the same envelope with the same bracket and 200 halvings in both engines; differences come from operation order only"
+  },
+  "rocof_within_limit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts: equal"
+  },
+  "nadir_within_limit": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "Synthetic 100 MVA island, H 5 s, 5 % droop, Tg 0.5 s, 10 MW step, 20 MW reserve (the tool example)",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5
+   }
+  },
+  {
+   "label": "Synthetic, no governor time constant: nadir and settling not established",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20
+   }
+  },
+  {
+   "label": "Synthetic underdamped, H 3 s, 4 % droop, D 1, Tg 2 s, 50 Hz",
+   "arguments": {
+    "inertia_constant_h_s": 3,
+    "droop_pct": 4,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 2,
+    "load_damping_pu": 1,
+    "nominal_frequency_hz": 50
+   }
+  },
+  {
+   "label": "Synthetic overdamped, Tg 0.05 s",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.05
+   }
+  },
+  {
+   "label": "Synthetic critically damped, H 5 s, 5 % droop, D 0, Tg 0.125 s (zeta = 1)",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.125
+   }
+  },
+  {
+   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: shed 10 MW, limit unresolved",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 30,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "nadir_limit_hz": 59.5
+   }
+  },
+  {
+   "label": "Synthetic nadir limit 59.8 Hz breached: shed by linearity",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "nadir_limit_hz": 59.8
+   }
+  },
+  {
+   "label": "Synthetic RoCoF limit 0.1 Hz/s with reserve shortfall",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 5,
+    "governor_time_constant_s": 0.5,
+    "rocof_limit_hz_per_s": 0.1
+   }
+  },
+  {
+   "label": "Synthetic both limits met, D 2, 50 Hz",
+   "arguments": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 20,
+    "governor_time_constant_s": 0.5,
+    "load_damping_pu": 2,
+    "nominal_frequency_hz": 50,
+    "nadir_limit_hz": 49,
+    "rocof_limit_hz_per_s": 1
+   }
+  }
+ ]
+}

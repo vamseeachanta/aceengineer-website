@@ -4,10 +4,11 @@
 // fit of scipy.stats.genextreme (SciPy 1.15.3), so this module follows SciPy's own path: the same starting point
 // (_fitstart: shape +-0.5 by the sign of the skewness, location and scale from the first two moments), the same
 // penalised negative log-likelihood and the same Nelder-Mead search (scipy.optimize.fmin, xtol = ftol = 1e-4,
-// at most 600 evaluations), with numpy's pairwise summation. The parity file states the tolerance.
+// at most 600 evaluations per start), with numpy's pairwise summation and a Gumbel restart. The parity file states the tolerance.
 const { RefusedInput } = require('./common');
 
 const MIN_YEARS = 10;
+const FATOL = 1e-4;
 const LOG_XMAX = 709.782712893384; // log(numpy.finfo(float).max)
 const XMIN = 2.2250738585072014e-308; // numpy.finfo(float).tiny
 // genextreme.stats(c, moments='mv') for the two starting shapes (SciPy 1.15.3).
@@ -118,7 +119,7 @@ function fitStart(data) {
 }
 
 // scipy.optimize.fmin (Nelder-Mead, non-adaptive) with its defaults.
-function fmin(f, x0, xatol = 1e-4, fatol = 1e-4) {
+function fmin(f, x0, xatol = 1e-4, fatol = FATOL) {
   const N = x0.length;
   const maxfun = N * 200;
   const maxiter = N * 200;
@@ -156,7 +157,7 @@ function fmin(f, x0, xatol = 1e-4, fatol = 1e-4) {
         for (let k = 0; k < N; k += 1) dx = Math.max(dx, Math.abs(sim[j][k] - sim[0][k]));
         df = Math.max(df, Math.abs(fsim[0] - fsim[j]));
       }
-      if (dx <= xatol && df <= fatol) break;
+      if (dx <= xatol && df <= fatol) return { params: sim[0], loss: fsim[0] };
       const xbar = sim[0].map((_, k) => {
         let s = 0;
         for (let j = 0; j < N; j += 1) s += sim[j][k];
@@ -197,7 +198,7 @@ function fmin(f, x0, xatol = 1e-4, fatol = 1e-4) {
       sort();
     }
   }
-  return sim[0];
+  return null; // The evaluation or iteration budget ran out before convergence.
 }
 
 function gevCdf(x, c) {
@@ -208,16 +209,43 @@ function gevCdf(x, c) {
   return Math.exp(-Math.exp(loglog));
 }
 
-// fit_gev: SciPy's fit, the support check and the Kolmogorov-Smirnov statistic against the fitted CDF.
-function fitGev(data) {
-  const [c, loc, scale] = fmin(theta => penalisedNnlf(theta, data), fitStart(data));
-  if (!Number.isFinite(c) || !Number.isFinite(loc) || !(scale > 0 && Number.isFinite(scale))) {
-    throw new RefusedInput('annual_maxima_m: the maximum-likelihood fit did not converge to a valid GEV. Check the yearly maxima');
-  }
+// Express a finite binary64 number in units of 2^-1074, including subnormals.
+// This keeps both the subtraction and product exact at the support boundary.
+function binaryUnits(value) {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(value));
+  const bits = view.getBigUint64(0);
+  const exponent = bits >> 52n;
+  const hidden = 1n << 52n;
+  const units = exponent === 0n ? bits : ((bits % hidden) + hidden) << (exponent - 1n);
+  return value < 0 ? -units : units;
+}
+
+function fitError(fit, data) {
+  if (!fit || !fit.params.every(Number.isFinite)) return 'the maximum-likelihood fit did not converge';
+  const [c, loc, scale] = fit.params;
+  // A scale of only a few ulps of the observations cannot resolve their spread.
+  if (scale <= 8 * Number.EPSILON * Math.max(...data)) return 'the fitted scale collapsed to floating-point resolution';
   if (c !== 0) {
     const x = c > 0 ? Math.max(...data) : Math.min(...data);
-    if (c * (x - loc) > scale) throw new RefusedInput('annual_maxima_m: the yearly maxima lie outside the support of the fitted GEV. Check the yearly maxima');
+    if (binaryUnits(c) * (binaryUnits(x) - binaryUnits(loc)) > (binaryUnits(scale) << 1074n)) {
+      return 'the yearly maxima lie outside the support of the fitted GEV';
+    }
   }
+  return null;
+}
+
+function fitGev(data) {
+  const loss = theta => penalisedNnlf(theta, data);
+  const initial = fmin(loss, fitStart(data));
+  const error = fitError(initial, data);
+  if (error) throw new RefusedInput(`annual_maxima_m: ${error}. Check the yearly maxima`);
+
+  // Restart at Gumbel moment estimates. Keep the SciPy fit for ties within its objective tolerance.
+  const beta = Math.sqrt(6 * variance(data)) / Math.PI;
+  const retry = fmin(loss, [0, mean(data) - 0.5772156649015329 * beta, beta]);
+  const best = retry && retry.loss < initial.loss - FATOL && !fitError(retry, data) ? retry : initial;
+  const [c, loc, scale] = best.params;
   const sorted = data.slice().sort((p, q) => p - q);
   const n = sorted.length;
   let ks = 0;
@@ -233,6 +261,7 @@ function returnLevel(fit, period) {
   const logY = Math.log(-Math.log1p(-1 / period));
   const level = fit.xi === 0 ? fit.loc - fit.scale * logY : fit.loc + fit.scale * Math.expm1(-fit.xi * logY) / fit.xi;
   if (!Number.isFinite(level)) throw new RefusedInput(`return_periods_years: the ${period}-year level is not finite for the fitted shape. Use a shorter return period`);
+  if (level <= 0) throw new RefusedInput(`return_periods_years: the fitted lower tail gives a nonpositive ${period}-year height. Significant wave height must be positive for this screen`);
   return level;
 }
 
@@ -264,7 +293,7 @@ function compute(args) {
       confidence_interval: null,
     },
     method: 'Generalised extreme value distribution fitted by maximum likelihood to one maximum per year (scipy.stats.genextreme.fit, '
-      + 'Nelder-Mead). Return level for T years, the annual quantile with exceedance probability 1/T: '
+      + 'Nelder-Mead with a Gumbel restart). Return level for T years, the annual quantile with exceedance probability 1/T: '
       + 'z_T = μ + σ ((-ln(1 - 1/T))^(-ξ) - 1) / ξ, and z_T = μ - σ ln(-ln(1 - 1/T)) in the Gumbel limit ξ = 0. '
       + 'ξ > 0 is a heavy upper tail. ks_statistic is the Kolmogorov-Smirnov distance to the fitted CDF: descriptive, not a significance test.',
     references: ['Gilleland and Katz (2016), extRemes 2.0, Journal of Statistical Software 72(8), Section 2, Equations (2) to (4)'],

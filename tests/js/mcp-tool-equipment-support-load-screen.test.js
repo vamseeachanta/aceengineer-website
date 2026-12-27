@@ -2,7 +2,7 @@
  * equipment_support_load_screen: tests specific to this tool. Shared checks run in mcp-server.test.js.
  *
  * Comparators are written by hand from beam statics, ASCE 7-16 Eq. 13.3-1 to 13.3-3, the ASD combinations of
- * 2.4.1 and 12.4.2.3, Eq. 26.10-1 and 29.4-1, and AISC 360-16 F2.1 with Omega_b = 1.67 and Table B4.1b limits.
+ * 2.4.1 and 2.4.5, Eq. 26.10-1 and 29.4-1, and AISC 360-16 F2.1 with Omega_b = 1.67 and Table B4.1b limits.
  * No expected value is read from the tool or the digitalmodel port.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
@@ -26,19 +26,47 @@ describe('equipment_support_load_screen', () => {
     expect(tool.portedFrom).toEqual(['digitalmodel.structural.equipment_support.equipment_support_load_screen']);
   });
 
-  test('seismic example: Fp 30 kN (Eq. 13.3-3), combination 12.4.2.3 (5) governs at M = 71 x 6 / 8', () => {
-    const r = ok(CASE).result;
+  test('seismic example: Fp 30 kN (Eq. 13.3-3), combination 2.4.5 (8) governs at M = 71 x 6 / 8', () => {
+    const { result: r, method } = ok(CASE);
+    expect(method.references.join(' ')).toContain('2.4.5 (8) and (10)');
+    expect(method.citations[0].section).toContain('2.4.5 combinations 8 and 10');
+    expect(tool.catalog.page.basis).toContain('2.4.5');
     expect(r.seismic_fp_kn).toBeCloseTo(30, 12); // max(0.4 x 100 / 2.5, 0.3 x 100)
     expect(r.seismic_fp_governing).toBe('Eq. 13.3-3 (lower bound)');
-    expect(r.governing_combination).toMatch(/^ASCE 7-16 12\.4\.2\.3 \(5\)/);
+    expect(r.governing_combination).toMatch(/^ASCE 7-16 2\.4\.5 \(8\)/);
     expect(r.governing_beam_load_kn).toBeCloseTo(1.14 * 50 + 0.7 * 30 / 1.5, 10); // 57 + 14
     expect(r.governing_beam_moment_knm).toBeCloseTo(71 * (2 * 4 - 2) / 8, 10);
     expect(r.governing_max_reaction_kn).toBeCloseTo(35.5, 10);
     expect(r.required_zx_in3).toBeCloseTo(1.67 * 53.25e3 / (50 * KSI) / IN3, 9);
     expect(r.combinations.map(c => c.combination.split(':')[0])).toEqual([
-      'ASCE 7-16 2.4.1 (1)', 'ASCE 7-16 12.4.2.3 (5)', 'ASCE 7-16 12.4.2.3 (8)',
+      'ASCE 7-16 2.4.1 (1)', 'ASCE 7-16 2.4.5 (8)', 'ASCE 7-16 2.4.5 (10)',
     ]);
     expect(r.uplift).toBe(false); // light beam (0.6 - 0.14) x 50 - 14 = 9 kN
+  });
+
+  test('the 16 psf minimum governs both wind rows and lifts the light support', () => {
+    const out = ok({ ...CASE, equipment_weight_kn: 14, footprint_length_m: 4, beam_spacing_m: 2, span_m: 5,
+      cg_height_m: 2, sds: 0, wind_speed_ms: 45, kz: 0.57, kd: 0.85, cf: 1.3, projected_area_m2: 10 });
+    const wind = 16 * PSF * 10;
+    const r = out.result;
+    expect(r.wind_force_kn).toBeCloseTo(wind, 10);
+    expect(r.combinations[1].beam_load_kn).toBeCloseTo(7 + 0.6 * wind, 10);
+    expect(r.combinations[2].min_reaction_kn).toBeCloseTo((4.2 - 0.6 * wind) / 2, 10);
+    expect(r.uplift).toBe(true);
+    expect(out.warnings.join(' ')).toMatch(/uplift/);
+    expect(out.method.references.join(' ')).toContain('29.7');
+  });
+
+  test('the beam equation uses equipment weight D and the factored lateral force H', () => {
+    const { method } = ok(CASE);
+    expect(method.description).toContain('equipment weight D');
+    expect(method.description).toContain('P = kD D / 2 + H h / B');
+  });
+
+  test('85 ksi prompts a unit check without claiming a 65 ksi grade limit', () => {
+    const warnings = ok({ ...CASE, fy_ksi: 85 }).warnings.join(' ');
+    expect(warnings).toMatch(/fy_ksi.*MPa/);
+    expect(warnings).not.toContain('65 ksi');
   });
 
   test('shortlist: compact shapes only, lightest first; flange limit 0.38 sqrt(29000 / 50)', () => {
@@ -53,7 +81,7 @@ describe('equipment_support_load_screen', () => {
 
   test('a high centre of gravity lifts the light beam: 23 - 0.7 x 30 x 5 / 1.5 = -47 kN', () => {
     const out = ok({ ...CASE, cg_height_m: 5 });
-    const stab = out.result.combinations.find(c => c.combination.startsWith('ASCE 7-16 12.4.2.3 (8)'));
+    const stab = out.result.combinations.find(c => c.combination.startsWith('ASCE 7-16 2.4.5 (10)'));
     expect(stab.light_beam_load_kn).toBeCloseTo(-47, 10);
     expect(stab.min_reaction_kn).toBeCloseTo(-23.5, 10);
     expect(out.result.uplift).toBe(true);

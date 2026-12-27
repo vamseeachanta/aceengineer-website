@@ -16,14 +16,19 @@ def equipment_support_load_screen(a):
     r = engine(catalog_path=catalog, **args)
     # The engine's nested result, flattened to the tool's keys; text notes and the edition basis are not compared.
     gov, seis, wind, beam = r["governing"], r["seismic"], r["wind"], r["beam"]
+
+    # Translate only the upstream seismic references. Keep the engine's factors and loads.
+    def label(name):
+        return name.replace("12.4.2.3 (5)", "2.4.5 (8)").replace("12.4.2.3 (8)", "2.4.5 (10)")
+
     return {
-        "governing_combination": gov["combination"],
+        "governing_combination": label(gov["combination"]),
         "governing_beam_load_kn": gov["beam_load_kn"],
         "governing_beam_moment_knm": gov["beam_moment_knm"],
         "governing_max_reaction_kn": gov["max_reaction_kn"],
         "governing_min_reaction_kn": gov["min_reaction_kn"],
         "uplift": r["uplift"],
-        "combinations": r["combinations"],
+        "combinations": [dict(row, combination=label(row["combination"])) for row in r["combinations"]],
         "seismic_fp_kn": None if seis is None else seis["fp_kn"],
         "seismic_fp_governing": None if seis is None else seis["governing"],
         "seismic_fv_kn": None if seis is None else seis["fv_kn"],

@@ -16,6 +16,27 @@ describe('extreme_wave_height', () => {
     expect(listed.inputSchema.properties.return_periods_years.title).toContain('[years]');
   });
 
+  test('a second start recovers the higher-likelihood 25-year level at either scale', () => {
+    const data = [0.97, 0.62, 0.65, 0.62, 0.91, 0.65, 0.82, 0.84, 0.83, 0.69, 0.89, 0.62, 0.67, 0.69, 0.63, 0.66, 0.86, 0.68, 0.99, 0.63];
+    for (const factor of [1, 2]) {
+      const { result } = tool.compute({ annual_maxima_m: data.map(x => x * factor), return_periods_years: [25] });
+      // Independent SciPy restart, log likelihood 18.09398 on the original record.
+      expect(result.return_levels[0].hs_m / factor).toBeCloseTo(1.78188, 3);
+    }
+  });
+
+  test.each([
+    ['exhausted search', [2, 1, 1, 0.9, 1, 0.9, 0.9, 1, 1, 1.1, 0.9, 1, 1, 1, 1, 1.1, 0.9, 1.1, 1.1, 0.9], 50, /did not converge/],
+    ['collapsed scale', [2, 1.1, 1, 1, 1, 1.1, 1, 1, 1.1, 1.1, 1, 1.1, 1, 1.1, 1.1, 1, 1, 1.1, 1.1, 1], 25, /scale/],
+    // c (max - loc) exceeds scale by 5.33405e-19 in exact binary arithmetic.
+    ['outside support', [1.1, 1, 0.9, 1, 1.1, 0.9, 1, 1, 0.9, 0.9, 1.1, 1, 0.9, 1, 1, 1.1, 1, 1.1, 1, 0.9], 25, /outside the support/],
+    ['negative height', [3.3, 6.3, 6.2, 4.1, 4.8, 4.8, 1.1, 3.6, 4.2, 1.2, 2.9, 2.2, 1.7, 4.2, 6.6], 1.01, /lower tail.*positive/],
+  ])('refuses %s through the server', (_, data, period, reason) => {
+    const reply = server().call(tool.name, { annual_maxima_m: data, return_periods_years: [period] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(reason);
+  });
+
   test('return levels follow the GEV quantile of the fitted parameters', () => {
     const envelope = server().call(tool.name, tool.example).structuredContent;
     expect(envelope.code.ported_from.functions[0]).toBe('digitalmodel.hydrodynamics.extreme_value.fit_gev');

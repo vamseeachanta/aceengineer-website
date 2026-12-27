@@ -54,7 +54,7 @@ const unitChecks = [
   },
   {
     field: 'current_speed_m_s', unit: 'm/s', low: 0.01, high: 4,
-    basis: 'slack water still drifts at about 1 cm/s, the Gulf Stream reaches about 2.5 m/s and few tidal streams exceed 4 m/s',
+    basis: 'current can reach zero at slack water and few tidal streams exceed 4 m/s',
     hint: 'A speed in cm/s must be divided by 100 and in knots multiplied by 0.514.',
   },
   {
@@ -90,8 +90,18 @@ function compute(args) {
     throw new RefusedInput('Tow force or required bollard pull falls outside the numeric range of this screen');
   }
   const warnings = [];
-  if (args.wind_speed_m_s > 0 && effectiveArea === 0) {
+  if (args.wind_speed_m_s > 0 && !args.wind_parts.some(part => part.area_m2 > 0)) {
     warnings.push('The wind speed is above zero but no wind area is given, so the wind force is zero. Add the exposed parts to wind_parts.');
+  }
+  const zeroWind = args.wind_parts.flatMap((part, i) => ['shape_coefficient', 'height_coefficient']
+    .filter(key => part.area_m2 > 0 && part[key] === 0)
+    .map(key => `wind_parts[${i}].${key}`));
+  if (zeroWind.length) {
+    warnings.push(`Zero coefficients exclude exposed parts from the wind load (${zeroWind.join(', ')}). Confirm each omission before using the pull.`);
+  }
+  const zeroCurrent = ['bow_area_m2', 'drag_coefficient'].filter(key => args[key] === 0);
+  if (args.current_speed_m_s > 0 && zeroCurrent.length) {
+    warnings.push(`Current speed is positive but ${zeroCurrent.join(' and ')} = 0. Confirm that the current load can be omitted before using the pull.`);
   }
   return {
     result,
@@ -109,7 +119,7 @@ function compute(args) {
     assumptions: [
       'The tow is stationary. Wind, current and waves all act from ahead.',
       'The tow force excludes drag on the towline and on the tug.',
-      'The tug efficiency is an input. It falls with tug size, sea state and towline length.',
+      'The tug efficiency is an input. It depends on tug characteristics and sea state.',
     ],
     validity_range: [
       'Static screen of the pull needed to hold position. It does not give towing speed, towline tension dynamics or towline strength.',

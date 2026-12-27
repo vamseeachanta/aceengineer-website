@@ -9,6 +9,7 @@ const { RefusedInput } = require('./common');
 
 const MIN_YEARS = 10;
 const FATOL = 1e-4;
+const MAX_RESTART_C = 1; // SciPy shape c = -xi; above 1 the GEV likelihood has no finite maximum.
 const LOG_XMAX = 709.782712893384; // log(numpy.finfo(float).max)
 const XMIN = 2.2250738585072014e-308; // numpy.finfo(float).tiny
 // genextreme.stats(c, moments='mv') for the two starting shapes (SciPy 1.15.3).
@@ -242,9 +243,12 @@ function fitGev(data) {
   if (error) throw new RefusedInput(`annual_maxima_m: ${error}. Check the yearly maxima`);
 
   // Restart at Gumbel moment estimates. Keep the SciPy fit for ties within its objective tolerance.
+  // Also keep it when the restart has SciPy shape c > 1 (xi < -1): there the likelihood is unbounded as the upper
+  // endpoint approaches the largest maximum (Hosking, Wallis and Wood 1985, p. 255), so a lower loss is no maximum.
   const beta = Math.sqrt(6 * variance(data)) / Math.PI;
   const retry = fmin(loss, [0, mean(data) - 0.5772156649015329 * beta, beta]);
-  const best = retry && retry.loss < initial.loss - FATOL && !fitError(retry, data) ? retry : initial;
+  const usable = retry && retry.params[0] <= MAX_RESTART_C && !fitError(retry, data);
+  const best = usable && retry.loss < initial.loss - FATOL ? retry : initial;
   const [c, loc, scale] = best.params;
   const sorted = data.slice().sort((p, q) => p - q);
   const n = sorted.length;
@@ -281,6 +285,9 @@ function compute(args) {
   if (fit.n < 15) warnings.push(`Only ${fit.n} yearly maxima: maximum-likelihood GEV fits can be unstable below 15.`);
   if (fit.xi < -0.5) {
     warnings.push(`Fitted shape ξ = ${plain(fit.xi)} is below -0.5, where the maximum-likelihood estimate is not regular (Smith 1985). Treat the levels as unreliable.`);
+  }
+  if (fit.xi < -1) {
+    warnings.push(`Below ξ = -1 the GEV likelihood is unbounded as the upper endpoint approaches the largest maximum (Hosking, Wallis and Wood 1985): this fit is where SciPy's search stopped, not a maximum.`);
   }
   return {
     result: {

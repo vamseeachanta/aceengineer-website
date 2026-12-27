@@ -25,6 +25,15 @@ describe('extreme_wave_height', () => {
     }
   });
 
+  test('rejects a restart with xi below -1, where the likelihood has no finite maximum', () => {
+    const data = [3.6, 2.5, 2.9, 2.6, 4.8, 4.8, 2.6, 2.6, 4.6, 2.7, 4.2, 4.4, 4.6, 4.2, 3, 3.4, 4.2, 2.7, 4.7, 2.5];
+    const { result } = tool.compute({ annual_maxima_m: data, return_periods_years: [25] });
+    // The restart stops at xi = -1.05446 with its endpoint 8.8e-17 m above 4.8 m (25-year level 4.758116 m).
+    // The SciPy start is kept: xi = 0.532425 and 7.769856 m, as on main.
+    expect(result.gev_shape_xi).toBeCloseTo(0.532425, 5);
+    expect(result.return_levels[0].hs_m).toBeCloseTo(7.769856, 5);
+  });
+
   test.each([
     ['exhausted search', [2, 1, 1, 0.9, 1, 0.9, 0.9, 1, 1, 1.1, 0.9, 1, 1, 1, 1, 1.1, 0.9, 1.1, 1.1, 0.9], 50, /did not converge/],
     ['collapsed scale', [2, 1.1, 1, 1, 1, 1.1, 1, 1, 1.1, 1.1, 1, 1.1, 1, 1.1, 1.1, 1, 1, 1.1, 1.1, 1], 25, /scale/],
@@ -64,5 +73,7 @@ describe('extreme_wave_height', () => {
     const out = tool.compute(bounded);
     expect(out.result.gev_shape_xi).toBeLessThan(-0.5);
     expect(out.warnings.join(' ')).toMatch(/not regular \(Smith 1985\)/);
+    expect(out.warnings.join(' ')).toMatch(/Below ξ = -1 the GEV likelihood is unbounded/);
+    expect(tool.compute(tool.example).warnings.join(' ')).not.toMatch(/unbounded/);
   });
 });

@@ -51,7 +51,8 @@ const unitChecks = [
   {
     field: 'contents_density_kg_m3', unit: 'kg/m3', low: 1.2, high: 2500,
     basis: 'air at atmospheric pressure is 1.2 kg/m3 and weighted mud about 2400 kg/m3',
-    hint: 'A density in t/m3, or a specific gravity, must be multiplied by 1000.',
+    hint: 'Multiply by 1000 only for densities in t/m3 or liquid specific gravity relative to water at 1000 kg/m3. '
+      + 'Gas specific gravity is relative to air. Enter gas density in kg/m3 at the assessed pressure and temperature.',
   },
 ];
 

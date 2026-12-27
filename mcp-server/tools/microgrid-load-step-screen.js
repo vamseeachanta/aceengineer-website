@@ -137,8 +137,8 @@ function compute(a) {
   let shedNadir = 0.0;
   let within = null;
   if (shedReserve > 0) {
-    warnings.push(`step ${step.toFixed(3)} MW exceeds spinning reserve ${reserve.toFixed(3)} MW: shed at least `
-      + `${shedReserve.toFixed(3)} MW; the linear nadir is not valid beyond the reserve`);
+    warnings.push(`step ${step} MW exceeds spinning reserve ${reserve} MW: shed at least `
+      + `${Number(shedReserve.toPrecision(12))} MW; the linear nadir is not valid beyond the reserve`);
   }
   if (nadirLimit !== null) {
     if (nadirDev === null) {
@@ -152,7 +152,7 @@ function compute(a) {
       if (!within) shedNadir = step * (1.0 - allowed / nadirDev);
     }
   }
-  if (shedReserve > 0) shedNadir = 0.0;
+  const unresolved = nadirLimit !== null && within === null;
   let rocofWithin = null;
   let shedRocof = 0.0;
   if (rocofLimit !== null) {
@@ -166,6 +166,7 @@ function compute(a) {
   warnings.push('linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, '
     + 'inverter resources and protection not modelled');
 
+  const shed = Math.max(shedReserve, shedNadir, shedRocof);
   return {
     result: {
       per_unit_step: p,
@@ -182,13 +183,15 @@ function compute(a) {
       settling_time_s: settling,
       settling_band_pct: 2.0,
       nadir_within_limit: within,
-      load_shed_required_mw: Math.max(shedReserve, shedNadir, shedRocof),
+      load_shed_required_mw: unresolved ? null : shed,
+      ...(unresolved && { load_shed_lower_bound_mw: shed }),
     },
     method: 'Aggregate single-machine model in per unit on system_mva, x = df / f0. Swing equation 2H dx/dt = dPm - dPL - D x '
       + '(Kundur 1994, section 3.9) and a droop governor Tg dPm/dt = -dPm - x / R (section 11.1). Initial RoCoF -dPL / (2H) f0; '
       + 'steady state -dPL / (D + 1/R) f0; nadir from the exact step response of 2H Tg s^2 + (2H + D Tg) s + (D + 1/R); '
       + 'settling when the transient envelope stays within 2 % of the steady state. Load shed is the largest of the reserve '
-      + 'shortfall and the linear scaling of the step to the nadir or RoCoF limit.',
+      + 'shortfall and the linear scaling of the step to the nadir or RoCoF limit. '
+      + 'When a supplied nadir limit is unresolved, reserve and RoCoF give only a lower bound on load shed.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'Kundur, Power System Stability and Control', publisher: 'McGraw-Hill', revision: '1994',

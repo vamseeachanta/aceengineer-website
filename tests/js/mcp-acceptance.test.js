@@ -13,6 +13,14 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
+test.each([
+  ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],
+  ['te·m²', false], ['tonnes per metre', false], ['te / m3', false],
+])('heave added mass stated in %s', (unit, unitStated) => {
+  const row = transcript('box_hydro_coefficients-1', `Heave added mass 65.06172 ${unit}, splash Cd 3.495.`);
+  expect(score(row)).toMatchObject({ rightNumbers: true, unitStated });
+});
+
 test('unique questions exercise the full catalog and include ten or more traps', () => {
   // The count comes from the files: one or more questions per tool, at least the 43 written before them.
   expect(questions.length).toBeGreaterThanOrEqual(LEGACY_IDS.length);

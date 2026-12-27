@@ -1,6 +1,6 @@
 {
  "tool": "line_pressure_drop",
- "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is process_piping.floater_screen.line_pressure_drop(**arguments) at digitalmodel main 8fabc19c, run directly, with velocity_check flattened to velocity_check_status, velocity_limit_m_s and velocity_utilisation (null when the engine gives none) and the tool key dropped; the references are the engine references. The warnings are the engine warnings, then, when the engine velocity check is not established, \"velocity check not established: \" followed by the engine gap text. The refusal is a tool check that mirrors the engine relative_roughness bound [0, 0.1). Independent checks in tests/js/mcp-tool-line-pressure-drop.test.js: the Colebrook-White equation holds at the returned f to 1e-10, Swamee-Jain (1976) and 64/Re by hand, Hagen-Poiseuille head for the laminar case. Parity (scripts/mcp-parity/adapters/line_pressure_drop.py) covers 8 cases.",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is process_piping.floater_screen.line_pressure_drop(**arguments) at digitalmodel main 8fabc19c, run directly, with velocity_check flattened to velocity_check_status, velocity_limit_m_s and velocity_utilisation (null when the engine gives none) and the tool key dropped; the references are the engine references. For laminar flow the duplicate 64/Re factor and spread are marked null because no Swamee-Jain check is made. The warnings are the engine warnings, then, when the engine velocity check is not established, \"velocity check not established: \" followed by the engine gap text. The refusal is a tool check that mirrors the engine relative_roughness bound [0, 0.1). Independent checks in tests/js/mcp-tool-line-pressure-drop.test.js: the Colebrook-White equation holds at the returned f to 1e-10, Swamee-Jain (1976) and 64/Re by hand, Hagen-Poiseuille head for the laminar case. Parity (scripts/mcp-parity/adapters/line_pressure_drop.py) covers 8 cases.",
  "cases": [
   {
    "label": "made-up 200 mm seawater line at 360 m3/h, 12 m rise, 3.5 m/s limit (the tool example)",
@@ -140,8 +140,8 @@
      "reynolds": 6.366197723675812,
      "regime": "laminar",
      "friction_factor": 10.05309649148734,
-     "swamee_jain_friction_factor": 10.05309649148734,
-     "swamee_jain_spread_percent": 0,
+     "swamee_jain_friction_factor": null,
+     "swamee_jain_spread_percent": null,
      "friction_head_m": 0.0038950290203132445,
      "minor_head_m": 0,
      "head_loss_m": 0.0038950290203132445,

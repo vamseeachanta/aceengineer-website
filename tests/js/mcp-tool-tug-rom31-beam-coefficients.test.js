@@ -7,7 +7,9 @@
  * Table 4.3 C_r on A_TCF = (Lpp + 2D) B, and 5.7.3 a) holding factor 1.25. Each expected value below is written
  * from those forms by hand, not read from the tool or the digitalmodel port.
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const fs = require('node:fs');
+const path = require('node:path');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 
 // UFC Figure 4-5 destroyer windage on the Figure 4-11 FFG-7 hull, generic 135.6 m overall length.
 const CASE = {
@@ -29,6 +31,14 @@ describe('tug_rom31_beam_coefficients', () => {
     expect(tool).toBeDefined();
     expect(tool.example).toEqual(CASE);
     expect(tool.portedFrom).toEqual(['digitalmodel.tug.rom31_beam_coefficients.beam_coefficients']);
+  });
+
+  test('the worked example identifies the waterline length and the assumed length between perpendiculars', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'docs/mcp/tools/tug_rom31_beam_coefficients.md'), 'utf8');
+    expect(page).toMatch(/Figure 4-11.*124\.36 m waterline length/);
+    for (const prompt of [page.match(/^> .+$/m)[0], tool.catalog.page.example]) {
+      expect(prompt).toMatch(/assume.*length between perpendiculars.*124\.36 m waterline length/i);
+    }
   });
 
   test('Table 4.1 simplified form: C_y = C_VF, 1.3 by default (no model tests), spread 1.0 to 1.3', () => {

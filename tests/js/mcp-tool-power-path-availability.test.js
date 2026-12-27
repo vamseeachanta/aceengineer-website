@@ -21,6 +21,29 @@ describe('power_path_availability', () => {
   const run = args => call('power_path_availability', args);
   const ok = args => run(args).structuredContent;
 
+  test.each([
+    [[0, 1, 1, 1, 1], 0],
+    [[0.001, 0.1, 0.1, 0.1, 0.1], 0.001],
+  ])('only loss of the 1000 kW unit loses load at rates %j', (rates, loss) => {
+    const result = ok({ unit_ratings_kw: [1000, ...Array(4).fill(1000 / 6)],
+      forced_outage_rates: rates, load_kw: 1000, n_plus_k: 0 }).result;
+    expect(result.loss_of_load_probability).toBeCloseTo(loss, 14);
+    expect(result.loss_of_load_h_per_yr).toBeCloseTo(8760 * loss, 10);
+  });
+
+  test.each([0.005, 0.001])('the final cumulative probability is q^7 for q = %s', q => {
+    const result = ok({ unit_ratings_kw: Array(7).fill(600), forced_outage_rates: Array(7).fill(q), load_kw: 600 }).result;
+    const last = result.capacity_outage_table.at(-1);
+    expect(last.cumulative_probability / q ** 7).toBeCloseTo(1, 14);
+    expect(last.cumulative_probability).toBe(last.probability);
+  });
+
+  test('coincident outages can increase availability when both units are needed', () => {
+    const out = ok({ ...CASE, unit_ratings_kw: [600, 600], forced_outage_rates: [0.02, 0.02] });
+    expect(out.result.availability).toBeLessThan(1 - 0.02);
+    expect(out.warnings.join(' ')).toMatch(/availability may differ.*shared failures can reduce/i);
+  });
+
   test('the tool is listed, ports the digitalmodel function and its example is three 600 kW units at q = 0.02', () => {
     expect(tool).toBeDefined();
     expect(tool.example).toEqual(CASE);

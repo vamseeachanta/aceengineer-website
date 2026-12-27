@@ -1,6 +1,6 @@
 # `thermal_growth`
 
-`thermal_growth` returns free growth L α ΔT in m and mm and the thermal strain for an unrestrained `length_m`, a constant `expansion_coefficient_per_c` (1/°C) and a signed `temperature_change_c`. Negative change gives shortening. No restraint or friction is included.
+`thermal_growth` returns free growth L α ΔT in m and mm and the thermal strain for an unrestrained `length_m`, a constant `expansion_coefficient_per_c` (1/°C) and a signed `temperature_change_c`. Cooling shortens a positive length only when α is positive. No restraint or friction is included.
 
 Prompt:
 

@@ -35,7 +35,8 @@ const unitChecks = [
   {
     field: 'period_s', unit: 's', low: 1, high: 30,
     basis: 'wind waves and swell; infragravity waves, tsunamis and tides are longer, from minutes to a day',
-    hint: 'A period in ms must be divided by 1000. For a long wave entered on purpose the result stands.',
+    hint: 'A period in ms must be divided by 1000. '
+      + "This model neglects Earth's rotation. At tidal periods, check whether this approximation holds at the site latitude.",
   },
 ];
 

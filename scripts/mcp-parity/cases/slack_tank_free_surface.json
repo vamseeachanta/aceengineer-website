@@ -1,0 +1,205 @@
+{
+ "tool": "slack_tank_free_surface",
+ "ported_from": [
+  "digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen"
+ ],
+ "outputs": {
+  "displacement_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "solid_gm_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_gm_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "effective_gm_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "gm_effective_positive": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].fill_state": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].compartments": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].breadth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].liquid_density_t_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].gm_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].options.pressed_full.gm_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].options.pressed_full.gm_regained_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].options.emptied.gm_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].options.emptied.gm_regained_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].options.one_more_lengthwise_bulkhead.gm_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].options.one_more_lengthwise_bulkhead.gm_regained_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].options.one_more_lengthwise_bulkhead.compartments": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].options.one_more_lengthwise_bulkhead.arrangement": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ranking[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, limits (the tool's validity_range), assumptions, method, units and references (text the tool writes; the golden cases check that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "hand check 1 of digitalmodel #9269: one slack tank 20 m x 16 m (the tool example)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack"
+     }
+    ],
+    "displaced_volume_m3": 20000,
+    "water_density_t_m3": 1.025,
+    "solid_gm_m": 1.0
+   }
+  },
+  {
+   "label": "hand check 2 of digitalmodel #9269: the same tank with a centreline bulkhead, both halves slack",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "compartments": 2
+     }
+    ],
+    "displaced_volume_m3": 20000,
+    "water_density_t_m3": 1.025,
+    "solid_gm_m": 1.0
+   }
+  },
+  {
+   "label": "four tanks: three compartments (loss / 9), one pressed full, one empty, one slack (made up)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "DB 1",
+      "length_m": 15,
+      "breadth_m": 18,
+      "liquid_density_t_m3": 1.025,
+      "fill_state": "slack",
+      "compartments": 3
+     },
+     {
+      "name": "FO 2",
+      "length_m": 12,
+      "breadth_m": 10,
+      "liquid_density_t_m3": 0.95,
+      "fill_state": "pressed_full"
+     },
+     {
+      "name": "FW 3",
+      "length_m": 8,
+      "breadth_m": 6,
+      "liquid_density_t_m3": 1.0,
+      "fill_state": "empty"
+     },
+     {
+      "name": "SL 4",
+      "length_m": 10,
+      "breadth_m": 12,
+      "liquid_density_t_m3": 1.2,
+      "fill_state": "slack"
+     }
+    ],
+    "displacement_t": 15000,
+    "km_m": 9.5,
+    "kg_m": 8.6
+   }
+  },
+  {
+   "label": "barge with a small solid GM and a wide slack tank: effective GM negative (made up)",
+   "arguments": {
+    "tanks": [
+     {
+      "length_m": 30,
+      "breadth_m": 20,
+      "liquid_density_t_m3": 1.025,
+      "fill_state": "slack"
+     }
+    ],
+    "displacement_t": 6000,
+    "solid_gm_m": 0.5
+   }
+  }
+ ]
+}

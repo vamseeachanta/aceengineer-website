@@ -63,7 +63,7 @@ function reportView(envelope, tool) {
     const { code, verdicts = [], ...values } = result.with_supplied_values;
     result = { ...values, ...Object.fromEntries(verdicts.map(v => [v.field, v.value])) };
   }
-  const checks = tool.verdicts || [];
+  const checks = tool.verdicts || entryFor(envelope.tool).verdicts || [];
   const failed = checks.some(({ field, pass }) =>
     result[field] === (typeof pass === 'boolean' ? !pass : 'FAIL'));
   const withheld = checks.some(({ field }) => result[field] === CHECK_UNITS

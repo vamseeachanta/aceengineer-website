@@ -57,7 +57,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -88,7 +88,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -185,7 +185,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -249,7 +249,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -279,7 +279,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -360,14 +360,14 @@
      "The load eccentricity falls outside the base (L - 2e <= 0): the foundation overturns. No capacity or utilisation is given."
     ],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
   },
   {
    "tool": "mudmat_vhm_capacity",
-   "label": "su gradient outside the F fit range (x = 180): not established, digitalmodel refuses it too",
+   "label": "su gradient outside the s_c fit range (x = 180): not established, digitalmodel refuses it too",
    "arguments": {
     "width_b_m": 6,
     "length_l_m": 10,
@@ -376,7 +376,7 @@
     "su_gradient_kpa_per_m": 30,
     "vertical_load_kn": 100
    },
-   "refused": "Input refused. capacity not established: su_gradient_kpa_per_m x B' / su at base = 180 is outside the fit range [0, 10] of F; use a smaller su_gradient_kpa_per_m or a uniform su. Received: su_gradient_kpa_per_m 30 kPa/m."
+   "refused": "Input refused. capacity not established: su_gradient_kpa_per_m x B' / su at base = 180 is outside the fit range [0, 10] of s_c; use a smaller su_gradient_kpa_per_m or a uniform su. Received: su_gradient_kpa_per_m 30 kPa/m."
   }
  ]
 }

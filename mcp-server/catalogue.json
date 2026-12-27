@@ -3891,7 +3891,7 @@
       "method_references": [
         "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
         "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
-        "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+        "ASCE 7-16 13.3.1.2, concurrent vertical component force ±0.2 SDS Wp"
       ],
       "edition_basis": null,
       "status": "live",

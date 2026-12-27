@@ -3,7 +3,7 @@
  *
  * Comparators are ASCE 7-16 Eq. 13.3-1 to 13.3-3 written by hand, as in
  * tests/structural/test_equipment_support_8061.py of digitalmodel:
- * Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h), between 0.3 SDS Ip Wp and 1.6 SDS Ip Wp; Ev = 0.2 SDS Wp (12.4.2.2).
+ * Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h), between 0.3 SDS Ip Wp and 1.6 SDS Ip Wp; vertical magnitude = 0.2 SDS Wp (13.3.1.2).
  * No expected value is read from the tool or the digitalmodel port.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
@@ -29,6 +29,22 @@ describe('nonstructural_seismic_force', () => {
     expect(r.fp_kn).toBeCloseTo(50, 12);
     expect(r.governing).toBe('Eq. 13.3-1');
     expect(r.fv_kn).toBeCloseTo(20, 12);
+  });
+
+  test('at roof level the minimum ap gives 48 kN and smaller factors are refused', () => {
+    const roof = { ...CASE, rp: 2.5, ip: 1, z_m: 10 };
+    expect(ok({ ...roof, ap: 1 }).result.fp_kn).toBe(48);
+    const reply = call(tool.name, { ...roof, ap: 0.5 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toContain('ap: must be at least 1');
+  });
+
+  test('fv_kn gives the magnitude of the concurrent component force under 13.3.1.2', () => {
+    const { method, result } = ok(CASE);
+    expect(result.fv_kn).toBe(20);
+    expect(method.description).toContain('13.3.1.2');
+    expect(method.references.join(' ')).toMatch(/13\.3\.1\.2.*±0\.2 SDS Wp/);
+    expect(method.citations[0].section).toContain('13.3.1.2');
   });
 
   test('at grade a rigid component takes the lower bound 0.3 SDS Ip Wp', () => {

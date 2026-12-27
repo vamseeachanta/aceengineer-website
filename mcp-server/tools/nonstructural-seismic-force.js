@@ -7,7 +7,7 @@
 const REFERENCES = [
   'ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)',
   'ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)',
-  'ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D',
+  'ASCE 7-16 13.3.1.2, concurrent vertical component force ±0.2 SDS Wp',
 ];
 
 const inputSchema = {
@@ -17,7 +17,7 @@ const inputSchema = {
   properties: {
     wp_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Component operating weight Wp [kN]' },
     sds: { type: 'number', exclusiveMinimum: 0, maximum: 5, description: 'Design short-period spectral acceleration SDS [g]' },
-    ap: { type: 'number', exclusiveMinimum: 0, maximum: 2.5, description: 'Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]' },
+    ap: { type: 'number', minimum: 1, maximum: 2.5, description: 'Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]' },
     rp: { type: 'number', exclusiveMinimum: 0, maximum: 12, description: 'Component response modification factor Rp [dimensionless]' },
     ip: { enum: [1.0, 1.5], description: 'Component importance factor Ip, 1.0 or 1.5 (13.1.3) [dimensionless]' },
     z_m: { type: 'number', minimum: -1000, maximum: 1000, description: 'Attachment height above the base; 0 at or below it [m]' },
@@ -60,12 +60,12 @@ function compute(a) {
     },
     method: 'ASCE 7-16 Eq. 13.3-1 Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h), not greater than 1.6 SDS Ip Wp (Eq. 13.3-2) '
       + 'and not less than 0.3 SDS Ip Wp (Eq. 13.3-3); z is taken as 0 at or below the base and z / h need not exceed 1 '
-      + '(13.3.1). Concurrent vertical effect Ev = 0.2 SDS Wp (12.4.2.2). Fp acts at the component centre of gravity.',
+      + '(13.3.1). fv_kn gives the magnitude of the concurrent vertical force ±0.2 SDS Wp (13.3.1.2). Fp acts at the component centre of gravity.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'ASCE 7', publisher: 'American Society of Civil Engineers', revision: '7-16',
-      section: '13.3.1, Eq. 13.3-1 to 13.3-3; 12.4.2.2',
-      note: 'Equation and clause numbers only, as ported by digitalmodel structural.equipment_support (#8078); no table values held.',
+      section: '13.3.1, Eq. 13.3-1 to 13.3-3 and 13.3.1.2',
+      note: 'Equation and clause numbers only. The caller supplies the component factors.',
     }],
     assumptions: [
       'ap and Rp are the caller\'s, read from ASCE 7-16 Table 13.5-1 or 13.6-1 for the component type.',
@@ -97,8 +97,8 @@ module.exports = {
     label: { text: 'seismic force on equipment', intro: 'size the ASCE 7 Fp on a skid, CDU or generator' },
     page: {
       summary: 'Horizontal seismic design force Fp on a nonstructural component to ASCE 7-16 Eq. 13.3-1, with the upper '
-        + 'and lower bounds of Eq. 13.3-2 and 13.3-3, the governing equation and the concurrent vertical effect 0.2 SDS Wp.',
-      basis: 'ASCE 7-16 13.3.1, as ported by digitalmodel',
+        + 'and lower bounds of Eq. 13.3-2 and 13.3-3, the governing equation and the magnitude of the concurrent vertical force ±0.2 SDS Wp.',
+      basis: 'ASCE 7-16 13.3.1 and 13.3.1.2',
       example: 'A 100 kN flexible component (ap 2.5, Rp 6.0, Ip 1.5) is attached at 5 m in a building with a 10 m roof '
         + 'where SDS is 1.0 g. What seismic design force Fp acts on it, and which equation governs?',
     },

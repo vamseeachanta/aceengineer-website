@@ -41,6 +41,57 @@ describe('mudmat_vhm_capacity', () => {
     expect(Math.abs(result.vertical_capacity_kn - 2133.19)).toBeLessThanOrEqual(0.01);
   });
 
+  test('at the gradient sliding limit of 84 kN, i_c = 0.5 and s_c = 0', () => {
+    const args = { ...LINEAR, width_b_m: 2.8, length_l_m: 6, su_gradient_kpa_per_m: 1, vertical_load_kn: 200,
+      horizontal_load_kn: 84, resistance_factors: { bearing: 1, sliding: 1, source: 'example' } };
+    const { result } = ok(args);
+    expect(result.vertical_capacity_kn).toBeCloseTo(245.271, 3);
+    expect(result.sliding_utilisation).toBeCloseTo(1, 12);
+    expect(result.factored_pass_fail).toBe('pass');
+    expect(ok({ ...args, horizontal_load_kn: 84.001 }).result.vertical_capacity_kn).toBe(0);
+  });
+
+  test('the shape fit includes κ B′ / su_base = 1.5 × 4.2 / 0.63 = 10', () => {
+    const args = { ...LINEAR, width_b_m: 4.2, length_l_m: 6, undrained_shear_strength_kpa: 0.63, vertical_load_kn: 70 };
+    expect(ok(args).result.vertical_capacity_kn).toBeCloseTo(178.495, 3);
+    expect(run({ ...args, width_b_m: 4.201 }).content[0].text).toMatch(/fit range .*s_c/);
+  });
+
+  test('uniform clay identifies the multiplicative correction used at D/B = 0.5', () => {
+    const { result, method } = ok({ ...CLAY5, width_b_m: 4, length_l_m: 4, embedment_depth_m: 2,
+      submerged_unit_weight_kn_m3: 8, vertical_load_kn: 1720 });
+    rel(result.vertical_capacity_kn, 16 * (20 * (2 + Math.PI) * 1.2 * 1.2 + 16), 1e-12);
+    expect(method.description).toMatch(/multiplicative.*sc dc ic.*additive/i);
+    expect(tool.catalog.page.summary).toMatch(/multiplicative/i);
+  });
+
+  test('the shorter reduced side controls the gradient ratio after a moment reduces L to 3 m', () => {
+    const { method, result } = ok({ ...LINEAR, width_b_m: 4, length_l_m: 5, undrained_shear_strength_kpa: 1,
+      su_gradient_kpa_per_m: 3, vertical_load_kn: 100, moment_other_axis_knm: 100 });
+    expect(result.vertical_capacity_kn).toBeCloseTo(129.047, 3);
+    expect(method.description).toContain("B' = min(");
+    expect(method.description).toContain("L' = max(");
+  });
+
+  test('skirts taking all 100 kN leave zero base load for inclination and gradient sliding', () => {
+    const { method, validity_range, result } = ok({ width_b_m: 4, length_l_m: 5, embedment_depth_m: 0.5,
+      undrained_shear_strength_kpa: 19, su_gradient_kpa_per_m: 2, vertical_load_kn: 1200, horizontal_load_kn: 100,
+      skirt_side_resistance: true });
+    expect(result.skirt_resistance_kn).toBe(195);
+    expect(result.vertical_capacity_kn).toBeCloseTo(2501.60, 2);
+    expect(method.description).toContain('Hbase = max(H - ΔH, 0)');
+    expect(method.description).toContain("Hbase / (A' su_base)");
+    expect(validity_range.join(' ')).toContain("Hbase within A' su_base");
+  });
+
+  test('1050 kPa triggers a unit check even though the sand capacity is 1432 kPa', () => {
+    const { warnings, result } = ok({ width_b_m: 6, length_l_m: 6, embedment_depth_m: 0, friction_angle_deg: 40,
+      submerged_unit_weight_kn_m3: 10, vertical_load_kn: 37800 });
+    expect(result.vertical_capacity_kn / 36).toBeCloseTo(1431.73, 2);
+    expect(warnings.join(' ')).toMatch(/1050 kPa.*ordinary range.*1000 kPa/);
+    expect(warnings.join(' ')).not.toContain('above what seabed soils carry');
+  });
+
   test('skirts add K_ru su A_h to sliding: 480 + 240 kN', () => {
     const base = { width_b_m: 4, length_l_m: 6, embedment_depth_m: 0.5, submerged_unit_weight_kn_m3: 6,
       undrained_shear_strength_kpa: 20, vertical_load_kn: 1500, horizontal_load_kn: 600 };
@@ -103,7 +154,7 @@ describe('mudmat_vhm_capacity', () => {
 
   test.each([
     ['both a clay strength and a friction angle', { ...LINEAR, friction_angle_deg: 30, vertical_load_kn: 100 }, /give exactly one of undrained_shear_strength_kpa/],
-    ['a gradient outside the F fit range', { ...LINEAR, undrained_shear_strength_kpa: 1, su_gradient_kpa_per_m: 30, vertical_load_kn: 100 },
+    ['a gradient outside the s_c fit range', { ...LINEAR, undrained_shear_strength_kpa: 1, su_gradient_kpa_per_m: 30, vertical_load_kn: 100 },
       /not established/],
     ['skirts on a surface base', { ...CLAY5, skirt_side_resistance: true, vertical_load_kn: 100 }, /skirt_side_resistance/],
     ['a factor below 1', { ...CLAY5, vertical_load_kn: 100, resistance_factors: { bearing: 0.9, sliding: 1, source: 'x' } }, /bearing/],

@@ -1,0 +1,53 @@
+/**
+ * mattress_restraint_spacing: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ * Expected values are the hand checks of aceengineer-website #684 and its 10:09Z follow-up, not the tool.
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+const BASE = {
+  line_h_n_per_m: 400,
+  line_lift_n_per_m: 200,
+  line_w_n_per_m: 500,
+  line_mu: 0.5,
+  mat_w_kn: 50,
+  mat_h_kn: 0,
+  mat_lift_kn: 0,
+  mat_mu: 0.5,
+  safety_factor: 1.5,
+};
+
+describe('mattress_restraint_spacing', () => {
+  const tool = () => TOOLS.find(t => t.name === 'mattress_restraint_spacing');
+
+  test('returns the two check cases of #684', () => {
+    const { call } = server();
+    // 400 - 0.5 x (500 - 200) = 250 N/m; 0.5 x 50 = 25 kN; 25,000 / (1.5 x 250) = 66.7 m.
+    const one = call('mattress_restraint_spacing', BASE).structuredContent.result;
+    expect(one.unrestrained_line_load_n_per_m).toBeCloseTo(250, 9);
+    expect(one.mattress_restraint_kn).toBeCloseTo(25, 9);
+    expect(one.max_spacing_m).toBeCloseTo(200 / 3, 9);
+    // 0.5 x (50 - 10) - 5 = 15 kN; 15,000 / (1.5 x 250) = 40.0 m.
+    const two = call('mattress_restraint_spacing',
+      { ...BASE, mat_h_kn: 5, mat_lift_kn: 10 }).structuredContent.result;
+    expect(two.mattress_restraint_kn).toBeCloseTo(15, 9);
+    expect(two.max_spacing_m).toBeCloseTo(40, 9);
+  });
+
+  test('carries the net line uplift on the mattress (follow-up of #684)', () => {
+    // p = 2500 - 500 = 2000 N/m; N = 50 - 2 x 40 = -30 kN; s_max = 25,000 / (1.5 x 400 + 0.5 x 2000) = 15.625 m.
+    const env = server().call('mattress_restraint_spacing',
+      { ...BASE, line_lift_n_per_m: 2500, spacing_m: 40 }).structuredContent;
+    expect(env.result.mattress_normal_force_kn).toBeCloseTo(-30, 9);
+    expect(env.result.max_spacing_m).toBeCloseTo(15.625, 9);
+    expect(env.result.uplift_spacing_limit_m).toBeCloseTo(25, 9);
+    expect(env.result.status).toBe('fail');
+    expect(env.warnings.join(' ')).toMatch(/mattress lifts off/);
+  });
+
+  test('names the cable checks it does not make and the scope of the screen', () => {
+    const env = server().call('mattress_restraint_spacing', { ...BASE, line_type: 'cable' }).structuredContent;
+    expect(env.warnings.join(' ')).toMatch(/tension and bend radius are separate checks/);
+    expect(env.warnings.join(' ')).toMatch(/pull-out from under the mattress/);
+    expect(tool().portedFrom).toEqual(['digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing']);
+  });
+});

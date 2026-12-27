@@ -1,0 +1,238 @@
+{
+ "tool": "hull_resistance_holtrop",
+ "ported_from": [
+  "digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop"
+ ],
+ "outputs": {
+  "block_coefficient": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "prismatic_coefficient": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "wetted_surface_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "form_factor_1_plus_k1": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "correlation_allowance": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].speed_knots": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].speed_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].froude_number": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rf_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rapp_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rw_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rb_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rtr_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].ra_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rt_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].pe_kw": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "label: must be equal"
+  },
+  "by_speed[].reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text with Fn to three decimals: must be equal"
+  }
+ },
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes; the tool test checks the range warnings against the engine wording).",
+ "cases": [
+  {
+   "label": "H82 p. 170 numerical example at 15, 20 and 25 kn (the tool example)",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   }
+  },
+  {
+   "label": "H82 ship at 25 and 40 kn: 40 kn is above Fn 0.4 and not established",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     25,
+     40
+    ]
+   }
+  },
+  {
+   "label": "H82 ship without bulb, transom or appendages, 10 to 22 kn",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 0,
+    "bulb_centre_height_m": 0,
+    "transom_area_m2": 0,
+    "appendage_areas_m2": [],
+    "appendage_form_factors": [],
+    "speeds_knots": [
+     10,
+     16,
+     22
+    ]
+   }
+  },
+  {
+   "label": "wide hull outside the form envelope (L/B 3.417, B/T 6.0): warned, computed",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 60,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 70000,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   }
+  },
+  {
+   "label": "invented 120 m hull, Cstern 0, two appendages, LCB 1.5 % forward (-1.5 aft)",
+   "arguments": {
+    "length_waterline_m": 120,
+    "beam_m": 18,
+    "draft_m": 6.5,
+    "draft_forward_m": 6.3,
+    "displacement_volume_m3": 9000,
+    "midship_coefficient": 0.97,
+    "waterplane_coefficient": 0.78,
+    "lcb_aft_percent_lwl": -1.5,
+    "stern_shape_cstern": 0,
+    "bulb_transverse_area_m2": 6,
+    "bulb_centre_height_m": 2.5,
+    "transom_area_m2": 2,
+    "appendage_areas_m2": [
+     20,
+     8
+    ],
+    "appendage_form_factors": [
+     1.5,
+     2.8
+    ],
+    "speeds_knots": [
+     8,
+     12,
+     16
+    ]
+   }
+  }
+ ]
+}

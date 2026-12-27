@@ -1,0 +1,119 @@
+{
+ "tool": "spudcan_stiff_over_soft_zheng_2016",
+ "ported_from": [
+  "digitalmodel.geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen"
+ ],
+ "outputs": {
+  "q_peak_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "q_peak_fit_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "q_peak_over_su_soft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "d_peak_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "d_peak_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak_force_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "su_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "thickness_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "gradient_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "q_u0_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak_in_crust": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "in_calibration_range": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "lower_bound_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "flag or label: must be equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "gap descriptions: must be equal"
+  }
+ },
+ "not_compared": "warnings, assumptions and references (text the tool writes); the engine's tool, method and limits fields.",
+ "cases": [
+  {
+   "label": "the tool example: Lee et al. (2022) Table 2, test T1 geometry, D = 12 m, t/D = 1, 36 kPa over 14 kPa, k = 0",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 12,
+    "su_crust_kpa": 36,
+    "su_soft_kpa": 14
+   }
+  },
+  {
+   "label": "soft-clay gradient: D = t = 10 m, 40 kPa over 10 kPa, k = 3 kPa/m (kD/s_ub = 3, the top of the calibration range)",
+   "arguments": {
+    "diameter_m": 10,
+    "crust_thickness_m": 10,
+    "su_crust_kpa": 40,
+    "su_soft_kpa": 10,
+    "soft_gradient_kpa_m": 3
+   }
+  },
+  {
+   "label": "T1 geometry with a supplied lower bound q_u0 = 400 kPa above the fit (Lee et al. 2022 Eq. 3)",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 12,
+    "su_crust_kpa": 36,
+    "su_soft_kpa": 14,
+    "q_u0_kpa": 400
+   }
+  },
+  {
+   "label": "thin crust outside the calibration range: D = 10 m, t = 1 m, 120 kPa over 10 kPa",
+   "arguments": {
+    "diameter_m": 10,
+    "crust_thickness_m": 1,
+    "su_crust_kpa": 120,
+    "su_soft_kpa": 10
+   }
+  }
+ ]
+}

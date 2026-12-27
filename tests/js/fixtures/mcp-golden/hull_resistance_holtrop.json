@@ -1,0 +1,544 @@
+{
+ "tool": "hull_resistance_holtrop",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main b43b0c8971776d10a907879544aaf2844dbf56b2: naval_architecture.holtrop_mennen.hull_resistance_holtrop through scripts/mcp-parity/adapters/hull_resistance_holtrop.py. The derived coefficients and every speed row are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/hull_resistance_holtrop.json). The warnings and references are the tool's, in the engine's wording. Hand check of the first case at 25 kn against the printed H82 p. 170 example: S 7381.45 m2, 1+k1 1.156, RF 869.63 kN, RAPP 8.83 kN, RW 557.11 kN, RB 0.049 kN, RTR 0, RT 1793.26 kN, PE 23 063 kW, each within 0.1 % (tests/js/mcp-tool-hull-resistance-holtrop.test.js). The refusals are cross checks and schema checks of the tool. Inputs other than the H82 ship are invented.",
+ "cases": [
+  {
+   "label": "H82 p. 170 numerical example at 15, 20 and 25 kn (the tool example)",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   },
+   "outcome": {
+    "result": {
+     "block_coefficient": 0.5716463414634146,
+     "prismatic_coefficient": 0.583312593330015,
+     "wetted_surface_m2": 7381.449071891533,
+     "form_factor_1_plus_k1": 1.1564442458540853,
+     "correlation_allowance": 0.000352499334768404,
+     "by_speed": [
+      {
+       "speed_knots": 15,
+       "speed_m_s": 7.716666666666667,
+       "froude_number": 0.1721045976388692,
+       "status": "computed",
+       "rf_n": 332902.54370587104,
+       "rapp_n": 3382.491775634812,
+       "rw_n": 12317.105047185372,
+       "rb_n": 24.592421805182763,
+       "rtr_n": 33988.90905523388,
+       "ra_n": 79405.99287246936,
+       "rt_n": 514102.3222711713,
+       "pe_kw": 3967.156253525872
+      },
+      {
+       "speed_knots": 20,
+       "speed_m_s": 10.28888888888889,
+       "froude_number": 0.22947279685182562,
+       "status": "computed",
+       "rf_n": 571601.552650379,
+       "rapp_n": 5807.818496239079,
+       "rw_n": 118087.43341078918,
+       "rb_n": 37.746904580339844,
+       "rtr_n": 22695.494715286884,
+       "ra_n": 141166.20955105664,
+       "rt_n": 948820.0295617438,
+       "pe_kw": 9762.303859713053
+      },
+      {
+       "speed_knots": 25,
+       "speed_m_s": 12.861111111111112,
+       "froude_number": 0.28684099606478203,
+       "status": "computed",
+       "rf_n": 869717.4980913263,
+       "rapp_n": 8836.857332693658,
+       "rw_n": 556952.5080080323,
+       "rb_n": 49.18771576992078,
+       "rtr_n": 0,
+       "ra_n": 220572.20242352603,
+       "rt_n": 1792190.5516663478,
+       "pe_kw": 23049.56181726442
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "J. Holtrop and G.G.J. Mennen, An approximate power prediction method, International Shipbuilding Progress 29 (335), 1982, pp. 166-170",
+     "J. Holtrop, A statistical re-analysis of resistance and propulsion data, International Shipbuilding Progress 31 (363), 1984, section 2 (Fn <= 0.4, hB <= 0.6 TF)",
+     "ITTC 1957 model-ship correlation line for the frictional coefficient"
+    ]
+   }
+  },
+  {
+   "label": "H82 ship at 25 and 40 kn: 40 kn is above Fn 0.4 and not established",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     25,
+     40
+    ]
+   },
+   "outcome": {
+    "result": {
+     "block_coefficient": 0.5716463414634146,
+     "prismatic_coefficient": 0.583312593330015,
+     "wetted_surface_m2": 7381.449071891533,
+     "form_factor_1_plus_k1": 1.1564442458540853,
+     "correlation_allowance": 0.000352499334768404,
+     "by_speed": [
+      {
+       "speed_knots": 25,
+       "speed_m_s": 12.861111111111112,
+       "froude_number": 0.28684099606478203,
+       "status": "computed",
+       "rf_n": 869717.4980913263,
+       "rapp_n": 8836.857332693658,
+       "rw_n": 556952.5080080323,
+       "rb_n": 49.18771576992078,
+       "rtr_n": 0,
+       "ra_n": 220572.20242352603,
+       "rt_n": 1792190.5516663478,
+       "pe_kw": 23049.56181726442
+      },
+      {
+       "speed_knots": 40,
+       "speed_m_s": 20.57777777777778,
+       "froude_number": 0.45894559370365123,
+       "status": "not established",
+       "rf_n": null,
+       "rapp_n": null,
+       "rw_n": null,
+       "rb_n": null,
+       "rtr_n": null,
+       "ra_n": null,
+       "rt_n": null,
+       "pe_kw": null,
+       "reason": "Fn = 0.459 exceeds the wave-resistance range Fn <= 0.4 (H84 section 2)"
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "J. Holtrop and G.G.J. Mennen, An approximate power prediction method, International Shipbuilding Progress 29 (335), 1982, pp. 166-170",
+     "J. Holtrop, A statistical re-analysis of resistance and propulsion data, International Shipbuilding Progress 31 (363), 1984, section 2 (Fn <= 0.4, hB <= 0.6 TF)",
+     "ITTC 1957 model-ship correlation line for the frictional coefficient"
+    ]
+   }
+  },
+  {
+   "label": "H82 ship without bulb, transom or appendages, 10 to 22 kn",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 0,
+    "bulb_centre_height_m": 0,
+    "transom_area_m2": 0,
+    "appendage_areas_m2": [],
+    "appendage_form_factors": [],
+    "speeds_knots": [
+     10,
+     16,
+     22
+    ]
+   },
+   "outcome": {
+    "result": {
+     "block_coefficient": 0.5716463414634146,
+     "prismatic_coefficient": 0.583312593330015,
+     "wetted_surface_m2": 7298.180805224866,
+     "form_factor_1_plus_k1": 1.1564442458540853,
+     "correlation_allowance": 0.000352499334768404,
+     "by_speed": [
+      {
+       "speed_knots": 10,
+       "speed_m_s": 5.144444444444445,
+       "froude_number": 0.11473639842591281,
+       "status": "computed",
+       "rf_n": 153796.84172600048,
+       "rapp_n": 0,
+       "rw_n": 172.47043288246053,
+       "rb_n": 0,
+       "rtr_n": 0,
+       "ra_n": 34893.43727964868,
+       "rt_n": 212923.38035709588,
+       "pe_kw": 1095.3725011703932
+      },
+      {
+       "speed_knots": 16,
+       "speed_m_s": 8.231111111111112,
+       "froude_number": 0.1835782374814605,
+       "status": "computed",
+       "rf_n": 371566.7459211451,
+       "rapp_n": 0,
+       "rw_n": 28983.39880806025,
+       "rb_n": 0,
+       "rtr_n": 0,
+       "ra_n": 89327.19943590062,
+       "rt_n": 548006.8235151961,
+       "pe_kw": 4510.705054000637
+      },
+      {
+       "speed_knots": 22,
+       "speed_m_s": 11.317777777777778,
+       "froude_number": 0.25242007653700815,
+       "status": "computed",
+       "rf_n": 676092.3580597563,
+       "rapp_n": 0,
+       "rw_n": 370351.4036303015,
+       "rb_n": 0,
+       "rtr_n": 0,
+       "ra_n": 168884.2364334996,
+       "rt_n": 1321098.7572079264,
+       "pe_kw": 14951.902156577708
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "J. Holtrop and G.G.J. Mennen, An approximate power prediction method, International Shipbuilding Progress 29 (335), 1982, pp. 166-170",
+     "J. Holtrop, A statistical re-analysis of resistance and propulsion data, International Shipbuilding Progress 31 (363), 1984, section 2 (Fn <= 0.4, hB <= 0.6 TF)",
+     "ITTC 1957 model-ship correlation line for the frictional coefficient"
+    ]
+   }
+  },
+  {
+   "label": "wide hull outside the form envelope (L/B 3.417, B/T 6.0): warned, computed",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 60,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 70000,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   },
+   "outcome": {
+    "result": {
+     "block_coefficient": 0.5691056910569106,
+     "prismatic_coefficient": 0.5807200929152149,
+     "wetted_surface_m2": 11135.753723030828,
+     "form_factor_1_plus_k1": 1.3112215386052368,
+     "correlation_allowance": 0.000352499334768404,
+     "by_speed": [
+      {
+       "speed_knots": 15,
+       "speed_m_s": 7.716666666666667,
+       "froude_number": 0.1721045976388692,
+       "status": "computed",
+       "rf_n": 502221.2717819535,
+       "rapp_n": 3382.491775634812,
+       "rw_n": 5174.144061800756,
+       "rb_n": 24.592421805182763,
+       "rtr_n": 10475.880094057346,
+       "ra_n": 119792.95286717567,
+       "rt_n": 797373.4099266856,
+       "pe_kw": 6153.064813267591
+      },
+      {
+       "speed_knots": 20,
+       "speed_m_s": 10.28888888888889,
+       "froude_number": 0.22947279685182562,
+       "status": "computed",
+       "rf_n": 862325.8192290883,
+       "rapp_n": 5807.818496239079,
+       "rw_n": 123933.1724048552,
+       "rb_n": 37.746904580339844,
+       "rtr_n": 0,
+       "ra_n": 212965.24954164567,
+       "rt_n": 1473444.174815907,
+       "pe_kw": 15160.103398661444
+      },
+      {
+       "speed_knots": 25,
+       "speed_m_s": 12.861111111111112,
+       "froude_number": 0.28684099606478203,
+       "status": "computed",
+       "rf_n": 1312067.5592324755,
+       "rapp_n": 8836.857332693658,
+       "rw_n": 1026435.4249052953,
+       "rb_n": 49.18771576992078,
+       "rtr_n": 0,
+       "ra_n": 332758.20240882144,
+       "rt_n": 3088490.9161334042,
+       "pe_kw": 39721.42483804906
+      }
+     ]
+    },
+    "warnings": [
+     "Holtrop-Mennen range: L/B = 3.417 is outside 3.9 to 9.5",
+     "Holtrop-Mennen range: B/T = 6.000 is outside 2.1 to 4.0"
+    ],
+    "references": [
+     "J. Holtrop and G.G.J. Mennen, An approximate power prediction method, International Shipbuilding Progress 29 (335), 1982, pp. 166-170",
+     "J. Holtrop, A statistical re-analysis of resistance and propulsion data, International Shipbuilding Progress 31 (363), 1984, section 2 (Fn <= 0.4, hB <= 0.6 TF)",
+     "ITTC 1957 model-ship correlation line for the frictional coefficient"
+    ]
+   }
+  },
+  {
+   "label": "invented 120 m hull, Cstern 0, two appendages, LCB 1.5 % forward (-1.5 aft)",
+   "arguments": {
+    "length_waterline_m": 120,
+    "beam_m": 18,
+    "draft_m": 6.5,
+    "draft_forward_m": 6.3,
+    "displacement_volume_m3": 9000,
+    "midship_coefficient": 0.97,
+    "waterplane_coefficient": 0.78,
+    "lcb_aft_percent_lwl": -1.5,
+    "stern_shape_cstern": 0,
+    "bulb_transverse_area_m2": 6,
+    "bulb_centre_height_m": 2.5,
+    "transom_area_m2": 2,
+    "appendage_areas_m2": [
+     20,
+     8
+    ],
+    "appendage_form_factors": [
+     1.5,
+     2.8
+    ],
+    "speeds_knots": [
+     8,
+     12,
+     16
+    ]
+   },
+   "outcome": {
+    "result": {
+     "block_coefficient": 0.6410256410256411,
+     "prismatic_coefficient": 0.6608511763150939,
+     "wetted_surface_m2": 2725.1423330421226,
+     "form_factor_1_plus_k1": 1.1460281852624994,
+     "correlation_allowance": 0.00048141658688948116,
+     "by_speed": [
+      {
+       "speed_knots": 8,
+       "speed_m_s": 4.115555555555556,
+       "froude_number": 0.11997133947447527,
+       "status": "computed",
+       "rf_n": 40504.30344640076,
+       "rapp_n": 778.8310631915141,
+       "rw_n": 99.50002455386719,
+       "rb_n": 0.12072563071712272,
+       "rtr_n": 889.2438754601615,
+       "ra_n": 11388.356311678972,
+       "rt_n": 59575.1253745155,
+       "pe_kw": 245.18473820800602
+      },
+      {
+       "speed_knots": 12,
+       "speed_m_s": 6.173333333333334,
+       "froude_number": 0.1799570092117129,
+       "status": "computed",
+       "rf_n": 86472.03239232421,
+       "rapp_n": 1662.7148029731009,
+       "rw_n": 7042.56416760727,
+       "rb_n": 0.26323763804129363,
+       "rtr_n": 0,
+       "ra_n": 25623.801701277684,
+       "rt_n": 133428.73026803148,
+       "pe_kw": 823.700028187981
+      },
+      {
+       "speed_knots": 16,
+       "speed_m_s": 8.231111111111112,
+       "froude_number": 0.23994267894895055,
+       "status": "computed",
+       "rf_n": 148226.64683810552,
+       "rapp_n": 2850.154357129013,
+       "rw_n": 56618.44162860554,
+       "rb_n": 0.4054631360798126,
+       "rtr_n": 0,
+       "ra_n": 45553.42524671589,
+       "rt_n": 274894.34177900595,
+       "pe_kw": 2262.6858709987514
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "J. Holtrop and G.G.J. Mennen, An approximate power prediction method, International Shipbuilding Progress 29 (335), 1982, pp. 166-170",
+     "J. Holtrop, A statistical re-analysis of resistance and propulsion data, International Shipbuilding Progress 31 (363), 1984, section 2 (Fn <= 0.4, hB <= 0.6 TF)",
+     "ITTC 1957 model-ship correlation line for the frictional coefficient"
+    ]
+   }
+  },
+  {
+   "label": "refused: displacement gives a block coefficient above 1",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 70000,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   },
+   "refused": "Input refused. displacement_volume_m3: gives a block coefficient V/(LWL B T) above 1. Received: displacement_volume_m3 70000 m3. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: bulb centre above 0.6 of the forward draught (H84 section 2)",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 6.5,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   },
+   "refused": "Input refused. bulb_centre_height_m: exceeds 0.6 draft_forward_m (H84 section 2). Received: draft_forward_m 10 m; bulb_centre_height_m 6.5 m. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: two appendage areas and one form factor",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50,
+     10
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   },
+   "refused": "Input refused. appendage_form_factors: must match appendage_areas_m2 one to one. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a speed of zero",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     0,
+     25
+    ]
+   },
+   "refused": "Input refused. speeds_knots.0: must be greater than 0 kn, received 0 kn. Enter a value greater than 0 and at most 60 kn."
+  }
+ ]
+}

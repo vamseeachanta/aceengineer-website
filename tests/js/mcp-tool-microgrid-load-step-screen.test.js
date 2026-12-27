@@ -1,0 +1,128 @@
+/**
+ * microgrid_load_step_screen: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ *
+ * Comparators are written by hand from the swing equation and a one-time-constant droop governor
+ * (Kundur, Power System Stability and Control, 1994, sections 3.9 and 11.1), as in
+ * tests/power/test_generation_screens_8065.py of digitalmodel, or come from a fourth-order Runge-Kutta
+ * integration of the same two equations written here. No expected value is read from the tool.
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+// Synthetic island: H 5 s on 100 MVA, 5 % droop, 10 MW step, 20 MW spinning reserve, Tg 0.5 s, 60 Hz.
+const CASE = {
+  inertia_constant_h_s: 5, droop_pct: 5, system_mva: 100, step_load_mw: 10, spinning_reserve_mw: 20,
+  governor_time_constant_s: 0.5,
+};
+
+// RK4 of 2H dx/dt = dPm - p - D x and Tg dPm/dt = -dPm - x / R; returns the lowest x and its time.
+function integrate({ h, r, d, tg, p, tEnd = 40, dt = 1e-4 }) {
+  const f = (x, m) => [(m - p - d * x) / (2 * h), (-m - x / r) / tg];
+  let x = 0; let m = 0; let low = 0; let tLow = 0;
+  for (let i = 1; i * dt <= tEnd; i += 1) {
+    const k1 = f(x, m);
+    const k2 = f(x + dt / 2 * k1[0], m + dt / 2 * k1[1]);
+    const k3 = f(x + dt / 2 * k2[0], m + dt / 2 * k2[1]);
+    const k4 = f(x + dt * k3[0], m + dt * k3[1]);
+    x += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    m += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    if (x < low) { low = x; tLow = i * dt; }
+  }
+  return { low, tLow };
+}
+
+describe('microgrid_load_step_screen', () => {
+  const tool = TOOLS.find(t => t.name === 'microgrid_load_step_screen');
+  const { call } = server();
+  const out = args => call('microgrid_load_step_screen', args).structuredContent;
+  const ok = args => out(args).result;
+
+  test('the tool is listed, ports the digitalmodel screen and its example is the 100 MVA island', () => {
+    expect(tool).toBeDefined();
+    expect(tool.example).toEqual(CASE);
+    expect(tool.portedFrom).toEqual(['digitalmodel.power.generation_screens.microgrid_load_step_screen']);
+  });
+
+  test('initial RoCoF -p / (2H) f0 = -0.6 Hz/s and steady state -p / (D + 1/R) f0 = -0.3 Hz', () => {
+    const r = ok(CASE);
+    expect(r.per_unit_step).toBeCloseTo(0.1, 15);
+    expect(r.rocof_hz_per_s).toBeCloseTo(-0.6, 12);
+    expect(r.steady_state_deviation_hz).toBeCloseTo(-0.3, 12);
+    expect(r.steady_state_frequency_hz).toBeCloseTo(59.7, 12);
+    expect(r.nominal_frequency_hz).toBe(60);
+  });
+
+  test('damping ratio and natural frequency of 2H Tg s^2 + (2H + D Tg) s + (D + 1/R) by hand', () => {
+    const r = ok(CASE);
+    // a2 = 5, a1 = 10, a0 = 20: wn = 2 rad/s, zeta = 10 / (2 sqrt(100)) = 0.5.
+    expect(r.natural_frequency_rad_s).toBeCloseTo(2, 12);
+    expect(r.damping_ratio).toBeCloseTo(0.5, 12);
+  });
+
+  test.each([
+    [5, 5, 0, 0.5],
+    [3, 4, 1, 2],
+    [6, 5, 2, 0.2],
+    [5, 5, 0, 0.05],
+  ])('nadir matches an RK4 integration of the swing equation (H %d s, droop %d %%, D %d, Tg %d s)', (h, droop, d, tg) => {
+    const r = ok({ ...CASE, inertia_constant_h_s: h, droop_pct: droop, load_damping_pu: d, governor_time_constant_s: tg,
+      nominal_frequency_hz: 50 });
+    const { low, tLow } = integrate({ h, r: droop / 100, d, tg, p: 0.1 });
+    expect(r.frequency_nadir_deviation_hz).toBeCloseTo(low * 50, 6);
+    expect(r.frequency_nadir_hz).toBeCloseTo(50 + low * 50, 6);
+    if (r.time_to_nadir_s !== null) expect(r.time_to_nadir_s).toBeCloseTo(tLow, 3);
+  });
+
+  test('without a governor time constant the nadir and settling time are not established', () => {
+    const { governor_time_constant_s, ...args } = CASE;
+    const o = out(args);
+    expect(o.result.frequency_nadir_deviation_hz).toBeNull();
+    expect(o.result.frequency_nadir_hz).toBeNull();
+    expect(o.result.settling_time_s).toBeNull();
+    expect(o.result.damping_ratio).toBeNull();
+    expect(o.warnings.join(' ')).toMatch(/nadir and settling time not established/);
+  });
+
+  test('a 30 MW step against 20 MW of reserve needs 10 MW of load shed and leaves the nadir limit unresolved', () => {
+    const o = out({ ...CASE, step_load_mw: 30, nadir_limit_hz: 59.5 });
+    expect(o.result.load_shed_required_mw).toBeCloseTo(10, 12);
+    expect(o.result.nadir_within_limit).toBeNull();
+    expect(o.warnings.join(' ')).toMatch(/exceeds spinning reserve 20\.000 MW: shed at least 10\.000 MW/);
+    expect(o.warnings.join(' ')).toMatch(/nadir limit not resolved/);
+  });
+
+  test('a nadir limit at half the linear nadir deviation sheds half the step (deviation linear in the step)', () => {
+    const base = ok(CASE);
+    const limit = 60 + base.frequency_nadir_deviation_hz / 2;
+    const r = ok({ ...CASE, nadir_limit_hz: limit });
+    expect(r.nadir_within_limit).toBe(false);
+    expect(r.load_shed_required_mw).toBeCloseTo(5, 9);
+  });
+
+  test('a RoCoF limit of 0.1 Hz/s sheds 10 (1 - 0.1 / 0.6) MW, even when the reserve also falls short', () => {
+    const r = ok({ ...CASE, step_load_mw: 10, spinning_reserve_mw: 5, rocof_limit_hz_per_s: 0.1 });
+    expect(r.rocof_within_limit).toBe(false);
+    expect(r.load_shed_required_mw).toBeCloseTo(10 * (1 - 0.1 / 0.6), 12);
+  });
+
+  test('settling time: the response stays inside the 2 % band after it (RK4 check)', () => {
+    const r = ok(CASE);
+    expect(r.settling_band_pct).toBe(2);
+    const p = 0.1; const h = 5; const rr = 0.05; const tg = 0.5;
+    const f = (x, m) => [(m - p) / (2 * h), (-m - x / rr) / tg];
+    let x = 0; let m = 0; const dt = 1e-4; let lastOut = 0;
+    const xss = -p * rr;
+    for (let i = 1; i * dt <= 3 * r.settling_time_s; i += 1) {
+      const k1 = f(x, m); const k2 = f(x + dt / 2 * k1[0], m + dt / 2 * k1[1]);
+      const k3 = f(x + dt / 2 * k2[0], m + dt / 2 * k2[1]); const k4 = f(x + dt * k3[0], m + dt * k3[1]);
+      x += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      m += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      if (Math.abs(x - xss) > 0.02 * Math.abs(xss)) lastOut = i * dt;
+    }
+    expect(lastOut).toBeLessThanOrEqual(r.settling_time_s + 1e-3);
+    expect(lastOut).toBeGreaterThan(0.5 * r.settling_time_s);
+  });
+
+  test('no limit given: the caller is told limits are not held here', () => {
+    expect(out(CASE).warnings.join(' ')).toMatch(/no frequency or RoCoF limit given/);
+  });
+});

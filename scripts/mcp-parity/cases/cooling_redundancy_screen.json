@@ -1,0 +1,258 @@
+{
+ "tool": "cooling_redundancy_screen",
+ "ported_from": [
+  "digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen"
+ ],
+ "outputs": {
+  "it_load_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "header_availability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "availability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "downtime_h_per_yr": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "(1 - A) x 8760 h: closed form; one ulp of A near 1 is 2.2e-16 x 8760 h, inside 1e-9 h"
+  },
+  "header": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "concurrently_maintainable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "single_points_of_failure[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].installed_capacity_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].spare_capacity_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].unit_availability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].availability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].failures_per_yr": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].downtime_h_per_yr": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "(1 - A) x 8760 h: closed form; one ulp of A near 1 is 2.2e-16 x 8760 h, inside 1e-9 h"
+  },
+  "subsystems[].configuration": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].units_installed": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].units_required": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].trains": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].concurrently_maintainable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].comparison[].installed_capacity_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].comparison[].spare_capacity_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].comparison[].unit_availability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].comparison[].availability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].comparison[].failures_per_yr": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "subsystems[].comparison[].downtime_h_per_yr": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "(1 - A) x 8760 h: closed form; one ulp of A near 1 is 2.2e-16 x 8760 h, inside 1e-9 h"
+  },
+  "subsystems[].comparison[].configuration": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].comparison[].units_installed": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].comparison[].units_required": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].comparison[].trains": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].comparison[].concurrently_maintainable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "Synthetic 2 MW hall on 1 MW chillers, N+1, A = 0.99 per unit, looped header (the tool example)",
+   "arguments": {
+    "it_load_kw": 2000,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1000,
+      "configuration": "N+1",
+      "mtbf_h": 990,
+      "mttr_h": 10
+     }
+    ],
+    "header": "looped"
+   }
+  },
+  {
+   "label": "Chillers 2N, pumps N+1 and CDUs as 5-of-6, single header with its own MTBF and MTTR",
+   "arguments": {
+    "it_load_kw": 4800,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1600,
+      "configuration": "2N",
+      "mtbf_h": 4380,
+      "mttr_h": 24
+     },
+     {
+      "name": "pumps",
+      "unit_capacity_kw": 2400,
+      "configuration": "N+1",
+      "mtbf_h": 20000,
+      "mttr_h": 8
+     },
+     {
+      "name": "CDUs",
+      "unit_capacity_kw": 1000,
+      "configuration": "k_of_n",
+      "n_units": 6,
+      "k_units": 5,
+      "mtbf_h": 50000,
+      "mttr_h": 12
+     }
+    ],
+    "header": "single",
+    "header_mtbf_h": 200000,
+    "header_mttr_h": 48
+   }
+  },
+  {
+   "label": "No failure data: units, capacity and maintainability only, availability not established",
+   "arguments": {
+    "it_load_kw": 1500,
+    "subsystems": [
+     {
+      "name": "dry coolers",
+      "unit_capacity_kw": 400,
+      "configuration": "N"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Distributed redundancy 4-of-n with k defaulted to N, looped header with MTBF and MTTR",
+   "arguments": {
+    "it_load_kw": 3500,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1000,
+      "configuration": "k_of_n",
+      "n_units": 6,
+      "mtbf_h": 8000,
+      "mttr_h": 72
+     }
+    ],
+    "header": "looped",
+    "header_mtbf_h": 100000,
+    "header_mttr_h": 24
+   }
+  },
+  {
+   "label": "N+2 towers, high unit availability (downtime near the cancellation limit)",
+   "arguments": {
+    "it_load_kw": 9000,
+    "subsystems": [
+     {
+      "name": "towers",
+      "unit_capacity_kw": 3000,
+      "configuration": "N+2",
+      "mtbf_h": 1000000.0,
+      "mttr_h": 4
+     }
+    ]
+   }
+  }
+ ]
+}

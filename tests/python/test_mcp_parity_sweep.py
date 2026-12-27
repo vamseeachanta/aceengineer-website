@@ -58,6 +58,29 @@ def test_wrong_coefficient_in_one_branch_is_caught(rows):
     assert "burst_pressure_mpa" in failures[0]
 
 
+def test_sweep_uses_sampled_loads_for_moment_closure():
+    tool = "lateral_pile_response"
+    row = next(r for r in sample(tool, calls=4) if r["result"])
+    args = row["arguments"]
+    scale = abs(args["head_shear_kn"]) * args["embedded_length_m"]
+    field = "moment_balance_kn_m"
+    reference = row["result"][field]
+    adapter = {tool: lambda _: {field: reference}}
+    row["result"][field] = reference + 0.9e-9 * scale
+    assert sweep.compare([row], adapter, TOOLS)[1] == []
+    row["result"][field] = reference + 1e-3 * scale
+    assert field in sweep.compare([row], adapter, TOOLS)[1][0]
+
+
+def test_sweep_checks_rotation_closure_when_adapter_omits_it():
+    tool = "stress_joint_profile"
+    row = next(r for r in sample(tool, calls=5) if r["result"])
+    adapter = {tool: lambda _: {"nodes": 306}}
+    assert sweep.compare([row], adapter, TOOLS)[1] == []
+    row["result"]["residual_deg"] = 1e-3 * row["arguments"]["theta_deg"]
+    assert "residual_deg" in sweep.compare([row], adapter, TOOLS)[1][0]
+
+
 def test_input_only_the_engine_refuses_is_caught(rows):
     def strict(a):
         if a["outside_diameter_m"] / a["wall_thickness_m"] > 40:

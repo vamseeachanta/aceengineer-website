@@ -1,0 +1,217 @@
+{
+ "tool": "cad_feature_feasibility_check",
+ "ported_from": [
+  "digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check"
+ ],
+ "outputs": {
+  "violations[].value": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "violations[].limit": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "process": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "feasible": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "violations[].feature": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "violations[].rule": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "violations[].severity": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "violations[].source": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_checked[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review.",
+ "cases": [
+  {
+   "label": "Synthetic sheet-metal bracket, 1.5 mm stock (the tool example)",
+   "arguments": {
+    "process": "sheet_metal",
+    "features": [
+     {
+      "type": "hole",
+      "diameter": 1.0,
+      "thickness": 1.5,
+      "edge_distance": 4.0
+     },
+     {
+      "type": "flange",
+      "length": 5.0,
+      "thickness": 1.5
+     },
+     {
+      "type": "tab",
+      "width": 4.0,
+      "length": 12.0,
+      "thickness": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "label": "Thin 0.9 mm stock: edge distance against 1.574 mm, notch and tab limits",
+   "arguments": {
+    "process": "sheet_metal",
+    "features": [
+     {
+      "type": "hole",
+      "diameter": 0.9,
+      "thickness": 0.9,
+      "edge_distance": 1.5
+     },
+     {
+      "type": "notch",
+      "width": 0.8,
+      "length": 5.0,
+      "thickness": 0.9
+     },
+     {
+      "type": "tab",
+      "width": 3.0,
+      "length": 16.0,
+      "thickness": 0.9
+     },
+     {
+      "type": "hole",
+      "diameter": 2.0,
+      "thickness": 0.914,
+      "edge_distance": 1.574
+     }
+    ]
+   }
+  },
+  {
+   "label": "Injection moulding: ABS, nylon and an unheld material; drafts by texture; rib and boss",
+   "arguments": {
+    "process": "injection_moulding",
+    "features": [
+     {
+      "type": "wall",
+      "thickness": 1.0,
+      "material": "ABS"
+     },
+     {
+      "type": "wall",
+      "thickness": 3.5,
+      "material": "nylon"
+     },
+     {
+      "type": "wall",
+      "thickness": 2.0,
+      "material": "PEEK"
+     },
+     {
+      "type": "wall",
+      "thickness": 2.0
+     },
+     {
+      "type": "draft",
+      "angle_deg": 1.0,
+      "texture": "light"
+     },
+     {
+      "type": "draft",
+      "angle_deg": 0.5
+     },
+     {
+      "type": "draft",
+      "angle_deg": 4.0,
+      "texture": "heavy"
+     },
+     {
+      "type": "rib",
+      "thickness": 2.0,
+      "wall_thickness": 3.0
+     },
+     {
+      "type": "boss",
+      "thickness": 1.8,
+      "wall_thickness": 3.0
+     }
+    ]
+   }
+  },
+  {
+   "label": "Machining: deep hole, thin wall, deep pocket and values on each limit",
+   "arguments": {
+    "process": "machining",
+    "features": [
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 70
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 60
+     },
+     {
+      "type": "wall",
+      "thickness": 0.4
+     },
+     {
+      "type": "wall",
+      "thickness": 0.5
+     },
+     {
+      "type": "pocket",
+      "depth": 60
+     },
+     {
+      "type": "pocket",
+      "depth": 51
+     }
+    ]
+   }
+  },
+  {
+   "label": "Sheet metal with no breach",
+   "arguments": {
+    "process": "sheet_metal",
+    "features": [
+     {
+      "type": "flange",
+      "length": 10,
+      "thickness": 2
+     },
+     {
+      "type": "hole",
+      "diameter": 3,
+      "thickness": 2,
+      "edge_distance": 5
+     }
+    ]
+   }
+  }
+ ]
+}

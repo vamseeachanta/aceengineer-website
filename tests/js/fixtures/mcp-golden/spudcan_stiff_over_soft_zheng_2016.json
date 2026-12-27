@@ -1,0 +1,173 @@
+{
+ "tool": "spudcan_stiff_over_soft_zheng_2016",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main 448fe47b geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen (scripts/mcp-parity/adapters/spudcan_stiff_over_soft_zheng_2016.py, 4 cases, 68 values, no difference). Independent hand check of the example (Lee et al. 2022 Eq. 2 with L/D = 0): s_ub/s_ut = 14/36 = 0.38889, t/D = 1, k = 0; x = (36/14) x 1^0.75 x 1 = 2.5714; x^0.77 = 2.0694; q_peak/s_ub = 6.35 + 5 x 2.0694 = 16.697; q_peak = 233.755 kPa; peak load = 233.755 x pi/4 x 12^2 = 26,437.026 kN; d_peak/D = 1.3 x 0.38889^1.5 = 0.31527, d_peak = 3.783 m. Gradient case s_ub/s_ut 0.25, t/D 1, kD/s_ub 3: q_peak/s_ub = 31.144, as digitalmodel tests/geotechnical/test_spudcan_zheng_2016_7713.py.",
+ "cases": [
+  {
+   "label": "the tool example: Lee et al. (2022) Table 2, test T1 geometry, D = 12 m, t/D = 1, 36 kPa over 14 kPa, k = 0",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 12,
+    "su_crust_kpa": 36,
+    "su_soft_kpa": 14
+   },
+   "outcome": {
+    "result": {
+     "q_peak_kpa": 233.75462899347792,
+     "q_peak_fit_kpa": 233.75462899347792,
+     "q_peak_over_su_soft": 16.696759213819853,
+     "d_peak_m": 3.7832313577380967,
+     "d_peak_over_d": 0.31526927981150804,
+     "peak_in_crust": true,
+     "peak_force_kn": 26437.025706786644,
+     "su_ratio": 0.3888888888888889,
+     "thickness_ratio": 1,
+     "gradient_ratio": 0,
+     "in_calibration_range": true,
+     "lower_bound_status": "not applied: q_u0_kpa not supplied",
+     "q_u0_kpa": null,
+     "not_established": [
+      "net or gross basis of q_peak (not stated in either restatement)",
+      "d_peak datum beyond 'penetration depth of the widest cross-section' (JMSE 2025)",
+      "q_int and N_cd expressions (Lee et al. 2022 only, one source)",
+      "ISO 19905-1:2016 punching form (two restatements not reconciled)"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
+     "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
+     "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+    ]
+   }
+  },
+  {
+   "label": "soft-clay gradient: D = t = 10 m, 40 kPa over 10 kPa, k = 3 kPa/m (kD/s_ub = 3, the top of the calibration range)",
+   "arguments": {
+    "diameter_m": 10,
+    "crust_thickness_m": 10,
+    "su_crust_kpa": 40,
+    "su_soft_kpa": 10,
+    "soft_gradient_kpa_m": 3
+   },
+   "outcome": {
+    "result": {
+     "q_peak_kpa": 311.44153998779734,
+     "q_peak_fit_kpa": 311.44153998779734,
+     "q_peak_over_su_soft": 31.144153998779736,
+     "d_peak_m": 3.25,
+     "d_peak_over_d": 0.325,
+     "peak_in_crust": true,
+     "peak_force_kn": 24460.561351208897,
+     "su_ratio": 0.25,
+     "thickness_ratio": 1,
+     "gradient_ratio": 3,
+     "in_calibration_range": true,
+     "lower_bound_status": "not applied: q_u0_kpa not supplied",
+     "q_u0_kpa": null,
+     "not_established": [
+      "net or gross basis of q_peak (not stated in either restatement)",
+      "d_peak datum beyond 'penetration depth of the widest cross-section' (JMSE 2025)",
+      "q_int and N_cd expressions (Lee et al. 2022 only, one source)",
+      "ISO 19905-1:2016 punching form (two restatements not reconciled)"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
+     "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
+     "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+    ]
+   }
+  },
+  {
+   "label": "T1 geometry with a supplied lower bound q_u0 = 400 kPa above the fit (Lee et al. 2022 Eq. 3)",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 12,
+    "su_crust_kpa": 36,
+    "su_soft_kpa": 14,
+    "q_u0_kpa": 400
+   },
+   "outcome": {
+    "result": {
+     "q_peak_kpa": 400,
+     "q_peak_fit_kpa": 233.75462899347792,
+     "q_peak_over_su_soft": 16.696759213819853,
+     "d_peak_m": 3.7832313577380967,
+     "d_peak_over_d": 0.31526927981150804,
+     "peak_in_crust": true,
+     "peak_force_kn": 45238.93421169302,
+     "su_ratio": 0.3888888888888889,
+     "thickness_ratio": 1,
+     "gradient_ratio": 0,
+     "in_calibration_range": true,
+     "lower_bound_status": "governs",
+     "q_u0_kpa": 400,
+     "not_established": [
+      "net or gross basis of q_peak (not stated in either restatement)",
+      "d_peak datum beyond 'penetration depth of the widest cross-section' (JMSE 2025)",
+      "q_int and N_cd expressions (Lee et al. 2022 only, one source)",
+      "ISO 19905-1:2016 punching form (two restatements not reconciled)"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
+     "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
+     "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+    ]
+   }
+  },
+  {
+   "label": "thin crust outside the calibration range: D = 10 m, t = 1 m, 120 kPa over 10 kPa",
+   "arguments": {
+    "diameter_m": 10,
+    "crust_thickness_m": 1,
+    "su_crust_kpa": 120,
+    "su_soft_kpa": 10
+   },
+   "outcome": {
+    "result": {
+     "q_peak_kpa": 153.127145257504,
+     "q_peak_fit_kpa": 153.127145257504,
+     "q_peak_over_su_soft": 15.3127145257504,
+     "d_peak_m": 0.031273139581104725,
+     "d_peak_over_d": 0.0031273139581104725,
+     "peak_in_crust": true,
+     "peak_force_kn": 12026.577865153793,
+     "su_ratio": 0.08333333333333333,
+     "thickness_ratio": 0.1,
+     "gradient_ratio": 0,
+     "in_calibration_range": false,
+     "lower_bound_status": "not applied: q_u0_kpa not supplied",
+     "q_u0_kpa": null,
+     "not_established": [
+      "net or gross basis of q_peak (not stated in either restatement)",
+      "d_peak datum beyond 'penetration depth of the widest cross-section' (JMSE 2025)",
+      "q_int and N_cd expressions (Lee et al. 2022 only, one source)",
+      "ISO 19905-1:2016 punching form (two restatements not reconciled)"
+     ]
+    },
+    "warnings": [
+     "s_ub/s_ut = 0.08333 is outside the calibration range 0.25-0.8",
+     "t/D = 0.1 is outside the calibration range 0.25-2.5"
+    ],
+    "references": [
+     "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
+     "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
+     "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+    ]
+   }
+  },
+  {
+   "label": "soft clay as strong as the stiff layer (36 over 36 kPa): refused",
+   "arguments": {
+    "diameter_m": 12,
+    "crust_thickness_m": 12,
+    "su_crust_kpa": 36,
+    "su_soft_kpa": 36
+   },
+   "refused": "Input refused. su_soft_kpa: must be weaker than su_crust_kpa (soft below stiff). Received: su_crust_kpa 36 kPa; su_soft_kpa 36 kPa. Correct the inputs named above and call again."
+  }
+ ]
+}

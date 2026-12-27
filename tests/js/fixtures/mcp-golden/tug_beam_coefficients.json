@@ -1,0 +1,161 @@
+{
+ "tool": "tug_beam_coefficients",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main 75430020 tug.ufc_beam_coefficients.beam_coefficients (scripts/mcp-parity/adapters/tug_beam_coefficients.py, 5 cases, 70 values, no difference). Independent check: the UFC 4-159-03 (12 March 2020) worked examples, values only: Figure 4-5 destroyer Cyw = 0.940 C, Figure 4-11 FFG-7 chi = 14.89 and C0 = 0.8489, Table 4-6 FFG-7 current force 1303 kN at T/d = 0.72 within 0.5 % (tests/js/mcp-tool-tug-beam-coefficients.test.js). Case 1: wind Cy 0.864604, current Cy 1.050215 at T/d 0.2926.",
+ "cases": [
+  {
+   "label": "UFC 4-159-03 Figure 4-5 destroyer above water and Figure 4-11 FFG-7 in 15 m (the tool example)",
+   "arguments": {
+    "wind_ship_type": "typical",
+    "wind_yaw_row": "others_midships_superstructure",
+    "current_hull": "series_60",
+    "water_depth_m": 15,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "outcome": {
+    "result": {
+     "wind_area_m2": 2239,
+     "wind_cy": 0.8646042533099082,
+     "wind_cn": -1.2246467991473533e-17,
+     "wind_cy_low": 0.7706255301240484,
+     "wind_cy_high": 0.9585829764957676,
+     "cur_area_m2": 545.81604,
+     "cur_cy": 1.0502145937827743,
+     "cur_cn": 0.028040729654000132,
+     "cur_cy_low": 0.8539705433485028,
+     "cur_cy_high": 1.0502145937827743,
+     "t_over_d": 0.2926,
+     "chi": 14.89006174110077,
+     "eccentricity_ratio": 0.026700000000000057,
+     "length_m": 124.36
+    },
+    "warnings": [
+     "The yaw moment sign follows UFC 4-159-03 Figure 3-3 (about the centre of gravity). Mapping it to tug_push_alongside (bow away from the tugs positive, about midships) is the caller's and is not established here.",
+     "ROM 3.1 coefficients and the spread between ROM 3.1 and UFC 4-159-03 are not established."
+    ],
+    "references": [
+     "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
+     "UFC 4-159-03 (12 March 2020) is a superseded edition, free from the Whole Building Design Guide; check the edition on the project basis"
+    ]
+   }
+  },
+  {
+   "label": "same ship, destroyer yaw row, FFG hull, extensive superstructure C, T/d = 0.72 (Table 4-6 row)",
+   "arguments": {
+    "wind_ship_type": "extensive_superstructure",
+    "wind_yaw_row": "destroyer",
+    "current_hull": "ffg",
+    "water_depth_m": 6.095833333333334,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "outcome": {
+    "result": {
+     "wind_area_m2": 2239,
+     "wind_cy": 0.9585829764957676,
+     "wind_cn": 0.06944055554157669,
+     "wind_cy_low": 0.7706255301240484,
+     "wind_cy_high": 0.9585829764957676,
+     "cur_area_m2": 545.81604,
+     "cur_cy": 2.0677237926169765,
+     "cur_cn": -0.004342219964495631,
+     "cur_cy_low": 1.3038411802593985,
+     "cur_cy_high": 2.0677237926169765,
+     "t_over_d": 0.72,
+     "chi": 14.89006174110077,
+     "eccentricity_ratio": -0.0020999999999999908,
+     "length_m": 124.36
+    },
+    "warnings": [
+     "The yaw moment sign follows UFC 4-159-03 Figure 3-3 (about the centre of gravity). Mapping it to tug_push_alongside (bow away from the tugs positive, about midships) is the caller's and is not established here.",
+     "ROM 3.1 coefficients and the spread between ROM 3.1 and UFC 4-159-03 are not established."
+    ],
+    "references": [
+     "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
+     "UFC 4-159-03 (12 March 2020) is a superseded edition, free from the Whole Building Design Guide; check the edition on the project basis"
+    ]
+   }
+  },
+  {
+   "label": "same ship, liner row, hull-dominated C, CVE-55 hull, deep water 200 m",
+   "arguments": {
+    "wind_ship_type": "hull_dominated",
+    "wind_yaw_row": "liner",
+    "current_hull": "cve_55",
+    "water_depth_m": 200,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "outcome": {
+    "result": {
+     "wind_area_m2": 2239,
+     "wind_cy": 0.7706255301240484,
+     "wind_cn": 0.04326237921249264,
+     "wind_cy_low": 0.7706255301240484,
+     "wind_cy_high": 0.9585829764957676,
+     "cur_area_m2": 545.81604,
+     "cur_cy": 0.8500603771139188,
+     "cur_cn": 0.0017851267919392216,
+     "cur_cy_low": 0.8489281527818381,
+     "cur_cy_high": 0.8500603771139188,
+     "t_over_d": 0.021945000000000003,
+     "chi": 14.89006174110077,
+     "eccentricity_ratio": 0.0020999999999999908,
+     "length_m": 124.36
+    },
+    "warnings": [
+     "The yaw moment sign follows UFC 4-159-03 Figure 3-3 (about the centre of gravity). Mapping it to tug_push_alongside (bow away from the tugs positive, about midships) is the caller's and is not established here.",
+     "ROM 3.1 coefficients and the spread between ROM 3.1 and UFC 4-159-03 are not established."
+    ],
+    "references": [
+     "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
+     "UFC 4-159-03 (12 March 2020) is a superseded edition, free from the Whole Building Design Guide; check the edition on the project basis"
+    ]
+   }
+  },
+  {
+   "label": "FFG-7 draft 4.389 m in 4 m of water: T/d above 1, refused",
+   "arguments": {
+    "wind_ship_type": "typical",
+    "wind_yaw_row": "others_midships_superstructure",
+    "current_hull": "series_60",
+    "water_depth_m": 4,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "refused": "Input refused. draft_m: must not exceed water_depth_m (T/d above 1 is outside Eq. 4-10). Received: water_depth_m 4 m; draft_m 4.389 m. Correct the inputs named above and call again."
+  }
+ ]
+}

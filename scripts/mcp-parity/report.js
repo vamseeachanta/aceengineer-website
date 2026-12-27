@@ -24,6 +24,8 @@ for (const tool of Object.keys(fixture.tools)) {
   const cases = new Set(mine.map(r => r.label)).size;
   const badCases = new Set(bad.map(r => r.label)).size;
   const worst = mine.reduce((w, r) => {
+    // Relative error is undefined at zero closure. Residuals still count in bad.
+    if (r.residual) return w;
     const rel = r.diff ? r.diff.rel : (typeof r.node === 'number' && typeof r.python === 'number'
       ? Math.abs(r.node - r.python) / (Math.max(Math.abs(r.node), Math.abs(r.python)) || 1) : 0);
     return rel > w.rel ? { rel, r } : w;
@@ -36,6 +38,7 @@ if (refused.length) console.log('\nRefused by Node:', refused);
 if (all) {
   for (const r of rows.filter(x => x.diff)) {
     const rel = Number.isFinite(r.diff.rel) ? r.diff.rel.toExponential(2) : 'mismatch';
-    console.log(`${r.tool} | ${r.label} | ${r.path} | node ${fmt(r.node)} | python ${fmt(r.python)} | rel ${rel}`);
+    const error = r.residual ? `abs ${fmt(r.diff.abs)}` : `rel ${rel}`;
+    console.log(`${r.tool} | ${r.label} | ${r.path} | node ${fmt(r.node)} | reference ${fmt(r.python)} | ${error}`);
   }
 }

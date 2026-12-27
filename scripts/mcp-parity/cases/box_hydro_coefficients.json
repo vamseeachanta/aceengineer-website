@@ -1,0 +1,247 @@
+{
+ "tool": "box_hydro_coefficients",
+ "ported_from": [
+  "digitalmodel.infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients"
+ ],
+ "outputs": {
+  "ad_x_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cds_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cd_splash_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_plate_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "lambda_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_mass_x_te": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_inertia_x_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "carot_x": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_centre_x_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_cog_x_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ad_y_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cds_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cd_splash_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_plate_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "lambda_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_mass_y_te": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_inertia_y_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "carot_y": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_centre_y_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_cog_y_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ad_z_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cds_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "cd_splash_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_plate_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "lambda_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_mass_z_te": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "ca_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "added_inertia_z_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "carot_z": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_centre_z_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  },
+  "i_cog_z_te_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "rotation_branch_ratio (echo of the input or its default); warnings, assumptions and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "digitalmodel #7737 golden case 1: 6 x 4 x 0.5 m box, solid (the tool example)",
+   "arguments": {
+    "weight_air_te": 6,
+    "weight_water_te": 5.2,
+    "length_m": 6,
+    "width_m": 4,
+    "height_m": 0.5,
+    "perforation_pct": 0,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.25
+   }
+  },
+  {
+   "label": "digitalmodel #7737 golden case 2: 3 x 3 x 0.3 m box, 20 % perforation, CoG offset",
+   "arguments": {
+    "weight_air_te": 2,
+    "weight_water_te": 1.74,
+    "length_m": 3,
+    "width_m": 3,
+    "height_m": 0.3,
+    "perforation_pct": 20,
+    "xg_m": 0.1,
+    "yg_m": -0.1,
+    "zg_m": 0.15
+   }
+  },
+  {
+   "label": "digitalmodel #7737 golden case 4: 2 x 2 x 1.8 m box",
+   "arguments": {
+    "weight_air_te": 4,
+    "weight_water_te": 3.4,
+    "length_m": 2,
+    "width_m": 2,
+    "height_m": 1.8,
+    "perforation_pct": 0,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.9
+   }
+  },
+  {
+   "label": "invented: 8 x 5 x 1 m mudmat, 40 % perforation (exponential reduction branch)",
+   "arguments": {
+    "weight_air_te": 20,
+    "weight_water_te": 17.4,
+    "length_m": 8,
+    "width_m": 5,
+    "height_m": 1,
+    "perforation_pct": 40,
+    "xg_m": 0.2,
+    "yg_m": 0.1,
+    "zg_m": 0.1
+   }
+  },
+  {
+   "label": "invented: golden case 1 with the rotational branch threshold 0.5",
+   "arguments": {
+    "weight_air_te": 6,
+    "weight_water_te": 5.2,
+    "length_m": 6,
+    "width_m": 4,
+    "height_m": 0.5,
+    "perforation_pct": 0,
+    "xg_m": 0,
+    "yg_m": 0,
+    "zg_m": 0.25,
+    "rotation_branch_ratio": 0.5
+   }
+  }
+ ]
+}

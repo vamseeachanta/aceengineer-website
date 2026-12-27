@@ -1,0 +1,69 @@
+/**
+ * gas_well_flowing_bhp: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ *
+ * Comparators are the three golden cases of digitalmodel issue 7836: the legacy workbooks' own formulas evaluated with
+ * synthetic inputs, as pinned in digitalmodel tests/production_engineering/test_gas_well_bhp.py. They are independent
+ * of this tool and of the digitalmodel port. Cases 1 and 3 are vertical, so exact radians and the workbook's theta/57.3
+ * agree and every intermediate holds to 1e-6; case 2 (20 deg) holds the pressures to 1e-5.
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+const args = ([sg, d, e, L, th, p, th_, tw, q]) => ({
+  gas_sg: sg, tubing_id_in: d, rel_roughness: e, md_ft: L, inclination_deg: th, whp_psia: p, wht_f: th_, bht_f: tw, rate_mmscfd: q,
+});
+const CASES = [
+  [args([0.65, 2.441, 0.0007, 8000, 0, 1000, 120, 180, 3]), {
+    ppc_psia: 670.90625, tpc_r: 373.96875, f_moody: 0.018028, z_avg: 0.888923, s: 0.359617, pwf_atz_psia: 1261.620214,
+    i_hf: 384.920529, i_mf: 373.036638, i_wf: 362.447734, z_wf: 0.900302, pmf_cs_psia: 1128.635237, pwf_cs_psia: 1261.200936,
+  }],
+  [args([0.7, 1.995, 0.0005, 12000, 20, 1500, 100, 240, 5]), { pwf_atz_psia: 2431.823237, pwf_cs_psia: 2423.656563 }],
+  [args([0.6, 2.992, 0.0004, 6000, 0, 500, 80, 160, 1.5]), {
+    ppc_psia: 672.5, tpc_r: 358.5, f_moody: 0.015887, z_avg: 0.944944, s: 0.24632, pwf_atz_psia: 572.86085,
+    i_hf: 915.347691, i_mf: 925.313074, i_wf: 934.202191, z_wf: 0.954949, pmf_cs_psia: 536.671613, pwf_cs_psia: 572.971396,
+  }],
+];
+const PRESSURES = ['pwf_atz_psia', 'pwf_cs_psia', 'pmf_cs_psia'];
+
+describe('gas_well_flowing_bhp', () => {
+  const tool = TOOLS.find(t => t.name === 'gas_well_flowing_bhp');
+  const { call } = server();
+  const run = a => call('gas_well_flowing_bhp', a);
+  const ok = a => run(a).structuredContent;
+
+  test('the tool is listed, ports both digitalmodel methods, and its example is golden case 1', () => {
+    expect(tool).toBeDefined();
+    expect(tool.portedFrom).toEqual([
+      'digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz',
+      'digitalmodel.production_engineering.gas_well_bhp.gas_bhp_cullender_smith',
+    ]);
+    expect(tool.example).toEqual(CASES[0][0]);
+  });
+
+  test.each([0, 1, 2])('issue 7836 golden case %#: pressures within 1e-5, intermediates within 1e-6 (6 decimals)', i => {
+    const [a, gold] = CASES[i];
+    const { result: r } = ok(a);
+    for (const [key, value] of Object.entries(gold)) {
+      const rel = PRESSURES.includes(key) ? 1e-5 : 1e-6;
+      expect([key, Math.abs(r[key] - value) <= Math.max(rel * Math.abs(value), 6e-7)]).toEqual([key, true]);
+    }
+  });
+
+  test('zero rate: the average T-z answer is the static column p_hf exp(s/2)', () => {
+    const { result: r } = ok({ ...CASES[0][0], rate_mmscfd: 0 });
+    expect(Math.abs(r.pwf_atz_psia / (1000 * Math.exp(r.s / 2)) - 1)).toBeLessThan(1e-9);
+    expect(Math.abs(r.pwf_cs_psia / r.pwf_atz_psia - 1)).toBeLessThan(5e-3);
+  });
+
+  test('a wellhead temperature below the Brill-Beggs range (Tpr <= 0.92) is refused', () => {
+    // gas_sg 1.5: Tpc = 168 + 487.5 - 28.125 = 627.375 degR; (100 + 460) / 627.375 = 0.8926.
+    const reply = run({ ...CASES[0][0], gas_sg: 1.5, wht_f: 100 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/Brill-Beggs z needs Tpr > 0\.92, got 0\.8926/);
+  });
+
+  test('the references are named unconfirmed and the units are US field units', () => {
+    const envelope = ok(CASES[0][0]);
+    expect(envelope.method.references.join(' ')).toMatch(/Cullender and Smith \(1956\)/);
+    expect(envelope.warnings.join(' ')).toMatch(/not confirmed/);
+  });
+});

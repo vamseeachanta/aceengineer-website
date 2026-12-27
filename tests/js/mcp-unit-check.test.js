@@ -78,7 +78,7 @@ const SLIPS = [
   ['pipe_combined_loading', { internal_pressure_mpa: 60, external_pressure_mpa: 50 }, 'external_pressure_mpa', 'pass_fail', 'external pressure in bar'],
   ['pipe_collapse', { ...PIPE, smts_mpa: undefined, manufacturing: 'seamless', water_depth_m: 0.9 }, 'water_depth_m', 'pass_fail', 'depth in km'],
   ['propagating_buckle', { water_depth_m: 0.9 }, 'water_depth_m', 'depth_exceeds_transition', 'depth in km'],
-  ['pipe_pressure_containment_dnv', { fabrication_tolerance_pct: 0.125, design_pressure_mpa: 10 }, 'fabrication_tolerance_pct', 'design_pressure_within_maop', 'tolerance as a fraction'],
+  ['pipe_pressure_containment_dnv', { fabrication_tolerance_pct: 0.125, design_pressure_mpa: 10 }, 'fabrication_tolerance_pct', 'design_pressure_within_allowable', 'tolerance as a fraction'],
   ['sn_fatigue_life', { stress_histogram: [{ stress_range_mpa: 0.08, cycles: 1e6 }] }, 'stress_range_mpa', 'pass_fail', 'stress in GPa'],
   ['pipe_burst', { net_internal_pressure_mpa: 0.02, burst_design_factor: 0.9, pressure_type: 'design_pressure' }, 'net_internal_pressure_mpa', 'pass_fail', 'pressure in GPa'],
   ['casing_kick_tolerance', { minimum_volume_bbl: 0.4 }, 'minimum_volume_bbl', 'pass_fail', 'volume in hundreds of barrels'],

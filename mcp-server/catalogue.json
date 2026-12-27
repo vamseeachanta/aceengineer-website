@@ -4657,7 +4657,7 @@
       "name": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-OS-F101)",
       "domain": "subsea",
-      "purpose": "DNV-OS-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.",
+      "purpose": "DNV-OS-F101 Section 5 burst resistance and allowable design pressure by safety class (MPa). No external pressure credit. See code_values_needed.",
       "inputs": [
         {
           "name": "outside_diameter_m",
@@ -4697,7 +4697,7 @@
             "normal",
             "high"
           ],
-          "description": "Factors 1.046, 1.138, 1.308. Low test governs at 1.07738."
+          "description": "Factors 1.046, 1.138, 1.308. Low assumes 1.046 × 1.03 = 1.07738 for the test."
         },
         {
           "name": "fabrication_tolerance_pct",

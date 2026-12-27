@@ -18,7 +18,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "maop_mpa": {
+  "allowable_design_pressure_mpa": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
@@ -41,7 +41,7 @@
    },
    "expected": {
     "burst_resistance_mpa": 62.06651942761443,
-    "maop_mpa": 43.11462410832015,
+    "allowable_design_pressure_mpa": 43.11462410832015,
     "resistance_factor": 1.138
    }
   },
@@ -59,7 +59,7 @@
    },
    "expected": {
     "burst_resistance_mpa": 43.761466635913806,
-    "maop_mpa": 30.398984860697162,
+    "allowable_design_pressure_mpa": 30.398984860697162,
     "resistance_factor": 1.138
    }
   },
@@ -78,7 +78,7 @@
    },
    "expected": {
     "burst_resistance_mpa": 40.83101128083029,
-    "maop_mpa": 24.676971921547118,
+    "allowable_design_pressure_mpa": 24.676971921547118,
     "resistance_factor": 1.308
    }
   },
@@ -93,7 +93,7 @@
    },
    "expected": {
     "burst_resistance_mpa": 40.16349698710441,
-    "maop_mpa": 29.46945366519321,
+    "allowable_design_pressure_mpa": 29.46945366519321,
     "resistance_factor": 1.07738
    }
   },
@@ -111,10 +111,10 @@
    },
    "expected": {
     "burst_resistance_mpa": 43.761466635913806,
-    "maop_mpa": 32.10941800615694,
+    "allowable_design_pressure_mpa": 32.10941800615694,
     "resistance_factor": 1.07738
    }
   }
  ],
- "not_compared": "Outputs computed only by the Node tool: t1, f_cb, gamma_SC, the name of the governing limit, D/t, p_d / MAOP and its flag."
+ "not_compared": "Outputs computed only by the Node tool: t1, f_cb, gamma_SC, the name of the governing limit, D/t, p_d / allowable design pressure and its flag."
 }

@@ -14,7 +14,7 @@ const RHO_W = 1025;
 const G = 9.81;
 const T_MIN = 0.001;
 const CRITERIA = {
-  burst: 'design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop',
+  burst: 'design pressure ≤ allowable design pressure (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_allowable',
   collapse: 'water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable',
   propagating_buckle: 'water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio',
   specific_gravity: 'specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed',
@@ -98,7 +98,7 @@ cases.push({ label: 'SMTS below SMYS', arguments: refusedArgs, refused: 'Input r
 const doc = {
   tool: 'pipeline_wall_check',
   review_basis: 'Hand calculation by scripts/mcp/build-pipeline-wall-check-golden.js (issue #583), not the workflow. '
-    + 'Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-ST-F101 Sec. 5 as in pipe_pressure_containment_dnv). '
+    + 'Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-OS-F101 Sec. 5 as in pipe_pressure_containment_dnv). '
     + 'Propagating buckle wall: t = D (p_w / (0.80 x 24 SMYS))^(1/2.4) (API RP 1111 4.3.2.3). Specific gravity wall: closed form of SG = 1. '
     + 'Collapse wall: separate bisection on API RP 1111 Equations (9) and (10). Criteria and references are copied from the step tools. '
     + 'Collapse governs only for thick walls: 0.6 p_c falls below 0.80 p_p near D/t 4.5 here, so the collapse case is a thick-walled Grade A pipe within the tool limits, not a typical line.',

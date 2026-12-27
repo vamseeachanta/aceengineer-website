@@ -995,7 +995,7 @@
   },
   {
     "id": "Q26",
-    "question": "Find burst resistance and MAOP to DNV F101 for normal safety class. OD 323.9 mm, wall 19.05 mm, SMYS 448 MPa, SMTS 531 MPa. Take 12.5% negative tolerance, 3 mm corrosion, no temperature loss and design pressure 25 MPa.",
+    "question": "Find burst resistance and allowable design pressure to DNV F101 for normal safety class. OD 323.9 mm, wall 19.05 mm, SMYS 448 MPa, SMTS 531 MPa. Take 12.5% negative tolerance, 3 mm corrosion, no temperature loss and design pressure 25 MPa.",
     "tools": [
       "pipe_pressure_containment_dnv"
     ],
@@ -1022,7 +1022,7 @@
         "tolerance": 0.01
       },
       {
-        "source": "pipe_pressure_containment_dnv.result.maop_mpa",
+        "source": "pipe_pressure_containment_dnv.result.allowable_design_pressure_mpa",
         "value": 30.398984860697162,
         "unit": "MPa",
         "tolerance": 0.01

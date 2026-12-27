@@ -114,7 +114,8 @@ function staticEmbedment(args) {
 // pipe_embedment.minimum_lay_tension_kn and touchdown_lay_factor.
 function layFactor(ei, k, t0, w) {
   const tMin = (3 * Math.sqrt(ei) * w) ** (2 / 3);
-  if (t0 <= tMin) throw new RefusedInput(`lay_tension_kn ${t0} kN is not above the minimum ${g4(tMin)} kN for the lay-factor form`);
+  // Compare cubes so the fractional power cannot round the excluded minimum down.
+  if (t0 ** 3 <= 9 * ei * w ** 2) throw new RefusedInput(`lay_tension_kn ${t0} kN is not above the minimum ${g4(tMin)} kN for the lay-factor form`);
   const kLay = 0.6 + 0.4 * ((ei * k) / (t0 * t0)) ** 0.25;
   if (kLay < 1) throw new RefusedInput(`lay factor ${NOT_ESTABLISHED}: with these lay_tension_kn and bending_stiffness_knm2 the form gives ${g4(kLay)} < 1`);
   return kLay;

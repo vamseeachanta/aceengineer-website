@@ -246,7 +246,7 @@ test.each([
 
 test('a supplied failure cannot inherit the reference pass or its calculation factors', () => {
   const e = withCodeValues('pipe_pressure_containment_dnv', { gamma_m: 1.2, alpha_u: 0.95 }, { design_pressure_mpa: 30 });
-  expect(e.result.with_our_values.design_pressure_within_maop).toBe(true);
+  expect(e.result.with_our_values.design_pressure_within_allowable).toBe(true);
   expect(e.result.with_supplied_values.verdicts[0].value).toBe(false);
   const main = new JSDOM(render(e)).window.document.querySelector('main');
   expect(main.querySelector('.lead').textContent).toMatch(/exceeds.*ratio 1\./);
@@ -305,7 +305,7 @@ test('a failing ratio that rounds to one shows the extra digit throughout the re
 test('the containment check gives the limit, edition, dimensions and substituted values', () => {
   const main = report('pipe_pressure_containment_dnv');
   expect(main.querySelector('.lead').textContent).toBe(
-    'The 25 MPa design pressure is within the MAOP of 30.4 MPa (ratio 0.8224).');
+    'The 25 MPa design pressure is within the allowable design pressure of 30.4 MPa (ratio 0.8224).');
   expect(main.querySelector('.edition').textContent).toContain('DNV-OS-F101 2013-10');
   expect(main.querySelector('.edition strong').textContent).toMatch(/DNV-ST-F101 2021-08.*was not checked/);
   const rows = [...main.querySelectorAll('tr')].map(row => [...row.cells].map(cell => cell.textContent));
@@ -327,7 +327,7 @@ test('the containment check gives the limit, edition, dimensions and substituted
   expect(close.querySelector('.lead').textContent).toContain('exceeds');
   expect(close.querySelector('ol').textContent).toContain('above the limit before rounding');
   const noDemand = report('pipe_pressure_containment_dnv', { design_pressure_mpa: undefined });
-  expect(noDemand.querySelector('.lead').textContent).toBe('The maximum allowable operating pressure is 30.4 MPa.');
+  expect(noDemand.querySelector('.lead').textContent).toBe('The allowable design pressure is 30.4 MPa.');
   expect(noDemand.querySelector('ol').textContent).not.toContain('Pressure ratio');
 });
 
@@ -622,7 +622,7 @@ test('attention marks name a small margin, an old edition, an input near the edg
   const tool = TOOLS.find(t => t.name === 'pipe_pressure_containment_dnv');
   const close = page1(render(reply(tool.name, { ...tool.example, design_pressure_mpa: 29 }).result.structuredContent));
   expect(marks(close)).toEqual(expect.arrayContaining(['Inputs', 'Small margin', 'Old edition']));
-  expect(close.querySelector('.attention').textContent).toMatch(/uses 95\.\d % of the MAOP; this report marks 90 % or more\./);
+  expect(close.querySelector('.attention').textContent).toMatch(/uses 95\.\d % of the allowable design pressure; this report marks 90 % or more\./);
   const roomy = page1(render(reply(tool.name, tool.example).result.structuredContent));
   expect(marks(roomy)).not.toContain('Small margin');
   const failed = page1(render(reply(tool.name, { ...tool.example, design_pressure_mpa: 40 }).result.structuredContent));

@@ -22,11 +22,11 @@ function pipe(i, r, pass) {
     ['Tensile strength', `f_u = ${alpha_u} × (${n(i.smts_mpa)} − ${n(loss)}) = ${fu} MPa`],
     ['Burst strength', `f_cb = min(f_y, f_u / 1.15) = min(${fy}, ${fu} / 1.15) = ${strength} MPa`],
     ['Burst resistance', `p_b = [2 × ${wall} / (${n(d * 1000)} − ${wall})] × ${strength} × 2/√3 = ${n(r.burst_resistance_mpa)} MPa`],
-    ['Resistance factor', i.safety_class === 'low' ? `k = ${system_pressure_test_factor} × ${n(r.gamma_sc)} = ${factor} (system pressure test)` : `k = γ_SC = ${factor}`],
-    ['Operating limit', `MAOP = p_b / (γ_inc × γ_m × k) = ${n(r.burst_resistance_mpa)} / (${gamma_inc} × ${gamma_m} × ${factor}) = ${n(r.maop_mpa)} MPa`],
+    ['Resistance factor', i.safety_class === 'low' ? `k = ${system_pressure_test_factor} × ${n(r.gamma_sc)} = ${factor} (assumed test factor)` : `k = γ_SC = ${factor}`],
+    ['Allowable design pressure', `p_allow = p_b / (γ_inc × γ_m × k) = ${n(r.burst_resistance_mpa)} / (${gamma_inc} × ${gamma_m} × ${factor}) = ${n(r.allowable_design_pressure_mpa)} MPa`],
   ];
   if (i.design_pressure_mpa != null) {
-    steps.push(['Pressure ratio', `p_d / MAOP = ${n(i.design_pressure_mpa)} / ${n(r.maop_mpa)} = ${ratio(r.design_pressure_to_maop, pass)}`]);
+    steps.push(['Pressure ratio', `p_d / p_allow = ${n(i.design_pressure_mpa)} / ${n(r.allowable_design_pressure_mpa)} = ${ratio(r.design_pressure_to_allowable, pass)}`]);
   }
   return steps;
 }

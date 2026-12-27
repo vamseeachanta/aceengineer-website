@@ -96,15 +96,15 @@ describe('one changed value against a hand calculation', () => {
   const PIPE = { outside_diameter_m: 0.5, wall_thickness_m: 0.02, smys_mpa: 450, smts_mpa: 535, safety_class: 'normal', design_pressure_mpa: 28 };
   test('pipe_pressure_containment_dnv: material factor 1.20 instead of 1.15 turns the pass into a fail', () => {
     const { result, warnings } = envelope('pipe_pressure_containment_dnv', withValues('pipe_pressure_containment_dnv', PIPE, { gamma_m: 1.2 }));
-    // f_cb = 450 x 0.96 = 432 MPa; p_b = 2 x 0.02 / 0.48 x 432 x 2 / sqrt(3) = 41.5692 MPa; MAOP = p_b / (1.1 x gamma_m x 1.138)
-    const d = difference(result, 'maop_mpa');
+    // f_cb = 450 x 0.96 = 432 MPa; p_b = 2 x 0.02 / 0.48 x 432 x 2 / sqrt(3) = 41.5692 MPa; allowable design pressure = p_b / (1.1 x gamma_m x 1.138)
+    const d = difference(result, 'allowable_design_pressure_mpa');
     expect(d.with_supplied_values).toBeCloseTo(27.6733, 3);
     expect(d.with_our_values).toBeCloseTo(28.8765, 3);
     expect(d.difference_percent).toBeCloseTo((1.15 / 1.2 - 1) * 100, 9); // -4.167 %
     expect(difference(result, 'burst_resistance_mpa')).toMatchObject({ difference: 0, main_cause: null });
-    expect(result.summary).toBe('maop_mpa is 27.67 with the supplied values and 28.88 with ours (-4.167 %). Main cause: gamma_m. Values that differ: gamma_m.');
-    expect(result.with_supplied_values.verdicts[0]).toMatchObject({ field: 'design_pressure_within_maop', value: false });
-    expect(result.with_our_values.design_pressure_within_maop).toBe(true);
+    expect(result.summary).toBe('allowable_design_pressure_mpa is 27.67 with the supplied values and 28.88 with ours (-4.167 %). Main cause: gamma_m. Values that differ: gamma_m.');
+    expect(result.with_supplied_values.verdicts[0]).toMatchObject({ field: 'design_pressure_within_allowable', value: false });
+    expect(result.with_our_values.design_pressure_within_allowable).toBe(true);
     expect(warnings).toEqual([SENTENCE]); // no pass rests on the supplied values
   });
 
@@ -144,10 +144,10 @@ describe('one changed value against a hand calculation', () => {
   test('the cause is the value that moves the result most, and each effect alone is given', () => {
     const { result } = envelope('pipe_pressure_containment_dnv',
       withValues('pipe_pressure_containment_dnv', PIPE, { gamma_m: 1.16, gamma_sc: 1.3, alpha_u: 1 }));
-    expect(difference(result, 'maop_mpa').main_cause).toBe('gamma_sc');
-    const alone = Object.fromEntries(result.changed_values.map(c => [c.field, c.results_if_only_this_changes.maop_mpa]));
+    expect(difference(result, 'allowable_design_pressure_mpa').main_cause).toBe('gamma_sc');
+    const alone = Object.fromEntries(result.changed_values.map(c => [c.field, c.results_if_only_this_changes.allowable_design_pressure_mpa]));
     expect(alone.gamma_sc).toBeCloseTo(41.56922 / (1.1 * 1.15 * 1.3), 4);
-    expect(alone.alpha_u).toBeGreaterThan(difference(result, 'maop_mpa').with_our_values);
+    expect(alone.alpha_u).toBeGreaterThan(difference(result, 'allowable_design_pressure_mpa').with_our_values);
   });
 });
 

@@ -42,7 +42,17 @@ describe('a section with no tolerance never reads as a pass', () => {
       const reply = envelope({ ...EX, ...change, minimum_volume_bbl });
       expect(reply.result).toMatchObject({ no_tolerance: true, volume_pass_fail: 'FAIL', pass_fail: 'FAIL' });
       expect(reply.warnings[0]).toMatch(/^NO KICK TOLERANCE/);
+      expect(reply.result).toMatchObject({ influx_height_ft: 0, kick_tolerance_bbl: 0 });
     }
+  });
+
+  test('a margin within rounding of the demand reports no height and no volume (issue #516)', () => {
+    const reply = envelope({
+      shoe_depth_ft: 9600, section_bottom_depth_ft: 12000, pore_emw_at_bottom_ppg: 15.2, fracture_emw_at_shoe_ppg: 15.7, trip_margin_ppg: 0,
+      kick_margin_ppg: 0, kick_intensity_ppg: 0.39999999996, influx_density_ppg: 2, hole_diameter_in: 8.5, pipe_diameter_in: 5, minimum_volume_bbl: 10,
+    });
+    expect(reply.result).toMatchObject({ no_tolerance: true, influx_height_ft: 0, kick_tolerance_bbl: 0, volume_pass_fail: 'FAIL', pass_fail: 'FAIL' });
+    expect(reply.warnings[0]).toMatch(/^NO KICK TOLERANCE/);
   });
 
   test('it stays a FAIL when a unit is in doubt', () => {

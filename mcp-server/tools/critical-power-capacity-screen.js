@@ -65,18 +65,32 @@ function crossCheck(a) {
     return 'path_ratings_kw: block_redundant takes at least one active block and the reserve block';
   }
   if (a.maintenance_mode && n < 2) return 'maintenance_mode: needs at least two paths, modules or blocks';
+  if (kindOf(a.topology)[1] >= n) return 'topology: N+k must leave at least one module after k losses';
   const names = (a.derating_factors ?? []).map(d => d.name);
   if (new Set(names).size !== names.length) return 'derating_factors: each name once';
   return null;
 }
 
-// Python f"{x:.1f}": round half to even on the exact binary value; toFixed rounds an exact tie up.
-function fmt1(x) {
-  if (Number.isInteger(x * 4) && !Number.isInteger(x * 2)) {
-    const lo = Math.floor(x * 10);
-    return ((lo % 2 === 0 ? lo : lo + 1) / 10).toFixed(1);
+// Python f"{x:g}" (6 significant digits, trailing zeros dropped), as the engine writes kW in its messages.
+// The engine works in exact fractions and formats the nearest double; rounding x to 12 significant digits
+// first removes float roundoff of the same decimal. toPrecision rounds an exact tie up; Python rounds it to even.
+function fmtG(value) {
+  if (value === 0) return '0';
+  const x = Number(value.toPrecision(12));
+  const digits = x.toExponential(20);
+  let [mant, exp] = x.toExponential(5).split('e');
+  if (/^-?\d\.\d{5}50*e/.test(digits) && Number(digits.charAt(digits.indexOf('.') + 5)) % 2 === 0) {
+    mant = digits.slice(0, digits.indexOf('.') + 6);
+    exp = digits.split('e')[1];
   }
-  return x.toFixed(1);
+  const e = Number(exp);
+  const m = mant.replace(/\.?0+$/, '');
+  if (e < -4 || e >= 6) return `${m}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+  const [whole, frac = ''] = m.replace('-', '').split('.');
+  const d = whole + frac;
+  const point = e + 1;
+  const body = point <= 0 ? `0.${'0'.repeat(-point)}${d}` : (d.length <= point ? d + '0'.repeat(point - d.length) : `${d.slice(0, point)}.${d.slice(point)}`);
+  return (m.startsWith('-') ? '-' : '') + body;
 }
 
 const sum = xs => xs.reduce((s, x) => s + x, 0);
@@ -177,11 +191,15 @@ function compute(a) {
   if (a.maintenance_mode) {
     let bestI = null;
     let bestS = -1.0;
+    let bestP = -1.0;
     for (let m = 0; m < n; m += 1) {
-      const s = Math.max(worst(kind, usable, new Set([m]), load)[1], shortfall(kind, usable, new Set([m]), load));
-      if (s > bestS + TOL) {
+      const planned = shortfall(kind, usable, new Set([m]), load);
+      const s = Math.max(worst(kind, usable, new Set([m]), load)[1], planned);
+      // A tie after a second loss must not hide a planned-work deficit (digitalmodel#8646).
+      if (s > bestS + TOL || (Math.abs(s - bestS) <= TOL && planned > bestP + TOL)) {
         bestI = m;
         bestS = s;
+        bestP = planned;
       }
     }
     maint = bestI;
@@ -191,7 +209,7 @@ function compute(a) {
 
   const normalShort = shortfall(kind, usable, out, load);
   if (normalShort > TOL) {
-    warnings.push(`design IT load exceeds usable capacity: ${fmt1(normalShort)} kW not carried `
+    warnings.push(`design IT load exceeds usable capacity: ${fmtG(normalShort)} kW not carried `
       + 'with every in-service unit running');
   }
   const [wi, ws] = worst(kind, usable, out, load);
@@ -200,7 +218,7 @@ function compute(a) {
     if (out.has(i)) continue;
     const s = shortfall(kind, usable, new Set([...out, i]), load);
     if (s > normalShort + TOL || (s > TOL && n - out.size === 1)) {
-      spofs.push(`${names[i]}: its loss leaves ${fmt1(s)} kW of load not carried`);
+      spofs.push(`${names[i]}: its loss leaves ${fmtG(s)} kW of load not carried`);
     }
   }
   if (kind === 'parallel') {
@@ -218,9 +236,10 @@ function compute(a) {
   const maintainable = ws <= TOL && normalShort <= TOL;
   const faultTolerant = maintainable && (kind === '2N' || kind === 'block');
   if (kind === 'parallel' && k) {
-    const nNeeded = Math.ceil(load / Math.max(...usable) - TOL);
-    if (n < nNeeded + k) {
-      warnings.push(`declared N+${k} but ${n} modules installed against ${nNeeded} needed at the largest usable rating`);
+    // Firm capacity: the n - k smallest modules, after the k largest are lost (digitalmodel#8646).
+    const firm = sum([...usable].sort((x, y) => x - y).slice(0, n - k));
+    if (load - firm > TOL) {
+      warnings.push(`declared N+${k} fails: loss of the ${k} largest modules leaves ${fmtG(load - firm)} kW unserved`);
     }
   }
   warnings.push('capacity view only: switchgear, transfer switches, cables, controls, '

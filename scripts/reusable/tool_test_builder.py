@@ -30,23 +30,34 @@ provide just label, arguments and refused (the full text starting with
 Use bracket indices for nested answers, e.g. layers[0].resistance_k_w.
 Use the exact golden label for case. Use decimals=null for no rounding,
 otherwise 0..100 decimal places, ties to even. Supply [] for no warnings.
-Existing JSON and generated blocks are protected against replacement.
+A unit must be a key of the units table in tests/mcp-acceptance/score.js.
+Existing JSON and generated blocks are protected against replacement, also
+against another writer that changes the file while this one writes.
 """
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+try:
+    import fcntl
+except ImportError:  # Windows: no advisory lock; the re-read still reports a conflict.
+    fcntl = None
+
 GOLDEN = Path("tests/js/fixtures/mcp-golden")
 PARITY = Path("tests/parity/mcp-parity")
 QUESTIONS = Path("tests/mcp-acceptance/questions")
 MODULES = Path("tests/js/mcp-tools")
+# The scorer that marks the answers, beside this script, whatever the working directory.
+SCORER = Path(__file__).resolve().parents[2] / "tests/mcp-acceptance/score.js"
 EXAMPLE = "python scripts/reusable/tool_test_builder.py generate_schema_refusal_tests microgrid-load-step-screen --dry"
 
 
@@ -335,7 +346,25 @@ def golden(path):
     return GOLDEN / f"{name}.json", encode({"tool": name, "review_basis": basis, "cases": output})
 
 
+UNITS = r"""
+const file = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(Object.keys(require(file).units)));
+"""
+
+
+@functools.cache
+def scorer_units():
+    """Own keys of score.js's units table. Inherited keys such as toString are not units."""
+    return frozenset(strings(json.loads(node(UNITS, str(SCORER)))))
+
+
 def answer(name, result, rule):
+    """Domain: name nonempty text; result a JSON object or array whose path leaf is a
+    finite int or float; rule an object with path (text), decimals (None or int 0..100),
+    tolerance (finite int or float) and optional unit (text, a key of score.js units).
+    Booleans, None, NaN, complex, dates, durations, Decimal, NumPy scalars and masked
+    values fail number() or text(), whose type tests admit only int, float and str."""
+    text(name)
     fields(rule, "path decimals tolerance", "unit")
     keys = list(parts(rule["path"]))
     value = result
@@ -353,8 +382,10 @@ def answer(name, result, rule):
     check(abs(value - original) <= tolerance, f"{rule['path']} outside tolerance")
     answer = {"source": ".".join([name, "result", *map(str, keys)]), "value": value}
     if "unit" in rule:
-        check(isinstance(rule["unit"], str), "unit must be text")
-        answer["unit"] = rule["unit"]
+        unit = text(rule["unit"])
+        check(unit in scorer_units(), f"unit {unit!r} is not in the units table of {SCORER.name}, "
+              "so the acceptance scorer cannot mark it")
+        answer["unit"] = unit
     return {**answer, "tolerance": tolerance}
 
 
@@ -399,31 +430,69 @@ def check_output(target):
           f"unsafe output path {target}")
 
 
-def write(target, content, dry):
-    check_output(target)
-    data = content.encode("utf-8")
-    if target.exists():
-        original = target.read_bytes()
-        if data == original:
-            print(f"unchanged {target}")
-            return
-        check(target.suffix == ".js" and data.startswith(original),
-              f"refusing to replace {target}, review the difference separately")
-    if dry:
-        print(f"would write {target}")
-        print(content, end="")
-        return
-    target.parent.mkdir(parents=True, exist_ok=True)
+def extends(target, original, data):
+    """Only an unchanged file, or a JS module this output appends to, may be written."""
+    if data == original:
+        return False
+    check(target.suffix == ".js" and data.startswith(original),
+          f"refusing to replace {target}, review the difference separately")
+    return True
+
+
+def create(target, data):
+    """Publish a new file with a hard link, which fails if any writer created it first."""
     stream = NamedTemporaryFile(dir=target.parent, delete=False)
     tmp = Path(stream.name)
     try:
         with stream:
             stream.write(data)
         tmp.chmod(0o644)
-        tmp.replace(target)
+        os.link(tmp, target)
+        return True
+    except FileExistsError:
+        check(target.read_bytes() == data, f"{target} changed while writing, review the other output")
+        return False
     finally:
         tmp.unlink(missing_ok=True)
-    print(f"wrote {target}")
+
+
+def append(target, data):
+    """Read, check and append on one handle under an exclusive lock, then re-read."""
+    fd = os.open(target, os.O_RDWR | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0))
+    with os.fdopen(fd, "r+b", buffering=0) as handle:
+        if fcntl:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        current = handle.read()
+        if not extends(target, current, data):
+            return False
+        handle.write(data[len(current):])
+        handle.seek(0)
+        check(handle.read() == data, f"{target} changed while writing, review the other output")
+        return True
+
+
+def write(target, content, dry):
+    """Domain: target a Path inside the working directory, content nonempty text, dry a
+    bool (not 0, 1 or numpy.bool_)."""
+    check(isinstance(target, Path), f"expected an output path, got {target!r}")
+    check(type(dry) is bool, f"expected dry true or false, got {dry!r}")
+    data = text(content).encode("utf-8")
+    check_output(target)
+    if target.exists() and not extends(target, target.read_bytes(), data):
+        print(f"unchanged {target}")
+        return
+    if dry:
+        print(f"would write {target}")
+        print(content, end="")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    check_output(target)
+    # Decide again at the moment of writing. A writer may have acted since the check above.
+    try:
+        written = append(target, data)
+    except FileNotFoundError:
+        written = create(target, data)
+    print(f"{'wrote' if written else 'unchanged'} {target}")
 
 
 def main():

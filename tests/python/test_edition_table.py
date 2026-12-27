@@ -123,3 +123,114 @@ def test_ambiguous_boundaries(document):
 def test_missing_labels_file(tmp_path):
     result = run(EXAMPLES, tmp_path / "missing.yaml", "--dry")
     assert result.returncode != 0 and "missing.yaml" in result.stderr
+
+
+def catalogue_with(tmp_path, **changes):
+    """A copy of the real catalogue with some edition bases replaced."""
+    data = json.loads((ROOT / "mcp-server/catalogue.json").read_text())
+    for tool in data["tools"]:
+        tool["edition_basis"] = changes.get(tool["name"], tool["edition_basis"])
+    path = tmp_path / "catalogue.json"
+    path.write_text(json.dumps(data))
+    return path, data
+
+
+def published_rows(document):
+    lines = document.splitlines()
+    start, end, _ = edition.locate_table(lines)
+    return lines[start + 2:end]
+
+
+def test_removing_an_existing_row_needs_review(tmp_path):
+    original = EXAMPLES.read_text()
+    old_basis = edition.locate_table(original.splitlines(True))[2]["towline_load"]
+    doc = tmp_path / "EXAMPLES.md"
+    doc.write_text(original)
+    catalogue, _ = catalogue_with(tmp_path, towline_load=None)
+    reviewed = yaml.safe_load(LABELS.read_text())
+    labels = tmp_path / "labels.json"
+
+    # Dropping the label alone must not delete the published row (36 -> 35).
+    del reviewed["towline_load"]
+    labels.write_text(json.dumps(reviewed))
+    result = run(doc, labels, "--catalogue", catalogue)
+    assert result.returncode != 0 and "towline_load" in result.stderr
+    assert doc.read_text() == original
+
+    # Wrong, malformed or non-text confirmations are refused. JSON NaN parses as a float.
+    for bad in ["Other basis", old_basis + " ", "", None, True, 0, [old_basis], {"x": 1}]:
+        reviewed["towline_load"] = {"remove": bad}
+        labels.write_text(json.dumps(reviewed))
+        result = run(doc, labels, "--catalogue", catalogue)
+        assert result.returncode != 0 and "towline_load" in result.stderr, bad
+        assert doc.read_text() == original
+    labels.write_text(json.dumps(reviewed).replace('{"remove": {"x": 1}}', '{"remove": NaN}'))
+    assert "NaN" in labels.read_text()
+    result = run(doc, labels, "--catalogue", catalogue)
+    assert result.returncode != 0 and doc.read_text() == original
+
+    # A removal cannot override a basis the catalogue still records.
+    reviewed["towline_load"] = {"remove": old_basis}
+    labels.write_text(json.dumps(reviewed))
+    result = run(doc, labels)
+    assert result.returncode != 0 and "towline_load" in result.stderr
+    assert doc.read_text() == original
+
+    # The reviewed removal deletes exactly that row; repeating it changes nothing.
+    result = run(doc, labels, "--catalogue", catalogue)
+    assert result.returncode == 0, result.stderr
+    after = doc.read_text()
+    assert len(published_rows(original)) == 36 and len(published_rows(after)) == 35
+    assert [r for r in published_rows(original) if "`towline_load`" not in r] == published_rows(after)
+    assert run(doc, labels, "--catalogue", catalogue).returncode == 0
+    assert doc.read_text() == after
+
+
+def test_all_null_catalogue_cannot_empty_the_table(tmp_path):
+    doc = tmp_path / "EXAMPLES.md"
+    doc.write_bytes(EXAMPLES.read_bytes())
+    _, data = catalogue_with(tmp_path)
+    catalogue, _ = catalogue_with(tmp_path, **{tool["name"]: None for tool in data["tools"]})
+    labels = tmp_path / "labels.yaml"
+    labels.write_text("{}")
+    result = run(doc, labels, "--catalogue", catalogue)
+    assert result.returncode != 0 and "towline_load" in result.stderr
+    assert doc.read_bytes() == EXAMPLES.read_bytes()
+
+
+@pytest.mark.parametrize("spaces", ["", "  ", " \t"])
+def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces):
+    original = EXAMPLES.read_text()
+    row, = [line for line in original.splitlines(True) if line.startswith("| `towline_load` | Noble")]
+    broken = original.replace(row, "\n" + row.rstrip("\n") + spaces + "\n")
+    doc = tmp_path / "EXAMPLES.md"
+    doc.write_text(broken)
+    result = run(doc, LABELS)
+    assert result.returncode != 0 and "blank line" in result.stderr
+    assert doc.read_text() == broken
+
+
+def unusual_values():
+    np = pytest.importorskip("numpy")
+    import datetime
+    return [
+        None, float("nan"), True, np.bool_(True), np.float64("nan"), np.int64(1),
+        np.timedelta64(1, "D"), np.datetime64("2026-12-27"), datetime.timedelta(1),
+        datetime.date(2026, 12, 27), datetime.datetime(2026, 12, 27), 1 + 2j,
+        np.ma.masked, np.ma.array(["A"], mask=[True])[0], b"Recorded", "Rec\norded", " Recorded",
+    ]
+
+
+def test_unusual_values_are_refused_everywhere():
+    document = EMPTY.replace("\n\nCaption", "\n| `tool` | Old | Recorded |\n\nCaption")
+    for value in unusual_values():
+        if value is not None:  # JSON null is the catalogue's "cites no standard".
+            with pytest.raises(ValueError):
+                edition.catalogue_bases({"tools": [{"name": "tool", "edition_basis": value}]})
+        with pytest.raises(ValueError):
+            edition.render(document, {"tool": "Recorded"}, {"tool": value})
+        with pytest.raises(ValueError):
+            edition.render(document, {"tool": "Recorded"}, {"tool": {"label": value, "edition_basis": "Recorded"}})
+        with pytest.raises(ValueError):
+            edition.render(document, {}, {"tool": {"remove": value}})
+    assert edition.catalogue_bases({"tools": [{"name": "tool", "edition_basis": None}]}) == {}

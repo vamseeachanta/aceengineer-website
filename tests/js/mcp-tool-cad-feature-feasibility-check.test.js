@@ -35,10 +35,31 @@ describe('cad_feature_feasibility_check', () => {
       { type: 'rib', thickness: 2.0, wall_thickness: 3.0 },
       { type: 'wall', thickness: 2.0, material: 'PEEK' },
     ] }).result;
-    expect(rules(r)).toEqual([[0, 'wall_thickness_min', 'warning'], [1, 'draft_angle_min', 'warning'], [2, 'rib_ratio_max', 'warning']]);
+    expect(rules(r)).toEqual([[0, 'wall_thickness_min', 'warning'], [1, 'draft_angle_min', 'error'], [2, 'rib_ratio_max', 'warning']]);
     expect(r.violations[0].limit).toBeCloseTo(0.045 * 25.4, 12);
     expect(r.not_checked).toEqual(["feature 3: no wall range held for 'PEEK'"]);
-    expect(r.feasible).toBe(true);
+    expect(r.feasible).toBe(false);
+  });
+
+  const mould = feature => ok({ process: 'injection_moulding', features: [feature] }).result;
+
+  test.each([['light', 1, 3], ['heavy', 4, 5]])('%s texture requires its minimum draft', (texture, angle, limit) => {
+    const draft = angle_deg => mould({ type: 'draft', texture, angle_deg });
+    expect(draft(angle)).toMatchObject({ feasible: false, violations: [{ severity: 'error', limit }] });
+    expect(draft(limit)).toMatchObject({ feasible: true, violations: [] });
+  });
+
+  test('the chart name and short name for long-fiber reinforced plastics use the same range', () => {
+    const wall = material => mould({ type: 'wall', thickness: 1, material });
+    const r = wall('Long-fiber reinforced plastics');
+    expect(r).toEqual(wall('long-fiber reinforced'));
+    expect(r.violations[0].limit).toBeCloseTo(1.905, 12);
+  });
+
+  test('an inherited property is an unknown plastic', () => {
+    const r = mould({ type: 'wall', thickness: 2, material: 'constructor' });
+    expect(r.not_checked).toEqual(["feature 0: no wall range held for 'constructor'"]);
+    expect(r.violations).toEqual([]);
   });
 
   test('machining: a 7-diameter hole and a 60 mm pocket warn; a value on the limit passes', () => {

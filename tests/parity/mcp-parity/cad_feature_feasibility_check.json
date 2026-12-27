@@ -2,10 +2,10 @@
  "tool": "cad_feature_feasibility_check",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "e7bf7cd1c2c9864418e4310a2e88526a415279e8",
+  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check"
@@ -191,7 +191,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 1.0,
+      "angle_deg": 3.0,
       "texture": "light"
      },
      {
@@ -200,7 +200,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 4.0,
+      "angle_deg": 5.0,
       "texture": "heavy"
      },
      {
@@ -212,6 +212,15 @@
       "type": "boss",
       "thickness": 1.8,
       "wall_thickness": 3.0
+     },
+     {
+      "type": "draft",
+      "angle_deg": 0.25
+     },
+     {
+      "type": "draft",
+      "texture": "shutoff",
+      "angle_deg": 2.0
      }
     ]
    },
@@ -230,24 +239,24 @@
     "violations[1].limit": 2.921,
     "violations[1].severity": "warning",
     "violations[1].source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-    "violations[2].feature": 4,
-    "violations[2].rule": "draft_angle_min",
-    "violations[2].value": 1.0,
-    "violations[2].limit": 3.0,
+    "violations[2].feature": 7,
+    "violations[2].rule": "rib_ratio_max",
+    "violations[2].value": 0.6666666666666666,
+    "violations[2].limit": 0.6,
     "violations[2].severity": "warning",
-    "violations[2].source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
-    "violations[3].feature": 6,
+    "violations[2].source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+    "violations[3].feature": 9,
     "violations[3].rule": "draft_angle_min",
-    "violations[3].value": 4.0,
-    "violations[3].limit": 5.0,
+    "violations[3].value": 0.25,
+    "violations[3].limit": 0.5,
     "violations[3].severity": "warning",
     "violations[3].source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
-    "violations[4].feature": 7,
-    "violations[4].rule": "rib_ratio_max",
-    "violations[4].value": 0.6666666666666666,
-    "violations[4].limit": 0.6,
+    "violations[4].feature": 10,
+    "violations[4].rule": "draft_angle_min",
+    "violations[4].value": 2.0,
+    "violations[4].limit": 3.0,
     "violations[4].severity": "warning",
-    "violations[4].source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
+    "violations[4].source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
     "not_checked[0]": "feature 2: no wall range held for 'PEEK'",
     "not_checked[1]": "feature 3: no wall range held for None"
    }
@@ -332,5 +341,5 @@
    }
   }
  ],
- "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review."
+ "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review. Below-minimum light and heavy texture drafts are errors on the website. The golden case checks those independently of the upstream warning severity."
 }

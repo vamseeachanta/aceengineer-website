@@ -21,6 +21,51 @@ describe('buried_pipe_cover_screen', () => {
     expect(tool.example.layers.map(l => l.material)).toEqual(['sand', 'rock']);
   });
 
+  const sand = (name, thickness_m, gamma) => ({
+    name, material: 'sand', thickness_m, submerged_unit_weight_n_per_m3: gamma,
+  });
+
+  test('liquefied sand on either side of the springline displaces half the pipe area each', () => {
+    const r = ok({ ...tool.example, pipe_specific_gravity: 1.85, pipe_submerged_weight_n_per_m: 1677.62,
+      layers: [sand('lower', 0.25, 11000), sand('upper', 1.25, 7500)] }).result;
+    const soil = 1 + 9250 / (1025 * G);
+    expect(r.liquefied_backfill.ratio).toBeCloseTo(1.85 / soil, 12);
+    expect(r.liquefied_backfill).toMatchObject({ status: 'fail', f109_status: 'fail' });
+    expect(r.sinking.soil_specific_gravity).toBeCloseTo(soil, 12);
+  });
+
+  test('a deep clay block cannot supply more than the governing local uplift resistance', () => {
+    const r = ok({ ...tool.example, pipe_specific_gravity: 1.5, pipe_submerged_weight_n_per_m: 986.83,
+      bedding_thickness_m: 0, trench_depth_m: 3.5,
+      layers: [{ name: 'clay fill', material: 'clay', thickness_m: 3.5, submerged_unit_weight_n_per_m3: 7500 }],
+      uplift_remoulded_shear_strength_n_per_m2: 2000, uplift_clay_roughness: 0, required_download_n_per_m: 10000 }).result;
+    const nc = 2 * Math.PI * (1 + Math.atan(4.5) / 3);
+    const available = 986.83 + 0.55 * nc * 2000 * 0.5;
+    expect(r.download.status).toBe('fail');
+    expect(r.download.available_n_per_m).toBeCloseTo(available, 6);
+    expect(r.download.margin_n_per_m).toBeCloseTo(available - 10000, 6);
+    expect(986.83 + r.uplift_shear_resistance.governing.high.n_per_m).toBeCloseTo(8278.89, 2);
+  });
+
+  test('the example weight and SG describe one pipe and inconsistent pairs are refused', () => {
+    const old = { ...tool.example, pipe_specific_gravity: 2.2, pipe_submerged_weight_n_per_m: 1500 };
+    expect(run(old).isError).toBe(true);
+    const displaced = 1025 * G * Math.PI * 0.5 ** 2 / 4;
+    expect(tool.example.pipe_submerged_weight_n_per_m).toBeCloseTo(1.2 * displaced, 2);
+    expect(ok({ ...old, pipe_specific_gravity: 1 + 1500 / displaced }).result.liquefied_backfill.status).toBe('fail');
+  });
+
+  test('0.1 + 0.2 and 0.3 m put the springline in the same upper layer', () => {
+    const check = lower => ok({ ...tool.example, pipe_outer_diameter_m: 0.6, pipe_specific_gravity: 1.98,
+      pipe_submerged_weight_n_per_m: 2785.24, bedding_thickness_m: 0,
+      layers: [...lower, sand('upper', 0.9, 7500)] }).result;
+    for (const r of [check([sand('a', 0.1, 11000), sand('b', 0.2, 11000)]), check([sand('a', 0.3, 11000)])]) {
+      expect(r.sinking.status).toBe('not established');
+      expect(r.liquefied_backfill.layer).toBe('upper');
+      expect(r.liquefied_backfill.ratio).toBeCloseTo(1.98 / (1 + 9250 / (1025 * G)), 12);
+    }
+  });
+
   test('overburden of the vertical block and cover over the crown match the closed form', () => {
     const { result: r } = ok(tool.example);
     const expected = 9000 * 0.3 * 0.5 + 9000 * 0.25 * (0.5 - Math.PI / 8) + 11000 * 1.0 * 0.5;
@@ -55,11 +100,11 @@ describe('buried_pipe_cover_screen', () => {
 
   test('available download is the pipe weight plus the block overburden, against the demand given', () => {
     const { result: r } = ok(tool.example);
-    expect(r.download.available_n_per_m).toBeCloseTo(1500 + r.overburden_block_n_per_m, 9);
+    expect(r.download.available_n_per_m).toBeCloseTo(2368.4 + r.overburden_block_n_per_m, 9);
     expect(r.download.required_n_per_m).toBe(6000);
     expect(r.download.margin_n_per_m).toBeCloseTo(r.download.available_n_per_m - 6000, 9);
     expect(r.download.status).toBe('pass');
-    const fail = ok({ ...tool.example, required_download_n_per_m: 9000 }).result.download;
+    const fail = ok({ ...tool.example, required_download_n_per_m: 10000 }).result.download;
     expect(fail.status).toBe('fail');
   });
 
@@ -78,7 +123,7 @@ describe('buried_pipe_cover_screen', () => {
     expect(water.utilisation).toBeCloseTo(1.1 / 2.2, 12);
     expect(water.status).toBe('pass');
     expect(water.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)');
-    expect(ok({ ...tool.example, pipe_specific_gravity: 1.05 }).result.vertical_stability_in_water.status).toBe('fail');
+    expect(ok({ ...tool.example, pipe_specific_gravity: 1.05, pipe_submerged_weight_n_per_m: 98.68 }).result.vertical_stability_in_water.status).toBe('fail');
   });
 
   test('liquefied backfill: F109 Sec. 3.3 minimum ratio 1.00; a lighter pipe passes sinking and fails flotation', () => {
@@ -86,7 +131,7 @@ describe('buried_pipe_cover_screen', () => {
     expect(heavy.f109_minimum_ratio).toBe(1.0);
     expect(heavy.f109_status).toBe('pass');
     expect(heavy.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.3');
-    const light = ok({ ...tool.example, pipe_specific_gravity: 1.5 }).result;
+    const light = ok({ ...tool.example, pipe_specific_gravity: 1.5, pipe_submerged_weight_n_per_m: 986.83 }).result;
     expect(light.liquefied_backfill.f109_status).toBe('fail');
     expect(light.liquefied_backfill.status).toBe('fail');
     expect(light.sinking.status).toBe('pass');

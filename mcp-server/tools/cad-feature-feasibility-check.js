@@ -4,7 +4,7 @@ const { listSchema } = require('./common');
 
 // Design-for-manufacture screen of part features against published Protolabs design-guideline limits for one process.
 // Port of digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check (#8094, part of
-// digitalmodel#8063), with the same rules, limits, severities and order of the checks.
+// digitalmodel#8063), with required texture drafts enforced and the full chart name accepted.
 
 const SOURCES = {
   sheet_metal: 'Protolabs, Sheet Metal Fabrication Design Guidelines, '
@@ -111,8 +111,9 @@ const pyRepr = v => (v === undefined ? 'None' : `'${v}'`);
 
 function moulding(i, f, out, skipped) {
   if (f.type === 'wall') {
-    const material = (f.material || '').trim().toLowerCase();
-    if (!(material in WALL_RANGE_IN)) {
+    const name = (f.material || '').trim().toLowerCase();
+    const material = name === 'long-fiber reinforced plastics' ? 'long-fiber reinforced' : name;
+    if (!Object.hasOwn(WALL_RANGE_IN, material)) {
       skipped.push(`feature ${i}: no wall range held for ${pyRepr(f.material)}`);
       return;
     }
@@ -121,7 +122,8 @@ function moulding(i, f, out, skipped) {
     check(out, i, 'wall_thickness_max', f.thickness, hi, 'max', 'warning', 'wall');
   } else if (f.type === 'draft') {
     const texture = f.texture || 'none';
-    check(out, i, 'draft_angle_min', f.angle_deg, DRAFT_MIN_DEG[texture], 'min', 'warning', 'draft');
+    const severity = texture === 'light' || texture === 'heavy' ? 'error' : 'warning';
+    check(out, i, 'draft_angle_min', f.angle_deg, DRAFT_MIN_DEG[texture], 'min', severity, 'draft');
   } else {
     check(out, i, `${f.type}_ratio_max`, f.thickness / f.wall_thickness, 0.6, 'max', 'warning', 'wall');
   }
@@ -145,8 +147,8 @@ function compute(a) {
   return {
     result: { process: a.process, feasible, violations: out, violation_count: out.length, not_checked: skipped },
     method: 'Each feature is compared with the published Protolabs design-guideline limit for its process; a value on a '
-      + 'limit (relative 1e-9) meets it. Severity is error where the source says "must" and warning where it says '
-      + '"should", "advised" or names a practical limit; the part is feasible when no error remains.',
+      + 'limit (relative 1e-9) meets it. Required limits include 3 degrees for light texture and 5 degrees '
+      + 'for heavy texture. Breaching a requirement makes the part infeasible. Recommendations give warnings.',
     references: Object.values(SOURCES),
     citations: [{
       code_id: 'Protolabs design guidelines', publisher: 'Protolabs', revision: 'web pages as cited by digitalmodel',

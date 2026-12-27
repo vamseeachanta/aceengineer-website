@@ -50,7 +50,7 @@
    "basis": "counts, labels and verdicts: equal"
   }
  },
- "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review.",
+ "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review. Below-minimum light and heavy texture drafts are errors on the website. The golden case checks those independently of the upstream warning severity.",
  "cases": [
   {
    "label": "Synthetic sheet-metal bracket, 1.5 mm stock (the tool example)",
@@ -135,7 +135,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 1.0,
+      "angle_deg": 3.0,
       "texture": "light"
      },
      {
@@ -144,7 +144,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 4.0,
+      "angle_deg": 5.0,
       "texture": "heavy"
      },
      {
@@ -156,6 +156,15 @@
       "type": "boss",
       "thickness": 1.8,
       "wall_thickness": 3.0
+     },
+     {
+      "type": "draft",
+      "angle_deg": 0.25
+     },
+     {
+      "type": "draft",
+      "texture": "shutoff",
+      "angle_deg": 2.0
      }
     ]
    }

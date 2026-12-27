@@ -13,7 +13,7 @@
 
 Friction, back tension, clearance and allowable have no default, and each needs a few words on where it comes from.
 
-The contact force per length is q = |ε T / R - w cos φ| and the tension grows by dT/ds = w sin φ + μ q. Each bend is solved in closed form, also where the line moves from one wall to the other. The top tension is returned with its four parts: back tension, submerged weight, friction on straights and friction in bends. The bending stress is EI (D/2) / (I (R - c)) where the product touches the inner side of the bend.
+The contact force per length is q = |ε T / R - w cos φ| and the tension grows by dT/ds = w sin φ + μ q. Each bend is solved in closed form, also where the line moves from one wall to the other. The top tension is returned with its four parts: back tension, submerged weight, friction on straights and friction in bends. The bending stress is EI (D/2) / (I (R - c)) for the whole bend if any section touches the inner wall or has zero contact force throughout. Only a bend with outer contact alone in every section uses R + c.
 
 `bending_pass_fail` is PASS when the peak bending stress is at most the allowable. It is absent, with a NOT EVALUATED warning, when no allowable is given or no product lies in a bend.
 

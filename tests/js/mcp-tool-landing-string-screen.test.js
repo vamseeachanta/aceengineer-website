@@ -77,6 +77,18 @@ describe('landing_string_screen', () => {
     expect(result.hook_load_n).toBeCloseTo(736404.386, 2);
   });
 
+  test('the two pressure forces can cancel at a change of diameter', () => {
+    const { result, method } = ok(inAir([section(0.18, 0.01, 500), section(0.14, 0.01, 500)], {
+      bore_kg_m3: 1200, annulus_kg_m3: 1050, payload_n: 100000, g_m_s2: 9.81,
+    }));
+    const [upper, lower] = result.sections;
+    expect(upper.wall_tension_bottom_n).toBeCloseTo(231828.375, 3);
+    expect(lower.wall_tension_top_n).toBeCloseTo(upper.wall_tension_bottom_n, 6);
+    expect(upper.axial_stress_bottom_pa / 1e6).toBeCloseTo(43.408, 3);
+    expect(lower.axial_stress_top_pa / 1e6).toBeCloseTo(56.764, 3);
+    expect(method.description).toContain('can change by p_i ΔA_i - p_o ΔA_o');
+  });
+
   test('a zero length or modulus is refused, as digitalmodel refuses it', () => {
     const reply = run({ ...tool.example, sections: [{ ...tool.example.sections[0], modulus_pa: 0 }] });
     expect(reply.isError).toBe(true);

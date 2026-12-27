@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Check one registered Deckhand tool offline against its published contract and references."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# Run the real handler in one process. Reuse the live check's comparison rules,
+# discovery's schema expansion and the parity suite's input-dependent tolerances.
+# Only data crosses stdin. The tool name is never interpreted as source code.
+PROBE = r"""
+'use strict';
+const fs = require('node:fs');
+const same = require('node:util').isDeepStrictEqual;
+const {createHandler, TOOLS} = require('./mcp-server/server');
+const {discover, fields} = require('./tests/mcp-acceptance/discovery');
+const {checkCase} = require('./scripts/mcp-live-check');
+const {runParity} = require('./tests/parity/compare');
+const {name, examples} = JSON.parse(fs.readFileSync(0, 'utf8'));
+const tool = TOOLS.find(t => t.name === name);
+const rows = [];
+function requireThat(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function check(point, run) {
+  try {
+    rows.push([point, true, run()]);
+  } catch (error) {
+    rows.push([point, false, error.message]);
+  }
+}
+function read(dir) {
+  const file = dir + '/' + name + '.json';
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'), (key, value) => {
+    requireThat(typeof value !== 'number' || Number.isFinite(value), file + ' nonfinite ' + key);
+    return value;
+  });
+  requireThat(data.tool === name, file + ' names a different tool');
+  return data;
+}
+let references;
+function golden() {
+  if (references) return references;
+  const data = read('tests/js/fixtures/mcp-golden');
+  requireThat(data.review_basis?.trim(), 'missing golden review basis');
+  for (const c of data.cases) {
+    requireThat(c.label && c.arguments && (!!c.refused !== !!c.outcome), 'invalid golden case');
+  }
+  references = data.cases;
+  return references;
+}
+
+function inspect() {
+  requireThat(tool, 'unknown Deckhand tool ' + name);
+  const handle = createHandler({env: {}, callsPerMinute: 1000000});
+  function call(args, overflow = false) {
+    let body = JSON.stringify({jsonrpc:'2.0', id:1, method:'tools/call', params:{name, arguments:args}});
+    if (overflow) body = body.replace('"__overflow__"', '1e400');
+    const start = performance.now();
+    const reply = handle({method:'POST', headers:{'content-type':'application/json'}, body});
+    const ms = performance.now() - start;
+    const {result, error} = JSON.parse(reply.body);
+    requireThat(result, error?.message || 'no tools/call result');
+    if (!result.isError) {
+      requireThat(result.structuredContent?.tool === name && same(result.structuredContent.inputs, JSON.parse(body).params.arguments),
+                  'reply does not echo the tool and inputs');
+      requireThat(result.isError === false && result.structuredContent &&
+        same(JSON.parse(result.content[0].text), result.structuredContent), 'answer copies differ');
+    }
+    return {result, ms, bytes:Buffer.byteLength(reply.body)};
+  }
+  function accepted(args) {
+    const response = call(args);
+    requireThat(!response.result.isError, response.result.content[0].text);
+    return response;
+  }
+  const listed = discover(createHandler, false).tools.find(t => t.name === name);
+  requireThat(listed, 'missing from tools/list');
+  const schema = fields(listed.inputSchema, {includeLabels:true});
+  const baseline = () => JSON.parse(fs.readFileSync('tests/js/fixtures/mcp-discovery/' + name + '.json', 'utf8'));
+  const specs = './tests/js/mcp-tools/' + name + '.js';
+  const cases = () => fs.existsSync(specs) ? require(specs) : {};
+
+  check('Schema and units', () => {
+    const actual = fields(listed.inputSchema);
+    const expected = baseline().fields;
+    for (const key of new Set([...Object.keys(actual), ...Object.keys(expected)])) {
+      requireThat(same(actual[key], expected[key]), key + ' differs from discovery baseline: ' + JSON.stringify(actual[key]));
+      const field = actual[key];
+      if ([field.type].flat().some(t => t === 'number' || t === 'integer')) {
+        const parent = key.replace(/(\[\])+$/, '');
+        const identifier = /[._]year$|\.(block|first_row)$/.test(parent);
+        requireThat(identifier || (field.unit || actual[parent]?.unit)?.trim(), key + ' lacks a unit');
+      }
+    }
+    const slips = cases().unitSlips || [];
+    for (const [change, field, verdict] of slips) {
+      const answer = accepted({...tool.example, ...change}).result.structuredContent;
+      const warning = answer.warnings[0];
+      requireThat(warning?.startsWith('Check the unit') && warning.includes(field), field + ' missing unit warning');
+      if (verdict) {
+        const {pass} = tool.verdicts.find(v => v.field === verdict);
+        requireThat(answer.result[verdict] === (typeof pass === 'string' ? 'CHECK_UNITS' : null),
+                    verdict + ' must be withheld');
+      }
+    }
+    return (Object.keys(actual).length - 1) + ' schema entries, ' + slips.length + ' unit slips';
+  });
+
+  check('Field descriptions', () => {
+    const validator = fields(tool.inputSchema, {includeLabels:true});
+    for (const [key, field] of Object.entries(schema)) {
+      requireThat(same(field, validator[key]), key + ' differs from validator');
+      if (key !== '$' && !key.endsWith('[]')) requireThat(field.label.trim(), key + ' missing description');
+    }
+    requireThat(same(schema, validator), 'validator field missing from tools/list');
+    const {guidance} = baseline();
+    requireThat(guidance.length && listed.description?.trim(), 'missing guidance or tool description');
+    for (const phrase of guidance) {
+      requireThat(phrase.trim() && JSON.stringify(listed).toLowerCase().includes(phrase.toLowerCase()),
+                  'missing guidance: ' + phrase);
+    }
+    return 'validator labels and ' + guidance.length + ' guidance phrases';
+  });
+
+  function replay(c) {
+    const {result} = call(c.arguments);
+    const diffs = checkCase(result, {...c, tool:name});
+    requireThat(!diffs.length, c.label + ': ' + diffs.join(', '));
+  }
+  check('Refusals', () => {
+    const refused = golden().filter(c => c.refused);
+    refused.forEach(replay);
+    const {badInputs: bad = [], overflowFields = []} = cases();
+    // Older tools have shared refusal tests. Later tools supply their own cases.
+    if (!fs.existsSync(specs)) {
+      const {BASE_TOOLS} = require('./tests/mcp-acceptance/list-limit');
+      requireThat(BASE_TOOLS.includes(name), 'missing ' + specs);
+    } else {
+      requireThat(bad.length, 'empty badInputs in ' + specs);
+    }
+    for (const key of overflowFields) {
+      const {result} = call({...tool.example, [key]:'__overflow__'}, true);
+      requireThat(result.isError && result.content[0].text.includes(key + ': must be a finite number'),
+                  key + ' must refuse numeric overflow');
+    }
+    const required = tool.inputSchema.required || [];
+    const probes = required.map(key => ['missing ' + key, a => { delete a[key]; }, /field required/]);
+    probes.push(['unknown field', a => { a.__unexpected_field = true; }, /unknown field/]);
+    for (const [label, mutate, pattern] of [...bad, ...probes]) {
+      const args = structuredClone(tool.example);
+      mutate(args);
+      const {result} = call(args);
+      const text = result.content[0].text;
+      requireThat(result.isError === true && text.startsWith('Input refused. ') && pattern.test(text),
+                  label + ' expected refusal matching ' + pattern);
+    }
+    return refused.length + ' golden, ' + bad.length + ' bad inputs, '
+        + (probes.length + overflowFields.length) + ' schema probes';
+  });
+
+  check('Page examples', () => {
+    requireThat(examples.length, 'missing or invalid page examples');
+    const good = golden().filter(c => c.outcome);
+    for (const [i, example] of examples.entries()) {
+      const label = 'example ' + (i + 1);
+      const ref = i === 0 ? good[0] : good.find(c => same(c.arguments, example.args));
+      requireThat(ref && same(example.args, ref.arguments), label + ' arguments differ from golden case');
+      requireThat(same(example.result, ref.outcome.result), label + ' result differs from golden case');
+      requireThat(same(example.warnings, ref.outcome.warnings), label + ' warnings differ from golden case');
+      replay(ref);
+    }
+    return examples.length + ' replayed against golden results and warnings';
+  });
+  check('Golden cases', () => {
+    const good = golden().filter(c => c.outcome);
+    requireThat(good.length >= 2, 'need at least two successful golden cases');
+    good.forEach(replay);
+    return good.length + ' results, warnings and references';
+  });
+  check('Digitalmodel parity', () => {
+    const entry = read('tests/parity/mcp-parity');
+    const inputs = read('scripts/mcp-parity/cases');
+    const source = entry.digitalmodel;
+    requireThat(source?.commit_is_origin_main === true && /^[0-9a-f]{40}$/.test(source.commit),
+                'missing digitalmodel main commit');
+    requireThat(entry.ported_from.length && same(entry.ported_from, inputs.ported_from)
+                && entry.ported_from.every(f => tool.portedFrom.includes(f)),
+                'ported functions differ from code');
+    requireThat(entry.cases.length >= 4 && same(entry.cases.map(c => c.arguments),
+                inputs.cases.map(c => c.arguments)),
+                'need four or more matching parity inputs');
+    requireThat(same(entry.outputs, inputs.outputs), 'output tolerances differ from case definitions');
+    for (const c of entry.cases) requireThat(Object.keys(c.expected).length, c.label + ' lacks expected outputs');
+    requireThat(Object.keys(entry.outputs).length && Object.values(entry.outputs).every(o => o.basis?.trim()),
+                'missing parity outputs or tolerance basis');
+    const run = runParity({tools:{[name]:entry}, known_drift:{}});
+    requireThat(!run.refused.length, 'refused ' + run.refused[0]?.label);
+    for (const r of run.rows) {
+      requireThat([r.tol?.abs, r.tol?.rel].every(n => Number.isFinite(n) && n >= 0),
+                  'missing or unsafe tolerance for ' + r.path);
+      requireThat(!r.diff, r.label + ' ' + r.path + ': ' + r.node + ' differs from ' + r.python);
+    }
+    return run.rows.length + ' values at ' + source.commit.slice(0, 12);
+  });
+  let measurement;
+  check('Answer', () => {
+    requireThat(tool.example, 'missing tool example');
+    const warm = accepted(tool.example);
+    const samples = Array.from({length:7}, () => accepted(tool.example));
+    requireThat(samples.every(s => same(s.result, warm.result)), 'example answers differ on repeat');
+    measurement = {bytes:warm.bytes, ms:samples.map(s => s.ms).sort((a,b) => a-b)[3]};
+    return 'repeatable tools/call reply';
+  });
+  return {schema, ports:tool.portedFrom, measurement};
+}
+try {
+  console.log(JSON.stringify({facts:inspect(), rows}));
+} catch (error) {
+  console.log(JSON.stringify({rows:[['Tool', false, error.message]]}));
+}
+"""
+
+
+NUMBER = r"[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
+
+
+def numbers(text):
+    return [float(n.replace(",", "")) for n in re.findall(NUMBER, text.replace("−", "-"))]
+
+
+def inputs(value):
+    if isinstance(value, (dict, list)):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from inputs(item)
+    elif isinstance(value, str):
+        yield from numbers(value)
+    elif type(value) in (int, float):
+        yield value
+
+
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return obj
+
+
+def read_page(name):
+    page = (ROOT / "docs/mcp/tools" / f"{name}.md").read_text(encoding="utf-8")
+    examples = []
+    for section in re.split(r"^Prompt:\s*$", page, flags=re.M)[1:]:
+        blocks = re.findall(r"^```json\n(.*?)^```$", section, re.M | re.S)
+        if len(blocks) != 2:
+            raise ValueError("each Prompt needs arguments and result JSON")
+        args, result = [json.loads(block, object_pairs_hook=unique_object) for block in blocks]
+        if not isinstance(args, dict) or not isinstance(result, dict):
+            raise ValueError("arguments and result must be objects")
+        json.dumps([args, result], allow_nan=False)
+        examples.append(dict(args=args, result=result, warnings=re.findall(r"^Warning: (.+)$", section, re.M)))
+    if not examples or page.count("```json") != 2 * len(examples):
+        raise ValueError("missing or unmatched examples")
+    return page, examples
+
+
+def check_text(name, page, examples, facts):
+    """Check testable claims in prose independently of the fenced answers."""
+    if page.splitlines()[0] != f"# `{name}`":
+        raise ValueError("wrong tool heading")
+    prompts = re.findall(r"^> (.+)$", page, re.M)
+    if len(prompts) != len(examples):
+        raise ValueError("need one quoted prompt per example")
+    for prompt, example in zip(prompts, examples):
+        args = example["args"]
+        given = numbers(re.sub(r"DNV-RP-\w+", "", prompt))
+        allowed = list(inputs(args))
+        for value in given:
+            if not any(math.isclose(n, value) for n in allowed):
+                raise ValueError(f"prompt gives {value:g} outside the inputs")
+        for key, value in args.items():
+            if type(value) in (int, float) and not any(math.isclose(n, value) for n in given):
+                raise ValueError(f"prompt lacks {key}")
+
+    # Check explicit input names even when an optional field is omitted from the example.
+    intro = page.split("Prompt:", 1)[0]
+    lists = re.findall(r"\b(?:supply|optional|enter) ((?:`\w+`(?:,? (?:and |or )?)?)+)", intro, re.I)
+    for group in lists:
+        for field in re.findall(r"`(\w+)`", group):
+            if "$." + field not in facts["schema"]:
+                raise ValueError(f"{field} absent from input schema")
+    for field, value in re.findall(r"`(\w+)`\s+\(?defaults? (?:to )?(" + NUMBER + ")", page):
+        rule = facts["schema"].get("$." + field, {})
+        if rule.get("default", rule.get("statedDefault")) != numbers(value)[0]:
+            raise ValueError(f"{field} default {value} differs from schema")
+    for function in re.findall(r"digitalmodel\s+`([\w.]+)`", page):
+        if not any(port == function or port.endswith("." + function) for port in facts["ports"]):
+            raise ValueError(f"{function} absent from portedFrom")
+    return "heading, prompt values and explicit code references agree"
+
+
+def audit(name, max_bytes, max_ms):
+    page_error = ""
+    try:
+        page, examples = read_page(name)
+    except (OSError, ValueError, RecursionError) as error:
+        page, examples = "", []
+        page_error = str(error)
+
+    request = json.dumps({"name": name, "examples": examples})
+    run = subprocess.run(["node", "-e", PROBE], cwd=ROOT, input=request,
+                         text=True, capture_output=True, timeout=50)
+    if run.returncode:
+        raise ValueError(next((s for s in run.stderr.splitlines() if "Error:" in s), "Node probe failed"))
+    report = json.loads(run.stdout)
+    rows = report["rows"]
+    if "facts" not in report:
+        return rows
+    facts = report["facts"]
+    try:
+        if not examples:
+            raise ValueError(page_error)
+        rows.append(("Page text", True, check_text(name, page, examples, facts)))
+    except ValueError as error:
+        rows.append(("Page text", False, str(error)))
+
+    sample = facts.get("measurement")
+    if not sample:
+        rows.extend((point, False, "no repeatable answer") for point in ("Answer size", "Answer speed"))
+    else:
+        rows.append(("Answer size", sample["bytes"] <= max_bytes, f"{sample['bytes']} bytes, limit {max_bytes}"))
+        # Keep the verdict reproducible without printing noisy wall-clock samples.
+        fast = sample["ms"] <= max_ms
+        rows.append(("Answer speed", fast, f"median of 7 warm calls {'<=' if fast else '>'} {max_ms:g} ms"))
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        epilog="Example: python3 scripts/reusable/tool_check.py wave_number",
+    )
+    parser.add_argument("tool", help="registered tool name, e.g. wave_number")
+    parser.add_argument("--max-bytes", type=int, default=65536, help="UTF-8 JSON-RPC example reply limit")
+    parser.add_argument("--max-ms", type=float, default=100, help="median local handler time limit in ms")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", args.tool):
+        parser.error("unsafe tool name, use a lower-case Deckhand identifier")
+    if args.max_bytes <= 0 or not math.isfinite(args.max_ms) or args.max_ms <= 0:
+        parser.error("size and speed limits must be positive and finite")
+    try:
+        rows = audit(args.tool, args.max_bytes, args.max_ms)
+    except subprocess.TimeoutExpired:
+        rows = [("Handler", False, "timed out after 50 seconds")]
+    except (OSError, ValueError) as error:
+        rows = [("Handler", False, str(error))]
+
+    print(f"| {args.tool} | Status | Evidence |")
+    print("|---|---|---|")
+    for point, ok, detail in rows:
+        message = " ".join(detail.replace(str(ROOT) + "/", "").split()).replace("|", r"\|")
+        print(f"| {point} | {'PASS' if ok else 'FAIL'} | {message} |")
+    return int(any(not ok for _, ok, _ in rows))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

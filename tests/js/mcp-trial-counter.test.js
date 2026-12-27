@@ -96,4 +96,90 @@ describe('free-trial call counter', () => {
     expect(fs.readFileSync(file, 'utf8')).not.toMatch(/pipe_burst|outside_diameter|192\.0\.2/);
     fs.rmSync(dir, { recursive: true, force: true });
   });
+
+  describe('two file stores on one count file (overlapping processes during a restart)', () => {
+    let dir;
+    let file;
+    beforeEach(() => {
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-counter-'));
+      file = path.join(dir, 'counts.json');
+    });
+    afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+    test('an increment by one store is not erased by a later increment of another', () => {
+      const first = new FileStore(file);
+      const second = new FileStore(file);
+      first.increment('k_123456');
+      second.increment('k_456789');
+      const reopened = new FileStore(file);
+      expect(reopened.get('k_123456')).toBe(1);
+      expect(reopened.get('k_456789')).toBe(1);
+      expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual({ k_123456: 1, k_456789: 1 });
+    });
+
+    test('both stores add to the same key and read the shared count', () => {
+      const first = new FileStore(file);
+      const second = new FileStore(file);
+      for (let i = 0; i < 3; i += 1) { first.increment('k_abcdef'); second.increment('k_abcdef'); }
+      expect(first.get('k_abcdef')).toBe(6);
+      expect(second.get('k_abcdef')).toBe(6);
+      expect(new FileStore(file).get('k_abcdef')).toBe(6);
+    });
+
+    test('four processes incrementing at once lose no count', async () => {
+      const { spawn } = require('child_process');
+      const counter = require.resolve('../../mcp-server/trial-counter');
+      const script = `const { FileStore } = require(${JSON.stringify(counter)});
+        const store = new FileStore(${JSON.stringify(file)});
+        for (let i = 0; i < 25; i += 1) store.increment('k_123456');`;
+      const runs = Array.from({ length: 4 }, () => new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, ['-e', script], { stdio: 'inherit' });
+        child.on('error', reject);
+        child.on('exit', code => (code === 0 ? resolve() : reject(new Error(`child exited ${code}`))));
+      }));
+      await Promise.all(runs);
+      expect(new FileStore(file).get('k_123456')).toBe(100);
+    }, 30000);
+
+    test('the lock is released after each write, and a stale lock left by a dead process is taken over', () => {
+      const store = new FileStore(file);
+      store.increment('k_123456');
+      expect(fs.existsSync(`${file}.lock`)).toBe(false);
+      fs.writeFileSync(`${file}.lock`, '');
+      const old = new Date(Date.now() - 60000);
+      fs.utimesSync(`${file}.lock`, old, old);
+      expect(store.increment('k_123456')).toBe(2);
+      expect(fs.existsSync(`${file}.lock`)).toBe(false);
+    });
+
+    test('a fresh lock held by another writer makes the increment fail rather than lose a count', () => {
+      const store = new FileStore(file, { lockWaitMs: 20 });
+      fs.writeFileSync(`${file}.lock`, '');
+      expect(() => store.increment('k_123456')).toThrow(/locked/);
+      fs.rmSync(`${file}.lock`);
+      expect(store.increment('k_123456')).toBe(1);
+    });
+
+    test('saved entries that are not a key id with a whole non-negative count are dropped', () => {
+      fs.writeFileSync(file, JSON.stringify({
+        k_123456: 4, k_abcdef: true, k_000001: -1, k_000002: 1.5, k_000003: '3', k_000004: null, bad: 2,
+      }));
+      const store = new FileStore(file);
+      expect(store.get('k_123456')).toBe(4);
+      for (const id of ['k_abcdef', 'k_000001', 'k_000002', 'k_000003', 'k_000004', 'bad']) expect(store.get(id)).toBe(0);
+    });
+
+    test('a count file that is not a JSON object is refused, not read as zero counts', () => {
+      for (const text of ['[1]', 'null', '7', 'not json']) {
+        fs.writeFileSync(file, text);
+        expect(() => new FileStore(file).get('k_123456')).toThrow();
+      }
+    });
+
+    test('a key id that could not be read back is refused', () => {
+      const store = new FileStore(file);
+      for (const id of ['k_12345', 'K_123456', '', null, 7, true]) expect(() => store.increment(id)).toThrow(/key id/);
+      expect(fs.existsSync(file)).toBe(false);
+    });
+  });
 });

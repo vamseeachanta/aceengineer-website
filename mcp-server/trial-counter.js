@@ -39,25 +39,85 @@ class MemoryStore {
   }
 }
 
-/** Counts in one small JSON file on a worker host, written whole on each change (write, then rename). */
+const KEY_ID = /^k_[0-9a-f]{6}$/;
+const LOCK_WAIT_MS = 2000;
+const LOCK_STALE_MS = 10000;
+const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/** The saved counts: key ids with whole non-negative counts. Anything else in the file is dropped. */
+function readCounts(file) {
+  const counts = new Map();
+  if (!fs.existsSync(file)) return counts;
+  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error(`trial counter: ${file} is not a JSON object`);
+  for (const [id, count] of Object.entries(saved)) {
+    if (KEY_ID.test(id) && Number.isSafeInteger(count) && count >= 0) counts.set(id, count);
+  }
+  return counts;
+}
+
+/**
+ * Counts in one small JSON file on a worker host, shared by every process that opens it (for example the old and the
+ * new endpoint process during a restart). Each read takes the file as it is now; each increment re-reads the file,
+ * adds one and writes it whole (write, then rename) while holding the lock file `<file>.lock`, so no writer replaces
+ * another writer's count. A lock older than LOCK_STALE_MS is taken to be left by a dead process and is taken over;
+ * a younger lock still held after lockWaitMs makes the increment throw rather than lose a count.
+ */
 class FileStore extends MemoryStore {
-  constructor(file) {
+  constructor(file, { lockWaitMs = LOCK_WAIT_MS } = {}) {
     super();
     this.file = file;
-    if (fs.existsSync(file)) {
-      const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
-      for (const [id, count] of Object.entries(saved)) {
-        if (/^k_[0-9a-f]{6}$/.test(id) && Number.isInteger(count) && count >= 0) this.counts.set(id, count);
+    this.lockWaitMs = lockWaitMs;
+    this.counts = readCounts(file);
+  }
+
+  get(id) {
+    this.counts = readCounts(this.file);
+    return super.get(id);
+  }
+
+  locked(work) {
+    const lock = `${this.file}.lock`;
+    const start = Date.now();
+    for (;;) {
+      try {
+        fs.closeSync(fs.openSync(lock, 'wx', 0o600));
+        break;
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        let age;
+        try {
+          age = Date.now() - fs.statSync(lock).mtimeMs;
+        } catch {
+          continue; // released between the open and the stat
+        }
+        if (age > LOCK_STALE_MS) {
+          fs.rmSync(lock, { force: true });
+        } else if (Date.now() - start >= this.lockWaitMs) {
+          throw new Error(`trial counter: ${this.file} is locked by another writer`);
+        } else {
+          pause(5);
+        }
       }
+    }
+    try {
+      return work();
+    } finally {
+      fs.rmSync(lock, { force: true });
     }
   }
 
   increment(id) {
-    const next = super.increment(id);
-    const temporary = path.join(path.dirname(this.file), `.${path.basename(this.file)}.${process.pid}.tmp`);
-    fs.writeFileSync(temporary, `${JSON.stringify(this.snapshot())}\n`, { mode: 0o600 });
-    fs.renameSync(temporary, this.file);
-    return next;
+    if (typeof id !== 'string' || !KEY_ID.test(id)) throw new Error('trial counter: not a key id');
+    return this.locked(() => {
+      this.counts = readCounts(this.file);
+      const next = super.get(id) + 1;
+      this.counts.set(id, next);
+      const temporary = path.join(path.dirname(this.file), `.${path.basename(this.file)}.${process.pid}.tmp`);
+      fs.writeFileSync(temporary, `${JSON.stringify(this.snapshot())}\n`, { mode: 0o600 });
+      fs.renameSync(temporary, this.file);
+      return next;
+    });
   }
 }
 

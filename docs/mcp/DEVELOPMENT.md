@@ -35,9 +35,11 @@ A ported tool does no engineering of its own beyond the function it names in
 `portedFrom`, from digitalmodel or the package in `portedPackage`. It adds
 only argument checks, unit renames and warnings. If that function is wrong,
 fix it in its package with its own test, then regenerate the parity values
-here. A tool that ports nothing has `portedFrom: []` and is listed under
-`not_compared` in `scripts/mcp-parity/cases/_fixture.json` with the reason;
-its golden cases carry the whole check.
+here. A new tool that ports nothing has `portedFrom: []` and its own
+`tests/parity/mcp-parity/<tool>.json` holding `tool` and a `not_compared`
+reason, as `deckhand_status.json` does (that file is in the README list;
+two older tools keep their reason in that folder's `_fixture.json`); its
+golden cases carry the whole check.
 
 ## 3. Golden and parity cases
 

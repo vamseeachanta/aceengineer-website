@@ -114,7 +114,7 @@ Findings of that day:
 
 ## Sources
 
-All sources were read on 25 Dec 2026.
+All sources were read on 25 Dec 2026, except [V4], read on 27 Dec 2026.
 
 - [V1] Vercel Functions limitations: https://vercel.com/docs/functions/limitations
 - [V2] Vercel Functions usage and pricing: https://vercel.com/docs/functions/usage-and-pricing

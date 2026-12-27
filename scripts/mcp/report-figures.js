@@ -58,6 +58,16 @@ function axisOf(entry) {
   return { name: entry.xName || name, unit: entry.unit ?? unit, scale: entry.scale || 1 };
 }
 
+function rerun(toolDef, args) {
+  if (validate(toolDef.inputSchema, args) || toolDef.crossCheck(args) || codeValuesProblem(toolDef, args)) return null;
+  try {
+    return toolDef.compute(args).result;
+  } catch (error) {
+    if (error instanceof RefusedInput) return null;
+    throw error;
+  }
+}
+
 function sweepData(entry, toolDef, e) {
   if (entry.sweep.none) return { none: entry.sweep.none };
   const spec = entry.sweep;
@@ -81,14 +91,8 @@ function sweepData(entry, toolDef, e) {
   const lineValue = spec.line && (spec.line.value || ((args, r) => r[lineKey] ?? args[lineKey]));
   const points = xs.map(x => {
     const args = spec.vary ? spec.vary(i, x, base) : { ...i, [spec.input]: x };
-    if (validate(toolDef.inputSchema, args) || toolDef.crossCheck(args) || codeValuesProblem(toolDef, args)) return { x };
-    let r;
-    try {
-      r = toolDef.compute(args).result;
-    } catch (error) {
-      if (error instanceof RefusedInput) return { x };
-      throw error;
-    }
+    const r = rerun(toolDef, args);
+    if (!r) return { x };
     const y = r[yKey];
     const line = lineValue ? lineValue(args, r) : undefined;
     return { x, y: Number.isFinite(y) ? y : undefined, line: Number.isFinite(line) ? line : undefined };
@@ -414,8 +418,11 @@ function summaryItems(e, answerText, parts) {
   if (e.warnings.length) checks.push(e.warnings.length === 1 ? 'the warning' : `the ${e.warnings.length} warnings`);
   if (e.inputs.code_values) checks.push('the supplied code values');
   if (laterEdition(e.method)) checks.push('the later edition');
+  const containment = e.tool === 'pipe_pressure_containment_dnv';
   checks.push(entry.still);
-  const still = checks.length > 1 ? `${checks.slice(0, -1).join(', ')} and ${checks.at(-1)}` : checks[0];
+  // Containment already ends in a list with its own conjunction.
+  const still = containment || checks.length === 1
+    ? checks.join(', ') : `${checks.slice(0, -1).join(', ')} and ${checks.at(-1)}`;
   const items = [
     ['Checked', `${entry.checked(e.inputs)}${e.inputs.code_values ? ', with supplied code values' : ''}.`],
     ['Result', answerText],
@@ -424,7 +431,8 @@ function summaryItems(e, answerText, parts) {
   if (parts.limits.none && parts.sweep.none && !entry.governs) {
     items.push(['Margin', `Not applicable. ${parts.limits.none}`]);
   } else {
-    items.push(['Margin', margin(parts.limits, e)], ['Governs', governs(entry, parts.limits, parts.sweep, e)]);
+    const term = containment && parts.limits.rows ? 'Governs:' : 'Governs';
+    items.push(['Margin', margin(parts.limits, e)], [term, governs(entry, parts.limits, parts.sweep, e)]);
   }
   items.push(['Still to check', still[0].toUpperCase() + still.slice(1) + '.']);
   return items;
@@ -433,7 +441,7 @@ function summaryItems(e, answerText, parts) {
 function summary(e, answerText, parts) {
   const items = summaryItems(e, answerText, parts);
   return `<section class="summary" aria-labelledby="summary-title"><h2 id="summary-title">Executive summary</h2><dl>\n`
-    + items.map(([term, text]) => `<div><dt>${term}</dt><dd>${term === 'Result' ? `<span class="lead">${escape(text)}</span>` : escape(text)}</dd></div>`).join('\n')
+    + items.map(([term, text]) => `<div><dt>${term}</dt> <dd>${term === 'Result' ? `<span class="lead">${escape(text)}</span>` : escape(text)}</dd></div>`).join('\n')
     + '\n</dl></section>';
 }
 
@@ -448,4 +456,4 @@ function verdict(e, limits) {
   return `<p class="verdict ${status}"><svg viewBox="0 0 12 12" aria-hidden="true">${shape(status, 6, 6.4, 5)}</svg>${text}</p>`;
 }
 
-module.exports = { figures, summary, summaryItems, verdict, entryFor, sweepData, shape, escape, figure };
+module.exports = { rerun, figures, summary, summaryItems, verdict, entryFor, sweepData, shape, escape, figure };

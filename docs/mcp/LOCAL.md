@@ -45,12 +45,17 @@ Keep this statement with the results. To repeat a result, check out the commit, 
 
 `--results-dir <folder>` writes each successful tool result to that folder. It is off by default. The folder is created if it does not exist, and the server refuses to start when it cannot write there.
 
-Each result is one file, `<UTC time>-<sequence>-<tool>.json`, never overwritten, with these fields:
+The folder doubles as a run register. Each successful call creates one private JSON file named for the report ID, for example `DH-PIPE-BURST-20261220-0001.json`. The sequence starts at 0001 for each tool and UTC date. The server reads the highest existing number, creates the next file exclusively and retries if another session took that number. Keep all entries together to avoid reusing a number. Different folders have independent sequences.
+
+Use a private folder outside the website. Keep the original JSON alongside any review and HTML copies. The result digest covers the calculation. It does not authenticate the register fields.
 
 | Field | Holds |
 |---|---|
 | `format` | `aceengineer-mcp-local-result/1` |
 | `tool` | Tool name |
+| `report_id` | Deckhand prefix, tool name, UTC date and sequence |
+| `run_id` | The original 12 hexadecimal digits of the result digest. Identical results share a run ID |
+| `date` | UTC date of the run |
 | `arguments` | The arguments as the client sent them |
 | `digest` | SHA-256 of the result without its review block (`resultDigest` in `mcp-server/digest.js`); equal to `result.review.digest` |
 | `commit`, `source_digest` | As in the start statement |

@@ -194,7 +194,9 @@ function load(file) {
   } catch (error) {
     throw new UsageError(`Cannot read the file (${error.code}).`);
   }
-  return readEnvelope(text);
+  const envelope = readEnvelope(text);
+  const fileData = JSON.parse(text.replace(/^\uFEFF/, ''));
+  return { envelope, local: fileData.format === 'aceengineer-mcp-local-result/1' ? fileData : null };
 }
 
 async function record(argv, io) {
@@ -211,7 +213,7 @@ async function record(argv, io) {
   if (decision !== 'changed' && options.change.length) throw new UsageError('--change goes only with --decision changed.');
   if (!io.isTerminal) throw new UsageError('Only a person can record a decision: run this command at a terminal.');
 
-  const envelope = load(file);
+  const { envelope, local } = load(file);
   const problem = provisionalProblem(envelope);
   if (problem) throw new CheckError(problem);
   const changes = options.change.map(text => parseChange(text, envelope));
@@ -232,7 +234,7 @@ async function record(argv, io) {
     reviewer: options.reviewer.trim(), date, decision, reason: options.reason && options.reason.trim(), changes,
   });
   try {
-    fs.writeFileSync(out, `${JSON.stringify(reviewed, null, 2)}\n`, { flag: 'wx' });
+    fs.writeFileSync(out, `${JSON.stringify(local ? { ...local, result: reviewed } : reviewed, null, 2)}\n`, { flag: 'wx' });
   } catch (error) {
     throw new UsageError(`Cannot write the record (${error.code}).`);
   }
@@ -246,7 +248,7 @@ function verify(argv, io) {
   if (options.expect !== undefined && !/^sha256:[0-9a-f]{64}$/.test(options.expect)) {
     throw new UsageError('--expect must be sha256: and 64 hexadecimal characters.');
   }
-  const envelope = load(options.files[0]);
+  const { envelope } = load(options.files[0]);
   const problems = verifyRecord(envelope, options.expect);
   if (problems.length) throw new CheckError(problems.join('\nFAIL  '));
   const { review } = envelope;

@@ -290,7 +290,9 @@ const plots = {
   },
   pipe_pressure_containment_dnv: {
     checked: i => `Pressure containment of a ${pipe(i)} pipe, safety class ${i.safety_class}`,
-    still: 'collapse, local buckling and combined loading',
+    governs: i => i.design_pressure_mpa == null ? null : 'MAOP. This is the only limit checked in this calculation.',
+    still: 'external pressure, collapse, local buckling, propagating buckling, combined loading, fatigue, fracture, '
+      + 'mill and system pressure tests and applicable regulations',
     limit: {
       rows: [{ name: 'Design pressure', value: i => i.design_pressure_mpa, limitName: 'MAOP', limit: (i, r) => r.maop_mpa, unit: 'MPa' }],
       absent: 'No design pressure was given.',

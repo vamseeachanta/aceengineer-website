@@ -11,6 +11,7 @@ const { createHandler } = require('../../mcp-server/server');
 const { cases } = require('../../tests/js/fixtures/mcp-golden');
 const { renderReport } = require('../mcp-report');
 const { asLocalResult } = require('./report-code');
+const { identity } = require('../../mcp-server/run-register');
 
 const examples = [
   ['pipe', 'pipe_pressure_containment_dnv', args => args.design_pressure_mpa === 25],
@@ -28,5 +29,7 @@ for (const [name, tool, match] of examples) {
   const { result, warnings, method } = structured;
   assert.deepStrictEqual({ result, warnings, references: method.references }, sample.outcome);
   const saved = asLocalResult(structured, sample.arguments);
+  // Fixed issue date and first number per tool in the example register.
+  Object.assign(saved, identity(tool, saved.digest, '2026-12-20', 1), { written_at: '2026-12-20' });
   fs.writeFileSync(path.join(__dirname, `../../docs/mcp/${name}-draft.html`), renderReport(JSON.stringify(saved)));
 }

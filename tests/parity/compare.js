@@ -70,7 +70,8 @@ function runParity(fixture = loadToolDir(FIXTURE)) {
         const tol = residuals[p] ?? entry.outputs[pattern(p)];
         const hit = lookup(node, p);
         const diff = hit.found ? difference(hit.value, python, tol) : { rel: Infinity, abs: Infinity, missing: true };
-        const knownDrift = known && known.outputs.includes(pattern(p)) ? known.issue : null;
+        const knownDrift = known && (!known.label || known.label === c.label)
+          && known.outputs.includes(pattern(p)) ? known.issue : null;
         rows.push({ tool, label: c.label, path: p, node: hit.found ? hit.value : undefined, python,
           tol, residual: Object.hasOwn(residuals, p), diff, knownDrift });
       }

@@ -2,7 +2,7 @@
 
 // Microgrid load step: initial RoCoF, frequency nadir, steady state, settling time and load shed of an island.
 // Port of digitalmodel.power.generation_screens.microgrid_load_step_screen (#8071, part of digitalmodel#8065),
-// with the same order of arithmetic. Frequency and RoCoF limits are user inputs; no IEEE 1547 or NERC values are held.
+// with reserve and frequency constraints applied together to the retained step. Frequency and RoCoF limits are user inputs; no IEEE 1547 or NERC values are held.
 
 const { atMost, atLeast } = require('../limits');
 
@@ -133,31 +133,48 @@ function compute(a) {
     settling = Number.isFinite(resp.settling) ? resp.settling : null;
   }
 
-  const shedReserve = Math.max(0.0, step - reserve);
+  // The governor transfer function has a constant numerator. Its step gain is
+  // 1/(1 + DR), with a first peak at pi/wd only for an underdamped response.
+  const overshoot = zeta !== null && zeta < 1 ? Math.exp(-Math.PI * zeta / Math.sqrt(1 - zeta ** 2)) : 0;
+  const steadyCapacity = reserve * (1 + d * r);
+  const peakCapacity = steadyCapacity / (1 + overshoot);
+  const beyondReserve = !atMost(step, peakCapacity);
+  // To judge a nadir we also need the transient to stay in the linear range.
+  const capacity = nadirLimit === null ? steadyCapacity : peakCapacity;
+  const shedReserve = atMost(step, capacity) ? 0 : step - capacity;
   let shedNadir = 0.0;
   let within = null;
-  if (shedReserve > 0) {
-    warnings.push(`step ${step.toFixed(3)} MW exceeds spinning reserve ${reserve.toFixed(3)} MW: shed at least `
-      + `${shedReserve.toFixed(3)} MW; the linear nadir is not valid beyond the reserve`);
+  if (beyondReserve) {
+    const demand = step / (1 + d * r) * (1 + overshoot);
+    warnings.push(`Governor demand ${Number(demand.toPrecision(12))} MW exceeds spinning reserve ${reserve} MW. `
+      + 'The linear nadir is invalid for the original step.');
   }
   if (nadirLimit !== null) {
+    // All deviations scale with the step. Taking the largest reduction applies
+    // the frequency limit to the reserve-feasible step without double counting.
+    const allowed = nadirLimit - f0;
+    const deviation = nadirDev ?? xss * f0;
+    const meetsLimit = atLeast(deviation, allowed);
+    if (!meetsLimit) shedNadir = step * (1.0 - allowed / deviation);
     if (nadirDev === null) {
-      warnings.push('nadir limit not checked: nadir not established');
-    } else if (shedReserve > 0) {
-      warnings.push('nadir limit not resolved: the step exceeds the spinning reserve, so the linear nadir is not valid; '
-        + 'judge the limit on the post-shed step');
+      if (!meetsLimit) warnings.push('Steady-state frequency alone falls below the nadir limit.');
+      warnings.push('Load shedding is a lower bound from steady state and initial RoCoF. '
+        + 'Give governor_time_constant_s to resolve the full requirement.');
+    } else if (beyondReserve) {
+      warnings.push('Original nadir limit not resolved. Shedding accounts for peak governor demand and the nadir limit.');
     } else {
-      const allowed = nadirLimit - f0;
-      within = atLeast(nadirDev, allowed);
-      if (!within) shedNadir = step * (1.0 - allowed / nadirDev);
+      within = meetsLimit;
     }
   }
-  if (shedReserve > 0) shedNadir = 0.0;
   let rocofWithin = null;
   let shedRocof = 0.0;
   if (rocofLimit !== null) {
     rocofWithin = atMost(Math.abs(rocof), rocofLimit);
     if (!rocofWithin) shedRocof = step * (1.0 - rocofLimit / Math.abs(rocof));
+  }
+  const shed = Math.max(shedReserve, shedNadir, shedRocof);
+  if (beyondReserve && shed > 0) {
+    warnings.push(`For a step of ${step} MW with ${reserve} MW of reserve, shed at least ${Number(shed.toPrecision(12))} MW.`);
   }
   if (nadirLimit === null && rocofLimit === null) {
     warnings.push('no frequency or RoCoF limit given: limits are not held here; give the values from the governing '
@@ -182,13 +199,14 @@ function compute(a) {
       settling_time_s: settling,
       settling_band_pct: 2.0,
       nadir_within_limit: within,
-      load_shed_required_mw: Math.max(shedReserve, shedNadir, shedRocof),
+      load_shed_required_mw: shed,
     },
     method: 'Aggregate single-machine model in per unit on system_mva, x = df / f0. Swing equation 2H dx/dt = dPm - dPL - D x '
       + '(Kundur 1994, section 3.9) and a droop governor Tg dPm/dt = -dPm - x / R (section 11.1). Initial RoCoF -dPL / (2H) f0; '
       + 'steady state -dPL / (D + 1/R) f0; nadir from the exact step response of 2H Tg s^2 + (2H + D Tg) s + (D + 1/R); '
-      + 'settling when the transient envelope stays within 2 % of the steady state. Load shed is the largest of the reserve '
-      + 'shortfall and the linear scaling of the step to the nadir or RoCoF limit.',
+      + 'settling when the transient envelope stays within 2 % of the steady state. Scale the step to meet steady governor demand '
+      + 'within reserve and any RoCoF limit. A nadir limit also constrains peak governor demand and frequency deviation. '
+      + 'Without Tg, steady frequency gives only a lower bound on shedding for a nadir limit.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'Kundur, Power System Stability and Control', publisher: 'McGraw-Hill', revision: '1994',

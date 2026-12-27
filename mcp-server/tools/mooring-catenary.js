@@ -59,7 +59,7 @@ const fairlead = args => resultFor(compute, args, r => `${short(r.fairlead_tensi
 const unitChecks = [
   {
     field: 'horizontal_tension_kn', unit: 'kN', low: 1, high: 20000,
-    basis: 'the strongest mooring chains break at about 35,000 kN and work at less than 60 % of that',
+    basis: 'this range screens for unit errors, since chain strength varies with diameter and grade',
     hint: 'A tension in N must be divided by 1000 and in tonnes-force multiplied by 9.81.',
   },
   {
@@ -82,7 +82,7 @@ const unitChecks = [
     rule: true,
   },
   {
-    ordinary: `horizontal_tension_kn at least ${MIN_TENSION_TO_BREAK * 100} % of the breaking load of studless chain of the same weight`,
+    ordinary: `horizontal_tension_kn at least ${MIN_TENSION_TO_BREAK * 100} % of the breaking load of ORQ studless chain of the same weight`,
     relation: args => {
       const { horizontal_tension_kn: tension, submerged_weight_kg_per_m: weight } = args;
       if (exceeds(weight, HEAVY_WEIGHT_KG_PER_M)) return null; // that weight has its own warning
@@ -90,7 +90,7 @@ const unitChecks = [
       if (atLeast(tension, MIN_TENSION_TO_BREAK * breaking)) return null;
       const inTonnes = tension * KN_PER_TONNE;
       return `Check the unit of horizontal_tension_kn. It is read in kN, and the value, ${readAs(tension, 'kN')}, is ${short(tension / breaking * 100)} % of the breaking load of `
-        + `studless chain of this weight, about ${Number(breaking.toPrecision(2))} kN, below the ordinary range of ${MIN_TENSION_TO_BREAK * 100} % or more (mooring lines ordinarily work at 5 to 20 %). `
+        + `ORQ studless chain of this weight, about ${Number(breaking.toPrecision(2))} kN, below the ordinary range of ${MIN_TENSION_TO_BREAK * 100} % or more (mooring lines ordinarily work at 5 to 20 %). `
         + `Is it in tonnes-force? Then enter ${short(inTonnes)}: the fairlead tension is ${fairlead({ ...args, horizontal_tension_kn: inTonnes })} instead of ${fairlead(args)}. `
         + 'A slack line can be this light: if it is in kN, the result stands.';
     },

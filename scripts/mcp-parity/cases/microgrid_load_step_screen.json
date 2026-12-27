@@ -81,6 +81,12 @@
   }
  },
  "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "known_drift": {
+  "issue": "digitalmodel#8065",
+  "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz",
+  "outputs": ["load_shed_required_mw"],
+  "reason": "The engine stops at the reserve shortfall. The screen also limits the retained step by the nadir, checked by independent RK4 integration."
+ },
  "cases": [
   {
    "label": "Synthetic 100 MVA island, H 5 s, 5 % droop, Tg 0.5 s, 10 MW step, 20 MW reserve (the tool example)",
@@ -139,7 +145,7 @@
    }
   },
   {
-   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: shed 10 MW, limit unresolved",
+   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz",
    "arguments": {
     "inertia_constant_h_s": 5,
     "droop_pct": 5,

@@ -48,5 +48,7 @@ module.exports = {
       + `${n(Math.abs(r.rocof_hz_per_s) / i.rocof_limit_hz_per_s)} (${r.rocof_within_limit ? 'inside' : 'beyond'} the limit)`)
     + (r.nadir_within_limit === null ? '' : `; the nadir deviation to the allowed ${n(r.nominal_frequency_hz - i.nadir_limit_hz)} Hz is ratio `
       + `${n(-r.frequency_nadir_deviation_hz / (r.nominal_frequency_hz - i.nadir_limit_hz))} (${r.nadir_within_limit ? 'inside' : 'beyond'} the limit)`)
-    + `; load shed required ${n(r.load_shed_required_mw)} MW.`,
+    + (i.nadir_limit_hz != null && r.frequency_nadir_hz === null
+      ? `. Load shed lower bound ${n(r.load_shed_required_mw)} MW pending the governor time constant.`
+      : `; load shed required ${n(r.load_shed_required_mw)} MW.`),
 };

@@ -2,10 +2,10 @@
  "tool": "microgrid_load_step_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "adc01c816c61394cf2a332fd133c1774527fc32f",
+  "commit": "20d7c463353b57c877f4f8b8d8e89803d940fec3",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.power.generation_screens.microgrid_load_step_screen"
@@ -230,7 +230,7 @@
    }
   },
   {
-   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: shed 10 MW, limit unresolved",
+   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz",
    "arguments": {
     "inertia_constant_h_s": 5,
     "droop_pct": 5,
@@ -349,5 +349,13 @@
    }
   }
  ],
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "known_drift": {
+  "issue": "digitalmodel#8065",
+  "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz",
+  "outputs": [
+   "load_shed_required_mw"
+  ],
+  "reason": "The engine stops at the reserve shortfall. The screen also limits the retained step by the nadir, checked by independent RK4 integration."
+ }
 }

@@ -82,12 +82,62 @@ describe('microgrid_load_step_screen', () => {
     expect(o.warnings.join(' ')).toMatch(/nadir and settling time not established/);
   });
 
-  test('a 30 MW step against 20 MW of reserve needs 10 MW of load shed and leaves the nadir limit unresolved', () => {
-    const o = out({ ...CASE, step_load_mw: 30, nadir_limit_hz: 59.5 });
-    expect(o.result.load_shed_required_mw).toBeCloseTo(10, 12);
+  test('the post-shed step must satisfy both reserve and nadir', () => {
+    const args = { ...CASE, inertia_constant_h_s: 4, governor_time_constant_s: 0.1,
+      step_load_mw: 12, spinning_reserve_mw: 10, nadir_limit_hz: 59.8 };
+    const r = ok(args);
+    // Critical damping, no overshoot. The allowed step is 100 * 0.2 / (60 * 0.05) MW.
+    expect(r.load_shed_required_mw).toBeCloseTo(12 - 20 / 3, 10);
+    expect(r.nadir_within_limit).toBeNull();
+    const remaining = args.step_load_mw - r.load_shed_required_mw;
+    expect(ok({ ...args, step_load_mw: remaining }).nadir_within_limit).toBe(true);
+    expect(ok({ ...args, step_load_mw: remaining + 0.001 }).nadir_within_limit).toBe(false);
+  });
+
+  test('an underdamped step beyond reserve is scaled to the transient nadir', () => {
+    const args = { ...CASE, step_load_mw: 30, nadir_limit_hz: 59.5 };
+    const o = out(args);
+    const { low } = integrate({ h: 5, r: 0.05, d: 0, tg: 0.5, p: 0.3, tEnd: 5 });
+    expect(o.result.load_shed_required_mw).toBeCloseTo(30 * (1 - 0.5 / (-60 * low)), 6);
     expect(o.result.nadir_within_limit).toBeNull();
-    expect(o.warnings.join(' ')).toMatch(/exceeds spinning reserve 20\.000 MW: shed at least 10\.000 MW/);
     expect(o.warnings.join(' ')).toMatch(/nadir limit not resolved/);
+  });
+
+  test('without Tg the steady frequency gives only a lower bound on shedding', () => {
+    const { governor_time_constant_s, ...base } = CASE;
+    const o = out({ ...base, inertia_constant_h_s: 4, step_load_mw: 12,
+      spinning_reserve_mw: 15, nadir_limit_hz: 59.8 });
+    expect(o.result.steady_state_frequency_hz).toBeCloseTo(59.64, 10);
+    expect(o.result.load_shed_required_mw).toBeCloseTo(12 - 20 / 3, 10);
+    expect(o.result.nadir_within_limit).toBeNull();
+    expect(o.warnings.join(' ')).toMatch(/lower bound.*governor_time_constant_s/);
+    const { answer } = require('../../scripts/mcp/report-tools/microgrid_load_step_screen');
+    expect(answer(o.inputs, o.result, String)).toMatch(/lower bound 5\.333/);
+  });
+
+  test('load relief keeps monotonic governor demand at or below 10 MW', () => {
+    const o = out({ ...CASE, step_load_mw: 11, spinning_reserve_mw: 10.5, governor_time_constant_s: 0.05,
+      load_damping_pu: 2, nadir_limit_hz: 59.65, rocof_limit_hz_per_s: 1 });
+    expect(o.result.load_shed_required_mw).toBe(0);
+    expect(o.result.frequency_nadir_hz).toBeCloseTo(59.7, 10);
+    expect(o.result.rocof_hz_per_s).toBeCloseTo(-0.66, 10);
+    expect(o.result.nadir_within_limit).toBe(true);
+    expect(o.warnings.join(' ')).not.toMatch(/exceeds spinning reserve/);
+  });
+
+  test('governor overshoot can exceed reserve even when the gross step fits', () => {
+    // zeta = 0.5 gives a fractional overshoot of exp(-pi / sqrt(3)).
+    const args = { ...CASE, spinning_reserve_mw: 11, nadir_limit_hz: 59 };
+    const r = ok(args);
+    expect(r.nadir_within_limit).toBeNull();
+    expect(r.load_shed_required_mw).toBeCloseTo(10 - 11 / (1 + Math.exp(-Math.PI / Math.sqrt(3))), 10);
+    expect(ok({ ...args, step_load_mw: 10 - r.load_shed_required_mw }).nadir_within_limit).toBe(true);
+  });
+
+  test('the reserve warning preserves a 400 W shortfall', () => {
+    const o = out({ ...CASE, system_mva: 0.1, step_load_mw: 0.0104, spinning_reserve_mw: 0.010 });
+    expect(o.result.load_shed_required_mw).toBeCloseTo(0.0004, 12);
+    expect(o.warnings.join(' ')).toMatch(/0\.0104 MW.*0\.01 MW.*0\.0004 MW/);
   });
 
   test('a nadir limit at half the linear nadir deviation sheds half the step (deviation linear in the step)', () => {

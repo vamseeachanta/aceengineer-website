@@ -84,8 +84,8 @@ module.exports = {
     page: {
       summary:
         'Free thermal growth &Delta;L = L &alpha; &Delta;T of an unrestrained length in m and mm, with '
-        + 'the thermal strain. A negative temperature change gives shortening. Supply &alpha; for the '
-        + 'material. Restraint, soil friction and buckling are excluded.',
+        + 'the thermal strain. Cooling shortens a positive length only when &alpha; is positive. '
+        + 'Supply &alpha; for the material. Restraint, soil friction and buckling are excluded.',
       basis:
         '<a '
         + 'href="https://openstax.org/books/university-physics-volume-2/pages/1-3-thermal-expansion">OpenStax '

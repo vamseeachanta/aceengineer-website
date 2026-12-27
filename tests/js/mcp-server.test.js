@@ -890,6 +890,19 @@ describe('result envelope', () => {
     expectClose(envelope.result, bare.outcome.result, 'result');
   });
 
+  test('submerged_pipe_weight distinguishes gas specific gravity from liquid density', () => {
+    const { call } = server();
+    const pipe = density => call('submerged_pipe_weight', {
+      outside_diameter_m: 0.508, wall_thickness_m: 0.0127, steel_density_kg_m3: 7850,
+      coating_density_kg_m3: 0, coating_thickness_m: 0, contents_density_kg_m3: density, water_density_kg_m3: 1025,
+    }).structuredContent;
+    const warning = pipe(0.6).warnings.find(w => w.includes('contents_density_kg_m3'));
+    expect(warning).toMatch(/1000 only for densities in t\/m3 or liquid specific gravity relative to water/);
+    expect(warning).toMatch(/gas specific gravity is relative to air.*density.*pressure and temperature/i);
+    expect(pipe(0.6 * 1.2).result.submerged_weight_n_per_m).toBeCloseTo(-514.93, 2);
+    expect(pipe(0.6 * 1000).result.submerged_weight_n_per_m).toBeCloseTo(560.46, 2);
+  });
+
   test('submerged_pipe_weight preserves zero at neutral buoyancy and the sign on either side', () => {
     // With a bore of 15/16 of the steel diameter, (31 * 8000 + 225 * 64) / 256 = 1025.
     const { call } = server();

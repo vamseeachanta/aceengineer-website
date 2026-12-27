@@ -16,7 +16,7 @@ const { statedToolCount } = require('./fixtures/tool-count-text');
 const SHARED = [
   'docs/mcp/INSTALL.md', 'docs/mcp/EXPOSURE.md', 'docs/mcp/EXAMPLES.md', 'mcp-server/README.md',
   'plugins/aceengineer/README.md', 'plugins/aceengineer/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
-  'server.json', 'content/mcp/index.html', 'mcp-server/server.js',
+  'server.json', 'content/mcp/index.html', 'mcp-server/server.js', 'README.md',
 ];
 
 test('every tool module supplies the catalog text', () => {
@@ -130,7 +130,7 @@ test('the /mcp/ page source lists no tool by hand; the build fills the lists', (
 });
 
 test('the shared docs name no individual tool list', () => {
-  for (const file of ['docs/mcp/INSTALL.md', 'docs/mcp/EXPOSURE.md', 'plugins/aceengineer/README.md']) {
+  for (const file of ['docs/mcp/INSTALL.md', 'docs/mcp/EXPOSURE.md', 'plugins/aceengineer/README.md', 'README.md']) {
     const named = TOOLS.filter(t => read(file).includes(`\`${t.name}\``));
     expect([file, named.length <= 3]).toEqual([file, true]);
   }

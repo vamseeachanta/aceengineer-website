@@ -2948,9 +2948,9 @@
     },
     {
       "name": "hs_persistence",
-      "title": "Calm-spell persistence from an Hs Weibull (Kuwashima-Hogben)",
+      "title": "Hs persistence (assumed workbook variant)",
       "domain": "weather_window",
-      "purpose": "Mean calm-spell duration in days and its distribution below an Hs limit, Kuwashima-Hogben model.",
+      "purpose": "Mean calm-spell duration in days and distribution below an Hs limit. Assumed workbook variant of Kuwashima-Hogben.",
       "inputs": [
         {
           "name": "k",
@@ -2982,8 +2982,10 @@
         }
       ],
       "method_references": [
-        "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
-        "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
+        "Legacy operability workbook (digitalmodel issue 7835), assumed C-based variant. Golden cases use synthetic inputs.",
+        "EquiMar, Appendix B.1-B.2, equations 4-11. For zero location, Appendix B.1 gives A = 35/sqrt(k) hours and beta = 0.6 k^0.287.",
+        "Kuwashima and Hogben, The estimation of persistence statistics from cumulative probabilities of wave height, NMI report R183, May 1984.",
+        "Kuwashima and Hogben (1986), The estimation of wave height and wind speed persistence statistics from cumulative probability distributions, Coastal Engineering 9, 563-590."
       ],
       "edition_basis": null,
       "status": "live",

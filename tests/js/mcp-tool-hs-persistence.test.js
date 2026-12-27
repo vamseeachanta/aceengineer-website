@@ -3,7 +3,7 @@
  *
  * Expected values are the golden cases of digitalmodel issue 7835, computed from the legacy operability workbook's
  * own formulas with synthetic inputs (not from this tool and not from digitalmodel). The issue tolerance is relative
- * 1e-6 on every output. Kuwashima and Hogben (1986): P = F(h_t), tau_l = P/(1 - P) A (-ln(1 - P))^(-beta) / 24 days,
+ * 1e-6 on every output. Assumed workbook variant: P = F(h_t), tau_l = P/(1 - P) A (-ln(1 - P))^(-beta) / 24 days,
  * A = 35 / sqrt(C), beta = 0.6 C^0.287, C = Gamma(1 + 1/k)^k; P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l).
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
@@ -45,10 +45,33 @@ describe('hs_persistence', () => {
     expect(r.calm_duration_cdf[2]).toBeGreaterThan(r.calm_duration_cdf[1]);
   });
 
-  test('the Kuwashima-Hogben constants are marked unconfirmed in the references', () => {
-    const envelope = ok(CASES[0].args);
-    expect(envelope.method.references.join(' ')).toMatch(/Kuwashima and Hogben \(1986\)/);
-    expect(envelope.method.references.join(' ')).toMatch(/unconfirmed/);
+  test('the response identifies the assumed workbook basis and warns about the published alternative', () => {
+    const { method, warnings, result } = ok({ k: 2, lam_m: 2, h_t_m: 2 });
+    expect(method.description).toMatch(/assumed workbook variant.*C = Gamma/i);
+    expect(warnings.join(' ')).toMatch(/EquiMar Appendix B\.1 uses k.*A and beta/i);
+    // At z = 1 the workbook uses C = pi/4, while the zero-location alternative uses k = 2.
+    rel(result.tau_calm_mean_days, Math.expm1(1) * 35 / (24 * Math.sqrt(Math.PI / 4)));
+    rel(result.tau_calm_mean_days / (Math.expm1(1) * 35 / (24 * Math.sqrt(2))), 1.59576912);
+  });
+
+  test('the wave-height report and the later journal article have distinct references', () => {
+    const { references } = ok(CASES[0].args).method;
+    expect(references).toEqual(expect.arrayContaining([
+      expect.stringMatching(/Kuwashima and Hogben.*R183.*1984/),
+      // Title as Crossref records it for doi:10.1016/0378-3839(86)90004-9.
+      expect.stringMatching(new RegExp('1986\\), The estimation of wave height and wind speed persistence statistics '
+        + 'from cumulative probability distributions, Coastal Engineering 9, 563-590')),
+      // EquiMar D7.4.1/7.4.2 p. 24: equations 4-8 sit in B.1, B.2 starts at equation 9.
+      expect.stringMatching(/EquiMar, Appendix B\.1-B\.2, equations 4-11\. For zero location, Appendix B\.1 gives A/),
+    ]));
+  });
+
+  test('retains the storm probability when P_below is one floating-point step below 1', () => {
+    const { result, warnings } = ok({ k: 2, lam_m: 0.43, h_t_m: 2.63 });
+    // z = (2.63/0.43)^2, C = pi/4. Storm = A z^(-beta)/24, calm = storm (exp(z) - 1).
+    rel(result.tau_storm_mean_days, 0.216641738493083, 1e-12);
+    rel(result.tau_calm_mean_days, 3.821270656408e15, 1e-12);
+    expect(warnings.join(' ')).toMatch(/near.*singular/i);
   });
 
   test('a threshold where P_below rounds to 1 is refused, as the model is singular there', () => {

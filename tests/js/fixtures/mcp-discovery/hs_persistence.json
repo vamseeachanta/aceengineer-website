@@ -1,5 +1,5 @@
 {
-  "guidance": ["Kuwashima-Hogben","calm-spell duration in days","Hs limit"],
+  "guidance": ["assumed workbook variant of Kuwashima-Hogben","calm-spell duration in days","Hs limit"],
   "fields": {
     "$": {"type":"object","additionalProperties":false,"required":["k","lam_m","h_t_m"]},
     "$.k": {"type":"number","minimum":0.5,"maximum":10,"unit":"-"},

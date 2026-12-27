@@ -50,6 +50,19 @@ describe('lateral_pile_response', () => {
     rel(ok(layered).result.head_displacement_m, 0.004939869308361048, 1e-9);
   });
 
+  test('a clay layer wholly below the toe gives no springs, so it does not change the response', () => {
+    const embedded = { top_m: 0, bottom_m: 5.18, su_kpa: 20, gamma_kn_m3: 6, eps50: 0.02, j: 0.5 };
+    const base = {
+      embedded_length_m: 5.18, diameter_m: 0.5, ei_kn_m2: 120000, head_shear_kn: 20, head_moment_kn_m: 0,
+      soil_method: 'matlock_1970_soft_clay', layers: [embedded],
+    };
+    const below = { top_m: 5.18, bottom_m: 30, su_kpa: 40, gamma_kn_m3: 6, eps50: 0.01, j: 0.5 };
+    const alone = ok(base).result;
+    const both = ok({ ...base, layers: [embedded, below] }).result;
+    rel(alone.head_displacement_m, 0.003015602, 1e-6);
+    expect(both).toEqual(alone);
+  });
+
   test('a layer field of the other method is refused', () => {
     const envelope = run({ ...tool.example, layers: [{ ...tool.example.layers[0], c1: 3 }] });
     expect(envelope.isError).toBe(true);

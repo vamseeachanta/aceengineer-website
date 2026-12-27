@@ -13,7 +13,11 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
-test.each(['kNm^2', 'kNm / m', 'kN m ^ 2', 'kNm²', 'kNm/m', 'kN·m ³'])(
+test.each([
+  'kNm^2', 'kNm / m', 'kN m ^ 2', 'kNm²', 'kNm/m', 'kN·m ³',
+  // Textual division and a double-asterisk exponent (the second reader, round 2).
+  'kN m per m', 'kilonewton-metres per metre', 'kNm per metre', 'kNm**2', 'kN m ** 2',
+])(
   'rejects %s as a bending moment unit', unit => {
     const final = `Head displacement 0.00552 m. Peak bending moment 276.28 ${unit}.`;
     expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({
@@ -21,6 +25,19 @@ test.each(['kNm^2', 'kNm / m', 'kN m ^ 2', 'kNm²', 'kNm/m', 'kN·m ³'])(
     });
   },
 );
+
+test.each([
+  'Head displacement **0.00552 m**. Peak bending moment **276.27 kN m** at 5.25 m.',
+  '**Head displacement** 0.00552 m. **Peak** 276.27 kNm',
+  '1. Head displacement 0.00552 m\n2. Peak bending moment **276.27 kN m**\n3. Depth 5.25 m',
+])('Markdown emphasis around a moment is not read as an exponent: %s', final => {
+  expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
+test.each([['kN m', true], ['kNm', true], ['kilonewton-metres', true], ['kN m per m', false], ['kNm**2', false],
+  ['kilonewton-metres per metre', false], ['kN m.', true]])('the moment pattern on its own, %s', (suffix, accepted) => {
+  expect(units['kN m'].test(suffix)).toBe(accepted);
+});
 
 test.each([
   ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],

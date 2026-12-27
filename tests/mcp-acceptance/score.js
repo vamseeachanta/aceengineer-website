@@ -17,7 +17,8 @@ const units = {
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
-  'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?!\s*[⁰¹²³⁴-⁹⁺⁻^/])/,
+  // A moment is refused when it is raised to a power or divided: kNm², kN m^2, kNm**2, kNm/m, kN m per m.
+  'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?!\s*(?:[⁰¹²³⁴-⁹⁺⁻^/*]|per\b))/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   psi: /^psi\b/i,
@@ -34,7 +35,8 @@ const units = {
 };
 
 function quantities(text) {
-  const clean = text.replace(/[\x60*_]/g, '').replace(/−/g, '-');
+  // A double asterisk between a unit and a digit is an exponent (kN m ** 2), not Markdown emphasis.
+  const clean = text.replace(/(?<=[A-Za-z][ \t]*)\*\*(?=[ \t]*\d)/g, '^').replace(/[\x60*_]/g, '').replace(/−/g, '-');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),

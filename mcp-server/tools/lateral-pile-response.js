@@ -276,7 +276,9 @@ function meshResponse(args, n) {
   const moment = args.head_moment_kn_m === undefined ? 0 : args.head_moment_kn_m;
   const depths = Array.from({ length: n }, (_, i) => (length * i) / (n - 1));
   depths[n - 1] = length; // Multiplying then dividing can put the toe just outside the last layer.
-  const curves = args.soil_method === 'api_sand' ? sandCurves(args.layers, depths, d) : clayCurves(args.layers, depths, d);
+  // A layer starting at or below the toe has no embedded thickness, so it gives no springs, not even at the toe node.
+  const layers = args.layers.filter(layer => layer.top_m < length);
+  const curves = args.soil_method === 'api_sand' ? sandCurves(layers, depths, d) : clayCurves(layers, depths, d);
   const solution = solve(depths, ei, curves, args.head_shear_kn, moment);
   const { y } = solution;
   const h = depths[1];

@@ -324,6 +324,7 @@ const codeValues = {
   formulas: 'Current demand is area x current density x breakdown factor for each phase. Net mass is the mean demand x life x 8760 / (capacity x '
     + 'utilisation). The output of one anode is the driving voltage / its resistance, when new and when depleted.',
   kept: [
+    'Our capacity and driving voltage apply to Al-Zn-In in ambient seawater at an anode surface temperature up to 30 °C.',
     'The anode resistance formulas, the depleted shape and the alloy density of 2750 kg/m3 are ours.',
   ],
   check: values => (breakdownRises(values) ? null : `in code_values the ${BREAKDOWN_FALLS}`),

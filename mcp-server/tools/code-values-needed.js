@@ -50,7 +50,7 @@ function compute({ calculation, ...args }) {
   const tool = BY_NAME.get(calculation);
   const spec = tool.codeValues;
   const held = spec.ours(args);
-  const { references, citations } = tool.compute({ ...tool.example, ...args });
+  const { references, citations } = spec.sources ? spec.sources(args) : tool.compute({ ...tool.example, ...args });
   return {
     result: {
       calculation,

@@ -13,6 +13,15 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
+test.each(['kNm^2', 'kNm / m', 'kN m ^ 2', 'kNm²', 'kNm/m', 'kN·m ³'])(
+  'rejects %s as a bending moment unit', unit => {
+    const final = `Head displacement 0.00552 m. Peak bending moment 276.28 ${unit}.`;
+    expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({
+      rightTool: true, rightNumbers: true, unitStated: false,
+    });
+  },
+);
+
 test('unique questions exercise the full catalog and include ten or more traps', () => {
   // The count comes from the files: one or more questions per tool, at least the 43 written before them.
   expect(questions.length).toBeGreaterThanOrEqual(LEGACY_IDS.length);

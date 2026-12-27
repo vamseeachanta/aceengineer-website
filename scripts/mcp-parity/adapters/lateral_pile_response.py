@@ -17,6 +17,9 @@ def lateral_pile_response(a):
         "load_case": {"head_shear_kn": a["head_shear_kn"], "head_moment_kn_m": a.get("head_moment_kn_m", 0.0),
                       "cyclic": False},
     }
+    if a["soil_method"] == "matlock_1970_soft_clay":
+        # Extend the geometric grid 120 steps below 10 micrometres for the steep clay backbone.
+        spec["numerics"] = {"grid_first_m": 1e-5 / 1.15**120, "grid_points": 220}
     r = run_lateral_pile_case(spec)
     keys = ("head_displacement_m", "max_moment_kn_m", "max_moment_depth_m", "iterations", "residual_kn",
             "force_balance_kn", "moment_balance_kn_m")

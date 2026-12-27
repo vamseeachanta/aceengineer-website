@@ -5,7 +5,7 @@
  * closed form for a long free-head pile on a soil modulus rising linearly with depth (E = k z):
  * y0 = 2.435 H T^3 / EI, T = (EI / k)^(1/5); digitalmodel tests/geotechnical/test_lateral_pile_sand_7317.py
  * uses the same coefficient (2.435). At 10 kN the tanh spring stays on its initial slope k z.
- * The soft-clay values are those of digitalmodel run_lateral_pile_case at main a815437f
+ * The soft-clay values are those of digitalmodel run_lateral_pile_case at main 20d7c463 with the extended clay grid
  * (tests/geotechnical/test_lateral_pile_cases_7317.py base case).
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
@@ -23,8 +23,8 @@ describe('lateral_pile_response', () => {
 
   test('the soft-clay example gives the digitalmodel head response', () => {
     const { result } = ok(tool.example);
-    rel(result.head_displacement_m, 0.005521512137519518, 1e-9);
-    rel(result.max_moment_kn_m, 276.2803928966495, 1e-9);
+    rel(result.head_displacement_m, 0.005521677451326007, 1e-9);
+    rel(result.max_moment_kn_m, 276.26657759433766, 1e-9);
     expect(result.max_moment_depth_m).toBe(5.25);
     expect(Math.abs(result.force_balance_kn)).toBeLessThan(1e-4);
   });
@@ -47,7 +47,7 @@ describe('lateral_pile_response', () => {
       ...tool.example,
       layers: [{ ...tool.example.layers[0], bottom_m: 5.25 }, { ...tool.example.layers[0], top_m: 5.25, su_kpa: 40 }],
     };
-    rel(ok(layered).result.head_displacement_m, 0.004939900995831142, 1e-9);
+    rel(ok(layered).result.head_displacement_m, 0.004939869308361048, 1e-9);
   });
 
   test('a layer field of the other method is refused', () => {
@@ -61,9 +61,6 @@ describe('lateral_pile_response', () => {
     expect(envelope.isError).toBe(true);
     expect(envelope.content[0].text).toMatch(/cover the embedded length/);
   });
-  // #553 after-merge read, CHANGES 1: digitalmodel sets the head-node moment to zero, so an applied head moment
-  // larger than the interior peak is missing from max_moment_kn_m. The value stays the engine's (port rule); a
-  // warning states the mudline moment |M0|. Free body just below the mudline: M(0) = M0.
   const clay = { su_kpa: 60, gamma_kn_m3: 7, eps50: 0.01, j: 0.5 };
   const big = {
     embedded_length_m: 120, diameter_m: 3, ei_kn_m2: 5e8, head_shear_kn: 3000, head_moment_kn_m: 20000,
@@ -73,34 +70,77 @@ describe('lateral_pile_response', () => {
     ...tool.example, head_moment_kn_m: 500,
     layers: [{ ...tool.example.layers[0], bottom_m: 5.25 }, { ...tool.example.layers[0], top_m: 5.25, su_kpa: 40, gamma_kn_m3: 7 }],
   };
-  const headWarning = content => content.warnings.find(w => /excludes the applied head moment/.test(w));
-
   test.each([
-    ['golden case 2, H 100 kN, M 500 kN m', layeredMoment, 500, 474.8095448211549, 0.25],
-    ['L 120 m, D 3 m, H 3000 kN, M 20000 kN m', big, 20000, 17055.9, 1],
-    ['the same pile, H 1000 kN', { ...big, head_shear_kn: 1000 }, 20000, 18965.0, 1],
-  ])('a governing head moment is named in a warning: %s', (_, args, m0, peak, depth) => {
-    const content = ok(args);
-    // The reported value is digitalmodel's interior peak, unchanged (parity).
-    rel(content.result.max_moment_kn_m, peak, 1e-5);
-    expect(content.result.max_moment_depth_m).toBe(depth);
-    const warning = headWarning(content);
-    expect(warning).toBeDefined();
-    expect(warning).toContain(`${m0} kN m at the mudline (0 m)`);
+    { ...tool.example, head_moment_kn_m: 300 },
+    layeredMoment, big, { ...big, head_shear_kn: 1000 },
+    { ...big, head_shear_kn: 0, head_moment_kn_m: -2000 },
+  ])('the nodal peak includes the head boundary for $head_moment_kn_m kN m and $head_shear_kn kN', args => {
+    const { result, warnings } = ok(args);
+    expect(result.max_moment_kn_m).toBe(Math.abs(args.head_moment_kn_m));
+    expect(result.max_moment_depth_m).toBe(0);
+    expect(warnings.join(' ')).not.toMatch(/excludes the applied|use .* as the peak/i);
   });
 
-  test('a head moment with no shear governs too (H 0, M 2000 kN m)', () => {
-    const content = ok({ ...big, head_shear_kn: 0, head_moment_kn_m: -2000 });
-    expect(content.result.max_moment_kn_m).toBeLessThan(2000);
-    expect(headWarning(content)).toContain('2000 kN m at the mudline (0 m)');
+  test('opposing loads can hide a larger moment between the head and the first interior node', () => {
+    const { warnings } = ok({
+      ...tool.example, embedded_length_m: 120, head_shear_kn: -3, head_moment_kn_m: 10,
+      layers: [{ ...tool.example.layers[0], bottom_m: 120, su_kpa: 50, eps50: 0.01 }],
+    });
+    expect(warnings.join(' ')).toMatch(/10 kN m.*lower bound.*between/i);
+    expect(warnings.join(' ')).not.toMatch(/use .* as the peak/i);
   });
 
-  test('no head-moment warning when the head moment is zero, omitted or below the interior peak', () => {
-    expect(headWarning(ok(tool.example))).toBeUndefined();
-    expect(headWarning(ok({ ...tool.example, head_moment_kn_m: 0 }))).toBeUndefined();
-    const small = ok({ ...tool.example, head_moment_kn_m: -50 });
-    expect(small.result.max_moment_kn_m).toBeGreaterThan(50);
-    expect(headWarning(small)).toBeUndefined();
+  test('an interior peak can exceed the head moment', () => {
+    const { result } = ok({ ...tool.example, head_moment_kn_m: -50 });
+    expect(result.max_moment_kn_m).toBeGreaterThan(50);
+    expect(result.max_moment_depth_m).toBeGreaterThan(0);
+  });
+
+  const crust = (length, bottom) => ({
+    ...tool.example, embedded_length_m: length, diameter_m: 0.3, ei_kn_m2: 20000, head_shear_kn: 10,
+    layers: [
+      { ...tool.example.layers[0], bottom_m: bottom, su_kpa: 40, eps50: 0.01 },
+      { ...tool.example.layers[0], top_m: bottom, bottom_m: length, su_kpa: 5 },
+    ],
+  });
+
+  test('a 0.1 m crust cannot support a 0.25 m head tributary length', () => {
+    const reply = run(crust(60, 0.1));
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/layer.*0.5 m.*spacing/i);
+  });
+
+  test('node 3 at 15.2 × 3 / 120 takes the deeper clay even when rounded down', () => {
+    const { result, warnings } = ok(crust(15.2, 0.38));
+    rel(result.max_moment_kn_m, 8.120, 0.001);
+    expect(warnings.join(' ')).toMatch(/mesh/i);
+    expect(ok(crust(15.2, 0.380001)).result.max_moment_kn_m).toBeLessThan(7);
+  });
+
+  test('halving the 0.5 m spacing exposes the coarse homogeneous sand response', () => {
+    const { warnings } = ok({ ...sand, embedded_length_m: 60, diameter_m: 0.3, ei_kn_m2: 20000,
+      layers: [{ ...sand.layers[0], bottom_m: 60 }] });
+    expect(warnings.join(' ')).toMatch(/mesh.*241.*9.07.*kN m/i);
+    expect(ok(sand).warnings.join(' ')).not.toMatch(/mesh/i);
+  });
+
+  test('the low-load clay response agrees with direct cube-root evaluation below 10 micrometres', () => {
+    const { result } = ok({ ...tool.example, head_shear_kn: 1 });
+    rel(result.head_displacement_m, 0.909e-6, 0.001);
+    rel(result.max_moment_kn_m, 0.6447, 0.001);
+  });
+
+  test('a sand layer ending at exactly 10.14 m covers the toe', () => {
+    const { result } = ok({ ...sand, embedded_length_m: 10.14, ei_kn_m2: 2e6,
+      layers: [{ ...sand.layers[0], bottom_m: 10.14 }] });
+    rel(result.head_displacement_m, 0.00030018, 1e-5);
+    rel(result.max_moment_kn_m, 21.6771, 1e-5);
+  });
+
+  test('moment balance scales the force tolerance by the 30 m embedment', () => {
+    const { result, method } = ok({ ...tool.example, head_moment_kn_m: 300 });
+    expect(Math.abs(result.moment_balance_kn_m)).toBeLessThanOrEqual(0.0003);
+    expect(method.description).toContain('moment imbalance at most 0.0003 kN m');
   });
 
   test('an omitted head moment gives the same result as 0 and as an integer-valued 0.0', () => {
@@ -139,6 +179,6 @@ describe('lateral_pile_response', () => {
   test('the Matlock (1970) reference carries the OTC 1204 title, and the grid is described as built', () => {
     const content = tool.compute(tool.example);
     expect(content.references[0]).toMatch(/^Matlock H\. \(1970\), Correlation for design of laterally loaded piles in soft clay, OTC 1204/);
-    expect(content.assumptions.join(' ')).toMatch(/at 0 m and at 100 displacements from 1e-5 m/);
+    expect(content.assumptions.join(' ')).toMatch(/220.*clay.*100.*sand/);
   });
 });

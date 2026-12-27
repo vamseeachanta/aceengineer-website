@@ -24,7 +24,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
     ]
    }
   },
@@ -55,7 +55,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
     ]
    }
   },
@@ -87,7 +87,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
     ]
    }
   },
@@ -113,7 +113,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
     ]
    }
   },
@@ -144,7 +144,7 @@
     },
     "warnings": [],
     "references": [
-     "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
     ]
    }
   },

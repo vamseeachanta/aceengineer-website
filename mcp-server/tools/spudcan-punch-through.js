@@ -178,7 +178,7 @@ function compute(args) {
       + 'Punch-through is flagged when q_peak exceeds the clay pressure at the interface and the preload reaches the peak load; the '
       + 'recovery depth is where the clay branch carries the load again.',
     references: [
-      `Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), Assessing the punch-through hazard of a spudcan on sand overlying clay, equations 4-14: ${HU_2015}`,
+      `Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equations 4-14: ${HU_2015}`,
       'Hossain M.S. et al. (2019), Site 3 field case, for the worked example inputs (as catalogued by digitalmodel data/spudcan_penetration)',
     ],
     citations: [{

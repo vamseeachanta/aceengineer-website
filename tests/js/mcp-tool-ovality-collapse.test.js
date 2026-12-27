@@ -37,4 +37,32 @@ describe('ovality_collapse', () => {
     expect(more.collapse_pressure_mpa).toBeLessThan(r.collapse_pressure_mpa);
     expect(() => tool.compute({ ...tool.example, smys_mpa: NaN })).toThrow(/numeric range/);
   });
+
+  // Issue #510: p_p = f_y 2t/D with f_y = 0.96 SMYS (alpha_U 0.96, assumed; DNV-OS-F101 2013 Eq. 5.4).
+  // Expected roots solved by hand with the trigonometric cubic formula, not by bisection.
+  test.each([
+    ['typical', 0.3239, 0.0159, 0.005, 36.294655],
+    ['round', 0.3239, 0.0159, 0, 42.413090],
+    ['max ovality', 0.3239, 0.0159, 0.05, 20.159115],
+    ['thin elastic', 0.6, 0.01, 0.01, 1.933435],
+    ['thick plastic', 0.2, 0.02, 0.01, 81.299991],
+    ['tiny ovality', 0.3239, 0.0159, 1e-9, 42.413088],
+  ])('plastic term uses f_y = 0.96 SMYS: %s', (_label, d, t, f0, expected) => {
+    const tool = TOOLS.find(x => x.name === 'ovality_collapse');
+    const args = { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: 450, youngs_modulus_mpa: 207000, poisson_ratio: 0.3, ovality_fraction: f0 };
+    const r = server().call(tool.name, args).structuredContent.result;
+    expect(r.plastic_collapse_pressure_mpa).toBeCloseTo(0.96 * 450 * 2 * t / d, 9);
+    expect(Math.abs(r.collapse_pressure_mpa - expected)).toBeLessThan(2e-6);
+  });
+
+  test('refuses booleans, null, numeric text, NaN and Infinity for every input', () => {
+    const tool = TOOLS.find(x => x.name === 'ovality_collapse');
+    const { call } = server();
+    for (const key of Object.keys(tool.example)) {
+      for (const bad of [true, null, '450', NaN, Infinity, -Infinity]) {
+        const out = call(tool.name, { ...tool.example, [key]: bad });
+        expect(out.isError).toBe(true);
+      }
+    }
+  });
 });

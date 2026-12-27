@@ -83,6 +83,33 @@
     "working_distance_mm": 3000,
     "boundary_energy_cal_per_cm2": 1.2
    }
+  },
+  {
+   "label": "0.12 kV, below the IEEE 1584-2018 range (after-merge read of #648)",
+   "arguments": {
+    "system_voltage_kv": 0.12,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   }
+  },
+  {
+   "label": "0.207999 kV, just below the IEEE 1584-2018 range (after-merge read of #648)",
+   "arguments": {
+    "system_voltage_kv": 0.207999,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   }
+  },
+  {
+   "label": "0.208 kV, on the lower edge of the IEEE 1584-2018 range (after-merge read of #648)",
+   "arguments": {
+    "system_voltage_kv": 0.208,
+    "bolted_fault_current_ka": 20,
+    "clearing_time_s": 0.1,
+    "working_distance_mm": 914.4
+   }
   }
  ]
 }

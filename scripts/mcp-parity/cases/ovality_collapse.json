@@ -12,7 +12,7 @@
  },
  "cases": [
   {
-   "label": "hand root 28 MPa (digitalmodel test)",
+   "label": "hand root case (digitalmodel test; 28 MPa when f_y was SMYS)",
    "arguments": {
     "outside_diameter_m": 1,
     "wall_thickness_m": 0.05,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "label": "zero ovality, NPS 12, 15.9 mm wall, fy 450 MPa",
+   "label": "zero ovality, NPS 12, 15.9 mm wall, SMYS 450 MPa",
    "arguments": {
     "outside_diameter_m": 0.3239,
     "wall_thickness_m": 0.0159,
@@ -34,7 +34,7 @@
    }
   },
   {
-   "label": "NPS 12, 15.9 mm wall, fy 450 MPa, 0.5 % ovality",
+   "label": "NPS 12, 15.9 mm wall, SMYS 450 MPa, 0.5 % ovality",
    "arguments": {
     "outside_diameter_m": 0.3239,
     "wall_thickness_m": 0.0159,

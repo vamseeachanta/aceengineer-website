@@ -92,6 +92,7 @@
         "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
         "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
       ],
+      "edition_basis": "Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -144,8 +145,9 @@
         }
       ],
       "method_references": [
-        "DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
+        "Assumed (edition not established): DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -320,6 +322,7 @@
         "DNV-RP-B401 (October 2010, amended April 2011), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
         "DNV-RP-B401 (October 2010, amended April 2011), Tables 10-7 and 10-8 (resistance and utilisation)"
       ],
+      "edition_basis": "Follows DNV-RP-B401 2010-10, amended 2011-04. A later edition (2021-05) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -377,6 +380,7 @@
       "method_references": [
         "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -423,6 +427,7 @@
       "method_references": [
         "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": []
@@ -491,6 +496,7 @@
       "method_references": [
         "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -557,6 +563,7 @@
       "method_references": [
         "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
       ],
+      "edition_basis": "Follows DNV-RP-F109 2010-10, amended 2011-11. A later edition (2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -601,6 +608,7 @@
       "method_references": [
         "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -649,6 +657,7 @@
       "method_references": [
         "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -717,6 +726,7 @@
       "method_references": [
         "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
       ],
+      "edition_basis": "Follows DNV-RP-F109 2010-10, amended 2011-11. A later edition (2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -787,6 +797,7 @@
       "method_references": [
         "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -855,6 +866,7 @@
         "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
         "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
       ],
+      "edition_basis": "Follows DNV-RP-F101 2010-10. A later edition (2019-09, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -885,6 +897,7 @@
       "method_references": [
         "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -950,6 +963,7 @@
       "method_references": [
         "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1002,6 +1016,7 @@
         "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
         "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1064,6 +1079,7 @@
         "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
         "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
       ],
+      "edition_basis": "Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1096,6 +1112,7 @@
       "method_references": [
         "API STD 650 (11th edition, 2007) Annex E, E.4.5.2, Equations (E.4.5.2-a) and (E.4.5.2-c) (convective period)"
       ],
+      "edition_basis": "Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1140,6 +1157,7 @@
       "method_references": [
         "NREL, Cost of Wind Energy Review: 2024 Edition, NREL/PR-5000-91775, slide 15 (method) and slide 7 (reference projects)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1176,6 +1194,7 @@
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Oil and Gas Field Machinery and Equipment (NAICS 333132) (PCU333132333132), https://fred.stlouisfed.org/series/PCU333132333132",
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Drilling Oil and Gas Wells (NAICS 213111) (PCU213111213111), https://fred.stlouisfed.org/series/PCU213111213111"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1256,6 +1275,7 @@
       "method_references": [
         "SNAME, Principles of Naval Architecture, Vol. I, Ch. II (intact stability) and Ch. III (subdivision and damaged stability)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1296,6 +1316,7 @@
       "method_references": [
         "NumPy Financial 1.0.0 (2019), npv and irr (first cash flow at time zero; rate per cash-flow interval)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1355,6 +1376,7 @@
         "Grinold and Kroner (2002): building-block return",
         "Page and equation locators of these references are not established in the engine; the method note lists the works only."
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1410,6 +1432,7 @@
         "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
         "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1468,6 +1491,7 @@
       "method_references": [
         "PIANC MarCom WG33, Guidelines for the Design of Fender Systems (2002), berthing energy (as implemented by digitalmodel berthing_energy)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1552,9 +1576,10 @@
         }
       ],
       "method_references": [
-        "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
-        "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+        "Assumed (edition not established): DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+        "Assumed (edition not established): DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1565,7 +1590,7 @@
       "name": "box_hydro_coefficients",
       "title": "Box subsea structure hydrodynamic coefficients",
       "domain": "infrastructure",
-      "purpose": "Drag areas and Cd, added mass and inertia (te) of a box subsea structure, DNV-RP-H103 method.",
+      "purpose": "Drag areas, Cd, added mass (te) and inertias (te·m²) of a box subsea structure, DNV-RP-H103 method.",
       "inputs": [
         {
           "name": "weight_air_te",
@@ -1639,15 +1664,16 @@
         }
       ],
       "method_references": [
-        "DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
-        "DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
-        "DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
-        "DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
-        "DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
-        "DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
         "DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis",
         "Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1698,6 +1724,7 @@
       "method_references": [
         "BOEM Data Center, raw lease files (lease owners, serial register, lease area block, deepwater qualified fields), https://www.data.boem.gov/Main/RawData.aspx"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1814,9 +1841,10 @@
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-        "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-        "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+        "Assumed (edition not established): DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+        "Assumed (edition not established): DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1853,6 +1881,7 @@
         "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
         "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1946,6 +1975,7 @@
       "method_references": [
         "Static single-bubble kick tolerance of a vertical well, as implemented by digitalmodel kick_tolerance. No standard or clause is cited: digitalmodel lists the citation as still to be confirmed"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2035,6 +2065,7 @@
         "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
         "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
       ],
+      "edition_basis": "Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": []
@@ -2090,6 +2121,7 @@
         "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
         "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2168,6 +2200,7 @@
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Oil and Gas Field Machinery and Equipment (NAICS 333132) (PCU333132333132), https://fred.stlouisfed.org/series/PCU333132333132",
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Drilling Oil and Gas Wells (NAICS 213111) (PCU213111213111), https://fred.stlouisfed.org/series/PCU213111213111"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2231,6 +2264,7 @@
         "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
         "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2254,6 +2288,7 @@
       "method_references": [
         "Release snapshot of public GitHub state"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": []
@@ -2351,6 +2386,7 @@
         "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
         "Cost, capacity factor, cost of capital and life: caller supplied; cost source not established (no NREL ATB or EIA values held)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2486,8 +2522,9 @@
         "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
         "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
         "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
-        "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
+        "Assumed (edition not established): AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2518,6 +2555,7 @@
       "method_references": [
         "Gilleland and Katz (2016), extRemes 2.0, Journal of Statistical Software 72(8), Section 2, Equations (2) to (4)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2608,6 +2646,7 @@
         "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: fluctuating-stress criteria (Soderberg, modified Goodman, Gerber)",
         "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2682,6 +2721,7 @@
         "IEEE 141 and IEEE 551 point-to-point method (locators not held here; the free article above is the comparator)",
         "Transformer impedance, utility short-circuit current and equipment ratings: caller supplied"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2705,6 +2745,7 @@
       "method_references": [
         "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": []
@@ -2785,6 +2826,7 @@
         "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering, ch. 4 (not confirmed)",
         "Standing (1977) pseudo-criticals; Brill and Beggs (1974) z-factor (not confirmed)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2831,6 +2873,7 @@
         "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
         "Forced outage rates: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2895,6 +2938,7 @@
         "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
         "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -2940,6 +2984,7 @@
         "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
         "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3060,6 +3105,7 @@
         "J. Holtrop, A statistical re-analysis of resistance and propulsion data, International Shipbuilding Progress 31 (363), 1984, section 2 (Fn <= 0.4, hB <= 0.6 TF)",
         "ITTC 1957 model-ship correlation line for the frictional coefficient"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3142,6 +3188,7 @@
       "method_references": [
         "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3208,6 +3255,7 @@
         "OpenStax University Physics Volume 1 (2016), section 14.1 (hydrostatic pressure) and section 14.4 (Archimedes), as implemented by digitalmodel drilling_riser.landing_string",
         "OpenStax University Physics Volume 1 (2016), section 12.3, equations 12.34 and 12.36 (axial stress and strain)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3274,9 +3322,10 @@
       ],
       "method_references": [
         "Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
-        "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
+        "Assumed (edition not established): API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
         "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3358,6 +3407,7 @@
         "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
         "Laminar f = 64/Re (Hagen-Poiseuille)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3450,6 +3500,7 @@
         "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
         "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3566,6 +3617,7 @@
         "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
         "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3669,8 +3721,9 @@
         }
       ],
       "method_references": [
-        "API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
+        "Assumed (edition not established): API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3743,6 +3796,7 @@
         "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
         "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3802,6 +3856,7 @@
         "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
         "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3867,6 +3922,7 @@
         "plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3",
         "theta-JA, theta-JC named as in the JEDEC JESD51 series (clause not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3926,6 +3982,7 @@
         "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
         "warpage as the circular-arc sagitta over the diagonal"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3994,9 +4051,10 @@
         }
       ],
       "method_references": [
-        "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
-        "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+        "Assumed (edition not established): API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+        "Assumed (edition not established): API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4077,6 +4135,7 @@
         "tau_f = (ft/fc) [(qc / 44) Are^0.3 max(1, h / D)^-0.4 + (qc / 10) (qc / s_v)^-0.33 (dCPT / D)] tan 29 deg (Table 4)",
         "q_b0.1 = (0.12 + 0.38 Are) qp, qp the mean qc within 1.5 D of the tip (Table 5)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4163,6 +4222,7 @@
         "ds'rd = 4 G0 dy / D, dy = 0.02 mm, G0 = 185 qc qc1N^-0.7, qc1N = (qc / pref) / (s'v / pref)^0.5, pref = 100 kPa (Table 2.1 notes)",
         "Closed-ended qb0.1 / qc,avg = max(1 - 0.5 log(D / D_CPT), 0.3), D_CPT = 0.036 m; open-ended unplugged qb0.1 / qc,avg = Ar, plugged max(0.5 - 0.25 log(D / D_CPT), 0.15, Ar) (Table 2.2)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4225,9 +4285,10 @@
         }
       ],
       "method_references": [
-        "API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
         "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4322,6 +4383,7 @@
         "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
         "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4402,6 +4464,7 @@
         "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
         "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4483,8 +4546,9 @@
         }
       ],
       "method_references": [
-        "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+        "Assumed (edition not established): DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4494,9 +4558,9 @@
     },
     {
       "name": "pipe_pressure_containment_dnv",
-      "title": "Pipe pressure containment (DNV-ST-F101)",
+      "title": "Pipe pressure containment (DNV-OS-F101)",
       "domain": "subsea",
-      "purpose": "DNV-ST-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.",
+      "purpose": "DNV-OS-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.",
       "inputs": [
         {
           "name": "outside_diameter_m",
@@ -4574,8 +4638,9 @@
         }
       ],
       "method_references": [
-        "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+        "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
       ],
+      "edition_basis": "Follows DNV-OS-F101 2013-10. A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4658,11 +4723,12 @@
         }
       ],
       "method_references": [
-        "ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
-        "ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
-        "ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
+        "Assumed (edition not established): ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
+        "Assumed (edition not established): ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
+        "Assumed (edition not established): ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
         "ASME B31.8 steel pipe design formula (edition not checked), as implemented by digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4770,12 +4836,13 @@
         }
       ],
       "method_references": [
-        "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
+        "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
         "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
         "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
         "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
         "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
       ],
+      "edition_basis": "Follows DNV-OS-F101 2013-10; API RP 1111 2009; DNV-RP-F109 2010-10, amended 2011-11. A later edition (DNV-ST-F101 2021-08, amended 2021-12; 5th edition, September 2015, reaffirmed April 2026; 2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4831,6 +4898,7 @@
         "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
         "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4918,6 +4986,7 @@
         "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945",
         "OpenStax Calculus Volume 1 (2016), sections 5.2 and 6.8 (definite integral; exponential decay)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5035,9 +5104,10 @@
         }
       ],
       "method_references": [
-        "ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), equations (3.1) and (3.2)",
-        "API RP 16Q, tension factors fwt and fbt, Section 3.3, as held by digitalmodel"
+        "Assumed (edition not established): ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), equations (3.1) and (3.2)",
+        "Assumed (edition not established): API RP 16Q, tension factors fwt and fbt, Section 3.3, as held by digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5227,6 +5297,7 @@
         "digitalmodel viv_screening.workflow (escalation rules and damage rate) and viv_screening.long_riser (#4868)",
         "Vandiver power-in measure: integral of U^3 over the power-in length"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5271,6 +5342,7 @@
       "method_references": [
         "Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5330,6 +5402,7 @@
       "method_references": [
         "Linear wave theory with Froude-Krylov integration and a strip added-mass correction; Faltinsen, Sea Loads on Ships and Offshore Structures (1990), Ch. 3 and 4"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5432,6 +5505,7 @@
         "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
         "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5476,6 +5550,7 @@
       "method_references": [
         "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5561,8 +5636,9 @@
       ],
       "method_references": [
         "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
-        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
+        "Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5640,9 +5716,10 @@
         }
       ],
       "method_references": [
-        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), Assessing the punch-through hazard of a spudcan on sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
+        "Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
         "Hossain M.S. et al. (2019), Site 3 field case, for the worked example inputs (as catalogued by digitalmodel data/spudcan_penetration)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5703,6 +5780,7 @@
         "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
         "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5817,6 +5895,7 @@
         "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
         "digitalmodel riser.flex_joint_profile (#7829): workbook port, non-linear golden cases 4 and 5 reproduced to 1e-6"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -5911,6 +5990,7 @@
         "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
         "digitalmodel riser.flex_joint_profile (#7829): workbook port, golden cases reproduced to 1e-6"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6002,11 +6082,12 @@
         }
       ],
       "method_references": [
-        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
-        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
-        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
-        "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
+        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
+        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
+        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6044,6 +6125,7 @@
       "method_references": [
         "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6100,6 +6182,7 @@
         "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
         "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6108,9 +6191,9 @@
     },
     {
       "name": "towline_load",
-      "title": "Required towline breaking load (DNV-ST-N001)",
+      "title": "Towline breaking load (Noble Denton)",
       "domain": "marine_operations",
-      "purpose": "DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18 towline and bridle minimum (tf). One tug outside ice. No length, dynamic or class check.",
+      "purpose": "Towline and bridle minimum (tf), Noble Denton 0030/ND; DNV-ST-N001 clauses assumed. One tug, no ice. No length, dynamic or class check.",
       "inputs": [
         {
           "name": "continuous_bollard_pull_t",
@@ -6139,8 +6222,10 @@
         }
       ],
       "method_references": [
-        "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+        "Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4: the edition checked, value by value, by digitalmodel (citations/edition_evidence.yaml, noble-denton-0030nd-2016-towing-gear)",
+        "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg): clause locators assumed, as cited by digitalmodel; not checked against that edition"
       ],
+      "edition_basis": "Follows Noble Denton 0030/ND Rev 6.1, 2016-06. A later edition (DNV-ST-N001 2023-12) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6262,6 +6347,7 @@
         "API STD 2RD, method basis as named in digitalmodel subsea.riser.ttr_screening; no clause is cited",
         "Tensioned beam-column riser mechanics (Sparks, Fundamentals of Marine Riser Mechanics), as in digitalmodel drilling_riser.riser_response"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6402,6 +6488,7 @@
         "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
         "UFC 4-159-03 (12 March 2020) is a superseded edition, free from the Whole Building Design Guide; check the edition on the project basis"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6522,8 +6609,9 @@
       ],
       "method_references": [
         "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-        "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+        "Assumed (edition not established): DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6627,6 +6715,7 @@
         "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
         "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6666,6 +6755,7 @@
         "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
         "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and section numbers only"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6713,6 +6803,7 @@
         "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
         "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6750,6 +6841,7 @@
       "method_references": [
         "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6795,6 +6887,7 @@
       "method_references": [
         "Group lists as held by digitalmodel: the US Navy SWBS one-digit groups 100 to 700 and the SFI Group System main groups 1 to 8"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6917,11 +7010,12 @@
         }
       ],
       "method_references": [
-        "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
+        "Assumed (edition not established): EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
         "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
         "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
         "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -6959,6 +7053,7 @@
       "method_references": [
         "The method references of each step, listed in the report"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": []

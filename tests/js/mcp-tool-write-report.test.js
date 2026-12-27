@@ -9,12 +9,92 @@ const toolNamed = name => TOOLS.find(t => t.name === name);
 
 describe('write_report', () => {
   const { call } = server();
-  const envelopeOf = name => {
-    const reply = server().call(name, toolNamed(name).example);
+  const envelopeOf = (name, changes = {}) => {
+    const reply = server().call(name, { ...toolNamed(name).example, ...changes });
     expect(reply.isError).toBe(false);
     return reply.structuredContent;
   };
   const report = args => call('write_report', args);
+
+  const answers = results => {
+    const { markdown, html } = report({ results }).structuredContent.result;
+    return [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
+  };
+
+  test('a failed download check overrides a water utilisation of 0.5', () => {
+    const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
+    expect(cover.result.download.margin_n_per_m).toBeCloseTo(-1408.573, 3);
+    for (const answer of answers([cover])) {
+      expect(answer).toContain('download.status = fail');
+      expect(answer).toContain('sinking.status = not established');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('both buckle limits fail even without a numeric utilisation', () => {
+    const buckle = envelopeOf('propagating_buckle');
+    for (const answer of answers([buckle])) {
+      expect(answer).toContain('depth_exceeds_arrestor_limit = true');
+      expect(answer).toContain('depth_exceeds_transition = true');
+      expect(answer).not.toContain('No step reports');
+    }
+    for (const answer of answers([envelopeOf('berthing_energy'), buckle])) {
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a withheld stability verdict stays withheld below unity', () => {
+    const stability = envelopeOf('stability_weight', { horizontal_peak_n_per_m: 1, lift_peak_n_per_m: 100 });
+    expect(stability.result.is_stable).toBeNull();
+    for (const answer of answers([stability])) {
+      expect(answer).toContain('is_stable = null');
+      expect(answer).toMatch(/withheld.*units/i);
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('false is a pass for the buckle exceedance flags', () => {
+    const buckle = envelopeOf('propagating_buckle', { water_depth_m: 100 });
+    for (const answer of answers([buckle, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('depth_exceeds_arrestor_limit = false');
+      expect(answer).toContain('demand within capacity');
+    }
+  });
+
+  test('a string verdict awaiting unit confirmation blocks a favourable answer', () => {
+    const pipe = envelopeOf('pipe_combined_loading', { internal_pressure_mpa: 60, external_pressure_mpa: 50 });
+    for (const answer of answers([pipe])) {
+      expect(answer).toContain('pass_fail = CHECK_UNITS');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a failed verdict with supplied factors survives a pass with the default factors', () => {
+    const tool = toolNamed('pipe_pressure_containment_dnv');
+    const ours = tool.codeValues.ours(tool.example);
+    const values = tool.codeValues.fields.filter(f => !f.when || f.when(tool.example))
+      .map(({ field, unit }) => ({ field, unit, value: field === 'gamma_m' ? 1.2 : ours[field] }));
+    const pipe = envelopeOf(tool.name, { design_pressure_mpa: 30, code_values: { standard: 'Example', edition: '2030', clause: '1.2', values } });
+    for (const answer of answers([pipe, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('with_supplied_values.design_pressure_within_maop = false');
+      expect(answer).toContain('with_our_values.design_pressure_within_maop = true');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test.each([
+    ['spudcan_clay_crust_punch_through', {}, 'Peak loads for N = 6.34 and N = 6.05', 'spread_ratio: 1.02886'],
+    ['spudcan_clay_crust_punch_through', { soft_gradient_kpa_m: 1 }, 'N = 6.34 only', 'spread_ratio: 1'],
+    ['line_pressure_drop', {}, 'Swamee-Jain and Colebrook-White', 'swamee_jain_spread_percent: 0.57107'],
+    ['line_pressure_drop', { flow_m3_h: 0.1 }, 'Both friction factors use 64/Re', 'swamee_jain_spread_percent: 0'],
+  ])('%s identifies the basis of the spread with %j', (name, changes, basis, spread) => {
+    const { markdown, html } = report({ results: [envelopeOf(name, changes)] }).structuredContent.result;
+    for (const text of [markdown, html]) {
+      expect(text).not.toContain('Spread between codes');
+      expect(text).toContain(basis);
+      expect(text).toContain(spread);
+    }
+  });
 
   test('a report from two earlier results puts the answer first and has every section', () => {
     const hole = envelopeOf('hole_stress_concentration');

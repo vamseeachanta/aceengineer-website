@@ -7,7 +7,7 @@
 // itself and calls no other server; the recomputation runs inside this one call.
 const { RefusedInput } = require('./common');
 const { sha256Of, resultDigest } = require('../digest');
-const { declaredUnit } = require('../unit-check');
+const { declaredUnit, WITHHELD_WARNING } = require('../unit-check');
 
 const NAME = 'write_report';
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
@@ -17,7 +17,8 @@ const FEEDBACK = 'Send feedback or ideas for Deckhand through the idea form on h
 const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
 // A workflow's own verdict field is `overall` (pipeline_wall_check).
 const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
-const SPREAD = /spread/;
+const STATUS = /(^|_)status(_|$)/;
+const CHECK_STATUS = /^(pass|fail|not established|within|exceeds|within limit|exceeds limit)$/i;
 
 // Loaded on call: the server loads this module through the catalog.
 const server = () => require('../server');
@@ -98,7 +99,7 @@ function checked(given, i) {
 function answer(steps) {
   const utilisations = [];
   const verdicts = [];
-  steps.forEach(({ envelope }, i) => {
+  steps.forEach(({ tool, envelope }, i) => {
     const flat = leaves(envelope.result);
     const byKey = new Map(flat);
     // The check a utilisation belongs to, where its row names one (the checks rows of a workflow).
@@ -112,7 +113,14 @@ function answer(steps) {
       if (typeof value === 'number' && UTILISATION.test(field)) {
         utilisations.push({ step: i + 1, tool: envelope.tool, field: key, value, check: checkOf(key) });
       }
-      if (typeof value === 'string' && VERDICT.test(field)) verdicts.push({ step: i + 1, tool: envelope.tool, field: key, value });
+      // Supplied code values store the verdict name beside its value.
+      const supplied = /^with_supplied_values\.verdicts\[\d+\]\.value$/.test(key);
+      const name = supplied ? byKey.get(key.replace(/value$/, 'field')) : field;
+      const declared = tool.verdicts?.find(v => v.field === name);
+      if (declared || VERDICT.test(name) || (STATUS.test(name) && CHECK_STATUS.test(value))) {
+        const passed = declared ? value === declared.pass : /^(pass|within|within limit)$/i.test(value);
+        verdicts.push({ step: i + 1, tool: envelope.tool, field: supplied ? `with_supplied_values.${name}` : key, value, passed });
+      }
     }
   });
   const top = utilisations.reduce((best, u) => (best && best.value >= u.value ? best : u), null);
@@ -120,11 +128,16 @@ function answer(steps) {
   if (top) {
     lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
       + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
-    lines.push(top.value <= 1
-      ? 'Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).'
-      : `Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
+  }
+  if (top && top.value > 1) {
+    lines.push(`Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
+  } else if (verdicts.some(v => !v.passed)) {
+    lines.push('Overall: at least one check failed or remains unresolved.');
+  } else if (top) {
+    lines.push('Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).');
   }
   for (const v of verdicts) lines.push(`Step ${v.step} (${v.tool}): ${v.field} = ${v.value}.`);
+  if (steps.some(({ envelope }) => envelope.warnings.includes(WITHHELD_WARNING))) lines.push(WITHHELD_WARNING);
   if (!lines.length) {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   }
@@ -177,10 +190,13 @@ function blocks(args, steps, summary) {
     }
     h3('Results');
     table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) => [key, shownValue(value)]));
-    const spread = leaves(envelope.result).filter(([key]) => SPREAD.test(key));
-    if (spread.length) {
-      h3('Spread between codes');
-      ul(spread.map(([key, value]) => `${key}: ${shownValue(value)}`));
+    const r = envelope.result;
+    if (envelope.tool === 'spudcan_clay_crust_punch_through') {
+      h3(r.peak_load_6_05_kn === null ? 'Peak load for N = 6.34 only' : 'Peak loads for N = 6.34 and N = 6.05');
+      ul([`spread_ratio: ${shownValue(r.spread_ratio)}`]);
+    } else if (envelope.tool === 'line_pressure_drop') {
+      h3(r.regime === 'laminar' ? 'Both friction factors use 64/Re' : 'Friction factors from Swamee-Jain and Colebrook-White');
+      ul([`swamee_jain_spread_percent: ${shownValue(r.swamee_jain_spread_percent)}`]);
     }
     h3('Warnings');
     ul(envelope.warnings.length ? envelope.warnings : ['None.']);
@@ -293,7 +309,7 @@ function compute(args) {
     references: ['The method references of each step, listed in the report'],
     assumptions: [
       'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures.',
-      'The overall line compares utilisations with 1.0 only; any other acceptance criterion is for the reviewer.',
+      'The overall line compares utilisations with 1.0. A failed or unresolved check prevents a favourable conclusion.',
       'Nothing is stored: the report exists only in this reply.',
     ],
     validity_range: [

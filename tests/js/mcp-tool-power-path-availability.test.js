@@ -72,6 +72,16 @@ describe('power_path_availability', () => {
     expect(out.warnings.join(' ')).toMatch(/common-cause failure/);
   });
 
+  test('a unit with q = 1 is always out: 3 x 600 kW with one dead unit at 1000 kW is N, not N+1 (digitalmodel #8646)', () => {
+    // Two serviceable units and N = 2, so the check 2 >= 2 + 1 fails.
+    // The dead unit is always out, so load is lost when either live unit is out: 1 - 0.98^2 = 0.0396.
+    const out = ok({ ...CASE, forced_outage_rates: [1, 0.02, 0.02] });
+    expect(out.result.units_required_n).toBe(2);
+    expect(out.result.meets_n_plus_k).toBe(false);
+    expect(out.result.loss_of_load_probability).toBeCloseTo(0.0396, 14);
+    expect(out.warnings.join(' ')).toMatch(/outage probability 1 cannot supply load or reserve/);
+  });
+
   test('ratings and outage rates of different lengths are refused', () => {
     const r = run({ ...CASE, forced_outage_rates: [0.02, 0.02] });
     expect(r.isError).toBe(true);

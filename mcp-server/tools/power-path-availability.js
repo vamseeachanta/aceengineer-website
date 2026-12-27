@@ -1,8 +1,9 @@
 'use strict';
 
 // Loss-of-load probability and availability of paralleled power units from a capacity-outage probability table.
-// Port of digitalmodel.power.datacenter.critical_power_capacity.power_path_availability (#8074, part of
-// digitalmodel#8057), with the same order of arithmetic. Failure data are the caller's; none are held.
+// Port of digitalmodel.power.datacenter.critical_power_capacity.power_path_availability (#8074 and #8646,
+// part of digitalmodel#8057), with the same order of arithmetic. A unit with q = 1 is always out: it counts
+// in the outage table but not towards N or the N + k reserve (digitalmodel #8646). Failure data are the caller's; none are held.
 
 const TOL = 1e-9;
 const HOURS_PER_YEAR = 8760.0;
@@ -116,7 +117,8 @@ function compute(a) {
   lolp = Math.min(Math.max(lolp, 0.0), 1.0);
   let running = 0.0;
   let nReq = null;
-  const sorted = [...a.unit_ratings_kw].sort((x, y) => x - y);
+  const serviceable = a.unit_ratings_kw.filter((_, i) => a.forced_outage_rates[i] < 1);
+  const sorted = [...serviceable].sort((x, y) => x - y);
   for (let i = 0; i < sorted.length; i += 1) {
     running += sorted[i];
     if (running >= load - TOL) {
@@ -138,7 +140,9 @@ function compute(a) {
     'independent two-state units; common-cause failure, repair crews and '
       + 'switching are not modelled, so the true availability is lower',
   ];
-  if (a.n_plus_k !== undefined) result.meets_n_plus_k = nReq !== null && a.unit_ratings_kw.length >= nReq + a.n_plus_k;
+  if (a.n_plus_k !== undefined) result.meets_n_plus_k = nReq !== null && serviceable.length >= nReq + a.n_plus_k;
+  if (serviceable.length < a.unit_ratings_kw.length) warnings.push('Units with outage probability 1 cannot supply load or reserve.');
+  if (lolp > 0 && result.availability === 1) warnings.push('Availability rounds to 1 despite nonzero loss probability.');
   if (nReq === null) warnings.push('installed capacity does not carry the load with every unit running');
   return {
     result,
@@ -147,7 +151,8 @@ function compute(a) {
       + 'capacity out with the probability of exactly that outage and the cumulative probability of that outage or more. '
       + 'Loss-of-load probability (LOLP) is the probability that installed capacity minus the outage is below the load; '
       + 'availability is 1 - LOLP and the loss-of-load hours are LOLP x 8760 h. N is the smallest count of units that '
-      + 'carries the load whichever units they are (smallest ratings first).',
+      + 'carries the load whichever units they are (smallest ratings first), counting only units with q < 1; '
+      + 'meets_n_plus_k compares the count of those serviceable units with N + k.',
     references: [...REFERENCES],
     citations: [
       {

@@ -1,0 +1,159 @@
+{
+ "tool": "pisa_lateral_pile_response",
+ "ported_from": [
+  "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
+ ],
+ "outputs": {
+  "head_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same spring sampling, operations and stopping test; differences come from libm (exp) rounding only"
+  },
+  "max_moment_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same spring sampling, operations and stopping test; differences come from libm (exp) rounding only"
+  },
+  "max_moment_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same spring sampling, operations and stopping test; differences come from libm (exp) rounding only"
+  },
+  "residual_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces. For the 8 m PISA monopile cases EI/h^3 = 3e9 / 0.2667^3 = 1.6e11 kN/m, so last-bit differences of libm exp, pow and tanh between the engines give residual differences up to 1.1e-7 kN (measured 26 Dec 2026); compared absolutely at 1e-6 kN, a tenth of the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+  },
+  "force_balance_kn": {
+   "rel": 1e-06,
+   "abs": 1e-07,
+   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+  },
+  "moment_balance_kn_m": {
+   "rel": 1e-06,
+   "abs": 1e-05,
+   "basis": "moment balance at convergence: the stopping test allows 1e-5 kN times the embedded length (3.2e-4 kN m at 32 m). For the 8 m PISA monopile cases last-bit libm differences give up to 1.3e-6 kN m (measured 26 Dec 2026); compared absolutely at 1e-5 kN m, below the stopping tolerance of every case; sums use math.fsum in both engines"
+  },
+  "iterations": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "iteration count of the same stopping test in both engines; must be equal"
+  }
+ },
+ "not_compared": "warnings, assumptions and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "PISA Cowden clay, 8 m monopile, 32 m, 2,000 kN, distributed load only (digitalmodel test_lateral_pile_pisa_7317 clay profile)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 2000,
+    "soil_method": "pisa_cowden_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 12,
+      "su_kpa": 80,
+      "g0_kpa": 50000
+     },
+     {
+      "top_m": 12,
+      "bottom_m": 32,
+      "su_kpa": 120,
+      "g0_kpa": 50000
+     }
+    ]
+   }
+  },
+  {
+   "label": "PISA Bothkennar clay, same profile, 2,000 kN and 20,000 kN m (invented load)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 2000,
+    "head_moment_kn_m": 20000,
+    "soil_method": "pisa_bothkennar_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 12,
+      "su_kpa": 80,
+      "g0_kpa": 50000
+     },
+     {
+      "top_m": 12,
+      "bottom_m": 32,
+      "su_kpa": 120,
+      "g0_kpa": 50000
+     }
+    ]
+   }
+  },
+  {
+   "label": "PISA Dunkirk sand in two layers, 8 m monopile, 32 m, 2,000 kN (digitalmodel test_lateral_pile_pisa_7317 sand case)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 2000,
+    "soil_method": "pisa_dunkirk_sand_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 10,
+      "gamma_kn_m3": 9,
+      "relative_density": 0.6,
+      "g0_kpa": 40000
+     },
+     {
+      "top_m": 10,
+      "bottom_m": 32,
+      "gamma_kn_m3": 10,
+      "relative_density": 0.8,
+      "g0_kpa": 80000
+     }
+    ]
+   }
+  },
+  {
+   "label": "PISA Dunkirk sand, one layer, 6 m monopile, 30 m, 1,000 kN and -5,000 kN m (invented)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 6,
+    "ei_kn_m2": 1000000000,
+    "head_shear_kn": 1000,
+    "head_moment_kn_m": -5000,
+    "soil_method": "pisa_dunkirk_sand_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "gamma_kn_m3": 10,
+      "relative_density": 0.5,
+      "g0_kpa": 60000
+     }
+    ]
+   }
+  },
+  {
+   "label": "PISA Bothkennar clay, one soft layer, 6 m monopile, 30 m, 500 kN (invented)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 6,
+    "ei_kn_m2": 1000000000,
+    "head_shear_kn": 500,
+    "soil_method": "pisa_bothkennar_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "su_kpa": 25,
+      "g0_kpa": 10000
+     }
+    ]
+   }
+  }
+ ]
+}

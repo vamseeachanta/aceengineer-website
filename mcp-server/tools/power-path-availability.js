@@ -2,8 +2,10 @@
 
 // Loss-of-load probability and availability of paralleled power units from a capacity-outage probability table.
 // Port of digitalmodel.power.datacenter.critical_power_capacity.power_path_availability (#8074 and #8646,
-// part of digitalmodel#8057), with the same order of arithmetic. A unit with q = 1 is always out: it counts
+// part of digitalmodel#8057). A unit with q = 1 is always out: it counts
 // in the outage table but not towards N or the N + k reserve (digitalmodel #8646). Failure data are the caller's; none are held.
+
+const { pyRound } = require('../numeric');
 
 const TOL = 1e-9;
 const HOURS_PER_YEAR = 8760.0;
@@ -37,16 +39,17 @@ const inputSchema = {
   },
 };
 
-// Python round(x, 9): the decimal nearest x, an exact tie to the even digit.
-function round9(x) {
-  const s = x.toFixed(40);
-  const dot = s.indexOf('.');
-  if (/^50*$/.test(s.slice(dot + 10))) {
-    const lo = Number(s.slice(0, dot + 10));
-    const last = Number(s[dot + 9]);
-    return last % 2 === 0 ? lo : Number((lo + Math.sign(x) * 1e-9).toFixed(9));
-  }
-  return Number(x.toFixed(9));
+// Use one exact decimal scale for outage keys and N. Equal sums merge regardless
+// of addition order, and rounding the displayed outage cannot move the load boundary.
+function capacities(a) {
+  const parts = [a.load_kw, TOL, ...a.unit_ratings_kw].map(value => {
+    const [mantissa, exponent] = value.toExponential().split('e');
+    const digits = mantissa.replace('.', '');
+    return { digits, places: digits.length - 1 - Number(exponent) };
+  });
+  const scale = Math.max(...parts.map(p => p.places));
+  const [load, tolerance, ...ratings] = parts.map(p => BigInt(p.digits) * 10n ** BigInt(scale - p.places));
+  return { ratings, threshold: load - tolerance, kw: value => Number(`${value}e-${scale}`) };
 }
 
 // Python 3.12 sum() of floats: Neumaier compensated summation.
@@ -63,12 +66,12 @@ function fsum12(xs) {
 }
 
 function outageKeys(ratings) {
-  let keys = new Set([0.0]);
+  let keys = new Set([0n]);
   for (const c of ratings) {
     const next = new Set();
     for (const out of keys) {
       next.add(out);
-      next.add(round9(out + c));
+      next.add(out + c);
     }
     keys = next;
     if (keys.size > MAX_ROWS) return null;
@@ -81,54 +84,59 @@ function crossCheck(a) {
     return `forced_outage_rates: give one forced outage rate per unit rating (${a.forced_outage_rates.length} rates `
       + `for ${a.unit_ratings_kw.length} ratings); list them in the order of unit_ratings_kw`;
   }
-  if (outageKeys(a.unit_ratings_kw) === null) {
+  if (a.forced_outage_rates.some(q => q < 0 || q > 1)) {
+    return 'forced_outage_rates: supply each probability in [0, 1]';
+  }
+  if (outageKeys(capacities(a).ratings) === null) {
     return `unit_ratings_kw: these ${a.unit_ratings_kw.length} ratings give more than ${MAX_ROWS} distinct capacity `
-      + 'outages; group identical units under one rating value or give fewer units';
+      + 'outages. Use a solver that retains all independent unit outage states';
   }
   return null;
 }
 
-function outageTable(ratings, rates) {
-  let table = new Map([[0.0, 1.0]]);
+function outageTable(ratings, rates, kw, reserve) {
+  let table = new Map([[0n, 1.0]]);
   ratings.forEach((c, i) => {
     const q = rates[i];
     const next = new Map();
     for (const [out, p] of table) {
       next.set(out, (next.get(out) ?? 0.0) + p * (1.0 - q));
-      const key = round9(out + c);
+      const key = out + c;
       next.set(key, (next.get(key) ?? 0.0) + p * q);
     }
     table = next;
   });
   const rows = [];
-  let cumulative = 1.0;
-  for (const out of [...table.keys()].sort((x, y) => x - y)) {
-    rows.push({ capacity_out_kw: out, probability: table.get(out), cumulative_probability: cumulative });
-    cumulative -= table.get(out);
+  const losses = [];
+  let cumulative = 0;
+  for (const out of [...table.keys()].sort((x, y) => Number(y - x))) {
+    const probability = table.get(out);
+    if (out > reserve) losses.push(probability);
+    cumulative = out === 0n ? 1 : Math.min(1, cumulative + probability);
+    rows.push({ capacity_out_kw: pyRound(kw(out), 9), probability, cumulative_probability: cumulative });
   }
-  return rows;
+  return { table: rows.reverse(), lolp: Math.min(1, fsum12(losses)) };
 }
 
 function compute(a) {
   const load = a.load_kw;
-  const table = outageTable(a.unit_ratings_kw, a.forced_outage_rates);
-  const installed = fsum12(a.unit_ratings_kw);
-  let lolp = fsum12(table.filter(r => installed - r.capacity_out_kw < load - TOL).map(r => r.probability));
-  lolp = Math.min(Math.max(lolp, 0.0), 1.0);
-  let running = 0.0;
+  const { ratings, threshold, kw } = capacities(a);
+  const installed = ratings.reduce((sum, c) => sum + c, 0n);
+  const { table, lolp } = outageTable(ratings, a.forced_outage_rates, kw, installed - threshold);
+  let running = 0n;
   let nReq = null;
-  const serviceable = a.unit_ratings_kw.filter((_, i) => a.forced_outage_rates[i] < 1);
-  const sorted = [...serviceable].sort((x, y) => x - y);
+  const serviceable = ratings.filter((_, i) => a.forced_outage_rates[i] < 1);
+  const sorted = [...serviceable].sort((x, y) => Number(x - y));
   for (let i = 0; i < sorted.length; i += 1) {
     running += sorted[i];
-    if (running >= load - TOL) {
+    if (running >= threshold) {
       nReq = i + 1;
       break;
     }
   }
   const result = {
     load_kw: load,
-    installed_kw: installed,
+    installed_kw: kw(installed),
     units_installed: a.unit_ratings_kw.length,
     units_required_n: nReq,
     capacity_outage_table: table,
@@ -137,8 +145,8 @@ function compute(a) {
     loss_of_load_h_per_yr: lolp * HOURS_PER_YEAR,
   };
   const warnings = [
-    'independent two-state units; common-cause failure, repair crews and '
-      + 'switching are not modelled, so the true availability is lower',
+    'The model assumes independent two-state units and omits shared repair crews and switching. '
+      + 'Dependencies can raise or lower availability, and common-cause failures can defeat redundancy.',
   ];
   if (a.n_plus_k !== undefined) result.meets_n_plus_k = nReq !== null && serviceable.length >= nReq + a.n_plus_k;
   if (serviceable.length < a.unit_ratings_kw.length) warnings.push('Units with outage probability 1 cannot supply load or reserve.');

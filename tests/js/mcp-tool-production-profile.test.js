@@ -8,6 +8,34 @@ describe('production_profile', () => {
   const { call } = server();
   const run = args => call(tool.name, args).structuredContent;
   const Y = 365.25;
+  const exponential = {
+    ramp_years: 0, plateau_years: 0, plateau_rate_bopd: 1000, nominal_decline_di_per_year: 0.1,
+    b_exponent: 0, economic_limit_bopd: 0, years: 1, recoverable_bbl: 2000000,
+  };
+
+  test('shut-in after 365.25 ln(1000/800) days leaves zero rate at year end', () => {
+    const out = run({ ...exponential, nominal_decline_di_per_year: 1, economic_limit_bopd: 800, recoverable_bbl: 1e6 });
+    expect(out.result.total_oil_bbl).toBeCloseTo((1000 - 800) * Y, 8);
+    expect(out.assumptions.join(' ')).toMatch(/rate falls by 100(\.0+)? % in the first year/);
+  });
+
+  test('a one-year request need not be the last full year within recoverable volume', () => {
+    const out = run(exponential);
+    expect(out.result.eur_bbl).toBe(3652500);
+    expect(run({ ...exponential, years: 7 }).result.total_oil_bbl).toBeCloseTo(1838722, 0);
+    expect(call(tool.name, { ...exponential, years: 8 }).isError).toBe(true);
+    expect(out.warnings.join(' ')).toMatch(/requested .*within/i);
+    expect(out.warnings.join(' ')).not.toMatch(/only the years/i);
+  });
+
+  test('annual volumes are differences of cumulative volumes in days', () => {
+    const out = run({ ...exponential, plateau_years: 3, years: 5, recoverable_bbl: 1e7 });
+    expect(out.result.yearly_oil_bbl.slice(0, 3)).toEqual([365250, 365250, 365250]);
+    expect(out.result.yearly[2].cumulative_oil_bbl).toBe(1095750);
+    expect(out.method.description).toContain('N(t2) - N(t1)');
+    expect(out.method.description).toMatch(/cumulative.*Q P/i);
+    expect(out.method.description).toMatch(/days.*Di.*per day/i);
+  });
 
   test('the invented example agrees with the hand integrals', () => {
     const { result } = run(tool.example);

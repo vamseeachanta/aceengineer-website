@@ -21,6 +21,56 @@ describe('power_path_availability', () => {
   const run = args => call('power_path_availability', args);
   const ok = args => run(args).structuredContent;
 
+  test('three fractional units still serve 500 kW after four outages', () => {
+    const r = ok({ unit_ratings_kw: Array(7).fill(166.6666666667), forced_outage_rates: Array(7).fill(0.05),
+      load_kw: 500, n_plus_k: 4 }).result;
+    // With three units supplying 500.0000000001 kW, loss starts at five failures.
+    const loss = 21 * 0.05 ** 5 * 0.95 ** 2 + 7 * 0.05 ** 6 * 0.95 + 0.05 ** 7;
+    expect(r.loss_of_load_probability).toBeCloseTo(loss, 16);
+    expect(r.loss_of_load_h_per_yr).toBeCloseTo(loss * 8760, 12);
+    expect(r.meets_n_plus_k).toBe(true);
+    expect(r.capacity_outage_table[4].capacity_out_kw).toBe(666.666666667);
+  });
+
+  test('the row limit preserves independent outage states in its advice', () => {
+    // The smaller units total 400 kW. Losing either 500 kW unit loses load (1 - 0.98^2).
+    const ratings = [500, 500, 1, 2, 4, 8, 16, 32, 64, 128, 145];
+    const reply = run({ unit_ratings_kw: ratings, forced_outage_rates: ratings.map(() => 0.02), load_kw: 1000 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/more than 1000.*independent/i);
+    expect(reply.content[0].text).not.toMatch(/group identical/i);
+  });
+
+  test('18 of 19 units carry exactly 3150007.2 kW with one in reserve', () => {
+    const r = ok({ unit_ratings_kw: Array(19).fill(175000.4), forced_outage_rates: Array(19).fill(0.02),
+      load_kw: 3150007.2, n_plus_k: 1 }).result;
+    expect(r.units_required_n).toBe(18);
+    expect(r.meets_n_plus_k).toBe(true);
+    expect(r.loss_of_load_probability).toBeCloseTo(1 - 0.98 ** 19 - 19 * 0.02 * 0.98 ** 18, 14);
+  });
+
+  test('the cumulative probability of all four units out is q to the fourth power', () => {
+    const r = ok({ unit_ratings_kw: Array(4).fill(500), forced_outage_rates: Array(4).fill(0.0001),
+      load_kw: 1500, n_plus_k: 1 }).result;
+    expect(r.capacity_outage_table.at(-1).cumulative_probability).toBeCloseTo(1e-16, 28);
+  });
+
+  test('a rate one floating-point step above one is refused before the N check', () => {
+    const reply = run({ unit_ratings_kw: [500], forced_outage_rates: [1 + Number.EPSILON], load_kw: 500, n_plus_k: 0 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/forced_outage_rates/);
+  });
+
+  test('dependence can raise availability when both units are required and defeat redundancy otherwise', () => {
+    const args = { unit_ratings_kw: [500, 500], forced_outage_rates: [0.1, 0.1], load_kw: 1000 };
+    const out = ok(args);
+    // Coincident outages give 0.90 at either load.
+    expect(out.result.availability).toBeCloseTo(0.81, 14);
+    expect(ok({ ...args, load_kw: 500 }).result.availability).toBeCloseTo(0.99, 14);
+    expect(out.warnings.join(' ')).toMatch(/raise or lower availability/i);
+    expect(out.warnings.join(' ')).toMatch(/common-cause failures can defeat redundancy/i);
+  });
+
   test('the tool is listed, ports the digitalmodel function and its example is three 600 kW units at q = 0.02', () => {
     expect(tool).toBeDefined();
     expect(tool.example).toEqual(CASE);

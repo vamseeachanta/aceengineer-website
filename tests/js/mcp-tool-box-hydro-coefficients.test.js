@@ -20,7 +20,7 @@ const OUTPUTS = {
   added_inertia_x_te_m2: [1.083333, 0.19695, 0.362], added_inertia_y_te_m2: [2.416667, 0.19695, 0.362],
   added_inertia_z_te_m2: [3.466667, 0.39, 0.4],
   carot_x: [0.588905, 0.434979, 0.006321], carot_y: [0.251473, 0.434979, 0.006321], carot_z: [4.545145, 4.64506, 0.035325],
-  i_cog_x_te_m2: [9.625, 1.715, 15.373333], i_cog_y_te_m2: [19.625, 1.715, 15.373333], i_cog_z_te_m2: [26.0, 3.04, 2.666667],
+  i_bottom_x_te_m2: [9.625, 1.715, 15.373333], i_bottom_y_te_m2: [19.625, 1.715, 15.373333], i_bottom_z_te_m2: [26.0, 3.04, 2.666667],
 };
 // Golden cases 1, 2 and 4 (case 3 is refused, below).
 const CASES = [[6.0, 5.2, 6.0, 4.0, 0.5, 0.0, 0.0, 0.0, 0.25], [2.0, 1.74, 3.0, 3.0, 0.3, 20.0, 0.1, -0.1, 0.15],
@@ -30,6 +30,57 @@ describe('box_hydro_coefficients', () => {
   const tool = TOOLS.find(t => t.name === 'box_hydro_coefficients');
   const { call } = server();
   const run = args => call('box_hydro_coefficients', args);
+  const cube = { ...CASES[0], weight_air_te: 2, weight_water_te: 0.975, length_m: 1, width_m: 1, height_m: 1, zg_m: 0 };
+
+  test.each([[1, 2, 0.975], [2, 6, 5.2]])('%i m cube distinguishes centroidal and bottom-face axes', (s, mass, water) => {
+    const { result, assumptions } = run({ ...cube, length_m: s, width_m: s, height_m: s,
+      weight_air_te: mass, weight_water_te: water }).structuredContent;
+    const centre = mass * s ** 2 / 6;
+    for (const axis of 'xyz') {
+      expect(result[`i_centre_${axis}_te_m2`]).toBeCloseTo(centre, 10);
+      expect(result[`i_bottom_${axis}_te_m2`]).toBeCloseTo(centre + (axis === 'z' ? 0 : mass * (s / 2) ** 2), 10);
+      expect(result).not.toHaveProperty(`i_cog_${axis}_te_m2`);
+    }
+    expect(assumptions.join(' ')).toMatch(/bottom-face centre/);
+  });
+
+  // Independent digitalmodel results near the default rotation and perforation boundaries.
+  test.each([
+    [1.6, 1.3, 1.0171072362820548, 2, 1.74, 0.14540211200842706],
+    [4.048, 4.764, 3.097, 6, 5.2, 0.14540211148016186],
+  ])('rotation at r ≈ 1.6 for length %f m', (length_m, width_m, height_m, weight_air_te, weight_water_te, expected) => {
+    const args = { ...cube, length_m, width_m, height_m, weight_air_te, weight_water_te };
+    expect(run(args).structuredContent.result.carot_z).toBeCloseTo(expected, 10);
+  });
+
+  test('rounding at 34% selects the exponential heave reduction', () => {
+    const box = { ...CASES[0], length_m: 4, width_m: 3, height_m: 0.8, zg_m: 0 };
+    const heave = perforation_pct => run({ ...box, perforation_pct }).structuredContent.result.added_mass_z_te;
+    expect(heave(33.99999999999999)).toBeCloseTo(10.68251852687314, 10);
+    expect(heave(33.9999)).toBeGreaterThan(10.86);
+  });
+
+  test('a negative rotational fit is refused even with an explicit override', () => {
+    const reply = run({ ...CASES[0], rotation_branch_ratio: 1 / 6 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/negative CArot.*x/i);
+  });
+
+  test('displacement cannot exceed the full seawater envelope', () => {
+    expect(run({ ...cube, weight_water_te: 0.975 - 1e-12 }).isError).toBe(false);
+    const reply = run({ ...cube, weight_air_te: 3, weight_water_te: 1 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/displaced mass/i);
+  });
+
+  test.each(['xg_m', 'yg_m', 'zg_m'])('%s must lie within the box on either side of centre', field => {
+    for (const sign of [-1, 1]) {
+      expect(run({ ...cube, [field]: sign * 0.5 }).isError).toBe(false);
+      const reply = run({ ...cube, [field]: sign });
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toContain(field);
+    }
+  });
 
   test('the example is golden case 1', () => {
     expect(tool.example).toEqual(CASES[0]);
@@ -55,9 +106,9 @@ describe('box_hydro_coefficients', () => {
     const envelope = run(CASES[0]).structuredContent;
     expect(envelope.result.rotation_branch_ratio).toBe(1.6);
     expect(envelope.assumptions.join(' ')).toMatch(/label reads 1\/6/);
-    const moved = run({ ...CASES[0], rotation_branch_ratio: 0.1 }).structuredContent;
+    const moved = run({ ...cube, rotation_branch_ratio: 0.1 }).structuredContent;
     expect(moved.warnings.join(' ')).toMatch(/threshold is 0\.1/);
-    expect(moved.result.carot_x).not.toBeCloseTo(envelope.result.carot_x, 6);
+    expect(moved.result.carot_x).not.toBeCloseTo(run(cube).structuredContent.result.carot_x, 6);
   });
 
   test('references carry the DNV-RP-H103 (April 2011) locators of digitalmodel #7782; the CArot source stays not established', () => {

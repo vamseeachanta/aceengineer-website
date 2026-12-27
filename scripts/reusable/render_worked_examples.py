@@ -12,10 +12,12 @@ result belong to the example, even when separated from it by the explanation.
 import argparse
 import json
 import math
+import os
 import re
 import sys
 from decimal import Decimal
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parents[2]
 MARKER = "<!-- worked-example -->"
@@ -147,6 +149,22 @@ def render_bytes(tool, template, example):
     return page.replace("\n", newline).encode("utf-8")
 
 
+def replace_atomically(target, data):
+    """Write bytes beside the target, then swap them in so a failure keeps the old page."""
+    mode = target.stat().st_mode & 0o777 if target.exists() else 0o644
+    stream = NamedTemporaryFile(dir=target.parent, prefix=f".{target.name}.", delete=False)
+    tmp = Path(stream.name)
+    try:
+        with stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        tmp.chmod(mode)
+        tmp.replace(target)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -185,7 +203,7 @@ def main():
             if current is not None and current != template:
                 if render_bytes(tool, current, example) != output:
                     raise ValueError("template would overwrite page prose or formatting, use the page itself")
-            target.write_bytes(output)
+            replace_atomically(target, output)
             print(f"Rendered {target.name}")
     except (ValueError, OSError, RuntimeError) as error:
         parser.error(f"{tool}: {error}")

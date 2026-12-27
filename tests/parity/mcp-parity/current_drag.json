@@ -2,10 +2,10 @@
  "tool": "current_drag",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "141aa9fad546739326081a121d16454ac96e5be7",
+  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-19",
-  "python": "3.12.16"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.current_loads.loads.drag_per_metre",
@@ -57,16 +57,16 @@
    }
   },
   {
-   "label": "smooth member below the range of the relation",
+   "label": "supplied Cd below the roughness range",
    "arguments": {
-    "current_speed_m_s": 0.5,
-    "diameter_m": 0.3,
-    "roughness_ratio": 0
+    "current_speed_m_s": 1,
+    "diameter_m": 0.1,
+    "drag_coefficient": 1.2
    },
    "expected": {
-    "drag_n_per_m": 24.984375,
-    "drag_coefficient": 0.65,
-    "reynolds_number": 126050.42016806721
+    "drag_n_per_m": 61.5,
+    "drag_coefficient": 1.2,
+    "reynolds_number": 84033.61344537816
    }
   },
   {

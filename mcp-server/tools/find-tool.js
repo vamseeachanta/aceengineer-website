@@ -26,6 +26,7 @@ const STOP = new Set(('a an and are at be by can do does for from given how i in
 
 // Plain words an engineer uses for the terms the catalogue uses. Each maps to catalogue words (after stemming).
 const SYNONYMS = {
+  __proto__: null,
   pipeline: ['pipe'], pipelay: ['lay'], line: ['pipe'], tubular: ['pipe'],
   anode: ['anode', 'cathodic'], corrosion: ['corrosion', 'corroded'], metal: ['corroded'], defect: ['corroded'],
   npv: ['value'], irr: ['return'], payback: ['payback'], lcoe: ['levelised'], levelized: ['levelised'],

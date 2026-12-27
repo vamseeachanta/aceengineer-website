@@ -436,7 +436,7 @@
      }
     },
     "warnings": [
-     "RSS limits use the half-bands; gap sigma uses each link's own distribution (the RSS band is then not 3 gap sigma)",
+     "RSS limits use the half-bands; gap sigma uses each link's own distribution (the RSS half-band may differ from 3 gap sigma)",
      "RSS out-of-specification fraction takes the gap as normal"
     ],
     "references": [

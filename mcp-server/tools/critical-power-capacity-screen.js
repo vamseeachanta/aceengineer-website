@@ -119,21 +119,20 @@ function shortfall(kind, usable, out, load) {
   return short;
 }
 
-function remaining(kind, usable, out) {
+function usableCapacity(kind, usable, out) {
+  if (kind === 'block') {
+    const reserve = usable.length - 1;
+    const limits = usable.slice(0, reserve).filter((_, i) => !out.has(i));
+    const lost = reserve - limits.length;
+    if (lost) {
+      if (out.has(reserve)) return 0;
+      limits.push(usable[reserve] / lost); // The reserve carries all lost shares.
+    }
+    return reserve * Math.min(...limits);
+  }
   const live = usable.filter((_, i) => !out.has(i));
   if (kind === '2N') return live.length === 2 ? Math.min(...live) : (live.length ? live[0] : 0.0);
   return sum(live);
-}
-
-function usableCapacity(kind, usable, out) {
-  if (kind === 'parallel') return sum(usable.filter((_, i) => !out.has(i)));
-  if (kind === '2N') return remaining(kind, usable, out);
-  const reserve = usable.length - 1;
-  const actives = [];
-  for (let i = 0; i < reserve; i += 1) if (!out.has(i)) actives.push(i);
-  let total = sum(actives.map(i => usable[i]));
-  if (!out.has(reserve) && actives.length < reserve) total += usable[reserve];
-  return total;
 }
 
 function pathLoads(kind, usable, out, load) {
@@ -262,7 +261,7 @@ function compute(a) {
       maintenance_unit: maint === null ? null : names[maint],
       worst_single_failure: {
         unit: wi === null ? null : names[wi],
-        remaining_kw: wi === null ? null : remaining(kind, usable, new Set([...out, wi])),
+        remaining_kw: wi === null ? null : usableCapacity(kind, usable, new Set([...out, wi])),
         shortfall_kw: ws,
       },
       concurrently_maintainable: maintainable,

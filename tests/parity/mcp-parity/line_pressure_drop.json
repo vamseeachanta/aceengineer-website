@@ -2,10 +2,10 @@
  "tool": "line_pressure_drop",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "8fabc19c8dd8eafd5d2c9d9cada76971ebda322c",
+  "commit": "20d7c463353b57c877f4f8b8d8e89803d940fec3",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.process_piping.floater_screen.line_pressure_drop"
@@ -204,8 +204,8 @@
     "reynolds": 6.366197723675812,
     "regime": "laminar",
     "friction_factor": 10.05309649148734,
-    "swamee_jain_friction_factor": 10.05309649148734,
-    "swamee_jain_spread_percent": 0.0,
+    "swamee_jain_friction_factor": null,
+    "swamee_jain_spread_percent": null,
     "friction_head_m": 0.0038950290203132445,
     "minor_head_m": 0.0,
     "head_loss_m": 0.0038950290203132445,
@@ -347,5 +347,5 @@
    }
   }
  ],
- "not_compared": "None: every result field is returned by digitalmodel (velocity_check flattened by the adapter)."
+ "not_compared": "None: every result field is returned by digitalmodel (the adapter flattens velocity_check and marks the duplicate laminar check unavailable)."
 }

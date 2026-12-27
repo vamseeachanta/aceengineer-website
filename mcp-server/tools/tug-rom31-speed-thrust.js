@@ -89,7 +89,7 @@ function interp(pts, x) {
 
 function compute(a) {
   // Rounded to 9 decimals, as in the engine, so that station fractions such as 0.55 land on their station.
-  const x = Number((a.speed_fraction * 100.0).toFixed(9));
+  const x = Number((Math.min(a.speed_fraction, 1) * 100.0).toFixed(9));
   const bp = a.bollard_pull_t === undefined ? null : a.bollard_pull_t;
   const curve = CURVES[a.propeller];
   const start = curve[0][1];

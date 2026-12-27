@@ -135,4 +135,5 @@ if (require.main === module) {
     .catch(err => { console.error(err.message); process.exitCode = 1; });
 }
 
-module.exports = { score, report };
+// tool_test_builder.py reads the unit keys so it never writes a unit this table lacks.
+module.exports = { score, report, units };

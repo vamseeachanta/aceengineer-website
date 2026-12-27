@@ -235,3 +235,201 @@ def test_unsafe_json_numbers(tmp_path, invalid):
     review = tmp_path / "review.json"
     review.write_text('{"number":' + invalid + '}')
     run(tmp_path, CASES, review, error="finite number" if invalid in ("NaN", "1e400") else "binary64")
+
+
+# Follow-up to #698 (after-merge read). Import the module for the direct checks.
+sys.path.insert(0, str(SCRIPT.parent))
+import tool_test_builder as builder  # noqa: E402
+
+
+def scorer_unit_keys():
+    out = subprocess.run(["node", "-e", "process.stdout.write(JSON.stringify(Object.keys("
+                          "require(process.argv[1]).units)))", str(ROOT / "tests/mcp-acceptance/score.js")],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def nadir_review(tmp_path, **rule):
+    source = tmp_path / GOLDEN / f"{GRID}.json"
+    data = load(ROOT / GOLDEN / source.name)
+    save(source, data)
+    row = {"case": data["cases"][0]["label"], "question": "Give the nadir.", "warning": ["RoCoF"],
+           "numbers": [{"path": "frequency_nadir_hz", "decimals": 2, "tolerance": 0.001, **rule}]}
+    return spec(tmp_path, source, questions=[row])
+
+
+# Review point 1: "Hz" is not in score.js's unit table, so scoring 59.61 Hz crashed at
+# units[n.unit].test. Inherited keys such as toString crash the same way.
+@pytest.mark.parametrize("unit", ["Hz", "toString", "constructor", "__proto__", "", " %", "% "])
+def test_reject_units_the_scorer_cannot_read(tmp_path, unit):
+    review = nadir_review(tmp_path, unit=unit)
+    run(tmp_path, KEYS, review, error="unit")
+    assert not (tmp_path / QUESTIONS).exists()
+
+
+@pytest.mark.parametrize("unit", [True, None, 1, 59.61, ["%"], {"unit": "%"}])
+def test_reject_unit_values_that_are_not_text(tmp_path, unit):
+    run(tmp_path, KEYS, nadir_review(tmp_path, unit=unit), error="text")
+    assert not (tmp_path / QUESTIONS).exists()
+
+
+def test_every_scorer_unit_is_accepted_and_scored(tmp_path):
+    keys = scorer_unit_keys()
+    assert "Hz" not in keys and "s" in keys
+    assert builder.scorer_units() == frozenset(keys)
+    run(tmp_path, KEYS, nadir_review(tmp_path, unit="s"))
+    entry, = load(tmp_path / QUESTIONS / f"{GRID}.json")
+    # The reviewer's numbers: nadir 59.6104691822 Hz rounds to 59.61, |59.61 - 59.6104691822|
+    # = 0.000469 <= 0.001.
+    assert entry["numbers"] == [{"source": f"{GRID}.result.frequency_nadir_hz", "value": 59.61,
+                                 "unit": "s", "tolerance": 0.001}]
+    # Score the generated key exactly as tests/js/mcp-acceptance.test.js does. No TypeError.
+    subprocess.run(["node", "-e", r"""
+const assert = require('node:assert/strict');
+const questions = require('./tests/mcp-acceptance/questions.js');
+const entry = JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8'))[0];
+const real = questions.loadQuestions;
+questions.loadQuestions = () => [...real(), {...entry, id: 'builder-check'}];
+const { score } = require('./tests/mcp-acceptance/score.js');
+const result = score({ id: 'builder-check', client: 'c', model: 'm', calls: [],
+                       final: '59.61 s\nRoCoF warning' });
+assert.equal(result.rightNumbers, true);
+assert.equal(result.unitStated, true);
+""", str(tmp_path / QUESTIONS / f"{GRID}.json")], cwd=ROOT, check=True)
+
+
+# Review point 2: a second writer that lands between the builder's check and its
+# replacement was silently overwritten. Inject that writer at the same point.
+def race(monkeypatch, tmp_path, target, competitor):
+    monkeypatch.chdir(tmp_path)
+    original = Path.mkdir
+    fired = []
+
+    def mkdir(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        if self == target.parent and not fired:
+            fired.append(True)
+            target.write_bytes(competitor)
+
+    monkeypatch.setattr(Path, "mkdir", mkdir)
+    return fired
+
+
+def test_concurrent_json_writer_is_not_overwritten(monkeypatch, tmp_path):
+    target = GOLDEN / f"{GRID}.json"
+    fired = race(monkeypatch, tmp_path, target, b'{"other": "case"}\n')
+    with pytest.raises(ValueError, match="refusing to replace|changed while writing"):
+        builder.write(target, '{"this": "case"}\n', False)
+    assert fired and target.read_bytes() == b'{"other": "case"}\n'
+    assert [p.name for p in target.parent.iterdir()] == [target.name]
+
+
+def test_concurrent_identical_json_is_unchanged(monkeypatch, tmp_path, capsys):
+    target = GOLDEN / f"{GRID}.json"
+    race(monkeypatch, tmp_path, target, b'{"same": 1}\n')
+    builder.write(target, '{"same": 1}\n', False)
+    assert "unchanged" in capsys.readouterr().out
+    assert [p.name for p in target.parent.iterdir()] == [target.name]
+
+
+def test_concurrent_authored_js_change_is_kept(monkeypatch, tmp_path):
+    target = MODULES / f"{GRID}.js"
+    (tmp_path / MODULES).mkdir(parents=True)
+    (tmp_path / target).write_bytes(b"'use strict';\n")
+    fired = race(monkeypatch, tmp_path, target, b"'use strict';\n// authored check\n")
+    with pytest.raises(ValueError, match="refusing to replace"):
+        builder.write(target, "'use strict';\n\n// generated\n", False)
+    assert fired and target.read_bytes() == b"'use strict';\n// authored check\n"
+    assert [p.name for p in target.parent.iterdir()] == [target.name]
+
+
+def test_two_real_writers_one_wins_and_one_refuses(tmp_path):
+    # Two processes write different fixtures to the same new file at once.
+    (tmp_path / GOLDEN).mkdir(parents=True)
+    program = ("import sys; sys.path.insert(0, sys.argv[1]); import tool_test_builder as b; "
+               "from pathlib import Path; b.write(Path(sys.argv[2]), sys.argv[3], False)")
+    for attempt in range(5):
+        target = GOLDEN / f"race{attempt}.json"
+        procs = [subprocess.Popen([sys.executable, "-c", program, str(SCRIPT.parent), str(target),
+                                   json.dumps({"writer": i}) + "\n"],
+                                  cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                 for i in range(2)]
+        codes = [p.wait(timeout=30) for p in procs]
+        assert sorted(codes) == [0, 1], [p.stderr.read() for p in procs]
+        winner = codes.index(0)
+        assert load(tmp_path / target) == {"writer": winner}
+
+
+# Accepted input domain of answer(name, result, rule) and write(target, content, dry).
+class Masked:
+    """Stand-in for numpy.ma.masked when NumPy is absent: not an int or float."""
+
+
+BAD_VALUES = [True, False, None, float("nan"), float("inf"), 1 + 0j, "59.61", "",
+              __import__("datetime").timedelta(seconds=1), __import__("datetime").datetime(2026, 1, 1),
+              __import__("decimal").Decimal("1"), Masked()]
+
+
+def numpy_values():
+    np = pytest.importorskip("numpy")
+    return [np.int64(1), np.float64(1.0), np.bool_(True), np.timedelta64(1, "s"),
+            np.datetime64("2026-01-01"), np.complex128(1), np.ma.masked, np.float64("nan")]
+
+
+GOOD_RULE = {"path": "frequency_nadir_hz", "decimals": 2, "tolerance": 0.001, "unit": "%"}
+GOOD_RESULT = {"frequency_nadir_hz": 59.6104691822}
+
+
+def test_answer_accepts_the_domain():
+    assert builder.answer(GRID, GOOD_RESULT, GOOD_RULE) == {
+        "source": f"{GRID}.result.frequency_nadir_hz", "value": 59.61, "unit": "%", "tolerance": 0.001}
+    assert builder.answer(GRID, {"a": [1, 2, 3]}, {"path": "a[2]", "decimals": 0, "tolerance": 0})["value"] == 3
+
+
+def refuse_everywhere(values):
+    for value in values:
+        for field in ("decimals", "tolerance", "unit", "path"):
+            if field == "decimals" and value is None:  # None means no rounding.
+                continue
+            with pytest.raises(ValueError):
+                builder.answer(GRID, GOOD_RESULT, {**GOOD_RULE, field: value})
+        with pytest.raises(ValueError):
+            builder.answer(GRID, {"frequency_nadir_hz": value}, GOOD_RULE)
+        if value != "59.61":  # Any nonempty text is a valid name and content.
+            with pytest.raises(ValueError):
+                builder.answer(value, GOOD_RESULT, GOOD_RULE)
+            with pytest.raises(ValueError):
+                builder.write(Path("x.json"), value, True)
+        with pytest.raises(ValueError):
+            builder.answer(GRID, value, GOOD_RULE)
+        with pytest.raises(ValueError):
+            builder.answer(GRID, GOOD_RESULT, value)
+        if type(value) is not bool:  # True and False are the two valid dry values.
+            with pytest.raises(ValueError):
+                builder.write(Path("x.json"), "{}\n", value)
+        with pytest.raises(ValueError):
+            builder.write(value, "{}\n", True)
+
+
+def test_answer_and_write_refuse_unusual_values(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    refuse_everywhere(BAD_VALUES)
+    for dry in (0, 1, 0.0, "true"):
+        with pytest.raises(ValueError, match="dry"):
+            builder.write(Path("x.json"), "{}\n", dry)
+    assert not list(tmp_path.iterdir())
+
+
+def test_answer_and_write_refuse_numpy_values(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    refuse_everywhere(numpy_values())
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("missing", ["path", "decimals", "tolerance"])
+def test_answer_refuses_a_missing_column(missing):
+    rule = {k: v for k, v in GOOD_RULE.items() if k != missing}
+    with pytest.raises(ValueError, match="missing fields"):
+        builder.answer(GRID, GOOD_RESULT, rule)
+    with pytest.raises(ValueError, match="missing result path"):
+        builder.answer(GRID, {}, GOOD_RULE)

@@ -21,7 +21,8 @@ const same = require('node:util').isDeepStrictEqual;
 const {createHandler, TOOLS} = require('./mcp-server/server');
 const {discover, fields} = require('./tests/mcp-acceptance/discovery');
 const {checkCase} = require('./scripts/mcp-live-check');
-const {runParity} = require('./tests/parity/compare');
+const {runParity, pattern} = require('./tests/parity/compare');
+const {residualTolerances} = require('./scripts/mcp-parity/tolerances');
 const {name, examples} = JSON.parse(fs.readFileSync(0, 'utf8'));
 const tool = TOOLS.find(t => t.name === name);
 const rows = [];
@@ -43,6 +44,15 @@ function read(dir) {
   });
   requireThat(data.tool === name, file + ' names a different tool');
   return data;
+}
+// Every path inside a result, for example a, a.b, a.b[0] and a.b[0].c.
+function* paths(value, prefix = '') {
+  if (value === null || typeof value !== 'object') return;
+  for (const [key, item] of Object.entries(value)) {
+    const p = Array.isArray(value) ? prefix + '[' + key + ']' : (prefix ? prefix + '.' : '') + key;
+    yield [p, item];
+    yield* paths(item, p);
+  }
 }
 let references;
 function golden() {
@@ -136,6 +146,8 @@ function inspect() {
   }
   check('Refusals', () => {
     const refused = golden().filter(c => c.refused);
+    // Same rule as tests/js/mcp-server.test.js: weather_window refuses only on schema checks.
+    requireThat(refused.length || name === 'weather_window', 'need at least one golden refusal');
     refused.forEach(replay);
     const {badInputs: bad = [], overflowFields = []} = cases();
     // Older tools have shared refusal tests. Later tools supply their own cases.
@@ -197,11 +209,29 @@ function inspect() {
                 inputs.cases.map(c => c.arguments)),
                 'need four or more matching parity inputs');
     requireThat(same(entry.outputs, inputs.outputs), 'output tolerances differ from case definitions');
-    for (const c of entry.cases) requireThat(Object.keys(c.expected).length, c.label + ' lacks expected outputs');
+
     requireThat(Object.keys(entry.outputs).length && Object.values(entry.outputs).every(o => o.basis?.trim()),
                 'missing parity outputs or tolerance basis');
     const run = runParity({tools:{[name]:entry}, known_drift:{}});
     requireThat(!run.refused.length, 'refused ' + run.refused[0]?.label);
+    // Every compared output the tool returns for a case needs an expected value from digitalmodel,
+    // and every declared output must be expected somewhere, so a dropped value cannot hide a verdict.
+    const covered = new Set();
+    for (const c of entry.cases) {
+      const node = call(c.arguments).result.structuredContent.result;
+      const targets = Object.entries(residualTolerances(name, c.arguments)).filter(([, t]) => 'target' in t);
+      const expected = new Set([...Object.keys(c.expected), ...targets.map(([field]) => field)]);
+      expected.forEach(p => covered.add(pattern(p)));
+      for (const [p, value] of paths(node)) {
+        // An object output is covered by its own value or by expected values inside it.
+        const inside = value !== null && typeof value === 'object'
+          && [...expected].some(e => e.startsWith(p + '.') || e.startsWith(p + '['));
+        requireThat(!(pattern(p) in entry.outputs) || expected.has(p) || inside,
+                    c.label + ' lacks expected ' + p);
+      }
+    }
+    const unused = Object.keys(entry.outputs).filter(p => !covered.has(p));
+    requireThat(!unused.length, 'no case expects ' + unused.join(', '));
     for (const r of run.rows) {
       requireThat([r.tol?.abs, r.tol?.rel].every(n => Number.isFinite(n) && n >= 0),
                   'missing or unsafe tolerance for ' + r.path);
@@ -245,6 +275,21 @@ def inputs(value):
         yield value
 
 
+def unit_values(value, schema, key="$"):
+    """Yield (unit, value) for each numeric argument whose schema field, or its array, has a unit."""
+    if isinstance(value, dict):
+        for name, item in value.items():
+            yield from unit_values(item, schema, f"{key}.{name}")
+    elif isinstance(value, list):
+        for item in value:
+            yield from unit_values(item, schema, key + "[]")
+    elif type(value) in (int, float):
+        field = schema.get(key) or {}
+        unit = field.get("unit") or (schema.get(re.sub(r"(\[\])+$", "", key)) or {}).get("unit")
+        if isinstance(unit, str) and unit.strip():
+            yield unit.strip(), value
+
+
 def unique_object(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -286,6 +331,18 @@ def check_text(name, page, examples, facts):
         for key, value in args.items():
             if type(value) in (int, float) and not any(math.isclose(n, value) for n in given):
                 raise ValueError(f"prompt lacks {key}")
+        # A number written with a field's unit must be a value of a field with that unit,
+        # so "20 s wave in 10 m" cannot stand for period 10 s and depth 20 m. A unit that
+        # continues ("kN m²", "kN per cubic metre") is a different unit and is skipped.
+        by_unit = {}
+        for unit, value in unit_values(args, facts["schema"]):
+            by_unit.setdefault(unit, []).append(value)
+        text = prompt.replace("\u2212", "-")
+        for unit, values in by_unit.items():
+            for match in re.finditer(rf"(?<![\w.])({NUMBER}) ?{re.escape(unit)}(?![\w/²³·^]| (?:per\b|\w+[²³]))", text):
+                value = numbers(match.group(1))[0]
+                if not any(math.isclose(n, value) for n in values):
+                    raise ValueError(f"prompt gives {value:g} {unit}, not a {unit} input")
 
     # Check explicit input names even when an optional field is omitted from the example.
     intro = page.split("Prompt:", 1)[0]

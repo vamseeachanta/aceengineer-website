@@ -1,5 +1,6 @@
 """Exercise tool_check through its public CLI, including drift in isolated copies."""
 
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -50,21 +51,73 @@ def test_tight_limits_fail_independently_of_engineering():
     assert "| Digitalmodel parity | PASS |" in result.stdout
 
 
-def test_drift_and_missing_inputs(tmp_path):
-    # Keep the handler and comparison libraries real. Mutate only temporary data.
-    for path in (SCRIPT, Path("docs/mcp/tools/wave_number.md"),
-                 Path("tests/js/fixtures/mcp-golden/wave_number.json"),
-                 Path("tests/js/fixtures/mcp-discovery/wave_number.json"),
-                 Path("tests/parity/mcp-parity/wave_number.json")):
-        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, tmp_path / path)
+def sandbox(root, name):
+    """Copy one tool's page and fixtures. Keep the handler and comparison libraries real."""
+    for path in (SCRIPT, Path(f"docs/mcp/tools/{name}.md"),
+                 Path(f"tests/js/fixtures/mcp-golden/{name}.json"),
+                 Path(f"tests/js/fixtures/mcp-discovery/{name}.json"),
+                 Path(f"tests/parity/mcp-parity/{name}.json")):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, root / path)
     for path in ("mcp-server", "scripts/mcp-live-check.js", "scripts/mcp-parity",
                  "tests/mcp-acceptance", "tests/js/mcp-tools", "tests/parity/compare.js"):
-        (tmp_path / path).symlink_to(ROOT / path, target_is_directory=(ROOT / path).is_dir())
-
-    good = run("wave_number", root=tmp_path)
+        (root / path).symlink_to(ROOT / path, target_is_directory=(ROOT / path).is_dir())
+    good = run(name, root=root)
     assert good.returncode == 0, good.stdout + good.stderr
 
+
+def edit_json(path, change):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    change(data)
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_missing_parity_output_fails(tmp_path):
+    # The tool returns nadir_within_limit for every case, so every case must expect it.
+    name = "microgrid_load_step_screen"
+    sandbox(tmp_path, name)
+    parity = tmp_path / f"tests/parity/mcp-parity/{name}.json"
+    edit_json(parity, lambda d: d["cases"][6]["expected"].pop("nadir_within_limit"))
+    result = run(name, root=tmp_path)
+    assert result.returncode == 1
+    assert "| Digitalmodel parity | FAIL | Synthetic nadir limit 59.8 Hz breached" in result.stdout
+    assert "lacks expected nadir_within_limit |" in result.stdout
+
+
+def test_missing_golden_refusal_fails(tmp_path):
+    sandbox(tmp_path, "wave_number")
+    golden = tmp_path / "tests/js/fixtures/mcp-golden/wave_number.json"
+    edit_json(golden, lambda d: d.update(cases=[c for c in d["cases"] if not c.get("refused")]))
+    result = run("wave_number", root=tmp_path)
+    assert result.returncode == 1
+    assert "| Refusals | FAIL | need at least one golden refusal |" in result.stdout
+
+
+def test_swapped_prompt_inputs_fail(tmp_path):
+    sandbox(tmp_path, "wave_number")
+    page = tmp_path / "docs/mcp/tools/wave_number.md"
+    text = page.read_text(encoding="utf-8")
+    assert text.count("10 s wave in 20 m") == 1
+    page.write_text(text.replace("10 s wave in 20 m", "20 s wave in 10 m"), encoding="utf-8")
+    result = run("wave_number", root=tmp_path)
+    assert result.returncode == 1
+    assert "| Page text | FAIL | prompt gives 20 s, not a s input |" in result.stdout
+    assert "| Page examples | PASS |" in result.stdout
+
+
+def test_unit_values_domain():
+    spec = importlib.util.spec_from_file_location("tool_check", ROOT / SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    schema = {"$.a_m": {"unit": "m"}, "$.flag": {"unit": "m"}, "$.rows": {"unit": "kN"},
+              "$.rows[]": {}, "$.name": {"unit": "m"}, "$.none": {}, "$.blank": {"unit": " "}}
+    args = {"a_m": 2.5, "flag": True, "rows": [1, [3]], "name": "20", "none": 4, "blank": 5,
+            "unknown": 6, "missing": None}
+    assert list(module.unit_values(args, schema)) == [("m", 2.5), ("kN", 1), ("kN", 3)]
+
+
+def test_drift_and_missing_inputs(tmp_path):
+    sandbox(tmp_path, "wave_number")
     page = tmp_path / "docs/mcp/tools/wave_number.md"
     text = page.read_text(encoding="utf-8")
     page.write_text(text.replace("defaults to 9.80665", "defaults to 0"), encoding="utf-8")

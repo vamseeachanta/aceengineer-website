@@ -235,6 +235,7 @@
      }
     ],
     "header": "looped",
+    "header_basis": "per_path",
     "header_mtbf_h": 100000,
     "header_mttr_h": 24
    }

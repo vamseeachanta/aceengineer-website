@@ -810,7 +810,7 @@
       "name": "corrosion_capacity",
       "title": "Remaining burst capacity of corroded pipe (DNV-RP-F101 Part B)",
       "domain": "asset_integrity",
-      "purpose": "Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. One axial defect, d/t ≤ 0.85, up to X80.",
+      "purpose": "Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. Carbon steel through X80, plastic collapse only. One axial defect, d/t ≤ 0.85.",
       "inputs": [
         {
           "name": "outside_diameter_in",
@@ -2102,18 +2102,28 @@
           "description": "Distribution header, default single"
         },
         {
+          "name": "header_basis",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "per_path"
+          ],
+          "description": "Required for looped header MTBF and MTTR. Whole-loop data are unsupported."
+        },
+        {
           "name": "header_mtbf_h",
           "type": "number",
           "unit": "h",
           "required": false,
-          "description": "Header mean time between failures [h]"
+          "description": "Header mean time between failures, per path if looped [h]"
         },
         {
           "name": "header_mttr_h",
           "type": "number",
           "unit": "h",
           "required": false,
-          "description": "Header mean time to restore [h]"
+          "description": "Header mean time to restore, per path if looped [h]"
         }
       ],
       "method_references": [

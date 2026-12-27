@@ -13,6 +13,7 @@
     "$.subsystems[].mtbf_h": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"h"},
     "$.subsystems[].mttr_h": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"h"},
     "$.header": {"enum":["single","looped"]},
+    "$.header_basis": {"enum":["per_path"]},
     "$.header_mtbf_h": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"h"},
     "$.header_mttr_h": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"h"}
   }

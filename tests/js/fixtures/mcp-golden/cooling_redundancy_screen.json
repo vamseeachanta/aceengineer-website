@@ -100,7 +100,7 @@
     "warnings": [
      "header availability not established (no header MTBF and MTTR); header omitted from the product",
      "looped header assumed to have isolation valves for each segment; valves not checked",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -361,7 +361,7 @@
      "concurrently_maintainable": false
     },
     "warnings": [
-     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -469,7 +469,7 @@
      "dry coolers: availability not established; MTBF and MTTR not given (failure-rate data are not held here)",
      "dry coolers: a unit cannot be taken out for maintenance without loss of cooling",
      "header availability not established (no header MTBF and MTTR); header omitted from the product",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -493,6 +493,7 @@
      }
     ],
     "header": "looped",
+    "header_basis": "per_path",
     "header_mtbf_h": 100000,
     "header_mttr_h": 24
    },
@@ -577,9 +578,9 @@
      "concurrently_maintainable": true
     },
     "warnings": [
-     "looped header modelled as two independent paths (screening assumption)",
+     "A looped header assumes two independent paths. MTBF and MTTR apply per path. Whole-header data would count redundancy twice.",
      "looped header assumed to have isolation valves for each segment; valves not checked",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -686,7 +687,7 @@
     },
     "warnings": [
      "header availability not established (no header MTBF and MTTR); header omitted from the product",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled; the true availability is lower"
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",

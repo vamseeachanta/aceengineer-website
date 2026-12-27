@@ -45,8 +45,9 @@ const inputSchema = {
     it_load_kw: positive(1e6, 'Cooling load the plant shall carry [kW]'),
     subsystems: { type: 'array', minItems: 1, maxItems: 8, items: subsystemSchema, description: 'Subsystems in series in the cooling path; without MTBF and MTTR availability is not established' },
     header: { enum: ['single', 'looped'], description: 'Distribution header, default single' },
-    header_mtbf_h: positive(1e7, 'Header mean time between failures [h]'),
-    header_mttr_h: positive(1e5, 'Header mean time to restore [h]'),
+    header_basis: { enum: ['per_path'], description: 'Required for looped header MTBF and MTTR. Whole-loop data are unsupported.' },
+    header_mtbf_h: positive(1e7, 'Header mean time between failures, per path if looped [h]'),
+    header_mttr_h: positive(1e5, 'Header mean time to restore, per path if looped [h]'),
   },
 };
 
@@ -86,6 +87,11 @@ function crossCheck(a) {
   }
   if ((a.header_mtbf_h === undefined) !== (a.header_mttr_h === undefined)) {
     return 'header_mtbf_h: give both header_mtbf_h and header_mttr_h, or neither';
+  }
+  if (a.header === 'looped' && a.header_mtbf_h !== undefined) {
+    if (a.header_basis !== 'per_path') return 'Set header_basis to per_path for one path only. Whole-header data would count redundancy twice.';
+  } else if (a.header_basis !== undefined) {
+    return 'header_basis applies only to a looped header with MTBF and MTTR';
   }
   return null;
 }
@@ -177,7 +183,7 @@ function compute(a) {
   if (a.header_mtbf_h !== undefined) {
     const aH = unitAvailability(a.header_mtbf_h, a.header_mttr_h);
     headerA = header === 'single' ? aH : 1.0 - (1.0 - aH) ** 2;
-    if (header === 'looped') warnings.push('looped header modelled as two independent paths (screening assumption)');
+    if (header === 'looped') warnings.push('A looped header assumes two independent paths. MTBF and MTTR apply per path. Whole-header data would count redundancy twice.');
     if (plantA !== null) plantA *= headerA;
   } else {
     warnings.push('header availability not established (no header MTBF and MTTR); header omitted from the product');
@@ -185,7 +191,7 @@ function compute(a) {
   const maintainable = subsystems.every(r => r.concurrently_maintainable) && header === 'looped';
   if (header === 'looped') warnings.push('looped header assumed to have isolation valves for each segment; valves not checked');
   warnings.push('common-cause failures, controls, power supply and shared repair crews are not '
-    + 'modelled; the true availability is lower');
+    + 'modelled. Actual availability can be higher or lower than this estimate.');
 
   return {
     result: {

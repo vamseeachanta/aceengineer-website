@@ -862,6 +862,18 @@ describe('result envelope', () => {
     expect(capacity({ defect_length_in: 16 })).toBeLessThan(envelope.result.capacity_pressure_psi);
   });
 
+  test('corrosion_capacity warns that the cold pipe calculation cannot qualify brittle fracture', () => {
+    const tool = TOOLS.find(t => t.name === 'corrosion_capacity');
+    const out = server().call(tool.name, {
+      outside_diameter_in: 4.5, wall_thickness_in: 0.237, defect_depth_in: 0.1,
+      defect_length_in: 6, smts_psi: 66700, pipe_temperature_c: -50,
+    }).structuredContent;
+    expect(out.result.capacity_pressure_psi).toBeCloseTo(4897.38, 2);
+    expect(out.warnings.join(' ')).toMatch(/do not use.*brittle fracture/i);
+    expect(out.assumptions.join(' ')).toMatch(/carbon steel.*plastic collapse/i);
+    expect(tool.description).toMatch(/carbon steel.*plastic collapse/i);
+  });
+
   test('corrosion_capacity refuses non-finite results even when called directly', () => {
     const tool = TOOLS.find(t => t.name === 'corrosion_capacity');
     expect(() => tool.compute({ ...tool.example, defect_length_in: Number.MAX_VALUE })).toThrow(/numeric range/);

@@ -101,7 +101,9 @@ function compute(a) {
   } else {
     nGood = 1.0 / (sa / se + sm / sut);
     const r = (2.0 * sm * se) / (sut * sa);
-    nGerb = 0.5 * (sut / sm) ** 2 * (sa / se) * (-1.0 + Math.sqrt(1.0 + r * r));
+    // Rationalised positive root of n sa / Se + (n sm / Sut)^2 = 1, as digitalmodel#8101: the equal form
+    // 0.5 (Sut / sm)^2 (sa / Se) (-1 + sqrt(1 + r^2)) cancels to 0 for a near-zero mean.
+    nGerb = (2.0 * (se / sa)) / (1.0 + Math.sqrt(1.0 + r * r));
     nSod = sy !== null ? 1.0 / (sa / se + sm / sy) : null;
   }
 

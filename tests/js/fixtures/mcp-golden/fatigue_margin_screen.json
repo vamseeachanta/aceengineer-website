@@ -1,6 +1,6 @@
 {
  "tool": "fatigue_margin_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 7c168811 fatigue.fatigue_margin.fatigue_margin_screen (scripts/mcp-parity/adapters/fatigue_margin_screen.py, 6 cases, 121 values, no difference). Independent check: the Shigley Ch. 6 closed forms written by hand in tests/js/mcp-tool-fatigue-margin-screen.test.js. Case 1: Se = 0.8 x 225 = 180 MPa, Goodman n = 1 / (200/180 + 50/450) = 0.818, Soderberg n = 1 / (200/180 + 50/300) = 0.783 (governs), sigma_rev = 200 / (1 - 50/450) = 225 MPa, N = 10^(3 + 3 log10(405/225) / log10(405/180)) = 1.50e5 cycles.",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 07e6ee7a fatigue.fatigue_margin.fatigue_margin_screen (scripts/mcp-parity/adapters/fatigue_margin_screen.py, 7 cases, 141 values, no difference). Independent check: the Shigley Ch. 6 closed forms written by hand in tests/js/mcp-tool-fatigue-margin-screen.test.js. Case 1: Se = 0.8 x 225 = 180 MPa, Goodman n = 1 / (200/180 + 50/450) = 0.818, Soderberg n = 1 / (200/180 + 50/300) = 0.783 (governs), sigma_rev = 200 / (1 - 50/450) = 225 MPa, N = 10^(3 + 3 log10(405/225) / log10(405/180)) = 1.50e5 cycles.",
  "cases": [
   {
    "label": "Synthetic machined steel part, Sut 450 MPa, Se' 225 MPa, ka 0.8, 200 on 50 MPa, 1e5 cycles (the tool example)",
@@ -27,7 +27,7 @@
      "local_mean_stress_mpa": 50,
      "factor_of_safety": {
       "goodman": 0.8181818181818181,
-      "gerber": 0.8911756223350664,
+      "gerber": 0.8911756223350633,
       "soderberg": 0.7826086956521738
      },
      "governing_criterion": "soderberg",
@@ -84,7 +84,7 @@
      "local_mean_stress_mpa": 117.60000000000001,
      "factor_of_safety": {
       "goodman": 1.7053544462182335,
-      "gerber": 2.1150378933714715,
+      "gerber": 2.115037893371471,
       "soderberg": 1.558334031511663
      },
      "governing_criterion": "soderberg",
@@ -136,7 +136,7 @@
      "local_mean_stress_mpa": 50,
      "factor_of_safety": {
       "goodman": 0.8181818181818181,
-      "gerber": 0.8911756223350664,
+      "gerber": 0.8911756223350633,
       "soderberg": null
      },
      "governing_criterion": "goodman",
@@ -246,7 +246,7 @@
      "local_mean_stress_mpa": 90,
      "factor_of_safety": {
       "goodman": 0.6081081081081081,
-      "gerber": 0.6795208099080536,
+      "gerber": 0.6795208099080527,
       "soderberg": 0.5732484076433121
      },
      "governing_criterion": "soderberg",

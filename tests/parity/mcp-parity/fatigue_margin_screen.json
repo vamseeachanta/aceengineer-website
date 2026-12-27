@@ -2,7 +2,7 @@
  "tool": "fatigue_margin_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "7c168811b6258478be4decd409b4ddc0dcee61de",
+  "commit": "07e6ee7a2c14f2bceb810c93425d2cac6c24c9cd",
   "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"
@@ -138,7 +138,7 @@
     "local_stress_amplitude_mpa": 200.0,
     "local_mean_stress_mpa": 50.0,
     "factor_of_safety.goodman": 0.8181818181818181,
-    "factor_of_safety.gerber": 0.8911756223350664,
+    "factor_of_safety.gerber": 0.8911756223350633,
     "factor_of_safety.soderberg": 0.7826086956521738,
     "governing_criterion": "soderberg",
     "governing_factor_of_safety": 0.7826086956521738,
@@ -177,7 +177,7 @@
     "local_stress_amplitude_mpa": 78.4,
     "local_mean_stress_mpa": 117.60000000000001,
     "factor_of_safety.goodman": 1.7053544462182335,
-    "factor_of_safety.gerber": 2.1150378933714715,
+    "factor_of_safety.gerber": 2.115037893371471,
     "factor_of_safety.soderberg": 1.558334031511663,
     "governing_criterion": "soderberg",
     "governing_factor_of_safety": 1.558334031511663,
@@ -212,7 +212,7 @@
     "local_stress_amplitude_mpa": 200.0,
     "local_mean_stress_mpa": 50.0,
     "factor_of_safety.goodman": 0.8181818181818181,
-    "factor_of_safety.gerber": 0.8911756223350664,
+    "factor_of_safety.gerber": 0.8911756223350633,
     "factor_of_safety.soderberg": null,
     "governing_criterion": "goodman",
     "governing_factor_of_safety": 0.8181818181818181,
@@ -285,7 +285,7 @@
     "local_stress_amplitude_mpa": 260.0,
     "local_mean_stress_mpa": 90.0,
     "factor_of_safety.goodman": 0.6081081081081081,
-    "factor_of_safety.gerber": 0.6795208099080536,
+    "factor_of_safety.gerber": 0.6795208099080527,
     "factor_of_safety.soderberg": 0.5732484076433121,
     "governing_criterion": "soderberg",
     "governing_factor_of_safety": 0.5732484076433121,
@@ -321,7 +321,7 @@
     "local_stress_amplitude_mpa": 200.0,
     "local_mean_stress_mpa": 50.0,
     "factor_of_safety.goodman": 0.8181818181818181,
-    "factor_of_safety.gerber": 0.8911756223350664,
+    "factor_of_safety.gerber": 0.8911756223350633,
     "factor_of_safety.soderberg": 0.7826086956521738,
     "governing_criterion": "soderberg",
     "governing_factor_of_safety": 0.7826086956521738,
@@ -334,6 +334,42 @@
     "life_cycles": 149448.11106274836,
     "fatigue_strength_at_cycles_mpa": 405.0,
     "margin_of_safety": 0.8,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "Nearly fully reversed, 70 MPa on 1e-6 MPa: Gerber tends to Se / sa (digitalmodel#8101)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "mean_stress_mpa": 1e-06,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 100000
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 0.8,
+    "corrected_endurance_limit_mpa": 180.0,
+    "local_stress_amplitude_mpa": 70.0,
+    "local_mean_stress_mpa": 1e-06,
+    "factor_of_safety.goodman": 2.571428556734694,
+    "factor_of_safety.gerber": 2.5714285714285716,
+    "factor_of_safety.soderberg": 2.5714285493877553,
+    "governing_criterion": "soderberg",
+    "governing_factor_of_safety": 2.5714285493877553,
+    "first_cycle_yield_factor_of_safety": 4.285714224489797,
+    "basquin.a_mpa": 911.25,
+    "basquin.b": -0.11739417270378749,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 70.00000015555555,
+    "infinite_life": true,
+    "life_cycles": null,
+    "fatigue_strength_at_cycles_mpa": 235.86672547880073,
+    "margin_of_safety": 2.369524642209321,
     "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
    }
   }

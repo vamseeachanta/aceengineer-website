@@ -51,7 +51,8 @@ const unitChecks = [
   {
     // The internal pressure against the limit on the pressure term, not the net pressure: a line full at depth has a low net pressure.
     ...pressureInKsi({
-      field: 'internal_pressure_mpa', others: ['external_pressure_mpa'], use: r => r.internal_pressure_use, of: 'the pressure limit', verdict: ['pass_fail', 'PASS'],
+      field: 'internal_pressure_mpa', other: 'external_pressure_mpa', use: r => r.internal_pressure_use, of: 'the pressure limit', verdict: ['pass_fail', 'PASS'],
+      convertedResult: r => `combined utilisation ${r.utilisation}`,
       compute: args => {
         const { result } = compute(args);
         return { result: { ...result, internal_pressure_use: args.internal_pressure_mpa / (result.burst_pressure_mpa * result.combined_load_limit) } };
@@ -70,8 +71,8 @@ const unitChecks = [
       if (tension === 0 || atLeast(compute(args).result.tension_ratio, MIN_TENSION_TO_YIELD)) return null;
       if (compute({ ...args, effective_tension_kn: tension * 1000 }).result.pass_fail === 'PASS') return null;
       return `Check the unit of effective_tension_kn. It is read in kN, and the value, ${readAs(tension, 'kN')}, is below 0.2 % of the yield `
-        + `tension of this pipe. The ordinary range is 0.2 % or more, because a smaller tension does not affect the check. ${tension} MN would fail it. `
-        + 'A tension in MN must be multiplied by 1000. If the tension is this small, enter 0: the utilisation changes by less than 0.0023.';
+        + `tension of this pipe. The ordinary range is 0.2 % or more. ${tension} MN would fail the check. `
+        + 'Multiply a tension in MN by 1000. Keep a confirmed kN value even when small, as it can change the verdict.';
     },
   },
 ];

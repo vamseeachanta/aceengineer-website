@@ -4293,7 +4293,7 @@
           "type": "number",
           "unit": "deg",
           "required": true,
-          "description": "Interface friction angle at failure [deg]"
+          "description": "Constant-volume pile-sand interface friction angle. Exclude peak values [deg]"
         },
         {
           "name": "relative_density",
@@ -4331,7 +4331,7 @@
       "name": "pile_axial_load_displacement",
       "title": "Pile axial load-displacement (t-z, Q-z)",
       "domain": "geotechnical",
-      "purpose": "API RP 2GEO §8.4 t-z, Q-z. Pile settlement in axial compression. Layers from mudline. Static.",
+      "purpose": "Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.",
       "inputs": [
         {
           "name": "ea_kn",
@@ -4383,7 +4383,8 @@
         }
       ],
       "method_references": [
-        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (clay t-z and tip Q-z only, as cited by digitalmodel)",
+        "digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)",
         "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",

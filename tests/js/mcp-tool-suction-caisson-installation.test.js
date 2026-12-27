@@ -103,6 +103,33 @@ describe('suction_caisson_installation', () => {
     expect(r.inside_wall_condition).toBe('water trapped between stiffeners');
   });
 
+  test('resistance can fall with depth: a negative requirement at 8.2 m does not claim self-weight reaches it', () => {
+    // alpha 0.25, W' 900 kN, rings 1 m and 8 m above the tip, plug stand 1 m, remoulded 1.25 kPa.
+    const args = z => ({
+      ...stiff({ heights_m: [1, 8], plug_stand_depth_m: 1, su_remoulded_upper_kpa: 1.25 }),
+      alpha: 0.25, weight_kn: 900, penetration_m: z,
+    });
+    // 7.8 m: one ring at 6.8 m depth. Outside pi 5 x 0.25 x 7.8 x 10.85; inside 1-6.8 m (su 10.85) and 6.8-7.8 m
+    // (su 15.95); ring 7.5 x 18.6 x A_ring; tip (7.5 x 20.6 + 6 x 7.8) A_tip. Sum 296.0956875 pi = 930.212 kN.
+    const shallow = ok(args(7.8));
+    const q78 = 1.25 * 7.8 * 10.85 + 4.95 * 0.25 * (5.8 * 10.85 + 15.95) + 139.5 * 0.485 + 201.3 * 0.124375;
+    expect(q78).toBeCloseTo(296.0956875, 9);
+    expect(shallow.result.penetration_resistance_kn).toBeCloseTo(296.0956875 * PI, 9);
+    expect(shallow.result.required_underpressure_kpa).toBeCloseTo((296.0956875 * PI - 900) / A_IN, 9);
+    expect(shallow.result.required_underpressure_kpa).toBeGreaterThan(1.5);
+    // 8.2 m: second ring in, clay trapped. Outside pi 5 x 0.25 x 8.2 x 11.15; inside 0.25 x 16.55 over 7.2-8.2 m plus
+    // 1.25 kPa over 7.2 m; first ring only 7.5 x 19.4 x A_ring; tip (7.5 x 21.4 + 6 x 8.2) A_tip. 275.9670625 pi = 866.976 kN.
+    const deep = ok(args(8.2));
+    expect(deep.result.inside_wall_condition).toBe('clay trapped between stiffeners');
+    expect(deep.result.penetration_resistance_kn).toBeCloseTo(275.9670625 * PI, 9);
+    expect(deep.result.required_underpressure_kpa).toBeCloseTo((275.9670625 * PI - 900) / A_IN, 9);
+    expect(deep.result.required_underpressure_kpa).toBeLessThan(-1.7);
+    const text = deep.warnings.join(' ');
+    expect(text).not.toMatch(/penetrates the skirt to this depth/);
+    expect(text).toMatch(/at this depth only/);
+    expect(text).toMatch(/Shallower depths are not checked and may need underpressure/);
+  });
+
   test('stiffeners closer than 10 widths warn of interaction', () => {
     const out = ok(stiff({ heights_m: [3, 3.5], plug_stand_depth_m: 4 }));
     expect(out.warnings.join(' ')).toMatch(/10 times the stiffener width/);

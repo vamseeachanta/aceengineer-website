@@ -201,7 +201,11 @@ function computeStiffened(a) {
 
   const warnings = [...engineWarnings];
   if (!within) warnings.push('The necessary underpressure exceeds the allowable underpressure (A-3): plug heave failure before full penetration.');
-  if (required <= 0) warnings.push('The submerged weight alone penetrates the skirt to this depth: no underpressure is needed.');
+  if (required <= 0) {
+    warnings.push('At this penetration the submerged weight is at least the penetration resistance: no underpressure is '
+      + 'needed at this depth only. Shallower depths are not checked and may need underpressure: the resistance can fall '
+      + 'with depth when a further stiffener enters the soil or the inside wall changes to the remoulded strength (A2.2).');
+  }
   if (heights.length > embedded.length) warnings.push('Stiffeners at or above the mudline at this penetration add nothing.');
   warnings.push('Thixotropy after a stop (A3.1), cavitation and wall buckling are not checked.');
   return {

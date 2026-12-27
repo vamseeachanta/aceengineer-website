@@ -21,6 +21,11 @@ class RefusedInput extends Error {}
  */
 const EDITION_NOT_ESTABLISHED = 'The edition was not established. Do not cite a clause from this result without checking it.';
 
+// A reference that opens with the designation of a standards body cites a standard. Papers, textbooks and the
+// calculation library are not standards (issue #374).
+const STANDARD_BODIES = 'API|DNV|DNVGL|DET NORSKE VERITAS|ISO|EN|BS|IEC|ASME|ASTM|AISC|AWS|AGA|ABS|NORSOK|NACE|AMPP|PIANC';
+const STANDARD_DESIGNATION = new RegExp(`^(${STANDARD_BODIES})\\b`, 'i');
+
 function followsEdition(standard, edition, successor) {
   const current = successor || standard;
   const publisher = PUBLISHER_EDITIONS[current];
@@ -61,6 +66,6 @@ function listSchema(schema, definitions) {
 }
 
 module.exports = {
-  listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor,
+  listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, STANDARD_BODIES, STANDARD_DESIGNATION, followsEdition, editionBasisFor,
   digitalmodelExample, websiteExample,
 };

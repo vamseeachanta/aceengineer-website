@@ -200,7 +200,7 @@ test('cathodic protection article defines HAT as a predicted tide, not the highe
   assert.doesNotMatch(body, /highest the sea reaches/);
   assert.ok(body.includes('highest tide predicted from astronomical effects alone (storm surge can raise the sea above it)'));
   const ref3 = text(html.match(/<li id="ref-3">[\s\S]*?<\/li>/)[0]);
-  for (const s of ['3.5.1.1 and 3.5.1.2, p. 58', '11.4.2.3, pp. 180 to 181']) assert.ok(ref3.includes(s), `ref 3 lacks: ${s}`);
+  for (const s of ['3.5.1.1 and 3.5.1.2, pp. 58 to 59', '11.2.2.9, 11.2.3.3 and 11.3.1.2, pp. 177 to 179', '11.4.2.3, pp. 180 to 181']) assert.ok(ref3.includes(s), `ref 3 lacks: ${s}`);
   const ref5 = text(html.match(/<li id="ref-5">[\s\S]*?<\/li>/)[0]);
   assert.ok(ref5.includes('Tables 8-1, 8-2, 8-4, 8-6 and 8-8'));
   assert.doesNotMatch(body, /HAT basis assumed, conservative/);
@@ -210,4 +210,62 @@ test('road map states the floating wind lever savings as Part 9 does', () => {
   // Part 9 tornado: a quarter off mooring, cables or development saves USD 1.8 to 3.2/MWh.
   assert.ok(text(read(lcoe)).includes('USD 1.8 to 3.2'));
   assert.ok(text(read(roadmap)).includes('Mooring, cables or development save USD 1.8 to 3.2.'));
+});
+
+test('cathodic protection article puts the lower splash zone under CP', () => {
+  // DNV-OS-J101 (2014) 11.2.2.1: CP not effective for *parts* of the splash zone;
+  // 11.2.2.3 and 11.2.2.9: below MWL the external splash zone has CP and needs no allowance.
+  const html = read(cp);
+  const body = text(article(html));
+  assert.doesNotMatch(body, /Above and around the waterline, cathodic protection \(CP\) cannot act/);
+  assert.ok(body.includes('The lower splash zone, below mean water level, must have CP on its external surfaces'));
+  const desc = html.match(/<desc id="f1-d">([\s\S]*?)<\/desc>/)[1];
+  assert.doesNotMatch(desc, /splash zone around mean sea level is protected by coating and corrosion allowance, not by cathodic protection/);
+  assert.ok(desc.includes('below mean sea level its external surface is within the cathodically protected area'));
+});
+
+test('cathodic protection article qualifies the 0.10 mm a year internal allowance', () => {
+  // DNV-OS-J101 (2014) 11.2.3.3: the 0.10 mm/yr floor applies to freely replenished seawater or air,
+  // allows other justified rates and exempts parts buried deeper than 1 m.
+  const body = text(article(read(cp)));
+  assert.doesNotMatch(body, /required internal submerged steel to have CP or a corrosion allowance of at least 0\.10 mm a year/);
+  for (const s of ['more or less freely replenished', 'more than 1 m below the seabed',
+    'not a stated rule for a truly air-tight interior']) assert.ok(body.includes(s), `missing: ${s}`);
+  // Installed alloy for the bare whole pile against the calculated minimum.
+  assert.equal(109 * 250 / 1000, 27.25);
+  assert.equal((208.4 * 25 * 8760 / (2000 * 0.9) / 1000).toFixed(2), '25.36');
+  assert.ok(body.includes('109 anodes for the bare whole pile carry 27.25 t against the 25.36 t minimum'));
+});
+
+test('road map separates the capital recovery factor from the fixed charge rate', () => {
+  // NREL 2024 review slide 42: real CRF 6.41%, real FCR 6.76% at 4.01% over 25 years.
+  const r = 0.0401;
+  const crf = r / (1 - (1 + r) ** -25);
+  assert.equal((crf * 100).toFixed(2), '6.41');
+  assert.equal(((5411 * crf + 135) / 4.295).toFixed(2), '112.16');
+  assert.equal(((5411 * 0.0676 + 135) / 4.295).toFixed(2), '116.60');
+  const body = text(read(roadmap));
+  assert.doesNotMatch(body, /which is a capital recovery factor rather than a discount rate/);
+  assert.ok(body.includes('the capital recovery factor is 6.41%'));
+});
+
+test('road map limits the SMR and tonnage claims to what was checked', () => {
+  const body = text(read(roadmap));
+  assert.doesNotMatch(body, /No SMR has an operating record yet/);
+  assert.doesNotMatch(body, /Tonnage is not public/);
+  assert.ok(body.includes('The Darlington BWRX-300 design has no operating record yet'));
+  assert.ok(body.includes('The BSEE platform file used here has no tonnage column'));
+  assert.ok(body.includes('period to 30 June 2024'));
+});
+
+test('floating wind article calls the seven-way CAPEX split the model assumption', () => {
+  // NREL 2019 review Table 14 floating: turbine 1,301 and assembly 439 of 5,328 USD/kW.
+  assert.equal((1301 / 5328 * 100).toFixed(1), '24.4');
+  assert.equal((439 / 5328 * 100).toFixed(1), '8.2');
+  assert.equal((2356 / 7854 * 100).toFixed(1), '30.0');
+  assert.equal((1100 / 7854 * 100).toFixed(1), '14.0');
+  const body = text(article(read(lcoe)));
+  assert.doesNotMatch(body, /component split taken from NREL and ORE Catapult/);
+  assert.ok(body.includes('own assumed allocation. The NREL and ORE Catapult studies informed it'));
+  assert.ok(body.includes('turbine at 1,301 of 5,328 USD/kW (24.4%)'));
 });

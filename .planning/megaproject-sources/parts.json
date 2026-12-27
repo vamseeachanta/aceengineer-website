@@ -341,7 +341,7 @@
    "tests": [
     [
      "observed",
-     "Removal cost per structure rises with water depth after allowing for the number of structures. Fails if the estimates show no depth effect. Tonnage is not public."
+     "Removal cost per structure rises with water depth after allowing for the number of structures. Fails if the estimates show no depth effect. The BSEE platform file used here has no tonnage column; weights are published for some structures elsewhere, for example in UK decommissioning programmes, but not matched to these cost estimates."
     ],
     [
      "observed",
@@ -574,7 +574,7 @@
     ],
     [
      "modelled",
-     "Cost per MWh at 70% availability compared with 90%. No SMR has an operating record yet."
+     "Cost per MWh at 70% availability compared with 90%. The Darlington BWRX-300 design has no operating record yet; the few SMRs in operation are other designs, so their records are a check on the range, not a forecast for this unit."
     ],
     [
      "modelled",

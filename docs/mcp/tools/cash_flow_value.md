@@ -1,6 +1,6 @@
 # `cash_flow_value`
 
-`cash_flow_value` returns the net present value, the internal rate of return and the payback period of equally spaced annual or monthly cash flows. The first flow is at time 0 and each later one at the end of its period; a monthly stream is discounted at (1 + r)^(1/12) - 1 a month. No rate of return is given when none exists or when there are several, and the payback reads not reached or not applicable where it applies. This is arithmetic on the numbers given, not investment advice. The inputs below are invented.
+`cash_flow_value` returns the net present value, the internal rate of return and the payback period of equally spaced annual or monthly cash flows. The first flow is at time 0 and each later one at the end of its period; a monthly stream is discounted at (1 + r)^(1/12) - 1 a month. The tool selects a rate only if it is unique or is the sole nonnegative rate. Payback reads not reached or not applicable where it applies. This is arithmetic on the numbers given, not investment advice. The inputs below are invented.
 
 Prompt:
 

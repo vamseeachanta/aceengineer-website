@@ -26,7 +26,7 @@ describe('cash_flow_value', () => {
     expect(envelope.assumptions.join(' ')).toMatch(/0\.797414 % per month/);
   });
 
-  test('no rate of return when there are several or none; payback not reached or not applicable', () => {
+  test('no rate of return with two positive rates or none; payback not reached or not applicable', () => {
     const two = run({ cash_flows: [-100, 230, -132], discount_rate_percent: 5, period: 'annual' });
     expect(two.result.irr_per_period).toBeNull();
     expect(two.result.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([0.1, 0.2]);
@@ -51,6 +51,48 @@ describe('cash_flow_value', () => {
     // Two close but distinct roots stay two rates: (x - 1/1.1)(x - 1/1.2) has no touching root.
     const two = run({ cash_flows: [-100, 230, -132], discount_rate_percent: 10, period: 'annual' }).result;
     expect(two.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([0.1, 0.2]);
+  });
+
+  test('two roots in one scan interval rule out a unique IRR', () => {
+    // In y = 1 + r the factors are (y - 1.002)(y - 1.004)(y - 1.1).
+    const { result } = run({ ...tool.example, cash_flows: [-1250000, 3882500, -4015760, 1383261], discount_rate_percent: 8 });
+    expect(result.irr_per_period).toBeNull();
+    expect(result.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([0.002, 0.004, 0.1]);
+  });
+
+  test('a quadratic with discriminant -4 has no real IRR', () => {
+    const { result } = run({ ...tool.example, cash_flows: [-1002101, 2204422, -1212322], discount_rate_percent: 8 });
+    expect(result.rates_per_period).toEqual([]);
+    expect(result.irr_per_period).toBeNull();
+  });
+
+  test('exact decimal recovery counts as payback, a one-cent shortfall does not', () => {
+    const recovery = last => run({ ...tool.example, cash_flows: [-1000, 333.33, 333.33, last, 50], discount_rate_percent: 6 }).result;
+    expect(recovery(333.34)).toMatchObject({ payback_periods: 3, payback_years: 3 });
+    expect(recovery(333.33).payback_years).toBe(4);
+  });
+
+  test('both advertised IRR endpoints are included', () => {
+    for (const [cost, income] of [[1000000, 1], [1, 1000000]]) {
+      const { result } = run({ ...tool.example, cash_flows: [-cost, income], discount_rate_percent: 8 });
+      expect(result.rates_per_period).toEqual([income / cost - 1]);
+    }
+  });
+
+  test('an all-zero stream breaks even at every rate', () => {
+    const { result, warnings } = run({ ...tool.example, cash_flows: [0, 0] });
+    expect(result.irr_per_period).toBeNull();
+    expect(result.irr_note).toMatch(/indeterminate.*every rate/i);
+    expect(warnings[0]).toContain(result.irr_note);
+  });
+
+  test('the tool and catalogue explain why 20% is selected over -50%', () => {
+    const { result } = run({ ...tool.example, cash_flows: [-100, 170, -60] });
+    expect(result.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([-0.5, 0.2]);
+    expect(result.irr_per_period).toBeCloseTo(0.2, 12);
+    for (const text of [tool.description, tool.catalog.page.summary]) {
+      expect(text).toMatch(/only nonnegative|sole nonnegative/i);
+    }
   });
 
   test('the result says it is arithmetic, not investment advice', () => {

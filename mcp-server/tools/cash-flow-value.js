@@ -37,18 +37,34 @@ function poly(flows, x) {
   return v;
 }
 
-/** P scaled as in poly() but with |CF|: the size of the terms that cancel at a root. */
-function polyAbs(flows, x) {
-  return poly(flows.map(Math.abs), x);
+// Express the supplied decimals in a common unit without assuming two currency places.
+function decimalUnits(values) {
+  const parts = values.map(value => {
+    const [mantissa, exponent] = value.toExponential().split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    return [BigInt(whole + fraction), Number(exponent) - fraction.length];
+  });
+  const unit = Math.min(...parts.map(([, exponent]) => exponent));
+  return parts.map(([integer, exponent]) => integer * 10n ** BigInt(exponent - unit));
 }
 
-/** Sign of P'(x) for x > 0, scaled as in poly() (x^-(n-1) P'(x) when x > 1). */
-function dpoly(flows, x) {
-  return poly(flows.slice(1).map((v, i) => (i + 1) * v), x);
+// Evaluate P at x = a/b using integers, multiplying through by b^degree.
+// At a repeated root the residual is second order in the location error of
+// the stationary point. Allow 1e-26 of the cancelling terms there only.
+function preciseSign(coefficients, x, stationary) {
+  const [a, b] = decimalUnits([x, 1]);
+  let value = 0n, scale = 0n, power = 1n;
+  for (let t = coefficients.length - 1; t >= 0; t--) {
+    const term = coefficients[t] * power;
+    value = value * a + term;
+    scale = scale * a + (term < 0n ? -term : term);
+    power *= b;
+  }
+  if (stationary && (value < 0n ? -value : value) * 10n ** 26n <= scale) return 0;
+  return value < 0n ? -1 : value > 0n ? 1 : 0;
 }
 
-function bisect(f, a, b) {
-  let fa = f(a);
+function bisect(f, a, b, fa) {
   for (let i = 0; i < 200; i++) {
     const m = 0.5 * (a + b);
     if (m <= a || m >= b) break;
@@ -59,13 +75,8 @@ function bisect(f, a, b) {
   return 0.5 * (a + b);
 }
 
-// A root of even multiplicity touches zero without a sign change. It is taken where P' changes
-// sign and |P| there is below this share of the cancelling terms; np.roots in the reference keeps
-// such a double root as one real rate (review of #468).
-const TOUCH = 1e-12;
-
 /** Every rate above -100 % per period at which the NPV is zero, ascending (finance.internal_rates_of_return). */
-function internalRates(cashFlows) {
+function internalRates(cashFlows, amounts) {
   if (!(cashFlows.some(v => v > 0) && cashFlows.some(v => v < 0))) return [];
   // Zero flows at either end give roots x = 0 or none, which are not rates (np.roots strips them);
   // left in, P underflows to zero far from any root (review of #468).
@@ -73,23 +84,34 @@ function internalRates(cashFlows) {
   while (cashFlows[first] === 0) first++;
   while (cashFlows[last] === 0) last--;
   const flows = cashFlows.slice(first, last + 1);
+  const coefficients = amounts.slice(first, last + 1);
+  const magnitudes = flows.map(Math.abs);
+  const derivative = flows.slice(1).map((v, i) => (i + 1) * v);
   const P = x => poly(flows, x);
-  const dP = x => dpoly(flows, x);
+  const dP = x => poly(derivative, x);
   // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
   const roots = [];
   const lo = Math.log(1e-6), hi = Math.log(1e6);
-  let xPrev = Math.exp(lo), fPrev = P(xPrev), dPrev = dP(xPrev);
-  for (let i = 1; i <= SCAN_POINTS; i++) {
-    const x = Math.exp(lo + (hi - lo) * i / SCAN_POINTS);
-    const f = P(x);
-    const d = dP(x);
+  let xPrev, fPrev, dPrev;
+  function visit(x, stationary) {
+    let f = P(x);
+    // Use the slower integer check only when cancellation could affect the sign.
+    if (Math.abs(f) <= 1e-12 * poly(magnitudes, x)) f = preciseSign(coefficients, x, stationary);
     if (f === 0) roots.push(x);
-    else if (fPrev !== 0 && (f < 0) !== (fPrev < 0)) roots.push(bisect(P, xPrev, x));
-    else if (d !== 0 && dPrev !== 0 && (d < 0) !== (dPrev < 0)) {
-      const xt = bisect(dP, xPrev, x);
-      if (Math.abs(P(xt)) <= TOUCH * polyAbs(flows, xt)) roots.push(xt);
+    else if (fPrev && (f < 0) !== (fPrev < 0)) roots.push(bisect(P, xPrev, x, fPrev));
+    xPrev = x;
+    fPrev = f;
+  }
+  for (let i = 0; i <= SCAN_POINTS; i++) {
+    const x = i === 0 ? 1e-6 : i === SCAN_POINTS ? 1e6 : Math.exp(lo + (hi - lo) * i / SCAN_POINTS);
+    const d = dP(x);
+    // Equal signs at the grid points can hide a crossing on each side of an extremum.
+    if (d && dPrev && (d < 0) !== (dPrev < 0)) {
+      const xt = bisect(dP, xPrev, x, dPrev);
+      visit(xt, true);
     }
-    xPrev = x; fPrev = f; dPrev = d;
+    visit(x, d === 0);
+    dPrev = d;
   }
   const distinct = [];
   for (const root of roots.sort((p, q) => p - q)) {
@@ -111,7 +133,7 @@ function selectRate(rates) {
 /** financial.payback_analysis. */
 function payback(flows, perYear) {
   const cumulative = [];
-  flows.reduce((s, v, i) => (cumulative[i] = s + v), 0);
+  flows.reduce((s, v, i) => (cumulative[i] = s + v), 0n);
   const firstNegative = cumulative.findIndex(c => c < 0);
   if (firstNegative < 0) {
     return { status: 'not_applicable', periods: null, years: null, falls_below_zero_again_at: null,
@@ -143,10 +165,13 @@ function compute(args) {
   let npv = 0;
   flows.forEach((cf, t) => { npv += cf / (1 + periodRate) ** t; });
   if (!Number.isFinite(npv)) throw new RefusedInput('the net present value falls outside the numeric range of this screen');
-  const rates = internalRates(flows);
-  const { rate, reason } = selectRate(rates);
+  const amounts = decimalUnits(flows);
+  const rates = internalRates(flows, amounts);
+  const { rate, reason } = flows.every(v => v === 0)
+    ? { rate: null, reason: 'indeterminate IRR because NPV is zero at every rate above -100 % per period' }
+    : selectRate(rates);
   const irrAnnual = rate === null ? null : (monthly ? (1 + rate) ** 12 - 1 : rate);
-  const pb = payback(flows, perYear);
+  const pb = payback(amounts, perYear);
   const warnings = [];
   if (rate === null) warnings.push(`No rate of return is given: ${reason}.`);
   if (pb.falls_below_zero_again_at !== null) warnings.push(`The cumulative cash flow falls below zero again at period ${pb.falls_below_zero_again_at}.`);
@@ -188,7 +213,7 @@ const EXAMPLE = { cash_flows: [-1000, 300, 400, 500, 200], discount_rate_percent
 module.exports = {
   name: 'cash_flow_value',
   title: 'Cash flow value, rate of return and payback',
-  description: 'NPV, IRR and payback of equally spaced cash flows; no IRR if none or several. Arithmetic, not investment advice.',
+  description: 'NPV, IRR and payback of equally spaced cash flows. Reports a unique IRR or the sole nonnegative IRR. Arithmetic, not investment advice.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -208,7 +233,7 @@ module.exports = {
     page: {
       rank: 42,
       summary: 'Net present value, internal rate of return and payback period of equally spaced annual or monthly cash flows, '
-        + 'with the rate, its period and the timing stated. No rate is given when none or several exist.',
+        + 'with the rate, its period and the timing stated. The tool selects a rate only if it is unique or is the sole nonnegative rate.',
       basis: 'NumPy Financial 1.0.0 npv and irr conventions',
       example: 'An invented project costs one thousand now and returns 300, 400, 500 and 200 over the next four years. What are its NPV at '
         + '10 % a year, its rate of return and its payback?',

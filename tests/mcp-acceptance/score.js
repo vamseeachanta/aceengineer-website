@@ -25,7 +25,7 @@ const units = {
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
-  te: /^(?:te|tonnes?)\b(?![- ]force)/i,
+  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅^²³]|per\b|-?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,

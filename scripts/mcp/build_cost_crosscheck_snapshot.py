@@ -33,6 +33,33 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
+# The website compares whole awards. Keep the original file hashes and make the
+# denominator explicit wherever the input table rounds or uses a different scope.
+AWARD_BASIS = {
+    "surf_km": "Award value divided by the stated line length. Included equipment varies by award. "
+               "See each scope_note and derivation for the equipment and lengths counted.",
+    "host_tonnes": "Fabrication award divided by stated weight. Scopes include fixed-platform topsides only "
+                   "and complete floating hosts. The weight basis varies by award.",
+}
+
+
+def award_reference(xc, repo):
+    reference = xc.load_reference(repo)
+    for row in reference.rates or []:
+        if row["RATE_ID"] == "inst-culzean-subsea7-2015":
+            row.update(
+                RATE_LOW=str(150 / (52 + 3.6)),
+                DERIVATION="RATE_LOW = 150 / (52 + 3.6) (USD MM / km of export and condensate pipelines)",
+                NOTES="The award exceeds USD 150 million. Both pipelines count towards the 55.6 km total. "
+                      "https://www.subsea7.com/content/dam/subsea7-corporate2018/Company_News/2015/SUBCCulzean01092015_F.pdf",
+            )
+        elif row["RATE_ID"] == "inst-qatargas-mcdermott-2023":
+            row.update(RATE_LOW=str(750 / 190), RATE_HIGH=str(1500 / 190))
+        elif row["RATE_ID"] == "flt-martin-linge-topsides-2012":
+            row["NOTES"] = "Fixed-platform topsides only, including living quarters. The 25,000 t weight is approximate."
+    return reference
+
+
 def number(text):
     return float(text) if text else None
 
@@ -93,7 +120,7 @@ def main(argv=None):
 
     if repo not in Path(xc.__file__).resolve().parents:
         sys.exit(f"imported worldenergydata from {xc.__file__}, not from {repo}")
-    reference = xc.load_reference(repo)
+    reference = award_reference(xc, repo)
     failed = {k: v for k, v in reference.datasets.items() if v["status"] != "loaded"}
     if failed:
         sys.exit(f"reference tables not loaded: {failed}")
@@ -102,7 +129,7 @@ def main(argv=None):
 
     rows = {
         "elements": {
-            key: {"per": spec["per"], "divisor": spec["divisor"], "basis": spec["basis"],
+            key: {"per": spec["per"], "divisor": spec["divisor"], "basis": AWARD_BASIS.get(key, spec["basis"]),
                   "selection": {k: spec[k] for k in ("category", "unit", "scope", "item")} | {"currency": "USD"}}
             for key, spec in xc.UNIT_RATE_ELEMENTS.items()
         },

@@ -1842,7 +1842,7 @@
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
         "Assumed (edition not established): DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-        "Assumed (edition not established): DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+        "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
@@ -1879,7 +1879,8 @@
         "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
         "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
         "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+        "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
       ],
       "edition_basis": null,
       "status": "live",
@@ -6098,7 +6099,7 @@
       "name": "suction_caisson_installation",
       "title": "Suction caisson installation in clay (DNV-RP-E303)",
       "domain": "geotechnical",
-      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "purpose": "Suction caisson in clay. Plain skirt. DNV-RP-E303 basis assumed.",
       "inputs": [
         {
           "name": "diameter_m",
@@ -6179,10 +6180,10 @@
         }
       ],
       "method_references": [
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1) for penetration resistance",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) for required underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3) for allowable underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Section A2.4 for plug heave"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",

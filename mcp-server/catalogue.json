@@ -5511,6 +5511,72 @@
       ]
     },
     {
+      "name": "slack_tank_free_surface",
+      "title": "Slack-tank free-surface GM loss",
+      "domain": "naval_architecture",
+      "purpose": "GM lost to slack tanks, effective GM, and what pressing up, emptying or a bulkhead gives back; small angles.",
+      "inputs": [
+        {
+          "name": "tanks",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "displacement_t",
+          "type": "number",
+          "unit": "t",
+          "required": false,
+          "description": "[t]"
+        },
+        {
+          "name": "displaced_volume_m3",
+          "type": "number",
+          "unit": "m3",
+          "required": false,
+          "description": "[m3]"
+        },
+        {
+          "name": "water_density_t_m3",
+          "type": "number",
+          "unit": "t/m3",
+          "required": false,
+          "description": "[t/m3]"
+        },
+        {
+          "name": "solid_gm_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "km_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "kg_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        }
+      ],
+      "method_references": [
+        "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+        "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen"
+      ]
+    },
+    {
       "name": "slay_strain",
       "title": "S-lay overbend and sagbend bending strain",
       "domain": "subsea",

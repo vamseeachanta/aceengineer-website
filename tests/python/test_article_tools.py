@@ -244,3 +244,97 @@ def test_index_replaces_only_managed_output(tmp_path):
     dump(manifest, {"articles": [row, dict(row, excerpt="Conflicting")]})
     assert "conflicting" in invoke(tmp_path, *args, status=2)
     assert "Conflicting" not in index.read_text()
+
+
+# Follow-up to #699 (after-merge read): each review case is a false pass on that merge.
+GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+REVIEW_CASES = {
+    "srcset": f'<img srcset="{GIF} 1x, /missing.png 2x">',
+    "port": '<a href="https://www.aceengineer.com:443/blog/missing.html">go</a>',
+    "template": '<a href="#absent">go</a><template><div id="absent"></div></template>',
+}
+
+
+def check_page(root, html, roots=("https://www.aceengineer.com",), status=1):
+    (root / "dist/blog").mkdir(parents=True, exist_ok=True)
+    (root / "dist/blog/page.html").write_text(html)
+    data = dict(groups={"test": ["blog/page.html"]}, local_url_roots=list(roots),
+                allowed_redirects={})
+    return invoke(root, "check_article_links", dump(root / "checks.yaml", data), status=status)
+
+
+@pytest.mark.parametrize("case, kind, file", [
+    ("srcset", "missing_file", "missing.png"),
+    ("port", "missing_file", "blog/missing.html"),
+    ("template", "missing_anchor", "blog/page.html"),
+])
+def test_review_false_passes(tmp_path, case, kind, file):
+    errors = check_page(tmp_path, REVIEW_CASES[case])
+    assert [(e["kind"], e["file"]) for e in errors] == [(kind, file)]
+
+
+@pytest.mark.parametrize("value, urls", [
+    # The HTML Standard splits on commas only after each URL and its descriptors.
+    (f"{GIF} 1x, /a.png 2x", [GIF, "/a.png"]),
+    (f"/a.png 1x,{GIF} 2x,/b.png", ["/a.png", GIF, "/b.png"]),
+    ("a.png,b.png", ["a.png,b.png"]),        # no whitespace: one URL ending in text
+    ("a.png,, b.png", ["a.png", "b.png"]),   # trailing commas end a candidate
+    (" ,\t\na.png 100w,\fb.png  200w ,", ["a.png", "b.png"]),
+    ("a.png (x, y) 1x, b.png", ["a.png", "b.png"]),  # comma inside parentheses
+    ("a.png (unclosed, b.png", ["a.png"]),
+    ("", []), (" , ,", []),
+])
+def test_srcset_candidates(value, urls):
+    assert tool.srcset_urls(value) == urls
+
+
+def test_default_ports_and_roots(tmp_path):
+    base = "https://www.aceengineer.com"
+    for href in ["https://WWW.aceengineer.com:443/x.html", "https://www.aceengineer.com:/x.html",
+                 "https://www.aceengineer.com:0443/x.html", "//www.aceengineer.com:443/x.html"]:
+        assert tool.target("blog/page.html", href, [base]) == ("x.html", "")
+    # Another port, or the other scheme's default port, is another origin.
+    for href in ["https://www.aceengineer.com:80/x.html", "http://www.aceengineer.com/x.html",
+                 "https://www.aceengineer.com:8443/x.html"]:
+        assert tool.target("blog/page.html", href, [base]) is None
+    assert tool.target("p.html", "http://h:80/y.html", ["http://h"]) == ("y.html", "")
+    # A configured root that names its default port matches links without one.
+    errors = check_page(tmp_path, '<a href="/gone.html">x</a>', roots=[base + ":443/"])
+    assert [e["file"] for e in errors] == ["gone.html"]
+
+
+def test_template_contents_are_inert(tmp_path):
+    html = ('<a href="#live">a</a><a href="#nested">b</a><a href="#after">c</a>'
+            '<p id="live"></p><template><template><i id="nested"></i></template>'
+            '<a name="nested"></a></template></template><b id="after"></b>')
+    errors = check_page(tmp_path, html)
+    assert [(e["kind"], e["anchor"]) for e in errors] == [("missing_anchor", "nested")]
+    # Links inside a template are still checked: script may clone them into the page.
+    errors = check_page(tmp_path, '<template><a href="/gone.html">x</a></template>')
+    assert [e["file"] for e in errors] == ["gone.html"]
+
+
+@pytest.mark.parametrize("roots", [[True], [None], [float("nan")], ["2026-12-27"],
+                                   ["https://www.aceengineer.com:99999"],
+                                   ["https://www.aceengineer.com:abc"], [], "x"])
+def test_invalid_roots_refused(tmp_path, roots):
+    check_page(tmp_path, "<p></p>", roots=roots, status=2)
+
+
+def test_unusual_values_refused():
+    np = pytest.importorskip("numpy")
+    bad = [True, np.bool_(True), None, float("nan"), np.float64("nan"), np.int64(1),
+           np.timedelta64(1, "D"), np.datetime64("2026-12-27"), 1j,
+           __import__("datetime").timedelta(1), __import__("datetime").datetime(2026, 12, 27),
+           np.ma.masked, b"/x.html", "https://www.aceengineer.com:99999/x",
+           "https://www.aceengineer.com:-1/x", "/a\\b"]
+    for value in bad:
+        with pytest.raises(ValueError):
+            tool.target("blog/page.html", value, ["https://www.aceengineer.com"])
+        with pytest.raises(ValueError):
+            tool.target(value, "/x.html", ["https://www.aceengineer.com"])
+        with pytest.raises(ValueError):
+            tool.target("blog/page.html", "/x.html", [value])
+        if not isinstance(value, str):
+            with pytest.raises(ValueError):
+                tool.srcset_urls(value)

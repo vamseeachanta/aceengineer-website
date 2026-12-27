@@ -209,3 +209,22 @@ test('compensated sum and linear interpolation cover a rounding boundary and per
   expect(percentile([6, 1, 4], 0)).toBe(1);
   expect(percentile([6, 1, 4], 100)).toBe(6);
 });
+
+test('SP027 includes state production only in the combined OGOR-A total', () => {
+  const year = { first_year: 2024, last_year: 2024 };
+  const field = bsee.compute({ ...year, lookup_by: 'field', code: 'SP027' });
+  expect(field.result.total).toEqual({ oil_bbl: 110 + 138, gas_mcf: 20 + 36, water_bbl: 1625 + 3499 });
+  expect(field.warnings.join(' ')).toMatch(/state lease.*S01012/i);
+  expect(field.validity_range.join(' ')).toMatch(/OGOR-A/);
+  expect(bsee.catalog.page.summary).not.toContain('federal offshore field');
+  expect(bsee.compute({ ...year, lookup_by: 'lease', code: 'S01012' }).warnings.join(' ')).toMatch(/state lease/i);
+  const federal = bsee.compute({ ...year, lookup_by: 'lease', code: '00353' });
+  expect(federal.result.total.oil_bbl).toBe(110);
+  expect(federal.warnings).toEqual([]);
+});
+
+test('WILD flags the aggregate across locations and directs callers to lease lookup', () => {
+  const { result, warnings } = bsee.compute({ lookup_by: 'field', code: 'WILD', first_year: 2024, last_year: 2024 });
+  expect(result.total).toEqual({ oil_bbl: 117370 + 880, gas_mcf: 587164 + 1893813, water_bbl: 531 + 33727 });
+  expect(warnings.join(' ')).toMatch(/WILD.*multiple locations.*lease/i);
+});

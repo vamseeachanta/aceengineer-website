@@ -10,10 +10,11 @@ module.exports = {
     const bedding = uniform(r, 0, 0.3);
     const sand = uniform(r, 1.0, 1.5) * d + uniform(r, 0.1, 0.5);
     const rock = uniform(r, 0.3, 1.5);
+    const sg = uniform(r, 1.1, 3.0);
     return {
       pipe_outer_diameter_m: d,
-      pipe_submerged_weight_n_per_m: uniform(r, 200, 5000),
-      pipe_specific_gravity: uniform(r, 1.1, 3.0),
+      pipe_submerged_weight_n_per_m: (sg - 1) * 1025 * 9.80665 * Math.PI * (d / 2) ** 2,
+      pipe_specific_gravity: sg,
       trench_depth_m: bedding + sand + rock + uniform(r, 0, 0.5),
       trench_bottom_width_m: d + uniform(r, 0.2, 2.0),
       trench_side_slope_h_per_v: uniform(r, 0, 3),
@@ -28,11 +29,17 @@ module.exports = {
   },
   // A heavier pipe raises the available download and its margin; a wider trench adds trench volume.
   dirs: {
-    pipe_submerged_weight_n_per_m: ['+download.available_n_per_m', '+download.margin_n_per_m'],
     trench_bottom_width_m: ['+quantities_per_km.0.volume_per_km_m3'],
-    pipe_specific_gravity: ['+liquefied_backfill.ratio'],
   },
   paths: [
+    // Raise submerged weight and the corresponding excess SG together.
+    args => ({
+      args: { ...args, pipe_submerged_weight_n_per_m: 1.15 * args.pipe_submerged_weight_n_per_m,
+        pipe_specific_gravity: 1 + 1.15 * (args.pipe_specific_gravity - 1) },
+      check: (a, b) => b.download.available_n_per_m > a.download.available_n_per_m
+        && b.download.margin_n_per_m > a.download.margin_n_per_m
+        && b.liquefied_backfill.ratio > a.liquefied_backfill.ratio,
+    }),
     // Doubling the rock unit weight adds its block weight once more and leaves the sand quantities as they were.
     args => ({
       args: { ...args, layers: [args.layers[0], { ...args.layers[1],

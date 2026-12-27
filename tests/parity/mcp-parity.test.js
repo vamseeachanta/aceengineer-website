@@ -54,6 +54,22 @@ test('every server tool is compared or listed as not compared, with stated toler
   for (const tool of Object.keys(fixture.known_drift)) assert.ok(tool in fixture.tools, `known_drift names ${tool}`);
 });
 
+// The reference engine still uses the density at a single point. Check the website
+// safeguard separately from the shared quantities in the two parity records.
+test('buried pipe springline belongs to the upper sand with or without a split below it', () => {
+  const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+  const profiles = fixture.tools[tool.name].cases.filter(c => c.label.startsWith('springline interface'));
+  assert.equal(profiles.length, 2);
+  for (const profile of profiles) {
+    const { liquefied_backfill: soil, sinking } = tool.compute(profile.arguments).result;
+    assert.equal(soil.layer, 'upper');
+    assert.equal(soil.status, 'not established');
+    assert.equal(soil.f109_status, 'not established');
+    assert.equal(sinking.status, 'not established');
+    assert.equal(soil.ratio, undefined);
+  }
+});
+
 test('closure tolerances scale with the case inputs and reject real drift', () => {
   const pile = rows.filter(r => r.tool === 'lateral_pile_response');
   for (const c of fixture.tools.lateral_pile_response.cases) {

@@ -24,9 +24,9 @@ module.exports = {
     soil_specific_gravity: ['Specific gravity of the saturated layer', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
-    f109_minimum_ratio: ['DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
-    f109_status: ['DNV-RP-F109 Sec. 3.3 flotation check'],
-    vertical_stability_in_water: ['Flotation in water, DNV-RP-F109 Sec. 3.2'],
+    f109_minimum_ratio: ['Assumed DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
+    f109_status: ['Assumed DNV-RP-F109 Sec. 3.3 flotation check'],
+    vertical_stability_in_water: ['Flotation in water, assumed DNV-RP-F109 Sec. 3.2'],
     safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
     sinking: ['Sinking in liquefied backfill'],
     uplift_shear_resistance: ['Uplift resistance, DNV-RP-F110 App. B.3 (sand) or Table B-8 (ploughed clay)'],
@@ -67,9 +67,11 @@ module.exports = {
     still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
-    limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '
-      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are applied beside them.' },
-    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m' },
+    limit: { none: 'The flotation factor and required download are inputs. The DNV-RP-F109 (October 2010) '
+      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are assumed.' },
+    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',
+      vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
+        pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },
   }),
   answer: (i, r, n) => `The cover over the crown is ${n(r.cover_over_crown_m)} m and the block overburden `
     + `${n(r.overburden_block_n_per_m)} N/m; the available download is ${n(r.download.available_n_per_m)} N/m `

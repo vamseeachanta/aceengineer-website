@@ -59,6 +59,43 @@ describe('write_report', () => {
     expect(answer).toContain('Overall: 1 reported utilisation(s) exceed 1.0');
   });
 
+  test('a report built from a pipeline_wall_check result states its governing check and overall verdict', () => {
+    const wall = envelopeOf('pipeline_wall_check');
+    const reply = report({ title: 'Pipeline wall check', results: [wall] });
+    expect(reply.isError).toBe(false);
+    const { result } = reply.structuredContent;
+    expect(result.tools).toEqual(['pipeline_wall_check']);
+    const answer = result.markdown.split('## Answer')[1].split('## Inputs')[0];
+    // The highest utilisation names its check, and here it is the workflow's own governing check.
+    const k = wall.result.checks.findIndex(row => row.check === wall.result.governing_check);
+    const top = wall.result.checks[k].utilisation;
+    expect(Math.max(...wall.result.checks.map(row => row.utilisation))).toBe(top);
+    expect(answer).toContain(`Governing check: checks[${k}].utilisation = ${Number(top.toPrecision(6))} `
+      + `(${wall.result.governing_check}) in step 1 (pipeline_wall_check)`);
+    expect(answer).toContain(`Step 1 (pipeline_wall_check): overall = ${wall.result.overall}.`);
+  });
+
+  test('a failing pipeline_wall_check result reports overall FAIL in the answer', () => {
+    const args = { ...toolNamed('pipeline_wall_check').example, wall_thickness_m: 0.006 };
+    const wall = server().call('pipeline_wall_check', args).structuredContent;
+    expect(wall.result.overall).toBe('FAIL');
+    const { result } = report({ results: [wall] }).structuredContent;
+    const answer = result.markdown.split('## Answer')[1].split('## Inputs')[0];
+    expect(answer).toContain('Step 1 (pipeline_wall_check): overall = FAIL.');
+  });
+
+  test('a workflow result brings the assumptions and validity range of each of its step tools', () => {
+    const wall = envelopeOf('pipeline_wall_check');
+    expect(wall.assumptions).toContain("Each step's own assumptions are in steps.");
+    const { result } = report({ results: [wall] }).structuredContent;
+    const section = result.markdown.split('## Assumptions and validity range')[1].split('## Review')[0];
+    wall.steps.forEach((step, j) => {
+      expect(section).toContain(`### Step 1.${j + 1}: ${step.tool}`);
+      for (const line of [...step.assumptions, ...step.validity_range]) expect(section).toContain(`- ${line}`);
+    });
+    expect(result.html).toContain(`<h3>Step 1.4: ${wall.steps[3].tool}</h3>`);
+  });
+
   test('an edited result number is refused', () => {
     const hole = envelopeOf('hole_stress_concentration');
     const edited = JSON.parse(JSON.stringify(hole));

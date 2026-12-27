@@ -137,6 +137,58 @@ describe('buried_pipe_cover_screen', () => {
     expect(run({ ...sandOnly, uplift_roughness: 0.5 }).isError).toBe(true);
   });
 
+  // One ploughed clay layer to the seabed: H = 2.0 - 0.7 = 1.3 m, H/D = 2.6, inside 1 < H/D < 8 of F110 Table B-8.
+  const clayOnly = {
+    ...tool.example,
+    layers: [{ name: 'clay backfill', material: 'clay', thickness_m: 1.8, submerged_unit_weight_n_per_m3: 7000 }],
+    uplift_remoulded_shear_strength_n_per_m2: 5000,
+    uplift_clay_roughness: 0.5,
+  };
+
+  test('ploughed clay uplift: local, global and drained models of F110 Table B-8, the lowest governs', () => {
+    const u = ok(clayOnly).result.uplift_shear_resistance;
+    expect(u.status).toBe('established');
+    expect(u.layer).toBe('clay backfill');
+    const D = 0.5;
+    const H = 1.3;
+    const Hc = H + D / 2;
+    // Eq. (B.23): Nc = 2 pi [1 + arctan(Hc/D) (1 + r)/3], Hc/D = 3.1 <= 4.5.
+    const nc = 2 * Math.PI * (1 + Math.atan(Hc / D) * 1.5 / 3);
+    expect(u.bearing_factor_nc).toBeCloseTo(nc, 12);
+    expect(u.h_over_d).toBeCloseTo(2.6, 12);
+    // Eq. (B.22): Rlocal = eta Nc sur D, eta 0.55, 0.65, 0.80.
+    expect(u.local_n_per_m.low).toBeCloseTo(0.55 * nc * 5000 * D, 6);
+    expect(u.local_n_per_m.best_estimate).toBeCloseTo(0.65 * nc * 5000 * D, 6);
+    expect(u.local_n_per_m.high).toBeCloseTo(0.80 * nc * 5000 * D, 6);
+    // Rglobal = g H D + 2 sur Hc; Rdrained = g H D + f g Hc^2, f 0.25 and 0.40.
+    expect(u.global_n_per_m).toBeCloseTo(7000 * H * D + 2 * 5000 * Hc, 6);
+    expect(u.drained_n_per_m.low).toBeCloseTo(7000 * H * D + 0.25 * 7000 * Hc * Hc, 6);
+    // Hand check: 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 4550 + 4204.375 = 8754.375 N/m.
+    expect(u.governing.low).toEqual({ model: 'drained', n_per_m: expect.any(Number) });
+    expect(Math.abs(u.governing.low.n_per_m - 8754.375)).toBeLessThan(1e-6);
+    expect(u.governing.high.model).toBe('drained');
+    expect(u.max_over_min).toBeCloseTo(u.governing.high.n_per_m / u.governing.low.n_per_m, 12);
+    expect(u.mobilisation_displacement_m).toEqual([0.2 * D, 0.4 * D]);
+    const w = ok(clayOnly).warnings.join(' ');
+    expect(w).toMatch(/Table B-8 ploughed-clay value/);
+  });
+
+  test('ploughed clay: outside 1 < H/D < 8 not established, Table B-8 ranges warned, inputs refused', () => {
+    const shallow = ok({ ...clayOnly, layers: [{ ...clayOnly.layers[0], thickness_m: 0.95 }], trench_depth_m: 1.15 });
+    expect(shallow.result.uplift_shear_resistance.status).toBe('not established');
+    expect(shallow.result.uplift_shear_resistance.reason).toMatch(/1 < H\/D < 8/);
+    const soft = ok({ ...clayOnly, uplift_remoulded_shear_strength_n_per_m2: 1500 }).result.uplift_shear_resistance;
+    expect(soft.warnings).toEqual(['sur (N/m^2) 1500 is outside the Table B-8 range [2000, 20000]']);
+    const sandTop = ok({ ...clayOnly, layers: [{ ...clayOnly.layers[0], material: 'sand' }] });
+    expect(sandTop.result.uplift_shear_resistance.status).toBe('not established');
+    expect(sandTop.result.uplift_shear_resistance.reason).toMatch(/ploughed-clay model/);
+    expect(run({ ...clayOnly, uplift_friction_angle_deg: 30 }).isError).toBe(true);
+    expect(run({ ...clayOnly, uplift_clay_roughness: 1.5 }).isError).toBe(true);
+    const { uplift_clay_roughness: _r, ...noRoughness } = clayOnly;
+    expect(run(noRoughness).isError).toBe(true);
+    expect(run({ ...clayOnly, uplift_remoulded_shear_strength_n_per_m2: 0 }).isError).toBe(true);
+  });
+
   test('cover thinner than D and clay backfill are warned; a berm is not offered', () => {
     expect(ok(tool.example).result.berm.status).toBe('none');
     expect(run({ ...tool.example, berm_crest_width_m: 1.0 }).isError).toBe(true);

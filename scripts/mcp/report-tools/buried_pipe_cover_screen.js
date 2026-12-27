@@ -29,7 +29,19 @@ module.exports = {
     vertical_stability_in_water: ['Flotation in water, DNV-RP-F109 Sec. 3.2'],
     safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
     sinking: ['Sinking in liquefied backfill'],
-    uplift_shear_resistance: ['Uplift resistance in sand, DNV-RP-F110 App. B.3'],
+    uplift_shear_resistance: ['Uplift resistance, DNV-RP-F110 App. B.3 (sand) or Table B-8 (ploughed clay)'],
+    uplift_remoulded_shear_strength_n_per_m2: ['Remoulded shear strength of the clay', 's_ur', 'N/m²'],
+    uplift_clay_roughness: ['Roughness of the pipe in clay', 'r', '—'],
+    bearing_factor_nc: ['Bearing factor, Eq. (B.23)', 'N_c', '—'],
+    h_over_d: ['Cover over diameter', 'H/D', '—'],
+    local_n_per_m: ['Local model, Eq. (B.22)'],
+    best_estimate: ['Best estimate'],
+    global_n_per_m: ['Global model', 'R_global', 'N/m'],
+    drained_n_per_m: ['Drained model'],
+    n_per_m: ['Uplift resistance', 'R', 'N/m'],
+    eta: ['Local model factors, Table B-8', 'η', '—'],
+    drained_f: ['Drained model uplift factors, Table B-8', 'f', '—'],
+    warnings: ['Warnings of the ploughed clay model', '—', '—'],
     uplift_friction_angle_deg: ['Sand friction angle for uplift', 'φ', '°'],
     uplift_roughness: ['Roughness of the KP model', 'r', '—'],
     models: ['Uplift factor models'],
@@ -52,7 +64,7 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `Cover screen of a ${q(i, 'pipe_outer_diameter_m')} pipe in a ${q(i, 'trench_depth_m')} deep trench`,
-    still: 'uplift in clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
+    still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
     limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '

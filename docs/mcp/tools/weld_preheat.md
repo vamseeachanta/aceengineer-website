@@ -1,6 +1,6 @@
 # `weld_preheat`
 
-`weld_preheat` gives three carbon equivalents of a steel from its composition in weight %: CE(IIW) = C + Mn/6 + (Cr + Mo + V)/5 + (Ni + Cu)/15, Pcm = C + Si/30 + (Mn + Cu + Cr)/20 + Ni/60 + Mo/15 + V/10 + 5 B (Ito and Bessyo) and CET = C + (Mn + Mo)/10 + (Cr + Cu)/20 + Ni/40. It then gives the minimum preheat by EN 1011-2 Annex C method B (the CET method), Tp = 697 CET + 160 tanh(d/35) + 62 HD^0.35 + (53 CET - 32) Q - 328 in degC, from the plate thickness d (mm), the heat input Q (kJ/mm, arc energy times the thermal efficiency of the process) and the diffusible hydrogen HD of the weld metal (ml/100 g). The eight elements C, Mn, Cr, Mo, V, Ni, Cu and Si are required (give 0 for an absent element); B, Nb and Ti are optional. The method range (CET 0.20 to 0.50 %, d 10 to 90 mm, HD 1 to 20 ml/100 g, Q 0.5 to 4.0 kJ/mm, and composition limits per element) is reported, not enforced: outside it the formula is still evaluated and a warning is given. A CE(IIW) above 0.45 is flagged; that is the screening threshold of the tool specification, not a code limit. digitalmodel read the coefficients and ranges from secondary public sources; the equation number in EN 1011-2 is not established, so check them against the edition you hold. The maximum interpass temperature, method A, AWS D1.1 Annex H and the hydrogen scale letters are not established. The inputs below are invented.
+`weld_preheat` gives three carbon equivalents of a steel from its composition in weight %: CE(IIW) = C + Mn/6 + (Cr + Mo + V)/5 + (Ni + Cu)/15, Pcm = C + Si/30 + (Mn + Cu + Cr)/20 + Ni/60 + Mo/15 + V/10 + 5 B (Ito and Bessyo) and CET = C + (Mn + Mo)/10 + (Cr + Cu)/20 + Ni/40. It then gives the minimum preheat by EN 1011-2 Annex C method B (the CET method), Tp = 697 CET + 160 tanh(d/35) + 62 HD^0.35 + (53 CET - 32) Q - 328 in degC, from the plate thickness d (mm), the heat input Q (kJ/mm, arc energy times the thermal efficiency of the process) and the diffusible hydrogen HD of the weld metal (ml/100 g). The eight elements C, Mn, Cr, Mo, V, Ni, Cu and Si are required (give 0 for an absent element); B, Nb and Ti are optional. The method range (CET 0.20 to 0.50 %, d 10 to 90 mm, HD 1 to 20 ml/100 g, Q 0.5 to 4.0 kJ/mm, and composition limits per element, including B up to 0.005 % when B is given) is reported, not enforced; a value at a range end, to 1e-9 relative, is inside the range: outside it the formula is still evaluated and a warning is given. A CE(IIW) above 0.45 is flagged; that is the screening threshold of the tool specification, not a code limit. digitalmodel read the coefficients and ranges from secondary public sources; the equation number in EN 1011-2 is not established, so check them against the edition you hold. The maximum interpass temperature, method A, AWS D1.1 Annex H and the hydrogen scale letters are not established. The inputs below are invented.
 
 Prompt:
 
@@ -41,7 +41,7 @@ Result:
   "interpass_range": "minimum 79 degC (the preheat); the maximum interpass temperature is not established: it depends on the material and the qualified procedure",
   "notes": [
     "B not given: the 5 B term of Pcm is omitted",
-    "Nb, Ti not given: not checked against the CET composition range"
+    "B, Nb, Ti not given: not checked against the CET composition range"
   ]
 }
 ```

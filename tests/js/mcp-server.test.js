@@ -12,12 +12,15 @@ const {
   createHandler, nodeHandler, TOOLS, INSTRUCTIONS, NOTICE, ENDPOINT, MAX_BODY_BYTES, LEGACY_VERSIONS,
 } = require('../../mcp-server/server');
 const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
-const { numberWord } = require('../../mcp-server/catalog');
+const { pageLocals } = require('../../mcp-server/catalog');
+const { statedToolCount } = require('./fixtures/tool-count-text');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
+const { residualTolerances, withinGoldenTolerance } = require('../../scripts/mcp-parity/tolerances');
+const { followCatalogue } = require('../../scripts/mcp-live-check');
 
 // tools/list order as published before the list was generated from the tool modules.
 const FIRST_TOOLS = [
@@ -53,7 +56,7 @@ function server(options = {}) {
   return { handle, post, call };
 }
 
-function expectClose(actual, expected, where) {
+function expectClose(actual, expected, where, residuals = {}) {
   if (typeof expected === 'number') {
     expect(Number.isFinite(actual)).toBe(true);
     if (Number.isInteger(expected) && Math.abs(expected) < 2 ** 53 && Number.isInteger(actual) && !where.includes('_bopd')) {
@@ -63,19 +66,19 @@ function expectClose(actual, expected, where) {
         return;
       }
     }
-    if (Math.abs(actual - expected) > 1e-9 * Math.abs(expected)) {
+    if (!withinGoldenTolerance(actual, expected, where, residuals)) {
       throw new Error(`${where}: ${actual} differs from ${expected}`);
     }
     return;
   }
   if (Array.isArray(expected)) {
     expect([where, Array.isArray(actual) && actual.length]).toEqual([where, expected.length]);
-    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`));
+    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`, residuals));
     return;
   }
   if (expected && typeof expected === 'object') {
     expect([where, Object.keys(actual).sort()]).toEqual([where, Object.keys(expected).sort()]);
-    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`);
+    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`, residuals);
     return;
   }
   expect([where, actual]).toEqual([where, expected]);
@@ -89,6 +92,18 @@ function stripReworded(result) {
 }
 
 describe('golden parity with the documented reference calculations', () => {
+  test('a pure head moment supplies both closure scales and leaves other fields strict', () => {
+    const limits = residualTolerances('lateral_pile_response', {
+      head_shear_kn: 0, head_moment_kn_m: -500, embedded_length_m: 25,
+    });
+    const expected = { moment_balance_kn_m: 0, force_balance_kn: 0, max_moment_depth_m: 0 };
+    const check = changes => expectClose({ ...expected, ...changes }, expected, 'result', limits);
+    check({ moment_balance_kn_m: 4e-7, force_balance_kn: 1e-8 });
+    expect(() => check({ moment_balance_kn_m: 0.5 })).toThrow(/moment_balance_kn_m/);
+    expect(() => check({ force_balance_kn: 3e-8 })).toThrow(/force_balance_kn/);
+    expect(() => check({ max_moment_depth_m: 1e-15 })).toThrow(/max_moment_depth_m/);
+  });
+
   // One server per tool keeps each tool's calls under the per-client rate limit
   // however many tools and cases there are.
   const servers = new Map();
@@ -115,7 +130,10 @@ describe('golden parity with the documented reference calculations', () => {
     }
     expect(result.isError).toBe(false);
     const envelope = result.structuredContent;
-    expectClose(stripReworded(envelope.result), stripReworded(c.outcome.result), 'result');
+    // find_tool: the count follows catalogue.json and the matches are compared by order, not score.
+    const [actual, expected, diffs] = followCatalogue(tool, envelope.result, c.outcome.result);
+    expect(diffs).toEqual([]);
+    expectClose(stripReworded(actual), stripReworded(expected), 'result', residualTolerances(tool, c.arguments));
     // Preserve the adjacent floating-point ratios around 15 even within the pressure tolerance.
     if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);
@@ -1526,13 +1544,16 @@ describe('deployment and client configuration files', () => {
     }
     expect(html).toMatch(/<h2[^>]*>Example prompts<\/h2>/);
     expect(html).not.toMatch(/Use in articles|&lt;p&gt;|\bwe\b|[\u2013\u2014]/i);
-    // The page states no hard-coded tool count: a new tool never makes it stale. The intro names no number,
-    // and the page source writes no count in words or digits; tools/list gives the current list.
-    const source = fs.readFileSync(path.join(ROOT, 'content/mcp/index.html'), 'utf8');
-    const COUNT_WORD = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)(?:-[a-z]+)? (?:read-only )?(?:AceEngineer )?(?:MCP )?(?:engineering )?tools\b/i;
-    expect(source).not.toMatch(COUNT_WORD);
+    // The rendered page states no tool count, so a new tool never makes it stale and the build
+    // never needs a word for the count; tools/list gives the current list. The check reads the
+    // built page, not the source, where a {{{ placeholder }}} would hide a count. The generated rows
+    // are each tool's own text and are left out.
+    const { toolRows, exampleRows } = pageLocals(TOOLS);
+    expect(html).toContain(toolRows);
+    expect(statedToolCount(html.replace(toolRows, '').replace(exampleRows, ''))).toBeNull();
     expect(html).toContain('All tools are read-only and require no sign-in or API key; <code>tools/list</code> gives the current list.');
-    expect(html).not.toContain(`All ${numberWord(TOOLS.length)} tools are read-only`);
+    expect(html).toContain('Check that it lists the Deckhand tools.');
+    expect(html).toContain('Every tool declares read-only annotations.');
     const [tools, examples] = html.split('id="examples"');
     expect(tools).toMatch(/morison_pipe_loads.*instantaneous.*drag.*inertia.*lift.*N\/m.*Morison/i);
     expect(examples).toMatch(/morison_pipe_loads.*0\.4239 m.*1 m\/s.*0\.5 m\/s.*1025 kg.*0\.7.*3\.29.*0\.9/);

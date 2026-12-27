@@ -1,0 +1,106 @@
+'use strict';
+
+// Horizontal seismic design force Fp on a nonstructural component (equipment, skid, CDU, generator, pipe rack item).
+// Port of digitalmodel.structural.equipment_support.nonstructural_seismic_force (#8078, part of digitalmodel#8061),
+// with the same order of arithmetic. ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held.
+
+const REFERENCES = [
+  'ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)',
+  'ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)',
+  'ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D',
+];
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['wp_kn', 'sds', 'ap', 'rp', 'ip', 'z_m', 'h_m'],
+  properties: {
+    wp_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Component operating weight Wp [kN]' },
+    sds: { type: 'number', exclusiveMinimum: 0, maximum: 5, description: 'Design short-period spectral acceleration SDS [g]' },
+    ap: { type: 'number', exclusiveMinimum: 0, maximum: 2.5, description: 'Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]' },
+    rp: { type: 'number', exclusiveMinimum: 0, maximum: 12, description: 'Component response modification factor Rp [dimensionless]' },
+    ip: { enum: [1.0, 1.5], description: 'Component importance factor Ip, 1.0 or 1.5 (13.1.3) [dimensionless]' },
+    z_m: { type: 'number', minimum: -1000, maximum: 1000, description: 'Attachment height above the base; 0 at or below it [m]' },
+    h_m: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Average roof height above the base [m]' },
+  },
+};
+
+// The schema holds every range; the engine adds no other refusal.
+function crossCheck() {
+  return null;
+}
+
+function compute(a) {
+  const { wp_kn: wp, sds: s, ap, rp, ip, h_m: h } = a;
+  const zOverH = Math.min(Math.max(a.z_m, 0.0) / h, 1.0);
+  const fpEq = (0.4 * ap * s * wp) / (rp / ip) * (1.0 + 2.0 * zOverH);
+  const fpMax = 1.6 * s * ip * wp;
+  const fpMin = 0.3 * s * ip * wp;
+  let fp;
+  let governing;
+  if (fpEq > fpMax) {
+    fp = fpMax;
+    governing = 'Eq. 13.3-2 (upper bound)';
+  } else if (fpEq < fpMin) {
+    fp = fpMin;
+    governing = 'Eq. 13.3-3 (lower bound)';
+  } else {
+    fp = fpEq;
+    governing = 'Eq. 13.3-1';
+  }
+  return {
+    result: {
+      fp_kn: fp,
+      fp_equation_kn: fpEq,
+      fp_min_kn: fpMin,
+      fp_max_kn: fpMax,
+      governing,
+      z_over_h: zOverH,
+      fv_kn: 0.2 * s * wp,
+    },
+    method: 'ASCE 7-16 Eq. 13.3-1 Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h), not greater than 1.6 SDS Ip Wp (Eq. 13.3-2) '
+      + 'and not less than 0.3 SDS Ip Wp (Eq. 13.3-3); z is taken as 0 at or below the base and z / h need not exceed 1 '
+      + '(13.3.1). Concurrent vertical effect Ev = 0.2 SDS Wp (12.4.2.2). Fp acts at the component centre of gravity.',
+    references: [...REFERENCES],
+    citations: [{
+      code_id: 'ASCE 7', publisher: 'American Society of Civil Engineers', revision: '7-16',
+      section: '13.3.1, Eq. 13.3-1 to 13.3-3; 12.4.2.2',
+      note: 'Equation and clause numbers only, as ported by digitalmodel structural.equipment_support (#8078); no table values held.',
+    }],
+    assumptions: [
+      'ap and Rp are the caller\'s, read from ASCE 7-16 Table 13.5-1 or 13.6-1 for the component type.',
+      'Redundancy factor 1.0 for nonstructural components (13.3.1).',
+    ],
+    validity_range: [
+      'Nonstructural components supported by a structure, ASCE 7-16 Chapter 13; not ASCE 7-22, which revised Eq. 13.3-1.',
+      'Screening of the force; anchorage design (13.4) and component capacity are not checked.',
+    ],
+    warnings: ['ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held here'],
+  };
+}
+
+// Synthetic flexible component at mid-height chosen for hand arithmetic: 0.4 x 2.5 x 1.0 x 100 / (6 / 1.5) x 2 = 50 kN.
+const EXAMPLE = { wp_kn: 100, sds: 1.0, ap: 2.5, rp: 6.0, ip: 1.5, z_m: 5, h_m: 10 };
+
+module.exports = {
+  name: 'nonstructural_seismic_force',
+  title: 'Seismic force on equipment (ASCE 7-16 Fp)',
+  description: 'Horizontal seismic design force Fp on a nonstructural component, with its bounds and Ev (ASCE 7-16 13.3).',
+  inputSchema,
+  crossCheck,
+  compute,
+  portedFrom: ['digitalmodel.structural.equipment_support.nonstructural_seismic_force'],
+  source: 'mcp-server/tools/nonstructural-seismic-force.js',
+  links: {},
+  example: EXAMPLE,
+  catalog: {
+    label: { text: 'seismic force on equipment', intro: 'size the ASCE 7 Fp on a skid, CDU or generator' },
+    page: {
+      summary: 'Horizontal seismic design force Fp on a nonstructural component to ASCE 7-16 Eq. 13.3-1, with the upper '
+        + 'and lower bounds of Eq. 13.3-2 and 13.3-3, the governing equation and the concurrent vertical effect 0.2 SDS Wp.',
+      basis: 'ASCE 7-16 13.3.1, as ported by digitalmodel',
+      example: 'A 100 kN flexible component (ap 2.5, Rp 6.0, Ip 1.5) is attached at 5 m in a building with a 10 m roof '
+        + 'where SDS is 1.0 g. What seismic design force Fp acts on it, and which equation governs?',
+    },
+  },
+};

@@ -1,0 +1,9 @@
+{
+  "guidance": ["ROM 3.1","ahead thrust","tug speed"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["propeller","speed_fraction"]},
+    "$.propeller": {"enum":["fixed_pitch","controllable_pitch","fixed_pitch_nozzle","controllable_pitch_nozzle","schottel","voith_schneider"]},
+    "$.speed_fraction": {"type":"number","minimum":0,"maximum":1,"unit":"-"},
+    "$.bollard_pull_t": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"t"}
+  }
+}

@@ -33,6 +33,55 @@ describe('asset_class_value_anchor', () => {
     expect(result.price_vs_anchor_pct).toBeCloseTo(-7 * (real - 0.01) * 100, 9);
   });
 
+  test('a long bond: the duration gap beyond 50 % is not called a reversion term (after-merge read of #554, point 1)', () => {
+    const inputs = { nominal_yield: 0.058, expected_inflation: 0.02, neutral_real_rate: 0.01, modified_duration: 20 };
+    const envelope = run({ asset_class: 'bonds', horizon_years: 10, scenarios: scenarios(), inputs });
+    const real = 1.058 / 1.02 - 1; // 0.0372549 = 3.725 %/yr
+    expect(envelope.result.price_vs_anchor_pct).toBeCloseTo(-20 * (real - 0.01) * 100, 9); // -54.51 %
+    expect(envelope.result.price_vs_anchor_pct).toBeCloseTo(-54.5098, 4);
+    expect(envelope.result.base_pct_per_yr).toBeCloseTo(real * 100, 9); // the Fisher yield alone
+    expect(envelope.warnings.join(' ')).not.toMatch(/reversion term/);
+    expect(envelope.warnings).toEqual(['The duration estimate puts the base price more than 50 % below its anchor; '
+      + 'this gap is reported only and is not part of the return.']);
+  });
+
+  test('a reverting class keeps the reversion warning beyond 50 %', () => {
+    const { warnings } = run(tool.example); // CAPE 30 / 17: gap 76.47 %
+    expect(warnings).toContain('The base price is more than 50 % above its anchor; the reversion term dominates the return.');
+  });
+
+  describe('accepted input domain: finite JSON numbers inside the stated bounds, for every input', () => {
+    const bond = { nominal_yield: 0.045, expected_inflation: 0.025, neutral_real_rate: 0.01, modified_duration: 7 };
+    const reply = inputs => call(tool.name, { asset_class: 'bonds', horizon_years: 10, scenarios: scenarios(), inputs });
+    test.each([
+      ['true', true], ['null (JSON NaN)', null], ['text', '0.045'], ['date text', '2026-12-26'],
+      ['an array', [0.045]], ['an object', { re: 0.045, im: 1 }],
+    ])('%s for any bond input is refused', (_, bad) => {
+      for (const key of Object.keys(bond)) {
+        const r = reply({ ...bond, [key]: bad });
+        expect(r.isError).toBe(true);
+        expect(r.content[0].text).toMatch(new RegExp(`inputs\\.${key}: must be a number`));
+      }
+    });
+    test('a fully missing input is refused by name', () => {
+      const { modified_duration, ...rest } = bond;
+      const r = reply(rest);
+      expect(r.isError).toBe(true);
+      expect(r.content[0].text).toMatch(/needs modified_duration/);
+    });
+  });
+
+  test.each([
+    ['gold, cpi 1e-300 with the largest price and base CPI', 'gold',
+      { nominal_price: 1e9, cpi: 1e-300, cpi_base: 1e6, real_price_long_run_mean: 1500, carry_yield: 0, real_drift: 0.005 }],
+    ['housing, rent_to_price 1e-320', 'housing',
+      { rent_to_price: 1e-320, rent_to_price_long_run_mean: 0.05, cost_ratio: 0.3, real_rent_growth: 0.01, price_to_income: 5, price_to_income_long_run_mean: 4 }],
+  ])('an overflowed price gap is refused as the engine refuses it, not given as -100 %%/yr: %s', (_, cls, inputs) => {
+    const r = call(tool.name, { asset_class: cls, horizon_years: 10, scenarios: scenarios(), inputs });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/the price gap must be finite/);
+  });
+
   test('cash has no price anchor', () => {
     const { result } = run({ asset_class: 'cash', horizon_years: 10, scenarios: scenarios({ expected_inflation: 0.035 }),
       inputs: { tbill_yield: 0.04, expected_inflation: 0.025, neutral_real_rate: 0.005 } });

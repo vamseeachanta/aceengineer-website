@@ -117,7 +117,7 @@ function compute({ domain }) {
 module.exports = {
   name: 'deckhand_status',
   title: 'Deckhand status: live, in proof, in build and promised tools',
-  description: 'What Deckhand does today and what is coming: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.',
+  description: 'What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.',
   inputSchema,
   crossCheck,
   compute,

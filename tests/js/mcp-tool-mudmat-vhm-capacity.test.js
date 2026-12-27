@@ -71,6 +71,36 @@ describe('mudmat_vhm_capacity', () => {
     expect(factored.factored_pass_fail).toBe('fail');
   });
 
+  // #555 after-merge read, CHANGES 1: every "= expression = number kN" hand check stated in the golden
+  // fixture's review_basis must equal its own expression at the decimals it states.
+  test('the hand checks stated in the golden fixture equal their own expressions', () => {
+    const { review_basis: basis } = require('./fixtures/mcp-golden/mudmat_vhm_capacity.json');
+    const checks = [...basis.matchAll(/=\s*([0-9.\s+\-x/()pi]+?)\s*=\s*(\d+\.\d+)\s*kN/g)];
+    expect(checks.length).toBeGreaterThanOrEqual(2);
+    for (const [, expression, stated] of checks) {
+      const js = expression.replace(/\bx\b/g, '*').replace(/\bpi\b/g, String(Math.PI));
+      expect(js).toMatch(/^[0-9.\s+\-*/()]+$/);
+      const value = Function(`"use strict"; return (${js});`)();
+      const decimals = stated.split('.')[1].length;
+      expect(`${expression} = ${value.toFixed(decimals)}`).toBe(`${expression} = ${stated}`);
+    }
+  });
+
+  // #555 after-merge read, CHANGES 2: the factor forms are digitalmodel's; the reply must not attribute them as fact.
+  // #621 after-merge read, CHANGES 2: digitalmodel #8217 attributes the tangent sq to Vesic (1973). Drained B = 2 m, L = 3 m,
+  // D = 2.4 m, φ = 32°, γ' = 8 kN/m3: sq = 1 + (2/3) tan φ = 1.416580 gives 5428.945 kN, the digitalmodel value
+  // (Brinch Hansen's sin form, 1.353280, would give less).
+  test('the uniform-soil method attributes the tangent sq to Vesic and the rest to digitalmodel, not to Brinch Hansen as fact', () => {
+    const { method } = ok({ ...CLAY5, vertical_load_kn: 1000 });
+    expect(method.description).not.toMatch(/\(Brinch Hansen 1970\)/);
+    expect(method.description).not.toMatch(/as implemented by digitalmodel mudmat_bearing_capacity, attributed there to Brinch Hansen 1970/);
+    expect(method.description).toMatch(/sq = 1 \+ \(B'\/L'\) tan φ and sγ = 1 - 0\.4 B'\/L' are Vesic's 1973 forms, Brinch Hansen 1970 writes sq = 1 \+ \(B'\/L'\) sin φ/);
+    expect(method.description).toMatch(/the other factors are attributed there to Brinch Hansen 1970, not checked against the bulletin/);
+    const drained = ok({ width_b_m: 2, length_l_m: 3, embedment_depth_m: 2.4, submerged_unit_weight_kn_m3: 8,
+      friction_angle_deg: 32, vertical_load_kn: 1000 });
+    rel(1000 / drained.result.bearing_utilisation, 5428.945152586545, 1e-9);
+  });
+
   test.each([
     ['both a clay strength and a friction angle', { ...LINEAR, friction_angle_deg: 30, vertical_load_kn: 100 }, /give exactly one of undrained_shear_strength_kpa/],
     ['a gradient outside the F fit range', { ...LINEAR, undrained_shear_strength_kpa: 1, su_gradient_kpa_per_m: 30, vertical_load_kn: 100 },
@@ -81,5 +111,36 @@ describe('mudmat_vhm_capacity', () => {
     const reply = run(args);
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toMatch(message);
+  });
+});
+
+// #621 after-merge read: the accepted input domain. Every number field (resistance_factors.bearing and .sliding too) takes a
+// finite JSON number inside its schema range, skirt_side_resistance true or false, resistance_factors.source a text, and
+// nothing else. JSON carries no NaN, NumPy, masked, timedelta, datetime or complex value, so each arrives as null, a
+// boolean or a text; the server's schema check (mcp-server/validate.js) refuses all of them, naming the field.
+const WRONG_TYPES = [true, false, null, '', '12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
+describe('mudmat_vhm_capacity refuses every value outside its input domain', () => {
+  const tool = TOOLS.find(t => t.name === 'mudmat_vhm_capacity');
+  const factors = { bearing: 2, sliding: 1.5, source: 'caller' };
+  const bad = (schema, value) => (schema.type === 'boolean' ? typeof value !== 'boolean'
+    : schema.type === 'string' ? typeof value !== 'string' : true);
+  const top = Object.entries(tool.inputSchema.properties).filter(([field]) => field !== 'resistance_factors')
+    .flatMap(([field, schema]) => WRONG_TYPES.filter(v => bad(schema, v)).map(value => [field, value, { ...tool.example, [field]: value }]));
+  const nested = Object.entries(tool.inputSchema.properties.resistance_factors.properties)
+    .flatMap(([field, schema]) => WRONG_TYPES.filter(v => bad(schema, v))
+      .map(value => [`resistance_factors.${field}`, value, { ...tool.example, resistance_factors: { ...factors, [field]: value } }]));
+  const whole = WRONG_TYPES.filter(v => !(v && typeof v === 'object' && !Array.isArray(v)))
+    .map(value => ['resistance_factors', value, { ...tool.example, resistance_factors: value }]);
+  test.each([...top, ...nested, ...whole])('%s = %j', (field, value, args) => {
+    const reply = server().call(tool.name, args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toContain(field.split('.').pop());
+  });
+  test('a NaN or a missing required field is refused', () => {
+    expect(server().call(tool.name, { ...tool.example, vertical_load_kn: NaN }).isError).toBe(true);
+    for (const field of tool.inputSchema.required) {
+      const { [field]: _gone, ...rest } = tool.example;
+      expect([field, server().call(tool.name, rest).isError]).toEqual([field, true]);
+    }
   });
 });

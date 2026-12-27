@@ -162,7 +162,11 @@ function compute(args) {
     ],
     citations: [{
       code_id: 'dnv-rp-c212', publisher: 'DNV', revision: null, section: null,
-      note: 'Cited by digitalmodel without an edition or clause. The factors are the Brinch Hansen (1970) forms listed in the method.',
+      note: 'Cited by digitalmodel without an edition or clause. The factor forms are those of digitalmodel mudmat_bearing_capacity, '
+        + "with two exceptions. sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's (1973) forms; Brinch Hansen (1970) writes "
+        + "sq = 1 + (B'/L') sin φ. Above D/B' = 1 this tool holds the depth factors at their D/B' = 1 value, whereas digitalmodel "
+        + "uses k = arctan(D/B') (website issue #620). The other factors are attributed by digitalmodel to Brinch Hansen (1970); "
+        + 'not checked against the bulletin.',
     }],
     assumptions: [
       'One uniform soil with one strength. Strength that increases with depth and layered soil are not modelled.',

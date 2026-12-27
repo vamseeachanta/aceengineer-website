@@ -87,11 +87,16 @@ function linearFit(xs, ys) {
   const meanOffset = fsum(offsets) / n;
   let sxx = 0;
   let sxy = 0;
+  let sumAbsXY = 0;
   for (let i = 0; i < n; i += 1) {
     const dx = xs[i] - meanX;
+    const xy = dx * (offsets[i] - meanOffset);
     sxx += dx * dx;
-    sxy += dx * (offsets[i] - meanOffset);
+    sxy += xy;
+    sumAbsXY += Math.abs(xy);
   }
+  // Bound cancellation in the covariance sum without discarding small, consistent trends.
+  if (Math.abs(sxy) <= n * Number.EPSILON * sumAbsXY) sxy = 0;
   const slope = sxy / sxx;
   return { slope, intercept: ys[0] + (meanOffset - slope * meanX) };
 }

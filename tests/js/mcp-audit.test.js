@@ -24,6 +24,28 @@ test('the monthly forecast stops when the fitted rate reaches the economic limit
   expect(result.eur_bbl).toBe(result.produced_in_history_bbl);
 });
 
+test('a zero harmonic intercept gives no finite initial rate', () => {
+  // At days 31, 61, 92, 123, 153, 184 the least-squares line for 360/q is 3t/28.
+  expect(() => decline.compute({ ...decline.example, first_month: '2023-05', model: 'harmonic',
+    monthly_oil_rate_bopd: [0, 120, 45, 36, 36, 20, 18], economic_limit_bopd: 10 })).toThrow(/does not fit/);
+});
+
+test('a harmonic forecast exactly at the limit adds no production despite roundoff', () => {
+  // 42840/q = 2757/478 + 12t/239 gives 2868 bbl/day at t = 182.625 days.
+  const args = { ...decline.example, first_month: '2023-02', model: 'harmonic',
+    monthly_oil_rate_bopd: [7140, 5355, 5355, 4760, 3570, 3060], economic_limit_bopd: 2868 };
+  expect(decline.compute(args).result).toMatchObject({
+    economic_limit_reached: true, months_to_economic_limit: 0, remaining_bbl: 0, eur_bbl: 876095, forecast: [],
+  });
+  expect(decline.compute({ ...args, economic_limit_bopd: 2867.999999 }).result.months_to_economic_limit).toBe(1);
+});
+
+test('symmetric reciprocal rates have zero harmonic decline', () => {
+  // Equal rates pair about day 76.5, so the covariance with elapsed days is zero.
+  expect(() => decline.compute({ ...decline.example, first_month: '2023-03', model: 'harmonic',
+    monthly_oil_rate_bopd: [90, 90, 100, 100, 90, 90] })).toThrow(/does not decline/);
+});
+
 test('history uses actual month lengths, including a leap February and shut-in months', () => {
   const rates = [1000, 950, 900, 0, 800, 750, 700];
   const { result } = decline.compute({ ...decline.example, monthly_oil_rate_bopd: rates });

@@ -5,7 +5,7 @@
 // (exponential and harmonic fits) and
 // digitalmodel.production_engineering.marginal_well_economics.monthly_rate.
 
-const { linearFit } = require('../numeric');
+const { linearFit, ulp } = require('../numeric');
 const { SITE, RefusedInput, websiteExample } = require('./common');
 
 const DAYS_PER_YEAR = 365.25;
@@ -91,6 +91,10 @@ function fit(model, months, rates) {
   // A common scale keeps reciprocal rates finite even for very small q.
   const reference = Math.min(...values);
   const { slope, intercept } = linearFit(times, values.map(rate => reference / rate));
+  // The largest scaled reciprocal is 1. A zero intercept can pick up roundoff from the fit.
+  if (intercept <= values.length * Number.EPSILON) {
+    throw new RefusedInput('the harmonic model does not fit monthly_oil_rate_bopd with a finite positive initial rate. Check the rates or try another model');
+  }
   const qi = reference / intercept;
   const d = slope / intercept;
   return { qi, d, b: 1, rSquared: rateRSquared(times, values, qi, d, 1) };
@@ -137,10 +141,12 @@ function compute(args) {
   let remaining = 0.0;
   const monthly = [];
   let limitReached = false;
+  // Allow for rounding in the fit and rate calculation at the economic limit.
+  const cutoff = args.economic_limit_bopd + 4 * ulp(args.economic_limit_bopd);
   for (let step = 1; step <= args.max_forecast_months; step += 1) {
     // Month 0 of the fit is the first month of the history.
     const rate = monthlyRate(qi, diPerDay * DAYS_PER_YEAR, b, rates.length - 1 + step);
-    if (rate <= args.economic_limit_bopd) {
+    if (rate <= cutoff) {
       limitReached = true;
       break;
     }

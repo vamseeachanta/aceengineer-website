@@ -237,12 +237,49 @@ rootPath: "{'../' * len(path.relative_to(BLOG).parts)}"
 """
 
 
+def site_page(page):
+    """Accept a relative .html path under a site root, such as blog/page.html."""
+    require(re.fullmatch(r"[\w./-]+\.html", text(page, "page")) and not page.startswith("/")
+            and Path(page).as_posix() == page and ".." not in page.split("/"),
+            f"invalid site page: {page}")
+    return page
+
+
+def origin(url):
+    """Return scheme://host[:port], dropping the scheme's default port as the URL
+    Standard does (https://url.spec.whatwg.org/#port-state). Bad ports are refused."""
+    parts = urlsplit(url)
+    try:
+        port = parts.port
+    except ValueError as exc:
+        raise ValueError(f"invalid port in URL: {url}") from exc
+    default = {"http": 80, "https": 443}.get(parts.scheme)
+    return f"{parts.scheme}://{parts.hostname or ''}" + (
+        "" if port is None or port == default else f":{port}")
+
+
+def url_root(value):
+    """Accept an http(s) origin with ASCII host and optional port; normalize it."""
+    root = text(value, "URL root").lower().removesuffix("/")
+    require(re.fullmatch(r"https?://[a-z0-9.-]+(:\d+)?", root, re.ASCII),
+            f"invalid origin: {root}")
+    return origin(root)
+
+
 def target(page, value, roots):
-    """Port of target() in PR #295, shared by series, index and built checks."""
+    """Port of target() in PR #295, shared by series, index and built checks.
+
+    page is a site_page(); value is any str from an attribute; roots is a nonempty
+    list of url_root() values. Other types, bad ports and backslashes are refused.
+    Returns None for another origin, else (path without leading slash, fragment)."""
+    require(isinstance(value, str), f"expected URL text, got {type(value).__name__}")
+    require(isinstance(roots, list) and roots, "expected a list of URL roots")
+    roots = [url_root(root) for root in roots]
     require("\\" not in value, f"unsafe URL: {value}")
-    url = urlsplit(urljoin(page_url(page, roots[0]), value))
-    if f"{url.scheme}://{url.netloc.lower()}" not in roots:
+    absolute = urljoin(page_url(site_page(page), roots[0]), value)
+    if origin(absolute) not in roots:
         return None
+    url = urlsplit(absolute)
     path = unquote(url.path or "/", errors="strict")
     require(path.startswith("/") and not path.startswith("//") and "\\" not in path
             and ".." not in path.split("/") and "\0" not in path, f"unsafe URL: {value}")
@@ -417,30 +454,74 @@ def index_cards(data):
     return {path: source[:section.start()] + updated + managed("cards", cards) + after}
 
 
+def srcset_urls(value):
+    """Return every candidate URL of a srcset attribute value (str), following
+    https://html.spec.whatwg.org/multipage/images.html#parsing-a-srcset-attribute
+    up to descriptor parsing. Candidates with invalid descriptors are kept, so the
+    checker errs towards checking a file a browser might skip."""
+    require(isinstance(value, str), f"expected srcset text, got {type(value).__name__}")
+    space, urls, i = " \t\n\f\r", [], 0
+    while True:
+        while i < len(value) and value[i] in space + ",":
+            i += 1
+        if i >= len(value):
+            return urls
+        start = i
+        while i < len(value) and value[i] not in space:
+            i += 1
+        url = value[start:i]
+        if url.endswith(","):
+            urls.append(url.rstrip(","))
+            continue
+        urls.append(url)
+        # Skip the descriptors: they end at the first comma outside parentheses.
+        in_parens = False
+        while i < len(value):
+            char, i = value[i], i + 1
+            if in_parens:
+                in_parens = char != ")"
+            elif char == "(":
+                in_parens = True
+            elif char == ",":
+                break
+
+
 class Links(HTMLParser):
-    """Collect addresses and anchor names as in #295 without fetching anything."""
+    """Collect addresses and anchor names as in #295 without fetching anything.
+
+    IDs and names inside <template> are inert, so they are not anchors:
+    https://html.spec.whatwg.org/multipage/scripting.html#the-template-element
+    Addresses there are still checked, as script may insert the content."""
 
     def __init__(self, path):
         super().__init__()
         self.anchors = set()
         self.urls = set()
+        self.templates = 0
         self.feed(read(path))
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if attrs.get("id"):
-            self.anchors.add(attrs["id"])
-        if tag == "a" and attrs.get("name"):
-            self.anchors.add(attrs["name"])
+        if not self.templates:
+            if attrs.get("id"):
+                self.anchors.add(attrs["id"])
+            if tag == "a" and attrs.get("name"):
+                self.anchors.add(attrs["name"])
+        self.templates += tag == "template"
         for key in ("href", "src", "poster"):
             if attrs.get(key):
                 self.urls.add((attrs[key].strip(), tag in ("a", "area") and key == "href"))
-        srcset = attrs.get("srcset") or ""
-        if not srcset.lstrip().startswith("data:"):
-            for item in srcset.split(","):
-                if item.strip():
-                    self.urls.add((item.split()[0], False))
+        for url in srcset_urls(attrs.get("srcset") or ""):
+            self.urls.add((url, False))
+
+    def handle_startendtag(self, tag, attrs):
+        # "/>" does not close an HTML element such as <template/>; void elements have no end.
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if tag == "template" and self.templates:
+            self.templates -= 1
 
 
 def redirects(mapping):
@@ -460,11 +541,7 @@ def redirects(mapping):
 
 def check_links(data):
     fields(data, "groups local_url_roots allowed_redirects")
-    roots = []
-    for value in rows(data["local_url_roots"], "local_url_roots"):
-        root = text(value, "URL root").lower().removesuffix("/")
-        require(re.fullmatch(r"https?://[a-z0-9.-]+(:\d+)?", root), f"invalid origin: {root}")
-        roots.append(root)
+    roots = [url_root(value) for value in rows(data["local_url_roots"], "local_url_roots")]
     allowed = redirects(data["allowed_redirects"])
     groups = data["groups"]
     require(isinstance(groups, dict) and groups, "expected named page groups")
@@ -472,9 +549,7 @@ def check_links(data):
     missing = []
     for group, files in groups.items():
         for page in rows(files, group):
-            require(re.fullmatch(r"[\w./-]+\.html", text(page, "page")) and
-                    Path(page).as_posix() == page, f"invalid built page: {page}")
-            source = local(DIST, page)
+            source = local(DIST, site_page(page))
             origin = {"group": group, "page": page}
             if not source.is_file():
                 missing.append({**origin, "kind": "missing_file", "file": page})

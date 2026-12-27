@@ -40,7 +40,11 @@ module.exports = {
     limit: { none: 'No limit is an input: the flag compares the preload with the peak reaction, without a safety factor.' },
     sweep: { input: 'interface_su_kpa', span: [0.8, 1.2], y: 'peak_load_kn' },
   }),
-  answer: (i, r, n) => `The peak sand reaction is ${n(r.peak_load_kn)} kN at ${n(r.peak_depth_m)} m, falling to `
-    + `${n(r.interface_load_kn)} kN at the clay interface; punch-through is ${r.punch_through_flag ? '' : 'not '}flagged for `
-    + `${n(i.preload_kn)} kN.`,
+  answer: (i, r, n) => {
+    const change = r.capacity_drop ? 'falling to' : r.interface_load_kn > r.peak_load_kn ? 'rising to' : 'remaining at';
+    return `The peak sand reaction is ${n(r.peak_load_kn)} kN at ${n(r.peak_depth_m)} m, ${change} `
+      + `${n(r.interface_load_kn)} kN at the clay interface. Punch-through is ${r.punch_through_flag ? '' : 'not '}flagged for `
+      + `${n(i.preload_kn)} kN.`
+      + (r.preload_equilibrium_depth_m === null ? ' There is no finite equilibrium depth under this preload.' : '');
+  },
 };

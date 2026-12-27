@@ -6098,7 +6098,7 @@
       "name": "suction_caisson_installation",
       "title": "Suction caisson installation in clay (DNV-RP-E303)",
       "domain": "geotechnical",
-      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "purpose": "Suction caisson in clay. Plain skirt. DNV-RP-E303 basis assumed.",
       "inputs": [
         {
           "name": "diameter_m",
@@ -6179,10 +6179,10 @@
         }
       ],
       "method_references": [
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1) for penetration resistance",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) for required underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3) for allowable underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Section A2.4 for plug heave"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",

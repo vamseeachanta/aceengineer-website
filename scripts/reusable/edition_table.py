@@ -3,6 +3,12 @@
 Supply a YAML or JSON mapping from tool name to label, in display order.
 To change an existing basis, supply {label: ..., edition_basis: ...} for that
 tool after review. The reviewed text must match the catalogue exactly.
+To remove a published row, supply {remove: ...} with the row's published
+edition_basis after review; the catalogue must no longer record a basis.
+
+Accepted input: labels and bases are text that cell() accepts; a catalogue
+edition_basis may also be null (the tool cites no standard). Everything else,
+including booleans, NaN, dates, times, numbers and bytes, is refused.
 """
 
 import argparse
@@ -95,24 +101,48 @@ def locate_table(lines):
         end += 1
 
     # A blank line inside the table would otherwise leave old rows in the prose.
+    # Any table-like line counts, whatever whitespace surrounds it.
     next_line = next((line for line in lines[end:] if line.strip()), "")
-    if ROW.fullmatch(next_line.rstrip("\r\n")):
+    if next_line.strip().startswith("|"):
         raise ValueError("unexpected blank line inside the edition table")
     return start, end, previous
 
 
+def removals(previous, bases, labels):
+    """Names whose published row a reviewed {remove: <published basis>} entry deletes."""
+    removed = set()
+    for name, label in labels.items():
+        if isinstance(label, dict) and "remove" in label:
+            if set(label) != {"remove"} or name in bases:
+                raise ValueError(f"{name} cannot be removed while the catalogue records a basis")
+            confirmed = cell(label["remove"], f"{name}.remove")
+            if name in previous and previous[name] != confirmed:
+                raise ValueError(f"{name}.remove must repeat the published edition_basis exactly")
+            removed.add(name)
+    unconfirmed = previous.keys() - labels.keys()
+    if unconfirmed:
+        raise ValueError(
+            "published rows would be deleted without review for " + ", ".join(sorted(unconfirmed))
+            + ". Supply {remove: <published edition_basis>} for each"
+        )
+    return removed
+
+
 def render(document, bases, labels):
+    lines = document.splitlines(keepends=True)
+    start, end, previous = locate_table(lines)
+    removed = removals(previous, bases, labels)
     missing = bases.keys() - labels.keys()
-    extra = labels.keys() - bases.keys()
+    extra = labels.keys() - bases.keys() - removed
     if missing:
         raise ValueError("missing reviewed labels for " + ", ".join(sorted(missing)))
     if extra:
         raise ValueError("labels without a catalogue basis for " + ", ".join(sorted(extra)))
 
-    lines = document.splitlines(keepends=True)
-    start, end, previous = locate_table(lines)
     rows = []
     for name, label in labels.items():
+        if name in removed:
+            continue
         basis = bases[name]
         if isinstance(label, dict):
             if set(label) != {"label", "edition_basis"} or label["edition_basis"] != basis:

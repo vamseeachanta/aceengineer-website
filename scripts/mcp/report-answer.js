@@ -17,7 +17,7 @@ function number(value, table = false, failed = false, limit = 1) {
 }
 
 const primary = {
-  pipe_pressure_containment_dnv: 'maop_mpa',
+  pipe_pressure_containment_dnv: 'allowable_design_pressure_mpa',
   pipe_burst: 'burst_pressure_mpa',
   pipe_collapse: 'collapse_pressure_mpa',
   ovality_collapse: 'collapse_pressure_mpa',
@@ -60,7 +60,7 @@ function answer({ tool, inputs: i, result: r, pass }) {
       return `This check needs ${r.values.length} values from your edition. The tool made no calculation.`;
     case 'pipe_pressure_containment_dnv':
       if (pass !== undefined) return check('design pressure', i.design_pressure_mpa, 'MPa',
-        'MAOP', r.maop_mpa, r.design_pressure_to_maop);
+        'allowable design pressure', r.allowable_design_pressure_mpa, r.design_pressure_to_allowable);
       break;
     case 'sn_fatigue_life':
       return `Miner damage of ${n(r.miner_damage_over_design_life, r.allowable_damage)} over ${n(i.design_life_years)} years `

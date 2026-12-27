@@ -39,11 +39,11 @@ const CASES = [
   ['pipe_pressure_containment_dnv',
     { outside_diameter_m: 0.3239, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'normal',
       fabrication_tolerance_pct: 12.5, corrosion_allowance_m: 0.003 },
-    { t1_m: 0.01366875, f_cb_mpa: 430.08, burst_resistance_mpa: 43.76, maop_mpa: 30.40 }],
+    { t1_m: 0.01366875, f_cb_mpa: 430.08, burst_resistance_mpa: 43.76, allowable_design_pressure_mpa: 30.40 }],
   ['pipe_pressure_containment_dnv',
     { outside_diameter_m: 0.3239, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'low',
       fabrication_tolerance_pct: 12.5, corrosion_allowance_m: 0.003 },
-    { resistance_factor: 1.07738, burst_resistance_mpa: 43.76, maop_mpa: 32.11 }],
+    { resistance_factor: 1.07738, burst_resistance_mpa: 43.76, allowable_design_pressure_mpa: 32.11 }],
 ];
 
 test.each(CASES)('%s gives the hand-worked reference case', (name, args, expected) => {

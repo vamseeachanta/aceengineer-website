@@ -1,6 +1,6 @@
 # `pipeline_wall_check`
 
-`pipeline_wall_check` is the first Deckhand workflow (issue #583). One call runs four live tools in this order on one input set: `pipe_pressure_containment_dnv` (burst, DNV-ST-F101 Sec. 5), `pipe_collapse` (API RP 1111 Equations (9) and (10)), `propagating_buckle` (API RP 1111 4.3.2.3, arrestor limit 0.80 p_p) and `submerged_pipe_weight` (specific gravity with the minimum contents). It counts as 4 calls for the rate limit.
+`pipeline_wall_check` is the first Deckhand workflow (issue #583). One call runs four live tools in this order on one input set: `pipe_pressure_containment_dnv` (burst, DNV-OS-F101 Sec. 5), `pipe_collapse` (API RP 1111 Equations (9) and (10)), `propagating_buckle` (API RP 1111 4.3.2.3, arrestor limit 0.80 p_p) and `submerged_pipe_weight` (specific gravity with the minimum contents). It counts as 4 calls for the rate limit.
 
 - `steps` in the envelope holds each tool's own envelope, unchanged: the same result, warnings, references, edition basis and `input_hash` as a separate call with the same inputs.
 - `result.checks` gives, per check, the utilisation, the step tool's own verdict and `required_wall_thickness_m`: the least wall at which that utilisation reaches 1, by bisection on the same tool with the other inputs held.
@@ -43,7 +43,7 @@ Result:
     {
       "check": "burst",
       "tool": "pipe_pressure_containment_dnv",
-      "criterion": "design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop",
+      "criterion": "design pressure ≤ allowable design pressure (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_allowable",
       "utilisation": 0.3549728876113595,
       "pass_fail": "PASS",
       "required_wall_thickness_m": 0.004625149670158687,

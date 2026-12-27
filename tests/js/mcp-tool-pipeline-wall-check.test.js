@@ -49,7 +49,7 @@ describe('pipeline_wall_check', () => {
     for (const [i, row] of r.checks.entries()) {
       if (row.required_wall_thickness_m <= 0.001) continue;
       const at = call(STEPS[i], { ...steps[i].args, wall_thickness_m: row.required_wall_thickness_m }).structuredContent.result;
-      const u = { burst: at.design_pressure_to_maop, collapse: at.utilisation, propagating_buckle: at.external_to_arrestor_limit_ratio }[row.check];
+      const u = { burst: at.design_pressure_to_allowable, collapse: at.utilisation, propagating_buckle: at.external_to_arrestor_limit_ratio }[row.check];
       if (u !== undefined) expect(u).toBeCloseTo(1, 6);
     }
     expect(envelope.notice).toMatch(/Verify with a qualified engineer/);

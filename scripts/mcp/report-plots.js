@@ -292,10 +292,10 @@ const plots = {
     checked: i => `Pressure containment of a ${pipe(i)} pipe, safety class ${i.safety_class}`,
     still: 'collapse, local buckling and combined loading',
     limit: {
-      rows: [{ name: 'Design pressure', value: i => i.design_pressure_mpa, limitName: 'MAOP', limit: (i, r) => r.maop_mpa, unit: 'MPa' }],
+      rows: [{ name: 'Design pressure', value: i => i.design_pressure_mpa, limitName: 'allowable design pressure', limit: (i, r) => r.allowable_design_pressure_mpa, unit: 'MPa' }],
       absent: 'No design pressure was given.',
     },
-    sweep: { input: 'wall_thickness_m', span: [0.6, 1.4], scale: 1000, unit: 'mm', y: 'maop_mpa', line: { key: 'design_pressure_mpa' } },
+    sweep: { input: 'wall_thickness_m', span: [0.6, 1.4], scale: 1000, unit: 'mm', y: 'allowable_design_pressure_mpa', line: { key: 'design_pressure_mpa' } },
   },
   pipe_wall_thickness: {
     checked: i => `Required wall thickness of a ${n(i.outside_diameter_mm)} mm pipe at ${q(i, 'design_pressure_mpa')} by four ASME B31 codes`,

@@ -63,7 +63,7 @@ Part of the result:
 ```json
 {
   "statement": "Values supplied by the user from Made-up Code 2030, clause 1.2. Not checked by AceEngineer.",
-  "summary": "maop_mpa is 27.67 with the supplied values and 28.88 with ours (-4.167 %). Main cause: gamma_m. Values that differ: gamma_m.",
+  "summary": "allowable_design_pressure_mpa is 27.67 with the supplied values and 28.88 with ours (-4.167 %). Main cause: gamma_m. Values that differ: gamma_m.",
   "with_supplied_values": {
     "code": {
       "standard": "Made-up Code",
@@ -72,20 +72,20 @@ Part of the result:
     },
     "verdicts": [
       {
-        "field": "design_pressure_within_maop",
+        "field": "design_pressure_within_allowable",
         "value": false,
         "rests_on": "values supplied by the user, not checked by AceEngineer"
       }
     ],
-    "maop_mpa": 27.6729638531535
+    "allowable_design_pressure_mpa": 27.6729638531535
   },
   "with_our_values": {
-    "maop_mpa": 28.876136194594963,
-    "design_pressure_within_maop": true
+    "allowable_design_pressure_mpa": 28.876136194594963,
+    "design_pressure_within_allowable": true
   },
   "differences": [
     {
-      "quantity": "maop_mpa",
+      "quantity": "allowable_design_pressure_mpa",
       "with_supplied_values": 27.6729638531535,
       "with_our_values": 28.876136194594963,
       "difference": -1.2031723414414621,
@@ -101,7 +101,7 @@ Part of the result:
       "main_cause": null
     },
     {
-      "quantity": "design_pressure_to_maop",
+      "quantity": "design_pressure_to_allowable",
       "with_supplied_values": 1.0118178937602027,
       "with_our_values": 0.9696588148535275,
       "difference": 0.04215907890667525,
@@ -116,13 +116,13 @@ Part of the result:
       "supplied": 1.2,
       "ours": 1.15,
       "results_if_only_this_changes": {
-        "maop_mpa": 27.6729638531535,
+        "allowable_design_pressure_mpa": 27.6729638531535,
         "burst_resistance_mpa": 41.56921938165306,
-        "design_pressure_to_maop": 1.0118178937602027
+        "design_pressure_to_allowable": 1.0118178937602027
       }
     }
   ]
 }
 ```
 
-By hand: f_cb = 450 x 0.96 = 432 MPa and p_b = 2 x 0.02 / 0.48 x 432 x 2 / √3 = 41.57 MPa. MAOP = 41.57 / (1.1 x 1.2 x 1.138) = 27.67 MPa with the made-up factor and 41.57 / (1.1 x 1.15 x 1.138) = 28.88 MPa with ours.
+The hand calculation gives f_cb = 450 x 0.96 = 432 MPa and p_b = 2 x 0.02 / 0.48 x 432 x 2 / √3 = 41.57 MPa. The allowable design pressure is 41.57 / (1.1 x 1.2 x 1.138) = 27.67 MPa with the made-up factor and 41.57 / (1.1 x 1.15 x 1.138) = 28.88 MPa with ours.

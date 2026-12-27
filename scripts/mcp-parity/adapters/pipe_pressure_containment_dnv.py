@@ -20,6 +20,6 @@ def pipe_pressure_containment_dnv(a):
     }
     return {
         "burst_resistance_mpa": dnv_burst_resistance(d, t, mat, **kw),
-        "maop_mpa": dnv_maop(d, t, mat, a["safety_class"], **kw),
+        "allowable_design_pressure_mpa": dnv_maop(d, t, mat, a["safety_class"], **kw),
         "resistance_factor": dnv_containment_resistance_factor(a["safety_class"]),
     }

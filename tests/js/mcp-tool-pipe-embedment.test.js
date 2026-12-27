@@ -49,6 +49,15 @@ describe('pipe_embedment', () => {
     rel(result.minimum_lay_tension_kn, (6 * Math.sqrt(30000)) ** (2 / 3), 1e-12);
   });
 
+  test('the exact minimum tension is excluded even when the fractional power rounds down', () => {
+    // T0³ = 9 EI W² = 11,390,625.
+    const args = { ...SOFT_CLAY, submerged_weight_kn_per_m: 3, su_mudline_kpa: 4, bending_stiffness_knm2: 140625 };
+    const reply = run({ ...args, lay_tension_kn: 225 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/not above the minimum 225/);
+    expect(ok({ ...args, lay_tension_kn: 225.001 }).result.minimum_lay_tension_kn).toBeCloseTo(225, 10);
+  });
+
   test.each([
     ['a weight beyond the undrained method limit D/2', { ...SOFT_CLAY, submerged_weight_kn_per_m: 50 }, /not established/],
     ['a lay tension below the minimum of the lay-factor form', { ...SOFT_CLAY, bending_stiffness_knm2: 30000, lay_tension_kn: 100 },

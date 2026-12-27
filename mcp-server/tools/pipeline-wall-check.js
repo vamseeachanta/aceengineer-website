@@ -74,7 +74,7 @@ function stepCalls(args) {
 }
 
 const CRITERIA = {
-  burst: 'design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop',
+  burst: 'design pressure ≤ allowable design pressure (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_allowable',
   collapse: 'water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable',
   propagating_buckle: 'water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio',
   specific_gravity: 'specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed',
@@ -84,7 +84,7 @@ const CRITERIA = {
 function judge(check, r) {
   switch (check) {
     case 'burst':
-      return { utilisation: r.design_pressure_to_maop, pass: r.design_pressure_within_maop === true, withheld: r.design_pressure_within_maop === null };
+      return { utilisation: r.design_pressure_to_allowable, pass: r.design_pressure_within_allowable === true, withheld: r.design_pressure_within_allowable === null };
     case 'collapse':
       return { utilisation: r.utilisation, pass: r.pass_fail === 'PASS', withheld: r.pass_fail === 'CHECK_UNITS' };
     case 'propagating_buckle':
@@ -229,7 +229,7 @@ function promptText(given = {}) {
     given.pipe ? `Pipe, as the user gave it: ${given.pipe}` : null,
     given.site ? `Site and contents, as the user gave them: ${given.site}` : null,
     '1. Call pipe_pressure_containment_dnv with outside_diameter_m, wall_thickness_m, smys_mpa, smts_mpa, safety_class and design_pressure_mpa. '
-      + 'Report design_pressure_to_maop and design_pressure_within_maop.',
+      + 'Report design_pressure_to_allowable and design_pressure_within_allowable.',
     `2. Call pipe_collapse with the same diameter, wall and SMYS, youngs_modulus_mpa ${E_MPA}, poisson_ratio ${NU}, manufacturing and water_depth_m. `
       + 'Report utilisation and pass_fail.',
     `3. Call propagating_buckle with the same diameter, wall and SMYS, water_depth_m and seawater_density_kg_m3 ${SEAWATER_KG_M3}. `

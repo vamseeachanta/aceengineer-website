@@ -268,7 +268,7 @@
        "our_value": 0.96
       }
      ],
-     "formulas": "p_b = 2 t1 / (D - t1) f_cb 2 / sqrt(3) and MAOP = p_b / (gamma_inc gamma_m gamma_sc). In class low the system pressure test factor multiplies gamma_sc.",
+     "formulas": "p_b = 2 t1 / (D - t1) f_cb 2 / sqrt(3) and allowable design pressure = p_b / (gamma_inc gamma_m gamma_sc). In class low the system pressure test factor multiplies gamma_sc.",
      "kept_from_our_method": [
       "The tensile strength is divided by 1.15 in f_cb = min(f_y, f_u / 1.15).",
       "No external pressure is credited."

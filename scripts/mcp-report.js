@@ -103,7 +103,6 @@ function prose(text) {
     return 'The verdict depends on the code values supplied by the user.';
   }
   if (text.startsWith('Compare these values with the source:')) return 'Check the input units against the source. A unit error can still give a plausible value.';
-  if (text.startsWith('MAOP credits no external pressure')) return 'The pressure check takes the external pressure as zero.';
   if (text.startsWith('The two slopes are continuous')) return 'Both slopes meet at the knee set by the first segment. The second intercept is a rounded reference value.';
   if (text.startsWith('The 3 % for the system pressure test')) {
     return 'For low safety class the test pressure must exceed incidental pressure by at least 3 %. Check waived or reduced tests separately. The tool takes no credit for a higher material strength factor during the test.';

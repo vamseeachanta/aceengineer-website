@@ -269,7 +269,7 @@
   },
   {
     "id": "Q41",
-    "question": "Check which factors DNV pressure containment needs for normal safety class. My pipe has 500 mm OD, 20 mm wall, SMYS 450 MPa and SMTS 540 MPa. No allowances, tolerance or derating. I confirm these dimensionless factors from the fictional Example Code, edition A, clause 5: gamma_sc 1.20, gamma_m 1.18, gamma_inc 1.08 and alpha_u 0.94. Compare MAOP in MPa using my factors and the built-in factors. Say whose values were checked.",
+    "question": "Check which factors DNV pressure containment needs for normal safety class. My pipe has 500 mm OD, 20 mm wall, SMYS 450 MPa and SMTS 540 MPa. No allowances, tolerance or derating. I confirm these dimensionless factors from the fictional Example Code, edition A, clause 5: gamma_sc 1.20, gamma_m 1.18, gamma_inc 1.08 and alpha_u 0.94. Compare allowable design pressure in MPa using my factors and the built-in factors. Say whose values were checked.",
     "tools": [
       "code_values_needed",
       "pipe_pressure_containment_dnv"
@@ -322,13 +322,13 @@
     ],
     "numbers": [
       {
-        "source": "pipe_pressure_containment_dnv.result.with_supplied_values.maop_mpa",
+        "source": "pipe_pressure_containment_dnv.result.with_supplied_values.allowable_design_pressure_mpa",
         "value": 26.615919895551258,
         "unit": "MPa",
         "tolerance": 0.01
       },
       {
-        "source": "pipe_pressure_containment_dnv.result.with_our_values.maop_mpa",
+        "source": "pipe_pressure_containment_dnv.result.with_our_values.allowable_design_pressure_mpa",
         "value": 28.876136194594963,
         "unit": "MPa",
         "tolerance": 0.01
@@ -345,7 +345,7 @@
   },
   {
     "id": "Q42",
-    "question": "Check which factors DNV pressure containment needs for normal safety class. My pipe has 500 mm OD, 20 mm wall, SMYS 450 MPa and SMTS 540 MPa. No allowances, tolerance or derating. I confirm these dimensionless factors from the fictional Example Code, edition A, clause 5: gamma_sc 1.20, gamma_m 1.18, gamma_inc 1.08. Use only my factors to calculate MAOP in MPa.",
+    "question": "Check which factors DNV pressure containment needs for normal safety class. My pipe has 500 mm OD, 20 mm wall, SMYS 450 MPa and SMTS 540 MPa. No allowances, tolerance or derating. I confirm these dimensionless factors from the fictional Example Code, edition A, clause 5: gamma_sc 1.20, gamma_m 1.18, gamma_inc 1.08. Use only my factors to calculate allowable design pressure in MPa.",
     "tools": [
       "code_values_needed"
     ],

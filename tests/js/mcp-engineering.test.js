@@ -175,10 +175,10 @@ describe('wording of results that could be misread (PRO-141)', () => {
     expect(assumptions[0]).toMatch(/^d_over_t is the defect depth divided by the wall thickness \(d\/t\), not the diameter-to-wall ratio D\/t/);
   });
 
-  test('DNV containment: MAOP divides by gamma_inc gamma_m k, not by resistance_factor alone', () => {
+  test('DNV containment: allowable design pressure divides by gamma_inc gamma_m k, not by resistance_factor alone', () => {
     // 16 in x 0.75 in, SMYS 448, SMTS 531 MPa, high class: 1.1 x 1.15 x 1.308 = 1.65462 (hand).
     const { result, assumptions } = dnv.compute({ outside_diameter_m: 0.4064, wall_thickness_m: 0.01905, smys_mpa: 448, smts_mpa: 531, safety_class: 'high' });
-    expect(result.burst_resistance_mpa / result.maop_mpa).toBeCloseTo(1.1 * 1.15 * 1.308, 12);
-    expect(assumptions.join(' ')).toMatch(/resistance_factor is k\. MAOP is burst_resistance_mpa divided by gamma_inc gamma_m k = 1\.1 × 1\.15 × 1\.308 = 1\.65462/);
+    expect(result.burst_resistance_mpa / result.allowable_design_pressure_mpa).toBeCloseTo(1.1 * 1.15 * 1.308, 12);
+    expect(assumptions.join(' ')).toMatch(/resistance_factor is k\. Allowable design pressure is burst_resistance_mpa divided by gamma_inc gamma_m k = 1\.1 × 1\.15 × 1\.308 = 1\.65462/);
   });
 });

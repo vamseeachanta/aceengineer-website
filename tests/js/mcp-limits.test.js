@@ -107,7 +107,7 @@ const VERDICTS = [
   ['pipe_collapse', 'depth', s => ({ ...DEEP, water_depth_m: 1500 * s / at('pipe_collapse', { ...DEEP, water_depth_m: 1500 }, r => r.utilisation) }), 'pass_fail', 'PASS', 'FAIL'],
   ['propagating_buckle', 'arrestor limit', s => ({ ...PIPE_PB, water_depth_m: s * at('propagating_buckle', PIPE_PB, r => r.arrestor_water_depth_limit_m) }), 'depth_exceeds_arrestor_limit', false, true],
   ['propagating_buckle', 'transition depth', s => ({ ...PIPE_PB, water_depth_m: s * at('propagating_buckle', PIPE_PB, r => r.transition_water_depth_m) }), 'depth_exceeds_transition', false, true],
-  ['pipe_pressure_containment_dnv', 'pressure', s => ({ ...DNV, design_pressure_mpa: s * at('pipe_pressure_containment_dnv', DNV, r => r.maop_mpa) }), 'design_pressure_within_maop', true, false],
+  ['pipe_pressure_containment_dnv', 'pressure', s => ({ ...DNV, design_pressure_mpa: s * at('pipe_pressure_containment_dnv', DNV, r => r.allowable_design_pressure_mpa) }), 'design_pressure_within_allowable', true, false],
   ['stability_weight', 'lateral', s => ({ ...SEABED, submerged_weight_n_per_m: 625 / s }), 'is_stable', true, false],
   ['stability_weight', 'uplift', s => ({ ...SEABED, horizontal_peak_n_per_m: 0, submerged_weight_n_per_m: 125 / s }), 'is_stable', true, false],
   ['slay_strain', 'overbend', s => ({ ...LAY, overbend_radius_m: 12.7008 / s }), 'pass_fail', 'PASS', 'FAIL'],

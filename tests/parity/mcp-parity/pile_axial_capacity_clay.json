@@ -2,40 +2,40 @@
  "tool": "pile_axial_capacity_clay",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "94f2007639dbc9d4707a065da2039c870a4a1501",
+  "commit": "20d7c463353b57c877f4f8b8d8e89803d940fec3",
   "commit_is_origin_main": true,
-  "generated": "2026-12-19",
-  "python": "3.12.16"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
-  "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
+  "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity_multilayer",
   "digitalmodel.geotechnical.piles.tip_resistance"
  ],
  "outputs": {
   "total_capacity_kn": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "shaft_friction_kn": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "end_bearing_kn": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "alpha": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "unit_shaft_friction_kpa": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "tip_condition": {
    "rel": 0,
@@ -54,16 +54,16 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 4894.679727842867,
-    "shaft_friction_kn": 4470.564719608245,
+    "total_capacity_kn": 4646.415534659304,
+    "shaft_friction_kn": 4222.300526424682,
     "end_bearing_kn": 424.11500823462205,
-    "alpha": 0.7905694150420948,
-    "unit_shaft_friction_kpa": 47.43416490252569,
+    "alpha": 0.7466666666666667,
+    "unit_shaft_friction_kpa": 44.800000000000004,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
-   "label": "strength ratio of 2, upper branch",
+   "label": "tip at the branch point, shaft-average strength ratio of 2",
    "arguments": {
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
@@ -72,11 +72,11 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 9338.97869588859,
-    "shaft_friction_kn": 7925.262001773184,
+    "total_capacity_kn": 8953.53906273091,
+    "shaft_friction_kn": 7539.822368615503,
     "end_bearing_kn": 1413.7166941154069,
-    "alpha": 0.42044820762685725,
-    "unit_shaft_friction_kpa": 84.08964152537145,
+    "alpha": 0.4,
+    "unit_shaft_friction_kpa": 80.0,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
@@ -90,11 +90,11 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 7946.972776520741,
-    "shaft_friction_kn": 7539.822368615503,
+    "total_capacity_kn": 6991.928609829443,
+    "shaft_friction_kn": 6584.778201924206,
     "end_bearing_kn": 407.15040790523716,
-    "alpha": 1.0,
-    "unit_shaft_friction_kpa": 40.0,
+    "alpha": 0.8733333333333333,
+    "unit_shaft_friction_kpa": 34.93333333333333,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
@@ -109,16 +109,16 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 2469.081341266243,
-    "shaft_friction_kn": 2031.286079326005,
+    "total_capacity_kn": 2370.291148452611,
+    "shaft_friction_kn": 1932.4958865123733,
     "end_bearing_kn": 437.79526194023805,
-    "alpha": 0.3535533905932738,
-    "unit_shaft_friction_kpa": 42.42640687119285,
+    "alpha": 0.3363585661014858,
+    "unit_shaft_friction_kpa": 40.3630279321783,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
-   "label": "branch point, strength ratio of 1",
+   "label": "both power laws, shaft-average strength ratio of 1",
    "arguments": {
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
@@ -127,16 +127,16 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 5419.247327442393,
-    "shaft_friction_kn": 4712.38898038469,
+    "total_capacity_kn": 5463.900550575048,
+    "shaft_friction_kn": 4757.042203517345,
     "end_bearing_kn": 706.8583470577034,
-    "alpha": 0.5,
-    "unit_shaft_friction_kpa": 50.0,
+    "alpha": 0.504737854124365,
+    "unit_shaft_friction_kpa": 50.473785412436506,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
   {
-   "label": "cap point, strength ratio of 0.25",
+   "label": "partially capped shaft, shaft-average strength ratio of 0.25",
    "arguments": {
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
@@ -145,11 +145,11 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 5065.818153913541,
-    "shaft_friction_kn": 4712.38898038469,
+    "total_capacity_kn": 4319.689898685966,
+    "shaft_friction_kn": 3966.260725157114,
     "end_bearing_kn": 353.4291735288517,
-    "alpha": 1.0,
-    "unit_shaft_friction_kpa": 50.0,
+    "alpha": 0.8416666666666667,
+    "unit_shaft_friction_kpa": 42.083333333333336,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
@@ -163,11 +163,11 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 51954.33711099304,
-    "shaft_friction_kn": 48896.285390796205,
+    "total_capacity_kn": 46687.07669210635,
+    "shaft_friction_kn": 43629.024971909515,
     "end_bearing_kn": 3058.051720196835,
-    "alpha": 0.9032106474595007,
-    "unit_shaft_friction_kpa": 85.80501150865257,
+    "alpha": 0.8059139784946238,
+    "unit_shaft_friction_kpa": 76.56182795698926,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
@@ -181,11 +181,11 @@
     "tip_condition": "plugged"
    },
    "expected": {
-    "total_capacity_kn": 53.48561492736622,
-    "shaft_friction_kn": 47.12388980384689,
+    "total_capacity_kn": 53.93214715869278,
+    "shaft_friction_kn": 47.57042203517345,
     "end_bearing_kn": 6.361725123519331,
-    "alpha": 0.5,
-    "unit_shaft_friction_kpa": 5.0,
+    "alpha": 0.504737854124365,
+    "unit_shaft_friction_kpa": 5.04737854124365,
     "tip_condition": "plugged (stated by the caller)"
    }
   },
@@ -199,11 +199,11 @@
     "wall_thickness_m": 0.025
    },
    "expected": {
-    "total_capacity_kn": 4894.679727842867,
-    "shaft_friction_kn": 4470.564719608245,
+    "total_capacity_kn": 4646.415534659304,
+    "shaft_friction_kn": 4222.300526424682,
     "end_bearing_kn": 424.11500823462205,
-    "alpha": 0.7905694150420948,
-    "unit_shaft_friction_kpa": 47.43416490252569,
+    "alpha": 0.7466666666666667,
+    "unit_shaft_friction_kpa": 44.800000000000004,
     "tip_condition": "plugged"
    }
   },
@@ -217,11 +217,11 @@
     "wall_thickness_m": 0.04
    },
    "expected": {
-    "total_capacity_kn": 9633.882367792316,
-    "shaft_friction_kn": 4712.38898038469,
-    "end_bearing_kn": 4921.493387407626,
-    "alpha": 0.5,
-    "unit_shaft_friction_kpa": 50.0,
+    "total_capacity_kn": 9721.998061440756,
+    "shaft_friction_kn": 4757.042203517345,
+    "end_bearing_kn": 4964.955857923411,
+    "alpha": 0.504737854124365,
+    "unit_shaft_friction_kpa": 50.473785412436506,
     "tip_condition": "unplugged"
    }
   },
@@ -235,11 +235,11 @@
     "tip_condition": "open_lower_bound"
    },
    "expected": {
-    "total_capacity_kn": 9424.77796076938,
-    "shaft_friction_kn": 4712.38898038469,
-    "end_bearing_kn": 4712.38898038469,
-    "alpha": 0.5,
-    "unit_shaft_friction_kpa": 50.0,
+    "total_capacity_kn": 9514.08440703469,
+    "shaft_friction_kn": 4757.042203517345,
+    "end_bearing_kn": 4757.042203517345,
+    "alpha": 0.504737854124365,
+    "unit_shaft_friction_kpa": 50.473785412436506,
     "tip_condition": "open-ended, wall not given: lower bound for any wall"
    }
   },
@@ -253,11 +253,11 @@
     "tip_condition": "open_lower_bound"
    },
    "expected": {
-    "total_capacity_kn": 4894.679727842867,
-    "shaft_friction_kn": 4470.564719608245,
+    "total_capacity_kn": 4646.415534659304,
+    "shaft_friction_kn": 4222.300526424682,
     "end_bearing_kn": 424.11500823462205,
-    "alpha": 0.7905694150420948,
-    "unit_shaft_friction_kpa": 47.43416490252569,
+    "alpha": 0.7466666666666667,
+    "unit_shaft_friction_kpa": 44.800000000000004,
     "tip_condition": "open-ended, wall not given: lower bound for any wall"
    }
   },
@@ -271,11 +271,11 @@
     "tip_condition": "closed"
    },
    "expected": {
-    "total_capacity_kn": 7946.972776520741,
-    "shaft_friction_kn": 7539.822368615503,
+    "total_capacity_kn": 6991.928609829443,
+    "shaft_friction_kn": 6584.778201924206,
     "end_bearing_kn": 407.15040790523716,
-    "alpha": 1.0,
-    "unit_shaft_friction_kpa": 40.0,
+    "alpha": 0.8733333333333333,
+    "unit_shaft_friction_kpa": 34.93333333333333,
     "tip_condition": "closed (stated by the caller)"
    }
   }

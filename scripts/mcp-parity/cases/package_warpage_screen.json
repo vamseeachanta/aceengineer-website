@@ -84,11 +84,6 @@
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
   },
-  "limit.gap": {
-   "rel": 0,
-   "abs": 0,
-   "basis": "counts, labels and verdicts: equal"
-  },
   "limit.basis": {
    "rel": 0,
    "abs": 0,
@@ -100,7 +95,7 @@
    "basis": "counts, labels and verdicts: equal"
   }
  },
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
+ "not_compared": "limit.gap, omitted B112 attribution, warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
  "cases": [
   {
    "label": "Two equal layers heated 200 K (the tool example; digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal with the sign of dT reversed)",
@@ -276,7 +271,7 @@
    }
   },
   {
-   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die)",
+   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (6.25 mm from centre to edge on the substrate diagonal)",
    "arguments": {
     "die_dims_mm": [
      10,

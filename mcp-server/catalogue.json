@@ -4149,13 +4149,13 @@
       ],
       "method_references": [
         "Assumed (edition not established): API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
-        "Assumed (edition not established): API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+        "Assumed (edition not established): API RP 2GEO Section 8.1.3 (local alpha method for clay, integrated over depth as in digitalmodel alpha_method_capacity_multilayer)"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
-        "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
+        "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity_multilayer",
         "digitalmodel.geotechnical.piles.tip_resistance"
       ]
     },

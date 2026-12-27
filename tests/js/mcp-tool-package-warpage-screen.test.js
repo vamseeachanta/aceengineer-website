@@ -91,20 +91,46 @@ describe('package_warpage_screen', () => {
     expect(r.warpage.substrate.warpage_um).toBe(0);
   });
 
-  test('the JESD22-B112 limits and a die smaller than its substrate are reported as not established', () => {
+  const symmetric = {
+    ...CASE, die_dims_mm: [16, 4], substrate_dims_mm: [20, 20], die_layers: 1,
+    stack_layers: [...CASE.stack_layers, CASE.stack_layers[0]],
+  };
+
+  test('the diagonal exits the flat stack at the short die edge before bending over 8 sqrt(2) mm', () => {
+    const r = ok({ ...symmetric, warpage_limit_um: 100 }).result;
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(sagittaUm(-4.2, 16 * Math.SQRT2), 7);
+    expect(r.limit.status).toBe('exceeds limit');
+  });
+
+  test('an overhanging die is refused even without die_layers', () => {
+    const out = call(tool.name, {
+      ...CASE, die_dims_mm: [16, 16], substrate_dims_mm: [10, 10], stack_layers: [...CASE.stack_layers].reverse(),
+    });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/die_dims_mm.*fit/);
+  });
+
+  test('the caller supplies the acceptance limit and B112 only describes measurement', () => {
+    const out = ok(symmetric);
+    expect(out.result.limit.status).toBe('not established');
+    expect(out.result.limit.gap).toMatch(/applicable.*warpage_limit_um/);
+    expect(JSON.stringify([out.result, out.method.citations])).not.toMatch(/B112/);
+    const report = require('../../scripts/mcp/report-tools/package_warpage_screen');
+    expect(report.plot({}).still).not.toMatch(/B112/);
+  });
+
+  test('a smaller die needs die_layers for local bending', () => {
     const out = ok(CASE);
-    expect(out.result.not_established.join(' ')).toMatch(/JESD22-B112/);
     expect(out.warnings.join(' ')).toMatch(/every layer covers the substrate/);
   });
 
-  // die_layers (digitalmodel #8401): the top n layers cover only the die. By hand, as in digitalmodel
-  // test_single_layer_substrate_runs_straight_beyond_the_die: half die diagonal 7.0711 mm, sin = 4.2 x 7.0711e-3
-  // = 0.029698; the arc rises 105.02 um and the straight single-layer substrate beyond adds 0.029712 x 17.9289 mm
-  // = 532.70 um, 637.72 um in all.
-  test('die_layers 1: the single-layer substrate runs straight beyond the die, 637.72 um over its diagonal', () => {
+  // The diagonal reaches x = 5 mm at 5 / (40/50) = 6.25 mm along the strip.
+  // The remaining 18.75 mm runs along the tangent to the full-stack arc.
+  test('die_layers 1: the substrate runs straight beyond the die, 574.403 um in all', () => {
     const out = ok({ ...CASE, die_layers: 1 });
     const r = out.result;
-    expect(r.warpage.substrate.warpage_um).toBeCloseTo(637.72, 2);
+    const slope = 6.25 / Math.sqrt((1000 / 4.2) ** 2 - 6.25 ** 2);
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(sagittaUm(-4.2, 12.5) + 18750 * slope, 7);
     expect(r.warpage.die.warpage_um).toBeCloseTo(105.02, 2);
     expect(r.die_footprint).toEqual({ die_layers: 1, curvature_outside_die_1_m: 0 });
     expect(r.not_established.join(' ')).not.toMatch(/die smaller/);
@@ -188,10 +214,10 @@ describe('package_warpage_screen', () => {
     expect(ok(CASE).validity_range.join(' ')).toMatch(/Curvature below 2 \/ substrate diagonal/);
   });
 
-  // Follow-up to #665, point 3: with die_layers the substrate value is not an arc sagitta (637.720 um, not 1316.138 um).
+  // Follow-up to #665, point 3: with die_layers the substrate value is not an arc sagitta (574.403 um, not 1316.138 um).
   test('the references and the report label name the stepped method, not the arc sagitta, with die_layers', () => {
     const stepped = ok({ ...CASE, die_layers: 1 });
-    expect(stepped.result.warpage.substrate.warpage_um).toBeCloseTo(637.720, 3);
+    expect(stepped.result.warpage.substrate.warpage_um).toBeCloseTo(574.403, 3);
     expect(stepped.method.references.join(' ')).toMatch(/peak-to-valley deflection of the stepped curvature/);
     expect(stepped.method.references).not.toContain('warpage as the circular-arc sagitta over the diagonal');
     expect(ok(CASE).method.references).toContain('warpage as the circular-arc sagitta over the diagonal');

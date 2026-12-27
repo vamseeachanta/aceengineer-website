@@ -1,6 +1,6 @@
 {
  "tool": "package_warpage_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e1df6a02 thermal.package_thermal.package_warpage_screen (scripts/mcp-parity/adapters/package_warpage_screen.py, 13 cases, 221 values, largest difference 1.2e-16). Independent check: Timoshenko (1925) bi-metal curvature and the arc sagitta by hand in tests/js/mcp-tool-package-warpage-screen.test.js. Case 1 (heated 200 K): 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, top layer convex; sagitta over the 50 mm substrate diagonal = R - sqrt(R^2 - 0.025^2) = 1316.138 um. die_layers 1 case: half die diagonal 7.0711 mm, sin = 4.2 x 7.0711e-3 = 0.029698; arc 105.02 um plus the straight single-layer substrate 0.029712 x 17.9289 mm = 532.70 um, 637.72 um in all (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die).",
+ "review_basis": "Timoshenko (1925) gives 4.2 1/m for the equal layers and a 1316.138 um sagitta over 50 mm. With die_layers 1, the diagonal exits the centred die 5/(40/50) = 6.25 mm from the centre. The 6.25 mm arc and 18.75 mm tangent give 574.403 um. Checked against digitalmodel 20d7c463353b using the covered length for the substrate strip.",
  "cases": [
   {
    "label": "Two equal layers heated 200 K (the tool example; digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal with the sign of dT reversed)",
@@ -48,10 +48,9 @@
      "cte_mismatch_strain": 0.0028,
      "limit": {
       "status": "not established",
-      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+      "gap": "Supply the applicable acceptance limit in warpage_limit_um."
      },
      "not_established": [
-      "JEDEC JESD22-B112 warpage limits by package size",
       "die smaller than substrate (local bending under the footprint)",
       "temperature-dependent CTE and modulus, viscoelastic mould compound"
      ]
@@ -111,10 +110,9 @@
      "cte_mismatch_strain": 0.0028,
      "limit": {
       "status": "not established",
-      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+      "gap": "Supply the applicable acceptance limit in warpage_limit_um."
      },
      "not_established": [
-      "JEDEC JESD22-B112 warpage limits by package size",
       "die smaller than substrate (local bending under the footprint)",
       "temperature-dependent CTE and modulus, viscoelastic mould compound"
      ]
@@ -180,7 +178,6 @@
       "basis": "caller limit against the substrate-diagonal warpage"
      },
      "not_established": [
-      "JEDEC JESD22-B112 warpage limits by package size",
       "die smaller than substrate (local bending under the footprint)",
       "temperature-dependent CTE and modulus, viscoelastic mould compound"
      ]
@@ -252,7 +249,6 @@
       "basis": "caller limit against the substrate-diagonal warpage"
      },
      "not_established": [
-      "JEDEC JESD22-B112 warpage limits by package size",
       "die smaller than substrate (local bending under the footprint)",
       "temperature-dependent CTE and modulus, viscoelastic mould compound"
      ]
@@ -322,10 +318,9 @@
      "cte_mismatch_strain": 0.001152,
      "limit": {
       "status": "not established",
-      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+      "gap": "Supply the applicable acceptance limit in warpage_limit_um."
      },
      "not_established": [
-      "JEDEC JESD22-B112 warpage limits by package size",
       "die smaller than substrate (local bending under the footprint)",
       "temperature-dependent CTE and modulus, viscoelastic mould compound"
      ]
@@ -385,10 +380,9 @@
      "cte_mismatch_strain": 0,
      "limit": {
       "status": "not established",
-      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+      "gap": "Supply the applicable acceptance limit in warpage_limit_um."
      },
      "not_established": [
-      "JEDEC JESD22-B112 warpage limits by package size",
       "die smaller than substrate (local bending under the footprint)",
       "temperature-dependent CTE and modulus, viscoelastic mould compound"
      ]
@@ -403,7 +397,7 @@
    }
   },
   {
-   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die)",
+   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (6.25 mm from centre to edge on the substrate diagonal)",
    "arguments": {
     "die_dims_mm": [
      10,
@@ -442,7 +436,7 @@
       },
       "substrate": {
        "diagonal_mm": 50,
-       "warpage_um": 637.7202542016923
+       "warpage_um": 574.4025476955238
       }
      },
      "die_footprint": {
@@ -452,10 +446,9 @@
      "cte_mismatch_strain": 0.0028,
      "limit": {
       "status": "not established",
-      "gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um"
+      "gap": "Supply the applicable acceptance limit in warpage_limit_um."
      },
      "not_established": [
-      "JEDEC JESD22-B112 warpage limits by package size",
       "shear build-up zone at the die edge",
       "temperature-dependent CTE and modulus, viscoelastic mould compound"
      ]

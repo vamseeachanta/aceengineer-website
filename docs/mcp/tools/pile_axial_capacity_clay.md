@@ -5,6 +5,8 @@
 - `wall_thickness_m` for an open-ended pile. The tip resistance is the lesser of the plugged value (gross tip area) and the unplugged value (wall annulus plus internal shaft friction).
 - `tip_condition`: `closed` for a closed-ended pile, `plugged` for an open-ended pile shown to plug, or `open_lower_bound` for an open-ended pile whose wall is not known. The last gives the lowest tip resistance for any wall.
 
+The effective overburden input is the shaft average. With zero surface surcharge and uniform submerged unit weight, stress rises linearly from zero to twice this value at the tip. The calculation integrates local adhesion over the shaft, applying the cap at each depth. The reported adhesion factor and unit shaft friction are depth averages. The strength ratio uses the input average stress.
+
 The result field `tip_condition` states the basis of `end_bearing_kn`.
 
 Prompt:
@@ -27,13 +29,15 @@ Result:
 
 ```json
 {
-  "total_capacity_kn": 4894.679727842867,
-  "shaft_friction_kn": 4470.564719608245,
+  "total_capacity_kn": 4646.415534659304,
+  "shaft_friction_kn": 4222.300526424682,
   "end_bearing_kn": 424.11500823462205,
-  "alpha": 0.7905694150420948,
-  "unit_shaft_friction_kpa": 47.43416490252569,
+  "alpha": 0.7466666666666667,
+  "unit_shaft_friction_kpa": 44.800000000000004,
   "strength_ratio": 0.4,
   "unit_end_bearing_kpa": 540,
   "tip_condition": "plugged"
 }
 ```
+
+Warning: Local alpha is capped at 1.0 where Su/sigma_v' falls below 0.25. Check whether the clay is still consolidating.

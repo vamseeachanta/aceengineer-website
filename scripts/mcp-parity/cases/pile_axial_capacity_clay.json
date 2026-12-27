@@ -2,34 +2,34 @@
  "tool": "pile_axial_capacity_clay",
  "not_compared": "Outputs computed only by the Node tool: strength ratio and unit end bearing.",
  "ported_from": [
-  "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
+  "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity_multilayer",
   "digitalmodel.geotechnical.piles.tip_resistance"
  ],
  "outputs": {
   "total_capacity_kn": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "shaft_friction_kn": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "end_bearing_kn": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "alpha": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "unit_shaft_friction_kpa": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "closed-form integral vs exact three-point Gauss layers in digitalmodel"
   },
   "tip_condition": {
    "rel": 0,
@@ -49,7 +49,7 @@
    }
   },
   {
-   "label": "strength ratio of 2, upper branch",
+   "label": "tip at the branch point, shaft-average strength ratio of 2",
    "arguments": {
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
@@ -80,7 +80,7 @@
    }
   },
   {
-   "label": "branch point, strength ratio of 1",
+   "label": "both power laws, shaft-average strength ratio of 1",
    "arguments": {
     "outside_diameter_m": 1,
     "embedded_length_m": 30,
@@ -90,7 +90,7 @@
    }
   },
   {
-   "label": "cap point, strength ratio of 0.25",
+   "label": "partially capped shaft, shaft-average strength ratio of 0.25",
    "arguments": {
     "outside_diameter_m": 1,
     "embedded_length_m": 30,

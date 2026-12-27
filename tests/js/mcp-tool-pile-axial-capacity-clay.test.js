@@ -4,15 +4,29 @@
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('pile_axial_capacity_clay', () => {
-  test('pile_axial_capacity_clay is continuous at a strength ratio of 1 and caps alpha at 1', () => {
+  test('uniform clay with no surcharge integrates local adhesion down the shaft', () => {
+    const out = server().call('pile_axial_capacity_clay', {
+      outside_diameter_m: 1, embedded_length_m: 20, undrained_shear_strength_kpa: 200,
+      effective_overburden_kpa: 100, bearing_capacity_factor: 9, tip_condition: 'closed',
+    }).structuredContent;
+    // Integral of 0.5 (z/20)^0.25 over the embedment divided by 20.
+    expect(out.result.alpha).toBeCloseTo(0.4, 12);
+    expect(out.result.shaft_friction_kn).toBeCloseTo(1600 * Math.PI, 8);
+    expect(out.result.end_bearing_kn).toBeCloseTo(450 * Math.PI, 8);
+    expect(out.result.total_capacity_kn).toBeCloseTo(2050 * Math.PI, 8);
+    expect(out.assumptions.join(' ')).toMatch(/zero surface surcharge/i);
+  });
+
+  test('the depth average is continuous at the branch and the cap only applies locally', () => {
     const at = (su, sv) => server().call('pile_axial_capacity_clay', {
       outside_diameter_m: 1, embedded_length_m: 30, undrained_shear_strength_kpa: su, effective_overburden_kpa: sv, tip_condition: 'plugged',
     }).structuredContent;
-    expect(at(100, 100).result.alpha).toBe(0.5);
-    expect(at(100, 99.999999).result.alpha).toBeCloseTo(0.5, 7);
-    expect(at(50, 200).result.alpha).toBe(1);
-    expect(at(50, 200).warnings).toEqual([]);
-    expect(at(40, 200).result.alpha).toBe(1);
+    expect(at(100, 50).result.alpha).toBeCloseTo(0.4, 12);
+    expect(at(100, 50.000001).result.alpha).toBeCloseTo(0.4, 7);
+    // Integral through the first two branches = 2/5 + 7/3 = 41/15.
+    expect(at(100, 200).result.alpha).toBeCloseTo(41 / 60, 12);
+    expect(at(100, 200).warnings).toEqual([]);
+    expect(at(40, 200).result.alpha).toBeCloseTo((41 / 15 + 6) / 10, 12);
     expect(at(40, 200).warnings.join(' ')).toMatch(/capped at 1\.0/);
     expect(at(120, 30).warnings.join(' ')).toMatch(/above 3/);
   });
@@ -36,14 +50,15 @@ describe('pile_axial_capacity_clay', () => {
     const tool = TOOLS.find(t => t.name === 'pile_axial_capacity_clay');
     expect(() => tool.compute(base)).toThrow(/not taken as plugged/);
 
-    // Hand calculation: shaft 50 x 3 pi x 10 = 1500 pi; plugged 900 x 2.25 pi = 2025 pi;
-    // t = 0.15 m gives r = 0.9 and 2025 pi x 0.19 + 1500 pi x 0.9 = 1734.75 pi kN.
+    // Integrate to x = 2, then use the shaft resistance for internal friction too.
+    const mean = (0.4 + (2 * Math.SQRT2 - 1) / 3) / 2;
+    const shaft = mean * 3000 * Math.PI;
     expect(tip({ tip_condition: 'plugged' }).end_bearing_kn).toBeCloseTo(2025 * Math.PI, 6);
     expect(tip({ tip_condition: 'closed' }).end_bearing_kn).toBeCloseTo(2025 * Math.PI, 6);
     expect(tip({ wall_thickness_m: 0.15 })).toMatchObject({ tip_condition: 'unplugged' });
-    expect(tip({ wall_thickness_m: 0.15 }).end_bearing_kn).toBeCloseTo(1734.75 * Math.PI, 6);
+    expect(tip({ wall_thickness_m: 0.15 }).end_bearing_kn).toBeCloseTo(2025 * Math.PI * 0.19 + 0.9 * shaft, 6);
     const bound = tip({ tip_condition: 'open_lower_bound' }).end_bearing_kn;
-    expect(bound).toBeCloseTo(1500 * Math.PI, 6);
+    expect(bound).toBeCloseTo(shaft, 6);
     for (const wall of [0.001, 0.01, 0.04, 0.1, 0.25]) {
       expect(tip({ wall_thickness_m: wall }).end_bearing_kn).toBeGreaterThanOrEqual(bound);
     }

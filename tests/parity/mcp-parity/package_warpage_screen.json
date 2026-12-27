@@ -2,10 +2,10 @@
  "tool": "package_warpage_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "e1df6a02497d9c616d683e665bc7aff8b3f8d931",
+  "commit": "20d7c463353b57c877f4f8b8d8e89803d940fec3",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.thermal.package_thermal.package_warpage_screen"
@@ -91,11 +91,6 @@
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
   },
-  "limit.gap": {
-   "rel": 0,
-   "abs": 0,
-   "basis": "counts, labels and verdicts: equal"
-  },
   "limit.basis": {
    "rel": 0,
    "abs": 0,
@@ -146,10 +141,8 @@
     "die_footprint": null,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -190,10 +183,8 @@
     "die_footprint": null,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -238,9 +229,8 @@
     "limit.limit_um": 100.0,
     "limit.governing_warpage_um": 1316.1376585058838,
     "limit.basis": "caller limit against the substrate-diagonal warpage",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -290,9 +280,8 @@
     "limit.limit_um": 2000.0,
     "limit.governing_warpage_um": 785.0570543224688,
     "limit.basis": "caller limit against the substrate-diagonal warpage",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -343,10 +332,8 @@
     "die_footprint": null,
     "cte_mismatch_strain": 0.001152,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -387,14 +374,12 @@
     "die_footprint": null,
     "cte_mismatch_strain": 0.0,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "die smaller than substrate (local bending under the footprint)",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "die smaller than substrate (local bending under the footprint)",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
-   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die)",
+   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (6.25 mm from centre to edge on the substrate diagonal)",
    "arguments": {
     "die_dims_mm": [
      10,
@@ -428,15 +413,13 @@
     "warpage.die.diagonal_mm": 14.142135623730951,
     "warpage.die.warpage_um": 105.02316271590595,
     "warpage.substrate.diagonal_mm": 50.0,
-    "warpage.substrate.warpage_um": 637.7202542016923,
+    "warpage.substrate.warpage_um": 574.402547695538,
     "die_footprint.die_layers": 1,
     "die_footprint.curvature_outside_die_1_m": 0.0,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "shear build-up zone at the die edge",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "shear build-up zone at the die edge",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -479,10 +462,8 @@
     "die_footprint.curvature_outside_die_1_m": 0.0,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "shear build-up zone at the die edge",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "shear build-up zone at the die edge",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -530,10 +511,8 @@
     "die_footprint.curvature_outside_die_1_m": 1.869158878504677,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "shear build-up zone at the die edge",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "shear build-up zone at the die edge",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -581,10 +560,8 @@
     "die_footprint.curvature_outside_die_1_m": -1.8691588785046738,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "shear build-up zone at the die edge",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "shear build-up zone at the die edge",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -632,10 +609,8 @@
     "die_footprint.curvature_outside_die_1_m": -5.233644859813088,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "shear build-up zone at the die edge",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "shear build-up zone at the die edge",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -678,10 +653,8 @@
     "die_footprint.curvature_outside_die_1_m": 0.0,
     "cte_mismatch_strain": 0.0028,
     "limit.status": "not established",
-    "limit.gap": "JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "shear build-up zone at the die edge",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "shear build-up zone at the die edge",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   },
   {
@@ -730,19 +703,18 @@
     "warpage.die.diagonal_mm": 19.209372712298546,
     "warpage.die.warpage_um": 42.56698744775633,
     "warpage.substrate.diagonal_mm": 63.63961030678928,
-    "warpage.substrate.warpage_um": 614.131708438145,
+    "warpage.substrate.warpage_um": 629.3026500012029,
     "die_footprint.die_layers": 2,
     "die_footprint.curvature_outside_die_1_m": -1.517241379310344,
     "cte_mismatch_strain": 0.004267999999999999,
     "limit.status": "exceeds limit",
     "limit.limit_um": 150.0,
-    "limit.governing_warpage_um": 614.131708438145,
+    "limit.governing_warpage_um": 629.3026500012029,
     "limit.basis": "caller limit against the substrate-diagonal warpage",
-    "not_established[0]": "JEDEC JESD22-B112 warpage limits by package size",
-    "not_established[1]": "shear build-up zone at the die edge",
-    "not_established[2]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
+    "not_established[0]": "shear build-up zone at the die edge",
+    "not_established[1]": "temperature-dependent CTE and modulus, viscoelastic mould compound"
    }
   }
  ],
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings)."
+ "not_compared": "limit.gap, omitted B112 attribution, warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings)."
 }

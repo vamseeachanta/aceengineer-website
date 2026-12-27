@@ -5,6 +5,8 @@
 // digitalmodel#8056), with the same order of arithmetic. Conductor runs, motor contribution and arc flash are
 // not computed; X/R only from the caller's %R and %X.
 
+const { atMost } = require('../limits');
+
 const ROOT_THREE = Math.sqrt(3.0);
 
 const REFERENCES = [
@@ -95,8 +97,8 @@ function compute(a) {
     warnings.push('no equipment rating given; the interrupting-rating check is not made');
   } else {
     margin = a.equipment_rating_a - fault;
-    // digitalmodel compares the margin with zero exactly; the port keeps that comparison.
-    satisfied = margin >= 0.0;
+    // digitalmodel#7106 F14: the rating check uses within_limit (equality to 1e-9 relative); atMost is its port.
+    satisfied = atMost(fault, a.equipment_rating_a);
   }
 
   warnings.push('screening value from the caller\'s data: motor contribution, transformer impedance '

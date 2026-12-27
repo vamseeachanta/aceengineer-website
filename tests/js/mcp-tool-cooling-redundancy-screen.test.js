@@ -88,4 +88,39 @@ describe('cooling_redundancy_screen', () => {
     const r = ok(sub({ unit_capacity_kw: 1000.0000000001 }, { it_load_kw: 2000.0000000002 })).result.subsystems[0];
     expect(r.units_required).toBe(2);
   });
+
+  // TM 5-698-5 (22 July 2006), appendix B, page B-4, Item H10-200: MTBF 190872.1 h, MTTR 14.52 h, printed
+  // inherent availability 0.999923928. The comparator is the printed availability, not the tool's quotient; the printed
+  // MTBF and MTTR are rounded, so the quotient agrees to 1e-7 (as in digitalmodel tests/thermal/test_cooling_reliability_data_8044.py).
+  test('failure_data_item H10-200 takes MTBF and MTTR from TM 5-698-5 appendix B and names the row', () => {
+    const out = ok(sub({ mtbf_h: undefined, mttr_h: undefined, failure_data_item: 'H10-200' }));
+    const r = out.result.subsystems[0];
+    expect(Math.abs(r.unit_availability - 0.999923928)).toBeLessThan(1e-7);
+    const a = 190872.1 / (190872.1 + 14.52);
+    expect(r.availability).toBeCloseTo(3 * a ** 2 - 2 * a ** 3, 14);
+    expect(r.failure_data).toEqual({
+      item: 'H10-200', name: 'chiller, centrifugal', mtbf_h: 190872.1, mttr_h: 14.52,
+      locator: 'TM 5-698-5 (22 July 2006), appendix B, page B-4, Item H10-200',
+    });
+    expect(out.method.references.join(' ')).toMatch(/TM 5-698-5/);
+    expect(out.method.citations.map(c => c.code_id)).toContain('US Army TM 5-698-5');
+    expect(ok(CASE).method.citations.map(c => c.code_id)).not.toContain('US Army TM 5-698-5');
+    expect(out.warnings.join(' ')).toMatch(/H10-200: TM 5-698-5 category average/);
+  });
+
+  test('the five held items match the printed availability of each row', () => {
+    const printed = { 'H10-000': 0.999829779, 'H10-200': 0.999923928, 'H14-000': 0.999702865, 'H26-000': 0.999994889, 'H26-100': 0.999995523 };
+    const items = tool.inputSchema.properties.subsystems.items.properties.failure_data_item.enum;
+    expect(items).toEqual(Object.keys(printed));
+    for (const [item, ai] of Object.entries(printed)) {
+      const r = ok(sub({ mtbf_h: undefined, mttr_h: undefined, failure_data_item: item })).result.subsystems[0];
+      expect(Math.abs(r.unit_availability - ai)).toBeLessThan(1e-7);
+    }
+  });
+
+  test('a failure_data_item with mtbf_h or mttr_h is refused', () => {
+    const res = run(sub({ failure_data_item: 'H26-100' }));
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toMatch(/subsystems\.0: give failure_data_item or mtbf_h and mttr_h, not both/);
+  });
 });

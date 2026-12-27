@@ -153,6 +153,31 @@
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].failure_data.item": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].failure_data.name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].failure_data.locator": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "subsystems[].failure_data.mtbf_h": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "printed TM 5-698-5 values copied in both engines: equal"
+  },
+  "subsystems[].failure_data.mttr_h": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "printed TM 5-698-5 values copied in both engines: equal"
   }
  },
  "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
@@ -252,6 +277,33 @@
       "mttr_h": 4
      }
     ]
+   }
+  },
+  {
+   "label": "TM 5-698-5 items: centrifugal chillers H10-200 N+1, centrifugal pumps H26-100 2N, towers H14-000 N+2, looped header",
+   "arguments": {
+    "it_load_kw": 3000,
+    "subsystems": [
+     {
+      "name": "chillers",
+      "unit_capacity_kw": 1000,
+      "configuration": "N+1",
+      "failure_data_item": "H10-200"
+     },
+     {
+      "name": "pumps",
+      "unit_capacity_kw": 1500,
+      "configuration": "2N",
+      "failure_data_item": "H26-100"
+     },
+     {
+      "name": "towers",
+      "unit_capacity_kw": 1200,
+      "configuration": "N+2",
+      "failure_data_item": "H14-000"
+     }
+    ],
+    "header": "looped"
    }
   }
  ]

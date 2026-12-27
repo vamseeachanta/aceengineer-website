@@ -37,7 +37,7 @@ Result:
   "utilisation": null,
   "mattress_sliding_margin": null,
   "mattress_uplift_margin": null,
-  "status": "pass",
+  "pass_fail": "PASS",
   "line_type": "pipeline"
 }
 ```

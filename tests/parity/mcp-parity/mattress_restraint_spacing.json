@@ -66,7 +66,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "status": {
+  "pass_fail": {
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
@@ -103,8 +103,8 @@
     "utilisation": null,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -132,8 +132,8 @@
     "utilisation": null,
     "mattress_sliding_margin": 4.0,
     "mattress_uplift_margin": 5.0,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -162,8 +162,8 @@
     "utilisation": 0.6,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -192,8 +192,8 @@
     "utilisation": 2.56,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "fail",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "FAIL"
    }
   },
   {
@@ -222,8 +222,8 @@
     "utilisation": 0.0,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -251,8 +251,8 @@
     "utilisation": null,
     "mattress_sliding_margin": 0.8333333333333334,
     "mattress_uplift_margin": null,
-    "status": "fail",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "FAIL"
    }
   },
   {
@@ -282,8 +282,8 @@
     "utilisation": 1.2,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "fail",
-    "line_type": "cable"
+    "line_type": "cable",
+    "pass_fail": "FAIL"
    }
   },
   {
@@ -312,8 +312,8 @@
     "utilisation": 1.0,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   }
  ],

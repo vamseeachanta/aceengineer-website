@@ -10,7 +10,9 @@
 //   largest spacing      s   = R / (SF q + mu_m p)                       [m]
 //   mattress normal      N   = W_m - L_m - p s_g                         [kN], lift-off at (W_m - L_m) / p
 // The status compares the utilisation with 1 through limits.atMost (a value at the limit passes, as in the engine).
-// status is the engine's field name, kept for parity; like tug_push_alongside it is not a declared verdict.
+// The engine's status is returned as pass_fail in capitals (PASS, FAIL), the declared verdict, so that a unit slip
+// withholds a pass.
+// The no-mattress-needed branch needs both q = 0 and p = 0 (digitalmodel #9043, Codex review of #686).
 // The schema adds upper bounds the engine does not have, so that no product overflows binary64. Inputs have short
 // names (line_h, line_w, line_mu, mat_w, mat_h, mat_lift, mat_mu) to keep the tools/list entry in its budget; the
 // parity adapter maps them to the engine's names.
@@ -88,7 +90,7 @@ function compute(a) {
   let maxSpacing;
   let utilisation;
   let status;
-  if (q === 0.0) {
+  if (q === 0.0 && p === 0.0) {
     maxSpacing = null;
     utilisation = sGiven !== null ? 0.0 : null;
     status = 'pass';
@@ -124,14 +126,14 @@ function compute(a) {
       utilisation,
       mattress_sliding_margin: hM === 0.0 ? null : muM * Math.max(wM - lM, 0.0) / hM,
       mattress_uplift_margin: lM === 0.0 ? null : wM / lM,
-      status,
+      pass_fail: status.toUpperCase(),
       line_type: lineType,
     },
     method: 'Static force balance with Coulomb friction. The line holds f_l = mu_l max(W_l - L_l, 0) [N/m] and '
       + 'leaves q = max(H_l - f_l, 0) to the mattresses; one mattress restrains R = mu_m max(W_m - L_m, 0) - H_m '
       + '[kN]. A line lift above its weight puts p = L_l - W_l [N/m] on each mattress over its spacing, so N = W_m '
-      + '- L_m - p s. Largest centre spacing s_max = R / (SF q + mu_m p); utilisation u = s / s_max, pass at u <= 1 '
-      + 'and N > 0. The safety factor applies to the line load q only.',
+      + '- L_m - p s. Largest centre spacing s_max = R / (SF q + mu_m p); utilisation u = s / s_max; the spacing is within the '
+      + 'limit at u <= 1 with N > 0. The safety factor applies to the line load q only.',
     references: [
       'digitalmodel subsea.pipeline.mattress_restraint.mattress_restraint_spacing (aceengineer-website #684; '
         + 'digitalmodel #9036 and #9039): static force balance with Coulomb friction, no code factors built in',
@@ -181,6 +183,7 @@ module.exports = {
   crossCheck: () => null,
   compute,
   unitChecks,
+  verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: ['digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing'],
   source: 'mcp-server/tools/mattress-restraint-spacing.js',
   links: {},

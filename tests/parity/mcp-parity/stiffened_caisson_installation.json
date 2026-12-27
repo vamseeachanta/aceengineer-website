@@ -1,0 +1,361 @@
+{
+ "tool": "stiffened_caisson_installation",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "2d26e4f26fd0365789d02cc4e497b2efa7c79677",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.suction_caisson_installation.stiffened_caisson_installation"
+ ],
+ "outputs": {
+  "outside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "stiffener_bearing_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tip_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "penetration_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_underpressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_underpressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plug_heave_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "within_allowable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "inside_wall_condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 5 m caisson at 10 m with one stiffener 3 m above the tip, the engine hand case (the tool example)",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 870.8494835750907,
+    "stiffener_bearing_kn": 217.1233222712247,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 2166.4275676999578,
+    "required_underpressure_kpa": 86.59367320201689,
+    "allowable_underpressure_kpa": 195.25252525252526,
+    "within_allowable": true,
+    "plug_heave_m": 0.20462401795735077,
+    "inside_wall_condition": "gap above first stiffener to plug return depth"
+   }
+  },
+  {
+   "label": "Two stiffeners 3 m apart, plug stands 2 m: clay trapped, remoulded 4 kPa",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     6,
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2,
+    "su_r_kpa": 4
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 849.4670185765951,
+    "stiffener_bearing_kn": 217.1233222712247,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 2145.045102701462,
+    "required_underpressure_kpa": 85.48256209090576,
+    "allowable_underpressure_kpa": 194.14141414141415,
+    "within_allowable": true,
+    "plug_heave_m": 0.20620752984389296,
+    "inside_wall_condition": "clay trapped between stiffeners"
+   }
+  },
+  {
+   "label": "Two stiffeners 3 m apart, plug stands 4 m: water trapped",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3,
+     6
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 4
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 414.0422767890498,
+    "stiffener_bearing_kn": 365.6813848778521,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 1858.1784235205441,
+    "required_underpressure_kpa": 70.57591991153632,
+    "allowable_underpressure_kpa": 171.5151515151515,
+    "within_allowable": true,
+    "plug_heave_m": 0.20620752984389296,
+    "inside_wall_condition": "water trapped between stiffeners"
+   }
+  },
+  {
+   "label": "Three stiffeners 1 m apart, water trapped, with interaction warning",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     1,
+     2,
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 4
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 149.6772549894687,
+    "stiffener_bearing_kn": 719.9352264782714,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 1948.0672433213822,
+    "required_underpressure_kpa": 75.24687185521553,
+    "allowable_underpressure_kpa": 157.77777777777777,
+    "within_allowable": true,
+    "plug_heave_m": 0.20779104173043514,
+    "inside_wall_condition": "water trapped between stiffeners"
+   }
+  },
+  {
+   "label": "No stiffeners: reduces to the plain skirt",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 971.9302272043424,
+    "stiffener_bearing_kn": 0,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 2050.3849890579845,
+    "required_underpressure_kpa": 80.56367626292902,
+    "allowable_underpressure_kpa": 200.50505050505052,
+    "within_allowable": true,
+    "plug_heave_m": 0.20304050607080856,
+    "inside_wall_condition": "no stiffeners"
+   }
+  },
+  {
+   "label": "Stiffener above the mudline and half the depth by self weight",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3,
+     12
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2,
+    "self_weight_depth_m": 5
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 870.8494835750907,
+    "stiffener_bearing_kn": 217.1233222712247,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 2166.4275676999578,
+    "required_underpressure_kpa": 86.59367320201689,
+    "allowable_underpressure_kpa": 195.25252525252526,
+    "within_allowable": true,
+    "plug_heave_m": 0.1538638914396486,
+    "inside_wall_condition": "gap above first stiffener to plug return depth"
+   }
+  },
+  {
+   "label": "Strong wall clay over a weak tip, zero weight: beyond the allowable",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 40,
+    "su_dss_k_kpa_m": 3,
+    "su_av_0_kpa": 2,
+    "su_av_k_kpa_m": 0.3,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 6.2,
+    "gamma_kn_m3": 6,
+    "weight_kn": 0,
+    "ring_heights_m": [
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   },
+   "expected": {
+    "outside_shear_kn": 4319.689898685966,
+    "inside_shear_kn": 3607.8050033825184,
+    "stiffener_bearing_kn": 46.8529274374748,
+    "tip_resistance_kn": 38.09671966329738,
+    "penetration_resistance_kn": 8012.444549169257,
+    "required_underpressure_kpa": 416.3559330680543,
+    "allowable_underpressure_kpa": 208.14141414141412,
+    "within_allowable": false,
+    "plug_heave_m": 0.20462401795735077,
+    "inside_wall_condition": "gap above first stiffener to plug return depth"
+   }
+  },
+  {
+   "label": "Heavy anchor, 12 m caisson at 20 m: weight alone penetrates",
+   "arguments": {
+    "diameter_m": 12,
+    "wall_thickness_m": 0.06,
+    "penetration_m": 20,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 200000,
+    "ring_heights_m": [
+     5
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 3
+   },
+   "expected": {
+    "outside_shear_kn": 7539.822368615503,
+    "inside_shear_kn": 7058.546082048815,
+    "stiffener_bearing_kn": 971.4589883063015,
+    "tip_resistance_kn": 1029.6664169920055,
+    "penetration_resistance_kn": 16599.493855962624,
+    "required_underpressure_kpa": -1654.5418901914243,
+    "allowable_underpressure_kpa": 333.67845117845116,
+    "within_allowable": true,
+    "plug_heave_m": 0.4067487444591782,
+    "inside_wall_condition": "gap above first stiffener to plug return depth"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method, references and citations (text the tool writes); the engine's not_established list and reference string."
+}

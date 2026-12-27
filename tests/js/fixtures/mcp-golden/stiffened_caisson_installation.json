@@ -1,0 +1,319 @@
+{
+ "tool": "stiffened_caisson_installation",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 2d26e4f2 geotechnical.suction_caisson_installation.stiffened_caisson_installation (scripts/mcp-parity/adapters/stiffened_caisson_installation.py, 8 cases, 80 values, no difference). Independent check: DNV-RP-E303 (2005) Eq. (A-1) to (A-3), A2.2 and A2.4 written by hand in tests/js/mcp-tool-stiffened-caisson-installation.test.js. Case 1: inside shear pi x 4.95 x 0.5 x 8 x 14 = 277.2 pi kN (no shear over 0-2 m); bearing 7.5 x 19 x 0.485 pi; Q = 689.5953125 pi = 2166.428 kN; required (Q - 500) / 6.125625 pi = 86.594 kPa; allowable 150 + 277.2 / 6.125625 = 195.253 kPa.",
+ "cases": [
+  {
+   "label": "Synthetic 5 m caisson at 10 m with one stiffener 3 m above the tip, the engine hand case (the tool example)",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   },
+   "outcome": {
+    "result": {
+     "outside_shear_kn": 981.7477042468104,
+     "inside_shear_kn": 870.8494835750907,
+     "stiffener_bearing_kn": 217.1233222712247,
+     "tip_resistance_kn": 96.70705760683181,
+     "penetration_resistance_kn": 2166.4275676999578,
+     "required_underpressure_kpa": 86.59367320201689,
+     "allowable_underpressure_kpa": 195.25252525252526,
+     "within_allowable": true,
+     "plug_heave_m": 0.20462401795735077,
+     "inside_wall_condition": "gap above first stiffener to plug return depth"
+    },
+    "warnings": [
+     "Inside stiffeners only: plug stand depth and stiffener Nc are inputs; thixotropy (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): wall shear alpha su,DSS on the outside and inside wall plus tip bearing (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.2: inside stiffeners, inside wall shear by trapped water or clay and stiffener bearing Nc su Aring",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) and (A-3): necessary (Qtot - W') / Ain and allowable Nc (2/3) su,tip + Qinside / Ain underpressure",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave from the skirt and stiffener volumes, 50 % of the self-weight penetration volume"
+    ]
+   }
+  },
+  {
+   "label": "Two stiffeners 3 m apart, plug stands 2 m: clay trapped, remoulded 4 kPa",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     6,
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2,
+    "su_r_kpa": 4
+   },
+   "outcome": {
+    "result": {
+     "outside_shear_kn": 981.7477042468104,
+     "inside_shear_kn": 849.4670185765951,
+     "stiffener_bearing_kn": 217.1233222712247,
+     "tip_resistance_kn": 96.70705760683181,
+     "penetration_resistance_kn": 2145.045102701462,
+     "required_underpressure_kpa": 85.48256209090576,
+     "allowable_underpressure_kpa": 194.14141414141415,
+     "within_allowable": true,
+     "plug_heave_m": 0.20620752984389296,
+     "inside_wall_condition": "clay trapped between stiffeners"
+    },
+    "warnings": [
+     "Inside stiffeners only: plug stand depth and stiffener Nc are inputs; thixotropy (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): wall shear alpha su,DSS on the outside and inside wall plus tip bearing (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.2: inside stiffeners, inside wall shear by trapped water or clay and stiffener bearing Nc su Aring",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) and (A-3): necessary (Qtot - W') / Ain and allowable Nc (2/3) su,tip + Qinside / Ain underpressure",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave from the skirt and stiffener volumes, 50 % of the self-weight penetration volume"
+    ]
+   }
+  },
+  {
+   "label": "Two stiffeners 3 m apart, plug stands 4 m: water trapped",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3,
+     6
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 4
+   },
+   "outcome": {
+    "result": {
+     "outside_shear_kn": 981.7477042468104,
+     "inside_shear_kn": 414.0422767890498,
+     "stiffener_bearing_kn": 365.6813848778521,
+     "tip_resistance_kn": 96.70705760683181,
+     "penetration_resistance_kn": 1858.1784235205441,
+     "required_underpressure_kpa": 70.57591991153632,
+     "allowable_underpressure_kpa": 171.5151515151515,
+     "within_allowable": true,
+     "plug_heave_m": 0.20620752984389296,
+     "inside_wall_condition": "water trapped between stiffeners"
+    },
+    "warnings": [
+     "Inside stiffeners only: plug stand depth and stiffener Nc are inputs; thixotropy (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): wall shear alpha su,DSS on the outside and inside wall plus tip bearing (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.2: inside stiffeners, inside wall shear by trapped water or clay and stiffener bearing Nc su Aring",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) and (A-3): necessary (Qtot - W') / Ain and allowable Nc (2/3) su,tip + Qinside / Ain underpressure",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave from the skirt and stiffener volumes, 50 % of the self-weight penetration volume"
+    ]
+   }
+  },
+  {
+   "label": "Three stiffeners 1 m apart, water trapped, with interaction warning",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     1,
+     2,
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 4
+   },
+   "outcome": {
+    "result": {
+     "outside_shear_kn": 981.7477042468104,
+     "inside_shear_kn": 149.6772549894687,
+     "stiffener_bearing_kn": 719.9352264782714,
+     "tip_resistance_kn": 96.70705760683181,
+     "penetration_resistance_kn": 1948.0672433213822,
+     "required_underpressure_kpa": 75.24687185521553,
+     "allowable_underpressure_kpa": 157.77777777777777,
+     "within_allowable": true,
+     "plug_heave_m": 0.20779104173043514,
+     "inside_wall_condition": "water trapped between stiffeners"
+    },
+    "warnings": [
+     "Inside stiffeners only: plug stand depth and stiffener Nc are inputs; thixotropy (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): wall shear alpha su,DSS on the outside and inside wall plus tip bearing (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.2: inside stiffeners, inside wall shear by trapped water or clay and stiffener bearing Nc su Aring",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) and (A-3): necessary (Qtot - W') / Ain and allowable Nc (2/3) su,tip + Qinside / Ain underpressure",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave from the skirt and stiffener volumes, 50 % of the self-weight penetration volume"
+    ]
+   }
+  },
+  {
+   "label": "No stiffeners: reduces to the plain skirt",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   },
+   "outcome": {
+    "result": {
+     "outside_shear_kn": 981.7477042468104,
+     "inside_shear_kn": 971.9302272043424,
+     "stiffener_bearing_kn": 0,
+     "tip_resistance_kn": 96.70705760683181,
+     "penetration_resistance_kn": 2050.3849890579845,
+     "required_underpressure_kpa": 80.56367626292902,
+     "allowable_underpressure_kpa": 200.50505050505052,
+     "within_allowable": true,
+     "plug_heave_m": 0.20304050607080856,
+     "inside_wall_condition": "no stiffeners"
+    },
+    "warnings": [
+     "Inside stiffeners only: plug stand depth and stiffener Nc are inputs; thixotropy (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): wall shear alpha su,DSS on the outside and inside wall plus tip bearing (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.2: inside stiffeners, inside wall shear by trapped water or clay and stiffener bearing Nc su Aring",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) and (A-3): necessary (Qtot - W') / Ain and allowable Nc (2/3) su,tip + Qinside / Ain underpressure",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave from the skirt and stiffener volumes, 50 % of the self-weight penetration volume"
+    ]
+   }
+  },
+  {
+   "label": "Stiffener above the mudline and half the depth by self weight",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3,
+     12
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2,
+    "self_weight_depth_m": 5
+   },
+   "outcome": {
+    "result": {
+     "outside_shear_kn": 981.7477042468104,
+     "inside_shear_kn": 870.8494835750907,
+     "stiffener_bearing_kn": 217.1233222712247,
+     "tip_resistance_kn": 96.70705760683181,
+     "penetration_resistance_kn": 2166.4275676999578,
+     "required_underpressure_kpa": 86.59367320201689,
+     "allowable_underpressure_kpa": 195.25252525252526,
+     "within_allowable": true,
+     "plug_heave_m": 0.1538638914396486,
+     "inside_wall_condition": "gap above first stiffener to plug return depth"
+    },
+    "warnings": [
+     "Inside stiffeners only: plug stand depth and stiffener Nc are inputs; thixotropy (A3.1), cavitation and wall buckling are not checked."
+    ],
+    "references": [
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): wall shear alpha su,DSS on the outside and inside wall plus tip bearing (Nc su,tip + gamma' z) Atip",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.2: inside stiffeners, inside wall shear by trapped water or clay and stiffener bearing Nc su Aring",
+     "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) and (A-3): necessary (Qtot - W') / Ain and allowable Nc (2/3) su,tip + Qinside / Ain underpressure",
+     "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave from the skirt and stiffener volumes, 50 % of the self-weight penetration volume"
+    ]
+   }
+  },
+  {
+   "label": "Clay trapped between two stiffeners without a remoulded strength is refused",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     6,
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   },
+   "refused": "Input refused. su_r_kpa is needed when clay is trapped between stiffeners. Correct the inputs named above and call again."
+  }
+ ]
+}

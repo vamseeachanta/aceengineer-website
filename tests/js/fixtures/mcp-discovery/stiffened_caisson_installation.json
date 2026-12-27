@@ -1,0 +1,26 @@
+{
+  "guidance": ["DNV-RP-E303","A2.2","inside ring stiffeners"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["diameter_m","wall_thickness_m","penetration_m","su_dss_0_kpa","su_dss_k_kpa_m","su_av_0_kpa","su_av_k_kpa_m","alpha","nc_tip","nc_heave","gamma_kn_m3","weight_kn","ring_heights_m","ring_width_m","ring_height_m","nc_ring","plug_stand_m"]},
+    "$.diameter_m": {"type":"number","minimum":0.5,"maximum":50,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"m"},
+    "$.penetration_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.su_dss_0_kpa": {"type":"number","minimum":0,"maximum":1000,"unit":"kPa"},
+    "$.su_dss_k_kpa_m": {"type":"number","minimum":0,"maximum":100,"unit":"kPa/m"},
+    "$.su_av_0_kpa": {"type":"number","minimum":0,"maximum":1000,"unit":"kPa"},
+    "$.su_av_k_kpa_m": {"type":"number","minimum":0,"maximum":100,"unit":"kPa/m"},
+    "$.alpha": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.nc_tip": {"type":"number","exclusiveMinimum":0,"maximum":20,"unit":"-"},
+    "$.nc_heave": {"type":"number","minimum":6.2,"maximum":9,"unit":"-"},
+    "$.gamma_kn_m3": {"type":"number","minimum":0,"maximum":15,"unit":"kN/m3"},
+    "$.weight_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN"},
+    "$.ring_heights_m": {"type":"array","maxItems":10,"unit":"m"},
+    "$.ring_heights_m[]": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
+    "$.ring_width_m": {"type":"number","exclusiveMinimum":0,"maximum":5,"unit":"m"},
+    "$.ring_height_m": {"type":"number","minimum":0,"maximum":5,"unit":"m"},
+    "$.nc_ring": {"type":"number","exclusiveMinimum":0,"maximum":20,"unit":"-"},
+    "$.plug_stand_m": {"type":"number","minimum":0,"maximum":100,"unit":"m"},
+    "$.su_r_kpa": {"type":"number","minimum":0,"maximum":1000,"unit":"kPa"},
+    "$.self_weight_depth_m": {"type":"number","minimum":0,"maximum":100,"unit":"m"}
+  }
+}

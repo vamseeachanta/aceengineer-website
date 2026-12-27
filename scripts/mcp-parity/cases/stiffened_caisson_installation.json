@@ -1,0 +1,258 @@
+{
+ "tool": "stiffened_caisson_installation",
+ "ported_from": [
+  "digitalmodel.geotechnical.suction_caisson_installation.stiffened_caisson_installation"
+ ],
+ "outputs": {
+  "outside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "stiffener_bearing_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tip_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "penetration_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_underpressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_underpressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plug_heave_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "within_allowable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "inside_wall_condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method, references and citations (text the tool writes); the engine's not_established list and reference string.",
+ "cases": [
+  {
+   "label": "Synthetic 5 m caisson at 10 m with one stiffener 3 m above the tip, the engine hand case (the tool example)",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   }
+  },
+  {
+   "label": "Two stiffeners 3 m apart, plug stands 2 m: clay trapped, remoulded 4 kPa",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     6,
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2,
+    "su_r_kpa": 4
+   }
+  },
+  {
+   "label": "Two stiffeners 3 m apart, plug stands 4 m: water trapped",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3,
+     6
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 4
+   }
+  },
+  {
+   "label": "Three stiffeners 1 m apart, water trapped, with interaction warning",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     1,
+     2,
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 4
+   }
+  },
+  {
+   "label": "No stiffeners: reduces to the plain skirt",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   }
+  },
+  {
+   "label": "Stiffener above the mudline and half the depth by self weight",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "ring_heights_m": [
+     3,
+     12
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2,
+    "self_weight_depth_m": 5
+   }
+  },
+  {
+   "label": "Strong wall clay over a weak tip, zero weight: beyond the allowable",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_0_kpa": 40,
+    "su_dss_k_kpa_m": 3,
+    "su_av_0_kpa": 2,
+    "su_av_k_kpa_m": 0.3,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 6.2,
+    "gamma_kn_m3": 6,
+    "weight_kn": 0,
+    "ring_heights_m": [
+     3
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 2
+   }
+  },
+  {
+   "label": "Heavy anchor, 12 m caisson at 20 m: weight alone penetrates",
+   "arguments": {
+    "diameter_m": 12,
+    "wall_thickness_m": 0.06,
+    "penetration_m": 20,
+    "su_dss_0_kpa": 5,
+    "su_dss_k_kpa_m": 1.5,
+    "su_av_0_kpa": 5,
+    "su_av_k_kpa_m": 2,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 200000,
+    "ring_heights_m": [
+     5
+    ],
+    "ring_width_m": 0.1,
+    "ring_height_m": 0.02,
+    "nc_ring": 7.5,
+    "plug_stand_m": 3
+   }
+  }
+ ]
+}

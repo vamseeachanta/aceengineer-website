@@ -337,6 +337,52 @@ test('mooring_catenary and scatter_workability name the unit of each input in wo
   }
 });
 
+describe('pipe unit advice at the acceptance limit', () => {
+  const combined = {
+    outside_diameter_m: 0.21, wall_thickness_m: 0.01, smys_mpa: 400, smts_mpa: 500,
+    load_condition: 'operational', external_pressure_mpa: 0, effective_tension_kn: 0,
+  };
+  const burst = {
+    outside_diameter_m: 0.2191, wall_thickness_m: 0.005, smys_mpa: 360, smts_mpa: 460,
+    burst_design_factor: 0.75, pressure_type: 'design_pressure',
+  };
+
+  test.each([
+    ['pipe_burst', burst, 'net_internal_pressure_mpa', 1.5, 0.8 * 0.75 * 0.9 * 820 * 0.005 / 0.2141],
+    ['pipe_combined_loading', combined, 'internal_pressure_mpa', 5.287, 36.45],
+  ])('%s fails when the suggested MPa value is resubmitted', (name, args, field, ksi, limit) => {
+    const slip = envelope(name, { ...args, [field]: ksi });
+    expect(slip.result.pass_fail).toBe('CHECK_UNITS');
+    const mpa = Number(slip.warnings[0].match(new RegExp('enter ' + field + ' ([\\d.]+)'))[1]);
+    const corrected = envelope(name, { ...args, [field]: mpa });
+    expect(corrected.result.pass_fail).toBe('FAIL');
+    expect(corrected.result.utilisation).toBeCloseTo(ksi * 6.894757 / limit, 12);
+  });
+
+  test('only internal pressure in ksi fails even though both pressures in ksi pass', () => {
+    const args = { ...combined, internal_pressure_mpa: 6.4, external_pressure_mpa: 4.4 };
+    const slip = envelope('pipe_combined_loading', args);
+    expect(slip.result.pass_fail).toBe('CHECK_UNITS');
+    expect(slip.result.utilisation).toBeCloseTo(2 / 36.45, 12);
+    expect(slip.warnings[0]).toMatch(/enter internal_pressure_mpa 44\.1264448:.*\(not a pass\).*both.*external_pressure_mpa 30\.3369308.*\(a pass\)/);
+    const internal = { ...args, internal_pressure_mpa: 44.1264448 };
+    const corrected = envelope('pipe_combined_loading', internal);
+    expect(corrected.result.pass_fail).toBe('FAIL');
+    expect(corrected.result.utilisation).toBeCloseTo((44.1264448 - 4.4) / 36.45, 12);
+    expect(envelope('pipe_combined_loading', { ...internal, external_pressure_mpa: 30.3369308 }).result.pass_fail).toBe('PASS');
+  });
+
+  test('a confirmed 4 kN tension changes the pressure-only pass to a failure', () => {
+    const args = { ...combined, internal_pressure_mpa: 36.45 };
+    expect(envelope('pipe_combined_loading', args).result.pass_fail).toBe('PASS');
+    const loaded = envelope('pipe_combined_loading', { ...args, effective_tension_kn: 4 });
+    expect(loaded.result.pass_fail).toBe('FAIL');
+    expect(loaded.result.utilisation).toBeCloseTo(1.000001563597, 11);
+    expect(loaded.warnings[0]).toContain('4 MN');
+    expect(loaded.warnings[0]).not.toMatch(/enter 0|does not affect/);
+  });
+});
+
 // Issue #413: slips found in the first-use test #408. Each is asked about, with the result for both readings.
 describe('first-use test: ksi, tonnes and an angle from horizontal', () => {
   const WELD = { detail_class: 'D', environment: 'seawater_cp', thickness_mm: 32, histogram_period_years: 1, design_life_years: 20, allowable_damage: 0.5 };
@@ -400,7 +446,7 @@ describe('first-use test: ksi, tonnes and an angle from horizontal', () => {
   ])('%s: %s of 20 MPa typed as 2.9 ksi', (name, field, rest, tooHigh) => {
     const [verdict] = toolNamed(name).verdicts;
     const slip = envelope(name, { ...rest, [field]: 2.9 });
-    expect(slip.warnings).toEqual([expect.stringMatching(new RegExp(`Check the unit of ${field}.*read as 2\\.9 MPa.*ordinary range of 20 to 100 %.*ksi\\? Then enter ${field} 20:.*\\(a pass\\)`))]);
+    expect(slip.warnings).toEqual([expect.stringMatching(new RegExp(`Check the unit of ${field}.*read as 2\\.9 MPa.*ordinary range of 20 to 100 %.*ksi\\? Then enter ${field} 19\\.9947953:.*\\(a pass\\)`))]);
     expect(slip.result[verdict.field]).toBe(verdict.pass); // a pass in both units is not withheld
     const hidden = envelope(name, { ...rest, [field]: tooHigh }); // in ksi this pressure fails
     expect(String(hidden.result[verdict.field])).toMatch(/^(CHECK_UNITS|null)$/);

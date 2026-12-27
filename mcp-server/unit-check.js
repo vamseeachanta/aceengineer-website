@@ -123,17 +123,29 @@ const MPA_PER_KSI = 6.895;
  */
 const MIN_PRESSURE_USE = 0.2;
 const MAX_PRESSURE_KSI = 15;
-const pressureInKsi = ({ field, others = [], use, of, compute, verdict }) => {
-  const inKsi = args => Object.fromEntries([field, ...others.filter(key => args[key] > 0)].map(key => [key, args[key] * MPA_PER_KSI]));
+// NIST SP 811, Appendix B.9 (psi to Pa). Use the full factor for pressure verdicts.
+const ksiToMpa = value => value * 6.894757;
+const pressureInKsi = ({ field, other, use, of, compute, verdict, convertedResult }) => {
+  const conversions = args => {
+    const primary = { [field]: ksiToMpa(args[field]) };
+    return other && args[other] > 0 ? [primary, { ...primary, [other]: ksiToMpa(args[other]) }] : [primary];
+  };
   const low = args => args[field] > 0 && atMost(args[field], MAX_PRESSURE_KSI) && !atLeast(use(compute(args).result), MIN_PRESSURE_USE);
-  const say = args => resultFor(compute, args, r => `${short(use(r) * 100)} % of ${of} (${r[verdict[0]] === verdict[1] ? 'a pass' : 'not a pass'})`);
+  const say = (args, describe = r => `${short(use(r) * 100)} % of ${of}`) =>
+    resultFor(compute, args, r => `${describe(r)} (${r[verdict[0]] === verdict[1] ? 'a pass' : 'not a pass'})`);
+  const advice = args => conversions(args).map((converted, index, readings) => {
+    // Print the values used for the verdict. Rounding an input can turn a failure into a pass.
+    const inputs = Object.entries(converted).map(([key, value]) => `${key} ${value}`).join(' and ');
+    const when = readings.length === 1 ? 'Then' : index ? 'If both pressures are in ksi,' : `If only ${field} is in ksi,`;
+    return `${when} enter ${inputs}: ${say({ ...args, ...converted }, convertedResult)}. `;
+  }).join('');
   return {
     ordinary: `${field} zero, above ${MAX_PRESSURE_KSI} MPa or at least ${MIN_PRESSURE_USE * 100} % of ${of}`,
-    holds: args => passesWith(compute, { ...args, ...inKsi(args) }, verdict),
+    holds: args => conversions(args).every(converted => passesWith(compute, { ...args, ...converted }, verdict)),
     relation: args => (args[field] !== undefined && low(args)
       ? `Check the unit of ${field}. It is read in MPa, and the value, ${readAs(args[field], 'MPa')}, is ${say(args)}, below the ordinary range of `
         + `${MIN_PRESSURE_USE * 100} to 100 % (the wall of a pressure pipe is ordinarily chosen for its pressure). Is it in ksi? `
-        + `Then enter ${Object.entries(inKsi(args)).map(([key, value]) => `${key} ${short(value)}`).join(' and ')}: ${say({ ...args, ...inKsi(args) })}. `
+        + advice(args)
         + 'A low pressure can be real: if it is in MPa, the numbers stand.'
       : null),
   };

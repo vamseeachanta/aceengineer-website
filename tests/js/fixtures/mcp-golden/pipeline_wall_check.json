@@ -209,7 +209,7 @@
      ]
     },
     "warnings": [
-     "pipe_pressure_containment_dnv: Check the unit of design_pressure_mpa. It is read in MPa, and the value, read as 1 MPa, is 1.099 % of the MAOP (a pass), below the ordinary range of 20 to 100 % (the wall of a pressure pipe is ordinarily chosen for its pressure). Is it in ksi? Then enter design_pressure_mpa 6.895: 7.577 % of the MAOP (a pass). A low pressure can be real: if it is in MPa, the numbers stand."
+     "pipe_pressure_containment_dnv: Check the unit of design_pressure_mpa. It is read in MPa, and the value, read as 1 MPa, is 1.099 % of the MAOP (a pass), below the ordinary range of 20 to 100 % (the wall of a pressure pipe is ordinarily chosen for its pressure). Is it in ksi? Then enter design_pressure_mpa 6.894757: 7.577 % of the MAOP (a pass). A low pressure can be real: if it is in MPa, the numbers stand."
     ],
     "references": [
      "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop",

@@ -92,7 +92,7 @@ describe('energy_tech_screen after-merge read of #637', () => {
     expect(r.lcoe_usd_per_mwh).toBeGreaterThanOrEqual(ok({ ...CASE, wacc: 0 }).result.lcoe_usd_per_mwh);
   });
 
-  test('point 1: the band of wacc_range [0, 1e-15] is 17.220700 to 17.220700 USD/MWh', () => {
+  test('point 1: the rows of wacc_range [0, 1e-15] are 17.220700, 30.706165 and 17.220700 USD/MWh', () => {
     const r = ok({ ...CASE, wacc_range: [0, 1e-15] }).result;
     const atZero = lcoe(1 / 30);
     expect(r.sensitivity.wacc[0].lcoe_usd_per_mwh).toBeCloseTo(atZero, 12);
@@ -174,6 +174,25 @@ describe('energy_tech_screen after-merge read of #637', () => {
       }
       expect(validate(tool.inputSchema, { ...CASE, [key]: 'wind \u2014 caf\u00e9 \ud83c\udf2c' })).toBeNull();
     }
+  });
+
+  test('round 2: every C0 and C1 control and DEL is refused in both texts; U+00A0 onward is text', () => {
+    // U+0085 (NEL) is White_Space and Cc in the Unicode Character Database, and String.prototype.trim keeps it, so a
+    // cost_basis of '\u0085' passed as a named source with no missing-source warning before this fix.
+    const controls = [];
+    for (let c = 0x00; c <= 0x1f; c += 1) controls.push(c);
+    for (let c = 0x7f; c <= 0x9f; c += 1) controls.push(c);
+    for (const key of TEXT) {
+      for (const c of controls) {
+        const value = `a${String.fromCharCode(c)}b`;
+        expect([key, c, tool.crossCheck({ ...CASE, [key]: value })])
+          .toEqual([key, c, expect.stringMatching(new RegExp(`^${key}: remove control characters`))]);
+      }
+      for (const c of [0x7e, 0xa0, 0xa1, 0x2028]) {
+        expect([key, c, tool.crossCheck({ ...CASE, [key]: `a${String.fromCharCode(c)}b` })]).toEqual([key, c, null]);
+      }
+    }
+    expect(tool.crossCheck({ ...CASE, cost_basis: '\u0085' })).toMatch(/^cost_basis: remove control characters/);
   });
 
   test('every range refuses non-lists and any non-number end', () => {

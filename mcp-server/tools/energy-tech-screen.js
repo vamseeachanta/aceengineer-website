@@ -35,9 +35,10 @@ const cf = { type: 'number', exclusiveMinimum: 0, maximum: 1 };
 const rate = { type: 'number', minimum: 0 };
 const pair = items => ({ type: 'array', minItems: 2, items, description: '[-]' });
 const usd = description => ({ type: 'number', minimum: 0, description });
-// Text without control characters or unpaired surrogates. Checked in crossCheck by the repository validator with this
-// unpublished schema: the published schema is unchanged, because tools/list has 12 characters left under its limit.
-const TEXT = '^(?:[^\\u0000-\\u001f\\u007f\\ud800-\\udfff]|[\\ud800-\\udbff][\\udc00-\\udfff])*$';
+// Text without C0 controls, DEL or C1 controls (U+0000-U+001F, U+007F-U+009F) or unpaired surrogates. Checked in
+// crossCheck by the repository validator with this unpublished schema. The published schema is unchanged: tools/list
+// plus server/discover instructions is 3 characters under the limit of mcp-server.test.js (328 for initialize).
+const TEXT = '^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\ud800-\\udfff]|[\\ud800-\\udbff][\\udc00-\\udfff])*$';
 const TEXT_FIELDS = ['technology', 'cost_basis'];
 const textSchema = key => ({ type: 'object', properties: { [key]: { type: 'string', pattern: TEXT } } });
 

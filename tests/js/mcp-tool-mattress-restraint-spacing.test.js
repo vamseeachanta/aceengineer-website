@@ -40,7 +40,7 @@ describe('mattress_restraint_spacing', () => {
     expect(env.result.mattress_normal_force_kn).toBeCloseTo(-30, 9);
     expect(env.result.max_spacing_m).toBeCloseTo(15.625, 9);
     expect(env.result.uplift_spacing_limit_m).toBeCloseTo(25, 9);
-    expect(env.result.status).toBe('fail');
+    expect(env.result.pass_fail).toBe('FAIL');
     expect(env.warnings.join(' ')).toMatch(/mattress lifts off/);
   });
 
@@ -49,5 +49,23 @@ describe('mattress_restraint_spacing', () => {
     expect(env.warnings.join(' ')).toMatch(/tension and bend radius are separate checks/);
     expect(env.warnings.join(' ')).toMatch(/pull-out from under the mattress/);
     expect(tool().portedFrom).toEqual(['digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing']);
+  });
+});
+
+describe('mattress_restraint_spacing after the Codex review of #686', () => {
+  test('checks mattress sliding under line uplift when the line holds its own horizontal load', () => {
+    // H_l = 0, p = 2500 - 500 = 2000 N/m; at 24 m N = 50 - 48 = 2 kN, friction 1 kN < 5 kN own load.
+    // Limit 0.5 (50 - 2 s) - 5 = 0  ->  s = 20 m; utilisation 24 / 20 = 1.2.
+    const args = { ...BASE, line_h_n_per_m: 0, line_lift_n_per_m: 2500, mat_h_kn: 5, spacing_m: 24 };
+    const r = server().call('mattress_restraint_spacing', args).structuredContent.result;
+    expect(r.max_spacing_m).toBeCloseTo(20, 9);
+    expect(r.utilisation).toBeCloseTo(1.2, 9);
+    expect(r.pass_fail).toBe('FAIL');
+  });
+
+  test('withholds a pass when the mattress weight looks like N, not kN', () => {
+    const env = server().call('mattress_restraint_spacing', { ...BASE, mat_w_kn: 50000, spacing_m: 100 }).structuredContent;
+    expect(env.result.pass_fail).toEqual(expect.any(String));
+    expect(env.result.pass_fail).not.toBe('PASS');
   });
 });

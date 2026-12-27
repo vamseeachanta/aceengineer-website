@@ -59,7 +59,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "status": {
+  "pass_fail": {
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"

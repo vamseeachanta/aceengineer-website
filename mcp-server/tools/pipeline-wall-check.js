@@ -6,7 +6,7 @@
 // envelope is the one that tool returns on its own for the same inputs. This module adds only the
 // shared input set, the summary table, the governing check and the wall each check would need.
 const { SITE, RefusedInput } = require('./common');
-const { atMost } = require('../limits');
+const { below, exceeds } = require('../limits');
 
 const burst = require('./pipe-pressure-containment-dnv');
 const collapse = require('./pipe-collapse');
@@ -76,11 +76,11 @@ function stepCalls(args) {
 const CRITERIA = {
   burst: 'design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop',
   collapse: 'water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable',
-  propagating_buckle: 'water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio',
+  propagating_buckle: 'water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio',
   specific_gravity: 'specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed',
 };
 
-/** Utilisation of one step from that tool's own result; pass is the tool's own verdict where it gives one. */
+/** Apply the workflow criteria to the unmodified step results. */
 function judge(check, r) {
   switch (check) {
     case 'burst':
@@ -88,44 +88,44 @@ function judge(check, r) {
     case 'collapse':
       return { utilisation: r.utilisation, pass: r.pass_fail === 'PASS', withheld: r.pass_fail === 'CHECK_UNITS' };
     case 'propagating_buckle':
-      return { utilisation: r.external_to_arrestor_limit_ratio, pass: r.depth_exceeds_arrestor_limit === false, withheld: r.depth_exceeds_arrestor_limit === null };
+      return { utilisation: r.external_to_arrestor_limit_ratio, pass: below(r.external_to_arrestor_limit_ratio, 1), withheld: r.depth_exceeds_arrestor_limit === null };
     default: {
       const displaced = r.displaced_water_mass_kg_per_m;
       const sg = (r.steel_mass_kg_per_m + r.coating_mass_kg_per_m + r.contents_mass_kg_per_m) / displaced;
-      return { utilisation: 1 / sg, pass: sg > 1, specific_gravity: sg };
+      return { utilisation: 1 / sg, pass: exceeds(sg, 1), specific_gravity: sg };
     }
   }
 }
 
-/** Utilisation of a step at wall t, from the tool's compute; Infinity where the tool refuses that wall. */
-function utilisationAt(step, t) {
+/** Size to the full nominal resistance for inclusive checks and clear both strict limits. */
+function passesAt(step, t) {
   try {
     const { result } = step.tool.compute({ ...step.args, wall_thickness_m: t });
-    const u = judge(step.check, result).utilisation;
-    return Number.isFinite(u) ? u : Infinity;
+    const { pass, utilisation } = judge(step.check, result);
+    return pass && utilisation <= 1;
   } catch (error) {
-    if (error instanceof RefusedInput) return Infinity;
+    if (error instanceof RefusedInput) return false;
     throw error;
   }
 }
 
 /**
- * The least wall within the tool limits at which the step's utilisation reaches 1, by bisection to double precision.
+ * The least wall within the tool limits that satisfies the sizing criterion, by bisection to double precision.
  * Each utilisation falls as the wall grows (burst, collapse and buckle pressures rise with t/D; the specific
  * gravity rises with t when the steel is denser than the contents). Returns the passing side of the bracket.
  */
 function requiredWall(step, d) {
   const hi0 = Math.min(WALL_MAX_M, d / 2 * (1 - 1e-9));
-  if (utilisationAt(step, WALL_MIN_M) <= 1) return { required_wall_thickness_m: WALL_MIN_M, required_wall_basis: 'at most the tool minimum wall of 0.001 m' };
-  if (utilisationAt(step, hi0) > 1) return { required_wall_thickness_m: null, required_wall_basis: 'not reached within the tool limit on wall thickness (0.25 m or D/2)' };
+  if (passesAt(step, WALL_MIN_M)) return { required_wall_thickness_m: WALL_MIN_M, required_wall_basis: 'at most the tool minimum wall of 0.001 m' };
+  if (!passesAt(step, hi0)) return { required_wall_thickness_m: null, required_wall_basis: 'not reached within the tool limit on wall thickness (0.25 m or D/2)' };
   let lo = WALL_MIN_M;
   let hi = hi0;
   for (let i = 0; i < 200; i += 1) {
     const mid = (lo + hi) / 2;
     if (mid === lo || mid === hi) break;
-    if (utilisationAt(step, mid) <= 1) hi = mid; else lo = mid;
+    if (passesAt(step, mid)) hi = mid; else lo = mid;
   }
-  return { required_wall_thickness_m: hi, required_wall_basis: 'utilisation 1.0 by bisection to double precision, other inputs held' };
+  return { required_wall_thickness_m: hi, required_wall_basis: 'passing wall by bisection to double precision, other inputs held' };
 }
 
 function crossCheck(args) {
@@ -168,7 +168,7 @@ function compute(args, env = {}) {
   const need = row => (row.required_wall_thickness_m === null ? Infinity : row.required_wall_thickness_m);
   const governing = summary.reduce((a, b) => (need(b) > need(a) ? b : a));
   const result = {
-    // The verdicts are the steps' own; a step that withholds its verdict for a unit check withholds the overall one.
+    // A step that withholds its verdict for a unit check withholds the overall one.
     overall: summary.some(row => row.pass_fail === 'CHECK_UNITS') ? 'CHECK_UNITS'
       : (summary.every(row => row.pass_fail === 'PASS') ? 'PASS' : 'FAIL'),
     governing_check: governing.check,
@@ -184,8 +184,8 @@ function compute(args, env = {}) {
   return {
     result,
     method: 'Runs pipe_pressure_containment_dnv, pipe_collapse, propagating_buckle and submerged_pipe_weight in that order on one input set. '
-      + 'steps holds each tool\'s own envelope unchanged. Each row of checks takes the utilisation and verdict from that tool\'s result. '
-      + 'The required wall is the least wall at which that utilisation reaches 1, found by bisection on the same tool with all other inputs held. '
+      + 'steps holds each tool\'s own envelope unchanged. Each row applies its criterion to that tool\'s result. '
+      + 'Bisection finds the least passing wall with utilisation at most 1 and all other inputs held. '
       + 'The governing check is the one that needs the thickest wall.',
     references: steps.flatMap(step => step.envelope.method.references),
     citations: [...burst.compute(steps[0].args).citations, ...collapse.compute(steps[1].args).citations,

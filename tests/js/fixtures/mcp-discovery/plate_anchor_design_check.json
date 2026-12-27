@@ -1,0 +1,14 @@
+{
+  "guidance": ["DNV-RP-E302","Rs is your input","cyclic Ucy"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["static_resistance_kn","mean_tension_kn","dynamic_tension_kn","limit_state","consequence_class","neqv","ucy0"]},
+    "$.static_resistance_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"},
+    "$.mean_tension_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN"},
+    "$.dynamic_tension_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN"},
+    "$.limit_state": {"enum":["ULS","ALS"]},
+    "$.consequence_class": {"enum":["CC1","CC2"]},
+    "$.neqv": {"type":"number","minimum":1,"maximum":1000,"unit":"-"},
+    "$.ucy0": {"type":"number","exclusiveMinimum":0,"maximum":3,"unit":"-"},
+    "$.ocr": {"type":"number","minimum":1,"maximum":100,"unit":"-","statedDefault":1}
+  }
+}

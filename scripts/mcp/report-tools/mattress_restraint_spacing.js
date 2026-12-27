@@ -26,18 +26,26 @@ module.exports = {
   plot: ({ q }) => ({
     checked: i => `Mattress restraint against ${q(i, 'line_h_n_per_m')} of horizontal load on the line`,
     still: 'bending of the line between mattresses, pull-out, edge lift and roll-up, embedment, scour and the storm time history',
-    limit: { none: 'The largest spacing is the limit; the utilisation is the given spacing over it.' },
+    limit: [
+      { name: 'Mattress centre spacing', value: (i, r) => r.spacing_m, limitName: 'the largest spacing',
+        limit: (i, r) => r.max_spacing_m, unit: 'm' },
+    ],
     sweep: { input: 'line_h_n_per_m', span: [0.75, 2], y: 'max_spacing_m' },
   }),
   // Inputs as the tool accepts them (mcp-server/validate.js has checked them); the result is the tool's own.
   answer: (i, r, n) => {
+    const at = r.utilisation === null
+      ? '; no spacing was given, so no spacing ratio is stated'
+      : `; at ${n(r.spacing_m)} m the ratio of spacing to largest spacing is ${n(r.utilisation)}`;
+    const lift = r.mattress_normal_force_kn !== null && r.mattress_normal_force_kn <= 0
+      ? `, and the line's uplift lifts the mattress off (normal force ${n(r.mattress_normal_force_kn)} kN)` : '';
     if (r.max_spacing_m === null) {
-      return r.unrestrained_line_load_n_per_m === 0
-        ? 'The line\'s own friction holds its horizontal load: no mattress is needed.'
-        : `One mattress restrains ${n(r.mattress_restraint_kn)} kN: it gives no restraint to the line.`;
+      return r.unrestrained_line_load_n_per_m === 0 && r.transferred_line_uplift_n_per_m === 0
+        ? `The line's own friction holds its horizontal load and it has no net uplift: no mattress is needed${at}${lift}.`
+        : `One mattress restrains ${n(r.mattress_restraint_kn)} kN: it gives no restraint to the line, so no spacing `
+          + `ratio is stated${lift}.`;
     }
-    const at = r.utilisation === null ? '' : `; at ${n(r.spacing_m)} m the utilisation is ${n(r.utilisation)} (${r.status})`;
     return `The line leaves ${n(r.unrestrained_line_load_n_per_m)} N/m to the mattresses; one mattress restrains `
-      + `${n(r.mattress_restraint_kn)} kN, and the largest centre spacing is ${n(r.max_spacing_m)} m${at}.`;
+      + `${n(r.mattress_restraint_kn)} kN, and the largest centre spacing is ${n(r.max_spacing_m)} m${at}${lift}.`;
   },
 };

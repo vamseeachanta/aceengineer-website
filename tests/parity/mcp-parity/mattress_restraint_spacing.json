@@ -2,7 +2,7 @@
  "tool": "mattress_restraint_spacing",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "0e8866432fc37b966a400668540b103d8c7b75c9",
+  "commit": "3e7b18e36ce4012bafb99e2ffad89dd07d8404fd",
   "commit_is_origin_main": true,
   "generated": "2026-12-27",
   "python": "3.12.3"
@@ -66,7 +66,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "status": {
+  "pass_fail": {
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
@@ -103,8 +103,8 @@
     "utilisation": null,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -132,8 +132,8 @@
     "utilisation": null,
     "mattress_sliding_margin": 4.0,
     "mattress_uplift_margin": 5.0,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -162,8 +162,8 @@
     "utilisation": 0.6,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -192,8 +192,8 @@
     "utilisation": 2.56,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "fail",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "FAIL"
    }
   },
   {
@@ -222,8 +222,8 @@
     "utilisation": 0.0,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   },
   {
@@ -251,8 +251,8 @@
     "utilisation": null,
     "mattress_sliding_margin": 0.8333333333333334,
     "mattress_uplift_margin": null,
-    "status": "fail",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "FAIL"
    }
   },
   {
@@ -282,8 +282,8 @@
     "utilisation": 1.2,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "fail",
-    "line_type": "cable"
+    "line_type": "cable",
+    "pass_fail": "FAIL"
    }
   },
   {
@@ -312,8 +312,68 @@
     "utilisation": 1.0,
     "mattress_sliding_margin": null,
     "mattress_uplift_margin": null,
-    "status": "pass",
-    "line_type": "pipeline"
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "label": "Codex review of #686: line uplift without horizontal load, mattress slides at 24 m (digitalmodel #9043)",
+   "arguments": {
+    "line_h_n_per_m": 0,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 5,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 24
+   },
+   "expected": {
+    "line_friction_n_per_m": 0.0,
+    "unrestrained_line_load_n_per_m": 0.0,
+    "mattress_restraint_kn": 20.0,
+    "transferred_line_uplift_n_per_m": 2000.0,
+    "mattress_normal_force_kn": 2.0,
+    "uplift_spacing_limit_m": 25.0,
+    "max_spacing_m": 20.0,
+    "spacing_m": 24.0,
+    "utilisation": 1.2,
+    "mattress_sliding_margin": 5.0,
+    "mattress_uplift_margin": null,
+    "line_type": "pipeline",
+    "pass_fail": "FAIL"
+   }
+  },
+  {
+   "label": "Codex review of #9043 and #687: uplift only, zero mattress friction, 10 m (digitalmodel #9054)",
+   "arguments": {
+    "line_h_n_per_m": 0,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0,
+    "safety_factor": 1.5,
+    "spacing_m": 10
+   },
+   "expected": {
+    "line_friction_n_per_m": 0.0,
+    "unrestrained_line_load_n_per_m": 0.0,
+    "mattress_restraint_kn": 0.0,
+    "transferred_line_uplift_n_per_m": 2000.0,
+    "mattress_normal_force_kn": 30.0,
+    "uplift_spacing_limit_m": 25.0,
+    "max_spacing_m": 25.0,
+    "spacing_m": 10.0,
+    "utilisation": 0.4,
+    "mattress_sliding_margin": null,
+    "mattress_uplift_margin": null,
+    "line_type": "pipeline",
+    "pass_fail": "PASS"
    }
   }
  ],

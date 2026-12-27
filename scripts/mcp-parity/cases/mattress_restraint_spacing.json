@@ -59,7 +59,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "status": {
+  "pass_fail": {
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
@@ -188,6 +188,36 @@
     "mat_mu": 0.5,
     "safety_factor": 1.5,
     "spacing_m": 41.666666666666664
+   }
+  },
+  {
+   "label": "Codex review of #686: line uplift without horizontal load, mattress slides at 24 m (digitalmodel #9043)",
+   "arguments": {
+    "line_h_n_per_m": 0,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 5,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 24
+   }
+  },
+  {
+   "label": "Codex review of #9043 and #687: uplift only, zero mattress friction, 10 m (digitalmodel #9054)",
+   "arguments": {
+    "line_h_n_per_m": 0,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0,
+    "safety_factor": 1.5,
+    "spacing_m": 10
    }
   }
  ]

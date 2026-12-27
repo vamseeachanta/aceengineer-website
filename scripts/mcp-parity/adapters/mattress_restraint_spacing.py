@@ -18,5 +18,7 @@ def mattress_restraint_spacing(a):
     from digitalmodel.subsea.pipeline.mattress_restraint import mattress_restraint_spacing as engine
 
     r = engine(**{_NAMES.get(k, k): v for k, v in a.items()})
+    # The verdict is returned as pass_fail in capitals (the declared verdict field of the tool, PASS or FAIL).
+    r["pass_fail"] = r.pop("status").upper()
     # The method sentence and the warnings are text, not compared; every other key is the Node result key.
     return {k: v for k, v in r.items() if k not in ("method", "warnings")}

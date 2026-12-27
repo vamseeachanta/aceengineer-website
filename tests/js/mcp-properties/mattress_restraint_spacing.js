@@ -23,17 +23,17 @@ module.exports = {
     };
   },
   // More load or lift, a higher factor or a wider spacing cannot lengthen the spacing or lower the utilisation;
-  // more weight or friction cannot shorten it (status is not a declared verdict). A null spacing (no mattress needed, or no restraint) is not compared.
+  // more weight or friction cannot shorten it. A null spacing (no mattress needed, or no restraint) is not compared.
   dirs: {
-    line_h_n_per_m: ['-max_spacing_m', '+utilisation'],
-    line_lift_n_per_m: ['-max_spacing_m', '+utilisation'],
-    line_w_n_per_m: ['+max_spacing_m', '-utilisation'],
-    line_mu: ['+max_spacing_m', '-utilisation'],
-    mat_w_kn: ['+max_spacing_m', '-utilisation'],
-    mat_h_kn: ['-max_spacing_m', '+utilisation'],
-    mat_lift_kn: ['-max_spacing_m', '+utilisation'],
-    mat_mu: ['+max_spacing_m', '-utilisation'],
-    safety_factor: ['-max_spacing_m', '+utilisation'],
-    spacing_m: ['+utilisation'],
+    line_h_n_per_m: ['-max_spacing_m', '+utilisation', 'v-pass_fail'],
+    line_lift_n_per_m: ['-max_spacing_m', '+utilisation', 'v-pass_fail'],
+    line_w_n_per_m: ['+max_spacing_m', '-utilisation', 'v+pass_fail'],
+    line_mu: ['+max_spacing_m', '-utilisation', 'v+pass_fail'],
+    mat_w_kn: ['+max_spacing_m', '-utilisation', 'v+pass_fail'],
+    mat_h_kn: ['-max_spacing_m', '+utilisation', 'v-pass_fail'],
+    mat_lift_kn: ['-max_spacing_m', '+utilisation', 'v-pass_fail'],
+    mat_mu: ['+max_spacing_m', '-utilisation', 'v+pass_fail'],
+    safety_factor: ['-max_spacing_m', '+utilisation', 'v-pass_fail'],
+    spacing_m: ['+utilisation', 'v-pass_fail'],
   },
 };

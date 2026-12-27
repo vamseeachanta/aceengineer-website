@@ -8,6 +8,7 @@ const { exceeds } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const G = 9.81;
+const collapse = require('./pipe-collapse');
 // Propagating buckle design factor of API RP 1111 (2009) Equation (18).
 const ARRESTOR_FACTOR = 0.8;
 
@@ -48,6 +49,10 @@ function compute(args) {
   const arrestorPressure = ARRESTOR_FACTOR * pp;
   const arrestorDepth = arrestorPressure * 1.0e6 / (rho * G);
   const warnings = [];
+  const pc = collapse.pressures(d, t, smys).collapse_pressure_mpa;
+  if (pp >= pc) {
+    warnings.push('The propagation formula is extrapolated. Propagation pressure reaches or exceeds the unfactored collapse pressure for steel (E = 207000 MPa, ν = 0.3).');
+  }
   const result = {
     arrestor_design_factor: ARRESTOR_FACTOR,
     arrestor_pressure_limit_mpa: arrestorPressure,

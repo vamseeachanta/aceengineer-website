@@ -7,6 +7,7 @@
  *   must hold at the returned f, and Swamee and Jain (1976) f = 0.25 / log10(eps/(3.7 D) + 5.74/Re^0.9)^2;
  * - minor loss K V^2 / (2 g) and pressure rho g h, with g = 9.80665 m/s2 as in digitalmodel.
  */
+const { renderReport } = require('../../scripts/mcp-report');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const G = 9.80665;
@@ -55,6 +56,39 @@ describe('line_pressure_drop', () => {
     expect(r.regime).toBe('laminar');
     expect(r.friction_factor).toBeCloseTo(64 / (v * 0.2 / 1e-4), 14);
     expect(r.friction_head_m).toBeCloseTo(32 * 1e-4 * 150 * v / (G * 0.04), 12);
+  });
+
+  const smallLine = {
+    flow_m3_h: 5, inner_diameter_m: 0.05, length_m: 100, roughness_m: 0.000045,
+    density_kg_m3: 1000, kinematic_viscosity_m2_s: 1e-6, velocity_limit_m_s: 2,
+  };
+
+  test('a flow unit warning withholds a velocity pass but preserves an exceedance', () => {
+    const args = { ...smallLine, flow_m3_h: 0.01 };
+    const held = ok(args);
+    const failed = ok({ ...args, velocity_limit_m_s: 0.001 });
+    expect(held.result.velocity_check_status).toBe('CHECK_UNITS');
+    expect(renderReport(JSON.stringify(held))).toContain('Verdict withheld');
+    expect(failed.result.velocity_check_status).toBe('exceeds');
+    expect(renderReport(JSON.stringify(failed))).toContain('Limit exceeded');
+    expect(ok({ ...args, flow_m3_h: 0.01 * 3600 }).result.velocity_check_status).toBe('exceeds');
+  });
+
+  test('5 mm roughness on a 50 mm bore is excluded even when division rounds down', () => {
+    const reply = call(tool.name, { ...smallLine, roughness_m: 0.005 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/roughness_m must be below/);
+    expect(ok({ ...smallLine, roughness_m: 0.004999 }).result.velocity_check_status).toBe('within');
+  });
+
+  test('laminar flow has no independent Swamee-Jain factor or spread', () => {
+    const { result, method } = ok({ ...smallLine, flow_m3_h: 0.15, length_m: 50, density_kg_m3: 850,
+      kinematic_viscosity_m2_s: 1e-5 });
+    expect(result.reynolds).toBeCloseTo(106.103295, 6);
+    expect(result.friction_factor).toBeCloseTo(64 / result.reynolds, 12);
+    expect(result.swamee_jain_friction_factor).toBeNull();
+    expect(result.swamee_jain_spread_percent).toBeNull();
+    expect(method.description).toMatch(/Hagen-Poiseuille/);
   });
 
   test('no velocity limit: the check is not established; above the limit it exceeds', () => {

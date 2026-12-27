@@ -2,7 +2,7 @@
 
 // Cooling redundancy and availability screen for a data-center cooling plant: N, N+1, N+2, 2N and k-out-of-n.
 // Port of digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen (#8048, part of digitalmodel#8044),
-// with the same order of arithmetic. Failure-rate data are user inputs; no database values are held.
+// with direct binomial sums for up and down states. Failure-rate data are user inputs; no database values are held.
 
 const HOURS_PER_YEAR = 8760.0;
 const CONFIGURATIONS = ['N', 'N+1', 'N+2', '2N'];
@@ -99,15 +99,10 @@ function comb(n, r) {
 
 const unitAvailability = (mtbf, mttr) => mtbf / (mtbf + mttr);
 
-function koonAvailability(n, k, a) {
+function binomialTail(n, k, p, q) {
   let s = 0;
-  for (let i = k; i <= n; i += 1) s += comb(n, i) * a ** i * (1.0 - a) ** (n - i);
+  for (let i = k; i <= n; i += 1) s += comb(n, i) * p ** i * q ** (n - i);
   return s;
-}
-
-function koonFailureFrequency(n, k, mtbf, mttr) {
-  const a = unitAvailability(mtbf, mttr);
-  return comb(n, k) * a ** k * (1.0 - a) ** (n - k) * k / mtbf;
 }
 
 function label(configuration, n, k) {
@@ -119,15 +114,20 @@ function evaluate(load, cap, configuration, mtbf, mttr, nIn, kIn) {
   const haveData = mtbf !== undefined && mttr !== undefined;
   const aUnit = haveData ? unitAvailability(mtbf, mttr) : null;
   let freq = null;
-  let avail;
-  let maintainable;
-  if (trains === 2) {
-    avail = haveData ? 1.0 - (1.0 - aUnit ** k) ** 2 : null;
-    maintainable = true;
-  } else {
-    avail = haveData ? koonAvailability(n, k, aUnit) : null;
-    if (haveData) freq = koonFailureFrequency(n, k, mtbf, mttr) * HOURS_PER_YEAR;
-    maintainable = n - 1 >= k;
+  let avail = null;
+  let down = null;
+  if (haveData) {
+    // Sum the outage states directly. Availability can round to one even with nonzero downtime.
+    const q = mttr / (mtbf + mttr);
+    if (trains === 2) {
+      const trainUp = aUnit ** k;
+      avail = trainUp * (2 - trainUp);
+      down = binomialTail(k, 1, q, aUnit) ** 2;
+    } else {
+      down = binomialTail(n, n - k + 1, q, aUnit);
+      avail = down < 0.5 ? 1 - down : binomialTail(n, k, aUnit, q);
+      freq = comb(n, k) * aUnit ** k * q ** (n - k) * k / mtbf * HOURS_PER_YEAR;
+    }
   }
   const installed = n * cap;
   return {
@@ -139,9 +139,9 @@ function evaluate(load, cap, configuration, mtbf, mttr, nIn, kIn) {
     spare_capacity_kw: trains === 1 ? installed - load : installed / 2 - load,
     unit_availability: aUnit,
     availability: avail,
-    downtime_h_per_yr: avail === null ? null : (1.0 - avail) * HOURS_PER_YEAR,
+    downtime_h_per_yr: down === null ? null : down * HOURS_PER_YEAR,
     failures_per_yr: freq,
-    concurrently_maintainable: maintainable,
+    concurrently_maintainable: trains === 2 || n - 1 >= k,
   };
 }
 
@@ -152,6 +152,7 @@ function compute(a) {
   const spof = [];
   const subsystems = [];
   let plantA = 1.0;
+  let plantDowntime = 0;
   for (const s of a.subsystems) {
     const row = evaluate(load, s.unit_capacity_kw, s.configuration, s.mtbf_h, s.mttr_h, s.n_units, s.k_units);
     row.name = s.name;
@@ -161,6 +162,8 @@ function compute(a) {
         + '(failure-rate data are not held here)');
       plantA = null;
     } else if (plantA !== null) {
+      // Count a series outage only when all preceding components are up.
+      plantDowntime += plantA * row.downtime_h_per_yr;
       plantA *= row.availability;
     }
     if (row.trains === 1 && row.units_installed === row.units_required) {
@@ -176,16 +179,20 @@ function compute(a) {
   if (header === 'single') spof.push('header: single distribution header (no alternate path)');
   if (a.header_mtbf_h !== undefined) {
     const aH = unitAvailability(a.header_mtbf_h, a.header_mttr_h);
-    headerA = header === 'single' ? aH : 1.0 - (1.0 - aH) ** 2;
+    const qH = a.header_mttr_h / (a.header_mtbf_h + a.header_mttr_h);
+    headerA = header === 'single' ? aH : aH * (2 - aH);
     if (header === 'looped') warnings.push('looped header modelled as two independent paths (screening assumption)');
-    if (plantA !== null) plantA *= headerA;
+    if (plantA !== null) {
+      plantDowntime += plantA * (header === 'single' ? qH : qH ** 2) * HOURS_PER_YEAR;
+      plantA *= headerA;
+    }
   } else {
     warnings.push('header availability not established (no header MTBF and MTTR); header omitted from the product');
   }
   const maintainable = subsystems.every(r => r.concurrently_maintainable) && header === 'looped';
   if (header === 'looped') warnings.push('looped header assumed to have isolation valves for each segment; valves not checked');
   warnings.push('common-cause failures, controls, power supply and shared repair crews are not '
-    + 'modelled; the true availability is lower');
+    + 'modelled. Omitted effects can reduce availability. The direction of error depends on the failure model.');
 
   return {
     result: {
@@ -194,7 +201,7 @@ function compute(a) {
       subsystems,
       header_availability: headerA,
       availability: plantA,
-      downtime_h_per_yr: plantA === null ? null : (1.0 - plantA) * HOURS_PER_YEAR,
+      downtime_h_per_yr: plantA === null ? null : plantDowntime,
       single_points_of_failure: spof,
       concurrently_maintainable: maintainable,
     },

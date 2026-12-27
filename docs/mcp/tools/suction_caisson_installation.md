@@ -1,6 +1,10 @@
 # `suction_caisson_installation`
 
-`suction_caisson_installation` checks the installation of a suction caisson (skirted anchor) in clay at one penetration depth, to DNV-RP-E303 (October 2005) Appendix A. Eq. (A-1) gives the penetration resistance as side shear alpha su,D on the inside and outside skirt wall area plus tip bearing (Nc su,tip + gamma' z) on the rim area. Eq. (A-2) gives the necessary underpressure (Qtot - W') on the inside plan area, and Eq. (A-3) the allowable underpressure against plug heave, Nc (2/3) su,tip plus the inside wall shear over the inside plan area, with Nc from 6.2 to 9 by depth/diameter ratio. Section A2.4 gives the plug heave from the skirt volume, with half of the self-weight penetration volume going inside. It is a port of digitalmodel `geotechnical.suction_caisson_installation.suction_caisson_installation`, part of digitalmodel issue 7318. Not checked: inside stiffeners (A2.2), outside stiffeners (A2.3), thixotropy after a stop (A3.1), cavitation and wall buckling under suction (A3.2), sand layers and holding capacity. The inputs below are a synthetic caisson chosen for hand arithmetic.
+`suction_caisson_installation` compares required and allowable underpressure at a single depth in clay. Check intermediate depths separately. The calculation uses digitalmodel `geotechnical.suction_caisson_installation.suction_caisson_installation`.
+
+Attribution to DNV-RP-E303 (October 2005) Appendix A is assumed. The equations, factors, plug heave allocation and clause numbers have not been verified against that edition. [DNV](https://www.dnv.com/energy/standards-guidelines/dnv-rp-e303-geotechnical-design-and-installation-of-suction-anchors-in-clay/) lists April 2017, amended October 2021.
+
+The model combines shear on both skirt walls with bearing on the rim. It divides the resistance less submerged weight by the inside plan area to obtain the required underpressure. The allowable pressure uses two thirds of the tip strength with a heave factor of 6.2 to 9, plus the inside wall shear per unit plan area. The model allocates half the volume displaced during self-weight penetration to the plug and all subsequent displacement to the plug. The synthetic example covers a plain skirt only and excludes holding capacity.
 
 Prompt:
 
@@ -37,6 +41,6 @@ Result:
 }
 ```
 
-Warning: Plain skirt: inside stiffeners (A2.2), thixotropy after a stop (A3.1), cavitation and wall buckling are not checked.
+Warning: Plain skirt only. Inside stiffeners, thixotropy after a stop, cavitation and wall buckling are not checked.
 
 The penetration resistance is Q = 99.5 pi x 0.5 x 20 + (7.5 x 30 + 6 x 10) x 0.124375 pi = 1030.446875 pi = 3237.244 kN. On the inside plan area of 6.125625 pi m2 the necessary underpressure is (3237.244 - 500) / 19.244 = 142.237 kPa, below the allowable 9 x 2/3 x 30 + 0.5 x 20 x 49.5 / 6.125625 = 260.808 kPa.

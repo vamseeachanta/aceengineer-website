@@ -9,6 +9,12 @@ describe('find_tool', () => {
   const { call } = server();
   const find = job => call('find_tool', { job }).structuredContent;
 
+  test('constructor in a job description is an ordinary search term', () => {
+    const { matches } = find('Sling tension for a marine constructor').result;
+    expect(matches[0].tool).toBe('sling_tension');
+    expect(matches[0].score).toBe(find('Sling tension for a marine').result.matches[0].score);
+  });
+
   test('the 30 test requests each name a tool of this release', () => {
     expect(requests).toHaveLength(30);
     const names = new Set(TOOLS.map(t => t.name));

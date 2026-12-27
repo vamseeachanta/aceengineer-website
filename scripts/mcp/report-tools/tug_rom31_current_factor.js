@@ -15,6 +15,6 @@ module.exports = {
     sweep: { input: 'water_depth_m', span: [0.65, 3], y: 'c_ct' },
   }),
   answer: (i, r, n) => (r.c_ct === null
-    ? `C_CT is not established at depth/draft ${n(r.depth_draft_ratio)}; the Table 4.2 graph starts at 1.2.`
+    ? `C_CT is not established at depth/draft ${n(r.depth_draft_ratio)}; the digitisation starts at 1.2 because the Table 4.2 text and graph disagree below that ratio (text 6.00 at 1.00, graph above 6.4 at 1.07).`
     : `The ROM 3.1-99 beam current factor C_CT is ${n(r.c_ct)} at depth/draft ${n(r.depth_draft_ratio)} (${r.status}).`),
 };

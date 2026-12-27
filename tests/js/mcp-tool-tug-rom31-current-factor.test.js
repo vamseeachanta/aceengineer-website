@@ -56,6 +56,16 @@ describe('tug_rom31_current_factor', () => {
     expect(envelope.warnings.join(' ')).toMatch(/below 1\.2/);
   });
 
+  test('the report explains a missing C_CT by the text and graph conflict, not by where the graph starts', () => {
+    // ROM 3.1-99 Table 4.2: the graph runs below 1.2 (it reads above 6.4 at 1.07); only the digitisation starts at 1.2.
+    const { answer } = require('../../scripts/mcp/report-tools/tug_rom31_current_factor');
+    const r = ok({ water_depth_m: 11, draft_m: 10 }).result;
+    const text = answer({}, r, String);
+    expect(text).not.toMatch(/graph starts at 1\.2/);
+    expect(text).toMatch(/digitis\w+ starts at 1\.2/);
+    expect(text).toMatch(/text and graph disagree/);
+  });
+
   test('C_CT falls as the water deepens, from the shallow end to deep water', () => {
     let last = Infinity;
     for (let ratio = 1.2; ratio <= 8; ratio += 0.05) {

@@ -181,17 +181,43 @@ def selections(checks):
     return json.loads(run("node", "-e", SELECT, data=json.dumps(pages).encode())), errors
 
 
+# Plotly's generated HTML: an optional PLOTLYENV line and getElementById guard
+# around one Plotly.newPlot("id", traces, layout[, config]) call with JSON
+# arguments. Anything else (comments, other statements, single quotes, a
+# second call) cannot be read without executing JavaScript and needs review.
+PLOTLY_START = re.compile(
+    r'\s*(?:window\.PLOTLYENV\s*=\s*window\.PLOTLYENV\s*\|\|\s*\{\}\s*;\s*)?'
+    r'(?:if\s*\(\s*document\.getElementById\(\s*"(?P<guard>[^"\\]+)"\s*\)\s*\)\s*\{\s*)?'
+    r'Plotly\.newPlot\(\s*"(?P<id>[^"\\]+)"\s*,\s*')
+
+
+def plotly_traces(text):
+    """Return the traces of the only Plotly call, or raise for any other script."""
+    start = PLOTLY_START.match(text)
+    if not start:
+        raise ValueError("chart script is not one literal Plotly.newPlot call; review the chart")
+    arguments, end = [], start.end()
+    while True:
+        value, end = DECODER.raw_decode(text, end)
+        arguments.append(value)
+        separator = re.compile(r"\s*,\s*").match(text, end)
+        if not separator or len(arguments) == 3:
+            break
+        end = separator.end()
+    closing = r"\s*\)\s*;?\s*" + (r"\}\s*;?\s*" if start["guard"] else "")
+    if (len(arguments) < 2 or not re.compile(closing).fullmatch(text, end)
+            or start["guard"] not in (None, start["id"])):
+        raise ValueError("chart script is not one literal Plotly.newPlot call; review the chart")
+    return arguments[0]
+
+
 def published(row, text):
     if not isinstance(text, str):
         raise ValueError(f"selector matched {text} elements")
     if "chart" in row:
-        # The site uses Plotly.newPlot("id", [JSON traces], layout).
-        # Also accept a selected application/json script. Never evaluate JS.
-        calls = re.split(r'\bPlotly\.newPlot\(\s*"[^"]+"\s*,\s*', text)
-        if len(calls) == 2:
-            traces, end = DECODER.raw_decode(calls[1])
-            if not calls[1][end:].lstrip().startswith(","):
-                raise ValueError("expected literal Plotly data")
+        # A Plotly script or a selected application/json script. Never evaluate JS.
+        if re.search(r"\bPlotly\b", text):
+            traces = plotly_traces(text)
         else:
             traces = DECODER.decode(text)
         return field(traces, row["chart"])

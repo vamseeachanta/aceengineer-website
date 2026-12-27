@@ -158,3 +158,51 @@ def test_new_entry_at_the_shared_limit(monkeypatch, capsys):
     assert "modern | candidate | new | 19 | -1" in output
     assert "legacy | checkout | 110 | 10 | 120 | 120 | 0" in output
     assert "Review required" in output
+
+
+GENERATED = ('window.PLOTLYENV=window.PLOTLYENV || {}; '
+             'if (document.getElementById("od")) { Plotly.newPlot( "od", '
+             '[{"x":[168.3,219.1]}], {"title":{"text":"a // b"}}, {"responsive": true} ) };')
+
+
+@pytest.mark.parametrize("script,finding", [
+    (GENERATED, "within tolerance"),
+    ('Plotly.newPlot("od", [{"x":[168.3,219.1]}], {});', "within tolerance"),
+    # Review round 2: a comment held the reference value; the active call used single quotes.
+    ('// Plotly.newPlot("od", [{"x":[168.3,219.1]}], {});\n'
+     "Plotly.newPlot('od', [{\"x\":[168.3,273.1]}], {});", "not one literal Plotly"),
+    ('// Plotly.newPlot("od", [{"x":[168.3,219.1]}], {});', "not one literal Plotly"),
+    ('/* Plotly.newPlot("od", [{"x":[168.3,219.1]}], {}); */', "not one literal Plotly"),
+    ('Plotly.newPlot("od", [{"x":[168.3,219.1]}], {}); // note', "not one literal Plotly"),
+    ('Plotly.newPlot("od", [{"x":[168.3,219.1]}], {});\n'
+     'Plotly.newPlot("od", [{"x":[168.3,273.1]}], {});', "not one literal Plotly"),
+    ('Plotly.newPlot("od", [{"x":[168.3,219.1]}], {});\ndata[0].x[1] = 273.1;',
+     "not one literal Plotly"),
+    ('Plotly.newPlot("od", traces, {});', "Expecting value"),
+    ('Plotly.newPlot("od", [{"x":[168.3,219.1]}]);', "not one literal Plotly"),
+    ('Plotly.newPlot("od", [{"x":[168.3,219.1]}], {}, {}, {});', "not one literal Plotly"),
+    (GENERATED.replace('getElementById("od")', 'getElementById("other")'),
+     "not one literal Plotly"),
+    ('Plotly.newPlot("od", [{"x":[168.3,NaN]}], {});', "expected a single decimal number"),
+    ('Plotly.newPlot("od", [{"x":[168.3,null]}], {});', "expected a number"),
+    ('Plotly.newPlot("od", [{"x":[168.3,true]}], {});', "expected a number"),
+    ('Plotly.newPlot("od", [{"x":[168.3,219.1e', "Expecting"),
+    ('Plotly.newPlot("od", [{"x":[168.3,"219.1"]}], {});', "expected a number"),
+    ('Plotly.newPlot("od", [{"x":[168.3]}], {});', "missing field /0/x/1"),
+])
+def test_chart_needs_one_literal_plotly_call(script, finding, tmp_path, monkeypatch):
+    """Only Plotly's generated single call is read; anything needing JS execution is review."""
+    monkeypatch.chdir(tmp_path)
+    Path("page.html").write_text(f'<div id="od"></div><script id="s">{script}</script>')
+    result = Path("pipe.json")
+    result.write_text('{"outside_diameter_mm": 219.1}')
+    path = Path("checks.yaml")
+    path.write_text(json.dumps({"checks": [dict(
+        name="NPS 8 OD", page="page.html", selector="#s", chart="/0/x/1", unit="mm",
+        tolerance=0, result=dict(file="pipe.json", field="/outside_diameter_mm", unit="mm",
+                                 sha256=hashlib.sha256(result.read_bytes()).hexdigest()))]}))
+    report = invoke("compare_demo_results", path)
+    assert finding in report.stdout, report.stdout + report.stderr
+    assert report.returncode == (0 if finding == "within tolerance" else 1)
+    if finding == "within tolerance":
+        assert "NPS 8 OD | mm | 219.1 | 219.1 | 0.0 | 0 | within tolerance" in report.stdout

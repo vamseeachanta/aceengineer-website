@@ -123,6 +123,11 @@ test('a retry counts twice and an extra unrelated call misses the tool set', asy
   expect(groups[2].rightNumbers.passed).toBe(1);
 });
 
+test.each(['days/month', 'day / week', 'days per year'])('hs_persistence rejects %s as a spell duration', unit => {
+  expect(score(transcript('hs_persistence-1', `0.776, 4.465 ${unit}`)))
+    .toMatchObject({ rightNumbers: true, unitStated: false });
+});
+
 test('match both tools, all numbers, signs and the unit beside each result', () => {
   expect(score(transcript('Q07', '2,872 N/m and 2,247 N/m', { calls: named('Q07').recorded.slice(1) })))
     .toMatchObject({ rightTool: false, rightNumbers: true, unitStated: true });

@@ -1,14 +1,9 @@
 'use strict';
 
-// Mean calm-spell duration and calm-duration distribution from a 2-parameter Weibull of Hs, by the Kuwashima and
-// Hogben persistence model, with no time series. Port of digitalmodel.weather_window.persistence.hs_persistence
-// (#7835, #7879), which runs weibull_cdf, kh_coefficients, kh_mean_calm_duration_from_p, kh_duration_shapes and
-// kh_calm_duration_cdf. The order of arithmetic follows them.
+// Assumed workbook variant of the Kuwashima and Hogben persistence model, without a time series.
+// Port of digitalmodel.weather_window.persistence.hs_persistence (#7835, #7879).
 const { RefusedInput } = require('./common');
 
-// persistence.hs_persistence reference string; the constants have not been checked against the paper.
-const KH = 'Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, '
-  + 'National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed';
 const DEFAULT_X = [0.5, 1, 1.5];
 
 // Lanczos approximation (g = 7, 9 terms) of the gamma function for z >= 0.5; relative error of the order of 1e-15,
@@ -49,7 +44,8 @@ function compute(a) {
   const { k, lam_m: lam, h_t_m: ht } = a;
   const xs = a.x ?? DEFAULT_X;
   // weibull_cdf and _open_p.
-  const p = -Math.expm1(-((ht / lam) ** k));
+  const z = (ht / lam) ** k;
+  const p = -Math.expm1(-z);
   if (!(p > 0 && p < 1)) {
     throw new RefusedInput(`h_t_m: P_below = F(h_t) is ${p}; the persistence model is singular at 0 and 1. `
       + 'Choose a working limit inside the Hs distribution');
@@ -58,7 +54,18 @@ function compute(a) {
   const c = gamma(1 + 1 / k) ** k;
   const aH = 35 / Math.sqrt(c);
   const beta = 0.6 * c ** 0.287;
-  const tau = ((p / (1 - p)) * aH * (-Math.log1p(-p)) ** -beta) / 24;
+  // Recovering Q or z from rounded P loses the storm tail near P = 1.
+  const q = Math.exp(-z);
+  const storm = aH * z ** -beta / 24;
+  const tau = (p / q) * storm;
+  const warnings = [
+    'The assumed workbook variant uses C for A and beta. EquiMar Appendix B.2 uses k for A and beta at zero location. '
+      + 'Mean calm and storm durations can differ substantially.',
+  ];
+  if (Math.abs((1 - p) - q) > 0.01 * q) {
+    warnings.push('P_below is near the singular limit of 1. Subtracting it from 1 gives a storm probability off by more than 1%. '
+      + 'Durations use the direct Weibull tail. Treat the calm duration as an extrapolation.');
+  }
   // kh_duration_shapes and kh_calm_duration_cdf.
   const hBar = lam * gamma(1 + 1 / k);
   const alphaL = 0.267 * k * (ht / hBar) ** -0.4;
@@ -74,7 +81,7 @@ function compute(a) {
   const result = {
     P_below: p,
     tau_calm_mean_days: tau,
-    tau_storm_mean_days: (tau * (1 - p)) / p,
+    tau_storm_mean_days: storm,
     x: xs.map(Number),
     calm_duration_cdf: cdf,
   };
@@ -83,19 +90,21 @@ function compute(a) {
   }
   return {
     result,
-    method: 'Hs follows F(h) = 1 - exp(-(h/lam)^k); P_below = F(h_t). Kuwashima and Hogben: C = Gamma(1 + 1/k)^k, '
-      + 'A = 35/sqrt(C) hours, beta = 0.6 C^0.287; mean calm duration tau_l = P/(1 - P) A (-ln(1 - P))^(-beta), reported in days '
-      + '(hours / 24). Calm durations: alpha_l = 0.267 k (h_t/h_bar)^(-0.4) with h_bar = lam Gamma(1 + 1/k), '
-      + 'C_l = Gamma(1 + 1/alpha_l)^alpha_l, P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l). Mean storm duration from the identity '
-      + 'tau_g = tau_l (1 - P)/P.',
+    method: 'For z = (h_t/lam)^k, P_below = 1 - exp(-z) and Q = exp(-z). The assumed workbook variant uses '
+      + 'C = Gamma(1 + 1/k)^k, A = 35/sqrt(C) hours and beta = 0.6 C^0.287. '
+      + 'Mean storm duration tau_g = A z^(-beta)/24 days and mean calm duration tau_l = (P_below/Q) tau_g. '
+      + 'For calm spells, alpha_l = 0.267 k (h_t/h_bar)^(-0.4) with h_bar = lam Gamma(1 + 1/k), '
+      + 'C_l = Gamma(1 + 1/alpha_l)^alpha_l and P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l).',
     references: [
-      KH,
-      'Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs',
+      'Legacy operability workbook (digitalmodel issue 7835), assumed C-based variant. Golden cases use synthetic inputs.',
+      'EquiMar, Appendix B.2, equations 4-11. For zero location, A = 35/sqrt(k) hours and beta = 0.6 k^0.287.',
+      'Kuwashima and Hogben, The estimation of persistence statistics from cumulative probabilities of wave height, NMI report R183, May 1984.',
+      'Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height and wind speed, Coastal Engineering 9, 563-590.',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: 'main',
       section: 'weather_window.persistence.hs_persistence',
-      note: 'Distribution-only route; no time series. The Kuwashima and Hogben constants have not been checked against the paper.',
+      note: 'Workbook coefficients are assumed. The original report and article have not been checked directly.',
     }],
     assumptions: [
       'The Weibull shape k and scale lam describe Hs over the period of interest, for example one month; fit them first '
@@ -105,9 +114,9 @@ function compute(a) {
     ],
     validity_range: [
       'Screening estimate of persistence statistics; not an operability acceptance and no weather-forecast uncertainty.',
-      'Singular as P_below approaches 0 or 1; those inputs are refused.',
+      'Inputs for which P_below rounds to 0 or 1 are refused because the model is singular there.',
     ],
-    warnings: [],
+    warnings,
   };
 }
 
@@ -116,8 +125,8 @@ const EXAMPLE = { k: 1.8, lam_m: 2.0, h_t_m: 2.5 };
 
 module.exports = {
   name: 'hs_persistence',
-  title: 'Calm-spell persistence from an Hs Weibull (Kuwashima-Hogben)',
-  description: 'Mean calm-spell duration in days and its distribution below an Hs limit, Kuwashima-Hogben model.',
+  title: 'Hs persistence (assumed workbook variant)',
+  description: 'Mean calm-spell duration in days and distribution below an Hs limit. Assumed workbook variant of Kuwashima-Hogben.',
   inputSchema,
   crossCheck,
   compute,
@@ -129,8 +138,8 @@ module.exports = {
     label: { text: 'calm-spell persistence below an Hs limit', intro: 'estimate how long a calm spell below a wave-height limit lasts' },
     page: {
       summary: 'Mean duration of a calm spell with Hs below a working limit, the mean storm duration and the distribution of '
-        + 'calm durations, from a 2-parameter Weibull of Hs by the Kuwashima and Hogben persistence model. Screening estimate.',
-      basis: 'Kuwashima and Hogben (1986) persistence model, constants unconfirmed, as implemented by digitalmodel',
+        + 'calm durations, from a 2-parameter Weibull of Hs. Screening estimate using an assumed workbook variant.',
+      basis: 'The workbook uses C = Gamma(1 + 1/k)^k for A and beta. EquiMar Appendix B.2 uses k at zero location.',
       example: 'Monthly Hs follows a Weibull with shape 1.8 and scale 2.0 m. How long does a calm spell below Hs 2.5 m last on average?',
     },
   },

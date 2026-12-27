@@ -6,7 +6,7 @@
 // resisting force and moment the tugs supply, away from the tugs. The force and yaw coefficients and the push
 // fraction are caller inputs: their published values (ROM 3.1, tug push-mode papers) are not established in
 // digitalmodel, so the tool names them as gaps.
-const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
+const { EDITION_NOT_ESTABLISHED, RefusedInput, listSchema } = require('./common');
 const { atMost, exceeds } = require('../limits');
 
 // push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact). push_alongside.DEFAULT_AIR_DENSITY_KG_M3: the tug toolkit
@@ -68,10 +68,21 @@ function crossCheck(args) {
     : null;
 }
 
-// Fewest tugs whose utilisation passes atMost(util, 1), the rule of the verdict (engine _tugs_needed).
-function tugsNeeded(reqTf, capacityTf) {
+// Above this many tugs at one position the screen refuses: no berthing fleet is near it, and it keeps the count
+// loop below bounded (from ceil(ratio) it steps down at most once, as 1e6 x 1e-9 < 1).
+const MAX_TUGS = 1e6;
+
+// Fewest tugs whose utilisation passes atMost(util, 1), the rule of the verdict (engine _tugs_needed). The engine
+// refuses a count that is not finite; the website also refuses one above MAX_TUGS, where float64 steps of 1 are lost
+// near 2^53 and the engine's loop would take ratio x 1e-9 steps.
+function tugsNeeded(name, reqTf, capacityTf) {
   if (reqTf <= 0) return 0;
-  let needed = Math.ceil(reqTf / capacityTf);
+  const ratio = reqTf / capacityTf;
+  if (!Number.isFinite(ratio) || exceeds(ratio, MAX_TUGS)) {
+    throw new RefusedInput(`${name} position: the push needed is more than ${MAX_TUGS.toLocaleString('en-US')} `
+      + 'tugs of the stated push capacity (or is not finite); outside this screen');
+  }
+  let needed = Math.ceil(ratio);
   while (needed > 1 && atMost(reqTf / ((needed - 1) * capacityTf), 1)) needed -= 1;
   return needed;
 }
@@ -109,6 +120,9 @@ function compute(args) {
   const reaction = (left, right) => (isClose(left, right) ? 0 : (left - right) / span);
   const share = (f, m) => [reaction(m, f * xA), reaction(f * xF, m)];
   const [fFwd, fAft] = share(force, moment);
+  if (![fw, mw, fc, mc, force, moment, fFwd, fAft].every(Number.isFinite)) {
+    throw new RefusedInput('the wind or current load falls outside the numeric range of this screen');
+  }
   const [aFwd, aAft] = share(fwUnit, mwUnit);
   const [bFwd, bAft] = share(fc, mc);
   // A push fraction within 1e-9 of 1 (accepted by validate.js) counts as 1, as in the engine.
@@ -127,7 +141,7 @@ function compute(args) {
       warnings.push(`${name} position needs a pull of ${(-reqTf).toFixed(3)} tf, not a push: `
         + 'pulling tugs are outside this screen');
     } else {
-      needed = tugsNeeded(reqTf, capacityTf);
+      needed = tugsNeeded(name, reqTf, capacityTf);
       if (n !== undefined) {
         util = reqTf / (n * capacityTf);
         status = atMost(util, 1) ? 'pass' : 'fail';

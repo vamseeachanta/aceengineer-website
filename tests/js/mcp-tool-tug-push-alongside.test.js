@@ -223,4 +223,35 @@ describe('tug_push_alongside after-merge read of #575', () => {
     // Hand value at 20 m/s, 3000 m^2, coefficient 0.9: 0.5 x 1.222 x 400 x 2700 = 659 880 N (1.220 would give 658 800 N).
     expect(ok(tool.example).result.wind_force_kn).toBeCloseTo(659.88, 9);
   });
+
+  test('round 3: a tug count above 1e6 or not finite is refused at once, not looped on', () => {
+    // Each of these spun for ever before round 3 (ratio near or above 2^53, or infinite).
+    const huge = [
+      { bollard_tf: 1e-15 }, { bollard_tf: 1e-20 }, { push_frac: 1e-20 }, { wind_area_m2: 1e20 },
+      { bollard_tf: 5e-324, push_frac: 0.5 }, { bollard_tf: 1e-15, n_fwd: 1, n_aft: 1 },
+    ];
+    for (const change of huge) {
+      const start = Date.now();
+      const out = run({ ...tool.example, ...change });
+      expect(out.isError).toBe(true);
+      expect(JSON.stringify(out.content)).toMatch(/more than 1,000,000 tugs/);
+      expect(Date.now() - start).toBeLessThan(1000);
+    }
+    // A load beyond float64 is refused by name, not by the generic guard.
+    const big = run({ ...tool.example, wind_area_m2: 1e308 });
+    expect(big.isError).toBe(true);
+    expect(big.content[0].text).toMatch(/numeric range of this screen/);
+    // bollard_tf 1e-14: ratio 47.714051 / 0.8e-14 = 5.96e15 tugs, also above the bound.
+    expect(run({ ...tool.example, bollard_tf: 1e-14 }).isError).toBe(true);
+  });
+
+  test('round 3: exactly 1e6 tugs at a position is valued; 2e-9 above it is refused', () => {
+    const req = 467915 / TF_N; // forward push 47.714051 tf; aft 345715 N needs fewer tugs
+    const at = d => run({ ...tool.example, push_frac: 1, bollard_tf: req / (1e6 * (1 + d)) });
+    const r = at(0).structuredContent.result;
+    expect(r.tugs_needed_forward).toBe(1e6);
+    // Aft: 345715 / 467915 x 1e6 = 738,841.46 -> 738,842 tugs.
+    expect(r.tugs_needed_aft).toBe(738842);
+    expect(at(2e-9).isError).toBe(true);
+  });
 });

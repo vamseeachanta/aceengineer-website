@@ -1,0 +1,33 @@
+[
+  {
+    "id": "tug_rom31_current_factor-1",
+    "question": "A ship of 4.389 m draft lies alongside in 8.778 m of water. By ROM 3.1-99, what is the beam current pressure factor C_CT for this depth and draft, and how well is it known?",
+    "tools": [
+      "tug_rom31_current_factor"
+    ],
+    "recorded": [
+      {
+        "name": "tug_rom31_current_factor",
+        "arguments": {
+          "water_depth_m": 8.778,
+          "draft_m": 4.389
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tug_rom31_current_factor.result.c_ct",
+        "value": 2.61,
+        "tolerance": 0.001
+      },
+      {
+        "source": "tug_rom31_current_factor.result.c_ct_uncertainty",
+        "value": 0.1,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "p. 134 graph|reading uncertainty"
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "guidance": ["ROM 3.1","C_CT","tug_rom31_beam_coefficients"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["water_depth_m","draft_m"]},
+    "$.water_depth_m": {"type":"number","exclusiveMinimum":0,"maximum":12000,"unit":"m"},
+    "$.draft_m": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"m"}
+  }
+}

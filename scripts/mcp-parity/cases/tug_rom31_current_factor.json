@@ -1,0 +1,73 @@
+{
+ "tool": "tug_rom31_current_factor",
+ "ported_from": [
+  "digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor"
+ ],
+ "outputs": {
+  "depth_draft_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "c_ct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "c_ct_uncertainty": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes; the tool test checks the engine gaps reach the caller as warnings).",
+ "cases": [
+  {
+   "label": "FFG-7 draft 4.389 m in 8.778 m of water, depth/draft 2.0 on a graph node (the tool example)",
+   "arguments": {
+    "water_depth_m": 8.778,
+    "draft_m": 4.389
+   }
+  },
+  {
+   "label": "depth/draft 1.25, the steep shallow part of the graph",
+   "arguments": {
+    "water_depth_m": 12.5,
+    "draft_m": 10
+   }
+  },
+  {
+   "label": "depth/draft 3.3, between graph nodes",
+   "arguments": {
+    "water_depth_m": 49.5,
+    "draft_m": 15
+   }
+  },
+  {
+   "label": "depth/draft 6.5, where the read is high",
+   "arguments": {
+    "water_depth_m": 65,
+    "draft_m": 10
+   }
+  },
+  {
+   "label": "deep water, depth/draft 50: the Table 4.2 text value 1.00",
+   "arguments": {
+    "water_depth_m": 500,
+    "draft_m": 10
+   }
+  },
+  {
+   "label": "depth/draft 1.1: not established",
+   "arguments": {
+    "water_depth_m": 22,
+    "draft_m": 20
+   }
+  }
+ ]
+}

@@ -25,7 +25,7 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `ROM 3.1-99 beam wind and current coefficients of a ${q(i, 'lpp_m')} ship`,
-    still: 'the C_CT curve against depth/draft, the general-form wind coefficient and the tug push fractions',
+    still: 'the C_CT value below depth/draft 1.2, the general-form wind coefficient and the tug push fractions',
     limit: { none: 'No limit is an input: the tool returns coefficients for tug_push_alongside, not a check.' },
     sweep: { input: 'c_ct', span: [1, 6], y: 'cur_cy' },
   }),

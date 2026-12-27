@@ -22,7 +22,7 @@ Result:
   "domain": "tug",
   "counts": {
     "live": {
-      "now": 8,
+      "now": 9,
       "entered_last_7_days": 3,
       "entered_last_30_days": 3
     },
@@ -111,6 +111,15 @@ Result:
       "domain": "tug",
       "engine_module": "digitalmodel.tug",
       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_current_factor",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
       "edition_basis": null,
       "parity": null,
       "live_since": null
@@ -263,4 +272,4 @@ Result:
 }
 ```
 
-Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull, tug_rom31_speed_thrust: newer than the snapshot, so live_since and parity are not established here.
+Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull, tug_rom31_current_factor, tug_rom31_speed_thrust: newer than the snapshot, so live_since and parity are not established here.

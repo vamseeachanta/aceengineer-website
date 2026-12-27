@@ -96,7 +96,8 @@ function compute(a) {
   const warnings = [
     ...(xg === null ? ['The yaw coefficients are about the centre of gravity (Tables 4.1 and 4.2); the transfer to midships, '
       + 'which tug_push_alongside uses, needs cg_fwd_m, which was not given.'] : []),
-    'The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not transcribed; C_CT is a caller input within 1.00 to 6.00.',
+    'The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not applied here; C_CT is a caller input within 1.00 to 6.00, '
+      + 'read from the digitised graph by tug_rom31_current_factor.',
     'The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition '
       + '(1.25 at 90 deg) only.',
     'The tug push-mode loss with speed (ROM 3.1-99 Figure 5.05) is a curve, not transcribed; push fractions in waves and with '

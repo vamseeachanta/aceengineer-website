@@ -116,10 +116,11 @@ const unitChecks = [
     ordinary: 'the path ends at least as steep as it starts, or at least 45 degrees from horizontal',
     relation: args => {
       const all = angles(args);
-      const [first, last] = [steepness(all[0]), steepness(all[all.length - 1])];
-      return last < 45 && first - last > 45
-        ? `Check the reference line of path inclinations. The path ends ${plain(last)} degrees from horizontal, `
-          + `${plain(first - last)} degrees flatter than it starts (${plain(first)} degrees); a J-tube ordinarily rises from the bellmouth to about 90 degrees at the top. `
+      const [first, last] = [all[0], all[all.length - 1]];
+      const flatterBy = steepness(first) - steepness(last);
+      return steepness(last) < 45 && flatterBy > 45
+        ? `Check the reference line of path inclinations. They are read in degrees above horizontal, and the path ends at ${plain(last)} degrees, `
+          + `${plain(flatterBy)} degrees flatter than it starts (${plain(first)} degrees); a J-tube ordinarily rises from the bellmouth to about 90 degrees at the top. `
           + 'An angle from vertical must be subtracted from 90.'
         : null;
     },

@@ -1,0 +1,321 @@
+{
+ "tool": "mattress_restraint_spacing",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "0e8866432fc37b966a400668540b103d8c7b75c9",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-27",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing"
+ ],
+ "outputs": {
+  "line_friction_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "unrestrained_line_load_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_restraint_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "transferred_line_uplift_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_normal_force_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_spacing_limit_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "max_spacing_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "spacing_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_sliding_margin": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_uplift_margin": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "line_type": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "check case 1 of #684: mattress without own load (the tool example)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5
+   },
+   "expected": {
+    "line_friction_n_per_m": 150.0,
+    "unrestrained_line_load_n_per_m": 250.0,
+    "mattress_restraint_kn": 25.0,
+    "transferred_line_uplift_n_per_m": 0.0,
+    "mattress_normal_force_kn": null,
+    "uplift_spacing_limit_m": null,
+    "max_spacing_m": 66.66666666666667,
+    "spacing_m": null,
+    "utilisation": null,
+    "mattress_sliding_margin": null,
+    "mattress_uplift_margin": null,
+    "status": "pass",
+    "line_type": "pipeline"
+   }
+  },
+  {
+   "label": "check case 2 of #684: mattress with 5 kN horizontal load and 10 kN lift",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 5,
+    "mat_lift_kn": 10,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5
+   },
+   "expected": {
+    "line_friction_n_per_m": 150.0,
+    "unrestrained_line_load_n_per_m": 250.0,
+    "mattress_restraint_kn": 15.0,
+    "transferred_line_uplift_n_per_m": 0.0,
+    "mattress_normal_force_kn": null,
+    "uplift_spacing_limit_m": null,
+    "max_spacing_m": 40.0,
+    "spacing_m": null,
+    "utilisation": null,
+    "mattress_sliding_margin": 4.0,
+    "mattress_uplift_margin": 5.0,
+    "status": "pass",
+    "line_type": "pipeline"
+   }
+  },
+  {
+   "label": "check case 1 at a given spacing of 40 m",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 40
+   },
+   "expected": {
+    "line_friction_n_per_m": 150.0,
+    "unrestrained_line_load_n_per_m": 250.0,
+    "mattress_restraint_kn": 25.0,
+    "transferred_line_uplift_n_per_m": 0.0,
+    "mattress_normal_force_kn": 50.0,
+    "uplift_spacing_limit_m": null,
+    "max_spacing_m": 66.66666666666667,
+    "spacing_m": 40.0,
+    "utilisation": 0.6,
+    "mattress_sliding_margin": null,
+    "mattress_uplift_margin": null,
+    "status": "pass",
+    "line_type": "pipeline"
+   }
+  },
+  {
+   "label": "follow-up of #684: line lift 2500 N/m above its weight, 40 m spacing (lift-off)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 40
+   },
+   "expected": {
+    "line_friction_n_per_m": 0.0,
+    "unrestrained_line_load_n_per_m": 400.0,
+    "mattress_restraint_kn": 25.0,
+    "transferred_line_uplift_n_per_m": 2000.0,
+    "mattress_normal_force_kn": -30.0,
+    "uplift_spacing_limit_m": 25.0,
+    "max_spacing_m": 15.625,
+    "spacing_m": 40.0,
+    "utilisation": 2.56,
+    "mattress_sliding_margin": null,
+    "mattress_uplift_margin": null,
+    "status": "fail",
+    "line_type": "pipeline"
+   }
+  },
+  {
+   "label": "line friction holds the load: no mattress needed (made up)",
+   "arguments": {
+    "line_h_n_per_m": 100,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 30
+   },
+   "expected": {
+    "line_friction_n_per_m": 150.0,
+    "unrestrained_line_load_n_per_m": 0.0,
+    "mattress_restraint_kn": 25.0,
+    "transferred_line_uplift_n_per_m": 0.0,
+    "mattress_normal_force_kn": 50.0,
+    "uplift_spacing_limit_m": null,
+    "max_spacing_m": null,
+    "spacing_m": 30.0,
+    "utilisation": 0.0,
+    "mattress_sliding_margin": null,
+    "mattress_uplift_margin": null,
+    "status": "pass",
+    "line_type": "pipeline"
+   }
+  },
+  {
+   "label": "mattress horizontal load above its friction: no restraint (made up)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 30,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5
+   },
+   "expected": {
+    "line_friction_n_per_m": 150.0,
+    "unrestrained_line_load_n_per_m": 250.0,
+    "mattress_restraint_kn": -5.0,
+    "transferred_line_uplift_n_per_m": 0.0,
+    "mattress_normal_force_kn": null,
+    "uplift_spacing_limit_m": null,
+    "max_spacing_m": null,
+    "spacing_m": null,
+    "utilisation": null,
+    "mattress_sliding_margin": 0.8333333333333334,
+    "mattress_uplift_margin": null,
+    "status": "fail",
+    "line_type": "pipeline"
+   }
+  },
+  {
+   "label": "cable at 80 m spacing, beyond the largest spacing (made up)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "line_type": "cable",
+    "spacing_m": 80
+   },
+   "expected": {
+    "line_friction_n_per_m": 150.0,
+    "unrestrained_line_load_n_per_m": 250.0,
+    "mattress_restraint_kn": 25.0,
+    "transferred_line_uplift_n_per_m": 0.0,
+    "mattress_normal_force_kn": 50.0,
+    "uplift_spacing_limit_m": null,
+    "max_spacing_m": 66.66666666666667,
+    "spacing_m": 80.0,
+    "utilisation": 1.2,
+    "mattress_sliding_margin": null,
+    "mattress_uplift_margin": null,
+    "status": "fail",
+    "line_type": "cable"
+   }
+  },
+  {
+   "label": "line lift equal to its weight, spacing at the largest spacing (made up)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 41.666666666666664
+   },
+   "expected": {
+    "line_friction_n_per_m": 0.0,
+    "unrestrained_line_load_n_per_m": 400.0,
+    "mattress_restraint_kn": 25.0,
+    "transferred_line_uplift_n_per_m": 0.0,
+    "mattress_normal_force_kn": 50.0,
+    "uplift_spacing_limit_m": null,
+    "max_spacing_m": 41.666666666666664,
+    "spacing_m": 41.666666666666664,
+    "utilisation": 1.0,
+    "mattress_sliding_margin": null,
+    "mattress_uplift_margin": null,
+    "status": "pass",
+    "line_type": "pipeline"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

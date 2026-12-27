@@ -3415,6 +3415,103 @@
       ]
     },
     {
+      "name": "mattress_restraint_spacing",
+      "title": "Mattress restraint and spacing",
+      "domain": "subsea",
+      "purpose": "Mattress spacing (m) holding a seabed line by Coulomb friction; static, peak loads.",
+      "inputs": [
+        {
+          "name": "line_h_n_per_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "[N/m]"
+        },
+        {
+          "name": "line_lift_n_per_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "[N/m]"
+        },
+        {
+          "name": "line_w_n_per_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "[N/m]"
+        },
+        {
+          "name": "line_mu",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "mat_w_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "mat_h_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "mat_lift_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "mat_mu",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "safety_factor",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "spacing_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "line_type",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "pipeline",
+            "cable"
+          ]
+        }
+      ],
+      "method_references": [
+        "digitalmodel subsea.pipeline.mattress_restraint.mattress_restraint_spacing (aceengineer-website #684; digitalmodel #9036 and #9039): static force balance with Coulomb friction, no code factors built in"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing"
+      ]
+    },
+    {
       "name": "microgrid_load_step_screen",
       "title": "Microgrid load step (RoCoF, nadir, load shed)",
       "domain": "power",

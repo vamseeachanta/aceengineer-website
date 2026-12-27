@@ -890,6 +890,19 @@ describe('result envelope', () => {
     expectClose(envelope.result, bare.outcome.result, 'result');
   });
 
+  test('submerged_pipe_weight distinguishes gas specific gravity from liquid density', () => {
+    const { call } = server();
+    const pipe = density => call('submerged_pipe_weight', {
+      outside_diameter_m: 0.508, wall_thickness_m: 0.0127, steel_density_kg_m3: 7850,
+      coating_density_kg_m3: 0, coating_thickness_m: 0, contents_density_kg_m3: density, water_density_kg_m3: 1025,
+    }).structuredContent;
+    const warning = pipe(0.6).warnings.find(w => w.includes('contents_density_kg_m3'));
+    expect(warning).toMatch(/1000 only for densities in t\/m3 or liquid specific gravity relative to water/);
+    expect(warning).toMatch(/gas specific gravity is relative to air.*density.*pressure and temperature/i);
+    expect(pipe(0.6 * 1.2).result.submerged_weight_n_per_m).toBeCloseTo(-514.93, 2);
+    expect(pipe(0.6 * 1000).result.submerged_weight_n_per_m).toBeCloseTo(560.46, 2);
+  });
+
   test('submerged_pipe_weight preserves zero at neutral buoyancy and the sign on either side', () => {
     // With a bore of 15/16 of the steel diameter, (31 * 8000 + 225 * 64) / 256 = 1025.
     const { call } = server();
@@ -1027,12 +1040,21 @@ describe('result envelope', () => {
     expect(supplied.result.drag_coefficient_source).toBe('supplied');
   });
 
-  test('current_drag warns on the roughness relation at or below a Reynolds number of 1,000,000', () => {
-    const at = extra => server().call('current_drag', { current_speed_m_s: 1, kinematic_viscosity_m2_s: 1e-6, ...extra }).structuredContent;
-    expect(at({ diameter_m: 1, roughness_ratio: 0 }).warnings.join(' ')).toMatch(/Reynolds number is not above 1,000,000/);
-    expect(at({ diameter_m: 1.01, roughness_ratio: 0 }).warnings).toEqual([]);
-    expect(at({ diameter_m: 0.1, drag_coefficient: 1.2 }).warnings).toEqual([]);
-    expect(at({ diameter_m: 1, roughness_ratio: 0 }).method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c205', section: '6.7.1.5' });
+  test('current_drag requires a supplied coefficient for positive flow at or below Re 1,000,000', () => {
+    const { call } = server();
+    const at = extra => call('current_drag', { current_speed_m_s: 1, diameter_m: 0.1, ...extra });
+    const low = at({ roughness_ratio: 0 });
+    expect(low.isError).toBe(true);
+    expect(low.content[0].text).toMatch(/Reynolds.*1,000,000.*drag_coefficient/);
+    expect(low.structuredContent).toBeUndefined();
+    expect(at({ drag_coefficient: 1.2 }).structuredContent.result.drag_n_per_m).toBeCloseTo(61.5, 9);
+    expect(at({ current_speed_m_s: 0, roughness_ratio: 0 }).structuredContent.result.drag_n_per_m).toBe(0);
+
+    const limit = { diameter_m: 1, kinematic_viscosity_m2_s: 1e-6, roughness_ratio: 0 };
+    expect(at(limit).isError).toBe(true);
+    const above = at({ ...limit, diameter_m: 1.000001 }).structuredContent;
+    expect(above.warnings).toEqual([]);
+    expect(above.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c205', section: '6.7.1.5' });
   });
 
   test('tank_sloshing_period agrees with the printed API 650 example and cites the clause', () => {

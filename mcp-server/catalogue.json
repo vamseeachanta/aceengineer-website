@@ -1842,7 +1842,7 @@
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
         "Assumed (edition not established): DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-        "Assumed (edition not established): DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+        "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
@@ -1879,7 +1879,8 @@
         "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
         "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
         "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+        "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
       ],
       "edition_basis": null,
       "status": "live",
@@ -3832,7 +3833,7 @@
       "name": "nonstructural_seismic_force",
       "title": "Seismic force on equipment (ASCE 7-16 Fp)",
       "domain": "structural",
-      "purpose": "Horizontal seismic design force Fp on a nonstructural component, with its bounds and Ev (ASCE 7-16 13.3).",
+      "purpose": "Horizontal seismic design force Fp on a nonstructural component, with bounds and vertical force magnitude (ASCE 7-16 13.3).",
       "inputs": [
         {
           "name": "wp_kn",
@@ -3891,7 +3892,7 @@
       "method_references": [
         "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
         "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
-        "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+        "ASCE 7-16 13.3.1.2, concurrent vertical component force ±0.2 SDS Wp"
       ],
       "edition_basis": null,
       "status": "live",
@@ -4292,7 +4293,7 @@
           "type": "number",
           "unit": "deg",
           "required": true,
-          "description": "Interface friction angle at failure [deg]"
+          "description": "Constant-volume pile-sand interface friction angle. Exclude peak values [deg]"
         },
         {
           "name": "relative_density",
@@ -4330,7 +4331,7 @@
       "name": "pile_axial_load_displacement",
       "title": "Pile axial load-displacement (t-z, Q-z)",
       "domain": "geotechnical",
-      "purpose": "API RP 2GEO §8.4 t-z, Q-z. Pile settlement in axial compression. Layers from mudline. Static.",
+      "purpose": "Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.",
       "inputs": [
         {
           "name": "ea_kn",
@@ -4382,7 +4383,8 @@
         }
       ],
       "method_references": [
-        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (clay t-z and tip Q-z only, as cited by digitalmodel)",
+        "digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)",
         "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
@@ -5827,7 +5829,7 @@
       "name": "spudcan_stiff_over_soft_zheng_2016",
       "title": "Spudcan peak in stiff over soft clay (Zheng 2016 fit)",
       "domain": "geotechnical",
-      "purpose": "Spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016) fit.",
+      "purpose": "Net spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016).",
       "inputs": [
         {
           "name": "diameter_m",
@@ -5869,13 +5871,12 @@
           "type": "number",
           "unit": "kPa",
           "required": false,
-          "description": "Lower bound q_u0 [kPa]"
+          "description": "Net lower bound q_u0 [kPa]"
         }
       ],
       "method_references": [
-        "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
-        "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
-        "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+        "Zheng, Hossain and Wang (2016), Eqs. 3-5 (https://api.research-repository.uwa.edu.au/ws/files/18094301/Zheng_et_al_2016_Prediction_of_spudcan_penetration_resistance_profile_in_stiff_over_soft_clays.pdf)",
+        "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)"
       ],
       "edition_basis": null,
       "status": "live",
@@ -6098,7 +6099,7 @@
       "name": "suction_caisson_installation",
       "title": "Suction caisson installation in clay (DNV-RP-E303)",
       "domain": "geotechnical",
-      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "purpose": "Suction caisson in clay. Plain skirt. DNV-RP-E303 basis assumed.",
       "inputs": [
         {
           "name": "diameter_m",
@@ -6179,10 +6180,10 @@
         }
       ],
       "method_references": [
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
-        "Assumed (edition not established): DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1) for penetration resistance",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) for required underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3) for allowable underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Section A2.4 for plug heave"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",

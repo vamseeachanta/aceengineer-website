@@ -101,7 +101,8 @@ function compute(a) {
       note: 'Lee cal/cm2 form and boundary as ported by digitalmodel power.protection.arc_flash (#8056); no standard values held.',
     }],
     assumptions: [
-      'Three-phase arc in open air at the bolted fault current; no arcing-current reduction and no enclosure correction.',
+      "Lee's maximum-power model assumes a three-phase arc in open air. The energy equation uses bolted fault current. "
+        + 'Verify clearing time at the applicable arcing current.',
       'The arcing time is the clearing time the caller gives.',
     ],
     validity_range: [

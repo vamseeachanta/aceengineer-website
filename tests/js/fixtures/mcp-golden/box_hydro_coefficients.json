@@ -1,6 +1,6 @@
 {
  "tool": "box_hydro_coefficients",
- "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main ae139fbd infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients (scripts/mcp-parity/adapters/box_hydro_coefficients.py, 5 cases, 165 values, no difference). Independent check: the golden cases of digitalmodel #7737, computed from the legacy workbook formulas with synthetic inputs (Python formulas 1.3.4), agree to 1e-6 absolute on every listed output (tests/js/mcp-tool-box-hydro-coefficients.test.js). Case 1: A_x 1.264571 te, Ca_z 81.32715, CArot_z 4.545145, I_cog 9.625, 19.625 and 26.0 te m2. Case 3 is #N/A in the workbook for the y drag and refused here.",
+ "review_basis": "Results from digitalmodel main 470707d9984f592c1e6c2df5b8e4ea7776c38f7d via scripts/mcp-parity/adapters/box_hydro_coefficients.py. The rotation threshold echoes the default. The workbook golden cases in tests/js/mcp-tool-box-hydro-coefficients.test.js verify the bottom-face inertias and other listed values to 1e-6. Case 3 falls outside T1.",
  "cases": [
   {
    "tool": "box_hydro_coefficients",
@@ -46,11 +46,11 @@
      "added_inertia_z_te_m2": 3.4666666666666663,
      "carot_z": 4.545145043026393,
      "i_centre_x_te_m2": 8.125,
-     "i_cog_x_te_m2": 9.625,
+     "i_bottom_x_te_m2": 9.625,
      "i_centre_y_te_m2": 18.125,
-     "i_cog_y_te_m2": 19.625,
+     "i_bottom_y_te_m2": 19.625,
      "i_centre_z_te_m2": 26,
-     "i_cog_z_te_m2": 26,
+     "i_bottom_z_te_m2": 26,
      "rotation_branch_ratio": 1.6
     },
     "warnings": [],
@@ -110,11 +110,11 @@
      "added_inertia_z_te_m2": 0.38999999999999996,
      "carot_z": 4.645059941939766,
      "i_centre_x_te_m2": 1.515,
-     "i_cog_x_te_m2": 1.7149999999999999,
+     "i_bottom_x_te_m2": 1.7149999999999999,
      "i_centre_y_te_m2": 1.515,
-     "i_cog_y_te_m2": 1.7149999999999999,
+     "i_bottom_y_te_m2": 1.7149999999999999,
      "i_centre_z_te_m2": 3,
-     "i_cog_z_te_m2": 3.04,
+     "i_bottom_z_te_m2": 3.04,
      "rotation_branch_ratio": 1.6
     },
     "warnings": [],

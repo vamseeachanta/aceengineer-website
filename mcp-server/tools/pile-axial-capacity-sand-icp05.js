@@ -36,7 +36,7 @@ const inputSchema = {
     outer_diameter_m: { type: 'number', exclusiveMinimum: 0, maximum: 3, description: '[m]' },
     inner_diameter_m: { type: 'number', minimum: 0, maximum: 3, description: '0 for closed-ended [m]' },
     penetration_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: '[m]' },
-    delta_f_deg: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 90, description: 'Interface friction angle at failure [deg]' },
+    delta_f_deg: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 90, description: 'Constant-volume pile-sand interface friction angle. Exclude peak values [deg]' },
     relative_density: { type: 'number', minimum: 0, maximum: 1, description: 'Dr for the plug test; open-ended only [-]' },
     load_direction: { enum: ['compression', 'tension'], description: 'Default compression' },
   },
@@ -109,8 +109,9 @@ function shaftGrid(depth, length, kinks) {
 }
 
 function isPlugged(inner, dr, qcAvg) {
-  const unplugged = inner >= 2.0 * (dr - 0.3) || inner >= ((0.083 * qcAvg) / P_REF_KPA) * D_CPT_M;
-  return !unplugged;
+  // Equality at either limit means unplugged, including roundoff in Dr or the CPT average.
+  const below = limit => inner < limit && !isClose(inner, limit, 1e-12);
+  return below(2.0 * (dr - 0.3)) && below(((0.083 * qcAvg) / P_REF_KPA) * D_CPT_M);
 }
 
 function baseResistanceKpa(qcAvg, diameter, inner, dr) {
@@ -196,7 +197,7 @@ function compute(a) {
       "s'v (in-situ effective vertical stress) is used where the restatements print delta s'v0 in the s'rc term.",
       "ds'rd uses the Table 2.1 notes form (G0 = 185 qc qc1N^-0.7); the primary ICP-05 shear-modulus expression is not read.",
       'Relative density Dr for the plug test is a caller input: the printed Dr expression in the Table 2.2 notes cannot be read unambiguously.',
-      'delta_f is a caller input: no constant-volume interface angle is assumed.',
+      'Supply the constant-volume pile-sand interface friction angle for delta_f_deg. Exclude peak values.',
     ],
     validity_range: [
       'Pile diameter up to 3 m, the tool\'s input limit.',
@@ -238,7 +239,7 @@ module.exports = {
         + 'fatigue and dilation, and base resistance of Table 2.2 with the plug test, in compression or tension.',
       basis: 'ICP-05 as restated in Gandina (2018) Tables 2.1 and 2.2, as ported by digitalmodel',
       example: 'A closed-ended pile of 1 m outside diameter (inner diameter 0 m) is driven 20 m into uniform sand with qc 10 MPa and a submerged unit weight '
-        + 'of 10 kN/m3, interface friction angle 29 deg. What are its shaft, base and total compression capacity by ICP-05?',
+        + 'of 10 kN/m3, constant-volume pile-sand interface friction angle 29 deg. What are its shaft, base and total compression capacity by ICP-05?',
     },
   },
 };

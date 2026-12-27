@@ -137,7 +137,7 @@ function compute(a) {
   };
 }
 
-// UFC Figure 4-5 destroyer windage on the Figure 4-11 FFG-7 hull, generic overall length: the digitalmodel test ship.
+// The digitalmodel example combines UFC Figure 4-5 windage with the Figure 4-11 hull and assumes Lpp equals its waterline length.
 const EXAMPLE = {
   wind_area_m2: 2239, loa_m: 135.6, superstructure: 'centred', loading: 'full_load',
   c_ct: 1, lpp_m: 124.36, beam_m: 11.58, draft_m: 4.389,
@@ -160,8 +160,9 @@ module.exports = {
       summary: 'Transverse wind and current force coefficients and yaw moment coefficients of a ship at beam incidence from '
         + 'ROM 3.1-99, with the spread over the form factor, loading and hull friction, shaped as the inputs of tug_push_alongside.',
       basis: 'ROM 3.1-99 Tables 4.1, 4.2 and 4.3, as ported by digitalmodel',
-      example: 'A ship 135.6 m overall, 124.36 m between perpendiculars, 11.58 m beam and 4.389 m draft shows 2239 square metres '
-        + 'to the wind in deep water. What are its ROM 3.1 beam wind and current coefficients for a tug push screen?',
+      example: 'A ship 135.6 m overall with an 11.58 m beam and 4.389 m draft shows 2239 square metres to the wind. '
+        + 'Assume the length between perpendiculars equals the 124.36 m waterline length. What are its ROM 3.1 beam wind '
+        + 'and current coefficients in deep water for a tug push screen?',
     },
   },
 };

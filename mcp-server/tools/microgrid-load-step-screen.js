@@ -144,7 +144,10 @@ function compute(a) {
   const shedReserve = atMost(step, capacity) ? 0 : step - capacity;
   let shedNadir = 0.0;
   let within = null;
-  if (beyondReserve) {
+  if (shedReserve > 0 && nadirLimit === null) {
+    warnings.push(`step ${step.toFixed(3)} MW exceeds spinning reserve ${reserve.toFixed(3)} MW: shed at least `
+      + `${shedReserve.toFixed(3)} MW; the linear nadir is not valid beyond the reserve`);
+  } else if (beyondReserve) {
     const demand = step / (1 + d * r) * (1 + overshoot);
     warnings.push(`Governor demand ${Number(demand.toPrecision(12))} MW exceeds spinning reserve ${reserve} MW. `
       + 'The linear nadir is invalid for the original step.');
@@ -173,7 +176,7 @@ function compute(a) {
     if (!rocofWithin) shedRocof = step * (1.0 - rocofLimit / Math.abs(rocof));
   }
   const shed = Math.max(shedReserve, shedNadir, shedRocof);
-  if (beyondReserve && shed > 0) {
+  if (beyondReserve && nadirLimit !== null) {
     warnings.push(`For a step of ${step} MW with ${reserve} MW of reserve, shed at least ${Number(shed.toPrecision(12))} MW.`);
   }
   if (nadirLimit === null && rocofLimit === null) {

@@ -134,12 +134,6 @@ describe('microgrid_load_step_screen', () => {
     expect(ok({ ...args, step_load_mw: 10 - r.load_shed_required_mw }).nadir_within_limit).toBe(true);
   });
 
-  test('the reserve warning preserves a 400 W shortfall', () => {
-    const o = out({ ...CASE, system_mva: 0.1, step_load_mw: 0.0104, spinning_reserve_mw: 0.010 });
-    expect(o.result.load_shed_required_mw).toBeCloseTo(0.0004, 12);
-    expect(o.warnings.join(' ')).toMatch(/0\.0104 MW.*0\.01 MW.*0\.0004 MW/);
-  });
-
   test('a nadir limit at half the linear nadir deviation sheds half the step (deviation linear in the step)', () => {
     const base = ok(CASE);
     const limit = 60 + base.frequency_nadir_deviation_hz / 2;

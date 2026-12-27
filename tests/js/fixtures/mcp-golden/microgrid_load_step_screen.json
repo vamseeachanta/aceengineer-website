@@ -1,6 +1,6 @@
 {
  "tool": "microgrid_load_step_screen",
- "review_basis": "Expected values written 2026-12-26 by calling digitalmodel main 48796ee8 power.generation_screens.microgrid_load_step_screen with each case's arguments (except reserve warnings and the 30 MW shedding correction below). Independent check: tests/js/mcp-tool-microgrid-load-step-screen.test.js integrates the swing equation and droop governor by fourth-order Runge-Kutta. For the 30 MW case the closed-form peak deviation is 0.9 x (1 + exp(-2 pi / (3 sqrt(3)))) Hz. Shed 30 x (1 - 0.5 / peak) MW to retain 12.836 MW. Peak governor demand is the step times (1 + exp(-pi / sqrt(3))) in both reserve warnings. Case 1 by hand: p = 10 / 100 = 0.1 pu; RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s; steady state = -0.1 / (1 / 0.05) x 60 = -0.3 Hz; a2 = 5, a1 = 10, a0 = 20 give wn = 2 rad/s and zeta = 0.5. The refused case is the tool's own argument check (nadir_limit_hz below f0, as in the engine).",
+ "review_basis": "Expected values written 2026-12-26 by calling digitalmodel main 48796ee8 power.generation_screens.microgrid_load_step_screen with each case's arguments (except the 30 MW shedding correction and its warnings below). Independent check: tests/js/mcp-tool-microgrid-load-step-screen.test.js integrates the swing equation and droop governor by fourth-order Runge-Kutta. For the 30 MW case the closed-form peak deviation is 0.9 x (1 + exp(-2 pi / (3 sqrt(3)))) Hz. Shed 30 x (1 - 0.5 / peak) MW to retain 12.836 MW. Peak governor demand is the step times (1 + exp(-pi / sqrt(3))) for this case. Case 1 by hand: p = 10 / 100 = 0.1 pu; RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s; steady state = -0.1 / (1 / 0.05) x 60 = -0.3 Hz; a2 = 5, a1 = 10, a0 = 20 give wn = 2 rad/s and zeta = 0.5. The refused case is the tool's own argument check (nadir_limit_hz below f0, as in the engine).",
  "cases": [
   {
    "label": "Synthetic 100 MVA island, H 5 s, 5 % droop, Tg 0.5 s, 10 MW step, 20 MW reserve (the tool example)",
@@ -193,8 +193,7 @@
      "load_shed_required_mw": 8.333333333333332
     },
     "warnings": [
-     "Governor demand 11.6303353482 MW exceeds spinning reserve 5 MW. The linear nadir is invalid for the original step.",
-     "For a step of 10 MW with 5 MW of reserve, shed at least 8.33333333333 MW.",
+     "step 10.000 MW exceeds spinning reserve 5.000 MW: shed at least 5.000 MW; the linear nadir is not valid beyond the reserve",
      "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
     ],
     "references": [

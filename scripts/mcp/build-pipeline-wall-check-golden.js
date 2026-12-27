@@ -9,18 +9,20 @@
 const fs = require('fs');
 const path = require('path');
 const { calculate } = require('../../mcp-server/server');
+const { below, exceeds } = require('../../mcp-server/limits');
 
 const RHO_W = 1025;
 const G = 9.81;
 const T_MIN = 0.001;
 const CRITERIA = {
-  burst: 'design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop',
+  burst: 'design pressure ≤ MAOP (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_maop',
   collapse: 'water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable',
-  propagating_buckle: 'water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio',
+  propagating_buckle: 'water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above the limit, assess the need for buckle arrestors. Utilisation = external_to_arrestor_limit_ratio',
   specific_gravity: 'specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed',
 };
 const TOOLS = { burst: 'pipe_pressure_containment_dnv', collapse: 'pipe_collapse', propagating_buckle: 'propagating_buckle', specific_gravity: 'submerged_pipe_weight' };
 const BISECT = 'utilisation 1.0 by bisection to double precision, other inputs held';
+const STRICT = 'limiting wall at utilisation 1.0 by bisection. A thicker wall is needed to pass';
 const FLOOR = 'at most the tool minimum wall of 0.001 m';
 
 function hand(a) {
@@ -60,9 +62,9 @@ function caseFor(label, a) {
   const h = hand(a);
   const summary = Object.entries(h).map(([check, v]) => ({
     check, tool: TOOLS[check], criterion: CRITERIA[check], utilisation: v.u,
-    pass_fail: (check === 'specific_gravity' ? v.sg > 1 : v.u <= 1) ? 'PASS' : 'FAIL',
+    pass_fail: (check === 'specific_gravity' ? exceeds(v.sg, 1) : check === 'propagating_buckle' ? below(v.u, 1) : v.u <= 1) ? 'PASS' : 'FAIL',
     ...(check === 'specific_gravity' ? { specific_gravity: v.sg } : {}),
-    required_wall_thickness_m: v.t, required_wall_basis: v.t === T_MIN ? FLOOR : BISECT,
+    required_wall_thickness_m: v.t, required_wall_basis: v.t === T_MIN ? FLOOR : (check === 'propagating_buckle' || check === 'specific_gravity' ? STRICT : BISECT),
   }));
   const gov = summary.reduce((x, y) => (y.required_wall_thickness_m > x.required_wall_thickness_m ? y : x));
   const tool = require('../../mcp-server/tools/pipeline-wall-check');
@@ -98,10 +100,10 @@ cases.push({ label: 'SMTS below SMYS', arguments: refusedArgs, refused: 'Input r
 const doc = {
   tool: 'pipeline_wall_check',
   review_basis: 'Hand calculation by scripts/mcp/build-pipeline-wall-check-golden.js (issue #583), not the workflow. '
-    + 'Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-ST-F101 Sec. 5 as in pipe_pressure_containment_dnv). '
+    + 'Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-OS-F101 Sec. 5 as in pipe_pressure_containment_dnv). '
     + 'Propagating buckle wall: t = D (p_w / (0.80 x 24 SMYS))^(1/2.4) (API RP 1111 4.3.2.3). Specific gravity wall: closed form of SG = 1. '
-    + 'Collapse wall: separate bisection on API RP 1111 Equations (9) and (10). Criteria and references are copied from the step tools. '
-    + 'Collapse governs only for thick walls: 0.6 p_c falls below 0.80 p_p near D/t 4.5 here, so the collapse case is a thick-walled Grade A pipe within the tool limits, not a typical line.',
+    + 'Collapse wall: separate bisection on API RP 1111 Equations (9) and (10). References come from the step tools. Buckle and specific gravity require a strict margin. '
+    + 'For Grade A DSAW pipe (SMYS 206.8 MPa), 0.6 p_c and 0.80 p_p coincide at D/t = 7.251700 (34.181902 MPa). The example at D/t = 4.5 lies on the collapse side.',
   cases,
 };
 fs.writeFileSync(path.join(__dirname, '../../tests/js/fixtures/mcp-golden/pipeline_wall_check.json'), `${JSON.stringify(doc, null, 1)}\n`);

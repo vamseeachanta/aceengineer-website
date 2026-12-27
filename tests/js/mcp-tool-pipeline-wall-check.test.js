@@ -15,7 +15,6 @@ const X65 = {
 const CASES = [
   ['burst governs: 35 MPa in 20 m of water', { ...X65, design_pressure_mpa: 35, water_depth_m: 20 }, 'burst', 'FAIL'],
   ['propagating buckle governs: 10 MPa in 1500 m', { ...X65, design_pressure_mpa: 10, water_depth_m: 1500 }, 'propagating_buckle', 'FAIL'],
-  // Collapse governs only for thick walls: 0.6 p_c falls below 0.80 p_p near D/t 4.5 for these closed forms.
   ['collapse governs: 4.5 in OD, 1 in wall, Grade A, DSAW, 4000 m', {
     ...X65, outside_diameter_m: 0.1143, wall_thickness_m: 0.0254, smys_mpa: 206.8, smts_mpa: 330.9, manufacturing: 'DSAW',
     design_pressure_mpa: 1, water_depth_m: 4000, coating_density_kg_m3: 0, coating_thickness_m: 0, contents_density_kg_m3: 1000,
@@ -53,6 +52,50 @@ describe('pipeline_wall_check', () => {
       if (u !== undefined) expect(u).toBeCloseTo(1, 6);
     }
     expect(envelope.notice).toMatch(/Verify with a qualified engineer/);
+  });
+
+  test('neutral buoyancy fails even when the mass ratio rounds above one', () => {
+    const args = { ...X65, outside_diameter_m: 0.762, wall_thickness_m: 0.0105, coating_thickness_m: 0.0325,
+      coating_density_kg_m3: 800, contents_density_kg_m3: 675, design_pressure_mpa: 5, water_depth_m: 10 };
+    const { steps, result } = tool.compute(args);
+    expect(steps[3].result.submerged_weight_n_per_m).toBe(0);
+    expect(result.checks[3].specific_gravity).toBeCloseTo(1, 14);
+    expect(result.checks[3].pass_fail).toBe('FAIL');
+    expect(result.overall).toBe('FAIL');
+    expect(tool.compute({ ...args, wall_thickness_m: 0.010501 }).result.overall).toBe('PASS');
+  });
+
+  test('the buckle limit triggers assessment at equality, with a strict margin for a pass', () => {
+    const args = { ...X65, design_pressure_mpa: 15, water_depth_m: 1500, wall_thickness_m: 0.02300945451152373 };
+    const { steps, result } = tool.compute(args);
+    const step = tool.stepCalls(args)[2];
+    expect(steps[2]).toEqual(server().call(step.tool.name, step.args).structuredContent);
+    expect(steps[2].result.external_pressure_mpa).toBeCloseTo(15.082875, 10);
+    expect(result.checks[2]).toMatchObject({ utilisation: 1, pass_fail: 'FAIL' });
+    expect(result.overall).toBe('FAIL');
+    expect(result.checks[2].criterion).toMatch(/< 0\.80 p_p.*assess/i);
+    expect(result.checks[2].required_wall_basis).toMatch(/thicker wall/i);
+    const at = scale => tool.compute({ ...args, water_depth_m: 1500 * scale }).result.overall;
+    expect(at(1 - 1e-10)).toBe('FAIL');
+    expect(at(1 - 1e-6)).toBe('PASS');
+  });
+
+  test('the published Grade A DSAW crossover gives equal pressure limits', () => {
+    const page = require('fs').readFileSync(require.resolve('../../docs/mcp/tools/pipeline_wall_check.md'), 'utf8');
+    const { review_basis } = require('./fixtures/mcp-golden/pipeline_wall_check.json');
+    for (const text of [page, review_basis]) {
+      const dt = Number(/D\/t (?:= )?([\d.]+)/.exec(text)[1]);
+      const py = 2 * 206.8 / dt;
+      const pe = 2 * 207000 / (1 - 0.3 ** 2) / dt ** 3;
+      const collapse = 0.6 * py * pe / Math.hypot(py, pe);
+      expect(collapse).toBeCloseTo(0.8 * 24 * 206.8 / dt ** 2.4, 5);
+      expect(collapse).toBeCloseTo(34.181902, 5);
+    }
+  });
+
+  test('the burst criterion and catalogue name the pressure containment edition used', () => {
+    expect(tool.compute(tool.example).result.checks[0].criterion).toContain('DNV-OS-F101');
+    expect(tool.catalog.page.basis).toContain('DNV-OS-F101');
   });
 
   test('required walls match the hand-solved closed forms for burst and propagating buckle', () => {

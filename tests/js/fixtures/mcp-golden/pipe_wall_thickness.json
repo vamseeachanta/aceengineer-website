@@ -1,6 +1,6 @@
 {
  "tool": "pipe_wall_thickness",
- "review_basis": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, basis text and the why_they_differ notes come directly from Python; factors echo the arguments. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked.",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness at b99d1ec63996b2241ce764b37d80583d583bc1b2 (digitalmodel PR #5016, not yet on main; module SHA-256 0ac33c766c992aa8336c6736e43eb4860ad4c607fe00fbe39a8e2126ba2cd1ff). B31.3 runs through digitalmodel.process_piping.pressure.pressure_thickness, unchanged from main (module SHA-256 4ddf3c745c9cfc20216bf1a81d2f2a97ebb3e3b99fae7c7469c174c042c5a96e). Python takes Pa and m; arguments are converted from MPa and mm and thicknesses back to mm. Every thickness, stress basis, governing code, mill tolerance flag, and basis text come directly from Python. The tool clarifies B31.4 factor selection and echoes the supplied factors. The NPS 6 case follows tests/process_piping/test_pressure.py::test_nps6_thickness. Allowable stresses 118 and 138 MPa are the SMTS/3.5 and SMTS/3 basis values for 414 MPa SMTS, not values read from a code table. Python refuses the three refused cases; the refusal wording, warnings and references are tool specific. No edition of B31.1, B31.4 or B31.8 was checked.",
  "cases": [
   {
    "label": "NPS 12 Grade B at 10 MPa and 100 C, four codes side by side",
@@ -101,7 +101,7 @@
      ],
      "why_they_differ": [
       "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
-      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "B31.8 F depends on location class. Select B31.4 F for the installation. Offshore pipelines and risers can have different factors.",
       "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
       "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
       "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
@@ -218,7 +218,7 @@
      ],
      "why_they_differ": [
       "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
-      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "B31.8 F depends on location class. Select B31.4 F for the installation. Offshore pipelines and risers can have different factors.",
       "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
       "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
       "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
@@ -275,7 +275,7 @@
      ],
      "why_they_differ": [
       "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
-      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "B31.8 F depends on location class. Select B31.4 F for the installation. Offshore pipelines and risers can have different factors.",
       "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
       "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
       "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
@@ -349,7 +349,7 @@
      ],
      "why_they_differ": [
       "Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature (tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.",
-      "Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.",
+      "B31.8 F depends on location class. Select B31.4 F for the installation. Offshore pipelines and risers can have different factors.",
       "Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; B31.4 has no derating factor in this equation.",
       "Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; B31.4 and B31.8 as implemented use nominal wall.",
       "Joint efficiency: each code has its own weld joint factor for the same pipe, and B31.1 and B31.3 add a weld strength reduction factor W; B31.1 and B31.3 also add the term P y to the denominator."
@@ -399,7 +399,7 @@
      "temperature_derating_factor": 1
     }
    },
-   "refused": "Input refused. B31.8: the ordered wall, 29.85 mm, reaches D/6 = outside_diameter_mm / 6 = 28.05 mm, which is outside this thin-wall screen. Check outside_diameter_mm, design_pressure_mpa and corrosion_allowance_mm; a real wall this thick needs a thick-wall design under the code, which this tool does not give. Received: design_pressure_mpa 10 MPa; outside_diameter_mm 168.3 mm; corrosion_allowance_mm 25 mm."
+   "refused": "Input refused. B31.8: the ordered wall, 29.85 mm, reaches D/6 = outside_diameter_mm / 6 = 28.05 mm, a conservative tool limit applied to the ordered wall. Check outside_diameter_mm, design_pressure_mpa and corrosion_allowance_mm. Received: design_pressure_mpa 10 MPa; outside_diameter_mm 168.3 mm; corrosion_allowance_mm 25 mm."
   },
   {
    "label": "B31.1 allowable stress above SMTS/3.5 (yield strength entered as S)",

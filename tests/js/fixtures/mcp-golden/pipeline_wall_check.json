@@ -1,6 +1,6 @@
 {
  "tool": "pipeline_wall_check",
- "review_basis": "Hand calculation by scripts/mcp/build-pipeline-wall-check-golden.js (issue #583), not the workflow. Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-ST-F101 Sec. 5 as in pipe_pressure_containment_dnv). Propagating buckle wall: t = D (p_w / (0.80 x 24 SMYS))^(1/2.4) (API RP 1111 4.3.2.3). Specific gravity wall: closed form of SG = 1. Collapse wall: separate bisection on API RP 1111 Equations (9) and (10). Criteria and references are copied from the step tools. Collapse governs only for thick walls: 0.6 p_c falls below 0.80 p_p near D/t 4.5 here, so the collapse case is a thick-walled Grade A pipe within the tool limits, not a typical line.",
+ "review_basis": "Hand calculation by scripts/mcp/build-pipeline-wall-check-golden.js (issue #583), not the workflow. Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-OS-F101 Sec. 5 as in pipe_pressure_containment_dnv). Propagating buckle wall: t = D (p_w / (0.80 x 24 SMYS))^(1/2.4) (API RP 1111 4.3.2.3). Specific gravity wall: closed form of SG = 1. Collapse wall: separate bisection on API RP 1111 Equations (9) and (10). References come from the step tools. Buckle and specific gravity require a strict margin. For Grade A DSAW pipe (SMYS 206.8 MPa), 0.6 p_c and 0.80 p_p coincide at D/t = 7.251700 (34.181902 MPa). The example at D/t = 4.5 lies on the collapse side.",
  "cases": [
   {
    "label": "X65 12.75 in x 0.5 in, 10 MPa in 1500 m: propagating buckle governs",
@@ -28,7 +28,7 @@
       {
        "check": "burst",
        "tool": "pipe_pressure_containment_dnv",
-       "criterion": "design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop",
+       "criterion": "design pressure ≤ MAOP (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_maop",
        "utilisation": 0.3549728876113595,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.004625149670158687,
@@ -46,11 +46,11 @@
       {
        "check": "propagating_buckle",
        "tool": "propagating_buckle",
-       "criterion": "water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio",
+       "criterion": "water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above the limit, assess the need for buckle arrestors. Utilisation = external_to_arrestor_limit_ratio",
        "utilisation": 4.163381850835386,
        "pass_fail": "FAIL",
        "required_wall_thickness_m": 0.02300945451152373,
-       "required_wall_basis": "utilisation 1.0 by bisection to double precision, other inputs held"
+       "required_wall_basis": "limiting wall at utilisation 1.0 by bisection. A thicker wall is needed to pass"
       },
       {
        "check": "specific_gravity",
@@ -60,7 +60,7 @@
        "pass_fail": "PASS",
        "specific_gravity": 1.7832355636448805,
        "required_wall_thickness_m": 0.0026594328770005726,
-       "required_wall_basis": "utilisation 1.0 by bisection to double precision, other inputs held"
+       "required_wall_basis": "limiting wall at utilisation 1.0 by bisection. A thicker wall is needed to pass"
       }
      ]
     },
@@ -100,7 +100,7 @@
       {
        "check": "burst",
        "tool": "pipe_pressure_containment_dnv",
-       "criterion": "design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop",
+       "criterion": "design pressure ≤ MAOP (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_maop",
        "utilisation": 1.2424051066397583,
        "pass_fail": "FAIL",
        "required_wall_thickness_m": 0.01562996511470121,
@@ -118,11 +118,11 @@
       {
        "check": "propagating_buckle",
        "tool": "propagating_buckle",
-       "criterion": "water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio",
+       "criterion": "water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above the limit, assess the need for buckle arrestors. Utilisation = external_to_arrestor_limit_ratio",
        "utilisation": 0.05551175801113849,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.003807420084291767,
-       "required_wall_basis": "utilisation 1.0 by bisection to double precision, other inputs held"
+       "required_wall_basis": "limiting wall at utilisation 1.0 by bisection. A thicker wall is needed to pass"
       },
       {
        "check": "specific_gravity",
@@ -132,7 +132,7 @@
        "pass_fail": "PASS",
        "specific_gravity": 1.7832355636448805,
        "required_wall_thickness_m": 0.0026594328770005726,
-       "required_wall_basis": "utilisation 1.0 by bisection to double precision, other inputs held"
+       "required_wall_basis": "limiting wall at utilisation 1.0 by bisection. A thicker wall is needed to pass"
       }
      ]
     },
@@ -172,7 +172,7 @@
       {
        "check": "burst",
        "tool": "pipe_pressure_containment_dnv",
-       "criterion": "design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop",
+       "criterion": "design pressure ≤ MAOP (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_maop",
        "utilisation": 0.010989544716213518,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.001,
@@ -190,11 +190,11 @@
       {
        "check": "propagating_buckle",
        "tool": "propagating_buckle",
-       "criterion": "water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio",
+       "criterion": "water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above the limit, assess the need for buckle arrestors. Utilisation = external_to_arrestor_limit_ratio",
        "utilisation": 0.3743787018364317,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.016867343492076,
-       "required_wall_basis": "utilisation 1.0 by bisection to double precision, other inputs held"
+       "required_wall_basis": "limiting wall at utilisation 1.0 by bisection. A thicker wall is needed to pass"
       },
       {
        "check": "specific_gravity",

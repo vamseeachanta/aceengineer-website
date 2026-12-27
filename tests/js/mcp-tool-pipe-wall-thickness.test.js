@@ -26,6 +26,35 @@ describe('pipe_wall_thickness', () => {
     }
   });
 
+  test('B31.4 calls for an installation-specific factor and uses the one supplied', () => {
+    const { call } = server();
+    const wall = design_factor => call('pipe_wall_thickness', {
+      design_pressure_mpa: 10, outside_diameter_mm: 323.9, corrosion_allowance_mm: 0, mill_undertolerance_fraction: 0.125,
+      smys_mpa: 450, b31_4: { design_factor, joint_factor: 1 },
+    }).structuredContent.result;
+    expect(wall(0.72).governing_nominal_thickness_mm).toBeCloseTo(4.9985, 4);
+    expect(wall(0.60).governing_nominal_thickness_mm).toBeCloseTo(5.9981, 4);
+    expect(wall(0.72).why_they_differ.join(' ')).toMatch(/B31\.4.*installation.*riser/);
+  });
+
+  test('B31.3 refuses an ordered wall above D/6 as a tool limit even when pressure wall is only 2.288 mm', () => {
+    const reply = server().call('pipe_wall_thickness', {
+      design_pressure_mpa: 20, outside_diameter_mm: 33.4, corrosion_allowance_mm: 3, mill_undertolerance_fraction: 0.125,
+      smts_mpa: 414, b31_3: { allowable_stress_mpa: 138, quality_factor: 1, weld_strength_factor: 1, y: 0.4 },
+    });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/ordered wall, 6\.043 mm.*D\/6.*conservative tool limit/);
+    expect(reply.content[0].text).not.toMatch(/needs a thick-wall design under the code/);
+  });
+
+  test('the ordinary pressure note starts at the 0.1 MPa warning boundary', () => {
+    const tool = TOOLS.find(t => t.name === 'pipe_wall_thickness');
+    const reply = design_pressure_mpa => server().call(tool.name, { ...tool.example, design_pressure_mpa }).structuredContent;
+    expect(reply(0.01).warnings.join(' ')).toMatch(/design_pressure_mpa.*below/);
+    expect(reply(0.01).assumptions.join(' ')).not.toContain('no warning is given');
+    expect(reply(0.1).assumptions.join(' ')).toContain('ksi was meant');
+  });
+
   test('pipe_wall_thickness reports each code with its basis and the reasons they differ', () => {
     const tool = TOOLS.find(t => t.name === 'pipe_wall_thickness');
     const envelope = server().call(tool.name, tool.example).structuredContent;

@@ -3,8 +3,8 @@
 // Spudcan punch-through screen of a thin stiff clay crust over soft clay: cylindrical punching, weak-layer paper
 // (2015) equation 6 with 4 alpha = 3, for two general-shear factors (6.34 and 6.05); the lower peak governs.
 // Port of digitalmodel.geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (#7713), which runs
-// clay_crust_screen and net_pressure_kpa on a StiffOverSoftClay profile. The order of operations follows them.
-// An optional soft-clay gradient k (digitalmodel #7790) gives su_b(z) = su_b + k (z - H) and the soft-clay net pressure
+// clay_crust_screen and net_pressure_kpa on a StiffOverSoftClay profile. The peak here also accounts for branch crossings and the crust base.
+// An optional soft-clay gradient k (digitalmodel #7790) gives su_b(z) = su_b + k max(0, z - H) and the soft-clay net pressure
 // 6.34 su_b(z) + 0.56 k D (Hu et al. 2015 equation 5, spudcan.clay_resistance_kpa); with k > 0 only the 6.34 factor runs.
 const { RefusedInput } = require('./common');
 
@@ -69,28 +69,32 @@ function netPressure(a, depth, factor) {
   return punching < general ? [punching, 'crust_punching'] : [general, 'crust_general_shear'];
 }
 
-// spudcan_clay_crust._grid without caller depths: mudline, crust base, soft-clay bottom and nine crust points.
-function grid(a) {
+// Keep the regular samples and include the exact peak when it lies between them.
+function grid(a, peakDepth) {
   const h = a.crust_thickness_m;
-  const base = [0, h, a.soft_bottom_m];
+  const base = [0, h, a.soft_bottom_m, peakDepth];
   for (let i = 1; i < 10; i += 1) base.push((h * i) / 10);
   return [...new Set(base)].sort((x, y) => x - y);
 }
 
 function compute(a) {
   const area = (Math.PI / 4) * a.diameter_m * a.diameter_m;
-  const depths = grid(a);
+  const su = suCrustUsed(a);
+  const h = a.crust_thickness_m;
   const k = gradient(a);
   const factors = k > 0 ? FACTORS.filter(([name]) => name === 'punching_6.34') : FACTORS;
   const methods = factors.map(([name, factor]) => {
-    const curve = depths.map(depth => {
+    // Gross slopes are the crust weight before the crossing and that weight minus 3 su / D after it.
+    const gap = factor * (su - a.su_soft_kpa) - 0.56 * k * a.diameter_m;
+    const crossing = h - gap * a.diameter_m / (3 * su);
+    const nondecreasing = gap <= 0 || a.crust_weight_kn_m3 >= 3 * su / a.diameter_m;
+    const peakDepth = nondecreasing ? h : (a.crust_weight_kn_m3 === 0 ? 0 : Math.max(0, crossing));
+    const curve = grid(a, peakDepth).map(depth => {
       const [net, branch] = netPressure(a, depth, factor);
       const gross = net + overburden(a, depth);
       return { tip_depth_m: depth, pressure_kpa: gross, load_kn: gross * area, branch };
     });
-    // max() of the crust points keeps the first of equal loads, as Python max does.
-    const peak = curve.filter(p => p.tip_depth_m < a.crust_thickness_m)
-      .reduce((best, p) => (p.load_kn > best.load_kn ? p : best));
+    const peak = curve.find(p => p.tip_depth_m === peakDepth);
     const interface_ = curve.find(p => p.tip_depth_m === a.crust_thickness_m);
     return { name, peak, interface_, curve, drop: peak.load_kn > interface_.load_kn };
   });
@@ -140,7 +144,8 @@ function compute(a) {
     result,
     method: 'Net pressure q_net(z) = min(N su_t, N su_b + 3 su_t (H - z) / D) in the crust and N su_b below it (weak-layer paper '
       + '2015, equation 6, 4 alpha = 3); with a soft-clay gradient k, N su_b becomes 6.34 su_b(z) + 0.56 k D (Hu et al. 2015, '
-      + 'equation 5) and only N = 6.34 runs; gross pressure adds the effective overburden; loads are gross pressure times pi D^2 / 4. '
+      + 'equation 5), where su_b(z) = su_b + k max(0, z - H). Only N = 6.34 runs for k > 0. '
+      + 'Gross pressure adds the effective overburden. Loads are gross pressure times pi D^2 / 4. '
       + 'N = 6.34 and N = 6.05 give the method spread; the lower crust peak governs. Punch-through is flagged when the load at the '
       + 'crust base is below the peak and the preload reaches the peak.',
     references: [
@@ -159,7 +164,7 @@ function compute(a) {
         : `Thin-crust cone factor ${factor} multiplies the measured crust strength ${a.su_crust_kpa} kPa to ${suCrustUsed(a)} kPa.`,
       k > 0
         ? `Depths are bearing-plane depths below mudline with a flat base; constant crust strength; soft-clay gradient ${k} kPa/m, `
-          + `su_b(z) = ${a.su_soft_kpa} + ${k} (z - ${a.crust_thickness_m}) kPa, with the Hu et al. (2015) equation 5 reference `
+          + `su_b(z) = ${a.su_soft_kpa} + ${k} max(0, z - ${a.crust_thickness_m}) kPa, with the Hu et al. (2015) equation 5 reference `
           + '6.34 su_b(z) + 0.56 k D. The 6.05 factor has no published gradient term in this screen and is not established.'
         : 'Depths are bearing-plane depths below mudline with a flat base; constant strength in each layer.',
       'Published mitigations for punch-through in a stiff crust over soft clay include preloading one leg at a time and '
@@ -171,7 +176,7 @@ function compute(a) {
         + 'strength constant or linear in depth (Hu et al. 2015 equation 5 reference).',
       'Excludes dynamics, soil backflow, remoulding, cyclic loading, scour and leg interaction.',
       'No safety factor is applied; a false flag is not an installation acceptance criterion.',
-      'The curve holds the mudline, nine crust points, the crust base and the soft-clay bottom; no extrapolation below it.',
+      'The curve includes the mudline, nine regular crust samples, the governing peak, the crust base and the soft-clay bottom. No extrapolation below it.',
     ],
     warnings,
   };

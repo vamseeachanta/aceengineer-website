@@ -33,7 +33,16 @@ module.exports = {
     limit: { none: 'No limit is an input: the flag compares the preload with the governing peak reaction, without a safety factor.' },
     sweep: { input: 'su_soft_kpa', span: [0.8, 1.2], y: 'peak_reaction_kn' },
   }),
-  answer: (i, r, n) => `The governing peak reaction (${r.governing_method}) is ${n(r.peak_reaction_kn)} kN at ${n(r.peak_reaction_depth_m)} m, `
-    + `falling to ${n(r.interface_load_kn)} kN at the crust base; punch-through is ${r.punch_through_flag ? '' : 'not '}flagged for `
-    + `${n(i.preload_kn)} kN.`,
+  answer: (i, r, n) => {
+    const base = `${n(r.interface_load_kn)} kN at the crust base`;
+    let trend;
+    if (r.capacity_drop) {
+      trend = `The governing peak reaction (${r.governing_method}) is ${n(r.peak_reaction_kn)} kN at ${n(r.peak_reaction_depth_m)} m, falling to ${base}`;
+    } else if (r.curve[0].load_kn < r.interface_load_kn * (1 - Number.EPSILON)) {
+      trend = `Resistance rises from ${n(r.curve[0].load_kn)} kN at the mudline to ${base}, with no interior peak`;
+    } else {
+      trend = `Resistance is constant at ${n(r.interface_load_kn)} kN from the mudline to the crust base`;
+    }
+    return `${trend}. Punch-through is ${r.punch_through_flag ? '' : 'not '}flagged for ${n(i.preload_kn)} kN.`;
+  },
 };

@@ -110,4 +110,22 @@ describe('power_path_availability', () => {
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toMatch(/forced_outage_rates: give one forced outage rate per unit rating/);
   });
+
+  test('distinct outages that print as one capacity are refused, as digitalmodel refuses them', () => {
+    // 66.66666666666667 + 133.33333333333334 is 1e-14 kW above 200 exactly, but both outages print as 200 kW.
+    // Merged, the 200 kW-or-more probability is 0.02 + 0.98(0.02)^2 = 0.020392; split, a row would show 0.001184.
+    const r = run({ unit_ratings_kw: [200, 66.66666666666667, 133.33333333333334],
+      forced_outage_rates: [0.02, 0.02, 0.02], load_kw: 150 });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/unit_ratings_kw: these ratings give outages that differ by less than the output precision/);
+  });
+
+  test('ratings whose outages stay distinct in output are still accepted', () => {
+    // 200 and 66.67 + 133.33 = 200 exactly merge into one 200 kW key: 0.02 + 0.98(0.02)^2 = 0.020392.
+    const rows = ok({ unit_ratings_kw: [200, 66.67, 133.33], forced_outage_rates: [0.02, 0.02, 0.02], load_kw: 150 })
+      .result.capacity_outage_table;
+    const at200 = rows.filter(x => x.capacity_out_kw === 200);
+    expect(at200).toHaveLength(1);
+    expect(at200[0].cumulative_probability).toBeCloseTo(0.020392, 14);
+  });
 });

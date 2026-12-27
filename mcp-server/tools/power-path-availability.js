@@ -84,9 +84,19 @@ function crossCheck(a) {
     return `forced_outage_rates: give one forced outage rate per unit rating (${a.forced_outage_rates.length} rates `
       + `for ${a.unit_ratings_kw.length} ratings); list them in the order of unit_ratings_kw`;
   }
-  if (outageKeys(capacities(a.unit_ratings_kw).units) === null) {
+  const { units, kw } = capacities(a.unit_ratings_kw);
+  const keys = outageKeys(units);
+  if (keys === null) {
     return `unit_ratings_kw: these ${a.unit_ratings_kw.length} ratings give more than ${MAX_ROWS} distinct capacity `
       + 'outages; group identical units under one rating value or give fewer units';
+  }
+  // digitalmodel _rows refuses distinct outages that become one output capacity: two rows of the same kW would
+  // split that capacity's cumulative probability.
+  const shown = [...keys].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).map(kw);
+  const same = shown.findIndex((value, i) => i > 0 && value === shown[i - 1]);
+  if (same > 0) {
+    return `unit_ratings_kw: these ratings give outages that differ by less than the output precision (two outages `
+      + `both shown as ${shown[same]} kW); round the ratings to fewer significant digits`;
   }
   return null;
 }

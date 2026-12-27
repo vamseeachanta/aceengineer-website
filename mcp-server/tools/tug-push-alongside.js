@@ -10,7 +10,8 @@ const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
 const { atMost, exceeds } = require('../limits');
 
 // push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact). push_alongside.DEFAULT_AIR_DENSITY_KG_M3: the tug toolkit
-// value 1.222 kg/m^3 (DNV-OS-C301 Ch. 2 Sec. 1 B101), shared with required_bollard_pull since digitalmodel #7752.
+// value 1.222 kg/m^3 (DNV-OS-C301, April 2011; clause Ch. 2 Sec. 1 B101 assumed), shared with the Python
+// required_bollard_pull since digitalmodel #7752. The website's bollard_pull_required uses 1.220 kg/m^3.
 const TF_N = 1000 * 9.80665;
 const RHO_AIR = 1.222;
 const RHO_WATER = 1025;
@@ -21,7 +22,9 @@ const coef = { type: 'number', description: '[-]' };
 const cy = { type: 'number', minimum: 0, description: '[-]' };
 const area = { type: 'number', minimum: 0, description: '[m^2]' };
 const count = { type: 'integer', minimum: 1, description: '[-]' };
-const pos = { type: 'number', minimum: -300, maximum: 300, description: '[m]' };
+// No schema minimum: crossCheck refuses any station aft of the stern or forward of the bow (fwd_m + aft_m above 0
+// with each at most length_m / 2 <= 250 m), so a value below -250 m never passes; this keeps tools/list in budget.
+const pos = { type: 'number', maximum: 300, description: '[m]' };
 
 const inputSchema = {
   type: 'object',
@@ -51,8 +54,8 @@ const inputSchema = {
 
 // Accepted domain (validate.js, before compute): every field a finite JSON number, and n_fwd, n_aft whole
 // numbers of 1 or more; booleans, null, text, lists and objects are refused. length_m in (0, 500], wind_m_s in
-// [0, 80], cur_m_s in [0, 5], areas and Cy at least 0, Cn any finite number, positions in [-300, 300],
-// bollard_tf above 0, push_frac in (0, 1]. Then, as in the engine: both tugs on the ship and the forward tug
+// [0, 80], cur_m_s in [0, 5], areas and Cy at least 0, Cn any finite number, positions at most 300 (crossCheck
+// bounds them below), bollard_tf above 0, push_frac in (0, 1]. Then, as in the engine: both tugs on the ship and the forward tug
 // forward of the aft tug.
 function crossCheck(args) {
   // Positions from midships: forward positive for fwd_m, aft positive for aft_m.
@@ -196,7 +199,7 @@ function compute(args) {
     references: [
       'digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads '
         + 'and two-support statics',
-      'DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)',
+      'DNV-OS-C301 (April 2011): air density 1.222 kg/m^3, the default, as in digitalmodel required_bollard_pull (clause Ch. 2 Sec. 1 B101 assumed, pending verification)',
     ],
     assumptions: [
       'Steady beam wind and current act toward the tugs, pressing the ship onto their bows.',

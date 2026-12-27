@@ -204,8 +204,23 @@ describe('tug_push_alongside after-merge read of #575', () => {
     const refused = [
       { wind_cy: -0.1 }, { cur_cy: -0.1 }, { fwd_m: 101 }, { aft_m: 101 }, { wind_cn: true }, { n_fwd: null },
       { wind_m_s: NaN }, { bollard_tf: '50' }, { cur_cn: [0] }, { length_m: '2026-12-26' }, { n_aft: 0 },
+      { fwd_m: -301 }, { aft_m: -301 }, { fwd_m: -1e6, aft_m: -1e6 }, { fwd_m: -150, aft_m: 160 }, { fwd_m: -Infinity },
     ];
     for (const change of refused) expect(run({ ...tool.example, ...change }).isError).toBe(true);
     expect(run({ ...tool.example, fwd_m: 100, aft_m: 100 }).isError).toBeFalsy();
+  });
+
+  test('round 2: the air-density source names the Python required_bollard_pull and marks the clause assumed', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const refs = ok(tool.example).method.references.join(' | ');
+    expect(refs).toMatch(/digitalmodel required_bollard_pull/);
+    expect(refs).toMatch(/B101 assumed, pending verification/);
+    // The website bollard_pull_required uses 1.220 kg/m^3 (0.00122 t/m^3), so the page must not say it shares 1.222.
+    const doc = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/tug_push_alongside.md'), 'utf8');
+    expect(doc).not.toMatch(/as in bollard_pull_required/);
+    expect(doc).toMatch(/`bollard_pull_required` uses 1\.220 kg\/m\^3/);
+    // Hand value at 20 m/s, 3000 m^2, coefficient 0.9: 0.5 x 1.222 x 400 x 2700 = 659 880 N (1.220 would give 658 800 N).
+    expect(ok(tool.example).result.wind_force_kn).toBeCloseTo(659.88, 9);
   });
 });

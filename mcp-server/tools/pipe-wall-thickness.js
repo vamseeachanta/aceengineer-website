@@ -91,7 +91,7 @@ const inputSchema = {
 const DIFFERENCES = [
   'Allowable stress: B31.1 and B31.3 use a tabulated allowable stress S at design temperature '
     + '(tensile basis SMTS/3.5 and SMTS/3 respectively); B31.4 and B31.8 use SMYS times a design factor F.',
-  'Location and design factor: B31.8 F depends on location class; B31.4 F is a single pipeline value.',
+  'B31.8 F depends on location class. Select B31.4 F for the installation. Offshore pipelines and risers can have different factors.',
   'Temperature: B31.1 and B31.3 derate through S at temperature; B31.8 applies the factor T; '
     + 'B31.4 has no derating factor in this equation.',
   'Mill tolerance: B31.1 and B31.3 add the negative wall tolerance to the ordered wall; '
@@ -116,7 +116,7 @@ function crossCheck(args) {
 }
 
 function checkWall(code, nominal, d) {
-  if (atLeast(nominal, d / 6)) throw new RefusedInput(`${code}: the ordered wall, ${Number(nominal.toPrecision(4))} mm, reaches D/6 = outside_diameter_mm / 6 = ${Number((d / 6).toPrecision(4))} mm, which is outside this thin-wall screen. Check outside_diameter_mm, design_pressure_mpa and corrosion_allowance_mm; a real wall this thick needs a thick-wall design under the code, which this tool does not give`);
+  if (atLeast(nominal, d / 6)) throw new RefusedInput(`${code}: the ordered wall, ${Number(nominal.toPrecision(4))} mm, reaches D/6 = outside_diameter_mm / 6 = ${Number((d / 6).toPrecision(4))} mm, a conservative tool limit applied to the ordered wall. Check outside_diameter_mm, design_pressure_mpa and corrosion_allowance_mm`);
 }
 
 function b311(args, c) {
@@ -194,6 +194,7 @@ const ALLOWABLE_STRESS_RANGE = {
 // NPS 1/2 to NPS 2 are 21.3, 26.7, 33.4, 42.2, 48.3 and 60.3, none of them whole.
 const isLargeInchSize = od => od >= 22 && od <= 60 && od % 2 === 0;
 
+const LOW_PRESSURE_MPA = 0.1;
 const CLASS_150_MPA = 2;
 const ORDINARY_PRESSURE_MPA = 4;
 const wallAt = (args, pressure) => resultFor(compute, { ...args, design_pressure_mpa: pressure }, r => `${short(r.governing_nominal_thickness_mm)} mm`);
@@ -206,7 +207,7 @@ const unitChecks = [
     rule: 'A diameter in inches must be multiplied by 25.4.',
   },
   {
-    field: 'design_pressure_mpa', unit: 'MPa', low: 0.1, high: 100,
+    field: 'design_pressure_mpa', unit: 'MPa', low: LOW_PRESSURE_MPA, high: 100,
     basis: '0.1 MPa is 1 bar',
     hint: 'A pressure in bar must be divided by 10 and in psi by 145.',
   },
@@ -239,7 +240,7 @@ const unitChecks = [
   {
     note: args => {
       const p = args.design_pressure_mpa;
-      return atMost(p, CLASS_150_MPA) ? `design_pressure_mpa is ${readAs(p, 'MPa')}. If ${short(p)} ksi was meant, enter ${short(p * MPA_PER_KSI)}: the governing wall is then `
+      return atLeast(p, LOW_PRESSURE_MPA) && atMost(p, CLASS_150_MPA) ? `design_pressure_mpa is ${readAs(p, 'MPa')}. If ${short(p)} ksi was meant, enter ${short(p * MPA_PER_KSI)}: the governing wall is then `
         + `${wallAt(args, p * MPA_PER_KSI)} instead of ${wallAt(args, p)}. Both readings are ordinary, so no warning is given.` : null;
     },
   },

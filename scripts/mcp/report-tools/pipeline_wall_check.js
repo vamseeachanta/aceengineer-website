@@ -6,7 +6,7 @@ const ROWS = ['burst', 'collapse', 'propagating buckle', 'specific gravity'];
 module.exports = {
   labels: {
     overall: ['Overall verdict'],
-    governing_required_wall_thickness_m: ['Wall needed by the governing check', 't_req', 'm'],
+    governing_required_wall_thickness_m: ['Limiting wall for the governing check', 't_req', 'm'],
     checks: ['Checks'],
     check: ['Check'],
     tool: ['Tool name'],
@@ -23,5 +23,5 @@ module.exports = {
     })),
     sweep: { none: 'The summary gives, for each check, the wall at which its utilisation reaches 1; each step tool has its own sweep.' },
   }),
-  answer: (i, r, n) => `${r.governing_check.replace(/_/g, ' ')} governs and needs a wall of ${n(r.governing_required_wall_thickness_m)} m; the overall verdict is ${r.overall}.`,
+  answer: (i, r, n) => `${r.governing_check.replace(/_/g, ' ')} governs with a limiting wall of ${n(r.governing_required_wall_thickness_m)} m. The overall verdict is ${r.overall}.`,
 };

@@ -6,7 +6,7 @@
 // envelope is the one that tool returns on its own for the same inputs. This module adds only the
 // shared input set, the summary table, the governing check and the wall each check would need.
 const { SITE, RefusedInput } = require('./common');
-const { atMost } = require('../limits');
+const { below, exceeds } = require('../limits');
 
 const burst = require('./pipe-pressure-containment-dnv');
 const collapse = require('./pipe-collapse');
@@ -74,13 +74,13 @@ function stepCalls(args) {
 }
 
 const CRITERIA = {
-  burst: 'design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop',
+  burst: 'design pressure ≤ MAOP (DNV-OS-F101 pressure containment); utilisation = design_pressure_to_maop',
   collapse: 'water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable',
-  propagating_buckle: 'water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio',
+  propagating_buckle: 'water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above the limit, assess the need for buckle arrestors. Utilisation = external_to_arrestor_limit_ratio',
   specific_gravity: 'specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed',
 };
 
-/** Utilisation of one step from that tool's own result; pass is the tool's own verdict where it gives one. */
+/** Burst and collapse allow equality. Buckle and sinking require a strict margin. */
 function judge(check, r) {
   switch (check) {
     case 'burst':
@@ -88,11 +88,11 @@ function judge(check, r) {
     case 'collapse':
       return { utilisation: r.utilisation, pass: r.pass_fail === 'PASS', withheld: r.pass_fail === 'CHECK_UNITS' };
     case 'propagating_buckle':
-      return { utilisation: r.external_to_arrestor_limit_ratio, pass: r.depth_exceeds_arrestor_limit === false, withheld: r.depth_exceeds_arrestor_limit === null };
+      return { utilisation: r.external_to_arrestor_limit_ratio, pass: below(r.external_to_arrestor_limit_ratio, 1), withheld: r.depth_exceeds_arrestor_limit === null };
     default: {
       const displaced = r.displaced_water_mass_kg_per_m;
       const sg = (r.steel_mass_kg_per_m + r.coating_mass_kg_per_m + r.contents_mass_kg_per_m) / displaced;
-      return { utilisation: 1 / sg, pass: sg > 1, specific_gravity: sg };
+      return { utilisation: 1 / sg, pass: exceeds(sg, 1), specific_gravity: sg };
     }
   }
 }
@@ -112,7 +112,7 @@ function utilisationAt(step, t) {
 /**
  * The least wall within the tool limits at which the step's utilisation reaches 1, by bisection to double precision.
  * Each utilisation falls as the wall grows (burst, collapse and buckle pressures rise with t/D; the specific
- * gravity rises with t when the steel is denser than the contents). Returns the passing side of the bracket.
+ * gravity rises with t when the steel is denser than the contents). Equality is a limiting wall for the strict checks.
  */
 function requiredWall(step, d) {
   const hi0 = Math.min(WALL_MAX_M, d / 2 * (1 - 1e-9));
@@ -125,7 +125,10 @@ function requiredWall(step, d) {
     if (mid === lo || mid === hi) break;
     if (utilisationAt(step, mid) <= 1) hi = mid; else lo = mid;
   }
-  return { required_wall_thickness_m: hi, required_wall_basis: 'utilisation 1.0 by bisection to double precision, other inputs held' };
+  const strict = step.check === 'propagating_buckle' || step.check === 'specific_gravity';
+  return { required_wall_thickness_m: hi, required_wall_basis: strict
+    ? 'limiting wall at utilisation 1.0 by bisection. A thicker wall is needed to pass'
+    : 'utilisation 1.0 by bisection to double precision, other inputs held' };
 }
 
 function crossCheck(args) {
@@ -168,7 +171,7 @@ function compute(args, env = {}) {
   const need = row => (row.required_wall_thickness_m === null ? Infinity : row.required_wall_thickness_m);
   const governing = summary.reduce((a, b) => (need(b) > need(a) ? b : a));
   const result = {
-    // The verdicts are the steps' own; a step that withholds its verdict for a unit check withholds the overall one.
+    // A step that withholds its verdict for a unit check withholds the overall one.
     overall: summary.some(row => row.pass_fail === 'CHECK_UNITS') ? 'CHECK_UNITS'
       : (summary.every(row => row.pass_fail === 'PASS') ? 'PASS' : 'FAIL'),
     governing_check: governing.check,
@@ -184,8 +187,8 @@ function compute(args, env = {}) {
   return {
     result,
     method: 'Runs pipe_pressure_containment_dnv, pipe_collapse, propagating_buckle and submerged_pipe_weight in that order on one input set. '
-      + 'steps holds each tool\'s own envelope unchanged. Each row of checks takes the utilisation and verdict from that tool\'s result. '
-      + 'The required wall is the least wall at which that utilisation reaches 1, found by bisection on the same tool with all other inputs held. '
+      + 'steps holds each tool\'s own envelope unchanged. The workflow requires buckle utilisation < 1 and specific gravity > 1. '
+      + 'Bisection finds the limiting wall at utilisation 1 with other inputs held. Equality fails the two strict checks. '
       + 'The governing check is the one that needs the thickest wall.',
     references: steps.flatMap(step => step.envelope.method.references),
     citations: [...burst.compute(steps[0].args).citations, ...collapse.compute(steps[1].args).citations,
@@ -233,9 +236,9 @@ function promptText(given = {}) {
     `2. Call pipe_collapse with the same diameter, wall and SMYS, youngs_modulus_mpa ${E_MPA}, poisson_ratio ${NU}, manufacturing and water_depth_m. `
       + 'Report utilisation and pass_fail.',
     `3. Call propagating_buckle with the same diameter, wall and SMYS, water_depth_m and seawater_density_kg_m3 ${SEAWATER_KG_M3}. `
-      + 'Report external_to_arrestor_limit_ratio and depth_exceeds_arrestor_limit.',
+      + 'Report external_to_arrestor_limit_ratio and depth_exceeds_arrestor_limit. At a ratio of 1 or more, fail the screen and assess the need for arrestors.',
     `4. Call submerged_pipe_weight with the same diameter and wall, steel, coating and contents densities, coating_thickness_m and water_density_kg_m3 ${SEAWATER_KG_M3}. `
-      + 'Report the submerged weight and the specific gravity, (steel + coating + contents mass) / displaced water mass.',
+      + 'Report the submerged weight and the specific gravity, (steel + coating + contents mass) / displaced water mass. Pass only above 1. Apply the stated limit tolerance to both strict checks.',
     '5. Tabulate check, utilisation and pass or fail. The same four steps in one call are the tool pipeline_wall_check, which also gives the wall each check needs.',
     'Report warnings, assumptions, method references and edition basis with each result. Show the notice: "Screening result. Verify with a qualified engineer before use."',
   ];
@@ -269,7 +272,7 @@ module.exports = {
     page: {
       rank: 9,
       summary: 'Four live pipe tools in one call: burst, collapse, propagating buckle and specific gravity, the governing check and the wall each needs.',
-      basis: 'DNV-ST-F101 Sec. 5; API RP 1111 4.3.2',
+      basis: 'DNV-OS-F101 Sec. 5; API RP 1111 4.3.2',
       example: 'Check a 12.75 in X65 line, 0.5 in wall, 15 MPa design pressure, 200 m water, empty, seamless.',
     },
   },

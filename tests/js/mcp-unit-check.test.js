@@ -47,6 +47,18 @@ describe('faults reproduced from the independent check', () => {
     expect(envelope('sling_tension', { load_kn: 137, angle_from_vertical_deg: 32 }).warnings).toEqual([]);
   });
 
+  test.each([
+    [0.5, 12, 36900, 18450, /water_velocity_m_s.*ordinary range of 0\.01 to 10 m\/s.*cm\/s/, /no faster than the wave/],
+    [0.01, 1, 5.125, 2.5625, /coated_diameter_m.*ordinary range of 0\.02 to 3 m .*inches/, /largest line pipe|1\.42 m/],
+  ])('Morison unit check for D = %s m and U = %s m/s keeps the loads without claiming a physical limit', (d, u, drag, lift, range, limit) => {
+    const { result, warnings } = envelope('morison_pipe_loads', {
+      coated_diameter_m: d, water_velocity_m_s: u, water_acceleration_m_s2: 0, water_density_kg_m3: 1025, cd: 1, cm: 2, cl: 0.5,
+    });
+    expect(result).toMatchObject({ drag_n_per_m: drag, lift_n_per_m: lift });
+    expect(warnings[0]).toMatch(range);
+    expect(warnings[0]).not.toMatch(limit);
+  });
+
   test('wave_number: 9300 ms entered as s', () => {
     const slip = envelope('wave_number', { period_s: 9300, water_depth_m: 23.7 });
     expect(slip.warnings[0]).toMatch(/period_s.*ordinary range of 1 to 30 s.*ms must be divided by 1000/);

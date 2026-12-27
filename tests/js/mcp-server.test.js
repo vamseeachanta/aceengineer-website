@@ -1048,7 +1048,24 @@ describe('result envelope', () => {
     expect(low.content[0].text).toMatch(/Reynolds.*1,000,000.*drag_coefficient/);
     expect(low.structuredContent).toBeUndefined();
     expect(at({ drag_coefficient: 1.2 }).structuredContent.result.drag_n_per_m).toBeCloseTo(61.5, 9);
-    expect(at({ current_speed_m_s: 0, roughness_ratio: 0 }).structuredContent.result.drag_n_per_m).toBe(0);
+    // Zero current: zero drag, but the roughness relation (Re > 1,000,000) gives no coefficient.
+    for (const roughness_ratio of [0, 1e-3, 0.1]) {
+      const still = at({ current_speed_m_s: 0, roughness_ratio }).structuredContent;
+      expect(still.result).toMatchObject({ drag_n_per_m: 0, reynolds_number: 0, drag_coefficient: null,
+        drag_coefficient_source: 'not_applicable_zero_current' });
+      expect(still.warnings.join(' ')).toMatch(/zero current.*1,000,000.*no drag coefficient/i);
+    }
+    const stillSupplied = at({ current_speed_m_s: 0, drag_coefficient: 1.2 }).structuredContent;
+    expect(stillSupplied.result).toMatchObject({ drag_n_per_m: 0, drag_coefficient: 1.2, drag_coefficient_source: 'supplied' });
+    expect(stillSupplied.warnings).toEqual([]);
+    // Input domain: JSON numbers only; booleans, text, null and arrays are refused for each field.
+    for (const field of ['current_speed_m_s', 'diameter_m', 'roughness_ratio']) {
+      for (const bad of [true, false, '0', '', null, [0], {}]) {
+        const reply = call('current_drag', { current_speed_m_s: 0, diameter_m: 0.1, roughness_ratio: 0, [field]: bad });
+        expect(reply.isError).toBe(true);
+        expect(reply.structuredContent).toBeUndefined();
+      }
+    }
 
     const limit = { diameter_m: 1, kinematic_viscosity_m2_s: 1e-6, roughness_ratio: 0 };
     expect(at(limit).isError).toBe(true);

@@ -50,8 +50,11 @@ function compute(args) {
   const density = args.water_density_kg_m3 === undefined ? SEAWATER_DENSITY : args.water_density_kg_m3;
   const viscosity = args.kinematic_viscosity_m2_s === undefined ? SEAWATER_VISCOSITY : args.kinematic_viscosity_m2_s;
   const supplied = args.drag_coefficient !== undefined;
-  const cd = supplied ? args.drag_coefficient : steadyCd(args.roughness_ratio);
-  const drag = 0.5 * density * cd * diameter * speed * speed;
+  // DNV-RP-C205 6.7.1.5 gives Cd from roughness only for Re > 1,000,000. Positive flow at or
+  // below that is refused; zero current has zero drag and no coefficient from the relation.
+  const still = !supplied && speed === 0;
+  const cd = supplied ? args.drag_coefficient : (still ? null : steadyCd(args.roughness_ratio));
+  const drag = still ? 0 : 0.5 * density * cd * diameter * speed * speed;
   const reynolds = speed * diameter / viscosity;
   if (![drag, reynolds].every(Number.isFinite) || (speed > 0 && drag === 0)) {
     throw new RefusedInput('The drag force falls outside the numeric range of this screen');
@@ -59,11 +62,15 @@ function compute(args) {
   if (!supplied && speed > 0 && atMost(reynolds, POST_CRITICAL_REYNOLDS)) {
     throw new RefusedInput('At Reynolds numbers at or below 1,000,000, supply drag_coefficient instead of roughness_ratio.');
   }
+  const warnings = still
+    ? ['At zero current the drag is zero. The DNV-RP-C205 roughness relation applies only above Reynolds number '
+      + '1,000,000, so no drag coefficient is reported.']
+    : [];
   return {
     result: {
       drag_n_per_m: drag,
       drag_coefficient: cd,
-      drag_coefficient_source: supplied ? 'supplied' : 'dnv_rp_c205_roughness',
+      drag_coefficient_source: supplied ? 'supplied' : (still ? 'not_applicable_zero_current' : 'dnv_rp_c205_roughness'),
       reynolds_number: reynolds,
       water_density_kg_m3: density,
     },
@@ -89,7 +96,7 @@ function compute(args) {
       'The result is a force per metre at one depth. Integrate over the current profile for a total load.',
       'Tool limits are 0 to 10 m/s, 0.001 to 50 m diameter, Cd up to 10 and a roughness ratio of 0 to 0.1.',
     ],
-    warnings: [],
+    warnings,
   };
 }
 

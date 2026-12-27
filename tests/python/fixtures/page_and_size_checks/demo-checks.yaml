@@ -1,0 +1,47 @@
+# One CSS match per check. Numeric cells take the unit from the mapping.
+# The chart and jumper rows check geometry only.
+checks:
+  - name: NPS 8 wall thickness demo, chart OD
+    page: content/demos/wall-thickness.html
+    selector: '#chart-min_wt_vs_pipe_size + script'
+    chart: /0/x/1
+    unit: mm
+    tolerance: 0
+    result:
+      file: tests/parity/mcp-parity/pipe_wall_thickness.json
+      sha256: 2bde77077f5687ae4e7a393248949f36817afea4849903af5620573356c260ec
+      field: /cases/2/arguments/outside_diameter_mm
+      unit: mm
+  - name: NPS 10 jumper demo, pipe OD
+    page: content/demos/jumper-installation.html
+    selector: '#main > div.section:nth-of-type(3) table tr:nth-child(2) td:nth-child(2)'
+    format: '{value} {unit} (273.05 mm)'
+    unit: in
+    tolerance: 0
+    result:
+      file: scripts/mcp/catalogues/line-pipe-sizes.json
+      sha256: 0269618f992fc9a2ffe4e54e52ab5604cbd4d4718fb7f76bd03aefca8512511e
+      field: /outside_diameters_in/10
+      unit: in
+  - name: X65 burst pressure
+    page: content/blog/engineering-calculations-inside-chatgpt-and-claude.html
+    selector: '#table-2 tbody tr:nth-child(1) td:nth-of-type(2)'
+    format: '{value} {unit} unfactored; D/t 25.5, thin-wall form'
+    unit: MPa
+    tolerance: 0.005
+    result:
+      file: tests/js/fixtures/mcp-golden/pipe_burst.json
+      sha256: 6014c64fb4e05c0d3e9eb0192338396ef718022b09f1892db8eb7799f3ecc258
+      field: /cases/0/outcome/result/burst_pressure_mpa
+      unit: MPa
+  - name: Mean wind speed at hub height
+    page: content/blog/offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html
+    selector: '#figure-c1 text[x="274"][y="87"]'
+    format: '{value} {unit} mean at 150 m hub'
+    unit: m/s
+    tolerance: 0
+    result:
+      file: assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/bottom-up-workflow-results.json
+      sha256: c63b21866b221ba82664641cc46f64abdf08cc078246a0f74e21be1da1a2d133
+      field: /resource/mean_speed_hub_ms
+      unit: m/s

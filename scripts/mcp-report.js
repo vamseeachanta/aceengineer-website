@@ -142,10 +142,13 @@ const lengths = new Set(['outside_diameter_m', 'wall_thickness_m', 'corrosion_al
   'coating_thickness_m', 'coated_diameter_m', 't1_m', 'outside_diameter_in', 'wall_thickness_in', 'pipe_diameter_in']);
 const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'trees', 'manifolds', 'risers']);
 
-function fields(data, failed = false, group = '') {
+// A result symbol can have a different meaning in another discipline (e.g. geotechnical and seismic Rp).
+const resultLabel = (tool, key) => labels[`${tool}.${key}`] || labels[key];
+
+function fields(data, failed = false, group = '', tool = '') {
   return Object.entries(data).flatMap(([key, value]) => {
     if (!Object.hasOwn(labels, key)) throw new Error(`Missing report label for ${key}.`);
-    const [name, symbol, unit] = labels[key];
+    const [name, symbol, unit] = resultLabel(tool, key);
     if (key === 'calculation') return [[name, symbol, catalog.get(value).title, unit]];
     if (key === 'quotes' && value) {
       return Object.entries(value).map(([item, quote]) => {
@@ -154,7 +157,7 @@ function fields(data, failed = false, group = '') {
       });
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '');
+      return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '', tool);
     }
     if (Array.isArray(value) && value.length > 8 && value.every(Number.isFinite)) {
       const range = [Math.min(...value), Math.max(...value)].map(v => number(v, true)).join(' to ');
@@ -274,7 +277,7 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
     }
   }
   const supplied = fields(given);
-  const calculated = fields(totals, pass === false);
+  const calculated = fields(totals, pass === false, '', tool);
   return `${code_values ? codeValues(code_values) + '\n' : ''}<div class="pair">
 ${section('Inputs supplied by the user', table(supplied))}
 ${section(code_values ? 'Results with supplied values' : 'Results', table(calculated))}
@@ -290,7 +293,7 @@ function signoff(review) {
   ].map(([name, value]) => `<div><b>${name}</b> ${escape(value ?? '')}</div>`).join('') + '</div></section>';
 }
 
-function reviewRecord(review) {
+function reviewRecord(review, tool) {
   const lines = [];
   if (review.reason != null && String(review.reason).length > COMMENT_CHARS) lines.push(`<p><b>Comment in full</b> ${escape(review.reason)}</p>`);
   if (review.change) {
@@ -298,7 +301,7 @@ function reviewRecord(review) {
     lines.push(table(review.change.map(({ field, from, to }) => {
       const [, ...path] = field.split('.');
       const key = path.at(-1);
-      const [name, symbol = '—', unit = '—'] = labels[key] || [prose(field)];
+      const [name, symbol = '—', unit = '—'] = resultLabel(tool, key) || [prose(field)];
       return [name, symbol, `${valueText(from)} → ${valueText(to)}`, unit];
     })));
   }
@@ -566,7 +569,7 @@ ${references(e)}
 ${section('D. Assumptions', list(e.assumptions))}
 ${section('E. Validity range', list(e.validity_range))}
 ${section('F. Warnings', e.warnings.length ? list(e.warnings) : '<p>No warnings.</p>')}
-${section('G. Review record', reviewRecord(review))}
+${section('G. Review record', reviewRecord(review, tool))}
 <p class="source">Version ${escape(review.tool_version)} &nbsp; / &nbsp; ${escape(e.code.source)}</p>
 </article>
 </main>

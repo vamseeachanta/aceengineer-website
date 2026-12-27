@@ -7,7 +7,7 @@ module.exports = {
     q_min_kn: ['Minimum capacity of the weak layer', 'Qmin', 'kN'],
     preload_kn: ['Leg preload', 'V_p', 'kN'],
     fs: ['Punch-through factor', 'Fs = Qmax/VLo', '1'],
-    rp: ['Weak-layer ratio', 'Rp = Qmin/VLo', '1'],
+    'spudcan_punch_through_risk_zone.rp': ['Weak-layer ratio', 'Rp = Qmin/VLo', '1'],
     zone: ['Risk zone (Table 1)', '—', '—'],
     risk: ['Risk', '—', '—'],
     strong_over_weak: ['Strong over weak (Qmin <= Qmax)', '—', '—'],

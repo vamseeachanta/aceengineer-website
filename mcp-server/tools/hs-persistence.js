@@ -59,7 +59,7 @@ function compute(a) {
   const storm = aH * z ** -beta / 24;
   const tau = (p / q) * storm;
   const warnings = [
-    'The assumed workbook variant uses C for A and beta. EquiMar Appendix B.2 uses k for A and beta at zero location. '
+    'The assumed workbook variant uses C for A and beta. EquiMar Appendix B.1 uses k for A and beta at zero location. '
       + 'Mean calm and storm durations can differ substantially.',
   ];
   if (Math.abs((1 - p) - q) > 0.01 * q) {
@@ -97,9 +97,9 @@ function compute(a) {
       + 'C_l = Gamma(1 + 1/alpha_l)^alpha_l and P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l).',
     references: [
       'Legacy operability workbook (digitalmodel issue 7835), assumed C-based variant. Golden cases use synthetic inputs.',
-      'EquiMar, Appendix B.2, equations 4-11. For zero location, A = 35/sqrt(k) hours and beta = 0.6 k^0.287.',
+      'EquiMar, Appendix B.1-B.2, equations 4-11. For zero location, Appendix B.1 gives A = 35/sqrt(k) hours and beta = 0.6 k^0.287.',
       'Kuwashima and Hogben, The estimation of persistence statistics from cumulative probabilities of wave height, NMI report R183, May 1984.',
-      'Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height and wind speed, Coastal Engineering 9, 563-590.',
+      'Kuwashima and Hogben (1986), The estimation of wave height and wind speed persistence statistics from cumulative probability distributions, Coastal Engineering 9, 563-590.',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: 'main',
@@ -139,7 +139,7 @@ module.exports = {
     page: {
       summary: 'Mean duration of a calm spell with Hs below a working limit, the mean storm duration and the distribution of '
         + 'calm durations, from a 2-parameter Weibull of Hs. Screening estimate using an assumed workbook variant.',
-      basis: 'The workbook uses C = Gamma(1 + 1/k)^k for A and beta. EquiMar Appendix B.2 uses k at zero location.',
+      basis: 'The workbook uses C = Gamma(1 + 1/k)^k for A and beta. EquiMar Appendix B.1 uses k at zero location.',
       example: 'Monthly Hs follows a Weibull with shape 1.8 and scale 2.0 m. How long does a calm spell below Hs 2.5 m last on average?',
     },
   },

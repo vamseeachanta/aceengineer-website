@@ -48,7 +48,7 @@ describe('hs_persistence', () => {
   test('the response identifies the assumed workbook basis and warns about the published alternative', () => {
     const { method, warnings, result } = ok({ k: 2, lam_m: 2, h_t_m: 2 });
     expect(method.description).toMatch(/assumed workbook variant.*C = Gamma/i);
-    expect(warnings.join(' ')).toMatch(/EquiMar.*uses k.*A and beta/i);
+    expect(warnings.join(' ')).toMatch(/EquiMar Appendix B\.1 uses k.*A and beta/i);
     // At z = 1 the workbook uses C = pi/4, while the zero-location alternative uses k = 2.
     rel(result.tau_calm_mean_days, Math.expm1(1) * 35 / (24 * Math.sqrt(Math.PI / 4)));
     rel(result.tau_calm_mean_days / (Math.expm1(1) * 35 / (24 * Math.sqrt(2))), 1.59576912);
@@ -58,7 +58,11 @@ describe('hs_persistence', () => {
     const { references } = ok(CASES[0].args).method;
     expect(references).toEqual(expect.arrayContaining([
       expect.stringMatching(/Kuwashima and Hogben.*R183.*1984/),
-      expect.stringMatching(/1986.*wave height and wind speed.*Coastal Engineering 9.*563.590/i),
+      // Title as Crossref records it for doi:10.1016/0378-3839(86)90004-9.
+      expect.stringMatching(new RegExp('1986\\), The estimation of wave height and wind speed persistence statistics '
+        + 'from cumulative probability distributions, Coastal Engineering 9, 563-590')),
+      // EquiMar D7.4.1/7.4.2 p. 24: equations 4-8 sit in B.1, B.2 starts at equation 9.
+      expect.stringMatching(/EquiMar, Appendix B\.1-B\.2, equations 4-11\. For zero location, Appendix B\.1 gives A/),
     ]));
   });
 

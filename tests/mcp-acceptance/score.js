@@ -9,7 +9,8 @@ const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'tr
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
-  days: /^days?\b(?!\s*\/|\s+per\b)/i,
+  // A rate such as 'days a month' is availability, not a spell duration.
+  days: /^days?\b(?!\s*\/|\s+per\b|\s+(?:(?:in|of)\s+)?(?:a|an|each|every)\s+(?:day|week|fortnight|month|quarter|season|year)s?\b|\s+(?:daily|weekly|monthly|quarterly|yearly|annually)\b)/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,

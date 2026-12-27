@@ -2983,9 +2983,9 @@
       ],
       "method_references": [
         "Legacy operability workbook (digitalmodel issue 7835), assumed C-based variant. Golden cases use synthetic inputs.",
-        "EquiMar, Appendix B.2, equations 4-11. For zero location, A = 35/sqrt(k) hours and beta = 0.6 k^0.287.",
+        "EquiMar, Appendix B.1-B.2, equations 4-11. For zero location, Appendix B.1 gives A = 35/sqrt(k) hours and beta = 0.6 k^0.287.",
         "Kuwashima and Hogben, The estimation of persistence statistics from cumulative probabilities of wave height, NMI report R183, May 1984.",
-        "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height and wind speed, Coastal Engineering 9, 563-590."
+        "Kuwashima and Hogben (1986), The estimation of wave height and wind speed persistence statistics from cumulative probability distributions, Coastal Engineering 9, 563-590."
       ],
       "edition_basis": null,
       "status": "live",

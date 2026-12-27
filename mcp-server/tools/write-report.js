@@ -19,6 +19,20 @@ const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
 const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
 const STATUS = /(^|_)status(_|$)/;
 const CHECK_STATUS = /^(pass|fail|not established|within|exceeds|within limit|exceeds limit)$/i;
+// Boolean decisions a tool returns without declaring them in its `verdicts`, by dotted result key, with the passing
+// value. `verdicts` stays as it is: unit-check.js and code-values.js read it for top-level fields only. A null value is
+// a check not made, so it is unresolved. Every Boolean in a tool example is classed here or in the test's list of
+// Booleans that are not decisions (ranges, flags and topology properties), so a new one cannot be missed.
+const DECISIONS = {
+  generation_capacity_reliability: [{ field: 'n_plus_k.passes', pass: true }],
+  critical_power_capacity_screen: [{ field: 'concurrently_maintainable', pass: true }],
+  cooling_redundancy_screen: [{ field: 'concurrently_maintainable', pass: true }],
+  power_path_availability: [{ field: 'meets_n_plus_k', pass: true }],
+  fault_current_point_to_point: [{ field: 'rating_satisfied', pass: true }],
+  tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],
+  semisub_stability: [{ field: 'ballast.sufficient_with_one_unavailable', pass: true }],
+  cad_feature_feasibility_check: [{ field: 'feasible', pass: true }],
+};
 
 // Loaded on call: the server loads this module through the catalog.
 const server = () => require('../server');
@@ -116,7 +130,8 @@ function answer(steps) {
       // Supplied code values store the verdict name beside its value.
       const supplied = /^with_supplied_values\.verdicts\[\d+\]\.value$/.test(key);
       const name = supplied ? byKey.get(key.replace(/value$/, 'field')) : field;
-      const declared = tool.verdicts?.find(v => v.field === name);
+      const declared = tool.verdicts?.find(v => v.field === name)
+        || (supplied ? null : (DECISIONS[envelope.tool] || []).find(v => v.field === key));
       if (declared || VERDICT.test(name) || (STATUS.test(name) && CHECK_STATUS.test(value))) {
         const passed = declared ? value === declared.pass : /^(pass|within|within limit)$/i.test(value);
         verdicts.push({ step: i + 1, tool: envelope.tool, field: supplied ? `with_supplied_values.${name}` : key, value, passed });
@@ -195,7 +210,7 @@ function blocks(args, steps, summary) {
       h3(r.peak_load_6_05_kn === null ? 'Peak load for N = 6.34 only' : 'Peak loads for N = 6.34 and N = 6.05');
       ul([`spread_ratio: ${shownValue(r.spread_ratio)}`]);
     } else if (envelope.tool === 'line_pressure_drop') {
-      h3(r.regime === 'laminar' ? 'Both friction factors use 64/Re' : 'Friction factors from Swamee-Jain and Colebrook-White');
+      h3(r.regime === 'laminar' ? 'Laminar: f = 64/Re with no independent check' : 'Friction factors from Swamee-Jain and Colebrook-White');
       ul([`swamee_jain_spread_percent: ${shownValue(r.swamee_jain_spread_percent)}`]);
     }
     h3('Warnings');
@@ -303,13 +318,13 @@ function compute(args) {
     method: 'Each result is checked, then written out. Checks: the input_hash is recomputed from the tool name and inputs; '
       + 'the review digest, when given, is recomputed from the result; the tool is run again on the same inputs and its result '
       + 'and warnings must be identical. The governing check is the highest numeric result field named utilisation or '
-      + 'unity_check over all steps, with the check its row names; pass/fail verdict fields and a workflow\'s overall verdict are '
-      + 'listed as given. A workflow result also brings the assumptions and validity range of each tool it ran. '
+      + 'unity_check over all steps, with the check its row names; pass/fail verdict fields, Boolean decisions such as an N+k '
+      + 'check, and a workflow\'s overall verdict are listed as given. A workflow result also brings the assumptions and validity range of each tool it ran. '
       + 'Nothing is calculated beyond that.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [
       'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures.',
-      'The overall line compares utilisations with 1.0. A failed or unresolved check prevents a favourable conclusion.',
+      'The overall line compares utilisations with 1.0. A failed or unresolved check, including a Boolean decision such as an N+k check, prevents a favourable conclusion.',
       'Nothing is stored: the report exists only in this reply.',
     ],
     validity_range: [

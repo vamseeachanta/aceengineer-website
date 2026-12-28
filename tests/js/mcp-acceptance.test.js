@@ -31,6 +31,8 @@ test.each([
   'kN m ⋅ m⁻¹', 'kN m × m', 'kN m m⁻¹', 'kN m * m', 'kN m (m⁻¹)',
   'kN m ** (+2)', 'kN m ** −1', 'kN m ** +2', 'kilonewton-metres (per meter)',
   'kN m * kg', 'kN m x kg', 'kN m**{-1}', 'kN m [per metre]', 'kN m (PER metre)',
+  'kN m mm⁻¹', 'kN·m−1', 'kN m squared', 'kN m<sup>2</sup>',
+  'kNm kg', 'kN m cubed', 'kilonewton-metres cm⁻²', 'kN m.kg', 'kN m **mm⁻¹**',
 ])('rejects compound units after Markdown cleanup, %s', unit => {
   const final = `Head displacement 0.00552 m. Peak bending moment 276.267 ${unit}.`;
   expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({

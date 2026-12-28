@@ -170,6 +170,18 @@ describe('lateral_pile_response', () => {
     rel(result.max_moment_kn_m, 0.6447, 0.001);
   });
 
+  test('a second refinement catches a clay peak missed by the first at 70 m and 1 kN', () => {
+    const { result, warnings } = ok({
+      ...tool.example, embedded_length_m: 70, head_shear_kn: 1,
+      layers: [{ ...tool.example.layers[0], bottom_m: 70 }],
+    });
+    // digitalmodel 20d7c463, extended grid. Both individual steps are below
+    // 1%. The 481-node peak differs from the reported 121-node peak by 1.632%.
+    rel(result.max_moment_kn_m, 0.636728466, 1e-8);
+    expect(result.max_moment_depth_m).toBeCloseTo(70 * 2 / 120, 10);
+    expect(warnings.join(' ')).toMatch(/mesh sensitivity exceeds 1%.*481 nodes.*0\.647294 kN m at 1\.3125 m/i);
+  });
+
   test('a sand layer ending at exactly 10.14 m covers the toe', () => {
     const { result } = ok({ ...sand, embedded_length_m: 10.14, ei_kn_m2: 2e6,
       layers: [{ ...sand.layers[0], bottom_m: 10.14 }] });

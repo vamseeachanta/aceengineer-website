@@ -17,8 +17,10 @@ const units = {
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
-  // Reject a continued product, quotient or power, including a parenthesised denominator.
-  'kN m': /^(?:kN[ ·*-]?m|kilonewton[- ]met(?:er|re)s?)\b(?!\s*(?:[([]\s*)?(?:[⁰¹²³⁴-⁹⁺⁻^/*·⋅×÷∕⁄]|(?:[Pp][Ee][Rr]|[xX])\b|[.-]?(?:m[23]?|met(?:er|re)s?|s|seconds?)\b))/,
+  // Require a complete moment unit in the cleaned answer. Accept punctuation,
+  // a table or list boundary, or a connector such as "at 5.25 m". Whitespace
+  // alone can introduce another factor or an exponent.
+  'kN m': /^(?:kN[ ·*-]?m|kilonewton[- ]met(?:er|re)s?)(?=[)\]]*(?:[.,;:!?](?:\s|$)|\s*(?:$|\|)|\s+(?:at|and|with|for)\s|[ \t]*\r?\n\s*\d))/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   psi: /^psi\b/i,

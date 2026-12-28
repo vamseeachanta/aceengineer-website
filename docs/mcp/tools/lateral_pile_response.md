@@ -10,7 +10,9 @@ The reported peak is the largest absolute moment at the 121 nodes, including the
 
 The tool compares the reported head displacement and peak moment with a 241-node calculation. Both meshes can assign a whole spring to the deeper clay at a layer boundary. If the first check passes and the pile crosses a clay interface, the tool repeats the 121-node calculation with the spring resistance weighted by the length of each clay in the node’s interval. At a boundary exactly on a node, each clay supplies half the resistance it would supply alone.
 
-These checks leave the reported result unchanged. The tool warns if either quantity differs by more than 1% of its check value or if a check fails. Verify convergence on finer meshes before using a flagged response, including an unresolved near-head peak.
+If those checks pass, the tool compares the original 121-node response directly with a 481-node calculation. A peak between nodes can move less than 1% at each refinement while the total change exceeds 1%. For example, extending the worked example’s pile and clay layer to 70 m and reducing the shear to 1 kN gives peaks of 0.636728, 0.642979 and 0.647294 kN m on 121, 241 and 481 nodes. The reported peak is 0.972% below the first check and 1.632% below the second.
+
+The tool keeps the 121-node result and stops checking at the first failed calculation or difference greater than 1% of the absolute check value. Either triggers a mesh warning. These checks cannot establish convergence. Verify flagged responses on finer meshes before use.
 
 This version carries neither the PISA monopile springs nor the displacement and moment profiles; they are listed on issue #538.
 
@@ -54,4 +56,8 @@ Result:
 }
 ```
 
-The head moves 5.522 mm and the peak moment is 276.267 kN m at 5.25 m, after 94 iterations. The horizontal reactions balance the 100 kN head load to 9.7e-06 kN. digitalmodel returns the same values (parity suite, 1e-9 relative).
+The head moves 5.522 mm and the peak moment is 276.267 kN m at 5.25 m, after 94 iterations. The horizontal reactions balance the 100 kN head load to 9.7e-06 kN. The result block gives the digitalmodel reference values. The parity suite checks displacement, peak and depth to 1e-9 relative or 1e-12 absolute, requires the same iteration count and uses absolute tolerances scaled to the loads for the residuals.
+
+## Continual improvement
+
+Track how the peak changes with mesh spacing for lightly loaded piles and layered soils.

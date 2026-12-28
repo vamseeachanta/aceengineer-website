@@ -338,12 +338,15 @@ function compute(args) {
     warnings.push(`The applied ${head} kN m at the head is a lower bound on the physical peak. `
       + 'A larger moment may occur between the head and the first interior node. Check a finer mesh.');
   }
-  // Iteration convergence on one mesh does not establish spatial resolution.
-  const checks = [{ nodes: 2 * n - 1, width: 0 }];
+  // Compare each refinement with the reported mesh. A peak between nodes can
+  // move by less than 1% at each halving but more than 1% over both halvings.
+  const intervals = n - 1;
+  const checks = [{ nodes: 2 * intervals + 1 }];
   // Both nested meshes can assign the same interface to the deeper clay and agree within 1%.
   if (args.soil_method === 'matlock_1970_soft_clay' && args.layers.length > 1 && args.layers[1].top_m < args.embedded_length_m) {
-    checks.push({ nodes: n, width: args.embedded_length_m / (n - 1) });
+    checks.push({ nodes: n, width: args.embedded_length_m / intervals });
   }
+  checks.push({ nodes: 4 * intervals + 1 });
   for (const { nodes, width } of checks) {
     try {
       const check = meshResponse(args, nodes, width);

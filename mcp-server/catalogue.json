@@ -635,8 +635,16 @@
       "digitalmodel_source": [
         "digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the 84 mm chain golden case (issue #372) with the catenary from the lowest point (Physics LibreTexts section 19.3): w = 122.06 x 9.81 / 1000 = 1.1974086 kN/m, a = 900 / w = 751.623 m, s = sqrt(120^2 + 2 a 120) = 441.350 m, x = a asinh(s/a) = 419.266 m, T = 900 + w x 120 = 1043.689 kN, grounded 900 - s = 458.650 m. Cases A and B follow the digitalmodel catenary geometry tests. No published mooring worked example is pinned."
+      },
+      "known_limits": [
+        "Inextensible line: elastic stretch is ignored, so for a given top tension the true reach is longer than this result (most for polyester and wire).",
+        "One uniform line: a multi-segment line (chain, wire or polyester, clump weights or buoys) is not modelled.",
+        "Static: no current drag, no vessel motion and no dynamic tension, so the dynamic line tension is higher than this result.",
+        "Seabed friction and uplift at the anchor are not checked; the line must reach the seabed with a horizontal tangent."
+      ]
     },
     {
       "name": "scatter_workability",
@@ -4841,8 +4849,16 @@
         "digitalmodel.geotechnical.pipe_embedment.static_embedment",
         "digitalmodel.geotechnical.pipe_embedment.touchdown_embedment"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "groundhog 0.15.0 (pipelinescables.stability.penetration) with SciPy brentq roots, in the digitalmodel pipe embedment and touchdown tests for issue #7322: soft clay D 0.5 m, W 2 kN/m, su 1 + 1.5 z kPa, 6 kN/m3, static z = 0.0567327 m; with EI 30,000 kN m2 and T0 200 kN, as-laid z = 0.1223949 m, k_lay = 1.416478; drained sand D 0.5 m, W 15 kN/m, phi 35 deg, z = 0.0334720 m. The minimum lay tension (3 x sqrt(30000) x 2)^(2/3) = 102.599 kN is a hand check. groundhog is a second implementation of the same equations, not a validation against tests."
+      },
+      "known_limits": [
+        "Static and touchdown embedment only: vessel motion and cyclic remoulding during lay increase the embedment above this result.",
+        "su is taken at the pipe invert with a linear profile: a stiff crust or layered seabed is not modelled.",
+        "Undrained form to z <= D/2 and drained form to z <= D; a deeper embedment is refused, not computed.",
+        "The edition and clause of DNV-RP-F114 are not established, and no model or field test is compared."
+      ]
     },
     {
       "name": "pipe_pressure_containment_dnv",
@@ -5659,8 +5675,15 @@
         "digitalmodel.hydrostatics.fluid_column.hydrostatic_pressure",
         "digitalmodel.hydrostatics.fluid_column.pa_to_psi"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of p = p_surface + rho g h in the review basis of the golden case (cases from the digitalmodel fluid column tests): 120,000 + 1000 x 10 x 75 = 870,000 Pa; 1025 x 9.81 x 50 = 502,762.5 Pa. psi uses the exact 1 psi = 6894.757293168361 Pa (digitalmodel #5344). No published worked example is pinned."
+      },
+      "known_limits": [
+        "One uniform density over the whole height: a column that is denser at depth (cold water, compression, cuttings) has a higher bottom pressure than this result.",
+        "Static only: flow friction, surge and dynamic pressure are not included, so a circulating or flowing column differs from this result.",
+        "Height is the vertical elevation difference; a measured length along a deviated well or riser gives a result that is too high."
+      ]
     },
     {
       "name": "semisub_heave",

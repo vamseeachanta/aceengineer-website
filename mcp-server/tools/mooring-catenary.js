@@ -178,6 +178,21 @@ module.exports = {
   source: 'mcp-server/tools/mooring-catenary.js',
   links: { related_demo: `${SITE}/demos/mooring.html` },
   example: { horizontal_tension_kn: 500, height_m: 100, length_m: 500, submerged_weight_kg_per_m: 100 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check of the 84 mm chain golden case (issue #372) with the catenary from the lowest point (Physics LibreTexts '
+        + 'section 19.3): w = 122.06 x 9.81 / 1000 = 1.1974086 kN/m, a = 900 / w = 751.623 m, s = sqrt(120^2 + 2 a 120) = 441.350 m, '
+        + 'x = a asinh(s/a) = 419.266 m, T = 900 + w x 120 = 1043.689 kN, grounded 900 - s = 458.650 m. Cases A and B follow the digitalmodel '
+        + 'catenary geometry tests. No published mooring worked example is pinned.',
+    },
+    known_limits: [
+      'Inextensible line: elastic stretch is ignored, so for a given top tension the true reach is longer than this result (most for polyester and wire).',
+      'One uniform line: a multi-segment line (chain, wire or polyester, clump weights or buoys) is not modelled.',
+      'Static: no current drag, no vessel motion and no dynamic tension, so the dynamic line tension is higher than this result.',
+      'Seabed friction and uplift at the anchor are not checked; the line must reach the seabed with a horizontal tangent.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 8,

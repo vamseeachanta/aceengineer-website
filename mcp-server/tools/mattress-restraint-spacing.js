@@ -192,6 +192,26 @@ module.exports = {
   source: 'mcp-server/tools/mattress-restraint-spacing.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks of aceengineer-website #684: case 1, '
+        + 'q = 400 - 0.5 x (500 - 200) = 250 N/m, R = 0.5 x 50 = 25 kN, s_max = 25,000 / (1.5 x 250) = 66.667 m; case 2, '
+        + 'R = 0.5 x (50 - 10) - 5 = 15 kN, s_max = 40.0 m; net line uplift, s_max = 25,000 / (1.5 x 400 + 0.5 x 2000) = '
+        + '15.625 m; digitalmodel #9043, s_max 20.000 m; digitalmodel #9054, lift-off at 25.000 m. The golden cases were '
+        + 'generated from digitalmodel subsea.pipeline.mattress_restraint (main 0e886643), so they are not an independent check. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Static force balance with peak loads and Coulomb friction: the time history of the storm is not followed.',
+      'Bending of the line between mattresses is not checked: a line that bows between mattresses can move more than this '
+        + 'rigid restraint allows.',
+      'Pull-out from under the mattress, edge lift and roll-up are not checked; each can make the real restraint lower than this result.',
+      'No embedment: passive soil resistance of an embedded mattress is left out, so the real restraint can be higher than this result.',
+      'Scour around the mattress is not covered; it can undermine the mattress and make the real restraint lower than this result.',
+      'Loads and friction factors are caller inputs: no code factors or load coefficients are built in.',
+    ],
+  },
   catalog: {
     label: { text: 'mattress restraint spacing', intro: 'space concrete mattresses to hold a line on the seabed' },
     page: {

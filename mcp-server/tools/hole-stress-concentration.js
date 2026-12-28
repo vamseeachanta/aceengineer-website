@@ -20,11 +20,11 @@ const inputSchema = {
   required: ['shape', 'semi_axis_a_mm', 'load_angle_deg', 'remote_stress_mpa'],
   properties: {
     shape: { enum: ['circle', 'ellipse'], description: 'Hole shape' },
-    semi_axis_a_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Semi-axis along x; the radius of a circle [mm]' },
-    semi_axis_b_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Semi-axis along y; ellipse only [mm]' },
-    load_angle_deg: { type: 'number', minimum: 0, maximum: 180, description: 'From the a-axis to the load; 90 = load normal to a [deg]' },
-    remote_stress_mpa: { type: 'number', minimum: -10000, maximum: 10000, description: 'Remote uniaxial stress, tension positive [MPa]' },
-    plate_width_mm: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Plate width across the load: a circle gets the Heywood finite-width Kt, an ellipse a warning under 5 hole widths [mm]' },
+    semi_axis_a_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, title: 'x or radius [mm]', description: 'Semi-axis along x; the radius of a circle [mm]' },
+    semi_axis_b_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, title: 'Ellipse y [mm]', description: 'Semi-axis along y; ellipse only [mm]' },
+    load_angle_deg: { type: 'number', minimum: 0, maximum: 180, title: 'Load from a [deg]', description: 'From the a-axis to the load; 90 = load normal to a [deg]' },
+    remote_stress_mpa: { type: 'number', minimum: -10000, maximum: 10000, title: 'Uniaxial, + tension [MPa]', description: 'Remote uniaxial stress, tension positive [MPa]' },
+    plate_width_mm: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, title: 'Across load. Heywood for circle, warn below 5 ellipse widths [mm]', description: 'Plate width across the load: a circle gets the Heywood finite-width Kt, an ellipse a warning under 5 hole widths [mm]' },
   },
 };
 

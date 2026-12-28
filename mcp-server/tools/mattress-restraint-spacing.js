@@ -16,7 +16,6 @@
 // The schema adds upper bounds the engine does not have, so that no product overflows binary64. Inputs have short
 // names (line_h, line_w, line_mu, mat_w, mat_h, mat_lift, mat_mu) to keep the tools/list entry in its budget; the
 // parity adapter maps them to the engine's names.
-const { listSchema } = require('./common');
 const { atMost } = require('../limits');
 
 const LINE_TYPES = ['pipeline', 'cable'];
@@ -24,7 +23,7 @@ const LINE_TYPES = ['pipeline', 'cable'];
 const SCOPE = 'static check with peak loads: bending of the line between mattresses, pull-out from under the '
   + 'mattress, edge lift and roll-up, embedment, scour and the time history of the storm are not covered';
 
-// Shared field objects: tools/list shows each once (listSchema).
+// Shared field objects: tools/list shows each once.
 const lnLoad = { type: 'number', minimum: 0, maximum: 1000000, description: '[N/m]' };
 const matLoad = { type: 'number', minimum: 0, maximum: 100000, description: '[kN]' };
 const friction = { type: 'number', minimum: 0, maximum: 2, description: '[-]' };
@@ -185,7 +184,6 @@ module.exports = {
   title: 'Mattress restraint and spacing',
   description: 'Mattress spacing (m) holding a seabed line by Coulomb friction; static, peak loads.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { l: lnLoad, m: matLoad, f: friction }),
   crossCheck: () => null,
   compute,
   unitChecks,

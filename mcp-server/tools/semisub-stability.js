@@ -568,7 +568,6 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks: [],
-  listSchema: require('./common').listSchema(inputSchema, { box }),
   portedFrom: ['digitalmodel.naval_architecture.semisub_stability.semisub_stability'],
   source: 'mcp-server/tools/semisub-stability.js',
   links: {},

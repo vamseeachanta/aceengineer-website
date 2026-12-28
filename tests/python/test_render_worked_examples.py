@@ -139,3 +139,38 @@ def test_unrelated_and_ambiguous_prose_is_protected(tmp_path, run):
         page.write_text(edited)
         run("sample", code=2)
         assert page.read_text() == edited
+
+
+def failing_writes():
+    # A real write failure: a zero file-size limit makes the first write fail
+    # with EFBIG, like a full disk, while every read still works.
+    import resource
+    import signal
+
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (0, resource.RLIM_INFINITY))
+
+
+def test_failed_write_keeps_every_original_byte(tmp_path, run):
+    case = {"arguments": {"a": 1}, "outcome": {"result": {"b": 2}, "warnings": []}}
+    (tmp_path / GOLDEN / "sample.json").write_text(json.dumps({"tool": "sample", "cases": [case]}))
+    page = tmp_path / PAGES / "sample.md"
+    page.write_bytes(TEMPLATE.encode())
+    page.chmod(0o640)
+    run("sample")
+    case["outcome"]["result"] = {"b": 3}
+    (tmp_path / GOLDEN / "sample.json").write_text(json.dumps({"tool": "sample", "cases": [case]}))
+    original = page.read_bytes()
+
+    result = subprocess.run(
+        [sys.executable, SCRIPT, "sample"], cwd=tmp_path, capture_output=True, timeout=10,
+        preexec_fn=failing_writes, env={"PYTHONDONTWRITEBYTECODE": "1"},
+    )
+    assert result.returncode == 2, result.stderr.decode()
+    assert page.read_bytes() == original
+    assert sorted(p.name for p in page.parent.iterdir()) == ["sample.md"]
+
+    run("sample")
+    assert b'"b": 3' in page.read_bytes()
+    assert page.stat().st_mode & 0o777 == 0o640
+    assert sorted(p.name for p in page.parent.iterdir()) == ["sample.md"]

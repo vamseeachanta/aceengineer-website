@@ -1,0 +1,276 @@
+{
+ "tool": "soft_string_torque_drag",
+ "review_basis": "Generated 2026-12-28 from digitalmodel, not from the tool: each result is well.drilling.torque_drag.soft_string_torque_drag(survey, sections, **rest) run directly at digitalmodel main d433f5e4 (engine of #9331 with the dogleg limit of #9337), without the method reference and limits. The run-in warning is the tool's text, filled from the engine's run-in hook load; the references are the tool's own text. Independent checks: the closed forms of digitalmodel #9329 by hand in tests/js/mcp-tool-soft-string-torque-drag.test.js (vertical hook load = buoyed weight; straight 30 deg hole w L (cos 30 +/- mu sin 30) and torque mu w L sin 30 r).",
+ "cases": [
+  {
+   "label": "build-and-hold well, two sections, weight and torque on bit (the tool example, made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 950,
+      "inclination_deg": 45,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 2500,
+      "inclination_deg": 45,
+      "azimuth_deg": 90
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 200,
+      "weight_in_air_n_per_m": 730,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     },
+     {
+      "length_m": 2300,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1200,
+    "bit_weight_kn": 100,
+    "bit_torque_knm": 5
+   },
+   "outcome": {
+    "result": {
+     "hook_load_pull_out_kn": 695.1976170306398,
+     "hook_load_run_in_kn": 412.40034811057023,
+     "hook_load_rotate_off_bottom_kn": 535.9854006675715,
+     "hook_load_rotate_on_bottom_kn": 435.98540066757124,
+     "surface_torque_off_bottom_knm": 11.789638952889327,
+     "surface_torque_on_bottom_knm": 15.467813843892069,
+     "buoyed_string_weight_kn": 678.3931847133758,
+     "buoyancy_factor": 0.8471337579617835,
+     "bit_depth_m": 2500.0,
+     "element_count": 250
+    },
+    "warnings": [],
+    "references": [
+     "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+     "digitalmodel well.drilling.torque_drag.soft_string_torque_drag (digitalmodel #9329, #9331 and #9337)"
+    ]
+   }
+  },
+  {
+   "label": "vertical well: hook loads equal the buoyed weight (closed-form check of digitalmodel #9329)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 2000,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 2000,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1000
+   },
+   "outcome": {
+    "result": {
+     "hook_load_pull_out_kn": 482.35796178344094,
+     "hook_load_run_in_kn": 482.35796178344094,
+     "hook_load_rotate_off_bottom_kn": 482.35796178344094,
+     "hook_load_rotate_on_bottom_kn": 482.35796178344094,
+     "surface_torque_off_bottom_knm": 0.0,
+     "surface_torque_on_bottom_knm": 0.0,
+     "buoyed_string_weight_kn": 482.3579617834395,
+     "buoyancy_factor": 0.8471337579617835,
+     "bit_depth_m": 2000.0,
+     "element_count": 200
+    },
+    "warnings": [],
+    "references": [
+     "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+     "digitalmodel well.drilling.torque_drag.soft_string_torque_drag (digitalmodel #9329, #9331 and #9337)"
+    ]
+   }
+  },
+  {
+   "label": "straight 30 deg hole, open hole throughout: w L (cos 30 +/- mu sin 30) (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 30,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 2000,
+      "inclination_deg": 30,
+      "azimuth_deg": 45
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 2000,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 0
+   },
+   "outcome": {
+    "result": {
+     "hook_load_pull_out_kn": 490.08794288965856,
+     "hook_load_run_in_kn": 345.3805543546263,
+     "hook_load_rotate_off_bottom_kn": 417.73424862214307,
+     "hook_load_rotate_on_bottom_kn": 417.73424862214307,
+     "surface_torque_off_bottom_knm": 6.088563372611483,
+     "surface_torque_on_bottom_knm": 6.088563372611483,
+     "buoyed_string_weight_kn": 482.3579617834395,
+     "buoyancy_factor": 0.8471337579617835,
+     "bit_depth_m": 2000.0,
+     "element_count": 200
+    },
+    "warnings": [],
+    "references": [
+     "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+     "digitalmodel well.drilling.torque_drag.soft_string_torque_drag (digitalmodel #9329, #9331 and #9337)"
+    ]
+   }
+  },
+  {
+   "label": "horizontal well: 90 deg lateral, run-in hook load below zero (made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1600,
+      "inclination_deg": 90,
+      "azimuth_deg": 270
+     },
+     {
+      "measured_depth_m": 4000,
+      "inclination_deg": 90,
+      "azimuth_deg": 270
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 4000,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1100,
+    "friction_cased": 0.25,
+    "friction_open": 0.4,
+    "casing_shoe_md_m": 1600
+   },
+   "outcome": {
+    "result": {
+     "hook_load_pull_out_kn": 671.0440420559272,
+     "hook_load_run_in_kn": -25.05408458737916,
+     "hook_load_rotate_off_bottom_kn": 338.3146342970514,
+     "hook_load_rotate_on_bottom_kn": 338.3146342970514,
+     "surface_torque_off_bottom_knm": 21.62649626034153,
+     "surface_torque_on_bottom_knm": 21.62649626034153,
+     "buoyed_string_weight_kn": 979.2229299363057,
+     "buoyancy_factor": 0.8598726114649682,
+     "bit_depth_m": 4000.0,
+     "element_count": 400
+    },
+    "warnings": [
+     "The hook load running in is -25.1 kN, below zero: the string will not slide down under its own weight with these friction factors; no buckling check is made."
+    ],
+    "references": [
+     "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+     "digitalmodel well.drilling.torque_drag.soft_string_torque_drag (digitalmodel #9329, #9331 and #9337)"
+    ]
+   }
+  },
+  {
+   "label": "Refused: survey measured depths that do not increase",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 45,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 2500,
+      "inclination_deg": 45,
+      "azimuth_deg": 90
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 200,
+      "weight_in_air_n_per_m": 730,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     },
+     {
+      "length_m": 2300,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1200,
+    "bit_weight_kn": 100,
+    "bit_torque_knm": 5
+   },
+   "refused": "Input refused. survey: measured depths must increase (station 2)."
+  }
+ ]
+}

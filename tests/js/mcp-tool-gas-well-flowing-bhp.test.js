@@ -30,6 +30,34 @@ describe('gas_well_flowing_bhp', () => {
   const run = a => call('gas_well_flowing_bhp', a);
   const ok = a => run(a).structuredContent;
 
+  test('Cullender-Smith finds the positive-z root before the pole at 16651 psia', () => {
+    const { result: r } = ok(args([0.56, 4, 0.0005, 18000, 0, 2500, 150, 480, 5]));
+    expect(r.pwf_cs_psia).toBeCloseTo(3287.2014, 3);
+    expect(r.z_wf).toBeGreaterThan(0);
+    expect((r.pmf_cs_psia - 2500) * (r.i_hf + r.i_mf)).toBeCloseTo(189000, 4);
+    expect((r.pwf_cs_psia - r.pmf_cs_psia) * (r.i_mf + r.i_wf)).toBeCloseTo(189000, 4);
+  });
+
+  test('a step that reaches the positive-z boundary without a root is refused', () => {
+    const reply = run(args([0.60, 4, 0.0005, 18000, 0, 7000, 100, 500, 5]));
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/positive-z root/);
+  });
+
+  test('warns when both pressures agree within 1% but differ from depth refinement by over 3%', () => {
+    // Independent RK4 integration of dp/dL = 18.75 sg/I gives 5028.799 psia at 512 and 1024 steps.
+    const { result: r, warnings } = ok(args([0.65, 2.441, 0.0007, 20000, 0, 1000, 60, 340, 20]));
+    expect(r.pwf_atz_psia).toBeCloseTo(5187.23, 2);
+    expect(r.pwf_cs_psia).toBeCloseTo(5218.43, 2);
+    expect(warnings.join(' ')).toMatch(/average T-z.*3\.12%.*Cullender-Smith.*3\.77%/i);
+  });
+
+  test('one method exceeding 1% is enough for a depth warning', () => {
+    const well = args([0.65, 2.441, 0.0007, 8000, 0, 1000, 60, 340, 20]);
+    expect(ok(well).warnings.join(' ')).toMatch(/average T-z.*0\.83%.*Cullender-Smith.*1\.04%/i);
+    expect(ok({ ...well, md_ft: 7000 }).warnings.join(' ')).not.toMatch(/depth refinement/i);
+  });
+
   test('the tool is listed, ports both digitalmodel methods, and its example is golden case 1', () => {
     expect(tool).toBeDefined();
     expect(tool.portedFrom).toEqual([

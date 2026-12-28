@@ -6,7 +6,7 @@
 // changes at the knee stress SD of the first segment: log a1 at and above SD, the tabulated log a2 below it.
 
 const { fsum } = require('../numeric');
-const { SITE, RefusedInput, listSchema } = require('./common');
+const { SITE, RefusedInput } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { readAs, short, resultFor, passesWith, MPA_PER_KSI } = require('../unit-check');
 const { CODE_VALUES_SCHEMA, CANNOT_REPRESENT, suppliedValues } = require('../code-values');
@@ -367,10 +367,10 @@ const codeValues = {
 
 module.exports = {
   name: 'sn_fatigue_life',
+  listTitle: 'S-N fatigue',
   title: 'S-N fatigue life (DNV-RP-C203)',
   description: 'DNV-RP-C203 S-N life and Miner damage. Welded plate (25 mm ref). No tubular joints or low-cycle fatigue. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
   unitChecks,

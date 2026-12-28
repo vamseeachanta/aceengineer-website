@@ -2,7 +2,7 @@
 
 // Port of digitalmodel.tug.bollard_pull.required_bollard_pull.
 // Densities in t/m3 and gravity are the digitalmodel.tug.constants values.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 
 const GRAVITY = 9.80665;
 const SEAWATER = 1.025;
@@ -124,7 +124,6 @@ module.exports = {
   title: 'Bollard pull required to hold a tow (DNV-RP-H103)',
   description: 'DNV-RP-H103 (2011) continuous pull (tf), stationary in head wind, current and waves. No tow speed or line strength.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { c: coefficient }),
   crossCheck: () => null,
   compute,
   unitChecks,

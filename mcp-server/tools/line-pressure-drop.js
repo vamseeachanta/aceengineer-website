@@ -3,6 +3,7 @@
 // Port of digitalmodel.process_piping.floater_screen.line_pressure_drop, through
 // process_piping.hydraulics.pipe_head_loss, water_pipelines.rising_main.colebrook_white_friction_factor
 // and common.hydraulics.swamee_jain_friction_factor, with the same iteration and order of operations.
+const { atMost, below } = require('../limits');
 const { RefusedInput } = require('./common');
 
 const GRAVITY_M_S2 = 9.80665; // standard gravity (CGPM 1901), as in digitalmodel
@@ -50,15 +51,14 @@ const unitChecks = [
   },
 ];
 
-/** Darcy f by Swamee and Jain (1976); 64/Re below Re = 2300 (common.hydraulics). */
+/** Darcy f by Swamee and Jain (1976) for the non-laminar branch. */
 function swameeJain(re, rr) {
-  if (re < LAMINAR_LIMIT_RE) return 64.0 / re;
   return 0.25 / Math.log10(rr / 3.7 + 5.74 / re ** 0.9) ** 2;
 }
 
 /** Darcy f by Colebrook-White, fixed-point from the Swamee-Jain start (water_pipelines.rising_main). */
 function colebrookWhite(re, rr) {
-  if (!(rr >= 0 && rr < 0.1)) throw new RefusedInput('roughness_m must be below 0.1 inner_diameter_m');
+  if (!(rr >= 0 && below(rr, 0.1))) throw new RefusedInput('roughness_m must be below 0.1 inner_diameter_m');
   if (re < LAMINAR_LIMIT_RE) return 64.0 / re;
   let x = 1.0 / Math.sqrt(swameeJain(re, rr));
   for (let i = 0; i < 100; i += 1) {
@@ -91,7 +91,7 @@ function compute(args) {
   const dz = args.elevation_change_m === undefined ? 0 : args.elevation_change_m;
   const rr = eps / d;
   const flow = headLoss(q, d, length, k, nu, re => colebrookWhite(re, rr));
-  const check = headLoss(q, d, length, k, nu, re => swameeJain(re, rr));
+  const check = flow.re < LAMINAR_LIMIT_RE ? null : swameeJain(flow.re, rr);
   const regime = flow.re < LAMINAR_LIMIT_RE ? 'laminar' : (flow.re < TURBULENT_LIMIT_RE ? 'transitional' : 'turbulent');
   const warnings = [];
   if (regime === 'transitional') warnings.push('transitional flow (2300 <= Re < 4000): turbulent correlation used');
@@ -101,7 +101,7 @@ function compute(args) {
   if (limit === undefined) {
     warnings.push('velocity check not established: velocity limit by service not supplied; no public table held');
   } else {
-    status = flow.v > limit ? 'exceeds' : 'within';
+    status = atMost(flow.v, limit) ? 'within' : 'exceeds';
     utilisation = flow.v / limit;
   }
   const head = flow.hf + flow.hm;
@@ -111,8 +111,8 @@ function compute(args) {
     reynolds: flow.re,
     regime,
     friction_factor: flow.f,
-    swamee_jain_friction_factor: check.f,
-    swamee_jain_spread_percent: 100 * (check.f / flow.f - 1),
+    swamee_jain_friction_factor: check,
+    swamee_jain_spread_percent: check === null ? null : 100 * (check / flow.f - 1),
     friction_head_m: flow.hf,
     minor_head_m: flow.hm,
     head_loss_m: head,
@@ -130,8 +130,9 @@ function compute(args) {
   return {
     result,
     method: 'h = (f L / D + sum K) V² / (2 g) with V = Q / (pi D² / 4) and g = 9.80665 m/s². '
-      + 'f is Colebrook-White (fixed-point iteration from the Swamee-Jain value), and 64/Re below Re = 2300. '
-      + 'Swamee-Jain (1976) is reported beside it as an explicit check. Pressure drop is rho g h; the total adds the elevation change.',
+      + 'Below Re = 2300, f = 64/Re (Hagen-Poiseuille) with no independent check. '
+      + 'At Re >= 2300, Swamee-Jain (1976) provides the starting value and check for the Colebrook-White iteration. '
+      + 'Pressure drop is rho g h. The total adds the elevation change.',
     references: REFERENCES,
     assumptions: [
       'Steady, incompressible, single-phase flow in one round pipe of constant bore at constant temperature.',
@@ -155,6 +156,7 @@ module.exports = {
   crossCheck: () => null,
   compute,
   unitChecks,
+  verdicts: [{ field: 'velocity_check_status', pass: 'within', fail: 'exceeds' }],
   portedFrom: ['digitalmodel.process_piping.floater_screen.line_pressure_drop'],
   source: 'mcp-server/tools/line-pressure-drop.js',
   links: {},

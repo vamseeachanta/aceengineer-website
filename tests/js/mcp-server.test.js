@@ -14,6 +14,7 @@ const {
 const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
+const { fields } = require('../mcp-acceptance/discovery');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
@@ -297,12 +298,15 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(tools.slice(0, FIRST_TOOLS.length).map(t => t.name)).toEqual(FIRST_TOOLS);
     const files = fs.readdirSync(path.join(ROOT, 'mcp-server', 'tools')).filter(f => f.endsWith('.js') && f !== 'common.js');
     expect(tools).toHaveLength(files.length);
+    expect(new Set(tools.map(tool => tool.title)).size).toBe(tools.length);
     for (const tool of tools) {
+      expect(tool.title).toMatch(/^\S[^_\n]{1,30}\S$/);
       expect(tool.name.length).toBeLessThanOrEqual(64);
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
-      expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
-      expect(tool.description).toBe(TOOLS.find(t => t.name === tool.name).description);
+      expect(tool.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+      const source = TOOLS.find(t => t.name === tool.name);
+      expect(tool.description).toBe(source.listDescription || source.description);
     }
   });
 
@@ -342,8 +346,9 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       cd: 'dimensionless', cm: 'dimensionless', cl: 'dimensionless',
     };
     expect(morison.required).toEqual(Object.keys(morisonUnits));
+    const morisonFields = fields(morison);
     for (const [key, unit] of Object.entries(morisonUnits)) {
-      expect(morison.properties[key].title).toContain(`[${unit}]`);
+      expect(morisonFields[`$.${key}`].unit).toBe(unit);
     }
     expect(byName.sling_tension).toMatch(/centered.*from vertical.*kN/i);
     const sling = tools.find(t => t.name === 'sling_tension').inputSchema;

@@ -3,7 +3,7 @@
 // Carbon equivalents CE(IIW), Pcm and CET and the minimum preheat by EN 1011-2 Annex C method B (CET).
 // Port of digitalmodel.materials.weld_preheat.weld_preheat. The formula, its validity ranges and the composition
 // limits are the engine's constants; digitalmodel read them from secondary public pages and names no equation number.
-const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
+const { EDITION_NOT_ESTABLISHED } = require('./common');
 const { atLeast, atMost, exceeds } = require('../limits');
 
 // weld_preheat.CET_METHOD_RANGES and CET_COMPOSITION_LIMITS (weight %), CE_IIW_SCREENING_FLAG, at digitalmodel
@@ -24,7 +24,7 @@ const CE_IIW_SCREENING_FLAG = 0.45;
 const REQUIRED = ['C', 'Mn', 'Cr', 'Mo', 'V', 'Ni', 'Cu', 'Si'];
 const OPTIONAL = ['B', 'Nb', 'Ti'];
 const field = element => `${element.toLowerCase()}_pct`;
-// One shared field object for the elements: the list shows it once (listSchema).
+// One shared field object for the elements: the list shows it once.
 const pct = { type: 'number', minimum: 0, maximum: 30, description: '[weight %]' };
 
 const inputSchema = {
@@ -179,7 +179,6 @@ module.exports = {
   title: 'Weld carbon equivalent and minimum preheat',
   description: 'CE(IIW), Pcm, CET and the EN 1011-2 method B (CET) minimum preheat (degC). No interpass maximum.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { pct }),
   crossCheck,
   compute,
   unitChecks,

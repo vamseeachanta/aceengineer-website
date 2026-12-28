@@ -191,6 +191,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'pile_axial_capacity_sand_cpt',
+  listTitle: 'Unified CPT pile',
   title: 'Pile axial capacity in sand from a CPT (Unified method)',
   description: 'Driven pile shaft, base and total capacity in sand from a qc profile, Unified CPT method (Lehane 2020).',
   inputSchema,

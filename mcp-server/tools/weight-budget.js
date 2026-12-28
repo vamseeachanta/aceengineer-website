@@ -7,7 +7,7 @@
 // The tool adds three things that digitalmodel does not return: the share of each group in the margined total, the
 // margin against a displacement the user gives, and the arguments of semisub_stability (weight, KG, LCG), so that the
 // budget passes to the stability tool without retyping. Items are point masses: the radii of gyration are not returned.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { fsum } = require('../numeric');
 
 const SCHEMES = {
@@ -205,7 +205,6 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks: [],
-  listSchema: listSchema(inputSchema, { allowance }),
   portedFrom: ['digitalmodel.naval_architecture.weight_control.rollup'],
   source: 'mcp-server/tools/weight-budget.js',
   links: {},

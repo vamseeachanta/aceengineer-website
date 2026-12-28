@@ -23,13 +23,24 @@ function discover(createHandler, modern) {
 // default from the label. Required fields, item bounds and nested objects stay distinct.
 function fields(schema, { includeLabels = false } = {}) {
   const rows = {};
+  // Discovery puts an anchor on the first occurrence and references it later.
+  // Older snapshots use JSON Pointers to definitions at the schema root.
+  const anchors = new Map();
   function walk(node, key) {
     if (node.$ref) {
       const match = /^#\/\$defs\/(\w+)$/.exec(node.$ref);
-      if (!match || Object.keys(node).length !== 1) throw new Error(`Unexpected reference at ${key}`);
-      return walk(schema.$defs[match[1]], key);
+      const target = match ? schema.$defs[match[1]] : anchors.get(node.$ref);
+      if (!target || Object.keys(node).length !== 1) throw new Error(`Unexpected reference at ${key}`);
+      return walk(target, key);
     }
-    const { properties, items, $defs, title, description, ...rules } = node;
+    const { properties, items, $defs, $anchor, title, description, ...rules } = node;
+    if ($anchor) {
+      const ref = '#' + $anchor;
+      if (!/^[a-z][a-z0-9]*$/.test($anchor) || (anchors.has(ref) && anchors.get(ref) !== node)) {
+        throw new Error(`Invalid or duplicate anchor at ${key}`);
+      }
+      anchors.set(ref, node);
+    }
     const label = title ?? description ?? '';
     if (includeLabels) rules.label = label;
     const unit = label.match(/\[([^\]]+)\]/);
@@ -71,6 +82,11 @@ if (require.main === module) {
     const limit = listLimit(names);
     const modern = discover(createHandler, true);
     console.table({ legacy: legacy.sizes, modern: modern.sizes });
+    // Remove only top-level tool titles. Field titles carry units.
+    const withoutTitles = legacy.tools.map(({ title, ...tool }) => tool);
+    const titles = JSON.stringify(legacy.tools).length - JSON.stringify(withoutTitles).length;
+    const bytes = Buffer.byteLength(JSON.stringify(legacy.tools)) - Buffer.byteLength(JSON.stringify(withoutTitles));
+    console.log(`Tool titles add ${formatCount(titles)} characters (${formatCount(bytes)} UTF-8 bytes) to each reply.`);
     console.log(`${names.length} tools, ${addedTools(names).length} added after ${BASE_COMMIT}: limit ${formatCount(limit)} characters.`);
     const over = [legacy, modern].filter(d => d.sizes.total >= limit);
     if (over.length) {

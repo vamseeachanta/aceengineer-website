@@ -217,6 +217,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'fatigue_margin_screen',
+  listTitle: 'Fatigue margin',
   title: 'Fatigue margin of an unwelded part (Goodman, Basquin)',
   description: 'Goodman, Gerber, Soderberg factors, S-N life and margin of an unwelded part (Shigley Ch. 6).',
   inputSchema,

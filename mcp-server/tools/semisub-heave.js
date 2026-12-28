@@ -8,7 +8,7 @@
 // The tool list allows this entry 1,300 characters, so the tool takes a subset of the Python inputs: the total
 // heave added mass (not the pontoon coefficient path), no reference diffraction RAO and a fixed period grid.
 // Members are named by their position in the list.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 
 const G = 9.80665;
 const RHO_T_M3 = 1.025;
@@ -304,10 +304,10 @@ const unitChecks = [
 
 module.exports = {
   name: 'semisub_heave',
+  listTitle: 'Semisub heave',
   title: 'Semisubmersible heave period and RAO estimate',
   description: 'Semisub heave natural, cancellation periods (s), RAO (m/m), none near Tn undamped; z up from still water.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { m: coordinate, size }),
   crossCheck,
   compute,
   unitChecks,

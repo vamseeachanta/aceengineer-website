@@ -22,25 +22,25 @@ const inputSchema = {
   additionalProperties: false,
   required: ['transformer_kva', 'transformer_percent_z', 'secondary_volts_ll'],
   properties: {
-    transformer_kva: { type: 'number', minimum: 1, maximum: 1e6, description: 'Transformer rating [kVA]' },
-    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, description: 'Transformer impedance [%]' },
-    secondary_volts_ll: { type: 'number', minimum: 1, maximum: 1e6, description: 'Secondary L-L voltage [V]' },
+    transformer_kva: { type: 'number', minimum: 1, maximum: 1e6, title: '[kVA]', description: 'Transformer rating [kVA]' },
+    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, title: 'Z [%]', description: 'Transformer impedance [%]' },
+    secondary_volts_ll: { type: 'number', minimum: 1, maximum: 1e6, title: '[V]', description: 'Secondary L-L voltage [V]' },
     primary_volts_ll: {
       type: 'number', minimum: 1, maximum: 1e6,
-      description: 'Primary L-L voltage [V], with the utility current',
+      title: 'With utility current [V]', description: 'Primary L-L voltage [V], with the utility current',
     },
     primary_short_circuit_a: {
       type: 'number', minimum: 1, maximum: 1e7,
-      description: 'Utility fault current at primary [A]',
+      title: 'Primary [A]', description: 'Utility fault current at primary [A]',
     },
     transformer_percent_r: {
       type: 'number', minimum: 0.001, maximum: 100,
-      description: 'Transformer resistance [%]',
+      title: 'R [%]', description: 'Transformer resistance [%]',
     },
-    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, description: 'Transformer reactance [%]' },
+    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, title: 'X [%]', description: 'Transformer reactance [%]' },
     equipment_rating_a: {
       type: 'number', minimum: 1, maximum: 1e7,
-      description: 'Interrupting rating [A]',
+      title: '[A]', description: 'Interrupting rating [A]',
     },
   },
 };
@@ -146,6 +146,7 @@ const EXAMPLE = { transformer_kva: 1500, transformer_percent_z: 5.75, secondary_
 
 module.exports = {
   name: 'fault_current_point_to_point',
+  listTitle: 'Fault current',
   title: 'Fault current at a transformer secondary bus (point-to-point, transformer and source)',
   description: 'Bolted 3-phase fault current at a transformer secondary from kVA, %Z and utility fault current; optional interrupting rating check. X/R is not established without your %R and %X.',
   inputSchema,

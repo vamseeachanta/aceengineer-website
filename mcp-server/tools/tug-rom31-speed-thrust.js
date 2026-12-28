@@ -164,6 +164,7 @@ const EXAMPLE = { propeller: 'fixed_pitch', speed_fraction: 0.25, bollard_pull_t
 
 module.exports = {
   name: 'tug_rom31_speed_thrust',
+  listTitle: 'ROM tug thrust',
   title: 'Tug ahead thrust against speed (ROM 3.1-99)',
   description: 'Ahead thrust of a tug against its speed by ROM 3.1-99 Figure 5.05, six propulsion systems, with the band where curves are not resolved.',
   inputSchema,

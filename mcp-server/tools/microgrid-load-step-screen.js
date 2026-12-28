@@ -227,6 +227,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'microgrid_load_step_screen',
+  listTitle: 'Microgrid load step',
   title: 'Microgrid load step (RoCoF, nadir, load shed)',
   description: 'Island frequency after a load step: RoCoF, nadir, settling, shed, from H, droop, Tg (limits are your inputs).',
   inputSchema,

@@ -211,6 +211,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'package_warpage_screen',
+  listTitle: 'Chip warpage',
   title: 'Chip package warpage after reflow (layer-stack curvature)',
   description: 'Bow of a bonded chip package layer stack after a temperature change: curvature, sagitta over die and substrate diagonals, CTE-mismatch strain.',
   inputSchema,

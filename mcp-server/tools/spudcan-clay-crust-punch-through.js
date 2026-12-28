@@ -205,6 +205,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'spudcan_clay_crust_punch_through',
+  listTitle: 'Clay crust punch-through',
   title: 'Spudcan punch-through, stiff clay over soft clay',
   description: 'Spudcan punch-through flag, peak kN, stiff clay crust over soft clay, two-factor spread.',
   inputSchema,

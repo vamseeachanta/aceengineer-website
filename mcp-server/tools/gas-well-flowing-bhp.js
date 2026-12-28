@@ -225,6 +225,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'gas_well_flowing_bhp',
+  listTitle: 'Flowing BHP',
   title: 'Dry-gas well flowing bottom-hole pressure (average T-z, Cullender-Smith)',
   description: 'Dry-gas well flowing BHP psia from WHP and rate: average T-z and Cullender-Smith.',
   inputSchema,

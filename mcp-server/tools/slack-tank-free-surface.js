@@ -18,7 +18,6 @@
 // engine's frame. The top is touched when c + (B / 2n) tan(phi) > H; the bottom uncovered when c - (B / 2n) tan(phi) < 0.
 // Empty and pressed-full tanks have no free surface (loss 0). The status of the answer is gm_effective_positive,
 // the engine's own field; it is not a stability verdict.
-const { listSchema } = require('./common');
 
 const MAX_TANKS = 20;
 const FILL_STATES = ['slack', 'empty', 'pressed_full'];
@@ -33,7 +32,7 @@ const LIMITS = [
   'The loss of GM is not a stability verdict; check the GZ curve against the applicable criteria.',
 ];
 
-// Shared field objects: tools/list shows each once (listSchema).
+// Shared field objects: tools/list shows each once.
 const dim = { type: 'number', exclusiveMinimum: 0, maximum: 500, description: '[m]' };
 const rho = { type: 'number', exclusiveMinimum: 0, maximum: 3, description: '[t/m3]' };
 const height = { type: 'number', minimum: 0, maximum: 200, description: '[m]' };
@@ -283,7 +282,6 @@ module.exports = {
   title: 'Slack-tank free-surface GM loss',
   description: 'GM lost to slack tanks, effective GM, and what pressing up, emptying or a bulkhead gives back; small angles.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { d: dim, r: rho, h: height }),
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen'],

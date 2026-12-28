@@ -32,6 +32,7 @@ const SERVER_INFO = {
   name: 'aceengineer',
   title: 'Deckhand',
   description: 'Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.',
+  // Release archives and replay jobs copy mcp-server/ without the root package.json.
   version: '1.0.0',
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
@@ -295,21 +296,41 @@ function recordCall(name, status, started, ctx) {
 
 // Field labels are short JSON Schema titles on the wire. Keep the descriptions
 // used by validation, refusal messages and input echoes untouched.
-function fieldTitles(schema) {
-  return JSON.parse(JSON.stringify(schema, (_, node) => {
-    if (typeof node?.description !== 'string') return node;
-    const { description, ...field } = node;
-    return { ...field, title: description };
-  }));
+function discoverySchema(schema) {
+  // Use a local JSON Schema anchor on the first occurrence of each repeated
+  // field. Share only identical rules AND labels within a single input schema.
+  const first = new Map();
+  let next = 0;
+  function visit(node) {
+    const { properties, items, description, ...field } = node;
+    if (description && !field.title) field.title = description;
+    const key = JSON.stringify({ ...field, properties, items });
+    const prior = first.get(key);
+    if (prior) {
+      prior.$anchor ??= 'f' + next++;
+      return { $ref: '#' + prior.$anchor };
+    }
+    first.set(key, field);
+    if (properties) field.properties = Object.fromEntries(Object.entries(properties).map(([k, v]) => [k, visit(v)]));
+    if (items) field.items = visit(items);
+    return field;
+  }
+  return visit(schema);
+}
+
+function listTitle(tool) {
+  const label = tool.listTitle || tool.catalog.label.text;
+  return label[0].toUpperCase() + label.slice(1);
 }
 
 const TOOL_LIST = TOOLS.map(tool => ({
   name: tool.name,
-  description: tool.description,
-  inputSchema: fieldTitles(tool.listSchema || tool.inputSchema),
+  title: listTitle(tool),
+  description: tool.listDescription || tool.description,
+  inputSchema: discoverySchema(tool.inputSchema),
   annotations: {
-    // Destructive and idempotent hints only apply to tools that can write.
     readOnlyHint: true,
+    destructiveHint: false,
     openWorldHint: false,
   },
 }));

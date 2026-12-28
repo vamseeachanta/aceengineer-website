@@ -142,6 +142,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'tug_beam_coefficients',
+  listTitle: 'UFC beam loads',
   title: 'Ship beam wind and current coefficients (UFC 4-159-03)',
   description: 'Beam wind and current Cy and yaw Cn of a ship, UFC 4-159-03, as tug_push_alongside inputs.',
   inputSchema,

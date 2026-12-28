@@ -199,6 +199,7 @@ const EXAMPLE = { od_m: 0.254, wt_m: 0.02, wt_top_m: 0.035, l1_m: 0.3, l_m: 3, t
 
 module.exports = {
   name: 'stress_joint_profile',
+  listTitle: 'Stress joint',
   title: 'Flexible-joint and stress-joint moment profile below a riser hang-off',
   description: 'Riser flex joint plus tapered stress joint: rotation share, top moment, stiffness. Shooting solve; linear joint.',
   inputSchema,

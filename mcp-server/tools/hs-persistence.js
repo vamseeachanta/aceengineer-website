@@ -116,6 +116,7 @@ const EXAMPLE = { k: 1.8, lam_m: 2.0, h_t_m: 2.5 };
 
 module.exports = {
   name: 'hs_persistence',
+  listTitle: 'Calm spells',
   title: 'Calm-spell persistence from an Hs Weibull (Kuwashima-Hogben)',
   description: 'Mean calm-spell duration in days and its distribution below an Hs limit, Kuwashima-Hogben model.',
   inputSchema,

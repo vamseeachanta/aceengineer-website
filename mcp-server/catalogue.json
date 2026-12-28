@@ -1067,8 +1067,16 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check in the review basis of the golden case (issue #374), X65, D/t = 25.5: p_p = 24 x 448.16 x 25.5^-2.4 = 4.528 MPa, transition depth 450.36 m; arrestor limit 0.80 x 4.528 = 3.623 MPa and 360.3 m. Coefficient 24, exponent 2.4 and factor 0.80 were read in API RP 1111 (2009) Section 4.3.2.3, Equation (18). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Empty pipe: internal pressure is taken as zero, so with contents the net external pressure is lower than the one used here.",
+        "No deduction for wall tolerance or corrosion: a thinner wall gives a lower propagation pressure than this result.",
+        "The collapse (initiation) pressure, the spacing of arrestors and the arrestor design are not given.",
+        "Later editions of API RP 1111 than 2009 were not checked."
+      ]
     },
     {
       "name": "current_drag",
@@ -1571,8 +1579,16 @@
       "digitalmodel_source": [
         "digitalmodel.tug.fendering.berthing_energy"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of E = 0.5 M v^2 Cm Ce Cs in the review basis of the golden case: 0.5 x 50000 x 0.0225 x 1.5 x 0.7 = 590.625 kJ; 0.5 x 50000 x 0.0225 x 1.7 x 0.5 x 0.96 = 459 kJ; 0.5 x 800 x 0.25 = 100 kJ. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One fender absorbs all the energy: energy taken by the structure or the hull is not credited, so the fender demand is not lower than this result.",
+        "Berth configuration coefficient Cc = 1.0 and no abnormal impact factor: a closed berth (Cc below 1.0) gives less energy, and an abnormal impact factor gives more.",
+        "The default Cm, Ce and Cs are screening values; the direction of the error against case-specific coefficients is not established.",
+        "Fender reaction, hull pressure and contact with more than one fender are not checked."
+      ]
     },
     {
       "name": "bollard_pull_required",
@@ -3067,8 +3083,15 @@
       "digitalmodel_source": [
         "digitalmodel.structural.stress.hole_stress_concentration.hole_stress_concentration"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand evaluation of published closed forms in the review basis of the golden case: Kirsch (1898) circle Kt = 3 and minimum -1; Inglis (1913) Kt = 1 + 2a/b, 5 at a/b = 2 and 2 at a/b = 0.5; the Heywood (1952) fit at d/W = 0.5, Kt,net 2.125 and Kt 4.25 (digitalmodel #7691). Equation numbers in the papers are not established; Heywood and Howland were not read from the source."
+      },
+      "known_limits": [
+        "An elliptical hole gets no finite-width increase: in a plate under about 5 hole widths across the load the true Kt is higher than this result.",
+        "The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 the error is not established.",
+        "Elastic and uniaxial only: local yielding, fatigue notch sensitivity, biaxial or shear stress and holes near other holes or edges are not covered."
+      ]
     },
     {
       "name": "hs_persistence",
@@ -5390,8 +5413,15 @@
         "digitalmodel.drilling_riser.assembly.minimum_top_tension_16q",
         "digitalmodel.drilling_riser.assembly.tensioner_system_factor"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the first golden case (review basis): Ws fwt = 4,200 kN, Bn fbt = 2,400 kN, contents term 0.19 x (14 x 1520 - 10.05 x 1500) = 1,178.95 kN, T_SRmin = 2,978.95 kN; T_min = 2,978.95 x 6 / (0.9 x 5) x 1.02 = 4,051.372 kN; with no unit lost 3,376.143 kN. The inputs are invented. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Connected mode only: dynamic tension, stroke, recoil, riser angle and tensioner capacity are not checked.",
+        "The held tension factors fwt 1.05 and fbt 0.96 cite the 1993 first edition of API RP 16Q; the clause text of the 2017 edition is not confirmed.",
+        "Efficiency, fleet-angle factor and weights are user data; the result is only as good as those inputs."
+      ]
     },
     {
       "name": "riser_viv_screen",

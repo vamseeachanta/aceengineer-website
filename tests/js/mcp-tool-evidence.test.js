@@ -98,3 +98,11 @@ test('the third batch is off the pending list with the kind of its golden-case r
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('berthing_energy states the one-fender bound the right way round (#774 review)', () => {
+  // Energy taken by the hull or the structure lowers what the fender must absorb, so the
+  // all-energy-to-one-fender result is an upper bound on the fender demand.
+  const [first] = catalogue.tools.find(e => e.name === 'berthing_energy').known_limits;
+  expect(first).toMatch(/fender demand is not higher than this result/);
+  expect(first).not.toMatch(/not lower than this result/);
+});

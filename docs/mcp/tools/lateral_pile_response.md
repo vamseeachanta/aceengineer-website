@@ -12,7 +12,11 @@ The tool compares the reported head displacement and peak moment with a 241-node
 
 If those checks pass, the tool compares the original 121-node response directly with a 481-node calculation. A peak between nodes can move less than 1% at each refinement while the total change exceeds 1%. For example, extending the worked example’s pile and clay layer to 70 m and reducing the shear to 1 kN gives peaks of 0.636728, 0.642979 and 0.647294 kN m on 121, 241 and 481 nodes. The reported peak is 0.972% below the first check and 1.632% below the second.
 
-The tool keeps the 121-node result and stops checking at the first failed calculation or difference greater than 1% of the absolute check value. Either triggers a mesh warning. These checks cannot establish convergence. Verify flagged responses on finer meshes before use.
+The tool keeps the 121-node result. It stops and warns if a check calculation fails or if either result differs by more than 1% of the absolute check value.
+
+Even when these calculations agree, the nodes can miss a narrow peak. For an interior peak the tool uses the signed moments at the peak and its two neighbours on the original mesh. Assuming a locally quadratic profile, a peak halfway between nodes could rise by `|M[i-1] − 2 M[i] + M[i+1]| / 8` above the nearest sample. The second difference estimates the curvature times the spacing squared. Halving the spacing and applying the quadratic factor gives `(1/2)² / 2 = 1/8`. The tool warns if this estimate exceeds 1% of the reported peak.
+
+This estimate can flag a sharp peak even when it lies on a node. The checks cannot establish convergence. Verify flagged responses on finer meshes before use.
 
 This version carries neither the PISA monopile springs nor the displacement and moment profiles; they are listed on issue #538.
 

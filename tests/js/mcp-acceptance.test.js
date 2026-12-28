@@ -13,6 +13,15 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
+test.each(['m**2', 'm*s^-1', 'm ^ 2', 'm · m', 'metres per minute', 'meters squared', 'm\n−1', 'm\nPer metre', 'm\nN m'])(
+  'rejects %s as a displacement unit', unit => {
+    const final = `Head displacement 0.00552 ${unit}. Peak bending moment 276.27 kN m.`;
+    expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({
+      rightTool: true, rightNumbers: true, unitStated: false,
+    });
+  },
+);
+
 test.each([
   'kNm^2', 'kNm / m', 'kN m ^ 2', 'kNm²', 'kNm/m', 'kN·m ³',
   // Textual division and a double-asterisk exponent (the second reader, round 2).

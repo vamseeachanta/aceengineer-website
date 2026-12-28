@@ -165,9 +165,11 @@ describe('lateral_pile_response', () => {
   });
 
   test('the low-load clay response agrees with direct cube-root evaluation below 10 micrometres', () => {
-    const { result } = ok({ ...tool.example, head_shear_kn: 1 });
+    const { result, warnings } = ok({ ...tool.example, head_shear_kn: 1 });
     rel(result.head_displacement_m, 0.909e-6, 0.001);
     rel(result.max_moment_kn_m, 0.6447, 0.001);
+    // Half a spacing gives a 0.808% estimate on this shorter pile.
+    expect(warnings.join(' ')).not.toMatch(/mesh/i);
   });
 
   test('a second refinement catches a clay peak missed by the first at 70 m and 1 kN', () => {
@@ -181,6 +183,26 @@ describe('lateral_pile_response', () => {
     expect(result.max_moment_depth_m).toBeCloseTo(70 * 2 / 120, 10);
     expect(warnings.join(' ')).toMatch(/mesh sensitivity exceeds 1%.*481 nodes.*0\.647294 kN m at 1\.3125 m/i);
   });
+
+  // digitalmodel 20d7c463 with the extended clay grid, 121 and 3841 nodes.
+  // The last column is one eighth of the absolute second difference at node 2.
+  // The 241- and 481-node checks both differ from the reported peak by less than 1%.
+  test.each([
+    [75, 1, 25, 0.015, 0.5477631648, 0.5545434451, '0.0330102'],
+    [68, 5, 60, 0.01, 2.8318480163, 2.8680031323, '0.142429'],
+    [68, -5, 60, 0.01, 2.8318480163, 2.8680031323, '0.142429'],
+  ])('warns about a poorly resolved peak at %s m and %s kN even when both refinements pass',
+    (length, shear, su, eps50, reported, fine, estimate) => {
+      const { result, warnings } = ok({
+        ...tool.example, embedded_length_m: length, head_shear_kn: shear,
+        layers: [{ ...tool.example.layers[0], bottom_m: length, su_kpa: su, eps50 }],
+      });
+      rel(result.max_moment_kn_m, reported, 1e-9);
+      expect(result.max_moment_depth_m).toBeCloseTo(2 * length / 120, 10);
+      expect(fine - result.max_moment_kn_m).toBeGreaterThan(0.01 * fine);
+      expect(warnings.join(' ')).toMatch(/mesh.*peak.*1%.*refine/i);
+      expect(warnings.join(' ')).toContain(`${estimate} kN m`);
+    });
 
   test('a sand layer ending at exactly 10.14 m covers the toe', () => {
     const { result } = ok({ ...sand, embedded_length_m: 10.14, ei_kn_m2: 2e6,

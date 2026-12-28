@@ -7,6 +7,13 @@ const { isDeepStrictEqual } = require('node:util');
 const questions = new Map(require('./questions.js').loadQuestions().map(q => [q.id, q]));
 const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'trapHandled'];
 
+// A space alone can introduce another factor. End a metre or moment at
+// punctuation, a table boundary, a connector or the next numbered result.
+const unitEnd = /[)\]]*(?:[.,;:!?](?:\s|$)|\s*(?:$|\|)|\s+(?:at|and|with|for)\s|[ \t]*\r?\n\s*\d)/;
+// Other metre answers put a signed quantity or a warning on the next line.
+// A sign alone can start an exponent, so a signed result needs its own unit.
+const nextLine = /[ \t]*\r?\n\s*(?:[+-]\d+(?:\.\d+)?[ \t]+[a-zA-Z]|[A-Z][a-z]* [a-z]+ \w)/;
+
 const units = {
   years: /^(?:years?|yrs?)\b/i,
   days: /^days?\b/i,
@@ -17,12 +24,9 @@ const units = {
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
-  // Require a complete moment unit in the cleaned answer. Accept punctuation,
-  // a table or list boundary, or a connector such as "at 5.25 m". Whitespace
-  // alone can introduce another factor or an exponent.
-  'kN m': /^(?:kN[ ·*-]?m|kilonewton[- ]met(?:er|re)s?)(?=[)\]]*(?:[.,;:!?](?:\s|$)|\s*(?:$|\|)|\s+(?:at|and|with|for)\s|[ \t]*\r?\n\s*\d))/,
+  'kN m': new RegExp(`^(?:kN[ ·*-]?m|kilonewton[- ]met(?:er|re)s?)(?=${unitEnd.source})`),
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
-  m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
+  m: new RegExp(`^(?:m|met(?:er|re)s?)(?=${unitEnd.source}|${nextLine.source})`),
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,

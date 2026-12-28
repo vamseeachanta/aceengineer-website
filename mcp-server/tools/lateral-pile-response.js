@@ -318,14 +318,18 @@ function meshResponse(args, n, clayWidth = 0) {
   if (![result.head_displacement_m, result.max_moment_kn_m].every(Number.isFinite)) {
     throw new RefusedInput('The response falls outside the numeric range of this screen');
   }
-  return result;
+  // For a locally quadratic moment profile, the second difference is M'' h².
+  // A vertex half a spacing from the nearest node can add |M''| (h/2)² / 2.
+  // The head is checked separately and the free toe has zero moment.
+  const halfStepChange = peak === 0 ? 0 : Math.abs(moments[peak - 1] - 2 * moments[peak] + moments[peak + 1]) / 8;
+  return { result, halfStepChange };
 }
 
 // server.calculate applies validate(inputSchema, args) and crossCheck before this calculation.
 // All geometry, loads and layer values are finite JSON numbers. Only the head moment may be omitted.
 function compute(args) {
   const n = NUMERICS.nodes;
-  const result = meshResponse(args, n);
+  const { result, halfStepChange } = meshResponse(args, n);
   const momentTolerance = NUMERICS.force_tolerance_kn * args.embedded_length_m;
   const warnings = [];
   const ratio = Math.abs(result.head_displacement_m) / args.diameter_m;
@@ -347,23 +351,29 @@ function compute(args) {
     checks.push({ nodes: n, width: args.embedded_length_m / intervals });
   }
   checks.push({ nodes: 4 * intervals + 1 });
+  let meshWarning;
   for (const { nodes, width } of checks) {
     try {
-      const check = meshResponse(args, nodes, width);
+      const { result: check } = meshResponse(args, nodes, width);
       const changed = key => Math.abs(result[key] - check[key]) > 0.01 * Math.abs(check[key]);
       if (!changed('head_displacement_m') && !changed('max_moment_kn_m')) continue;
       const basis = width ? ' across a clay interface' : '';
       const sampling = width ? ' and springs weighted by the length in each clay' : '';
-      warnings.push(`Mesh sensitivity${basis} exceeds 1% for head displacement or peak moment. `
+      meshWarning = `Mesh sensitivity${basis} exceeds 1% for head displacement or peak moment. `
         + `With ${nodes} nodes${sampling} the displacement is `
         + `${check.head_displacement_m.toPrecision(6)} m and the peak is ${check.max_moment_kn_m.toPrecision(6)} kN m `
-        + `at ${Number(check.max_moment_depth_m.toPrecision(6))} m. Refine further before using the response.`);
+        + `at ${Number(check.max_moment_depth_m.toPrecision(6))} m. Refine further before using the response.`;
     } catch (error) {
       if (!(error instanceof RefusedInput)) throw error;
       const label = width ? 'clay interface' : `${nodes}-node`;
-      warnings.push(`The ${label} mesh check failed. Verify mesh convergence before using the response.`);
+      meshWarning = `The ${label} mesh check failed. Verify mesh convergence before using the response.`;
     }
     break; // The first warning already calls for refinement.
+  }
+  if (meshWarning) warnings.push(meshWarning);
+  else if (halfStepChange > 0.01 * result.max_moment_kn_m) {
+    warnings.push(`The ${n}-node mesh may miss a peak between nodes. The estimated change over half a spacing `
+      + `is ${halfStepChange.toPrecision(6)} kN m, over 1% of the reported peak. Refine the mesh before using the response.`);
   }
   return {
     result,

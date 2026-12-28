@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { neededFields } = require('../../mcp-server/code-values');
 const { provisionalReview, recordDigest, resultDigest } = require('../../mcp-server/digest');
+const { WITHHELD_WARNING } = require('../../mcp-server/unit-check');
 const { renderReport } = require('../../scripts/mcp-report');
 const { asLocalResult, localCode } = require('../../scripts/mcp/report-code');
 const labels = require('../../scripts/mcp/report-labels');
@@ -698,4 +699,60 @@ test('a long review comment is shortened on page 1 and printed in full in the ap
   expect(comment.length).toBeLessThan(200);
   expect(comment).toMatch(/…$/);
   expect(new JSDOM(html).window.document.querySelector('.appendix').textContent).toContain(reason);
+});
+
+describe('a reply saved before a tool declared its verdict', () => {
+  // line_pressure_drop at 5eabad77^ (before #730) returned 'within' beside a flow-unit warning and withheld nothing.
+  // 0.01 m3/h through 0.05 m bore is 0.0014147 m/s; read as 0.01 m3/s it is 5.0930 m/s against the 2 m/s limit.
+  const before = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/line-pressure-drop-saved-before-730.json'), 'utf8'));
+  const doc = e => new JSDOM(render(e)).window.document;
+  const clone = e => JSON.parse(JSON.stringify(e));
+
+  test('is a saved pass with a unit warning and no withheld verdict', () => {
+    expect(before.within.result.velocity_check_status).toBe('within');
+    expect(before.within.warnings[0]).toMatch(/^Check the unit of flow_m3_h/);
+    expect(before.within.warnings).not.toContain(WITHHELD_WARNING);
+    expect(resultDigest(before.within)).toBe(before.within.review.digest);
+  });
+
+  test('withholds the saved pass when the unit is in doubt', () => {
+    const d = doc(before.within);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent).toBe('The head loss is 0.0001847 m. Velocity verdict withheld. Check the input units.');
+    expect(d.querySelector('main').textContent).not.toMatch(/\(within\)|Within limit/);
+    expect(d.querySelector('.appendix').textContent).toContain(WITHHELD_WARNING);
+  });
+
+  test('keeps a saved exceedance carrying the same warning', () => {
+    const d = doc(before.exceeds);
+    expect(d.querySelector('.verdict').textContent).toBe('Limit exceeded');
+    expect(d.querySelector('.lead').textContent).toBe('The head loss is 0.0001847 m. The velocity ratio is 1.415 against the 0.001 m/s limit (exceeds).');
+  });
+
+  test('keeps a saved pass with ordinary units', () => {
+    const e = clone(before.within);
+    e.inputs.flow_m3_h = 36;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    expect(doc(e).querySelector('.verdict').textContent).toBe('Within limit');
+  });
+
+  test.each([
+    ['a boolean', true], ['null', null], ['text', '36'], ['an array', [36]], ['an object', {}],
+    ['a date', '2026-12-27'], ['a duration', 'P1D'], ['a complex number', '36+0j'], ['NaN as text', 'NaN'],
+  ])('leaves no pass standing when the saved flow is %s', (_, value) => {
+    const e = clone(before.within);
+    e.inputs.flow_m3_h = value;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    expect(doc(e).querySelector('.verdict').textContent).toBe('Verdict withheld');
+  });
+
+  test('leaves no pass standing when a required saved input is missing', () => {
+    const e = clone(before.within);
+    delete e.inputs.flow_m3_h;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    expect(doc(e).querySelector('.verdict').textContent).toBe('Verdict withheld');
+  });
 });

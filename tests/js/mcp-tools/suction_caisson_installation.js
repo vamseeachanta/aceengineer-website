@@ -4,7 +4,9 @@
 
 module.exports = {
   badInputs: [
-    ['missing tip strength', a => { delete a.su_tip_avg_kpa; }, /su_tip_avg_kpa: field required/],
+    ['missing tip strength', a => { delete a.su_tip_avg_kpa; }, /give su_dss_avg_kpa and su_tip_avg_kpa, or stiffeners/],
+    ['stiffeners with the plain averages', a => { a.stiffeners = { heights_m: [3], width_m: 0.1, height_m: 0.02, nc_stiffener: 7.5, plug_stand_depth_m: 2, su_dss_mudline_kpa: 5, su_dss_gradient_kpa_m: 1.5, su_av_mudline_kpa: 5, su_av_gradient_kpa_m: 2 }; }, /not both/],
+    ['stiffeners without a field', a => { delete a.su_dss_avg_kpa; delete a.su_tip_avg_kpa; a.stiffeners = {}; }, /stiffeners\.heights_m: field required/],
     ['alpha above 1', a => { a.alpha = 1.2; }, /alpha: must be at most 1/],
     ['Nc in (A-3) below 6.2', a => { a.nc_heave = 6; }, /nc_heave: must be at least 6.2/],
     ['wall thicker than half the diameter', a => { a.diameter_m = 1; a.wall_thickness_m = 0.5; }, /wall_thickness_m must be less than half of diameter_m/],

@@ -12,12 +12,26 @@ RENAMES = {
 }
 
 
-def suction_caisson_installation(a):
-    from digitalmodel.geotechnical.suction_caisson_installation import (
-        suction_caisson_installation as engine,
-    )
+# `stiffeners` field -> stiffened_caisson_installation argument.
+STIFFENER_RENAMES = {
+    "heights_m": "stiffener_heights_m",
+    "width_m": "stiffener_width_m",
+    "height_m": "stiffener_height_m",
+}
 
-    r = asdict(engine(**{RENAMES.get(k, k): v for k, v in a.items()}))
+
+def suction_caisson_installation(a):
+    from digitalmodel.geotechnical import suction_caisson_installation as module
+
+    args = {RENAMES.get(k, k): v for k, v in a.items() if k != "stiffeners"}
+    if "stiffeners" in a:
+        args.update({STIFFENER_RENAMES.get(k, k): v for k, v in a["stiffeners"].items()})
+        r = asdict(module.stiffened_caisson_installation(**args))
+        # Warnings are text the tool writes in its own words; not compared.
+        r.pop("warnings")
+        r["not_established"] = list(r["not_established"])
+    else:
+        r = asdict(module.suction_caisson_installation(**args))
     # The reference string is text, not compared.
     r.pop("reference")
     return r

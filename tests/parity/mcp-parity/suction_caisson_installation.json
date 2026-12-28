@@ -2,13 +2,14 @@
  "tool": "suction_caisson_installation",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "adc01c816c61394cf2a332fd133c1774527fc32f",
+  "commit": "0129b52e7d5bbf2ac7f3801008be69780b380156",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "python": "3.12.3"
  },
  "ported_from": [
-  "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
+  "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation",
+  "digitalmodel.geotechnical.suction_caisson_installation.stiffened_caisson_installation"
  ],
  "outputs": {
   "side_shear_kn": {
@@ -45,6 +46,31 @@
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
+  },
+  "outside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inside_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "stiffener_bearing_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "inside_wall_condition": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text the engine returns, copied: equal"
   }
  },
  "cases": [
@@ -168,6 +194,277 @@
     "allowable_underpressure_kpa": 285.6161616161616,
     "within_allowable": false,
     "plug_heave_m": 0.20304050607080856
+   }
+  },
+  {
+   "label": "Stiffened: one 0.1 m ring 3 m above the tip, plug standing 2 m (digitalmodel #8264 hand case)",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      3
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 2,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 870.8494835750907,
+    "stiffener_bearing_kn": 217.1233222712247,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 2166.4275676999578,
+    "required_underpressure_kpa": 86.59367320201689,
+    "allowable_underpressure_kpa": 195.25252525252526,
+    "within_allowable": true,
+    "plug_heave_m": 0.20462401795735077,
+    "inside_wall_condition": "gap above first stiffener to plug return depth",
+    "not_established[0]": "plug stand depth: a caller input; A2.2 derives it from the plug weight against a percentage of the triaxial compression strength from special extension-then-compression tests, which this function does not hold",
+    "not_established[1]": "stiffener bearing capacity factor: a caller input; A2.2 states it is likely below the homogeneous-soil value and gives no number",
+    "not_established[2]": "interaction between stiffeners closer than about 10 widths: flagged, not reduced",
+    "not_established[3]": "extra heave from a standing plug or trapped water (A2.4): not included",
+    "not_established[4]": "stiffener bearing in the allowable underpressure (A-3): not included",
+    "not_established[5]": "outside stiffeners (A2.3): not modelled; the RP recommends not to use them"
+   }
+  },
+  {
+   "label": "Stiffened: two rings 3 m apart, plug standing 2 m, clay trapped at 4 kPa remoulded",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      6,
+      3
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 2,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2,
+     "su_remoulded_upper_kpa": 4
+    }
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 849.4670185765951,
+    "stiffener_bearing_kn": 217.1233222712247,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 2145.045102701462,
+    "required_underpressure_kpa": 85.48256209090576,
+    "allowable_underpressure_kpa": 194.14141414141415,
+    "within_allowable": true,
+    "plug_heave_m": 0.20620752984389296,
+    "inside_wall_condition": "clay trapped between stiffeners",
+    "not_established[0]": "plug stand depth: a caller input; A2.2 derives it from the plug weight against a percentage of the triaxial compression strength from special extension-then-compression tests, which this function does not hold",
+    "not_established[1]": "stiffener bearing capacity factor: a caller input; A2.2 states it is likely below the homogeneous-soil value and gives no number",
+    "not_established[2]": "interaction between stiffeners closer than about 10 widths: flagged, not reduced",
+    "not_established[3]": "extra heave from a standing plug or trapped water (A2.4): not included",
+    "not_established[4]": "stiffener bearing in the allowable underpressure (A-3): not included",
+    "not_established[5]": "outside stiffeners (A2.3): not modelled; the RP recommends not to use them"
+   }
+  },
+  {
+   "label": "Stiffened: two rings 3 m apart, plug standing 4 m, water trapped",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      3,
+      6
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 4,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 414.0422767890498,
+    "stiffener_bearing_kn": 365.6813848778521,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 1858.1784235205441,
+    "required_underpressure_kpa": 70.57591991153632,
+    "allowable_underpressure_kpa": 171.5151515151515,
+    "within_allowable": true,
+    "plug_heave_m": 0.20620752984389296,
+    "inside_wall_condition": "water trapped between stiffeners",
+    "not_established[0]": "plug stand depth: a caller input; A2.2 derives it from the plug weight against a percentage of the triaxial compression strength from special extension-then-compression tests, which this function does not hold",
+    "not_established[1]": "stiffener bearing capacity factor: a caller input; A2.2 states it is likely below the homogeneous-soil value and gives no number",
+    "not_established[2]": "interaction between stiffeners closer than about 10 widths: flagged, not reduced",
+    "not_established[3]": "extra heave from a standing plug or trapped water (A2.4): not included",
+    "not_established[4]": "stiffener bearing in the allowable underpressure (A-3): not included",
+    "not_established[5]": "outside stiffeners (A2.3): not modelled; the RP recommends not to use them"
+   }
+  },
+  {
+   "label": "Stiffened: three rings 1 m apart, water trapped, exactly 10 widths",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      1,
+      2,
+      3
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 4,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 149.6772549894687,
+    "stiffener_bearing_kn": 719.9352264782714,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 1948.0672433213822,
+    "required_underpressure_kpa": 75.24687185521553,
+    "allowable_underpressure_kpa": 157.77777777777777,
+    "within_allowable": true,
+    "plug_heave_m": 0.20779104173043514,
+    "inside_wall_condition": "water trapped between stiffeners",
+    "not_established[0]": "plug stand depth: a caller input; A2.2 derives it from the plug weight against a percentage of the triaxial compression strength from special extension-then-compression tests, which this function does not hold",
+    "not_established[1]": "stiffener bearing capacity factor: a caller input; A2.2 states it is likely below the homogeneous-soil value and gives no number",
+    "not_established[2]": "interaction between stiffeners closer than about 10 widths: flagged, not reduced",
+    "not_established[3]": "extra heave from a standing plug or trapped water (A2.4): not included",
+    "not_established[4]": "stiffener bearing in the allowable underpressure (A-3): not included",
+    "not_established[5]": "outside stiffeners (A2.3): not modelled; the RP recommends not to use them"
+   }
+  },
+  {
+   "label": "Stiffened: one ring above the mudline at this penetration adds nothing",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "stiffeners": {
+     "heights_m": [
+      3,
+      12
+     ],
+     "width_m": 0.1,
+     "height_m": 0.02,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 2,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    }
+   },
+   "expected": {
+    "outside_shear_kn": 981.7477042468104,
+    "inside_shear_kn": 870.8494835750907,
+    "stiffener_bearing_kn": 217.1233222712247,
+    "tip_resistance_kn": 96.70705760683181,
+    "penetration_resistance_kn": 2166.4275676999578,
+    "required_underpressure_kpa": 86.59367320201689,
+    "allowable_underpressure_kpa": 195.25252525252526,
+    "within_allowable": true,
+    "plug_heave_m": 0.20462401795735077,
+    "inside_wall_condition": "gap above first stiffener to plug return depth",
+    "not_established[0]": "plug stand depth: a caller input; A2.2 derives it from the plug weight against a percentage of the triaxial compression strength from special extension-then-compression tests, which this function does not hold",
+    "not_established[1]": "stiffener bearing capacity factor: a caller input; A2.2 states it is likely below the homogeneous-soil value and gives no number",
+    "not_established[2]": "interaction between stiffeners closer than about 10 widths: flagged, not reduced",
+    "not_established[3]": "extra heave from a standing plug or trapped water (A2.4): not included",
+    "not_established[4]": "stiffener bearing in the allowable underpressure (A-3): not included",
+    "not_established[5]": "outside stiffeners (A2.3): not modelled; the RP recommends not to use them"
+   }
+  },
+  {
+   "label": "Stiffened: self weight 4 m, 12 m caisson with a deeper ring",
+   "arguments": {
+    "diameter_m": 12,
+    "wall_thickness_m": 0.06,
+    "penetration_m": 20,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 3000,
+    "stiffeners": {
+     "heights_m": [
+      8
+     ],
+     "width_m": 0.25,
+     "height_m": 0.03,
+     "nc_stiffener": 7.5,
+     "plug_stand_depth_m": 5,
+     "su_dss_mudline_kpa": 5,
+     "su_dss_gradient_kpa_m": 1.5,
+     "su_av_mudline_kpa": 5,
+     "su_av_gradient_kpa_m": 2
+    },
+    "self_weight_depth_m": 4
+   },
+   "expected": {
+    "outside_shear_kn": 7539.822368615503,
+    "inside_shear_kn": 6648.002754077701,
+    "stiffener_bearing_kn": 1986.6842892679344,
+    "tip_resistance_kn": 1029.6664169920055,
+    "penetration_resistance_kn": 17204.175828953143,
+    "required_underpressure_kpa": 128.14252489679697,
+    "allowable_underpressure_kpa": 329.97474747474746,
+    "within_allowable": true,
+    "plug_heave_m": 0.36794502261673623,
+    "inside_wall_condition": "gap above first stiffener to plug return depth",
+    "not_established[0]": "plug stand depth: a caller input; A2.2 derives it from the plug weight against a percentage of the triaxial compression strength from special extension-then-compression tests, which this function does not hold",
+    "not_established[1]": "stiffener bearing capacity factor: a caller input; A2.2 states it is likely below the homogeneous-soil value and gives no number",
+    "not_established[2]": "interaction between stiffeners closer than about 10 widths: flagged, not reduced",
+    "not_established[3]": "extra heave from a standing plug or trapped water (A2.4): not included",
+    "not_established[4]": "stiffener bearing in the allowable underpressure (A-3): not included",
+    "not_established[5]": "outside stiffeners (A2.3): not modelled; the RP recommends not to use them"
    }
   }
  ],

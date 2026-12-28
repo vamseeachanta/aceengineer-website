@@ -140,8 +140,9 @@ function grid(extraSteps = 0) {
   return values;
 }
 
-// py_curves.assemble_py_family with soft_clay_py, static branch: a node on an interface takes the deeper layer.
-function clayCurves(layers, depths, d) {
+// Validated embedded clay layers, ordered node depths and diameter in metres.
+// The reported solution samples at a point. Only the interface check supplies a full node spacing.
+function clayCurves(layers, depths, d, width = 0) {
   // Resolve the steep cube-root branch below 10 µm with the engine's geometric grid.
   const xs = grid(120);
   return depths.map(depth => {
@@ -152,10 +153,26 @@ function clayCurves(layers, depths, d) {
     for (const item of layers.slice(0, index + 1)) {
       stress += Math.max(0, Math.min(depth, item.bottom_m) - item.top_m) * item.gamma_kn_m3;
     }
-    const su = layer.su_kpa;
-    const pu = Math.min((3 * su + stress) * d + layer.j * su * depth, 9 * su * d);
-    const yc = 2.5 * layer.eps50 * d;
-    return { x: xs, p: xs.map(y => pu * Math.min(0.5 * (y / yc) ** (1 / 3), 1)) };
+    const resistance = soil => {
+      const su = soil.su_kpa;
+      const pu = Math.min((3 * su + stress) * d + soil.j * su * depth, 9 * su * d);
+      const yc = 2.5 * soil.eps50 * d;
+      return xs.map(y => pu * Math.min(0.5 * (y / yc) ** (1 / 3), 1));
+    };
+    const p = resistance(layer);
+    // crossCheck requires at least one spacing per layer, so at most one interface
+    // cuts the tributary interval. Combine resistances at the same stress and y.
+    if (width > 0) {
+      const above = depth - layer.top_m;
+      const below = layer.bottom_m - depth;
+      const neighbour = layers[above < below ? index - 1 : index + 1];
+      const share = 0.5 - Math.min(above, below) / width;
+      if (neighbour && share > 0) {
+        const other = resistance(neighbour);
+        return { x: xs, p: p.map((value, i) => value + share * (other[i] - value)) };
+      }
+    }
+    return { x: xs, p };
   });
 }
 
@@ -269,7 +286,8 @@ function solve(depths, ei, curves, shear, moment) {
   throw new RefusedInput(`The p-y iteration did not converge in ${NUMERICS.max_iterations} iterations; the load may exceed the soil capacity`);
 }
 
-function meshResponse(args, n) {
+// Schema- and crossCheck-validated arguments. The tool fixes n and the optional clay width internally.
+function meshResponse(args, n, clayWidth = 0) {
   const length = args.embedded_length_m;
   const d = args.diameter_m;
   const ei = args.ei_kn_m2;
@@ -278,7 +296,7 @@ function meshResponse(args, n) {
   depths[n - 1] = length; // Multiplying then dividing can put the toe just outside the last layer.
   // A layer starting at or below the toe has no embedded thickness, so it gives no springs, not even at the toe node.
   const layers = args.layers.filter(layer => layer.top_m < length);
-  const curves = args.soil_method === 'api_sand' ? sandCurves(layers, depths, d) : clayCurves(layers, depths, d);
+  const curves = args.soil_method === 'api_sand' ? sandCurves(layers, depths, d) : clayCurves(layers, depths, d, clayWidth);
   const solution = solve(depths, ei, curves, args.head_shear_kn, moment);
   const { y } = solution;
   const h = depths[1];
@@ -303,6 +321,8 @@ function meshResponse(args, n) {
   return result;
 }
 
+// server.calculate applies validate(inputSchema, args) and crossCheck before this calculation.
+// All geometry, loads and layer values are finite JSON numbers. Only the head moment may be omitted.
 function compute(args) {
   const n = NUMERICS.nodes;
   const result = meshResponse(args, n);
@@ -319,18 +339,28 @@ function compute(args) {
       + 'A larger moment may occur between the head and the first interior node. Check a finer mesh.');
   }
   // Iteration convergence on one mesh does not establish spatial resolution.
-  const finer = 2 * n - 1;
-  try {
-    const check = meshResponse(args, finer);
-    const changed = key => Math.abs(result[key] - check[key]) > 0.01 * Math.abs(check[key]);
-    if (changed('head_displacement_m') || changed('max_moment_kn_m')) {
-      warnings.push(`Mesh sensitivity exceeds 1% for head displacement or peak moment. With ${finer} nodes the displacement is `
+  const checks = [{ nodes: 2 * n - 1, width: 0 }];
+  // Both nested meshes can assign the same interface to the deeper clay and agree within 1%.
+  if (args.soil_method === 'matlock_1970_soft_clay' && args.layers.length > 1 && args.layers[1].top_m < args.embedded_length_m) {
+    checks.push({ nodes: n, width: args.embedded_length_m / (n - 1) });
+  }
+  for (const { nodes, width } of checks) {
+    try {
+      const check = meshResponse(args, nodes, width);
+      const changed = key => Math.abs(result[key] - check[key]) > 0.01 * Math.abs(check[key]);
+      if (!changed('head_displacement_m') && !changed('max_moment_kn_m')) continue;
+      const basis = width ? ' across a clay interface' : '';
+      const sampling = width ? ' and springs weighted by the length in each clay' : '';
+      warnings.push(`Mesh sensitivity${basis} exceeds 1% for head displacement or peak moment. `
+        + `With ${nodes} nodes${sampling} the displacement is `
         + `${check.head_displacement_m.toPrecision(6)} m and the peak is ${check.max_moment_kn_m.toPrecision(6)} kN m `
         + `at ${Number(check.max_moment_depth_m.toPrecision(6))} m. Refine further before using the response.`);
+    } catch (error) {
+      if (!(error instanceof RefusedInput)) throw error;
+      const label = width ? 'clay interface' : `${nodes}-node`;
+      warnings.push(`The ${label} mesh check failed. Verify mesh convergence before using the response.`);
     }
-  } catch (error) {
-    if (!(error instanceof RefusedInput)) throw error;
-    warnings.push(`The ${finer}-node mesh check failed. Verify mesh convergence before using the response.`);
+    break; // The first warning already calls for refinement.
   }
   return {
     result,

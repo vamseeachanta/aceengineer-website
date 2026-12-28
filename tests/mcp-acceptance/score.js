@@ -17,8 +17,8 @@ const units = {
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
-  // A moment is refused when it is raised to a power or divided: kNm², kN m^2, kNm**2, kNm/m, kN m per m.
-  'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?!\s*(?:[⁰¹²³⁴-⁹⁺⁻^/*]|per\b))/,
+  // Reject a continued product, quotient or power, including a parenthesised denominator.
+  'kN m': /^(?:kN[ ·*-]?m|kilonewton[- ]met(?:er|re)s?)\b(?!\s*(?:[([]\s*)?(?:[⁰¹²³⁴-⁹⁺⁻^/*·⋅×÷∕⁄]|(?:[Pp][Ee][Rr]|[xX])\b|[.-]?(?:m[23]?|met(?:er|re)s?|s|seconds?)\b))/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   psi: /^psi\b/i,
@@ -35,8 +35,11 @@ const units = {
 };
 
 function quantities(text) {
-  // A double asterisk between a unit and a digit is an exponent (kN m ** 2), not Markdown emphasis.
-  const clean = text.replace(/(?<=[A-Za-z][ \t]*)\*\*(?=[ \t]*\d)/g, '^').replace(/[\x60*_]/g, '').replace(/−/g, '-');
+  // score() requires final text to be a string. Remove paired emphasis on a line.
+  // A closing marker needs a space, punctuation or end of text. The ** before
+  // an exponent in **276.267 kN m**-1** is an operator, even inside bold text.
+  const clean = text.replace(/[\x60_]/g, '').replace(/−/g, '-')
+    .replace(/(?<![\w*])(\*{1,3})(?![\s*])(.+?)(?<!\s)\1(?=$|[\s.,;:!?)}\]])/g, '$2');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),

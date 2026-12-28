@@ -27,6 +27,23 @@ test.each([
 );
 
 test.each([
+  'kN·m·m⁻¹', 'kN m (per metre)', 'kN m**(2)', 'kN m**-1',
+  'kN m ⋅ m⁻¹', 'kN m × m', 'kN m m⁻¹', 'kN m * m', 'kN m (m⁻¹)',
+  'kN m ** (+2)', 'kN m ** −1', 'kN m ** +2', 'kilonewton-metres (per meter)',
+  'kN m * kg', 'kN m x kg', 'kN m**{-1}', 'kN m [per metre]', 'kN m (PER metre)',
+])('rejects compound units after Markdown cleanup, %s', unit => {
+  const final = `Head displacement 0.00552 m. Peak bending moment 276.267 ${unit}.`;
+  expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({
+    rightTool: true, rightNumbers: true, unitStated: false,
+  });
+});
+
+test.each(['kN m**(2)', 'kN m**-1', 'kN m**{-1}'])('keeps the power inside a bold quantity, %s', unit => {
+  const final = `Head displacement 0.00552 m. Peak bending moment **276.267 ${unit}**.`;
+  expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({ rightNumbers: true, unitStated: false });
+});
+
+test.each([
   'Head displacement **0.00552 m**. Peak bending moment **276.27 kN m** at 5.25 m.',
   '**Head displacement** 0.00552 m. **Peak** 276.27 kNm',
   '1. Head displacement 0.00552 m\n2. Peak bending moment **276.27 kN m**\n3. Depth 5.25 m',

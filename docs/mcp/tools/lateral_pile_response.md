@@ -6,7 +6,11 @@ Inputs (m, kN, kPa): `embedded_length_m`, `diameter_m`, `ei_kn_m2`, `head_shear_
 
 Limits: static loading only (no cyclic degradation); single pile, so group effects, scour, cyclic accumulation and axial-lateral coupling are not evaluated. No safety factor or allowable displacement is applied. A node on a layer interface takes the deeper layer for soft clay and the upper layer for sand, as digitalmodel. A layer that starts at or below the toe gives no springs, so the toe node takes the last embedded layer. The tool refuses layers whose embedded thickness is less than the node spacing (embedded length divided by 120). It extends the clay displacement grid by 120 geometric steps below 1e-5 m to resolve the steep initial resistance.
 
-The reported peak is the largest absolute moment at the 121 nodes, including the head. The applied head moment magnitude is a lower bound on the physical peak. A larger moment can occur between the head and the first interior node. A second run with 241 nodes checks whether head displacement or peak moment changes by more than 1% relative to the finer result. If the tool flags mesh sensitivity, a failed check or an unresolved near-head peak, verify convergence on finer meshes before using the response.
+The reported peak is the largest absolute moment at the 121 nodes, including the head. The applied head moment magnitude is a lower bound on the physical peak. A larger moment can occur between the head and the first interior node.
+
+The tool compares the reported head displacement and peak moment with a 241-node calculation. Both meshes can assign a whole spring to the deeper clay at a layer boundary. If the first check passes and the pile crosses a clay interface, the tool repeats the 121-node calculation with the spring resistance weighted by the length of each clay in the node’s interval. At a boundary exactly on a node, each clay supplies half the resistance it would supply alone.
+
+These checks leave the reported result unchanged. The tool warns if either quantity differs by more than 1% of its check value or if a check fails. Verify convergence on finer meshes before using a flagged response, including an unresolved near-head peak.
 
 This version carries neither the PISA monopile springs nor the displacement and moment profiles; they are listed on issue #538.
 

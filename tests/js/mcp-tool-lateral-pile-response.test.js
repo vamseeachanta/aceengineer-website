@@ -130,6 +130,33 @@ describe('lateral_pile_response', () => {
     expect(ok(crust(15.2, 0.380001)).result.max_moment_kn_m).toBeLessThan(7);
   });
 
+  // Independent check with digitalmodel's solve_lateral_pile and two soft_clay_py curves
+  // weighted by the length of each clay in the node's interval. At 0.38 m each gets half.
+  test.each([
+    [0.38, '0.0130063 m', '94.9005 kN m'],
+    [0.375, '0.0129867 m', '94.8035 kN m'],
+    [0.39, '0.0130456 m', '95.0948 kN m'],
+  ])('warns when both meshes miss the clay interface bias at %s m', (z, displacement, peak) => {
+    const args = {
+      embedded_length_m: 15.2, diameter_m: 0.5, ei_kn_m2: 120000, head_shear_kn: 50, head_moment_kn_m: 0,
+      soil_method: 'matlock_1970_soft_clay',
+      layers: [
+        { top_m: 0, bottom_m: z, su_kpa: 5, gamma_kn_m3: 6, eps50: 0.02, j: 0.5 },
+        { top_m: z, bottom_m: 15.2, su_kpa: 15, gamma_kn_m3: 6, eps50: 0.01, j: 0.5 },
+      ],
+    };
+    const { result, warnings } = ok(args);
+    if (z === 0.38) {
+      // Preserve the reported nodal result. The 501- and 741-node checks put the
+      // interface between nodes and give about 13.005 mm and 94.895 kN m.
+      rel(result.head_displacement_m, 0.012760958, 1e-6);
+      rel(result.max_moment_kn_m, 93.677251, 1e-6);
+    }
+    expect(warnings.join(' ')).toMatch(/mesh.*clay interface.*1%/i);
+    expect(warnings.join(' ')).toContain(displacement);
+    expect(warnings.join(' ')).toContain(peak);
+  });
+
   test('halving the 0.5 m spacing exposes the coarse homogeneous sand response', () => {
     const { warnings } = ok({ ...sand, embedded_length_m: 60, diameter_m: 0.3, ei_kn_m2: 20000,
       layers: [{ ...sand.layers[0], bottom_m: 60 }] });

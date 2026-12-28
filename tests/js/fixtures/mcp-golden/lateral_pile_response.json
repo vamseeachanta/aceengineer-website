@@ -1,6 +1,6 @@
 {
  "tool": "lateral_pile_response",
- "review_basis": "Results from digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case at digitalmodel main 20d7c463353b57c877f4f8b8d8e89803d940fec3. Warnings, references and refusals from the reviewed manifest. Clay uses 120 additional geometric steps below 1e-5 m. Independent check: the API sand case at 10 kN gives y0 = 3.8602e-4 m against the Matlock and Reese linear-modulus closed form 2.435 H T^3 / EI = 3.8593e-4 m with T = (EI / k)^(1/5) = 2.5119 m (0.02 %); digitalmodel tests/geotechnical/test_lateral_pile_cases_7317.py checks the beam solver against Hetényi (1946) equation 19a. All inputs are invented or taken from the digitalmodel tests; none is site data.",
+ "review_basis": "Results from digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case at digitalmodel main 20d7c463353b57c877f4f8b8d8e89803d940fec3. Warnings, references and refusals from the reviewed manifest. Clay uses 120 additional geometric steps below 1e-5 m. Independent check: the API sand case at 10 kN gives y0 = 3.8602e-4 m against the Matlock and Reese linear-modulus closed form 2.435 H T^3 / EI = 3.8592e-4 m with T = (EI / k)^(1/5) = 2.5119 m (0.02 %); digitalmodel tests/geotechnical/test_lateral_pile_cases_7317.py checks the beam solver against Hetényi (1946) equation 19a. All inputs are invented or taken from the digitalmodel tests; none is site data.",
  "cases": [
   {
    "tool": "lateral_pile_response",

@@ -294,8 +294,8 @@ function recordCall(name, status, started, ctx) {
   }, ctx.options);
 }
 
-// Field labels are short JSON Schema titles on the wire. Keep the descriptions
-// used by validation, refusal messages and input echoes untouched.
+// Only the catalogue's input schemas reach this function. Field labels are short
+// titles on the wire. Keep descriptions for validation, refusals and input echoes.
 function discoverySchema(schema) {
   // Use a local JSON Schema anchor on the first occurrence of each repeated
   // field. Share only identical rules AND labels within a single input schema.
@@ -307,7 +307,11 @@ function discoverySchema(schema) {
     const key = JSON.stringify({ ...field, properties, items });
     const prior = first.get(key);
     if (prior) {
-      prior.$anchor ??= 'f' + next++;
+      // Names are local to one tool. Save a character on each anchor and reference.
+      if (!prior.$anchor) {
+        prior.$anchor = 'abcdefghijklmnopqrstuvwxyz'[next] ?? 'f' + next;
+        next += 1;
+      }
       return { $ref: '#' + prior.$anchor };
     }
     first.set(key, field);

@@ -65,4 +65,78 @@ describe('slack_tank_free_surface', () => {
     const neither = call('slack_tank_free_surface', { tanks: [TANK], displacement_t: 20500, km_m: 9 });
     expect(neither.isError).toBe(true);
   });
+
+  // Large-angle mode, ported from the engine's heel_deg (digitalmodel #9292, flags fixed in #9293).
+  // A wall-sided box whose surface neither reaches the top nor uncovers the bottom shifts its liquid by
+  // b^2 tan(phi) / (12 h) across and b^2 tan(phi)^2 / (24 h) up; on the heeled horizontal that is the heeling
+  // moment rho l b^3 / 12 sin(phi) (1 + tan(phi)^2 / 2), derived by hand (digitalmodel test_free_surface_screen.py).
+  const HEELED = { ...TANK, height_m: 10, fill_height_m: 5 };
+  const HEEL_SHIP = { displacement_t: 20500, solid_gm_m: 1.0 };
+  const wallSided = (deg, n = 1) => {
+    const phi = deg * Math.PI / 180;
+    return 0.85 * n * 20 * (16 / n) ** 3 / 12 * Math.sin(phi) * (1 + Math.tan(phi) ** 2 / 2);
+  };
+
+  test('heel_deg gives the wall-sided heeling moment by hand, split by compartments', () => {
+    const { call } = server();
+    const env = call('slack_tank_free_surface', { tanks: [HEELED], ...HEEL_SHIP, heel_deg: 10 }).structuredContent;
+    const at = env.result.tanks[0].at_heel;
+    expect(at.heeling_moment_t_m).toBeCloseTo(wallSided(10), 9);
+    expect(at.gz_reduction_m).toBeCloseTo(wallSided(10) / 20500, 12);
+    expect([at.touches_top, at.uncovers_bottom]).toEqual([false, false]);
+    expect(env.result.heel_deg).toBe(10);
+    expect(env.result.total_gz_reduction_m).toBeCloseTo(at.gz_reduction_m, 15);
+    expect(env.warnings.some(w => /heel/.test(w))).toBe(false);
+    const two = call('slack_tank_free_surface', {
+      tanks: [{ ...HEELED, compartments: 2 }], ...HEEL_SHIP, heel_deg: 10,
+    }).structuredContent.result.tanks[0].at_heel;
+    expect(two.heeling_moment_t_m).toBeCloseTo(wallSided(10) / 4, 9);
+  });
+
+  test.each([
+    // Filled to 1 m at 50 deg the liquid is a wedge of area 16 x 1 whose high side reaches
+    // sqrt(2 x 16 x 1 x tan 50) = 6.175 m, below the 10 m roof; filled to 9 m the air wedge leaves the low side
+    // at 10 - 6.175 = 3.825 m. At 80 deg a 5 m fill (80 m2) exceeds the 8.8 m2 corner triangle: both.
+    [1, 50, false, true], [9, 50, true, false], [5, 80, true, true],
+  ])('fill %d m at %d deg: top %s, bottom %s from the volume-conserving surface', (fill, heel, top, bottom) => {
+    expect(Math.sqrt(2 * 16 * 1 * Math.tan(50 * Math.PI / 180))).toBeCloseTo(6.175, 3);
+    const env = server().call('slack_tank_free_surface', {
+      tanks: [{ ...HEELED, fill_height_m: fill }], ...HEEL_SHIP, heel_deg: heel,
+    }).structuredContent;
+    const at = env.result.tanks[0].at_heel;
+    expect([at.touches_top, at.uncovers_bottom]).toEqual([top, bottom]);
+    // A surface cut by the top or bottom is narrower than the full breadth: less moment than wall-sided.
+    expect(at.heeling_moment_t_m).toBeLessThan(wallSided(heel));
+    expect(env.warnings.some(w => /tank 1: at .* heel the liquid/.test(w))).toBe(true);
+  });
+
+  test('heel_deg needs height and fill of each slack tank and skips tanks that are not slack', () => {
+    const { call } = server();
+    expect(call('slack_tank_free_surface', { tanks: [TANK], ...HEEL_SHIP, heel_deg: 10 }).isError).toBe(true);
+    expect(call('slack_tank_free_surface', {
+      tanks: [{ ...HEELED, fill_height_m: 10 }], ...HEEL_SHIP, heel_deg: 10 }).isError).toBe(true);
+    expect(call('slack_tank_free_surface', { tanks: [HEELED], ...HEEL_SHIP, heel_deg: 90 }).isError).toBe(true);
+    const empty = call('slack_tank_free_surface', {
+      tanks: [{ ...TANK, fill_state: 'empty' }], ...HEEL_SHIP, heel_deg: 10 }).structuredContent.result;
+    expect(empty.tanks[0].at_heel).toBeNull();
+    const plain = call('slack_tank_free_surface', { tanks: [TANK], ...HEEL_SHIP }).structuredContent.result;
+    expect('at_heel' in plain.tanks[0] || 'heel_deg' in plain).toBe(false);
+  });
+
+  test('agrees with the free-surface correction of semisub_stability for the same slack tanks', () => {
+    // semisub_stability's example: eight 16 m x 11 m ballast tanks (sea water 1.025 t/m3), all slack.
+    const { call } = server();
+    const semiArgs = TOOLS.find(t => t.name === 'semisub_stability').example;
+    const intact = call('semisub_stability', semiArgs).structuredContent.result.intact;
+    const tanks = semiArgs.tanks.map(t => ({
+      length_m: t.box_m[1] - t.box_m[0], breadth_m: t.box_m[3] - t.box_m[2],
+      liquid_density_t_m3: 1.025, fill_state: 'slack',
+    }));
+    const r = call('slack_tank_free_surface', {
+      tanks, displacement_t: intact.displacement_t, solid_gm_m: 1.0 }).structuredContent.result;
+    // 8 x 1.025 x 16 x 11^3 / 12 / 30,700.8 = 0.474003 m.
+    expect(r.total_gm_loss_m).toBeCloseTo(8 * 1.025 * 16 * 11 ** 3 / 12 / 30700.8, 9);
+    expect(Math.abs(r.total_gm_loss_m - intact.free_surface_correction_m))
+      .toBeLessThanOrEqual(1e-12 * intact.free_surface_correction_m);
+  });
 });

@@ -23,11 +23,19 @@ module.exports = {
     one_more_lengthwise_bulkhead: ['One more lengthwise bulkhead', '—', '—'],
     gm_regained_m: ['GM regained', 'dGM', 'm'],
     arrangement: ['Arrangement', '—', '—'],
+    heel_deg: ['Heel angle, large-angle mode', 'phi', 'deg'],
+    fill_height_m: ['Liquid depth, upright', 'h', 'm'],
+    at_heel: ['At the heel angle', '—', '—'],
+    heeling_moment_t_m: ['Heeling moment of the shifted liquid', 'M_fs', 't m'],
+    gz_reduction_m: ['Reduction of GZ', 'dGZ', 'm'],
+    touches_top: ['Liquid touches the tank top', '—', '—'],
+    uncovers_bottom: ['Liquid uncovers the tank bottom', '—', '—'],
+    total_gz_reduction_m: ['Reduction of GZ, all tanks', 'dGZ', 'm'],
   },
   plot: () => ({
     checked: () => 'Loss of GM to the free surface of slack tanks',
-    still: 'large heel angles, tanks whose liquid touches the top or uncovers the bottom, sloshing and the GZ curve '
-      + 'against the applicable criteria',
+    still: 'tanks that are not rectangular boxes, sloshing and the GZ curve against the applicable criteria; with '
+      + 'heel_deg the heeling moment at that one angle only',
     limit: { none: 'No limit is an input: the effective GM is compared with zero only.' },
     sweep: { none: 'The inputs are a list of tanks, so no single input is swept.' },
   }),

@@ -9,6 +9,13 @@
 //   one more bulkhead          bisects ONE compartment: (n - 1) i(B/n) + 2 i(B/2n), loss x (n - 3/4) / n^3
 //   effective GM               GM_eff = GM_solid - sum FSC
 // The engine works in kg and kg m; the tool keeps the same factor of 1000 so that the products match.
+// Large-angle mode (heel_deg, engine #9292 with the flag fix of #9293): each of the n compartments of a slack tank
+// is a closed box of breadth B / n, height H, filled to h. The heeled surface z = c + y tan(phi) keeps the upright
+// area (B / n) h; c is found by the engine's own bisection (200 halvings of the same bracket). The engine finds the
+// shifted centroid by clipping a box mesh (tank_capacity.free_surface_moment_at_heel); a box clipped by a plane is a
+// prism, so the tool clips the rectangular section exactly and takes its centroid (shoelace). The moment is
+// n rho l (B / n) h times the centroid shift projected on the heeled horizontal, e_t = (-cos phi, sin phi) in the
+// engine's frame. The top is touched when c + (B / 2n) tan(phi) > H; the bottom uncovered when c - (B / 2n) tan(phi) < 0.
 // Empty and pressed-full tanks have no free surface (loss 0). The status of the answer is gm_effective_positive,
 // the engine's own field; it is not a stability verdict.
 const { listSchema } = require('./common');
@@ -20,7 +27,8 @@ const T_TO_KG = 1000.0;
 const LIMITS = [
   'Small heel angles only; wall-sided rectangular tanks; static liquid (no sloshing).',
   'The whole free surface must be exposed. If the liquid touches the tank top or uncovers the bottom when heeled, '
-    + 'the simple formula is not right: use the heel-dependent moment with the actual filling.',
+    + 'the simple formula is not right: give heel_deg with each tank\'s height_m and fill_height_m for the '
+    + 'heel-dependent moment with the actual filling.',
   '2008 IS Code (IMO Res. MSC.267(85)) Part B, 3.3 free surface effects: paragraph assumed, not opened or checked.',
   'The loss of GM is not a stability verdict; check the GZ curve against the applicable criteria.',
 ];
@@ -41,6 +49,8 @@ const tankSchema = {
     liquid_density_t_m3: rho,
     fill_state: { type: 'string', enum: FILL_STATES },
     compartments: { type: 'integer', minimum: 1, maximum: 20, default: 1, description: '[-]' },
+    height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: 'tank height, with heel_deg [m]' },
+    fill_height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: 'liquid depth upright, with heel_deg [m]' },
   },
 };
 
@@ -56,6 +66,7 @@ const inputSchema = {
     solid_gm_m: { type: 'number', minimum: -50, maximum: 200, description: '[m]' },
     km_m: height,
     kg_m: height,
+    heel_deg: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 90, description: 'large-angle mode [deg]' },
   },
 };
 
@@ -70,6 +81,16 @@ function crossCheck(a) {
   const hasGm = a.solid_gm_m !== undefined;
   if (hasGm && (a.km_m !== undefined || a.kg_m !== undefined)) return 'solid_gm_m: give solid_gm_m or km_m with kg_m, not both';
   if (!hasGm && (a.km_m === undefined || a.kg_m === undefined)) return 'solid_gm_m: give solid_gm_m, or both km_m and kg_m (no default)';
+  if (a.heel_deg !== undefined) {
+    for (const [index, t] of a.tanks.entries()) {
+      if (t.fill_state !== 'slack') continue;
+      const name = t.name ? String(t.name) : `tank ${index + 1}`;
+      for (const key of ['height_m', 'fill_height_m']) {
+        if (t[key] === undefined) return `${key}: ${name}: ${key} is required with heel_deg (no default)`;
+      }
+      if (!(t.fill_height_m < t.height_m)) return `fill_height_m: ${name}: fill_height_m must be below height_m for a slack tank`;
+    }
+  }
   return null;
 }
 
@@ -77,6 +98,75 @@ function crossCheck(a) {
 function moment(length, breadth, densityKg, fillState) {
   if (fillState !== 'slack') return 0.0;
   return densityKg * length * breadth ** 3 / 12;
+}
+
+/** Mid-breadth height c of the heeled surface, as free_surface_screen._surface_centre_height (same bisection). */
+function surfaceCentreHeight(breadth, height, fill, tanHeel) {
+  const half = 0.5 * breadth;
+  const t = tanHeel;
+  const target = breadth * fill;
+  const ramp = x => 0.5 * Math.max(x, 0.0) ** 2;
+  const area = c => (ramp(c + half * t) - ramp(c - half * t) - ramp(c + half * t - height) + ramp(c - half * t - height)) / t;
+  let lo = -half * t;
+  let hi = height + half * t;
+  for (let i = 0; i < 200; i += 1) {
+    const mid = 0.5 * (lo + hi);
+    if (area(mid) < target) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+/** Centroid (y, z) of the section [-half, half] x [0, height] below z = c + y t (exact polygon clip). */
+function clippedCentroid(half, height, c, t) {
+  const corners = [[-half, 0], [half, 0], [half, height], [-half, height]];
+  const side = p => p[1] - (c + p[0] * t);
+  const poly = [];
+  for (let i = 0; i < 4; i += 1) {
+    const p = corners[i];
+    const q = corners[(i + 1) % 4];
+    const fp = side(p);
+    const fq = side(q);
+    if (fp <= 0) poly.push(p);
+    if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) {
+      const s = fp / (fp - fq);
+      poly.push([p[0] + s * (q[0] - p[0]), p[1] + s * (q[1] - p[1])]);
+    }
+  }
+  let area2 = 0;
+  let sy = 0;
+  let sz = 0;
+  for (let i = 0; i < poly.length; i += 1) {
+    const p = poly[i];
+    const q = poly[(i + 1) % poly.length];
+    const cross = p[0] * q[1] - q[0] * p[1];
+    area2 += cross;
+    sy += (p[0] + q[0]) * cross;
+    sz += (p[1] + q[1]) * cross;
+  }
+  return [sy / (3 * area2), sz / (3 * area2)];
+}
+
+/** Heel-dependent moment of one slack tank, as free_surface_screen._at_heel. */
+function atHeel(t, heelDeg, displacementT) {
+  const n = t.compartments;
+  const part = t.breadth_m / n;
+  const phi = heelDeg * Math.PI / 180;
+  const tanHeel = Math.tan(phi);
+  const rise = 0.5 * part * tanHeel;
+  const centre = surfaceCentreHeight(part, t.height_m, t.fill_height_m, tanHeel);
+  // Liquid moves toward +y in this section; the engine's e_t = (0, -cos phi, sin phi) with its surface mirrored.
+  const [gy, gz] = clippedCentroid(0.5 * part, t.height_m, centre, tanHeel);
+  const shift = gy * Math.cos(phi) + (gz - 0.5 * t.fill_height_m) * Math.sin(phi);
+  const moment = n * (t.liquid_density_t_m3 * (t.length_m * part * t.fill_height_m) * shift);
+  return {
+    height_m: t.height_m,
+    fill_height_m: t.fill_height_m,
+    heeling_moment_t_m: moment,
+    gz_reduction_m: moment / displacementT,
+    touches_top: centre + rise > t.height_m,
+    uncovers_bottom: centre - rise < 0.0,
+  };
 }
 
 function compute(a) {
@@ -95,7 +185,7 @@ function compute(a) {
     let splitMoment = (n - 1) * moment(L, B / n, rhoKg, state);
     splitMoment += 2 * moment(L, B / (2 * n), rhoKg, state);
     const split = splitMoment / deltaKg;
-    return {
+    const row = {
       name,
       length_m: L,
       breadth_m: B,
@@ -114,6 +204,16 @@ function compute(a) {
         },
       },
     };
+    // As the engine: height_m and fill_height_m are kept when given, and placed after compartments.
+    const out = {};
+    for (const [k, v] of Object.entries(row)) {
+      if (k === 'gm_loss_m') {
+        for (const key of ['height_m', 'fill_height_m']) if (raw[key] !== undefined) out[key] = raw[key];
+      }
+      out[k] = v;
+    }
+    if (a.heel_deg !== undefined) out.at_heel = state === 'slack' ? atHeel(out, a.heel_deg, deltaT) : null;
+    return out;
   });
 
   const total = tanks.reduce((s, t) => s + t.gm_loss_m, 0.0);
@@ -127,6 +227,19 @@ function compute(a) {
       + 'these slack tanks; it will loll or capsize.');
   }
   if (gmSolid <= 0.0) warnings.push('Solid GM is zero or negative before any free-surface loss.');
+  const heel = {};
+  if (a.heel_deg !== undefined) {
+    for (const t of tanks) {
+      const at = t.at_heel;
+      if (at && (at.touches_top || at.uncovers_bottom)) {
+        const where = at.touches_top ? 'touches the tank top' : 'uncovers the bottom';
+        warnings.push(`${t.name}: at ${a.heel_deg} deg heel the liquid ${where}; the small-angle loss of GM is not `
+          + 'right there, use the heel-dependent moment in at_heel.');
+      }
+    }
+    heel.heel_deg = a.heel_deg;
+    heel.total_gz_reduction_m = tanks.reduce((s, t) => (t.at_heel ? s + t.at_heel.gz_reduction_m : s), 0.0);
+  }
 
   return {
     result: {
@@ -137,6 +250,7 @@ function compute(a) {
       gm_effective_positive: effective > 0.0,
       tanks,
       ranking,
+      ...heel,
     },
     method: 'GM loss = sum(rho_liquid * l * b**3 / 12 / n**2) / displacement (USNA EN400, Summer 2020, '
       + '§4.8.3-4.8.3.1). A tank split into n equal lengthwise compartments is n tanks of breadth b / n. Pressing a '
@@ -181,7 +295,9 @@ module.exports = {
     page: {
       summary: 'Loss of metacentric height (GM) to the free surface of each slack tank of a ship or barge, the total '
         + 'and the effective GM, the tanks ranked by loss, and the GM each tank regains when pressed up, emptied or '
-        + 'split by one more lengthwise bulkhead. Small heel angles and wall-sided rectangular tanks only.',
+        + 'split by one more lengthwise bulkhead. Small heel angles and wall-sided rectangular tanks only; with '
+        + 'heel_deg and each tank\'s height and filling, also the heeling moment at that angle and whether the '
+        + 'liquid touches the tank top or uncovers the bottom.',
       basis: 'USNA EN400 (Summer 2020) §4.8.3-4.8.3.1, as implemented by digitalmodel',
       example: 'A ship of 20,000 m3 displaced volume in water of 1.025 t/m3 has a solid GM of 1.00 m and one slack tank '
         + '20 m long and 16 m wide holding liquid of 0.85 t/m3. How much GM does it lose, and what does a centreline '

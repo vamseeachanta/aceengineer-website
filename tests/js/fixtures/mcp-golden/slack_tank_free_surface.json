@@ -1,6 +1,6 @@
 {
  "tool": "slack_tank_free_surface",
- "review_basis": "Generated 2026-12-27 from digitalmodel, not from the tool: each result and warning list is naval_architecture.free_surface_screen.slack_tank_free_surface_screen(**arguments) run directly at digitalmodel main 8141ba4a (engine of #9274 with the bulkhead fix of #9282), without the method sentence, limits and units. The references are the tool's own text. Independent check: the two hand checks of digitalmodel #9269 (0.283 m loss and 0.717 m effective GM; 0.071 m and 0.929 m with a centreline bulkhead) and the hand arithmetic in tests/js/mcp-tool-slack-tank-free-surface.test.js.",
+ "review_basis": "Generated 2026-12-27 from digitalmodel, not from the tool: each result and warning list is naval_architecture.free_surface_screen.slack_tank_free_surface_screen(**arguments) run directly at digitalmodel main 8141ba4a (engine of #9274 with the bulkhead fix of #9282), without the method sentence, limits and units. The references are the tool's own text. The heel-mode case was generated the same way at digitalmodel main eceb40cd (engine of #9292 with the flag fix of #9293). Independent check: the two hand checks of digitalmodel #9269 (0.283 m loss and 0.717 m effective GM; 0.071 m and 0.929 m with a centreline bulkhead) and the hand arithmetic in tests/js/mcp-tool-slack-tank-free-surface.test.js.",
  "cases": [
   {
    "label": "hand check 1 of digitalmodel #9269: one slack tank 20 m x 16 m (the tool example)",
@@ -340,6 +340,129 @@
     },
     "warnings": [
      "Effective GM is zero or negative (-2.917 m): the ship is not stable upright with these slack tanks; it will loll or capsize."
+    ],
+    "references": [
+     "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+     "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+    ]
+   }
+  },
+  {
+   "label": "heel mode at 50 deg (digitalmodel #9292 and #9293): a 1 m fill uncovers the bottom without touching the 10 m roof (high side 6.175 m by hand); a 5 m fill touches both",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 1
+     },
+     {
+      "name": "tank 2",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 5
+     }
+    ],
+    "displacement_t": 20500,
+    "solid_gm_m": 1.0,
+    "heel_deg": 50
+   },
+   "outcome": {
+    "result": {
+     "displacement_t": 20500.0,
+     "solid_gm_m": 1.0,
+     "total_gm_loss_m": 0.5661138211382114,
+     "effective_gm_m": 0.4338861788617886,
+     "gm_effective_positive": true,
+     "tanks": [
+      {
+       "name": "tank 1",
+       "length_m": 20.0,
+       "breadth_m": 16.0,
+       "liquid_density_t_m3": 0.85,
+       "fill_state": "slack",
+       "compartments": 1,
+       "height_m": 10,
+       "fill_height_m": 1,
+       "gm_loss_m": 0.2830569105691057,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.07076422764227643,
+         "gm_regained_m": 0.2122926829268293
+        }
+       },
+       "at_heel": {
+        "height_m": 10.0,
+        "fill_height_m": 1.0,
+        "heeling_moment_t_m": 1421.4444003554768,
+        "gz_reduction_m": 0.06933875123685253,
+        "touches_top": false,
+        "uncovers_bottom": true
+       }
+      },
+      {
+       "name": "tank 2",
+       "length_m": 20.0,
+       "breadth_m": 16.0,
+       "liquid_density_t_m3": 0.85,
+       "fill_state": "slack",
+       "compartments": 1,
+       "height_m": 10,
+       "fill_height_m": 5,
+       "gm_loss_m": 0.2830569105691057,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.07076422764227643,
+         "gm_regained_m": 0.2122926829268293
+        }
+       },
+       "at_heel": {
+        "height_m": 10.0,
+        "fill_height_m": 5.0,
+        "heeling_moment_t_m": 4870.123014135816,
+        "gz_reduction_m": 0.23756697629930812,
+        "touches_top": true,
+        "uncovers_bottom": true
+       }
+      }
+     ],
+     "ranking": [
+      "tank 1",
+      "tank 2"
+     ],
+     "heel_deg": 50.0,
+     "total_gz_reduction_m": 0.30690572753616063
+    },
+    "warnings": [
+     "tank 1: at 50 deg heel the liquid uncovers the bottom; the small-angle loss of GM is not right there, use the heel-dependent moment in at_heel.",
+     "tank 2: at 50 deg heel the liquid touches the tank top; the small-angle loss of GM is not right there, use the heel-dependent moment in at_heel."
     ],
     "references": [
      "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",

@@ -159,11 +159,13 @@ function elements(path, sections, bf, shoeMd, muCased, muOpen, maxLen) {
   const bitMd = sections.reduce((sum, sec) => sum + sec.length_m, 0);
   const bounds = [];
   let bottom = bitMd;
-  for (const sec of sections) {
-    const top = Math.max(0.0, bottom - sec.length_m);
+  sections.forEach((sec, i) => {
+    // The top section ends at the surface (digitalmodel #9339): subtracting the lengths one by one can leave a
+    // rounding residue (about 5e-15 m for 200 + 0.2157052) that no section covers.
+    const top = i === sections.length - 1 ? 0.0 : Math.max(0.0, bottom - sec.length_m);
     bounds.push([top, bottom, sec]);
     bottom = top;
-  }
+  });
   const breaks = new Set([0.0, bitMd]);
   for (const m of path.md) if (m > 0.0 && m < bitMd) breaks.add(m);
   for (const b of bounds) if (b[0] > 0.0 && b[0] < bitMd) breaks.add(b[0]);
@@ -176,12 +178,7 @@ function elements(path, sections, bf, shoeMd, muCased, muOpen, maxLen) {
     const n = Math.max(1, Math.ceil((b - a) / maxLen - 1.0e-9));
     const mid = 0.5 * (a + b);
     const k = path.interval(mid);
-    const hit = bounds.find(([top, bot]) => top <= mid && mid <= bot);
-    // The engine raises here too (StopIteration): rounding in bit depth minus section lengths can leave a sliver
-    // above the top section that no section covers. Refused, as the engine fails, until the engine is fixed.
-    if (!hit) throw new RefusedInput('The section lengths leave a sliver of the string that no section covers; '
-      + 'round the section lengths');
-    const sec = hit[2];
+    const sec = bounds.find(([top, bot]) => top <= mid && mid <= bot)[2];
     const mu = mid <= shoeMd ? muCased : muOpen;
     const od = sec.tool_joint_od_m !== undefined ? sec.tool_joint_od_m : sec.od_m;
     for (let j = 0; j < n; j += 1) {

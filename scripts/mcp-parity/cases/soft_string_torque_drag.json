@@ -288,6 +288,46 @@
     "steel_density_kg_m3": 7800,
     "max_element_length_m": 20
    }
+  },
+  {
+   "label": "section lengths that do not sum exactly: 200 m + 0.2157052 m, no sliver at the top (digitalmodel #9339)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 20,
+      "azimuth_deg": 45
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 200,
+      "weight_in_air_n_per_m": 730,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     },
+     {
+      "length_m": 0.2157052,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 150
+   }
   }
  ]
 }

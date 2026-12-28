@@ -16,7 +16,7 @@ The server opens to outside users in three stages. Stage 1 (internal, now) needs
 - Optional API keys in `Authorization: Bearer <key>`, switched on by the `MCP_API_KEYS` environment variable. Until the owner sets it, every request is anonymous, as before.
 - Application log per tool call: tool name, tier, duration, success and status, plus a keyed daily hash of the client network. The input hash is returned to the caller and not logged. Vercel keeps its own request logs, which include the client IP.
 - The /mcp page has no status line.
-- The stage 3 package files include a draft icon and the MIT licence that the [terms page](https://www.aceengineer.com/mcp/terms/) publishes. The revised bundles still need client checks.
+- The stage 3 package files include the icon awaiting owner approval and the MIT licence that the [terms page](https://www.aceengineer.com/mcp/terms/) publishes. The revised bundles still need client checks.
 
 ## Stage 2 access: built (19 Dec 2026)
 
@@ -102,11 +102,11 @@ Never log: IP address, user agent, tool arguments, results, input hash, request 
 
 ## Stage 3: public listing
 
-Use [SUBMISSION.md](SUBMISSION.md) for the package files, vendor checklists, reviewer cases and release notes. The terms, MIT licence and support address are published on the [terms page](https://www.aceengineer.com/mcp/terms/). The owner approves the icon. Public listing waits for stage 2 and client tests.
+Use [SUBMISSION.md](SUBMISSION.md) for the package files, vendor checks and live reviewer results. Follow [OWNER-STEPS.md](OWNER-STEPS.md) for submission and publication. The terms, MIT licence and support address are published on the [terms page](https://www.aceengineer.com/mcp/terms/). The owner approves the icon. Public listing waits for stage 2 and client tests.
 
 | Directory | Package or entry | Owner action |
 |---|---|---|
-| Anthropic | Remote MCP connector and separate Claude Code bundle | Paid claude.ai plan. Test each tool in MCP Inspector and a custom connector. Submit both from the same organization ([submission guide](https://claude.com/docs/directory/publish)). |
+| Anthropic | Remote MCP connector and separate Claude Code bundle | Paid claude.ai plan. Confirm the [Inspector evidence](SUBMISSION.md#reviewer-cases), test each tool in a custom connector and submit both from the same organization ([submission guide](https://claude.com/docs/directory/publish)). |
 | OpenAI | One ChatGPT and Codex package | Verify the domain, provide the video and submit the reviewed ZIP. |
 | Google | Gemini extension and Antigravity plugin | Publish the small repository with its topic and release tag. Antigravity has a separate intake. |
 | MCP Registry (registry.modelcontextprotocol.io) | The root [server.json](../../server.json) describes the hosted Streamable HTTP endpoint. Keep its version in sync with `package.json`. | The name `io.github.vamseeachanta/deckhand` uses GitHub authentication as `vamseeachanta`. See [remote server ownership](https://modelcontextprotocol.io/registry/remote-servers). |
@@ -126,5 +126,9 @@ These need the owner's accounts, money or signature. Nothing in this repository 
 | Terms of use | Before listing | Verify the [MIT licence and screening notice](https://www.aceengineer.com/mcp/terms/) after deployment |
 | Privacy text update | Stage 2 | State the logged fields, Vercel log retention and that billing data stays with the payment provider |
 | Support address | Stage 3 | Confirm delivery to `support@aceengineer.com` |
-| Directory submissions | Stage 3 | Submit to the Anthropic directory and use GitHub authentication with `mcp-publisher` for the MCP Registry |
+| Directory submissions | Stage 3 | Approve the Claude and ChatGPT listings separately. Use GitHub authentication with `mcp-publisher` for the MCP Registry |
 | Icon artwork | Stage 3 | Approve the icon |
+
+## Continual improvement
+
+Reconcile the exposure stages with the measured service history before each release.

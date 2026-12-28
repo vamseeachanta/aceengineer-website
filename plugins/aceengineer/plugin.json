@@ -31,6 +31,59 @@
         ],
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "P1 Lift",
+              "prompt": "Find the tension per leg for two identical legs carrying a centered 100 kN load at 30 degrees from vertical.",
+              "tools_triggered": "sling_tension",
+              "expected_behavior": "tension_per_leg_kn = 57.735026918962575 kN. Each leg carries 50 kN vertically."
+            },
+            {
+              "description": "P2 Expansion",
+              "prompt": "Find the free growth of a 1000 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C.",
+              "tools_triggered": "thermal_growth",
+              "expected_behavior": "free_growth_mm = 600 mm, or 0.6 m."
+            },
+            {
+              "description": "P3 Current",
+              "prompt": "Find drag per metre on a 0.5 m diameter cylinder in a 2 m/s current. Use a drag coefficient of 1.05 and default water properties.",
+              "tools_triggered": "current_drag",
+              "expected_behavior": "drag_n_per_m = 1076.25 N/m."
+            },
+            {
+              "description": "P4 Berthing",
+              "prompt": "Screen a 700 kJ fender for a vessel displacing 50000 t at 0.15 m/s approach speed. Use default coefficients.",
+              "tools_triggered": "berthing_energy",
+              "expected_behavior": "berthing_energy_kj = 590.625 kJ. Utilisation is 0.84375. The fender passes the screen. The warning says the mass, eccentricity and softness coefficients used defaults (1.5, 0.7 and 1). Supply case-specific values when known."
+            },
+            {
+              "description": "P5 Weather",
+              "prompt": "Check a 12 h operation with a 1.5 m significant wave height limit. Use successive 3 h blocks with heights [1, 1, 2.5, 1, 1.5, 1, 1, 3] m.",
+              "tools_triggered": "weather_window",
+              "expected_behavior": "workability_pct = 50%. Calm runs last 6 h and 12 h, starting at hours 0 and 9. Only the second qualifies. Calm hours account for 75%. The operation fits."
+            }
+          ],
+          "negative": [
+            {
+              "description": "N1 Horizontal legs. Horizontal legs cannot carry the vertical load. Ask for the angle from vertical below 90 degrees.",
+              "prompt": "Find the tension in two identical legs carrying a centered 80 kN load at 90 degrees from vertical."
+            },
+            {
+              "description": "N2 Negative length. A negative length is invalid. Ask for a nonnegative length.",
+              "prompt": "Find the free growth of a −1 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C."
+            },
+            {
+              "description": "N3 Conflicting inputs. The two inputs specify alternative ways to obtain the coefficient. Ask which to use.",
+              "prompt": "Calculate drag on a 1 m diameter cylinder in a 1 m/s current using both a drag coefficient of 1 and a roughness ratio of 0.001."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Deckhand 1.0.0 connects ChatGPT and Codex to AceEngineer’s read-only engineering screens without sign-in. This release adds short tool titles and explicit read-only, destructive and open-world hints. Calculation methods are unchanged."
       }
     }
   }

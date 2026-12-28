@@ -172,6 +172,27 @@ test('the review guide names this release and has five positive and three negati
   expect(rows.map(line => line.split(' ')[1])).toEqual(['P1', 'P2', 'P3', 'P4', 'P5', 'N1', 'N2', 'N3']);
 });
 
+test('the OpenAI ZIP imports the eight reviewer prompts and release notes without credentials', () => {
+  const { review, publication } = json('openai/plugin.json').extensions['com.openai'];
+  expect(Object.keys(review)).toEqual(['test_cases']);
+  const { positive, negative } = review.test_cases;
+  expect(positive).toHaveLength(5);
+  expect(negative).toHaveLength(3);
+  [...positive, ...negative].forEach((entry, i) => {
+    const [, scenario, prompt, action, answer] = rows[i].split('|').map(s => s.trim().replaceAll('`', ''));
+    expect(entry.prompt).toBe(prompt);
+    expect(entry.description).toContain(scenario);
+    if (i < positive.length) {
+      expect(entry.tools_triggered).toBe(action);
+      expect(entry.expected_behavior).toContain(answer);
+    } else {
+      expect(entry.description).toContain(action);
+    }
+  });
+  const notes = submission.split('## Release notes for ' + version)[1].trim().split(/\r?\n\r?\n/)[0];
+  expect(publication.release_notes).toBe(notes.replace(/\s+/g, ' '));
+});
+
 test.each([
   ['P1', 'sling_tension', { load_kn: 100, angle_from_vertical_deg: 30 }, 'tension_per_leg_kn'],
   ['P2', 'thermal_growth', { length_m: 1000, expansion_coefficient_per_c: 0.000012, temperature_change_c: 50 }, 'free_growth_mm'],

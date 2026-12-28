@@ -51,6 +51,33 @@ const servers = config => ({ mcpServers: { [name]: config } });
 const remote = { url, extensions: { 'com.openai': { auth: { type: 'none' } } } };
 const json = value => JSON.stringify(value, null, 2) + '\n';
 
+// The reviewer tables and release paragraph are the source for the OpenAI
+// import. Stop on a missing or malformed row instead of shipping a partial set.
+function reviewMaterials() {
+  const guide = fs.readFileSync(path.join(root, 'docs/mcp/SUBMISSION.md'), 'utf8').replaceAll('\r\n', '\n');
+  const test_cases = { positive: [], negative: [] };
+  const ids = ['P1', 'P2', 'P3', 'P4', 'P5', 'N1', 'N2', 'N3'];
+  const rows = guide.split('\n').filter(row => /^\| [PN]\d+ /.test(row));
+  if (rows.length !== ids.length) throw new Error('Expected eight reviewer cases in SUBMISSION.md');
+  rows.forEach((row, index) => {
+    const fields = row.split('|').slice(1, -1).map(s => s.trim().replaceAll('`', ''));
+    const [scenario, prompt, action, answer] = fields;
+    if (fields.length !== 4 || fields.some(s => !s) || !scenario.startsWith(ids[index] + ' ')) {
+      throw new Error('Check reviewer case ' + ids[index] + ' in SUBMISSION.md');
+    }
+    if (scenario.startsWith('P')) {
+      test_cases.positive.push({
+        description: scenario, prompt, tools_triggered: action, expected_behavior: answer,
+      });
+    } else {
+      test_cases.negative.push({ description: scenario + '. ' + action, prompt });
+    }
+  });
+  const notes = guide.split('## Release notes for ' + version + '\n')[1]?.trim().split('\n\n')[0];
+  if (!notes) throw new Error('Missing release notes for ' + version + ' in SUBMISSION.md');
+  return { review: { test_cases }, publication: { release_notes: notes.replace(/\s+/g, ' ') } };
+}
+
 const files = {
   'server.json': { ...registry, version, description },
   '.claude-plugin/marketplace.json': {
@@ -73,7 +100,7 @@ const files = {
   },
   [folder + '/.mcp.json']: servers({ type: 'http', url }),
   [folder + '/plugin.json']: {
-    $schema: schema + 'plugin.schema.json', ...metadata, extensions: { 'com.openai': { interface: listing } },
+    $schema: schema + 'plugin.schema.json', ...metadata, extensions: { 'com.openai': { interface: listing, ...reviewMaterials() } },
   },
   [folder + '/mcp.json']: { $schema: schema + 'mcp.schema.json', ...servers({ type: 'streamable-http', ...remote }) },
   [folder + '/.codex-plugin/plugin.json']: { ...metadata, mcpServers: './.mcp.json', interface: listing },

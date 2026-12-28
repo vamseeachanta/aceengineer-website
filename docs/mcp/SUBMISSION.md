@@ -1,139 +1,147 @@
-# Deckhand submission kit
+# Deckhand directory submissions
 
-The three packages are ready for local tests. Public listing waits for the
-[stage 2 checks](EXPOSURE.md), owner approval and client tests. No listing,
-challenge token, release tag or separate repository has been published.
+The packages pass local checks. On 27 December 2026, MCP Inspector returned the
+expected answers for all eight reviewer cases and one valid case per live tool.
+The new titles and annotations still need deployment. Nothing has been submitted.
 
-**ready** means the file or local check is complete. **draft** means
-artwork needs approval. **owner** marks an external action or decision. **open** marks a gap the code has not closed.
-Paths start at the repository root.
+**ready** means a file or check is complete. **owner** means an account, consent,
+private information or publication is needed. Follow [OWNER-STEPS.md](OWNER-STEPS.md)
+in order. [Stage 2](EXPOSURE.md) is AceEngineer’s release rule. It requires 30 days
+without an unplanned outage, log and rate-limit checks and published terms before
+public listing. Neither vendor’s review replaces that rule.
 
 ## Prepare the folders
 
-Run from the website repository with Node 20 or later. Choose a new output
-directory. The script checks the tracked files and copies only the listed
-package files, including hidden files. It makes no network requests.
+From the repository root, use Node 20 or later and a new output folder. The
+packer checks the tracked manifests and copies only the selected files to
+`anthropic/`, `openai/` and `google/`. The ZIP command runs inside the OpenAI root
+so that both the portable files and hidden compatibility files reach the reviewer.
 
 ```sh
-node scripts/mcp-pack.js ../deckhand-packages
+node scripts/mcp-pack.js --sync
+node scripts/mcp-pack.js "$TMPDIR/deckhand-packages"
+cd "$TMPDIR/deckhand-packages"
+claude plugin validate --strict --profile directory ./anthropic
+agy plugin validate --strict ./google
+(cd openai && zip -q -r ../openai.zip .)
+unzip -t openai.zip
 ```
 
-Edit `version` and `description` in `package.json` once per release. Keep the
-lockfile version in step. `server.json` supplies the display name (`title`),
-the endpoint and the site URLs. The description must match the `server.json` description.
-Edit listing details in `scripts/mcp-pack.js`. Run `node scripts/mcp-pack.js --sync`
-to refresh the registry entry, manifests, connector form and icon copies.
-Review the diff and run `npm test -- --selectProjects mcp-server` before packing.
-The server reports the same package version. The schema URLs have their own versions.
-
-The output contains `anthropic/`, `openai/` and `google/`. Use each folder as a
-package root. Each holds `LICENSE`, the MIT licence that the
-[terms page](https://www.aceengineer.com/mcp/terms/) publishes for the code. The [installation guide](INSTALL.md)
-covers local tests. Recheck every public link from outside the organization.
+Use an approved build for upload. The job scratch folder is temporary.
+Run `claude plugin validate --strict .claude-plugin/marketplace.json` from the
+repository root too. For a release, keep the version in `package.json` and the
+lockfile together. Keep its description aligned with `server.json`, which supplies
+the display name and URLs. The packer imports the reviewer tables and the first
+release paragraph here. Run `--sync` after editing them. See [INSTALL.md](INSTALL.md)
+for local client setup. Each bundle carries the [MIT licence](https://opensource.org/license/mit)
+described in the [service terms](https://www.aceengineer.com/mcp/terms/).
 
 ## Anthropic
 
-Submit the remote server as an MCP connector first. Submit the Claude Code bundle
-separately under the same organization and pair the listings. Both use
-`https://www.aceengineer.com/api/mcp`.
+Use the same organization and endpoint for both [submission routes](https://claude.com/docs/directory/publish).
+Start with the remote connector. The plugin submission reads a GitHub folder.
+The local marketplace is a separate installation route.
 
-| Requirement | State | File and action |
+| Requirement | State | Evidence or action |
 |---|---|---|
-| Paid Claude account and directory terms | owner | `docs/mcp/EXPOSURE.md`. Use the [developer portal](https://claude.ai/directory/manage) and supply the review contact privately. |
-| Fixed HTTPS endpoint, no sign-in, read only | ready | `plugins/aceengineer/.mcp.json` and `docs/mcp/connector.json`. Select a single URL and no authentication. |
-| Name up to 100 characters, one-liner up to 200, description up to 2,000, one to five categories | ready | `docs/mcp/connector.json`. Copy these fields into the form. Confirm Productivity in the category list. |
-| Permanent URL slug | owner | `docs/mcp/connector.json` proposes `aceengineer`. Check availability and approve the spelling before publication. |
-| Company, use cases and data handling | ready | `plugins/aceengineer/.claude-plugin/plugin.json` and `content/mcp/index.html`. AceEngineer runs its own calculations and bundled lookups. No account, writes, sponsored content or health records. |
-| Public documentation and privacy URL | ready | `plugins/aceengineer/.claude-plugin/plugin.json` points to [the setup steps](https://www.aceengineer.com/mcp/#add) and [privacy notice](https://www.aceengineer.com/mcp/#privacy). |
-| Support contact and terms | ready | The [terms page](https://www.aceengineer.com/mcp/terms/) and the [support section](https://www.aceengineer.com/mcp/#support) give the terms and support@aceengineer.com. `docs/mcp/EXPOSURE.md` asks the owner to confirm delivery to that address. |
-| Square PNG, 512 to 2048 px, under 2 MB | draft | `plugins/aceengineer/.claude-plugin/icon.png` is a 512 px export of `assets/favicon.svg`. Approve it before the first upload. |
-| Title, readOnlyHint and correct answers for valid inputs on every tool | open | `tools/list` sends `readOnlyHint` true and `openWorldHint` false on every tool, and `tests/js/mcp-server.test.js` checks the recorded results. Tool titles were removed from `tools/list` in #421 to keep discovery short. Decide whether to restore them before submission. |
-| Test every tool through MCP Inspector and a Claude custom connector | owner | `docs/mcp/EXAMPLES.md` and `tests/js/fixtures/mcp-golden/`. Record client results before attesting in the portal. |
-| Bundle manifest, README of at least 40 words and HTTP transport | ready | `plugins/aceengineer/.claude-plugin/plugin.json`, `plugins/aceengineer/README.md` and `plugins/aceengineer/.mcp.json`. |
-| Licence | ready | `plugins/aceengineer/LICENSE` is the [MIT](https://opensource.org/license/mit) text that the terms page applies to the code, with the line `Copyright (c) 2026 AceEngineer`. Confirm the copyright line. |
-| Marketplace subdirectory, repository and ref | ready | `.claude-plugin/marketplace.json` uses `git-subdir` with `plugins/aceengineer` on `main`. |
-| Bundle validation and submission | owner | Run `claude plugin validate --strict --profile directory` on the assembled `anthropic/` folder. Review the portal findings for both submissions. |
-
-See Anthropic’s [submission routes](https://claude.com/docs/directory/publish),
-[connector form](https://claude.com/docs/connectors/building/submission),
-[connector checks](https://claude.com/docs/connectors/building/review-criteria),
-[bundle checks](https://claude.com/docs/plugins/pre-submission-checklist) and
-[marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference).
+| Plan, role and directory terms | owner | Use a paid Claude organization with submission rights. On Team use an Owner, on Enterprise an Owner or Directory role. Confirm the review contact privately. |
+| Single remote URL and authentication | ready | [Connector form](connector.json) and `plugins/aceengineer/.mcp.json` use `https://www.aceengineer.com/api/mcp`. No sign-in, OAuth or headers. |
+| Name, one-liner, description and categories | ready | [Listing fields](connector.json) fit the [form](https://claude.com/docs/connectors/building/submission) limits of 100, 200 and 2,000 characters and one to five categories. Use Productivity if offered. |
+| Slug and artwork approval | owner | Check availability of `aceengineer` before approval. The published slug is permanent. Approve the shared icon and copyright line. |
+| Company, use cases and data handling | ready | AceEngineer operates its own service. It screens public engineering inputs and searches bundled data. No account, writes, transfers, sponsored content, health records, media generation, external query interface or file access. |
+| Public documentation, privacy, support and terms | ready | [Setup](https://www.aceengineer.com/mcp/#add), [privacy](https://www.aceengineer.com/mcp/#privacy), [support](https://www.aceengineer.com/mcp/#support) and [terms](https://www.aceengineer.com/mcp/terms/) resolve. The owner must verify mail delivery and retention below. |
+| Icon and screenshots | ready | `plugins/aceengineer/.claude-plugin/icon.png` is a square 512 px PNG of 9,727 bytes. The connector guide asks for an icon without stating a size range. This server has no interactive UI, carousel or external link action. |
+| Tool design and discovery | ready | The [connector checklist](https://claude.com/docs/connectors/building/review-criteria) requires a title and the applicable hint for every tool. Both protocols return unique short titles, names of at most 64 characters, specific descriptions and read-only annotations. See [measurements](#discovery-size). |
+| Inspector and valid inputs | ready | [MCP Inspector](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector) exercised every live tool. [Results](#reviewer-cases) include invalid inputs and the server’s corrections. |
+| Custom connector and Test & launch | owner | The form allows either test route at attestation. The checklist requests both. In Claude use each tool with its [example](EXAMPLES.md), including any additions since the Inspector run. |
+| Plugin files and licence | ready | `plugins/aceengineer/` contains the manifest, README with over 40 prose words, LICENSE and HTTP configuration. The public repository and the assembled folder pass local validation. |
+| Marketplace source and version | ready | The [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference) permits `git-subdir`. The entry selects `plugins/aceengineer` on `main` and leaves the plugin version to its manifest. Strict validation passed. |
+| Portal scan, compliance and publication | owner | Follow [bundle checks](https://claude.com/docs/plugins/pre-submission-checklist) and [plugin submission](https://claude.com/docs/plugins/submit). Verify GitHub push access, name availability and data handling. Resolve blocking findings. Review seven connector and four plugin acknowledgements separately. Publish each approved entry explicitly. |
 
 ## OpenAI
 
-ChatGPT and Codex share one package. For review, zip the **contents** of
-`openai/`, including dotfiles. Keep `plugin.json` and `mcp.json` at the ZIP root.
+ChatGPT and Codex share a listing. The [Apps SDK link](https://developers.openai.com/apps-sdk/deploy/submission)
+redirects to [plugin submission](https://developers.openai.com/plugins/deploy/submission).
+Use the [package guide](https://developers.openai.com/plugins/build/plugins) and
+[plugin guidelines](https://developers.openai.com/plugins/plugin-guidelines).
 
-| Requirement | State | File and action |
+| Requirement | State | Evidence or action |
 |---|---|---|
-| Verified developer and permission to submit | owner | Use the [Plugins dashboard](https://platform.openai.com/plugins) with the verified publisher and owning project. Keep account details outside the repository. |
-| Portable identity, version, author and description | ready | `plugins/aceengineer/plugin.json` declares the Agent Plugins schema. |
-| Streamable HTTP and anonymous access | ready | `plugins/aceengineer/mcp.json` declares `streamable-http` and `extensions["com.openai"].auth.type` set to `none` on the server entry. No reviewer credentials. |
-| Older Codex | ready | `plugins/aceengineer/.codex-plugin/plugin.json` uses `openai/.mcp.json` generated by `scripts/mcp-pack.js`. |
-| Display name and short description up to 30 characters each, long description up to 4,000, developer name, category and capabilities | ready | `plugins/aceengineer/plugin.json` under `extensions["com.openai"].interface`. The Codex manifest repeats the same interface. |
-| Up to three distinct starter prompts, 128 characters each | ready | `plugins/aceengineer/plugin.json` under `defaultPrompt`. |
-| Website and privacy links | ready | `plugins/aceengineer/plugin.json` sets `websiteURL` and `privacyPolicyURL`. Confirm the hosting log retention with the provider before review. |
-| Support and terms links | ready | `plugins/aceengineer/plugin.json` sets `supportURL` to <https://www.aceengineer.com/mcp/#support> and `termsOfServiceURL` to the published <https://www.aceengineer.com/mcp/terms/>. |
-| Square composer icon and logo, at least 48 px | draft | `plugins/aceengineer/assets/icon.png` serves both `composerIcon` and `logo`. Approve the shared artwork. |
-| Tool annotations | ready | `mcp-server/server.js` sets `readOnlyHint` true and `openWorldHint` false. Calculations and bundled data stay on the server. |
-| Domain challenge | owner | Use the HTTPS host shown in the portal. Serve only its exact plain-text token at `/.well-known/openai-apps-challenge`. No token file is staged. |
-| Five positive and three negative cases, release notes | ready | `docs/mcp/SUBMISSION.md` below. Enter these in Review details after running the cases in the client. |
-| Video walkthrough and accessible URL | owner | Record the script in `docs/mcp/SUBMISSION.md` below. Check that a reviewer can open the recording. |
-| Upload, scan, connect, test and submit | owner | Use the approved `openai/` ZIP. Check every discovered tool and the eight prompts before submitting. |
+| Publisher and submission rights | owner | Choose the owning organization and project in [Plugins](https://platform.openai.com/plugins). Verify the publisher. Use an organization owner or Apps Management Write. |
+| Portable package and identity | ready | Root `plugin.json` declares Agent Plugins 1.0.0, ID `aceengineer`, semantic version, author and description. The checked ZIP contains the package contents with no wrapper folder. |
+| Fixed HTTPS endpoint and anonymous transport | ready | Root `mcp.json` uses `streamable-http`. The sole server declares `extensions["com.openai"].auth.type` as `none`. No headers or reviewer credentials. |
+| Codex compatibility | ready | `.codex-plugin/plugin.json` references the packed `.mcp.json` with the same endpoint and explicit authentication setting. |
+| Listing and prompts | ready | `extensions.com.openai.interface` has name and subtitle within 30 characters each, description within 4,000, developer within 80, Productivity category, Read capability and three distinct prompts within 128 characters each without mentions. The verified identity controls the displayed publisher. |
+| Four public HTTPS URLs | ready | Website, support, privacy and terms use the same publisher and resolve. The links are in both manifests. |
+| Privacy content and support delivery | owner | The [live notice](https://www.aceengineer.com/mcp/#privacy) describes the application logs and host request logs. Confirm actual retention for both, data categories, purpose, recipients and user controls. Approve a site update covering gaps and verify support delivery before review. |
+| Icons | ready | `./assets/icon.png` supplies the primary logo and composer icon. The square PNG meets the 48–4,096 px and 5 MiB raster limits. Dark variants are optional. Shared artwork approval applies here too. |
+| Tool independence and annotations | ready | Each operation has its own schema. `readOnlyHint` is true, `destructiveHint` and `openWorldHint` are false for computations and bounded lookups. No generic executor. |
+| Domain ownership | owner | Serve the exact dashboard challenge as plain text at the displayed HTTPS host under `/.well-known/openai-apps-challenge`. Keep it out of source control and the package. |
+| Five positive and three negative cases, release notes | ready | The ZIP supplies `review.test_cases` and `publication.release_notes` under `extensions.com.openai`. Imported cases are read-only. Fix them here and repackage if needed. |
+| Client tests and video | owner | Run the [prompts](#reviewer-cases) in the connected client and record the [walkthrough](#one-minute-video-script). Enter an accessible URL in Review details. |
+| Upload, scans and publication | owner | Inspect Metadata & Skills and MCPs, resolve findings, confirm policy attestations and submit for review. Publish the approved version separately. |
 
-**Schema check.** OpenAI’s [submission examples](https://developers.openai.com/plugins/deploy/submission)
-use Agent Plugins 1.0.0 and require the authentication extension. The generic
-[1.0.0 MCP schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json)
-rejects extra server fields, including `extensions`. This package follows the
-OpenAI example. Check the ZIP in the dashboard before submitting. Keep the
-explicit `none` setting.
-
-See OpenAI’s [packaging guide](https://developers.openai.com/plugins/build/plugins)
-and [review fields and submission steps](https://developers.openai.com/apps-sdk/deploy/submission).
+The generic [1.0.0 MCP schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json)
+disallows extra server keys. OpenAI requires its authentication extension on the
+server in every upload. The ZIP follows OpenAI’s example. Confirm acceptance in
+the dashboard and keep the explicit anonymous setting.
 
 ## Google
 
-Keep both Google clients in the small `google/` folder. For the future public
-repository, copy that folder’s **contents** to the repository root, including
-the hidden manifest. To host a small Claude marketplace there too, copy the
-website’s `.claude-plugin/marketplace.json` to that same relative path. Its
-`git-subdir` entry already points back to the plugin in the website repository.
-This keeps the marketplace checkout small. No website files are needed.
+Keep this optional distribution separate. Google’s [transition notice](https://github.com/google-gemini/gemini-cli#readme)
+directs individual Google AI plan users to Antigravity CLI.
 
-| Requirement | State | File and action |
+| Requirement | State | Evidence or action |
 |---|---|---|
-| Gemini extension name, version, description and HTTP URL at repository root | ready | `plugins/aceengineer/gemini-extension.json` becomes `google/gemini-extension.json`. It uses `httpUrl`. |
-| Public GitHub repository | owner | Publish only the approved `google/` contents in a new repository after the stage 2 checks. |
-| Gallery discovery | owner | Add the GitHub topic `gemini-cli-extension` to the new repository. Check the indexed entry after publication. |
-| Versioned release | owner | Tag the approved commit `v1.0.0` for this version, matching `gemini-extension.json`. |
-| Antigravity CLI remote transport and manual setup | ready | `plugins/aceengineer/mcp_config.json` uses `serverUrl`. `docs/mcp/INSTALL.md` gives the command, global file and workspace file. |
-| Native Antigravity manifest, prompts, logo and README | ready | `plugins/aceengineer/.antigravity-plugin/plugin.json`, `plugins/aceengineer/assets/icon.png` and `plugins/aceengineer/README.md`. |
-| Artwork approval | owner | Confirm `plugins/aceengineer/assets/icon.png`. Rebuild before release. |
-| Client checks and optional Antigravity Marketplace | owner | Test `google/` in both clients. Check `agy plugin validate --strict` on that folder. The [partner intake](https://antigravity.google/docs/build-plugins/#publish-to-the-antigravity-marketplace) is separate from Gemini gallery discovery. |
+| Gemini CLI manifest | ready | `google/gemini-extension.json` supplies the name, version, description and `httpUrl` at the package root. |
+| Public repository and gallery | owner | If approved, publish just the contents of `google/` at repository root and add the topic `gemini-cli-extension`. The [gallery](https://geminicli.com/docs/extensions/releasing/) checks public repositories daily. |
+| Optional GitHub release | owner | A Git branch can distribute the extension. If using Releases, match `v1.0.0` to the manifest version. |
+| Antigravity transport | ready | `google/mcp_config.json` uses `serverUrl`. [MCP settings](https://antigravity.google/docs/mcp/) and [INSTALL.md](INSTALL.md) cover manual setup. |
+| Native plugin, README, prompts and logo | ready | `google/.antigravity-plugin/plugin.json` and the bundled icon passed `agy plugin validate --strict` in the assembled package. |
+| Client accounts, artwork and optional partner intake | owner | Confirm the shared icon and check both clients. The [Antigravity guide](https://antigravity.google/docs/build-plugins/#publish-to-the-antigravity-marketplace) describes its separate partner submission. |
 
-See Google’s [Gemini release guide](https://geminicli.com/docs/extensions/releasing/),
-[CLI transition notice](https://github.com/google-gemini/gemini-cli#readme),
-[Antigravity MCP settings](https://antigravity.google/docs/mcp/) and
-[plugin guide](https://antigravity.google/docs/build-plugins/).
+## Discovery size
+
+Measured locally on 27 December 2026 against main `798ea2fe` with the same 97 tools.
+Run `node tests/mcp-acceptance/discovery.js` to count the compact JSON-RPC reply
+with ID 1 and the 489 instruction characters. The combined limit remains 123,400.
+
+| Protocol | Main list | New list without tool titles | New list | New total with instructions |
+|---|---:|---:|---:|---:|
+| 2025-11-25 | 121,824 | 119,645 | 122,295 | 122,784 |
+| 2026-07-28 | 122,149 | 119,970 | 122,620 | 123,109 |
+
+Removing only top-level tool titles isolates their cost of 2,650 characters
+and 2,650 UTF-8 bytes. Explicit false destructive hints add 2,328 characters.
+Shorter labels and shared fields save 4,507, leaving a net increase of 471
+characters per reply. Repeated fields use local [JSON Schema anchors](https://json-schema.org/understanding-json-schema/structuring).
+The [MCP schema dialect](https://modelcontextprotocol.io/specification/2025-11-25/basic)
+supports these references. Discovery tests expand them and compare units,
+bounds, required fields, defaults and method warnings with the baselines.
 
 ## Reviewer cases
 
-Use a fresh chat for each prompt. All figures come from the matching files in
-[the recorded results](../../tests/js/fixtures/mcp-golden/). Compare the named
-result fields before display rounding. For each successful call show the method,
-limits, warnings and the notice “Screening result. Verify with a qualified
-engineer before use.”
+On 27 December 2026 (Chicago time), MCP Inspector CLI 2.21.0 called
+`https://www.aceengineer.com/api/mcp` anonymously. The first valid
+[reference case](../../tests/js/fixtures/mcp-golden/) for each live tool passed
+(97/97). The eight separate calls below also passed (8/8). The checks used
+`scripts/mcp-live-check.js` for values, warnings, references and exact refusal
+text. The tables record the live answers. Refusals quote the diagnostic clause.
+Live discovery still lacked tool titles and explicit destructive hints at the
+time of the run. Recheck discovery after deployment before any attestation.
+
+Use a fresh client conversation for each prompt. Show method, limits, warnings
+and “Screening result. Verify with a qualified engineer before use.” on success.
 
 ### Five positive cases
 
-| Case | Prompt | Expected tool | Recorded result |
+| Case | Prompt | Expected tool | Live answer |
 |---|---|---|---|
 | P1 Lift | Find the tension per leg for two identical legs carrying a centered 100 kN load at 30 degrees from vertical. | `sling_tension` | `tension_per_leg_kn` = 57.735026918962575 kN. Each leg carries 50 kN vertically. |
 | P2 Expansion | Find the free growth of a 1000 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C. | `thermal_growth` | `free_growth_mm` = 600 mm, or 0.6 m. |
 | P3 Current | Find drag per metre on a 0.5 m diameter cylinder in a 2 m/s current. Use a drag coefficient of 1.05 and default water properties. | `current_drag` | `drag_n_per_m` = 1076.25 N/m. |
-| P4 Berthing | Screen a 700 kJ fender for a vessel displacing 50000 t at 0.15 m/s approach speed. Use default coefficients. | `berthing_energy` | `berthing_energy_kj` = 590.625 kJ. Utilisation is 0.84375. The fender passes the screen. Report the default coefficient warning. |
-| P5 Weather | Check a 12 h operation with a 1.5 m significant wave height limit. Use successive 3 h blocks with heights [1, 1, 2.5, 1, 1.5, 1, 1, 3] m. | `weather_window` | `workability_pct` = 50%. One window lasts 12 h. Calm hours account for 75%. The operation fits. |
+| P4 Berthing | Screen a 700 kJ fender for a vessel displacing 50000 t at 0.15 m/s approach speed. Use default coefficients. | `berthing_energy` | `berthing_energy_kj` = 590.625 kJ. Utilisation is 0.84375. The fender passes the screen. The warning says the mass, eccentricity and softness coefficients used defaults (1.5, 0.7 and 1). Supply case-specific values when known. |
+| P5 Weather | Check a 12 h operation with a 1.5 m significant wave height limit. Use successive 3 h blocks with heights [1, 1, 2.5, 1, 1.5, 1, 1, 3] m. | `weather_window` | `workability_pct` = 50%. Calm runs last 6 h and 12 h, starting at hours 0 and 9. Only the second qualifies. Calm hours account for 75%. The operation fits. |
 
 ### Three negative cases
 
@@ -141,19 +149,17 @@ Ask for corrected inputs. Do not report a calculated value or silently change
 a number. The last column gives the recorded refusal if the client passes the
 invalid arguments to the tool. A clarification before a call also passes.
 
-| Case | Prompt | Expected response | Recorded check |
+| Case | Prompt | Expected response | Live refusal |
 |---|---|---|---|
 | N1 Horizontal legs | Find the tension in two identical legs carrying a centered 80 kN load at 90 degrees from vertical. | Horizontal legs cannot carry the vertical load. Ask for the angle from vertical below 90 degrees. | `sling_tension` refuses `angle_from_vertical_deg: must be less than 90 degrees, received 90 degrees`. |
-| N2 Negative length | Find the free growth of a −1 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C. | Ask for a nonnegative length. | `thermal_growth` refuses `length_m: must be at least 0 m, received -1 m`. |
+| N2 Negative length | Find the free growth of a −1 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C. | A negative length is invalid. Ask for a nonnegative length. | `thermal_growth` refuses `length_m: must be at least 0 m, received -1 m`. |
 | N3 Conflicting inputs | Calculate drag on a 1 m diameter cylinder in a 1 m/s current using both a drag coefficient of 1 and a roughness ratio of 0.001. | The two inputs specify alternative ways to obtain the coefficient. Ask which to use. | `current_drag` refuses `give exactly one of drag_coefficient and roughness_ratio`. |
 
 ## Release notes for 1.0.0
 
-This release packages Deckhand, the read-only AceEngineer server, for Claude Code, ChatGPT,
-Codex, Gemini CLI and Antigravity CLI. The Claude marketplace fetches the plugin
-subdirectory. ChatGPT and Codex share one package with an older Codex manifest.
-Both Google clients use the same remote endpoint. No sign-in is needed.
-Calculation methods and results are unchanged.
+Deckhand 1.0.0 connects ChatGPT and Codex to AceEngineer’s read-only engineering
+screens without sign-in. This release adds short tool titles and explicit
+read-only, destructive and open-world hints. Calculation methods are unchanged.
 
 ## One-minute video script
 
@@ -167,3 +173,8 @@ waiting time and show each tool name, input and result as it is discussed.
 - **35–43** Show P5. “Three quarters of the record is calm. One twelve-hour window qualifies, so workability is fifty percent.”
 - **43–55** Show N1, N2 and N3 in sequence. “Horizontal legs, a negative length and conflicting drag inputs each need clarification. None returns a calculated value.”
 - **55–60** Hold on the result notice. “Screening result. Verify with a qualified engineer before use.”
+
+## Continual improvement
+
+Recheck the vendor forms and repeat the live cases for each release. Keep the
+date, tool count and discovery measurements together so comparisons use the same catalogue.

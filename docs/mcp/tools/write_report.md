@@ -1,6 +1,12 @@
 # `write_report`
 
-`write_report` turns the results of earlier Deckhand calls into a one-page calculation report, as Markdown and as HTML ready to print to PDF. The report puts the answer first (the highest utilisation over all steps and the source verdicts, including withheld decisions and Boolean decisions such as an N+k, rating or specification check, so that a failed or unresolved one rules out a favourable overall line, or a statement that no step gives one), then an inputs table with units as read, one section per step with method, references, edition basis, results, any method spread and warnings, the assumptions and validity range, a blank review block for the user's engineer, the screening notice and a short continual-improvement footer. Each result must be given unchanged: its `input_hash` is recomputed from the tool name and inputs, its review digest is recomputed when present, and the tool is run again on the same inputs; a result whose hash, digest, numbers or warnings differ is refused. The HTML carries its own style and loads no external asset. Nothing is stored, and the report is one call.
+`write_report` turns earlier Deckhand results into a one-page report in Markdown and print-ready HTML. The answer gives the highest reported utilisation and lists each source verdict, including withheld decisions and Boolean checks such as N+k, rating and specification checks. A failed or unresolved check blocks a favourable overall line. If no step reports a utilisation or verdict, the answer says so.
+
+For `slack_tank_free_surface`, the answer includes `gm_effective_positive`. Zero or negative effective metacentric height (GM) blocks the “demand within capacity” line even when another step passes. A positive value establishes only the sign of effective GM. The report makes no stability assessment from that sign.
+
+Give one to eight unchanged results from this server, with an optional title (up to 120 characters) and project label (up to 80 characters). The complete request must fit the server’s size and nesting limits. The tool checks each `input_hash` and any review digest, then reruns each step on its inputs. It refuses a mismatch in the hash, digest, results or warnings.
+
+The report includes an input table with units, each step’s method, references, edition basis, results, method spread where available and warnings, followed by assumptions, validity limits and a blank review block. It also includes the screening notice and a continual-improvement footer. The HTML loads no external assets. The report takes one call and stores nothing.
 
 Prompt:
 

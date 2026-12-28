@@ -108,6 +108,28 @@ describe('write_report', () => {
     }
   });
 
+  test.each([
+    [0.25, -0.25, false],
+    [0.5, 0, false],
+    [1, 0.5, true],
+  ])('a passing berthing step respects the GM sign check at solid GM %s m', (solid, effective, positive) => {
+    // Free-surface loss = (1 × 12 × 10³ / 12) / (2000 × 1) = 0.5 m.
+    const tank = envelopeOf('slack_tank_free_surface', {
+      tanks: [{ length_m: 12, breadth_m: 10, liquid_density_t_m3: 1, fill_state: 'slack' }],
+      displaced_volume_m3: 2000, water_density_t_m3: 1, solid_gm_m: solid,
+    });
+    expect(tank.result.effective_gm_m).toBe(effective);
+    for (const answer of answers([envelopeOf('berthing_energy'), tank])) {
+      expect(answer).toContain(`Step 2 (slack_tank_free_surface): gm_effective_positive = ${positive}.`);
+      if (positive) {
+        expect(answer).toContain('demand within capacity');
+      } else {
+        expect(answer).toContain('at least one check failed or remains unresolved');
+        expect(answer).not.toContain('demand within capacity');
+      }
+    }
+  });
+
   test('an N+k decision edited to pass is refused', () => {
     // The example plant: two 50 MW units, one lost, 50 MW against 60 MW.
     const generation = envelopeOf('generation_capacity_reliability');

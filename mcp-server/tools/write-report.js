@@ -31,6 +31,8 @@ const DECISIONS = {
   fault_current_point_to_point: [{ field: 'rating_satisfied', pass: true }],
   tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],
   semisub_stability: [{ field: 'ballast.sufficient_with_one_unavailable', pass: true }],
+  // The tool warns at GM <= 0. Passing this sign check alone cannot establish stability.
+  slack_tank_free_surface: [{ field: 'gm_effective_positive', pass: true }],
   cad_feature_feasibility_check: [{ field: 'feasible', pass: true }],
 };
 

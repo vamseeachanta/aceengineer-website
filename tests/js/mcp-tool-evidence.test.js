@@ -147,3 +147,17 @@ test('the sixth batch is off the pending list with the kind of its golden-case r
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('the seventh batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    mudmat_bearing_capacity: 'published example',
+    stability_weight: 'hand calculation only',
+    towline_load: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

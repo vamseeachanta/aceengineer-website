@@ -773,8 +773,17 @@
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the first golden case against DNV-RP-F109 (October 2010, amended November 2011), 3.6.2, Eqs. (3.38) and (3.39): lateral utilisation 1.25 x (200 + 0.5 x 100) / (0.5 x 600) = 1.0417, vertical 1.25 x 100 / 600 = 0.2083, required weight 1.25 x 250 / 0.5 = 625 N/m. The golden cases were generated from digitalmodel subsea.on_bottom_stability.dnv_rp_f109 (5b20ebaf), so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Absolute static stability only: a line that may move a little within the allowed displacement needs less weight than this result.",
+        "Peak loads H and L are caller inputs: the result is only as good as the hydrodynamic coefficients and the extreme-cycle kinematics behind them.",
+        "Passive resistance R is a caller input with no default; resistance from motion must be left out, or the required weight is understated.",
+        "The safety factor is an input and is not checked against the F109 safety-class tables.",
+        "Later editions of DNV-RP-F109 were not checked."
+      ]
     },
     {
       "name": "pipe_collapse",
@@ -3918,8 +3927,18 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "NAVFAC SP-2209-OCN (2012), Section 4.4, Problem 1 (13 ft square base, su 359 psf), compared in the digitalmodel published-check test of geotechnical.mudmat (test_mudmat_published_checks.py): printed B' 9.9 ft, A' 128.8 ft2, ic 0.868, sc 1.148, dc 1.051, and Qu 259,260 lb less the 3,898 lb key side friction the method leaves out, within 3 % on the total. Golden-case review basis: the drained case by hand, 147.07 + 162.75 + 133.77 = 443.59 kPa. The golden cases were generated from digitalmodel geotechnical.mudmat (5f209c11), so they are not an independent check of the tool."
+      },
+      "known_limits": [
+        "The handbook forms of the factors differ from Brinch Hansen (1970), so agreement with the printed example is to within 3 %, not exact.",
+        "Capacities are ultimate and unfactored: a utilisation below 1 is not an acceptance against any code.",
+        "One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base can make the real capacity lower than this result.",
+        "Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.",
+        "Above D/B' = 1 the depth factors are held at their D/B' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): for deep embedment this result is lower than the engine's.",
+        "Settlement, cyclic loading, punch-through and scour are not covered."
+      ]
     },
     {
       "name": "mudmat_vhm_capacity",
@@ -6823,8 +6842,17 @@
       "digitalmodel_source": [
         "digitalmodel.marine_operations.towing.check_towing_gear"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks against Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4, whose eight values digitalmodel compared one by one (citations/edition_evidence.yaml): 60 t in other areas, (220 - 60) / 60 x 60 = 160 t and a bridle leg of 160 + min(40, 40) = 200 t; 30 t in a benign area, 2 x 30 = 60 t and a leg of 60 + min(15, 40) = 75 t. The golden cases were generated from digitalmodel marine_operations.towing (052064d7), so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Minimum-strength rule only: snatch loads in a seaway are not computed, and the dynamic towline tension can exceed this result.",
+        "DNV-ST-N001 clause locators are assumed and not checked against the December 2023 edition.",
+        "Towline length is not checked: a short deployable towline can require a higher breaking load than this result.",
+        "Towage in ice and tug class rules are not covered; either can require a higher factor than this result.",
+        "Shackles, pennants, towing connections and certificates are not checked."
+      ]
     },
     {
       "name": "ttr_static_screen",

@@ -55,7 +55,7 @@ describe('soft_string_torque_drag', () => {
   test('names its engine and states its limits', () => {
     expect(tool().portedFrom).toEqual(['digitalmodel.well.drilling.torque_drag.soft_string_torque_drag']);
     const env = server().call('soft_string_torque_drag', tool().example).structuredContent;
-    expect(env.validity_range.join(' ')).toMatch(/no buckling check/);
-    expect(env.references.join(' ')).toMatch(/SPE-11380-PA/);
+    expect(env.validity_range.join(' ')).toMatch(/No buckling check/);
+    expect(env.method.references.join(' ')).toMatch(/SPE-11380-PA/);
   });
 });

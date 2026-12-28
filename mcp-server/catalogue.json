@@ -5730,6 +5730,92 @@
       ]
     },
     {
+      "name": "soft_string_torque_drag",
+      "title": "Soft-string torque and drag on a surveyed well",
+      "domain": "well",
+      "purpose": "Hook loads pulling out, running in, rotating; surface torque on a surveyed well path. Soft string.",
+      "inputs": [
+        {
+          "name": "survey",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "sections",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "mud_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "friction_cased",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "friction_open",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "casing_shoe_md_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "bit_weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": false,
+          "description": "compressive [kN]"
+        },
+        {
+          "name": "bit_torque_knm",
+          "type": "number",
+          "unit": "kN.m",
+          "required": false,
+          "description": "[kN.m]"
+        },
+        {
+          "name": "max_element_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "steel_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": false,
+          "description": "[kg/m3]"
+        }
+      ],
+      "method_references": [
+        "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+        "digitalmodel well.drilling.torque_drag.soft_string_torque_drag (digitalmodel #9329, #9331 and #9337)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.torque_drag.soft_string_torque_drag"
+      ]
+    },
+    {
       "name": "spudcan_clay_crust_punch_through",
       "title": "Spudcan punch-through, stiff clay over soft clay",
       "domain": "geotechnical",

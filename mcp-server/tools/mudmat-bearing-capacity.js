@@ -200,6 +200,26 @@ module.exports = {
   links: {},
   // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'NAVFAC SP-2209-OCN (2012), Section 4.4, Problem 1 (13 ft square base, su 359 psf), compared in the digitalmodel '
+        + 'published-check test of geotechnical.mudmat (test_mudmat_published_checks.py): printed B\' 9.9 ft, A\' 128.8 ft2, ic 0.868, sc 1.148, dc 1.051, and '
+        + 'Qu 259,260 lb less the 3,898 lb key side friction the method leaves out, within 3 % on the total. Golden-case review basis: '
+        + 'the drained case by hand, 147.07 + 162.75 + 133.77 = 443.59 kPa. The golden cases were generated from digitalmodel '
+        + 'geotechnical.mudmat (5f209c11), so they are not an independent check of the tool.',
+    },
+    known_limits: [
+      'The handbook forms of the factors differ from Brinch Hansen (1970), so agreement with the printed example is to within 3 %, not exact.',
+      'Capacities are ultimate and unfactored: a utilisation below 1 is not an acceptance against any code.',
+      'One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base '
+        + 'can make the real capacity lower than this result.',
+      'Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.',
+      'Above D/B\' = 1 the depth factors are held at their D/B\' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): '
+        + 'for deep embedment this result is lower than the engine\'s.',
+      'Settlement, cyclic loading, punch-through and scour are not covered.',
+    ],
+  },
   example: {
     width_b_m: 4, length_l_m: 8, embedment_depth_m: 0.5, condition: 'undrained', submerged_unit_weight_kn_m3: 6,
     undrained_shear_strength_kpa: 10, vertical_load_kn: 800, horizontal_load_kn: 100, moment_knm: 200,

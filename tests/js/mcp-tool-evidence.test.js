@@ -1,0 +1,71 @@
+'use strict';
+
+// Issue #768: each Deckhand tool states what it was checked against and its known limits, tool_details shows
+// both, and a new tool without them fails here. Tools that predate #768 are listed in EVIDENCE_PENDING until their
+// entries are written from their golden-case review basis; the list may only shrink.
+
+const { loadTools } = require('../../mcp-server/catalog');
+const { CHECK_KINDS, EVIDENCE_PENDING, evidenceOf, evidenceProblems } = require('../../mcp-server/evidence');
+const catalogue = require('../../mcp-server/catalogue.json');
+const { server } = require('./mcp-tools/_helpers');
+
+const tools = loadTools();
+
+test('every tool not on the pending list states checked_against and known_limits', () => {
+  expect(evidenceProblems(tools)).toEqual([]);
+});
+
+test('a new tool without the two fields is refused', () => {
+  const bare = { name: 'new_tool_768', compute: () => ({}) };
+  expect(evidenceProblems([bare])).toEqual([
+    'new_tool_768: evidence.checked_against missing (one of published example, independent code, hand calculation only)',
+    'new_tool_768: evidence.known_limits missing (one line each)',
+  ]);
+});
+
+test('a kind outside the three and an empty limit line are refused', () => {
+  const tool = {
+    name: 'new_tool_768',
+    compute: () => ({}),
+    evidence: { checked_against: { check_kind: 'reviewed', comparator: 'x' }, known_limits: [' '] },
+  };
+  expect(evidenceProblems([tool])).toEqual([
+    'new_tool_768: evidence.checked_against.check_kind reviewed is not one of published example, independent code, hand calculation only',
+    'new_tool_768: evidence.known_limits[0] is empty',
+  ]);
+});
+
+test('a pending tool that gains its fields must leave the pending list, and the list names only tools', () => {
+  const names = new Set(tools.map(t => t.name));
+  for (const name of EVIDENCE_PENDING) expect(names.has(name)).toBe(true);
+  const done = { name: EVIDENCE_PENDING[0], compute: () => ({}), evidence: {
+    checked_against: { check_kind: 'hand calculation only', comparator: 'x' }, known_limits: ['y'],
+  } };
+  expect(evidenceProblems([done])).toEqual([`${done.name}: has its evidence; remove it from EVIDENCE_PENDING`]);
+});
+
+test('the three kinds are the ones issue #768 names', () => {
+  expect(CHECK_KINDS).toEqual(['published example', 'independent code', 'hand calculation only']);
+});
+
+test('the catalogue entry and tool_details carry the two fields', () => {
+  const { call } = server();
+  for (const name of ['fault_current_point_to_point', 'slack_tank_free_surface', 'wave_number']) {
+    const tool = tools.find(t => t.name === name);
+    const entry = catalogue.tools.find(e => e.name === name);
+    expect(entry.checked_against).toEqual(tool.evidence.checked_against);
+    expect(entry.known_limits).toEqual(tool.evidence.known_limits);
+    const { result } = call('tool_details', { tool: name }).structuredContent;
+    expect(result.entry.checked_against).toEqual(evidenceOf(tool).checked_against);
+    expect(result.entry.known_limits).toEqual(evidenceOf(tool).known_limits);
+  }
+  const pending = catalogue.tools.find(e => e.name === EVIDENCE_PENDING[0]);
+  expect(pending.checked_against).toBeNull();
+  expect(pending.known_limits).toBeNull();
+});
+
+test('the first entries say what they were checked against', () => {
+  const kind = name => tools.find(t => t.name === name).evidence.checked_against.check_kind;
+  expect(kind('fault_current_point_to_point')).toBe('published example');
+  expect(kind('slack_tank_free_surface')).toBe('hand calculation only');
+});

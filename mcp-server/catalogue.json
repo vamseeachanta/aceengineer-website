@@ -97,7 +97,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "weather_window",
@@ -153,7 +155,9 @@
       "digitalmodel_source": [
         "digitalmodel.weather_window.workflow.assess_weather_window",
         "digitalmodel.orcaflex.weather_window.analyse_persistence"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "cathodic_protection_anode_design",
@@ -330,7 +334,9 @@
         "digitalmodel.cathodic_protection.b401_tables.anode_capacity",
         "digitalmodel.cathodic_protection.b401_tables.design_driving_voltage",
         "digitalmodel.cathodic_protection.dnv_rp_b401.equivalent_radius_from_mass"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "decline_and_eur",
@@ -386,7 +392,9 @@
       "digitalmodel_source": [
         "digitalmodel.marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis",
         "digitalmodel.production_engineering.marginal_well_economics.monthly_rate"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "bsee_production_lookup",
@@ -430,7 +438,9 @@
       "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_burst",
@@ -502,7 +512,9 @@
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "submerged_pipe_weight",
@@ -568,7 +580,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "mooring_catenary",
@@ -613,7 +627,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "scatter_workability",
@@ -662,7 +678,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.marine_ops.installation.operability.weather_window_operability"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "stability_weight",
@@ -731,7 +749,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_collapse",
@@ -804,7 +824,9 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_elastic_collapse_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_external_collapse_check"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "corrosion_capacity",
@@ -871,7 +893,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "sling_tension",
@@ -902,7 +926,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "morison_pipe_loads",
@@ -968,7 +994,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "propagating_buckle",
@@ -1024,7 +1052,9 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_transition_water_depth",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "current_drag",
@@ -1086,7 +1116,9 @@
         "digitalmodel.current_loads.loads.drag_per_metre",
         "digitalmodel.current_loads.loads.reynolds_number",
         "digitalmodel.current_loads.codes.dnv_cd_steady"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tank_sloshing_period",
@@ -1117,7 +1149,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.sloshing.api650_convective_period"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "wind_lcoe",
@@ -1162,7 +1196,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.wind_energy.costing.lcoe_fcr"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "cost_escalation_factor",
@@ -1199,7 +1235,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "worldenergydata.cost.escalation_mcp.mcp_tool"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "semisub_stability",
@@ -1280,7 +1318,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.semisub_stability.semisub_stability"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "cash_flow_value",
@@ -1322,7 +1362,9 @@
       "digitalmodel_source": [
         "worldenergydata field economics: net present value and payback",
         "worldenergydata.common.finance.internal_rates_of_return"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "asset_class_value_anchor",
@@ -1383,7 +1425,9 @@
         "assethold.modules.asset_value.anchors.METHODS",
         "assethold.modules.asset_value.projection.project",
         "assethold.modules.asset_value.projection.summarise"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "arc_flash_incident_energy_lee",
@@ -1437,7 +1481,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.protection.arc_flash.arc_flash_incident_energy_lee"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "berthing_energy",
@@ -1496,7 +1542,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.fendering.berthing_energy"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "bollard_pull_required",
@@ -1584,7 +1632,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.bollard_pull.required_bollard_pull"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "box_hydro_coefficients",
@@ -1678,7 +1728,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "bsee_lease_history",
@@ -1732,7 +1784,9 @@
         "worldenergydata.bsee.boem_lease_history.lease_history",
         "worldenergydata.bsee.boem_lease_holders.LeaseHolders",
         "worldenergydata.bsee.boem_lease_holders.interest_failures"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "buried_pipe_cover_screen",
@@ -1849,7 +1903,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "cad_feature_feasibility_check",
@@ -1887,7 +1943,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "casing_kick_tolerance",
@@ -1982,7 +2040,9 @@
       "digitalmodel_source": [
         "digitalmodel.well.drilling.casing_seats.kick_tolerance",
         "digitalmodel.well.drilling.casing_seats.select_casing_seats"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "code_values_needed",
@@ -2069,7 +2129,9 @@
       "edition_basis": "Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "cooling_redundancy_screen",
@@ -2127,7 +2189,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "cost_scope_crosscheck",
@@ -2207,7 +2271,9 @@
       "digitalmodel_source": [
         "worldenergydata.cost.scope_crosscheck_mcp.mcp_tool",
         "worldenergydata.cost.scope_crosscheck.cross_check"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "critical_power_capacity_screen",
@@ -2270,7 +2336,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "deckhand_status",
@@ -2292,7 +2360,9 @@
       "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "energy_tech_screen",
@@ -2392,7 +2462,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.economics.energy_tech_screen.energy_tech_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "equipment_support_load_screen",
@@ -2530,7 +2602,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.structural.equipment_support.equipment_support_load_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "extreme_wave_height",
@@ -2562,7 +2636,9 @@
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.extreme_value.fit_gev",
         "digitalmodel.hydrodynamics.extreme_value.gev_return_level"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "fatigue_margin_screen",
@@ -2652,7 +2728,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "fault_current_point_to_point",
@@ -2727,6 +2805,16 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.protection.fault_current.fault_current_point_to_point"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "J. Phillips, \"Short-circuit calculations using transformer and source impedance\", IAEI Magazine, July/August 2018, worked example (the tool example): 26,835 A against the published 26,845 A, which the article reaches from rounded intermediates; 31,378 A with an infinite bus against 31,374 A (review basis of the golden case)."
+      },
+      "known_limits": [
+        "Bolted fault at the secondary terminals: the conductor run to a downstream bus is not included, so the current at such a bus is lower than this result.",
+        "No motor contribution: where motors feed the fault, the current is higher than this result.",
+        "Transformer %Z as entered: a %Z below nameplate within its tolerance gives a higher current than this result.",
+        "X/R and the asymmetrical current are not established without the transformer %R and %X."
       ]
     },
     {
@@ -2749,7 +2837,9 @@
       "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "gas_well_flowing_bhp",
@@ -2833,7 +2923,9 @@
       "digitalmodel_source": [
         "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz",
         "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_cullender_smith"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "generation_capacity_reliability",
@@ -2879,7 +2971,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.generation_screens.generation_capacity_reliability"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "hole_stress_concentration",
@@ -2944,7 +3038,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.structural.stress.hole_stress_concentration.hole_stress_concentration"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "hs_persistence",
@@ -2990,7 +3086,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.weather_window.persistence.hs_persistence"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "hull_resistance_holtrop",
@@ -3111,7 +3209,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "jtube_pull_in",
@@ -3195,7 +3295,9 @@
       "digitalmodel_source": [
         "digitalmodel.marine_ops.installation.jtube_pull_in.jtube_pull_in",
         "digitalmodel.marine_ops.installation.jtube_pull_in.check_bending"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "landing_string_screen",
@@ -3261,7 +3363,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.drilling_riser.landing_string.analyse_landing_string"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "lateral_pile_response",
@@ -3331,7 +3435,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "line_pressure_drop",
@@ -3413,7 +3519,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.process_piping.floater_screen.line_pressure_drop"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "mattress_restraint_spacing",
@@ -3510,7 +3618,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "microgrid_load_step_screen",
@@ -3603,7 +3713,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.generation_screens.microgrid_load_step_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "mudmat_bearing_capacity",
@@ -3720,7 +3832,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "mudmat_vhm_capacity",
@@ -3827,7 +3941,9 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.mudmat_vhm.evaluate_case",
         "digitalmodel.geotechnical.mudmat_vhm._capacity"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "nonstructural_seismic_force",
@@ -3899,7 +4015,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.structural.equipment_support.nonstructural_seismic_force"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "ovality_collapse",
@@ -3959,7 +4077,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "package_thermal_resistance_stack",
@@ -4025,7 +4145,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.thermal.package_thermal.package_thermal_resistance_stack"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "package_warpage_screen",
@@ -4085,7 +4207,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.thermal.package_thermal.package_warpage_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pile_axial_capacity_clay",
@@ -4158,7 +4282,9 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
         "digitalmodel.geotechnical.piles.tip_resistance"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pile_axial_capacity_sand_cpt",
@@ -4238,7 +4364,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_axial_cpt.unified_axial_capacity"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pile_axial_capacity_sand_icp05",
@@ -4325,7 +4453,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_axial_icp05.icp05_axial_capacity"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pile_axial_load_displacement",
@@ -4395,7 +4525,9 @@
         "digitalmodel.geotechnical.pile_load_displacement.head_displacement_at_load",
         "digitalmodel.geotechnical.pile_load_transfer.tz_curve",
         "digitalmodel.geotechnical.pile_load_transfer.qz_curve"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_bending_external_pressure",
@@ -4489,7 +4621,9 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_ovality_reduction_factor"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_combined_loading",
@@ -4568,7 +4702,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_embedment",
@@ -4653,7 +4789,9 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pipe_embedment.static_embedment",
         "digitalmodel.geotechnical.pipe_embedment.touchdown_embedment"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_pressure_containment_dnv",
@@ -4746,7 +4884,9 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance",
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop",
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_wall_thickness",
@@ -4833,7 +4973,9 @@
       "digitalmodel_source": [
         "digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness",
         "digitalmodel.process_piping.pressure.pressure_thickness"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipeline_wall_check",
@@ -4956,7 +5098,9 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure",
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "power_path_availability",
@@ -5002,7 +5146,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.critical_power_capacity.power_path_availability"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "production_profile",
@@ -5092,7 +5238,9 @@
         "digitalmodel.field_development.production_profile.generate_production_profile",
         "digitalmodel.field_development.production_profile.cumulative_production",
         "digitalmodel.field_development.production_schedule.estimated_ultimate_recovery"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "riser_top_tension",
@@ -5213,7 +5361,9 @@
         "digitalmodel.drilling_riser.stackup.minimum_slip_ring_tension",
         "digitalmodel.drilling_riser.assembly.minimum_top_tension_16q",
         "digitalmodel.drilling_riser.assembly.tensioner_system_factor"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "riser_viv_screen",
@@ -5401,7 +5551,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.viv_screening.workflow.router"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "seabed_pressure",
@@ -5448,7 +5600,9 @@
         "digitalmodel.hydrostatics.fluid_column.seabed_pressure",
         "digitalmodel.hydrostatics.fluid_column.hydrostatic_pressure",
         "digitalmodel.hydrostatics.fluid_column.pa_to_psi"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "semisub_heave",
@@ -5508,7 +5662,9 @@
         "digitalmodel.naval_architecture.semisub_heave.heave_screen",
         "digitalmodel.naval_architecture.semisub_heave.heave_force_per_amplitude",
         "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "slack_tank_free_surface",
@@ -5581,6 +5737,15 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of digitalmodel#9269: one 20 m x 16 m slack tank, liquid 0.85 t/m3, 20,000 m3 in water of 1.025 t/m3 loses 0.283 m of GM (effective GM 0.717 m); the loss with one centreline bulkhead is 0.071 m. It also agrees with the free-surface correction of semisub_stability, a Deckhand tool, not an independent code. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Small heel angles and wall-sided rectangular tanks only; static liquid, no sloshing.",
+        "When the liquid touches the tank top or uncovers the bottom at heel, the small-angle loss is not right; the direction of the error is not established here.",
+        "2008 IS Code (MSC.267(85)) Part B, 3.3: paragraph assumed, not opened or checked."
       ]
     },
     {
@@ -5682,7 +5847,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "snapback_energy",
@@ -5727,7 +5894,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.towline.snapback_recoil_energy"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "soft_string_torque_drag",
@@ -5813,7 +5982,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.well.drilling.torque_drag.soft_string_torque_drag"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "spudcan_clay_crust_punch_through",
@@ -5901,7 +6072,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "spudcan_punch_through",
@@ -5982,7 +6155,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_tool.spudcan_punch_through"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "spudcan_stiff_over_soft_zheng_2016",
@@ -6042,7 +6217,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "static_dynamic_joint_rotation",
@@ -6157,7 +6334,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.static_dynamic_joint_rotation"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "stress_joint_profile",
@@ -6252,7 +6431,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.stress_joint_profile"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "suction_caisson_installation",
@@ -6349,7 +6530,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "thermal_growth",
@@ -6387,7 +6570,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tolerance_stackup_1d",
@@ -6444,7 +6629,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tool_details",
@@ -6466,7 +6653,9 @@
       "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "towline_load",
@@ -6509,7 +6698,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.marine_operations.towing.check_towing_gear"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "ttr_static_screen",
@@ -6633,7 +6824,9 @@
         "digitalmodel.subsea.riser.ttr_screening.screen_ttr",
         "digitalmodel.drilling_riser.riser_response.solve_static_response",
         "digitalmodel.drilling_riser.riser_response_base_spring.solve_static_response_base_spring"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tug_beam_coefficients",
@@ -6772,7 +6965,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.ufc_beam_coefficients.beam_coefficients"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tug_push_alongside",
@@ -6895,7 +7090,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.push_alongside.tug_push_alongside"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tug_rom31_beam_coefficients",
@@ -6999,7 +7196,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tug_rom31_bollard_pull",
@@ -7039,7 +7238,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_bollard_pull.bollard_pull_from_brake_power"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tug_rom31_speed_thrust",
@@ -7087,7 +7288,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "wave_number",
@@ -7125,6 +7328,15 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "A 300-step bisection of g k tanh(k h) = omega^2, written apart from the engine's Newton solve, agrees with every golden k within 1e-12 relative (review basis of the golden case, digitalmodel bb41176d). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Linear (small-amplitude) theory: steep or near-breaking waves are longer than this result.",
+        "No current: the period is the intrinsic period in still water.",
+        "Surface tension is neglected; the result does not apply to ripples a few centimetres long."
       ]
     },
     {
@@ -7171,7 +7383,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.weight_control.rollup"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "weld_preheat",
@@ -7299,7 +7513,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.materials.weld_preheat.weld_preheat"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "well_path",
@@ -7358,7 +7574,9 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.well.wellpath.workflow.minimum_curvature_survey"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "write_report",
@@ -7394,7 +7612,9 @@
       "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     }
   ]
 }

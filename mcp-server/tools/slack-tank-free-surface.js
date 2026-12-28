@@ -288,6 +288,20 @@ module.exports = {
   source: 'mcp-server/tools/slack-tank-free-surface.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks of digitalmodel#9269: one 20 m x 16 m slack tank, liquid 0.85 t/m3, 20,000 m3 in water of '
+        + '1.025 t/m3 loses 0.283 m of GM (effective GM 0.717 m); the loss with one centreline bulkhead is 0.071 m. It also '
+        + 'agrees with the free-surface correction of semisub_stability, a Deckhand tool, not an independent code. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Small heel angles and wall-sided rectangular tanks only; static liquid, no sloshing.',
+      'When the liquid touches the tank top or uncovers the bottom at heel, the small-angle loss is not right; the direction of the error is not established here.',
+      '2008 IS Code (MSC.267(85)) Part B, 3.3: paragraph assumed, not opened or checked.',
+    ],
+  },
   catalog: {
     label: { text: 'slack tank free surface', intro: 'find the GM lost to slack tanks and what a remedy gives back' },
     page: {

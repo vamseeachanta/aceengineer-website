@@ -29,9 +29,11 @@ unzip -t openai.zip
 
 Use an approved build for upload. The job scratch folder is temporary.
 Run `claude plugin validate --strict .claude-plugin/marketplace.json` from the
-repository root too. For a release, keep the version in `package.json` and the
-lockfile together. Keep its description aligned with `server.json`, which supplies
-the display name and URLs. The packer imports the reviewer tables and the first
+repository root too. For a release, update the version in `package.json`, the
+lockfile and `SERVER_INFO.version` in `mcp-server/server.js` together. The server
+runs from a standalone copy of `mcp-server/`. Keep the package description
+aligned with `server.json`, which supplies the display name and URLs.
+The packer imports the reviewer tables and the first
 release paragraph here. Run `--sync` after editing them. See [INSTALL.md](INSTALL.md)
 for local client setup. Each bundle carries the [MIT licence](https://opensource.org/license/mit)
 described in the [service terms](https://www.aceengineer.com/mcp/terms/).

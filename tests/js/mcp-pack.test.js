@@ -58,6 +58,14 @@ test('only the selected files ship, and a second run cannot mix releases', () =>
   expect(pack).toThrow(/EEXIST/);
 });
 
+test('a copied MCP server keeps its release version inside another package', () => {
+  fs.cpSync(path.join(root, 'mcp-server'), path.join(tmp, 'mcp-server'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ version: '0.0.0-host' }));
+  const reported = execFileSync(process.execPath, ['-p', "require('./mcp-server/server').SERVER_INFO.version"],
+    { cwd: tmp, encoding: 'utf8' });
+  expect(reported.trim()).toBe(version);
+});
+
 test('manifests, marketplace and registry share the package version and description', () => {
   expect(version).toMatch(/^\d+\.\d+\.\d+$/);
   text(description, 100);

@@ -1,0 +1,61 @@
+/**
+ * soft_string_torque_drag: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ * Expected values are the closed-form checks of digitalmodel #9329 worked by hand, not the tool.
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+// 5-in drill pipe in 1,200 kg/m3 mud: 284.7 N/m in air, buoyancy factor 1 - 1200 / 7850.
+const BF = 1 - 1200 / 7850;
+const PIPE = { length_m: 2000, weight_in_air_n_per_m: 284.7, od_m: 0.127, tool_joint_od_m: 0.1683 };
+const COMMON = { mud_density_kg_m3: 1200, friction_cased: 0.2, friction_open: 0.3, casing_shoe_md_m: 1000 };
+
+describe('soft_string_torque_drag', () => {
+  const tool = () => TOOLS.find(t => t.name === 'soft_string_torque_drag');
+
+  test('vertical well: every hook load is the buoyed weight and the torque is zero', () => {
+    const r = server().call('soft_string_torque_drag', {
+      survey: [{ measured_depth_m: 0, inclination_deg: 0, azimuth_deg: 0 },
+        { measured_depth_m: 2000, inclination_deg: 0, azimuth_deg: 0 }],
+      sections: [PIPE], ...COMMON,
+    }).structuredContent.result;
+    const buoyed = 284.7 * 2000 * BF / 1000;
+    expect(r.buoyed_string_weight_kn).toBeCloseTo(buoyed, 9);
+    for (const k of ['hook_load_pull_out_kn', 'hook_load_run_in_kn', 'hook_load_rotate_off_bottom_kn']) {
+      expect(r[k]).toBeCloseTo(buoyed, 9);
+    }
+    expect(r.surface_torque_off_bottom_knm).toBeCloseTo(0, 12);
+    expect(r.buoyancy_factor).toBeCloseTo(BF, 15);
+  });
+
+  test('straight 30 deg hole in open hole: w L (cos 30 +/- mu sin 30) and torque mu w L sin 30 r', () => {
+    const r = server().call('soft_string_torque_drag', {
+      survey: [{ measured_depth_m: 0, inclination_deg: 30, azimuth_deg: 45 },
+        { measured_depth_m: 2000, inclination_deg: 30, azimuth_deg: 45 }],
+      sections: [PIPE], ...COMMON, casing_shoe_md_m: 0,
+    }).structuredContent.result;
+    const w = 284.7 * 2000 * BF / 1000;
+    const c = Math.cos(Math.PI / 6);
+    const s = Math.sin(Math.PI / 6);
+    expect(r.hook_load_pull_out_kn).toBeCloseTo(w * (c + 0.3 * s), 6);
+    expect(r.hook_load_run_in_kn).toBeCloseTo(w * (c - 0.3 * s), 6);
+    expect(r.hook_load_rotate_off_bottom_kn).toBeCloseTo(w * c, 6);
+    expect(r.surface_torque_off_bottom_knm).toBeCloseTo(0.3 * w * s * 0.1683 / 2, 6);
+  });
+
+  test('rejects a near-180 deg dogleg interval, as the engine does (#9337)', () => {
+    const env = server().call('soft_string_torque_drag', {
+      survey: [{ measured_depth_m: 0, inclination_deg: 0, azimuth_deg: 0 },
+        { measured_depth_m: 100, inclination_deg: 180, azimuth_deg: 0 }],
+      sections: [{ ...PIPE, length_m: 100 }], ...COMMON,
+    });
+    expect(env.isError).toBe(true);
+    expect(JSON.stringify(env.content)).toMatch(/add intermediate survey stations/);
+  });
+
+  test('names its engine and states its limits', () => {
+    expect(tool().portedFrom).toEqual(['digitalmodel.well.drilling.torque_drag.soft_string_torque_drag']);
+    const env = server().call('soft_string_torque_drag', tool().example).structuredContent;
+    expect(env.validity_range.join(' ')).toMatch(/No buckling check/);
+    expect(env.method.references.join(' ')).toMatch(/SPE-11380-PA/);
+  });
+});

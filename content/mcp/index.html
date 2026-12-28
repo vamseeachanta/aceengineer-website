@@ -154,7 +154,18 @@ gemini mcp list</code></pre>
 </div>
 
 <h2 id="privacy">Data and privacy</h2>
-<p>Calculations run on the server and the BSEE table ships with it. The application log records, for each tool call, the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address that changes daily and cannot be turned back into the address. It does not record inputs, results or headers. A successful result includes a SHA-256 checksum of the inputs for reproducibility. The server keeps temporary rate-limit counters, and the hosting platform keeps its own request logs. Use public or non-confidential inputs.</p>
+<p>Deckhand needs no account and sets no cookies on tool calls. Use public or non-confidential inputs. AceEngineer runs the service and answers questions at <a href="mailto:support@aceengineer.com">support@aceengineer.com</a>.</p>
+<ul>
+<li><strong>Your inputs and results.</strong> The service uses the inputs only to calculate the answer and does not store or log them. The reply includes a SHA-256 checksum of the inputs, so you can show later which inputs gave the result.</li>
+<li><strong>The usage log.</strong> For each tool call the log holds the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address. The hash changes daily and cannot be turned back into the address without the secret key of the server. The log shows which tools are used and which fail. It is kept for one hour on the current hosting plan, and for no more than one day.</li>
+<li><strong>Request limits.</strong> The server counts calls per network address in memory to stop overload. The counters are cleared every minute and not saved.</li>
+<li><strong>Who handles the data.</strong> Vercel hosts the service and keeps its own request records, such as the time, the path and the client program. Most calculations run on AceEngineer computers in the United States, reached through Cloudflare. Those computers do not log the calls. Vercel and Cloudflare process network addresses to deliver and protect the service, under their own privacy terms.</li>
+<li><strong>Your AI assistant.</strong> The assistant sends the inputs to Deckhand and receives the results. Its provider keeps your conversation under its own terms.</li>
+<li><strong>Emails and tool ideas.</strong> AceEngineer uses your message and address only to answer you and improve the tools. The form service, Web3Forms, also stores a copy of a tool idea.</li>
+<li><strong>Your choices.</strong> Remove the connector to stop all calls. To run the calculations on your own computer with no network connection, use the <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/LOCAL.md">local version</a>. Email support to see or delete the messages you sent. The usage log holds no name or address, so one person cannot be found in it.</li>
+<li><strong>This website.</strong> The web pages use Google Analytics to count visits. Tool calls are not part of it.</li>
+</ul>
+<p>AceEngineer does not sell data from Deckhand or use it for advertising.</p>
 
 <h2 id="source">Source</h2>
 <p>The calculation tools adapt methods from digitalmodel, and the cost escalation tool from worldenergydata. Numerical reference cases are checked to within 10⁻⁹ relative tolerance. The fixtures identify corrections to the original ports. Production lookups use the bundled BSEE snapshot. <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/mcp-server">Server source</a> · <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/tests/js/fixtures/mcp-golden">Reference cases</a> · <a href="https://github.com/vamseeachanta/digitalmodel">digitalmodel</a></p>

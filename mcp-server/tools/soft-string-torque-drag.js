@@ -329,6 +329,25 @@ module.exports = {
   source: 'mcp-server/tools/soft-string-torque-drag.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Closed forms of digitalmodel #9329, checked by hand: in a vertical '
+        + 'well every hook load equals the buoyed weight and the torque is zero; in a straight 30 deg open hole the hook loads '
+        + 'are w L (cos 30 +/- mu sin 30) and the torque is mu w L sin 30 r. The golden cases were generated from digitalmodel '
+        + 'well.drilling.torque_drag (main d433f5e4), so they are not an independent check. No published worked example of '
+        + 'SPE-11380-PA is pinned.',
+    },
+    known_limits: [
+      'Soft string: no bending stiffness, so the side force in a tight dogleg or through a stiff BHA is not represented; '
+        + 'a stiff-string model can give a larger side force there, and then larger drag and torque than this result.',
+      'No buckling check: a string in compression (slack-off, weight on bit) is still taken to lie on the wall, so the '
+        + 'extra contact force of a buckled string is missing from the run-in drag.',
+      'No hydraulic (viscous) drag: pulling out, the real hook load is higher than this result; running in, it is lower.',
+      'No travelling-block or top-drive weight and no pressure-area effect: a weight indicator reads the block weight on top of this hook load.',
+      'Friction factors are caller inputs with no default; the result is only as good as their calibration.',
+    ],
+  },
   catalog: {
     label: { text: 'soft-string torque and drag', intro: 'find hook loads and surface torque on a surveyed well path' },
     page: {

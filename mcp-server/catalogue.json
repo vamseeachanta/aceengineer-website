@@ -7302,6 +7302,65 @@
       ]
     },
     {
+      "name": "well_path",
+      "title": "Well path from a directional survey (minimum curvature)",
+      "domain": "well",
+      "purpose": "TVD, north, east, vertical section and dogleg severity at each survey station. Minimum curvature.",
+      "inputs": [
+        {
+          "name": "survey",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "tie_in_tvd_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "TVD of the first station [m]"
+        },
+        {
+          "name": "tie_in_north_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "tie_in_east_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "vertical_section_azimuth_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": false,
+          "description": "[deg]"
+        },
+        {
+          "name": "dls_course_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "length for dogleg severity [m]"
+        }
+      ],
+      "method_references": [
+        "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+        "digitalmodel well.wellpath.workflow.minimum_curvature_survey (digitalmodel #9332 and #9336)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.wellpath.workflow.minimum_curvature_survey"
+      ]
+    },
+    {
       "name": "write_report",
       "title": "One-page calculation report from earlier Deckhand results",
       "domain": "deckhand",

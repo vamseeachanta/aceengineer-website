@@ -7,6 +7,7 @@
  * No expected value is read from the tool or the digitalmodel port.
  */
 const { answer } = require('../../scripts/mcp/report-answer');
+const { renderReport } = require('../../scripts/mcp-report');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const CASE = {
@@ -116,6 +117,32 @@ describe('suction_caisson_installation', () => {
     expect(r.inside_wall_condition).toBe('gap above first stiffener to plug return depth');
     expect(r.within_allowable).toBe(true);
     expect(r.not_established.join(' ')).toMatch(/plug stand depth/);
+  });
+
+  test('at 20 m the stiffened check fails but warns only of plug heave risk', () => {
+    const { result, warnings } = ok({ ...STIFFENED, penetration_m: 20, alpha: 0.85 });
+    // Mean DSS is 20 kPa outside (0–20 m) and 21.5 kPa inside (2–20 m).
+    // Bearing strengths are 39 kPa at the ring (17 m) and 45 kPa at the tip.
+    const inside = PI * 4.95 * 0.85 * 18 * 21.5;
+    const resistance = PI * 5 * 0.85 * 20 * 20 + inside + 7.5 * 39 * A_RING + (7.5 * 45 + 6 * 20) * A_TIP;
+    expect(result.penetration_resistance_kn).toBeCloseTo(resistance, 9);
+    expect(result.required_underpressure_kpa).toBeCloseTo((resistance - 500) / A_IN, 9);
+    expect(result.allowable_underpressure_kpa).toBeCloseTo(9 * (2 / 3) * 45 + inside / A_IN, 9);
+    expect(result.required_underpressure_kpa).toBeGreaterThan(result.allowable_underpressure_kpa);
+    expect(result.required_underpressure_kpa).toBeLessThan(9 * 45 + inside / A_IN);
+    expect(result.within_allowable).toBe(false);
+    const text = warnings.join(' ');
+    expect(text).not.toMatch(/failure|before full penetration/i);
+    expect(text).toMatch(/at this depth, the required underpressure exceeds the allowable underpressure/i);
+    expect(text).toMatch(/plug heave is a risk/i);
+  });
+
+  test('the stiffened report flags ring interaction as outstanding after checking ring bearing', () => {
+    const out = ok(stiff({ heights_m: [3, 3.5], plug_stand_depth_m: 4 }));
+    expect(out.result.stiffener_bearing_kn).toBeGreaterThan(0);
+    const report = renderReport(JSON.stringify(out));
+    expect(report).toMatch(/Still to check.*interaction between rings/i);
+    expect(report).not.toMatch(/Still to check.*, inside stiffeners,/i);
   });
 
   test('two stiffeners: clay trapped uses the remoulded strength and only the first ring bears', () => {

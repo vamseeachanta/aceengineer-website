@@ -332,7 +332,7 @@
    }
   },
   {
-   "label": "Stiffened: three rings 1 m apart, water trapped, closer than 10 widths",
+   "label": "Stiffened: three rings 1 m apart, water trapped, exactly 10 widths",
    "arguments": {
     "diameter_m": 5,
     "wall_thickness_m": 0.025,

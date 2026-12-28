@@ -2,7 +2,7 @@
 
 `suction_caisson_installation` compares required and allowable underpressure at a single depth in clay. Check intermediate depths separately. The plain skirt calculation uses digitalmodel `geotechnical.suction_caisson_installation.suction_caisson_installation`. With `stiffeners` it uses the same module’s `stiffened_caisson_installation` for inside rings (digitalmodel #8264, part of #7318).
 
-Attribution to DNV-RP-E303 (October 2005) Appendix A is assumed. The equations, factors, plug heave allocation and clause numbers have not been verified against that edition. [DNV](https://www.dnv.com/energy/standards-guidelines/dnv-rp-e303-geotechnical-design-and-installation-of-suction-anchors-in-clay/) lists April 2017, amended October 2021.
+The tool treats the attribution of the digitalmodel calculation to DNV-RP-E303 (October 2005) Appendix A as assumed. [DNV](https://www.dnv.com/energy/standards-guidelines/dnv-rp-e303-geotechnical-design-and-installation-of-suction-anchors-in-clay/) lists April 2017, amended October 2021.
 
 The model combines shear on both skirt walls with bearing on the rim. It divides the resistance less submerged weight by the inside plan area to obtain the required underpressure. The allowable pressure uses two thirds of the tip strength with a heave factor of 6.2 to 9, plus the inside wall shear per unit plan area. The model allocates half the volume displaced during self-weight penetration to the plug and all subsequent displacement to the plug. The synthetic example covers a plain skirt only and excludes holding capacity.
 
@@ -43,11 +43,29 @@ Result:
 
 Warning: Plain skirt only. Inside stiffeners, thixotropy after a stop, cavitation and wall buckling are not checked.
 
-The penetration resistance is Q = 99.5 pi x 0.5 x 20 + (7.5 x 30 + 6 x 10) x 0.124375 pi = 1030.446875 pi = 3237.244 kN. On the inside plan area of 6.125625 pi m2 the necessary underpressure is (3237.244 - 500) / 19.244 = 142.237 kPa, below the allowable 9 x 2/3 x 30 + 0.5 x 20 x 49.5 / 6.125625 = 260.808 kPa.
+The penetration resistance is Q = 99.5 pi x 0.5 x 20 + (7.5 x 30 + 6 x 10) x 0.124375 pi = 1030.446875 pi = 3237.244 kN. On the inside plan area of 6.125625 pi m2 the necessary underpressure is (1030.446875 pi - 500) / (6.125625 pi) = 142.237 kPa, below the allowable 9 x 2/3 x 30 + 0.5 x 20 x 49.5 / 6.125625 = 260.808 kPa.
 
 ## Inside ring stiffeners (Section A2.2)
 
-With `stiffeners` the strengths are linear profiles below the mudline instead of the two averages: `su_dss_mudline_kpa` and `su_dss_gradient_kpa_m` (DSS, for wall shear) and `su_av_mudline_kpa` and `su_av_gradient_kpa_m` (mean of triaxial compression, extension and DSS, for tip and stiffener bearing). `su_dss_avg_kpa` and `su_tip_avg_kpa` are then left out. `heights_m` are measured up from the skirt tip. Inside the skirt the wall shear is as outside below the lowest stiffener. Above it, with one stiffener, the shear is zero from the mudline to `plug_stand_depth_m`. With more stiffeners it is zero when water is trapped (plug stand depth larger than every spacing), or `su_remoulded_upper_kpa` when clay is trapped (plug stand depth at most every spacing), and then only the lowest stiffener bears. Spacings that trap water in one compartment and clay in another are refused. Each stiffener bears `nc_stiffener` su_av on the ring area; stiffeners closer than about 10 widths are flagged, not reduced. Eq. (A-3) uses the inside shear so found, and the A2.4 heave adds the stiffener volume. The plug stand depth and the stiffener bearing factor are inputs, because A2.2 gives no number for either; the result lists these and the other items not established. The check is at one depth only, and with stiffeners the resistance can fall with depth (a further ring entering the soil can switch the inside wall to the remoulded strength). A zero or negative required underpressure is therefore reported for the evaluated depth only, with a warning that shallower depths may need suction. Example: with `alpha` 0.25, `weight_kn` 900, `heights_m` [1, 8], `plug_stand_depth_m` 1 and `su_remoulded_upper_kpa` 1.25 in the case below, the resistance is 930.212 kN at 7.8 m (1.570 kPa needed) and 866.976 kN at 8.2 m (-1.716 kPa).
+For a stiffened skirt, replace both plain-skirt strengths with a `stiffeners` object. Supply one to ten distinct heights in `heights_m`, measured up from the tip. The rings share one width and height. The width must be less than half the inside diameter. Only rings below the mudline contribute.
+
+Use finite numbers in the units and ranges in the tool schema. The two linear profiles start at the mudline. The DSS strength sets wall shear. The mean of compression, extension and DSS strengths sets tip and ring bearing. Supply the plug stand depth and the ring bearing factor.
+
+Below the lowest embedded ring, the inside wall follows the outside shear rule. Above it the model uses the following rules.
+
+- With one embedded ring, shear is zero down to the plug stand depth or the ring, whichever is shallower.
+- When the plug stand depth exceeds every spacing between embedded rings, water is trapped and shear is zero.
+- When the stand depth is at most every spacing, clay is trapped. Supply `su_remoulded_upper_kpa` for shear above the lowest ring. Only that ring bears. The tool refuses mixed water and clay compartments.
+
+Each bearing ring contributes `nc_stiffener` times the mean strength at the ring times its area. The tool warns about interaction at spacings below ten widths without reducing resistance. The allowable pressure uses the inside shear. The heave estimate includes the embedded ring volume and excludes extra heave from a standing plug or trapped water.
+
+### Interpreting the pressure check
+
+The check applies only at the evaluated depth. A second ring entering the soil can reduce resistance. For the example below, set `alpha` to 0.25, `weight_kn` to 900, `heights_m` to [1, 8], `plug_stand_depth_m` to 1 and `su_remoulded_upper_kpa` to 1.25. At 7.8 m the resistance is 930.212 kN and the required pressure is +1.570 kPa. At 8.2 m the resistance falls to 866.976 kN and the required pressure is −1.716 kPa. The deeper result alone cannot establish that self-weight suffices throughout penetration.
+
+[DNV-RP-E303, October 2005, Appendix A, A3.2, p. 20](https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2005-10/RP-E303.pdf#page=24) identifies the two-thirds multiplier on tip strength as a safety factor of 1.5. In the original example below, changing only `penetration_m` to 20 and `alpha` to 0.85 gives 11,080.606 kN resistance. The required 549.807 kPa exceeds the allowable 535.818 kPa. The check returns `within_allowable: false` and warns of plug heave risk at that depth. It cannot predict whether or when the plug will fail.
+
+### Worked example
 
 Arguments (the digitalmodel #8264 hand case: su_DSS = 5 + 1.5 z kPa, su_av = 5 + 2 z kPa, one 0.1 m by 0.02 m ring 3 m above the tip, plug standing 2 m):
 

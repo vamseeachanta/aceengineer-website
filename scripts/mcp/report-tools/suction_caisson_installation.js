@@ -32,7 +32,7 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `Underpressure check for a ${q(i, 'diameter_m')} suction caisson at ${q(i, 'penetration_m')} in clay`,
-    still: 'pressures at intermediate depths, inside stiffeners, thixotropy after a stop, cavitation in shallow water and wall buckling under suction',
+    still: 'pressures at intermediate depths, interaction between rings, thixotropy after a stop, cavitation in shallow water and wall buckling under suction',
     limit: [{
       name: 'Necessary underpressure', value: (i, r) => r.required_underpressure_kpa,
       limitName: 'allowable underpressure', limit: (i, r) => r.allowable_underpressure_kpa, unit: 'kPa',

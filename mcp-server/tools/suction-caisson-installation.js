@@ -201,7 +201,9 @@ function computeStiffened(a) {
   const heave = (aTip * (z - 0.5 * zSw) + aRing * s.height_m * embedded.length) / aIn;
 
   const warnings = [...engineWarnings];
-  if (!within) warnings.push('The necessary underpressure exceeds the allowable underpressure (A-3): plug heave failure before full penetration.');
+  if (!within) {
+    warnings.push('At this depth, the required underpressure exceeds the allowable underpressure (A-3). Plug heave is a risk.');
+  }
   if (required <= 0) {
     warnings.push('At this penetration the submerged weight is at least the penetration resistance: no underpressure is '
       + 'needed at this depth only. Shallower depths are not checked and may need underpressure: the resistance can fall '

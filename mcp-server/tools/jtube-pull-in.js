@@ -5,7 +5,7 @@
 // applies the conservative radius across section boundaries in a bend. The tool takes
 // inclinations in degrees and flat fields; each value that digitalmodel takes as Declared(value, basis)
 // is a pair of fields here. The equilibrium and its solution are derived in the Python module docstring.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { atMost } = require('../limits');
 const { fsum } = require('../numeric');
 
@@ -434,7 +434,6 @@ module.exports = {
   title: 'J-tube pull-in force and bending screen',
   description: 'Quasi-static J-tube top pull (kN), contact and bending stress. Ask for each basis. No defaults. Excludes bend-end stiffness, dynamics, ovalisation or winch/wire strength.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { deg: inclination, source: basis }),
   crossCheck,
   compute,
   unitChecks,

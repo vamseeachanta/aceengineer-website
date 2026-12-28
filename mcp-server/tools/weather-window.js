@@ -169,6 +169,7 @@ function compute(args) {
 
 module.exports = {
   name: 'weather_window',
+  listTitle: 'Weather window',
   title: 'Weather window for a marine operation',
   description: `≤${MAX_HS_POINTS} Hs points at fixed steps. Never trim, resample or fill. `
     + `First ${MAX_WINDOWS} runs at or below limit. Starts in hours from zero. `

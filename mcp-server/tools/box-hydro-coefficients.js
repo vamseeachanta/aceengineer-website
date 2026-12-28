@@ -202,6 +202,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'box_hydro_coefficients',
+  listTitle: 'Box hydrodynamics',
   title: 'Box subsea structure hydrodynamic coefficients',
   description: 'Drag areas, Cd, added mass (te) and inertias (te·m²) of a box subsea structure, DNV-RP-H103 method.',
   inputSchema,

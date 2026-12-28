@@ -4,7 +4,7 @@
 // Port of digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d (#8076, part of
 // digitalmodel#8063), with the same order of arithmetic (sums compensated as Python 3.12 sum()).
 // The Monte Carlo method of the engine is not offered: its NumPy random stream cannot be reproduced here.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { atLeast, atMost } = require('../limits');
 
 const DISTRIBUTIONS = ['normal', 'uniform', 'triangular'];
@@ -243,7 +243,6 @@ module.exports = {
   title: 'Tolerance stack-up, one dimension (worst case and RSS)',
   description: '1D gap stack-up: worst case, RSS, out-of-spec % and Cp/Cpk. No GD&T.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { len: spec, dev }),
   crossCheck,
   compute,
   erfc,

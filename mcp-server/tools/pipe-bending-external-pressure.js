@@ -128,6 +128,7 @@ function compute(args) {
 
 module.exports = {
   name: 'pipe_bending_external_pressure',
+  listTitle: 'Pipe bending',
   title: 'Pipe bending with external pressure check (API RP 1111)',
   description: 'API RP 1111 (2009) §4.3.2.2 Eq (13) bending strain (%) and net external pressure (MPa). D/t ≤ 50. No tension or propagation.',
   inputSchema,

@@ -48,9 +48,11 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   for each tool added after #421 (`ebba42f`). `tests/mcp-acceptance/list-limit.js` holds the rule and the tools listed at
   `ebba42f`, and computes the limit from the tool modules; `node tests/mcp-acceptance/discovery.js` prints it with the
   current sizes. A new tool edits no limit.
-  The list uses JSON Schema field titles for the short labels and units. Validation and input echoes
-  read the original descriptions. An optional `listSchema` shares repeated objects through local references.
-  The tests expand them and compare each field with main and the validation schema.
+  Discovery uses the catalogue label for the tool title. A module may supply a shorter `listTitle`
+  or `listDescription`. Use a field `title` to shorten a label while keeping its units and defaults.
+  Validation, the catalogue and input echoes still use the full descriptions. Identical fields share
+  a local JSON Schema anchor within one tool. The tests resolve each reference and compare every
+  field with main and the validation schema.
   See the [discovery check, acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
 - Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
   its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
@@ -118,3 +120,7 @@ test files below that every tool needs.
 | `tests/js/mcp-tool-<slug>.test.js` | Tests specific to the tool, if any |
 
 Omit `catalog.order` and the ranks to list the tool after the existing ones, by name.
+
+## Continual improvement
+
+Track discovery size across releases and check schema references in each supported client.

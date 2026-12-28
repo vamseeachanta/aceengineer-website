@@ -25,7 +25,7 @@ const layer = {
   properties: {
     thickness_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
     soil_type: { enum: ['clay', 'sand'] },
-    tmax_kpa: { type: 'number', minimum: 0.1, maximum: 500, description: 'Peak shaft friction [kPa]' },
+    tmax_kpa: { type: 'number', minimum: 0.1, maximum: 500, title: 'Peak [kPa]', description: 'Peak shaft friction [kPa]' },
     residual_ratio: { type: 'number', minimum: 0.7, maximum: 0.9, description: 't_res/tmax [-]' },
   },
 };
@@ -35,7 +35,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['ea_kn', 'diameter_m', 'tip_area_m2', 'end_bearing_kpa', 'layers'],
   properties: {
-    ea_kn: { type: 'number', minimum: 1e4, maximum: 1e9, description: 'EA [kN]' },
+    ea_kn: { type: 'number', minimum: 1e4, maximum: 1e9, title: '[kN]', description: 'EA [kN]' },
     diameter_m: { type: 'number', minimum: 0.1, maximum: 5, description: '[m]' },
     tip_area_m2: { type: 'number', minimum: 0.001, maximum: 20, description: '[m2]' },
     end_bearing_kpa: { type: 'number', minimum: 1, maximum: 20000, description: 'q [kPa]' },
@@ -230,6 +230,8 @@ const EXAMPLE_LAYERS = [
 
 module.exports = {
   name: 'pile_axial_load_displacement',
+  listTitle: 'Pile load',
+  listDescription: 'Static axial compression. 2GEO §8.4 t-z, Q-z. Legacy linear sand t-z.',
   title: 'Pile axial load-displacement (t-z, Q-z)',
   description: 'Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.',
   inputSchema,

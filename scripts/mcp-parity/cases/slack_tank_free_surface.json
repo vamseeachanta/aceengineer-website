@@ -108,6 +108,61 @@
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
+  },
+  "heel_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_gz_reduction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the engine clips a box mesh with its fill-plane solver, the tool clips the box section exactly; both find the surface height by the same 200-step bisection (worst 3.4e-11 relative over 300 random heel cases, 28 Dec 2026)"
+  },
+  "tanks[].height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].fill_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].at_heel.height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].at_heel.fill_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].at_heel.heeling_moment_t_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the engine clips a box mesh with its fill-plane solver, the tool clips the box section exactly; both find the surface height by the same 200-step bisection (worst 3.4e-11 relative over 300 random heel cases, 28 Dec 2026)"
+  },
+  "tanks[].at_heel.gz_reduction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the engine clips a box mesh with its fill-plane solver, the tool clips the box section exactly; both find the surface height by the same 200-step bisection (worst 3.4e-11 relative over 300 random heel cases, 28 Dec 2026)"
+  },
+  "tanks[].at_heel.touches_top": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].at_heel.uncovers_bottom": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].at_heel": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "null for a tank that is not slack: equal"
   }
  },
  "not_compared": "warnings, limits (the tool's validity_range), assumptions, method, units and references (text the tool writes; the golden cases check that the engine warnings reach the caller).",
@@ -199,6 +254,82 @@
     ],
     "displacement_t": 6000,
     "solid_gm_m": 0.5
+   }
+  },
+  {
+   "label": "heel mode: wall-sided box at 10 deg, 5 m fill in a 10 m tank (digitalmodel test_free_surface_screen.py)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 5
+     }
+    ],
+    "displacement_t": 20500,
+    "solid_gm_m": 1.0,
+    "heel_deg": 10
+   }
+  },
+  {
+   "label": "heel mode: 1 m fill at 50 deg uncovers the bottom, 2 compartments, an empty tank skipped (#9293)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 1,
+      "compartments": 2
+     },
+     {
+      "name": "FW 2",
+      "length_m": 8,
+      "breadth_m": 6,
+      "liquid_density_t_m3": 1.0,
+      "fill_state": "empty"
+     }
+    ],
+    "displacement_t": 20500,
+    "solid_gm_m": 1.0,
+    "heel_deg": 50
+   }
+  },
+  {
+   "label": "heel mode: 9 m and 5 m fills at 80 deg touch the top (both flags for 5 m)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 9
+     },
+     {
+      "name": "tank 2",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 1.025,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 5
+     }
+    ],
+    "displaced_volume_m3": 20000,
+    "water_density_t_m3": 1.025,
+    "km_m": 9.5,
+    "kg_m": 8.6,
+    "heel_deg": 80
    }
   }
  ]

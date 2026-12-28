@@ -2,9 +2,9 @@
  "tool": "slack_tank_free_surface",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "8141ba4afa50f00ac2de255b2bda383f239568f7",
+  "commit": "eceb40cd6ec04f9b019f36aed2b31260155fef6d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-27",
+  "generated": "2026-12-28",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -115,6 +115,61 @@
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
+  },
+  "heel_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_gz_reduction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the engine clips a box mesh with its fill-plane solver, the tool clips the box section exactly; both find the surface height by the same 200-step bisection (worst 3.4e-11 relative over 300 random heel cases, 28 Dec 2026)"
+  },
+  "tanks[].height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].fill_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].at_heel.height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].at_heel.fill_height_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tanks[].at_heel.heeling_moment_t_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the engine clips a box mesh with its fill-plane solver, the tool clips the box section exactly; both find the surface height by the same 200-step bisection (worst 3.4e-11 relative over 300 random heel cases, 28 Dec 2026)"
+  },
+  "tanks[].at_heel.gz_reduction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the engine clips a box mesh with its fill-plane solver, the tool clips the box section exactly; both find the surface height by the same 200-step bisection (worst 3.4e-11 relative over 300 random heel cases, 28 Dec 2026)"
+  },
+  "tanks[].at_heel.touches_top": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].at_heel.uncovers_bottom": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "tanks[].at_heel": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "null for a tank that is not slack: equal"
   }
  },
  "cases": [
@@ -345,6 +400,222 @@
     "tanks[0].options.one_more_lengthwise_bulkhead.gm_loss_m": 0.8541666666666666,
     "tanks[0].options.one_more_lengthwise_bulkhead.gm_regained_m": 2.5625,
     "ranking[0]": "tank 1"
+   }
+  },
+  {
+   "label": "heel mode: wall-sided box at 10 deg, 5 m fill in a 10 m tank (digitalmodel test_free_surface_screen.py)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 5
+     }
+    ],
+    "displacement_t": 20500,
+    "solid_gm_m": 1.0,
+    "heel_deg": 10
+   },
+   "expected": {
+    "displacement_t": 20500.0,
+    "solid_gm_m": 1.0,
+    "total_gm_loss_m": 0.2830569105691057,
+    "effective_gm_m": 0.7169430894308944,
+    "gm_effective_positive": true,
+    "tanks[0].name": "tank 1",
+    "tanks[0].length_m": 20.0,
+    "tanks[0].breadth_m": 16.0,
+    "tanks[0].liquid_density_t_m3": 0.85,
+    "tanks[0].fill_state": "slack",
+    "tanks[0].compartments": 1,
+    "tanks[0].height_m": 10,
+    "tanks[0].fill_height_m": 5,
+    "tanks[0].gm_loss_m": 0.2830569105691057,
+    "tanks[0].options.pressed_full.gm_loss_m": 0.0,
+    "tanks[0].options.pressed_full.gm_regained_m": 0.2830569105691057,
+    "tanks[0].options.emptied.gm_loss_m": 0.0,
+    "tanks[0].options.emptied.gm_regained_m": 0.2830569105691057,
+    "tanks[0].options.one_more_lengthwise_bulkhead.compartments": 2,
+    "tanks[0].options.one_more_lengthwise_bulkhead.arrangement": "the new bulkhead bisects one existing compartment",
+    "tanks[0].options.one_more_lengthwise_bulkhead.gm_loss_m": 0.07076422764227643,
+    "tanks[0].options.one_more_lengthwise_bulkhead.gm_regained_m": 0.2122926829268293,
+    "tanks[0].at_heel.height_m": 10.0,
+    "tanks[0].at_heel.fill_height_m": 5.0,
+    "tanks[0].at_heel.heeling_moment_t_m": 1023.2865905698283,
+    "tanks[0].at_heel.gz_reduction_m": 0.049916419052186745,
+    "tanks[0].at_heel.touches_top": false,
+    "tanks[0].at_heel.uncovers_bottom": false,
+    "ranking[0]": "tank 1",
+    "heel_deg": 10.0,
+    "total_gz_reduction_m": 0.049916419052186745
+   }
+  },
+  {
+   "label": "heel mode: 1 m fill at 50 deg uncovers the bottom, 2 compartments, an empty tank skipped (#9293)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 1,
+      "compartments": 2
+     },
+     {
+      "name": "FW 2",
+      "length_m": 8,
+      "breadth_m": 6,
+      "liquid_density_t_m3": 1.0,
+      "fill_state": "empty"
+     }
+    ],
+    "displacement_t": 20500,
+    "solid_gm_m": 1.0,
+    "heel_deg": 50
+   },
+   "expected": {
+    "displacement_t": 20500.0,
+    "solid_gm_m": 1.0,
+    "total_gm_loss_m": 0.07076422764227643,
+    "effective_gm_m": 0.9292357723577236,
+    "gm_effective_positive": true,
+    "tanks[0].name": "tank 1",
+    "tanks[0].length_m": 20.0,
+    "tanks[0].breadth_m": 16.0,
+    "tanks[0].liquid_density_t_m3": 0.85,
+    "tanks[0].fill_state": "slack",
+    "tanks[0].compartments": 2,
+    "tanks[0].height_m": 10,
+    "tanks[0].fill_height_m": 1,
+    "tanks[0].gm_loss_m": 0.07076422764227643,
+    "tanks[0].options.pressed_full.gm_loss_m": 0.0,
+    "tanks[0].options.pressed_full.gm_regained_m": 0.07076422764227643,
+    "tanks[0].options.emptied.gm_loss_m": 0.0,
+    "tanks[0].options.emptied.gm_regained_m": 0.07076422764227643,
+    "tanks[0].options.one_more_lengthwise_bulkhead.compartments": 3,
+    "tanks[0].options.one_more_lengthwise_bulkhead.arrangement": "the new bulkhead bisects one existing compartment",
+    "tanks[0].options.one_more_lengthwise_bulkhead.gm_loss_m": 0.04422764227642277,
+    "tanks[0].options.one_more_lengthwise_bulkhead.gm_regained_m": 0.026536585365853654,
+    "tanks[0].at_heel.height_m": 10.0,
+    "tanks[0].at_heel.fill_height_m": 1.0,
+    "tanks[0].at_heel.heeling_moment_t_m": 684.9172962084926,
+    "tanks[0].at_heel.gz_reduction_m": 0.033410599815048424,
+    "tanks[0].at_heel.touches_top": false,
+    "tanks[0].at_heel.uncovers_bottom": true,
+    "tanks[1].name": "FW 2",
+    "tanks[1].length_m": 8.0,
+    "tanks[1].breadth_m": 6.0,
+    "tanks[1].liquid_density_t_m3": 1.0,
+    "tanks[1].fill_state": "empty",
+    "tanks[1].compartments": 1,
+    "tanks[1].gm_loss_m": 0.0,
+    "tanks[1].options.pressed_full.gm_loss_m": 0.0,
+    "tanks[1].options.pressed_full.gm_regained_m": 0.0,
+    "tanks[1].options.emptied.gm_loss_m": 0.0,
+    "tanks[1].options.emptied.gm_regained_m": 0.0,
+    "tanks[1].options.one_more_lengthwise_bulkhead.compartments": 2,
+    "tanks[1].options.one_more_lengthwise_bulkhead.arrangement": "the new bulkhead bisects one existing compartment",
+    "tanks[1].options.one_more_lengthwise_bulkhead.gm_loss_m": 0.0,
+    "tanks[1].options.one_more_lengthwise_bulkhead.gm_regained_m": 0.0,
+    "tanks[1].at_heel": null,
+    "ranking[0]": "tank 1",
+    "ranking[1]": "FW 2",
+    "heel_deg": 50.0,
+    "total_gz_reduction_m": 0.033410599815048424
+   }
+  },
+  {
+   "label": "heel mode: 9 m and 5 m fills at 80 deg touch the top (both flags for 5 m)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 9
+     },
+     {
+      "name": "tank 2",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 1.025,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 5
+     }
+    ],
+    "displaced_volume_m3": 20000,
+    "water_density_t_m3": 1.025,
+    "km_m": 9.5,
+    "kg_m": 8.6,
+    "heel_deg": 80
+   },
+   "expected": {
+    "displacement_t": 20500.0,
+    "solid_gm_m": 0.9000000000000004,
+    "total_gm_loss_m": 0.624390243902439,
+    "effective_gm_m": 0.27560975609756133,
+    "gm_effective_positive": true,
+    "tanks[0].name": "tank 1",
+    "tanks[0].length_m": 20.0,
+    "tanks[0].breadth_m": 16.0,
+    "tanks[0].liquid_density_t_m3": 0.85,
+    "tanks[0].fill_state": "slack",
+    "tanks[0].compartments": 1,
+    "tanks[0].height_m": 10,
+    "tanks[0].fill_height_m": 9,
+    "tanks[0].gm_loss_m": 0.2830569105691057,
+    "tanks[0].options.pressed_full.gm_loss_m": 0.0,
+    "tanks[0].options.pressed_full.gm_regained_m": 0.2830569105691057,
+    "tanks[0].options.emptied.gm_loss_m": 0.0,
+    "tanks[0].options.emptied.gm_regained_m": 0.2830569105691057,
+    "tanks[0].options.one_more_lengthwise_bulkhead.compartments": 2,
+    "tanks[0].options.one_more_lengthwise_bulkhead.arrangement": "the new bulkhead bisects one existing compartment",
+    "tanks[0].options.one_more_lengthwise_bulkhead.gm_loss_m": 0.07076422764227643,
+    "tanks[0].options.one_more_lengthwise_bulkhead.gm_regained_m": 0.2122926829268293,
+    "tanks[0].at_heel.height_m": 10.0,
+    "tanks[0].at_heel.fill_height_m": 9.0,
+    "tanks[0].at_heel.heeling_moment_t_m": 1295.6514530540255,
+    "tanks[0].at_heel.gz_reduction_m": 0.06320250990507442,
+    "tanks[0].at_heel.touches_top": true,
+    "tanks[0].at_heel.uncovers_bottom": true,
+    "tanks[1].name": "tank 2",
+    "tanks[1].length_m": 20.0,
+    "tanks[1].breadth_m": 16.0,
+    "tanks[1].liquid_density_t_m3": 1.025,
+    "tanks[1].fill_state": "slack",
+    "tanks[1].compartments": 1,
+    "tanks[1].height_m": 10,
+    "tanks[1].fill_height_m": 5,
+    "tanks[1].gm_loss_m": 0.3413333333333333,
+    "tanks[1].options.pressed_full.gm_loss_m": 0.0,
+    "tanks[1].options.pressed_full.gm_regained_m": 0.3413333333333333,
+    "tanks[1].options.emptied.gm_loss_m": 0.0,
+    "tanks[1].options.emptied.gm_regained_m": 0.3413333333333333,
+    "tanks[1].options.one_more_lengthwise_bulkhead.compartments": 2,
+    "tanks[1].options.one_more_lengthwise_bulkhead.arrangement": "the new bulkhead bisects one existing compartment",
+    "tanks[1].options.one_more_lengthwise_bulkhead.gm_loss_m": 0.08533333333333333,
+    "tanks[1].options.one_more_lengthwise_bulkhead.gm_regained_m": 0.256,
+    "tanks[1].at_heel.height_m": 10.0,
+    "tanks[1].at_heel.fill_height_m": 5.0,
+    "tanks[1].at_heel.heeling_moment_t_m": 4875.583275821313,
+    "tanks[1].at_heel.gz_reduction_m": 0.23783333052786892,
+    "tanks[1].at_heel.touches_top": true,
+    "tanks[1].at_heel.uncovers_bottom": true,
+    "ranking[0]": "tank 2",
+    "ranking[1]": "tank 1",
+    "heel_deg": 80.0,
+    "total_gz_reduction_m": 0.30103584043294335
    }
   }
  ],

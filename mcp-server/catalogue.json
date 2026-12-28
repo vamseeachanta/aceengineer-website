@@ -5563,6 +5563,13 @@
           "unit": "m",
           "required": false,
           "description": "[m]"
+        },
+        {
+          "name": "heel_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": false,
+          "description": "large-angle mode [deg]"
         }
       ],
       "method_references": [

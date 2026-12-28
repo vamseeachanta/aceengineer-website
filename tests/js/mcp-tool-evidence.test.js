@@ -106,3 +106,17 @@ test('berthing_energy states the one-fender bound the right way round (#774 revi
   expect(first).toMatch(/fender demand is not higher than this result/);
   expect(first).not.toMatch(/not lower than this result/);
 });
+
+test('the fourth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    seabed_pressure: 'hand calculation only',
+    mooring_catenary: 'hand calculation only',
+    pipe_embedment: 'independent code',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

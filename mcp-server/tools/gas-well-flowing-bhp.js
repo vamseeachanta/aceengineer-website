@@ -60,7 +60,7 @@ function bisect(fn, lo0, hi0) {
   return 0.5 * (lo + hi);
 }
 
-const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
+const positive = (max, description, title = description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, title, description });
 const fahrenheit = description => ({ type: 'number', minimum: -100, maximum: 500, description });
 
 const inputSchema = {
@@ -68,15 +68,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['gas_sg', 'tubing_id_in', 'rel_roughness', 'md_ft', 'inclination_deg', 'whp_psia', 'wht_f', 'bht_f', 'rate_mmscfd'],
   properties: {
-    gas_sg: positive(2, 'Gas SG, air = 1 [-]'),
-    tubing_id_in: positive(12, 'Tubing ID [in]'),
+    gas_sg: positive(2, 'Gas SG, air = 1 [-]', 'Air = 1 [-]'),
+    tubing_id_in: positive(12, 'Tubing ID [in]', '[in]'),
     rel_roughness: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 0.5, description: 'e/d [-]' },
     md_ft: positive(40000, 'Measured depth [ft]'),
     inclination_deg: { type: 'number', minimum: 0, exclusiveMaximum: 90, description: 'From vertical [deg]' },
-    whp_psia: positive(20000, 'Flowing WHP [psia]'),
+    whp_psia: positive(20000, 'Flowing WHP [psia]', 'Flowing [psia]'),
     wht_f: fahrenheit('Wellhead T [degF]'),
     bht_f: fahrenheit('Bottom-hole T [degF]'),
-    rate_mmscfd: { type: 'number', minimum: 0, maximum: 500, description: 'Gas rate [MMscf/d]' },
+    rate_mmscfd: { type: 'number', minimum: 0, maximum: 500, title: 'Gas [MMscf/d]', description: 'Gas rate [MMscf/d]' },
   },
 };
 

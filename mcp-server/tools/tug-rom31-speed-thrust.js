@@ -60,13 +60,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['propeller', 'speed_fraction'],
   properties: {
-    propeller: { enum: Object.keys(LEGEND), description: 'ROM 3.1-99 Figure 5.05 propulsion system curve' },
+    propeller: { enum: Object.keys(LEGEND), title: 'ROM 3.1-99 Figure 5.05 curve', description: 'ROM 3.1-99 Figure 5.05 propulsion system curve' },
     speed_fraction: {
       type: 'number', minimum: 0, maximum: 1,
+      title: 'Tug speed / figure 100 % speed [-]',
       description: 'Tug speed as a fraction of the figure 100 % speed [-]',
     },
     bollard_pull_t: {
       type: 'number', exclusiveMinimum: 0, maximum: 500,
+      title: 'Optional zero-speed pull [t] for thrust in t',
       description: 'Optional bollard pull of the tug at zero speed [t]; the thrust in t is given when it is set',
     },
   },

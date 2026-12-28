@@ -35,12 +35,13 @@ const inputSchema = {
   additionalProperties: false,
   required: ['system_voltage_kv', 'bolted_fault_current_ka', 'clearing_time_s', 'working_distance_mm'],
   properties: {
-    system_voltage_kv: { type: 'number', minimum: 0.001, maximum: 1000, description: 'System L-L voltage [kV]' },
-    bolted_fault_current_ka: { type: 'number', minimum: 0.001, maximum: 1000, description: 'Bolted 3-phase fault current [kA]' },
-    clearing_time_s: { type: 'number', minimum: 0.001, maximum: 10, description: 'Arcing (clearing) time [s]' },
+    system_voltage_kv: { type: 'number', minimum: 0.001, maximum: 1000, title: 'L-L [kV]', description: 'System L-L voltage [kV]' },
+    bolted_fault_current_ka: { type: 'number', minimum: 0.001, maximum: 1000, title: '3-phase [kA]', description: 'Bolted 3-phase fault current [kA]' },
+    clearing_time_s: { type: 'number', minimum: 0.001, maximum: 10, title: 'Arcing [s]', description: 'Arcing (clearing) time [s]' },
     working_distance_mm: { type: 'number', minimum: 1, maximum: 100000, description: 'Arc to person [mm]' },
     boundary_energy_cal_per_cm2: {
       type: 'number', minimum: 0.01, maximum: 100, default: 1.2,
+      title: '[cal/cm2], default 1.2',
       description: 'Boundary energy [cal/cm2], default 1.2',
     },
   },

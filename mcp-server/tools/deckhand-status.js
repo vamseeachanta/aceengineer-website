@@ -26,6 +26,7 @@ const inputSchema = {
     domain: {
       type: 'string',
       pattern: '^[a-z_]{2,40}$',
+      title: 'Optional engine filter, e.g. geotechnical or subsea',
       description: 'Engine domain to keep, for example geotechnical or subsea (optional)',
     },
   },

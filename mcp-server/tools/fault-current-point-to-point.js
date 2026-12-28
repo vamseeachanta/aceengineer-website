@@ -23,7 +23,7 @@ const inputSchema = {
   required: ['transformer_kva', 'transformer_percent_z', 'secondary_volts_ll'],
   properties: {
     transformer_kva: { type: 'number', minimum: 1, maximum: 1e6, title: '[kVA]', description: 'Transformer rating [kVA]' },
-    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, title: 'Z [%]', description: 'Transformer impedance [%]' },
+    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, title: '[%]', description: 'Transformer impedance [%]' },
     secondary_volts_ll: { type: 'number', minimum: 1, maximum: 1e6, title: '[V]', description: 'Secondary L-L voltage [V]' },
     primary_volts_ll: {
       type: 'number', minimum: 1, maximum: 1e6,
@@ -31,13 +31,13 @@ const inputSchema = {
     },
     primary_short_circuit_a: {
       type: 'number', minimum: 1, maximum: 1e7,
-      title: 'Primary [A]', description: 'Utility fault current at primary [A]',
+      title: '[A]', description: 'Utility fault current at primary [A]',
     },
     transformer_percent_r: {
       type: 'number', minimum: 0.001, maximum: 100,
-      title: 'R [%]', description: 'Transformer resistance [%]',
+      title: '[%]', description: 'Transformer resistance [%]',
     },
-    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, title: 'X [%]', description: 'Transformer reactance [%]' },
+    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, title: '[%]', description: 'Transformer reactance [%]' },
     equipment_rating_a: {
       type: 'number', minimum: 1, maximum: 1e7,
       title: '[A]', description: 'Interrupting rating [A]',

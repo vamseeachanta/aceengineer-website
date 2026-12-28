@@ -156,6 +156,21 @@ module.exports = {
   source: 'mcp-server/tools/fault-current-point-to-point.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'J. Phillips, "Short-circuit calculations using transformer and source impedance", IAEI Magazine, '
+        + 'July/August 2018, worked example (the tool example): 26,835 A against the published 26,845 A, which the '
+        + 'article reaches from rounded intermediates; 31,378 A with an infinite bus against 31,374 A '
+        + '(review basis of the golden case).',
+    },
+    known_limits: [
+      'Bolted fault at the secondary terminals: the conductor run to a downstream bus is not included, so the current at such a bus is lower than this result.',
+      'No motor contribution: where motors feed the fault, the current is higher than this result.',
+      'Transformer %Z as entered: a %Z below nameplate within its tolerance gives a higher current than this result.',
+      'X/R and the asymmetrical current are not established without the transformer %R and %X.',
+    ],
+  },
   catalog: {
     label: { text: 'fault current at a transformer secondary bus', intro: 'check the available fault current against an equipment interrupting rating' },
     page: {

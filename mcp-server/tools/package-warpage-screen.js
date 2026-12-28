@@ -39,6 +39,7 @@ const inputSchema = {
     warpage_limit_um: { type: 'number', exclusiveMinimum: 0, description: '[um]' },
     die_layers: {
       type: 'integer', minimum: 1, maximum: 19,
+      title: 'Top die-only layers [count], 1 to total − 1. Omit if all cover the substrate',
       description: '[count] number of top layers that cover only the die (1 to one fewer than the layers); omit when every layer covers the substrate',
     },
   },

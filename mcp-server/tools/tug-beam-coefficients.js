@@ -30,7 +30,7 @@ const K_EXPONENTS = [2, 3, 5];
 const THETA = 90;
 const rad = deg => (deg * Math.PI) / 180;
 
-const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
+const positive = (max, description, title = description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, title, description });
 
 const inputSchema = {
   type: 'object',
@@ -41,17 +41,17 @@ const inputSchema = {
     wind_ship_type: { enum: Object.keys(EMPIRICAL_C), description: 'Table 4-2 C' },
     wind_yaw_row: { enum: Object.keys(WIND_YAW), description: 'Table 4-5 row' },
     current_hull: { enum: Object.keys(ECCENTRICITY), description: 'Table 4-10 hull' },
-    water_depth_m: positive(1000, 'Water depth [m]'),
-    super_height_m: positive(100, 'Superstructure height above waterline [m]'),
-    hull_height_m: positive(50, 'Hull height, AH/LwL [m]'),
-    super_area_m2: positive(50000, 'Superstructure side area [m^2]'),
-    hull_area_m2: positive(50000, 'Hull side area [m^2]'),
-    side_area_m2: positive(100000, 'Side area above water [m^2]'),
+    water_depth_m: positive(1000, 'Water depth [m]', '[m]'),
+    super_height_m: positive(100, 'Superstructure height above waterline [m]', 'Superstructure above waterline [m]'),
+    hull_height_m: positive(50, 'Hull height, AH/LwL [m]', 'AH/LwL [m]'),
+    super_area_m2: positive(50000, 'Superstructure side area [m^2]', 'Superstructure side [m^2]'),
+    hull_area_m2: positive(50000, 'Hull side area [m^2]', 'Side [m^2]'),
+    side_area_m2: positive(100000, 'Side area above water [m^2]', 'Above water [m^2]'),
     lwl_m: positive(500, '[m]'),
     beam_m: positive(100, '[m]'),
     draft_m: positive(40, '[m]'),
-    midship_coef: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Midship coefficient [-]' },
-    volume_m3: positive(1000000, 'Displaced volume [m^3]'),
+    midship_coef: { type: 'number', exclusiveMinimum: 0, maximum: 1, title: '[-]', description: 'Midship coefficient [-]' },
+    volume_m3: positive(1000000, 'Displaced volume [m^3]', 'Displaced [m^3]'),
   },
 };
 

@@ -48,8 +48,8 @@ const tankSchema = {
     liquid_density_t_m3: rho,
     fill_state: { type: 'string', enum: FILL_STATES },
     compartments: { type: 'integer', minimum: 1, maximum: 20, default: 1, description: '[-]' },
-    height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: 'tank height, with heel_deg [m]' },
-    fill_height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: 'liquid depth upright, with heel_deg [m]' },
+    height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, title: 'With heel_deg [m]', description: 'tank height, with heel_deg [m]' },
+    fill_height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, title: 'Upright depth with heel_deg [m]', description: 'liquid depth upright, with heel_deg [m]' },
   },
 };
 

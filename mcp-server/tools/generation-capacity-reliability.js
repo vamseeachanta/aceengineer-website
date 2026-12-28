@@ -32,7 +32,7 @@ const inputSchema = {
     forced_outage_rates: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      title: 'Your outage rates in rating order [-]', description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
+      title: 'In rating order [-]', description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
     },
     load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: 'Constant [MW]', description: 'Constant load to be served [MW]' },
     n_plus_k: {

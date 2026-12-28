@@ -47,12 +47,15 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
 - Keep the full `tools/list` JSON reply and instructions together under the list limit: 48,000 characters plus 1,300
   for each tool added after #421 (`ebba42f`). `tests/mcp-acceptance/list-limit.js` holds the rule and the tools listed at
   `ebba42f`, and computes the limit from the tool modules; `node tests/mcp-acceptance/discovery.js` prints it with the
-  current sizes. A new tool edits no limit.
+  current sizes. Leave at least 1,000 characters free on both protocols. A new tool edits no limit.
   Discovery uses the catalogue label for the tool title. A module may supply a shorter `listTitle`
   or `listDescription`. Use a field `title` to shorten a label while keeping its units and defaults.
-  Validation, the catalogue and input echoes still use the full descriptions. Identical fields share
-  a local JSON Schema anchor within one tool. The tests resolve each reference and compare every
-  field with main and the validation schema.
+  Validation, the catalogue and input echoes still use the full descriptions. Within each tool,
+  local JSON Schema anchors share identical fields or common rules. Fields keep their distinct
+  keywords beside the reference. The tests expand each reference and compare every field with
+  the baseline and the validation schema. Run `node tests/mcp-acceptance/discovery.js BASE --compare`
+  with a directory containing the base revision's `mcp-server/` to check both protocols and print
+  the old and new field labels.
   See the [discovery check, acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
 - Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
   its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads

@@ -20,14 +20,16 @@ const inputSchema = {
   additionalProperties: false,
   required: ['horizontal_tension_kn', 'height_m', 'length_m', 'submerged_weight_kg_per_m'],
   properties: {
-    horizontal_tension_kn: { type: 'number', minimum: 0.001, maximum: 100000, description: 'Touchdown, kilonewtons [kN]' },
-    height_m: { type: 'number', minimum: 0.01, maximum: 12000, description: 'Rise to fairlead, metres [m]' },
+    horizontal_tension_kn: { type: 'number', minimum: 0.001, maximum: 100000, title: 'Touchdown [kN]', description: 'Touchdown, kilonewtons [kN]' },
+    height_m: { type: 'number', minimum: 0.01, maximum: 12000, title: 'Rise to fairlead [m]', description: 'Rise to fairlead, metres [m]' },
     length_m: {
       type: 'number', minimum: 0.01, maximum: 50000,
+      title: 'Anchor to fairlead ≥ arc [m]',
       description: 'Anchor to fairlead ≥ arc, metres [m]',
     },
     submerged_weight_kg_per_m: {
       type: 'number', minimum: MIN_WEIGHT_KN_PER_M * 1000 / GRAVITY, maximum: 10000,
+      title: 'Buoyancy deducted [kg/m]',
       description: 'Buoyancy deducted, kilograms per metre [kg/m]',
     },
   },

@@ -149,7 +149,7 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check'],
   source: 'mcp-server/tools/pipe-combined-loading.js',
   links: {},
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_combined_loading.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture pipe_combined_loading.json.
   // Sections 4.3.1.2 and 4.6.3 were read in the 2009 edition.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: {

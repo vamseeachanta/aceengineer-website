@@ -1,0 +1,41 @@
+[
+  {
+    "id": "spudcan_clay_crust_punch_through-1",
+    "question": "A jack-up spudcan of 12 m diameter is preloaded to 30,000 kN on a 3 m stiff clay crust with an undrained shear strength of 80 kPa (submerged unit weight 7 kN/m3) over soft clay of 15 kPa (6 kN/m3) down to 24 m. Using cylindrical punching through the crust, what is the governing peak reaction and is punch-through flagged?",
+    "tools": [
+      "spudcan_clay_crust_punch_through"
+    ],
+    "recorded": [
+      {
+        "name": "spudcan_clay_crust_punch_through",
+        "arguments": {
+          "diameter_m": 12,
+          "crust_thickness_m": 3,
+          "su_crust_kpa": 80,
+          "su_soft_kpa": 15,
+          "soft_bottom_m": 24,
+          "crust_weight_kn_m3": 7,
+          "soft_weight_kn_m3": 6,
+          "preload_kn": 30000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "spudcan_clay_crust_punch_through.result.peak_reaction_kn",
+        "value": 17049.423,
+        "unit": "kN",
+        "tolerance": 0.01
+      },
+      {
+        "source": "spudcan_clay_crust_punch_through.result.interface_load_kn",
+        "value": 12638.627,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "punch-through is possible"
+    ]
+  }
+]

@@ -178,7 +178,7 @@ function compute(args) {
 }
 
 // Invented semisubmersible budget on the axes of semisub_stability (x from the centre of the column pattern, z from the keel).
-// Its semisub_stability_arguments go into the semisub_stability example without retyping (tests/js/mcp-tool-weight-budget.test.js).
+// Its semisub_stability_arguments go into the semisub_stability example without retyping (the weight_budget tool test checks it).
 const EXAMPLE = {
   scheme: 'SFI',
   items: [

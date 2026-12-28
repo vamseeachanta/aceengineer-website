@@ -1,7 +1,8 @@
 'use strict';
 
 // Port of digitalmodel.marine_ops.installation.jtube_pull_in: jtube_pull_in and check_bending, with the
-// same order of arithmetic, the same closed form round a bend and the same refusals. The tool takes
+// same closed form round a bend. The screen also checks tension minima between samples and
+// applies the conservative radius across section boundaries in a bend. The tool takes
 // inclinations in degrees and flat fields; each value that digitalmodel takes as Declared(value, basis)
 // is a pair of fields here. The equilibrium and its solution are derived in the Python module docstring.
 const { RefusedInput, listSchema } = require('./common');
@@ -79,6 +80,7 @@ const onPath = (field, check) => ({ field: `path.${field}`, value: args => value
 const onLine = (field, check) => ({ field: `line.${field}`, value: args => values(args.line, field), ...check });
 const inertia = section => Math.PI * (section.outer_diameter_m ** 4 - section.inner_diameter_m ** 4) / 64;
 const angles = args => args.path.flatMap(s => (s.kind === 'bend' ? [s.start_inclination_deg, s.end_inclination_deg] : [s.inclination_deg]));
+const steepness = degrees => Math.min(Math.abs(degrees), 180 - Math.abs(degrees));
 const plain = value => String(Number(value.toPrecision(4)));
 
 const unitChecks = [
@@ -111,13 +113,14 @@ const unitChecks = [
   {
     // Inclinations are read from the horizontal. A J-tube rises from a bellmouth near the seabed to a vertical top, so a path that
     // ends far flatter than it starts suggests angles measured from the vertical.
-    ordinary: 'the last inclination of the path at least the first, or at least 45 degrees',
+    ordinary: 'the path ends at least as steep as it starts, or at least 45 degrees from horizontal',
     relation: args => {
       const all = angles(args);
       const [first, last] = [all[0], all[all.length - 1]];
-      return last < 45 && first - last > 45
+      const flatterBy = steepness(first) - steepness(last);
+      return steepness(last) < 45 && flatterBy > 45
         ? `Check the reference line of path inclinations. They are read in degrees above horizontal, and the path ends at ${plain(last)} degrees, `
-          + `${plain(first - last)} degrees flatter than it starts (${plain(first)} degrees); a J-tube ordinarily rises from the bellmouth to about 90 degrees at the top. `
+          + `${plain(flatterBy)} degrees flatter than it starts (${plain(first)} degrees); a J-tube ordinarily rises from the bellmouth to about 90 degrees at the top. `
           + 'An angle from vertical must be subtracted from 90.'
         : null;
     },
@@ -238,6 +241,15 @@ function contactSign(tension, phi, eps, weight, radius) {
   return eps * weight * Math.sin(phi) >= 0 ? 1 : -1;
 }
 
+// The endpoints follow the direction of pull, including on decreasing inclinations.
+function bisect(from, to, onFirstSide) {
+  for (let i = 0; i < 100; i += 1) {
+    const mid = 0.5 * (from + to);
+    if (onFirstSide(mid)) from = mid; else to = mid;
+  }
+  return 0.5 * (from + to);
+}
+
 function solveArc(arc, tension0, weight, mu) {
   const { radius, end } = arc;
   const eps = end > arc.start ? 1 : -1;
@@ -252,6 +264,7 @@ function solveArc(arc, tension0, weight, mu) {
     const solution = arcSolution(tension, phi, eps, sigma, mu, weight, radius);
     const side = sigma;
     const demand = p => side * (eps * solution(p) / radius - weight * Math.cos(p));
+    const slope = p => weight * Math.sin(p) + mu * demand(p);
     const from = phi;
     const at = k => from + (end - from) * k / SAMPLES_PER_ARC;
     let change = null;
@@ -259,20 +272,19 @@ function solveArc(arc, tension0, weight, mu) {
       const left = at(k);
       const right = at(k + 1);
       if (demand(right) < -1e-12 * Math.max(Math.abs(solution(right)) / radius, Math.abs(weight), 1e-300)) {
-        let low = left;
-        let high = right;
-        for (let i = 0; i < 100; i += 1) {
-          const mid = 0.5 * (low + high);
-          if (demand(mid) >= 0) low = mid; else high = mid;
-        }
-        change = 0.5 * (low + high);
-        break;
+        change = bisect(left, right, p => demand(p) >= 0);
       }
+      // Check dT/ds up to the wall switch, where this solution ceases to apply.
+      const stop = change ?? right;
+      if (slope(left) < 0 && slope(stop) > 0) {
+        minTension = Math.min(minTension, solution(bisect(left, stop, p => slope(p) <= 0)));
+      }
+      if (change !== null) break;
       const q = p => Math.abs(eps * solution(p) / radius - weight * Math.cos(p));
       maxContact = Math.max(maxContact, q(right), q(left));
       minTension = Math.min(minTension, solution(right));
     }
-    contact[eps * sigma > 0 ? 'intrados' : 'extrados'] = true;
+    if (weight !== 0 || tension0 !== 0) contact[eps * sigma > 0 ? 'intrados' : 'extrados'] = true;
     if (change === null) return { tension: solution(end), minTension, maxContact, ...contact, switches };
     tension = solution(change);
     minTension = Math.min(minTension, tension);
@@ -311,7 +323,9 @@ function compute(args) {
   let bendFriction = 0;
   let riseTotal = 0;
   const rows = [];
-  for (const [index, piece, section] of occupied(segments, args.line)) {
+  const pieces = occupied(segments, args.line);
+  const tightBends = new Set();
+  for (const [index, piece, section] of pieces) {
     const weight = section.submerged_weight_kn_m;
     const start = tension;
     let rise;
@@ -332,6 +346,7 @@ function compute(args) {
       friction = tension - start - weight * rise;
       bendFriction += friction;
       low = bend.minTension;
+      if (bend.intrados || !bend.extrados) tightBends.add(index);
       row = {
         kind: 'bend',
         radius_m: piece.radius,
@@ -339,7 +354,6 @@ function compute(args) {
         intrados_contact: bend.intrados,
         extrados_contact: bend.extrados,
         contact_switch_inclinations_deg: bend.switches.map(phi => phi * DEG_PER_RAD),
-        ...(hasProduct(section) ? bendProduct(section, piece.radius + (bend.intrados ? -clearance : clearance)) : {}),
       };
     }
     if (low < -1e-9) {
@@ -353,6 +367,12 @@ function compute(args) {
     });
   }
 
+  // A later section can establish inner contact for the entire original bend.
+  pieces.forEach(([index, piece, section], i) => {
+    if (piece.arc && hasProduct(section)) {
+      Object.assign(rows[i], bendProduct(section, piece.radius + (tightBends.has(index) ? -clearance : clearance)));
+    }
+  });
   const peak = largest(rows, 'bending_stress_mpa');
   const allowable = args.allowable_bending_stress_mpa;
   const checked = peak !== null && allowable !== undefined;
@@ -370,7 +390,7 @@ function compute(args) {
   if (!allFinite(result)) throw new RefusedInput('The pull force falls outside the numeric range of this screen');
 
   const warnings = [];
-  if (peak === null) warnings.push('NOT EVALUATED: no line section with diameters and EI lies in a bend, so there is no bending stress and no verdict.');
+  if (peak === null) warnings.push('NOT EVALUATED: no line section with diameters and EI lies in a bend. Bending stress was not calculated and remains unknown. There is no verdict.');
   else if (!checked) warnings.push('NOT EVALUATED: no allowable bending stress was given, so there is no verdict. Supply it with its basis.');
   if (verdict === 'FAIL') warnings.push('The bending stress of the product exceeds the allowable: the bending check fails.');
   const unchecked = [...new Set(rows.filter(row => row.kind === 'bend' && row.bending_stress_mpa === undefined).map(row => row.line_section))];
@@ -380,9 +400,9 @@ function compute(args) {
   return {
     result,
     method: 'A string slides at constant speed along the tube, with φ the inclination of travel, ε = +1 where φ increases and -1 where it decreases, and R the bend radius. '
-      + 'Contact force per length q = |ε T / R - w cos φ| and dT/ds = w sin φ + μ q. On a straight T grows by w L sin φ + μ w |cos φ| L. In a bend the equation is solved in closed '
+      + 'Contact force per length q = |ε T / R - w cos φ| and dT/ds = w sin φ + μ q. On a straight T grows by w L sin φ + μ |w cos φ| L. In a bend the equation is solved in closed '
       + 'form for each contact side, and the point where the line changes sides is found by bisection. Top tension = back tension + submerged weight x rise + friction on straights + '
-      + 'friction in bends. The product lies on the wall it bears on: radius R - c on the inner side, R + c on the outer side only. Bending stress = EI κ (D/2) / I with κ = 1 / radius. '
+      + 'friction in bends. Use R + c only for exclusive outer contact throughout the bend. Otherwise use R - c. Bending stress = EI κ (D/2) / I with κ = 1 / radius. '
       + 'bending_pass_fail is PASS when the peak bending stress is at most the allowable that the user gives. It is absent when there is nothing to compare.',
     references: ['Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited'],
     citations: [{
@@ -394,7 +414,7 @@ function compute(args) {
       'Screening only. top_tension_kn is the effective tension at the top of the tube, at one position of the pull. Run each position, because the largest force can come before the end.',
       'Friction coefficient, back tension, clearance and allowable are the user\'s, each with its stated basis. The tool has no default for them and does not judge them.',
       'The line is a string: its bending stiffness adds no force. Coulomb friction acts everywhere at its full sliding value.',
-      'Where the product touches the inner side anywhere in a bend, the tighter radius R - c is used for the whole bend.',
+      'Inner contact anywhere in a bend or zero contact force throughout a section leaves the whole bend at the conservative radius R - c.',
     ],
     validity_range: [
       'Not covered: the extra force and contact where a stiff product is bent at the ends of a bend, ovalisation, inertia, drag, vessel motion and stick-slip, contact '

@@ -51,7 +51,8 @@ const unitChecks = [
   {
     field: 'contents_density_kg_m3', unit: 'kg/m3', low: 1.2, high: 2500,
     basis: 'air at atmospheric pressure is 1.2 kg/m3 and weighted mud about 2400 kg/m3',
-    hint: 'A density in t/m3, or a specific gravity, must be multiplied by 1000.',
+    hint: 'Multiply by 1000 only for densities in t/m3 or liquid specific gravity relative to water at 1000 kg/m3. '
+      + 'Gas specific gravity is relative to air. Enter gas density in kg/m3 at the assessed pressure and temperature.',
   },
 ];
 
@@ -114,7 +115,7 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
   source: 'mcp-server/tools/submerged-pipe-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/submerged_pipe_weight.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture submerged_pipe_weight.json.
   // Sections 1.5 and 2.3 were read in the October 2010 edition as amended in November 2011.
   editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
   example: {

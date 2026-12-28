@@ -9,6 +9,7 @@ const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'tr
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
+  days: /^days?\b/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
@@ -16,6 +17,7 @@ const units = {
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
+  'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   psi: /^psi\b/i,
@@ -23,6 +25,8 @@ const units = {
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
+  // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s.
+  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|x\s*)?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,
@@ -132,4 +136,5 @@ if (require.main === module) {
     .catch(err => { console.error(err.message); process.exitCode = 1; });
 }
 
-module.exports = { score, report };
+// tool_test_builder.py reads the unit keys so it never writes a unit this table lacks.
+module.exports = { score, report, units };

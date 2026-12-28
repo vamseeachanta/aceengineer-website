@@ -118,7 +118,7 @@ function compute(args) {
       + 'f_cb = min(f_y, f_u / 1.15), f_y = (SMYS - f_temp) alpha_U, f_u = (SMTS - f_temp) alpha_U and alpha_U = 0.96. '
       + 'MAOP = p_b / (gamma_inc gamma_m k) with gamma_inc = 1.1, gamma_m = 1.15 and k = gamma_SC for the normal and high classes. '
       + 'For the low class k = 1.03 gamma_SC, because the system pressure test governs.',
-    references: ['DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop'],
+    references: ['DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop'],
     citations: [{
       code_id: 'dnv-os-f101', publisher: 'DNV', revision: '2013-10',
       section: 'Sec. 5 B200, C200, C300 and D200, equations (5.4) to (5.9), Tables 5-2, 5-3, 5-4, 5-6 and 5-9; Sec. 3, Table 3-1',
@@ -190,8 +190,8 @@ const codeValues = {
 
 module.exports = {
   name: 'pipe_pressure_containment_dnv',
-  title: 'Pipe pressure containment (DNV-ST-F101)',
-  description: 'DNV-ST-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.',
+  title: 'Pipe pressure containment (DNV-OS-F101)',
+  description: 'DNV-OS-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.',
   inputSchema,
   listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
@@ -206,7 +206,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-pressure-containment-dnv.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_pressure_containment_dnv.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture pipe_pressure_containment_dnv.json.
   // Section 5 B200, C200, C300 and D200 were read in DNV-OS-F101, October 2013, the earlier number of DNV-ST-F101.
   editionBasis: followsEdition('DNV-OS-F101', '2013-10', 'DNV-ST-F101'),
   example: {
@@ -226,10 +226,10 @@ module.exports = {
         + 'In the low class the system pressure test governs and is included. With '
         + 'a design pressure, the result adds its ratio to MAOP. No external pressure is credited. Use '
         + 'it beside <code>pipe_burst</code> to compare the two codes for one pipe.',
-      basis: 'DNV-ST-F101 Section 5 as implemented by digitalmodel',
+      basis: 'DNV-OS-F101 (October 2013) Section 5 as implemented by digitalmodel; the later DNV-ST-F101 was not checked',
       example:
         'For an X65 pipe with an outside diameter of 0.3239 m and a 0.01905 m wall (SMYS 448 MPa, SMTS '
-        + '531 MPa), what is the DNV-ST-F101 burst resistance and MAOP in the normal safety class with a '
+        + '531 MPa), what is the DNV-OS-F101 burst resistance and MAOP in the normal safety class with a '
         + '12.5% fabrication tolerance and a 3 mm corrosion allowance? Is a 25 MPa design pressure '
         + 'within MAOP?',
     },

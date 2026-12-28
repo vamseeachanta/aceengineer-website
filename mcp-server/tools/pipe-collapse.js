@@ -55,18 +55,22 @@ function crossCheck(args) {
 const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, STEEL_MODULUS_MPA, { field: 'water_depth_m', ...WATER_DEPTH },
   kilometreNote('water_depth_m', compute, ['pass_fail', 'PASS'])];
 
-function compute(args) {
-  const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys, youngs_modulus_mpa: E, poisson_ratio: nu } = args;
+function pressures(d, t, smys, E = ENGINE_E_MPA, nu = ENGINE_NU) {
   const tOverD = t / d;
   const py = 2 * smys * tOverD;
   const pe = 2 * E * tOverD ** 3 / (1 - nu ** 2);
   const pc = (py * pe) / Math.sqrt(py ** 2 + pe ** 2);
-  const result = {
+  return {
     collapse_pressure_mpa: pc,
     yield_pressure_mpa: py,
     elastic_collapse_pressure_mpa: pe,
     d_over_t: d / t,
   };
+}
+
+function compute(args) {
+  const result = pressures(args.outside_diameter_m, args.wall_thickness_m, args.smys_mpa, args.youngs_modulus_mpa, args.poisson_ratio);
+  const pc = result.collapse_pressure_mpa;
   if (!Object.values(result).every(Number.isFinite) || pc <= 0) {
     throw new RefusedInput('D/t or collapse pressure falls outside the numeric range of this screen');
   }
@@ -128,6 +132,7 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  pressures,
   unitChecks,
   verdicts: [{ field: 'pass_fail', pass: 'PASS' }],
   portedFrom: [
@@ -137,7 +142,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-collapse.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_collapse.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture pipe_collapse.json.
   // Section 4.3.2.1 was read in the 2009 edition.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, youngs_modulus_mpa: 207000, poisson_ratio: 0.3 },

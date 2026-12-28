@@ -145,7 +145,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-burst.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_burst.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture pipe_burst.json.
   // Section 4.3.1, Equations (1) to (5), was read in the 2009 edition.
   editionBasis: followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.46875, wall_thickness_m: 0.03125, smys_mpa: 448.16, smts_mpa: 530.9 },

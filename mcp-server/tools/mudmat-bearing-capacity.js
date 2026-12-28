@@ -2,7 +2,7 @@
 
 // Port of digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity.
 const { RefusedInput } = require('./common');
-const { exceeds } = require('../limits');
+const { atLeast, exceeds } = require('../limits');
 
 const DRAINED_ONLY = ['friction_angle_deg', 'effective_cohesion_kpa', 'interface_friction_angle_deg'];
 const radians = degrees => (degrees * Math.PI) / 180;
@@ -75,7 +75,7 @@ const unitChecks = [
   {
     field: 'vertical_load_kn / (width_b_m × length_l_m)', unit: 'kPa', low: 1, high: 1000,
     value: args => args.vertical_load_kn / (args.width_b_m * args.length_l_m),
-    basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is above what seabed soils carry under a mat',
+    basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is an unusually high applied pressure for a mudmat',
     hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
   },
   {
@@ -92,13 +92,16 @@ function compute(args) {
   const undrained = args.condition === 'undrained';
   const cohesion = undrained ? args.undrained_shear_strength_kpa : args.effective_cohesion_kpa || 0;
 
-  const eccentricity = Math.abs(args.moment_knm || 0) / vertical;
-  const bEff = args.width_b_m - (axis === 'B' ? 2 * eccentricity : 0);
-  const lEff = args.length_l_m - (axis === 'L' ? 2 * eccentricity : 0);
-  if (bEff <= 0 || lEff <= 0) {
-    throw new RefusedInput('The load eccentricity (moment_knm divided by vertical_load_kn) must be less than half the plan dimension '
+  const moment = Math.abs(args.moment_knm || 0);
+  const dimension = axis === 'B' ? args.width_b_m : args.length_l_m;
+  // At overturning, dividing first can leave a spurious positive effective width or length.
+  if (atLeast(2 * moment, vertical * dimension)) {
+    throw new RefusedInput('The load eccentricity (the absolute value of moment_knm divided by vertical_load_kn) must be less than half the plan dimension '
       + 'along eccentricity_axis. Otherwise the foundation overturns');
   }
+  const eccentricity = moment / vertical;
+  const bEff = args.width_b_m - (axis === 'B' ? 2 * eccentricity : 0);
+  const lEff = args.length_l_m - (axis === 'L' ? 2 * eccentricity : 0);
   const area = bEff * lEff;
   const shorter = Math.min(bEff, lEff);
   const ratio = shorter / Math.max(bEff, lEff);
@@ -153,7 +156,7 @@ function compute(args) {
       inclination_factors: inclination,
     },
     method: "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ on the effective area A' = B' L', where the dimension along the "
-      + 'eccentricity is reduced by 2 M / V. Nq = exp(π tan φ) tan²(45° + φ/2), Nc = (Nq - 1) / tan φ (2 + π for undrained), '
+      + 'eccentricity is reduced by 2 |M| / V. Nq = exp(π tan φ) tan²(45° + φ/2), Nc = (Nq - 1) / tan φ (2 + π for undrained), '
       + "Nγ = 1.5 (Nq - 1) tan φ. Sliding resistance is su A' (undrained) or V tan δ + c' A' (drained). "
       + 'Utilisation is the load divided by the ultimate capacity.',
     references: [
@@ -162,12 +165,16 @@ function compute(args) {
     ],
     citations: [{
       code_id: 'dnv-rp-c212', publisher: 'DNV', revision: null, section: null,
-      note: 'Cited by digitalmodel without an edition or clause. The factors are the Brinch Hansen (1970) forms listed in the method.',
+      note: 'Cited by digitalmodel without an edition or clause. digitalmodel uses the same drained shape factors. '
+        + "sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's (1973) forms; Brinch Hansen (1970) writes "
+        + "sq = 1 + (B'/L') sin φ. Above D/B' = 1 this tool holds the depth factors at their D/B' = 1 value, whereas digitalmodel "
+        + "uses k = arctan(D/B') (website issue #620). The other factors are attributed by digitalmodel to Brinch Hansen (1970); "
+        + 'not checked against the bulletin.',
     }],
     assumptions: [
       'One uniform soil with one strength. Strength that increases with depth and layered soil are not modelled.',
       'The undrained inclination factor is applied as a product, ic = 0.5 + 0.5 sqrt(1 - H / (A\' su)). Brinch Hansen (1970) writes it as a sum.',
-      'The vertical capacity is the value available while the horizontal load and moment act.',
+      'The vertical capacity is the resistance at the supplied load combination. Recalculate it when the vertical load changes, even at fixed moment.',
       'Side friction, skirts and suction under the base are ignored.',
     ],
     validity_range: [

@@ -1,0 +1,257 @@
+{
+ "tool": "tug_rom31_speed_thrust",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "8617944ab534107e0aa7a3abf37030189f289039",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed"
+ ],
+ "outputs": {
+  "speed_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "zero_speed_thrust_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "thrust_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fraction_of_own_bollard_pull": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "thrust_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uncertainty_percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "band_percent_low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "band_percent_high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "propeller": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "legend": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Fixed pitch, 30 t bollard pull, 25 % speed: a separate-curve station (the tool example)",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.25,
+    "bollard_pull_t": 30
+   },
+   "expected": {
+    "propeller": "fixed_pitch",
+    "legend": "1. Hélices de paso fijo",
+    "speed_percent": 25.0,
+    "zero_speed_thrust_percent": 99.7,
+    "thrust_percent": 92.1,
+    "fraction_of_own_bollard_pull": 0.9237713139418254,
+    "thrust_t": 27.713139418254762,
+    "uncertainty_percent": 1.0,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "digitised"
+   }
+  },
+  {
+   "label": "Fixed pitch, 52.5 % speed: between two stations",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.525
+   },
+   "expected": {
+    "propeller": "fixed_pitch",
+    "legend": "1. Hélices de paso fijo",
+    "speed_percent": 52.5,
+    "zero_speed_thrust_percent": 99.7,
+    "thrust_percent": 75.95,
+    "fraction_of_own_bollard_pull": 0.7617853560682046,
+    "thrust_t": null,
+    "uncertainty_percent": 1.0,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "digitised"
+   }
+  },
+  {
+   "label": "Voith-Schneider, 35 % speed: the dash gap of curve 6",
+   "arguments": {
+    "propeller": "voith_schneider",
+    "speed_fraction": 0.35,
+    "bollard_pull_t": 25
+   },
+   "expected": {
+    "propeller": "voith_schneider",
+    "legend": "6. Sistema Voith-Schneider",
+    "speed_percent": 35.0,
+    "zero_speed_thrust_percent": 82.2,
+    "thrust_percent": 74.1,
+    "fraction_of_own_bollard_pull": 0.9014598540145985,
+    "thrust_t": 22.536496350364963,
+    "uncertainty_percent": 1.0,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "digitised"
+   }
+  },
+  {
+   "label": "Fixed pitch, 55 % speed: the last separate station (digitalmodel #8036 regression)",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.55
+   },
+   "expected": {
+    "propeller": "fixed_pitch",
+    "legend": "1. Hélices de paso fijo",
+    "speed_percent": 55.0,
+    "zero_speed_thrust_percent": 99.7,
+    "thrust_percent": 74.0,
+    "fraction_of_own_bollard_pull": 0.7422266800401204,
+    "thrust_t": null,
+    "uncertainty_percent": 1.0,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "digitised"
+   }
+  },
+  {
+   "label": "Controllable pitch with nozzle, zero speed: the curve start",
+   "arguments": {
+    "propeller": "controllable_pitch_nozzle",
+    "speed_fraction": 0
+   },
+   "expected": {
+    "propeller": "controllable_pitch_nozzle",
+    "legend": "4. Hélices de paso variable con tobera",
+    "speed_percent": 0.0,
+    "zero_speed_thrust_percent": 125.1,
+    "thrust_percent": 125.1,
+    "fraction_of_own_bollard_pull": 1.0,
+    "thrust_t": null,
+    "uncertainty_percent": 1.0,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "digitised"
+   }
+  },
+  {
+   "label": "Schottel, 30 t bollard pull, 60 % speed: band only",
+   "arguments": {
+    "propeller": "schottel",
+    "speed_fraction": 0.6,
+    "bollard_pull_t": 30
+   },
+   "expected": {
+    "propeller": "schottel",
+    "legend": "5. Sistema Schottel",
+    "speed_percent": 60.0,
+    "zero_speed_thrust_percent": 89.8,
+    "thrust_percent": null,
+    "fraction_of_own_bollard_pull": null,
+    "thrust_t": null,
+    "uncertainty_percent": null,
+    "band_percent_low": 61.0,
+    "band_percent_high": 81.2,
+    "status": "band"
+   }
+  },
+  {
+   "label": "Fixed pitch with nozzle, 72 % speed: band only",
+   "arguments": {
+    "propeller": "fixed_pitch_nozzle",
+    "speed_fraction": 0.72
+   },
+   "expected": {
+    "propeller": "fixed_pitch_nozzle",
+    "legend": "3. Hélices de paso fijo con tobera",
+    "speed_percent": 72.0,
+    "zero_speed_thrust_percent": 116.9,
+    "thrust_percent": null,
+    "fraction_of_own_bollard_pull": null,
+    "thrust_t": null,
+    "uncertainty_percent": null,
+    "band_percent_low": 51.16,
+    "band_percent_high": 65.82,
+    "status": "band"
+   }
+  },
+  {
+   "label": "Voith-Schneider, 20 t bollard pull, 95 % speed: the common line",
+   "arguments": {
+    "propeller": "voith_schneider",
+    "speed_fraction": 0.95,
+    "bollard_pull_t": 20
+   },
+   "expected": {
+    "propeller": "voith_schneider",
+    "legend": "6. Sistema Voith-Schneider",
+    "speed_percent": 95.0,
+    "zero_speed_thrust_percent": 82.2,
+    "thrust_percent": 19.2,
+    "fraction_of_own_bollard_pull": 0.23357664233576642,
+    "thrust_t": 4.671532846715328,
+    "uncertainty_percent": 1.5,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "common"
+   }
+  },
+  {
+   "label": "Controllable pitch, 100 % speed: zero thrust",
+   "arguments": {
+    "propeller": "controllable_pitch",
+    "speed_fraction": 1
+   },
+   "expected": {
+    "propeller": "controllable_pitch",
+    "legend": "2. Hélices de paso variable",
+    "speed_percent": 100.0,
+    "zero_speed_thrust_percent": 107.3,
+    "thrust_percent": 0.0,
+    "fraction_of_own_bollard_pull": 0.0,
+    "thrust_t": null,
+    "uncertainty_percent": 1.5,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "common"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the engine gaps reach the caller as warnings)."
+}

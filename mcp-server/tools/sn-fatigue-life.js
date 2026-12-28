@@ -383,7 +383,7 @@ module.exports = {
     standards_page: `${SITE}/standards/dnv-rp-c203-fatigue.html`,
   },
   // Issue #374 record: digitalmodel f3534edcb src/digitalmodel/fatigue/c203_sn_tables.py and
-  // tests/fatigue/test_c203_sn_values.py. Section 2.4 and Tables 2-1 to 2-3 were read in the October 2011 edition.
+  // its test test_c203_sn_values.py. Section 2.4 and Tables 2-1 to 2-3 were read in the October 2011 edition.
   editionBasis: require('./common').followsEdition('DNV-RP-C203', '2011-10'),
   example: {
     detail_class: 'F',

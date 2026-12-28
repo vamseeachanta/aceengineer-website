@@ -1,0 +1,39 @@
+[
+  {
+    "id": "energy_tech_screen-1",
+    "question": "A synthetic generating plant costs 1000 USD per kW, 20 USD per kW-yr fixed O&M and 2 USD/MWh variable O&M with no fuel, runs at a capacity factor of 0.4 and is financed at a real WACC of 7 % over 30 years. What is the capital recovery factor and the levelised cost of energy?",
+    "tools": [
+      "energy_tech_screen"
+    ],
+    "recorded": [
+      {
+        "name": "energy_tech_screen",
+        "arguments": {
+          "technology": "synthetic plant",
+          "capacity_factor": 0.4,
+          "capex_usd_per_kw": 1000,
+          "fixed_om_usd_per_kw_yr": 20,
+          "variable_om_usd_per_mwh": 2,
+          "fuel_usd_per_mwh": 0,
+          "wacc": 0.07,
+          "life_years": 30
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "energy_tech_screen.result.capital_recovery_factor",
+        "value": 0.0805864,
+        "tolerance": 0.0000001
+      },
+      {
+        "source": "energy_tech_screen.result.lcoe_usd_per_mwh",
+        "value": 30.706,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "cost_basis not given"
+    ]
+  }
+]

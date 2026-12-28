@@ -1,0 +1,9 @@
+{
+  "name": "worked_examples",
+  "need": "Use this when a reviewed MCP case, tool catalogue or release snapshot changes.",
+  "replaces": "Copying arguments, full results and warnings into tool pages and synchronizing lookup records and acceptance counts by hand.",
+  "input": "Tool names, authored Markdown pages and reviewed golden cases. Lookup replay also reads the catalogue, status snapshot, recorded questions and reviewed numeric changes.",
+  "output": "Updated tool pages and, for the two lookups only, recorded replies and applicable acceptance counts.",
+  "example": "python scripts/reusable/worked_examples.py render_mcp_worked_examples wave_number --dry",
+  "minutes_saved_per_use": 10
+}

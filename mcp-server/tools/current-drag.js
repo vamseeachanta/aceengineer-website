@@ -56,10 +56,8 @@ function compute(args) {
   if (![drag, reynolds].every(Number.isFinite) || (speed > 0 && drag === 0)) {
     throw new RefusedInput('The drag force falls outside the numeric range of this screen');
   }
-  const warnings = [];
-  if (!supplied && atMost(reynolds, POST_CRITICAL_REYNOLDS)) {
-    warnings.push('The Reynolds number is not above 1,000,000, the range of the DNV-RP-C205 roughness relation. '
-      + 'Cd can be higher here, so supply a drag coefficient for this flow.');
+  if (!supplied && speed > 0 && atMost(reynolds, POST_CRITICAL_REYNOLDS)) {
+    throw new RefusedInput('At Reynolds numbers at or below 1,000,000, supply drag_coefficient instead of roughness_ratio.');
   }
   return {
     result: {
@@ -91,7 +89,7 @@ function compute(args) {
       'The result is a force per metre at one depth. Integrate over the current profile for a total load.',
       'Tool limits are 0 to 10 m/s, 0.001 to 50 m diameter, Cd up to 10 and a roughness ratio of 0 to 0.1.',
     ],
-    warnings,
+    warnings: [],
   };
 }
 
@@ -110,7 +108,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/current-drag.js',
   links: {},
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/current_drag.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture current_drag.json.
   // Clause 6.7.1.5 was read in the October 2010 edition.
   editionBasis: require('./common').followsEdition('DNV-RP-C205', '2010-10'),
   example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },

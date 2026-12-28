@@ -7,6 +7,7 @@
 const path = require('node:path');
 const { createHandler } = require('../../mcp-server/server');
 
+const { residualTolerances } = require('../../scripts/mcp-parity/tolerances');
 const { loadToolDir } = require('./fixture');
 
 const FIXTURE = path.join(__dirname, 'mcp-parity');
@@ -44,8 +45,8 @@ function callTool(handle, name, args) {
   return body.result;
 }
 
-// rows: one per compared output value. Each row has tool, label, path, node, python,
-// tol, diff (null when within tolerance) and knownDrift (issue reference or null).
+// python holds the reference value, including the analytical target when the
+// adapter omits a closure error. diff is null when within tolerance.
 function runParity(fixture = loadToolDir(FIXTURE)) {
   // The cases are one in-process run, not callers: the per-minute limit of anonymous calls (300) does not apply.
   const handle = createHandler({ env: {}, callsPerMinute: 1000000 });
@@ -60,12 +61,18 @@ function runParity(fixture = loadToolDir(FIXTURE)) {
         continue;
       }
       const node = result.structuredContent.result;
-      for (const [p, python] of Object.entries(c.expected)) {
-        const tol = entry.outputs[pattern(p)];
+      const residuals = residualTolerances(tool, c.arguments);
+      const expected = { ...c.expected };
+      for (const [field, tol] of Object.entries(residuals)) {
+        if ('target' in tol && !(field in expected)) expected[field] = tol.target;
+      }
+      for (const [p, python] of Object.entries(expected)) {
+        const tol = residuals[p] ?? entry.outputs[pattern(p)];
         const hit = lookup(node, p);
         const diff = hit.found ? difference(hit.value, python, tol) : { rel: Infinity, abs: Infinity, missing: true };
         const knownDrift = known && known.outputs.includes(pattern(p)) ? known.issue : null;
-        rows.push({ tool, label: c.label, path: p, node: hit.found ? hit.value : undefined, python, tol, diff, knownDrift });
+        rows.push({ tool, label: c.label, path: p, node: hit.found ? hit.value : undefined, python,
+          tol, residual: Object.hasOwn(residuals, p), diff, knownDrift });
       }
     }
   }

@@ -1,0 +1,7 @@
+{
+  "guidance": ["Catalogue entry of one Deckhand tool","one worked example","Read-only"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["tool"]},
+    "$.tool": {"type":"string","pattern":"^[a-z0-9_]{2,64}$"}
+  }
+}

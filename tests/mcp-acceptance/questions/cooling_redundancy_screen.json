@@ -1,0 +1,47 @@
+[
+  {
+    "id": "cooling_redundancy_screen-1",
+    "question": "A data hall needs 2000 kW of cooling. Each chiller gives 1000 kW and has an MTBF of 990 h and an MTTR of 10 h, and the chilled-water header is looped. With N+1 chillers, what is the steady-state availability of the chiller plant and the expected cooling downtime per year, and how does 2N compare?",
+    "tools": [
+      "cooling_redundancy_screen"
+    ],
+    "recorded": [
+      {
+        "name": "cooling_redundancy_screen",
+        "arguments": {
+          "it_load_kw": 2000,
+          "subsystems": [
+            {
+              "name": "chillers",
+              "unit_capacity_kw": 1000,
+              "configuration": "N+1",
+              "mtbf_h": 990,
+              "mttr_h": 10
+            }
+          ],
+          "header": "looped"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "cooling_redundancy_screen.result.subsystems.0.availability",
+        "value": 0.999702,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "cooling_redundancy_screen.result.subsystems.0.downtime_h_per_yr",
+        "value": 2.61,
+        "tolerance": 0.01
+      },
+      {
+        "source": "cooling_redundancy_screen.result.subsystems.0.comparison.3.availability",
+        "value": 0.999604,
+        "tolerance": 0.000001
+      }
+    ],
+    "warning": [
+      "common-cause|header availability not established"
+    ]
+  }
+]

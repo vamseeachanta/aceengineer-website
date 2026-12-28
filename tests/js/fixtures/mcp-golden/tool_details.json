@@ -169,8 +169,15 @@
        "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure",
        "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+       "check_kind": "hand calculation only",
+       "comparator": "Hand check in the review basis of the golden case (issue #374), D = 0.32385 m and SMYS + SMTS = 979.06 MPa: t = 0.0127 m gives 35.965 MPa (Equation (5)); t = 0.0254 m gives 75.17 MPa (Equation (4)); with f_d = 0.90 the test, design and incidental limits are 32.369, 25.895 and 29.132 MPa. No published worked example is pinned."
+      },
+      "known_limits": [
+       "At the D/t = 15 switch between the thick-wall and thin-wall forms the two give slightly different pressures; the direction of the step is not established here.",
+       "Weld joint and temperature derating factors are taken as 1.0; where they are below 1.0 (the 2009 edition allows 1.0 only below 121 °C) the allowable pressure is lower than this result.",
+       "Internal pressure alone: combined loads are not assessed."
+      ]
      },
      "worked_example": {
       "prompt": "Using AceEngineer, estimate the burst pressure in MPa for a steel pipe with an outside diameter of 0.46875 m, a wall thickness of 0.03125 m, SMYS of 448.16 MPa and SMTS of 530.9 MPa. Which formula applies at D/t = 15?",

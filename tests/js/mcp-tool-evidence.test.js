@@ -69,3 +69,17 @@ test('the first entries say what they were checked against', () => {
   expect(kind('fault_current_point_to_point')).toBe('published example');
   expect(kind('slack_tank_free_surface')).toBe('hand calculation only');
 });
+
+test('the second batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    tank_sloshing_period: 'published example',
+    pipe_collapse: 'published example',
+    pipe_burst: 'hand calculation only',
+    current_drag: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+  }
+});

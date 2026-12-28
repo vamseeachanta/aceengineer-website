@@ -513,8 +513,15 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check in the review basis of the golden case (issue #374), D = 0.32385 m and SMYS + SMTS = 979.06 MPa: t = 0.0127 m gives 35.965 MPa (Equation (5)); t = 0.0254 m gives 75.17 MPa (Equation (4)); with f_d = 0.90 the test, design and incidental limits are 32.369, 25.895 and 29.132 MPa. No published worked example is pinned."
+      },
+      "known_limits": [
+        "At the D/t = 15 switch between the thick-wall and thin-wall forms the two give slightly different pressures; the direction of the step is not established here.",
+        "Weld joint and temperature derating factors are taken as 1.0; where they are below 1.0 (the 2009 edition allows 1.0 only below 121 °C) the allowable pressure is lower than this result.",
+        "Internal pressure alone: combined loads are not assessed."
+      ]
     },
     {
       "name": "submerged_pipe_weight",
@@ -825,8 +832,15 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_elastic_collapse_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_external_collapse_check"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "API RP 1111 (2009) Annex D worked example, which Equations (9) to (12) reproduce (review basis of the golden case, issue #374), and a hand check of the first golden case: Py 35.150 MPa, Pe 27.437 MPa, Pc 21.628 MPa; seamless pipe at 1000 m gives utilisation 0.664."
+      },
+      "known_limits": [
+        "Ovality is excluded: the collapse pressure of an oval pipe is lower than this result.",
+        "External pressure alone: bending and tension combined with pressure are not assessed (see pipe_bending_external_pressure).",
+        "The optional depth check accepts only E = 207000 MPa with nu = 0.3, seawater 1025 kg/m3 and zero internal pressure."
+      ]
     },
     {
       "name": "corrosion_capacity",
@@ -1117,8 +1131,15 @@
         "digitalmodel.current_loads.loads.reynolds_number",
         "digitalmodel.current_loads.codes.dnv_cd_steady"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks in the review basis of the golden case: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m, and Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85 by DNV-RP-C205 (October 2010) 6.7.1.5. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Steady current normal to the member: vortex-induced vibration raises the mean drag above this result.",
+        "No waves, shielding or blockage.",
+        "The roughness relation holds above Re = 1,000,000; a supplied Cd is used as given and is not checked against the flow."
+      ]
     },
     {
       "name": "tank_sloshing_period",
@@ -1150,8 +1171,15 @@
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.sloshing.api650_convective_period"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "API STD 650 (11th edition, 2007) Annex EC example tank, D = 100 ft and H = 40 ft: the printed period is 6.08 s and this equation gives 6.05 s in SI units (review basis of the golden case). The other golden cases are digitalmodel api650_convective_period values."
+      },
+      "known_limits": [
+        "The rounded factor 1.8 gives periods about 0.6 % shorter than the US customary form of the same equation.",
+        "First convective mode of a flat-bottomed, ground-supported vertical cylinder only; internal structure and a floating roof are not represented.",
+        "Period only: sloshing wave height, freeboard, seismic forces and the impulsive period are not calculated."
+      ]
     },
     {
       "name": "wind_lcoe",

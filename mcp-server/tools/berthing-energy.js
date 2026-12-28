@@ -103,7 +103,7 @@ module.exports = {
         + '= 590.625 kJ; 0.5 x 50000 x 0.0225 x 1.7 x 0.5 x 0.96 = 459 kJ; 0.5 x 800 x 0.25 = 100 kJ. No published worked example is pinned.',
     },
     known_limits: [
-      'One fender absorbs all the energy: energy taken by the structure or the hull is not credited, so the fender demand is not lower than this result.',
+      'One fender absorbs all the energy: energy taken by the structure or the hull is not credited, so the fender demand is not higher than this result.',
       'Berth configuration coefficient Cc = 1.0 and no abnormal impact factor: a closed berth (Cc below 1.0) gives less energy, and an abnormal impact factor gives more.',
       'The default Cm, Ce and Cs are screening values; the direction of the error against case-specific coefficients is not established.',
       'Fender reaction, hull pressure and contact with more than one fender are not checked.',

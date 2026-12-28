@@ -122,6 +122,21 @@ module.exports = {
     outside_diameter_m: 0.5, wall_thickness_m: 0.02, steel_density_kg_m3: 7800,
     coating_density_kg_m3: 2400, coating_thickness_m: 0.05, contents_density_kg_m3: 800, water_density_kg_m3: 1000,
   },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check in the review basis of the golden case (digitalmodel test_weight_geometry_and_reference_gravity), with '
+        + 'the quantities read in DNV-RP-F109 (October 2010, amended November 2011) sections 1.5 and 2.3, which print no summed equation: '
+        + 'D 0.5 m, t 0.02 m, 0.05 m coating, 7800 x 0.0384 + 2400 x 0.11 + 800 x 0.2116 - 1000 x 0.36 = 372.8 kg/m, '
+        + 'x pi/4 x 9.81 = 2872.3 N/m. No published worked example is pinned.',
+    },
+    known_limits: [
+      'One uniform coating: a multi-layer coating (anti-corrosion coat, insulation, concrete) enters as one layer, so its density must be the area-weighted mean of the layers.',
+      'Nominal thicknesses: corrosion and wall-thickness tolerance lower the steel weight, so a corroded or under-tolerance pipe is lighter than this result.',
+      'Water absorption of the coating and marine growth are not included; field joints and anodes are not added.',
+      'Weight only: on-bottom stability, flotation and the safety factors of DNV-RP-F109 are not checked, and later editions were not compared.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 7,

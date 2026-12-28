@@ -52,6 +52,22 @@ describe('soft_string_torque_drag', () => {
     expect(JSON.stringify(env.content)).toMatch(/add intermediate survey stations/);
   });
 
+  test('section lengths that do not sum exactly leave no sliver, as the engine after digitalmodel #9339', () => {
+    // 200 m + 0.2157052 m: subtracting them one by one leaves about 5e-15 m at the top.
+    const env = server().call('soft_string_torque_drag', {
+      survey: [{ measured_depth_m: 0, inclination_deg: 0, azimuth_deg: 0 },
+        { measured_depth_m: 300, inclination_deg: 0, azimuth_deg: 0 }],
+      sections: [{ ...PIPE, length_m: 200, weight_in_air_n_per_m: 730 }, { ...PIPE, length_m: 0.2157052 }],
+      ...COMMON,
+    });
+    expect(env.isError).toBeFalsy();
+    const r = env.structuredContent.result;
+    const buoyed = (730 * 200 + 284.7 * 0.2157052) * BF / 1000;
+    for (const k of ['hook_load_pull_out_kn', 'hook_load_run_in_kn', 'hook_load_rotate_off_bottom_kn']) {
+      expect(r[k]).toBeCloseTo(buoyed, 9);
+    }
+  });
+
   test('names its engine and states its limits', () => {
     expect(tool().portedFrom).toEqual(['digitalmodel.well.drilling.torque_drag.soft_string_torque_drag']);
     const env = server().call('soft_string_torque_drag', tool().example).structuredContent;

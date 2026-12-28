@@ -2,7 +2,7 @@
  "tool": "soft_string_torque_drag",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "d433f5e4d9fb762897522ed6d484ed01d9f37715",
+  "commit": "108c064c818538f1f1b58039bbef8a23506174de",
   "commit_is_origin_main": true,
   "generated": "2026-12-28",
   "python": "3.12.3"
@@ -365,6 +365,58 @@
     "buoyancy_factor": 0.8653846153846154,
     "bit_depth_m": 1200.0,
     "element_count": 60
+   }
+  },
+  {
+   "label": "section lengths that do not sum exactly: 200 m + 0.2157052 m, no sliver at the top (digitalmodel #9339)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 20,
+      "azimuth_deg": 45
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 200,
+      "weight_in_air_n_per_m": 730,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     },
+     {
+      "length_m": 0.2157052,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 150
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 124.77163533882373,
+    "hook_load_run_in_kn": 122.07090723512594,
+    "hook_load_rotate_off_bottom_kn": 123.41803625367262,
+    "hook_load_rotate_on_bottom_kn": 123.41803625367262,
+    "surface_torque_off_bottom_knm": 0.11363043553504752,
+    "surface_torque_on_bottom_knm": 0.11363043553504752,
+    "buoyed_string_weight_kn": 123.73355222272943,
+    "buoyancy_factor": 0.8471337579617835,
+    "bit_depth_m": 200.2157052,
+    "element_count": 22
    }
   }
  ],

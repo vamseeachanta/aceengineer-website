@@ -84,14 +84,20 @@ function crossCheck(a) {
   const hasGm = a.solid_gm_m !== undefined;
   if (hasGm && (a.km_m !== undefined || a.kg_m !== undefined)) return 'solid_gm_m: give solid_gm_m or km_m with kg_m, not both';
   if (!hasGm && (a.km_m === undefined || a.kg_m === undefined)) return 'solid_gm_m: give solid_gm_m, or both km_m and kg_m (no default)';
-  if (a.heel_deg !== undefined) {
-    for (const [index, t] of a.tanks.entries()) {
-      if (t.fill_state !== 'slack') continue;
-      const name = t.name ? String(t.name) : `tank ${index + 1}`;
+  for (const [index, t] of a.tanks.entries()) {
+    const name = t.name ? String(t.name) : `tank ${index + 1}`;
+    if (t.fill_state === 'slack' && a.heel_deg !== undefined) {
       for (const key of ['height_m', 'fill_height_m']) {
         if (t[key] === undefined) return `${key}: ${name}: ${key} is required with heel_deg (no default)`;
       }
-      if (!(t.fill_height_m < t.height_m)) return `fill_height_m: ${name}: fill_height_m must be below height_m for a slack tank`;
+    }
+    if (t.fill_height_m === undefined) continue;
+    if (t.fill_state === 'empty') return `fill_height_m: ${name}: a positive liquid depth conflicts with an empty tank`;
+    if (t.fill_state === 'pressed_full' && t.fill_height_m !== t.height_m) {
+      return `fill_height_m: ${name}: a pressed-full tank requires height_m equal to the supplied depth`;
+    }
+    if (t.fill_state === 'slack' && t.height_m !== undefined && t.fill_height_m >= t.height_m) {
+      return `fill_height_m: ${name}: fill_height_m must be below height_m for a slack tank`;
     }
   }
   return null;

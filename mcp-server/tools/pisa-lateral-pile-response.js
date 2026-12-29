@@ -8,6 +8,7 @@
 // fields fit the per-tool tools/list budget.
 const { RefusedInput } = require('./common');
 const { below, exceeds } = require('../limits');
+const { validate } = require('../validate');
 const { NUMERICS, solve } = require('../lateral-pile-beam');
 
 const DIGITALMODEL_REVISION = 'c9bdeb43d9eb';
@@ -128,13 +129,24 @@ function curve(xu, n, k, yu, displacementScale, resistanceScale) {
   return { x, p };
 }
 
-// lateral_pile_cases._pisa_curves: a node on an interface takes the upper layer; sigma'_v integrated layer by layer;
-// at the mudline sigma'_v = 0 and the sand spring is a zero curve.
+// Takes the validated calibration, contiguous layers, diameter and length, with the uniform depth grid from compute.
+// As in lateral_pile_cases._pisa_curves, an interface node takes the upper layer and sigma'_v integrates each layer.
 function pisaCurves(method, layers, depths, d, length) {
-  return depths.map(z => {
+  const nodeLayers = depths.map(z => {
     const layer = layers.find(item => item.top_m <= z && z <= item.bottom_m);
     // A node a rounding step below the last layer (e.g. 30.03 * 120 / 120 = 30.030000000000005): refused, as digitalmodel.
     if (!layer) throw new RefusedInput(`${method} layers do not cover depth ${Number(z.toPrecision(6))} m; extend the last layer slightly below embedded_length_m`);
+    return layer;
+  });
+  // Count only springs that use the layer's properties. Sand has zero resistance at the mudline.
+  const firstSpring = method in CLAY ? 0 : 1;
+  const missed = layers.findIndex(layer => layer.top_m < length && !nodeLayers.includes(layer, firstSpring));
+  if (missed !== -1) {
+    const { top_m, bottom_m } = layers[missed];
+    throw new RefusedInput(`layers[${missed}] (${top_m} to ${bottom_m} m): no spring node represents this layer on the ${depths.length}-node grid. Use a finer beam mesh in a separate analysis`);
+  }
+  return depths.map((z, i) => {
+    const layer = nodeLayers[i];
     const zd = z / d;
     if (method in CLAY) {
       const c = CLAY[method];
@@ -163,6 +175,9 @@ function pisaCurves(method, layers, depths, d, length) {
 }
 
 function compute(args) {
+  // Direct callers use the same JSON schema and layer/load checks as tools/call.
+  const invalid = validate(inputSchema, args) || crossCheck(args);
+  if (invalid) throw new RefusedInput(invalid);
   const length = args.embedded_length_m;
   const d = args.diameter_m;
   const ei = args.ei_kn_m2;
@@ -210,9 +225,11 @@ function compute(args) {
   return {
     result,
     method: 'Free-head, free-toe Euler beam on the PISA distributed lateral load springs only, discretised by central '
-      + `differences on ${n} equally spaced nodes; secant stiffness iteration with relaxation ${NUMERICS.relaxation} until the `
-      + `displacement increment is at most ${NUMERICS.displacement_tolerance_m} m and the nodal, force and moment residuals at most `
-      + `${NUMERICS.force_tolerance_kn} kN. Spring: the PISA four-parameter conic, -n (p/p_u - v/v_u)² + (1 - n) (p/p_u - v k/p_u) (p/p_u - 1) = 0, `
+      + `differences on ${n} equally spaced nodes. Secant stiffness iteration uses relaxation ${NUMERICS.relaxation}. `
+      + `The displacement increment must be at most ${NUMERICS.displacement_tolerance_m} m. `
+      + `The nodal residual and absolute force imbalance must each be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN. `
+      + `The absolute moment imbalance must be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN × L (kN m), where L is the embedded length in metres. `
+      + 'Each spring follows the PISA four-parameter conic, -n (p/p_u - v/v_u)² + (1 - n) (p/p_u - v k/p_u) (p/p_u - 1) = 0, '
       + "in normalised form; Cowden and Bothkennar clay normalise p by su D and v by su D/G0 (k, n linear in z/D, p_u exponential "
       + "in z/D); Dunkirk sand normalises by σ'v D and σ'v D/G0 (parameters linear in relative density, p_u linear in z/L), with "
       + "σ'v integrated layer by layer. Springs use linear interpolation at 1,024 fractions (i/1024)^4 of v_u. "
@@ -229,7 +246,7 @@ function compute(args) {
     }],
     assumptions: [
       'Static (monotonic) loading on the backbone curves.',
-      'A node on a layer interface takes the upper layer, as digitalmodel.',
+      'A node on a layer interface takes the upper layer, as in digitalmodel. Each layer along the pile must supply a spring. The zero sand spring at the mudline does not count.',
       'Each layer gives its own su (clay) or effective unit weight and relative density (sand) and its own G0; none has a default.',
     ],
     validity_range: [

@@ -4,6 +4,10 @@
  * Expected values are independent of the tool: digitalmodel run_lateral_pile_case at main c9bdeb43d9eb with
  * distributed load only, and a separate solution of the unsampled Cowden conic on the same beam grid.
  */
+const fs = require('node:fs');
+const path = require('node:path');
+const { NUMERICS } = require('../../mcp-server/lateral-pile-beam');
+const { RefusedInput } = require('../../mcp-server/tools/common');
 const { renderReport } = require('../../scripts/mcp-report');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
@@ -44,6 +48,60 @@ describe('pisa_lateral_pile_response', () => {
     rel(result.max_moment_kn_m, 9169.643753692402, 1e-9);
     expect(result.max_moment_depth_m).toBeCloseTo(9.866666666666667, 12);
     expect(result.iterations).toBe(44);
+  });
+
+  test('the method and worked example distinguish force and moment tolerances', () => {
+    const { method, result } = ok(tool.example);
+    const page = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pisa_lateral_pile_response.md'), 'utf8');
+    const tolerance = NUMERICS.force_tolerance_kn;
+    for (const text of [method.description, page]) {
+      expect(text).toContain(`nodal residual and absolute force imbalance must each be at most ${tolerance.toExponential()} kN`);
+      expect(text).toContain(`absolute moment imbalance must be at most ${tolerance.toExponential()} kN × L`);
+    }
+    expect(Math.abs(result.moment_balance_kn_m)).toBeGreaterThan(tolerance);
+    expect(Math.abs(result.moment_balance_kn_m)).toBeLessThanOrEqual(tolerance * tool.example.embedded_length_m);
+  });
+
+  test('a soft layer must own a spring, with an interface node assigned to the upper layer', () => {
+    const stiff = tool.example.layers[0];
+    const profile = (top_m, bottom_m) => run({ ...tool.example, layers: [
+      { ...stiff, bottom_m: top_m },
+      { top_m, bottom_m, su_kpa: 10, g0_kpa: 3000 },
+      { ...stiff, top_m: bottom_m, bottom_m: 32 },
+    ] });
+    // Nodes at 32/120 and 64/120 m straddle the soft layer. Node 15 is at exactly 4 m.
+    for (const reply of [profile(0.3, 0.5), profile(4, 4.1)]) {
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toMatch(/layers\[1\].*no spring node/);
+    }
+    expect(profile(3.9, 4).isError).toBe(false);
+  });
+
+  test('the zero mudline spring cannot represent a shallow Dunkirk sand layer', () => {
+    const sand = { gamma_kn_m3: 9, relative_density: 0.6, g0_kpa: 40000 };
+    const reply = run({ ...tool.example, soil_method: 'pisa_dunkirk_sand_py', layers: [
+      { ...sand, top_m: 0, bottom_m: 0.2 },
+      { ...sand, top_m: 0.2, bottom_m: 32, relative_density: 0.8 },
+    ] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/layers\[0\].*no spring node/);
+  });
+
+  test('direct calculation refuses non-numeric values before JavaScript can coerce them', () => {
+    const invalid = [true, false, null, NaN, Infinity, '2000', 'bad', '2026-01-01', '12:00', new Date(0), 'P1D', { re: 1, im: 2 }];
+    const sand = { top_m: 0, bottom_m: 32, gamma_kn_m3: 9, relative_density: 0.6, g0_kpa: 40000 };
+    for (const value of invalid) {
+      for (const key of ['head_shear_kn', 'head_moment_kn_m', 'embedded_length_m', 'diameter_m', 'ei_kn_m2', 'soil_method', 'layers']) {
+        expect(() => tool.compute({ ...tool.example, [key]: value })).toThrow(RefusedInput);
+      }
+      for (const [soil_method, layer] of [[tool.example.soil_method, { ...tool.example.layers[0], bottom_m: 32 }], ['pisa_dunkirk_sand_py', sand]]) {
+        for (const key of Object.keys(layer)) {
+          expect(() => tool.compute({ ...tool.example, soil_method, layers: [{ ...layer, [key]: value }] })).toThrow(RefusedInput);
+        }
+      }
+    }
+    const layers = tool.example.layers.map(({ g0_kpa, ...layer }) => layer);
+    expect(() => tool.compute({ ...tool.example, layers })).toThrow(/needs g0_kpa/);
   });
 
   test('the two-layer Dunkirk sand case gives the digitalmodel head response', () => {

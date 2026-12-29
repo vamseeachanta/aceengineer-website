@@ -7,6 +7,7 @@
  */
 const { readFileSync } = require('node:fs');
 const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
+const { RefusedInput } = require('../../mcp-server/tools/common');
 const guide = readFileSync(`${ROOT}/docs/mcp/tools/hull_resistance_holtrop.md`, 'utf8');
 
 describe('hull_resistance_holtrop', () => {
@@ -14,6 +15,20 @@ describe('hull_resistance_holtrop', () => {
   const { call } = server();
   const run = args => call('hull_resistance_holtrop', args);
   const ok = args => run(args).structuredContent;
+
+  test.each(['crossCheck', 'compute'])('%s also refuses invalid direct calls before arithmetic', method => {
+    // JSON would convert NaN to null. Exercise both exports with the original values.
+    const invalid = [true, false, NaN, Infinity, null, undefined, '12 kn', '1e', '2026-01-01',
+      'PT1S', new Date(0), { real: 2, imaginary: 1 }];
+    for (const [field, value] of Object.entries(tool.example)) {
+      const { [field]: omitted, ...missing } = tool.example;
+      const cases = invalid.map(item => ({ ...tool.example, [field]: Array.isArray(value) ? [item] : item }));
+      for (const args of [missing, ...cases]) {
+        if (method === 'crossCheck') expect(tool.crossCheck(args)).toContain(field);
+        else expect(() => tool.compute(args)).toThrow(RefusedInput);
+      }
+    }
+  });
 
   test('the example is the H82 p. 170 ship at 25 kn', () => {
     expect(tool.example.length_waterline_m).toBe(205);

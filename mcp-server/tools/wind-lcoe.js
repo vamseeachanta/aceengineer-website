@@ -90,6 +90,20 @@ module.exports = {
   portedFrom: ['digitalmodel.wind_energy.costing.lcoe_fcr'],
   source: 'mcp-server/tools/wind-lcoe.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'NREL, Cost of Wind Energy Review: 2024 Edition, NREL/PR-5000-91775, slide 7: the six reference projects print '
+        + '42, 117, 181, 240, 174 and 80 USD/MWh, and a tool test reproduces each to the printed '
+        + 'digit; worked again in this batch: 41.647, 116.597, 180.751, 240.241, 174.013 and 79.850 USD/MWh. Hand check of the '
+        + 'tool example: (0.0676 x 5411 + 135) / 4.295 = 116.597 USD/MWh (review basis of the golden case).',
+    },
+    known_limits: [
+      'Cost of energy from the plant only: subsidies, curtailment, developer profit and the sale price are left out, so the result is not a strike price.',
+      'One real fixed charge rate stands for the financing over the whole life; the result is only as good as the rate, cost and net energy the user gives.',
+      'No escalation, degradation or year-by-year cash flow: operating cost and net energy are taken as constant every year.',
+    ],
+  },
   example: { capex_usd_per_kw: 5411, opex_usd_per_kw_yr: 135, net_energy_mwh_per_mw_yr: 4295, fixed_charge_rate_percent: 6.76 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

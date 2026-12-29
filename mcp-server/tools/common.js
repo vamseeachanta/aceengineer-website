@@ -21,6 +21,11 @@ class RefusedInput extends Error {}
  */
 const EDITION_NOT_ESTABLISHED = 'The edition was not established. Do not cite a clause from this result without checking it.';
 
+// A reference that opens with the designation of a standards body cites a standard. Papers, textbooks and the
+// calculation library are not standards (issue #374).
+const STANDARD_BODIES = 'API|DNV|DNVGL|DET NORSKE VERITAS|ISO|EN|BS|IEC|ASME|ASTM|AISC|AWS|AGA|ABS|NORSOK|NACE|AMPP|PIANC';
+const STANDARD_DESIGNATION = new RegExp(`^(${STANDARD_BODIES})\\b`, 'i');
+
 function followsEdition(standard, edition, successor) {
   const current = successor || standard;
   const publisher = PUBLISHER_EDITIONS[current];
@@ -52,15 +57,7 @@ function websiteExample(section) {
   };
 }
 
-// Replace shared schema objects by local references only in tools/list.
-// Validation and the input echo still walk the original, expanded schema.
-function listSchema(schema, definitions) {
-  const refs = new Map(Object.entries(definitions).map(([key, value]) => [value, { $ref: `#/$defs/${key}` }]));
-  const listed = JSON.parse(JSON.stringify(schema, (_, node) => refs.get(node) || node));
-  return { ...listed, $defs: definitions };
-}
-
 module.exports = {
-  listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor,
+  SITE, RefusedInput, EDITION_NOT_ESTABLISHED, STANDARD_BODIES, STANDARD_DESIGNATION, followsEdition, editionBasisFor,
   digitalmodelExample, websiteExample,
 };

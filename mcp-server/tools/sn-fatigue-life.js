@@ -6,7 +6,7 @@
 // changes at the knee stress SD of the first segment: log a1 at and above SD, the tabulated log a2 below it.
 
 const { fsum } = require('../numeric');
-const { SITE, RefusedInput, listSchema } = require('./common');
+const { SITE, RefusedInput } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { readAs, short, resultFor, passesWith, MPA_PER_KSI } = require('../unit-check');
 const { CODE_VALUES_SCHEMA, CANNOT_REPRESENT, suppliedValues } = require('../code-values');
@@ -367,10 +367,10 @@ const codeValues = {
 
 module.exports = {
   name: 'sn_fatigue_life',
+  listTitle: 'S-N fatigue',
   title: 'S-N fatigue life (DNV-RP-C203)',
   description: 'DNV-RP-C203 S-N life and Miner damage. Welded plate (25 mm ref). No tubular joints or low-cycle fatigue. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
   unitChecks,
@@ -385,6 +385,22 @@ module.exports = {
   // Issue #374 record: digitalmodel f3534edcb src/digitalmodel/fatigue/c203_sn_tables.py and
   // its test test_c203_sn_values.py. Section 2.4 and Tables 2-1 to 2-3 were read in the October 2011 edition.
   editionBasis: require('./common').followsEdition('DNV-RP-C203', '2011-10'),
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Curve data from digitalmodel fatigue.c203_sn_tables (DNV-RP-C203 October 2011, Tables 2-1 to 2-3) and the '
+        + 'Table 2-1 formula worked by hand below 1e4 allowable cycles: class G in air at 400 MPa, log N = 11.398 - 3 log 400 = 3.5918, '
+        + 'N = 3,906.8; at 100 MPa N = 250,034.5; no thickness correction at 20 mm. Damage and allowable cycles changed by the '
+        + 'knee rule (digitalmodel #5456) are digitalmodel main 7156e0b7 values. No published worked fatigue example is pinned.',
+    },
+    known_limits: [
+      'Stress ranges must already be the ones the detail class calls for: no stress concentration factor is applied, so a nominal stress on a hot-spot class understates damage.',
+      'Linear (Miner) damage from a histogram that repeats unchanged over the design life; load sequence and mean stress are not covered.',
+      'Tubular joints, the T curve and its 32 mm reference thickness are not covered.',
+      'Below 1e4 allowable cycles the curve formula is used outside its range: pass_fail is OUTSIDE_CURVE_RANGE unless the bins within range alone give FAIL.',
+      'Later editions of DNV-RP-C203 were not checked.',
+    ],
+  },
   example: {
     detail_class: 'F',
     environment: 'air',

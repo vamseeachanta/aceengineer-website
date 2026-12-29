@@ -19,7 +19,11 @@ module.exports = {
     factor_of_safety: ['Fatigue factors of safety', 'n', '—'],
     governing_criterion: ['Governing criterion', 'criterion', '—'],
     governing_factor_of_safety: ['Governing fatigue factor of safety', 'n_f', '—'],
-    first_cycle_yield_factor_of_safety: ['First-cycle yield factor of safety', 'n_y', '—'],
+    first_cycle_yield_factor_of_safety: ['First-cycle yield factor on fatigue stresses (Kf)', 'n_y', '—'],
+    first_cycle_yield_criterion: ['First-cycle yield criterion', '—', '—'],
+    elastic_peak_stress_mpa: ['Absolute elastic peak stress (Kt)', 'σ_peak', 'MPa'],
+    elastic_peak_yield_factor_of_safety: ['Elastic peak yield factor of safety', 'n_peak', '—'],
+    elastic_peak_yield_criterion: ['Elastic peak yield criterion', '—', '—'],
     basquin: ['Basquin S-N line', 'S_f = a N^b', '—'],
     equivalent_reversed_stress_mpa: ['Equivalent fully reversed stress (Goodman)', 'σ_rev', 'MPa'],
     infinite_life: ['Infinite life (σ_rev ≤ S_e)', 'infinite', '—'],
@@ -49,7 +53,7 @@ module.exports = {
   }),
   answer: (i, r, n) => `The governing fatigue factor of safety is ${n(r.governing_factor_of_safety)} (${r.governing_criterion}); `
     + (r.infinite_life
-      ? 'the equivalent reversed stress is below the corrected endurance limit (infinite life on the S-N line); '
+      ? 'the equivalent reversed stress is at or below the corrected endurance limit (infinite life on the S-N line); '
       : `the Basquin life is ${n(r.life_cycles)} cycles; `)
     + `the margin of safety at the required cycles is ${n(r.margin_of_safety)}.`,
 };

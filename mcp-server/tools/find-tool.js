@@ -95,6 +95,7 @@ const inputSchema = {
     job: {
       type: 'string',
       maxLength: 500,
+      title: 'Plain words, e.g. subsea pipeline burst pressure',
       description: 'The job in plain language, for example: burst pressure of a subsea pipeline',
     },
   },

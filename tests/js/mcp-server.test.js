@@ -14,7 +14,7 @@ const {
 const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
-const { fields } = require('../mcp-acceptance/discovery');
+const { discover, fields } = require('../mcp-acceptance/discovery');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
@@ -282,6 +282,16 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
 
   test('ping answers an empty result', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
+  });
+
+  test.each(['initialize', 'server/discover'])('%s leaves at least 1,000 characters for new tools', method => {
+    const { sizes } = discover(createHandler, method === 'server/discover');
+    const remaining = LIST_LIMIT - sizes.total;
+    if (remaining < 1000) {
+      throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
+        + `Save ${formatCount(1000 - remaining)} more by sharing repeated input schemas or shortening `
+        + 'field titles and tool listDescription text that repeat units or server instructions.');
+    }
   });
 
   // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).

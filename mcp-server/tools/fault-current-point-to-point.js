@@ -23,7 +23,7 @@ const inputSchema = {
   required: ['transformer_kva', 'transformer_percent_z', 'secondary_volts_ll'],
   properties: {
     transformer_kva: { type: 'number', minimum: 1, maximum: 1e6, title: '[kVA]', description: 'Transformer rating [kVA]' },
-    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, title: 'Z [%]', description: 'Transformer impedance [%]' },
+    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, title: '[%]', description: 'Transformer impedance [%]' },
     secondary_volts_ll: { type: 'number', minimum: 1, maximum: 1e6, title: '[V]', description: 'Secondary L-L voltage [V]' },
     primary_volts_ll: {
       type: 'number', minimum: 1, maximum: 1e6,
@@ -31,13 +31,13 @@ const inputSchema = {
     },
     primary_short_circuit_a: {
       type: 'number', minimum: 1, maximum: 1e7,
-      title: 'Primary [A]', description: 'Utility fault current at primary [A]',
+      title: '[A]', description: 'Utility fault current at primary [A]',
     },
     transformer_percent_r: {
       type: 'number', minimum: 0.001, maximum: 100,
-      title: 'R [%]', description: 'Transformer resistance [%]',
+      title: '[%]', description: 'Transformer resistance [%]',
     },
-    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, title: 'X [%]', description: 'Transformer reactance [%]' },
+    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, title: '[%]', description: 'Transformer reactance [%]' },
     equipment_rating_a: {
       type: 'number', minimum: 1, maximum: 1e7,
       title: '[A]', description: 'Interrupting rating [A]',
@@ -156,6 +156,21 @@ module.exports = {
   source: 'mcp-server/tools/fault-current-point-to-point.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'J. Phillips, "Short-circuit calculations using transformer and source impedance", IAEI Magazine, '
+        + 'July/August 2018, worked example (the tool example): 26,835 A against the published 26,845 A, which the '
+        + 'article reaches from rounded intermediates; 31,378 A with an infinite bus against 31,374 A '
+        + '(review basis of the golden case).',
+    },
+    known_limits: [
+      'Bolted fault at the secondary terminals: the conductor run to a downstream bus is not included, so the current at such a bus is lower than this result.',
+      'No motor contribution: where motors feed the fault, the current is higher than this result.',
+      'Transformer %Z as entered: a %Z below nameplate within its tolerance gives a higher current than this result.',
+      'X/R and the asymmetrical current are not established without the transformer %R and %X.',
+    ],
+  },
   catalog: {
     label: { text: 'fault current at a transformer secondary bus', intro: 'check the available fault current against an equipment interrupting rating' },
     page: {

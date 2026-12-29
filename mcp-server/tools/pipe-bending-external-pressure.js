@@ -143,6 +143,23 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-bending-external-pressure.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'API RP 1111 (2009) Annex D, Table D.4: the limit bending strains 0.0368 (8.625 in x 0.875 in, SMYS 70,000 psi, '
+        + 'net external pressure 1,778 psi) and 0.0453 (8.625 in x 1.0 in, 65,000 psi, 1,333 psi) at 0.5 % ovality. With half each '
+        + 'strain and the in-place factor 2.0, the tool gives a utilisation of 1.00 within 0.003 '
+        + '(the tool test). Parity with digitalmodel '
+        + 'subsea.pipeline.pipeline_pressure.api_combined_loading_external_check (141aa9fa): 7 cases.',
+    },
+    known_limits: [
+      'The collapse factor is the one printed in the 2009 edition; the May 2011 errata value lowers the pressure term, so the utilisation here is equal to or higher than the errata value.',
+      'The bending safety factors 3.33 and 2.0 are those of the Annex D example; Section 4.3.2.2 leaves the choice to the designer.',
+      'Axial tension is not in Equation (13), and propagating buckling (Section 4.3.2.3) and net internal pressure are not covered.',
+      'D/t above 50 is refused; wall thickness and strength are used as given, with no corrosion or fabrication deduction.',
+      'Later editions of API RP 1111 were not checked.',
+    ],
+  },
   // Issue #374 record: review_basis in the mcp-golden fixture pipe_bending_external_pressure.json.
   // Section 4.3.2.2 was read in the 2009 edition with its May 2011 errata.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),

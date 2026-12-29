@@ -249,6 +249,21 @@ module.exports = {
   portedFrom: ['digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d'],
   source: 'mcp-server/tools/tolerance-stackup-1d.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The linear-stack closed forms of the golden review basis, worked again in this batch for the tool example: '
+        + 'gap 30.5 - 10 - 20 = 0.5; worst case 0 to 1; RSS half-band sqrt(0.2^2 + 0.1^2 + 0.2^2) = 0.300, sigma 0.1, '
+        + 'Cp = 1 / 0.6 = 1.667 and Cpk = 0.5 / 0.3 = 1.667, the tool values. Parity with digitalmodel '
+        + 'specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d: 8 cases. No published worked example is pinned.',
+    },
+    known_limits: [
+      'One-dimensional linear chains only; angular, 2D and 3D stacks are not covered.',
+      'Links are independent; correlated links make the RSS band too narrow.',
+      'Each link is its effective size tolerance: ASME Y14.5 datums and bonus tolerance are not modelled.',
+      'The RSS percent out of specification assumes normal links at the stated sigma level; worst case is the bound when that is not established.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'tolerance stack-up', intro: 'stack a dimension chain by worst case and RSS' },

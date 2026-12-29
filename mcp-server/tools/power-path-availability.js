@@ -30,7 +30,7 @@ const inputSchema = {
     forced_outage_rates: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      title: 'Your outage rates in rating order [dimensionless]', description: 'Forced outage rate (unavailability) of each unit, in the order of the ratings, from the caller\'s own source [dimensionless]',
+      title: 'In rating order [dimensionless]', description: 'Forced outage rate (unavailability) of each unit, in the order of the ratings, from the caller\'s own source [dimensionless]',
     },
     load_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e7, title: '[kW]', description: 'Load the available units shall carry [kW]' },
     n_plus_k: { type: 'integer', minimum: 0, maximum: 8, title: 'k [dimensionless]', description: 'Redundancy k to check the installed count against N + k [dimensionless]' },

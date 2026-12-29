@@ -41,8 +41,8 @@ const inputSchema = {
   additionalProperties: false,
   required: ['brake_power_kw', 'propeller'],
   properties: {
-    brake_power_kw: { type: 'number', exclusiveMinimum: 0, maximum: 20000, description: 'Tug brake power [kW]' },
-    propeller: { enum: Object.keys(KPF), description: 'ROM 3.1-99 5.4.4 propeller system row' },
+    brake_power_kw: { type: 'number', exclusiveMinimum: 0, maximum: 20000, title: '[kW]', description: 'Tug brake power [kW]' },
+    propeller: { enum: Object.keys(KPF), title: 'ROM 3.1-99 5.4.4 row', description: 'ROM 3.1-99 5.4.4 propeller system row' },
   },
 };
 

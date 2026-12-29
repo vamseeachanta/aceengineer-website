@@ -15,7 +15,7 @@ const CONE_FACTOR_RANGE = [1.5, 1.9];
 const NOT_ESTABLISHED = ['iso_19905_1_2016', 'sname_5_5a_brown_meyerhof'];
 const DIGITALMODEL_REVISION = '302017e4';
 
-const kpa = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 500, description });
+const kpa = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 500, title: '[kPa]', description });
 const metres = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
 const weight = { type: 'number', minimum: 0, maximum: 15, description: 'Buoyant [kN/m3]' };
 

@@ -14,29 +14,29 @@ const REFERENCES = [
   "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress",
 ];
 
-const strength = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 5000, description });
-const factor = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 1, description });
+const strength = (description, title) => ({ type: 'number', exclusiveMinimum: 0, maximum: 5000, title, description });
+const factor = (description, title) => ({ type: 'number', exclusiveMinimum: 0, maximum: 1, title, description });
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['stress_amplitude_mpa', 'mean_stress_mpa', 'ultimate_strength_mpa', 'endurance_limit_mpa'],
   properties: {
-    stress_amplitude_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Nominal alternating stress amplitude [MPa]' },
-    mean_stress_mpa: { type: 'number', minimum: -5000, maximum: 5000, description: 'Nominal mean stress, compression negative [MPa]' },
-    ultimate_strength_mpa: strength('Ultimate tensile strength Sut [MPa]'),
-    endurance_limit_mpa: strength("Uncorrected endurance limit Se' [MPa]"),
-    kt: { type: 'number', minimum: 1, maximum: 20, description: 'Stress concentration factor Kt, default 1 [dimensionless]' },
+    stress_amplitude_mpa: strength('Nominal alternating stress amplitude [MPa]', 'Nominal alternating [MPa]'),
+    mean_stress_mpa: { type: 'number', minimum: -5000, maximum: 5000, title: 'Nominal, compression negative [MPa]', description: 'Nominal mean stress, compression negative [MPa]' },
+    ultimate_strength_mpa: strength('Ultimate tensile strength Sut [MPa]', 'Tensile Sut [MPa]'),
+    endurance_limit_mpa: strength("Uncorrected endurance limit Se' [MPa]", "Uncorrected Se' [MPa]"),
+    kt: { type: 'number', minimum: 1, maximum: 20, title: 'Stress concentration, default 1 [dimensionless]', description: 'Stress concentration factor Kt, default 1 [dimensionless]' },
     surface_and_size_factors: {
       type: 'object',
       additionalProperties: false,
       description: 'Marin factors in (0, 1], 1 if missing',
-      properties: Object.fromEntries(MARIN_KEYS.map(k => [k, factor(`${MARIN_NAMES[k]} factor ${k} [dimensionless]`)])),
+      properties: Object.fromEntries(MARIN_KEYS.map(k => [k, factor(`${MARIN_NAMES[k]} factor ${k} [dimensionless]`, `${MARIN_NAMES[k]} [dimensionless]`)])),
     },
-    cycles: { type: 'number', exclusiveMinimum: 0, maximum: 1e12, description: 'Required cycles for the margin, default 1e6 [cycles]' },
-    yield_strength_mpa: strength('Yield strength Sy, for Soderberg and first-cycle yield [MPa]'),
-    notch_sensitivity: { type: 'number', minimum: 0, maximum: 1, description: 'Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]' },
-    fatigue_strength_fraction: factor('Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]'),
+    cycles: { type: 'number', exclusiveMinimum: 0, maximum: 1e12, title: 'For margin, default 1e6 [cycles]', description: 'Required cycles for the margin, default 1e6 [cycles]' },
+    yield_strength_mpa: strength('Yield strength Sy, for Soderberg and first-cycle yield [MPa]', 'Sy for Soderberg and first-cycle yield [MPa]'),
+    notch_sensitivity: { type: 'number', minimum: 0, maximum: 1, title: 'q, default 1 (Kf = Kt) [dimensionless]', description: 'Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]' },
+    fatigue_strength_fraction: factor('Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]', 'f of Sut at 1e3 cycles, default 0.9 [dimensionless]'),
   },
 };
 

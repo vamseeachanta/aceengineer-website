@@ -3,6 +3,7 @@
  * Expected values are the hand checks of aceengineer-website #684 and its 10:09Z follow-up, not the tool.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 const BASE = {
   line_h_n_per_m: 400,
@@ -44,6 +45,16 @@ describe('mattress_restraint_spacing', () => {
     expect(env.warnings.join(' ')).toMatch(/mattress lifts off/);
   });
 
+  test('reports lift-off from the mattress load without blaming the line', () => {
+    const env = server().call('mattress_restraint_spacing',
+      { ...BASE, line_lift_n_per_m: 0, mat_lift_kn: 60, spacing_m: 10 }).structuredContent;
+    expect(env.result).toMatchObject({
+      transferred_line_uplift_n_per_m: 0, mattress_normal_force_kn: -10, pass_fail: 'FAIL',
+    });
+    expect(answer(env)).toContain('the mattress lifts off (normal force -10 kN)');
+    expect(env.warnings.join(' ')).not.toContain('transferred line uplift');
+  });
+
   test('names the cable checks it does not make and the scope of the screen', () => {
     const env = server().call('mattress_restraint_spacing', { ...BASE, line_type: 'cable' }).structuredContent;
     expect(env.warnings.join(' ')).toMatch(/tension and bend radius are separate checks/);
@@ -57,7 +68,9 @@ describe('mattress_restraint_spacing after the Codex review of #686', () => {
     // H_l = 0, p = 2500 - 500 = 2000 N/m; at 24 m N = 50 - 48 = 2 kN, friction 1 kN < 5 kN own load.
     // Limit 0.5 (50 - 2 s) - 5 = 0  ->  s = 20 m; utilisation 24 / 20 = 1.2.
     const args = { ...BASE, line_h_n_per_m: 0, line_lift_n_per_m: 2500, mat_h_kn: 5, spacing_m: 24 };
-    const r = server().call('mattress_restraint_spacing', args).structuredContent.result;
+    const { result: r, method } = server().call('mattress_restraint_spacing', args).structuredContent;
+    expect(method.description).toContain('s_max = 1000 R / (SF q + mu_m p)');
+    expect(method.description).toContain('N = W_m - L_m - p s / 1000');
     expect(r.max_spacing_m).toBeCloseTo(20, 9);
     expect(r.utilisation).toBeCloseTo(1.2, 9);
     expect(r.pass_fail).toBe('FAIL');
@@ -74,10 +87,16 @@ describe('mattress_restraint_spacing, uplift only with zero mattress friction (d
   test('the lift-off spacing governs when no horizontal load acts and the mattress has no friction', () => {
     // p = 2000 N/m; lift-off at 50 x 1000 / 2000 = 25 m; at 10 m N = 30 kN, utilisation 0.4.
     const args = { ...BASE, line_h_n_per_m: 0, line_lift_n_per_m: 2500, mat_mu: 0, spacing_m: 10 };
-    const r = server().call('mattress_restraint_spacing', args).structuredContent.result;
+    const { result: r, method } = server().call('mattress_restraint_spacing', args).structuredContent;
+    expect(method.description).toContain('q = H_m = mu_m = 0');
+    expect(method.description).toContain('p > 0');
+    expect(method.description).toContain('s_max = 1000 (W_m - L_m) / p');
     expect(r.max_spacing_m).toBeCloseTo(25, 9);
     expect(r.utilisation).toBeCloseTo(0.4, 9);
     expect(r.pass_fail).toBe('PASS');
+    const limit = server().call('mattress_restraint_spacing', { ...args, spacing_m: 25 }).structuredContent;
+    expect(limit.result).toMatchObject({ mattress_normal_force_kn: 0, utilisation: 1, pass_fail: 'FAIL' });
+    expect(limit.warnings.join(' ')).toContain('zero normal force');
     expect(server().call('mattress_restraint_spacing', { ...args, spacing_m: 30 }).structuredContent.result.pass_fail).toBe('FAIL');
     // Its own horizontal load and no friction: it slides.
     expect(server().call('mattress_restraint_spacing', { ...args, mat_h_kn: 1 }).structuredContent.result.pass_fail).toBe('FAIL');

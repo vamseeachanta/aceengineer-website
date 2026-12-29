@@ -57,16 +57,21 @@ test('the issue text names the failed checks', () => {
   expect(text).not.toContain('PASS');
 });
 
-test('the command writes the status file and the workflow outputs', () => {
+test.each([0, 2])('the command reports the smoke fixture with %i extra tools on main', extra => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-status-'));
   try {
     const file = name => path.join(dir, name);
-    const tools = toolNames(require('./fixtures/mcp-golden'));
+    const tools = toolNames(require('./fixtures/mcp-golden')).slice(extra);
+    const args = [];
+    if (extra) {
+      fs.writeFileSync(file('released.json'), JSON.stringify({ cases: tools.map(tool => ({ tool })) }));
+      args.push('--golden', file('released.json'));
+    }
     fs.writeFileSync(file('smoke.txt'), tools.map(t => `PASS  ${t}  ok`).join('\n'));
     fs.writeFileSync(file('issues.json'), JSON.stringify([bot]));
     const stdout = execFileSync(process.execPath, [
       path.join(ROOT, 'scripts', 'mcp-live-status.js'), '--output', file('smoke.txt'), '--exit-code', '0',
-      '--issues', file('issues.json'), '--out', file('mcp-status.json'),
+      '--issues', file('issues.json'), '--out', file('mcp-status.json'), ...args,
     ], { encoding: 'utf8' });
     expect(stdout).toBe('status=pass\naction=close\nissue=7\n');
     const written = JSON.parse(fs.readFileSync(file('mcp-status.json'), 'utf8'));
@@ -82,6 +87,7 @@ test('the workflow runs every 6 hours and writes no commit', () => {
   const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'mcp-live-smoke.yml'), 'utf8');
   expect(yml).toMatch(/cron: '\d+ \*\/6 \* \* \*'/);
   expect(yml).toContain('workflow_dispatch:');
+  expect(yml).toContain('--golden released/tests/js/fixtures/mcp-golden.js');
   expect(yml).toContain('contents: read');
   expect(yml).not.toContain('contents: write');
   expect(yml).not.toMatch(/git (commit|push)/);

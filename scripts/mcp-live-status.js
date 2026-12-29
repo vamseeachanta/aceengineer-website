@@ -6,7 +6,7 @@
 // .github/workflows/mcp-live-smoke.yml. It calls no network itself.
 //
 //   node scripts/mcp-live-status.js --output smoke.txt --exit-code N
-//        --issues issues.json [--out mcp-status.json] [--issue-body body.md]
+//        --issues issues.json [--golden path/to/mcp-golden.js] [--out mcp-status.json] [--issue-body body.md]
 //
 // issues.json is the reply of `gh issue list --json number,title,author`. The open
 // issue is the only record of an earlier failure, so nothing is committed.
@@ -66,7 +66,7 @@ function issueBody(status, output) {
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 2) {
-    if (!/^--(output|exit-code|issues|out|issue-body)$/.test(argv[i]) || argv[i + 1] === undefined) {
+    if (!/^--(output|exit-code|issues|golden|out|issue-body)$/.test(argv[i]) || argv[i + 1] === undefined) {
       throw new Error(`Unknown or incomplete argument: ${argv[i]}`);
     }
     args[argv[i].slice(2)] = argv[i + 1];
@@ -84,7 +84,7 @@ function main(argv) {
   const status = buildStatus({
     output,
     exitCode: Number(args['exit-code']),
-    tools: toolNames(require(GOLDEN)),
+    tools: toolNames(require(path.resolve(args.golden || GOLDEN))),
     checkedUtc: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
   });
   const issue = findStatusIssue(JSON.parse(fs.readFileSync(args.issues, 'utf8')));

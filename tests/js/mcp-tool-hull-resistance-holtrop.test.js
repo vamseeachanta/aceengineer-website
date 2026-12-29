@@ -23,7 +23,7 @@ describe('hull_resistance_holtrop', () => {
 
   test('RT and PE agree within 0.1 % at 25 kn and the guide reports the RB and RA differences', () => {
     const { result: r } = ok({ ...tool.example, speeds_knots: [25] });
-    expect(r.wetted_surface_m2 / 7381.45 - 1).toBeLessThan(1e-5);
+    expect(Math.abs(r.wetted_surface_m2 / 7381.45 - 1)).toBeLessThan(1e-5);
     expect(Math.abs(r.form_factor_1_plus_k1 - 1.156)).toBeLessThan(5e-4);
     const row = r.by_speed[0];
     expect(row.status).toBe('computed');
@@ -38,6 +38,14 @@ describe('hull_resistance_holtrop', () => {
     expect(guide).not.toContain('each value agrees within 0.1 %');
     expect(row.rtr_n).toBe(0);
     expect(row.froude_number).toBeCloseTo(25 * 1852 / 3600 / Math.sqrt(9.80665 * 205), 12);
+  });
+
+  test('the guide and reply state the assumed speed cutoff and friction domain', () => {
+    const reply = ok(tool.example);
+    for (const text of [guide, [...reply.assumptions, ...reply.validity_range].join(' ')]) {
+      expect(text).toMatch(/assume.*H84.*Fn <= 0\.4.*H82/i);
+      expect(text).toContain('Re > 100');
+    }
   });
 
   test('the guide and reply distinguish ship-type ranges from the H82 stern coefficients', () => {
@@ -77,6 +85,39 @@ describe('hull_resistance_holtrop', () => {
     const out = run({ ...tool.example, ...changes, speeds_knots: [speed] });
     expect(out.isError).toBe(true);
     expect(out.content[0].text).toContain(field);
+  });
+
+  test.each([
+    [{ draft_forward_m: 8.1, bulb_centre_height_m: 4.86 }, 1861391.618126],
+    [{ beam_m: 31.4, transom_area_m2: 307.72 }, 5289560.356561],
+  ])('computes inclusive geometry %j at 25 kn', (changes, rt) => {
+    const out = run({ ...tool.example, ...changes, speeds_knots: [25] });
+    expect(out.isError).toBe(false);
+    expect(out.structuredContent.result.by_speed[0].rt_n).toBeCloseTo(rt, 5);
+  });
+
+  test('checks bulb immersion at Fn = 0.4 and skips it above the cutoff', () => {
+    const args = { ...tool.example, length_waterline_m: 103.00984593865, beam_m: 16, draft_m: 5,
+      draft_forward_m: 2, displacement_volume_m3: 4687.5, bulb_centre_height_m: 1, bulb_transverse_area_m2: 200 };
+    const out = run({ ...args, speeds_knots: [24.713, 24.712758] });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toContain('bulb_transverse_area_m2');
+    expect(ok({ ...args, speeds_knots: [24.713] }).result.by_speed[0].status).toBe('not established');
+  });
+
+  test('checks the slowest speed for cancellation without rejecting a positive immersion', () => {
+    const args = { ...tool.example, draft_forward_m: 3.8864789452921, bulb_centre_height_m: 2,
+      bulb_transverse_area_m2: 64 };
+    expect(run({ ...args, speeds_knots: [25, 5.295591] }).isError).toBe(true);
+    expect(ok({ ...args, speeds_knots: [5.295592] }).result.by_speed[0].rb_n).toBeGreaterThan(0);
+  });
+
+  test('the Reynolds guard also applies to a later row without appendages', () => {
+    const args = { ...tool.example, appendage_areas_m2: [], appendage_form_factors: [] };
+    const out = run({ ...args, speeds_knots: [25, 0.000001] });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/speeds_knots.*Reynolds/);
+    expect(ok({ ...args, speeds_knots: [0.00000113] }).result.by_speed[0].rf_n).toBeGreaterThan(0);
   });
 
   test('accepts the bulb and transom limits even when all speeds are unavailable', () => {
@@ -128,6 +169,26 @@ describe('hull_resistance_holtrop', () => {
     expect(r.by_speed[1].status).toBe('not established');
     expect(r.by_speed[1].rt_n).toBeNull();
     expect(r.by_speed[1].reason).toMatch(/Fn = 0\.459 exceeds the wave-resistance range Fn <= 0\.4/);
+  });
+
+  test('the speed reason shows Fn above the limit even when it rounds to 0.400', () => {
+    const [row] = ok({ ...tool.example, speeds_knots: [34.87] }).result.by_speed;
+    const shown = Number(row.reason.match(/Fn = ([\d.]+) exceeds/)[1]);
+    expect(shown).toBeGreaterThan(0.4);
+    expect(shown).toBeCloseTo(row.froude_number, 8);
+  });
+
+  test('the form warning shows Cp above the limit even when it rounds to 0.850', () => {
+    const out = ok({ ...tool.example, displacement_volume_m3: 54656.01 });
+    const shown = Number(out.warnings.join(' ').match(/Cp = ([\d.]+) is outside/)[1]);
+    expect(shown).toBeGreaterThan(0.85);
+    expect(shown).toBeCloseTo(out.result.prismatic_coefficient, 8);
+  });
+
+  test('the inclusive tolerance also covers the form and ship-type limits', () => {
+    const args = { ...tool.example, displacement_volume_m3: 54644.8 * (1 + 1e-10),
+      speeds_knots: [0.24 * (1 + 1e-10) * Math.sqrt(9.80665 * 205) * 3600 / 1852] };
+    expect(ok(args).warnings).toEqual([]);
   });
 
   test('a hull outside the form envelope is warned, not refused', () => {

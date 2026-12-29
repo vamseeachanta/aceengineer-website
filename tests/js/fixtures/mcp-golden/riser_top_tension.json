@@ -1,0 +1,137 @@
+{
+ "tool": "riser_top_tension",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main 04ca715141512b8a3aec62a73013e3b6a1276726: drilling_riser.stackup.minimum_slip_ring_tension and drilling_riser.assembly.minimum_top_tension_16q / tensioner_system_factor through scripts/mcp-parity/adapters/riser_top_tension.py. slip_ring_tension_kn, tensioner_system_factor and the three top tensions are the Python values (the tool agrees within 1e-9). The five terms are one product of inputs each; the two allowances are one difference of compared values. Hand check of the first case: Ws fwt = 4000 x 1.05 = 4,200 kN; Bn fbt = 2500 x 0.96 = 2,400 kN; Ai (dm Hm - dw Hw) = 0.19 (14 x 1520 - 10.05 x 1500) = 0.19 x 6205 = 1,178.95 kN; T_SRmin = 2,978.95 kN; N / (Rf (N - n)) = 6 / (0.9 x 5) = 1.3333; T_min = 2,978.95 x 1.3333 x 1.02 = 4,051.372 kN; with no unit lost 2,978.95 / 0.9 x 1.02 = 3,376.143 kN. Second case: T_SRmin unchanged (the example factors are the held ones), fleet-angle factor 1.0, T_min = 3,971.933 kN. Refusals: 6,000 kN of lift gives T_SRmin = 4,200 - 5,760 + 1,178.95 = -381.05 kN. Inputs are invented.",
+ "cases": [
+  {
+   "tool": "riser_top_tension",
+   "label": "invented riser: 4,000 kN in water, 2,500 kN lift, 0.19 m2 bore of 14 kN/m3 mud over 1,520 m, six tensioners at 90 %, one lost",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 4000,
+    "buoyancy_kn": 2500,
+    "bore_area_m2": 0.19,
+    "mud_kn_m3": 14,
+    "mud_column_m": 1520,
+    "water_kn_m3": 10.05,
+    "water_column_m": 1500,
+    "tensioners": 6,
+    "n_lost": 1,
+    "efficiency": 0.9,
+    "fleet_factor": 1.02,
+    "f_wt": 1.05,
+    "f_bt": 0.96
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_kn": 4000,
+     "weight_tolerance_kn": 200,
+     "submerged_weight_term_kn": 4200,
+     "buoyancy_uplift_kn": 2500,
+     "buoyancy_loss_kn": 100,
+     "buoyancy_term_kn": -2400,
+     "contents_term_kn": 1178.9499999999996,
+     "slip_ring_tension_kn": 2978.95,
+     "f_wt": 1.05,
+     "f_bt": 0.96,
+     "fleet_angle_factor": 1.02,
+     "tensioner_system_factor": 1.3333333333333333,
+     "minimum_top_tension_kn": 4051.372,
+     "minimum_top_tension_no_unit_lost_kn": 3376.143333333333,
+     "efficiency_and_fleet_angle_kn": 397.19333333333316,
+     "tensioners_lost_kn": 675.2286666666669,
+     "minimum_top_tension_one_unit_lost_kn": 4051.372
+    },
+    "warnings": [],
+    "references": [
+     "ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), equations (3.1) and (3.2)",
+     "API RP 16Q, tension factors fwt and fbt, Section 3.3, as held by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "riser_top_tension",
+   "label": "the same riser without f_wt, f_bt and fleet_factor: the digitalmodel factors 1.05 and 0.96, fleet-angle factor 1.0",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 4000,
+    "buoyancy_kn": 2500,
+    "bore_area_m2": 0.19,
+    "mud_kn_m3": 14,
+    "mud_column_m": 1520,
+    "water_kn_m3": 10.05,
+    "water_column_m": 1500,
+    "tensioners": 6,
+    "n_lost": 1,
+    "efficiency": 0.9
+   },
+   "outcome": {
+    "result": {
+     "submerged_weight_kn": 4000,
+     "weight_tolerance_kn": 200,
+     "submerged_weight_term_kn": 4200,
+     "buoyancy_uplift_kn": 2500,
+     "buoyancy_loss_kn": 100,
+     "buoyancy_term_kn": -2400,
+     "contents_term_kn": 1178.9499999999996,
+     "slip_ring_tension_kn": 2978.95,
+     "f_wt": 1.05,
+     "f_bt": 0.96,
+     "fleet_angle_factor": 1,
+     "tensioner_system_factor": 1.3333333333333333,
+     "minimum_top_tension_kn": 3971.933333333333,
+     "minimum_top_tension_no_unit_lost_kn": 3309.944444444444,
+     "efficiency_and_fleet_angle_kn": 330.99444444444407,
+     "tensioners_lost_kn": 661.988888888889,
+     "minimum_top_tension_one_unit_lost_kn": 3971.933333333333
+    },
+    "warnings": [],
+    "references": [
+     "ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), equations (3.1) and (3.2)",
+     "API RP 16Q, tension factors fwt and fbt, Section 3.3, as held by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "riser_top_tension",
+   "label": "the same riser with 6,000 kN of buoyancy lift: net uplift at the slip ring",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 4000,
+    "buoyancy_kn": 6000,
+    "bore_area_m2": 0.19,
+    "mud_kn_m3": 14,
+    "mud_column_m": 1520,
+    "water_kn_m3": 10.05,
+    "water_column_m": 1500,
+    "tensioners": 6,
+    "n_lost": 1,
+    "efficiency": 0.9,
+    "fleet_factor": 1.02,
+    "f_wt": 1.05,
+    "f_bt": 0.96
+   },
+   "refused": "Input refused. the slip-ring tension is -381.05 kN, which is not positive: the factored buoyancy is not outweighed by the factored riser weight and the bore contents, so this minimum tension does not apply. Check buoyancy_kn (net lift, not module weight) and weight_kn (weight in water, not in air). Received: weight_kn 4000 kN; buoyancy_kn 6000 kN."
+  },
+  {
+   "tool": "riser_top_tension",
+   "label": "a production riser",
+   "arguments": {
+    "riser_type": "production",
+    "weight_kn": 4000,
+    "buoyancy_kn": 2500,
+    "bore_area_m2": 0.19,
+    "mud_kn_m3": 14,
+    "mud_column_m": 1520,
+    "water_kn_m3": 10.05,
+    "water_column_m": 1500,
+    "tensioners": 6,
+    "n_lost": 1,
+    "efficiency": 0.9,
+    "fleet_factor": 1.02,
+    "f_wt": 1.05,
+    "f_bt": 0.96
+   },
+   "refused": "Input refused. riser_type: this tool answers drilling risers only. The tension chain it ports is the marine drilling riser one: a mud column in the bore, buoyancy modules and a tensioner system whose units can be lost. A production riser is held by a different tension basis and is not covered. Correct the inputs named above and call again."
+  }
+ ]
+}

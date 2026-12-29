@@ -1,5 +1,5 @@
 {
-  "guidance": ["DNV-ST-F101 Section 5","No external pressure credit","1.046, 1.138, 1.308","1.07738","code_values_needed"],
+  "guidance": ["DNV-OS-F101 Section 5","No external pressure credit","1.046, 1.138, 1.308","1.07738","code_values_needed"],
   "fields": {
     "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","smys_mpa","smts_mpa","safety_class"]},
     "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},

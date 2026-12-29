@@ -1,16 +1,32 @@
 # `mooring_line_loss`
 
-`mooring_line_loss` screens a spread mooring of chain and polyester lines, intact and with each single line removed. Each line is an elastic multi-segment catenary (Jonkman 2007; Irvine 1981) with its grounded part on a frictionless bed; anchors are placed so each line carries its pretension at zero offset. It returns the quasi-static surge and sway offset, the tensions and smallest safety factor (MBL over the largest segment tension) of every line, the 2x2 stiffness, the worst line to lose found from every case, and the signed clearance of each line below given hull points (negative means contact). The transient overshoot after a line breaks is not included. At most 12 lines, so that a call ends within 5 s. Forces are in kN. The tool is for screening and approves no design. Port of digitalmodel `spread_mooring_screen.screen`.
+**Loss of L3 governs this four-line example.** Under a steady 400 kN load the intact offset is 6.654 m. Losing L3 increases the offset to 155.327 m. L2 and L4 then carry 1,520.909 kN each at the fairlead, giving a minimum static safety factor of 5.260. Check transient loads, offset limits and the required safety factors separately.
 
-Prompt, with invented values:
+## Method and units
 
-> Four chain lines, 1000 m long, 1.5 kN/m in water, EA 700,000 kN and MBL 8000 kN, run in four directions at right angles from fairleads 30 m off the centre and a little below the surface, in 200 m of water, each with 1000 kN pretension. A steady 400 kN load pushes at a heading of 0 degrees, along the first line. Which line is the worst to lose?
+Use 3 to 12 lines in 10 to 3,000 m of water. Number them L1 onwards in input order. Give fairlead and optional hull coordinates as x, y, z in metres, with z positive upwards from still water. Fairleads must be above the bed and at or below the surface. The load points in the direction of its heading. Angles run anticlockwise from +x in degrees. Without an azimuth, a line runs radially outwards. A centre fairlead needs an explicit azimuth.
+
+For each line supply the fairlead pretension in kN and 1 to 5 segments from anchor to fairlead. Each tuple gives unstretched length in m, submerged weight in kN/m, axial stiffness EA in kN and minimum breaking load (MBL) in kN. All four must be positive. Segment maxima are 10,000 m, 20 kN/m, 100,000,000 kN and 100,000 kN respectively.
+
+The solver places anchors at the specified pretensions. Each suspended segment follows the elastic catenary in [Jonkman (2007), NREL/TP-500-41958, equations (2-35) and (2-37)](https://docs.nlr.gov/docs/fy08osti/41958.pdf#page=63) with zero seabed friction. The horizontal component H is constant. The vertical component increases by the suspended weight. The solver balances the applied load against all horizontal tensions in surge and sway, first intact and then with each line removed. The 2 × 2 stiffness matrix in kN/m is the negative derivative of line force with respect to offset, evaluated at ±0.05 m. Its first index gives force direction and its second gives displacement direction.
+
+The lowest ratio of segment MBL to its maximum end tension governs. The largest offset can occur after a different loss. When values tie within 1e-9 relative, the first line in input order supplies the label. The reported extrema retain their full precision. Clearance at up to four hull points is hull elevation minus interpolated line elevation in the vertical plane of the line. A negative value indicates possible interference. Check the transverse distance too. Slack lines and points outside the horizontal span have no clearance result.
+
+## Limits
+
+This quasi-static screen assumes sinking segments, linear elasticity and a flat, frictionless bed. It excludes vessel rotation, heave, direct wave and current forces on lines and the transient overshoot after a break. Check peak loads with a time-domain analysis. No design approval or code acceptance is implied.
+
+## Worked example
+
+Prompt:
+
+> Four identical 1000 m chain lines start at fairleads 30 m from the centre and ten metres below still water in 200 m water depth. They run along +x, +y, −x and −y. Each has 1.5 kN/m submerged weight, 700,000 kN EA, 8000 kN MBL and 1000 kN pretension. A steady 400 kN load acts at 0 degrees. Find the worst line to lose.
 
 Arguments:
 
 ```json
 {
-  "depth_m": 200,
+  "water_depth_m": 200,
   "lines": [
     {
       "xyz_m": [
@@ -92,38 +108,34 @@ Result:
   "largest_offset_m": 155.32720181775483,
   "intact_stiffness_along_load_kn_per_m": 63.015331029419904,
   "anchors_m": [
-    [
-      977.6412970709606,
-      0
-    ],
-    [
-      5.80262940598899e-14,
-      977.6412970709606
-    ],
-    [
-      -977.6412970709606,
-      1.160525881197798e-13
-    ],
-    [
-      5.80262940598899e-14,
-      -977.6412970709606
-    ]
+    {
+      "anchor_x_m": 977.6412970709606,
+      "anchor_y_m": 0.0
+    },
+    {
+      "anchor_x_m": 5.80262940598899e-14,
+      "anchor_y_m": 977.6412970709606
+    },
+    {
+      "anchor_x_m": -977.6412970709606,
+      "anchor_y_m": 1.160525881197798e-13
+    },
+    {
+      "anchor_x_m": 5.80262940598899e-14,
+      "anchor_y_m": -977.6412970709606
+    }
   ],
   "intact": {
     "removed_line": null,
     "offset_m": 6.654045496099515,
     "offset_x_m": 6.654045496099515,
-    "offset_y_m": 9.900155562904541e-15,
-    "stiffness_kn_per_m": [
-      [
-        63.015331029419904,
-        5.820766091346741e-13
-      ],
-      [
-        0,
-        58.8159020825813
-      ]
-    ],
+    "offset_y_m": 0,
+    "stiffness_kn_per_m": {
+      "k_xx": 63.015331029419904,
+      "k_xy": 5.820766091346741e-13,
+      "k_yx": -0.0,
+      "k_yy": 58.8159020825813
+    },
     "min_safety_factor": 6.514026312593981,
     "governing_line": "L3",
     "lines": [
@@ -174,17 +186,13 @@ Result:
       "removed_line": "L1",
       "offset_m": 14.248808600097963,
       "offset_x_m": -14.248808600097963,
-      "offset_y_m": 4.022012212121333e-15,
-      "stiffness_kn_per_m": [
-        [
-          16.14755858351593,
-          0
-        ],
-        [
-          0,
-          57.9286700432864
-        ]
-      ],
+      "offset_y_m": 0,
+      "stiffness_kn_per_m": {
+        "k_xx": 16.14755858351593,
+        "k_xy": -0.0,
+        "k_yx": -0.0,
+        "k_yy": 57.9286700432864
+      },
       "min_safety_factor": 7.975520660334832,
       "governing_line": "L2",
       "lines": [
@@ -225,16 +233,12 @@ Result:
       "offset_m": 60.252124833040966,
       "offset_x_m": 6.21029690336553,
       "offset_y_m": -59.93121690128109,
-      "stiffness_kn_per_m": [
-        [
-          67.29065137550177,
-          -1.2722726968623466
-        ],
-        [
-          -1.2722752511798172,
-          5.0352942129060105
-        ]
-      ],
+      "stiffness_kn_per_m": {
+        "k_xx": 67.29065137550177,
+        "k_xy": -1.2722726968623466,
+        "k_yx": -1.2722752511798172,
+        "k_yy": 5.0352942129060105
+      },
       "min_safety_factor": 6.204613069977072,
       "governing_line": "L3",
       "lines": [
@@ -274,25 +278,21 @@ Result:
       "removed_line": "L3",
       "offset_m": 155.32720181775483,
       "offset_x_m": 155.32720181775483,
-      "offset_y_m": 0,
-      "stiffness_kn_per_m": [
-        [
-          5.545681231592316,
-          0
-        ],
-        [
-          0,
-          113.14057092202827
-        ]
-      ],
+      "offset_y_m": 0.0,
+      "stiffness_kn_per_m": {
+        "k_xx": 5.545681231592316,
+        "k_xy": -0.0,
+        "k_yx": -0.0,
+        "k_yy": 113.14057092202827
+      },
       "min_safety_factor": 5.260011404078899,
       "governing_line": "L2",
       "lines": [
         {
           "line": "L1",
           "fairlead_tension_kn": 284.9420073399601,
-          "horizontal_tension_kn": 0.0000015,
-          "anchor_tension_kn": 0.0000015,
+          "horizontal_tension_kn": 1.5e-06,
+          "anchor_tension_kn": 1.5e-06,
           "grounded_length_m": 810.0386617733599,
           "slack": true,
           "min_safety_factor": 28.075888405093313,
@@ -325,16 +325,12 @@ Result:
       "offset_m": 60.25212483304103,
       "offset_x_m": 6.210296903365532,
       "offset_y_m": 59.931216901281154,
-      "stiffness_kn_per_m": [
-        [
-          67.29065137550235,
-          1.2722726968466305
-        ],
-        [
-          1.2722752511799627,
-          5.035294212909066
-        ]
-      ],
+      "stiffness_kn_per_m": {
+        "k_xx": 67.29065137550235,
+        "k_xy": 1.2722726968466305,
+        "k_yx": 1.2722752511799627,
+        "k_yy": 5.035294212909066
+      },
       "min_safety_factor": 6.204613069977072,
       "governing_line": "L3",
       "lines": [
@@ -373,3 +369,13 @@ Result:
   ]
 }
 ```
+
+## Hand check
+
+For a partly grounded chain, the 190 m rise gives `w z = T − H + (T² − H²)/(2 EA)`. At T = 1,000 kN, H = 715.349 kN. The suspended length `s = sqrt(T² − H²)/w` is 465.845 m. The anchor span `L (1 + H/EA) − s + (H/w) asinh(w s/H)` is 947.641 m.
+
+Mirror symmetry gives zero sway intact and after either axial line is lost. At 6.654 m surge the horizontal restoring force is 943.560 − 553.616 + 10.055 ≈ 400 kN. After L3 breaks, L1 is slack. At 155.327 m surge each transverse line contributes about 200 kN along −x. Its fairlead tension gives 8,000 / 1,520.909 = 5.260.
+
+## Continual improvement
+
+Compare offsets and peak tensions with measured line-break trials when public data become available.

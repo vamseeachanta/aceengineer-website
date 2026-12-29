@@ -3,33 +3,48 @@
 
 // Replays every reference case in tests/js/fixtures/mcp-golden/ against an
 // MCP endpoint (the live server by default) and reports, per tool, how many
-// results match the reference within a relative tolerance of 1e-9 and how many
+// results match the reference within tolerance and how many
 // refusals return the reference text. Used for the engineering quality report.
 //
 //   node scripts/mcp-live-check.js [--endpoint URL] [--out report.json]
 //
 // The comparison rules follow tests/js/mcp-server.test.js: numbers within
-// 1e-9 relative, counts and volumes exact, warnings and references equal,
-// refusals word for word.
+// 1e-9 relative except for load-scaled closure errors, counts and volumes exact,
+// warnings and references equal, refusals word for word.
 
 const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_ENDPOINT = 'https://www.aceengineer.com/api/mcp';
 const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden.js');
-const REL_TOL = 1e-9;
+const { REL_TOL, residualTolerances, withinGoldenTolerance } = require('./mcp-parity/tolerances');
 const EXACT_KEYS = /(oil_bbl|gas_mcf|water_bbl|year|months|number_of|cycles|mass|initial_current|final_current)$/;
 const REWORDED = new Set(['r_squared_basis']);
+const CATALOGUE = path.join(__dirname, '..', 'mcp-server', 'catalogue.json');
 
-// tol: { rel, abs } of a golden case that states one (an iterative tool), else rel 1e-9.
-function compare(actual, expected, where, diffs, tol = { rel: REL_TOL, abs: 0 }) {
+// find_tool ranks the committed catalogue, so its tool count and its scores move with every new tool.
+// Its records are compared on what the tool decides: the count follows catalogue.json, and the matches
+// keep their order and fields but not their scores. Returns [actual, expected, diffs] to compare.
+function followCatalogue(tool, actual, expected) {
+  if (tool !== 'find_tool' || !actual || !expected) return [actual, expected, []];
+  const diffs = [];
+  const scores = (actual.matches || []).map(m => m.score);
+  if (!scores.every((s, k) => Number.isFinite(s) && s > 0 && (k === 0 || s <= scores[k - 1]))) {
+    diffs.push(`result.matches: scores ${scores.join(', ')} are not positive and descending`);
+  }
+  const unscored = r => ({ ...r, matches: (r.matches || []).map(({ score, ...m }) => m) });
+  const count = JSON.parse(fs.readFileSync(CATALOGUE, 'utf8')).tools.filter(t => t.name !== tool).length;
+  return [unscored(actual), { ...unscored(expected), catalogue_tools: count }, diffs];
+}
+
+function compare(actual, expected, where, diffs, residuals = {}) {
   if (typeof expected === 'number') {
     if (typeof actual !== 'number' || !Number.isFinite(actual)) {
       diffs.push(`${where}: expected a finite number`);
     } else if (Number.isInteger(expected) && Number.isInteger(actual) && !where.includes('_bopd')
       && EXACT_KEYS.test(where)) {
       if (actual !== expected) diffs.push(`${where}: ${actual} is not ${expected}`);
-    } else if (Math.abs(actual - expected) > Math.max(tol.abs, tol.rel * Math.abs(expected))) {
+    } else if (!withinGoldenTolerance(actual, expected, where, residuals)) {
       diffs.push(`${where}: ${actual} differs from ${expected}`);
     }
     return diffs;
@@ -39,7 +54,7 @@ function compare(actual, expected, where, diffs, tol = { rel: REL_TOL, abs: 0 })
       diffs.push(`${where}: array length differs`);
       return diffs;
     }
-    expected.forEach((item, i) => compare(actual[i], item, `${where}.${i}`, diffs, tol));
+    expected.forEach((item, i) => compare(actual[i], item, `${where}.${i}`, diffs, residuals));
     return diffs;
   }
   if (expected && typeof expected === 'object') {
@@ -50,7 +65,7 @@ function compare(actual, expected, where, diffs, tol = { rel: REL_TOL, abs: 0 })
     const a = Object.keys(actual).filter(k => !REWORDED.has(k)).sort();
     const e = Object.keys(expected).filter(k => !REWORDED.has(k)).sort();
     if (JSON.stringify(a) !== JSON.stringify(e)) diffs.push(`${where}: keys differ`);
-    for (const key of e) compare(actual[key], expected[key], `${where}.${key}`, diffs, tol);
+    for (const key of e) compare(actual[key], expected[key], `${where}.${key}`, diffs, residuals);
     return diffs;
   }
   if (actual !== expected) diffs.push(`${where}: ${JSON.stringify(actual)} is not ${JSON.stringify(expected)}`);
@@ -66,7 +81,8 @@ function checkCase(result, golden) {
   }
   if (result.isError) return [`refused: ${result.content[0].text}`];
   const envelope = result.structuredContent;
-  const diffs = compare(envelope.result, golden.outcome.result, 'result', [], golden.tolerance || undefined);
+  const [actual, expected, diffs] = followCatalogue(golden.tool, envelope.result, golden.outcome.result);
+  compare(actual, expected, 'result', diffs, residualTolerances(golden.tool, golden.arguments));
   if (JSON.stringify(envelope.warnings) !== JSON.stringify(golden.outcome.warnings)) diffs.push('warnings differ');
   if (JSON.stringify(envelope.method.references) !== JSON.stringify(golden.outcome.references)) diffs.push('references differ');
   return diffs;
@@ -137,7 +153,7 @@ async function main(argv) {
   return report.failed === 0 ? 0 : 1;
 }
 
-module.exports = { compare, checkCase, runCheck, httpCaller, REL_TOL, DEFAULT_ENDPOINT };
+module.exports = { compare, checkCase, followCatalogue, runCheck, httpCaller, REL_TOL, DEFAULT_ENDPOINT };
 
 if (require.main === module) {
   main(process.argv.slice(2)).then(code => { process.exitCode = code; }, error => {

@@ -1,0 +1,19 @@
+{
+  "guidance": ["section tension","hook load","Static"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["sections","payload_n","bore_kg_m3","annulus_kg_m3","bore_pressure_pa","overpull_n","g_m_s2"]},
+    "$.sections": {"type":"array","minItems":1,"maxItems":12},
+    "$.sections[]": {"type":"object","additionalProperties":false,"required":["od_m","wall_m","length_m","steel_kg_m3","modulus_pa"]},
+    "$.sections[].od_m": {"type":"number","maximum":1,"unit":"m"},
+    "$.sections[].wall_m": {"type":"number","unit":"m"},
+    "$.sections[].length_m": {"type":"number","maximum":5000,"unit":"m"},
+    "$.sections[].steel_kg_m3": {"type":"number","maximum":20000,"unit":"kg/m3"},
+    "$.sections[].modulus_pa": {"type":"number","unit":"Pa"},
+    "$.payload_n": {"type":"number","minimum":0,"maximum":20000000,"unit":"N"},
+    "$.bore_kg_m3": {"type":"number","minimum":0,"maximum":3000,"unit":"kg/m3"},
+    "$.annulus_kg_m3": {"type":"number","minimum":0,"maximum":3000,"unit":"kg/m3"},
+    "$.bore_pressure_pa": {"type":"number","minimum":0,"maximum":200000000,"unit":"Pa"},
+    "$.overpull_n": {"type":"number","minimum":0,"maximum":20000000,"unit":"N"},
+    "$.g_m_s2": {"type":"number","minimum":9.7,"maximum":9.9,"unit":"m/s2"}
+  }
+}

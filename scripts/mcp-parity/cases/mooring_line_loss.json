@@ -23,12 +23,12 @@
   "worst_line_to_lose": {
    "rel": 0,
    "abs": 0,
-   "basis": "string or boolean; must be equal"
+   "basis": "exact line label, using input order if the engine reports tied extrema within 1e-9 relative"
   },
   "largest_offset_line_lost": {
    "rel": 0,
    "abs": 0,
-   "basis": "string or boolean; must be equal"
+   "basis": "exact line label, using input order if the engine reports tied extrema within 1e-9 relative"
   },
   "intact.offset_m": {
    "rel": 1e-06,
@@ -50,7 +50,22 @@
    "abs": 1e-06,
    "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
   },
-  "intact.stiffness_kn_per_m[][]": {
+  "intact.stiffness_kn_per_m.k_xx": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "intact.stiffness_kn_per_m.k_xy": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "intact.stiffness_kn_per_m.k_yx": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "intact.stiffness_kn_per_m.k_yy": {
    "rel": 0.0001,
    "abs": 0.0001,
    "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
@@ -63,7 +78,7 @@
   "intact.governing_line": {
    "rel": 0,
    "abs": 0,
-   "basis": "string or boolean; must be equal"
+   "basis": "exact line label, using input order if the engine reports tied extrema within 1e-9 relative"
   },
   "intact.lines[].fairlead_tension_kn": {
    "rel": 1e-06,
@@ -125,7 +140,22 @@
    "abs": 1e-06,
    "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
   },
-  "line_removed[].stiffness_kn_per_m[][]": {
+  "line_removed[].stiffness_kn_per_m.k_xx": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "line_removed[].stiffness_kn_per_m.k_xy": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "line_removed[].stiffness_kn_per_m.k_yx": {
+   "rel": 0.0001,
+   "abs": 0.0001,
+   "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
+  },
+  "line_removed[].stiffness_kn_per_m.k_yy": {
    "rel": 0.0001,
    "abs": 0.0001,
    "basis": "central difference with a 0.05 m step around offsets that agree to the solver tolerance above; the difference of two near-equal forces amplifies it"
@@ -138,7 +168,7 @@
   "line_removed[].governing_line": {
    "rel": 0,
    "abs": 0,
-   "basis": "string or boolean; must be equal"
+   "basis": "exact line label, using input order if the engine reports tied extrema within 1e-9 relative"
   },
   "line_removed[].lines[].fairlead_tension_kn": {
    "rel": 1e-06,
@@ -180,7 +210,12 @@
    "abs": 0,
    "basis": "string or boolean; must be equal"
   },
-  "anchors_m[][]": {
+  "anchors_m[].anchor_x_m": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
+  },
+  "anchors_m[].anchor_y_m": {
    "rel": 1e-06,
    "abs": 1e-06,
    "basis": "both engines solve each line with Brent's method to 1e-9 of the line weight and the offset to a residual of 1e-12 (Node) or 1e-8 after scipy root (Python); differences come from the root finders"
@@ -390,7 +425,7 @@
   {
    "label": "invented four-line chain spread, 400 kN along x (digitalmodel symmetric case geometry)",
    "arguments": {
-    "depth_m": 200,
+    "water_depth_m": 200,
     "lines": [
      {
       "xyz_m": [
@@ -464,7 +499,7 @@
   {
    "label": "invented 12-line chain-polyester-chain semisubmersible in 1200 m with a hull point (digitalmodel example)",
    "arguments": {
-    "depth_m": 1200,
+    "water_depth_m": 1200,
     "lines": [
      {
       "xyz_m": [
@@ -829,7 +864,7 @@
   {
    "label": "invented three-line chain-polyester spread, 250 kN at 200 degrees",
    "arguments": {
-    "depth_m": 500,
+    "water_depth_m": 500,
     "lines": [
      {
       "xyz_m": [
@@ -905,7 +940,7 @@
   {
    "label": "invented four-line spread, 300 kN at 33 degrees, three hull points",
    "arguments": {
-    "depth_m": 200,
+    "water_depth_m": 200,
     "lines": [
      {
       "xyz_m": [
@@ -991,6 +1026,82 @@
       -15
      ]
     ]
+   }
+  },
+  {
+   "label": "three lines, 250 kN along x, mirror-image losses of L2 and L3",
+   "arguments": {
+    "water_depth_m": 500,
+    "lines": [
+     {
+      "xyz_m": [
+       25.0,
+       0.0,
+       -15
+      ],
+      "pre_kn": 800,
+      "segs": [
+       [
+        400,
+        1.2,
+        600000,
+        7000
+       ],
+       [
+        900,
+        0.05,
+        150000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -12.499999999999995,
+       21.65063509461097,
+       -15
+      ],
+      "pre_kn": 800,
+      "segs": [
+       [
+        400,
+        1.2,
+        600000,
+        7000
+       ],
+       [
+        900,
+        0.05,
+        150000,
+        8000
+       ]
+      ]
+     },
+     {
+      "xyz_m": [
+       -12.50000000000001,
+       -21.65063509461096,
+       -15
+      ],
+      "pre_kn": 800,
+      "segs": [
+       [
+        400,
+        1.2,
+        600000,
+        7000
+       ],
+       [
+        900,
+        0.05,
+        150000,
+        8000
+       ]
+      ]
+     }
+    ],
+    "load_kn": 250,
+    "load_deg": 0
    }
   }
  ]

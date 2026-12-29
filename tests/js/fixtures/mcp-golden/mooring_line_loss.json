@@ -1,11 +1,11 @@
 {
  "tool": "mooring_line_loss",
- "review_basis": "Generated 2026-12-20 from digitalmodel spread_mooring_screen.screen at digitalmodel main 36b86b68f9e799ffa2854a6c9a841f791c1ef7b3 (PRO-134, #5474) through scripts/mcp-parity/adapters/mooring_line_loss.py; every value in the outcomes comes from Python, forces converted from N to kN. Each outcome states a tolerance with its basis, because the values come from iteration. The four-line case uses the geometry of the hand-worked symmetric case in digitalmodel tests/marine_ops/marine_engineering/test_spread_mooring_screen.py with EA 700,000 kN; the three-line case is invented. The refusal of a fairlead below the seabed is a tool check worded as the other tools.",
+ "review_basis": "Results from digitalmodel.marine_ops.marine_engineering.mooring_analysis.spread_mooring_screen.screen, digitalmodel.marine_ops.marine_analysis.catenary.multi_segment.solve_line at digitalmodel main f081f7c5e3791a883e7a6d2b2b0fbea4fa46bb09. Warnings, references and refusals from the reviewed manifest. The four identical chains have mirror symmetry about x, both intact and with L1 removed. Hand calculation gives exactly zero sway in these two cases. The parity fixture retains the Python iteration residuals below 1e-14 m. For the partly grounded line, solve w z = T - H + (T² - H²)/(2 EA) for the horizontal component. At 1000 kN the span is 947.64130 m. Horizontal equilibrium gives 6.65405 m intact and 155.32720 m after losing L3. The two loaded chains then have 1520.909 kN each, so 8000 / 1520.909 = 5.26001. Independent integration of the stretched tangent checks the three-line case and the three additional parity cases.",
  "cases": [
   {
    "label": "invented four-line chain spread, 400 kN along x (digitalmodel symmetric case geometry)",
    "arguments": {
-    "depth_m": 200,
+    "water_depth_m": 200,
     "lines": [
      {
       "xyz_m": [
@@ -83,38 +83,34 @@
      "largest_offset_m": 155.32720181775483,
      "intact_stiffness_along_load_kn_per_m": 63.015331029419904,
      "anchors_m": [
-      [
-       977.6412970709606,
-       0
-      ],
-      [
-       5.80262940598899e-14,
-       977.6412970709606
-      ],
-      [
-       -977.6412970709606,
-       1.160525881197798e-13
-      ],
-      [
-       5.80262940598899e-14,
-       -977.6412970709606
-      ]
+      {
+       "anchor_x_m": 977.6412970709606,
+       "anchor_y_m": 0.0
+      },
+      {
+       "anchor_x_m": 5.80262940598899e-14,
+       "anchor_y_m": 977.6412970709606
+      },
+      {
+       "anchor_x_m": -977.6412970709606,
+       "anchor_y_m": 1.160525881197798e-13
+      },
+      {
+       "anchor_x_m": 5.80262940598899e-14,
+       "anchor_y_m": -977.6412970709606
+      }
      ],
      "intact": {
       "removed_line": null,
       "offset_m": 6.654045496099515,
       "offset_x_m": 6.654045496099515,
-      "offset_y_m": 9.900155562904541e-15,
-      "stiffness_kn_per_m": [
-       [
-        63.015331029419904,
-        5.820766091346741e-13
-       ],
-       [
-        0,
-        58.8159020825813
-       ]
-      ],
+      "offset_y_m": 0,
+      "stiffness_kn_per_m": {
+       "k_xx": 63.015331029419904,
+       "k_xy": 5.820766091346741e-13,
+       "k_yx": -0.0,
+       "k_yy": 58.8159020825813
+      },
       "min_safety_factor": 6.514026312593981,
       "governing_line": "L3",
       "lines": [
@@ -165,17 +161,13 @@
        "removed_line": "L1",
        "offset_m": 14.248808600097963,
        "offset_x_m": -14.248808600097963,
-       "offset_y_m": 4.022012212121333e-15,
-       "stiffness_kn_per_m": [
-        [
-         16.14755858351593,
-         0
-        ],
-        [
-         0,
-         57.9286700432864
-        ]
-       ],
+       "offset_y_m": 0,
+       "stiffness_kn_per_m": {
+        "k_xx": 16.14755858351593,
+        "k_xy": -0.0,
+        "k_yx": -0.0,
+        "k_yy": 57.9286700432864
+       },
        "min_safety_factor": 7.975520660334832,
        "governing_line": "L2",
        "lines": [
@@ -216,16 +208,12 @@
        "offset_m": 60.252124833040966,
        "offset_x_m": 6.21029690336553,
        "offset_y_m": -59.93121690128109,
-       "stiffness_kn_per_m": [
-        [
-         67.29065137550177,
-         -1.2722726968623466
-        ],
-        [
-         -1.2722752511798172,
-         5.0352942129060105
-        ]
-       ],
+       "stiffness_kn_per_m": {
+        "k_xx": 67.29065137550177,
+        "k_xy": -1.2722726968623466,
+        "k_yx": -1.2722752511798172,
+        "k_yy": 5.0352942129060105
+       },
        "min_safety_factor": 6.204613069977072,
        "governing_line": "L3",
        "lines": [
@@ -265,25 +253,21 @@
        "removed_line": "L3",
        "offset_m": 155.32720181775483,
        "offset_x_m": 155.32720181775483,
-       "offset_y_m": 0,
-       "stiffness_kn_per_m": [
-        [
-         5.545681231592316,
-         0
-        ],
-        [
-         0,
-         113.14057092202827
-        ]
-       ],
+       "offset_y_m": 0.0,
+       "stiffness_kn_per_m": {
+        "k_xx": 5.545681231592316,
+        "k_xy": -0.0,
+        "k_yx": -0.0,
+        "k_yy": 113.14057092202827
+       },
        "min_safety_factor": 5.260011404078899,
        "governing_line": "L2",
        "lines": [
         {
          "line": "L1",
          "fairlead_tension_kn": 284.9420073399601,
-         "horizontal_tension_kn": 0.0000015,
-         "anchor_tension_kn": 0.0000015,
+         "horizontal_tension_kn": 1.5e-06,
+         "anchor_tension_kn": 1.5e-06,
          "grounded_length_m": 810.0386617733599,
          "slack": true,
          "min_safety_factor": 28.075888405093313,
@@ -316,16 +300,12 @@
        "offset_m": 60.25212483304103,
        "offset_x_m": 6.210296903365532,
        "offset_y_m": 59.931216901281154,
-       "stiffness_kn_per_m": [
-        [
-         67.29065137550235,
-         1.2722726968466305
-        ],
-        [
-         1.2722752511799627,
-         5.035294212909066
-        ]
-       ],
+       "stiffness_kn_per_m": {
+        "k_xx": 67.29065137550235,
+        "k_xy": 1.2722726968466305,
+        "k_yx": 1.2722752511799627,
+        "k_yy": 5.035294212909066
+       },
        "min_safety_factor": 6.204613069977072,
        "governing_line": "L3",
        "lines": [
@@ -365,24 +345,19 @@
     },
     "warnings": [],
     "references": [
-     "Jonkman, NREL/TP-500-41958 (2007), Eqs. 2-38 (C_B = 0); Irvine, Cable Structures (1981), Sec. 2.2; as implemented by digitalmodel spread_mooring_screen"
+     "J. Jonkman, NREL/TP-500-41958 (2007), Eqs. (2-35) and (2-37) with zero seabed friction"
     ]
-   },
-   "tolerance": {
-    "rel": 0.000001,
-    "abs": 0.000001,
-    "basis": "offset and tensions come from iteration: both engines solve each line with Brent's method to 1e-9 of the line weight, and the stiffness is a 0.05 m central difference of near-equal forces; Node and Python agree to about 1e-9 relative, and the sway of a symmetric spread is zero to about 1e-14 m in either engine"
    }
   },
   {
    "label": "invented three-line chain-polyester spread, 250 kN at 200 degrees",
    "arguments": {
-    "depth_m": 500,
+    "water_depth_m": 500,
     "lines": [
      {
       "xyz_m": [
-       25,
-       0,
+       25.0,
+       0.0,
        -15
       ],
       "pre_kn": 800,
@@ -452,39 +427,35 @@
    "outcome": {
     "result": {
      "worst_line_to_lose": "L1",
-     "worst_case_min_safety_factor": 20.971623773217445,
+     "worst_case_min_safety_factor": 20.971623773218298,
      "largest_offset_line_lost": "L1",
-     "largest_offset_m": 1148.284437042006,
+     "largest_offset_m": 1148.2844370420066,
      "intact_stiffness_along_load_kn_per_m": 42.39049932735764,
      "anchors_m": [
-      [
-       1217.0427695298958,
-       0
-      ],
-      [
-       -608.5213847649477,
-       1053.9899559050598
-      ],
-      [
-       -608.5213847649486,
-       -1053.989955905059
-      ]
+      {
+       "anchor_x_m": 1217.0427695298958,
+       "anchor_y_m": 0.0
+      },
+      {
+       "anchor_x_m": -608.5213847649477,
+       "anchor_y_m": 1053.9899559050598
+      },
+      {
+       "anchor_x_m": -608.5213847649486,
+       "anchor_y_m": -1053.989955905059
+      }
      ],
      "intact": {
       "removed_line": null,
       "offset_m": 5.993470194682462,
       "offset_x_m": -5.581373369114616,
       "offset_y_m": -2.1840229598347136,
-      "stiffness_kn_per_m": [
-       [
-        43.3793214156793,
-        -0.7712301367067266
-       ],
-       [
-        -0.7712300544901518,
-        39.164119646358884
-       ]
-      ],
+      "stiffness_kn_per_m": {
+       "k_xx": 43.3793214156793,
+       "k_xy": -0.7712301367067266,
+       "k_yx": -0.7712300544901518,
+       "k_yy": 39.164119646358884
+      },
       "min_safety_factor": 7.357223522099092,
       "governing_line": "L1",
       "lines": [
@@ -523,59 +494,51 @@
      "line_removed": [
       {
        "removed_line": "L1",
-       "offset_m": 1148.284437042006,
-       "offset_x_m": -1148.279209424926,
-       "offset_y_m": -3.464903367157801,
-       "stiffness_kn_per_m": [
-        [
-         7.330096625779406,
-         1.401047150963568
-        ],
-        [
-         1.4010446704889181,
-         24.569868993027484
-        ]
-       ],
-       "min_safety_factor": 20.971623773217445,
+       "offset_m": 1148.2844370420066,
+       "offset_x_m": -1148.2792094249266,
+       "offset_y_m": -3.464903367156699,
+       "stiffness_kn_per_m": {
+        "k_xx": 7.330096625776496,
+        "k_xy": 1.401047151060193,
+        "k_yx": 1.401044670525298,
+        "k_yy": 24.569868992939302
+       },
+       "min_safety_factor": 20.971623773218298,
        "governing_line": "L2",
        "lines": [
         {
          "line": "L2",
-         "fairlead_tension_kn": 356.46703485145537,
-         "horizontal_tension_kn": 297.4402352457915,
-         "anchor_tension_kn": 297.4402352457915,
-         "grounded_length_m": 273.78010583639417,
+         "fairlead_tension_kn": 356.46703485144184,
+         "horizontal_tension_kn": 297.44023524577943,
+         "anchor_tension_kn": 297.44023524577943,
+         "grounded_length_m": 273.7801058363994,
          "slack": false,
-         "min_safety_factor": 20.971623773217445,
+         "min_safety_factor": 20.971623773218298,
          "governing_segment": "segment 1"
         },
         {
          "line": "L3",
-         "fairlead_tension_kn": 247.26677304482175,
-         "horizontal_tension_kn": 200.8409315247787,
-         "anchor_tension_kn": 200.8409315247787,
-         "grounded_length_m": 317.30404518887786,
+         "fairlead_tension_kn": 247.26677304483326,
+         "horizontal_tension_kn": 200.8409315247888,
+         "anchor_tension_kn": 200.8409315247888,
+         "grounded_length_m": 317.3040451888731,
          "slack": false,
-         "min_safety_factor": 31.247293027676562,
+         "min_safety_factor": 31.24729302767495,
          "governing_segment": "segment 1"
         }
        ]
       },
       {
        "removed_line": "L2",
-       "offset_m": 416.07669535986395,
-       "offset_x_m": 93.30526706027946,
+       "offset_m": 416.0766953598639,
+       "offset_x_m": 93.30526706027936,
        "offset_y_m": -405.47989291750946,
-       "stiffness_kn_per_m": [
-        [
-         14.192449142251862,
-         5.1691449647219265
-        ],
-        [
-         5.16914249186957,
-         2.1378910802793687
-        ]
-       ],
+       "stiffness_kn_per_m": {
+        "k_xx": 14.192449142219848,
+        "k_xy": 5.169144964721636,
+        "k_yx": 5.169142491857638,
+        "k_yy": 2.1378910802792235
+       },
        "min_safety_factor": 24.719217400042265,
        "governing_line": "L1",
        "lines": [
@@ -592,11 +555,11 @@
         {
          "line": "L3",
          "fairlead_tension_kn": 27.2278238532107,
-         "horizontal_tension_kn": 2.9802654318282538,
-         "anchor_tension_kn": 2.9802654318282538,
+         "horizontal_tension_kn": 2.980265431828252,
+         "anchor_tension_kn": 2.980265431828252,
          "grounded_length_m": 758.7154501605207,
          "slack": false,
-         "min_safety_factor": 293.8170910436766,
+         "min_safety_factor": 293.81709104367667,
          "governing_segment": "segment 2"
         }
        ]
@@ -606,16 +569,12 @@
        "offset_m": 52.59668745900034,
        "offset_x_m": 19.290991403392404,
        "offset_y_m": 48.93126998488803,
-       "stiffness_kn_per_m": [
-        [
-         19.768567968257994,
-         -4.293935289583751
-        ],
-        [
-         -4.293932798292517,
-         6.099115954879962
-        ]
-       ],
+       "stiffness_kn_per_m": {
+        "k_xx": 19.768567968257994,
+        "k_xy": -4.293935289583751,
+        "k_yx": -4.293932798292517,
+        "k_yy": 6.099115954879962
+       },
        "min_safety_factor": 21.044834590062223,
        "governing_line": "L1",
        "lines": [
@@ -645,19 +604,14 @@
     },
     "warnings": [],
     "references": [
-     "Jonkman, NREL/TP-500-41958 (2007), Eqs. 2-38 (C_B = 0); Irvine, Cable Structures (1981), Sec. 2.2; as implemented by digitalmodel spread_mooring_screen"
+     "J. Jonkman, NREL/TP-500-41958 (2007), Eqs. (2-35) and (2-37) with zero seabed friction"
     ]
-   },
-   "tolerance": {
-    "rel": 0.000001,
-    "abs": 0.000001,
-    "basis": "offset and tensions come from iteration: both engines solve each line with Brent's method to 1e-9 of the line weight, and the stiffness is a 0.05 m central difference of near-equal forces; Node and Python agree to about 1e-9 relative, and the sway of a symmetric spread is zero to about 1e-14 m in either engine"
    }
   },
   {
    "label": "invented: a fairlead below the seabed (z -300 m in 200 m) is refused",
    "arguments": {
-    "depth_m": 200,
+    "water_depth_m": 200,
     "lines": [
      {
       "xyz_m": [
@@ -727,7 +681,7 @@
     "load_kn": 400,
     "load_deg": 0
    },
-   "refused": "Input refused. lines: fairlead z of line 1 must be between -depth_m and 0. Received: depth_m 200 m. Correct the inputs named above and call again."
+   "refused": "Input refused. lines: fairlead z of line 1 must be between -water_depth_m and 0. Received: water_depth_m 200 m. Correct the inputs named above and call again."
   }
  ]
 }

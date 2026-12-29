@@ -4,6 +4,45 @@
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('mudmat_bearing_capacity', () => {
+  const surfaceMat = {
+    width_b_m: 4, length_l_m: 8, embedment_depth_m: 0, condition: 'undrained', submerged_unit_weight_kn_m3: 6,
+    undrained_shear_strength_kpa: 10, vertical_load_kn: 800,
+  };
+  const check = args => server().call('mudmat_bearing_capacity', args);
+
+  test('vertical resistance must be recalculated when the vertical load changes at fixed moment', () => {
+    const args = { ...surfaceMat, vertical_load_kn: 2000, moment_knm: 800 };
+    const { result, assumptions } = check(args).structuredContent;
+    expect(result.vertical_capacity_kn).toBeCloseTo(1421.55, 2);
+    const reapplied = check({ ...args, vertical_load_kn: result.vertical_capacity_kn }).structuredContent;
+    expect(reapplied.result.vertical_capacity_kn).toBeCloseTo(1267.31, 2);
+    expect(reapplied.result.bearing_utilisation).toBeCloseTo(1.122, 3);
+    expect(assumptions.join(' ')).toMatch(/resistance at the supplied load combination.*recalculate.*vertical load/i);
+  });
+
+  test.each([['B', 750.15], ['L', -1500.3]])('refuses zero effective area along %s despite roundoff', (axis, moment) => {
+    const args = { width_b_m: 3, length_l_m: 6, embedment_depth_m: 0, condition: 'drained', submerged_unit_weight_kn_m3: 9,
+      friction_angle_deg: 30, vertical_load_kn: 500.1, horizontal_load_kn: 100, eccentricity_axis: axis, moment_knm: moment };
+    const reply = check(args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/overturns/);
+    expect(check({ ...args, moment_knm: moment * (1 - 1e-6) }).structuredContent.result.effective_area_m2).toBeGreaterThan(0);
+  });
+
+  test('the method reduces the effective width for a negative moment', () => {
+    const { result, method } = check({ ...surfaceMat, moment_knm: -800 }).structuredContent;
+    expect(result.effective_width_m).toBe(2);
+    expect(result.vertical_capacity_kn).toBeCloseTo(863.79, 2);
+    expect(method.description).toContain('2 |M| / V');
+  });
+
+  test('high applied pressure can be below the ultimate bearing pressure', () => {
+    const { result, warnings } = check({ ...surfaceMat, length_l_m: 4, undrained_shear_strength_kpa: 250, vertical_load_kn: 17600 }).structuredContent;
+    expect(result.ultimate_bearing_pressure_kpa).toBeCloseTo(1542.48, 2);
+    expect(result.bearing_utilisation).toBeCloseTo(0.713, 3);
+    expect(warnings[0]).toMatch(/1100 kPa.*ordinary range of 1 to 1000 kPa.*unusually high applied pressure/);
+  });
+
   test('mudmat_bearing_capacity agrees with hand calculations and the limits of sliding', () => {
     const { example } = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
     const at = args => server().call('mudmat_bearing_capacity', args).structuredContent;
@@ -25,9 +64,54 @@ describe('mudmat_bearing_capacity', () => {
     const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
     const envelope = server().call(tool.name, tool.example).structuredContent;
     expect(envelope.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c212', revision: null });
+    // #555 after-merge read, CHANGES 2: the factor forms are digitalmodel's, not checked against the 1970 paper.
+    expect(envelope.method.citations[0].note).not.toMatch(/factors are the Brinch Hansen \(1970\) forms/);
+    expect(envelope.method.citations[0].note).toMatch(/attributed by digitalmodel to Brinch Hansen \(1970\); not checked against the bulletin/);
     expect(envelope.validity_range.join(' ')).toMatch(/unfactored.*not an acceptance/);
     const deep = server().call(tool.name, { ...tool.example, embedment_depth_m: 4 }).structuredContent;
     expect(deep.warnings.join(' ')).toMatch(/embedment exceeds/);
     expect(() => tool.compute({ ...tool.example, vertical_load_kn: NaN })).toThrow(/numeric range|eccentricity/);
+  });
+
+  // #621 after-merge read, CHANGES 1 and 2. Drained B = 2 m, L = 3 m, D = 2.4 m, φ = 32°, γ' = 8 kN/m3, V = 1000 kN.
+  // By hand: tan 32° = 0.624869, sin 32° = 0.529919, 2 tan φ (1 - sin φ)² = 0.276166.
+  // This tool holds k at 1: dq = 1.276162, Q = 5558.403 kN. digitalmodel uses k = arctan 1.2 = 0.876058: dq = 1.241934,
+  // Q = 5428.945 kN. sq = 1 + (2/3) tan φ = 1.416580 (Vesic 1973); Brinch Hansen's 1 + (2/3) sin φ would be 1.353280.
+  test('the citation states the capped depth factor and the Vesic shape factor that the tool computes', () => {
+    const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
+    const deep = { width_b_m: 2, length_l_m: 3, embedment_depth_m: 2.4, condition: 'drained', submerged_unit_weight_kn_m3: 8,
+      vertical_load_kn: 1000, friction_angle_deg: 32 };
+    const { result, method } = server().call(tool.name, deep).structuredContent;
+    expect(result.depth_factors.dq).toBeCloseTo(1.27616213, 8);
+    expect(result.vertical_capacity_kn).toBeCloseTo(5558.403, 3);
+    expect(result.shape_factors.sq).toBeCloseTo(1.41657957, 8);
+    const { note } = method.citations[0];
+    expect(note).toContain('digitalmodel uses the same drained shape factors');
+    expect(note).not.toMatch(/factors listed in the method are those of digitalmodel/);
+    expect(note).toMatch(/Above D\/B' = 1 this tool holds the depth factors at their D\/B' = 1 value, whereas digitalmodel uses k = arctan\(D\/B'\) \(website issue #620\)/);
+    expect(note).toMatch(/sq = 1 \+ \(B'\/L'\) tan φ and sγ = 1 - 0\.4 B'\/L' are Vesic's \(1973\) forms; Brinch Hansen \(1970\) writes sq = 1 \+ \(B'\/L'\) sin φ/);
+    expect(note).not.toMatch(/sq[^.]*attributed[^.]*Brinch Hansen/);
+  });
+});
+
+// #621 after-merge read: the accepted input domain. Every number field takes a finite JSON number inside its schema range,
+// condition and eccentricity_axis take one of their listed texts, and nothing else. JSON carries no NaN, NumPy, masked,
+// timedelta, datetime or complex value, so each arrives as null, a boolean or a text; the server's schema check
+// (mcp-server/validate.js) refuses all of them, naming the field.
+const WRONG_TYPES = [true, false, null, '', '12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
+describe('mudmat_bearing_capacity refuses every value outside its input domain', () => {
+  const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
+  const rows = Object.keys(tool.inputSchema.properties).flatMap(field => WRONG_TYPES.map(value => [field, value]));
+  test.each(rows)('%s = %j', (field, value) => {
+    const reply = server().call(tool.name, { ...tool.example, [field]: value });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toContain(field);
+  });
+  test('a NaN or a missing required field is refused', () => {
+    expect(server().call(tool.name, { ...tool.example, vertical_load_kn: NaN }).isError).toBe(true);
+    for (const field of tool.inputSchema.required) {
+      const { [field]: _gone, ...rest } = tool.example;
+      expect([field, server().call(tool.name, rest).isError]).toEqual([field, true]);
+    }
   });
 });

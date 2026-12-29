@@ -9,7 +9,7 @@ https://aceengineer.com.
 |---|---|
 | Hosting | Vercel |
 | Production URL | https://aceengineer.com |
-| Source branch | `main` |
+| Production branch | `release` (Vercel setting since 24 Dec 2026); `main` builds a preview |
 | Build command | `NEWSLETTER_DEPLOY_CHECK=1 npm run build` |
 | Build output | `dist/` |
 | Vercel configuration | `vercel.json` |
@@ -19,7 +19,11 @@ Vercel builds the site from committed source files and publishes `dist/`.
 The Vercel project configuration is captured in `vercel.json`, and the
 custom domain value is captured in `CNAME`.
 
-Only `main` is deployed (`git.deploymentEnabled` in `vercel.json`). Pull request
+Only `main` and `release` are deployed (`git.deploymentEnabled` in `vercel.json`). Production
+builds from `release`; each push to `main` builds a preview. During the year-end hold,
+fleet-ops `harness/promote_mcp_release.sh` moves `release` up to `main` (fast-forward only)
+when CI is green on the `main` head and every changed file is an MCP file (D10, 24 Dec 2026),
+then checks the live endpoint. Site pages and articles wait on `main` until January. Pull request
 branches get no preview: the hosting plan allows 100 deployments a day, and branch
 pushes used them all on 19 Dec 2026. Preview locally with `npm run serve`.
 
@@ -35,7 +39,8 @@ a successful site build does not establish an external report's release status.
 2. Run targeted tests for the changed surface.
 3. Run `npm run build` when source page content or build behavior changes.
 4. Commit to `main` and push to `origin`.
-5. Verify the Vercel deployment and spot-check https://aceengineer.com.
+5. Verify the Vercel preview of `main`. Production follows when `release` moves up to
+   `main`; then spot-check https://aceengineer.com.
 
 ## Local Verification
 

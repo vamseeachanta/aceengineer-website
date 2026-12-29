@@ -145,10 +145,23 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-burst.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/pipe_burst.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture pipe_burst.json.
   // Section 4.3.1, Equations (1) to (5), was read in the 2009 edition.
   editionBasis: followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.46875, wall_thickness_m: 0.03125, smys_mpa: 448.16, smts_mpa: 530.9 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check in the review basis of the golden case (issue #374), D = 0.32385 m and SMYS + SMTS = 979.06 MPa: '
+        + 't = 0.0127 m gives 35.965 MPa (Equation (5)); t = 0.0254 m gives 75.17 MPa (Equation (4)); with f_d = 0.90 the '
+        + 'test, design and incidental limits are 32.369, 25.895 and 29.132 MPa. No published worked example is pinned.',
+    },
+    known_limits: [
+      'At the D/t = 15 switch between the thick-wall and thin-wall forms the two give slightly different pressures; the direction of the step is not established here.',
+      'Weld joint and temperature derating factors are taken as 1.0; where they are below 1.0 (the 2009 edition allows 1.0 only below 121 °C) the allowable pressure is lower than this result.',
+      'Internal pressure alone: combined loads are not assessed.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 6,

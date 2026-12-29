@@ -13,6 +13,23 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
+test.each([
+  ['pile_axial_load_displacement-1', 'Head settlement 0.013873 m. Peak head load 6936.717 kN*m.',
+    'Head settlement 0.013873 m. Peak head load **6936.717 kN**.'],
+  ['hull_resistance_holtrop-1', 'Total resistance 1793260 N*m. Effective power 23063 kW.',
+    '*1793260 N* total resistance and 23063 kW effective power.'],
+  ['Q27', 'Required thickness 18.59953 mm**2.', 'The wall should be **18.59953 mm** thick.'],
+  ['Q11', '**57.74 kN m** in each leg.', '**57.74 kN** in each leg.'],
+])('%s requires the complete unit and accepts Markdown emphasis', (id, compound, emphasized) => {
+  const expected = { rightTool: true, rightNumbers: true };
+  expect(score(transcript(id, compound))).toMatchObject({ ...expected, unitStated: false });
+  expect(score(transcript(id, emphasized))).toMatchObject({ ...expected, unitStated: true });
+});
+
+test.each(['*m', ' ** 2'])('no unit matcher stops before an extra %s', operator => {
+  expect(Object.keys(units).filter(unit => units[unit].test(unit + operator))).toEqual([]);
+});
+
 test.each(['m**2', 'm*s^-1', 'm ^ 2', 'm · m', 'metres per minute', 'meters squared', 'm\n−1', 'm\nPer metre', 'm\nN m'])(
   'rejects %s as a displacement unit', unit => {
     const final = `Head displacement 0.00552 ${unit}. Peak bending moment 276.27 kN m.`;

@@ -14,31 +14,38 @@ const unitEnd = /[)\]]*(?:[.,;:!?](?:\s|$)|\s*(?:$|\|)|\s+(?:at|and|with|for)\s|
 // A sign alone can start an exponent, so a signed result needs its own unit.
 const nextLine = /[ \t]*\r?\n\s*(?:[+-]\d+(?:\.\d+)?[ \t]+[a-zA-Z]|[A-Z][a-z]* [a-z]+ \w)/;
 
-const units = {
+const spellings = {
   years: /^(?:years?|yrs?)\b/i,
   days: /^days?\b/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
-  bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
+  bbl: /^(?:bbls?|barrels?)\b/i,
   Mcf: /^(?:Mcf|thousand cubic feet)\b/i,
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
-  kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
+  kN: /^(?:kN|kilonewtons?)\b/,
   'kN m': new RegExp(`^(?:kN[ ·*-]?m|kilonewton[- ]met(?:er|re)s?)(?=${unitEnd.source})`),
-  N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
+  N: /^(?:N|newtons?)\b/,
   m: new RegExp(`^(?:m|met(?:er|re)s?)(?=${unitEnd.source}|${nextLine.source})`),
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
-  // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s.
-  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|x\s*)?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
+  te: /^(?:te|tonnes?)\b(?!\s*(?:per\b|(?:[-.]|x\s*)?force\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
+
+// Markdown cleanup leaves operators intact. Check after the whole spelling
+// so kN*m can be a moment but never a force. Keep prose such as "kN per leg".
+const continuation = /\s*(?:[\/·×⋅*^²³]|(?:[-.]|x\s*|per\s+)?(?:m[23]?|met(?:er|re)s?|s|seconds?)\b)/;
+const units = {};
+for (const [name, spelling] of Object.entries(spellings)) {
+  units[name] = new RegExp(`${spelling.source}(?!${continuation.source})`, spelling.flags);
+}
 
 function quantities(text) {
   // score() requires final text to be a string. Remove paired emphasis on a line.

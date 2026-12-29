@@ -1,0 +1,316 @@
+{
+ "tool": "energy_tech_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "adc01c816c61394cf2a332fd133c1774527fc32f",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.economics.energy_tech_screen.energy_tech_screen"
+ ],
+ "outputs": {
+  "capacity_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wacc": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "life_years": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capital_recovery_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "annual_energy_mwh_per_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "components_usd_per_mwh.capital": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "components_usd_per_mwh.fixed_om": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "components_usd_per_mwh.variable_om": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "components_usd_per_mwh.fuel": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lcoe_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sensitivity.capacity_factor[].capacity_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sensitivity.capacity_factor[].lcoe_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sensitivity.wacc[].wacc": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sensitivity.wacc[].lcoe_usd_per_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lcoe_band_usd_per_mwh.low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lcoe_band_usd_per_mwh.high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "technology": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "cost_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "trl": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "trl_risk_note": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic hand-check plant, 1000 USD/kW, CF 0.40, 7 % over 30 years (the tool example)",
+   "arguments": {
+    "technology": "onshore wind (synthetic)",
+    "capacity_factor": 0.4,
+    "capex_usd_per_kw": 1000,
+    "fixed_om_usd_per_kw_yr": 20,
+    "variable_om_usd_per_mwh": 2,
+    "fuel_usd_per_mwh": 0,
+    "wacc": 0.07,
+    "life_years": 30
+   },
+   "expected": {
+    "technology": "onshore wind (synthetic)",
+    "capacity_factor": 0.4,
+    "wacc": 0.07,
+    "life_years": 30.0,
+    "capital_recovery_factor": 0.08058640351111118,
+    "annual_energy_mwh_per_kw": 3.504,
+    "components_usd_per_mwh.capital": 22.998402828513466,
+    "components_usd_per_mwh.fixed_om": 5.707762557077626,
+    "components_usd_per_mwh.variable_om": 2,
+    "components_usd_per_mwh.fuel": 0,
+    "lcoe_usd_per_mwh": 30.706165385591092,
+    "lcoe_band_usd_per_mwh.low": 30.706165385591092,
+    "lcoe_band_usd_per_mwh.high": 30.706165385591092,
+    "cost_basis": "not established",
+    "trl": null,
+    "trl_risk_note": "not established: no technology readiness level was given."
+   }
+  },
+  {
+   "label": "Synthetic plant at zero cost of capital over 20 years with 28 USD/MWh fuel",
+   "arguments": {
+    "technology": "onshore wind (synthetic)",
+    "capacity_factor": 0.4,
+    "capex_usd_per_kw": 1000,
+    "fixed_om_usd_per_kw_yr": 20,
+    "variable_om_usd_per_mwh": 2,
+    "fuel_usd_per_mwh": 28,
+    "wacc": 0,
+    "life_years": 20
+   },
+   "expected": {
+    "technology": "onshore wind (synthetic)",
+    "capacity_factor": 0.4,
+    "wacc": 0.0,
+    "life_years": 20.0,
+    "capital_recovery_factor": 0.05,
+    "annual_energy_mwh_per_kw": 3.504,
+    "components_usd_per_mwh.capital": 14.269406392694064,
+    "components_usd_per_mwh.fixed_om": 5.707762557077626,
+    "components_usd_per_mwh.variable_om": 2,
+    "components_usd_per_mwh.fuel": 28,
+    "lcoe_usd_per_mwh": 49.97716894977169,
+    "lcoe_band_usd_per_mwh.low": 49.97716894977169,
+    "lcoe_band_usd_per_mwh.high": 49.97716894977169,
+    "cost_basis": "not established",
+    "trl": null,
+    "trl_risk_note": "not established: no technology readiness level was given."
+   }
+  },
+  {
+   "label": "Synthetic plant with capacity-factor and WACC sensitivity rows",
+   "arguments": {
+    "technology": "onshore wind (synthetic)",
+    "capacity_factor": 0.4,
+    "capex_usd_per_kw": 1000,
+    "fixed_om_usd_per_kw_yr": 20,
+    "variable_om_usd_per_mwh": 2,
+    "fuel_usd_per_mwh": 0,
+    "wacc": 0.07,
+    "life_years": 30,
+    "capacity_factor_range": [
+     0.3,
+     0.5
+    ],
+    "wacc_range": [
+     0.05,
+     0.09
+    ]
+   },
+   "expected": {
+    "technology": "onshore wind (synthetic)",
+    "capacity_factor": 0.4,
+    "wacc": 0.07,
+    "life_years": 30.0,
+    "capital_recovery_factor": 0.08058640351111118,
+    "annual_energy_mwh_per_kw": 3.504,
+    "components_usd_per_mwh.capital": 22.998402828513466,
+    "components_usd_per_mwh.fixed_om": 5.707762557077626,
+    "components_usd_per_mwh.variable_om": 2,
+    "components_usd_per_mwh.fuel": 0,
+    "lcoe_usd_per_mwh": 30.706165385591092,
+    "sensitivity.capacity_factor[0].capacity_factor": 0.3,
+    "sensitivity.capacity_factor[0].lcoe_usd_per_mwh": 40.27488718078812,
+    "sensitivity.capacity_factor[1].capacity_factor": 0.4,
+    "sensitivity.capacity_factor[1].lcoe_usd_per_mwh": 30.706165385591092,
+    "sensitivity.capacity_factor[2].capacity_factor": 0.5,
+    "sensitivity.capacity_factor[2].lcoe_usd_per_mwh": 24.964932308472875,
+    "sensitivity.wacc[0].wacc": 0.05,
+    "sensitivity.wacc[0].lcoe_usd_per_mwh": 26.272669828846052,
+    "sensitivity.wacc[1].wacc": 0.07,
+    "sensitivity.wacc[1].lcoe_usd_per_mwh": 30.706165385591092,
+    "sensitivity.wacc[2].wacc": 0.09,
+    "sensitivity.wacc[2].lcoe_usd_per_mwh": 35.486401652651196,
+    "lcoe_band_usd_per_mwh.low": 24.964932308472875,
+    "lcoe_band_usd_per_mwh.high": 40.27488718078812,
+    "cost_basis": "not established",
+    "trl": null,
+    "trl_risk_note": "not established: no technology readiness level was given."
+   }
+  },
+  {
+   "label": "Made-up gas turbine, CF 0.85, 8.5 % over 25 years, TRL 9 and a named cost basis",
+   "arguments": {
+    "technology": "combined-cycle gas turbine (made up)",
+    "capacity_factor": 0.85,
+    "capex_usd_per_kw": 1100,
+    "fixed_om_usd_per_kw_yr": 15.5,
+    "variable_om_usd_per_mwh": 3.2,
+    "fuel_usd_per_mwh": 31.5,
+    "wacc": 0.085,
+    "life_years": 25,
+    "trl": 9,
+    "cost_basis": "made-up inputs for a parity case",
+    "wacc_range": [
+     0.06,
+     0.11
+    ]
+   },
+   "expected": {
+    "technology": "combined-cycle gas turbine (made up)",
+    "capacity_factor": 0.85,
+    "wacc": 0.085,
+    "life_years": 25.0,
+    "capital_recovery_factor": 0.09771168249704339,
+    "annual_energy_mwh_per_kw": 7.446,
+    "components_usd_per_mwh.capital": 14.434978612241167,
+    "components_usd_per_mwh.fixed_om": 2.0816545796400754,
+    "components_usd_per_mwh.variable_om": 3.2,
+    "components_usd_per_mwh.fuel": 31.5,
+    "lcoe_usd_per_mwh": 51.21663319188124,
+    "sensitivity.wacc[0].wacc": 0.06,
+    "sensitivity.wacc[0].lcoe_usd_per_mwh": 48.33811308534802,
+    "sensitivity.wacc[1].wacc": 0.085,
+    "sensitivity.wacc[1].lcoe_usd_per_mwh": 51.21663319188124,
+    "sensitivity.wacc[2].wacc": 0.11,
+    "sensitivity.wacc[2].lcoe_usd_per_mwh": 54.32318912966173,
+    "lcoe_band_usd_per_mwh.low": 48.33811308534802,
+    "lcoe_band_usd_per_mwh.high": 54.32318912966173,
+    "cost_basis": "made-up inputs for a parity case",
+    "trl": 9,
+    "trl_risk_note": "not established: a cost or contingency adjustment for technology readiness level 9 is not established here. Missing evidence: a published mapping from readiness level to capital-cost contingency for this technology. The level is reported as given by the caller, on the DOE technology-readiness definitions the caller cites."
+   }
+  },
+  {
+   "label": "Made-up early-stage plant, CF 0.25, 10 % over 15.5 years, TRL 4",
+   "arguments": {
+    "technology": "early-stage marine energy (made up)",
+    "capacity_factor": 0.25,
+    "capex_usd_per_kw": 6500,
+    "fixed_om_usd_per_kw_yr": 180,
+    "variable_om_usd_per_mwh": 0,
+    "fuel_usd_per_mwh": 0,
+    "wacc": 0.1,
+    "life_years": 15.5,
+    "trl": 4,
+    "capacity_factor_range": [
+     0.15,
+     0.35
+    ]
+   },
+   "expected": {
+    "technology": "early-stage marine energy (made up)",
+    "capacity_factor": 0.25,
+    "wacc": 0.1,
+    "life_years": 15.5,
+    "capital_recovery_factor": 0.12957586866541213,
+    "annual_energy_mwh_per_kw": 2.19,
+    "components_usd_per_mwh.capital": 384.5859115640086,
+    "components_usd_per_mwh.fixed_om": 82.19178082191782,
+    "components_usd_per_mwh.variable_om": 0,
+    "components_usd_per_mwh.fuel": 0,
+    "lcoe_usd_per_mwh": 466.7776923859264,
+    "sensitivity.capacity_factor[0].capacity_factor": 0.15,
+    "sensitivity.capacity_factor[0].lcoe_usd_per_mwh": 777.9628206432106,
+    "sensitivity.capacity_factor[1].capacity_factor": 0.25,
+    "sensitivity.capacity_factor[1].lcoe_usd_per_mwh": 466.7776923859264,
+    "sensitivity.capacity_factor[2].capacity_factor": 0.35,
+    "sensitivity.capacity_factor[2].lcoe_usd_per_mwh": 333.41263741851884,
+    "lcoe_band_usd_per_mwh.low": 333.41263741851884,
+    "lcoe_band_usd_per_mwh.high": 777.9628206432106,
+    "cost_basis": "not established",
+    "trl": 4,
+    "trl_risk_note": "not established: a cost or contingency adjustment for technology readiness level 4 is not established here. Missing evidence: a published mapping from readiness level to capital-cost contingency for this technology. The level is reported as given by the caller, on the DOE technology-readiness definitions the caller cites."
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings)."
+}

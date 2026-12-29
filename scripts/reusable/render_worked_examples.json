@@ -1,0 +1,9 @@
+{
+  "name": "render_worked_examples",
+  "need": "Use this when adding a tool page or refreshing its worked example after a reference case changes.",
+  "replaces": "Copying arguments, results and warnings from golden JSON into Markdown and correcting transcription errors.",
+  "input": "Tool name, tests/js/fixtures/mcp-golden/<tool>.json and the existing page or a Markdown --template with a standalone <!-- worked-example --> line.",
+  "output": "docs/mcp/tools/<tool>.md with the first successful case, a preview with --dry or a comparison with --check.",
+  "example": "python3 scripts/reusable/render_worked_examples.py tug_rom31_speed_thrust --check",
+  "minutes_saved_per_use": 5
+}

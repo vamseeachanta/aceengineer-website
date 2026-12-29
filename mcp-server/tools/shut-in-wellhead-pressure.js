@@ -214,6 +214,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'shut_in_wellhead_pressure',
   title: 'Shut-in wellhead pressure of a real-gas column (Hall-Yarborough)',
+  listTitle: 'Shut-in wellhead pressure',
   description: 'Shut-in wellhead pressure from bottom-hole pressure and gas composition, Hall-Yarborough Z static column.',
   inputSchema,
   crossCheck,
@@ -222,6 +223,21 @@ module.exports = {
   source: 'mcp-server/tools/shut-in-wellhead-pressure.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'The three golden cases of digitalmodel issue 7827, from a re-implementation of the legacy workbook macros with '
+        + 'synthetic inputs: Tpc\', Ppc\', gamma_g and the bottom Z agree to 1e-6 relative and the wellhead pressure to 1e-5 '
+        + '(case 1: 8049.4283 against 8049.4289 psia). Parity with digitalmodel well.gas_column (a21ee9dc): 7 cases, 77 values, '
+        + 'largest relative difference 7.6e-16. The workbook and the engine share the method, so neither checks it against '
+        + 'Hall and Yarborough (1973) or the Standing-Katz chart.',
+    },
+    known_limits: [
+      'Hall and Yarborough, Wichert and Aziz and Kay are not confirmed against the publications; the critical properties come from an older GPSA table.',
+      'Dry static column with linear temperature: liquid, condensate drop-out and flow are not covered; C7+ is refused.',
+      'Outside 1.2 <= Tpr <= 3 and Ppr <= 30 the Z fit is not established (warned).',
+    ],
+  },
   catalog: {
     label: { text: 'shut-in wellhead pressure of a gas column', intro: 'estimate the shut-in wellhead pressure of a gas well' },
     page: {

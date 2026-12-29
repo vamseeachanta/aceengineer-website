@@ -1,0 +1,123 @@
+{
+ "tool": "suction_caisson_installation",
+ "ported_from": [
+  "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
+ ],
+ "outputs": {
+  "side_shear_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tip_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "penetration_resistance_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_underpressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "allowable_underpressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plug_heave_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "within_allowable": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method, references and citations (text the tool writes).",
+ "cases": [
+  {
+   "label": "Synthetic 5 m caisson at 10 m, the engine hand case (the tool example)",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_avg_kpa": 20,
+    "su_tip_avg_kpa": 30,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500
+   }
+  },
+  {
+   "label": "Self-weight penetration of 2 m halves that part of the heave",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_avg_kpa": 20,
+    "su_tip_avg_kpa": 30,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 500,
+    "self_weight_depth_m": 2
+   }
+  },
+  {
+   "label": "Stiff clay at the tip of a long 8 m caisson: allowable exceeded",
+   "arguments": {
+    "diameter_m": 8,
+    "wall_thickness_m": 0.04,
+    "penetration_m": 20,
+    "su_dss_avg_kpa": 60,
+    "su_tip_avg_kpa": 15,
+    "alpha": 0.65,
+    "nc_tip": 7.5,
+    "nc_heave": 6.2,
+    "gamma_kn_m3": 6,
+    "weight_kn": 0
+   }
+  },
+  {
+   "label": "Heavy anchor in very soft clay: self weight penetrates, required underpressure negative",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 2,
+    "su_dss_avg_kpa": 2,
+    "su_tip_avg_kpa": 3,
+    "alpha": 0.5,
+    "nc_tip": 7.5,
+    "nc_heave": 9,
+    "gamma_kn_m3": 6,
+    "weight_kn": 2000,
+    "self_weight_depth_m": 2
+   }
+  },
+  {
+   "label": "alpha 1 and Nc 6.2 at the range edges",
+   "arguments": {
+    "diameter_m": 5,
+    "wall_thickness_m": 0.025,
+    "penetration_m": 10,
+    "su_dss_avg_kpa": 20,
+    "su_tip_avg_kpa": 30,
+    "alpha": 1,
+    "nc_tip": 7.5,
+    "nc_heave": 6.2,
+    "gamma_kn_m3": 0,
+    "weight_kn": 500
+   }
+  }
+ ]
+}

@@ -22,7 +22,7 @@ Result:
   "domain": "tug",
   "counts": {
     "live": {
-      "now": 5,
+      "now": 8,
       "entered_last_7_days": 3,
       "entered_last_30_days": 3
     },
@@ -59,7 +59,7 @@ Result:
       "tool": "bollard_pull_required",
       "domain": "tug",
       "engine_module": "digitalmodel.tug",
-      "method_reference": "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+      "method_reference": "DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "parity": {
         "pass": 6,
@@ -94,6 +94,33 @@ Result:
       "engine_module": "digitalmodel.tug",
       "method_reference": "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_beam_coefficients",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_bollard_pull",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_speed_thrust",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+      "edition_basis": null,
       "parity": null,
       "live_since": null
     }
@@ -236,4 +263,4 @@ Result:
 }
 ```
 
-Warning: tug_beam_coefficients, tug_push_alongside: newer than the snapshot, so live_since and parity are not established here.
+Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull, tug_rom31_speed_thrust: newer than the snapshot, so live_since and parity are not established here.

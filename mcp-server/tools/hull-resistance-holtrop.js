@@ -1,8 +1,8 @@
 'use strict';
 
-// Calm-water resistance and effective power of a displacement hull over a list of speeds, Holtrop and Mennen (1982).
+// Calm-water resistance and effective power of a displacement hull at listed speeds, Holtrop and Mennen (1982).
 // Port of digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop (issue digitalmodel #7715), in the
-// same order of arithmetic and with the same refusals. The tool takes LCB aft of 0.5 LWL as positive (the engine
+// same order of arithmetic with additional input checks. The tool takes LCB aft of 0.5 LWL as positive (the engine
 // takes it forward) so that the H82 ship, 0.75 % aft, is written without a sign. CB = V/(L B T) and CP = CB/CM, as in H82.
 //   RT = RF (1+k1) + RAPP + RW + RB + RTR + RA;  RF and RAPP use the ITTC 1957 line;  PE = RT V
 // The coefficients c1 to c16, m1, m2 and lambda are those of digitalmodel holtrop_coefficients, checked there against
@@ -16,6 +16,16 @@ const G = 9.80665;
 const KNOT_MS = 1852.0 / 3600.0;
 const FN_MAX_WAVE = 0.4;
 const HB_OVER_TF_MAX = 0.6;
+// Allow for rounding in the products and divisions defining CP and the dimensionless regression terms.
+const ROUND_OFF = 8 * Number.EPSILON;
+// Gaafer (2021), p. 4. Each row gives maximum Fn and inclusive CP, L/B and B/T limits.
+const SHIP_TYPES = [
+  [0.24, 0.73, 0.85, 5.1, 7.1, 2.4, 3.2], // tankers and bulk carriers
+  [0.38, 0.55, 0.65, 3.9, 6.3, 2.1, 3.0], // trawlers, coasters and tugs
+  [0.45, 0.55, 0.67, 6.0, 9.5, 3.0, 4.0], // container ships and destroyers
+  [0.30, 0.56, 0.75, 5.3, 8.0, 2.4, 4.0], // cargo liners
+  [0.35, 0.55, 0.67, 5.3, 8.0, 3.2, 4.0], // ro-ro ships and car ferries
+];
 // holtrop_mennen.FORM_ENVELOPE and CSTERN_RANGE, printed as the engine prints them.
 const FORM_ENVELOPE = [['Cp', 0.55, 0.85, '0.55', '0.85'], ['L/B', 3.9, 9.5, '3.9', '9.5'], ['B/T', 2.1, 4.0, '2.1', '4.0']];
 const CSTERN_RANGE = [-10, 10];
@@ -66,24 +76,29 @@ function hullForm(a) {
 
 const anyComputed = a => a.speeds_knots.some(v => v * KNOT_MS / Math.sqrt(G * a.length_waterline_m) <= FN_MAX_WAVE);
 
-// The refusals of the engine that the schema cannot express: they depend on two or more inputs.
+// Checks that depend on two or more inputs.
 function crossCheck(a) {
   if (a.appendage_areas_m2.length !== a.appendage_form_factors.length) {
     return 'appendage_form_factors: must match appendage_areas_m2 one to one';
   }
+  if (a.appendage_areas_m2.some((area, i) => area > 0 && a.appendage_form_factors[i] < 1)) {
+    return 'appendage_form_factors: 1+k2 must be at least 1 for each positive wetted area';
+  }
   const h = hullForm(a);
+  if (h.tf >= 2 * h.draft) return 'draft_forward_m: aft draught 2 T - TF must be positive';
   if (!(h.cb <= 1)) return 'displacement_volume_m3: gives a block coefficient V/(LWL B T) above 1';
-  if (!(h.cp > 0.25 && h.cp < 0.95)) {
+  if (!(h.cp > 0.25 + ROUND_OFF && h.cp < 0.95 - ROUND_OFF)) {
     return `midship_coefficient: CP = CB/CM = ${h.cp.toFixed(3)} must be between 0.25 and 0.95 for the regression`;
   }
-  if (lengthOfRun(h.lwl, h.cp, h.lcb) <= 0 || 1.0 - h.cp - 0.0225 * Math.abs(h.lcb) <= 0) {
+  // Check the numerator before division by 4 CP - 1 can amplify roundoff near CP = 0.25.
+  const runNumerator = (1 - h.cp) * (4 * h.cp - 1) + 0.06 * h.cp * h.lcb;
+  if (runNumerator <= ROUND_OFF || 1.0 - h.cp - 0.0225 * Math.abs(h.lcb) <= ROUND_OFF) {
     return 'lcb_aft_percent_lwl: with this CP the length of run or a (1 - CP +/- 0.0225 LCB) term is not positive';
   }
-  // The engine checks the bulb and the transom while it computes a speed below Fn = 0.4.
-  if (anyComputed(a)) {
-    if (h.at > h.beam * h.draft * h.cm) return 'transom_area_m2: exceeds the midship area B T CM';
-    if (h.abt > 0) {
-      if (h.hb > HB_OVER_TF_MAX * h.tf) return 'bulb_centre_height_m: exceeds 0.6 draft_forward_m (H84 section 2)';
+  if (h.at > h.beam * h.draft * h.cm) return 'transom_area_m2: exceeds the midship area B T CM';
+  if (h.abt > 0) {
+    if (h.hb > HB_OVER_TF_MAX * h.tf) return 'bulb_centre_height_m: exceeds 0.6 draft_forward_m (H84 section 2)';
+    if (anyComputed(a)) {
       const vMin = Math.min(...a.speeds_knots) * KNOT_MS;
       if (G * (h.tf - h.hb - 0.25 * Math.sqrt(h.abt)) + 0.15 * vMin ** 2 <= 0) {
         return 'bulb_transverse_area_m2: too large for draft_forward_m and bulb_centre_height_m';
@@ -154,10 +169,20 @@ function appendageResistance(a, v, lwl) {
   return 0.5 * RHO_SW * v ** 2 * sApp * ittcCf(v * lwl / NU_SW) * k2;
 }
 
-function rangeFlags(h) {
+function rangeFlags(h, rows) {
   const values = { Cp: h.cp, 'L/B': h.lwl / h.beam, 'B/T': h.beam / h.draft };
-  const flags = FORM_ENVELOPE.filter(([name, lo, hi]) => !(lo <= values[name] && values[name] <= hi))
+  const inside = (value, lo, hi) => lo - ROUND_OFF <= value && value <= hi + ROUND_OFF;
+  const flags = FORM_ENVELOPE.filter(([name, lo, hi]) => !inside(values[name], lo, hi))
     .map(([name, , , lo, hi]) => `${name} = ${values[name].toFixed(3)} is outside ${lo} to ${hi}`);
+  if (!flags.length) {
+    const matches = SHIP_TYPES.filter(([, cpLo, cpHi, lbLo, lbHi, btLo, btHi]) =>
+      inside(h.cp, cpLo, cpHi) && inside(values['L/B'], lbLo, lbHi) && inside(values['B/T'], btLo, btHi));
+    const outside = rows.filter(row => row.status === 'computed'
+      && !matches.some(([maxFn]) => row.froude_number <= maxFn + ROUND_OFF));
+    if (outside.length) {
+      flags.push(`${outside.map(row => row.speed_knots).join(', ')} kn: no ship type in Gaafer (2021), p. 4 covers CP, L/B, B/T and Fn together`);
+    }
+  }
   if (!(CSTERN_RANGE[0] <= h.cstern && h.cstern <= CSTERN_RANGE[1])) {
     flags.push(`Cstern = ${h.cstern} is outside ${CSTERN_RANGE[0]} to ${CSTERN_RANGE[1]}`);
   }
@@ -227,11 +252,11 @@ function compute(a) {
     validity_range: [
       'Resistance in calm water and deep water only: no added resistance in waves or wind, no shallow-water '
         + 'correction, no propulsion factors and no delivered power.',
-      'Fn above 0.4 is not established (H84 section 2). The hull-form envelope (CP 0.55 to 0.85, L/B 3.9 to 9.5, '
-        + 'B/T 2.1 to 4.0, Cstern -10 to 10) is from a secondary source and is warned, not enforced.',
+      'Fn above 0.4 is not established (H84 section 2). Warnings check CP, L/B, B/T and Fn together by ship type '
+        + '(Gaafer (2021), p. 4) and Cstern separately against -10 to 10 (H82 p. 166).',
       'Not established: the KCS and DTMB 5415 towing-tank benchmarks (digitalmodel #7715).',
     ],
-    warnings: rangeFlags(h),
+    warnings: rangeFlags(h, rows),
   };
 }
 
@@ -266,7 +291,7 @@ module.exports = {
   name: 'hull_resistance_holtrop',
   title: 'Calm-water hull resistance, Holtrop-Mennen',
   description: 'Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement '
-    + 'hull over a list of speeds. Fn above 0.4 is not established.',
+    + 'hull at listed speeds. Fn above 0.4 is not established.',
   inputSchema,
   crossCheck,
   compute,

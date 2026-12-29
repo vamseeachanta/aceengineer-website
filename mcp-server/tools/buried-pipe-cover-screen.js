@@ -120,9 +120,13 @@ function crossCheck(a) {
   if (a.trench_bottom_width_m < d) {
     return `trench_bottom_width_m: ${a.trench_bottom_width_m} m is narrower than the pipe ${d} m`;
   }
-  const expectedWeight = (a.pipe_specific_gravity - 1) * RHO_W * G * Math.PI * (d / 2) ** 2;
-  if (a.pipe_specific_gravity < 1 || Math.abs(a.pipe_submerged_weight_n_per_m - expectedWeight) > 0.01 * expectedWeight) {
-    return `pipe_submerged_weight_n_per_m: expected ${expectedWeight.toFixed(2)} N/m within 1% for this diameter `
+  const displaced = RHO_W * G * Math.PI * (d / 2) ** 2;
+  const expectedWeight = (a.pipe_specific_gravity - 1) * displaced;
+  // Rounding SG to two decimals can exceed 1% of a nearly buoyant pipe's submerged weight.
+  const tolerance = Math.max(0.01 * expectedWeight, 0.005 * displaced);
+  const difference = Math.abs(a.pipe_submerged_weight_n_per_m - expectedWeight);
+  if (a.pipe_specific_gravity < 1 || (difference > tolerance && !isClose(difference, tolerance))) {
+    return `pipe_submerged_weight_n_per_m: expected ${expectedWeight.toFixed(2)} ± ${tolerance.toFixed(2)} N/m for this diameter `
       + 'and pipe_specific_gravity in seawater (1025 kg/m3). Use the same pipe and contents for both inputs.';
   }
   const seen = new Set(RESERVED);
@@ -416,15 +420,21 @@ function compute(a) {
   }
 
   // Local clay failure can mobilise less than the block weight. Never add uplift to the block.
-  const resistance = uplift.status === 'established'
-    ? (clay ? uplift.governing.low.n_per_m : uplift.governing.eq_b1_n_per_m)
-    : overburden;
-  const available = wSub + Math.min(overburden, resistance);
-  const download = a.required_download_n_per_m === undefined
-    ? { available_n_per_m: available, status: 'not established', reason: 'no required download supplied' }
-    : { available_n_per_m: available, required_n_per_m: a.required_download_n_per_m,
-      margin_n_per_m: available - a.required_download_n_per_m,
-      status: available >= a.required_download_n_per_m ? 'pass' : 'fail' };
+  const required = a.required_download_n_per_m;
+  let download;
+  if (clay && uplift.status !== 'established') {
+    download = { status: 'not established', reason: uplift.reason };
+    if (required !== undefined) download.required_n_per_m = required;
+  } else {
+    const resistance = uplift.status === 'established'
+      ? (clay ? uplift.governing.low.n_per_m : uplift.governing.eq_b1_n_per_m)
+      : overburden;
+    const available = wSub + Math.min(overburden, resistance);
+    download = required === undefined
+      ? { available_n_per_m: available, status: 'not established', reason: 'no required download supplied' }
+      : { available_n_per_m: available, required_n_per_m: required, margin_n_per_m: available - required,
+        status: available >= required ? 'pass' : 'fail' };
+  }
 
   return {
     result: {
@@ -445,8 +455,8 @@ function compute(a) {
       + '<= 1.00 with gamma_W = 1.1; sinking passes (F109 Sec. 3.3) for a pipe lighter than the saturated '
       + 'displaced backfill and is not established otherwise; available '
       + 'download against demand uses pipe submerged weight plus block overburden capped at the lower governing '
-      + 'uplift resistance when established. With a friction '
-      + 'angle, sand uplift resistance, Eq. (B.1) and (B.3), for every '
+      + 'uplift resistance when established. With clay strength supplied, download requires an applicable clay model. '
+      + 'With a friction angle, sand uplift resistance, Eq. (B.1) and (B.3), for every '
       + 'uplift factor model (Eq. (B.5) to (B.10)), the lowest governing, for one sand layer from below the '
       + 'springline to the top of the cover; with a remoulded shear strength and a roughness, the '
       + 'ploughed clay uplift resistance (local Eq. (B.22) with Nc by Eq. (B.23), global and drained '
@@ -472,7 +482,8 @@ function compute(a) {
       `seawater density ${rhoW} kg/m^3, g = ${G} m/s^2`,
       'quantities are an estimate from the nominal trapezoidal trench',
       'overburden: vertical block of pipe width above the springline',
-      'Submerged weight must agree within 1% with (SG - 1) times displaced seawater weight for one content case. '
+      'Submerged weight is (SG - 1) times displaced seawater weight for one content case. The tolerance is the '
+        + 'larger of 1% of that submerged weight and the weight equivalent of ±0.005 SG. '
         + 'F109 Sec. 3.3 checks sinking with maximum and flotation with '
         + 'minimum content density',
     ],

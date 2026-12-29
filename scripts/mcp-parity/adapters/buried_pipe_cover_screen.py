@@ -14,6 +14,10 @@ def buried_pipe_cover_screen(a):
     r = engine(**a)
     out = {k: v for k, v in r.items() if k not in ("warnings", "assumptions", "quantities_per_km_m3")}
     uplift = out["uplift_shear_resistance"]
+    # Only the engine reports block weight as available when the clay model cannot apply.
+    if "uplift_remoulded_shear_strength_n_per_m2" in a and uplift["status"] == "not established":
+        out["download"].pop("available_n_per_m", None)
+        out["download"].pop("reason", None)
     uplift.pop("source_status", None)
     for model in uplift.get("models", {}).values():
         model.pop("mobilisation_note", None)

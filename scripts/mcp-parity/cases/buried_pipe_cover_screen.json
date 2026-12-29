@@ -991,5 +991,5 @@
    }
   }
  ],
- "not_compared": "Sand source and mobilisation notes, Schaminee negative-factor explanation, rock uplift model and reason when unavailable. The website has no rock model. Mixed-density buoyancy and clay caps below block weight differ from digitalmodel and are checked by hand in the golden cases."
+ "not_compared": "Sand source and mobilisation notes, Schaminee negative-factor explanation, rock uplift model and reason when unavailable. The website has no rock model. Mixed-density buoyancy and clay caps below block weight differ from digitalmodel and are checked by hand in the golden cases. When supplied clay strength cannot establish uplift, the website withholds available download and gives the uplift reason. The tool tests check both fields."
 }

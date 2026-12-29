@@ -36,17 +36,44 @@ describe('buried_pipe_cover_screen', () => {
     expect(r.sinking.soil_specific_gravity).toBeCloseTo(soil, 12);
   });
 
-  test('a deep clay block cannot supply more than the governing local uplift resistance', () => {
-    const r = ok({ ...tool.example, pipe_specific_gravity: 1.5, pipe_submerged_weight_n_per_m: 986.83,
-      bedding_thickness_m: 0, trench_depth_m: 3.5,
-      layers: [{ name: 'clay fill', material: 'clay', thickness_m: 3.5, submerged_unit_weight_n_per_m3: 7500 }],
+  const clayDownload = hOverD => {
+    const thickness_m = (1 + hOverD) * 0.5;
+    return ok({ ...tool.example, pipe_specific_gravity: 1.5, pipe_submerged_weight_n_per_m: 986.83,
+      bedding_thickness_m: 0, trench_depth_m: thickness_m,
+      layers: [{ name: 'clay fill', material: 'clay', thickness_m, submerged_unit_weight_n_per_m3: 7500 }],
       uplift_remoulded_shear_strength_n_per_m2: 2000, uplift_clay_roughness: 0, required_download_n_per_m: 10000 }).result;
+  };
+
+  test.each([6, 7.9])('at H/D %s the clay block is capped by local uplift resistance', hOverD => {
+    const r = clayDownload(hOverD);
     const nc = 2 * Math.PI * (1 + Math.atan(4.5) / 3);
     const available = 986.83 + 0.55 * nc * 2000 * 0.5;
     expect(r.download.status).toBe('fail');
     expect(r.download.available_n_per_m).toBeCloseTo(available, 6);
     expect(r.download.margin_n_per_m).toBeCloseTo(available - 10000, 6);
     expect(986.83 + r.uplift_shear_resistance.governing.high.n_per_m).toBeCloseTo(8278.89, 2);
+  });
+
+  test.each([1, 8, 8.1])('at H/D %s the clay block cannot establish download', hOverD => {
+    const r = clayDownload(hOverD);
+    expect(r.download).toEqual({ status: 'not established', reason: expect.stringContaining('1 < H/D < 8'),
+      required_n_per_m: 10000 });
+    const { answer } = require('../../scripts/mcp/report-tools/buried_pipe_cover_screen');
+    expect(answer({}, r, String)).toContain('available download is not established');
+  });
+
+  test.each([[500, 1.25], [200, 1.10]])('%s N/m is consistent with rounded SG %s', (weight, sg) => {
+    const args = { ...tool.example, pipe_submerged_weight_n_per_m: weight, pipe_specific_gravity: sg };
+    expect(run(args).isError).not.toBe(true);
+    expect(run({ ...args, pipe_specific_gravity: sg + 0.01 }).isError).toBe(true);
+  });
+
+  test.each([-1, 1])('the SG rounding allowance includes the half-step in direction %s', sign => {
+    const displaced = 1025 * G * Math.PI * 0.5 ** 2 / 4;
+    const check = delta => run({ ...tool.example, pipe_specific_gravity: 1.25,
+      pipe_submerged_weight_n_per_m: (0.25 + sign * delta) * displaced });
+    expect(check(0.005).isError).not.toBe(true);
+    expect(check(0.00501).isError).toBe(true);
   });
 
   test('the example weight and SG describe one pipe and inconsistent pairs are refused', () => {
@@ -269,9 +296,13 @@ describe('buried_pipe_cover_screen', () => {
     const shallow = ok({ ...clayOnly, layers: [{ ...clayOnly.layers[0], thickness_m: 0.95 }], trench_depth_m: 1.15 });
     expect(shallow.result.uplift_shear_resistance.status).toBe('not established');
     expect(shallow.result.uplift_shear_resistance.reason).toMatch(/1 < H\/D < 8/);
+    const { required_download_n_per_m: _demand, ...noDemand } = clayOnly;
+    const download = ok({ ...noDemand, layers: [{ ...clayOnly.layers[0], thickness_m: 0.95 }] }).result.download;
+    expect(download).toEqual({ status: 'not established', reason: shallow.result.uplift_shear_resistance.reason });
     const soft = ok({ ...clayOnly, uplift_remoulded_shear_strength_n_per_m2: 1500 }).result.uplift_shear_resistance;
     expect(soft.warnings).toEqual(['sur (N/m^2) 1500 is outside the Table B-8 range [2000, 20000]']);
     const sandTop = ok({ ...clayOnly, layers: [{ ...clayOnly.layers[0], material: 'sand' }] });
+    expect(sandTop.result.download.status).toBe('not established');
     expect(sandTop.result.uplift_shear_resistance.status).toBe('not established');
     expect(sandTop.result.uplift_shear_resistance.reason).toMatch(/ploughed-clay model/);
     expect(run({ ...clayOnly, uplift_friction_angle_deg: 30 }).isError).toBe(true);

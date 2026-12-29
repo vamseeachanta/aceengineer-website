@@ -2,9 +2,9 @@
  "tool": "buried_pipe_cover_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
+  "commit": "d446f498df461f7d3aa4032e3e5ed036aff7fb39",
   "commit_is_origin_main": true,
-  "generated": "2026-12-27",
+  "generated": "2026-12-29",
   "python": "3.12.14"
  },
  "ported_from": [
@@ -1908,9 +1908,7 @@
     "uplift_shear_resistance.basis": "DNV-RP-F110 (October 2007) App. B.4.3, Eq. (B.22) to (B.24), Table B-8 (ploughing)",
     "uplift_shear_resistance.reason": "Table B-8 formulae hold for 1 < H/D < 8",
     "uplift_shear_resistance.layer": "clay backfill",
-    "download.available_n_per_m": 4131.176607027232,
     "download.status": "not established",
-    "download.reason": "no required download supplied",
     "quantities_per_km[0].item": "trench",
     "quantities_per_km[0].volume_per_km_m3": 3133.7499999999995,
     "quantities_per_km[1].item": "bedding",
@@ -1967,9 +1965,7 @@
     "sinking.soil_specific_gravity": 1.8953605772489126,
     "uplift_shear_resistance.status": "not established",
     "uplift_shear_resistance.reason": "the DNV-RP-F110 Table B-8 ploughed-clay model is applied to one clay layer from below the springline to the top of the cover, without a berm",
-    "download.available_n_per_m": 8459.827066177872,
     "download.status": "not established",
-    "download.reason": "no required download supplied",
     "quantities_per_km[0].item": "trench",
     "quantities_per_km[0].volume_per_km_m3": 8000.0,
     "quantities_per_km[1].item": "bedding",
@@ -1983,5 +1979,5 @@
    }
   }
  ],
- "not_compared": "Sand source and mobilisation notes, Schaminee negative-factor explanation, rock uplift model and reason when unavailable. The website has no rock model. Mixed-density buoyancy and clay caps below block weight differ from digitalmodel and are checked by hand in the golden cases."
+ "not_compared": "Sand source and mobilisation notes, Schaminee negative-factor explanation, rock uplift model and reason when unavailable. The website has no rock model. Mixed-density buoyancy and clay caps below block weight differ from digitalmodel and are checked by hand in the golden cases. When supplied clay strength cannot establish uplift, the website withholds available download and gives the uplift reason. The tool tests check both fields."
 }

@@ -1,0 +1,463 @@
+{
+ "tool": "barge_longitudinal_strength",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "322728970afee39f58c0a7a246c481a00beaaa6d",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-29",
+  "python": "3.12.16"
+ },
+ "ported_from": [
+  "digitalmodel.naval_architecture.barge_longitudinal_strength.check_barge_strength",
+  "digitalmodel.naval_architecture.hull_girder_screening.section_properties",
+  "digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips",
+  "digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa",
+  "digitalmodel.structural.weld_strength_aisc.utilization"
+ ],
+ "outputs": {
+  "area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "neutral_axis_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "inertia_m4": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "sm_deck_m3": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "sm_keel_m3": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "displacement_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "max_shear_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "x_max_shear_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "max_bending_moment_t_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "x_max_bending_moment_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "deck_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "bottom_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  }
+ },
+ "cases": [
+  {
+   "label": "Barrass and Derrett, Fig. 51.3, four holds with an illustrative section",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 33,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "expected": {
+    "area_m2": 0.26,
+    "neutral_axis_m": 2.0,
+    "inertia_m4": 0.88,
+    "sm_deck_m3": 0.44,
+    "sm_keel_m3": 0.44,
+    "displacement_t": 1216.0,
+    "max_shear_t": -40.0,
+    "x_max_shear_m": 8.0,
+    "max_bending_moment_t_m": -274.2857142857143,
+    "x_max_bending_moment_m": 13.714285714285715,
+    "deck_stress_mpa": 6.1153246753246755,
+    "bottom_stress_mpa": 6.1153246753246755,
+    "utilisation": 0.6115324675324676
+   }
+  },
+  {
+   "label": "Same published loading with illustrative bottom stiffeners and lower test allowable",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     },
+     {
+      "name": "bottom longitudinals",
+      "z_m": 0.5,
+      "area_m2": 0.04,
+      "i_self_m4": 0.0002
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 33,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 5,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "expected": {
+    "area_m2": 0.3,
+    "neutral_axis_m": 1.8000000000000003,
+    "inertia_m4": 0.9582,
+    "sm_deck_m3": 0.4355454545454546,
+    "sm_keel_m3": 0.5323333333333333,
+    "displacement_t": 1216.0,
+    "max_shear_t": -40.0,
+    "x_max_shear_m": 8.0,
+    "max_bending_moment_t_m": -274.2857142857143,
+    "x_max_bending_moment_m": 13.714285714285715,
+    "deck_stress_mpa": 6.177869219071472,
+    "bottom_stress_mpa": 5.054620270149387,
+    "utilisation": 1.2355738438142945
+   }
+  },
+  {
+   "label": "Uniform weight and block buoyancy, hogging and equal absolute shear peaks",
+   "arguments": {
+    "length_m": 40,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     },
+     {
+      "name": "deck longitudinals",
+      "z_m": 3.5,
+      "area_m2": 0.04,
+      "i_self_m4": 0.0002
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 10,
+      "weight_t_per_m": 16,
+      "buoyancy_t_per_m": 0
+     },
+     {
+      "x_end_m": 30,
+      "weight_t_per_m": 16,
+      "buoyancy_t_per_m": 32
+     },
+     {
+      "x_end_m": 40,
+      "weight_t_per_m": 16,
+      "buoyancy_t_per_m": 0
+     }
+    ],
+    "allowable_stress_mpa": 20,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "expected": {
+    "area_m2": 0.3,
+    "neutral_axis_m": 2.2,
+    "inertia_m4": 0.9582,
+    "sm_deck_m3": 0.5323333333333334,
+    "sm_keel_m3": 0.4355454545454545,
+    "displacement_t": 640.0,
+    "max_shear_t": 160.0,
+    "x_max_shear_m": 10.0,
+    "max_bending_moment_t_m": 1600.0,
+    "x_max_bending_moment_m": 20.0,
+    "deck_stress_mpa": 29.48528490920475,
+    "bottom_stress_mpa": 36.0375704445836,
+    "utilisation": 1.80187852222918
+   }
+  },
+  {
+   "label": "Uniform buoyancy and a single central load spread over two metres",
+   "arguments": {
+    "length_m": 40,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 19,
+      "weight_t_per_m": 0,
+      "buoyancy_t_per_m": 1
+     },
+     {
+      "x_end_m": 21,
+      "weight_t_per_m": 20,
+      "buoyancy_t_per_m": 1
+     },
+     {
+      "x_end_m": 40,
+      "weight_t_per_m": 0,
+      "buoyancy_t_per_m": 1
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "expected": {
+    "area_m2": 0.26,
+    "neutral_axis_m": 2.0,
+    "inertia_m4": 0.88,
+    "sm_deck_m3": 0.44,
+    "sm_keel_m3": 0.44,
+    "displacement_t": 40.0,
+    "max_shear_t": -19.0,
+    "x_max_shear_m": 19.0,
+    "max_bending_moment_t_m": -190.0,
+    "x_max_bending_moment_m": 20.0,
+    "deck_stress_mpa": 4.236136363636364,
+    "bottom_stress_mpa": 4.236136363636364,
+    "utilisation": 0.42361363636363636
+   }
+  },
+  {
+   "label": "Weight and buoyancy coincide throughout",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 10,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "expected": {
+    "area_m2": 0.26,
+    "neutral_axis_m": 2.0,
+    "inertia_m4": 0.88,
+    "sm_deck_m3": 0.44,
+    "sm_keel_m3": 0.44,
+    "displacement_t": 320.0,
+    "max_shear_t": 0.0,
+    "x_max_shear_m": 0.0,
+    "max_bending_moment_t_m": 0.0,
+    "x_max_bending_moment_m": 0.0,
+    "deck_stress_mpa": 0.0,
+    "bottom_stress_mpa": 0.0,
+    "utilisation": 0.0
+   }
+  },
+  {
+   "label": "Sagging followed by hogging with the larger magnitude forward",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 9,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 14,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 5,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 12,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "expected": {
+    "area_m2": 0.26,
+    "neutral_axis_m": 2.0,
+    "inertia_m4": 0.88,
+    "sm_deck_m3": 0.44,
+    "sm_keel_m3": 0.44,
+    "displacement_t": 320.0,
+    "max_shear_t": 24.0,
+    "x_max_shear_m": 16.0,
+    "max_bending_moment_t_m": 89.6,
+    "x_max_bending_moment_m": 20.8,
+    "deck_stress_mpa": 1.9976727272727273,
+    "bottom_stress_mpa": 1.9976727272727273,
+    "utilisation": 0.19976727272727274
+   }
+  }
+ ]
+}

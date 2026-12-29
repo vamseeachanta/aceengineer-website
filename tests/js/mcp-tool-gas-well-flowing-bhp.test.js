@@ -82,6 +82,24 @@ describe('gas_well_flowing_bhp', () => {
     expect(Math.abs(r.pwf_cs_psia / r.pwf_atz_psia - 1)).toBeLessThan(5e-3);
   });
 
+  test('near horizontal, friction survives even when exp(s) rounds to one', () => {
+    const well = { ...CASES[0][0], inclination_deg: 89.99999999999999 };
+    const { result: r } = ok(well);
+    expect(r.s).toBeGreaterThan(0);
+    expect(Math.exp(r.s)).toBe(1);
+    // As cos(theta) tends to zero, (exp(s) - 1) / cos(theta) tends to 0.0375 sg L / (T z).
+    const limit = Math.sqrt(well.whp_psia ** 2 + 6.67e-4 * 0.0375 * well.gas_sg * well.md_ft
+      * r.f_moody * (1000 * well.rate_mmscfd) ** 2 * r.z_avg * r.t_avg_r / well.tubing_id_in ** 5);
+    expect(r.pwf_atz_psia).toBeCloseTo(1064.586654, 6);
+    expect(r.pwf_atz_psia).toBeCloseTo(limit, 6);
+    expect(r.pwf_cs_psia).toBeCloseTo(1064.496984, 6);
+    // Direct integration of d(p²)/dL = 0.0375 sg [p² cos(theta)/(zT) + 666.6 f q² zT/d⁵]
+    // with local z and a linear 580–640 degR profile gives 1064.542585 psia (DOP853, max step L/16 to L/1024).
+    for (const p of [r.pwf_atz_psia, r.pwf_cs_psia]) {
+      expect(Math.abs(p - 1064.542585)).toBeLessThan(0.05);
+    }
+  });
+
   test('a wellhead temperature below the Brill-Beggs range (Tpr <= 0.92) is refused', () => {
     // gas_sg 1.5: Tpc = 168 + 487.5 - 28.125 = 627.375 degR; (100 + 460) / 627.375 = 0.8926.
     const reply = run({ ...CASES[0][0], gas_sg: 1.5, wht_f: 100 });

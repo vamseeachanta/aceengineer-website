@@ -927,7 +927,7 @@
      ]
     },
     "warnings": [
-     "NOT EVALUATED: no line section with diameters and EI lies in a bend, so there is no bending stress and no verdict."
+     "NOT EVALUATED: no line section with diameters and EI lies in a bend. Bending stress was not calculated and remains unknown. There is no verdict."
     ],
     "references": [
      "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"

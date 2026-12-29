@@ -191,6 +191,23 @@ module.exports = {
   ],
   source: 'mcp-server/tools/casing-kick-tolerance.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis (synthetic checks of digitalmodel issue 3842) and again in '
+        + 'this batch: MW 15 + 0.5 = 15.5 ppg; shoe margin 0.052 x 8800 x (16 - 15.5) = 228.8 psi; H = (8800 x 0.5 - 12000 x 0.25) / '
+        + '(15.5 - 2) = 103.70 ft; annulus (12.25^2 - 5^2) / 1029.4 = 0.12149 bbl/ft; kick tolerance 12.60 bbl, above 10 bbl. Parity '
+        + 'with digitalmodel well.drilling.casing_seats.kick_tolerance (bbe06ebd): 9 cases. No published worked example is pinned, '
+        + 'and no standard or clause is cited.',
+    },
+    known_limits: [
+      'Static single-bubble model in a vertical well: gas expansion and migration while circulating out are not included, and the direction of the difference from a circulating method is not established here.',
+      'The fracture gradient at the shoe is taken as the weakest point; a weaker zone below the shoe is not checked.',
+      'One hole and one pipe diameter along the whole influx; bottom-hole assembly and riser margin are not included.',
+      'Rounded factors 0.052 psi/ft per ppg and 1029.4 in2 ft/bbl; an influx that would reach the shoe is refused.',
+      'Margins, kick intensity, influx density and minimum volume are the user\'s; the tool has no default for them.',
+    ],
+  },
   example: {
     shoe_depth_ft: 8800, section_bottom_depth_ft: 12000, pore_emw_at_bottom_ppg: 15, fracture_emw_at_shoe_ppg: 16, trip_margin_ppg: 0.5,
     kick_margin_ppg: 0.5, kick_intensity_ppg: 0.25, influx_density_ppg: 2, hole_diameter_in: 12.25, pipe_diameter_in: 5, minimum_volume_bbl: 10,

@@ -53,7 +53,7 @@
      }
     },
     "warnings": [
-     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+     "The model omits common-cause outages, fuel supply limits, derated states and planned maintenance. Outage dependence can increase or decrease LOLP depending on the load and outage model."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
@@ -112,7 +112,7 @@
      }
     },
     "warnings": [
-     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+     "The model omits common-cause outages, fuel supply limits, derated states and planned maintenance. Outage dependence can increase or decrease LOLP depending on the load and outage model."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
@@ -177,7 +177,7 @@
      }
     },
     "warnings": [
-     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+     "The model omits common-cause outages, fuel supply limits, derated states and planned maintenance. Outage dependence can increase or decrease LOLP depending on the load and outage model."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
@@ -296,7 +296,7 @@
      }
     },
     "warnings": [
-     "independent two-state units: common-cause outages, fuel supply, derated states and planned maintenance are not modelled; each raises the true LOLP"
+     "The model omits common-cause outages, fuel supply limits, derated states and planned maintenance. Outage dependence can increase or decrease LOLP depending on the load and outage model."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",

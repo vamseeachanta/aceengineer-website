@@ -281,7 +281,7 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 1,
+       "now": 3,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
@@ -313,6 +313,24 @@
         "total_cases": 9
        },
        "live_since": "2026-12-19"
+      },
+      {
+       "tool": "soft_string_torque_drag",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "well_path",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
       }
      ],
      "in_proof": [
@@ -451,7 +469,9 @@
       "deckhand-sandbox"
      ]
     },
-    "warnings": [],
+    "warnings": [
+     "soft_string_torque_drag, well_path: newer than the snapshot, so live_since and parity are not established here."
+    ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",
      "scripts/mcp-parity/cases/ (parity cases per tool)"

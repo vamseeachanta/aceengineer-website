@@ -26,6 +26,7 @@ const STOP = new Set(('a an and are at be by can do does for from given how i in
 
 // Plain words an engineer uses for the terms the catalogue uses. Each maps to catalogue words (after stemming).
 const SYNONYMS = {
+  __proto__: null,
   pipeline: ['pipe'], pipelay: ['lay'], line: ['pipe'], tubular: ['pipe'],
   anode: ['anode', 'cathodic'], corrosion: ['corrosion', 'corroded'], metal: ['corroded'], defect: ['corroded'],
   npv: ['value'], irr: ['return'], payback: ['payback'], lcoe: ['levelised'], levelized: ['levelised'],
@@ -94,6 +95,7 @@ const inputSchema = {
     job: {
       type: 'string',
       maxLength: 500,
+      title: 'Plain words, e.g. subsea pipeline burst pressure',
       description: 'The job in plain language, for example: burst pressure of a subsea pipeline',
     },
   },
@@ -137,6 +139,7 @@ function compute({ job }) {
 
 module.exports = {
   name: 'find_tool',
+  listTitle: 'Find a tool',
   title: 'Find the Deckhand tool for a job',
   description: 'Up to 3 Deckhand tools for a job in plain words, ranked, with inputs and reason. Keyword scoring over the catalogue; no model call.',
   inputSchema,

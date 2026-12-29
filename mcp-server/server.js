@@ -33,6 +33,7 @@ const SERVER_INFO = {
   name: 'aceengineer',
   title: 'Deckhand',
   description: 'Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.',
+  // Release archives and replay jobs copy mcp-server/ without the root package.json.
   version: '1.0.0',
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
@@ -294,23 +295,91 @@ function recordCall(name, status, started, ctx) {
   }, ctx.options);
 }
 
+// JSON Schema 2020-12 applies the keywords beside a $ref as well as its target.
+// A group of positive numbers, for example, can share type and exclusiveMinimum
+// while keeping distinct upper bounds and units. Never split object rules such
+// as additionalProperties from the properties they govern.
+function shareFieldRules(schema, fields, newAnchor) {
+  const keys = ['type', 'minimum', 'exclusiveMinimum', 'maximum', 'minItems', 'maxItems', 'maxLength', 'title'];
+  const size = value => JSON.stringify(value).length;
+  for (const by of ['exclusiveMinimum', 'minimum', 'minItems', 'maxLength', 'title']) {
+    const groups = new Map();
+    for (const field of fields) {
+      if (field[by] === undefined || !['number', 'integer', 'array', 'string'].includes(field.type)) continue;
+      const key = JSON.stringify([field.type, field[by]]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(field);
+    }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      const common = {};
+      for (const key of keys) {
+        const value = group[0][key];
+        if (value !== undefined && group.every(field => field[key] === value)) common[key] = value;
+      }
+      // Prefer a field that already has exactly these keywords.
+      const target = group.find(field => Object.keys(field).every(k => k === '$anchor' || Object.hasOwn(common, k)));
+      const name = target?.$anchor ?? newAnchor();
+      const ref = { $ref: '#' + name };
+      const saved = size(common) - size(ref);
+      if (target) {
+        if (!target.$anchor && (group.length - 1) * saved <= size({ $anchor: name }) - 1) continue;
+        target.$anchor = name;
+      } else {
+        const definition = { [name]: { $anchor: name, ...common } };
+        // Include the cost of opening $defs the first time this tool needs it.
+        const cost = size(schema.$defs ? definition : { $defs: definition }) - 1;
+        if (group.length * saved <= cost) continue;
+        Object.assign(schema.$defs ??= {}, definition);
+      }
+      for (const field of group) {
+        if (field === target) continue;
+        for (const key of Object.keys(common)) delete field[key];
+        Object.assign(field, ref);
+      }
+    }
+  }
+}
+
 // Field labels are short JSON Schema titles on the wire. Keep the descriptions
 // used by validation, refusal messages and input echoes untouched.
-function fieldTitles(schema) {
-  return JSON.parse(JSON.stringify(schema, (_, node) => {
-    if (typeof node?.description !== 'string') return node;
-    const { description, ...field } = node;
-    return { ...field, title: description };
-  }));
+function discoverySchema(schema) {
+  // Anchor exact duplicates first. Only their first occurrence needs factoring.
+  const first = new Map();
+  let next = 0;
+  const newAnchor = () => 'abcdefghijklmnopqrstuvwxyz'[next++] ?? 'f' + next;
+  function visit(node) {
+    const { properties, items, description, ...field } = node;
+    if (description && !field.title) field.title = description;
+    const key = JSON.stringify({ ...field, properties, items });
+    const prior = first.get(key);
+    if (prior) {
+      prior.$anchor ??= newAnchor();
+      return { $ref: '#' + prior.$anchor };
+    }
+    first.set(key, field);
+    if (properties) field.properties = Object.fromEntries(Object.entries(properties).map(([k, v]) => [k, visit(v)]));
+    if (items) field.items = visit(items);
+    return field;
+  }
+  const result = visit(schema);
+  shareFieldRules(result, [...first.values()], newAnchor);
+  return result;
+}
+
+function listTitle(tool) {
+  const label = tool.listTitle || tool.catalog.label.text;
+  return label[0].toUpperCase() + label.slice(1);
 }
 
 const TOOL_LIST = TOOLS.map(tool => ({
   name: tool.name,
-  description: tool.description,
-  inputSchema: fieldTitles(tool.listSchema || tool.inputSchema),
+  title: listTitle(tool),
+  description: tool.listDescription || tool.description,
+  inputSchema: discoverySchema(tool.inputSchema),
   annotations: {
-    // Destructive and idempotent hints only apply to tools that can write.
     readOnlyHint: true,
+    destructiveHint: false,
     openWorldHint: false,
   },
 }));

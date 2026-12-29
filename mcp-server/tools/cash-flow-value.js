@@ -207,7 +207,7 @@ module.exports = {
       comparator: 'The hand check of the golden review basis, worked again in this batch for the tool example: '
         + 'NPV = -1000 + 300 / 1.1 + 400 / 1.1^2 + 500 / 1.1^3 + 200 / 1.1^4 = 115.566; IRR 15.322 % per period by bisection on '
         + 'the same flows; the cumulative flow -1000, -700, -300, 200 is back above zero at period 3, the tool values. '
-        + 'Parity with worldenergydata fdas.core.financial and common.finance: 9 cases. No published worked example is pinned.',
+        + 'Parity with the field economics functions of worldenergydata: 9 cases. No published worked example is pinned.',
     },
     known_limits: [
       'Flows are equally spaced and end-of-period after the first; mid-period or irregular timing shifts the NPV, upward for flows that arrive earlier.',

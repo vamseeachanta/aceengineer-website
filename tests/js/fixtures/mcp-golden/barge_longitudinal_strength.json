@@ -68,8 +68,9 @@
      "utilisation": 0.6115324675324676
     },
     "warnings": [
-     "Still water only. Wave loads and midship deflection are outside this screen.",
-     "Check the effective section at the peak moment. A smaller local modulus increases stress."
+     "Still water only. Wave loads are outside this screen.",
+     "Check the effective section at the peak moment. A smaller local modulus increases stress.",
+     "Without youngs_modulus_gpa, midship deflection is not computed."
     ],
     "references": [
      "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
@@ -149,8 +150,9 @@
      "utilisation": 1.2355738438142945
     },
     "warnings": [
-     "Still water only. Wave loads and midship deflection are outside this screen.",
-     "Check the effective section at the peak moment. A smaller local modulus increases stress."
+     "Still water only. Wave loads are outside this screen.",
+     "Check the effective section at the peak moment. A smaller local modulus increases stress.",
+     "Without youngs_modulus_gpa, midship deflection is not computed."
     ],
     "references": [
      "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",

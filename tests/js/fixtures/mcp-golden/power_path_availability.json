@@ -1,6 +1,6 @@
 {
  "tool": "power_path_availability",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e71b505f power.datacenter.critical_power_capacity.power_path_availability (scripts/mcp-parity/adapters/power_path_availability.py, 7 cases, 168 values, no difference). Independent check: the binomial capacity-outage arithmetic written by hand in tests/js/mcp-tool-power-path-availability.test.js. Case 1: P(2 or 3 of 3 units out) = 3(0.02)^2(0.98) + 0.02^3 = 0.001184; availability 0.998816.",
+ "review_basis": "The original cases were compared with digitalmodel e71b505f. Cumulative probabilities sum the recorded probabilities from the largest outage down. The zero-outage threshold includes every state. The independent binomial checks in tests/js/mcp-tool-power-path-availability.test.js give a loss probability of 0.001184 and availability of 0.998816 for the first case.",
  "cases": [
   {
    "label": "Synthetic three 600 kW units at q = 0.02 carrying 1000 kW, N+1 (the tool example)",
@@ -33,17 +33,17 @@
       {
        "capacity_out_kw": 600,
        "probability": 0.057623999999999995,
-       "cumulative_probability": 0.05880800000000008
+       "cumulative_probability": 0.05880799999999999
       },
       {
        "capacity_out_kw": 1200,
        "probability": 0.001176,
-       "cumulative_probability": 0.0011840000000000878
+       "cumulative_probability": 0.001184
       },
       {
        "capacity_out_kw": 1800,
-       "probability": 8.000000000000001e-06,
-       "cumulative_probability": 8.000000000087798e-06
+       "probability": 0.000008000000000000001,
+       "cumulative_probability": 0.000008000000000000001
       }
      ],
      "loss_of_load_probability": 0.001184,
@@ -52,7 +52,7 @@
      "meets_n_plus_k": true
     },
     "warnings": [
-     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
@@ -89,12 +89,12 @@
       {
        "capacity_out_kw": 600,
        "probability": 0.0392,
-       "cumulative_probability": 0.03960000000000008
+       "cumulative_probability": 0.039599999999999996
       },
       {
        "capacity_out_kw": 1200,
        "probability": 0.0004,
-       "cumulative_probability": 0.00040000000000008085
+       "cumulative_probability": 0.0004
       }
      ],
      "loss_of_load_probability": 0.039599999999999996,
@@ -103,7 +103,7 @@
      "meets_n_plus_k": false
     },
     "warnings": [
-     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
@@ -139,17 +139,17 @@
       {
        "capacity_out_kw": 500,
        "probability": 0.18000000000000002,
-       "cumulative_probability": 0.2799999999999999
+       "cumulative_probability": 0.28
       },
       {
        "capacity_out_kw": 1000,
        "probability": 0.08000000000000002,
-       "cumulative_probability": 0.0999999999999999
+       "cumulative_probability": 0.10000000000000002
       },
       {
        "capacity_out_kw": 1500,
        "probability": 0.020000000000000004,
-       "cumulative_probability": 0.01999999999999988
+       "cumulative_probability": 0.020000000000000004
       }
      ],
      "loss_of_load_probability": 0.10000000000000002,
@@ -157,7 +157,7 @@
      "loss_of_load_h_per_yr": 876.0000000000001
     },
     "warnings": [
-     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower"
+     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
@@ -196,17 +196,17 @@
       {
        "capacity_out_kw": 600,
        "probability": 0.057623999999999995,
-       "cumulative_probability": 0.05880800000000008
+       "cumulative_probability": 0.05880799999999999
       },
       {
        "capacity_out_kw": 1200,
        "probability": 0.001176,
-       "cumulative_probability": 0.0011840000000000878
+       "cumulative_probability": 0.001184
       },
       {
        "capacity_out_kw": 1800,
-       "probability": 8.000000000000001e-06,
-       "cumulative_probability": 8.000000000087798e-06
+       "probability": 0.000008000000000000001,
+       "cumulative_probability": 0.000008000000000000001
       }
      ],
      "loss_of_load_probability": 0.9999999999999999,
@@ -215,7 +215,7 @@
      "meets_n_plus_k": false
     },
     "warnings": [
-     "independent two-state units; common-cause failure, repair crews and switching are not modelled, so the true availability is lower",
+     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it.",
      "installed capacity does not carry the load with every unit running"
     ],
     "references": [

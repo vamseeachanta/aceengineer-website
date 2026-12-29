@@ -75,6 +75,20 @@ module.exports = {
   source: 'mcp-server/tools/thermal-growth.js',
   links: {},
   example: { length_m: 1000, expansion_coefficient_per_c: 1.2e-5, temperature_change_c: 50 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks of dL = L alpha dT (OpenStax University Physics Volume 2, section 1.3, Equation 1.2) on the golden '
+        + 'cases, which follow the digitalmodel thermal expansion tests: 1000 x 1.2e-5 x 50 = 0.6 m (heating) and -0.6 m (cooling); '
+        + '12,000 x 1.17e-5 x 85 = 11.934 m, strain 9.945e-4. No published pipeline worked example is pinned.',
+    },
+    known_limits: [
+      'Free growth only: soil friction, anchors and end restraint hold a real pipeline back, so its end expansion is lower than this result.',
+      'alpha is constant over the change: steel alpha rises with temperature, so an alpha taken at the lower temperature gives a growth lower than the true one.',
+      'Uniform temperature along the length: a hot end cooling along a flowline grows less than this result taken at the inlet temperature.',
+      'No restrained thermal stress, lateral or upheaval buckling or pipeline walking is checked.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     label: {
@@ -84,8 +98,8 @@ module.exports = {
     page: {
       summary:
         'Free thermal growth &Delta;L = L &alpha; &Delta;T of an unrestrained length in m and mm, with '
-        + 'the thermal strain. A negative temperature change gives shortening. Supply &alpha; for the '
-        + 'material. Restraint, soil friction and buckling are excluded.',
+        + 'the thermal strain. Cooling shortens a positive length only when &alpha; is positive. '
+        + 'Supply &alpha; for the material. Restraint, soil friction and buckling are excluded.',
       basis:
         '<a '
         + 'href="https://openstax.org/books/university-physics-volume-2/pages/1-3-thermal-expansion">OpenStax '

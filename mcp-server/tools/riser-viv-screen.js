@@ -582,8 +582,8 @@ module.exports = {
   verdicts: [
     { field: 'screening_pass_fail', pass: 'pass' },
     { field: 'long_riser_pass_fail', pass: 'pass' },
-    { field: 'long_riser_pass_fail_at_5_percent', pass: 'pass' },
-    { field: 'long_riser_pass_fail_at_20_percent', pass: 'pass' },
+    { field: 'long_riser_pass_fail_at_5_percent', pass: 'pass', sensitivity: true },
+    { field: 'long_riser_pass_fail_at_20_percent', pass: 'pass', sensitivity: true },
   ],
   editionBasis: EDITION_NOT_ESTABLISHED,
   portedFrom: ['digitalmodel.viv_screening.workflow.router'],

@@ -51,6 +51,82 @@ describe('write_report', () => {
 
   const headline = result => result.markdown.split('\n## Answer\n')[1].split('\n## Inputs\n')[0];
 
+  test('the answer includes nested pass and fail statuses even when the only utilisation is low', () => {
+    const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
+    // The sand above the springline excludes the upper half of the pipe. Rock covers the full width.
+    const sandArea = 0.5 * (0.8 - 0.25) - Math.PI * 0.25 ** 2 / 2;
+    const available = 1500 + 9000 * sandArea + 11000 * 0.5 * 1;
+    expect(cover.result.download.available_n_per_m).toBeCloseTo(available, 9);
+    expect(cover.result.download.margin_n_per_m).toBeCloseTo(available - 10000, 9);
+    const { result } = report({ results: [cover] }).structuredContent;
+    for (const answer of [headline(result), result.html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]]) {
+      expect(answer).toContain('download.status = fail (FAIL)');
+      expect(answer).toContain('Overall: FAIL');
+      expect(answer).toContain('liquefied_backfill.f109_status = pass');
+      expect(answer).toContain('liquefied_backfill.status = pass');
+      expect(answer).toContain('vertical_stability_in_water.status = pass');
+      expect(answer).not.toMatch(/sinking.status|berm.status|Every reported utilisation/);
+    }
+  });
+
+  test('print keeps every failed check in both a single step and a crowded summary', () => {
+    const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
+    const light = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000, pipe_specific_gravity: 1 });
+    for (const results of [[cover], Array(8).fill(light)]) {
+      const { html } = report({ results }).structuredContent.result;
+      const print = html.split('<section class="print">')[1].split('</section>')[0];
+      const rows = print.split('<th>Results</th><td>').slice(1).map(row => row.split('</td>')[0]);
+      expect(rows).toHaveLength(results.length);
+      for (const row of rows) {
+        expect(row).toContain('download.status = fail');
+        if (results.length > 1) {
+          expect(row).toContain('liquefied_backfill.f109_status = fail');
+          expect(row).toContain('liquefied_backfill.status = fail');
+          expect(row).toContain('vertical_stability_in_water.status = fail');
+        }
+      }
+    }
+  });
+
+  test('a riser sensitivity failure stays visible without overriding the supplied cut-off', () => {
+    const riser = envelopeOf('riser_viv_screen', {
+      hydro_diameter_m: undefined, length_m: 2000, tension_kn: 8000, n_modes: 120, power_in: 0.3,
+      current_profile: [{ depth_m: 0, speed_m_s: 1.4 }, { depth_m: 400, speed_m_s: 0.6 }, { depth_m: 2000, speed_m_s: 0.2 }],
+    });
+    const { result } = report({ results: [riser] }).structuredContent;
+    for (const answer of [headline(result), result.html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]]) {
+      expect(answer).toContain('screening_pass_fail = escalate');
+      expect(answer).toContain('long_riser_pass_fail = pass');
+      expect(answer).toContain('long_riser_pass_fail_at_5_percent = fail');
+      expect(answer).toContain('long_riser_pass_fail_at_20_percent = escalate');
+      expect(answer).not.toContain('Overall: FAIL');
+    }
+    const failed = envelopeOf('stability_weight');
+    expect(headline(report({ results: [riser, failed] }).structuredContent.result)).toContain('Overall: FAIL');
+  });
+
+  test('laminar friction uses Hagen-Poiseuille alone and only non-laminar flow compares factors', () => {
+    const pipe = envelopeOf('line_pressure_drop', { flow_m3_h: 1 });
+    const re = 4 / (3600 * Math.PI * 0.2 * 1.05e-6);
+    expect(pipe.result.reynolds).toBeCloseTo(re, 9);
+    expect(pipe.result.friction_factor).toBeCloseTo(64 / re, 12);
+    expect(pipe.result.swamee_jain_spread_percent).toBeNull();
+    const { result } = report({ results: [pipe] }).structuredContent;
+    const comparison = 'Friction factor spread between Swamee-Jain and Colebrook-White';
+    for (const text of [result.markdown, result.html]) {
+      expect(text).not.toContain(comparison);
+      expect(text).toContain('Laminar friction factor (Hagen-Poiseuille)');
+      expect(text).toContain('No independent friction factor comparison');
+    }
+    const compact = report({ results: Array(8).fill(pipe) }).structuredContent.result.html;
+    expect(compact.split('<section class="print">')[1]).toContain('Laminar friction factor (Hagen-Poiseuille)');
+    for (const flow of [2, 360]) {
+      const other = envelopeOf('line_pressure_drop', { flow_m3_h: flow });
+      const { markdown, html } = report({ results: [other] }).structuredContent.result;
+      for (const text of [markdown, html]) expect(text).toContain(comparison);
+    }
+  });
+
   test('the supplied fatigue curve decides the answer even when the reference passes', () => {
     const { codeValues, example } = toolNamed('sn_fatigue_life');
     const values = { ...codeValues.ours(example), log10_a1: 11.2, log10_a2: 14 };
@@ -66,6 +142,9 @@ describe('write_report', () => {
     expect(headline(result)).toContain('with_supplied_values.pass_fail = FAIL');
     expect(headline(result)).not.toContain('PASS');
     expect(result.html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]).not.toContain('PASS');
+    const compact = report({ results: Array(8).fill(fatigue) }).structuredContent.result.html;
+    const print = compact.split('<section class="print">')[1];
+    expect(print.match(/pass_fail = FAIL/g) || []).toHaveLength(8);
   });
 
   test('a true exceedance flag is a failed check even without a utilisation', () => {

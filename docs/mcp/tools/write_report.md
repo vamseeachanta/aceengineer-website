@@ -1,10 +1,14 @@
 # `write_report`
 
-`write_report` checks earlier Deckhand replies and produces Markdown and self-contained HTML. The answer lists each step’s verdict and governing criterion. In a code comparison the supplied values decide the verdict. A pass withheld for a unit check stays withheld. The largest utilisation is shown separately.
+`write_report` checks earlier Deckhand replies and produces Markdown and self-contained HTML. The answer lists each step’s verdict and governing criterion, including explicit pass or fail statuses inside individual checks. A failed download check can therefore decide the answer even when water stability passes. The largest utilisation is shown separately.
+
+In a code comparison the supplied values decide the verdict. The report labels alternative riser cut-offs as sensitivity cases and excludes them from the overall decision. A pass withheld for a unit check stays withheld.
 
 Supply one to eight replies in order, with an optional title (up to 120 characters) and project label (up to 80). Both labels appear as single lines of plain text. Each tool validates its inputs again. The report checks the input hash, any review digest and the recomputed results and warnings, including workflow steps. A mismatch stops the report.
 
-The full report contains the inputs and units, methods, references, edition basis, results, comparisons, warnings, assumptions and validity limits. Long reports print as a one-page summary with the answer and a blank review block. Read the full report before review. The call counts once and stores nothing.
+The full report contains the inputs and units, methods, references, edition basis, results, comparisons, warnings, assumptions and validity limits. For laminar line flow the report identifies Hagen-Poiseuille and states that there was no independent friction factor comparison. The Swamee-Jain and Colebrook-White comparison applies only when the source ran both methods.
+
+Long reports print as a one-page summary with the complete answer and a blank review block. Each step’s printed results keep failed checks first. Only optional detail is shortened to fit. Read the full report before review. The call counts once and stores nothing.
 
 Prompt:
 

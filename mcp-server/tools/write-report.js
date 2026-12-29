@@ -21,6 +21,7 @@ const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
 const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
 const GOVERNING = /^governing(_check|_criterion|_code|_method|_region|_case|_limit|_combination)?$/;
 const SPREAD = /spread/;
+const LAMINAR_FRICTION = 'Laminar friction factor (Hagen-Poiseuille)';
 
 // Loaded on call: the server loads this module through the catalog.
 const server = () => require('../server');
@@ -112,24 +113,25 @@ function checked(given, i) {
   return { tool, envelope: fresh };
 }
 
-/** Verified steps in report order. Use only the supplied side of a code comparison. */
+/** One to eight recomputed steps in report order. Only the supplied case decides the verdict. */
 function answer(steps) {
   const utilisations = [];
   const governing = [];
   const lines = [];
-  let failed = false;
   let withheld = false;
   let undecided = false;
-  steps.forEach(({ tool, envelope }, i) => {
+  const summaries = steps.map(({ tool, envelope }, i) => {
     const step = i + 1;
     const id = { step, tool: envelope.tool };
     const where = `step ${step} (${envelope.tool})`;
     const supplied = envelope.result.with_supplied_values;
     const prefix = supplied ? 'with_supplied_values.' : '';
-    const result = supplied || envelope.result;
-    const flat = new Map(leaves(result));
-    // A code comparison moves the supplied verdicts into a list beside their basis.
-    for (const { field, value } of supplied?.verdicts || []) flat.set(field, value);
+    // Use the same named checks in the answer and in compact print. A code
+    // comparison moves the supplied verdicts into a list beside their basis.
+    const { verdicts, ...values } = supplied || {};
+    const flat = new Map(leaves(supplied ? values : envelope.result));
+    for (const { field, value } of verdicts || []) flat.set(field, value);
+    const failures = new Set();
     const declared = new Map((tool.verdicts || []).map(v => [v.field, v]));
     for (const [key, value] of flat) {
       const field = key.split('.').pop();
@@ -143,10 +145,17 @@ function answer(steps) {
         const check = flat.get(key.slice(0, -field.length) + 'check');
         utilisations.push({ ...id, field: path, utilisation: value, ...(typeof check === 'string' && { check }) });
       }
-      // Workflows also have an overall verdict and per-row pass_fail fields.
+      // Some checks have nested status fields. Descriptions such as "not established"
+      // and "none" are not pass/fail verdicts.
       const rule = declared.get(key);
-      if (!rule && !VERDICT.test(field)) continue;
-      const pass = rule?.pass ?? 'PASS';
+      const lower = value === 'pass' || value === 'fail';
+      const status = /(^|_)status(_|$)/.test(field) && (lower || value === 'PASS' || value === 'FAIL');
+      if (!rule && !VERDICT.test(field) && !status) continue;
+      if (rule?.sensitivity) {
+        lines.push(`Step ${step} (${envelope.tool}): ${path} = ${value} (sensitivity only).`);
+        continue;
+      }
+      const pass = rule?.pass ?? (lower ? 'pass' : 'PASS');
       const fail = typeof pass === 'boolean' ? !pass : rule?.fail ?? (pass === 'pass' ? 'fail' : 'FAIL');
       const units = value === CHECK_UNITS || (value === null && envelope.warnings.some(w => w.includes(WITHHELD_WARNING)));
       let note = '';
@@ -154,7 +163,7 @@ function answer(steps) {
         withheld = true;
         if (value === null) note = ` (${CHECK_UNITS})`;
       } else if (value === fail) {
-        failed = true;
+        failures.add(key);
         if (value !== 'FAIL') note = ' (FAIL)';
       } else if (value === pass) {
         if (typeof value === 'boolean') note = ' (PASS)';
@@ -164,8 +173,11 @@ function answer(steps) {
       }
       lines.push(`Step ${step} (${envelope.tool}): ${path} = ${value}${note}.`);
     }
+    const laminar = envelope.tool === 'line_pressure_drop' && envelope.result.regime === 'laminar';
+    return { tool, envelope, flat, failures, laminar };
   });
 
+  const failed = summaries.some(step => step.failures.size);
   const top = utilisations.reduce((best, u) => (!best || u.utilisation > best.utilisation ? u : best), null);
   if (top) {
     lines.push(`Maximum utilisation: ${top.field} = ${g6(top.utilisation)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}).`);
@@ -179,11 +191,12 @@ function answer(steps) {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   }
   // Independent steps can have different governing criteria. Keep each in the answer.
-  return { lines, governing: governing.length === 1 ? governing[0] : null, maximum: top };
+  return { lines, steps: summaries, governing: governing.length === 1 ? governing[0] : null, maximum: top };
 }
 
-// The validated single-line labels and verified steps become blocks shared by both formats.
-function blocks(args, steps, summary) {
+// Validated single-line labels, recomputed steps and their answer, shared by both formats.
+function blocks(args, summary) {
+  const { steps } = summary;
   const out = [];
   const h1 = text => out.push({ h: 1, text, literal: true });
   const h2 = text => out.push({ h: 2, text });
@@ -209,7 +222,7 @@ function blocks(args, steps, summary) {
   else p('No inputs.');
   p('Inputs as given to each tool. Units are those of the tool field.');
 
-  steps.forEach(({ tool, envelope }, i) => {
+  steps.forEach(({ tool, envelope, laminar }, i) => {
     h2(`Step ${i + 1}: ${envelope.tool}`);
     p(tool.title);
     h3('Method');
@@ -225,7 +238,10 @@ function blocks(args, steps, summary) {
     const fields = leaves(envelope.result);
     table(['Result', 'Value'], fields.map(([key, value]) => [key, shownValue(value)]));
     const spread = fields.filter(([key]) => SPREAD.test(key));
-    if (spread.length) {
+    if (laminar) {
+      h3(LAMINAR_FRICTION);
+      p('f = 64/Re. No independent friction factor comparison was made.');
+    } else if (spread.length) {
       if (envelope.tool === 'spudcan_clay_crust_punch_through') {
         h3(envelope.result.peak_load_6_05_kn === null
           ? 'General-shear factor 6.34 only' : 'Spread between general-shear factors 6.34 and 6.05');
@@ -293,33 +309,40 @@ const STYLE = 'body{font-family:Georgia,serif;max-width:46rem;margin:1.5rem auto
   + 'th,td{padding:.25pt 1.8pt}td:first-child:nth-last-child(2){width:40%}.print th{width:12%}'
   + 'tr,footer{break-inside:avoid}footer td{height:12pt}footer td:first-child{width:27%}}';
 
-// For a verified list of steps with large tables or long notes, keep the complete
-// answer and review block in print. Select only whole entries for the space left
-// per step. All details remain in the screen view and Markdown.
+// Recomputed steps and their failing field paths in the same order. Keep failed
+// checks even if they use up the entire allowance for optional detail.
 function printSummary(steps) {
   const budget = Math.floor(1200 / steps.length);
-  const selection = (entries, limit = budget) => {
-    const kept = [];
+  const selection = (entries, limit = budget, required = []) => {
+    const kept = [...required];
+    for (const entry of required) limit -= entry.length + 2;
     for (const entry of entries) {
       if (entry.length > limit) continue;
       kept.push(entry);
       limit -= entry.length + 2;
     }
-    if (kept.length < entries.length) kept.push(`${entries.length - kept.length} more in full report`);
+    const omitted = entries.length + required.length - kept.length;
+    if (omitted) kept.push(`${omitted} more in full report`);
     return esc(kept.join('; ') || 'None');
   };
-  const rows = steps.map(({ tool, envelope }, i) => {
+  const rows = steps.map(({ tool, envelope, flat, failures, laminar }, i) => {
     const { inputs, method, warnings, assumptions, validity_range: limits } = envelope;
     const given = Object.entries(inputs).map(([key, value]) => {
       const unit = declaredUnit(tool.inputSchema.properties?.[key]?.description);
       return `${key} = ${shownValue(value)}${unit ? ' ' + unit : ''}`;
     });
-    const values = envelope.result.with_supplied_values || envelope.result;
-    const results = leaves(values).map(([key, value]) => `${key} = ${shownValue(value)}`);
-    // Keep every workflow check beside the wall it needs, even in the print summary.
-    const checks = envelope.tool === 'pipeline_wall_check' ? values.checks.map(row =>
-      `${row.check}: ${row.pass_fail}, utilisation ${g6(row.utilisation)}, required wall `
-      + (row.required_wall_thickness_m === null ? 'outside limits' : `${g6(row.required_wall_thickness_m)} m`)) : results;
+    // Keep each workflow check beside the wall it needs.
+    const results = envelope.tool === 'pipeline_wall_check' ? envelope.result.checks.map((row, j) => [
+      `checks[${j}].pass_fail`, `${row.check}: ${row.pass_fail}, utilisation ${g6(row.utilisation)}, required wall `
+        + (row.required_wall_thickness_m === null ? 'outside limits' : `${g6(row.required_wall_thickness_m)} m`),
+    ]) : Array.from(flat, ([key, value]) => [key, `${key} = ${shownValue(value)}`]);
+    const required = [];
+    const optional = [];
+    for (const [key, text] of results) {
+      if (laminar && key === 'friction_factor') required.push(`${LAMINAR_FRICTION} = ${g6(envelope.result.friction_factor)}`);
+      else if (failures.has(key)) required.push(text);
+      else optional.push(text);
+    }
     const notes = assumptions.filter(item => !item.startsWith('Compare these values with the source:'));
     const basis = steps.length > 2 ? '' : [
       ['Method', [method.description]], ['References', method.references],
@@ -327,7 +350,7 @@ function printSummary(steps) {
     ].map(([label, items]) => `<p><b>${label}</b> ${selection(items, budget / 2)}</p>`).join('');
     return `<h3>Step ${i + 1}: ${esc(envelope.tool)}</h3><p>${esc(tool.title)}</p>`
       + `<table><tbody><tr><th>Inputs</th><td>${selection(given)}</td></tr>`
-      + `<tr><th>Results</th><td>${selection(checks)}</td></tr></tbody></table>`
+      + `<tr><th>Results</th><td>${selection(optional, budget, required)}</td></tr></tbody></table>`
       + `<p><strong>Warnings: ${warnings.length}.</strong> ${selection(warnings)}</p>${basis}`;
   });
   return '<section class="print"><h2>Print summary</h2><p>Read the full HTML or Markdown before review. '
@@ -335,7 +358,7 @@ function printSummary(steps) {
     + rows.join('') + '</section>';
 }
 
-/** Verified report blocks and a single-line title. All text is HTML-escaped. */
+/** Verified report blocks, a single-line title and the corresponding step summaries. */
 function html(list, title, steps) {
   const blocks = list.map(b => {
     if (b.h) return `<h${b.h}>${b.literal ? esc(b.text) : inline(b.text)}</h${b.h}>`;
@@ -400,7 +423,7 @@ function compute(args) {
   const summary = answer(steps);
   const [label, project] = [args.title, args.project].map(text => text?.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').trim());
   const title = label || 'Deckhand calculation report';
-  const list = blocks({ title, project }, steps, summary);
+  const list = blocks({ title, project }, summary);
   return {
     result: {
       title,
@@ -410,7 +433,7 @@ function compute(args) {
       governing: summary.governing,
       ...(summary.maximum && { maximum_utilisation: summary.maximum }),
       markdown: markdown(list),
-      html: html(list, title, steps),
+      html: html(list, title, summary.steps),
     },
     comparison: comparison(steps),
     method: 'Each result is checked, then written out. Checks: the input_hash is recomputed from the tool name and inputs; '

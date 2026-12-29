@@ -18,7 +18,7 @@ const REFERENCES = [
   'Longitudinal free surface: MCT 1 m = D GM_L / L reduced by sum rho i_L / L',
 ];
 
-const num = (unit, extra = {}) => ({ type: 'number', ...extra, title: `[${unit}]` });
+const num = (unit, extra = {}) => ({ type: 'number', ...extra, description: `[${unit}]` });
 const pos = unit => num(unit, { exclusiveMinimum: 0, maximum: 1e7 });
 const signed = unit => num(unit, { minimum: -1e4, maximum: 1e4 });
 
@@ -47,19 +47,19 @@ const inputSchema = {
       type: 'array', minItems: 1, maxItems: 20,
       items: {
         type: 'object', additionalProperties: false,
-        required: ['capacity_m3', 'density_t_m3', 'x_m', 'y_m', 'z_m'],
+        required: ['capacity_m3', 'density_t_m3', 'cx_m', 'cy_m', 'cz_m'],
         properties: {
-          name: { type: 'string', minLength: 1, maxLength: 40 },
+          tank: { type: 'string', minLength: 1, maxLength: 40 },
           capacity_m3: pos('m3'),
           density_t_m3: num('t/m3', { exclusiveMinimum: 0, maximum: 30 }),
-          x_m: signed('m'),
-          y_m: signed('m'),
-          z_m: signed('m'),
+          cx_m: signed('m'),
+          cy_m: signed('m'),
+          cz_m: signed('m'),
           i_t_m4: num('m4', { minimum: 0, maximum: 1e7 }),
           i_l_m4: num('m4', { minimum: 0, maximum: 1e7 }),
         },
       },
-      description: 'Tanks filled together; i_t_m4 and i_l_m4 free-surface second moments (optional) [m4]',
+      description: 'Tanks filled together: centroid cx, cy, cz; i_t_m4, i_l_m4 optional free-surface second moments',
     },
     fill_fractions: {
       type: 'array', minItems: 1, maxItems: 21,
@@ -90,10 +90,10 @@ function compute(args) {
     throw new RefusedInput(`lcf_m must lie between 0 and lbp_m, got ${h.lcf_m}`);
   }
   const tanks = args.tanks.map((t, i) => ({
-    name: t.name === undefined ? `tank ${i + 1}` : t.name,
+    name: t.tank === undefined ? `tank ${i + 1}` : t.tank,
     mass: t.capacity_m3 * t.density_t_m3,
     rho: t.density_t_m3,
-    x: t.x_m, y: t.y_m, z: t.z_m,
+    x: t.cx_m, y: t.cy_m, z: t.cz_m,
     iT: t.i_t_m4 === undefined ? null : t.i_t_m4,
     iL: t.i_l_m4 === undefined ? null : t.i_l_m4,
   }));
@@ -116,7 +116,7 @@ function compute(args) {
     let mct = h.mct_t_m_per_m - reduction;
     if (Math.abs(mct) <= 4 * ulp(Math.max(h.mct_t_m_per_m, reduction))) mct = 0;
     const step = {
-      fill_fraction: f, added_mass_t: w, displacement_t: disp1, kg_m: kg1, tcg_m: tcg1,
+      fill_fraction: f, ballast_mass_t: w, displacement_t: disp1, kg_m: kg1, tcg_m: tcg1,
       free_surface_correction_m: fsc, gm_t_m: gm, free_surface_correction_long_m: fsLong / disp1,
       mct_effective_t_m_per_m: mct, sinkage_m: sinkage, mass_ratio: w / disp0,
     };
@@ -151,13 +151,13 @@ function compute(args) {
   const anyPart = fractions.some(f => f > 0 && f < 1);
   const warnings = [];
   if (steps.some(s => s.gm_t_m <= 0)) {
-    warnings.push('GM <= 0 at one or more fill steps: list not established there (upright small-angle relation)');
+    warnings.push('GM <= 0 at one or more fill steps');
   }
   if (anyPart && tanks.some(t => t.iT === null)) {
     warnings.push('free-surface inertia not given for a part-filled tank: its free-surface correction is not included');
   }
   if (steps.some(s => s.mct_effective_t_m_per_m <= 0)) {
-    warnings.push('MCT <= 0 at one or more fill steps after the longitudinal free-surface reduction: trim not established there');
+    warnings.push('MCT <= 0 at one or more fill steps after the longitudinal free-surface reduction');
   }
   if (anyPart && tanks.some(t => t.iL === null)) {
     warnings.push('longitudinal free-surface inertia not given for a part-filled tank: its reduction of MCT is not included');
@@ -187,10 +187,10 @@ function compute(args) {
 
 const EXAMPLE = {
   hydrostatics: {
-    displacement_t: 10250, kg_m: 6, tcg_m: 0, km_t_m: 9.166666666666666, lcf_m: 50,
-    mct_t_m_per_m: 1700.2083333333335, tonnes_per_m_immersion: 2050, lbp_m: 100,
+    displacement_t: 10250, kg_m: 6, tcg_m: 0, km_t_m: 9.166666666666668, lcf_m: 50,
+    mct_t_m_per_m: 16724.583333333332, tonnes_per_m_immersion: 2050, lbp_m: 100,
   },
-  tanks: [{ name: 'fwd stbd', capacity_m3: 200, density_t_m3: 1.025, x_m: 80, y_m: 5, z_m: 2 }],
+  tanks: [{ tank: 'fwd stbd', capacity_m3: 200, density_t_m3: 1.025, cx_m: 80, cy_m: 5, cz_m: 2 }],
   fill_fractions: [1],
 };
 
@@ -210,8 +210,8 @@ module.exports = {
     checked_against: {
       check_kind: 'hand calculation only',
       comparator: 'Box barge 100 x 20 x 5 m at 1.025 t/m3 (assumed inputs): 205 t filled 30 m forward of the LCF and '
-        + '5 m to starboard gives trim -205 x 30 / 1700.208 = -0.368 m (by the head) and list atan(0.09810 / 3.0476) '
-        + '= 1.73 deg, as digitalmodel tests/process_piping/test_floater_list_trim_7720.py. No published worked example '
+        + '5 m to starboard gives trim -205 x 30 / 16724.58 = -0.368 m (by the head) and list atan(0.09804 / 3.2451) '
+        + '= 1.73 deg, as the digitalmodel list-and-trim tests of #7720. No published worked example '
         + 'is pinned.',
     },
     known_limits: [
@@ -225,8 +225,8 @@ module.exports = {
       summary: 'List, trim, sinkage and end-draft change of a floater as a set of tanks fills, step by step, with the '
         + 'free-surface correction on GM and on the moment to change trim.',
       basis: 'small-weight method as implemented by digitalmodel',
-      example: 'A 100 m box barge of 10,250 t takes 205 t of ballast in a forward starboard tank. What list and trim '
-        + 'result?',
+      example: 'A 100 m box barge of 10,250 t fills a 200 cubic metre seawater tank 80 m from the aft perpendicular and 5 m to '
+        + 'starboard. What list and trim result?',
     },
   },
 };

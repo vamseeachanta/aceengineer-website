@@ -1624,6 +1624,55 @@
       ]
     },
     {
+      "name": "ballast_list_trim",
+      "title": "Ballast list and trim at fill steps",
+      "domain": "process_piping",
+      "purpose": "List, trim and draft change as a tank set fills: small-weight method, free-surface corrected GM and MCT.",
+      "inputs": [
+        {
+          "name": "hydrostatics",
+          "type": "object",
+          "unit": null,
+          "required": true,
+          "description": "Condition with every tank of the set empty; x from the aft perpendicular, y + starboard"
+        },
+        {
+          "name": "tanks",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Tanks filled together: centroid cx, cy, cz; i_t_m4, i_l_m4 optional free-surface second moments"
+        },
+        {
+          "name": "fill_fractions",
+          "type": "array",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "Fill steps, the same for every tank [dimensionless]"
+        }
+      ],
+      "method_references": [
+        "Small-weight method: sinkage w / TPM, trim change -w (x - LCF) / MCT 1 m",
+        "tan(list) = TCG / GM with free-surface-corrected GM (naval_architecture.stability.list_angle_deg; EN400 3.4, 4.8.5 assumed)",
+        "Free-surface correction rho i / displacement (naval_architecture.stability.free_surface_correction)",
+        "Longitudinal free surface: MCT 1 m = D GM_L / L reduced by sum rho i_L / L"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.ballast_list_trim"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Box barge 100 x 20 x 5 m at 1.025 t/m3 (assumed inputs): 205 t filled 30 m forward of the LCF and 5 m to starboard gives trim -205 x 30 / 16724.58 = -0.368 m (by the head) and list atan(0.09804 / 3.2451) = 1.73 deg, as the digitalmodel list-and-trim tests of #7720. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Small-weight estimate: hydrostatics held at the reference draft.",
+        "Fixed centroids and free-surface inertias; the engine's centroid, free-surface and hydrostatic tables are not ported."
+      ]
+    },
+    {
       "name": "ballast_time",
       "title": "Ballast or deballast time",
       "domain": "process_piping",

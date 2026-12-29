@@ -1581,6 +1581,59 @@
       "known_limits": null
     },
     {
+      "name": "ballast_time",
+      "title": "Ballast or deballast time",
+      "domain": "process_piping",
+      "purpose": "Ballast or deballast time for a pump duty, or the flow per pump for a target time; constant flow.",
+      "inputs": [
+        {
+          "name": "transfer_volume_m3",
+          "type": "number",
+          "unit": "m3",
+          "required": true,
+          "description": "Volume to move [m3]"
+        },
+        {
+          "name": "number_of_pumps",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "Pumps running in parallel, default 1 [-]"
+        },
+        {
+          "name": "pump_flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": false,
+          "description": "Flow per pump; or target_time_h [m3/h]"
+        },
+        {
+          "name": "target_time_h",
+          "type": "number",
+          "unit": "h",
+          "required": false,
+          "description": "Target time; or pump_flow_m3_h [h]"
+        }
+      ],
+      "method_references": [
+        "Volume balance: time = volume moved / (number of pumps x flow per pump), constant flow per pump (digitalmodel process_piping.floater_screen.ballast_time)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.ballast_time"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand arithmetic: 12,000 m3 moved by 2 pumps of 1,500 m3/h each takes 12,000 / 3,000 = 4.0 h; the same volume in 6 h with 2 pumps needs 1,000 m3/h per pump. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Constant flow per pump: no pump curve, head change or tank venting.",
+        "List and trim during the transfer and the suction NPSH check are not ported."
+      ]
+    },
+    {
       "name": "berthing_energy",
       "title": "Berthing energy and fender check (PIANC WG33)",
       "domain": "tug",

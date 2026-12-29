@@ -185,8 +185,8 @@ module.exports = {
     checked_against: {
       check_kind: 'published example',
       comparator: 'USGS WRI 83-4275 (Kierstein 1984), Example 2, Multiple-survey stations, p. 21: TVD, departure and latitude '
-        + 'at the five stations (0 to 400 ft; 386.34 ft TVD at the last), matched to 0.01 at every station by the tool test '
-        + 'tests/js/mcp-tool-well-path.test.js. The same test checks two closed forms by hand: a constant build to 60 deg over '
+        + 'at the five stations (0 to 400 ft; 386.34 ft TVD at the last), matched to 0.01 at every station by the tool test. '
+        + 'The same test checks two closed forms by hand: a constant build to 60 deg over '
         + '600 m (R sin I, R (1 - cos I), 3 deg/30 m) and a horizontal turn of radius 300 m. Parity with digitalmodel '
         + 'well.wellpath.workflow.minimum_curvature_survey (07f575f8): 6 cases.',
     },

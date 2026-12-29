@@ -3,7 +3,7 @@
  *
  * Comparators are ASCE 7-16 Eq. 13.3-1 to 13.3-3 written by hand, as in
  * tests/structural/test_equipment_support_8061.py of digitalmodel:
- * Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h), between 0.3 SDS Ip Wp and 1.6 SDS Ip Wp; Ev = 0.2 SDS Wp (12.4.2.2).
+ * Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h), between 0.3 SDS Ip Wp and 1.6 SDS Ip Wp.
  * No expected value is read from the tool or the digitalmodel port.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
@@ -29,6 +29,14 @@ describe('nonstructural_seismic_force', () => {
     expect(r.fp_kn).toBeCloseTo(50, 12);
     expect(r.governing).toBe('Eq. 13.3-1');
     expect(r.fv_kn).toBeCloseTo(20, 12);
+  });
+
+  test('the vertical component force is a magnitude for both directions under 13.3.1.2', () => {
+    const { result, method } = ok({ ...CASE, rp: 2.5, ip: 1, z_m: 10 });
+    expect(result.fv_kn).toBe(20);
+    expect(method.citations[0].section).toContain('13.3.1.2');
+    expect(method.references).toContainEqual(expect.stringMatching(/13\.3\.1\.2.*±0\.2 SDS Wp/));
+    expect(method.description).toMatch(/fv_kn.*magnitude.*upward.*downward/);
   });
 
   test('at grade a rigid component takes the lower bound 0.3 SDS Ip Wp', () => {

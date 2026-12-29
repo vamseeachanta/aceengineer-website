@@ -1,6 +1,7 @@
 /**
  * pipe_wall_thickness: tests specific to this tool. Shared checks run in mcp-server.test.js.
  */
+const { fields } = require('../mcp-acceptance/discovery');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('pipe_wall_thickness', () => {
@@ -10,6 +11,7 @@ describe('pipe_wall_thickness', () => {
     expect(listed.description).toMatch(/wall thickness in mm.*B31\.1, B31\.3, B31\.4 and B31\.8/);
     const wall = listed.inputSchema;
     expect(wall.required).toEqual(['design_pressure_mpa', 'outside_diameter_mm', 'corrosion_allowance_mm', 'mill_undertolerance_fraction']);
+    const inputs = fields(wall);
     const wallUnits = {
       design_pressure_mpa: 'MPa', outside_diameter_mm: 'mm', corrosion_allowance_mm: 'mm',
       mill_undertolerance_fraction: 'dimensionless', smys_mpa: 'MPa', smts_mpa: 'MPa',
@@ -18,10 +20,9 @@ describe('pipe_wall_thickness', () => {
     for (const code of ['b31_1', 'b31_3', 'b31_4', 'b31_8']) {
       const block = wall.properties[code];
       expect(block.additionalProperties).toBe(false);
-      for (const [key, sub] of Object.entries(block.properties)) {
+      for (const key of Object.keys(block.properties)) {
         expect(block.required).toContain(key);
-        const field = sub.$ref ? wall.$defs[sub.$ref.split('/').pop()] : sub;
-        expect(field.title).toContain(key === 'allowable_stress_mpa' ? '[MPa]' : '[dimensionless]');
+        expect(inputs[`$.${code}.${key}`].unit).toBe(key === 'allowable_stress_mpa' ? 'MPa' : 'dimensionless');
       }
     }
   });

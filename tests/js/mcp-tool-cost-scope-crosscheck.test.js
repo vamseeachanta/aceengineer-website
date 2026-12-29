@@ -65,8 +65,51 @@ test('a quote in another currency is not compared', () => {
   expect(unitWarnings(reply)).toEqual([]);
 });
 
+test('the 2015 lower bound covers both the export and condensate lines', () => {
+  const e = element(envelope({ quantities: { surf_km: 55.6 }, quotes: { surf_km: usd(155, 2015) } }), 'surf_km');
+  const row = e.source_rows.find(r => r.id === 'inst-culzean-subsea7-2015');
+  expect(row.published.low).toBeCloseTo(150 / (52 + 3.6), 12);
+  expect(row.scope_note).toMatch(/3\.6 km/);
+  expect(e.range.low).toBe(3.1365);
+  expect(e.scaled_range.low).toBe(174.3882);
+  expect(e.quote.position.span_position).toBe('within span');
+});
+
+test('an exact three-well sanction matches one project and falls below two', () => {
+  const position = value => element(envelope({
+    development_type: 'new_host_fixed', quantities: { wells: 3 }, quotes: { project_capex: usd(value, 2022) },
+  }), 'project_capex').quote.position;
+  expect(position(706)).toMatchObject({
+    unit_value: 260.1648, span_position: 'within span', row_positions: { below: 2, within: 1, above: 0 },
+  });
+  expect(position(705.99999).span_position).toBe('below span');
+});
+
+test('SURF equipment varies by award and the 190 km denominator excludes cable length', () => {
+  const reply = envelope({ quantities: { surf_km: 190 }, quotes: { surf_km: usd(750, 2023) } });
+  const e = element(reply, 'surf_km');
+  expect(e.basis).toMatch(/varies by award/);
+  expect(reply.assumptions.join(' ')).not.toMatch(/SURF rate per km carries risers and umbilicals/);
+  const row = e.source_rows.find(r => r.id === 'inst-qatargas-mcdermott-2023');
+  expect(row.scope_note).toMatch(/190 km.*pipeline.*cable/);
+  expect(row.derivation).toContain('750 / 190');
+  expect(row.published.low).toBeCloseTo(750 / 190, 12);
+  expect(e.quote.position.row_positions.within).toBe(3);
+});
+
+test('the 25,000 tonne upper bound is for fixed-platform topsides only', () => {
+  const e = element(envelope({ quantities: { host_tonnes: 25000 }, quotes: { host_tonnes: usd(1250, 2012) } }), 'host_tonnes');
+  expect(e.basis).toMatch(/topsides only.*floating host/i);
+  const row = e.source_rows.find(r => r.restated_usd_2026.value === e.range.high);
+  expect(row.notes).toMatch(/fixed.platform topsides only/i);
+  expect(e.range.high).toBe(57805);
+  expect(e.quote.position.row_positions.within).toBe(1);
+});
+
 test('a quote at the end of the range is within it, and one a millionth beyond is not', () => {
-  const { low, high } = element(envelope({ quantities: { trees: 1 } }), 'trees').range;
+  // Compare against the unrounded endpoints, even when a nearby quote displays the same four decimals.
+  const low = 10.42 * 1.016586;
+  const high = 24.39 * 1.261444;
   const where = value => element(envelope({ quantities: { trees: 1 }, quotes: { trees: usd(value) } }), 'trees').quote.position.span_position;
   expect([low, low * (1 - 1e-10), high, high * (1 + 1e-10)].map(where)).toEqual(Array(4).fill('within span'));
   expect([low * (1 - 1e-6), high * (1 + 1e-6)].map(where)).toEqual(['below span', 'above span']);

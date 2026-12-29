@@ -49,7 +49,7 @@
       }
     ],
     "warning": [
-      "more than 50 % above its anchor"
+      "76\\.47\\d*\\s*% above its anchor"
     ]
   }
 ]

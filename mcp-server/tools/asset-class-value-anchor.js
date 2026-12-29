@@ -138,10 +138,16 @@ function compute(args) {
   }
 
   const horizon = args.horizon_years;
+  const period = `${horizon} ${horizon === 1 ? 'year' : 'years'}`;
+  const warnings = [];
+  const inputsFor = s => ({ ...args.inputs, ...byName[s].overrides });
   const rows = SCENARIOS.map(s => {
-    const x = { ...args.inputs, ...(byName[s].overrides || {}) };
-    const a = anchor(method, x);
+    const a = anchor(method, inputsFor(s));
     const ret = realReturn(a, horizon);
+    if (method === 'bond_real_yield' && a.valuation_gap <= -1) {
+      a.valuation_gap = null;
+      warnings.push(`In ${s}, the duration approximation implies a nonpositive price. The price gap is withheld. The return uses the real yield.`);
+    }
     return {
       scenario: s,
       basis: byName[s].basis,
@@ -154,27 +160,29 @@ function compute(args) {
     };
   });
   const base = rows[0];
+  const baseInputs = inputsFor('base');
   const values = rows.map(r => r.real_return_pct_per_yr);
   const [quantity, todayKey, anchorKey] = ANCHOR_TERMS[method];
-  const today = todayKey ? args.inputs[todayKey]
+  const today = todayKey ? baseInputs[todayKey]
     : method === 'real_price_reversion' ? base.diagnostics.real_price : base.diagnostics.real_yield;
 
-  const warnings = [];
   // Only a reverting class has a reversion term in its return; the bond gap is a duration estimate, reported only.
   if (base.price_vs_anchor_pct !== null && Math.abs(base.price_vs_anchor_pct) > 50) {
-    const side = base.price_vs_anchor_pct > 0 ? 'more than 50 % above' : 'more than 50 % below';
+    const side = base.price_vs_anchor_pct > 0 ? 'above' : 'below';
     warnings.push(base.reverts
-      ? `The base price is ${side} its anchor; the reversion term dominates the return.`
-      : `The duration estimate puts the base price ${side} its anchor; this gap is reported only and is not part of the return.`);
+      ? `The base price is ${plain(Math.abs(base.price_vs_anchor_pct))} % ${side} its anchor. The calculation assumes the gap closes over ${period}.`
+      : `The duration estimate puts the base price more than 50 % ${side} its anchor; this gap is reported only and is not part of the return.`);
   }
-  if (base.reverts && horizon < 5) warnings.push('A horizon under 5 years makes the closing of the price gap dominate the return.');
+  if (base.reverts && base.price_vs_anchor_pct !== 0 && horizon < 5) {
+    warnings.push('For horizons under 5 years, closing the same price gap has a larger annual effect than over 5 years.');
+  }
 
   return {
     result: {
       asset_class: args.asset_class,
       method,
       horizon_years: horizon,
-      anchor: { compares: quantity, today, anchor: args.inputs[anchorKey] },
+      anchor: { compares: quantity, today, anchor: baseInputs[anchorKey] },
       price_reverts_to_anchor: base.reverts,
       scenarios: rows.map(({ reverts, ...r }) => r),
       base_pct_per_yr: base.real_return_pct_per_yr,
@@ -198,7 +206,7 @@ function compute(args) {
       'Page and equation locators of these references are not established in the engine; the method note lists the works only.',
     ],
     assumptions: [
-      `Full reversion of the price to its anchor within ${horizon} years is an assumption, not a finding.`,
+      ...(base.reverts ? [`Full reversion of the price to its anchor within ${period} is an assumption, not a finding.`] : []),
       'Every market input and every scenario basis is the caller\'s; the tool bundles no market data.',
       'Rates are decimal fractions per year; returns are given in % per year, real (after inflation).',
     ],

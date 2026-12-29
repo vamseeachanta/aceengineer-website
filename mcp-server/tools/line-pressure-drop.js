@@ -160,6 +160,20 @@ module.exports = {
   portedFrom: ['digitalmodel.process_piping.floater_screen.line_pressure_drop'],
   source: 'mcp-server/tools/line-pressure-drop.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example worked again in this batch: V = 0.1 / (pi 0.2^2 / 4) = 3.183 m/s, Re = 606,305, Colebrook-White '
+        + 'f = 0.015422 by fixed-point iteration, h = (f 150 / 0.2 + 4.5) V^2 / (2 g) = 8.300 m, the tool values; Swamee and Jain (1976) '
+        + 'agrees within 0.6 %. Parity with digitalmodel process_piping.floater_screen.line_pressure_drop: 8 cases. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Between Re = 2300 and 4000 the flow is transitional and the turbulent correlation is used anyway; the head loss there is uncertain in either direction.',
+      'The fitting K sum and the velocity limit are the user\'s; no K-factor table or service velocity table is held.',
+      'Steady, incompressible, single-phase flow in one round pipe of constant bore: no pump curve, cavitation, water hammer, two-phase or non-Newtonian flow.',
+    ],
+  },
   example: {
     flow_m3_h: 360, inner_diameter_m: 0.2, length_m: 150, roughness_m: 0.000045,
     density_kg_m3: 1025, kinematic_viscosity_m2_s: 1.05e-6, minor_loss_k: 4.5, elevation_change_m: 12,

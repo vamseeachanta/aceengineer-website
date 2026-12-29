@@ -3433,8 +3433,16 @@
         "digitalmodel.marine_ops.installation.jtube_pull_in.jtube_pull_in",
         "digitalmodel.marine_ops.installation.jtube_pull_in.check_bending"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand calculation of digitalmodel docs/domains/installation/j-tube-pull-in.md, as in the golden review basis and worked again in this batch: straight 20 + 10 sin 30 + 0.25 x 10 cos 30 = 27.165 kN, bend exit 39.434 kN, top tension 59.434 kN and bending stress 74.35 MPa, the tool values. Parity with digitalmodel marine_ops.installation.jtube_pull_in: 12 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The line is a string: bending stiffness adds no force, so the pull of a stiff product bent at the ends of a bend is understated.",
+        "Coulomb friction at its full sliding value everywhere; the friction coefficient and its basis are the user's.",
+        "Not covered: inertia, drag, vessel motion, stick-slip, out-of-plane bends, torsion and contact concentrations at the bellmouth and clamps.",
+        "The verdict covers bending stress alone; axial, hoop and contact stress, the winch, wire and tube are not checked, and no verdict is given on the pull force."
+      ]
     },
     {
       "name": "landing_string_screen",
@@ -3657,8 +3665,15 @@
       "digitalmodel_source": [
         "digitalmodel.process_piping.floater_screen.line_pressure_drop"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked again in this batch: V = 0.1 / (pi 0.2^2 / 4) = 3.183 m/s, Re = 606,305, Colebrook-White f = 0.015422 by fixed-point iteration, h = (f 150 / 0.2 + 4.5) V^2 / (2 g) = 8.300 m, the tool values; Swamee and Jain (1976) agrees within 0.6 %. Parity with digitalmodel process_piping.floater_screen.line_pressure_drop: 8 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Between Re = 2300 and 4000 the flow is transitional and the turbulent correlation is used anyway; the head loss there is uncertain in either direction.",
+        "The fitting K sum and the velocity limit are the user's; no K-factor table or service velocity table is held.",
+        "Steady, incompressible, single-phase flow in one round pipe of constant bore: no pump curve, cavitation, water hammer, two-phase or non-Newtonian flow."
+      ]
     },
     {
       "name": "mattress_restraint_spacing",
@@ -6852,8 +6867,16 @@
       "digitalmodel_source": [
         "digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The linear-stack closed forms of the golden review basis, worked again in this batch for the tool example: gap 30.5 - 10 - 20 = 0.5; worst case 0 to 1; RSS half-band sqrt(0.2^2 + 0.1^2 + 0.2^2) = 0.300, sigma 0.1, Cp = 1 / 0.6 = 1.667 and Cpk = 0.5 / 0.3 = 1.667, the tool values. Parity with digitalmodel specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d: 8 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One-dimensional linear chains only; angular, 2D and 3D stacks are not covered.",
+        "Links are independent; correlated links make the RSS band too narrow.",
+        "Each link is its effective size tolerance: ASME Y14.5 datums and bonus tolerance are not modelled.",
+        "The RSS percent out of specification assumes normal links at the stated sigma level; worst case is the bound when that is not established."
+      ]
     },
     {
       "name": "tool_details",

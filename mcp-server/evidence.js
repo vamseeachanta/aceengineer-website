@@ -36,7 +36,6 @@ const EVIDENCE_PENDING = [
   'decline_and_eur',
   'energy_tech_screen',
   'equipment_support_load_screen',
-  'extreme_wave_height',
   'fatigue_margin_screen',
   'find_tool',
   'gas_well_flowing_bhp',
@@ -75,8 +74,6 @@ const EVIDENCE_PENDING = [
   'tug_rom31_beam_coefficients',
   'tug_rom31_bollard_pull',
   'tug_rom31_speed_thrust',
-  'weather_window',
-  'wind_lcoe',
   'write_report',
 ];
 

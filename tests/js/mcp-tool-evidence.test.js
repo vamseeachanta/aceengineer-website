@@ -245,3 +245,17 @@ test('the thirteenth batch is off the pending list with the kind of its golden-c
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('the fourteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    wind_lcoe: 'published example',
+    weather_window: 'hand calculation only',
+    extreme_wave_height: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

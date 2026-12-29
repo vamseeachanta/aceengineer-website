@@ -15,7 +15,7 @@
     "$.tanks[]": {"type":"object","additionalProperties":false,"required":["capacity_m3","density_t_m3","cx_m","cy_m","cz_m"]},
     "$.tanks[].tank": {"type":"string","minLength":1,"maxLength":40},
     "$.tanks[].capacity_m3": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"m3"},
-    "$.tanks[].density_t_m3": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"t/m3"},
+    "$.tanks[].density_t_m3": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"t/m3"},
     "$.tanks[].cx_m": {"type":"number","maximum":10000,"minimum":-10000,"unit":"m"},
     "$.tanks[].cy_m": {"type":"number","maximum":10000,"minimum":-10000,"unit":"m"},
     "$.tanks[].cz_m": {"type":"number","maximum":10000,"minimum":-10000,"unit":"m"},

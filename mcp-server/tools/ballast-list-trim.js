@@ -50,7 +50,7 @@ const inputSchema = {
         properties: {
           tank: { type: 'string', minLength: 1, maxLength: 40 },
           capacity_m3: pos('m3'),
-          density_t_m3: num('t/m3', { exclusiveMinimum: 0, maximum: 30 }),
+          density_t_m3: pos('t/m3'),
           cx_m: signed('m'),
           cy_m: signed('m'),
           cz_m: signed('m'),
@@ -62,7 +62,7 @@ const inputSchema = {
     fill_fractions: {
       type: 'array', minItems: 1, maxItems: 21,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      description: 'Fill steps [dimensionless]',
+      description: '[dimensionless]',
     },
   },
 };
@@ -84,6 +84,10 @@ function snapFraction(f) {
 
 function compute(args) {
   const h = args.hydrostatics;
+  const dense = args.tanks.findIndex(t => t.density_t_m3 > 30);
+  if (dense >= 0) {
+    throw new RefusedInput(`tanks[${dense}].density_t_m3: must be at most 30, got ${args.tanks[dense].density_t_m3}`);
+  }
   if (h.lcf_m > h.lbp_m) {
     throw new RefusedInput(`lcf_m must lie between 0 and lbp_m, got ${h.lcf_m}`);
   }
@@ -196,7 +200,7 @@ module.exports = {
   name: 'ballast_list_trim',
   title: 'Ballast list and trim at fill steps',
   listTitle: 'Ballast list and trim',
-  listDescription: 'List and trim per fill step (hydrostatics tanks empty; x from AP, y + stbd); small-weight, free-surface corrected.',
+  listDescription: 'Per fill step (hydrostatics tanks empty; x from AP, y + stbd); small-weight, free-surface corrected.',
   description: 'List, trim and draft change as a tank set fills: small-weight method, free-surface corrected GM and MCT.',
   inputSchema,
   crossCheck: () => null,

@@ -9,6 +9,7 @@ module.exports = {
     ['LCF beyond the length', a => { a.hydrostatics.lcf_m = 120; }, /lcf_m must lie between 0 and lbp_m/],
     ['no tanks', a => { a.tanks = []; }, /tanks/],
     ['a tank without a centroid', a => { delete a.tanks[0].cz_m; }, /cz_m: field required/],
+    ['a tank density above 30 t/m3', a => { a.tanks[0].density_t_m3 = 31; }, /tanks\[0\]\.density_t_m3: must be at most 30/],
     ['negative free-surface inertia', a => { a.tanks[0].i_t_m4 = -1; }, /i_t_m4: must be at least 0/],
     ['a fill fraction above 1', a => { a.fill_fractions = [1.2]; }, /fill_fractions/],
     ['an engine table the tool does not take', a => { a.hydrostatic_table = []; }, /unknown field/],

@@ -1646,7 +1646,7 @@
           "type": "array",
           "unit": "dimensionless",
           "required": true,
-          "description": "Fill steps [dimensionless]"
+          "description": "[dimensionless]"
         }
       ],
       "method_references": [

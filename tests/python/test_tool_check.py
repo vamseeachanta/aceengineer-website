@@ -51,12 +51,12 @@ def test_tight_limits_fail_independently_of_engineering():
     assert "| Digitalmodel parity | PASS |" in result.stdout
 
 
-def sandbox(root, name):
+def sandbox(root, name, parity=None):
     """Copy one tool's page and fixtures. Keep the handler and comparison libraries real."""
     for path in (SCRIPT, Path(f"docs/mcp/tools/{name}.md"),
                  Path(f"tests/js/fixtures/mcp-golden/{name}.json"),
                  Path(f"tests/js/fixtures/mcp-discovery/{name}.json"),
-                 Path(f"tests/parity/mcp-parity/{name}.json")):
+                 parity or Path(f"tests/parity/mcp-parity/{name}.json")):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, root / path)
     for path in ("mcp-server", "scripts/mcp-live-check.js", "scripts/mcp-parity",
@@ -84,6 +84,16 @@ def test_missing_parity_output_fails(tmp_path):
     assert "lacks expected nadir_within_limit |" in result.stdout
 
 
+def test_other_engine_parity_is_compared(tmp_path):
+    parity = Path("tests/parity/mcp-parity-worldenergydata.json")
+    sandbox(tmp_path, "cash_flow_value", parity)
+    edit_json(tmp_path / parity, lambda d: d["tools"]["cash_flow_value"]["cases"][0]["expected"].pop("npv"))
+    result = run("cash_flow_value", root=tmp_path)
+    assert result.returncode == 1
+    assert "| worldenergydata parity | FAIL |" in result.stdout
+    assert "lacks expected npv" in result.stdout
+
+
 def test_missing_golden_refusal_fails(tmp_path):
     sandbox(tmp_path, "wave_number")
     golden = tmp_path / "tests/js/fixtures/mcp-golden/wave_number.json"
@@ -103,6 +113,44 @@ def test_swapped_prompt_inputs_fail(tmp_path):
     assert result.returncode == 1
     assert "| Page text | FAIL | prompt gives 20 s, not a s input |" in result.stdout
     assert "| Page examples | PASS |" in result.stdout
+
+
+@pytest.mark.parametrize("name,before,after", [
+    ("berthing_energy", "1.5, 0.7 and 1.0", "1.5, 0.8 and 1.0"),
+    ("pile_axial_capacity_sand_icp05", "qc 10 MPa", "qc -10 MPa"),
+    ("gas_well_flowing_bhp", "production_engineering.gas_well_bhp", "production_engineering.gas_well"),
+    ("mattress_restraint_spacing", "pipeline.mattress_restraint", "pipeline.other"),
+    ("wave_number", "10 s wave in 20 m", "20 seconds wave in 10 metres"),
+    ("microgrid_load_step_screen", "10 MW load step with 20 MW", "20 MW load step with 10 MW"),
+    ("pipe_burst", "SMYS of 448.16 MPa and an SMTS of 530.9", "SMYS of 530.9 MPa and an SMTS of 448.16"),
+    ("soft_string_torque_drag", "5 kN.m", "5 kN"),
+    ("well_path", "per 30 m", "per 31 m"),
+])
+def test_page_text_accepts_only_matching_claims(tmp_path, name, before, after):
+    sandbox(tmp_path, name)
+    page = tmp_path / f"docs/mcp/tools/{name}.md"
+    text = page.read_text(encoding="utf-8")
+    assert before in text
+    page.write_text(text.replace(before, after), encoding="utf-8")
+    result = run(name, root=tmp_path)
+    assert result.returncode == 1
+    assert "| Page text | FAIL |" in result.stdout
+    assert "| Page examples | PASS |" in result.stdout
+
+
+@pytest.mark.parametrize("name,parity", [
+    ("sn_fatigue_life", "Digitalmodel parity | PASS"),
+    ("find_tool", "Digitalmodel parity | N/A | No engine"),
+    ("code_values_needed", "Digitalmodel parity | N/A | Lists fields"),
+    ("pipeline_wall_check", "Digitalmodel parity | N/A | Workflow"),
+    ("cash_flow_value", "worldenergydata parity | PASS"),
+    ("asset_class_value_anchor", "assethold parity | PASS"),
+])
+def test_released_tool_contract(name, parity):
+    result = run(name)
+    assert result.returncode == 0, result.stdout
+    assert "| Field descriptions | PASS |" in result.stdout
+    assert f"| {parity}" in result.stdout
 
 
 def test_unit_values_domain():

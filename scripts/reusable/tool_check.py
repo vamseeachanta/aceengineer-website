@@ -31,17 +31,21 @@ function requireThat(ok, message) {
 }
 function check(point, run) {
   try {
-    rows.push([point, true, run()]);
+    const detail = run();
+    rows.push(detail.skip ? [point, null, detail.skip] : [point, true, detail]);
   } catch (error) {
     rows.push([point, false, error.message]);
   }
 }
-function read(dir) {
-  const file = dir + '/' + name + '.json';
-  const data = JSON.parse(fs.readFileSync(file, 'utf8'), (key, value) => {
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8'), (key, value) => {
     requireThat(typeof value !== 'number' || Number.isFinite(value), file + ' nonfinite ' + key);
     return value;
   });
+}
+function read(dir) {
+  const file = dir + '/' + name + '.json';
+  const data = readJson(file);
   requireThat(data.tool === name, file + ' names a different tool');
   return data;
 }
@@ -127,7 +131,8 @@ function inspect() {
     const validator = fields(tool.inputSchema, {includeLabels:true});
     for (const [key, field] of Object.entries(schema)) {
       requireThat(same(field, validator[key]), key + ' differs from validator');
-      if (key !== '$' && !key.endsWith('[]')) requireThat(field.label.trim(), key + ' missing description');
+      // Discovery permits bare choices, containers and identifiers. Units are checked above.
+      if (field.label) requireThat(field.label.trim(), key + ' blank description');
     }
     requireThat(same(schema, validator), 'validator field missing from tools/list');
     const {guidance} = baseline();
@@ -153,7 +158,8 @@ function inspect() {
     // Older tools have shared refusal tests. Later tools supply their own cases.
     if (!fs.existsSync(specs)) {
       const {BASE_TOOLS} = require('./tests/mcp-acceptance/list-limit');
-      requireThat(BASE_TOOLS.includes(name), 'missing ' + specs);
+      // pipeline_wall_check also has its bad inputs in mcp-server.test.js.
+      requireThat(BASE_TOOLS.includes(name) || name === 'pipeline_wall_check', 'missing ' + specs);
     } else {
       requireThat(bad.length, 'empty badInputs in ' + specs);
     }
@@ -196,12 +202,32 @@ function inspect() {
     good.forEach(replay);
     return good.length + ' results, warnings and references';
   });
-  check('Digitalmodel parity', () => {
-    const entry = read('tests/parity/mcp-parity');
-    const inputs = read('scripts/mcp-parity/cases');
-    const source = entry.digitalmodel;
+  const engine = tool.portedPackage || 'digitalmodel';
+  check((engine === 'digitalmodel' ? 'Digitalmodel' : engine) + ' parity', () => {
+    const fixtures = 'tests/parity/mcp-parity';
+    const definitions = 'scripts/mcp-parity/cases';
+    let entry, inputs, source;
+    if (engine === 'digitalmodel') {
+      // Only an explicit whole-tool exclusion can replace parity. A compared tool
+      // may also have a not_compared note about individual outputs.
+      if (!fs.existsSync(definitions + '/' + name + '.json')) {
+        const record = fs.existsSync(fixtures + '/' + name + '.json')
+          ? read(fixtures) : readJson(fixtures + '/_fixture.json');
+        const reason = record.tool ? record.not_compared : record.not_compared[name];
+        if (!record.cases && !record.digitalmodel && reason?.trim()) return {skip:reason};
+      }
+      entry = read(fixtures);
+      inputs = read(definitions);
+      source = entry.digitalmodel;
+    } else {
+      const fixture = readJson(fixtures + '-' + engine + '.json');
+      source = fixture[engine];
+      entry = fixture.tools[name];
+      inputs = readJson(definitions + '-' + engine + '.json').tools[name];
+      requireThat(entry && inputs, 'missing parity cases for ' + name);
+    }
     requireThat(source?.commit_is_origin_main === true && /^[0-9a-f]{40}$/.test(source.commit),
-                'missing digitalmodel main commit');
+                'missing ' + engine + ' main commit');
     requireThat(entry.ported_from.length && same(entry.ported_from, inputs.ported_from)
                 && entry.ported_from.every(f => tool.portedFrom.includes(f)),
                 'ported functions differ from code');
@@ -214,7 +240,7 @@ function inspect() {
                 'missing parity outputs or tolerance basis');
     const run = runParity({tools:{[name]:entry}, known_drift:{}});
     requireThat(!run.refused.length, 'refused ' + run.refused[0]?.label);
-    // Every compared output the tool returns for a case needs an expected value from digitalmodel,
+    // Every compared output the tool returns for a case needs an expected value from the engine,
     // and every declared output must be expected somewhere, so a dropped value cannot hide a verdict.
     const covered = new Set();
     for (const c of entry.cases) {
@@ -314,6 +340,19 @@ def read_page(name):
     return page, examples
 
 
+def check_named_quantity(match, unit, value, args, schema):
+    """Bind 'SMYS of 448.16 MPa' or '20 MW of spinning reserve' even with shared units."""
+    before, after = match.string[:match.start()], match.string[match.end():]
+    for key, expected in args.items():
+        if type(expected) not in (int, float) or schema.get("$." + key, {}).get("unit") != unit:
+            continue
+        label = re.escape(key.removesuffix("_" + unit.lower()).replace("_", " "))
+        named = (re.search(rf"\b{label} (?:of |is )?$", before, re.I)
+                 or re.match(rf" (?:of )?{label}\b", after, re.I))
+        if named and not math.isclose(value, expected):
+            raise ValueError(f"prompt gives {value:g} {unit} for {key}, expected {expected:g}")
+
+
 def check_text(name, page, examples, facts):
     """Check testable claims in prose independently of the fenced answers."""
     if page.splitlines()[0] != f"# `{name}`":
@@ -323,7 +362,13 @@ def check_text(name, page, examples, facts):
         raise ValueError("need one quoted prompt per example")
     for prompt, example in zip(prompts, examples):
         args = example["args"]
-        given = numbers(re.sub(r"DNV-RP-\w+", "", prompt))
+        text = re.sub(r"\b(?:DNV-RP-\w+|ICP-05)\b", "", prompt).replace("−", "-")
+        # A rate can cite an omitted default, e.g. dogleg severity per 30 m.
+        for key, field in facts["schema"].items():
+            if key[2:] not in args and "default" in field and field.get("unit"):
+                rate = f"per {field['default']} {field['unit']}"
+                text = re.sub(rf"\b{re.escape(rate)}(?![\w/])", "", text)
+        given = numbers(text)
         allowed = list(inputs(args))
         for value in given:
             if not any(math.isclose(n, value) for n in allowed):
@@ -337,12 +382,14 @@ def check_text(name, page, examples, facts):
         by_unit = {}
         for unit, value in unit_values(args, facts["schema"]):
             by_unit.setdefault(unit, []).append(value)
-        text = prompt.replace("\u2212", "-")
         for unit, values in by_unit.items():
-            for match in re.finditer(rf"(?<![\w.])({NUMBER}) ?{re.escape(unit)}(?![\w/²³·^]| (?:per\b|\w+[²³]))", text):
+            symbol = {"s": r"(?:s|seconds?)", "m": r"(?:m|met(?:re|er)s?)"}.get(unit, re.escape(unit))
+            quantity = rf"(?<![\w.])({NUMBER}) ?{symbol}(?![\w/²³·^]|\.\w| (?:per\b|\w+[²³]))"
+            for match in re.finditer(quantity, text):
                 value = numbers(match.group(1))[0]
                 if not any(math.isclose(n, value) for n in values):
                     raise ValueError(f"prompt gives {value:g} {unit}, not a {unit} input")
+                check_named_quantity(match, unit, value, args, facts["schema"])
 
     # Check explicit input names even when an optional field is omitted from the example.
     intro = page.split("Prompt:", 1)[0]
@@ -351,12 +398,21 @@ def check_text(name, page, examples, facts):
         for field in re.findall(r"`(\w+)`", group):
             if "$." + field not in facts["schema"]:
                 raise ValueError(f"{field} absent from input schema")
-    for field, value in re.findall(r"`(\w+)`\s+\(?defaults? (?:to )?(" + NUMBER + ")", page):
-        rule = facts["schema"].get("$." + field, {})
-        if rule.get("default", rule.get("statedDefault")) != numbers(value)[0]:
-            raise ValueError(f"{field} default {value} differs from schema")
+    separator = r"(?:, (?:and )?| and )"
+    keys = rf"`\w+`(?:{separator}`\w+`)*"
+    defaults = rf"{NUMBER}(?:{separator}{NUMBER})*"
+    for group, stated in re.findall(rf"({keys})\s+\(?defaults? (?:to )?({defaults})", page):
+        fields = re.findall(r"`(\w+)`", group)
+        values = numbers(stated)
+        if len(fields) != len(values):
+            raise ValueError("different counts of fields and defaults")
+        for field, value in zip(fields, values):
+            rule = facts["schema"].get("$." + field, {})
+            if rule.get("default", rule.get("statedDefault")) != value:
+                raise ValueError(f"{field} default {value} differs from schema")
     for function in re.findall(r"digitalmodel\s+`([\w.]+)`", page):
-        if not any(port == function or port.endswith("." + function) for port in facts["ports"]):
+        if not any(port == function or port.endswith("." + function)
+                   or port.rpartition(".")[0] == "digitalmodel." + function for port in facts["ports"]):
             raise ValueError(f"{function} absent from portedFrom")
     return "heading, prompt values and explicit code references agree"
 
@@ -421,8 +477,9 @@ def main():
     print("|---|---|---|")
     for point, ok, detail in rows:
         message = " ".join(detail.replace(str(ROOT) + "/", "").split()).replace("|", r"\|")
-        print(f"| {point} | {'PASS' if ok else 'FAIL'} | {message} |")
-    return int(any(not ok for _, ok, _ in rows))
+        status = "N/A" if ok is None else "PASS" if ok else "FAIL"
+        print(f"| {point} | {status} | {message} |")
+    return int(any(ok is False for _, ok, _ in rows))
 
 
 if __name__ == "__main__":

@@ -86,6 +86,23 @@ def test_decimal_requires_finite_decimal_text():
             checks.decimal(value)
 
 
+def test_numpy_values_are_not_manifest_numbers_or_text():
+    np = pytest.importorskip("numpy")
+    script = 'Plotly.newPlot("od", [{"x":[1]}], {});'
+    for value in (np.int32(1), np.bool_(True), np.ma.masked, np.float64("nan"),
+                  np.timedelta64(1, "s"), np.datetime64("2026-12-28"), np.complex64(1j)):
+        with pytest.raises(ValueError):
+            checks.decimal(value)
+        with pytest.raises(ValueError):
+            checks.field({"x": value}, "/x")
+        with pytest.raises(ValueError):
+            checks.plotly_traces(script, value)
+        with pytest.raises(ValueError):
+            checks.plotly_traces(value, "od")
+        with pytest.raises(ValueError):
+            checks.report_tool_listing_cost(dict(baseline="abc1234", tools=[value]))
+
+
 def test_valid_yaml_repeats(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     Path("page.html").write_text('<div id="length"></div><script type="application/javascript">'

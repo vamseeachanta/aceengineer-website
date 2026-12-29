@@ -5346,8 +5346,16 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop",
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculations of the golden cases (the website golden fixture pipe_pressure_containment_dnv.json), equal to digitalmodel dnv_burst_resistance and dnv_maop in parity; the 62.0665 MPa burst resistance is also pinned in digitalmodel test_pipeline_pressure.py::TestDnvBurstResistance::test_hand_value_x65_12_inch. The form, factors and class results were read against DNV-OS-F101 (October 2013) Sec. 5 C300 and D200 and Tables 5-2 to 5-9 (issue #374). Hand checks worked again in this batch: D 0.3239 m, t 0.01905 m, SMYS 448 MPa, SMTS 531 MPa: f_cb = min(430.08, 443.270) = 430.08 MPa, p_b = 62.0665 MPa, MAOP (normal) = 62.0665 / (1.1 x 1.15 x 1.138) = 43.1146 MPa; with 12.5 % tolerance and 3 mm corrosion, t1 = 0.01366875 m, p_b = 43.7615 MPa, MAOP (normal) 30.3990 MPa (25 MPa gives 0.8224), MAOP (low, x 1.03 system test) 32.1094 MPa against 33.0727 MPa without the test. No published worked example with these inputs has been compared."
+      },
+      "known_limits": [
+        "Pressure containment only: collapse, propagating buckling, combined loading and the mill pressure test are not checked, so a PASS here does not cover a pipe that fails one of them.",
+        "No external pressure is credited, so the MAOP of a pipe in deep water is lower than with the credit for p_e.",
+        "Low class: the material strength factor of 1.00 that the edition allows for the system pressure test is not credited, so the low-class MAOP is lower than with that credit.",
+        "Checked against DNV-OS-F101 (October 2013) only; the DNV-ST-F101 edition now in force was not read, and a difference from it is not known in either direction."
+      ]
     },
     {
       "name": "pipe_wall_thickness",
@@ -7506,8 +7514,16 @@
       "digitalmodel_source": [
         "digitalmodel.tug.ufc_beam_coefficients.beam_coefficients"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "The UFC 4-159-03 (12 March 2020) worked examples, values only (the website test file mcp-tool-tug-beam-coefficients.test.js): Figure 4-5 destroyer Cyw = 0.940 C, Figure 4-11 FFG-7 chi = 14.89 and C0 = 0.8489, Table 4-6 FFG-7 current force 1303 kN at T/d = 0.72 within 0.5 %; the tool equals digitalmodel tug.ufc_beam_coefficients.beam_coefficients in parity (5 cases, 70 values). Hand checks worked again in this batch for the tool example: wind Cy 0.864604 / 0.92 = 0.93979, against 0.940 C; T/d = 4.389 / 15 = 0.2926, current Cy = 0.8489 + (3.2 - 0.8489) x 0.2926^2 = 1.05019 with the printed C0, against the tool's 1.050215 with its unrounded C0."
+      },
+      "known_limits": [
+        "Steady beam wind and current at 90 deg only: other headings, gusts and wave drift are not included.",
+        "Eq. 4-10 holds for currents of 1.5 m/s or less in wide channels (UFC 4-159-03 4-5.1); faster currents and restricted channels are outside it, and the error there is not established.",
+        "The empirical wind C values rest on older ship profiles (Table 4-2 note); the spread 0.82 to 1.02 is returned, and the error for a modern profile is not known in either direction.",
+        "The yaw moment sign follows UFC Figure 3-3 about the centre of gravity; mapping it to tug_push_alongside is not established."
+      ]
     },
     {
       "name": "tug_push_alongside",

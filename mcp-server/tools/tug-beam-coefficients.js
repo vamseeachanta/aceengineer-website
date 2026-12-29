@@ -151,6 +151,22 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.ufc_beam_coefficients.beam_coefficients'],
   source: 'mcp-server/tools/tug-beam-coefficients.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'The UFC 4-159-03 (12 March 2020) worked examples, values only (the website test file mcp-tool-tug-beam-coefficients.test.js): '
+        + 'Figure 4-5 destroyer Cyw = 0.940 C, Figure 4-11 FFG-7 chi = 14.89 and C0 = 0.8489, Table 4-6 FFG-7 current force 1303 kN at '
+        + 'T/d = 0.72 within 0.5 %; the tool equals digitalmodel tug.ufc_beam_coefficients.beam_coefficients in parity (5 cases, 70 values). '
+        + 'Hand checks worked again in this batch for the tool example: wind Cy 0.864604 / 0.92 = 0.93979, against 0.940 C; T/d = 4.389 / 15 = 0.2926, '
+        + 'current Cy = 0.8489 + (3.2 - 0.8489) x 0.2926^2 = 1.05019 with the printed C0, against the tool\'s 1.050215 with its unrounded C0.',
+    },
+    known_limits: [
+      'Steady beam wind and current at 90 deg only: other headings, gusts and wave drift are not included.',
+      'Eq. 4-10 holds for currents of 1.5 m/s or less in wide channels (UFC 4-159-03 4-5.1); faster currents and restricted channels are outside it, and the error there is not established.',
+      'The empirical wind C values rest on older ship profiles (Table 4-2 note); the spread 0.82 to 1.02 is returned, and the error for a modern profile is not known in either direction.',
+      'The yaw moment sign follows UFC Figure 3-3 about the centre of gravity; mapping it to tug_push_alongside is not established.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'ship beam wind and current coefficients', intro: 'get beam wind and current coefficients of a ship' },

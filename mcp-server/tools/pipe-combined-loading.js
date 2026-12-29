@@ -149,6 +149,20 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check'],
   source: 'mcp-server/tools/pipe-combined-loading.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (X65, 12.75 in OD, 0.5 in wall, operational), worked again in this batch: '
+        + 'Pb = 0.90 x (448.16 + 530.9) x 0.0127 / 0.31115 = 35.965 MPa, Ty = 448.16 x pi x 0.31115 x 0.0127 = 5563.608 kN, '
+        + 'sqrt((20 / 35.965)^2 + (500 / 5563.608)^2) = 0.5633 and utilisation 0.5633 / 0.90 = 0.6259, PASS, the tool values. '
+        + 'Equation (8) was read in API RP 1111, 2009 edition, Section 4.3.1.2 (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Equation (8) only: the burst check (Section 4.3.1), the effective tension limit (Section 4.3.1.1) and bending with net external pressure (Section 4.3.2.2) are separate, so a PASS here does not clear the pipe.',
+      'No bending term: a moment present with the pressure and tension is not counted, so the utilisation is low by its share.',
+      'Wall thickness and strengths are used as given, with no corrosion, mill tolerance or temperature derating taken off.',
+    ],
+  },
   // Issue #374 record: review_basis in the mcp-golden fixture pipe_combined_loading.json.
   // Sections 4.3.1.2 and 4.6.3 were read in the 2009 edition.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),

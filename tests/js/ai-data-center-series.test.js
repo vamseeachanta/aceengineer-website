@@ -152,9 +152,12 @@ test('the central facility rate is an all-in assumption in both estimates', () =
   expect(basis('Facility capital')).toMatch(/all-in assumption.*Table A5/);
 });
 
-test('the proposed large-load definition includes 50 MW and limits voltage and co-location', () => {
+test('the proposed large-load definition keeps all five FERC conditions', () => {
   const order = appendixA.querySelector('a[href="#ref-49"]').closest('li');
-  expect(order.textContent).toMatch(/proposed.*peak.*at least 50 MW.*above 69 kV.*excludes co-location/);
+  // Order EL26-70-000 footnote 2 and P 58: (1) new commercial or industrial customer,
+  // (2) single site behind one or more interconnection points, (3) peak at least 50 MW,
+  // (4) above 69 kV, (5) not co-located. An existing customer adding 60 MW at 138 kV fails (1).
+  expect(order.textContent).toMatch(/proposed.*new commercial or industrial customer.*single site behind one or more points of interconnection.*peak.*at least 50 MW.*above 69 kV.*excludes co-location/);
   expect(appendixA.querySelector('#ref-49 a[href$="/EL26-70-000.pdf"]')).not.toBeNull();
 });
 

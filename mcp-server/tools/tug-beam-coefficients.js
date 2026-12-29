@@ -30,7 +30,7 @@ const K_EXPONENTS = [2, 3, 5];
 const THETA = 90;
 const rad = deg => (deg * Math.PI) / 180;
 
-const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
+const positive = (max, description, title = description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, title, description });
 
 const inputSchema = {
   type: 'object',
@@ -41,17 +41,17 @@ const inputSchema = {
     wind_ship_type: { enum: Object.keys(EMPIRICAL_C), description: 'Table 4-2 C' },
     wind_yaw_row: { enum: Object.keys(WIND_YAW), description: 'Table 4-5 row' },
     current_hull: { enum: Object.keys(ECCENTRICITY), description: 'Table 4-10 hull' },
-    water_depth_m: positive(1000, 'Water depth [m]'),
-    super_height_m: positive(100, 'Superstructure height above waterline [m]'),
-    hull_height_m: positive(50, 'Hull height, AH/LwL [m]'),
-    super_area_m2: positive(50000, 'Superstructure side area [m^2]'),
-    hull_area_m2: positive(50000, 'Hull side area [m^2]'),
-    side_area_m2: positive(100000, 'Side area above water [m^2]'),
+    water_depth_m: positive(1000, 'Water depth [m]', '[m]'),
+    super_height_m: positive(100, 'Superstructure height above waterline [m]', 'Superstructure above waterline [m]'),
+    hull_height_m: positive(50, 'Hull height, AH/LwL [m]', 'AH/LwL [m]'),
+    super_area_m2: positive(50000, 'Superstructure side area [m^2]', 'Superstructure side [m^2]'),
+    hull_area_m2: positive(50000, 'Hull side area [m^2]', 'Side [m^2]'),
+    side_area_m2: positive(100000, 'Side area above water [m^2]', 'Above water [m^2]'),
     lwl_m: positive(500, '[m]'),
     beam_m: positive(100, '[m]'),
     draft_m: positive(40, '[m]'),
-    midship_coef: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Midship coefficient [-]' },
-    volume_m3: positive(1000000, 'Displaced volume [m^3]'),
+    midship_coef: { type: 'number', exclusiveMinimum: 0, maximum: 1, title: '[-]', description: 'Midship coefficient [-]' },
+    volume_m3: positive(1000000, 'Displaced volume [m^3]', 'Displaced [m^3]'),
   },
 };
 
@@ -142,6 +142,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'tug_beam_coefficients',
+  listTitle: 'UFC beam loads',
   title: 'Ship beam wind and current coefficients (UFC 4-159-03)',
   description: 'Beam wind and current Cy and yaw Cn of a ship, UFC 4-159-03, as tug_push_alongside inputs.',
   inputSchema,
@@ -150,6 +151,22 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.ufc_beam_coefficients.beam_coefficients'],
   source: 'mcp-server/tools/tug-beam-coefficients.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'The UFC 4-159-03 (12 March 2020) worked examples, values only (the website test file mcp-tool-tug-beam-coefficients.test.js): '
+        + 'Figure 4-5 destroyer Cyw = 0.940 C, Figure 4-11 FFG-7 chi = 14.89 and C0 = 0.8489, Table 4-6 FFG-7 current force 1303 kN at '
+        + 'T/d = 0.72 within 0.5 %; the tool equals digitalmodel tug.ufc_beam_coefficients.beam_coefficients in parity (5 cases, 70 values). '
+        + 'Hand checks worked again in this batch for the tool example: wind Cy 0.864604 / 0.92 = 0.93979, against 0.940 C; T/d = 4.389 / 15 = 0.2926, '
+        + 'current Cy = 0.8489 + (3.2 - 0.8489) x 0.2926^2 = 1.05019 with the printed C0, against the tool\'s 1.050215 with its unrounded C0.',
+    },
+    known_limits: [
+      'Steady beam wind and current at 90 deg only: other headings, gusts and wave drift are not included.',
+      'Eq. 4-10 holds for currents of 1.5 m/s or less in wide channels (UFC 4-159-03 4-5.1); faster currents and restricted channels are outside it, and the error there is not established.',
+      'The empirical wind C values rest on older ship profiles (Table 4-2 note); the spread 0.82 to 1.02 is returned, and the error for a modern profile is not known in either direction.',
+      'The yaw moment sign follows UFC Figure 3-3 about the centre of gravity; mapping it to tug_push_alongside is not established.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'ship beam wind and current coefficients', intro: 'get beam wind and current coefficients of a ship' },

@@ -2,7 +2,7 @@
 
 // Port of digitalmodel.tug.bollard_pull.required_bollard_pull.
 // Densities in t/m3 and gravity are the digitalmodel.tug.constants values.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 
 const GRAVITY = 9.80665;
 const SEAWATER = 1.025;
@@ -99,11 +99,11 @@ function compute(args) {
       + 'The tow force is their sum. The required continuous bollard pull is the tow force divided by the tug efficiency. '
       + 'ρa = 1.22 kg/m3 and ρw = 1025 kg/m3. Forces are in tonnes-force (tf).',
     references: [
-      'DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull',
+      'DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull',
       'DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull',
     ],
     citations: [
-      { code_id: 'dnv-os-c301', publisher: 'Det Norske Veritas', revision: '2012', section: 'Ch. 2 Sec. 1 B101', note: 'Wind force on each part.' },
+      { code_id: 'dnv-os-c301', publisher: 'Det Norske Veritas', revision: '2011-04', section: 'Ch. 2 Sec. 1 B101', note: 'Wind force on each part.' },
       { code_id: 'dnv-rp-h103', publisher: 'Det Norske Veritas', revision: '2011-04', section: '3.2.4.1, 7.2.6.3, 7.2.6.4, Table 7-1', note: 'Quadratic drag, tug efficiency and zero-speed wave drift with typical reflection coefficients.' },
     ],
     assumptions: [
@@ -124,13 +124,28 @@ module.exports = {
   title: 'Bollard pull required to hold a tow (DNV-RP-H103)',
   description: 'DNV-RP-H103 (2011) continuous pull (tf), stationary in head wind, current and waves. No tow speed or line strength.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { c: coefficient }),
   crossCheck: () => null,
   compute,
   unitChecks,
   portedFrom: ['digitalmodel.tug.bollard_pull.required_bollard_pull'],
   source: 'mcp-server/tools/bollard-pull-required.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis (the digitalmodel raked-barge bollard pull test) and again in this batch: '
+        + 'wind 0.5 x 1.22 x 18^2 x (72 + 36 x 1.5 x 1.1) / 9806.65 = 2.648 tf, current 0.5 x 1025 x 1.3^2 x 60 x 0.8 / 9806.65 = 4.239 tf, '
+        + 'wave drift 1025 x 9.81 x 24 x (0.67 x 2.4)^2 / 8 / 9806.65 = 7.954 tf, tow force 14.841 tf, required pull 14.841 / 0.8 = 18.551 tf. '
+        + 'Parity with digitalmodel tug.bollard_pull.required_bollard_pull (f4ca43c8): 6 cases. No published towing example is pinned, and no edition of DNV-OS-C301 or DNV-RP-H103 was checked.',
+    },
+    known_limits: [
+      'Static hold in position with wind, current and waves all from ahead; other headings and towing speed are not covered.',
+      'Drag on the towline and on the tug is not included, so the required pull is lower than with them.',
+      'Wave drift is the zero-speed formula with a user reflection coefficient; slowly varying and dynamic towline loads are not included.',
+      'Tug efficiency is the user\'s input; it falls with tug size, sea state and towline length.',
+      'No towline strength or safety factor is given.',
+    ],
+  },
   // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {
@@ -153,7 +168,7 @@ module.exports = {
         + 'wind, current and wave drift. Enter the exposed wind areas, the submerged frontal area, the '
         + 'wave reflection coefficient and the tug efficiency. The tool does not give towing speed or '
         + 'towline strength.',
-      basis: 'DNV-RP-H103 (2011) and DNV-OS-C301 (2012) as implemented by digitalmodel',
+      basis: 'DNV-RP-H103 (2011) and DNV-OS-C301 (April 2011) as implemented by digitalmodel',
       example:
         'What continuous bollard pull holds a 24 m wide barge with a raked bow (reflection coefficient '
         + '0.67) in 18 m/s head wind, 1.3 m/s current and Hs of 2.4 m? Wind areas are 72 m² (Cs 1.0, Ch '

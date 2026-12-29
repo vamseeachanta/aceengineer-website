@@ -242,6 +242,21 @@ module.exports = {
   source: 'mcp-server/tools/sea-state-response.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Golden case 2 by hand: a 1 m/m RAO from 3 to 40 s in a Pierson-Moskowitz sea of Hs 3 m, Tp 10 s gives m0 = 3^2/16 '
+        + '= 0.5625 m2 and significant amplitude 1.5 m; the band holds exp(-1.25 x 0.3^4) = 0.98993 of the energy; the most '
+        + 'probable largest in 1,439 cycles is sqrt(2 x 0.5625 x ln 1439) = 2.860 m and the expected largest 2.974 m (Longuet-Higgins '
+        + '1952). The JONSWAP share is checked against a Simpson integral of the DNV-RP-C205 shape. Other values are checked against '
+        + 'digitalmodel seakeeping and motion_statistics by parity (5 cases). No published worked example is pinned.',
+    },
+    known_limits: [
+      'One long-crested sea state and one response; spreading, coupling between motions and the full RAO set are not covered.',
+      'Linear RAO interpolation in frequency with no extrapolation: a table below 95 % of the spectrum energy is refused.',
+      'The maxima assume narrow-band Rayleigh peaks; for a broad-banded response (warned) they are not established.',
+    ],
+  },
   catalog: {
     label: { text: 'response in a sea state', intro: 'estimate a motion response in one sea state' },
     page: {

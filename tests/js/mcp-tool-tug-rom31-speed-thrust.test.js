@@ -83,6 +83,14 @@ describe('tug_rom31_speed_thrust', () => {
     expect(ok({ propeller: 'fixed_pitch', speed_fraction: 0.9 }).result.status).toBe('common');
   });
 
+  test('a speed just above 1 uses the last station only within the input tolerance', () => {
+    const tug = { propeller: 'fixed_pitch', bollard_pull_t: 30 };
+    expect(ok({ ...tug, speed_fraction: 1.0000000001 })).toMatchObject({
+      result: { status: 'common', speed_percent: 100, thrust_percent: 0, thrust_t: 0 },
+    });
+    expect(run({ ...tug, speed_fraction: 1.000000002 }).content[0].text).toMatch(/Input refused.*speed_fraction/);
+  });
+
   test('the source gaps reach the caller, and ROM 3.1-99 Figure 5.05 is cited', () => {
     const envelope = ok({ propeller: 'fixed_pitch', speed_fraction: 0.25 });
     const text = envelope.warnings.join(' ');

@@ -120,7 +120,7 @@ function compute(args) {
     result: { sections: out, hook_load_n: hook, axial_stretch_m: stretch },
     method: 'Static force ledger from the bottom up. Effective tension Te = Tw - p_i A_i + p_o A_o with hydrostatic p_o = rho_o g z '
       + 'and p_i = p_s + rho_i g z; Te at the bottom is the payload (an effective force) plus the overpull, and Te rises by the '
-      + 'effective weight w_e = g (rho_s A_s + rho_i A_i - rho_o A_o) per metre. The wall tension Tw steps at each section change. '
+      + 'effective weight w_e = g (rho_s A_s + rho_i A_i - rho_o A_o) per metre. Wall tension Tw can change by p_i ΔA_i - p_o ΔA_o at a section boundary. '
       + 'Axial stress Tw / A_s; hook load Tw(0) - p_s A_i(0); axial-force stretch sum (Tw_top + Tw_bottom)/2 L / (E A_s).',
     references: [
       'OpenStax University Physics Volume 1 (2016), section 14.1 (hydrostatic pressure) and section 14.4 (Archimedes), '

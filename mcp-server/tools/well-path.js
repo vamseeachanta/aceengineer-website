@@ -181,6 +181,23 @@ module.exports = {
   portedFrom: ['digitalmodel.well.wellpath.workflow.minimum_curvature_survey'],
   source: 'mcp-server/tools/well-path.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'USGS WRI 83-4275 (Kierstein 1984), Example 2, Multiple-survey stations, p. 21: TVD, departure and latitude '
+        + 'at the five stations (0 to 400 ft; 386.34 ft TVD at the last), matched to 0.01 at every station by the tool test. '
+        + 'The same test checks two closed forms by hand: a constant build to 60 deg over '
+        + '600 m (R sin I, R (1 - cos I), 3 deg/30 m) and a horizontal turn of radius 300 m. Parity with digitalmodel '
+        + 'well.wellpath.workflow.minimum_curvature_survey (07f575f8): 6 cases.',
+    },
+    known_limits: [
+      'Minimum curvature assumes a circular arc between stations; between widely spaced stations the true path can differ, and no position uncertainty (error model) is given.',
+      'No anti-collision or separation check is made.',
+      'Azimuths are used as given: grid convergence and magnetic declination corrections are the user\'s.',
+      'A 180 deg dogleg between two stations is refused; intermediate stations are needed.',
+      'The published check is a short, near-tangent section (14.5 to 15.6 deg); high doglegs are checked only against closed forms.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'well path', intro: 'turn a directional survey into TVD, north, east and dogleg severity' },

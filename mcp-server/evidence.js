@@ -28,7 +28,6 @@ const EVIDENCE_PENDING = [
   'buried_pipe_cover_screen',
   'cad_feature_feasibility_check',
   'cash_flow_value',
-  'casing_kick_tolerance',
   'cathodic_protection_anode_design',
   'code_values_needed',
   'cooling_redundancy_screen',
@@ -71,7 +70,6 @@ const EVIDENCE_PENDING = [
   'scatter_workability',
   'semisub_heave',
   'slay_strain',
-  'snapback_energy',
   'spudcan_clay_crust_punch_through',
   'spudcan_punch_through',
   'spudcan_stiff_over_soft_zheng_2016',
@@ -87,7 +85,6 @@ const EVIDENCE_PENDING = [
   'tug_rom31_bollard_pull',
   'tug_rom31_speed_thrust',
   'weather_window',
-  'well_path',
   'wind_lcoe',
   'write_report',
 ];

@@ -8,7 +8,8 @@
   "cost_escalation_factor": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "asset_class_value_anchor": "Ported from assethold; compared in tests/parity/mcp-parity-assethold.json.",
   "cash_flow_value": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
-  "cost_scope_crosscheck": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json."
+  "cost_scope_crosscheck": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
+  "resource_volumetrics": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json."
  },
  "known_drift": {}
 }

@@ -194,11 +194,39 @@ def cash_flow_value(a):
     }
 
 
+ORDER = ("area_acres", "net_pay_ft", "porosity", "water_saturation", "oil_fvf_rb_per_stb", "recovery_factor")
+ENGINE_NAMES = ("area", "thickness", "porosity", "water_saturation", "fvf", "recovery_factor")
+
+
+def resource_volumetrics(a):
+    from worldenergydata.reservoir.resource_estimation import run_resource_estimation, summarize_resources
+
+    def spec(values):
+        if len(values) == 1:
+            return {"dist": "constant", "value": values[0]}
+        if len(values) == 2:
+            return {"dist": "uniform", "low": values[0], "high": values[1]}
+        return {"dist": "triangular", "low": values[0], "mode": values[1], "high": values[2]}
+
+    specs = {engine: spec(a[name]) for name, engine in zip(ORDER, ENGINE_NAMES)}
+    r = run_resource_estimation(**specs, n_iterations=a.get("draws", 10000), seed=a.get("seed", 42))
+    keys = ("p90", "p50", "p10", "mean")
+    ooip = summarize_resources(r["ooip_distribution"])
+    return {
+        "oil_in_place_stb": {f"{k}_stb": ooip[k] for k in keys},
+        "recoverable_stb": {f"{k}_stb": r[k] for k in keys},
+        "draws": r["n_iterations"],
+        "seed": r["seed"],
+        "reserves_classification": r["reserves_classification"],
+    }
+
+
 ADAPTERS = {
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
+    "resource_volumetrics": resource_volumetrics,
 }
 
 

@@ -5806,6 +5806,90 @@
       "known_limits": null
     },
     {
+      "name": "resource_volumetrics",
+      "title": "Oil in place and recoverable volume, P90 P50 P10",
+      "domain": "field_development",
+      "purpose": "Volumetric OOIP 7758 A h phi (1-Sw)/Bo and recoverable oil, Monte Carlo P90/P50/P10 (exceedance), fixed seed. Not reserves.",
+      "inputs": [
+        {
+          "name": "area_acres",
+          "type": "array",
+          "unit": "acres",
+          "required": true,
+          "description": "[acres]"
+        },
+        {
+          "name": "net_pay_ft",
+          "type": "array",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "porosity",
+          "type": "array",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "water_saturation",
+          "type": "array",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "oil_fvf_rb_per_stb",
+          "type": "array",
+          "unit": "rb/STB",
+          "required": true,
+          "description": "Bo [rb/STB]"
+        },
+        {
+          "name": "recovery_factor",
+          "type": "array",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "draws",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "seed",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        }
+      ],
+      "method_references": [
+        "AAPG Wiki, Reserves estimation (2022), Volumetric estimation: 7758 bbl per acre-ft",
+        "SPE PRMS (2018) probabilistic ranges as documented in worldenergydata docs/reference/petroleum-domain/reserves-classification.md"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.reservoir.resource_estimation.run_resource_estimation",
+        "worldenergydata.reservoir.resource_estimation.summarize_resources"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Single values: 7758 x 1000 acres x 50 ft x 0.2 x 0.7 / 1.2 = 45,255,000 STB in place and 13,576,500 STB at RF 0.3, by hand. Ranges: parity with worldenergydata run_resource_estimation on main (same random stream, same percentiles). No published worked example with a printed P90, P50 and P10 is pinned."
+      },
+      "known_limits": [
+        "Inputs are sampled independently; correlated inputs (porosity and water saturation) narrow or widen the real range.",
+        "Oil only, no risk weighting; the result is not a PRMS reserves or resources category.",
+        "Percentiles from 100 to 20,000 draws carry sampling error; more draws narrow it."
+      ]
+    },
+    {
       "name": "riser_top_tension",
       "title": "Minimum top tension of a drilling riser",
       "domain": "drilling_riser",

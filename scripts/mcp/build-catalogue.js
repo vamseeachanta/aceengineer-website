@@ -52,6 +52,13 @@ const PUBLIC_FIELDS = {
       'worldenergydata.common.finance.internal_rates_of_return',
     ],
   },
+  resource_volumetrics: {
+    domain: 'field_development',
+    digitalmodel_source: [
+      'worldenergydata.reservoir.resource_estimation.run_resource_estimation',
+      'worldenergydata.reservoir.resource_estimation.summarize_resources',
+    ],
+  },
 };
 
 const { loadTools, domainOf } = require(path.join(ROOT, 'mcp-server', 'catalog'));

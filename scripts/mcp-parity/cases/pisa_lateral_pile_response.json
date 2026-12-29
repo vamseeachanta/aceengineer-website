@@ -22,17 +22,17 @@
   "residual_kn": {
    "rel": 1e-06,
    "abs": 1e-06,
-   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces. For the 8 m PISA monopile cases EI/h^3 = 3e9 / 0.2667^3 = 1.6e11 kN/m, so last-bit differences of libm exp, pow and tanh between the engines give residual differences up to 1.1e-7 kN (measured 26 Dec 2026); compared absolutely at 1e-6 kN, a tenth of the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
   },
   "force_balance_kn": {
    "rel": 1e-06,
    "abs": 1e-07,
-   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
   },
   "moment_balance_kn_m": {
    "rel": 1e-06,
    "abs": 1e-05,
-   "basis": "moment balance at convergence: the stopping test allows 1e-5 kN times the embedded length (3.2e-4 kN m at 32 m). For the 8 m PISA monopile cases last-bit libm differences give up to 1.3e-6 kN m (measured 26 Dec 2026); compared absolutely at 1e-5 kN m, below the stopping tolerance of every case; sums use math.fsum in both engines"
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
   },
   "iterations": {
    "rel": 0,

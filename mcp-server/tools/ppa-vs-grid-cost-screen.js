@@ -133,6 +133,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'ppa_vs_grid_cost_screen',
+  listTitle: 'PPA vs grid cost',
   title: 'PPA against grid cost screen (levelised price, hourly CFE match)',
   description: 'Levelised PPA and grid price, hourly carbon-free match and avoided t CO2e from your prices and shapes; no price data held.',
   inputSchema,

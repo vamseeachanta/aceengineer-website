@@ -7,11 +7,15 @@
 // base shear and base moment springs are not applied (#538). A separate tool from lateral_pile_response, so that its
 // fields fit the per-tool tools/list budget.
 const { RefusedInput } = require('./common');
-const { NUMERICS, grid, solve } = require('../lateral-pile-beam');
+const { below, exceeds } = require('../limits');
+const { NUMERICS, solve } = require('../lateral-pile-beam');
 
-const DIGITALMODEL_REVISION = '1f304e13d0c3';
+const DIGITALMODEL_REVISION = 'c9bdeb43d9eb';
 
-// pisa_py calibrations, cited there through OpenPile 1.0.3 (Byrne et al. 2020; Burd et al. 2020).
+const SIGN = 'For shear H at height e above the mudline, enter M = -H e. Positive M opposes positive shear.';
+const SAND_RANGE = 'Dunkirk sand calibration (Burd et al. 2020, Table 6) covers L/D from 2 to 6 and relative density from 45% to 90%.';
+
+// pisa_py.CALIBRATION_SOURCES (Byrne et al. 2020, Burd et al. 2020 and OpenPile 1.0.3).
 const CLAY = {
   pisa_cowden_clay_py: { name: 'Cowden', v_pu: 241.4, k_p1: 10.6, k_p2: -1.650, n_p1: 0.9390, n_p2: -0.03345, p_u1: 10.7, p_u2: -7.101, p_u_decay: -0.3085 },
   pisa_bothkennar_clay_py: { name: 'Bothkennar', v_pu: 173.8, k_p1: 12.05, k_p2: -1.547, n_p1: 0.7204, n_p2: -0.002679, p_u1: 7.743, p_u2: -3.945, p_u_decay: -0.8456 },
@@ -20,8 +24,9 @@ const SAND = {
   v_pu_0: 146.1, v_pu_dr: -92.11, k_p1_0: 8.731, k_p1_dr: -0.6982, k_p2: -0.9178, n_p_0: 0.917, n_p_dr: 0.06193,
   p_u1_0: 0.3667, p_u1_dr: 25.89, p_u2_0: 0.3375, p_u2_dr: -8.9,
 };
-// pisa_py.DEFAULT_NORMALIZED_DISPLACEMENTS: fractions of the ultimate normalised displacement at which the conic is sampled.
-const FRACTIONS = [0.0001, 0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+// Concentrate points near the origin where the default 16 fractions miss the steep initial response.
+// Matches numerics.pisa_normalized_displacements in the parity adapter.
+const FRACTIONS = Array.from({ length: 1024 }, (_, i) => ((i + 1) / 1024) ** 4);
 
 // Fields each layer needs, by method (lateral_pile_cases._PISA_INPUTS); crossCheck asks for these, no defaults.
 const METHOD_FIELDS = {
@@ -45,7 +50,7 @@ const inputSchema = {
     diameter_m: { type: 'number', minimum: 0.1, maximum: 15, description: '[m]' },
     ei_kn_m2: { type: 'number', minimum: 100, maximum: 1e10, description: '[kN m2]' },
     head_shear_kn: { type: 'number', description: '[kN]' },
-    head_moment_kn_m: { type: 'number', description: '[kN m]' },
+    head_moment_kn_m: { type: 'number', description: SIGN + ' [kN m]' },
     soil_method: { enum: Object.keys(METHOD_FIELDS) },
     layers: {
       type: 'array', minItems: 1,
@@ -162,7 +167,7 @@ function compute(args) {
   const solution = solve(depths, ei, curves, args.head_shear_kn, moment);
   const { y } = solution;
   const h = depths[1];
-  const moments = [0];
+  const moments = [-moment]; // Natural boundary condition EI y''(0) = -M.
   for (let i = 1; i < n - 1; i += 1) moments.push((ei * (y[i - 1] - 2 * y[i] + y[i + 1])) / h ** 2);
   moments.push(0);
   let peak = 0;
@@ -185,12 +190,16 @@ function compute(args) {
     warnings.push(`The head displacement is ${(100 * ratio).toFixed(1)} % of the diameter: the springs are far along their backbones, `
       + 'and small-strain beam theory may not hold.');
   }
-  // As lateral_pile_response: digitalmodel sets the head-node moment to zero, so a larger applied moment governs.
-  if (Math.abs(moment) > result.max_moment_kn_m) {
-    const m0 = Number(Math.abs(moment).toPrecision(6));
-    const pk = Number(result.max_moment_kn_m.toPrecision(6));
-    warnings.push(`The peak moment excludes the applied head moment of ${m0} kN m at the mudline (0 m): the bending moment there `
-      + `is ${m0} kN m, above the reported ${pk} kN m at ${result.max_moment_depth_m} m. Use ${m0} kN m at 0 m as the peak moment.`);
+  if (args.soil_method === 'pisa_dunkirk_sand_py') {
+    const ld = length / d;
+    if (below(ld, 2) || exceeds(ld, 6)) {
+      warnings.push(`Dunkirk sand extrapolation. L/D = ${ld} is outside the calibrated range of 2 to 6.`);
+    }
+    args.layers.forEach(({ relative_density: dr }, i) => {
+      if (below(dr, 0.45) || exceeds(dr, 0.90)) {
+        warnings.push(`Dunkirk sand extrapolation. Layer ${i + 1} relative density ${dr} is outside 0.45 to 0.90 (45% to 90%).`);
+      }
+    });
   }
   return {
     result,
@@ -200,11 +209,12 @@ function compute(args) {
       + `${NUMERICS.force_tolerance_kn} kN. Spring: the PISA four-parameter conic, -n (p/p_u - v/v_u)² + (1 - n) (p/p_u - v k/p_u) (p/p_u - 1) = 0, `
       + "in normalised form; Cowden and Bothkennar clay normalise p by su D and v by su D/G0 (k, n linear in z/D, p_u exponential "
       + "in z/D); Dunkirk sand normalises by σ'v D and σ'v D/G0 (parameters linear in relative density, p_u linear in z/L), with "
-      + "σ'v integrated layer by layer. Each spring is sampled at 16 fractions of v_u, from 0.0001 to 1. The peak moment is EI "
-      + 'times the central-difference curvature at the interior nodes; the head node is taken as zero, as digitalmodel.',
+      + "σ'v integrated layer by layer. Springs use linear interpolation at 1,024 fractions (i/1024)^4 of v_u. "
+      + SIGN + ' The peak is the largest absolute moment across the head (-M), interior nodes (EI times curvature) and free toe (zero).',
     references: [
-      'Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)',
-      'Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)',
+      'Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.',
+      'Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.',
+      'Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay.',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
@@ -219,7 +229,7 @@ function compute(args) {
     validity_range: [
       'Distributed lateral load springs only: the PISA distributed moment, base shear and base moment springs are not applied, so the result does not reproduce a PISA monopile analysis and understates the support of a short, rigid pile.',
       'Single pile, free head and free toe. Group effects, scour, cyclic accumulation and design acceptance are not evaluated.',
-      'The relative-density calibration range of the Dunkirk sand model is not established in digitalmodel.',
+      SAND_RANGE + ' The load height range is 5 to 15 diameters. Check it separately for the applied load system.',
       'No safety factor or allowable displacement is applied; the result approves no design.',
     ],
     warnings,
@@ -259,7 +269,7 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'independent code',
-      comparator: 'Cowden example compared with an independent conic solution on 121 beam nodes in tests/js/mcp-tool-pisa-lateral-pile-response.test.js.',
+      comparator: 'Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m (tests/js/mcp-tool-pisa-lateral-pile-response.test.js).',
     },
     known_limits: ['Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.'],
   },
@@ -271,7 +281,7 @@ module.exports = {
     page: {
       summary: 'Head displacement, peak bending moment and its depth of a monopile under a mudline shear and moment, on the '
         + 'PISA distributed lateral load springs over a layered profile (Cowden or Bothkennar clay, Dunkirk sand). Research '
-        + 'screen, static loading, no moment or base springs, no safety factor.',
+        + 'screen, static loading, no moment or base springs, no safety factor. ' + SIGN + ' ' + SAND_RANGE,
       basis: 'PISA (2020) p-y conic on an Euler beam, as implemented by digitalmodel',
       example: 'An 8 m monopile, EI 3,000,000,000 kN m², is embedded 32 m in clay (su 80 kPa to 12 m, then 120 kPa; G0 50,000 kPa). '
         + 'What are the head displacement and peak moment under 2,000 kN at the mudline on the Cowden PISA p-y springs?',

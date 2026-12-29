@@ -21,7 +21,8 @@ module.exports = {
     moment_balance_kn_m: ['Moment balance about the mudline', 'ΣM', 'kN m'],
   },
   plot: ({ q }) => ({
-    checked: i => `Lateral response of a ${q(i, 'diameter_m')} monopile embedded ${q(i, 'embedded_length_m')} under ${q(i, 'head_shear_kn')} at the mudline, PISA p-y springs only`,
+    checked: i => `Lateral response of a ${q(i, 'diameter_m')} monopile embedded ${q(i, 'embedded_length_m')} under ${q(i, 'head_shear_kn')} and `
+      + `${q({ head_moment_kn_m: i.head_moment_kn_m ?? 0 }, 'head_moment_kn_m')} at the mudline, PISA p-y springs only`,
     still: 'the PISA moment and base springs, the soil profile and G0 against the site investigation, cyclic effects, scour and the design acceptance criteria',
     limit: { none: 'No limit is an input: the tool returns the response without an allowable displacement or a safety factor.' },
     sweep: { input: 'head_shear_kn', span: [0.5, 1.5], y: 'head_displacement_m' },

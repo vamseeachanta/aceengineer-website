@@ -10,6 +10,8 @@ def pisa_lateral_pile_response(a):
     from digitalmodel.geotechnical.lateral_pile_cases import run_lateral_pile_case
 
     spec = {
+        # Resolve the steep initial conic without changing the 121-node beam.
+        "numerics": {"pisa_normalized_displacements": [(i / 1024) ** 4 for i in range(1, 1025)]},
         "geometry": {key: a[key] for key in ("diameter_m", "embedded_length_m", "ei_kn_m2")},
         # The tool carries the PISA distributed lateral load springs only (#538).
         "soil": {"method": a["soil_method"], "pisa_components": "distributed_load",

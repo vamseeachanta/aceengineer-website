@@ -22,8 +22,8 @@
       }
     ],
     "numbers": [
-      {"source": "pisa_lateral_pile_response.result.head_displacement_m", "value": 0.001439, "unit": "m", "tolerance": 1e-06},
-      {"source": "pisa_lateral_pile_response.result.max_moment_kn_m", "value": 9784.94, "unit": "kN m", "tolerance": 0.01}
+      {"source": "pisa_lateral_pile_response.result.head_displacement_m", "value": 0.001182, "unit": "m", "tolerance": 1e-06},
+      {"source": "pisa_lateral_pile_response.result.max_moment_kn_m", "value": 9169.64, "unit": "kN m", "tolerance": 0.01}
     ]
   }
 ]

@@ -1,6 +1,6 @@
 {
  "tool": "pisa_lateral_pile_response",
- "review_basis": "Generated 2026-12-26 from digitalmodel main 1f304e13d0c3: geotechnical.lateral_pile_cases.run_lateral_pile_case with soil.pisa_components = distributed_load, through scripts/mcp-parity/adapters/pisa_lateral_pile_response.py. Every compared result value is the Python value within the parity tolerances (head displacement, peak moment and its depth agree to 1e-9 relative; iteration counts are equal). The clay profile and the sand case are those of digitalmodel tests/geotechnical/test_lateral_pile_pisa_7317.py, which checks the clay case at small load against an independent collocation solve (scipy solve_bvp). All other inputs are invented; none is site data.",
+ "review_basis": "Generated 2026-12-29 from digitalmodel main c9bdeb43d9eb: geotechnical.lateral_pile_cases.run_lateral_pile_case with soil.pisa_components = distributed_load and 1,024 displacement fractions (i/1024)^4, through scripts/mcp-parity/adapters/pisa_lateral_pile_response.py. Every compared result value is the Python value within the parity tolerances (head displacement, peak moment and its depth agree to 1e-9 relative; iteration counts are equal). The clay profile and the sand case are those of digitalmodel tests/geotechnical/test_lateral_pile_pisa_7317.py, which checks the clay case at small load against an independent collocation solve (scipy solve_bvp). All other inputs are invented; none is site data.",
  "cases": [
   {
    "tool": "pisa_lateral_pile_response",
@@ -28,18 +28,19 @@
    },
    "outcome": {
     "result": {
-     "head_displacement_m": 0.0014387250594852866,
-     "max_moment_kn_m": 9784.940364601583,
-     "max_moment_depth_m": 10.666666666666666,
+     "head_displacement_m": 0.0011822624473468556,
+     "max_moment_kn_m": 9169.643753692402,
+     "max_moment_depth_m": 9.866666666666667,
      "iterations": 44,
-     "residual_kn": 4.594489411147151e-7,
-     "force_balance_kn": -0.00000811288987279113,
-     "moment_balance_kn_m": -0.000047597283922229394
+     "residual_kn": 4.4522906961219633e-7,
+     "force_balance_kn": -0.0000063674231114418944,
+     "moment_balance_kn_m": -0.000030516284538428806
     },
     "warnings": [],
     "references": [
-     "Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)",
-     "Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)"
+     "Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.",
+     "Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.",
+     "Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay."
     ]
    }
   },
@@ -70,20 +71,19 @@
    },
    "outcome": {
     "result": {
-     "head_displacement_m": 0.0001378163700538899,
-     "max_moment_kn_m": 19469.275977041638,
-     "max_moment_depth_m": 0.26666666666666666,
+     "head_displacement_m": 0.00013422865739072645,
+     "max_moment_kn_m": 20000,
+     "max_moment_depth_m": 0,
      "iterations": 33,
-     "residual_kn": 0.00000870255462359637,
-     "force_balance_kn": -0.000008325854196300497,
-     "moment_balance_kn_m": -0.00005924062497797422
+     "residual_kn": 0.00000873739190865308,
+     "force_balance_kn": -0.0000014761330930923577,
+     "moment_balance_kn_m": -0.000009815008525038138
     },
-    "warnings": [
-     "The peak moment excludes the applied head moment of 20000 kN m at the mudline (0 m): the bending moment there is 20000 kN m, above the reported 19469.3 kN m at 0.26666666666666666 m. Use 20000 kN m at 0 m as the peak moment."
-    ],
+    "warnings": [],
     "references": [
-     "Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)",
-     "Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)"
+     "Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.",
+     "Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.",
+     "Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay."
     ]
    }
   },
@@ -115,18 +115,19 @@
    },
    "outcome": {
     "result": {
-     "head_displacement_m": 0.0016704618251359112,
-     "max_moment_kn_m": 12165.867443975985,
+     "head_displacement_m": 0.0015655372866844957,
+     "max_moment_kn_m": 12131.708568540726,
      "max_moment_depth_m": 11.466666666666667,
-     "iterations": 39,
-     "residual_kn": 7.424632073593784e-7,
-     "force_balance_kn": -0.000006785327741454239,
-     "moment_balance_kn_m": 0.0000513484060169489
+     "iterations": 41,
+     "residual_kn": 3.92392351500348e-7,
+     "force_balance_kn": -0.000008411881481151795,
+     "moment_balance_kn_m": -0.000053608802796922816
     },
     "warnings": [],
     "references": [
-     "Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)",
-     "Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)"
+     "Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.",
+     "Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.",
+     "Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay."
     ]
    }
   },
@@ -152,18 +153,19 @@
    },
    "outcome": {
     "result": {
-     "head_displacement_m": 0.0013570280833794402,
-     "max_moment_kn_m": 8477.311091433654,
+     "head_displacement_m": 0.0012918158757008486,
+     "max_moment_kn_m": 8456.18732463367,
      "max_moment_depth_m": 6.5,
      "iterations": 42,
-     "residual_kn": 3.3994291470662574e-7,
-     "force_balance_kn": -0.000006480806632680469,
-     "moment_balance_kn_m": -0.00003437178656895412
+     "residual_kn": 3.1986404280814895e-7,
+     "force_balance_kn": -0.00000782403424182121,
+     "moment_balance_kn_m": -0.000034634115763765294
     },
     "warnings": [],
     "references": [
-     "Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)",
-     "Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)"
+     "Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.",
+     "Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.",
+     "Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay."
     ]
    }
   },
@@ -187,18 +189,19 @@
    },
    "outcome": {
     "result": {
-     "head_displacement_m": 0.0010463627436006237,
-     "max_moment_kn_m": 2013.2566955861562,
-     "max_moment_depth_m": 9,
-     "iterations": 35,
-     "residual_kn": 2.4986355739997634e-7,
-     "force_balance_kn": -0.000005953223933374829,
-     "moment_balance_kn_m": -0.000021994618752296802
+     "head_displacement_m": 0.0008940716636091719,
+     "max_moment_kn_m": 1906.4178665142636,
+     "max_moment_depth_m": 8.75,
+     "iterations": 32,
+     "residual_kn": 4.5892533151459247e-7,
+     "force_balance_kn": -0.000008606993162629806,
+     "moment_balance_kn_m": -0.000027106740239979388
     },
     "warnings": [],
     "references": [
-     "Byrne B.W. et al. (2020), PISA design model, Cowden till calibration, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 cowden_clay (the paper was not read there)",
-     "Burd H.J. et al. (2020), PISA design model, Bothkennar clay and General Dunkirk Sand Model calibrations, as cited by digitalmodel geotechnical.pisa_py through OpenPile 1.0.3 bothkennar_clay and dunkirk_sand (the papers were not read there)"
+     "Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.",
+     "Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.",
+     "Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay."
     ]
    }
   },

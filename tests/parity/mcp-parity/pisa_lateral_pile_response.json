@@ -2,10 +2,10 @@
  "tool": "pisa_lateral_pile_response",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "1f304e13d0c3516915ee7f5f3a2fcd8783d937d3",
+  "commit": "c9bdeb43d9eb7d1d143f1f2bd88250f2986ce61a",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-29",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
@@ -29,17 +29,17 @@
   "residual_kn": {
    "rel": 1e-06,
    "abs": 1e-06,
-   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces. For the 8 m PISA monopile cases EI/h^3 = 3e9 / 0.2667^3 = 1.6e11 kN/m, so last-bit differences of libm exp, pow and tanh between the engines give residual differences up to 1.1e-7 kN (measured 26 Dec 2026); compared absolutely at 1e-6 kN, a tenth of the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
   },
   "force_balance_kn": {
    "rel": 1e-06,
    "abs": 1e-07,
-   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
   },
   "moment_balance_kn_m": {
    "rel": 1e-06,
    "abs": 1e-05,
-   "basis": "moment balance at convergence: the stopping test allows 1e-5 kN times the embedded length (3.2e-4 kN m at 32 m). For the 8 m PISA monopile cases last-bit libm differences give up to 1.3e-6 kN m (measured 26 Dec 2026); compared absolutely at 1e-5 kN m, below the stopping tolerance of every case; sums use math.fsum in both engines"
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
   },
   "iterations": {
    "rel": 0,
@@ -72,13 +72,13 @@
     ]
    },
    "expected": {
-    "head_displacement_m": 0.0014387250594931917,
-    "max_moment_kn_m": 9784.940364555843,
-    "max_moment_depth_m": 10.666666666666666,
+    "head_displacement_m": 0.0011822624473468556,
+    "max_moment_kn_m": 9169.643753692402,
+    "max_moment_depth_m": 9.866666666666667,
     "iterations": 44,
-    "residual_kn": 3.3552963429883675e-07,
-    "force_balance_kn": -8.160418929037405e-06,
-    "moment_balance_kn_m": -4.887406612308354e-05
+    "residual_kn": 4.4522906961219633e-07,
+    "force_balance_kn": -6.3674231114418944e-06,
+    "moment_balance_kn_m": -3.0516284538428806e-05
    }
   },
   {
@@ -106,13 +106,13 @@
     ]
    },
    "expected": {
-    "head_displacement_m": 0.0001378163700538899,
-    "max_moment_kn_m": 19469.275977041638,
-    "max_moment_depth_m": 0.26666666666666666,
+    "head_displacement_m": 0.00013422865739072645,
+    "max_moment_kn_m": 20000.0,
+    "max_moment_depth_m": 0.0,
     "iterations": 33,
-    "residual_kn": 8.70255462359637e-06,
-    "force_balance_kn": -8.325854196300497e-06,
-    "moment_balance_kn_m": -5.924062497797422e-05
+    "residual_kn": 8.73739190865308e-06,
+    "force_balance_kn": -1.4761330930923577e-06,
+    "moment_balance_kn_m": -9.815008525038138e-06
    }
   },
   {
@@ -141,13 +141,13 @@
     ]
    },
    "expected": {
-    "head_displacement_m": 0.0016704618251411518,
-    "max_moment_kn_m": 12165.867443948542,
+    "head_displacement_m": 0.0015655372866844957,
+    "max_moment_kn_m": 12131.708568540726,
     "max_moment_depth_m": 11.466666666666667,
-    "iterations": 39,
-    "residual_kn": 6.407943260455795e-07,
-    "force_balance_kn": -6.816216910010553e-06,
-    "moment_balance_kn_m": 5.052001510108539e-05
+    "iterations": 41,
+    "residual_kn": 3.92392351500348e-07,
+    "force_balance_kn": -8.411881481151795e-06,
+    "moment_balance_kn_m": -5.3608802796922816e-05
    }
   },
   {
@@ -170,13 +170,13 @@
     ]
    },
    "expected": {
-    "head_displacement_m": 0.0013570280833794346,
-    "max_moment_kn_m": 8477.311091433654,
+    "head_displacement_m": 0.0012918158757008486,
+    "max_moment_kn_m": 8456.18732463367,
     "max_moment_depth_m": 6.5,
     "iterations": 42,
-    "residual_kn": 3.422735588287651e-07,
-    "force_balance_kn": -6.480945557996165e-06,
-    "moment_balance_kn_m": -3.43733145200531e-05
+    "residual_kn": 3.1986404280814895e-07,
+    "force_balance_kn": -7.82403424182121e-06,
+    "moment_balance_kn_m": -3.4634115763765294e-05
    }
   },
   {
@@ -197,13 +197,13 @@
     ]
    },
    "expected": {
-    "head_displacement_m": 0.0010463627436008002,
-    "max_moment_kn_m": 2013.2566955870234,
-    "max_moment_depth_m": 9.0,
-    "iterations": 35,
-    "residual_kn": 2.08089954156776e-07,
-    "force_balance_kn": -5.9529131135604985e-06,
-    "moment_balance_kn_m": -2.1990417432338205e-05
+    "head_displacement_m": 0.0008940716636091719,
+    "max_moment_kn_m": 1906.4178665142636,
+    "max_moment_depth_m": 8.75,
+    "iterations": 32,
+    "residual_kn": 4.5892533151459247e-07,
+    "force_balance_kn": -8.606993162629806e-06,
+    "moment_balance_kn_m": -2.7106740239979388e-05
    }
   }
  ],

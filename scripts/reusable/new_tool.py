@@ -5,6 +5,9 @@ math calls and a scalar, flat dict or dataclass result. Unsupported Python
 fails closed. Input and output 'from' names map fields without changing units.
 For a scalar result use 'from: return'. Give one signed monotonic direction
 that holds over the example input box. See tests/python/fixtures/new_tool/.
+Write example values and bounds as plain finite decimal numbers, optionally
+signed or in scientific notation. Omit leading zeros, separators and tags.
+Integer literals must have magnitude below 2**53.
 The first example becomes the worked example on the docs page. The first
 output is the report's primary result. Two intermediate test points complete
 the parity set. Node verifies the translation before any file is created.
@@ -42,18 +45,40 @@ def require(condition, message):
         raise ValueError(message)
 
 
+INT_TAG = "tag:yaml.org,2002:int"
+FLOAT_TAG = "tag:yaml.org,2002:float"
+DECIMAL_INTEGER = r"(?:0|[1-9][0-9]*)"
+
+
 class Loader(yaml.SafeLoader):
-    """Reject duplicate keys and aliases instead of silently replacing inputs."""
+    """Load tool specs with unambiguous decimal numbers and unique keys."""
+
+    # Replace only this loader's numeric rules. SafeLoader would convert
+    # 010 to 8 and 12:30 to 750 before number() sees them.
+    yaml_implicit_resolvers = {
+        first: [(tag, pattern) for tag, pattern in rules if tag not in (INT_TAG, FLOAT_TAG)]
+        for first, rules in yaml.SafeLoader.yaml_implicit_resolvers.items()
+    }
 
     def compose_node(self, parent, index):
         if self.check_event(yaml.AliasEvent):
             raise ValueError("YAML aliases are not supported")
+        # Explicit tags bypass implicit resolution, even on quoted strings.
+        require(self.peek_event().tag not in (INT_TAG, FLOAT_TAG), "use a plain finite decimal without a YAML tag")
         return super().compose_node(parent, index)
 
     def construct_mapping(self, node, deep=False):
         result = super().construct_mapping(node, deep)
         require(len(result) == len(node.value), f"duplicate key near line {node.start_mark.line + 1}")
         return result
+
+
+# Resolve integers first so number() can check their exact binary64 range.
+Loader.add_implicit_resolver(INT_TAG, re.compile(rf"^[-+]?{DECIMAL_INTEGER}\Z"), "-+0123456789")
+Loader.add_implicit_resolver(
+    FLOAT_TAG, re.compile(rf"^[-+]?(?:{DECIMAL_INTEGER}(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?\Z"),
+    "-+.0123456789",
+)
 
 
 def keys(data, where, required, optional=()):
@@ -207,12 +232,18 @@ def source_tree(fn):
 
 
 def type_guard(test, namespace):
-    """Recognize type-only tests on an already validated JSON number."""
+    """Check an engine predicate AST and its globals for type tests on validated JSON numbers."""
     match test:
         case ast.BoolOp(op=ast.Or(), values=values):
             return all(type_guard(v, namespace) for v in values)
         case ast.UnaryOp(op=ast.Not(), operand=ast.Call(func=ast.Name(id="isinstance"), args=[_, cls])):
             return ast.unparse(cls) == "numbers.Real"
+        case ast.Call(func=ast.Name(id="isinstance"), keywords=[], args=[ast.Name(), ast.Attribute(
+                value=ast.Name(id=alias), attr="ndarray")]):
+            # Number.isFinite already excludes arrays. Verify the module binding
+            # before skipping this check in digitalmodel's scalar validators.
+            numpy = sys.modules.get("numpy")
+            return numpy is not None and namespace.get(alias) is numpy
         case ast.Call(func=ast.Name(id="isinstance"), args=[_, cls]):
             return ast.unparse(cls) in ("bool", "(bool, np.bool_)")
         case ast.Call(func=ast.Name(id=name), args=[ast.Name()]) if inspect.isfunction(namespace.get(name)):

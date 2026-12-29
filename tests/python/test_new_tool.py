@@ -1,5 +1,6 @@
 """Exercise the CLI offline. Set DIGITALMODEL_CHECKOUT for the two public rebuilds."""
 
+import ast
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,8 @@ import subprocess
 import sys
 
 import pytest
+
+from scripts.reusable.new_tool import type_guard
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/reusable/new_tool.py"
@@ -150,6 +153,31 @@ def test_different_engine_changes_result_and_output_mapping(setup):
     assert golden["cases"][0]["outcome"]["result"] == {"distance_m": 12, "one_way_m": 6}
 
 
+def test_decimal_examples_and_bounds(setup):
+    spec, _, out = setup
+    spec.write_text(spec.read_text().replace("maximum: 12", "maximum: +1.2e1")
+                    .replace("time_s: 2", "time_s: 2e-1"))
+    run = invoke(*setup)
+    assert run.returncode == 0, run.stderr
+    golden = json.loads((out / "tests/js/fixtures/mcp-golden/travel_distance.json").read_text())
+    assert golden["cases"][0]["arguments"]["time_s"] == 0.2
+    assert golden["cases"][0]["outcome"]["result"]["distance_m"] == pytest.approx(0.6)
+    source = (out / "mcp-server/tools/travel-distance.js").read_text()
+    check = "require('node:assert/strict').equal(metadata.inputSchema.properties.speed_m_s.maximum, 12);"
+    subprocess.run(["node", "-"], cwd=ROOT / "mcp-server/tools", input=source + check,
+                   text=True, check=True)
+
+
+def test_array_guard_requires_numpy_binding(monkeypatch):
+    # The offline fixture needs only the module identity, not a NumPy installation.
+    numpy = object()
+    monkeypatch.setitem(sys.modules, "numpy", numpy)
+    guard = ast.parse("isinstance(value, np.ndarray)", mode="eval").body
+    assert type_guard(guard, {"np": numpy})
+    assert not type_guard(guard, {"np": object()})
+    assert not type_guard(ast.parse("isinstance(value, np.integer)", mode="eval").body, {"np": numpy})
+
+
 @pytest.mark.parametrize("old,new,error", [
     ("travel_distance", "../escape", "unsafe"),
     ("digitalmodel.sample.distance", "os.system", "digitalmodel"),
@@ -159,6 +187,15 @@ def test_different_engine_changes_result_and_output_mapping(setup):
     ("maximum: 12", "maximum: -1", "range"),
     ("unit: m/s", "unit: ''", "unit"),
     ("time_s: 2", "time_s: .nan", "finite"),
+    ("time_s: 2", "time_s: 12:30", "finite"),
+    ("time_s: 2", "time_s: 010", "finite"),
+    ("time_s: 2", "time_s: 1:40.0", "finite"),
+    ("time_s: 2", "time_s: 1_00", "finite"),
+    ("time_s: 2", "time_s: 0x64", "finite"),
+    ("time_s: 2", "time_s: !!int 010", "finite"),
+    ("maximum: 12", "exclusiveMaximum: 0110", "finite"),
+    ("maximum: 12", "maximum: +012.5", "finite"),
+    ("minimum: 0", "minimum: -1:30", "finite"),
     ("+distance_m", "-distance_m", "disagrees"),
     ("from: return", "from: missing", "engine result fields"),
     ("speed_m_s: 3", "speed_m_s: 13", "range"),

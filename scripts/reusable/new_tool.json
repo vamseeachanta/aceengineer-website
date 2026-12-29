@@ -2,7 +2,7 @@
   "name": "new_tool",
   "need": "Use this when adding a numeric digitalmodel calculation to Deckhand.",
   "replaces": "Writing per-tool server, documentation, report and test files and copying engine results into fixtures by hand.",
-  "input": "A clean digitalmodel origin/main checkout and one YAML specification with two examples.",
+  "input": "A clean digitalmodel origin/main checkout and a YAML specification with two examples. Use unquoted finite decimal numbers for examples and bounds, without leading zeros or separators.",
   "output": "Twelve per-tool files with golden and parity results computed by digitalmodel.",
   "example": "python scripts/reusable/new_tool.py tests/python/fixtures/new_tool/sling_tension.yaml --digitalmodel ../digitalmodel --out build-sling --dry",
   "minutes_saved_per_use": 45

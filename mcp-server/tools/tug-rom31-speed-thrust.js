@@ -60,13 +60,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['propeller', 'speed_fraction'],
   properties: {
-    propeller: { enum: Object.keys(LEGEND), description: 'ROM 3.1-99 Figure 5.05 propulsion system curve' },
+    propeller: { enum: Object.keys(LEGEND), title: 'ROM 3.1-99 Figure 5.05 curve', description: 'ROM 3.1-99 Figure 5.05 propulsion system curve' },
     speed_fraction: {
       type: 'number', minimum: 0, maximum: 1,
+      title: 'Tug speed / figure 100 % speed [-]',
       description: 'Tug speed as a fraction of the figure 100 % speed [-]',
     },
     bollard_pull_t: {
       type: 'number', exclusiveMinimum: 0, maximum: 500,
+      title: 'Optional zero-speed pull [t] for thrust in t',
       description: 'Optional bollard pull of the tug at zero speed [t]; the thrust in t is given when it is set',
     },
   },
@@ -89,7 +91,7 @@ function interp(pts, x) {
 
 function compute(a) {
   // Rounded to 9 decimals, as in the engine, so that station fractions such as 0.55 land on their station.
-  const x = Number((a.speed_fraction * 100.0).toFixed(9));
+  const x = Number((Math.min(a.speed_fraction, 1) * 100.0).toFixed(9));
   const bp = a.bollard_pull_t === undefined ? null : a.bollard_pull_t;
   const curve = CURVES[a.propeller];
   const start = curve[0][1];
@@ -164,6 +166,7 @@ const EXAMPLE = { propeller: 'fixed_pitch', speed_fraction: 0.25, bollard_pull_t
 
 module.exports = {
   name: 'tug_rom31_speed_thrust',
+  listTitle: 'ROM tug thrust',
   title: 'Tug ahead thrust against speed (ROM 3.1-99)',
   description: 'Ahead thrust of a tug against its speed by ROM 3.1-99 Figure 5.05, six propulsion systems, with the band where curves are not resolved.',
   inputSchema,

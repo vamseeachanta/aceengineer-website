@@ -141,6 +141,23 @@ describe('one changed value against a hand calculation', () => {
     expect(difference(result, 'required_total_net_anode_mass_kg').difference).toBe(0);
   });
 
+  test('a mean-only change above the final coating factor has no valid sensitivity', () => {
+    const args = { ...toolNamed(ANODE).example, surface_area_m2: 30, anode_net_mass_kg: 40,
+      anode_length_m: 1.4, anode_equivalent_radius_m: 0.06,
+      initial_coating_breakdown_factor: 0.05, mean_coating_breakdown_factor: 0.1, final_coating_breakdown_factor: 0.15 };
+    expect(refusal(ANODE, { ...args, mean_coating_breakdown_factor: 0.2 })).toMatch(/must not fall/);
+    const { result } = envelope(ANODE, withValues(ANODE, args, {
+      initial_coating_breakdown_factor: 0.1, mean_coating_breakdown_factor: 0.2, final_coating_breakdown_factor: 0.3,
+    }));
+    expect(result.with_supplied_values).toMatchObject({ number_of_anodes: 2, required_total_net_anode_mass_kg: 73 });
+    expect(result.changed_values).toMatchObject([
+      { field: 'initial_coating_breakdown_factor', results_if_only_this_changes: { number_of_anodes: 1 } },
+      { field: 'mean_coating_breakdown_factor', results_if_only_this_changes: null },
+      { field: 'final_coating_breakdown_factor', results_if_only_this_changes: { number_of_anodes: 1 } },
+    ]);
+    expect(difference(result, 'number_of_anodes').main_cause).toBe('several values together');
+  });
+
   test('the cause is the value that moves the result most, and each effect alone is given', () => {
     const { result } = envelope('pipe_pressure_containment_dnv',
       withValues('pipe_pressure_containment_dnv', PIPE, { gamma_m: 1.16, gamma_sc: 1.3, alpha_u: 1 }));

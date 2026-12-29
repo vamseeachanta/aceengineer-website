@@ -35,7 +35,8 @@ const unitChecks = [
   {
     field: 'period_s', unit: 's', low: 1, high: 30,
     basis: 'wind waves and swell; infragravity waves, tsunamis and tides are longer, from minutes to a day',
-    hint: 'A period in ms must be divided by 1000. For a long wave entered on purpose the result stands.',
+    hint: 'A period in ms must be divided by 1000. '
+      + "This model neglects Earth's rotation. At tidal periods, check whether this approximation holds at the site latitude.",
   },
 ];
 
@@ -104,6 +105,19 @@ module.exports = {
   links: {},
   example: { period_s: 10, water_depth_m: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'A 300-step bisection of g k tanh(k h) = omega^2, written apart from the engine\'s Newton solve, agrees '
+        + 'with every golden k within 1e-12 relative (review basis of the golden case, '
+        + 'digitalmodel bb41176d). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Linear (small-amplitude) theory: steep or near-breaking waves are longer than this result.',
+      'No current: the period is the intrinsic period in still water.',
+      'Surface tension is neglected; the result does not apply to ripples a few centimetres long.',
+    ],
+  },
   catalog: {
     label: {
       text: 'wavelength',

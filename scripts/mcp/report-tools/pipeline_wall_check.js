@@ -11,7 +11,7 @@ module.exports = {
     check: ['Check'],
     tool: ['Tool name'],
     criterion: ['Criterion'],
-    required_wall_thickness_m: ['Wall at utilisation 1', 't_req', 'm'],
+    required_wall_thickness_m: ['Required wall thickness', 't_req', 'm'],
     required_wall_basis: ['Basis of the wall needed'],
     specific_gravity: ['Specific gravity', 'SG'],
   },
@@ -21,7 +21,7 @@ module.exports = {
     limit: ROWS.map((name, k) => ({
       name: `${name} utilisation`, value: (i, r) => r.checks[k].utilisation, limitName: 'utilisation 1', limit: () => 1, unit: '1',
     })),
-    sweep: { none: 'The summary gives, for each check, the wall at which its utilisation reaches 1; each step tool has its own sweep.' },
+    sweep: { none: 'The summary gives the passing wall for each check. Each step tool has its own sweep.' },
   }),
   answer: (i, r, n) => `${r.governing_check.replace(/_/g, ' ')} governs and needs a wall of ${n(r.governing_required_wall_thickness_m)} m; the overall verdict is ${r.overall}.`,
 };

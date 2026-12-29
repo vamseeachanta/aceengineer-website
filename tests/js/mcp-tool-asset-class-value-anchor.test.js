@@ -25,10 +25,11 @@ describe('asset_class_value_anchor', () => {
   });
 
   test('bonds held to maturity return the Fisher real yield; the duration gap is reported, not reverted', () => {
-    const { result } = run({ asset_class: 'bonds', horizon_years: 10, scenarios: scenarios(),
+    const { result, assumptions } = run({ asset_class: 'bonds', horizon_years: 10, scenarios: scenarios(),
       inputs: { nominal_yield: 0.045, expected_inflation: 0.025, neutral_real_rate: 0.01, modified_duration: 7 } });
     const real = 1.045 / 1.025 - 1;
     expect(result.price_reverts_to_anchor).toBe(false);
+    expect(assumptions.join(' ')).not.toMatch(/full reversion/i);
     expect(result.base_pct_per_yr).toBeCloseTo(real * 100, 9); // 1.951 %/yr
     expect(result.price_vs_anchor_pct).toBeCloseTo(-7 * (real - 0.01) * 100, 9);
   });
@@ -45,9 +46,45 @@ describe('asset_class_value_anchor', () => {
       + 'this gap is reported only and is not part of the return.']);
   });
 
-  test('a reverting class keeps the reversion warning beyond 50 %', () => {
-    const { warnings } = run(tool.example); // CAPE 30 / 17: gap 76.47 %
-    expect(warnings).toContain('The base price is more than 50 % above its anchor; the reversion term dominates the return.');
+  test('duration estimates implying a nonpositive price are withheld per scenario, preserving real yields', () => {
+    const { result, warnings } = run({ asset_class: 'bonds', horizon_years: 30,
+      inputs: { nominal_yield: 0.06, expected_inflation: 0, neutral_real_rate: 0.02, modified_duration: 30 / 1.06 },
+      scenarios: scenarios({ nominal_yield: 0.0625, neutral_real_rate: 0, modified_duration: 16 }, { modified_duration: 7 }) });
+    expect(result.price_vs_anchor_pct).toBeNull(); // -113.21 %
+    expect(result.scenarios[0].price_vs_anchor_pct).toBeNull();
+    expect(result.scenarios[1].price_vs_anchor_pct).toBeNull(); // exactly -100 %
+    expect(result.scenarios[2].price_vs_anchor_pct).toBeCloseTo(-28, 9);
+    expect(result.base_pct_per_yr).toBeCloseTo(6, 9);
+    expect(result.high_pct_per_yr).toBeCloseTo(6.25, 9);
+    expect(warnings.join(' ')).toMatch(/base.*duration.*nonpositive/i);
+    expect(warnings.join(' ')).toMatch(/higher_inflation.*duration.*nonpositive/i);
+  });
+
+  test('a large CAPE gap over 50 years need not dominate income and growth', () => {
+    const { result, warnings } = run({ ...tool.example, horizon_years: 50 });
+    expect(result.price_vs_anchor_pct).toBeCloseTo(76.470588, 6);
+    expect(result.base_pct_per_yr).toBeCloseTo(1.858819, 6);
+    expect(warnings.join(' ')).toMatch(/76\.47.*% above.*assumes.*closes.*50 years/);
+    expect(warnings.join(' ')).not.toMatch(/dominat/i);
+  });
+
+  test('a one-year return at the anchor comes entirely from income and growth', () => {
+    const { result, warnings } = run({ asset_class: 'equities', horizon_years: 1, scenarios: scenarios(),
+      inputs: { cape: 20, cape_long_run_mean: 20, dividend_yield: 0.03, real_earnings_growth: 0.02, real_bond_yield: 0.01 } });
+    expect(result.price_vs_anchor_pct).toBe(0);
+    expect(result.base_pct_per_yr).toBeCloseTo(5.06, 9);
+    expect(warnings).toEqual([]);
+  });
+
+  test('the comparison uses both base CAPE overrides, including for a short horizon below the anchor', () => {
+    const cases = scenarios();
+    cases[0].overrides = { cape: 8, cape_long_run_mean: 20 };
+    const { result, warnings } = run({ ...tool.example, horizon_years: 3, scenarios: cases });
+    expect(result.anchor).toMatchObject({ today: 8, anchor: 20 });
+    expect(result.price_vs_anchor_pct).toBeCloseTo(-60, 9);
+    expect(warnings.join(' ')).toMatch(/60 % below/);
+    expect(warnings.join(' ')).toMatch(/under 5 years/);
+    expect(warnings.join(' ')).not.toMatch(/dominat/i);
   });
 
   describe('accepted input domain: finite JSON numbers inside the stated bounds, for every input', () => {
@@ -83,10 +120,22 @@ describe('asset_class_value_anchor', () => {
   });
 
   test('cash has no price anchor', () => {
-    const { result } = run({ asset_class: 'cash', horizon_years: 10, scenarios: scenarios({ expected_inflation: 0.035 }),
-      inputs: { tbill_yield: 0.04, expected_inflation: 0.025, neutral_real_rate: 0.005 } });
+    const { result, assumptions } = run({ asset_class: 'cash', horizon_years: 1, scenarios: scenarios({ expected_inflation: 0.035 }),
+      inputs: { tbill_yield: 0.04, expected_inflation: 0.02, neutral_real_rate: 0.01 } });
     expect(result.price_vs_anchor_pct).toBeNull();
+    expect(result.base_pct_per_yr).toBeCloseTo(1.960784, 6);
+    expect(assumptions.join(' ')).not.toMatch(/full reversion/i);
     expect(result.scenarios[1].real_return_pct_per_yr).toBeCloseTo((1.04 / 1.035 - 1) * 100, 9);
+  });
+
+  test('the gold comparison uses the same base overrides as the price gap', () => {
+    const cases = scenarios();
+    cases[0].overrides = { nominal_price: 2100, real_price_long_run_mean: 2500 };
+    const { result } = run({ asset_class: 'gold', horizon_years: 5, scenarios: cases,
+      inputs: { nominal_price: 2400, cpi: 300, cpi_base: 300, real_price_long_run_mean: 2000, carry_yield: 0, real_drift: 0 } });
+    expect(result.anchor).toMatchObject({ today: 2100, anchor: 2500 });
+    expect(result.price_vs_anchor_pct).toBeCloseTo(-16, 9);
+    expect(result.scenarios[1].price_vs_anchor_pct).toBeCloseTo(20, 9);
   });
 
   test('gold is restated in base-period money before it is compared with its mean real price', () => {

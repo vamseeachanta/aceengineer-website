@@ -1677,6 +1677,85 @@
       ]
     },
     {
+      "name": "barge_longitudinal_strength",
+      "title": "Barge longitudinal strength",
+      "domain": "naval_architecture",
+      "purpose": "Still water only. Barge shear and moment peaks with positions, deck and bottom stress and utilisation against your allowable.",
+      "inputs": [
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Full loaded span, aft to forward [m]"
+        },
+        {
+          "name": "barge_breadth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Full section breadth [m]"
+        },
+        {
+          "name": "barge_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Baseline to deck extreme fibre [m]"
+        },
+        {
+          "name": "section_elements",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Effective longitudinal plates and stiffeners across the full section"
+        },
+        {
+          "name": "strips",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Contiguous uniform loads from zero to length_m. Balance force and moment to 1e-9 relative."
+        },
+        {
+          "name": "allowable_stress_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Your bending allowable for both fibres [MPa]"
+        },
+        {
+          "name": "rule_edition",
+          "type": "string",
+          "unit": "-",
+          "required": true,
+          "description": "Rule and edition for that allowable [-]"
+        }
+      ],
+      "method_references": [
+        "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
+        "Bending allowable supplied by the caller from Fictitious test basis, revision A. Verify the edition and value."
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.naval_architecture.barge_longitudinal_strength.check_barge_strength",
+        "digitalmodel.naval_architecture.hull_girder_screening.section_properties",
+        "digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips",
+        "digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa",
+        "digitalmodel.structural.weld_strength_aisc.utilization"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845 The four-hold example checks the shear and moment peaks. The section and allowable are illustrative."
+      },
+      "known_limits": [
+        "Still water only. Wave loads and midship deflection are outside this screen.",
+        "Check the effective section at the peak moment. A smaller local modulus increases stress."
+      ]
+    },
+    {
       "name": "berthing_energy",
       "title": "Berthing energy and fender check (PIANC WG33)",
       "domain": "tug",

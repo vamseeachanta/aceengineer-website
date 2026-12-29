@@ -51,6 +51,42 @@ describe('pile_axial_load_displacement', () => {
     rel(peak, 14137.166941154068 + 4346.2363566088, 1e-9);
   });
 
+  test('sand is identified as the legacy linear spring through 2.54 mm', () => {
+    const { method, result } = ok({
+      ea_kn: 1.5e6, diameter_m: 0.254, tip_area_m2: 0.05, end_bearing_kpa: 6000,
+      layers: [{ thickness_m: 10, soil_type: 'sand', tmax_kpa: 60 }], head_load_kn: 80,
+    });
+    for (const text of [tool.description, tool.catalog.page.basis, method.description, method.references.join(' ')]) {
+      expect(text).toMatch(/legacy linear sand/i);
+    }
+    expect(method.description).toMatch(/2.54 mm/);
+    expect(result.at_head_load.head_displacement_m * 1000).toBeCloseTo(0.482375, 6);
+  });
+
+  const softening = {
+    ea_kn: 8e6, diameter_m: 1, tip_area_m2: 0.785, end_bearing_kpa: 2000,
+    layers: [{ thickness_m: 20, soil_type: 'clay', tmax_kpa: 50, residual_ratio: 0.7 }],
+    head_load_kn: 3630,
+  };
+
+  test('the first clay peak lies between samples even when the final load is higher', () => {
+    const { result, warnings } = ok(softening);
+    const at = result.at_head_load;
+    // On the first crossing the tip carries 638.034 kN and the shaft carries 2991.966 kN.
+    expect(at.tip_kn).toBeCloseTo(638.034, 3);
+    expect(at.shaft_kn).toBeCloseTo(2991.966, 3);
+    expect(at.head_displacement_m * 1000).toBeCloseTo(14.2665, 4);
+    expect(warnings.join(' ')).toMatch(/soften/);
+  });
+
+  test('a load above every grid point can still be below the refined clay peak', () => {
+    const { result } = ok({ ...softening, end_bearing_kpa: 1600, head_load_kn: 3500 });
+    // Direct piecewise-linear solution of each midpoint equation at 0.001 mm tip increments.
+    expect(result.peak_head_load_kn).toBeCloseTo(3518.53, 2);
+    expect(result.at_head_load.status).toBe('established');
+    expect(result.at_head_load.head_displacement_m * 1000).toBeCloseTo(13.607, 3);
+  });
+
   test('a free length adds P L / EA to the head', () => {
     const base = ok(PINNED).result.at_head_load;
     const raised = ok({ ...PINNED, free_length_m: 50 }).result.at_head_load;

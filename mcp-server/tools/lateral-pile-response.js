@@ -5,7 +5,7 @@
 // (py_curves.assemble_py_family / soft_clay_py for Matlock soft clay, lateral_soil_response.sand_resistance_n_per_m
 // for API sand) and solves them with py_curves.solve_lateral_pile. Static loading, free head and free toe.
 // This slice carries the two methods matlock_1970_soft_clay and api_sand; the PISA methods follow (#538).
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { NUMERICS, grid, solve } = require('../lateral-pile-beam');
 
 const DIGITALMODEL_REVISION = 'a815437f821ddabc60cea16d1d26f3f3b2512426';
@@ -233,7 +233,6 @@ module.exports = {
   title: 'Lateral pile response on p-y springs',
   description: 'p-y pile head displacement (m), peak moment (kN m): Matlock soft clay or API sand, static.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { z: depth, r: ratio, w: weight }),
   crossCheck,
   compute,
   unitChecks,

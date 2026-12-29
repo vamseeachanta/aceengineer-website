@@ -139,6 +139,13 @@ module.exports = {
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen'],
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Three-year discounted price and four-hour energy match in tests/js/mcp-tool-ppa-vs-grid-cost-screen.test.js.',
+    },
+    known_limits: ['Equal annual energy is assumed. Hourly settlement prices are missing, so basis risk is unknown.'],
+  },
   source: 'mcp-server/tools/ppa-vs-grid-cost-screen.js',
   links: {},
   example: EXAMPLE,

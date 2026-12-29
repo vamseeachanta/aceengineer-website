@@ -29,12 +29,12 @@ const unitChecks = [
   WATER_DENSITY,
   {
     field: 'coated_diameter_m', unit: 'm', low: 0.02, high: 3,
-    basis: 'the largest line pipe is 1.42 m and thick coating or marine growth can double it',
+    basis: 'a 60-inch pipe is 1.524 m across before coating or marine growth',
     hint: 'A diameter in inches must be multiplied by 0.0254.',
   },
   {
     field: 'water_velocity_m_s', unit: 'm/s', low: 0.01, high: 10,
-    basis: 'a wave crest moves water no faster than the wave itself, and large breaking waves reach about 10 m/s',
+    basis: '10 m/s corresponds to about 51 kPa of dynamic pressure in seawater',
     hint: 'A velocity in cm/s must be divided by 100.',
   },
   {

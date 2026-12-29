@@ -6,7 +6,7 @@
 // pisa_bothkennar_clay_py and pisa_dunkirk_sand_py; solver py_curves.solve_lateral_pile). The PISA distributed moment,
 // base shear and base moment springs are not applied (#538). A separate tool from lateral_pile_response, so that its
 // fields fit the per-tool tools/list budget.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { NUMERICS, grid, solve } = require('../lateral-pile-beam');
 
 const DIGITALMODEL_REVISION = '1f304e13d0c3';
@@ -252,11 +252,17 @@ module.exports = {
   title: 'Monopile on PISA p-y springs',
   description: 'Monopile head displacement (m), peak moment (kN m) on PISA p-y springs only, static.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { z: depth, p: kpa }),
   crossCheck,
   compute,
   unitChecks,
   portedFrom: ['digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case'],
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'Cowden example compared with an independent conic solution on 121 beam nodes in tests/js/mcp-tool-pisa-lateral-pile-response.test.js.',
+    },
+    known_limits: ['Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.'],
+  },
   source: 'mcp-server/tools/pisa-lateral-pile-response.js',
   links: {},
   example: EXAMPLE,

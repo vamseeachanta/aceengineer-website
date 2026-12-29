@@ -15,7 +15,7 @@ module.exports = {
     velocity_m_s: ['Mean velocity', 'V', 'm/s'],
     reynolds: ['Reynolds number', 'Re', '—'],
     regime: ['Flow regime', 'regime', '—'],
-    friction_factor: ['Darcy friction factor (Colebrook-White)', 'f', '—'],
+    friction_factor: ['Darcy friction factor', 'f', '—'],
     swamee_jain_friction_factor: ['Darcy friction factor (Swamee-Jain check)', 'f_SJ', '—'],
     swamee_jain_spread_percent: ['Swamee-Jain against Colebrook-White', 'Δf', '%'],
     friction_head_m: ['Friction head loss', 'h_f', 'm'],
@@ -30,8 +30,12 @@ module.exports = {
   plot: () => ({
     checked: i => `Head loss of one line of ${i.inner_diameter_m} m bore and ${i.length_m} m length`,
     still: 'the fitting K values and the velocity limit by service against a cited public source, and any pump curve',
-    limit: { none: 'The velocity limit is an input; without it the velocity check is not established.' },
+    limit: [{ name: 'Mean velocity', value: (i, r) => r.velocity_m_s, limitName: 'the service velocity limit',
+      limit: i => i.velocity_limit_m_s, unit: 'm/s' }],
     sweep: { input: 'flow_m3_h', span: [0.5, 1.5], y: 'head_loss_m' },
   }),
-  primary: 'head_loss_m',
+  answer: (i, r, n) => `The head loss is ${n(r.head_loss_m)} m. `
+    + (r.velocity_check_status === 'CHECK_UNITS' ? 'Velocity verdict withheld. Check the input units.'
+      : r.velocity_utilisation === null ? 'The velocity ratio needs a service limit.'
+        : `The velocity ratio is ${n(r.velocity_utilisation)} against the ${n(i.velocity_limit_m_s)} m/s limit (${r.velocity_check_status}).`),
 };

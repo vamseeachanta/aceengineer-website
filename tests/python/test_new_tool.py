@@ -27,8 +27,22 @@ def setup(tmp_path):
     package.mkdir(parents=True)
     (package / "__init__.py").touch()
     (package / "sample.py").write_text("""
+import math
+
 def distance(speed, duration):
     return speed * duration
+
+def reciprocal(speed, duration):
+    return 1 / (1 / speed + 1 / duration)
+
+def decay(speed, duration):
+    return math.exp(-speed / duration)
+
+def exponential(speed, duration):
+    return speed / math.exp(duration)
+
+def power(speed, duration):
+    return speed / (2.0 ** duration)
 
 def distances(speed, duration):
     travel = speed * duration
@@ -102,6 +116,28 @@ def test_dry_build_and_repeat(setup):
     fresh = out.with_name("fresh")
     assert invoke(spec, engine, fresh).returncode == 0
     assert {p: data for p, (data, _) in before.items()} == {p: data for p, (data, _) in snapshot(fresh).items()}
+
+
+@pytest.mark.parametrize("function,sign,speed,duration", [
+    ("reciprocal", "+", 0, 2),
+    ("decay", "+", 3, 0),
+    ("exponential", "-", 3, 800),
+    ("power", "-", 3, 1024),
+])
+def test_refuse_nonfinite_intermediate(setup, function, sign, speed, duration):
+    """Python raises, but unchecked JavaScript would return a finite zero."""
+    spec, _, out = setup
+    spec.write_text(spec.read_text().replace("sample.distance", f"sample.{function}")
+                    .replace("+distance_m", f"{sign}distance_m"))
+    run = invoke(*setup)
+    assert run.returncode == 0, run.stderr
+    source = (out / "mcp-server/tools/travel-distance.js").read_text()
+    check = f"""
+const args = {{ speed_m_s: {speed}, time_s: {duration} }};
+require('node:assert/strict').throws(() => compute(args), RefusedInput);
+"""
+    subprocess.run(["node", "-"], cwd=ROOT / "mcp-server/tools", input=source + check,
+                   text=True, check=True)
 
 
 def test_different_engine_changes_result_and_output_mapping(setup):

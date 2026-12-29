@@ -273,7 +273,9 @@ def port(fn, args, lines, helpers, *, validator=False):
             case ast.Attribute(value=ast.Name(id="math"), attr="pi"):
                 return "Math.PI"
             case ast.BinOp(left=a, op=op, right=b) if type(op) in OPS:
-                return f"({expr(a)} {OPS[type(op)]} {expr(b)})"
+                operation = f"({expr(a)} {OPS[type(op)]} {expr(b)})"
+                # A later reciprocal or exp can turn infinity back into zero.
+                return "finite" + operation if isinstance(op, (ast.Div, ast.Pow)) else operation
             case ast.UnaryOp(op=op, operand=a) if type(op) in OPS:
                 return f"({OPS[type(op)]}{expr(a)})"
             case ast.BoolOp(op=op, values=values):
@@ -285,10 +287,12 @@ def port(fn, args, lines, helpers, *, validator=False):
             case ast.Call(func=target, args=[arg], keywords=[]) if ast.unparse(target) in ("abs", "math.radians", "math.isfinite"):
                 method = ast.unparse(target)
                 if method == "math.radians":
-                    return f"({expr(arg)} * (Math.PI / 180))"
-                return ("Math.abs" if method == "abs" else "Number.isFinite") + f"({expr(arg)})"
+                    return f"finite({expr(arg)} * (Math.PI / 180))"
+                if method == "abs":
+                    return f"finite(Math.abs({expr(arg)}))"
+                return f"Number.isFinite({expr(arg)})"
             case ast.Call(func=ast.Attribute(value=ast.Name(id="math"), attr=name), args=[arg], keywords=[]) if name in MATH:
-                return f"Math.{name}({expr(arg)})"
+                return f"finite(Math.{name}({expr(arg)}))"
             case ast.Call(func=ast.Name()):
                 return call(node)
         raise ValueError(f"unsupported expression in {tree.name}: {ast.unparse(node)}")
@@ -372,6 +376,11 @@ if (outcome.references.some(s => STANDARD_DESIGNATION.test(s))) metadata.edition
 
 function refuse() {{
   throw new RefusedInput('Check ' + metadata.inputSchema.required.join(', ') + ' against the numeric range of this method');
+}}
+
+function finite(value) {{
+  if (!Number.isFinite(value)) refuse();
+  return value;
 }}
 
 {functions}

@@ -1,7 +1,9 @@
 """Expand one MCP parity manifest into scripts/mcp-parity/cases/<tool>.json.
 
 Supply tool, ported_from, tolerance_groups, outputs and cases. Each output
-path (e.g. rows[].load) names one group with explicit rel, abs and basis.
+path (e.g. rows[].load) names one group with rel, abs and basis. Closure
+outputs handled by scripts/mcp-parity/tolerances.js may supply basis alone.
+Optional known_drift records an issue, affected outputs and an optional basis.
 Cases are {"label": ..., "arguments": {...}} or {"golden": "fixture label"}
 with an optional replacement label. Only arguments come from golden cases.
 The separate MCP parity generator computes expected values.
@@ -19,6 +21,11 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# residualTolerances in scripts/mcp-parity/tolerances.js sets these limits per case.
+CLOSURE_OUTPUTS = {
+    "lateral_pile_response": {"residual_kn", "force_balance_kn", "moment_balance_kn_m"},
+    "stress_joint_profile": {"residual_deg"},
+}
 
 
 def unique_object(pairs):
@@ -61,10 +68,10 @@ def expand_outputs(manifest):
     groups = require(manifest.get("tolerance_groups"), dict, "tolerance_groups")
     for name, group in groups.items():
         require(name, str, "group name")
-        if not isinstance(group, dict) or group.keys() != {"rel", "abs", "basis"}:
-            raise ValueError(f"group {name!r} needs exactly rel, abs and basis")
+        if not isinstance(group, dict) or group.keys() not in ({"basis"}, {"rel", "abs", "basis"}):
+            raise ValueError(f"group {name!r} needs basis and either both rel and abs or neither")
         require(group["basis"], str, f"{name}.basis")
-        for key in ("rel", "abs"):
+        for key in group.keys() - {"basis"}:
             value = group[key]
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"{name}.{key} must be a finite nonnegative number")
@@ -75,6 +82,8 @@ def expand_outputs(manifest):
             raise ValueError(f"invalid output path {path!r}, use [] for array indices")
         if not isinstance(name, str) or name not in groups:
             raise ValueError(f"unmapped output {path!r}: unknown tolerance group {name!r}")
+        if "rel" not in groups[name] and path not in CLOSURE_OUTPUTS.get(manifest["tool"], ()):
+            raise ValueError(f"output {path!r} needs explicit rel and abs")
         outputs[path] = groups[name]
     return outputs
 
@@ -122,7 +131,9 @@ def expand_cases(tool, cases):
 
 def build_spec(manifest):
     require(manifest, dict, "manifest")
-    extra = manifest.keys() - {"tool", "ported_from", "not_compared", "tolerance_groups", "outputs", "cases"}
+    extra = manifest.keys() - {
+        "tool", "ported_from", "not_compared", "known_drift", "tolerance_groups", "outputs", "cases"
+    }
     if extra:
         raise ValueError(f"unknown manifest fields: {sorted(extra)}")
     tool = require(manifest.get("tool"), str, "tool")
@@ -134,6 +145,15 @@ def build_spec(manifest):
     spec = {"tool": tool, "ported_from": ports, "outputs": expand_outputs(manifest)}
     if "not_compared" in manifest:
         spec["not_compared"] = require(manifest["not_compared"], str, "not_compared")
+    if "known_drift" in manifest:
+        drift = require(manifest["known_drift"], dict, "known_drift")
+        require(drift.get("issue"), str, "known_drift.issue")
+        for path in require(drift.get("outputs"), list, "known_drift.outputs"):
+            if not isinstance(path, str) or path not in spec["outputs"]:
+                raise ValueError(f"known_drift.outputs names unknown output {path!r}")
+        if "basis" in drift:
+            require(drift["basis"], str, "known_drift.basis")
+        spec["known_drift"] = drift
     spec["cases"] = expand_cases(tool, manifest.get("cases"))
     return spec
 

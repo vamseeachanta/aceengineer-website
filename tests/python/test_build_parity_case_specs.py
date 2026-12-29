@@ -64,6 +64,21 @@ def test_rebuild_repository_spec(run, tmp_path, tool, groups, outputs, shared):
     assert target.read_bytes() == (ROOT / SPECS / name).read_bytes()
 
 
+@pytest.mark.parametrize("tool", [
+    "lateral_pile_response", "stress_joint_profile",  # input-scaled closure limits
+    "cad_feature_feasibility_check", "spudcan_stiff_over_soft_zheng_2016",  # known drift
+])
+def test_round_trip_special_outputs(run, tmp_path, tool):
+    name = f"{tool}.json"
+    spec = json.loads((ROOT / SPECS / name).read_text())
+    manifest = spec | {"tolerance_groups": spec["outputs"], "outputs": {p: p for p in spec["outputs"]}}
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest))
+    result = run(path)
+    assert result.returncode == 0, result.stderr
+    assert json.loads((tmp_path / SPECS / name).read_text()) == spec
+
+
 @pytest.fixture
 def manifest():
     return {
@@ -100,6 +115,9 @@ def test_inline_cases_need_no_fixture(run, tmp_path, manifest):
     ({"cases": [{"label": "a", "arguments": {}, "expected": {}}]}, "label and arguments"),
     ({"tool": "../bad"}, "invalid tool"),
     ({"tool": "_fixture"}, "invalid tool"),
+    ({"known_drift": {"outputs": ["total"]}}, "known_drift.issue"),
+    ({"known_drift": {"issue": "#1", "outputs": ["other"]}}, "known_drift.outputs"),
+    ({"tolerance_groups": {"exact": {"basis": "missing limits"}}}, "rel"),
     ({"tolerance_groups": {"exact": {"rel": 0, "basis": "missing abs"}}}, "abs"),
     ({"tolerance_groups": {"exact": {"rel": False, "abs": 0, "basis": "count"}}}, "nonnegative"),
     ({"tolerance_groups": {"exact": {"rel": 0, "abs": -1, "basis": "count"}}}, "nonnegative"),

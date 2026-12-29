@@ -161,7 +161,7 @@ Model values are from the stored reference case of the open-source <code>wind_en
 <figure id="figure-2">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 410" role="img" aria-labelledby="f9-t f9-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
 <title id="f9-t">Figure 2. Horns Rev 1 row efficiency: measured against the two wake models</title>
-<desc id="f9-d">Line chart of power normalised by the first turbine for turbines 1 to 10 in a row, wind from 270 degrees at 8 m/s. Measured, UpWind WP8: 1.008, 0.673, 0.667, 0.630, 0.615, 0.602, 0.590, 0.575, 0.563, 0.550. Gaussian, 5° spread fitted (RMS 0.036): 1.000, 0.649, 0.628, 0.622, 0.620, 0.619, 0.618, 0.618, 0.618, 0.617. Jensen, 5° spread fitted (RMS 0.052): 1.000, 0.598, 0.569, 0.561, 0.557, 0.555, 0.554, 0.554, 0.553, 0.553. Gaussian, ±2.5° bin only (RMS 0.150): 1.000, 0.502, 0.462, 0.450, 0.445, 0.443, 0.442, 0.441, 0.440, 0.440.</desc>
+<desc id="f9-d">Power at positions 1 to 10, wind from 270 degrees at 8 m/s. Measured power is normalised by reference turbine WT07 and averaged over rows 2 to 7 (UpWind WP8, Table 11). Measured, UpWind WP8: 1.008, 0.673, 0.667, 0.630, 0.615, 0.602, 0.590, 0.575, 0.563, 0.550. Gaussian, 5° spread fitted (RMS 0.036): 1.000, 0.649, 0.628, 0.622, 0.620, 0.619, 0.618, 0.618, 0.618, 0.617. Jensen, 5° spread fitted (RMS 0.052): 1.000, 0.598, 0.569, 0.561, 0.557, 0.555, 0.554, 0.554, 0.553, 0.553. Gaussian, ±2.5° bin only (RMS 0.150): 1.000, 0.502, 0.462, 0.450, 0.445, 0.443, 0.442, 0.441, 0.440, 0.440.</desc>
 <rect class="c-bg" width="760" height="410"/>
 <line class="l-ink" stroke-width="2" x1="20" x2="50" y1="22" y2="22"/>
 <circle class="m-ink" cx="35.0" cy="22.0" r="5"/>
@@ -329,7 +329,7 @@ Model values are from the stored reference case of the open-source <code>wind_en
 <text class="c-ink" x="24" y="210.0" text-anchor="middle" transform="rotate(-90 24 210.0)">Normalised power</text>
 </svg></div>
 <figcaption><p class="fig-title">Figure 2. Horns Rev 1 row efficiency: measured against the two wake models</p>
-Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, power divided by that of a reference turbine <a href="#ref-65">[65]</a>. Models: Vestas V80 turbines with a thrust coefficient of 0.806 at 8 m/s, from the open-source PyWake example data (MIT licence) <a href="#ref-68">[68]</a>. RMS: root mean square difference from the measured values. Results file: <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/horns-rev-1-benchmark.json">benchmark (JSON)</a>.</figcaption>
+Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, power divided by that of reference turbine WT07 <a href="#ref-65">[65]</a>. Models: Vestas V80 turbines with a thrust coefficient of 0.806 at 8 m/s, from the open-source PyWake example data (MIT licence) <a href="#ref-68">[68]</a>. RMS: root mean square difference from the measured values. Results file: <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/horns-rev-1-benchmark.json">benchmark (JSON)</a>.</figcaption>
 </figure>
 
 <p>With a 5 degree spread in wind direction, the two models come within a root mean square error of 0.036 and 0.052 of the measured row. That spread was chosen to match this row, so it is a calibration and not independent proof. Further back, the measured output keeps falling while the models level off. Large farms may therefore lose more than this model says.</p>

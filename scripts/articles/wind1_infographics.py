@@ -81,7 +81,7 @@ def part_1a() -> Canvas:
             + "; ".join(f"{n} {fmt(v)}" for n, v in rows)
             + f". Paying that back at 6.76% a year is USD {charge:.0f} per kW a year. Add USD {NREL_OPEX} a year to run it. "
             f"Divide by {mwh:.2f} MWh a year from each kW, a net capacity factor of {NREL_NET_CF:.0f}%. The result is USD {lcoe:.0f} per MWh. "
-            "Five things decide if it gets built: a lease, a buyer, a subsidy, a wire and politics that hold still.")
+            "A lease, a buyer, grid access and steady policy help a project proceed. A subsidy can help cover costs.")
     c = Canvas("i1a", 686, "What an offshore wind farm costs", desc)
     c.head("What an offshore wind farm costs", "US reference farm, fixed foundations, 600 MW, 2023 USD")
     c.text(16, 94, "To build: USD 5,411 per kW", 21, bold=True)
@@ -104,7 +104,7 @@ def part_1a() -> Canvas:
     c.text(240, 473, f"Power costs USD {lcoe:.0f} per MWh", 23, "c-inv", True, "middle")
     c.text(16, 524, "Five things decide if it gets built", 18, bold=True)
     for i, (a, b) in enumerate([("A lease", "a place to stand"), ("A buyer", "at a fair price"),
-                                ("A subsidy", "or tax credit"), ("A wire", "to the grid")]):
+                                ("A subsidy", "can close a gap"), ("A wire", "to the grid")]):
         x, y = 16 + (i % 2) * 228, 536 + (i // 2) * 46
         c.rect(x, y, 220, 38)
         c.text(x + 10, y + 25, a, 17, bold=True)
@@ -126,7 +126,7 @@ def part_1b() -> Canvas:
                 ("2016", "30 MW", "first US farm"), ("2025", "92.5 GW", "at sea worldwide"),
                 ("2026", f"{fmt(off_mw)} MW", "at sea in the US")]
     desc = ("Two columns of dates. On land: " + "; ".join(" ".join(r) for r in onshore) + ". At sea: "
-            + "; ".join(" ".join(r) for r in offshore) + ". Each farm needed four things: a lease, a buyer, a subsidy and a wire.")
+            + "; ".join(" ".join(r) for r in offshore) + ". Farms need a site, a buyer and a grid connection. A subsidy can help cover costs.")
     c = Canvas("i1b", 640, "How wind got here", desc)
     c.head("How wind got here", "West Texas to the open sea, 1991 to 2026")
     for j, (name, rows) in enumerate([("On land", onshore), ("At sea", offshore)]):
@@ -142,8 +142,8 @@ def part_1b() -> Canvas:
             c.text(x + 56, y + 28, big, 18, bold=True)
             c.text(x + 10, y + 54, small, 16)
     c.rect(16, 546, 448, 78, "b-navy")
-    c.text(240, 576, "Every farm needed four things:", 18, "c-inv", True, "middle")
-    c.text(240, 604, "a lease, a buyer, a subsidy and a wire", 18, "c-inv", False, "middle")
+    c.text(240, 576, "Farms need a site, a buyer and grid access.", 18, "c-inv", True, "middle")
+    c.text(240, 604, "A subsidy can help cover costs.", 18, "c-inv", False, "middle")
     return c
 
 

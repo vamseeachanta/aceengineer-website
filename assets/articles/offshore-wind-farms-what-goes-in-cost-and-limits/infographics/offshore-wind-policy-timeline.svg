@@ -1,6 +1,6 @@
 <svg width="1200" height="1605" viewBox="0 0 480 642" role="img" aria-labelledby="pol-t pol-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <title id="pol-t">How policy moved offshore wind</title>
-<desc id="pol-d">Timeline, not to scale. Feb 2022, helps projects: US sells six leases for USD 4.37 bn. Aug 2022, helps projects: US tax credit: 30% of the cost. 2023-24, hurts projects: Eight US power contracts cancelled. Sep 2023, hurts projects: UK auction awards no offshore wind. Jan 2025, hurts projects: US halts new leases and permits. Jul 2025, hurts projects: US tax credit cut short. Dec 2025, hurts projects: US orders five farms to stop work. Jan 2026, helps projects: UK auction awards 8.2 GW. Feb 2026, helps projects: Courts let all five farms restart. Aug 2026, hurts projects: US has agreed to end 12 leases.</desc>
+<desc id="pol-d">Timeline, not to scale. Feb 2022, helps projects: US sells six leases for USD 4.37 bn. Aug 2022, helps projects: US tax credit: 30% of the cost. 2023-24, hurts projects: Eight US power contracts cancelled. Sep 2023, hurts projects: UK auction awards no offshore wind. Jan 2025, hurts projects: US halts new leases and permits. Jul 2025, hurts projects: US tax credit cut short. Dec 2025, hurts projects: US orders five farms to stop work. Jan 2026, helps projects: UK awards 8.2 GW of fixed-bottom wind. Feb 2026, helps projects: Courts let all five farms restart. Aug 2026, hurts projects: US has agreed to end 12 leases.</desc>
 <style>.c-bg{fill:#ffffff}.c-ink{fill:#111418}.c-mut{fill:#4a5560}.c-grid{stroke:#e3e8ed;stroke-width:1}.c-base{stroke:#111418;stroke-width:2}.c-flow{stroke:#4a5560;stroke-width:2}.b-navy{fill:#173f56}.b-hatch{fill:#ffffff;stroke:#173f56;stroke-width:1.6}</style>
 <rect class="c-bg" width="480" height="642"/>
 <text class="c-ink" x="16" y="30" font-size="21" font-weight="700">How policy moved offshore wind</text>
@@ -55,7 +55,7 @@
 <g class="pt"><title>Jan 2026: AR7 awards 8,245 MW of fixed-bottom wind, at GBP 91.20 per MWh in England and Wales and GBP 89.49 in Scotland, in 2024 prices.</title>
 <text class="c-ink" x="16" y="491" font-size="15" font-weight="700">Jan 2026</text>
 <path class="b-navy" d="M112,476 l10,18 h-20 z"/>
-<text class="c-ink" x="134" y="489" font-size="17" font-weight="700">UK auction awards 8.2 GW</text>
+<text class="c-ink" x="134" y="489" font-size="17" font-weight="700">UK awards 8.2 GW of fixed-bottom wind</text>
 <text class="c-mut" x="134" y="508" font-size="15">At a higher price than in 2024</text>
 </g>
 <g class="pt"><title>Feb 2026: The last of five rulings since 12 January lets all five paused projects resume work.</title>

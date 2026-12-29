@@ -452,7 +452,7 @@
       "ratio": 1.154421916958994,
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "basis": "Displaced-area weighting is a website extension to digitalmodel. The layered-soil interpretation of DNV-RP-F109 (October 2010) Sec. 3.3 is assumed pending verification.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -464,7 +464,7 @@
      },
      "sinking": {
       "status": "not established",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "basis": "Displaced-area weighting is a website extension to digitalmodel. The layered-soil interpretation of DNV-RP-F109 (October 2010) Sec. 3.3 is assumed pending verification.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.905715724624575
      },
@@ -1410,7 +1410,8 @@
      "download": {
       "available_n_per_m": 6047.699504265724,
       "status": "not established",
-      "reason": "no required download supplied"
+      "reason": "no required download supplied",
+      "basis": "The download cap is a website extension to digitalmodel. The governing uplift resistance limits the block weight credited to the pipe."
      },
      "quantities_per_km": [
       {

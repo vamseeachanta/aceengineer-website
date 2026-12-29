@@ -34,6 +34,19 @@ describe('buried_pipe_cover_screen', () => {
     expect(r.liquefied_backfill.ratio).toBeCloseTo(1.85 / soil, 12);
     expect(r.liquefied_backfill).toMatchObject({ status: 'fail', f109_status: 'fail' });
     expect(r.sinking.soil_specific_gravity).toBeCloseTo(soil, 12);
+    expect(r.sinking.status).toBe('pass');
+    for (const check of [r.sinking, r.liquefied_backfill]) {
+      expect(check.basis).toMatch(/displaced.area weighting.*website extension to digitalmodel/i);
+      expect(check.basis).toMatch(/layered.soil.*F109.*3\.3.*assumed pending verification/i);
+    }
+  });
+
+  test('the public method distinguishes the website extensions from the engine and F109', () => {
+    const { method } = ok(tool.example);
+    for (const text of [method.description, method.citations[0].note, tool.catalog.page.basis, page]) {
+      expect(text).toMatch(/area weighting.*download cap.*website extensions to digitalmodel/i);
+      expect(text).toMatch(/layered.soil.*F109.*3\.3.*assumed pending verification/i);
+    }
   });
 
   const clayDownload = hOverD => {
@@ -49,6 +62,7 @@ describe('buried_pipe_cover_screen', () => {
     const nc = 2 * Math.PI * (1 + Math.atan(4.5) / 3);
     const available = 986.83 + 0.55 * nc * 2000 * 0.5;
     expect(r.download.status).toBe('fail');
+    expect(r.download.basis).toMatch(/download cap.*website extension to digitalmodel/i);
     expect(r.download.available_n_per_m).toBeCloseTo(available, 6);
     expect(r.download.margin_n_per_m).toBeCloseTo(available - 10000, 6);
     expect(986.83 + r.uplift_shear_resistance.governing.high.n_per_m).toBeCloseTo(8278.89, 2);

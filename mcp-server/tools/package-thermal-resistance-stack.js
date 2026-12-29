@@ -163,6 +163,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'package_thermal_resistance_stack',
+  listTitle: 'Chip temperature',
   title: 'Chip package thermal resistance stack (theta-JC, theta-JA, Tj)',
   description: 'Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading.',
   inputSchema,

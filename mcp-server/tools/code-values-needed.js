@@ -84,6 +84,7 @@ function compute({ calculation, ...args }) {
 
 module.exports = {
   name: 'code_values_needed',
+  listTitle: 'Code values',
   title: 'Values needed from your own edition of a code',
   description: 'Call first for other editions. Lists fields, units and ranges. Confirm every field and unit with the user. Send all via code_values. Never send document text.',
   inputSchema,

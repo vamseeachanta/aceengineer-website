@@ -1,0 +1,161 @@
+{
+  "_comment": "Replies saved from line_pressure_drop at 5eabad77^ (before #730): unit warning on flow_m3_h, no withheld verdict.",
+  "within": {
+    "notice": "Screening result. Verify with a qualified engineer before use.",
+    "tool": "line_pressure_drop",
+    "result": {
+      "velocity_m_s": 0.0014147106052612918,
+      "reynolds": 70.7355302630646,
+      "regime": "laminar",
+      "friction_factor": 0.9047786842338603,
+      "swamee_jain_friction_factor": 0.9047786842338603,
+      "swamee_jain_spread_percent": 0,
+      "friction_head_m": 0.00018465322762966486,
+      "minor_head_m": 0,
+      "head_loss_m": 0.00018465322762966486,
+      "elevation_change_m": 0,
+      "total_head_m": 0.00018465322762966486,
+      "pressure_drop_kpa": 0.0018108295747344526,
+      "total_pressure_drop_kpa": 0.0018108295747344526,
+      "velocity_check_status": "within",
+      "velocity_limit_m_s": 2,
+      "velocity_utilisation": 0.0007073553026306459
+    },
+    "warnings": [
+      "Check the unit of flow_m3_h. It is read in m3/h, and the value, read as 0.01 m3/h, is below the ordinary range of 0.1 to 20000 m3/h (ballast, bilge and fire-water lines on floaters carry from under 1 m3/h to a few thousand m3/h). A flow in m3/s must be multiplied by 3600; one in L/s by 3.6."
+    ],
+    "method": {
+      "description": "h = (f L / D + sum K) V² / (2 g) with V = Q / (pi D² / 4) and g = 9.80665 m/s². f is Colebrook-White (fixed-point iteration from the Swamee-Jain value), and 64/Re below Re = 2300. Swamee-Jain (1976) is reported beside it as an explicit check. Pressure drop is rho g h; the total adds the elevation change.",
+      "limit_comparison": "Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.",
+      "references": [
+        "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+        "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+        "Laminar f = 64/Re (Hagen-Poiseuille)"
+      ]
+    },
+    "assumptions": [
+      "Compare these values with the source: flow_m3_h read as 0.01 m3/h; inner_diameter_m read as 0.05 m; length_m read as 100 m; roughness_m read as 0.000045 m; density_kg_m3 read as 1000 kg/m3; kinematic_viscosity_m2_s read as 0.000001 m2/s; velocity_limit_m_s read as 2 m/s. A wrong unit that still gives an ordinary size is not detected.",
+      "Steady, incompressible, single-phase flow in one round pipe of constant bore at constant temperature.",
+      "The fitting loss sum K is the caller's, from a cited public table; no K-factor table is held.",
+      "The velocity limit by service is the caller's; without one the velocity check is not established."
+    ],
+    "validity_range": [
+      "Between Re = 2300 and 4000 the flow is transitional and the turbulent correlation is used anyway.",
+      "No pump curve, cavitation, water hammer, two-phase or non-Newtonian flow.",
+      "Tool limits are 0 to 100000 m3/h, 0.005 to 5 m bore, roughness under 0.1 of the bore and 1e-8 to 0.01 m2/s viscosity.",
+      "Ordinary ranges, outside which the result carries a unit warning: flow_m3_h 0.1 to 20000 m3/h; inner_diameter_m 0.01 to 2 m; kinematic_viscosity_m2_s 1e-7 to 0.001 m2/s."
+    ],
+    "inputs": {
+      "flow_m3_h": 0.01,
+      "inner_diameter_m": 0.05,
+      "length_m": 100,
+      "roughness_m": 4.5e-05,
+      "density_kg_m3": 1000,
+      "kinematic_viscosity_m2_s": 1e-06,
+      "velocity_limit_m_s": 2
+    },
+    "input_hash": "sha256:6902dbf5518665d24e25c0ae157dc1430252ed41b0c57254982b0196a5403f02",
+    "code": {
+      "server": "aceengineer 1.0.0",
+      "commit": null,
+      "source": "https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/line-pressure-drop.js",
+      "ported_from": {
+        "package": "digitalmodel",
+        "functions": [
+          "digitalmodel.process_piping.floater_screen.line_pressure_drop"
+        ]
+      }
+    },
+    "links": {
+      "server_page": "https://www.aceengineer.com/mcp/"
+    },
+    "review": {
+      "status": "provisional",
+      "digest": "sha256:4eec019442dbcc3740958ac360997dba652e3123afff9676668624cc94d05d84",
+      "tool_version": "1.0.0",
+      "reviewer": null,
+      "date": null,
+      "decision": null,
+      "change": null
+    }
+  },
+  "exceeds": {
+    "notice": "Screening result. Verify with a qualified engineer before use.",
+    "tool": "line_pressure_drop",
+    "result": {
+      "velocity_m_s": 0.0014147106052612918,
+      "reynolds": 70.7355302630646,
+      "regime": "laminar",
+      "friction_factor": 0.9047786842338603,
+      "swamee_jain_friction_factor": 0.9047786842338603,
+      "swamee_jain_spread_percent": 0,
+      "friction_head_m": 0.00018465322762966486,
+      "minor_head_m": 0,
+      "head_loss_m": 0.00018465322762966486,
+      "elevation_change_m": 0,
+      "total_head_m": 0.00018465322762966486,
+      "pressure_drop_kpa": 0.0018108295747344526,
+      "total_pressure_drop_kpa": 0.0018108295747344526,
+      "velocity_check_status": "exceeds",
+      "velocity_limit_m_s": 0.001,
+      "velocity_utilisation": 1.4147106052612919
+    },
+    "warnings": [
+      "Check the unit of flow_m3_h. It is read in m3/h, and the value, read as 0.01 m3/h, is below the ordinary range of 0.1 to 20000 m3/h (ballast, bilge and fire-water lines on floaters carry from under 1 m3/h to a few thousand m3/h). A flow in m3/s must be multiplied by 3600; one in L/s by 3.6."
+    ],
+    "method": {
+      "description": "h = (f L / D + sum K) V² / (2 g) with V = Q / (pi D² / 4) and g = 9.80665 m/s². f is Colebrook-White (fixed-point iteration from the Swamee-Jain value), and 64/Re below Re = 2300. Swamee-Jain (1976) is reported beside it as an explicit check. Pressure drop is rho g h; the total adds the elevation change.",
+      "limit_comparison": "Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.",
+      "references": [
+        "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+        "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+        "Laminar f = 64/Re (Hagen-Poiseuille)"
+      ]
+    },
+    "assumptions": [
+      "Compare these values with the source: flow_m3_h read as 0.01 m3/h; inner_diameter_m read as 0.05 m; length_m read as 100 m; roughness_m read as 0.000045 m; density_kg_m3 read as 1000 kg/m3; kinematic_viscosity_m2_s read as 0.000001 m2/s; velocity_limit_m_s read as 0.001 m/s. A wrong unit that still gives an ordinary size is not detected.",
+      "Steady, incompressible, single-phase flow in one round pipe of constant bore at constant temperature.",
+      "The fitting loss sum K is the caller's, from a cited public table; no K-factor table is held.",
+      "The velocity limit by service is the caller's; without one the velocity check is not established."
+    ],
+    "validity_range": [
+      "Between Re = 2300 and 4000 the flow is transitional and the turbulent correlation is used anyway.",
+      "No pump curve, cavitation, water hammer, two-phase or non-Newtonian flow.",
+      "Tool limits are 0 to 100000 m3/h, 0.005 to 5 m bore, roughness under 0.1 of the bore and 1e-8 to 0.01 m2/s viscosity.",
+      "Ordinary ranges, outside which the result carries a unit warning: flow_m3_h 0.1 to 20000 m3/h; inner_diameter_m 0.01 to 2 m; kinematic_viscosity_m2_s 1e-7 to 0.001 m2/s."
+    ],
+    "inputs": {
+      "flow_m3_h": 0.01,
+      "inner_diameter_m": 0.05,
+      "length_m": 100,
+      "roughness_m": 4.5e-05,
+      "density_kg_m3": 1000,
+      "kinematic_viscosity_m2_s": 1e-06,
+      "velocity_limit_m_s": 0.001
+    },
+    "input_hash": "sha256:20acf6bb51205744b22621e4692bce0c1c7c5173970c93ac7157a961f7382712",
+    "code": {
+      "server": "aceengineer 1.0.0",
+      "commit": null,
+      "source": "https://github.com/vamseeachanta/aceengineer-website/blob/main/mcp-server/tools/line-pressure-drop.js",
+      "ported_from": {
+        "package": "digitalmodel",
+        "functions": [
+          "digitalmodel.process_piping.floater_screen.line_pressure_drop"
+        ]
+      }
+    },
+    "links": {
+      "server_page": "https://www.aceengineer.com/mcp/"
+    },
+    "review": {
+      "status": "provisional",
+      "digest": "sha256:da5dde9f5ace4394ec8b4bc5fd91996e6dfd229ca5b94795de3e9a6b9ed7349a",
+      "tool_version": "1.0.0",
+      "reviewer": null,
+      "date": null,
+      "decision": null,
+      "change": null
+    }
+  }
+}

@@ -1,0 +1,219 @@
+'use strict';
+
+// Issue #768: each Deckhand tool states what it was checked against and its known limits, tool_details shows
+// both, and a new tool without them fails here. Tools that predate #768 are listed in EVIDENCE_PENDING until their
+// entries are written from their golden-case review basis; the list may only shrink.
+
+const { loadTools } = require('../../mcp-server/catalog');
+const { CHECK_KINDS, EVIDENCE_PENDING, evidenceOf, evidenceProblems } = require('../../mcp-server/evidence');
+const catalogue = require('../../mcp-server/catalogue.json');
+const { server } = require('./mcp-tools/_helpers');
+
+const tools = loadTools();
+
+test('every tool not on the pending list states checked_against and known_limits', () => {
+  expect(evidenceProblems(tools)).toEqual([]);
+});
+
+test('a new tool without the two fields is refused', () => {
+  const bare = { name: 'new_tool_768', compute: () => ({}) };
+  expect(evidenceProblems([bare])).toEqual([
+    'new_tool_768: evidence.checked_against missing (one of published example, independent code, hand calculation only)',
+    'new_tool_768: evidence.known_limits missing (one line each)',
+  ]);
+});
+
+test('a kind outside the three and an empty limit line are refused', () => {
+  const tool = {
+    name: 'new_tool_768',
+    compute: () => ({}),
+    evidence: { checked_against: { check_kind: 'reviewed', comparator: 'x' }, known_limits: [' '] },
+  };
+  expect(evidenceProblems([tool])).toEqual([
+    'new_tool_768: evidence.checked_against.check_kind reviewed is not one of published example, independent code, hand calculation only',
+    'new_tool_768: evidence.known_limits[0] is empty',
+  ]);
+});
+
+test('a pending tool that gains its fields must leave the pending list, and the list names only tools', () => {
+  const names = new Set(tools.map(t => t.name));
+  for (const name of EVIDENCE_PENDING) expect(names.has(name)).toBe(true);
+  const done = { name: EVIDENCE_PENDING[0], compute: () => ({}), evidence: {
+    checked_against: { check_kind: 'hand calculation only', comparator: 'x' }, known_limits: ['y'],
+  } };
+  expect(evidenceProblems([done])).toEqual([`${done.name}: has its evidence; remove it from EVIDENCE_PENDING`]);
+});
+
+test('the three kinds are the ones issue #768 names', () => {
+  expect(CHECK_KINDS).toEqual(['published example', 'independent code', 'hand calculation only']);
+});
+
+test('the catalogue entry and tool_details carry the two fields', () => {
+  const { call } = server();
+  for (const name of ['fault_current_point_to_point', 'slack_tank_free_surface', 'wave_number']) {
+    const tool = tools.find(t => t.name === name);
+    const entry = catalogue.tools.find(e => e.name === name);
+    expect(entry.checked_against).toEqual(tool.evidence.checked_against);
+    expect(entry.known_limits).toEqual(tool.evidence.known_limits);
+    const { result } = call('tool_details', { tool: name }).structuredContent;
+    expect(result.entry.checked_against).toEqual(evidenceOf(tool).checked_against);
+    expect(result.entry.known_limits).toEqual(evidenceOf(tool).known_limits);
+  }
+  const pending = catalogue.tools.find(e => e.name === EVIDENCE_PENDING[0]);
+  expect(pending.checked_against).toBeNull();
+  expect(pending.known_limits).toBeNull();
+});
+
+test('the first entries say what they were checked against', () => {
+  const kind = name => tools.find(t => t.name === name).evidence.checked_against.check_kind;
+  expect(kind('fault_current_point_to_point')).toBe('published example');
+  expect(kind('slack_tank_free_surface')).toBe('hand calculation only');
+});
+
+test('the second batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    tank_sloshing_period: 'published example',
+    pipe_collapse: 'published example',
+    pipe_burst: 'hand calculation only',
+    current_drag: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+  }
+});
+
+test('the third batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    berthing_energy: 'hand calculation only',
+    propagating_buckle: 'hand calculation only',
+    riser_top_tension: 'hand calculation only',
+    hole_stress_concentration: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('berthing_energy states the one-fender bound the right way round (#774 review)', () => {
+  // Energy taken by the hull or the structure lowers what the fender must absorb, so the
+  // all-energy-to-one-fender result is an upper bound on the fender demand.
+  const [first] = catalogue.tools.find(e => e.name === 'berthing_energy').known_limits;
+  expect(first).toMatch(/fender demand is not higher than this result/);
+  expect(first).not.toMatch(/not lower than this result/);
+});
+
+test('the fourth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    seabed_pressure: 'hand calculation only',
+    mooring_catenary: 'hand calculation only',
+    pipe_embedment: 'independent code',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the fifth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    thermal_growth: 'hand calculation only',
+    sling_tension: 'hand calculation only',
+    submerged_pipe_weight: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the sixth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    soft_string_torque_drag: 'hand calculation only',
+    mattress_restraint_spacing: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the seventh batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    mudmat_bearing_capacity: 'published example',
+    stability_weight: 'hand calculation only',
+    towline_load: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the eighth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    semisub_stability: 'hand calculation only',
+    hs_persistence: 'independent code',
+    sn_fatigue_life: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the ninth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    pipe_bending_external_pressure: 'published example',
+    weight_budget: 'hand calculation only',
+    weld_preheat: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the tenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    well_path: 'published example',
+    snapback_energy: 'hand calculation only',
+    casing_kick_tolerance: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the eleventh batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    ovality_collapse: 'hand calculation only',
+    bollard_pull_required: 'hand calculation only',
+    cost_escalation_factor: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

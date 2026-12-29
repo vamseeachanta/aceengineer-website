@@ -1,6 +1,6 @@
 {
  "tool": "microgrid_load_step_screen",
- "review_basis": "Expected values written 2026-12-26 by calling digitalmodel main 48796ee8 power.generation_screens.microgrid_load_step_screen with each case's arguments (result keys, warnings and references taken from the engine's return value; none from the tool). Independent check: tests/js/mcp-tool-microgrid-load-step-screen.test.js integrates the swing equation and droop governor by fourth-order Runge-Kutta. Case 1 by hand: p = 10 / 100 = 0.1 pu; RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s; steady state = -0.1 / (1 / 0.05) x 60 = -0.3 Hz; a2 = 5, a1 = 10, a0 = 20 give wn = 2 rad/s and zeta = 0.5. The refused case is the tool's own argument check (nadir_limit_hz below f0, as in the engine).",
+ "review_basis": "Expected values written 2026-12-26 by calling digitalmodel main 48796ee8 power.generation_screens.microgrid_load_step_screen with each case's arguments (result keys, warnings and references taken from the engine's return value; none from the tool). When the requested nadir is unresolved, the engine shed is a lower bound and the total is null. Reserve warnings retain significant digits. Independent check: tests/js/mcp-tool-microgrid-load-step-screen.test.js integrates the swing equation and droop governor by fourth-order Runge-Kutta. Case 1 by hand: p = 10 / 100 = 0.1 pu; RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s; steady state = -0.1 / (1 / 0.05) x 60 = -0.3 Hz; a2 = 5, a1 = 10, a0 = 20 give wn = 2 rad/s and zeta = 0.5. The refused case is the tool's own argument check (nadir_limit_hz below f0, as in the engine).",
  "cases": [
   {
    "label": "Synthetic 100 MVA island, H 5 s, 5 % droop, Tg 0.5 s, 10 MW step, 20 MW reserve (the tool example)",
@@ -122,7 +122,7 @@
    }
   },
   {
-   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: shed 10 MW, limit unresolved",
+   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: 10 MW lower bound, limit unresolved",
    "arguments": {
     "inertia_constant_h_s": 5,
     "droop_pct": 5,
@@ -148,10 +148,11 @@
      "settling_time_s": 4.055864041654037,
      "settling_band_pct": 2.0,
      "nadir_within_limit": null,
-     "load_shed_required_mw": 10.0
+     "load_shed_required_mw": null,
+     "load_shed_lower_bound_mw": 10.0
     },
     "warnings": [
-     "step 30.000 MW exceeds spinning reserve 20.000 MW: shed at least 10.000 MW; the linear nadir is not valid beyond the reserve",
+     "step 30 MW exceeds spinning reserve 20 MW: shed at least 10 MW; the linear nadir is not valid beyond the reserve",
      "nadir limit not resolved: the step exceeds the spinning reserve, so the linear nadir is not valid; judge the limit on the post-shed step",
      "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
     ],
@@ -192,7 +193,7 @@
      "load_shed_required_mw": 8.333333333333332
     },
     "warnings": [
-     "step 10.000 MW exceeds spinning reserve 5.000 MW: shed at least 5.000 MW; the linear nadir is not valid beyond the reserve",
+     "step 10 MW exceeds spinning reserve 5 MW: shed at least 5 MW; the linear nadir is not valid beyond the reserve",
      "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
     ],
     "references": [

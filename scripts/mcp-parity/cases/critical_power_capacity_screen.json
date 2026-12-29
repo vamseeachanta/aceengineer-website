@@ -80,7 +80,7 @@
    "basis": "counts, labels and verdicts: equal"
   }
  },
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "not_compared": "installed_kw (engine only), warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
  "cases": [
   {
    "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",

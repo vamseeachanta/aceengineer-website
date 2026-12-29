@@ -16,9 +16,10 @@ const inputSchema = {
   properties: {
     Hs: {
       ...bins, items: { type: 'number', minimum: 0, maximum: 30 },
+      title: 'Strictly increasing row centres [m]',
       description: 'Strictly increasing row centres, metres [m]',
     },
-    Tp: { ...bins, items: period, description: 'Strictly increasing column centres, seconds [s]' },
+    Tp: { ...bins, items: period, title: 'Strictly increasing column centres [s]', description: 'Strictly increasing column centres, seconds [s]' },
     counts: {
       ...bins, items: { ...bins, items: { type: 'number', minimum: 0, maximum: 1e10 } },
       description: 'Counts, h or %, Hs × Tp [dimensionless]',
@@ -31,6 +32,7 @@ const inputSchema = {
         Tp: { ...bins, items: period, description: 'Strictly increasing [s]' },
         Hs: { ...bins, items: limit, description: 'Per Tp [m]' },
       },
+      title: 'Max Hs fixed, per Tp or curve [m]. Hold curve ends.',
       description: 'Max Hs fixed, per Tp or curve, metres [m]. Hold curve ends.',
     },
   },

@@ -23,6 +23,52 @@ const CASES = [
 ];
 
 describe('pipeline_wall_check', () => {
+  const check = args => server().call(tool.name, { ...tool.example, ...args }).structuredContent;
+
+  test('the arrestor limit triggers assessment and the proposed wall clears it', () => {
+    const water_depth_m = 360.2840320061017;
+    const { result } = check({ water_depth_m });
+    expect(result.checks[2].utilisation).toBeCloseTo(1, 14);
+    expect(result.checks[2].pass_fail).toBe('FAIL');
+    expect(result.overall).toBe('FAIL');
+    const wall = result.governing_required_wall_thickness_m;
+    expect(wall).toBeGreaterThan(0.0127);
+    expect(check({ water_depth_m, wall_thickness_m: wall }).result.overall).toBe('PASS');
+  });
+
+  test('zero submerged weight fails even when SG rounds just above one', () => {
+    const { result, steps } = check({
+      outside_diameter_m: 0.35, wall_thickness_m: 0.007, coating_thickness_m: 0.049,
+      coating_density_kg_m3: 1450, contents_density_kg_m3: 150, design_pressure_mpa: 8, water_depth_m: 35,
+    });
+    expect(steps[3].result.submerged_weight_n_per_m).toBe(0);
+    expect(result.checks[3].pass_fail).toBe('FAIL');
+    expect(result.overall).toBe('FAIL');
+  });
+
+  test('the empty bare pipe sinks at the returned governing wall', () => {
+    const args = { outside_diameter_m: 0.2731, wall_thickness_m: 0.008, coating_thickness_m: 0,
+      design_pressure_mpa: 8, water_depth_m: 35 };
+    const wall = check(args).result.governing_required_wall_thickness_m;
+    expect(wall).toBeGreaterThan(0.2731 / 2 * (1 - Math.sqrt(1 - 1025 / 7850)));
+    expect(wall).toBeLessThan(0.00923);
+    expect(check({ ...args, wall_thickness_m: wall }).result.overall).toBe('PASS');
+  });
+
+  test('a propagation pressure above collapse warns in the step and the workflow', () => {
+    const { steps, warnings } = check({ outside_diameter_m: 0.0603, design_pressure_mpa: 70 });
+    expect(steps[2].result.propagating_buckle_pressure_mpa).toBeCloseTo(255.865, 3);
+    expect(steps[1].result.collapse_pressure_mpa).toBeCloseTo(188.591, 3);
+    expect(steps[2].warnings.join(' ')).toMatch(/extrapolat.*collapse/i);
+    expect(warnings).toContain(`propagating_buckle: ${steps[2].warnings[0]}`);
+  });
+
+  test('a thicker wall is an alternative to arrestors at 400 m', () => {
+    const { result } = check({ water_depth_m: 400 });
+    expect(result.checks[2].criterion).toMatch(/assess buckle arrestors or (?:a )?thicker wall/i);
+    expect(check({ water_depth_m: 400, wall_thickness_m: 0.01456 }).result.overall).toBe('PASS');
+  });
+
   test('is listed with its inputs in units', () => {
     const { json } = server().post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const listed = json.result.tools.find(t => t.name === 'pipeline_wall_check');

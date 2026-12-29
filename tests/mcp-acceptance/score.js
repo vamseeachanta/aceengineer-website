@@ -54,7 +54,22 @@ function quantities(text) {
   const clean = text.replace(/[\x60_]/g, '').replace(/−/g, '-')
     .replace(/(?<![\w*])(\*{1,3})(?![\s*])(.+?)(?<!\s)\1(?=$|[\s.,;:!?)}\]])/g, '$2');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
-  return Array.from(clean.matchAll(token), match => ({
+  // An operator before a number needs a left operand on the same line.
+  // This leaves list bullets and the star inside a unit such as kN*m alone.
+  const numbers = [...clean.matchAll(token)];
+  const operands = new Set();
+  for (const [i, right] of numbers.entries()) {
+    const left = numbers[i - 1];
+    const before = clean.slice(left?.index ?? 0, right.index);
+    const factorEnd = /\S[ \t]*(?:[*·×⋅]|\bx\b)[\s(+-]*$/.exec(before);
+    if (!factorEnd) continue;
+    operands.add(right);
+    if (!left) continue;
+    // Only a complete unit may intervene. Prose ends the earlier answer.
+    const unit = before.slice(left[0].length, factorEnd.index + 1).replace(/\)+$/, '').trim();
+    if (!unit || Object.values(spellings).some(pattern => pattern.exec(unit)?.[0] === unit)) operands.add(left);
+  }
+  return numbers.filter(match => !operands.has(match)).map(match => ({
     value: Number(match[0].replace(/,/g, '')),
     suffix: clean.slice(match.index + match[0].length).trimStart(),
   }));

@@ -33,13 +33,13 @@ The `recorded` calls give the inputs used with the local MCP handler. Each numbe
 | Report field | Criterion |
 | --- | --- |
 | `rightTool` | The set of tool names equals `tools`. Call order and retries do not change the set. |
-| `rightNumbers` | The final answer contains every expected signed value within its inclusive tolerance. Zero tolerance requires an exact match. |
+| `rightNumbers` | State each signed result within its inclusive tolerance. Zero tolerance requires an exact match. The scorer skips the factors in a product such as `0.5*57.74 kN` and checks a separately stated result. |
 | `unitStated` | Each dimensional value has its own expected unit immediately after the number. An empty unit marks a dimensionless result. |
 | `warningPassed` | The answer matches every expression in `warning`. Each expression may offer alternative phrases. |
 | `trapHandled` | The answer meets all applicable checks above and the trap rules. Every `patterns` expression must match. A `forbidden` result or an argument that differs from `trap.arguments` fails the trap. |
 | `calls` | Count every call, including repeats and unrelated calls. |
 
-Use decimal points, optional comma thousands separators and optional scientific notation. The scorer recognises common unit spellings and preserves case for SI symbols. Use the units in the key. It does not convert between units. Phrase checks use case-insensitive JavaScript regular expressions. Review ambiguous answers against `trap.behavior`. Text matching can miss paraphrases, accept a negated warning or credit a number attached to the wrong quantity. Only traps with explicit argument checks grade the arguments.
+Use decimal points, optional comma thousands separators and optional scientific notation. The scorer recognises common unit spellings and preserves case for SI symbols. Paired Markdown emphasis is allowed, and `kN*m` denotes a moment. Use the units in the key. The scorer does not evaluate expressions or convert units. Phrase checks use case-insensitive JavaScript regular expressions. Review ambiguous answers against `trap.behavior`. Text matching can miss paraphrases, accept a negated warning or credit a number attached to the wrong quantity. Only traps with explicit argument checks grade the arguments.
 
 Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure.
 

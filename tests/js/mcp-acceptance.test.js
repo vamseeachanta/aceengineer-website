@@ -14,6 +14,20 @@ const transcript = (id, final, changes) => ({
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
 test.each([
+  ['Q11', 'Static pull per leg = 0.5*57.74 kN = 28.87 kN.', '*57.74 kN* per leg.'],
+  ['lateral_pile_response-1', 'Head displacement 0.00552 m. Peak bending moment 0.5*276.27 kN m, i.e. 138.135 kN m.',
+    'Head displacement **0.00552 m**. Peak bending moment **276.27 kN*m**.'],
+  ['Q11', '57.74 * 0.5 kN = 28.87 kN.', '2 * 28.87 kN = **57.74 kN**.'],
+  ['Q11', '**57.74 kN** × 0.5 = 28.87 kN.', '2 × 28.87 kN = 57.74 kN.'],
+  ['Q11', '0.5 * (57.74 kN) = 28.87 kN.', '* 57.74 kN per leg'],
+  ['Q11', 'Pull = f*57.74 kN = 28.87 kN.', 'T = **57.74 kN**. Half of that is T * 0.5.'],
+  ['Q11', '0.5 * (− 57.74 kN) = −28.87 kN.', 'Load 100 kN\n* 57.74 kN per leg'],
+])('%s excludes multiplication operands from the answer in %s', (id, expression, answer) => {
+  expect(score(transcript(id, expression))).toMatchObject({ rightTool: true, rightNumbers: false, unitStated: false });
+  expect(score(transcript(id, answer))).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+});
+
+test.each([
   ['pile_axial_load_displacement-1', 'Head settlement 0.013873 m. Peak head load 6936.717 kN*m.',
     'Head settlement 0.013873 m. Peak head load **6936.717 kN**.'],
   ['hull_resistance_holtrop-1', 'Total resistance 1793260 N*m. Effective power 23063 kW.',

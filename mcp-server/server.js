@@ -398,19 +398,17 @@ const PROMPT_LIST = PROMPTS.map(({ text, ...listed }) => listed);
 function getPrompt(params) {
   const prompt = PROMPTS.find(p => p.name === params.name);
   if (!prompt) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown prompt: use a name from prompts/list' } };
-  const given = params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments) ? params.arguments : {};
-  const known = {};
-  for (const arg of prompt.arguments) {
-    if (given[arg.name] === undefined) continue;
-    if (typeof given[arg.name] !== 'string' || given[arg.name].length > 500) {
-      return { error: { code: ERR.INVALID_PARAMS, message: `Prompt argument ${arg.name} must be text of at most 500 characters` } };
-    }
-    known[arg.name] = given[arg.name];
-  }
+  // The optional argument object accepts only the prompt's declared text fields.
+  const given = params.arguments === undefined ? {} : params.arguments;
+  const problem = validate({
+    type: 'object', additionalProperties: false,
+    properties: Object.fromEntries(prompt.arguments.map(arg => [arg.name, { type: 'string', maxLength: 500 }])),
+  }, given);
+  if (problem) return { error: { code: ERR.INVALID_PARAMS, message: problem } };
   return {
     result: {
       description: prompt.description,
-      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(known) } }],
+      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(given) } }],
     },
   };
 }
@@ -522,9 +520,17 @@ function checkProtocol(message, headers) {
   if (headerMethod !== undefined && headerMethod !== message.method) {
     return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Method does not match the request body' } });
   }
-  const headerName = header(headers, 'mcp-name');
-  if (headerName !== undefined && message.method === 'tools/call' && headerName !== params.name) {
-    return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Name does not match the request body' } });
+  // Local stdio requests have no HTTP mirrors. A modern HTTP mirror must carry the matching name.
+  if (message.method === 'tools/call' || message.method === 'prompts/get') {
+    const names = Object.entries(headers).filter(([key]) => key.toLowerCase() === 'mcp-name')
+      .flatMap(([, value]) => value);
+    const missing = (headerMethod !== undefined || headerVersion !== undefined) && !names.length;
+    const name = params.name;
+    // Match canonical UTF-8 Base64 as well as plain text. Buffer decoding alone accepts malformed text.
+    const encoded = typeof name === 'string' && `=?base64?${Buffer.from(name).toString('base64')}?=`;
+    if (missing || names.some(value => typeof name !== 'string' || (value !== name && value !== encoded))) {
+      return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Name does not match the request body' } });
+    }
   }
   const caps = meta[META_CAPABILITIES];
   if (!caps || typeof caps !== 'object' || Array.isArray(caps)) {

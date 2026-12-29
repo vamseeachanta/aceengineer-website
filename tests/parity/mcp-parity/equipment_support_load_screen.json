@@ -2,9 +2,9 @@
  "tool": "equipment_support_load_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
+  "commit": "d446f498df461f7d3aa4032e3e5ed036aff7fb39",
   "commit_is_origin_main": true,
-  "generated": "2026-12-27",
+  "generated": "2026-12-29",
   "python": "3.12.14"
  },
  "ported_from": [

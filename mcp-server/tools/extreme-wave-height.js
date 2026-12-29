@@ -243,11 +243,11 @@ function fitGev(data) {
   if (error) throw new RefusedInput(`annual_maxima_m: ${error}. Check the yearly maxima`);
 
   // Restart at Gumbel moment estimates. Keep the SciPy fit for ties within its objective tolerance.
-  // Also keep it when the restart has SciPy shape c > 1 (xi < -1): there the likelihood is unbounded as the upper
-  // endpoint approaches the largest maximum (Hosking, Wallis and Wood 1985, p. 255), so a lower loss is no maximum.
+  // Require xi > -1. At xi = -1 the likelihood increases as the upper endpoint approaches the sample maximum.
+  // Below -1 it grows without bound (Hosking, Wallis and Wood 1985, p. 255).
   const beta = Math.sqrt(6 * variance(data)) / Math.PI;
   const retry = fmin(loss, [0, mean(data) - 0.5772156649015329 * beta, beta]);
-  const usable = retry && retry.params[0] <= MAX_RESTART_C && !fitError(retry, data);
+  const usable = retry && retry.params[0] < MAX_RESTART_C && !fitError(retry, data);
   const best = usable && retry.loss < initial.loss - FATOL ? retry : initial;
   const [c, loc, scale] = best.params;
   const sorted = data.slice().sort((p, q) => p - q);

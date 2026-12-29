@@ -34,6 +34,14 @@ describe('extreme_wave_height', () => {
     expect(result.return_levels[0].hs_m).toBeCloseTo(7.769856, 5);
   });
 
+  test('keeps the 100-year level when a singular restart fits a single record high', () => {
+    const data = [13.2, 13.3, 13.5, 6.4, 9.1, 11.49, 9.48, 7.2, 9.84, 10.7, 9.69, 10.0];
+    const { result } = tool.compute({ annual_maxima_m: data, return_periods_years: [100] });
+    // digitalmodel fit_gev and gev_return_level. The restart at xi = -1.1015 gives only 13.4763 m.
+    expect(result.return_levels[0].hs_m).toBeCloseTo(13.821644, 5);
+    expect(result.gev_shape_xi).toBeCloseTo(-0.582708, 5);
+  });
+
   test.each([
     ['exhausted search', [2, 1, 1, 0.9, 1, 0.9, 0.9, 1, 1, 1.1, 0.9, 1, 1, 1, 1, 1.1, 0.9, 1.1, 1.1, 0.9], 50, /did not converge/],
     ['collapsed scale', [2, 1.1, 1, 1, 1, 1.1, 1, 1, 1.1, 1.1, 1, 1.1, 1, 1.1, 1.1, 1, 1, 1.1, 1.1, 1], 25, /scale/],

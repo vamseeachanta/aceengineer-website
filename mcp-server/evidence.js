@@ -21,7 +21,6 @@ const CHECK_KINDS = ['published example', 'independent code', 'hand calculation 
 const EVIDENCE_PENDING = [
   'arc_flash_incident_energy_lee',
   'asset_class_value_anchor',
-  'bollard_pull_required',
   'box_hydro_coefficients',
   'bsee_lease_history',
   'bsee_production_lookup',
@@ -32,7 +31,6 @@ const EVIDENCE_PENDING = [
   'code_values_needed',
   'cooling_redundancy_screen',
   'corrosion_capacity',
-  'cost_escalation_factor',
   'cost_scope_crosscheck',
   'critical_power_capacity_screen',
   'deckhand_status',
@@ -53,7 +51,6 @@ const EVIDENCE_PENDING = [
   'morison_pipe_loads',
   'mudmat_vhm_capacity',
   'nonstructural_seismic_force',
-  'ovality_collapse',
   'package_thermal_resistance_stack',
   'package_warpage_screen',
   'pile_axial_capacity_clay',

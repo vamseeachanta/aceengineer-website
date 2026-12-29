@@ -2,9 +2,9 @@
  "tool": "fault_current_point_to_point",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "20d7c463353b57c877f4f8b8d8e89803d940fec3",
+  "commit": "f5ca5540cf6efa904c35e0e9e5b4cb1925412363",
   "commit_is_origin_main": true,
-  "generated": "2026-12-27",
+  "generated": "2026-12-29",
   "python": "3.12.14"
  },
  "ported_from": [

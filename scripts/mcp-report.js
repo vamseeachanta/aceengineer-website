@@ -8,7 +8,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
 const { loadTools } = require('../mcp-server/catalog');
-const { CHECK_UNITS, WITHHELD_WARNING } = require('../mcp-server/unit-check');
+const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold } = require('../mcp-server/unit-check');
+const { validate } = require('../mcp-server/validate');
 const labels = require('./mcp/report-labels');
 const { number, answer } = require('./mcp/report-answer');
 const steps = require('./mcp/report-steps');
@@ -64,8 +65,18 @@ function reportView(envelope, tool) {
     result = { ...values, ...Object.fromEntries(verdicts.map(v => [v.field, v.value])) };
   }
   const checks = tool.verdicts || entryFor(envelope.tool).verdicts || [];
-  const failed = checks.some(({ field, pass }) =>
-    result[field] === (typeof pass === 'boolean' ? !pass : 'FAIL'));
+  // A reply saved before a tool declared its verdicts, or before a unit check was added, can carry a pass beside a
+  // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
+  // refuses leave no pass standing. Failing verdicts and every number stay as saved.
+  const doubtful = validate(tool.inputSchema, envelope.inputs) === null
+    ? inDoubtPasses({ ...tool, verdicts: checks }, envelope.inputs, result)
+    : checks.filter(v => result[v.field] === v.pass);
+  if (doubtful.length) {
+    result = withhold(doubtful, result);
+    if (!warnings.includes(WITHHELD_WARNING)) warnings = [...warnings, WITHHELD_WARNING];
+  }
+  const failed = checks.some(({ field, pass, fail = 'FAIL' }) =>
+    result[field] === (typeof pass === 'boolean' ? !pass : fail));
   const withheld = checks.some(({ field }) => result[field] === CHECK_UNITS
     || (result[field] === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
   let pass;

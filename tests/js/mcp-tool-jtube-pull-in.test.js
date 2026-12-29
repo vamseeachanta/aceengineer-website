@@ -34,6 +34,25 @@ test('without friction the top tension is the back tension plus weight times ris
   expect(r.top_tension_kn).toBeCloseTo(20 + 10 * 0.5 + 5 * Math.cos(Math.PI / 6) + 20, 10);
 });
 
+test.each([
+  // Without friction T(0) = 2.97 + 100 (cos 14° - 1) = -0.000427 kN.
+  [-14, 0, 2.97],
+  // With friction the near-zero minimum shifts to about -atan(0.2).
+  [-30, 0.2, 5.49713],
+])('compression between samples is refused from %s degrees', (start, mu, back) => {
+  const args = { ...EX, path: [bend(50, start, 90)], line: product({ length_m: 110, submerged_weight_kn_m: 2 }),
+    friction_coefficient: mu, back_tension_kn: back };
+  expect(() => result(args)).toThrow(/carry compression/);
+  expect(result({ ...args, back_tension_kn: back + 0.001 }).top_tension_kn).toBeGreaterThan(0);
+});
+
+test('the straight-run method adds friction even when the line is buoyant', () => {
+  const reply = envelope({ ...EX, path: [straight(10, 0)], line: product({ submerged_weight_kn_m: -1 }),
+    friction_coefficient: 0.3, back_tension_kn: 10 });
+  expect(reply.result.top_tension_kn).toBe(13);
+  expect(reply.method.description).toContain('μ |w cos φ| L');
+});
+
 test('without weight the tension follows the capstan relation over bends of either hand', () => {
   const path = [bend(4, 0, 90), bend(6, 90, 45), bend(6, 45, 90)];
   const r = result({ ...EX, path, line: product({ submerged_weight_kn_m: 0 }), friction_coefficient: 0.2, back_tension_kn: 100 });
@@ -61,6 +80,35 @@ test('the closed form solves the equilibrium equation, also where the line chang
 });
 
 describe('the verdict covers bending alone', () => {
+  const quarter = { ...EX, path: [bend(5, 0, 90)], friction_coefficient: 0.2, radial_clearance_m: 0.2, allowable_bending_stress_mpa: 73 };
+  const tightStress = 500 * 0.15 / (4.8 * Math.PI * (0.3 ** 4 - 0.25 ** 4) / 64) / 1000;
+
+  test('zero contact uses the tighter radius for either bend direction', () => {
+    for (const start of [180, 0]) {
+      const r = result({ ...quarter, path: [bend(5, start, 90)], back_tension_kn: 0, line: product({ length_m: 8, submerged_weight_kn_m: 0 }) });
+      expect(r.peak_bending_stress_mpa).toBeCloseTo(tightStress, 8);
+      expect(r.bending_pass_fail).toBe('FAIL');
+      expect(r.segments[0]).toMatchObject({ max_contact_kn_m: 0, intrados_contact: false, extrados_contact: false });
+    }
+  });
+
+  test('inner contact in a later section sets the radius for the whole bend', () => {
+    const line = [{ ...PRODUCT, length_m: 2.5 }, { ...PRODUCT, name: 'tail', length_m: 6, bending_stiffness_kn_m2: 200 }];
+    const r = result({ ...quarter, line, back_tension_kn: 1 });
+    expect(r.segments.map(s => s.intrados_contact)).toEqual([false, true]);
+    expect(r.segments.map(s => s.product_radius_m)).toEqual([4.8, 4.8]);
+    expect(r.peak_bending_stress_mpa).toBeCloseTo(tightStress, 8);
+    expect(r.bending_pass_fail).toBe('FAIL');
+  });
+
+  test('missing product properties leave bending stress unknown', () => {
+    const args = { ...quarter, back_tension_kn: 10, radial_clearance_m: 0.1, allowable_bending_stress_mpa: 70 };
+    const reply = envelope({ ...args, line: [{ name: 'product', length_m: 8, submerged_weight_kn_m: 1 }] });
+    expect(reply.result.peak_bending_stress_mpa).toBeNull();
+    expect(reply.warnings.join(' ')).toMatch(/bending stress.*unknown/i);
+    expect(result(args).bending_pass_fail).toBe('FAIL');
+  });
+
   test('it is absent, with a warning, when there is nothing to compare', () => {
     const { allowable_bending_stress_mpa: _a, allowable_basis: _b, ...open } = EX;
     const wire = [{ name: 'wire', length_m: 60, submerged_weight_kn_m: 0.1 }];
@@ -87,6 +135,14 @@ describe('the verdict covers bending alone', () => {
 });
 
 describe('units', () => {
+  test('mirrored bends both steepen from 30 to 40 degrees', () => {
+    for (const arc of [bend(10, 150, 40), bend(10, 30, 140)]) {
+      const r = result({ ...EX, path: [arc], line: product({ length_m: 20 }), friction_coefficient: 0.2, back_tension_kn: 10 });
+      expect(r.peak_bending_stress_mpa).toBeCloseTo(36.8005, 4);
+      expect(r.bending_pass_fail).toBe('PASS');
+    }
+  });
+
   test.each([
     ['inclinations in radians', { path: [straight(10, 0.5236), bend(5, 0.5236, 1.5708), straight(20, 1.5708)] }, 'path inclinations'],
     ['radius in km', { path: [bend(0.5, 0, 90)], radial_clearance_m: 0.01 }, 'path.radius_m'],

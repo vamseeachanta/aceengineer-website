@@ -11,3 +11,9 @@ assets/data/topojson/world_*.json -text
 # The MCP server checks this table against the sha256 of its LF text.
 mcp-server/data/*.csv text eol=lf
 mcp-server/data/*.gz binary
+
+# scripts/mcp-pack.js compares its generated manifests with these files byte for byte.
+server.json text eol=lf
+.claude-plugin/marketplace.json text eol=lf
+docs/mcp/connector.json text eol=lf
+plugins/aceengineer/**/*.json text eol=lf

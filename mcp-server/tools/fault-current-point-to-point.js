@@ -22,25 +22,25 @@ const inputSchema = {
   additionalProperties: false,
   required: ['transformer_kva', 'transformer_percent_z', 'secondary_volts_ll'],
   properties: {
-    transformer_kva: { type: 'number', minimum: 1, maximum: 1e6, description: 'Transformer rating [kVA]' },
-    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, description: 'Transformer impedance [%]' },
-    secondary_volts_ll: { type: 'number', minimum: 1, maximum: 1e6, description: 'Secondary L-L voltage [V]' },
+    transformer_kva: { type: 'number', minimum: 1, maximum: 1e6, title: '[kVA]', description: 'Transformer rating [kVA]' },
+    transformer_percent_z: { type: 'number', minimum: 0.01, maximum: 100, title: '[%]', description: 'Transformer impedance [%]' },
+    secondary_volts_ll: { type: 'number', minimum: 1, maximum: 1e6, title: '[V]', description: 'Secondary L-L voltage [V]' },
     primary_volts_ll: {
       type: 'number', minimum: 1, maximum: 1e6,
-      description: 'Primary L-L voltage [V], with the utility current',
+      title: 'With utility current [V]', description: 'Primary L-L voltage [V], with the utility current',
     },
     primary_short_circuit_a: {
       type: 'number', minimum: 1, maximum: 1e7,
-      description: 'Utility fault current at primary [A]',
+      title: '[A]', description: 'Utility fault current at primary [A]',
     },
     transformer_percent_r: {
       type: 'number', minimum: 0.001, maximum: 100,
-      description: 'Transformer resistance [%]',
+      title: '[%]', description: 'Transformer resistance [%]',
     },
-    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, description: 'Transformer reactance [%]' },
+    transformer_percent_x: { type: 'number', minimum: 0.001, maximum: 100, title: '[%]', description: 'Transformer reactance [%]' },
     equipment_rating_a: {
       type: 'number', minimum: 1, maximum: 1e7,
-      description: 'Interrupting rating [A]',
+      title: '[A]', description: 'Interrupting rating [A]',
     },
   },
 };
@@ -160,6 +160,7 @@ const EXAMPLE = { transformer_kva: 1500, transformer_percent_z: 5.75, secondary_
 
 module.exports = {
   name: 'fault_current_point_to_point',
+  listTitle: 'Fault current',
   title: 'Fault current at a transformer secondary bus (point-to-point, transformer and source)',
   description: 'Estimate 3-phase bolted fault current at a transformer secondary from kVA, %Z and utility current. Optional interrupting rating check. Transformer X/R is not established without %R and %X.',
   inputSchema,
@@ -169,6 +170,21 @@ module.exports = {
   source: 'mcp-server/tools/fault-current-point-to-point.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'J. Phillips, "Short-circuit calculations using transformer and source impedance", IAEI Magazine, '
+        + 'July/August 2018, worked example (the tool example): 26,835 A against the published 26,845 A, which the '
+        + 'article reaches from rounded intermediates; 31,378 A with an infinite bus against 31,374 A '
+        + '(review basis of the golden case).',
+    },
+    known_limits: [
+      'Bolted fault at the secondary terminals: the conductor run to a downstream bus is not included, so the current at such a bus is lower than this result.',
+      'No motor contribution: where motors feed the fault, the current is higher than this result.',
+      'Transformer %Z as entered: a %Z below nameplate within its tolerance gives a higher current than this result.',
+      'X/R and the asymmetrical current are not established without the transformer %R and %X.',
+    ],
+  },
   catalog: {
     label: { text: 'fault current at a transformer secondary bus', intro: 'check the available fault current against an equipment interrupting rating' },
     page: {

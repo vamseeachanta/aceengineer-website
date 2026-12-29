@@ -1,0 +1,523 @@
+{
+ "tool": "fire_water_demand",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "0824400f353ede727b9414d14c3bef012756afee",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-29",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.process_piping.floater_screen.fire_water_demand"
+ ],
+ "outputs": {
+  "zones[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "zones[].area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "zones[].application_rate_lpm_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "zones[].flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "deluge_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hydrant_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "demand_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ring_main.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.head_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.elevation_change_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.minor_loss_k_a": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.minor_loss_k_b": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_check.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_velocity_check.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_velocity_check.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_velocity_check.limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_check.margin_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_check.utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_check.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_b_velocity_check.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_b_velocity_check.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_b_velocity_check.limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_check.margin_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_check.utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "pump_discharge_pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "pump_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up two-zone deluge, 0.3 m ring main of 120 m and 360 m paths, 700 kPa remote (the tool example)",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15
+    },
+    "remote_pressure_required_kpa": 700
+   },
+   "expected": {
+    "zones[0].name": "process deck",
+    "zones[0].area_m2": 400.0,
+    "zones[0].application_rate_lpm_m2": 10.0,
+    "zones[0].flow_m3_h": 240.0,
+    "zones[1].name": "wellhead",
+    "zones[1].area_m2": 150.0,
+    "zones[1].application_rate_lpm_m2": 20.0,
+    "zones[1].flow_m3_h": 180.0,
+    "deluge_flow_m3_h": 420.0,
+    "hydrant_flow_m3_h": 0.0,
+    "demand_m3_h": 420.0,
+    "ring_main.status": "computed",
+    "ring_main.path_a_flow_m3_h": 270.4911853578096,
+    "ring_main.path_b_flow_m3_h": 149.50881464219037,
+    "ring_main.path_a_velocity_m_s": 1.0629631904316421,
+    "ring_main.path_b_velocity_m_s": 0.5875325157065318,
+    "ring_main.path_a_velocity_check.status": "not established",
+    "ring_main.path_a_velocity_check.gap": "velocity limit by service not supplied",
+    "ring_main.path_b_velocity_check.status": "not established",
+    "ring_main.path_b_velocity_check.gap": "velocity limit by service not supplied",
+    "ring_main.minor_loss_k_a": 0.0,
+    "ring_main.minor_loss_k_b": 0.0,
+    "ring_main.head_loss_m": 0.37079150985033443,
+    "ring_main.elevation_change_m": 15.0,
+    "pump_discharge_pressure_kpa": 854.5043718740756,
+    "pump_head_m": 85.0099475180991
+   }
+  },
+  {
+   "label": "demand only, with 2 hydrants of 60 m3/h",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "hydrant_count": 2,
+    "hydrant_flow_m3_h": 60,
+    "hydrant_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    }
+   },
+   "expected": {
+    "zones[0].name": "process deck",
+    "zones[0].area_m2": 400.0,
+    "zones[0].application_rate_lpm_m2": 10.0,
+    "zones[0].flow_m3_h": 240.0,
+    "zones[1].name": "wellhead",
+    "zones[1].area_m2": 150.0,
+    "zones[1].application_rate_lpm_m2": 20.0,
+    "zones[1].flow_m3_h": 180.0,
+    "deluge_flow_m3_h": 420.0,
+    "hydrant_flow_m3_h": 120.0,
+    "demand_m3_h": 540.0,
+    "ring_main.status": "not established",
+    "ring_main.gap": "ring_main not supplied",
+    "pump_discharge_pressure_kpa": null,
+    "pump_head_m": null
+   }
+  },
+  {
+   "label": "equal 120 m paths, no remote pressure",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 120,
+     "elevation_change_m": 15
+    }
+   },
+   "expected": {
+    "zones[0].name": "process deck",
+    "zones[0].area_m2": 400.0,
+    "zones[0].application_rate_lpm_m2": 10.0,
+    "zones[0].flow_m3_h": 240.0,
+    "zones[1].name": "wellhead",
+    "zones[1].area_m2": 150.0,
+    "zones[1].application_rate_lpm_m2": 20.0,
+    "zones[1].flow_m3_h": 180.0,
+    "deluge_flow_m3_h": 420.0,
+    "hydrant_flow_m3_h": 0.0,
+    "demand_m3_h": 420.0,
+    "ring_main.status": "computed",
+    "ring_main.path_a_flow_m3_h": 210.0,
+    "ring_main.path_b_flow_m3_h": 210.0,
+    "ring_main.path_a_velocity_m_s": 0.825247853069087,
+    "ring_main.path_b_velocity_m_s": 0.825247853069087,
+    "ring_main.path_a_velocity_check.status": "not established",
+    "ring_main.path_a_velocity_check.gap": "velocity limit by service not supplied",
+    "ring_main.path_b_velocity_check.status": "not established",
+    "ring_main.path_b_velocity_check.gap": "velocity limit by service not supplied",
+    "ring_main.minor_loss_k_a": 0.0,
+    "ring_main.minor_loss_k_b": 0.0,
+    "ring_main.head_loss_m": 0.2314943942827287,
+    "ring_main.elevation_change_m": 15.0,
+    "pump_discharge_pressure_kpa": null,
+    "pump_head_m": null
+   }
+  },
+  {
+   "label": "fittings K on both paths, a 2.5 m/s bound, unnamed zone, hydrants",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "area_m2": 800,
+      "application_rate_lpm_m2": 12.2
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "hydrant_count": 1,
+    "hydrant_flow_m3_h": 114,
+    "hydrant_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table",
+     "note": "made up"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.25,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15,
+     "minor_loss_k_a": 6,
+     "minor_loss_k_b": 11.5,
+     "velocity_limit_m_s": 2.5
+    },
+    "remote_pressure_required_kpa": 1000
+   },
+   "expected": {
+    "zones[0].name": "zone 1",
+    "zones[0].area_m2": 800.0,
+    "zones[0].application_rate_lpm_m2": 12.2,
+    "zones[0].flow_m3_h": 585.6,
+    "deluge_flow_m3_h": 585.6,
+    "hydrant_flow_m3_h": 114.0,
+    "demand_m3_h": 699.6,
+    "ring_main.status": "computed",
+    "ring_main.path_a_flow_m3_h": 431.64631852861277,
+    "ring_main.path_b_flow_m3_h": 267.95368147138726,
+    "ring_main.path_a_velocity_m_s": 2.4426184981776884,
+    "ring_main.path_b_velocity_m_s": 1.5163076595855107,
+    "ring_main.path_a_velocity_check.status": "within",
+    "ring_main.path_a_velocity_check.basis": "caller upper bound",
+    "ring_main.path_a_velocity_check.limit_m_s": 2.5,
+    "ring_main.path_a_velocity_check.margin_m_s": 0.05738150182231161,
+    "ring_main.path_a_velocity_check.utilisation": 0.9770473992710753,
+    "ring_main.path_b_velocity_check.status": "within",
+    "ring_main.path_b_velocity_check.basis": "caller upper bound",
+    "ring_main.path_b_velocity_check.limit_m_s": 2.5,
+    "ring_main.path_b_velocity_check.margin_m_s": 0.9836923404144893,
+    "ring_main.path_b_velocity_check.utilisation": 0.6065230638342043,
+    "ring_main.minor_loss_k_a": 6.0,
+    "ring_main.minor_loss_k_b": 11.5,
+    "ring_main.head_loss_m": 4.0463347390319,
+    "ring_main.elevation_change_m": 15.0,
+    "pump_discharge_pressure_kpa": 1191.4502570327404,
+    "pump_head_m": 118.53084332224442
+   }
+  },
+  {
+   "label": "small bore, 1.2 m/s bound exceeded, a drop to the remote node",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.15,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": -4,
+     "velocity_limit_m_s": 1.2
+    },
+    "remote_pressure_required_kpa": 500
+   },
+   "expected": {
+    "zones[0].name": "process deck",
+    "zones[0].area_m2": 400.0,
+    "zones[0].application_rate_lpm_m2": 10.0,
+    "zones[0].flow_m3_h": 240.0,
+    "zones[1].name": "wellhead",
+    "zones[1].area_m2": 150.0,
+    "zones[1].application_rate_lpm_m2": 20.0,
+    "zones[1].flow_m3_h": 180.0,
+    "deluge_flow_m3_h": 420.0,
+    "hydrant_flow_m3_h": 0.0,
+    "demand_m3_h": 420.0,
+    "ring_main.status": "computed",
+    "ring_main.path_a_flow_m3_h": 268.515866587436,
+    "ring_main.path_b_flow_m3_h": 151.484133412564,
+    "ring_main.path_a_velocity_m_s": 4.220802712690799,
+    "ring_main.path_b_velocity_m_s": 2.381180111861897,
+    "ring_main.path_a_velocity_check.status": "exceeds",
+    "ring_main.path_a_velocity_check.basis": "caller upper bound",
+    "ring_main.path_a_velocity_check.limit_m_s": 1.2,
+    "ring_main.path_a_velocity_check.margin_m_s": -3.0208027126907986,
+    "ring_main.path_a_velocity_check.utilisation": 3.517335593908999,
+    "ring_main.path_b_velocity_check.status": "exceeds",
+    "ring_main.path_b_velocity_check.basis": "caller upper bound",
+    "ring_main.path_b_velocity_check.limit_m_s": 1.2,
+    "ring_main.path_b_velocity_check.margin_m_s": -1.1811801118618972,
+    "ring_main.path_b_velocity_check.utilisation": 1.9843167598849143,
+    "ring_main.minor_loss_k_a": 0.0,
+    "ring_main.minor_loss_k_b": 0.0,
+    "ring_main.head_loss_m": 11.776444879769485,
+    "ring_main.elevation_change_m": -4.0,
+    "pump_discharge_pressure_kpa": 578.1673950096962,
+    "pump_head_m": 57.51869917137574
+   }
+  },
+  {
+   "label": "laminar ring of viscous fluid at low flow",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "test",
+      "area_m2": 1,
+      "application_rate_lpm_m2": 10
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.05,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 0.001,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15
+    },
+    "remote_pressure_required_kpa": 300
+   },
+   "expected": {
+    "zones[0].name": "test",
+    "zones[0].area_m2": 1.0,
+    "zones[0].application_rate_lpm_m2": 10.0,
+    "zones[0].flow_m3_h": 0.6,
+    "deluge_flow_m3_h": 0.6,
+    "hydrant_flow_m3_h": 0.0,
+    "demand_m3_h": 0.6,
+    "ring_main.status": "computed",
+    "ring_main.path_a_flow_m3_h": 0.44999999999999996,
+    "ring_main.path_b_flow_m3_h": 0.15000000000000002,
+    "ring_main.path_a_velocity_m_s": 0.06366197723675812,
+    "ring_main.path_b_velocity_m_s": 0.02122065907891938,
+    "ring_main.path_a_velocity_check.status": "not established",
+    "ring_main.path_a_velocity_check.gap": "velocity limit by service not supplied",
+    "ring_main.path_b_velocity_check.status": "not established",
+    "ring_main.path_b_velocity_check.gap": "velocity limit by service not supplied",
+    "ring_main.minor_loss_k_a": 0.0,
+    "ring_main.minor_loss_k_b": 0.0,
+    "ring_main.head_loss_m": 9.971274292001906,
+    "ring_main.elevation_change_m": 15.0,
+    "pump_discharge_pressure_kpa": 551.0066607115521,
+    "pump_head_m": 54.81662686696566
+   }
+  }
+ ],
+ "not_compared": "basis texts, minor_loss_basis_a/b, warnings and references: text. The engine's network, mesh, fittings, service and pump-redundancy modes are not ported and are refused by the tool schema."
+}

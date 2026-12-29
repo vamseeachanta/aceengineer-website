@@ -72,6 +72,30 @@ describe('pile_axial_capacity_sand_icp05', () => {
     expect(r.base_kn).toBeCloseTo((0.91 * 20000 * Math.PI) / 4, 8);
   });
 
+  test.each([
+    ['density', uniform(20000, 21, 21), 0.53, 0.50, 20, 0.55, 2810.85],
+    ['mean CPT resistance', uniform(25000, 0.1, 13.2), 0.80, 0.747, 12, 0.80, 4817.69],
+  ])('equality at the %s limit leaves only the annular base', (_, profile, d, inner, length, dr, total) => {
+    const pile = { ...profile, ...PILE, outer_diameter_m: d, penetration_m: length, relative_density: dr };
+    const at = diameter => ok({ ...pile, inner_diameter_m: diameter }).result;
+    const r = at(inner);
+    expect(r.plugged).toBe(false);
+    expect(r.base_kn).toBeCloseTo(profile.qc_kpa[0] * Math.PI * (d ** 2 - inner ** 2) / 4, 8);
+    expect(r.total_kn).toBeCloseTo(total, 2);
+    expect(at(inner - 1e-10).plugged).toBe(true);
+    expect(at(inner + 1e-10).plugged).toBe(false);
+  });
+
+  test('the listed and assumed angle is the constant-volume pile-sand angle and excludes peak friction', () => {
+    const list = server().post({ jsonrpc: '2.0', id: 1, method: 'tools/list' }).json.result.tools;
+    const angle = list.find(t => t.name === tool.name).inputSchema.properties.delta_f_deg;
+    const reply = ok({ ...uniform(10000, 22, 22), ...PILE });
+    for (const text of [angle.title, reply.assumptions.join(' ')]) {
+      expect(text).toMatch(/constant-volume pile-sand interface.*exclude peak/i);
+    }
+    expect(reply.result.total_kn).toBeCloseTo(5959.04, 2);
+  });
+
   test('tension, open-ended: a = 0.9, b = 0.8, no base', () => {
     const t = ok({ ...uniform(), ...PILE, inner_diameter_m: 0.95, relative_density: 0.5, load_direction: 'tension' });
     expect(t.result.base_kn).toBe(0);

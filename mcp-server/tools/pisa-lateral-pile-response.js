@@ -9,10 +9,12 @@
 const { RefusedInput } = require('./common');
 const { below, exceeds } = require('../limits');
 const { validate } = require('../validate');
-const { NUMERICS, solve } = require('../lateral-pile-beam');
+const { NUMERICS, solve, resistanceAt } = require('../lateral-pile-beam');
 
 const DIGITALMODEL_REVISION = 'c9bdeb43d9eb';
 
+// Screening assumption for sensitivity to interface placement, separate from equilibrium tolerances.
+const INTERFACE_TOLERANCE = 0.001;
 const SIGN = 'For shear H at height e above the mudline, enter M = -H e. Positive M opposes positive shear.';
 const SAND_RANGE = 'Dunkirk sand calibration (Burd et al. 2020, Table 6) covers L/D from 2 to 6 and relative density from 45% to 90%.';
 
@@ -145,8 +147,8 @@ function pisaCurves(method, layers, depths, d, length) {
     const { top_m, bottom_m } = layers[missed];
     throw new RefusedInput(`layers[${missed}] (${top_m} to ${bottom_m} m): no spring node represents this layer on the ${depths.length}-node grid. Use a finer beam mesh in a separate analysis`);
   }
-  return depths.map((z, i) => {
-    const layer = nodeLayers[i];
+  // z is a grid depth. For the interface check, the layer can occupy only part of this node's interval.
+  const spring = (z, layer) => {
     const zd = z / d;
     if (method in CLAY) {
       const c = CLAY[method];
@@ -171,9 +173,28 @@ function pisaCurves(method, layers, depths, d, length) {
       throw new RefusedInput(`not established: the Dunkirk sand calibration gives k = ${k.toPrecision(4)}, p_u = ${pu.toPrecision(4)} at z/D = ${zd.toPrecision(4)}`);
     }
     return curve(vu, n, k, pu, (sigma * d) / layer.g0_kpa, sigma * d);
+  };
+  const curves = depths.map((z, i) => spring(z, nodeLayers[i]));
+  // The beam gives each node the interval between adjacent midpoints, clipped at the head and toe.
+  // Split that interval at every soil interface. The union of the knots preserves each piecewise
+  // linear backbone exactly, so the beam's usual width times the mean resistance sums the reactions.
+  const split = curves.map((original, i) => {
+    const z = depths[i];
+    const top = i === 0 ? 0 : (depths[i - 1] + z) / 2;
+    const bottom = i === depths.length - 1 ? length : (z + depths[i + 1]) / 2;
+    if (nodeLayers[i].top_m <= top && bottom <= nodeLayers[i].bottom_m) return original;
+    const parts = layers.filter(layer => layer.top_m < bottom && layer.bottom_m > top).map(layer => ({
+      fraction: (Math.min(bottom, layer.bottom_m) - Math.max(top, layer.top_m)) / (bottom - top),
+      backbone: layer === nodeLayers[i] ? original : spring(z, layer),
+    }));
+    const x = [...new Set(parts.flatMap(({ backbone }) => Array.from(backbone.x)))].sort((a, b) => a - b);
+    const p = x.map(v => parts.reduce((sum, part) => sum + part.fraction * resistanceAt(part.backbone, v), 0));
+    return { x, p };
   });
+  return { curves, split };
 }
 
+// Accept the published JSON schema and the load and contiguous layer bounds in crossCheck.
 function compute(args) {
   // Direct callers use the same JSON schema and layer/load checks as tools/call.
   const invalid = validate(inputSchema, args) || crossCheck(args);
@@ -184,29 +205,44 @@ function compute(args) {
   const moment = args.head_moment_kn_m === undefined ? 0 : args.head_moment_kn_m;
   const n = NUMERICS.nodes;
   const depths = Array.from({ length: n }, (_, i) => (length * i) / (n - 1));
-  const curves = pisaCurves(args.soil_method, args.layers, depths, d, length);
-  const solution = solve(depths, ei, curves, args.head_shear_kn, moment);
-  const { y } = solution;
-  const h = depths[1];
-  const moments = [-moment]; // Natural boundary condition EI y''(0) = -M.
-  for (let i = 1; i < n - 1; i += 1) moments.push((ei * (y[i - 1] - 2 * y[i] + y[i + 1])) / h ** 2);
-  moments.push(0);
-  let peak = 0;
-  for (let i = 1; i < n; i += 1) if (Math.abs(moments[i]) > Math.abs(moments[peak])) peak = i;
-  const result = {
-    head_displacement_m: y[0],
-    max_moment_kn_m: Math.abs(moments[peak]),
-    max_moment_depth_m: depths[peak],
-    iterations: solution.iterations,
-    residual_kn: solution.residual,
-    force_balance_kn: solution.forceBalance,
-    moment_balance_kn_m: solution.momentBalance,
+  const { curves, split } = pisaCurves(args.soil_method, args.layers, depths, d, length);
+  // Both sets contain one sampled resistance curve per validated beam depth.
+  const response = springs => {
+    const solution = solve(depths, ei, springs, args.head_shear_kn, moment);
+    const { y } = solution;
+    const h = depths[1];
+    const moments = [-moment]; // Natural boundary condition EI y''(0) = -M.
+    for (let i = 1; i < n - 1; i += 1) moments.push((ei * (y[i - 1] - 2 * y[i] + y[i + 1])) / h ** 2);
+    moments.push(0);
+    let peak = 0;
+    for (let i = 1; i < n; i += 1) if (Math.abs(moments[i]) > Math.abs(moments[peak])) peak = i;
+    if (![y[0], moments[peak]].every(Number.isFinite)) {
+      throw new RefusedInput('The response falls outside the numeric range of this screen');
+    }
+    return {
+      head_displacement_m: y[0],
+      max_moment_kn_m: Math.abs(moments[peak]),
+      max_moment_depth_m: depths[peak],
+      iterations: solution.iterations,
+      residual_kn: solution.residual,
+      force_balance_kn: solution.forceBalance,
+      moment_balance_kn_m: solution.momentBalance,
+    };
   };
-  if (![result.head_displacement_m, result.max_moment_kn_m].every(Number.isFinite)) {
-    throw new RefusedInput('The response falls outside the numeric range of this screen');
+  const result = response(curves);
+  if (split.some((curve, i) => curve !== curves[i])) {
+    const check = response(split);
+    for (const field of ['head_displacement_m', 'max_moment_kn_m']) {
+      if (exceeds(Math.abs(result[field] - check[field]), INTERFACE_TOLERANCE * Math.abs(check[field]))) {
+        throw new RefusedInput(`layers: splitting spring reactions at soil interfaces changes ${field} by more than ${100 * INTERFACE_TOLERANCE}%. Use a finer beam mesh in a separate analysis`);
+      }
+    }
+    if (result.max_moment_depth_m !== check.max_moment_depth_m) {
+      throw new RefusedInput('layers: splitting spring reactions at soil interfaces moves the peak moment. Use a finer beam mesh in a separate analysis');
+    }
   }
   const warnings = [];
-  const ratio = Math.abs(y[0]) / d;
+  const ratio = Math.abs(result.head_displacement_m) / d;
   if (ratio > 0.1) {
     warnings.push(`The head displacement is ${(100 * ratio).toFixed(1)} % of the diameter: the springs are far along their backbones, `
       + 'and small-strain beam theory may not hold.');
@@ -229,6 +265,8 @@ function compute(args) {
       + `The displacement increment must be at most ${NUMERICS.displacement_tolerance_m} m. `
       + `The nodal residual and absolute force imbalance must each be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN. `
       + `The absolute moment imbalance must be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN × L (kN m), where L is the embedded length in metres. `
+      + 'Where an interface cuts a spring interval, a second solve weights the soils by their shares of that interval. '
+      + `Splitting spring intervals at soil interfaces must change head displacement and peak moment by at most ${100 * INTERFACE_TOLERANCE}% of the split values and leave the peak node unchanged. `
       + 'Each spring follows the PISA four-parameter conic, -n (p/p_u - v/v_u)² + (1 - n) (p/p_u - v k/p_u) (p/p_u - 1) = 0, '
       + "in normalised form; Cowden and Bothkennar clay normalise p by su D and v by su D/G0 (k, n linear in z/D, p_u exponential "
       + "in z/D); Dunkirk sand normalises by σ'v D and σ'v D/G0 (parameters linear in relative density, p_u linear in z/L), with "
@@ -247,6 +285,7 @@ function compute(args) {
     assumptions: [
       'Static (monotonic) loading on the backbone curves.',
       'A node on a layer interface takes the upper layer, as in digitalmodel. Each layer along the pile must supply a spring. The zero sand spring at the mudline does not count.',
+      'The interface sensitivity limit is a screening assumption. Passing this check does not establish mesh convergence.',
       'Each layer gives its own su (clay) or effective unit weight and relative density (sand) and its own G0; none has a default.',
     ],
     validity_range: [
@@ -294,7 +333,10 @@ module.exports = {
       check_kind: 'independent code',
       comparator: 'Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m.',
     },
-    known_limits: ['Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.'],
+    known_limits: [
+      'Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.',
+      'The interface check tests sensitivity to layer thickness on the same grid. It does not establish mesh convergence.',
+    ],
   },
   source: 'mcp-server/tools/pisa-lateral-pile-response.js',
   links: {},

@@ -62,19 +62,61 @@ describe('pisa_lateral_pile_response', () => {
     expect(Math.abs(result.moment_balance_kn_m)).toBeLessThanOrEqual(tolerance * tool.example.embedded_length_m);
   });
 
-  test('a soft layer must own a spring, with an interface node assigned to the upper layer', () => {
-    const stiff = tool.example.layers[0];
-    const profile = (top_m, bottom_m) => run({ ...tool.example, layers: [
-      { ...stiff, bottom_m: top_m },
+  const softBand = (top_m, bottom_m) => ({
+    ...tool.example,
+    layers: [
+      { ...tool.example.layers[0], bottom_m: top_m },
       { top_m, bottom_m, su_kpa: 10, g0_kpa: 3000 },
-      { ...stiff, top_m: bottom_m, bottom_m: 32 },
-    ] });
+      { ...tool.example.layers[0], top_m: bottom_m, bottom_m: 32 },
+    ],
+  });
+
+  test('a soft layer must own a spring, with an interface node assigned to the upper layer', () => {
     // Nodes at 32/120 and 64/120 m straddle the soft layer. Node 15 is at exactly 4 m.
-    for (const reply of [profile(0.3, 0.5), profile(4, 4.1)]) {
+    for (const args of [softBand(0.3, 0.5), softBand(4, 4.1)]) {
+      const reply = run(args);
       expect(reply.isError).toBe(true);
       expect(reply.content[0].text).toMatch(/layers\[1\].*no spring node/);
     }
-    expect(profile(3.9, 4).isError).toBe(false);
+    // The layer owns the 4 m node, but giving it the full node width overstates its support length.
+    const thin = run(softBand(3.9, 4));
+    expect(thin.isError).toBe(true);
+    expect(thin.content[0].text).toMatch(/interface.*finer/i);
+  });
+
+  test.each([
+    [0.3, 2.9, /head_displacement_m/], // Nine nodes carry 2.40 m of a 2.60 m layer.
+    [0.3, 2.7, /head_displacement_m/], // The thickness is right, but both interfaces are displaced by 0.10 m.
+    [6.3, 8.7, /max_moment_kn_m/], // Displacement passes, but the peak differs by more than 0.1%.
+    [14.9, 16.9, /moves the peak/], // Both magnitudes pass, but a different node governs.
+  ])('refuses a response sensitive to the interfaces at %s and %s m', (top, bottom, reason) => {
+    const args = softBand(top, bottom);
+    const reply = run(args);
+    expect(reply.isError).toBe(true);
+    expect(reply.structuredContent).toBeUndefined();
+    expect(reply.content[0].text).toMatch(/interface.*finer/i);
+    expect(() => tool.compute(args)).toThrow(reason);
+  });
+
+  test('accepts the same nine springs when both interfaces fall halfway between nodes', () => {
+    // The cell edges for nodes 2 through 10 are 1.5 and 10.5 grid spacings.
+    const reply = ok(softBand(0.4, 2.8));
+    const page = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pisa_lateral_pile_response.md'), 'utf8');
+    for (const text of [reply.method.description, page]) {
+      expect(text).toContain('0.1% of the split values');
+      expect(text).toContain('leave the peak node unchanged');
+    }
+    expect(reply.result.max_moment_kn_m).toBeGreaterThan(0);
+  });
+
+  test('the interface check also covers sand with a contrast in stiffness', () => {
+    const sand = { gamma_kn_m3: 9, relative_density: 0.6, g0_kpa: 40000 };
+    const reply = run({ ...tool.example, soil_method: 'pisa_dunkirk_sand_py', layers: [
+      { ...sand, top_m: 0, bottom_m: 3.2 },
+      { ...sand, top_m: 3.2, bottom_m: 32, g0_kpa: 3000 },
+    ] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/interface.*finer/i);
   });
 
   test('the zero mudline spring cannot represent a shallow Dunkirk sand layer', () => {

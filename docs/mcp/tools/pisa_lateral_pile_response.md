@@ -14,6 +14,12 @@ Select `pisa_cowden_clay_py`, `pisa_bothkennar_clay_py` or `pisa_dunkirk_sand_py
 
 The tool refuses a profile if any layer along the embedded pile has no spring node. A node exactly on an interface belongs to the upper layer. The zero sand spring at the mudline does not count. On a 32 m pile, a layer from 0.30 m to 0.50 m would fall between the nodes at 0.267 m and 0.533 m. Such a profile needs a finer mesh in a separate analysis.
 
+A layer can contain several nodes and still receive the wrong thickness. On the same pile, nine springs cover 9 × 32/120 = 2.40 m, while a layer from 0.30 m to 2.90 m is 2.60 m thick.
+
+For each spring the interval runs between neighbouring midpoints, ending at the mudline or toe for an end node. If an interface crosses an interval, the tool also solves the beam with each soil’s resistance at that node weighted by its share of the interval. Splitting spring intervals at soil interfaces must change head displacement and peak moment by at most 0.1% of the split values and leave the peak node unchanged. Both solves must converge. The tool returns the original digitalmodel result only when these checks pass. Otherwise it refuses the profile. Use a finer mesh that resolves the interfaces in a separate analysis.
+
+The 0.1% limit is a screening assumption. It tests sensitivity to the soil boundaries on the same grid. It does not bound the error against a continuous beam solution.
+
 Only the distributed lateral load springs are applied. The PISA distributed moment, base shear and base moment springs are not, so the result does not reproduce a PISA monopile analysis and understates the support of a short, rigid pile. Where a calibration leaves the range in which its conic is defined (for Cowden clay, k falls to p_u/v_u near z/D = 6.4), the tool refuses the case as not established and does not substitute another curve. Digitalmodel checked Cowden against Byrne et al. (2020), Table 4, and Dunkirk against Burd et al. (2020), Table 6, first-hand. Bothkennar is cited through OpenPile 1.0.3. The tool warns when Dunkirk L/D falls outside 2 to 6 or any layer has relative density outside 45% to 90%. Check the load height separately against the calibrated range of 5 to 15 diameters. Static loading only, single pile, no safety factor or allowable displacement. This tool is separate from `lateral_pile_response` because its fields do not fit that tool's tools/list budget (issue #538).
 
 Prompt:

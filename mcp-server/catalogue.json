@@ -5732,7 +5732,8 @@
         "comparator": "Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m."
       },
       "known_limits": [
-        "Omitting distributed moment, base shear and base moment springs understates support for short rigid piles."
+        "Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.",
+        "The interface check tests sensitivity to layer thickness on the same grid. It does not establish mesh convergence."
       ]
     },
     {

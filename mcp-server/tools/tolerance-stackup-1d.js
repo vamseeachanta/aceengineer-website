@@ -4,7 +4,7 @@
 // Port of digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d (#8076, part of
 // digitalmodel#8063), with the same order of arithmetic (sums compensated as Python 3.12 sum()).
 // The Monte Carlo method of the engine is not offered: its NumPy random stream cannot be reproduced here.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { atLeast, atMost } = require('../limits');
 
 const DISTRIBUTIONS = ['normal', 'uniform', 'triangular'];
@@ -243,13 +243,27 @@ module.exports = {
   title: 'Tolerance stack-up, one dimension (worst case and RSS)',
   description: '1D gap stack-up: worst case, RSS, out-of-spec % and Cp/Cpk. No GD&T.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { len: spec, dev }),
   crossCheck,
   compute,
   erfc,
   portedFrom: ['digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d'],
   source: 'mcp-server/tools/tolerance-stackup-1d.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The linear-stack closed forms of the golden review basis, worked again in this batch for the tool example: '
+        + 'gap 30.5 - 10 - 20 = 0.5; worst case 0 to 1; RSS half-band sqrt(0.2^2 + 0.1^2 + 0.2^2) = 0.300, sigma 0.1, '
+        + 'Cp = 1 / 0.6 = 1.667 and Cpk = 0.5 / 0.3 = 1.667, the tool values. Parity with digitalmodel '
+        + 'specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d: 8 cases. No published worked example is pinned.',
+    },
+    known_limits: [
+      'One-dimensional linear chains only; angular, 2D and 3D stacks are not covered.',
+      'Links are independent; correlated links make the RSS band too narrow.',
+      'Each link is its effective size tolerance: ASME Y14.5 datums and bonus tolerance are not modelled.',
+      'The RSS percent out of specification assumes normal links at the stated sigma level; worst case is the bound when that is not established.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'tolerance stack-up', intro: 'stack a dimension chain by worst case and RSS' },

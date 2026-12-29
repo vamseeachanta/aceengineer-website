@@ -343,6 +343,20 @@ module.exports = {
   ],
   source: 'mcp-server/tools/extreme-wave-height.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The return levels of the golden reference case, worked again in this batch from the fitted parameters '
+        + '(location 6.811 m, scale 0.842 m, shape 0.0854): z_T = mu + sigma / xi x ((-ln(1 - 1/T))^(-xi) - 1) gives 8.899, '
+        + '10.708 and 11.553 m at 10, 50 and 100 years, the tool values. The fit itself is digitalmodel '
+        + 'hydrodynamics.extreme_value.fit_gev with SciPy, checked by parity only. No published worked example is pinned.',
+    },
+    known_limits: [
+      'A point estimate with no confidence interval; with a short record the uncertainty of a long return level is large and is not reported.',
+      'A return period much longer than the record is an extrapolation of the fitted tail, and the shape parameter drives it.',
+      'Yearly maxima only: no joint Hs-Tp contour, no directional or seasonal split, and no check that the years are independent and alike.',
+    ],
+  },
   // Invented yearly maxima, not from a real site.
   example: {
     annual_maxima_m: [6.2, 7.1, 5.8, 8.4, 6.9, 7.7, 6.5, 9.3, 7.0, 6.1, 8.0, 7.4, 6.8, 10.2, 7.2],

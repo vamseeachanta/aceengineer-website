@@ -41,8 +41,8 @@ const inputSchema = {
   additionalProperties: false,
   required: ['brake_power_kw', 'propeller'],
   properties: {
-    brake_power_kw: { type: 'number', exclusiveMinimum: 0, maximum: 20000, description: 'Tug brake power [kW]' },
-    propeller: { enum: Object.keys(KPF), description: 'ROM 3.1-99 5.4.4 propeller system row' },
+    brake_power_kw: { type: 'number', exclusiveMinimum: 0, maximum: 20000, title: '[kW]', description: 'Tug brake power [kW]' },
+    propeller: { enum: Object.keys(KPF), title: 'ROM 3.1-99 5.4.4 row', description: 'ROM 3.1-99 5.4.4 propeller system row' },
   },
 };
 
@@ -141,6 +141,7 @@ const EXAMPLE = { brake_power_kw: 1103.248125, propeller: 'fixed_pitch' };
 
 module.exports = {
   name: 'tug_rom31_bollard_pull',
+  listTitle: 'ROM bollard pull',
   title: 'Tug bollard pull from brake power (ROM 3.1-99)',
   description: 'Bollard pull range of a tug from brake power and propeller system, ROM 3.1-99 5.4.4, with the toolkit spread.',
   inputSchema,

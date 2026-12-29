@@ -222,6 +222,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'pile_axial_capacity_sand_icp05',
+  listTitle: 'ICP-05 pile',
   title: 'Pile axial capacity in sand from a CPT (ICP-05)',
   description: 'Driven pile shaft, base and total capacity in sand from a qc profile, ICP-05 (Jardine 2005).',
   inputSchema,

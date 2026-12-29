@@ -26,6 +26,7 @@ const inputSchema = {
     domain: {
       type: 'string',
       pattern: '^[a-z_]{2,40}$',
+      title: 'Optional engine filter, e.g. geotechnical or subsea',
       description: 'Engine domain to keep, for example geotechnical or subsea (optional)',
     },
   },
@@ -116,6 +117,7 @@ function compute({ domain }) {
 
 module.exports = {
   name: 'deckhand_status',
+  listTitle: 'Deckhand status',
   title: 'Deckhand status: live, in proof, in build and promised tools',
   description: 'What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.',
   inputSchema,

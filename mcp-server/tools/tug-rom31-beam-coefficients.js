@@ -145,6 +145,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'tug_rom31_beam_coefficients',
+  listTitle: 'ROM beam loads',
   title: 'Ship beam wind and current coefficients (ROM 3.1-99)',
   description: 'Beam wind and current Cy and yaw Cn of a ship, ROM 3.1-99, as tug_push_alongside inputs.',
   inputSchema,

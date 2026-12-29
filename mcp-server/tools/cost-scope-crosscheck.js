@@ -8,7 +8,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { parseTable } = require('./cost-escalation-factor');
 const { atMost, below, exceeds } = require('../limits');
 const { WATER_DEPTH } = require('../unit-check');
@@ -489,7 +489,6 @@ module.exports = {
   title: 'Cost cross-check of a subsea or field-development scope',
   description: 'Subsea quantities or quotes. 2026 USD ranges need ≥2 independent sources, percentiles ≥5 points. Never sum ranges. No client, project or company names.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { cost: capitalQuote, km: distance }),
   crossCheck,
   compute,
   unitChecks,

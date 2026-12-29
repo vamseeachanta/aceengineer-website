@@ -176,6 +176,7 @@ const EXAMPLE = { od_m: 0.254, wt_m: 0.02, wt_top_m: 0.035, l1_m: 0.3, l_m: 3, t
 
 module.exports = {
   name: 'static_dynamic_joint_rotation',
+  listTitle: 'Flex joint rotation',
   title: 'Non-linear riser flex joint: pseudo-static and dynamic rotation and moment',
   description: 'Flex joint stiffness table: corrected rotations; series-spring correction, pre-run.',
   inputSchema,

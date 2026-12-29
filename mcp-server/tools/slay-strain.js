@@ -190,7 +190,7 @@ module.exports = {
         + 'g = 0.9091, allowable = 0.0125 x (0.9091 - 3.017 / (0.7 x 6.776)) / 2 = 0.001707; sagbend strain 0.508 / 400 = 0.00127, '
         + 'utilisation (2 x 0.00127 / 0.0125 + 0.6360) / 0.9091 = 0.923, the tool values. A run of the tool in this batch at the '
         + 'Annex D line-2 flowline inputs (8.625 in x 0.875 in, 70 ksi, 1778 psi, factors 1) gives 0.03685 against the 0.0368 that '
-        + 'digitalmodel tests/subsea/pipeline/test_api_rp_1111.py cites from Annex D Table D.4; no tool test pins it.',
+        + 'the digitalmodel API RP 1111 Annex D test cites from Annex D Table D.4; no tool test pins it.',
     },
     known_limits: [
       'Nominal strain from curvature only: strain concentration at field joints, axial tension and residual curvature are left out, so the real strain can be higher.',

@@ -5404,7 +5404,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The code wall equations of the golden review basis (digitalmodel compare_b31_wall_thickness; the NPS 6 case follows digitalmodel tests/process_piping/test_pressure.py), worked again in this batch for the tool example, NPS 12 at 10 MPa: B31.1 t = 10 x 323.9 / (2 x (118 + 10 x 0.4)) = 13.275 mm, + 3 mm = 16.275 mm, / 0.875 = 18.600 mm (governing); B31.3 t = 3239 / 284 = 11.405 mm; B31.4 t = 3239 / (2 x 0.72 x 241) = 9.333 mm, + 3 mm = 12.333 mm (thinnest), the tool values. No published worked example is pinned, and no edition of B31.1, B31.4 or B31.8 was checked."
+        "comparator": "The code wall equations of the golden review basis (digitalmodel compare_b31_wall_thickness; the NPS 6 case follows the digitalmodel pressure-thickness test), worked again in this batch for the tool example, NPS 12 at 10 MPa: B31.1 t = 10 x 323.9 / (2 x (118 + 10 x 0.4)) = 13.275 mm, + 3 mm = 16.275 mm, / 0.875 = 18.600 mm (governing); B31.3 t = 3239 / 284 = 11.405 mm; B31.4 t = 3239 / (2 x 0.72 x 241) = 9.333 mm, + 3 mm = 12.333 mm (thinnest), the tool values. No published worked example is pinned, and no edition of B31.1, B31.4 or B31.8 was checked."
       },
       "known_limits": [
         "Allowable stresses, design, joint and temperature factors are user inputs: no code stress or location-class table is built in, so a wrong input gives a wrong wall.",
@@ -6307,7 +6307,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The API RP 1111 (2009) 4.3.2.2 hand check of the golden review basis, worked again in this batch for the tool example (X65, D/t 40, 300 m, 0.5 % ovality, safety factor 2): eb = 0.0127 / 1.016 = 0.0125, Pc = 6.776 MPa, Po = 3.017 MPa, g = 0.9091, allowable = 0.0125 x (0.9091 - 3.017 / (0.7 x 6.776)) / 2 = 0.001707; sagbend strain 0.508 / 400 = 0.00127, utilisation (2 x 0.00127 / 0.0125 + 0.6360) / 0.9091 = 0.923, the tool values. A run of the tool in this batch at the Annex D line-2 flowline inputs (8.625 in x 0.875 in, 70 ksi, 1778 psi, factors 1) gives 0.03685 against the 0.0368 that digitalmodel tests/subsea/pipeline/test_api_rp_1111.py cites from Annex D Table D.4; no tool test pins it."
+        "comparator": "The API RP 1111 (2009) 4.3.2.2 hand check of the golden review basis, worked again in this batch for the tool example (X65, D/t 40, 300 m, 0.5 % ovality, safety factor 2): eb = 0.0127 / 1.016 = 0.0125, Pc = 6.776 MPa, Po = 3.017 MPa, g = 0.9091, allowable = 0.0125 x (0.9091 - 3.017 / (0.7 x 6.776)) / 2 = 0.001707; sagbend strain 0.508 / 400 = 0.00127, utilisation (2 x 0.00127 / 0.0125 + 0.6360) / 0.9091 = 0.923, the tool values. A run of the tool in this batch at the Annex D line-2 flowline inputs (8.625 in x 0.875 in, 70 ksi, 1778 psi, factors 1) gives 0.03685 against the 0.0368 that the digitalmodel API RP 1111 Annex D test cites from Annex D Table D.4; no tool test pins it."
       },
       "known_limits": [
         "Nominal strain from curvature only: strain concentration at field joints, axial tension and residual curvature are left out, so the real strain can be higher.",
@@ -7600,7 +7600,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The drag-form and two-support statics hand check of the golden review basis (digitalmodel tests/tug/test_push_alongside_7718.py comparators), worked again in this batch for the tool example: wind 0.5 x 1.222 x 20^2 x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m, forward push (7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf (2 tugs of 40 tf, utilisation 0.596), aft 35.253 tf (1 tug, 0.881), the tool values. No published worked example is pinned."
+        "comparator": "The drag-form and two-support statics hand check of the golden review basis (the digitalmodel push-alongside test comparators), worked again in this batch for the tool example: wind 0.5 x 1.222 x 20^2 x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m, forward push (7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf (2 tugs of 40 tf, utilisation 0.596), aft 35.253 tf (1 tug, 0.881), the tool values. No published worked example is pinned."
       },
       "known_limits": [
         "Wind and current force and yaw coefficients are user inputs; their ROM 3.1 or published values and the spread between sources are not established.",

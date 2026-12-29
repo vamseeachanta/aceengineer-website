@@ -130,6 +130,22 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.bollard_pull.required_bollard_pull'],
   source: 'mcp-server/tools/bollard-pull-required.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis (the digitalmodel raked-barge bollard pull test) and again in this batch: '
+        + 'wind 0.5 x 1.22 x 18^2 x (72 + 36 x 1.5 x 1.1) / 9806.65 = 2.648 tf, current 0.5 x 1025 x 1.3^2 x 60 x 0.8 / 9806.65 = 4.239 tf, '
+        + 'wave drift 1025 x 9.81 x 24 x (0.67 x 2.4)^2 / 8 / 9806.65 = 7.954 tf, tow force 14.841 tf, required pull 14.841 / 0.8 = 18.551 tf. '
+        + 'Parity with digitalmodel tug.bollard_pull.required_bollard_pull (f4ca43c8): 6 cases. No published towing example is pinned, and no edition of DNV-OS-C301 or DNV-RP-H103 was checked.',
+    },
+    known_limits: [
+      'Static hold in position with wind, current and waves all from ahead; other headings and towing speed are not covered.',
+      'Drag on the towline and on the tug is not included, so the required pull is lower than with them.',
+      'Wave drift is the zero-speed formula with a user reflection coefficient; slowly varying and dynamic towline loads are not included.',
+      'Tug efficiency is the user\'s input; it falls with tug size, sea state and towline length.',
+      'No towline strength or safety factor is given.',
+    ],
+  },
   // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {

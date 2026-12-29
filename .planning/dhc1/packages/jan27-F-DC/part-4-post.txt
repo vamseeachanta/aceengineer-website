@@ -10,7 +10,7 @@ This list sorts 104 campuses in 21 countries by evidence, not by headline. Each 
 
 So 40 GW, about a quarter, is being built or running.
 
-Oil and gas has a clear line for this: the final investment decision. A data center has no such formal day, so the list asks for evidence instead. A signed long lease, closed financing or a contractor award counts as a commitment. A letter of intent, a rezoning or a power request does not.
+Data center owners do not always disclose a final investment decision, so the list also uses other evidence. A signed long lease, closed financing or a contractor award counts as a commitment. A letter of intent, a rezoning or a power request does not.
 
 The biggest plans are also the least certain. Power-first developers hold 60.6 GW, and every gigawatt of it is still at the announcement stage. Most start with a gas plant and look for a tenant.
 

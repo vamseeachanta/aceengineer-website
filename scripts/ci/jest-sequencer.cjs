@@ -13,6 +13,13 @@ module.exports = class DurationSequencer extends Sequencer {
   }
 
   shard(tests, { shardIndex, shardCount }) {
+    // Jest deduplicates --listTests by path after sharding, hiding same-shard overlaps.
+    const seen = new Set();
+    for (const test of tests) {
+      if (seen.has(test.path)) throw new Error(`Duplicate test registration: ${file(test)}`);
+      seen.add(test.path);
+    }
+
     // Each runner sees the same Jest discovery, including globs. Assign the
     // longest remaining file to the lightest job and start it first there.
     const jobs = Array.from({ length: shardCount }, () => ({ ms: 0, tests: [] }));

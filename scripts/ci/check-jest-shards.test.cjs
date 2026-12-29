@@ -47,3 +47,18 @@ test('CI preserves every project and changes only build setup and sequencing', (
   assert.equal(testSequencer, '<rootDir>/scripts/ci/jest-sequencer.cjs');
   assert.deepEqual(actual, { ...expected, projects: expected.projects.map(project => ({ rootDir, ...project })) });
 });
+
+test('two projects cannot register the same file even within one shard', () => {
+  const rootDir = path.resolve(__dirname, '../..');
+  const projects = ['metadata', 'mcp-*', 'mcp-properties'].map(pattern => ({
+    rootDir, testMatch: [`<rootDir>/tests/js/${pattern}.test.js`],
+  }));
+  // The two mcp-properties registrations both fit on shard 2 before metadata finishes.
+  const config = { ...require('./jest.config.cjs'), projects };
+  const result = require('node:child_process').spawnSync(process.execPath, [
+    require.resolve('jest/bin/jest'), '--config', JSON.stringify(config),
+    '--listTests', '--json', '--runInBand', '--shard=2/2',
+  ], { cwd: rootDir, encoding: 'utf8' });
+  assert.match(result.stderr, /Duplicate test registration.*mcp-properties\.test\.js/);
+  assert.notEqual(result.status, 0);
+});

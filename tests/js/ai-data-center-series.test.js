@@ -137,3 +137,67 @@ test('NPV and IRR figures match the generated files and the text matches the mod
     expect(rows[i].slice(1, 3)).toEqual([signed(result.npv_usd_bn['8%']), pct(result.irr)]);
   });
 });
+
+const appendixA = docs.get(APPENDICES[0]);
+const basis = label => [...appendixA.querySelectorAll('tbody tr')]
+  .find(row => row.cells[0].textContent === label).lastElementChild.textContent;
+
+test('the central facility rate is an all-in assumption in both estimates', () => {
+  const part2 = docs.get(PARTS[1]);
+  expect(part2.querySelector('#facility + p').textContent).toMatch(/assumes USD 15 million per MW.*land/);
+  for (const text of [part2.querySelector('#facility + p + ul').textContent, basis('Facility, USD million per MW')]) {
+    expect(text).toMatch(/excludes land.*utility works.*site works.*professional fees/);
+  }
+  expect(basis('Facility, USD million per MW')).toMatch(/assumes USD 15 million per MW/);
+  expect(basis('Facility capital')).toMatch(/all-in assumption.*Table A5/);
+});
+
+test('the proposed large-load definition includes 50 MW and limits voltage and co-location', () => {
+  const order = appendixA.querySelector('a[href="#ref-49"]').closest('li');
+  expect(order.textContent).toMatch(/proposed.*peak.*at least 50 MW.*above 69 kV.*excludes co-location/);
+  expect(appendixA.querySelector('#ref-49 a[href$="/EL26-70-000.pdf"]')).not.toBeNull();
+});
+
+test('cooling branches off before the IT supply and batteries provide backup', () => {
+  const chain = docs.get(PARTS[2]);
+  const text = chain.querySelector('#chain + p').textContent;
+  expect(text).toMatch(/PUE of 1\.2.*200 MW.*cooling/);
+  expect(text).toMatch(/rectifier.*inverter.*batteries.*backup/i);
+  expect(chain.getElementById('fig-chain-d').textContent).toContain('UPS with battery backup');
+});
+
+test('each stage explanation accounts for incomplete FID disclosure', () => {
+  const post = fs.readFileSync(path.join(root, '.planning/dhc1/packages/jan27-F-DC/part-4-post.txt'), 'utf8');
+  for (const text of [docs.get(PARTS[3]).querySelector('#stages + p').textContent,
+    appendixA.querySelector('article').textContent, docs.get(APPENDICES[1]).querySelector('article').textContent, post]) {
+    expect(text).toMatch(/do not always (announce|disclose) (a |the |their )?(final investment decision|FID)/i);
+    expect(text).not.toMatch(/no (such )?formal (day|final investment decision)|owners do not announce a final investment decision/i);
+  }
+});
+
+test('the map explains the minimum bubble size visually and to screen readers', () => {
+  const figure = docs.get(PARTS[3]).getElementById('figure-2');
+  for (const mw of [42, 100]) {
+    const bubble = [...figure.querySelectorAll('circle')].find(c => c.textContent.includes(': ' + mw + ' MW'));
+    expect(bubble.getAttribute('r')).toBe('3.2');
+  }
+  for (const selector of ['#fig-map-d', 'figcaption']) {
+    expect(figure.querySelector(selector).textContent).toMatch(/below about 164 MW.*minimum radius of 3\.2/i);
+  }
+});
+
+test('the equity return can fall as well as rise with financing', () => {
+  expect(appendixA.querySelector('#economics').textContent).toMatch(/Debt.*can raise or lower.*return.*cost.*terms/);
+});
+
+test('the LNG comparison cites inputs and method at the same revision', () => {
+  const links = [...appendixA.querySelectorAll('#ref-118 a')].map(a => a.href);
+  const revision = 'https://github.com/vamseeachanta/digitalmodel/blob/5a1924aa970e6873f2a093cd7179492ea09398e2/';
+  expect(links).toContain(revision + 'tests/field_development/data/lng_export_inputs.json');
+  expect(links).toContain(revision + 'src/digitalmodel/economics/lng_export_economics.py');
+  expect(appendixA.querySelector('#table-a12 a[href="#ref-118"]').closest('tr').textContent).toContain('LNG terminal');
+});
+
+test('payment independent of utilisation is a revenue assumption', () => {
+  expect(basis('Compute revenue')).toMatch(/model assumes payment.*contracted load.*regardless of actual use/);
+});

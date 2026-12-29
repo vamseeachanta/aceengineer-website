@@ -15,7 +15,7 @@ module.exports = {
     fp_min_kn: ['Lower bound, Eq. 13.3-3', 'F_p,min', 'kN'],
     fp_max_kn: ['Upper bound, Eq. 13.3-2', 'F_p,max', 'kN'],
     z_over_h: ['Height ratio used', 'z/h', '—'],
-    fv_kn: ['Concurrent vertical seismic effect', 'E_v', 'kN'],
+    fv_kn: ['Concurrent vertical force magnitude', 'F_v', 'kN'],
   },
   plot: ({ q }) => ({
     checked: i => `Seismic design force on a ${q(i, 'wp_kn')} nonstructural component`,

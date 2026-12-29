@@ -54,7 +54,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
   },
-  "i_cog_x_te_m2": {
+  "i_bottom_x_te_m2": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
@@ -109,7 +109,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
   },
-  "i_cog_y_te_m2": {
+  "i_bottom_y_te_m2": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
@@ -164,7 +164,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
   },
-  "i_cog_z_te_m2": {
+  "i_bottom_z_te_m2": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"

@@ -228,6 +228,19 @@ module.exports = {
   links: {},
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example by hand (DNV-RP-E302 Eq. (2.2), Table 3-1 ULS class 1): Td = 1000 x 1.10 + 500 x 1.50 = 1850 kN; '
+        + 'with the engine test\'s Ucy 1.252084 at Neqv 10, Rd = 2100 x 1.252084 / 1.40 = 1878.1 kN, so Rd - Td >= 0. The Ucy '
+        + 'iteration (Eqs. (3.11)-(3.19)) is checked against digitalmodel geotechnical.plate_anchor_cyclic and its tests by parity, '
+        + 'not by hand. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Ucy follows the Drammen clay fit of Eq. (3.11) for 0 <= tau_a / su,D <= 1; other clays are not established.',
+      'The static resistance Rs is the caller\'s; keying loss, installation and the minimum depth of Eq. (3.24) are not covered.',
+    ],
+  },
   verdicts: [{ field: 'resistance_adequate', pass: true }],
   catalog: {
     label: { text: 'plate anchor design check', intro: 'check a plate anchor in clay against its design line tension' },

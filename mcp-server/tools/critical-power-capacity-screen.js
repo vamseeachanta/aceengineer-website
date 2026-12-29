@@ -26,29 +26,29 @@ const inputSchema = {
   additionalProperties: false,
   required: ['design_it_load_kw', 'topology', 'path_ratings_kw'],
   properties: {
-    design_it_load_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e7, description: 'Critical IT load the topology shall carry [kW]' },
+    design_it_load_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e7, title: 'IT load [kW]', description: 'Critical IT load the topology shall carry [kW]' },
     topology: {
       enum: TOPOLOGIES,
-      description: 'N or N+k: modules on one shared output bus; 2N: two independent paths A and B; '
+      title: 'N/N+k shared bus, 2N independent A/B, reserve block last', description: 'N or N+k: modules on one shared output bus; 2N: two independent paths A and B; '
         + 'block_redundant: active blocks plus one reserve block, given last',
     },
     path_ratings_kw: {
       type: 'array', minItems: 1, maxItems: MAX_PATHS,
       items: { type: 'number', exclusiveMinimum: 0, maximum: 1e6 },
-      description: 'Rating of each module, each path (2N: exactly two) or each block with the reserve last [kW]',
+      title: 'Per module/path/block, 2 paths for 2N [kW]', description: 'Rating of each module, each path (2N: exactly two) or each block with the reserve last [kW]',
     },
     derating_factors: {
       type: 'array', maxItems: 8,
       items: {
         type: 'object', additionalProperties: false, required: ['name', 'factor'],
         properties: {
-          name: { type: 'string', minLength: 1, maxLength: 40, description: 'For example ambient, altitude, continuous_load' },
-          factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Factor in (0, 1] on every rating [-]' },
+          name: { type: 'string', minLength: 1, maxLength: 40, title: 'Cause', description: 'For example ambient, altitude, continuous_load' },
+          factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, title: 'All ratings [-]', description: 'Factor in (0, 1] on every rating [-]' },
         },
       },
-      description: 'Derating factors applied to every rating; their product is used. 0.8 applies the NEC 215.2(A)(1) 125 % continuous-load rule',
+      title: 'Multiply factors. NEC 215.2(A)(1) continuous load 0.8', description: 'Derating factors applied to every rating; their product is used. 0.8 applies the NEC 215.2(A)(1) 125 % continuous-load rule',
     },
-    maintenance_mode: { type: 'boolean', description: 'Take the worst unit out for planned work first, then check a further failure; default false' },
+    maintenance_mode: { type: 'boolean', title: 'Worst unit out before failure, default false', description: 'Take the worst unit out for planned work first, then check a further failure; default false' },
   },
 };
 
@@ -65,18 +65,32 @@ function crossCheck(a) {
     return 'path_ratings_kw: block_redundant takes at least one active block and the reserve block';
   }
   if (a.maintenance_mode && n < 2) return 'maintenance_mode: needs at least two paths, modules or blocks';
+  if (kindOf(a.topology)[1] >= n) return 'topology: N+k must leave at least one module after k losses';
   const names = (a.derating_factors ?? []).map(d => d.name);
   if (new Set(names).size !== names.length) return 'derating_factors: each name once';
   return null;
 }
 
-// Python f"{x:.1f}": round half to even on the exact binary value; toFixed rounds an exact tie up.
-function fmt1(x) {
-  if (Number.isInteger(x * 4) && !Number.isInteger(x * 2)) {
-    const lo = Math.floor(x * 10);
-    return ((lo % 2 === 0 ? lo : lo + 1) / 10).toFixed(1);
+// Python f"{x:g}" (6 significant digits, trailing zeros dropped), as the engine writes kW in its messages.
+// The engine works in exact fractions and formats the nearest double; rounding x to 12 significant digits
+// first removes float roundoff of the same decimal. toPrecision rounds an exact tie up; Python rounds it to even.
+function fmtG(value) {
+  if (value === 0) return '0';
+  const x = Number(value.toPrecision(12));
+  const digits = x.toExponential(20);
+  let [mant, exp] = x.toExponential(5).split('e');
+  if (/^-?\d\.\d{5}50*e/.test(digits) && Number(digits.charAt(digits.indexOf('.') + 5)) % 2 === 0) {
+    mant = digits.slice(0, digits.indexOf('.') + 6);
+    exp = digits.split('e')[1];
   }
-  return x.toFixed(1);
+  const e = Number(exp);
+  const m = mant.replace(/\.?0+$/, '');
+  if (e < -4 || e >= 6) return `${m}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+  const [whole, frac = ''] = m.replace('-', '').split('.');
+  const d = whole + frac;
+  const point = e + 1;
+  const body = point <= 0 ? `0.${'0'.repeat(-point)}${d}` : (d.length <= point ? d + '0'.repeat(point - d.length) : `${d.slice(0, point)}.${d.slice(point)}`);
+  return (m.startsWith('-') ? '-' : '') + body;
 }
 
 const sum = xs => xs.reduce((s, x) => s + x, 0);
@@ -105,21 +119,20 @@ function shortfall(kind, usable, out, load) {
   return short;
 }
 
-function remaining(kind, usable, out) {
+function usableCapacity(kind, usable, out) {
+  if (kind === 'block') {
+    const reserve = usable.length - 1;
+    const limits = usable.slice(0, reserve).filter((_, i) => !out.has(i));
+    const lost = reserve - limits.length;
+    if (lost) {
+      if (out.has(reserve)) return 0;
+      limits.push(usable[reserve] / lost); // The reserve carries all lost shares.
+    }
+    return reserve * Math.min(...limits);
+  }
   const live = usable.filter((_, i) => !out.has(i));
   if (kind === '2N') return live.length === 2 ? Math.min(...live) : (live.length ? live[0] : 0.0);
   return sum(live);
-}
-
-function usableCapacity(kind, usable, out) {
-  if (kind === 'parallel') return sum(usable.filter((_, i) => !out.has(i)));
-  if (kind === '2N') return remaining(kind, usable, out);
-  const reserve = usable.length - 1;
-  const actives = [];
-  for (let i = 0; i < reserve; i += 1) if (!out.has(i)) actives.push(i);
-  let total = sum(actives.map(i => usable[i]));
-  if (!out.has(reserve) && actives.length < reserve) total += usable[reserve];
-  return total;
 }
 
 function pathLoads(kind, usable, out, load) {
@@ -177,11 +190,15 @@ function compute(a) {
   if (a.maintenance_mode) {
     let bestI = null;
     let bestS = -1.0;
+    let bestP = -1.0;
     for (let m = 0; m < n; m += 1) {
-      const s = Math.max(worst(kind, usable, new Set([m]), load)[1], shortfall(kind, usable, new Set([m]), load));
-      if (s > bestS + TOL) {
+      const planned = shortfall(kind, usable, new Set([m]), load);
+      const s = Math.max(worst(kind, usable, new Set([m]), load)[1], planned);
+      // A tie after a second loss must not hide a planned-work deficit (digitalmodel#8646).
+      if (s > bestS + TOL || (Math.abs(s - bestS) <= TOL && planned > bestP + TOL)) {
         bestI = m;
         bestS = s;
+        bestP = planned;
       }
     }
     maint = bestI;
@@ -191,7 +208,7 @@ function compute(a) {
 
   const normalShort = shortfall(kind, usable, out, load);
   if (normalShort > TOL) {
-    warnings.push(`design IT load exceeds usable capacity: ${fmt1(normalShort)} kW not carried `
+    warnings.push(`design IT load exceeds usable capacity: ${fmtG(normalShort)} kW not carried `
       + 'with every in-service unit running');
   }
   const [wi, ws] = worst(kind, usable, out, load);
@@ -200,7 +217,7 @@ function compute(a) {
     if (out.has(i)) continue;
     const s = shortfall(kind, usable, new Set([...out, i]), load);
     if (s > normalShort + TOL || (s > TOL && n - out.size === 1)) {
-      spofs.push(`${names[i]}: its loss leaves ${fmt1(s)} kW of load not carried`);
+      spofs.push(`${names[i]}: its loss leaves ${fmtG(s)} kW of load not carried`);
     }
   }
   if (kind === 'parallel') {
@@ -218,9 +235,10 @@ function compute(a) {
   const maintainable = ws <= TOL && normalShort <= TOL;
   const faultTolerant = maintainable && (kind === '2N' || kind === 'block');
   if (kind === 'parallel' && k) {
-    const nNeeded = Math.ceil(load / Math.max(...usable) - TOL);
-    if (n < nNeeded + k) {
-      warnings.push(`declared N+${k} but ${n} modules installed against ${nNeeded} needed at the largest usable rating`);
+    // Firm capacity: the n - k smallest modules, after the k largest are lost (digitalmodel#8646).
+    const firm = sum([...usable].sort((x, y) => x - y).slice(0, n - k));
+    if (load - firm > TOL) {
+      warnings.push(`declared N+${k} fails: loss of the ${k} largest modules leaves ${fmtG(load - firm)} kW unserved`);
     }
   }
   warnings.push('capacity view only: switchgear, transfer switches, cables, controls, '
@@ -243,7 +261,7 @@ function compute(a) {
       maintenance_unit: maint === null ? null : names[maint],
       worst_single_failure: {
         unit: wi === null ? null : names[wi],
-        remaining_kw: wi === null ? null : remaining(kind, usable, new Set([...out, wi])),
+        remaining_kw: wi === null ? null : usableCapacity(kind, usable, new Set([...out, wi])),
         shortfall_kw: ws,
       },
       concurrently_maintainable: maintainable,
@@ -293,6 +311,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'critical_power_capacity_screen',
+  listTitle: 'Power capacity',
   title: 'Data-center critical power capacity and redundancy screen',
   description: 'Usable kW, worst single failure, concurrent maintainability and single points of failure for N, N+k, 2N and block-redundant power paths.',
   inputSchema,
@@ -301,6 +320,22 @@ module.exports = {
   portedFrom: ['digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen'],
   source: 'mcp-server/tools/critical-power-capacity-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The capacity arithmetic of the golden review basis, written by hand in the tool test '
+        + 'and worked again in this batch for the tool example (1350 kW on four 500 kW UPS modules, N+1, 0.95 ambient derating): '
+        + '4 x 500 x 0.95 = 1900 kW usable, utilisation 1350 / 1900 = 0.71053; one module lost leaves 1425 kW against 1350 kW, no '
+        + 'shortfall; block redundant with a 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. '
+        + 'The tool equals digitalmodel power.datacenter.critical_power_capacity in parity. No published tier or capacity worked example is pinned.',
+    },
+    known_limits: [
+      'Capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked, so a topology that passes here can still fail at those parts.',
+      'Single points of failure such as the shared parallel bus are named from the topology, not modelled.',
+      '2N assumes dual-corded loads splitting equally; single-corded loads need a transfer switch that is not checked.',
+      'Derating factors come from the caller; Uptime Tier and NEC values are not held, and the result is not a tier certification.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'data-center critical power capacity and redundancy', intro: 'check usable kW and the worst single failure of N+1, 2N or block-redundant power' },

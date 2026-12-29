@@ -8,6 +8,7 @@
  * from the tool or the digitalmodel port.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 const KW_PER_CV = 0.73549875;
 const kw = cv => cv * KW_PER_CV;
@@ -82,6 +83,29 @@ describe('tug_rom31_bollard_pull', () => {
     expect(cp.result.toolkit_propulsion).toBeNull();
     expect(cp.result.toolkit_ratio_to_rom_mid).toBeNull();
     expect(cp.warnings.join(' ')).toMatch(/controllable pitch/);
+  });
+
+  test.each([
+    [500 * (1 - 1e-10), '500-2000', 4.5, 4.75],
+    [2000, '500-2000', 18, 19],
+    [4000, '2000-4000', 34, 36],
+  ])('%s CV converted through MW keeps the inclusive band', (cv, band, low, high) => {
+    const { result: r, warnings } = ok({ brake_power_kw: cv * 0.00073549875 * 1000, propeller: 'voith_schneider' });
+    expect(r.band_cv).toBe(band);
+    expect(r.bollard_pull_t_min).toBeCloseTo(low, 8);
+    expect(r.bollard_pull_t_mid).toBeCloseTo((low + high) / 2, 8);
+    expect(r.bollard_pull_t_max).toBeCloseTo(high, 8);
+    expect(r.toolkit_inside_rom_range).toBe(band === '2000-4000');
+    expect(warnings.some(w => w.includes('edge of both bands'))).toBe(cv === 2000);
+  });
+
+  test('2942 kW stays outside the table without rounding the displayed power to 4000 CV', () => {
+    const envelope = ok({ brake_power_kw: 2942, propeller: 'voith_schneider' });
+    expect(envelope.result.status).toBe('not established');
+    expect(envelope.warnings.join(' ')).toMatch(/4000\.006\d+ CV is outside/);
+    expect(envelope.assumptions.join(' ')).toMatch(/4000\.006\d+ CV/);
+    expect(envelope.validity_range.join(' ')).toContain('367.749375 to 2941.995 kW');
+    expect(answer(envelope)).toMatch(/4000\.006\d+ CV/);
   });
 
   test('outside 500 to 4000 CV the pull is not established, not extrapolated', () => {

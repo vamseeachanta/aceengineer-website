@@ -1,10 +1,8 @@
 'use strict';
 
-const { listSchema } = require('./common');
-
 // Design-for-manufacture screen of part features against published Protolabs design-guideline limits for one process.
 // Port of digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check (#8094, part of
-// digitalmodel#8063), with the same rules, limits, severities and order of the checks.
+// digitalmodel#8063), with additional stock, texture, rib, boss and milling checks from the linked guidance.
 
 const SOURCES = {
   sheet_metal: 'Protolabs, Sheet Metal Fabrication Design Guidelines, '
@@ -15,6 +13,8 @@ const SOURCES = {
     + 'resources/design-tips/improving-part-design-with-uniform-wall-thickness/',
   machining: 'Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.'
     + 'protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/',
+  milling: 'Protolabs, CNC Milling Design Guidelines, '
+    + 'https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/',
 };
 // Plastic wall thickness chart, inches (Protolabs); compared in mm.
 const WALL_RANGE_IN = {
@@ -25,6 +25,7 @@ const WALL_RANGE_IN = {
   polypropylene: [0.025, 0.150], polystyrene: [0.035, 0.150],
   polyurethane: [0.080, 0.750],
 };
+const THIN_STOCK_MM = 0.036 * 25.4;
 const DRAFT_MIN_DEG = { none: 0.5, light: 3.0, heavy: 5.0, shutoff: 3.0 };
 const FEATURE_TYPES = {
   sheet_metal: ['hole', 'flange', 'notch', 'tab'],
@@ -89,13 +90,18 @@ function check(out, i, rule, value, limit, kind, severity, source) {
   if (breach && !isClose(value, limit)) out.push({ feature: i, rule, value, limit, severity, source: SOURCES[source] });
 }
 
-function sheetMetal(i, f, out) {
+function sheetMetal(i, f, stock, out) {
   const t = f.thickness;
+  check(out, i, 'stock_thickness_min', t, 0.609, 'min', 'error', 'sheet_metal');
+  check(out, i, 'stock_thickness_max', t, 6.35, 'max', 'error', 'sheet_metal');
+  if (!isClose(t, stock)) {
+    out.push({ feature: i, rule: 'stock_thickness_uniform', value: t, limit: stock, severity: 'error', source: SOURCES.sheet_metal });
+  }
   if (f.type === 'hole') {
     check(out, i, 'hole_diameter_min', f.diameter, t, 'min', 'warning', 'sheet_metal');
     if ('edge_distance' in f) {
-      const thin = t < 0.914 || isClose(t, 0.914);
-      check(out, i, 'hole_edge_distance_min', f.edge_distance, thin ? 1.574 : 3.175, 'min', 'warning', 'sheet_metal');
+      const thin = t < THIN_STOCK_MM || isClose(t, THIN_STOCK_MM);
+      check(out, i, 'hole_edge_distance_min', f.edge_distance, thin ? 0.062 * 25.4 : 3.175, 'min', 'warning', 'sheet_metal');
     }
   } else if (f.type === 'flange') {
     check(out, i, 'flange_length_min', f.length, 4.0 * t, 'min', 'error', 'sheet_metal');
@@ -112,7 +118,7 @@ const pyRepr = v => (v === undefined ? 'None' : `'${v}'`);
 function moulding(i, f, out, skipped) {
   if (f.type === 'wall') {
     const material = (f.material || '').trim().toLowerCase();
-    if (!(material in WALL_RANGE_IN)) {
+    if (!Object.hasOwn(WALL_RANGE_IN, material)) {
       skipped.push(`feature ${i}: no wall range held for ${pyRepr(f.material)}`);
       return;
     }
@@ -121,15 +127,20 @@ function moulding(i, f, out, skipped) {
     check(out, i, 'wall_thickness_max', f.thickness, hi, 'max', 'warning', 'wall');
   } else if (f.type === 'draft') {
     const texture = f.texture || 'none';
-    check(out, i, 'draft_angle_min', f.angle_deg, DRAFT_MIN_DEG[texture], 'min', 'warning', 'draft');
+    const severity = texture === 'light' || texture === 'heavy' ? 'error' : 'warning';
+    check(out, i, 'draft_angle_min', f.angle_deg, DRAFT_MIN_DEG[texture], 'min', severity, 'draft');
   } else {
-    check(out, i, `${f.type}_ratio_max`, f.thickness / f.wall_thickness, 0.6, 'max', 'warning', 'wall');
+    const ratio = f.thickness / f.wall_thickness;
+    check(out, i, `${f.type}_ratio_min`, ratio, 0.4, 'min', 'warning', 'wall');
+    check(out, i, `${f.type}_ratio_max`, ratio, 0.6, 'max', 'warning', 'wall');
   }
 }
 
 function machining(i, f, out) {
-  if (f.type === 'hole') check(out, i, 'hole_depth_ratio_max', f.depth / f.diameter, 6.0, 'max', 'warning', 'machining');
-  else if (f.type === 'wall') check(out, i, 'feature_thickness_min', f.thickness, 0.5, 'min', 'warning', 'machining');
+  if (f.type === 'hole') {
+    check(out, i, 'hole_depth_ratio_max', f.depth / f.diameter, 6.0, 'max', 'warning', 'machining');
+    check(out, i, 'hole_depth_max', f.depth, 50.8, 'max', 'warning', 'milling');
+  } else if (f.type === 'wall') check(out, i, 'feature_thickness_min', f.thickness, 0.5, 'min', 'warning', 'machining');
   else check(out, i, 'feature_depth_max', f.depth, 51.0, 'max', 'warning', 'machining');
 }
 
@@ -137,21 +148,25 @@ function compute(a) {
   const out = [];
   const skipped = [];
   for (const [i, f] of a.features.entries()) {
-    if (a.process === 'sheet_metal') sheetMetal(i, f, out);
+    if (a.process === 'sheet_metal') sheetMetal(i, f, a.features[0].thickness, out);
     else if (a.process === 'injection_moulding') moulding(i, f, out, skipped);
     else machining(i, f, out);
   }
   const feasible = !out.some(v => v.severity === 'error');
+  const warnings = skipped.length ? [`${skipped.length} feature(s) not checked: no rule held (see not_checked)`] : [];
+  if (out.some(v => v.rule === 'hole_depth_max')) {
+    warnings.push('Hole depth exceeds 50.8 mm per side. Confirm access from both sides or use another process.');
+  }
   return {
     result: { process: a.process, feasible, violations: out, violation_count: out.length, not_checked: skipped },
     method: 'Each feature is compared with the published Protolabs design-guideline limit for its process; a value on a '
-      + 'limit (relative 1e-9) meets it. Severity is error where the source says "must" and warning where it says '
-      + '"should", "advised" or names a practical limit; the part is feasible when no error remains.',
+      + 'limit (relative 1e-9) meets it. Mandatory limits produce errors. Recommendations and practical limits '
+      + 'produce warnings. A part is feasible when no error remains.',
     references: Object.values(SOURCES),
     citations: [{
-      code_id: 'Protolabs design guidelines', publisher: 'Protolabs', revision: 'web pages as cited by digitalmodel',
-      section: 'sheet metal, injection-moulding draft and wall thickness, CNC machining design tips',
-      note: 'Limits as ported by digitalmodel specialized.manufacturing.dfm_check (#8094); no other fabricator\'s rules.',
+      code_id: 'Protolabs design guidelines', publisher: 'Protolabs', revision: 'linked web pages',
+      section: 'sheet metal, injection-moulding draft and wall thickness, CNC machining and milling',
+      note: 'Based on digitalmodel specialized.manufacturing.dfm_check (#8094) with additional Protolabs limits.',
     }],
     assumptions: [
       'Lengths in mm and angles in degrees; plastic wall ranges converted from the inch chart at 25.4 mm/in.',
@@ -160,7 +175,7 @@ function compute(a) {
     validity_range: [
       'Not checked: the draft-by-depth table, hole-to-bend distance, corner radii and other fabricators\' rules.',
     ],
-    warnings: skipped.length ? [`${skipped.length} feature(s) not checked: no rule held (see not_checked)`] : [],
+    warnings,
   };
 }
 
@@ -180,7 +195,6 @@ module.exports = {
   title: 'Design-for-manufacture feature check (sheet metal, moulding, machining)',
   description: 'DFM screen of part features against Protolabs guideline limits: rule, limit, severity, source. mm, deg.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { len }),
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check'],

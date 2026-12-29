@@ -3,7 +3,7 @@
 // Carbon equivalents CE(IIW), Pcm and CET and the minimum preheat by EN 1011-2 Annex C method B (CET).
 // Port of digitalmodel.materials.weld_preheat.weld_preheat. The formula, its validity ranges and the composition
 // limits are the engine's constants; digitalmodel read them from secondary public pages and names no equation number.
-const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
+const { EDITION_NOT_ESTABLISHED } = require('./common');
 const { atLeast, atMost, exceeds } = require('../limits');
 
 // weld_preheat.CET_METHOD_RANGES and CET_COMPOSITION_LIMITS (weight %), CE_IIW_SCREENING_FLAG, at digitalmodel
@@ -24,7 +24,7 @@ const CE_IIW_SCREENING_FLAG = 0.45;
 const REQUIRED = ['C', 'Mn', 'Cr', 'Mo', 'V', 'Ni', 'Cu', 'Si'];
 const OPTIONAL = ['B', 'Nb', 'Ti'];
 const field = element => `${element.toLowerCase()}_pct`;
-// One shared field object for the elements: the list shows it once (listSchema).
+// One shared field object for the elements: the list shows it once.
 const pct = { type: 'number', minimum: 0, maximum: 30, description: '[weight %]' };
 
 const inputSchema = {
@@ -179,13 +179,29 @@ module.exports = {
   title: 'Weld carbon equivalent and minimum preheat',
   description: 'CE(IIW), Pcm, CET and the EN 1011-2 method B (CET) minimum preheat (degC). No interpass maximum.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { pct }),
   crossCheck,
   compute,
   unitChecks,
   portedFrom: ['digitalmodel.materials.weld_preheat.weld_preheat'],
   source: 'mcp-server/tools/weld-preheat.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand from the digitalmodel test_weld_preheat.py comparators: '
+        + 'CET = 0.15 + 1.42/10 + 0.15/20 + 0.10/40 = 0.302 and Tp = 210.494 + 111.165 + 108.901 - 23.991 - 328 = 78.569 degC. '
+        + 'Parity with digitalmodel materials.weld_preheat.weld_preheat (aaa7b110): 8 cases within 1e-9 relative. '
+        + 'The engine read its coefficients from secondary public pages, so neither checks them against EN 1011-2; '
+        + 'no published worked example is pinned.',
+    },
+    known_limits: [
+      'The EN 1011-2 Annex C method B coefficients and ranges come from secondary public sources; the equation number and edition are not established.',
+      'Outside the method range (CET 0.20 to 0.50 %, d 10 to 90 mm, HD 1 to 20 ml/100 g, Q 0.5 to 4.0 kJ/mm) the formula is still evaluated, with a warning.',
+      'Maximum interpass temperature, EN 1011-2 method A, AWS D1.1 Annex H and ISO/TR 17671-2 are not covered.',
+      'The CE(IIW) screening flag is a tool setting, not a code limit.',
+      'Heat input must already include the process thermal efficiency, and HD is in ml/100 g; hydrogen scale letters are not held.',
+    ],
+  },
   // digitalmodel names EN 1011-2:2001 but read the values from secondary sources, not from a held copy.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,

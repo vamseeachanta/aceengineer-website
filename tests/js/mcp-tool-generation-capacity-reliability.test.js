@@ -57,6 +57,53 @@ describe('generation_capacity_reliability', () => {
     expect(short.n_plus_k.passes).toBe(false);
   });
 
+  // Binomial tails P(X > k). With exactly k units out, the remaining units meet the load.
+  test.each([
+    [7, 0.02, 5, 4, 6.49792e-8],
+    [9, 0.05, 10, 3, 0.0006425746953125],
+    [10, 0.05, 10, 4, 0.0000636898314453125],
+  ])('%i units of 5/3 MW give the same load threshold in the table and N+k', (n, q, load, k, tail) => {
+    const r = ok({ unit_ratings_mw: Array(n).fill(5 / 3), forced_outage_rates: Array(n).fill(q), load_mw: load, n_plus_k: k }).result;
+    expect(r.n_plus_k.passes).toBe(true);
+    expect(r.loss_of_load_probability).toBeCloseTo(tail, 15);
+    expect(r.loss_of_load_expectation_h_per_yr_constant_load).toBeCloseTo(8760 * tail, 12);
+    expect(r.capacity_outage_table).toHaveLength(n + 1);
+    expect(r.capacity_outage_table[k].capacity_available_mw).toBeCloseTo(load, 12);
+  });
+
+  test('coincident outages can raise LOLP at 50 MW and lower it at 60 MW', () => {
+    const coincident = 0.02; // Both units are out together with the same marginal rate.
+    const peak = ok(CASE);
+    expect(ok({ ...CASE, load_mw: 50 }).result.loss_of_load_probability).toBeLessThan(coincident);
+    expect(peak.result.loss_of_load_probability).toBeGreaterThan(coincident);
+    expect(peak.warnings.join(' ')).toMatch(/increase or decrease LOLP.*load.*outage model/);
+  });
+
+  test('a load duration curve can match peak LOLE and exceed mean-load LOLE', () => {
+    const hours = load => ok({ ...CASE, load_mw: load }).result.loss_of_load_expectation_h_per_yr_constant_load;
+    expect((hours(55) + hours(60)) / 2).toBeCloseTo(346.896, 10);
+    expect((hours(40) + hours(60)) / 2).toBeCloseTo(175.2, 10);
+    expect(hours(50)).toBeCloseTo(3.504, 10);
+    expect(ok(CASE).assumptions.join(' ')).toMatch(/peak.*upper bound.*capacity threshold/);
+  });
+
+  test('a 768-state plant needs a larger table, with the two 256 MW units kept separate', () => {
+    const reply = call(tool.name, {
+      unit_ratings_mw: [1, 2, 4, 8, 16, 32, 64, 128, 256, 256],
+      forced_outage_rates: Array(10).fill(0.1), load_mw: 256, n_plus_k: 1,
+    });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/512 rows.*solver.*full table/);
+    expect(reply.content[0].text).not.toMatch(/group identical units/);
+  });
+
+  test('outage rates include 0 and 1 but exclude the next representable value above 1', () => {
+    expect(ok({ ...CASE, forced_outage_rates: [0, 1] }).result.probability_load_served).toBe(0);
+    const reply = call(tool.name, { ...CASE, forced_outage_rates: [0.1, 1 + Number.EPSILON] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/forced_outage_rates\.1.*0.*1/);
+  });
+
   test('installed capacity equal to the load within 1e-9 MW is not flagged as below it', () => {
     const out = ok({ unit_ratings_mw: [10.1, 20.2], forced_outage_rates: [0.02, 0.02], load_mw: 30.3, n_plus_k: 0 });
     expect(out.result.n_plus_k.passes).toBe(true);

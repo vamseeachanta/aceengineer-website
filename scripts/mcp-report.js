@@ -54,8 +54,8 @@ function checkedResult(text) {
   return envelope;
 }
 
-// Keep the verified reply intact. Only the user's side of a comparison can
-// supply the report's verdict, numbers and worked steps.
+// Accept a digest-verified saved reply and its registered tool. Keep the reply
+// intact. Only the user's side of a comparison can supply report values.
 function reportView(envelope, tool) {
   let { result, warnings } = envelope;
   if (envelope.inputs.code_values) {
@@ -65,6 +65,18 @@ function reportView(envelope, tool) {
     result = { ...values, ...Object.fromEntries(verdicts.map(v => [v.field, v.value])) };
   }
   const checks = tool.verdicts || [];
+  // Older cover screens could put a rounded interface in the lower layer.
+  // Check only the saved inputs' geometry. Never substitute a new calculation
+  // for the saved ratio or show the old layer's verdicts or sinking exemption.
+  let recalculate;
+  if (tool.name === 'buried_pipe_cover_screen') {
+    const { springline } = tool.coverGeometry(envelope.inputs);
+    if (result.liquefied_backfill?.layer !== springline?.name) {
+      recalculate = 'The saved springline layer disagrees with the geometry. Recalculate soil flotation and sinking.';
+      result = { ...result, liquefied_backfill: { status: 'withheld', reason: recalculate },
+        sinking: { status: 'withheld' } };
+    }
+  }
   // A reply saved before a tool declared its verdicts, or before a unit check was added, can carry a pass beside a
   // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
   // refuses leave no pass standing. Failing verdicts and every number stay as saved.
@@ -81,9 +93,9 @@ function reportView(envelope, tool) {
     || (verdictValue(result, field) === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
   let pass;
   if (failed) pass = false;
-  else if (withheld) pass = null;
+  else if (withheld || recalculate) pass = null;
   else if (checks.length && checks.every(v => verdictValue(result, v.field) === v.pass)) pass = true;
-  return { ...envelope, result, warnings, pass };
+  return { ...envelope, result, warnings, pass, recalculate };
 }
 
 function escape(value) {

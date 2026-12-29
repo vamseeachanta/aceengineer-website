@@ -38,6 +38,24 @@ describe('buried_pipe_cover_screen', () => {
     expect(page).toMatch(/required download.*caller.*assumed.*8\.3/i);
   });
 
+  test('the water factor, soil minimum and sinking exemption are assumed F109 interpretations', () => {
+    const { result, method, assumptions, validity_range } = ok(tool.example);
+    const documented = JSON.parse(page.split('Result:')[1].split('```')[1].slice(4));
+    for (const [key, rule] of [['vertical_stability_in_water', 'water factor'],
+      ['liquefied_backfill', 'minimum ratio'], ['sinking', 'sinking exemption']]) {
+      expect(result[key].source_status).toMatch(/assumed pending verification/i);
+      expect(result[key].source_status).toContain(rule);
+      expect(documented[key]).toEqual(result[key]);
+    }
+    for (const text of [method.description, method.references.find(r => r.includes('F109')),
+      method.citations[0].note, assumptions.find(a => a.includes('F109')), validity_range.find(v => v.includes('F109')),
+      tool.catalog.page.summary, tool.catalog.page.basis]) {
+      expect(text).toMatch(/assumed.*F109|F109.*assumed/i);
+    }
+    expect(page).toMatch(/F109.*assumed pending verification/i);
+    expect(page).toMatch(/assumed F109 minimum/i);
+  });
+
   test('rock owns the springline regardless of how the identical sand below it is split', () => {
     const [sand, rock] = tool.example.layers;
     for (const parts of [[0.25], [0.10, 0.15], [0.15, 0.10], [0.2500000001], [0.2499999999], [0.250001]]) {

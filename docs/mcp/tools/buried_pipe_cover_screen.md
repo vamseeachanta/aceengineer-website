@@ -1,5 +1,7 @@
 # `buried_pipe_cover_screen`
 
+The worked example fails flotation in liquefied backfill. Its pipe-to-soil specific gravity ratio is 0.928586 against the caller’s minimum of 1.0. Water flotation, sinking and download pass under the assumptions below. Check both content cases and the applicable standard before using the result.
+
 `buried_pipe_cover_screen` screens the trench and cover stack over a buried pipeline. A pipe rests on a bedding layer at the bottom of a trapezoidal trench and a stack of cover layers (sand, gravel, rock, silt or clay, each with a thickness and a submerged unit weight) is placed from the top of the bedding upward. The tool reports the quantities per km of the trench, the bedding, the pipe, each layer and any open trench, from the nominal trench geometry w (b - a) + s (b^2 - a^2); the overburden of the soil in the vertical block of pipe width above the springline, which for one layer is gamma' H D + gamma' D^2 (1/2 - pi/8), H being the cover over the crown; flotation in liquefied backfill as the pipe specific gravity over that of the saturated layer at the springline, (gamma' + rho_w g)/(rho_w g), against a ratio the user gives; and the available download, pipe submerged weight plus block overburden, against a required download the user gives in N/m. Sea water is 1025 kg/m3, the default of the engine. A cover stack above the seabed is refused: the berm option of the engine is not offered by this tool. A cover thinner than the pipe diameter and a silt or clay layer above the springline are warned.
 
 The uplift models follow digitalmodel. The DNV-RP-F110 (October 2007) clause, equation and table attributions below are **assumed pending verification**. For either model the top layer must extend strictly below the springline. A layer starting at the springline gives no established uplift resistance.
@@ -16,7 +18,15 @@ The engine reports sand mobilisation at 0.005H to 0.010H. The upper endpoint **0
 
 The clay screen requires 1 < H/D < 8 and warns for s_ur outside 2 to 20 kN/m2 or gamma' outside 5.5 to 8.5 kN/m3. A friction angle and a shear strength together are refused. Uplift in jetted or intact clay, rock and layered covers is not established. The values are characteristic: the F110 Sec. 8.3 factor gamma_UR is not applied, and the download check keeps the zero-shear overburden.
 
-Vertical stability follows DNV-RP-F109 (October 2010): flotation in water by Sec. 3.2, Eq. (3.1), gamma_W / s_g <= 1.00 with gamma_W = 1.1; in liquefied backfill the pipe should not be lighter than the soil, a minimum ratio of 1.00 (Sec. 3.3), reported beside the ratio the user gives; and sinking passes (Sec. 3.3) for a pipe lighter than the saturated springline layer. The sinking depth of a heavier pipe (a bearing check of the liquefied layer) and a calculated required download are not established (digitalmodel #7717). F109 checks sinking with maximum and flotation with minimum content density; the tool takes one specific gravity, so run it once for each. The engine is digitalmodel `subsea.pipeline.cover_screen.buried_pipe_cover_screen`. The example uses the trench and pipe geometry from digitalmodel #7717.
+## Vertical stability
+
+The [DNV archive](https://rules.dnv.com/servicedocuments/dnvpm) lists DNV-RP-F109 (October 2010). The following interpretations are **assumed pending verification** against that edition.
+
+- **Water flotation** uses gamma_W / s_g <= 1.00 with an assumed factor of 1.1 attributed to Sec. 3.2, Eq. (3.1).
+- **Flotation in liquefied backfill** compares the pipe-to-soil specific gravity ratio with an assumed minimum of 1.00 attributed to Sec. 3.3. The caller’s specified ratio is a separate check.
+- **Sinking** passes when the pipe is lighter than the saturated layer at the springline. This exemption from further analysis is an assumption attributed to Sec. 3.3. At equal or greater specific gravity, sinking is not established. The model does not calculate sinking depth.
+
+The tool accepts one pipe specific gravity per run. Use minimum content density for flotation and maximum for sinking under the assumed Sec. 3.3 interpretation. The engine is digitalmodel `subsea.pipeline.cover_screen.buried_pipe_cover_screen`. The example uses the trench and pipe geometry from digitalmodel #7717.
 
 The required download comes from the caller. The assumed attribution to DNV-RP-F110 (October 2007) Sec. 8.3 is unverified.
 
@@ -26,9 +36,11 @@ Use finite JSON numbers in the stated units. Diameter, pipe specific gravity, tr
 
 The upper layer owns a springline interface within 10⁻⁹ relative or 10⁻¹² m absolute, whichever is larger. The screen uses a relative tolerance of 10⁻⁹ for verdicts and inclusive geometry limits. A small signed download margin is shown even at the limit. The assumed unit check range is 4,000–16,000 N/m³. Outside it, a passing check that uses that weight reads `CHECK_UNITS`. Water flotation uses no layer weights.
 
+Saved reports check the springline against the saved geometry. If the layer disagrees, the report omits the soil ratio and its plot bar, withholds both soil flotation checks and the sinking verdict, and asks for recalculation. Water and download retain their own checks. The original reply remains intact.
+
 ## Worked example
 
-For one metre of pipe, [Archimedes’ principle](https://people.uncw.edu/olszewski/labsummer1/laboratory/archimedes.pdf#page=1) gives a displaced water weight of 1025 × 9.80665 × π × 0.5² / 4 = 1973.669505 N/m using [standard gravity](https://www.bipm.org/en/committees/cg/cgpm/3-1901/resolution-2). Using the unrounded value, the pipe’s seawater-relative specific gravity is 1 + submerged weight / displaced water weight = 1.7600056625.
+For one metre of pipe, [Archimedes’ principle](https://people.uncw.edu/olszewski/labsummer1/laboratory/archimedes.pdf#page=1) gives a displaced water weight of 1025 × 9.80665 × π × 0.5² / 4 = 1973.669505 N/m using [standard gravity](https://www.bipm.org/en/committees/cg/cgpm/3-1901/resolution-2). Using the unrounded value and the definition in the [DNV StableLines manual, Sec. 4.4.2](https://sesam.dnv.com/download/userdocumentation/stableLines-user-manual.pdf#page=26), the pipe’s seawater-relative specific gravity is 1 + submerged weight / displaced water weight = 1.7600056625.
 
 Prompt:
 
@@ -81,6 +93,7 @@ Result:
     "f109_minimum_ratio": 1,
     "f109_status": "fail",
     "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+    "source_status": "The minimum ratio of 1.00 is assumed pending verification of F109 Sec. 3.3.",
     "required_ratio": 1,
     "status": "fail"
   },
@@ -88,11 +101,13 @@ Result:
     "safety_factor": 1.1,
     "utilisation": 0.6249979891755036,
     "status": "pass",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+    "source_status": "The water factor of 1.1 is assumed pending verification of F109 Sec. 3.2, Eq. (3.1)."
   },
   "sinking": {
     "status": "pass",
     "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+    "source_status": "The sinking exemption for a lighter pipe is assumed pending verification of F109 Sec. 3.3.",
     "reason": "pipe lighter than the saturated springline layer: no further sinking analysis is required",
     "soil_specific_gravity": 1.8953605772489126
   },
@@ -148,8 +163,8 @@ Table: quantities per km of the example, rounded from the result above.
 
 The cover over the crown is 1.3 m. The block overburden is 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.43 N/m, so the available download is 1500 + 7091.43 = 8591.43 N/m and the margin over the required 6000 N/m is 2591.43 N/m.
 
-The saturated sand at the springline has a specific gravity of 1.895, so the pipe to soil ratio is 0.928586. It falls below both the specified ratio of 1.0 and the F109 minimum of 1.0. Flotation in liquefied backfill fails. Water flotation passes at a utilisation of 0.624998. The pipe is lighter than the saturated sand and passes the sinking screen. Pipe, bedding and layers fill the 8000 m3 of trench per km. The cover exceeds the pipe diameter and neither layer is silt or clay. No warning is given.
+The saturated sand at the springline has a specific gravity of 1.895, so the pipe to soil ratio is 0.928586. It falls below both the specified ratio of 1.0 and the assumed F109 minimum of 1.0. Flotation in liquefied backfill fails. With the assumed water factor of 1.1, water flotation passes at a utilisation of 0.624998. The lighter pipe passes sinking under the assumed exemption. Pipe, bedding and layers fill the 8000 m3 of trench per km. The cover exceeds the pipe diameter and neither layer is silt or clay. No warning is given.
 
 ## Continual improvement
 
-Check the assumed unit weight range against project soil data and verify the 2007 F110 attributions against the original edition.
+Check the assumed unit weight range against project soil data and verify the F109 and F110 attributions against the original editions.

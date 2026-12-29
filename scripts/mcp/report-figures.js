@@ -381,8 +381,10 @@ function figures(e, toolDef, codeProblem = null, { maxRows = 3 } = {}) {
   return { html, appendix, limits, sweep, layout };
 }
 
+// Summary lines use the report view and its finite limit rows, never the raw reply.
 function margin(limits, e) {
   if (!limits.rows) return `Not applicable. ${limits.none}`;
+  if (e.recalculate && e.pass === null) return 'Not stated until recalculation.';
   if (e.pass === null) return 'Not stated while the verdict is withheld; check the input units first.';
   const g = limits.governing;
   const diff = g.value - g.limit;
@@ -395,6 +397,7 @@ function margin(limits, e) {
 }
 
 function governs(entry, limits, sweep, e) {
+  if (e.recalculate && e.pass === null) return 'The governing check depends on recalculation.';
   const own = entry.governs?.(e.inputs, e.result);
   if (own) return own;
   if (limits.rows?.length > 1) {

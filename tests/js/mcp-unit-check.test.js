@@ -4,6 +4,7 @@
 const path = require('path');
 const { server, TOOLS, golden, toolNamed, toolRows, ROOT } = require('./mcp-tools/_helpers');
 const { loadToolDir } = require('../parity/fixture');
+const { get } = require('./mcp-properties/_helpers');
 const { WITHHELD_WARNING, unitWarnings, declaredUnit } = require('../../mcp-server/unit-check');
 
 const envelope = (name, args) => {
@@ -130,8 +131,8 @@ describe('the other tools', () => {
     expect(reply.warnings[0]).toMatch(/ordinary range/);
     if (verdict) {
       const { pass } = tool.verdicts.find(v => v.field === verdict);
-      expect(tool.compute(args).result[verdict]).toBe(pass); // it would have passed
-      expect(reply.result[verdict]).toBe(typeof pass === 'string' ? 'CHECK_UNITS' : null);
+      expect(get(tool.compute(args).result, verdict)).toBe(pass); // it would have passed
+      expect(get(reply.result, verdict)).toBe(typeof pass === 'string' ? 'CHECK_UNITS' : null);
       expect(reply.warnings).toContain(WITHHELD_WARNING);
     }
   });

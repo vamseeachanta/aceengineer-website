@@ -36,7 +36,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   D/t = 15, is not a limit and follows digitalmodel exactly.
 - Units: `unit-check.js` warns when an input is outside the ordinary range for its quantity and withholds a
   passing verdict. Each tool declares its ranges in `unitChecks`, with the source or physical argument in
-  `basis`, and its verdict fields in `verdicts`. Prefer a `relation` between inputs to a narrower range: a load
+  `basis`, and its verdict fields in `verdicts`. Use `group.key` for a nested verdict. When only some
+  inputs in a range affect a check, `valuesForVerdict(args, result, field)` selects those values.
+  Prefer a `relation` between inputs to a narrower range: a load
   against the other load, the weight or the pipe capacity sees a slip that leaves the value in its range.
   Ordinary engineering values must pass without a warning. Where a value is ordinary in two units, use
   `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Where a value outside the

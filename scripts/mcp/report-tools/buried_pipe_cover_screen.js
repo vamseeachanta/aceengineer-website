@@ -70,11 +70,24 @@ module.exports = {
     still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
-    limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '
-      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are applied beside them.' },
+    limit: [
+      { name: 'Water utilisation', value: (i, r) => r.vertical_stability_in_water?.utilisation,
+        verdict: (i, r) => r.vertical_stability_in_water.status,
+        limitName: 'maximum', limit: () => 1, unit: '' },
+      { name: 'Pipe to soil SG ratio', value: (i, r) => r.liquefied_backfill.ratio,
+        limitName: 'minimum', limit: (i, r) => Math.max(r.liquefied_backfill.f109_minimum_ratio ?? 0, i.flotation_safety_factor ?? 0),
+        verdict: (i, r) => i.flotation_safety_factor >= (r.liquefied_backfill.f109_minimum_ratio ?? 0)
+          ? r.liquefied_backfill.status : r.liquefied_backfill.f109_status,
+        unit: '', minimum: true },
+      { name: 'Available download', value: (i, r) => r.download.available_n_per_m,
+        verdict: (i, r) => r.download.status,
+        limitName: 'demand', limit: i => i.required_download_n_per_m, unit: 'N/m', minimum: true },
+    ],
     sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m' },
   }),
-  answer: (i, r, n) => `The cover over the crown is ${n(r.cover_over_crown_m)} m and the block overburden `
-    + `${n(r.overburden_block_n_per_m)} N/m; the available download is ${n(r.download.available_n_per_m)} N/m `
-    + `(download check: ${r.download.status}).`,
+  answer: (i, r, n) => `The pipe to soil SG ratio is ${n(r.liquefied_backfill.ratio)}. `
+    + `The cover is ${n(r.cover_over_crown_m)} m and the block overburden is ${n(r.overburden_block_n_per_m)} N/m. `
+    + `The available download is ${n(r.download.available_n_per_m)} N/m.`
+    + ([r.liquefied_backfill.status, r.liquefied_backfill.f109_status, r.sinking.status, r.download.status]
+      .includes('CHECK_UNITS') ? ' Affected verdicts withheld. Check the input units.' : ''),
 };

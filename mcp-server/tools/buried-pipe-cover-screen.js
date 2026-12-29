@@ -1,9 +1,13 @@
 'use strict';
 
+const { atLeast, atMost, below, exceeds, LIMIT_REL_TOL } = require('../limits');
+const { validate } = require('../validate');
+const { EDITION_NOT_ESTABLISHED, RefusedInput } = require('./common');
+
 // Buried pipe cover screen: trench and cover quantities, overburden of the vertical block, flotation in liquefied
 // backfill and the available download against a demand the caller supplies in N/m.
 // Port of digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen (issue digitalmodel #7717), in the same
-// order of arithmetic and with the same refusals. Heights are measured up from the trench bottom; layers are listed
+// order of arithmetic, with the server's limit comparisons. Heights are measured up from the trench bottom; layers are listed
 // bottom-up from the top of the bedding.
 //   trench area between heights a and b: w (b - a) + s (b^2 - a^2)
 //   block overburden: sum over layers above the springline of gamma' (D h - pipe area in the slice)
@@ -105,11 +109,15 @@ const pyRepr = s => (s.includes("'") && !s.includes('"') ? `"${s}"` : `'${s}'`);
 
 const stackTop = a => a.layers.reduce((z, l) => z + l.thickness_m, a.bedding_thickness_m);
 
-// The refusals of the engine that the schema cannot express: they depend on two or more inputs.
+// Accept finite JSON numbers in the SI units of inputSchema, subject to POSITIVE,
+// NON_NEGATIVE and the model ranges below. Require 1–8 uniquely named layers
+// with a listed material, positive thickness and positive unit weight.
 function crossCheck(a) {
+  const invalid = validate(inputSchema, a);
+  if (invalid) return invalid;
   const zero = POSITIVE.filter(k => a[k] !== undefined && !(a[k] > 0));
   if (zero.length) return `${zero[0]}: must be above 0`;
-  const negative = NON_NEGATIVE.filter(k => a[k] !== undefined && !(a[k] >= 0));
+  const negative = NON_NEGATIVE.filter(k => a[k] !== undefined && !atLeast(a[k], 0));
   if (negative.length) return `${negative[0]}: must be at least 0`;
   if (!(a.layers.length >= 1 && a.layers.length <= MAX_LAYERS)) return `layers: must hold 1 to ${MAX_LAYERS} layers`;
   const thin = a.layers.flatMap((l, i) => LAYER_POSITIVE.filter(k => !(l[k] > 0)).map(k => `layers.${i}.${k}`));
@@ -117,17 +125,18 @@ function crossCheck(a) {
   const long = a.layers.findIndex(l => l.name.length > 40);
   if (long >= 0) return `layers.${long}.name: must have at most 40 characters`;
   const d = a.pipe_outer_diameter_m;
-  if (a.trench_bottom_width_m < d) {
+  if (below(a.trench_bottom_width_m, d)) {
     return `trench_bottom_width_m: ${a.trench_bottom_width_m} m is narrower than the pipe ${d} m`;
   }
   const seen = new Set(RESERVED);
   for (const [i, layer] of a.layers.entries()) {
+    if (!layer.name.trim()) return `layers.${i}.name: give a nonblank name`;
     if (seen.has(layer.name)) return `layers.${i}.name: ${pyRepr(layer.name)} is repeated or reserved`;
     seen.add(layer.name);
   }
   const top = stackTop(a);
   const crown = a.bedding_thickness_m + d;
-  if (top < crown) {
+  if (below(top, crown)) {
     return `layers: cover stack top ${top.toFixed(3)} m is below the pipe crown ${crown.toFixed(3)} m: pipe not covered`;
   }
   const phi = a.uplift_friction_angle_deg;
@@ -135,19 +144,22 @@ function crossCheck(a) {
     return `uplift_friction_angle_deg: must lie between 0 and 90, got ${phi}`;
   }
   const r = a.uplift_roughness;
-  if (r !== undefined && !(r >= -1 && r <= 0)) return `uplift_roughness: must lie between -1 and 0, got ${r}`;
+  // The KP square root needs 1 + r nonnegative, even within roundoff.
+  if (r !== undefined && (r < -1 || exceeds(r, 0))) return `uplift_roughness: must lie between -1 and 0, got ${r}`;
   const su = a.uplift_remoulded_shear_strength_n_per_m2;
+  const rc = a.uplift_clay_roughness;
+  if (rc !== undefined && !(atLeast(rc, 0) && atMost(rc, 1))) {
+    return `uplift_clay_roughness: must lie between 0 and 1, got ${rc}`;
+  }
   if (su !== undefined) {
     if (phi !== undefined) {
       return 'uplift_remoulded_shear_strength_n_per_m2: give uplift_friction_angle_deg (sand) or '
         + 'uplift_remoulded_shear_strength_n_per_m2 (clay), not both';
     }
     if (!(su > 0)) return `uplift_remoulded_shear_strength_n_per_m2: must be above 0, got ${su}`;
-    const rc = a.uplift_clay_roughness;
     if (rc === undefined) return 'uplift_clay_roughness: required with uplift_remoulded_shear_strength_n_per_m2';
-    if (!(rc >= 0 && rc <= 1)) return `uplift_clay_roughness: must lie between 0 and 1, got ${rc}`;
   }
-  if (top > a.trench_depth_m + 1e-12) {
+  if (exceeds(top, a.trench_depth_m)) {
     return `layers: cover stack top ${top.toFixed(3)} m is above the seabed at ${a.trench_depth_m.toFixed(3)} m: `
       + 'a berm is not offered by this tool';
   }
@@ -240,9 +252,6 @@ function pyG(x) {
   return trim(x.toFixed(Math.max(0, 5 - e)));
 }
 
-// math.isclose(a, b, rel_tol=1e-9) with abs_tol 0.
-const isClose = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(Math.abs(x), Math.abs(y));
-
 // uplift_resistance.clay_bearing_factor: F110 Eq. (B.23).
 function clayBearingFactor(depth, r) {
   const x = Math.min(depth, 4.5);
@@ -250,12 +259,13 @@ function clayBearingFactor(depth, r) {
 }
 
 // uplift_resistance.ploughed_clay_uplift: F110 App. B.4.3 and Table B-8, in the engine's key order.
+// From the validated stack: finite d, g and su > 0, h >= 0 and r in [0, 1].
 function ploughedClayUplift(d, h, g, su, r) {
   const basis = `${F110} App. B.4.3, Eq. (B.22) to (B.24), Table B-8 (ploughing)`;
   const source_status = 'Assumed pending verification against F110: App. B.4.3, Eq. (B.22) to (B.24) and Table B-8. '
     + 'The engine assumes Nc stays constant beyond (H + D/2)/D = 4.5.';
   const ratio = h / d;
-  if ([1.0, 8.0].some(edge => isClose(ratio, edge)) || !(ratio > 1.0 && ratio < 8.0)) {
+  if (!(exceeds(ratio, 1) && below(ratio, 8))) {
     return { status: 'not established', h_over_d: ratio, basis, source_status, reason: 'Table B-8 formulae hold for 1 < H/D < 8' };
   }
   const nc = clayBearingFactor((h + d / 2.0) / d, r);
@@ -273,7 +283,7 @@ function ploughedClayUplift(d, h, g, su, r) {
     governing[end] = { model: best[0], n_per_m: best[1] };
   }
   const warnings = [['sur (N/m^2)', su, 2000.0, 20000.0], ["gamma' (N/m^3)", g, 5500.0, 8500.0]]
-    .filter(([, v, lo, hi]) => !((lo <= v && v <= hi) || isClose(v, lo) || isClose(v, hi)))
+    .filter(([, v, lo, hi]) => below(v, lo) || exceeds(v, hi))
     .map(([label, v, lo, hi]) => `${label} ${pyG(v)} is outside the Table B-8 range [${pyG(lo)}, ${pyG(hi)}]`);
   return {
     status: 'established', h_over_d: ratio, roughness: r,
@@ -288,7 +298,10 @@ function ploughedClayUplift(d, h, g, su, r) {
   };
 }
 
+// Same domain as crossCheck, including for direct calls outside the MCP handler.
 function compute(a) {
+  const invalid = crossCheck(a);
+  if (invalid) throw new RefusedInput(invalid);
   const d = a.pipe_outer_diameter_m;
   const wSub = a.pipe_submerged_weight_n_per_m;
   const depth = a.trench_depth_m;
@@ -298,6 +311,9 @@ function compute(a) {
   const rhoW = RHO_W;
   const radius = d / 2.0;
   const zCentre = bedding + radius;
+  // The upper layer owns an interface. Uplift needs the base strictly below
+  // that same interface (digitalmodel _one_layer, absolute floor in metres).
+  const interfaceTolerance = Math.max(1e-12, LIMIT_REL_TOL * zCentre);
   const zCrown = bedding + d;
   const gammaW = rhoW * G;
 
@@ -324,8 +340,9 @@ function compute(a) {
     const lo = Math.max(lo0, zCentre);
     const hi = hi0;
     if (hi > lo) overburden += gamma * (d * (hi - lo) - circleArea(radius, lo - zCentre, hi - zCentre));
-    if (lo0 <= zCentre && zCentre < hi0) springline = [name, gamma];
-    if (FINE.includes(material) && hi0 > zCentre) {
+    const above = hi0 - zCentre > interfaceTolerance;
+    if (above && springline === null) springline = [name, gamma];
+    if (FINE.includes(material) && above) {
       warnings.push(`layer ${pyRepr(name)} is ${material}: its uplift and liquefaction behaviour differ `
         + 'from sand and are not established in this screen');
     }
@@ -334,14 +351,15 @@ function compute(a) {
 
   const berm = { status: 'none', height_m: 0.0 };
 
-  const cover = zTop - zCrown;
-  if (cover < d) {
+  // A flush stack accepted within roundoff has no negative cover.
+  const cover = Math.max(0, zTop - zCrown);
+  if (below(cover, d)) {
     warnings.unshift(`cover over the crown ${cover.toFixed(3)} m is thinner than the pipe diameter ${d.toFixed(3)} m`);
   }
 
   const waterUtil = F109_GAMMA_W / a.pipe_specific_gravity;
   const inWater = { safety_factor: F109_GAMMA_W, utilisation: waterUtil,
-    status: waterUtil <= 1.0 ? 'pass' : 'fail', basis: `${F109} Sec. 3.2, Eq. (3.1)` };
+    status: atMost(waterUtil, 1) ? 'pass' : 'fail', basis: `${F109} Sec. 3.2, Eq. (3.1)` };
 
   const sinking = { status: 'not established', basis: `${F109} Sec. 3.3`,
     reason: 'sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen '
@@ -355,16 +373,16 @@ function compute(a) {
     const sgSoil = (springline[1] + gammaW) / gammaW;
     const ratio = a.pipe_specific_gravity / sgSoil;
     liquefied = { layer: springline[0], soil_specific_gravity: sgSoil, ratio, f109_minimum_ratio: 1.0,
-      f109_status: ratio >= 1.0 ? 'pass' : 'fail', basis: `${F109} Sec. 3.3` };
+      f109_status: atLeast(ratio, 1) ? 'pass' : 'fail', basis: `${F109} Sec. 3.3` };
     sinking.soil_specific_gravity = sgSoil;
-    if (a.pipe_specific_gravity < sgSoil) {
+    if (below(a.pipe_specific_gravity, sgSoil)) {
       sinking.status = 'pass';
       sinking.reason = 'pipe lighter than the saturated springline layer: no further sinking analysis is required';
     }
     const sf = a.flotation_safety_factor;
     liquefied = sf === undefined
       ? { ...liquefied, status: 'not established', reason: 'no flotation safety factor supplied' }
-      : { ...liquefied, required_ratio: sf, status: ratio >= sf ? 'pass' : 'fail' };
+      : { ...liquefied, required_ratio: sf, status: atLeast(ratio, sf) ? 'pass' : 'fail' };
   }
 
   // The berm is always none here, so the engine's berm condition drops out.
@@ -373,7 +391,7 @@ function compute(a) {
   const clay = a.uplift_remoulded_shear_strength_n_per_m2 !== undefined;
   // Unlike flotation, uplift requires material strictly below the springline.
   // Match cover_screen._one_layer for interfaces rounded by layer addition.
-  const spansSpringline = zCentre - top[2] > Math.max(1e-12, 1e-9 * zCentre);
+  const spansSpringline = zCentre - top[2] > interfaceTolerance;
   if (clay && spansSpringline && top[1] === 'clay') {
     uplift = { ...ploughedClayUplift(d, cover, top[4], a.uplift_remoulded_shear_strength_n_per_m2,
       a.uplift_clay_roughness), layer: top[0] };
@@ -406,7 +424,7 @@ function compute(a) {
     ? { available_n_per_m: available, status: 'not established', reason: 'no required download supplied' }
     : { available_n_per_m: available, required_n_per_m: a.required_download_n_per_m,
       margin_n_per_m: available - a.required_download_n_per_m,
-      status: available >= a.required_download_n_per_m ? 'pass' : 'fail' };
+      status: atLeast(available, a.required_download_n_per_m) ? 'pass' : 'fail' };
 
   return {
     result: {
@@ -480,16 +498,26 @@ const unitChecks = [
   {
     field: 'submerged_unit_weight_n_per_m3', unit: 'N/m3', low: 4000, high: 16000,
     value: args => args.layers.map(l => l.submerged_unit_weight_n_per_m3),
-    basis: 'submerged unit weights of marine sands, clays and rock fill are about 4 to 16 kN/m3',
+    // On a validated stack, only the springline layer enters SG. The download
+    // also uses every layer above it. Water flotation uses no soil weights.
+    valuesForVerdict: (args, result, field) => {
+      if (field === 'vertical_stability_in_water.status') return [];
+      const start = args.layers.findIndex(l => l.name === result.liquefied_backfill?.layer);
+      // A saved result that did not identify a layer cannot narrow the warning.
+      if (start < 0) return args.layers.map(l => l.submerged_unit_weight_n_per_m3);
+      const end = field === 'download.status' ? undefined : start + 1;
+      return args.layers.slice(start, end).map(l => l.submerged_unit_weight_n_per_m3);
+    },
+    basis: 'assumed screening range for submerged fill, about 4 to 16 kN/m3',
     hint: 'A value in kN/m3 must be multiplied by 1,000.',
   },
 ];
 
-// The first case of the digitalmodel #7717 cover screen tests, with a factor and a demand added.
+// #7717 geometry. One load case: SG = 1 + 1500 / (1025 g pi D² / 4).
 const EXAMPLE = {
   pipe_outer_diameter_m: 0.5,
   pipe_submerged_weight_n_per_m: 1500,
-  pipe_specific_gravity: 2.2,
+  pipe_specific_gravity: 1.7600056625,
   trench_depth_m: 2.0,
   trench_bottom_width_m: 1.0,
   trench_side_slope_h_per_v: 1.5,
@@ -510,7 +538,14 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks,
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  verdicts: [
+    { field: 'liquefied_backfill.status', pass: 'pass', fail: 'fail' },
+    { field: 'liquefied_backfill.f109_status', pass: 'pass', fail: 'fail' },
+    { field: 'vertical_stability_in_water.status', pass: 'pass', fail: 'fail' },
+    { field: 'sinking.status', pass: 'pass' },
+    { field: 'download.status', pass: 'pass', fail: 'fail' },
+  ],
+  editionBasis: EDITION_NOT_ESTABLISHED,
   portedFrom: ['digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen'],
   source: 'mcp-server/tools/buried-pipe-cover-screen.js',
   links: {},
@@ -527,11 +562,12 @@ module.exports = {
         + 'Uplift in jetted or intact clay, '
         + 'rock and layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
       basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 and '
-        + 'assumed DNV-RP-F110 (October 2007) App. B.3 and B.4.3 attributions in digitalmodel; the required download is an input '
-        + '(DNV-RP-F110, 2007, Sec. 8.3)',
-      example: 'A 0.5 m pipe of 1.5 kN/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a '
-        + '2 m deep trench, 1 m wide at the bottom with 1.5:1 side slopes, under 0.8 m of sand and 1 m of rock. '
-        + 'Give the quantities per km, the overburden and the download margin against 6 kN/m.',
+        + 'assumed DNV-RP-F110 (October 2007) App. B.3 and B.4.3 attributions in digitalmodel. '
+        + 'The required download comes from the caller. Its assumed attribution to DNV-RP-F110 (2007) Sec. 8.3 is unverified.',
+      example: 'A 0.5 m pipe of 1.5 kN/m submerged weight and seawater-relative specific gravity 1.7600056625 '
+        + 'lies on 0.2 m of bedding in a 2 m deep trench, 1 m wide at the bottom with 1.5:1 side slopes, '
+        + 'under 0.8 m of sand at 9000 N/m³ and 1 m of rock at 11000 N/m³ (submerged unit weights). '
+        + 'Give the quantities per km, overburden, flotation against a ratio of 1.0 and download margin against 6 kN/m.',
     },
   },
 };

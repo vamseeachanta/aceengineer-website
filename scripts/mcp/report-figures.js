@@ -8,6 +8,7 @@
 const { validate } = require('../../mcp-server/validate');
 const { RefusedInput } = require('../../mcp-server/tools/common');
 const { codeValuesProblem } = require('../../mcp-server/code-values');
+const { CHECK_UNITS } = require('../../mcp-server/unit-check');
 const { number } = require('./report-answer');
 const labels = require('./report-labels');
 const plots = require('./report-plots');
@@ -33,6 +34,8 @@ function entryFor(tool) {
 
 // ---------------------------------------------------------------- limit rows
 
+// A report specification and verified saved envelope. Plot only finite
+// value/limit pairs with a nonzero limit, preserving any per-row verdict.
 function limitRows(entry, e) {
   if (entry.limit.none) return { none: entry.limit.none };
   const spec = Array.isArray(entry.limit) ? { rows: entry.limit } : entry.limit;
@@ -42,7 +45,12 @@ function limitRows(entry, e) {
   for (const row of rows) {
     row.ratio = row.value / row.limit;
     row.use = row.minimum ? row.limit / row.value : row.ratio; // above 1 means the limit is not met
-    if (e.pass === null) row.status = 'warn';
+    // Independent checks can have a failure and a withheld pass in the same reply.
+    const saved = row.verdict?.(e.inputs, e.result);
+    if (saved === CHECK_UNITS) row.status = 'warn';
+    else if (saved === 'fail') row.status = 'fail';
+    else if (saved === 'pass') row.status = 'ok';
+    else if (e.pass === null) row.status = 'warn';
     else if (e.pass === undefined) row.status = 'info'; // the tool gives no verdict on these numbers
     else if (e.pass === true) row.status = 'ok';
     else row.status = row.use > 1 ? 'fail' : 'ok';

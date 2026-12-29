@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
 const { loadTools } = require('../mcp-server/catalog');
-const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold } = require('../mcp-server/unit-check');
+const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold, verdictValue } = require('../mcp-server/unit-check');
 const { validate } = require('../mcp-server/validate');
 const labels = require('./mcp/report-labels');
 const { number, answer } = require('./mcp/report-answer');
@@ -70,19 +70,19 @@ function reportView(envelope, tool) {
   // refuses leave no pass standing. Failing verdicts and every number stay as saved.
   const doubtful = validate(tool.inputSchema, envelope.inputs) === null
     ? inDoubtPasses(tool, envelope.inputs, result)
-    : checks.filter(v => result[v.field] === v.pass);
+    : checks.filter(v => verdictValue(result, v.field) === v.pass);
   if (doubtful.length) {
     result = withhold(doubtful, result);
     if (!warnings.includes(WITHHELD_WARNING)) warnings = [...warnings, WITHHELD_WARNING];
   }
   const failed = checks.some(({ field, pass, fail = 'FAIL' }) =>
-    result[field] === (typeof pass === 'boolean' ? !pass : fail));
-  const withheld = checks.some(({ field }) => result[field] === CHECK_UNITS
-    || (result[field] === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
+    verdictValue(result, field) === (typeof pass === 'boolean' ? !pass : fail));
+  const withheld = checks.some(({ field }) => verdictValue(result, field) === CHECK_UNITS
+    || (verdictValue(result, field) === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
   let pass;
   if (failed) pass = false;
   else if (withheld) pass = null;
-  else if (checks.length && checks.every(v => result[v.field] === v.pass)) pass = true;
+  else if (checks.length && checks.every(v => verdictValue(result, v.field) === v.pass)) pass = true;
   return { ...envelope, result, warnings, pass };
 }
 
@@ -281,7 +281,12 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
   if (pass !== true && catalog.get(tool).verdicts) {
     totals = { ...totals };
     for (const v of catalog.get(tool).verdicts) {
-      if (totals[v.field] === v.pass) delete totals[v.field];
+      if (verdictValue(totals, v.field) !== v.pass) continue;
+      const [key, sub] = v.field.split('.');
+      if (sub) {
+        totals[key] = { ...totals[key] };
+        delete totals[key][sub];
+      } else delete totals[key];
     }
   }
   const supplied = fields(given);

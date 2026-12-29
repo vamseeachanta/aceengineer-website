@@ -63,7 +63,7 @@ function raise(spec, input, value) {
 }
 
 function verdictOf(tool, field, result) {
-  const value = result[field];
+  const value = get(result, field);
   if (value === CHECK_UNITS || value === null || value === undefined) return null;
   const rule = (tool.verdicts || []).find(v => v.field === field);
   if (rule) return value === rule.pass;
@@ -140,7 +140,7 @@ function runSpec(tool, spec) {
 function consistency(tool, outcome, args, defects) {
   const { result, envelope } = outcome;
   if (!envelope.method.description || !envelope.method.references.length) defects.push(`no method or reference: ${JSON.stringify(args)}`);
-  const withheld = (tool.verdicts || []).some(v => result[v.field] === CHECK_UNITS || result[v.field] === null);
+  const withheld = (tool.verdicts || []).some(v => [CHECK_UNITS, null].includes(get(result, v.field)));
   if (withheld && !envelope.warnings.includes(WITHHELD_WARNING)) defects.push(`verdict withheld without its warning: ${JSON.stringify(args)}`);
   for (const [verdict, utilisation] of [['pass_fail', 'utilisation'], ['bending_pass_fail', 'bending_utilisation'], ['adequate', 'utilisation'], ['towline_strong_enough', 'towline_utilisation']]) {
     if (!(verdict in result) || typeof result[utilisation] !== 'number') continue;

@@ -30,7 +30,8 @@ module.exports = {
   dirs: {
     pipe_submerged_weight_n_per_m: ['+download.available_n_per_m', '+download.margin_n_per_m'],
     trench_bottom_width_m: ['+quantities_per_km.0.volume_per_km_m3'],
-    pipe_specific_gravity: ['+liquefied_backfill.ratio'],
+    pipe_specific_gravity: ['+liquefied_backfill.ratio', 'v+liquefied_backfill.status', 'v+liquefied_backfill.f109_status',
+      'v+vertical_stability_in_water.status', 'v-sinking.status'],
   },
   paths: [
     // Doubling the rock unit weight adds its block weight once more and leaves the sand quantities as they were.

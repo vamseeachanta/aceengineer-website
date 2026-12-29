@@ -18,7 +18,9 @@
 // what is ordinary, not what is possible, so a value outside it is calculated, not refused.
 // Zero is zero in every unit and is never reported.
 //
-// A tool with a verdict lists `verdicts: [{ field, pass }]`. A passing verdict is withheld
+// A tool with a verdict lists `verdicts: [{ field, pass }]`. A field can be a
+// result key or group.key. A range can supply valuesForVerdict(args, result, field)
+// to check only the inputs that contribute to that verdict. A passing verdict is withheld
 // when a unit is in doubt: text becomes CHECK_UNITS and true/false becomes null. A failing
 // verdict and every number stay as calculated.
 
@@ -36,8 +38,8 @@ const readAs = (value, unit) => `read as ${[].concat(value).map(plain).join(', '
 
 const rangeText = c => `${c.low} to ${c.high} ${c.unit}`;
 
-function outOfRange(check, args) {
-  const given = check.value ? check.value(args) : args[check.field];
+// Ordinary range on a validated number or list of numbers, in the declared unit.
+function outOfRange(check, args, given = check.value ? check.value(args) : args[check.field]) {
   const sizes = (Array.isArray(given) ? given : [given])
     .filter(v => typeof v === 'number' && v !== 0);
   const low = sizes.filter(v => !atLeast(Math.abs(v), check.low));
@@ -181,20 +183,37 @@ function refusalAdvice(tool, args) {
   return advice.length ? ` ${advice.join(' ')}` : '';
 }
 
+// Fields are declared by the tool, never by the caller. Older replies can lack a group.
+function verdictValue(result, field) {
+  const [key, sub] = field.split('.');
+  return sub ? result[key]?.[sub] : result[key];
+}
+
 /**
  * The passing verdicts of `result` that a unit in doubt withholds: those of tool.verdicts whose field holds its
  * pass value while a unit finding on `args` does not hold in both readings. `args` are arguments the tool's input
  * schema accepted; `findings` defaults to the findings on `args`.
  */
 function inDoubtPasses(tool, args, result, findings = unitFindings(tool, args)) {
-  const inDoubt = findings.some(([check]) => !check.holds?.(args));
-  return (inDoubt && tool.verdicts || []).filter(v => result[v.field] === v.pass);
+  const doubtful = findings.filter(([check]) => !check.holds?.(args));
+  return (tool.verdicts || []).filter(v => verdictValue(result, v.field) === v.pass
+    && doubtful.some(([check]) => !check.valuesForVerdict
+      || outOfRange(check, args, check.valuesForVerdict(args, result, v.field))));
 }
 
 /** A copy of `result` with each verdict in `passing` withheld: text becomes CHECK_UNITS and true/false becomes null. */
 function withhold(passing, result) {
   const copy = { ...result };
-  for (const v of passing) copy[v.field] = typeof v.pass === 'string' ? CHECK_UNITS : null;
+  for (const { field, pass } of passing) {
+    const [key, sub] = field.split('.');
+    const value = typeof pass === 'string' ? CHECK_UNITS : null;
+    if (!sub) copy[key] = value;
+    else {
+      copy[key] = { ...copy[key], [sub]: value };
+      // A reason for a pass can itself say that no further check is needed.
+      if (sub === 'status' && copy[key].reason) copy[key].reason = WITHHELD_WARNING;
+    }
+  }
   return copy;
 }
 
@@ -278,6 +297,6 @@ const WATER_DENSITY = {
 };
 
 module.exports = {
-  CHECK_UNITS, WITHHELD_WARNING, unitWarnings, applyUnitCheck, inDoubtPasses, withhold, refusalAdvice, declaredUnit, short, resultFor, passesWith, MPA_PER_KSI, pressureInKsi,
+  CHECK_UNITS, WITHHELD_WARNING, unitWarnings, applyUnitCheck, inDoubtPasses, withhold, verdictValue, refusalAdvice, declaredUnit, short, resultFor, passesWith, MPA_PER_KSI, pressureInKsi,
   PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, STEEL_MODULUS_MPA, WATER_DEPTH, WATER_DENSITY, otherReading, readAs, kilometreNote, internalPressure, externalPressure,
 };

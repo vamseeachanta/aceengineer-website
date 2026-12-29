@@ -13,6 +13,7 @@ const { renderReport } = require('../../scripts/mcp-report');
 const { asLocalResult, localCode } = require('../../scripts/mcp/report-code');
 const labels = require('../../scripts/mcp/report-labels');
 const { cases } = require('./fixtures/mcp-golden');
+const { get } = require('./mcp-properties/_helpers');
 
 // Replies carry this commit, and render() states it as the commit of this computer,
 // so the sensitivity plot is drawn. The tests near the end change one side.
@@ -52,10 +53,10 @@ test('every successful recorded case produces a self-contained screening report'
     const lead = html.match(/<span class="lead">(.+?)<\/span>/)[1];
     expect(lead).not.toMatch(/NaN|Infinity|—|undefined/);
     const checks = TOOLS.find(t => t.name === e.tool).verdicts || [];
-    if (checks.some(v => e.result[v.field] != null)) {
+    if (checks.some(v => get(e.result, v.field) != null)) {
       expect(lead).toMatch(/ratio/);
     }
-    if (checks.some(v => e.result[v.field] !== v.pass)) {
+    if (checks.some(v => get(e.result, v.field) !== v.pass)) {
       // The tool's own warning may say that no PASS is given; that is not a pass.
       expect(html.match(/<main>([\s\S]+?)<\/main>/)[1].replaceAll('No PASS is given', '')).not.toMatch(/\bPASS\b/i);
       expect(lead).not.toMatch(/is within|meets the/);
@@ -707,6 +708,35 @@ describe('a reply saved before a tool declared its verdict', () => {
   const before = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/line-pressure-drop-saved-before-730.json'), 'utf8'));
   const doc = e => new JSDOM(render(e)).window.document;
   const clone = e => JSON.parse(JSON.stringify(e));
+
+  test('an old cover screen with a unit slip cannot restore nested passes in the report', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, layers: [{ ...sand, submerged_unit_weight_n_per_m3: 9 }, rock] };
+    const e = reply(tool.name, args).result.structuredContent;
+    // The original #579 reply predated the water and F109 minimum checks.
+    const { vertical_stability_in_water, liquefied_backfill: soil, ...saved } = tool.compute(args).result;
+    const { layer, soil_specific_gravity, ratio, required_ratio, status } = soil;
+    e.result = { ...saved, liquefied_backfill: { layer, soil_specific_gravity, ratio, required_ratio, status } };
+    e.warnings = e.warnings.filter(w => w !== WITHHELD_WARNING);
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent).toMatch(/withheld/);
+    expect(d.querySelectorAll('.bar.warn-fill')).toHaveLength(2);
+    expect(d.querySelector('.appendix').textContent).toContain(WITHHELD_WARNING);
+    expect(e.result.liquefied_backfill.status).toBe('pass');
+  });
+
+  test('a failed download must not turn a withheld flotation verdict green in the plot', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, required_download_n_per_m: 8500,
+      layers: [{ ...sand, submerged_unit_weight_n_per_m3: 9 }, rock] };
+    const d = doc(reply(tool.name, args).result.structuredContent);
+    const bars = [...d.querySelectorAll('.bar')].map(b => b.getAttribute('class'));
+    expect(bars).toEqual(['bar ok-fill', 'bar warn-fill', 'bar fail-fill']);
+  });
 
   test('is a saved pass with a unit warning and no withheld verdict', () => {
     expect(before.within.result.velocity_check_status).toBe('within');

@@ -552,11 +552,11 @@
  },
  "cases": [
   {
-   "label": "digitalmodel #7717 test case with a factor of 1.0 and a 6 kN/m demand (the tool example)",
+   "label": "digitalmodel #7717 geometry with seawater-relative SG from the submerged weight, a factor of 1.0 and a 6 kN/m demand (the tool example)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
     "pipe_submerged_weight_n_per_m": 1500,
-    "pipe_specific_gravity": 2.2,
+    "pipe_specific_gravity": 1.7600056625,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
     "trench_side_slope_h_per_v": 1.5,

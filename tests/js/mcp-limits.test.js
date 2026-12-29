@@ -5,6 +5,7 @@
 const { server, TOOLS, golden, toolNamed, toolRows } = require('./mcp-tools/_helpers');
 const { LIMIT_REL_TOL, LIMIT_NOTE, atMost, atLeast, exceeds, below } = require('../../mcp-server/limits');
 const { validate } = require('../../mcp-server/validate');
+const { get } = require('./mcp-properties/_helpers');
 
 const PIPE = { outside_diameter_m: 0.403, wall_thickness_m: 0.013, smys_mpa: 415, smts_mpa: 527 };
 // Round pipe, safety factor 2 and no amplification: the allowable strain without pressure is t / (4 D), so R = 2 D^2 / t = 12.7008 m.
@@ -129,14 +130,23 @@ describe('both sides of the limit for every verdict', () => {
     expect([...new Set(VERDICTS.map(([name]) => name))].sort()).toEqual(declared);
     const VERDICT_FIELD = /pass_fail|^is_|adequate|strong_enough|within|exceeds|fits|^velocity_check_status$/;
     for (const tool of TOOLS) {
-      const fields = new Set(golden.cases.filter(c => c.tool === tool.name && c.outcome).flatMap(c => Object.keys(c.outcome.result))
-        .filter(key => VERDICT_FIELD.test(key)));
+      const fields = new Set();
+      for (const c of golden.cases.filter(c => c.tool === tool.name && c.outcome)) {
+        for (const [key, value] of Object.entries(c.outcome.result)) {
+          if (VERDICT_FIELD.test(key)) fields.add(key);
+          if (value && typeof value === 'object' && !Array.isArray(value)) {
+            for (const [sub, status] of Object.entries(value)) {
+              if (status === 'pass' || status === 'fail') fields.add(key + '.' + sub);
+            }
+          }
+        }
+      }
       expect([tool.name, [...fields].sort()]).toEqual([tool.name, (tool.verdicts || []).map(v => v.field).sort()]);
     }
   });
 
   test.each(VERDICTS)('%s, %s', (name, _label, argsAt, field, pass, fail) => {
-    const verdict = s => resultOf(name, argsAt(s, toolNamed(name)))[field];
+    const verdict = s => get(resultOf(name, argsAt(s, toolNamed(name))), field);
     expect([1 - 1e-6, 1, 1 + 1e-10].map(verdict)).toEqual([pass, pass, pass]);
     expect([1 + 1e-6, 1.01].map(verdict)).toEqual([fail, fail]);
   });

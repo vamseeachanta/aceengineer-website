@@ -2640,8 +2640,16 @@
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The capacity arithmetic of the golden review basis, written by hand in the tool test and worked again in this batch for the tool example (1350 kW on four 500 kW UPS modules, N+1, 0.95 ambient derating): 4 x 500 x 0.95 = 1900 kW usable, utilisation 1350 / 1900 = 0.71053; one module lost leaves 1425 kW against 1350 kW, no shortfall; block redundant with a 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. The tool equals digitalmodel power.datacenter.critical_power_capacity in parity. No published tier or capacity worked example is pinned."
+      },
+      "known_limits": [
+        "Capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked, so a topology that passes here can still fail at those parts.",
+        "Single points of failure such as the shared parallel bus are named from the topology, not modelled.",
+        "2N assumes dual-corded loads splitting equally; single-corded loads need a transfer switch that is not checked.",
+        "Derating factors come from the caller; Uptime Tier and NEC values are not held, and the result is not a tier certification."
+      ]
     },
     {
       "name": "deckhand_status",
@@ -3365,8 +3373,16 @@
       "digitalmodel_source": [
         "digitalmodel.power.generation_screens.generation_capacity_reliability"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The capacity outage table of the golden review basis, written by hand in the tool test and worked again in this batch for the tool example (two 50 MW units, forced outage rate 0.02, 60 MW load): P(0 out) = 0.98^2 = 0.9604, P(50 MW out) = 2 x 0.02 x 0.98 = 0.0392, P(100 MW out) = 0.0004; LOLP at 60 MW = 0.0396, x 8760 h = 346.896 h per year at constant load; N+1 leaves 50 MW, margin -10 MW. The tool equals digitalmodel power.generation_screens on 190 values of 6 parity cases. No published LOLP example (for example a Billinton and Allan table) is pinned."
+      },
+      "known_limits": [
+        "Two-state independent units: common-cause outages, derated states, fuel supply limits and planned maintenance are omitted; outage dependence can move LOLP either way.",
+        "Load held constant all year: holding the annual peak gives an upper bound on LOLE; a load duration curve is not taken.",
+        "Forced outage rates come from the caller; IEEE 493 values are not held, so the result is only as good as the rates given.",
+        "Screening of generating capacity adequacy, not a utility-grade adequacy study."
+      ]
     },
     {
       "name": "hole_stress_concentration",
@@ -4394,8 +4410,17 @@
         "digitalmodel.geotechnical.mudmat_vhm.evaluate_case",
         "digitalmodel.geotechnical.mudmat_vhm._capacity"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The digitalmodel geotechnical.mudmat_vhm review basis of the golden cases: groundhog 0.15.0 verticalcapacity_undrained_api and slidingcapacity_undrained_api (digitalmodel test_mudmat_groundhog_benchmark_7319.py), a second implementation of the same API RP 2GEO equations, gives 2133.19 kN for the 6 m x 10 m surface base on su = 5 + 1.5 z kPa of the tool example; the tool agrees with digitalmodel on all 100 compared values of the 11 parity cases. Hand checks worked again in this batch: uniform clay 5 m x 5 m, su 20 kPa: 25 x 20 x (2 + pi) x 1.2 = 3084.956 kN, utilisation 1000 / 3084.956 = 0.32415; two-way M 500 and 250 kNm on 1000 kN: B' 4.0 m, L' 4.5 m, 18 x 20 x (2 + pi) x (1 + 0.2 x 4 / 4.5) = 2180.04 kN. Agreement with groundhog checks the wiring, not the method against tests or the standard."
+      },
+      "known_limits": [
+        "Ultimate capacities only: settlement, cyclic loading, layered soil and published closed-form V-H-M envelopes are not covered.",
+        "Under a moment, sliding is limited to A' su_base; groundhog's API RP 2GEO sliding uses the full base area (288 kN in the digitalmodel skirted 4 m x 8 m moment case, where this screen gives less), so the sliding capacity here is the lower of the two; the governing clause is not established.",
+        "Drained, embedded base: sq = 1 + (B'/L') tan φ is Vesić's form; published comparison tables give Brinch Hansen 1970 as sin φ (digitalmodel #8204, open; the bulletin is not checked), so the overburden term is 4.7 % higher at φ 32 deg, B'/L' 2/3. A surface base is not affected.",
+        "No unsupported-area reduction: digitalmodel #7897 (open) has not wired unsupported_area_fraction into mudmat_vhm, so a partly unsupported mat is taken at full area and its capacity is higher than with the reduction.",
+        "Torsion is not modelled; the skirt reaction coefficient K_ru and base roughness are held at the digitalmodel defaults."
+      ]
     },
     {
       "name": "nonstructural_seismic_force",

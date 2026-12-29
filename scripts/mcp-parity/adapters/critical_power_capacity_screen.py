@@ -12,5 +12,5 @@ def critical_power_capacity_screen(a):
     if a.get("derating_factors"):
         args["derating_factors"] = {d["name"]: d["factor"] for d in a["derating_factors"]}
     r = engine(**args)
-    # Warnings, notice, review and references are text, not compared; every other key is the Node result key.
-    return {k: v for k, v in r.items() if k not in ("warnings", "notice", "review", "references")}
+    # The tool exposes deliverable capacity. The engine also returns the installed total.
+    return {k: v for k, v in r.items() if k not in ("warnings", "notice", "review", "references", "installed_kw")}

@@ -4,7 +4,7 @@
 // dnv_maop, in the Section 5 burst form of digitalmodel PR #5088 (issue #4636 item 1).
 // Safety class resistance factors, alpha_U and alpha_spt are the digitalmodel module constants.
 // The system pressure test in class low is digitalmodel dnv_containment_resistance_factor.
-const { SITE, RefusedInput, followsEdition, listSchema } = require('./common');
+const { SITE, RefusedInput, followsEdition } = require('./common');
 const { atMost, below } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, internalPressure, pressureInKsi } = require('../unit-check');
 const { CODE_VALUES_SCHEMA, CANNOT_REPRESENT, suppliedValues } = require('../code-values');
@@ -193,7 +193,6 @@ module.exports = {
   title: 'Pipe pressure containment (DNV-OS-F101)',
   description: 'DNV-OS-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard }),
   crossCheck,
   compute,
   unitChecks,

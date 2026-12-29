@@ -1,6 +1,6 @@
 {
  "tool": "critical_power_capacity_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 9f3da726 power.datacenter.critical_power_capacity.critical_power_capacity_screen (scripts/mcp-parity/adapters/critical_power_capacity_screen.py, 9 cases, no difference). Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall.",
+ "review_basis": "Compared with digitalmodel main 470707d9984f via scripts/mcp-parity/adapters/critical_power_capacity_screen.py. The 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall.",
  "cases": [
   {
    "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
@@ -199,7 +199,7 @@
       600,
       400
      ],
-     "usable_kw": 1600,
+     "usable_kw": 1200,
      "path_load_kw": [
       0,
       400,
@@ -211,7 +211,7 @@
      "maintenance_unit": "block 1",
      "worst_single_failure": {
       "unit": "block 2",
-      "remaining_kw": 1000,
+      "remaining_kw": 600,
       "shortfall_kw": 400
      },
      "concurrently_maintainable": false,

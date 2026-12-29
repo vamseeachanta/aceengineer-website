@@ -23,6 +23,13 @@ describe('wave_number', () => {
     expect(at(1).result.depth_regime).toBe('shallow');
   });
 
+  test('a tidal period returns the Airy result with a warning about rotation', () => {
+    const { result, warnings } = server().call('wave_number', { period_s: 43200, water_depth_m: 50 }).structuredContent;
+    expect(result.phase_speed_m_s).toBeCloseTo(Math.sqrt(9.80665 * 50), 5);
+    expect(warnings.join(' ')).toMatch(/neglects Earth's rotation.*tidal periods.*check/i);
+    expect(warnings.join(' ')).not.toMatch(/the result stands/i);
+  });
+
   test('wave_number refuses non-finite arithmetic even when called directly', () => {
     const tool = TOOLS.find(t => t.name === 'wave_number');
     expect(() => tool.compute({ period_s: NaN, water_depth_m: 20 })).toThrow(/numeric range/);

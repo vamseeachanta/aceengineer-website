@@ -197,6 +197,7 @@ function compute(args) {
 
 module.exports = {
   name: 'decline_and_eur',
+  listTitle: 'Decline and EUR',
   title: 'Decline fit and EUR (Arps)',
   description: 'Arps (1945) least squares on ln q or 1/q. EUR (bbl) includes history and forecast to limit or cap. ≥6 positive months. No reserves estimate.',
   inputSchema,

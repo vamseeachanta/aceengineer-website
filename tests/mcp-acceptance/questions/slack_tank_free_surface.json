@@ -1,0 +1,40 @@
+[
+  {
+    "id": "slack_tank_free_surface-1",
+    "question": "A ship of 20,000 m³ displaced volume in sea water of 1.025 t/m³ has a solid GM of 1.00 m. One tank 20 m long and 16 m wide holds liquid of relative density 0.85 and is slack. How much GM is lost to the free surface, what is the effective GM, and what does a centreline bulkhead give back?",
+    "tools": [
+      "slack_tank_free_surface"
+    ],
+    "recorded": [
+      {
+        "name": "slack_tank_free_surface",
+        "arguments": {
+          "tanks": [
+            {
+              "name": "tank 1",
+              "length_m": 20,
+              "breadth_m": 16,
+              "liquid_density_t_m3": 0.85,
+              "fill_state": "slack"
+            }
+          ],
+          "displaced_volume_m3": 20000,
+          "water_density_t_m3": 1.025,
+          "solid_gm_m": 1.0
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "slack_tank_free_surface.result.total_gm_loss_m",
+        "value": 0.283,
+        "tolerance": 0.001
+      },
+      {
+        "source": "slack_tank_free_surface.result.effective_gm_m",
+        "value": 0.717,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

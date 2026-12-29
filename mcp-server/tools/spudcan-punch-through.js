@@ -168,6 +168,9 @@ function compute(args) {
   } else if (drop) {
     warnings.push('The resistance falls after the peak. The preload stays below the peak, but input uncertainty can still lead to punch-through.');
   }
+  if (!drop && equilibrium === null) {
+    warnings.push('The preload exceeds the interface reaction and clay strength is constant. There is no finite equilibrium depth.');
+  }
   if (drop && peakRecovery === null) {
     warnings.push('The clay strength does not increase with depth, so there is no finite recovery depth. This is not a safe outcome.');
   }

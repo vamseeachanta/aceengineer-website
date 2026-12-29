@@ -25,7 +25,7 @@ const inputSchema = {
     smts_mpa: { type: 'number', minimum: 1, maximum: 2000, description: '≥ SMYS [MPa]' },
     internal_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '≥ external [MPa]' },
     external_pressure_mpa: { type: 'number', minimum: 0, maximum: 1000, description: '[MPa]' },
-    effective_tension_kn: { type: 'number', minimum: -1000000, maximum: 1000000, description: 'Static + dynamic, positive effective tension [kN]' },
+    effective_tension_kn: { type: 'number', minimum: -1000000, maximum: 1000000, title: 'Static + dynamic, tension positive [kN]', description: 'Static + dynamic, positive effective tension [kN]' },
     load_condition: { enum: Object.keys(LIMITS), description: 'Operational 0.90, others 0.96' },
   },
 };

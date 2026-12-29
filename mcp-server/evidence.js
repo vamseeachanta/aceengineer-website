@@ -19,7 +19,6 @@
 const CHECK_KINDS = ['published example', 'independent code', 'hand calculation only'];
 
 const EVIDENCE_PENDING = [
-  'arc_flash_incident_energy_lee',
   'asset_class_value_anchor',
   'box_hydro_coefficients',
   'bsee_lease_history',
@@ -28,14 +27,12 @@ const EVIDENCE_PENDING = [
   'cad_feature_feasibility_check',
   'cathodic_protection_anode_design',
   'code_values_needed',
-  'cooling_redundancy_screen',
   'corrosion_capacity',
   'cost_scope_crosscheck',
   'critical_power_capacity_screen',
   'deckhand_status',
   'decline_and_eur',
   'energy_tech_screen',
-  'equipment_support_load_screen',
   'fatigue_margin_screen',
   'find_tool',
   'gas_well_flowing_bhp',

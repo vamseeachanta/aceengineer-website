@@ -284,7 +284,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'slack_tank_free_surface',
   title: 'Slack-tank free-surface GM loss',
-  description: 'Slack-tank GM loss, effective GM and reductions in free-surface correction at small angles.',
+  description: 'GM lost to slack tanks, effective GM and reductions in free-surface correction at small angles.',
   inputSchema,
   crossCheck,
   compute,

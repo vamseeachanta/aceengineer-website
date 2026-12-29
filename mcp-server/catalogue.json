@@ -718,8 +718,15 @@
       "digitalmodel_source": [
         "digitalmodel.marine_ops.installation.operability.weather_window_operability"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case, worked again in this batch: Hs rows 1 and 2 m, Tp columns 6, 8 and 10 s, limits 1, 2 and 1.5 m; the bins at or under their column limit hold 12 + 3 + 5 + 7 = 27 of 30 counts, 27 / 30 = 90.0 %, the tool value. The other golden values are digitalmodel marine_ops.installation.operability.weather_window_operability (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "A scatter diagram has no time sequence: the percentage is not a weather window and gives no duration or waiting time.",
+        "Each bin is judged at its centre, and a bin equal to its limit counts as workable, so coarse bins can raise or lower the result.",
+        "Hs against a Tp-dependent limit only: wind, current, direction and season are not checked unless the counts and limits given carry them."
+      ]
     },
     {
       "name": "stability_weight",
@@ -1058,8 +1065,15 @@
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the coated pipe of the digitalmodel on-bottom stability test), worked again in this batch: drag 0.5 x 1025 x 0.7 x 0.4239 x 1 x |1| = 152.074 N/m, inertia 1025 x 3.29 x pi x 0.4239^2 / 4 x 0.5 = 237.961 N/m, total 390.036 N/m, lift 0.5 x 1025 x 0.9 x 0.4239 x 1^2 = 195.524 N/m, the tool values. The other golden values are digitalmodel subsea.on_bottom_stability.simplified.hydrodynamic_loads (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Cd, Cm and Cl come from the user: none is chosen for roughness, Keulegan-Carpenter number, current ratio or seabed proximity, and the forces scale directly with them.",
+        "Fixed pipe in uniform flow at one instant: no pipe motion (relative velocity), no wake or flow history, no embedment or trench shielding.",
+        "One instant only: the peak force of a wave cycle, and on-bottom stability against it, are not found here."
+      ]
     },
     {
       "name": "propagating_buckle",
@@ -5058,8 +5072,15 @@
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (X65, 12.75 in OD, 0.5 in wall, operational), worked again in this batch: Pb = 0.90 x (448.16 + 530.9) x 0.0127 / 0.31115 = 35.965 MPa, Ty = 448.16 x pi x 0.31115 x 0.0127 = 5563.608 kN, sqrt((20 / 35.965)^2 + (500 / 5563.608)^2) = 0.5633 and utilisation 0.5633 / 0.90 = 0.6259, PASS, the tool values. Equation (8) was read in API RP 1111, 2009 edition, Section 4.3.1.2 (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Equation (8) only: the burst check (Section 4.3.1), the effective tension limit (Section 4.3.1.1) and bending with net external pressure (Section 4.3.2.2) are separate, so a PASS here does not clear the pipe.",
+        "No bending term: a moment present with the pressure and tension is not counted, so the utilisation is low by its share.",
+        "Wall thickness and strengths are used as given, with no corrosion, mill tolerance or temperature derating taken off."
+      ]
     },
     {
       "name": "pipe_embedment",

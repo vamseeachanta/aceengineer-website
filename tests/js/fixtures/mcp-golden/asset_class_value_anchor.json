@@ -90,7 +90,7 @@
      "price_vs_anchor_pct": 76.47058823529412
     },
     "warnings": [
-     "The base price is more than 50 % above its anchor; the reversion term dominates the return."
+     "The base price is 76.47059 % above its anchor. The calculation assumes the gap closes over 10 years."
     ],
     "references": [
      "assethold docs/asset_value_method.md (method keys equity_cape, bond_real_yield, housing_rent, real_price_reversion, cash_tbill)",

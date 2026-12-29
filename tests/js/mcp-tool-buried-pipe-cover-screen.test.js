@@ -11,6 +11,8 @@ const G = 9.80665;
 
 describe('buried_pipe_cover_screen', () => {
   const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+  const page = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '../../docs/mcp/tools/buried_pipe_cover_screen.md'), 'utf8');
   const { call } = server();
   const run = args => call('buried_pipe_cover_screen', args);
   const ok = args => run(args).structuredContent;
@@ -161,6 +163,24 @@ describe('buried_pipe_cover_screen', () => {
     uplift_friction_angle_deg: 35,
   };
 
+  test('sand mobilisation flags the assumed upper endpoint alongside the alternative range', () => {
+    const u = ok(sandOnly).result.uplift_shear_resistance;
+    const [low, high] = u.models.lower_bound.mobilisation_displacement_m;
+    expect(low * 1000).toBeCloseTo(6.5, 9);
+    expect(high * 1000).toBeCloseTo(13, 9);
+    expect(page).toMatch(/0[.]010H is assumed.*10[.]4 mm/);
+    expect(u.mobilisation_note).toMatch(/0[.]010H is assumed.*0[.]008H/);
+  });
+
+  test('sand source status qualifies the offsets, angle limits and Schaminee warning', () => {
+    const reply = ok({ ...sandOnly, uplift_friction_angle_deg: 42 });
+    const u = reply.result.uplift_shear_resistance;
+    expect(page).toMatch(/B[.]5–B[.]10.*Schaminee warning.*assumed/);
+    expect(u.models.schaminee_lower_bound.note).toContain('40 deg');
+    expect(u.source_status).toMatch(/assumed.*0[.]38.*0[.]19.*30.*45.*Schaminee.*40 deg/i);
+    expect(reply.method.references.join(' ')).toMatch(/F110.*assumed.*B[.]3/i);
+  });
+
   test('sand uplift: Eq. (B.1) for every f model, the lowest resistance governs (F110 App. B.3)', () => {
     const u = ok(sandOnly).result.uplift_shear_resistance;
     expect(u.status).toBe('established');
@@ -205,6 +225,33 @@ describe('buried_pipe_cover_screen', () => {
     uplift_remoulded_shear_strength_n_per_m2: 5000,
     uplift_clay_roughness: 0.5,
   };
+
+  test.each([
+    [[0.24], 'established'],
+    [[0.25], 'not established'],
+    [[0.10, 0.15], 'not established'],
+    [[0.15, 0.10], 'not established'],
+    [[0.26], 'not established'],
+  ])('uplift requires the top layer to start below the springline with %j m underneath', (parts, status) => {
+    const lower = parts.map((thickness_m, i) => ({ ...sandOnly.layers[0], name: 'fill ' + i, thickness_m }));
+    const thickness_m = 1.8 - parts.reduce((sum, h) => sum + h, 0);
+    for (const args of [clayOnly, sandOnly]) {
+      const layers = [...lower, { ...args.layers[0], thickness_m }];
+      const u = ok({ ...args, layers }).result.uplift_shear_resistance;
+      expect(u.status).toBe(status);
+      if (status === 'not established') expect(u).not.toHaveProperty('governing');
+    }
+  });
+
+  test('clay basis identifies the assumed depth cap and the simplified global expression', () => {
+    const reply = ok({ ...clayOnly, trench_depth_m: 4.2, layers: [{ ...clayOnly.layers[0], thickness_m: 4 }] });
+    const u = reply.result.uplift_shear_resistance;
+    expect(u.source_status).toMatch(/assumed.*B[.]4[.]3.*B-8.*4[.]5/i);
+    expect(page).toMatch(/B[.]4[.]3.*B-8.*assumed/);
+    expect(page).toMatch(/4[.]5 is an engine assumption/);
+    expect(u.global_basis).toMatch(/simplified Table B-8.*B[.]24/i);
+    expect(reply.method.references.join(' ')).toMatch(/F110.*assumed.*B[.]4[.]3/i);
+  });
 
   test('ploughed clay uplift: local, global and drained models of F110 Table B-8, the lowest governs', () => {
     const u = ok(clayOnly).result.uplift_shear_resistance;

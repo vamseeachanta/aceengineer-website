@@ -4,7 +4,7 @@
 // Port of digitalmodel.tug.push_alongside.tug_push_alongside (first slice of digitalmodel#7718), with the same
 // order of arithmetic. The force and yaw coefficients and the push fraction are caller inputs: their published
 // values (ROM 3.1, tug push-mode papers) are not established in digitalmodel, so the tool names them as gaps.
-const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
+const { EDITION_NOT_ESTABLISHED } = require('./common');
 
 // push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact). push_alongside.DEFAULT_AIR_DENSITY_KG_M3: the tug toolkit
 // value 1.222 kg/m^3 (DNV-OS-C301 Ch. 2 Sec. 1 B101), shared with required_bollard_pull since digitalmodel #7752.
@@ -12,7 +12,7 @@ const TF_N = 1000 * 9.80665;
 const RHO_AIR = 1.222;
 const RHO_WATER = 1025;
 
-// Shared field objects: tools/list shows each once (listSchema).
+// Shared field objects: tools/list shows each once.
 const coef = { type: 'number', description: '[-]' };
 const area = { type: 'number', minimum: 0, description: '[m^2]' };
 const count = { type: 'integer', minimum: 1, description: '[-]' };
@@ -201,7 +201,6 @@ module.exports = {
   title: 'Tug push to hold a ship alongside in beam wind and current',
   description: 'Tug push (tf) holding a ship in beam wind, current.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { coef, area, count, pos }),
   crossCheck,
   compute,
   unitChecks,

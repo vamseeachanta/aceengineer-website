@@ -2,10 +2,12 @@
  * hull_resistance_holtrop: tests specific to this tool. Shared checks run in mcp-server.test.js.
  * Comparator: the numerical example of Holtrop and Mennen (1982), International Shipbuilding Progress 29 (335),
  * p. 170, as asserted in digitalmodel tests/naval_architecture/test_hull_resistance_holtrop_7715.py:
- * S 7381.45 m2, 1+k1 1.156, RF 869.63 kN, RAPP 8.83 kN, RW 557.11 kN, RB 0.049 kN, RTR 0, RT 1793.26 kN,
+ * S 7381.45 m2, 1+k1 1.156, RF 869.63 kN, RAPP 8.83 kN, RW 557.11 kN, RB 0.049 kN, RTR 0, RA 221.98 kN, RT 1793.26 kN,
  * PE 23 063 kW at 25 kn.
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { readFileSync } = require('node:fs');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
+const guide = readFileSync(`${ROOT}/docs/mcp/tools/hull_resistance_holtrop.md`, 'utf8');
 
 describe('hull_resistance_holtrop', () => {
   const tool = TOOLS.find(t => t.name === 'hull_resistance_holtrop');
@@ -19,7 +21,7 @@ describe('hull_resistance_holtrop', () => {
     expect(tool.example.speeds_knots).toContain(25);
   });
 
-  test('reproduces every printed component of the H82 p. 170 example within 0.1 %', () => {
+  test('RT and PE agree within 0.1 % at 25 kn and the guide reports the RB and RA differences', () => {
     const { result: r } = ok({ ...tool.example, speeds_knots: [25] });
     expect(r.wetted_surface_m2 / 7381.45 - 1).toBeLessThan(1e-5);
     expect(Math.abs(r.form_factor_1_plus_k1 - 1.156)).toBeLessThan(5e-4);
@@ -29,9 +31,87 @@ describe('hull_resistance_holtrop', () => {
       ['pe_kw', 23063]]) {
       expect(Math.abs(row[key] / printed - 1)).toBeLessThan(1e-3);
     }
-    expect(Math.abs(row.rb_n - 49)).toBeLessThan(0.5);
+    for (const [key, printed, difference] of [['rb_n', 49, 0.3831], ['ra_n', 221980, -0.6342]]) {
+      expect(100 * (row[key] / printed - 1)).toBeCloseTo(difference, 4);
+      expect(guide).toContain(`${difference} %`);
+    }
+    expect(guide).not.toContain('each value agrees within 0.1 %');
     expect(row.rtr_n).toBe(0);
     expect(row.froude_number).toBeCloseTo(25 * 1852 / 3600 / Math.sqrt(9.80665 * 205), 12);
+  });
+
+  test('the guide and reply distinguish ship-type ranges from the H82 stern coefficients', () => {
+    for (const text of [guide, ok(tool.example).validity_range.join(' ')]) {
+      expect(text).toMatch(/Gaafer \(2021\), p\. 4/);
+      expect(text).toMatch(/Cstern[^.]*H82 p\. 166/);
+    }
+  });
+
+  test.each([
+    [53792, 1, -8],
+    [53792, 1, 8],
+    [20500, 1, 55 / 6], // CP = 0.3125, zero length of run
+    [15707.592, 0.939, 149 / 153], // CP = 0.255, zero length of run
+  ])('refuses a singular run or LCB term at V=%d, CM=%d, LCB=%d', (volume, cm, lcb) => {
+    const out = run({ ...tool.example, displacement_volume_m3: volume, midship_coefficient: cm,
+      waterplane_coefficient: 0.9, lcb_aft_percent_lwl: lcb, speeds_knots: [15] });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toContain('lcb_aft_percent_lwl');
+  });
+
+  test.each([[8242.96, 0.986], [2065.8, 0.939]])('refuses rounded CP endpoints at V=%d, CM=%d', (volume, cm) => {
+    const out = run({ ...tool.example, length_waterline_m: 88, beam_m: 20, draft_m: 5, draft_forward_m: 5,
+      displacement_volume_m3: volume, midship_coefficient: cm, waterplane_coefficient: 0.98, lcb_aft_percent_lwl: 0,
+      stern_shape_cstern: 0, bulb_transverse_area_m2: 0, bulb_centre_height_m: 0, transom_area_m2: 0,
+      appendage_areas_m2: [], appendage_form_factors: [], speeds_knots: [10] });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toContain('midship_coefficient');
+  });
+
+  test.each([
+    [40, { bulb_centre_height_m: 6.5 }, 'bulb_centre_height_m'],
+    [40, { transom_area_m2: 400 }, 'transom_area_m2'],
+    [36, { draft_forward_m: 7, bulb_centre_height_m: 5 }, 'bulb_centre_height_m'],
+    [36, { transom_area_m2: 320 }, 'transom_area_m2'],
+  ])('checks geometry even at %d kn with %j', (speed, changes, field) => {
+    const out = run({ ...tool.example, ...changes, speeds_knots: [speed] });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toContain(field);
+  });
+
+  test('accepts the bulb and transom limits even when all speeds are unavailable', () => {
+    const out = ok({ ...tool.example, speeds_knots: [40], bulb_centre_height_m: 6, transom_area_m2: 313.6 });
+    expect(out.result.by_speed[0].status).toBe('not established');
+  });
+
+  test('each wetted appendage requires at least its friction drag', () => {
+    const a = { ...tool.example, speeds_knots: [25], appendage_areas_m2: [0, 200] };
+    for (const factor of [0, 0.99]) {
+      expect(run({ ...a, appendage_form_factors: [1, factor] }).isError).toBe(true);
+    }
+    const r = ok({ ...a, appendage_form_factors: [0, 1] }).result;
+    expect(r.by_speed[0].rapp_n).toBeCloseTo(r.by_speed[0].rf_n * 200 / r.wetted_surface_m2, 6);
+  });
+
+  test('refuses a negative aft draught', () => {
+    const out = run({ ...tool.example, draft_forward_m: 22, speeds_knots: [25] });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/aft draught/);
+  });
+
+  test('CP 0.8 requires Fn <= 0.24 in the only matching ship type', () => {
+    const a = { ...tool.example, displacement_volume_m3: 51430.4, waterplane_coefficient: 0.90 };
+    const limit = 0.24 * Math.sqrt(9.80665 * 205) * 3600 / 1852;
+    expect(ok({ ...a, speeds_knots: [limit] }).warnings).toEqual([]);
+    const out = ok({ ...a, speeds_knots: [20, 25, 40] });
+    expect(out.warnings).toHaveLength(1);
+    expect(out.warnings[0]).toMatch(/25 kn.*ship type/);
+    expect(out.result.by_speed.map(row => row.status)).toEqual(['computed', 'computed', 'not established']);
+  });
+
+  test('CP and proportions must fit the same ship type even at low speed', () => {
+    const out = ok({ ...tool.example, length_waterline_m: 256, displacement_volume_m3: 64225.28, speeds_knots: [10] });
+    expect(out.warnings.join(' ')).toMatch(/ship type/);
   });
 
   test('RT is the sum of the components and PE is RT V', () => {

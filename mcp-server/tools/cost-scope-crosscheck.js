@@ -8,7 +8,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { parseTable } = require('./cost-escalation-factor');
 const { atMost, below, exceeds } = require('../limits');
 const { WATER_DEPTH } = require('../unit-check');
@@ -74,10 +74,10 @@ function spanOf(intervals, points) {
   const highs = intervals.map(([, high]) => high).filter(v => v !== null);
   const sorted = [...points].sort((a, b) => a - b);
   const enough = sorted.length >= MIN_FOR_PERCENTILES;
-  const [p10, p50, p90] = [1, 5, 9].map(i => (enough ? round4(decile(sorted, i)) : null));
+  const [p10, p50, p90] = [1, 5, 9].map(i => (enough ? decile(sorted, i) : null));
   return {
-    low: lows.length ? round4(Math.min(...lows)) : null,
-    high: highs.length ? round4(Math.max(...highs)) : null,
+    low: lows.length ? Math.min(...lows) : null,
+    high: highs.length ? Math.max(...highs) : null,
     open_ended_rows: intervals.filter(([low, high]) => low === null || high === null).length,
     point_rows: sorted.length,
     p10,
@@ -104,8 +104,12 @@ function positionOf(value, span, intervals) {
   return position;
 }
 
+// Keep full precision through comparisons, percentiles and scaling. Round only the returned fields.
+const displayBounds = (span, quantity = 1, divisor = 1) => Object.fromEntries(
+  ['low', 'high', 'p10', 'p50', 'p90'].map(k => [k, span[k] === null ? null : round4(span[k] * quantity / divisor)]),
+);
 const scaled = (span, quantity, divisor) => (quantity ? {
-  ...Object.fromEntries(['low', 'high', 'p10', 'p50', 'p90'].map(k => [k, span[k] === null ? null : round4(span[k] * quantity / divisor)])),
+  ...displayBounds(span, quantity, divisor),
   unit: `USD_MM_${TARGET_YEAR}`,
   quantity,
 } : null);
@@ -147,7 +151,7 @@ function withRange(element, quote, { intervals, points, rows, divisor, sources }
     ...element,
     ...(quote ? { quote } : {}),
     status: RANGE,
-    range: { ...span, unit: element.rate_unit, money_year: TARGET_YEAR, n_rows: rows.length, n_sources: sources,
+    range: { ...span, ...displayBounds(span), unit: element.rate_unit, money_year: TARGET_YEAR, n_rows: rows.length, n_sources: sources,
       source_years: distinctYears(rows.map(r => r.source_year)), source_money_years: distinctYears(rows.map(r => r.money_year)) },
     scaled_range: scaled(span, element.quantity, divisor),
     source_rows: rows,
@@ -175,9 +179,16 @@ function rateElement(key, args, reference) {
     return withoutRange(element, quote, `${held.length} valued row(s) from ${sources} source(s); ${MIN_SOURCES} independent sources needed`,
       { candidate_rows: held.map(r => r.id), ...extra });
   }
+  const intervals = [];
+  const points = [];
   const rows = held.map(r => {
     const factor = factorFrom(reference.prices, r.money_year);
-    const restate = v => (v === null ? null : round4(v * factor));
+    const restate = v => (v === null ? null : v * factor);
+    const value = restate(r.value);
+    const low = restate(r.low);
+    const high = restate(r.high);
+    intervals.push(value === null ? [low, high] : [value, value]);
+    if (r.value_kind === 'point') points.push(value);
     return {
       id: r.id,
       source_context: r.source_context,
@@ -187,15 +198,13 @@ function rateElement(key, args, reference) {
       source_year: r.source_year,
       money_year: r.money_year,
       escalation_factor: factor,
-      restated_usd_2026: { value: restate(r.value), low: restate(r.low), high: restate(r.high) },
+      restated_usd_2026: { value: round4(value), low: round4(low), high: round4(high) },
       scope_note: r.scope_note,
       derivation: r.derivation,
       notes: r.notes,
       ...sourceOf(r),
     };
   });
-  const intervals = rows.map(({ restated_usd_2026: v }) => (v.value === null ? [v.low, v.high] : [v.value, v.value]));
-  const points = rows.filter(r => r.value_kind === 'point').map(r => r.restated_usd_2026.value);
   return withRange(element, quote, { intervals, points, rows, divisor: spec.divisor, sources }, extra);
 }
 
@@ -225,12 +234,15 @@ function capexElement(args, reference) {
     return withoutRange(element, quote,
       `${usable.length} register project(s) with gross USD CAPEX, money year and well count; ${MIN_SOURCES} needed`, extra);
   }
+  const points = [];
   const rows = usable.map(r => {
     const factor = factorFrom(reference.prices, r.money_year);
+    const perWell = r.capex_usd_mm * factor / r.quantities.well_count;
+    points.push(perWell);
     return {
       id: r.id,
       region: r.region,
-      value: round4(r.capex_usd_mm * factor / r.quantities.well_count),
+      value: round4(perWell),
       published: { capex_usd_mm: r.capex_usd_mm, well_count: r.quantities.well_count, capex_scope: r.capex_scope },
       source_year: r.money_year,
       money_year: r.money_year,
@@ -239,7 +251,6 @@ function capexElement(args, reference) {
       ...sourceOf(r),
     };
   });
-  const points = rows.map(r => r.value);
   return withRange(element, quote, { intervals: points.map(v => [v, v]), points, rows, divisor: 1, sources: rows.length }, extra);
 }
 
@@ -271,7 +282,7 @@ function quantityCheck(key, args, reference) {
   return {
     ...check,
     status: RANGE,
-    range: { ...span, n_rows: held.length, money_year: null, source_years: distinctYears(held.map(r => r.money_year)),
+    range: { ...span, ...displayBounds(span), n_rows: held.length, money_year: null, source_years: distinctYears(held.map(r => r.money_year)),
       rows_without_source_year: held.filter(r => r.money_year === null).length },
     position: positionOf(value, span, intervals),
     source_rows: held.map(r => ({
@@ -406,7 +417,7 @@ function compute(args) {
     }],
     assumptions: [
       'Project CAPEX and quantity ranges use every register project with the same development_type. Region, water depth, host type and years are recorded and select nothing.',
-      'The element ranges overlap and must not be added: a SURF rate per km carries risers and umbilicals, and a tree rate carries manifolds and controls.',
+      'Do not add overlapping ranges. SURF equipment varies by award. Check each source row for the equipment included and the length or weight used.',
       'source_year is the year a figure refers to. In the register it is the year of the cost statement, and null where the source states no cost. A count or a length has no money year.',
       'The equal weights of the two price indices are a method assumption, not measured cost shares.',
     ],
@@ -478,7 +489,6 @@ module.exports = {
   title: 'Cost cross-check of a subsea or field-development scope',
   description: 'Subsea quantities or quotes. 2026 USD ranges need ≥2 independent sources, percentiles ≥5 points. Never sum ranges. No client, project or company names.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { cost: capitalQuote, km: distance }),
   crossCheck,
   compute,
   unitChecks,

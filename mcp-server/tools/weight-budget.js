@@ -7,7 +7,7 @@
 // The tool adds three things that digitalmodel does not return: the share of each group in the margined total, the
 // margin against a displacement the user gives, and the arguments of semisub_stability (weight, KG, LCG), so that the
 // budget passes to the stability tool without retyping. Items are point masses: the radii of gyration are not returned.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { fsum } = require('../numeric');
 
 const SCHEMES = {
@@ -205,10 +205,25 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks: [],
-  listSchema: listSchema(inputSchema, { allowance }),
   portedFrom: ['digitalmodel.naval_architecture.weight_control.rollup'],
   source: 'mcp-server/tools/weight-budget.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Two registers worked by hand in the golden-case review basis: the digitalmodel test_weight_control.py register '
+        + '(margined 630 t, VCG 2824 / 630 = 4.48254 m, LCG 27950 / 630 = 44.36508 m, margin 70 t against 700 t) and the invented '
+        + 'semisubmersible budget (22,000 t, VCG 579310 / 22000 = 26.33227 m, LCG 0.3 m, margin 2,000 t to 24,000 t). Parity with '
+        + 'digitalmodel naval_architecture.weight_control.rollup (d28bf023): 4 cases. No published weight budget is pinned.',
+    },
+    known_limits: [
+      'Every item is a point mass at its centre; radii of gyration are not returned.',
+      'Growth allowances are the user\'s, per status; the tool holds no default margin from any contract or code.',
+      'It does not estimate any weight from main dimensions: an item left out of the list is missing from the total, so the total is low by its weight.',
+      'A total TCG is reported with a warning but not carried into semisub_stability, which treats the unit as upright.',
+      'One revision only; no weight trend between revisions.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'weight and CG budget', intro: 'roll up a weight and centre of gravity budget' },

@@ -568,10 +568,26 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks: [],
-  listSchema: require('./common').listSchema(inputSchema, { box }),
   portedFrom: ['digitalmodel.naval_architecture.semisub_stability.semisub_stability'],
   source: 'mcp-server/tools/semisub-stability.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand and closed-form checks in the digitalmodel semisub_stability unit tests, named in the '
+        + 'golden-case review basis: the upright ring example by hand (V = 29,952 m3, KB = 6.3077 m, BM = 17.538 m, GM = 4.598 m), '
+        + 'the flooded case against the wall-sided closed solution of a box (13.635 deg), and the trimmed intact GM against a '
+        + 'wall-sided solution of the ring trimmed 13.3 deg (GM_T 6.513 m). The golden cases were generated from digitalmodel '
+        + 'naval_architecture.semisub_stability (d28bf023), so they are not an independent check. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Braces, deck box and appurtenances are left out of the buoyancy, so displacement and GM differ from the real hull by their share; the sign depends on where they sit.',
+      'Calm water, quasi-static, no wind heeling moment: no intact or damaged stability criterion of any class or code is applied.',
+      'One compartment flooded at a time; multiple-compartment damage is not covered.',
+      'Free surface is taken at the upright fill level (small-angle form); at large heel the slack-tank effect can differ in either direction.',
+      'G is kept on the centreline: a ballast TCG is reported but not applied, so a list from off-centre ballast is not in the heel.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     order: 41,

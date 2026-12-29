@@ -35,12 +35,13 @@ const inputSchema = {
   additionalProperties: false,
   required: ['system_voltage_kv', 'bolted_fault_current_ka', 'clearing_time_s', 'working_distance_mm'],
   properties: {
-    system_voltage_kv: { type: 'number', minimum: 0.001, maximum: 1000, description: 'System L-L voltage [kV]' },
-    bolted_fault_current_ka: { type: 'number', minimum: 0.001, maximum: 1000, description: 'Bolted 3-phase fault current [kA]' },
-    clearing_time_s: { type: 'number', minimum: 0.001, maximum: 10, description: 'Arcing (clearing) time [s]' },
+    system_voltage_kv: { type: 'number', minimum: 0.001, maximum: 1000, title: 'L-L [kV]', description: 'System L-L voltage [kV]' },
+    bolted_fault_current_ka: { type: 'number', minimum: 0.001, maximum: 1000, title: '3-phase [kA]', description: 'Bolted 3-phase fault current [kA]' },
+    clearing_time_s: { type: 'number', minimum: 0.001, maximum: 10, title: 'Arcing [s]', description: 'Arcing (clearing) time [s]' },
     working_distance_mm: { type: 'number', minimum: 1, maximum: 100000, description: 'Arc to person [mm]' },
     boundary_energy_cal_per_cm2: {
       type: 'number', minimum: 0.01, maximum: 100, default: 1.2,
+      title: '[cal/cm2], default 1.2',
       description: 'Boundary energy [cal/cm2], default 1.2',
     },
   },
@@ -101,7 +102,8 @@ function compute(a) {
       note: 'Lee cal/cm2 form and boundary as ported by digitalmodel power.protection.arc_flash (#8056); no standard values held.',
     }],
     assumptions: [
-      'Three-phase arc in open air at the bolted fault current; no arcing-current reduction and no enclosure correction.',
+      "Lee's maximum-power model assumes a three-phase arc in open air. The energy equation uses bolted fault current. "
+        + 'Verify clearing time at the applicable arcing current.',
       'The arcing time is the clearing time the caller gives.',
     ],
     validity_range: [
@@ -118,6 +120,7 @@ const EXAMPLE = { system_voltage_kv: 34.5, bolted_fault_current_ka: 20, clearing
 
 module.exports = {
   name: 'arc_flash_incident_energy_lee',
+  listTitle: 'Arc flash',
   title: 'Arc-flash incident energy and boundary (Ralph Lee method)',
   description: 'Lee-method arc-flash incident energy at a working distance, and the boundary, from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.',
   inputSchema,

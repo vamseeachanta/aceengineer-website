@@ -231,3 +231,17 @@ test('the twelfth batch is off the pending list with the kind of its golden-case
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('the thirteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    cash_flow_value: 'hand calculation only',
+    nonstructural_seismic_force: 'hand calculation only',
+    semisub_heave: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

@@ -93,6 +93,20 @@ module.exports = {
   portedFrom: ['digitalmodel.structural.equipment_support.nonstructural_seismic_force'],
   source: 'mcp-server/tools/nonstructural-seismic-force.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'ASCE 7-16 Eq. 13.3-1 to 13.3-3 written by hand in the Jest test of this tool and worked '
+        + 'again in this batch for the tool example: Fp = 0.4 x 2.5 x 1.0 x 100 / (6 / 1.5) x (1 + 2 x 0.5) = 50 kN, between '
+        + '0.3 x 1.0 x 1.5 x 100 = 45 kN and 1.6 x 1.0 x 1.5 x 100 = 240 kN; Fv = 0.2 x 1.0 x 100 = 20 kN, the tool values. '
+        + 'Parity with digitalmodel structural.equipment_support.nonstructural_seismic_force: 6 cases. No published worked example is pinned.',
+    },
+    known_limits: [
+      'ASCE 7-16 only: ASCE 7-22 revised Eq. 13.3-1, so the force can differ in either direction under the 2022 edition.',
+      'ap, Rp and Ip are the user\'s; ASCE 7 Tables 13.5-1 and 13.6-1 are not held, and a wrong table row changes Fp in proportion.',
+      'The force only: anchorage (13.4), component capacity, relative displacement and the load combinations are not checked.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'seismic force on equipment', intro: 'size the ASCE 7 Fp on a skid, CDU or generator' },

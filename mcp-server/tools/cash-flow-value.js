@@ -201,6 +201,21 @@ module.exports = {
   portedPackage: 'worldenergydata',
   source: 'mcp-server/tools/cash-flow-value.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the golden review basis, worked again in this batch for the tool example: '
+        + 'NPV = -1000 + 300 / 1.1 + 400 / 1.1^2 + 500 / 1.1^3 + 200 / 1.1^4 = 115.566; IRR 15.322 % per period by bisection on '
+        + 'the same flows; the cumulative flow -1000, -700, -300, 200 is back above zero at period 3, the tool values. '
+        + 'Parity with worldenergydata fdas.core.financial and common.finance: 9 cases. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Flows are equally spaced and end-of-period after the first; mid-period or irregular timing shifts the NPV, upward for flows that arrive earlier.',
+      'A monthly rate is the annual rate compounded to the month, (1 + r)^(1/12) - 1; a nominal rate r / 12 is higher and gives a lower NPV for a cost followed by returns.',
+      'No IRR is given when the flows have no rate or several; the NPV still holds, and payback ignores the time value of money.',
+      'Arithmetic on the numbers given: no tax, inflation, financing or risk is added, and it is not investment advice.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     order: 42,

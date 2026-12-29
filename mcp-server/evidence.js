@@ -20,7 +20,6 @@ const CHECK_KINDS = ['published example', 'independent code', 'hand calculation 
 
 const EVIDENCE_PENDING = [
   'asset_class_value_anchor',
-  'box_hydro_coefficients',
   'bsee_lease_history',
   'bsee_production_lookup',
   'buried_pipe_cover_screen',

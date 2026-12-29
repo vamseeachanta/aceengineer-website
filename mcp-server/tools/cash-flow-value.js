@@ -133,7 +133,15 @@ function selectRate(rates) {
 /** financial.payback_analysis. */
 function payback(flows, perYear) {
   const cumulative = [];
-  flows.reduce((s, v, i) => (cumulative[i] = s + v), 0n);
+  let balance = 0n;
+  let magnitude = 0n;
+  for (const flow of flows) {
+    balance += flow;
+    magnitude += flow < 0n ? -flow : flow;
+    // Allow Number.EPSILON times the absolute flows for rounded inputs such as 1000 / 12.
+    // Keep the exact balance for subsequent periods.
+    cumulative.push(balance < 0n && -balance * (1n << 52n) <= magnitude ? 0n : balance);
+  }
   const firstNegative = cumulative.findIndex(c => c < 0);
   if (firstNegative < 0) {
     return { status: 'not_applicable', periods: null, years: null, falls_below_zero_again_at: null,

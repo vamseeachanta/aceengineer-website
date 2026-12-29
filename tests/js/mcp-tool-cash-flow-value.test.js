@@ -66,6 +66,14 @@ describe('cash_flow_value', () => {
     expect(result.irr_per_period).toBeNull();
   });
 
+  test('twelve equal monthly payments recover the investment despite rounding', () => {
+    const cash_flows = [-1000, ...Array(12).fill(1000 / 12)];
+    const { result } = run({ cash_flows, discount_rate_percent: 0, period: 'monthly' });
+    expect(result).toMatchObject({
+      payback_status: 'reached', payback_periods: 12, payback_years: 1, payback_falls_below_zero_again_at: null,
+    });
+  });
+
   test('exact decimal recovery counts as payback, a one-cent shortfall does not', () => {
     const recovery = last => run({ ...tool.example, cash_flows: [-1000, 333.33, 333.33, last, 50], discount_rate_percent: 6 }).result;
     expect(recovery(333.34)).toMatchObject({ payback_periods: 3, payback_years: 3 });

@@ -59,9 +59,6 @@ const EVIDENCE_PENDING = [
   'tool_details',
   'ttr_static_screen',
   'tug_beam_coefficients',
-  'tug_rom31_beam_coefficients',
-  'tug_rom31_bollard_pull',
-  'tug_rom31_speed_thrust',
   'write_report',
 ];
 

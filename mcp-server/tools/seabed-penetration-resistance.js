@@ -125,6 +125,19 @@ module.exports = {
   // Randolph and Quiggin (2009) is a conference paper; no design-code edition or clause is established.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example by hand (Randolph and Quiggin 2009, Eqs 1, 3 and 4): D 0.5 m, su 1 + 1.5 z kPa, a 6, b 0.25, '
+        + 'Kmax 200 at z 0.05 m gives Nc = 6 x 0.1^0.25 = 3.374, Pu = 1.8136 kN/m, zeta 20 and P = 20/21 Pu = 1.7272 kN/m; the '
+        + 'normalised secant stiffness Kmax/(1 + zeta) gives the paper\'s 167, 100 and 40 at z/D 0.001, 0.005 and 0.02 (p. 5). '
+        + 'Parity with digitalmodel seabed_nonlinear_soil covers the other cases. No published load-penetration test is pinned.',
+    },
+    known_limits: [
+      'Initial (virgin) penetration only: uplift, suction decay and repenetration of the hysteretic model are not covered.',
+      'a, b and Kmax are caller inputs; the paper gives typical soft-clay ranges, not design values.',
+    ],
+  },
   catalog: {
     label: { text: 'seabed penetration resistance', intro: 'estimate the clay resistance under a catenary pipe' },
     page: {

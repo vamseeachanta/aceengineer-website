@@ -393,6 +393,8 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'ttr_static_screen',
+  listTitle: 'TTR',
+  listDescription: 'Tension factor, stroke, end angles. API STD 2RD basis. No VIV or fatigue.',
   title: 'TTR static screen',
   description: 'TTR screen: tension factor, stroke, end angles. API STD 2RD basis. No VIV or fatigue.',
   inputSchema,

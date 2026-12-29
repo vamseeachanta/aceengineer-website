@@ -47,6 +47,14 @@ describe('nonstructural_seismic_force', () => {
     expect(method.citations[0].section).toContain('13.3.1.2');
   });
 
+  test('the vertical component force is a magnitude for both directions under 13.3.1.2', () => {
+    const { result, method } = ok({ ...CASE, rp: 2.5, ip: 1, z_m: 10 });
+    expect(result.fv_kn).toBe(20);
+    expect(method.citations[0].section).toContain('13.3.1.2');
+    expect(method.references).toContainEqual(expect.stringMatching(/13\.3\.1\.2.*±0\.2 SDS Wp/));
+    expect(method.description).toMatch(/fv_kn.*magnitude.*upward.*downward/);
+  });
+
   test('at grade a rigid component takes the lower bound 0.3 SDS Ip Wp', () => {
     const r = ok({ ...CASE, ap: 1.0, rp: 2.5, ip: 1.0, z_m: 0 }).result;
     expect(r.fp_equation_kn).toBeCloseTo(16, 12);

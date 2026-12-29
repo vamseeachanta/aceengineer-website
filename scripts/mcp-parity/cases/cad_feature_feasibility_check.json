@@ -78,7 +78,7 @@
    }
   },
   {
-   "label": "Thin 0.9 mm stock: edge distance against 1.574 mm, notch and tab limits",
+   "label": "Thin stock: edge distance, notch and tab limits with a second gauge",
    "arguments": {
     "process": "sheet_metal",
     "features": [
@@ -166,16 +166,6 @@
     "process": "machining",
     "features": [
      {
-      "type": "hole",
-      "diameter": 10,
-      "depth": 70
-     },
-     {
-      "type": "hole",
-      "diameter": 10,
-      "depth": 60
-     },
-     {
       "type": "wall",
       "thickness": 0.4
      },
@@ -190,6 +180,16 @@
      {
       "type": "pocket",
       "depth": 51
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 70
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 60
      }
     ]
    }
@@ -213,5 +213,14 @@
     ]
    }
   }
- ]
+ ],
+ "known_drift": {
+  "issue": "digitalmodel#8063",
+  "outputs": [
+   "feasible",
+   "violations[].severity",
+   "violations[].limit"
+  ],
+  "basis": "Light and heavy texture minima are mandatory. Thin-stock clearance uses 0.062 in. The golden cases pin the corrected verdict, severities, limits and additional stock and milling warnings."
+ }
 }

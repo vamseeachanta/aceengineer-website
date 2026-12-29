@@ -75,6 +75,19 @@ module.exports = {
   // Clause E.4.5.2 was read in the 11th edition.
   editionBasis: require('./common').followsEdition('API STD 650', '11th edition, 2007'),
   example: { tank_diameter_m: 40, liquid_height_m: 20 },
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'API STD 650 (11th edition, 2007) Annex EC example tank, D = 100 ft and H = 40 ft: '
+        + 'the printed period is 6.08 s and this equation gives 6.05 s in SI units (review basis of the golden case). '
+        + 'The other golden cases are digitalmodel api650_convective_period values.',
+    },
+    known_limits: [
+      'The rounded factor 1.8 gives periods about 0.6 % shorter than the US customary form of the same equation.',
+      'First convective mode of a flat-bottomed, ground-supported vertical cylinder only; internal structure and a floating roof are not represented.',
+      'Period only: sloshing wave height, freeboard, seismic forces and the impulsive period are not calculated.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 17,

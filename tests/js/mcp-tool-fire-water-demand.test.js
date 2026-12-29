@@ -65,6 +65,31 @@ describe('fire_water_demand', () => {
     expect(r.ring_main.path_b_flow_m3_h).toBeCloseTo(0.15, 9);
   });
 
+  test('warns when a balanced ring path is in transitional flow (digitalmodel #9386)', () => {
+    // 10 m2 at 8.5 L/min/m2 = 85 L/min = 5.1 m3/h, split equally over two 120 m paths of 0.3 m bore.
+    // Each path: v = 2.55 / 3600 / (pi 0.3^2 / 4) = 0.010021 m/s, Re = v D / nu = 3006 at nu = 1e-6 m2/s.
+    const v = 2.55 / 3600 / (Math.PI * 0.3 ** 2 / 4);
+    expect(v * 0.3 / 1e-6).toBeGreaterThanOrEqual(2300);
+    expect(v * 0.3 / 1e-6).toBeLessThan(4000);
+    const out = server().call('fire_water_demand', {
+      deluge_zones: [{ name: 'z', area_m2: 10, application_rate_lpm_m2: 8.5 }], rate_basis: BASIS,
+      ring_main: { ...RING, kinematic_viscosity_m2_s: 1e-6, path_b_length_m: 120 },
+      remote_pressure_required_kpa: 700,
+    }).structuredContent;
+    expect(out.result.ring_main.path_a_flow_m3_h).toBeCloseTo(2.55, 9);
+    expect(out.warnings.filter(w => w.includes('transitional'))).toEqual([
+      'path a: transitional flow, turbulent correlation used',
+      'path b: transitional flow, turbulent correlation used',
+    ]);
+  });
+
+  test('gives no transitional warning when both ring paths are turbulent', () => {
+    const out = server().call('fire_water_demand', {
+      deluge_zones: [{ name: 'z', area_m2: 400, application_rate_lpm_m2: 10 }], rate_basis: BASIS, ring_main: RING,
+    }).structuredContent;
+    expect(out.warnings.some(w => w.includes('transitional'))).toBe(false);
+  });
+
   test('refuses rates or hydrant flows without a cited basis', () => {
     const { call } = server();
     expect(call('fire_water_demand', { deluge_zones: ZONES, rate_basis: { ...BASIS, clause: ' ' } }).isError).toBe(true);

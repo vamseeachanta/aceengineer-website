@@ -1458,8 +1458,16 @@
         "worldenergydata field economics: net present value and payback",
         "worldenergydata.common.finance.internal_rates_of_return"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the golden review basis, worked again in this batch for the tool example: NPV = -1000 + 300 / 1.1 + 400 / 1.1^2 + 500 / 1.1^3 + 200 / 1.1^4 = 115.566; IRR 15.322 % per period by bisection on the same flows; the cumulative flow -1000, -700, -300, 200 is back above zero at period 3, the tool values. Parity with worldenergydata fdas.core.financial and common.finance: 9 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Flows are equally spaced and end-of-period after the first; mid-period or irregular timing shifts the NPV, upward for flows that arrive earlier.",
+        "A monthly rate is the annual rate compounded to the month, (1 + r)^(1/12) - 1; a nominal rate r / 12 is higher and gives a lower NPV for a cost followed by returns.",
+        "No IRR is given when the flows have no rate or several; the NPV still holds, and payback ignores the time value of money.",
+        "Arithmetic on the numbers given: no tax, inflation, financing or risk is added, and it is not investment advice."
+      ]
     },
     {
       "name": "asset_class_value_anchor",
@@ -1579,6 +1587,59 @@
       ],
       "checked_against": null,
       "known_limits": null
+    },
+    {
+      "name": "ballast_time",
+      "title": "Ballast or deballast time",
+      "domain": "process_piping",
+      "purpose": "Ballast or deballast time for a pump duty, or the flow per pump for a target time; constant flow.",
+      "inputs": [
+        {
+          "name": "transfer_volume_m3",
+          "type": "number",
+          "unit": "m3",
+          "required": true,
+          "description": "Volume to move [m3]"
+        },
+        {
+          "name": "number_of_pumps",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "Pumps running in parallel, default 1 [-]"
+        },
+        {
+          "name": "pump_flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": false,
+          "description": "Flow per pump; or target_time_h [m3/h]"
+        },
+        {
+          "name": "target_time_h",
+          "type": "number",
+          "unit": "h",
+          "required": false,
+          "description": "Target time; or pump_flow_m3_h [h]"
+        }
+      ],
+      "method_references": [
+        "Volume balance: time = volume moved / (number of pumps x flow per pump), constant flow per pump (digitalmodel process_piping.floater_screen.ballast_time)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.ballast_time"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand arithmetic: 12,000 m3 moved by 2 pumps of 1,500 m3/h each takes 12,000 / 3,000 = 4.0 h; the same volume in 6 h with 2 pumps needs 1,000 m3/h per pump. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Constant flow per pump: no pump curve, head change or tank venting.",
+        "List and trim during the transfer and the suction NPSH check are not ported."
+      ]
     },
     {
       "name": "berthing_energy",
@@ -3433,8 +3494,16 @@
         "digitalmodel.marine_ops.installation.jtube_pull_in.jtube_pull_in",
         "digitalmodel.marine_ops.installation.jtube_pull_in.check_bending"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand calculation of digitalmodel docs/domains/installation/j-tube-pull-in.md, as in the golden review basis and worked again in this batch: straight 20 + 10 sin 30 + 0.25 x 10 cos 30 = 27.165 kN, bend exit 39.434 kN, top tension 59.434 kN and bending stress 74.35 MPa, the tool values. Parity with digitalmodel marine_ops.installation.jtube_pull_in: 12 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The line is a string: bending stiffness adds no force, so the pull of a stiff product bent at the ends of a bend is understated.",
+        "Coulomb friction at its full sliding value everywhere; the friction coefficient and its basis are the user's.",
+        "Not covered: inertia, drag, vessel motion, stick-slip, out-of-plane bends, torsion and contact concentrations at the bellmouth and clamps.",
+        "The verdict covers bending stress alone; axial, hoop and contact stress, the winch, wire and tube are not checked, and no verdict is given on the pull force."
+      ]
     },
     {
       "name": "landing_string_screen",
@@ -3657,8 +3726,15 @@
       "digitalmodel_source": [
         "digitalmodel.process_piping.floater_screen.line_pressure_drop"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked again in this batch: V = 0.1 / (pi 0.2^2 / 4) = 3.183 m/s, Re = 606,305, Colebrook-White f = 0.015422 by fixed-point iteration, h = (f 150 / 0.2 + 4.5) V^2 / (2 g) = 8.300 m, the tool values; Swamee and Jain (1976) agrees within 0.6 %. Parity with digitalmodel process_piping.floater_screen.line_pressure_drop: 8 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Between Re = 2300 and 4000 the flow is transitional and the turbulent correlation is used anyway; the head loss there is uncertain in either direction.",
+        "The fitting K sum and the velocity limit are the user's; no K-factor table or service velocity table is held.",
+        "Steady, incompressible, single-phase flow in one round pipe of constant bore: no pump curve, cavitation, water hammer, two-phase or non-Newtonian flow."
+      ]
     },
     {
       "name": "mattress_restraint_spacing",
@@ -4173,8 +4249,15 @@
       "digitalmodel_source": [
         "digitalmodel.structural.equipment_support.nonstructural_seismic_force"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "ASCE 7-16 Eq. 13.3-1 to 13.3-3 written by hand in the Jest test of this tool and worked again in this batch for the tool example: Fp = 0.4 x 2.5 x 1.0 x 100 / (6 / 1.5) x (1 + 2 x 0.5) = 50 kN, between 0.3 x 1.0 x 1.5 x 100 = 45 kN and 1.6 x 1.0 x 1.5 x 100 = 240 kN; Fv = 0.2 x 1.0 x 100 = 20 kN, the tool values. Parity with digitalmodel structural.equipment_support.nonstructural_seismic_force: 6 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "ASCE 7-16 only: ASCE 7-22 revised Eq. 13.3-1, so the force can differ in either direction under the 2022 edition.",
+        "ap, Rp and Ip are the user's; ASCE 7 Tables 13.5-1 and 13.6-1 are not held, and a wrong table row changes Fp in proportion.",
+        "The force only: anchorage (13.4), component capacity, relative displacement and the load combinations are not checked."
+      ]
     },
     {
       "name": "ovality_collapse",
@@ -5860,8 +5943,15 @@
         "digitalmodel.naval_architecture.semisub_heave.heave_force_per_amplitude",
         "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the golden review basis, worked again in this batch for the tool example: A_w = 4 x 144 = 576 m2, C = 1.025 x 9.80665 x 576 = 5789.846 kN/m, T_n = 2 pi sqrt((30700.8 + 12000) / 5789.846) = 17.063 s, the tool values. The RAO table and the cancellation period are checked against digitalmodel naval_architecture.semisub_heave.heave_screen by parity (5 cases), not by hand. No published worked example or diffraction result is pinned."
+      },
+      "known_limits": [
+        "A strip estimate, not a diffraction analysis: heave is uncoupled from pitch and roll, and wave diffraction by the hull is ignored.",
+        "Added mass and damping are the user's and constant with frequency; the RAO near the natural period follows the damping given.",
+        "Not covered: wave drift, slow drift, mooring and riser stiffness, and irregular or short-crested seas."
+      ]
     },
     {
       "name": "slack_tank_free_surface",
@@ -6852,8 +6942,16 @@
       "digitalmodel_source": [
         "digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The linear-stack closed forms of the golden review basis, worked again in this batch for the tool example: gap 30.5 - 10 - 20 = 0.5; worst case 0 to 1; RSS half-band sqrt(0.2^2 + 0.1^2 + 0.2^2) = 0.300, sigma 0.1, Cp = 1 / 0.6 = 1.667 and Cpk = 0.5 / 0.3 = 1.667, the tool values. Parity with digitalmodel specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d: 8 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One-dimensional linear chains only; angular, 2D and 3D stacks are not covered.",
+        "Links are independent; correlated links make the RSS band too narrow.",
+        "Each link is its effective size tolerance: ASME Y14.5 datums and bonus tolerance are not modelled.",
+        "The RSS percent out of specification assumes normal links at the stated sigma level; worst case is the bound when that is not established."
+      ]
     },
     {
       "name": "tool_details",

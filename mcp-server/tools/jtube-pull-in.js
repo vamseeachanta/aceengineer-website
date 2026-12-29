@@ -444,6 +444,21 @@ module.exports = {
   ],
   source: 'mcp-server/tools/jtube-pull-in.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand calculation of digitalmodel docs/domains/installation/j-tube-pull-in.md, as in the golden review basis and '
+        + 'worked again in this batch: straight 20 + 10 sin 30 + 0.25 x 10 cos 30 = 27.165 kN, bend exit 39.434 kN, top tension '
+        + '59.434 kN and bending stress 74.35 MPa, the tool values. Parity with digitalmodel marine_ops.installation.jtube_pull_in: 12 cases. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'The line is a string: bending stiffness adds no force, so the pull of a stiff product bent at the ends of a bend is understated.',
+      'Coulomb friction at its full sliding value everywhere; the friction coefficient and its basis are the user\'s.',
+      'Not covered: inertia, drag, vessel motion, stick-slip, out-of-plane bends, torsion and contact concentrations at the bellmouth and clamps.',
+      'The verdict covers bending stress alone; axial, hoop and contact stress, the winch, wire and tube are not checked, and no verdict is given on the pull force.',
+    ],
+  },
   example: {
     path: [
       { kind: 'straight', length_m: 10, inclination_deg: 30 },

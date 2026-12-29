@@ -20,11 +20,11 @@ const inputSchema = {
   required: ['shape', 'semi_axis_a_mm', 'load_angle_deg', 'remote_stress_mpa'],
   properties: {
     shape: { enum: ['circle', 'ellipse'], description: 'Hole shape' },
-    semi_axis_a_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Semi-axis along x; the radius of a circle [mm]' },
-    semi_axis_b_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Semi-axis along y; ellipse only [mm]' },
-    load_angle_deg: { type: 'number', minimum: 0, maximum: 180, description: 'From the a-axis to the load; 90 = load normal to a [deg]' },
-    remote_stress_mpa: { type: 'number', minimum: -10000, maximum: 10000, description: 'Remote uniaxial stress, tension positive [MPa]' },
-    plate_width_mm: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Plate width across the load: a circle gets the Heywood finite-width Kt, an ellipse a warning under 5 hole widths [mm]' },
+    semi_axis_a_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, title: 'x or radius [mm]', description: 'Semi-axis along x; the radius of a circle [mm]' },
+    semi_axis_b_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, title: 'Ellipse y [mm]', description: 'Semi-axis along y; ellipse only [mm]' },
+    load_angle_deg: { type: 'number', minimum: 0, maximum: 180, title: 'Load from a [deg]', description: 'From the a-axis to the load; 90 = load normal to a [deg]' },
+    remote_stress_mpa: { type: 'number', minimum: -10000, maximum: 10000, title: 'Uniaxial, + tension [MPa]', description: 'Remote uniaxial stress, tension positive [MPa]' },
+    plate_width_mm: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, title: 'Across load. Heywood for circle, warn below 5 ellipse widths [mm]', description: 'Plate width across the load: a circle gets the Heywood finite-width Kt, an ellipse a warning under 5 hole widths [mm]' },
   },
 };
 
@@ -225,6 +225,20 @@ module.exports = {
   source: 'mcp-server/tools/hole-stress-concentration.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand evaluation of published closed forms in the review basis of the golden case: Kirsch (1898) circle Kt = 3 '
+        + 'and minimum -1; Inglis (1913) Kt = 1 + 2a/b, 5 at a/b = 2 and 2 at a/b = 0.5; the Heywood (1952) fit at d/W = 0.5, '
+        + 'Kt,net 2.125 and Kt 4.25 (digitalmodel #7691). Equation numbers in the papers are not established; Heywood and Howland were '
+        + 'not read from the source.',
+    },
+    known_limits: [
+      'An elliptical hole gets no finite-width increase: in a plate under about 5 hole widths across the load the true Kt is higher than this result.',
+      'The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 the error is not established.',
+      'Elastic and uniaxial only: local yielding, fatigue notch sensitivity, biaxial or shear stress and holes near other holes or edges are not covered.',
+    ],
+  },
   catalog: {
     label: { text: 'hole stress concentration', intro: 'find the stress concentration at a hole in a plate' },
     page: {

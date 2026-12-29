@@ -25,7 +25,8 @@ const units = {
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
-  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅^²³]|per\b|-?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
+  // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s.
+  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|x\s*)?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,

@@ -1,7 +1,5 @@
 'use strict';
 
-const { listSchema } = require('./common');
-
 // Design-for-manufacture screen of part features against published Protolabs design-guideline limits for one process.
 // Port of digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check (#8094, part of
 // digitalmodel#8063), with additional stock, texture, rib, boss and milling checks from the linked guidance.
@@ -197,7 +195,6 @@ module.exports = {
   title: 'Design-for-manufacture feature check (sheet metal, moulding, machining)',
   description: 'DFM screen of part features against Protolabs guideline limits: rule, limit, severity, source. mm, deg.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { len }),
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check'],

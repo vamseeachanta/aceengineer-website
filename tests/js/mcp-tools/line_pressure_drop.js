@@ -16,5 +16,12 @@ module.exports = {
     ['roughness above 0.1 D', a => { a.inner_diameter_m = 0.02; a.roughness_m = 0.005; }, /roughness_m must be below 0.1 inner_diameter_m/],
   ],
   overflowFields: ['flow_m3_h', 'length_m'],
+  unitSlips: [
+    [{ flow_m3_h: 0.01 }, 'flow_m3_h', 'velocity_check_status', 'flow in m3/s'],
+  ],
+  limitCases: [
+    ['velocity', (s, tool) => ({ ...tool.example, velocity_limit_m_s: (0.1 / (Math.PI * 0.2 ** 2 / 4)) / s }),
+      'velocity_check_status', 'within', 'exceeds'],
+  ],
   uncited: true,
 };

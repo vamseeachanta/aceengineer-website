@@ -2,13 +2,13 @@
 
 // Driven pile axial capacity in siliceous sand from a CPT profile by the Unified CPT-based method
 // (Lehane et al. 2020, Tables 4 and 5). Port of digitalmodel.geotechnical.pile_axial_cpt.unified_axial_capacity
-// (#8098, part of digitalmodel#7316), with the same order of arithmetic: linear interpolation of qc and s_v and the
-// trapezoidal rule over the CPT depths, as np.interp and np.trapezoid.
+// (digitalmodel#8823, part of #7316), with linear interpolation of qc and s_v on the refined shaft grid.
 const { RefusedInput } = require('./common');
 
 const D_CPT_M = 0.0357; // standard cone diameter, Table 4
 const DELTA_F_DEG = 29.0; // constant-volume interface friction angle, Table 4
 const MAX_POINTS = 400;
+const SHAFT_GRID_INTERVALS = 4000;
 
 const REFERENCES = [
   'Lehane et al. (2020), Unified CPT-based method, Proc. 4th ISFOG pp. 462-477, Table 4 (shaft) and Table 5 (base)',
@@ -103,7 +103,8 @@ function compute(a) {
   const length = a.penetration_m;
   const direction = a.load_direction || 'compression';
   const [plr, are] = effectiveAreaRatio(diameter, a.inner_diameter_m, a.plug_length_ratio);
-  let bottom = length + 1.5 * diameter;
+  const halfWindow = 1.5 * diameter;
+  let bottom = length + halfWindow;
   const last = depth[depth.length - 1];
   if (last < bottom && !isClose(last, bottom, 1e-9)) {
     throw new RefusedInput(`depth_m: CPT ends at ${g(last)} m, above L + 1.5 D = ${g(bottom)} m. `
@@ -112,7 +113,18 @@ function compute(a) {
   bottom = Math.min(bottom, last);
 
   const tension = direction === 'tension';
-  const shaftZ = [...depth.filter(z => z < length), length];
+  const shallow = length < halfWindow && !isClose(length, halfWindow, Number.EPSILON);
+  if (shallow && !tension) {
+    throw new RefusedInput('penetration_m must be at least 1.5 D in compression for the full base averaging window');
+  }
+
+  // Match digitalmodel's _shaft_grid. Retain layer boundaries and the h/D = 1 break in the friction law.
+  const nodes = new Set(depth.filter(z => z < length));
+  nodes.add(length);
+  if (length > diameter) nodes.add(length - diameter);
+  const step = length / SHAFT_GRID_INTERVALS;
+  for (let i = 1; i < SHAFT_GRID_INTERVALS; i += 1) nodes.add(i * step);
+  const shaftZ = [...nodes].sort((a, b) => a - b);
   const ratio = tension ? 0.75 : 1.0;
   const tanDelta = Math.tan((DELTA_F_DEG * Math.PI) / 180);
   const tau = shaftZ.map(z => {
@@ -125,11 +137,13 @@ function compute(a) {
   });
   const shaft = Math.PI * diameter * trapezoid(tau, shaftZ);
 
-  const top = Math.max(0.0, length - 1.5 * diameter);
+  const top = Math.max(0.0, length - halfWindow);
   const z = [top, ...depth.filter(d => d > top && d < bottom), bottom];
   const qpProfile = z.map(v => interp(v, depth, qc));
   const qp = trapezoid(qpProfile, z) / (bottom - top);
   const base = tension ? 0.0 : ((0.12 + 0.38 * are) * qp * Math.PI * diameter ** 2) / 4.0;
+  const warnings = tension ? ['tension: no base resistance; pile and plug weight not added'] : [];
+  if (shallow) warnings.push('qp is a partial mean from the mudline to L + 1.5 D. Do not use it for base resistance.');
 
   return {
     result: {
@@ -142,9 +156,10 @@ function compute(a) {
       qp_kpa: qp,
     },
     method: 'Unified CPT-based method (Lehane et al. 2020): shaft friction of Table 4 integrated by the trapezoidal '
-      + 'rule over the CPT depths to the tip, with qc and s_v interpolated linearly; ft/fc = 1.0 in compression and '
-      + '0.75 in tension. Base resistance at 0.1 D of Table 5, q_b0.1 = (0.12 + 0.38 Are) qp, with qp the mean qc '
-      + 'within 1.5 D above and below the tip; no base in tension.',
+      + 'rule on 4000 equal intervals plus CPT depths and h/D = 1, with linear interpolation of qc and s_v. '
+      + 'ft/fc = 1.0 in compression and 0.75 in tension. Base resistance at 0.1 D of Table 5, '
+      + 'q_b0.1 = (0.12 + 0.38 Are) qp requires mean qc over the full 1.5 D above and below the tip. '
+      + 'Tension uses shaft resistance alone.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'Lehane et al. (2020)', publisher: 'Proc. 4th International Symposium on Frontiers in Offshore Geotechnics',
@@ -159,7 +174,7 @@ function compute(a) {
       'Pile diameter up to 3 m: the database holds no data above it.',
       'Filtered qp for layered sand, ICP-05, UWA-05, Fugro-05 and NGI-05 are not established here.',
     ],
-    warnings: tension ? ['tension: no base resistance; pile and plug weight not added'] : [],
+    warnings,
   };
 }
 
@@ -176,6 +191,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'pile_axial_capacity_sand_cpt',
+  listTitle: 'Unified CPT pile',
   title: 'Pile axial capacity in sand from a CPT (Unified method)',
   description: 'Driven pile shaft, base and total capacity in sand from a qc profile, Unified CPT method (Lehane 2020).',
   inputSchema,

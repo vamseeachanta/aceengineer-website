@@ -1,6 +1,12 @@
 # `spudcan_stiff_over_soft_zheng_2016`
 
-`spudcan_stiff_over_soft_zheng_2016` gives the peak bearing pressure, the peak load and the peak depth of a jack-up spudcan without a skirt (L/D = 0) in a stiff clay layer over soft clay, from the empirical fit of Zheng, Hossain and Wang (2016): q_peak / s_ub = 6.35 + 5 [(s_ub/s_ut)^-1 (t/D)^0.75 (1 + kD/s_ub)^0.5]^0.77 and d_peak / D = 1.3 (s_ub/s_ut)^1.5 (t/D) (1 + kD/s_ub)^0.5, with q_peak at least q_u0 when the caller supplies it. The paper itself is not read; the equations come from two open restatements that agree term by term, Lee et al. (2022), Ocean Engineering 266, 112657, Eqs. 2 and 3, and J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3. The calibration range is s_ub/s_ut 0.25 to 0.8, t/D 0.25 to 2.5 and kD/s_ub 0 to 3.0; outside it the tool warns. It is a port of digitalmodel `geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen`, part of digitalmodel issue 7713. Not established: whether q_peak is net or gross of overburden, the datum of d_peak, and the ISO 19905-1:2016 punching form. No safety factor is applied; the result is not an installation acceptance. The inputs below are the geometry of Lee et al. (2022) Table 2, test T1.
+This tool estimates the peak net bearing pressure, net resistance and peak depth of a jack-up spudcan without a skirt in stiff clay over soft clay. It uses [Zheng, Hossain and Wang (2016), Eqs. 3–5](https://api.research-repository.uwa.edu.au/ws/files/18094301/Zheng_et_al_2016_Prediction_of_spudcan_penetration_resistance_profile_in_stiff_over_soft_clays.pdf). The depth and pressure limits also appear in [Lee et al. (2022), Eqs. 2–3](https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf). The [2025 JMSE restatement, Eqs. 2–3](https://doi.org/10.3390/jmse13071344) omits both limits.
+
+- The fitted pressure is `q_fit / s_ub = 6.35 + 5 [(s_ub/s_ut)^-1 (t/D)^0.75 (1 + kD/s_ub)^0.5]^0.77`. If supplied, the net surface resistance `q_u0` sets a lower bound on `q_peak`. The bearing factor is `q_peak / s_ub`.
+- Net resistance is `q_peak × πD²/4`. For total reaction add soil buoyancy, the submerged soil unit weight times the embedded volume.
+- The depth of the widest section below mudline is `d_peak = min(t, 1.3 (s_ub/s_ut)^1.5 t (1 + kD/s_ub)^0.5)`. At the layer interface `peak_in_crust` is false.
+
+The tool warns outside the calibration ranges of s_ub/s_ut from 0.25 to 0.8, t/D from 0.25 to 2.5 and kD/s_ub from 0 to 3. The fit applies to clay sensitivity around 2.8. This screen applies no safety factor and does not establish installation acceptance or implement the ISO 19905-1:2016 punching method. It adapts digitalmodel `geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen`. The example uses the geometry of Lee et al. (2022) Table 2, test T1.
 
 Prompt:
 
@@ -35,12 +41,10 @@ Result:
   "lower_bound_status": "not applied: q_u0_kpa not supplied",
   "q_u0_kpa": null,
   "not_established": [
-    "net or gross basis of q_peak (not stated in either restatement)",
-    "d_peak datum beyond 'penetration depth of the widest cross-section' (JMSE 2025)",
     "q_int and N_cd expressions (Lee et al. 2022 only, one source)",
     "ISO 19905-1:2016 punching form (two restatements not reconciled)"
   ]
 }
 ```
 
-The fitted peak bearing pressure is 233.755 kPa, 16.697 times the soft-clay strength, which is 26,437.026 kN on the 12 m spudcan, at 3.783 m (0.315 D) inside the 12 m stiff layer. The inputs (s_ub/s_ut 0.389, t/D 1, kD/s_ub 0) are inside the calibration range. Lee et al. (2022) report a measured T1 peak for this geometry; the digitalmodel comparison of the fit with 22 published centrifuge tests gives ratios of 0.656 to 1.198 and validates neither.
+The fitted net peak bearing pressure is 233.755 kPa, 16.697 times the soft-clay strength, giving a net resistance of 26,437.026 kN on the 12 m spudcan, at 3.783 m (0.315 D) inside the 12 m stiff layer. The inputs (s_ub/s_ut 0.389, t/D 1, kD/s_ub 0) are inside the calibration range. Lee et al. (2022) report a measured T1 peak for this geometry; the digitalmodel comparison of the fit with 22 published centrifuge tests gives ratios of 0.656 to 1.198 and validates neither.

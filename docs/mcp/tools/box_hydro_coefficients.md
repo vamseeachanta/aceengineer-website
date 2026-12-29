@@ -5,7 +5,7 @@
 - **Drag.** For the x and y faces, CDS = T1(L/D) with D the square root of the face area; the area of the x face is W H. For the z face, CDS = T2(B/H) on the area L W (1 - p/100). Cd_deep = CDS and Cd_splash = max(3 CDS, 2.5).
 - **Added mass in direction i.** With a <= b the face dimensions normal to i and c the dimension along i: A = [1 + sqrt((1 - λ²)/(2 (1 + λ²)))] ρ CA (π/4) a² b, where CA = T3(b/a) and λ = sqrt(a b)/(c + sqrt(a b)). In z only, the perforation reduction of DNV-RP-H103 (April 2011) applies. Ca is A over the displaced mass.
 - **Added inertia.** The added inertia uses a polynomial fit from a legacy workbook. Its published source is not established.
-- **Mass inertia.** `i_centre_*` gives the centroidal inertia of the idealised box. For `i_bottom_*` the workbook adds the mass times the squared perpendicular distance from the CoG to each axis through the bottom-face centre. The CoG coordinates relative to that centre are (xg, yg, zg + H/2).
+- **Mass inertia.** `i_centre_*` is an assumed centroidal inertia: the uniform-box value W_air (d_j² + d_k²)/12, taken about axes through the CoG. It describes the geometric box centre only when the CoG is there. `i_bottom_*` is the workbook estimate: the workbook adds to `i_centre_*` the mass times the squared perpendicular distance from the CoG to each axis through the bottom-face centre. The CoG coordinates relative to that centre are (xg, yg, zg + H/2).
 
 The CoG must lie inside or on the box. The displaced mass cannot exceed 1.025 L W H tonnes. The tool refuses a negative rotational coefficient. It treats ratios within 1e-9 relative of the default 1.6 threshold as at the threshold and applies the same tolerance at 5%, 34% and 50% perforation.
 
@@ -13,7 +13,7 @@ The tool interpolates the tables linearly. A ratio outside a table is refused, n
 
 Prompt:
 
-> A mudmat idealised as a 6 m by 4 m by 0.5 m box weighs 6 te in air and 5.2 te submerged. Its horizontal face has 0 percent perforation, and its centre of gravity is at x 0 m and y 0 m from the plan centre, 0.25 m above mid-height. Give its drag areas and coefficients, added masses and mass inertias about the box centre and bottom-face centre.
+> A mudmat idealised as a 6 m by 4 m by 0.5 m box weighs 6 te in air and 5.2 te submerged. Its horizontal face has 0 percent perforation, and its centre of gravity is at x 0 m and y 0 m from the plan centre, 0.25 m above mid-height. Give its drag areas and coefficients, added masses, the assumed centroidal mass inertias and the workbook estimates about the bottom-face centre.
 
 Arguments:
 

@@ -14,6 +14,10 @@ def line_pressure_drop(a):
         "elevation_change_m", "total_head_m", "pressure_drop_kpa", "total_pressure_drop_kpa",
     )
     out = {key: r[key] for key in keys}
+    # Both engine branches use 64/Re in laminar flow. There is no second method to compare.
+    if r["regime"] == "laminar":
+        out["swamee_jain_friction_factor"] = None
+        out["swamee_jain_spread_percent"] = None
     out["velocity_check_status"] = check["status"]
     out["velocity_limit_m_s"] = check.get("limit_m_s")
     out["velocity_utilisation"] = check.get("utilisation")

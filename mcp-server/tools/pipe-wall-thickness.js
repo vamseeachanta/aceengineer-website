@@ -4,7 +4,7 @@
 // which calls digitalmodel.process_piping.pressure.pressure_thickness for B31.3.
 // The Python works in Pa and m; this port works in MPa and mm, which gives the same
 // ratios. No edition of B31.1, B31.4 or B31.8 was checked; the B31.3 edition is not claimed.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { atLeast, atMost, exceeds } = require('../limits');
 const { readAs, short, resultFor, MPA_PER_KSI } = require('../unit-check');
 
@@ -326,7 +326,6 @@ module.exports = {
   title: 'Pipe wall thickness under ASME B31.1, B31.3, B31.4 and B31.8',
   description: 'Straight pipe wall thickness in mm, internal pressure. Any of ASME B31.1, B31.3, B31.4 and B31.8. B31.1 E=1 if S includes it. B31.8 F by location.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { f: unitFactor, S: allowable, y }),
   crossCheck,
   compute,
   unitChecks,

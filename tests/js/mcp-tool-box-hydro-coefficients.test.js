@@ -44,6 +44,32 @@ describe('box_hydro_coefficients', () => {
     expect(assumptions.join(' ')).toMatch(/bottom-face centre/);
   });
 
+  // After-merge read of #715: with the CoG off the box centre the unshifted value is about the CoG axes, not the box centre.
+  // 1 m cube, 2 te, xg 0.3 m: I_zc = 2 (1 + 1)/12 = 0.333333; I_zb = 0.333333 + 2 (0.3² + 0²) = 0.513333 te·m².
+  test('labels name assumed centroidal (CoG) axes and the workbook bottom-face estimate', () => {
+    const envelope = run({ ...cube, xg_m: 0.3 }).structuredContent;
+    expect(envelope.result.i_centre_z_te_m2).toBeCloseTo(2 / 6, 10);
+    expect(envelope.result.i_bottom_z_te_m2).toBeCloseTo(2 / 6 + 2 * 0.09, 10);
+    const { labels } = require('../../scripts/mcp/report-tools/box_hydro_coefficients.js');
+    const doc = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/mcp/tools/box_hydro_coefficients.md'), 'utf8');
+    const text = [tool.catalog.page.summary, tool.catalog.page.example, envelope.method.text ?? '', JSON.stringify(envelope.method),
+      ...Object.values(labels).map(l => l[0]), doc].join(' ');
+    expect(text).not.toMatch(/(?:about|through) the box centre/);
+    for (const axis of 'xyz') {
+      expect(labels[`i_centre_${axis}_te_m2`][0]).toMatch(/^Assumed centroidal .*through the CoG/);
+      expect(labels[`i_bottom_${axis}_te_m2`][0]).toMatch(/^Workbook estimate .*bottom-face centre/);
+    }
+    expect(envelope.assumptions.join(' ')).toMatch(/assumed centroidal inertia.*only when the CoG is at that centre/);
+  });
+
+  // Input domain: JSON numbers inside the schema limits. Booleans, null, NaN, Infinity, text (numeric, date-only or
+  // time-only), objects and arrays are refused by the shared validator for every input.
+  test.each(INPUTS.concat('rotation_branch_ratio'))('%s refuses values that are not finite numbers', field => {
+    for (const bad of [true, false, null, NaN, Infinity, '1', '2026-12-27', '12:00', '1+1j', {}, [], [1]]) {
+      expect([field, bad, run({ ...CASES[0], [field]: bad }).isError]).toEqual([field, bad, true]);
+    }
+  });
+
   // Independent digitalmodel results near the default rotation and perforation boundaries.
   test.each([
     [1.6, 1.3, 1.0171072362820548, 2, 1.74, 0.14540211200842706],

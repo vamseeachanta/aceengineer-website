@@ -78,7 +78,18 @@ function score(row) {
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
   const found = quantities(row.final);
-  const near = (n, x) => Math.abs(n.value - x.value) <= n.tolerance;
+  const near = (n, x) => {
+    if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
+    if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;
+    // Replay the proposed wall with the question's inputs. A different row can legitimately request unit confirmation.
+    const [call] = q.recorded;
+    const replay = require('../../mcp-server/server').calculate({
+      name: call.name, arguments: { ...call.arguments, wall_thickness_m: x.value },
+    }, {});
+    if (replay.state !== 'ok') return false;
+    const { checks, governing_check } = replay.result.structuredContent.result;
+    return checks.find(row => row.check === governing_check).pass_fail === 'PASS';
+  };
   const rightNumbers = q.numbers.length ? q.numbers.every(n => found.some(x => near(n, x))) : null;
   const dimensional = q.numbers.filter(n => n.unit);
   const unitStated = dimensional.length

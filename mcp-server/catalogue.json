@@ -5554,11 +5554,10 @@
         }
       ],
       "method_references": [
-        "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
-        "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
-        "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
-        "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
-        "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+        "DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.",
+        "API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.",
+        "API RP 1111 (2009) Section 4.3.2.3, equation (18) and arrestor factor 0.80 assumed for propagating buckle.",
+        "DNV-RP-F109 (October 2010, amended November 2011) clauses 1.5 and 2.3 assumed for submerged weight."
       ],
       "edition_basis": "Follows DNV-OS-F101 2013-10; API RP 1111 2009; DNV-RP-F109 2010-10, amended 2011-11. A later edition (DNV-ST-F101 2021-08, amended 2021-12; 5th edition, September 2015, reaffirmed April 2026; 2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",

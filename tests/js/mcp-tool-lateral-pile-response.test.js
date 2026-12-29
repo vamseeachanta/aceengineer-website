@@ -75,6 +75,25 @@ describe('lateral_pile_response', () => {
     expect(envelope.content[0].text).toMatch(/cover the embedded length/);
   });
   const clay = { su_kpa: 60, gamma_kn_m3: 7, eps50: 0.01, j: 0.5 };
+  // digitalmodel f5ca5540, extended clay grid and 0.00005 kN force tolerance.
+  test.each([500, -500])('a stiff 10 m clay pile reaches equilibrium under %s kN', shear => {
+    const { result, method } = ok({
+      ...tool.example, embedded_length_m: 10, diameter_m: 2, ei_kn_m2: 3.3e7, head_shear_kn: shear,
+      layers: [{ ...clay, top_m: 0, bottom_m: 10, su_kpa: 40 }],
+    });
+    rel(result.head_displacement_m, Math.sign(shear) * 0.0329487171, 1e-6);
+    rel(result.max_moment_kn_m, 1083.5096, 1e-6);
+    expect(result.residual_kn).toBeLessThanOrEqual(5e-5);
+    expect(Math.abs(result.force_balance_kn)).toBeLessThanOrEqual(5e-5);
+    expect(Math.abs(result.moment_balance_kn_m)).toBeLessThanOrEqual(5e-4);
+    expect(method.description).toContain('0.00005 kN and moment imbalance at most 0.0005 kN m');
+  });
+
+  test('a shear above the ultimate resistance of all clay springs is still refused', () => {
+    // Even the deep limit 9 su D over the full length gives only 5400 kN.
+    expect(run({ ...tool.example, head_shear_kn: 6000 }).isError).toBe(true);
+  });
+
   const big = {
     embedded_length_m: 120, diameter_m: 3, ei_kn_m2: 5e8, head_shear_kn: 3000, head_moment_kn_m: 20000,
     soil_method: 'matlock_1970_soft_clay', layers: [{ top_m: 0, bottom_m: 120, ...clay }],
@@ -117,10 +136,24 @@ describe('lateral_pile_response', () => {
     ],
   });
 
-  test('a 0.1 m crust cannot support a 0.25 m head tributary length', () => {
-    const reply = run(crust(60, 0.1));
-    expect(reply.isError).toBe(true);
-    expect(reply.content[0].text).toMatch(/layer.*0.5 m.*spacing/i);
+  test('a 0.1 m crust warns about both the layer thickness and the change on refinement', () => {
+    const { result, warnings } = ok(crust(60, 0.1));
+    rel(result.max_moment_kn_m, 9.17, 0.001);
+    expect(warnings.join(' ')).toMatch(/layer.*0.5 m.*spacing/i);
+    expect(warnings.join(' ')).toMatch(/mesh sensitivity.*241 nodes.*11\.84/i);
+  });
+
+  // digitalmodel f5ca5540, extended clay grid. Both 241-node peaks are within 1%.
+  test.each([
+    [90, [[0, 40, 20], [40, 40.5, 40], [40.5, 90, 20]], 276.345719],
+    [30, [[0, 29.9, 20], [29.9, 40, 40]], 276.232064],
+  ])('a thin embedded layer on a %s m pile warns even when refinement agrees', (length, profile, fine) => {
+    const { result, warnings } = ok({
+      ...tool.example, embedded_length_m: length,
+      layers: profile.map(([top_m, bottom_m, su_kpa]) => ({ ...tool.example.layers[0], top_m, bottom_m, su_kpa })),
+    });
+    rel(result.max_moment_kn_m, fine, 0.01);
+    expect(warnings.join(' ')).toMatch(/layer.*spacing/i);
   });
 
   test('node 3 at 15.2 × 3 / 120 takes the deeper clay even when rounded down', () => {

@@ -1314,8 +1314,16 @@
       "digitalmodel_source": [
         "worldenergydata.cost.escalation_mcp.mcp_tool"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis and again in this batch from the BLS index values on file (FRED PCU333132333132 and PCU213111213111): F(2010) = 0.5 x 336.447 / 247.05 + 0.5 x 400.1825 / 325.9333 = 1.29483, F(2020) = 0.5 x 336.447 / 269.5417 + 0.5 x 400.1825 / 313.95 = 1.26144, factor 1.29483 / 1.26144 = 1.02647. The same case equals the worldenergydata MCP fixture of this tool (2ab4d36e). No published escalation example is pinned."
+      },
+      "known_limits": [
+        "Two US producer price indices, equally weighted (oil and gas field machinery, drilling oil and gas wells); the cost mix of a real scope can move differently.",
+        "Annual means of monthly values; a year marked partial is provisional and can change when BLS publishes the rest of the year.",
+        "US dollars and US prices only: no exchange rate, no regional factor and no labour or steel index.",
+        "Years 1998 to 2026 only; other years are refused."
+      ]
     },
     {
       "name": "semisub_stability",
@@ -1728,8 +1736,17 @@
       "digitalmodel_source": [
         "digitalmodel.tug.bollard_pull.required_bollard_pull"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis (the digitalmodel raked-barge bollard pull test) and again in this batch: wind 0.5 x 1.22 x 18^2 x (72 + 36 x 1.5 x 1.1) / 9806.65 = 2.648 tf, current 0.5 x 1025 x 1.3^2 x 60 x 0.8 / 9806.65 = 4.239 tf, wave drift 1025 x 9.81 x 24 x (0.67 x 2.4)^2 / 8 / 9806.65 = 7.954 tf, tow force 14.841 tf, required pull 14.841 / 0.8 = 18.551 tf. Parity with digitalmodel tug.bollard_pull.required_bollard_pull (f4ca43c8): 6 cases. No published towing example is pinned, and no edition of DNV-OS-C301 or DNV-RP-H103 was checked."
+      },
+      "known_limits": [
+        "Static hold in position with wind, current and waves all from ahead; other headings and towing speed are not covered.",
+        "Drag on the towline and on the tug is not included, so the required pull is lower than with them.",
+        "Wave drift is the zero-speed formula with a user reflection coefficient; slowly varying and dynamic towline loads are not included.",
+        "Tug efficiency is the user's input; it falls with tug size, sea state and towline length.",
+        "No towline strength or safety factor is given."
+      ]
     },
     {
       "name": "box_hydro_coefficients",
@@ -4218,8 +4235,17 @@
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis (the digitalmodel collapse root test) and again in this batch: p_el = 2 x 144000 x 0.05^3 = 36.000 MPa, p_p = 0.96 x 350 x 2 x 0.05 = 33.600 MPa, f0 D/t = 0.005 x 20 = 0.1; the cubic p^3 - 36 p^2 - (33.6^2 + 36 x 33.6 x 0.1) p + 36 x 33.6^2 = 0 has the root 27.337 MPa, the tool value. Parity with digitalmodel subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure (43322f48): 5 cases. No published worked example is pinned, and no DNV-ST-F101 edition was checked."
+      },
+      "known_limits": [
+        "Characteristic (unfactored) collapse pressure: no safety class, material resistance or fabrication factor beyond alpha_U 0.96, so it is not an allowable pressure.",
+        "External pressure alone: bending, tension and propagation buckling are not included; combined loading lowers the collapse pressure.",
+        "Nominal wall and the given initial ovality; a thinner real wall or larger ovality gives a lower collapse pressure than this.",
+        "f_y is 0.96 SMYS at ambient temperature; temperature de-rating is the user's, entered as a lower SMYS.",
+        "Tool limits: E 100000 to 300000 MPa and ovality 0 to 0.05; values outside are refused."
+      ]
     },
     {
       "name": "package_thermal_resistance_stack",

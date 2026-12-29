@@ -104,7 +104,13 @@ describe('optional API key', () => {
     expect(legacy.json.result.structuredContent.tool).toBe('pipe_burst');
 
     const modern = post({ ...CALL, params: { ...CALL.params, _meta: MODERN_META } }, {
-      headers: { ...bearer(team.key), 'mcp-protocol-version': '2026-07-28' },
+      headers: {
+        ...bearer(team.key),
+        accept: 'application/json, text/event-stream',
+        'mcp-protocol-version': '2026-07-28',
+        'mcp-method': CALL.method,
+        'mcp-name': CALL.params.name,
+      },
     });
     expect(modern.status).toBe(200);
     expect(modern.json.result.resultType).toBe('complete');

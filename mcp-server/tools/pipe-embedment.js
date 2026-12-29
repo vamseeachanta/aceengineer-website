@@ -228,6 +228,22 @@ module.exports = {
   // Issue #374: digitalmodel cites DNV-RP-F114 without an edition or clause.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'groundhog 0.15.0 (pipelinescables.stability.penetration) with SciPy brentq roots, in the digitalmodel '
+        + 'pipe embedment and touchdown tests for issue #7322: soft clay D 0.5 m, W 2 kN/m, su 1 + 1.5 z kPa, '
+        + '6 kN/m3, static z = 0.0567327 m; with EI 30,000 kN m2 and T0 200 kN, as-laid z = 0.1223949 m, k_lay = 1.416478; drained sand '
+        + 'D 0.5 m, W 15 kN/m, phi 35 deg, z = 0.0334720 m. The minimum lay tension (3 x sqrt(30000) x 2)^(2/3) = 102.599 kN is a hand check. '
+        + 'groundhog is a second implementation of the same equations, not a validation against tests.',
+    },
+    known_limits: [
+      'Static and touchdown embedment only: vessel motion and cyclic remoulding during lay increase the embedment above this result.',
+      'su is taken at the pipe invert with a linear profile: a stiff crust or layered seabed is not modelled.',
+      'Undrained form to z <= D/2 and drained form to z <= D; a deeper embedment is refused, not computed.',
+      'The edition and clause of DNV-RP-F114 are not established, and no model or field test is compared.',
+    ],
+  },
   catalog: {
     label: { text: 'pipe embedment', intro: 'estimate the as-laid embedment of a pipeline' },
     page: {

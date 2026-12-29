@@ -1,0 +1,10 @@
+{
+  "guidance": ["constant flow","or target_time_h"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["transfer_volume_m3"]},
+    "$.transfer_volume_m3": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"m3"},
+    "$.number_of_pumps": {"type":"integer","minimum":1,"maximum":100,"unit":"-","statedDefault":1},
+    "$.pump_flow_m3_h": {"type":"number","exclusiveMinimum":0,"maximum":50000,"unit":"m3/h"},
+    "$.target_time_h": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"h"}
+  }
+}

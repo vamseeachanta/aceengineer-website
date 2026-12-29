@@ -152,6 +152,21 @@ module.exports = {
   portedPackage: 'worldenergydata',
   source: 'mcp-server/tools/cost-escalation-factor.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis and again in this batch from the BLS index values on file (FRED PCU333132333132 and PCU213111213111): '
+        + 'F(2010) = 0.5 x 336.447 / 247.05 + 0.5 x 400.1825 / 325.9333 = 1.29483, F(2020) = 0.5 x 336.447 / 269.5417 + 0.5 x 400.1825 / 313.95 = 1.26144, '
+        + 'factor 1.29483 / 1.26144 = 1.02647. The same case equals the worldenergydata MCP fixture of this tool (2ab4d36e). '
+        + 'No published escalation example is pinned.',
+    },
+    known_limits: [
+      'Two US producer price indices, equally weighted (oil and gas field machinery, drilling oil and gas wells); the cost mix of a real scope can move differently.',
+      'Annual means of monthly values; a year marked partial is provisional and can change when BLS publishes the rest of the year.',
+      'US dollars and US prices only: no exchange rate, no regional factor and no labour or steel index.',
+      'Years 1998 to 2026 only; other years are refused.',
+    ],
+  },
   example: { amount_usd: 1000000, base_year: 2010, target_year: 2020 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

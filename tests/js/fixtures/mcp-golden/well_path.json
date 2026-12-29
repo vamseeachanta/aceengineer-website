@@ -1,0 +1,434 @@
+{
+ "tool": "well_path",
+ "review_basis": "Generated 2026-12-28 from digitalmodel, not from the tool: each result is well.wellpath.workflow.minimum_curvature_survey run directly at digitalmodel main 07f575f8 through scripts/mcp-parity/adapters/well_path.py (renames only), without the method text and limitations. The references are the tool's own text. Independent checks: USGS WRI 83-4275 Example 2 (p. 21) to 0.01 at every station, and the constant-build and azimuth-turn closed forms, by hand in tests/js/mcp-tool-well-path.test.js.",
+ "cases": [
+  {
+   "label": "build, turn and hold well (the tool example, made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 0,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 800,
+      "inclination_deg": 30,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 1100,
+      "inclination_deg": 30,
+      "azimuth_deg": 120
+     },
+     {
+      "measured_depth_m": 2000,
+      "inclination_deg": 30,
+      "azimuth_deg": 120
+     }
+    ],
+    "vertical_section_azimuth_deg": 100
+   },
+   "outcome": {
+    "result": {
+     "stations": [
+      {
+       "measured_depth_m": 0.0,
+       "inclination_deg": 0.0,
+       "azimuth_deg": 0.0,
+       "tvd_m": 0.0,
+       "north_m": 0.0,
+       "east_m": 0.0,
+       "vertical_section_m": 0.0,
+       "dls_deg_per_course": 0.0
+      },
+      {
+       "measured_depth_m": 500.0,
+       "inclination_deg": 0.0,
+       "azimuth_deg": 90.0,
+       "tvd_m": 500.0,
+       "north_m": 0.0,
+       "east_m": 0.0,
+       "vertical_section_m": 0.0,
+       "dls_deg_per_course": 0.0
+      },
+      {
+       "measured_depth_m": 800.0,
+       "inclination_deg": 30.0,
+       "azimuth_deg": 90.0,
+       "tvd_m": 786.4788975654117,
+       "north_m": 4.700303975165923e-15,
+       "east_m": 76.76178925121035,
+       "vertical_section_m": 75.59560518968112,
+       "dls_deg_per_course": 2.999999999999999
+      },
+      {
+       "measured_depth_m": 1100.0,
+       "inclination_deg": 30.0,
+       "azimuth_deg": 120.0,
+       "tvd_m": 1047.7548978921689,
+       "north_m": -37.71194228036046,
+       "east_m": 217.50467389362058,
+       "vertical_section_m": 220.74889922009461,
+       "dls_deg_per_course": 1.48709444522637
+      },
+      {
+       "measured_depth_m": 2000.0,
+       "inclination_deg": 30.0,
+       "azimuth_deg": 120.0,
+       "tvd_m": 1827.1777612981637,
+       "north_m": -262.71194228036035,
+       "east_m": 607.2161055966179,
+       "vertical_section_m": 643.6105785737533,
+       "dls_deg_per_course": 0.0
+      }
+     ],
+     "max_dls_deg_per_course": 2.999999999999999,
+     "max_dls_measured_depth_m": 800.0,
+     "total_tvd_m": 1827.1777612981637,
+     "horizontal_displacement_m": 661.610885273695,
+     "dls_course_length_m": 30.0,
+     "vertical_section_azimuth_deg": 100.0
+    },
+    "warnings": [],
+    "references": [
+     "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+     "digitalmodel well.wellpath.workflow.minimum_curvature_survey (digitalmodel #9332 and #9336)"
+    ]
+   }
+  },
+  {
+   "label": "USGS WRI 83-4275 Example 2, p. 21 (feet as given; course length 100)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 14.5,
+      "azimuth_deg": 72.13333333333334
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 14.666666666666666,
+      "azimuth_deg": 69.11666666666666
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 15.0,
+      "azimuth_deg": 70.08333333333333
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 15.333333333333334,
+      "azimuth_deg": 69.35
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 15.583333333333334,
+      "azimuth_deg": 71.01666666666667
+     }
+    ],
+    "dls_course_length_m": 100
+   },
+   "outcome": {
+    "result": {
+     "stations": [
+      {
+       "measured_depth_m": 0.0,
+       "inclination_deg": 14.5,
+       "azimuth_deg": 72.13333333333334,
+       "tvd_m": 0.0,
+       "north_m": 0.0,
+       "east_m": 0.0,
+       "vertical_section_m": 0.0,
+       "dls_deg_per_course": 0.0
+      },
+      {
+       "measured_depth_m": 100.0,
+       "inclination_deg": 14.666666666666666,
+       "azimuth_deg": 69.11666666666666,
+       "tvd_m": 96.77962825195195,
+       "north_m": 8.353770821833368,
+       "east_m": 23.743727627423844,
+       "vertical_section_m": 8.353770821833368,
+       "dls_deg_per_course": 0.7775383928217758
+      },
+      {
+       "measured_depth_m": 200.0,
+       "inclination_deg": 15.0,
+       "azimuth_deg": 70.08333333333333,
+       "tvd_m": 193.44710345651143,
+       "north_m": 17.27496118288086,
+       "east_m": 47.73889069350791,
+       "vertical_section_m": 17.27496118288086,
+       "dls_deg_per_course": 0.4151455910213042
+      },
+      {
+       "measured_depth_m": 300.0,
+       "inclination_deg": 15.333333333333334,
+       "azimuth_deg": 69.35,
+       "tvd_m": 289.96394418162123,
+       "north_m": 26.346116322895277,
+       "east_m": 72.2781664080444,
+       "vertical_section_m": 26.346116322895277,
+       "dls_deg_per_course": 0.3845993798809947
+      },
+      {
+       "measured_depth_m": 400.0,
+       "inclination_deg": 15.583333333333334,
+       "azimuth_deg": 71.01666666666667,
+       "tvd_m": 386.3468044470556,
+       "north_m": 35.378253073063824,
+       "east_m": 97.35203327592079,
+       "vertical_section_m": 35.378253073063824,
+       "dls_deg_per_course": 0.5097196109191716
+      }
+     ],
+     "max_dls_deg_per_course": 0.7775383928217758,
+     "max_dls_measured_depth_m": 100.0,
+     "total_tvd_m": 386.3468044470556,
+     "horizontal_displacement_m": 103.58107536349358,
+     "dls_course_length_m": 100.0,
+     "vertical_section_azimuth_deg": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+     "digitalmodel well.wellpath.workflow.minimum_curvature_survey (digitalmodel #9332 and #9336)"
+    ]
+   }
+  },
+  {
+   "label": "constant build 0 to 60 deg over 600 m at azimuth 45 deg (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 10,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 20,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 30,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 40,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 50,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 600,
+      "inclination_deg": 60,
+      "azimuth_deg": 45
+     }
+    ],
+    "vertical_section_azimuth_deg": 45
+   },
+   "outcome": {
+    "result": {
+     "stations": [
+      {
+       "measured_depth_m": 0.0,
+       "inclination_deg": 0.0,
+       "azimuth_deg": 45.0,
+       "tvd_m": 0.0,
+       "north_m": 0.0,
+       "east_m": 0.0,
+       "vertical_section_m": 0.0,
+       "dls_deg_per_course": 0.0
+      },
+      {
+       "measured_depth_m": 100.0,
+       "inclination_deg": 10.0,
+       "azimuth_deg": 45.0,
+       "tvd_m": 99.49307700452988,
+       "north_m": 6.1550225289889795,
+       "east_m": 6.155022528988979,
+       "vertical_section_m": 8.704516337208162,
+       "dls_deg_per_course": 3.000000000000004
+      },
+      {
+       "measured_depth_m": 200.0,
+       "inclination_deg": 20.0,
+       "azimuth_deg": 45.0,
+       "tvd_m": 195.9631072102033,
+       "north_m": 24.433072871004267,
+       "east_m": 24.433072871004267,
+       "vertical_section_m": 34.55358302462437,
+       "dls_deg_per_course": 3.000000000000004
+      },
+      {
+       "measured_depth_m": 300.0,
+       "inclination_deg": 30.0,
+       "azimuth_deg": 45.0,
+       "tvd_m": 286.4788975654116,
+       "north_m": 54.27878171554348,
+       "east_m": 54.278781715543474,
+       "vertical_section_m": 76.76178925121036,
+       "dls_deg_per_course": 2.9999999999999925
+      },
+      {
+       "measured_depth_m": 400.0,
+       "inclination_deg": 40.0,
+       "azimuth_deg": 45.0,
+       "tvd_m": 368.2901715834118,
+       "north_m": 94.7853023020227,
+       "east_m": 94.78530230202269,
+       "vertical_section_m": 134.04666002915422,
+       "dls_deg_per_course": 3.0000000000000147
+      },
+      {
+       "measured_depth_m": 500.0,
+       "inclination_deg": 50.0,
+       "azimuth_deg": 45.0,
+       "tvd_m": 438.91113510166906,
+       "north_m": 144.72186449971016,
+       "east_m": 144.72186449971014,
+       "vertical_section_m": 204.66762354741144,
+       "dls_deg_per_course": 3.000000000000004
+      },
+      {
+       "measured_depth_m": 600.0,
+       "inclination_deg": 60.0,
+       "azimuth_deg": 45.0,
+       "tvd_m": 496.1960058796129,
+       "north_m": 202.57117113534886,
+       "east_m": 202.57117113534883,
+       "vertical_section_m": 286.47889756541156,
+       "dls_deg_per_course": 2.9999999999999925
+      }
+     ],
+     "max_dls_deg_per_course": 3.0000000000000147,
+     "max_dls_measured_depth_m": 400.0,
+     "total_tvd_m": 496.1960058796129,
+     "horizontal_displacement_m": 286.47889756541156,
+     "dls_course_length_m": 30.0,
+     "vertical_section_azimuth_deg": 45.0
+    },
+    "warnings": [],
+    "references": [
+     "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+     "digitalmodel well.wellpath.workflow.minimum_curvature_survey (digitalmodel #9332 and #9336)"
+    ]
+   }
+  },
+  {
+   "label": "horizontal azimuth turn 0 to 90 deg, tie-in at 1,000 m TVD (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 90,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1471.238898038469,
+      "inclination_deg": 90,
+      "azimuth_deg": 90
+     }
+    ],
+    "tie_in_tvd_m": 1000,
+    "tie_in_north_m": -50,
+    "tie_in_east_m": 25
+   },
+   "outcome": {
+    "result": {
+     "stations": [
+      {
+       "measured_depth_m": 1000.0,
+       "inclination_deg": 90.0,
+       "azimuth_deg": 0.0,
+       "tvd_m": 1000.0,
+       "north_m": -50.0,
+       "east_m": 25.0,
+       "vertical_section_m": -50.0,
+       "dls_deg_per_course": 0.0
+      },
+      {
+       "measured_depth_m": 1471.238898038469,
+       "inclination_deg": 90.0,
+       "azimuth_deg": 90.0,
+       "tvd_m": 1000.0,
+       "north_m": 249.99999999999994,
+       "east_m": 324.99999999999994,
+       "vertical_section_m": 249.99999999999994,
+       "dls_deg_per_course": 5.729577951308232
+      }
+     ],
+     "max_dls_deg_per_course": 5.729577951308232,
+     "max_dls_measured_depth_m": 1471.238898038469,
+     "total_tvd_m": 1000.0,
+     "horizontal_displacement_m": 424.2640687119284,
+     "dls_course_length_m": 30.0,
+     "vertical_section_azimuth_deg": 0.0
+    },
+    "warnings": [],
+    "references": [
+     "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+     "digitalmodel well.wellpath.workflow.minimum_curvature_survey (digitalmodel #9332 and #9336)"
+    ]
+   }
+  },
+  {
+   "label": "Refused: survey measured depths that do not increase",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 0,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 30,
+      "azimuth_deg": 90
+     }
+    ]
+   },
+   "refused": "Input refused. survey: measured depths must increase (station 2)."
+  },
+  {
+   "label": "Refused: a dogleg of 180 deg between two stations (digitalmodel #9336)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 180,
+      "azimuth_deg": 0
+     }
+    ]
+   },
+   "refused": "Input refused. survey: dogleg of 180 degrees between stations 0 and 1: the minimum-curvature ratio factor is unbounded; add intermediate survey stations."
+  }
+ ]
+}

@@ -2,8 +2,8 @@
   "name": "page_and_size_checks",
   "need": "Use before reviewing published engineering values or the discovery cost of a tool change.",
   "replaces": "Hand comparison of page values with pinned results and manual counting of tool entries and shared headroom.",
-  "input": "Reviewed YAML page checks with CSS selectors, units, absolute tolerances and SHA-256 pinned fields, or JSON with a baseline commit and tool names.",
-  "output": "Markdown on stdout with engineering differences and review findings or per-tool costs and aggregate headroom for both protocols.",
+  "input": "Reviewed YAML checks with CSS selectors, units, absolute tolerances and SHA-256 pinned fields. Chart rows require a chart pointer and the chart_id targeted by one inline classic Plotly script. For listing costs use JSON with a baseline commit and tool names.",
+  "output": "Markdown on stdout with engineering differences or tool costs and headroom. Review is required if either checkout protocol falls below the shared discovery reserve.",
   "example": "uv run python scripts/reusable/page_and_size_checks.py compare_demo_results tests/python/fixtures/page_and_size_checks/demo-checks.yaml",
   "minutes_saved_per_use": 10
 }

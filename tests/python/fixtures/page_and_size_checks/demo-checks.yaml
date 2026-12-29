@@ -4,6 +4,7 @@ checks:
   - name: NPS 8 wall thickness demo, chart OD
     page: content/demos/wall-thickness.html
     selector: '#chart-min_wt_vs_pipe_size + script'
+    chart_id: chart-min_wt_vs_pipe_size
     chart: /0/x/1
     unit: mm
     tolerance: 0

@@ -56,7 +56,9 @@ def number(value):
 
 
 def decimal(text):
-    integer = r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)"
+    """Read finite decimal text with optional sign, English grouping and exponent."""
+    text = string(text)
+    integer = r"(?:[0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+)"
     if not re.fullmatch(rf"[-+]?(?:{integer}(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?", text):
         raise ValueError("expected a single decimal number in the stated unit")
     return number(Decimal(text.replace(",", "")))
@@ -145,41 +147,70 @@ def field(obj, pointer):
     return number(obj)
 
 
-# jsdom comes with the repository's Jest environment. Resource loading and
-# page scripts stay disabled. Parse each document once for all its selectors.
-SELECT = """
+PAGE_FIELDS = ("name", "page", "selector", "tolerance", "result")
+DISPLAY_FIELDS = ("format", "chart", "chart_id")
+
+# jsdom and its MIME parser come with Jest. Check the actual element before
+# returning its text. Resource loading and page scripts stay disabled.
+SELECT = r"""
 const {JSDOM} = require('jsdom');
+const MIMEType = require('whatwg-mimetype');
 const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const result = Object.create(null);
+const errors = Object.create(null);
 for (const {html, selectors} of Object.values(input)) {
   const doc = new JSDOM(html).window.document;
-  for (const {name, selector} of selectors) {
+  for (const {name, selector, chart_id} of selectors) {
     const nodes = doc.querySelectorAll(selector);
-    result[name] = nodes.length === 1 ? nodes[0].textContent : nodes.length;
+    if (nodes.length !== 1) {
+      errors[name] = 'selector matched ' + nodes.length + ' elements';
+      continue;
+    }
+    const node = nodes[0];
+    if (chart_id) {
+      const type = (node.getAttribute('type') || 'text/javascript')
+        .replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '').toLowerCase();
+      const mime = MIMEType.parse(type);
+      if (!(node instanceof doc.defaultView.HTMLScriptElement) || node.closest('noscript') ||
+          node.matches('[src], [nomodule], [language]') || !mime?.isJavaScript() || mime.essence !== type) {
+        errors[name] = 'expected an inline classic script (type=' + type + ')';
+        continue;
+      }
+      if (!doc.getElementById(chart_id)) {
+        errors[name] = 'missing chart_id ' + chart_id;
+        continue;
+      }
+    }
+    result[name] = node.textContent;
   }
 }
-process.stdout.write(JSON.stringify(result));
+process.stdout.write(JSON.stringify([result, errors]));
 """
 
 
 def selections(checks):
+    """Select text for a nonempty list of page mappings, checking chart scripts in the DOM."""
     pages = {}
     errors = {}
-    for row in checks:
-        keys(row, ["name", "page", "selector", "unit", "tolerance", "result"],
-             ["format", "chart"])
+    for row in items(checks):
+        keys(row, ["unit", *PAGE_FIELDS], DISPLAY_FIELDS)
+        if ("chart" in row) != ("chart_id" in row):
+            raise ValueError("chart and chart_id must be supplied together")
         name = string(row["name"])
         page = string(row["page"])
-        selector = string(row["selector"])
+        selector = {"name": name, "selector": string(row["selector"])}
+        if "chart" in row:
+            selector["chart_id"] = string(row["chart_id"])
         if page not in pages:
             try:
                 pages[page] = {"html": local(page).read_text(encoding="utf-8"), "selectors": []}
             except FileNotFoundError:
                 errors[name] = f"missing page {page}"
                 continue
-        pages[page]["selectors"].append({"name": name, "selector": selector})
+        pages[page]["selectors"].append(selector)
     unique((row["name"], None) for row in checks)
-    return json.loads(run("node", "-e", SELECT, data=json.dumps(pages).encode())), errors
+    texts, findings = json.loads(run("node", "-e", SELECT, data=json.dumps(pages).encode()))
+    return texts, errors | findings
 
 
 # Plotly's generated HTML: an optional PLOTLYENV line and getElementById guard
@@ -192,11 +223,14 @@ PLOTLY_START = re.compile(
     r'Plotly\.newPlot\(\s*"(?P<id>[^"\\]+)"\s*,\s*')
 
 
-def plotly_traces(text):
-    """Return the traces of the only Plotly call, or raise for any other script."""
-    start = PLOTLY_START.match(text)
+def plotly_traces(text, chart_id):
+    """Read one literal Plotly call from script text for the mapped nonempty element ID."""
+    chart_id = string(chart_id)
+    start = PLOTLY_START.match(text) if isinstance(text, str) else None
     if not start:
         raise ValueError("chart script is not one literal Plotly.newPlot call; review the chart")
+    if start["id"] != chart_id:
+        raise ValueError("Plotly target differs from chart_id")
     arguments, end = [], start.end()
     while True:
         value, end = DECODER.raw_decode(text, end)
@@ -213,20 +247,18 @@ def plotly_traces(text):
 
 
 def published(row, text):
+    """Read one formatted number or mapped Plotly value from the selected text."""
+    keys(row, ["unit"], [*PAGE_FIELDS, *DISPLAY_FIELDS])
+    unit = string(row["unit"])
     if not isinstance(text, str):
-        raise ValueError(f"selector matched {text} elements")
+        raise ValueError("expected selected text")
     if "chart" in row:
-        # A Plotly script or a selected application/json script. Never evaluate JS.
-        if re.search(r"\bPlotly\b", text):
-            traces = plotly_traces(text)
-        else:
-            traces = DECODER.decode(text)
-        return field(traces, row["chart"])
+        return field(plotly_traces(text, row.get("chart_id")), row["chart"])
 
     template = string(row.get("format", "{value}"))
     if template.count("{value}") != 1:
         raise ValueError("format must contain exactly one {value}")
-    before, after = template.replace("{unit}", row["unit"]).split("{value}")
+    before, after = template.replace("{unit}", unit).split("{value}")
     text = " ".join(text.split())
     if not text.startswith(before) or not text.endswith(after):
         raise ValueError("display format or unit changed")
@@ -286,7 +318,7 @@ def compare_demo_results(manifest):
 # Keep serialization and UTF-16 character counts on the same side as the gate.
 DISCOVER = """
 const {discover} = require('./tests/mcp-acceptance/discovery');
-const {listLimit, PER_ADDED_TOOL} = require('./tests/mcp-acceptance/list-limit');
+const {listLimit, PER_ADDED_TOOL, RESERVE} = require('./tests/mcp-acceptance/list-limit');
 function measure(root) {
   const {createHandler} = require(root + '/mcp-server/server');
   return [false, true].map(modern => {
@@ -296,7 +328,7 @@ function measure(root) {
     return {entries, ...sizes, limit, headroom: limit - sizes.total};
   });
 }
-console.log(JSON.stringify([PER_ADDED_TOOL, measure(process.argv[1]), measure('.')]));
+console.log(JSON.stringify([PER_ADDED_TOOL, RESERVE, measure(process.argv[1]), measure('.')]));
 """
 
 
@@ -324,13 +356,14 @@ def discovery(baseline):
 
 
 def report_tool_listing_cost(manifest):
+    """Check both protocols for a local ancestor SHA and a nonempty list of distinct tool names."""
     keys(manifest, ["baseline", "tools"])
     names = items(manifest["tools"])
     for name in names:
         if not re.fullmatch("[a-z][a-z0-9_]*", string(name)):
             raise ValueError(f"invalid tool name {name}")
     unique((name, None) for name in names)
-    allowance, baseline, current = discovery(manifest["baseline"])
+    allowance, reserve, baseline, current = discovery(manifest["baseline"])
     entries, totals = [], []
     review = False
     for protocol, old, new in zip(("legacy", "modern"), baseline, current):
@@ -344,12 +377,12 @@ def report_tool_listing_cost(manifest):
         for source, sizes in ((manifest["baseline"], old), ("checkout", new)):
             totals.append([protocol, source, sizes["list"], sizes["instructions"],
                            sizes["total"], sizes["limit"], sizes["headroom"]])
-        review |= new["headroom"] <= 0
+        review |= new["headroom"] < reserve
     print(table(["Protocol", "Tool", "Baseline", "Characters", f"Characters − {allowance}"], entries))
     print()
     print(table(["Protocol", "Source", "List", "Instructions", "Total", "Limit", "Headroom"], totals))
     if review:
-        print("\nReview required. The checkout total must be strictly below the limit.")
+        print(f"\nReview required. Each checkout protocol must leave at least {reserve:,} characters.")
     return int(review)
 
 
@@ -361,11 +394,14 @@ def main(argv=None):
     for action, suffixes, example, description in [
         (compare_demo_results, (".yaml", ".yml"), DEMO,
          "Compare one CSS match per row with a SHA-256 pinned JSON or YAML field. "
-         "Use JSON Pointers for field and chart. Use format with {value} and {unit} "
-         "for mixed text. Units must agree. Tolerances are absolute."),
+         "Use JSON Pointers for field and chart. For a chart, select one inline classic "
+         "script with a literal Plotly.newPlot call and supply its target as chart_id. "
+         "Use format with {value} and {unit} for mixed text. Use point decimals and "
+         "optional comma thousands groups. Units must agree. Tolerances are absolute."),
         (report_tool_listing_cost, (".json",), LISTING,
          "Measure the checkout and a trusted local ancestor. Supply baseline (commit SHA) "
-         "and tools (an array of candidate names). Positive differences use shared space."),
+         "and tools (an array of candidate names). Both checkout protocols must keep "
+         "the reserve defined in tests/mcp-acceptance/list-limit.js."),
     ]:
         cmd = sub.add_parser(action.__name__, help=description, description=description,
                              formatter_class=formatter, epilog=f"Example\n  {example}")

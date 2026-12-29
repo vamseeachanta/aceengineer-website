@@ -61,6 +61,20 @@ describe('write_report', () => {
     }
   });
 
+  test('a single 1350 kW N+1 step fails despite normal utilisation below one', () => {
+    const power = envelopeOf('critical_power_capacity_screen', {
+      design_it_load_kw: 1350, topology: 'N+1', path_ratings_kw: [500, 500, 500],
+      derating_factors: [{ name: 'ambient', factor: 0.95 }],
+    });
+    expect(power.result.utilisation).toBeCloseTo(1350 / 1425, 12);
+    expect(power.result.worst_single_failure).toMatchObject({ remaining_kw: 950, shortfall_kw: 400 });
+    for (const answer of answers([power])) {
+      expect(answer).toContain('concurrently_maintainable = false');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
   test('a failed N+1 check is not reported as demand within capacity', () => {
     // Four 0.475 MW units, one lost: 1.425 MW against 1.7 MW, a 0.275 MW shortfall.
     const generation = envelopeOf('generation_capacity_reliability', {
@@ -88,11 +102,16 @@ describe('write_report', () => {
   });
 
   test.each([
+    ['fault_current_point_to_point', { equipment_rating_a: 22000 }, 'rating_satisfied = false'],
     ['fault_current_point_to_point', { equipment_rating_a: 25000 }, 'rating_satisfied = false'],
+    ['semisub_stability', { weight_t: 22000 }, 'ballast.sufficient_with_one_unavailable = false'],
+    ['cad_feature_feasibility_check', {}, 'feasible = false'],
     ['tolerance_stackup_1d', { upper_spec: 0.9 }, 'worst_case.within_spec = false'],
   ])('%s with %j states its failed decision', (name, changes, line) => {
-    for (const answer of answers([envelopeOf(name, changes), envelopeOf('berthing_energy')])) {
+    const step = envelopeOf(name, changes);
+    for (const answer of [...answers([step]), ...answers([step, envelopeOf('berthing_energy')])]) {
       expect(answer).toContain(line);
+      expect(answer).toContain('at least one check failed or remains unresolved');
       expect(answer).not.toContain('demand within capacity');
     }
   });

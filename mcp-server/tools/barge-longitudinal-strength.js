@@ -9,7 +9,7 @@ const TOL = 1e-9; // still_water_from_strips, no balancing correction
 const SOURCE = 'Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), '
   + 'Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845';
 const LIMITS = [
-  'Still water only. Wave loads and midship deflection are outside this screen.',
+  'Still water only. Wave loads are outside this screen.',
   'Check the effective section at the peak moment. A smaller local modulus increases stress.',
 ];
 
@@ -48,8 +48,10 @@ const inputSchema = {
     },
     allowable_stress_mpa: { type: 'number', exclusiveMinimum: 0, description: 'Your bending allowable for both fibres [MPa]' },
     rule_edition: { type: 'string', pattern: '\\S', maxLength: 200, description: 'Rule and edition for that allowable [-]' },
+    youngs_modulus_gpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Optional. Your elastic modulus for the midship deflection; no default [GPa]' },
   },
 };
+const NO_DEFLECTION = 'Without youngs_modulus_gpa, midship deflection is not computed.';
 
 function sectionProperties({ section_elements: elements, barge_depth_m: depth, barge_breadth_m: breadth }) {
   let area = 0;
@@ -79,6 +81,7 @@ function stillWater({ strips, length_m: length }) {
   let peakMoment = 0;
   let shearX = 0;
   let momentX = 0;
+  const stations = [[0, 0, 0]]; // x, shear, moment
 
   // On each uniform strip, shear is linear. Include its interior zero as a
   // station before integrating, as in still_water_from_strips.
@@ -89,6 +92,7 @@ function stillWater({ strips, length_m: length }) {
     moment += 0.5 * (shear + next) * dx;
     shear = next;
     x = end;
+    stations.push([x, shear, moment]);
     if (Math.abs(shear) > Math.abs(peakShear)) {
       peakShear = shear;
       shearX = x;
@@ -121,12 +125,58 @@ function stillWater({ strips, length_m: length }) {
   return {
     displacement_t: weight, max_shear_t: peakShear, x_max_shear_m: shearX,
     max_bending_moment_t_m: peakMoment, x_max_bending_moment_m: momentX,
+    stations,
+  };
+}
+
+// Cubic Hermite M and dM/dx between two stations, hull_girder_deflection._hermite_at.
+function hermiteAt(x0, x1, m0, m1, v0, v1, xq) {
+  const h = x1 - x0;
+  const t = (xq - x0) / h;
+  const m = (2 * t ** 3 - 3 * t ** 2 + 1) * m0 + (t ** 3 - 2 * t ** 2 + t) * h * v0
+    + (-2 * t ** 3 + 3 * t ** 2) * m1 + (t ** 3 - t ** 2) * h * v1;
+  const v = (6 * t ** 2 - 6 * t) * m0 / h + (3 * t ** 2 - 4 * t + 1) * v0
+    + (-6 * t ** 2 + 6 * t) * m1 / h + (3 * t ** 2 - 2 * t) * v1;
+  return [m, v];
+}
+
+// hull_girder_deflection: integrate EI w'' = -M twice, measured from the chord through the ends.
+function deflection(stations, youngsPa, inertia) {
+  const x = stations.map(s => s[0]);
+  const v = stations.map(s => s[1]);
+  const m = stations.map(s => s[2]);
+  const mid = x[0] + 0.5 * (x[x.length - 1] - x[0]);
+  if (!x.includes(mid)) {
+    const k = x.findIndex((xi, i) => i > 0 && xi > mid);
+    const [mq, vq] = hermiteAt(x[k - 1], x[k], m[k - 1], m[k], v[k - 1], v[k], mid);
+    x.splice(k, 0, mid);
+    m.splice(k, 0, mq);
+    v.splice(k, 0, vq);
+  }
+  const scale = -G * 1e3 / (youngsPa * inertia); // t m -> 1/m
+  let slope = 0;
+  const w = [0];
+  for (let i = 1; i < x.length; i += 1) {
+    const h = x[i] - x[i - 1];
+    const [m0, m1, v0, v1] = [m[i - 1], m[i], v[i - 1], v[i]];
+    const one = h * (m0 + m1) / 2 + h ** 2 * (v0 - v1) / 12;
+    const two = h ** 2 * (7 * m0 + 3 * m1) / 20 + h ** 3 * (v0 / 20 - v1 / 30);
+    w.push(w[i - 1] + slope * h + scale * two);
+    slope += scale * one;
+  }
+  const last = x.length - 1;
+  const rel = x.map((xi, i) => w[i] - (w[0] + (w[last] - w[0]) * (xi - x[0]) / (x[last] - x[0])));
+  let iMax = 0;
+  rel.forEach((r, i) => { if (Math.abs(r) > Math.abs(rel[iMax])) iMax = i; });
+  return {
+    midship_x_m: mid, midship_deflection_m: rel[x.indexOf(mid)],
+    max_deflection_m: rel[iMax], x_max_deflection_m: x[iMax],
   };
 }
 
 function compute(args) {
   const section = sectionProperties(args);
-  const loads = stillWater(args);
+  const { stations, ...loads } = stillWater(args);
   const moment = Math.abs(loads.max_bending_moment_t_m) * G;
   const deck = moment / (section.sm_deck_m3 * 1000);
   const bottom = moment / (section.sm_keel_m3 * 1000);
@@ -135,6 +185,11 @@ function compute(args) {
     deck_stress_mpa: deck, bottom_stress_mpa: bottom,
     utilisation: Math.max(deck, bottom) / args.allowable_stress_mpa,
   };
+  const withDeflection = args.youngs_modulus_gpa !== undefined;
+  if (withDeflection) {
+    Object.assign(result, deflection(stations, args.youngs_modulus_gpa * 1e9, section.inertia_m4),
+      { youngs_modulus_gpa: args.youngs_modulus_gpa });
+  }
   if (![...Object.values(result), section.sm_deck_m3 * 1000, section.sm_keel_m3 * 1000].every(Number.isFinite)) {
     throw new RefusedInput('The section_elements or allowable_stress_mpa exceed the numeric range of this screen');
   }
@@ -142,7 +197,9 @@ function compute(args) {
     result,
     method: 'Integrate weight minus buoyancy twice from aft, including interior shear zeros. '
       + 'Use the parallel-axis theorem for I and Z = I / fibre distance. Stress magnitudes are |M| / Z. '
-      + 'Utilisation is the larger stress divided by the supplied allowable.',
+      + 'Utilisation is the larger stress divided by the supplied allowable. '
+      + 'With youngs_modulus_gpa, integrate EI w\'\' = -M twice (cubic Hermite M between stations) '
+      + 'and measure w from the chord through the two ends, hogging upward positive.',
     references: [SOURCE, `Bending allowable supplied by the caller from ${args.rule_edition}. Verify the edition and value.`],
     assumptions: [
       'The effective midship section applies at the peak. Include own inertia for deep elements.',
@@ -152,15 +209,17 @@ function compute(args) {
     validity_range: [
       'End shear and moment must close within 1e-9 of total weight and total weight times span respectively. No correction is applied.',
       'Global elastic bending only. Check local stresses, shear stress, buckling and class requirements separately.',
+      'Deflection is Euler-Bernoulli bending with the midship second moment along the whole length. '
+        + 'Shear deflection and section changes along the length are not included.',
     ],
-    warnings: LIMITS,
+    warnings: withDeflection ? LIMITS : [...LIMITS, NO_DEFLECTION],
   };
 }
 
 module.exports = {
   name: 'barge_longitudinal_strength',
   title: 'Barge longitudinal strength',
-  description: 'Still water only. Barge shear and moment peaks with positions, deck and bottom stress and utilisation against your allowable.',
+  description: 'Still water only. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -173,6 +232,7 @@ module.exports = {
     'digitalmodel.naval_architecture.hull_girder_screening.section_properties',
     'digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips',
     'digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa',
+    'digitalmodel.naval_architecture.hull_girder_deflection.hull_girder_deflection',
     'digitalmodel.structural.weld_strength_aisc.utilization',
   ],
   source: 'mcp-server/tools/barge-longitudinal-strength.js',

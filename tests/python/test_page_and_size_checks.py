@@ -60,6 +60,15 @@ def test_page_cells_chart_and_display(tmp_path, monkeypatch):
     assert {p: p.read_bytes() for p in tmp_path.iterdir()} == before
 
 
+def test_published_thousands_separators():
+    row = {"unit": "lb/in", "format": "{value} (240)"}
+    assert checks.published(row, "1,350 (240)") == 1350
+    assert str(checks.published({"unit": "kg"}, "1,234,567.8")) == "1234567.8"
+    for invalid in ("1,35", "1234,567", "1,,350", "1,234,56", "1.2,345", "1e1,000"):
+        with pytest.raises(ValueError, match="expected a single decimal number"):
+            checks.published({"unit": "kg"}, invalid)
+
+
 def test_valid_yaml_repeats(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     Path("page.html").write_text('<script id="data" type="application/json">[0.3]</script>')

@@ -56,9 +56,10 @@ def number(value):
 
 
 def decimal(text):
-    if not re.fullmatch(r"[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?", text):
+    integer = r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)"
+    if not re.fullmatch(rf"[-+]?(?:{integer}(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?", text):
         raise ValueError("expected a single decimal number in the stated unit")
-    return number(Decimal(text))
+    return number(Decimal(text.replace(",", "")))
 
 
 # Accept scientific notation such as 1e-6, and keep decimal inputs exact.

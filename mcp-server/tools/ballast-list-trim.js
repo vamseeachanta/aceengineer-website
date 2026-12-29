@@ -19,7 +19,7 @@ const REFERENCES = [
 ];
 
 const num = (unit, extra = {}) => ({ type: 'number', ...extra, description: `[${unit}]` });
-const pos = unit => num(unit, { exclusiveMinimum: 0, maximum: 1e7 });
+const pos = unit => num(unit, { exclusiveMinimum: 0, maximum: 1e6 });
 const signed = unit => num(unit, { minimum: -1e4, maximum: 1e4 });
 
 const inputSchema = {
@@ -31,7 +31,6 @@ const inputSchema = {
       type: 'object',
       additionalProperties: false,
       required: ['displacement_t', 'kg_m', 'tcg_m', 'km_t_m', 'lcf_m', 'mct_t_m_per_m', 'tonnes_per_m_immersion', 'lbp_m'],
-      description: 'Condition with every tank of the set empty; x from the aft perpendicular, y + starboard',
       properties: {
         displacement_t: pos('t'),
         kg_m: signed('m'),
@@ -40,7 +39,7 @@ const inputSchema = {
         lcf_m: num('m', { minimum: 0, maximum: 1e4 }),
         mct_t_m_per_m: pos('t m/m'),
         tonnes_per_m_immersion: pos('t/m'),
-        lbp_m: num('m', { exclusiveMinimum: 0, maximum: 1e4 }),
+        lbp_m: pos('m'),
       },
     },
     tanks: {
@@ -55,16 +54,15 @@ const inputSchema = {
           cx_m: signed('m'),
           cy_m: signed('m'),
           cz_m: signed('m'),
-          i_t_m4: num('m4', { minimum: 0, maximum: 1e7 }),
-          i_l_m4: num('m4', { minimum: 0, maximum: 1e7 }),
+          i_t_m4: num('m4', { minimum: 0, maximum: 1e6 }),
+          i_l_m4: num('m4', { minimum: 0, maximum: 1e6 }),
         },
       },
-      description: 'Tanks filled together: centroid cx, cy, cz; i_t_m4, i_l_m4 optional free-surface second moments',
     },
     fill_fractions: {
       type: 'array', minItems: 1, maxItems: 21,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      description: 'Fill steps, the same for every tank [dimensionless]',
+      description: 'Fill steps [dimensionless]',
     },
   },
 };
@@ -197,6 +195,8 @@ const EXAMPLE = {
 module.exports = {
   name: 'ballast_list_trim',
   title: 'Ballast list and trim at fill steps',
+  listTitle: 'Ballast list and trim',
+  listDescription: 'List and trim per fill step (hydrostatics tanks empty; x from AP, y + stbd); small-weight, free-surface corrected.',
   description: 'List, trim and draft change as a tank set fills: small-weight method, free-surface corrected GM and MCT.',
   inputSchema,
   crossCheck: () => null,

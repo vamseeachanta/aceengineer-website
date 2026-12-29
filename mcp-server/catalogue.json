@@ -1633,22 +1633,20 @@
           "name": "hydrostatics",
           "type": "object",
           "unit": null,
-          "required": true,
-          "description": "Condition with every tank of the set empty; x from the aft perpendicular, y + starboard"
+          "required": true
         },
         {
           "name": "tanks",
           "type": "array",
           "unit": null,
-          "required": true,
-          "description": "Tanks filled together: centroid cx, cy, cz; i_t_m4, i_l_m4 optional free-surface second moments"
+          "required": true
         },
         {
           "name": "fill_fractions",
           "type": "array",
           "unit": "dimensionless",
           "required": true,
-          "description": "Fill steps, the same for every tank [dimensionless]"
+          "description": "Fill steps [dimensionless]"
         }
       ],
       "method_references": [

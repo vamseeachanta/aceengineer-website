@@ -199,15 +199,17 @@ def test_all_null_catalogue_cannot_empty_the_table(tmp_path):
 
 
 @pytest.mark.parametrize("spaces", ["", "  ", " \t"])
-def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces):
+@pytest.mark.parametrize("prefix, suffix", [("| ", " |"), ("", " |"), ("", "")])
+def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces, prefix, suffix):
     original = EXAMPLES.read_text()
     row, = [line for line in original.splitlines(True) if line.startswith("| `towline_load` | Noble")]
-    broken = original.replace(row, "\n" + row.rstrip("\n") + spaces + "\n")
+    orphan = f"{prefix}`towline_load` | Old label | Old basis{suffix}{spaces}"
+    broken = original.replace(row, f"\n{orphan}\n").encode()
     doc = tmp_path / "EXAMPLES.md"
-    doc.write_text(broken)
+    doc.write_bytes(broken)
     result = run(doc, LABELS)
     assert result.returncode != 0 and "blank line" in result.stderr
-    assert doc.read_text() == broken
+    assert doc.read_bytes() == broken
 
 
 def unusual_values():

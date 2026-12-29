@@ -101,9 +101,9 @@ def locate_table(lines):
         end += 1
 
     # A blank line inside the table would otherwise leave old rows in the prose.
-    # Any table-like line counts, whatever whitespace surrounds it.
-    next_line = next((line for line in lines[end:] if line.strip()), "")
-    if next_line.strip().startswith("|"):
+    # Markdown rows can omit either outer pipe.
+    next_line = next((line.strip() for line in lines[end:] if line.strip()), "")
+    if next_line.startswith("|") or re.match(r"`?[a-z0-9_]+`?\s*\|[^|]+\|", next_line):
         raise ValueError("unexpected blank line inside the edition table")
     return start, end, previous
 

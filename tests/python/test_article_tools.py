@@ -251,6 +251,7 @@ GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
 REVIEW_CASES = {
     "srcset": f'<img srcset="{GIF} 1x, /missing.png 2x">',
     "port": '<a href="https://www.aceengineer.com:443/blog/missing.html">go</a>',
+    "encoded_host": '<a href="https://www%2Eaceengineer.com:443/missing.html">go</a>',
     "template": '<a href="#absent">go</a><template><div id="absent"></div></template>',
 }
 
@@ -266,6 +267,7 @@ def check_page(root, html, roots=("https://www.aceengineer.com",), status=1):
 @pytest.mark.parametrize("case, kind, file", [
     ("srcset", "missing_file", "missing.png"),
     ("port", "missing_file", "blog/missing.html"),
+    ("encoded_host", "missing_file", "missing.html"),
     ("template", "missing_anchor", "blog/page.html"),
 ])
 def test_review_false_passes(tmp_path, case, kind, file):
@@ -290,7 +292,8 @@ def test_srcset_candidates(value, urls):
 
 def test_default_ports_and_roots(tmp_path):
     base = "https://www.aceengineer.com"
-    for href in ["https://WWW.aceengineer.com:443/x.html", "https://www.aceengineer.com:/x.html",
+    for href in ["https://%57ww.aceengineer.com/x.html",
+                 "https://WWW.aceengineer.com:443/x.html", "https://www.aceengineer.com:/x.html",
                  "https://www.aceengineer.com:0443/x.html", "//www.aceengineer.com:443/x.html"]:
         assert tool.target("blog/page.html", href, [base]) == ("x.html", "")
     # Another port, or the other scheme's default port, is another origin.

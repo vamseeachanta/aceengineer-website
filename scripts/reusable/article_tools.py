@@ -254,7 +254,8 @@ def origin(url):
     except ValueError as exc:
         raise ValueError(f"invalid port in URL: {url}") from exc
     default = {"http": 80, "https": 443}.get(parts.scheme)
-    return f"{parts.scheme}://{parts.hostname or ''}" + (
+    host = unquote(parts.hostname or "", errors="strict").lower()
+    return f"{parts.scheme}://{host}" + (
         "" if port is None or port == default else f":{port}")
 
 

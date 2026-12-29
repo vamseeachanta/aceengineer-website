@@ -38,7 +38,7 @@ module.exports = {
       ? '; no spacing was given, so no spacing ratio is stated'
       : `; at ${n(r.spacing_m)} m the ratio of spacing to largest spacing is ${n(r.utilisation)}`;
     const lift = r.mattress_normal_force_kn !== null && r.mattress_normal_force_kn <= 0
-      ? `, and the line's uplift lifts the mattress off (normal force ${n(r.mattress_normal_force_kn)} kN)` : '';
+      ? `, and the mattress lifts off (normal force ${n(r.mattress_normal_force_kn)} kN)` : '';
     if (r.max_spacing_m === null) {
       return r.unrestrained_line_load_n_per_m === 0 && r.transferred_line_uplift_n_per_m === 0
         ? `The line's own friction holds its horizontal load and it has no net uplift: no mattress is needed${at}${lift}.`

@@ -41,6 +41,15 @@ describe('arc_flash_incident_energy_lee', () => {
     expect(rel(r.arc_flash_boundary_mm, Math.sqrt(5.12e5 * 69 / 1.2))).toBeLessThan(1e-3);
   });
 
+  test('Lee uses bolted current for energy and calls for checking clearing time at arcing current', () => {
+    const args = { ...CASE, system_voltage_kv: 33, working_distance_mm: 1000 };
+    const { assumptions, result } = ok(args);
+    expect(result.incident_energy_cal_per_cm2).toBeCloseTo(33.789, 3);
+    expect(ok({ ...args, clearing_time_s: 0.5 }).result.incident_energy_cal_per_cm2).toBeCloseTo(168.944, 3);
+    expect(assumptions.join(' ')).toMatch(/maximum-power.*bolted fault current.*verify clearing time.*arcing current/i);
+    expect(assumptions.join(' ')).not.toMatch(/arc in open air at the bolted fault current/i);
+  });
+
   test('at the boundary distance the energy equals the boundary level', () => {
     const b = ok(CASE).result.arc_flash_boundary_mm;
     expect(rel(ok({ ...CASE, working_distance_mm: b }).result.incident_energy_cal_per_cm2, 1.2)).toBeLessThan(1e-9);

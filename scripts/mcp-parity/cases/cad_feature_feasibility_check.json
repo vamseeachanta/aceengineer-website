@@ -50,7 +50,7 @@
    "basis": "counts, labels and verdicts: equal"
   }
  },
- "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review. Below-minimum light and heavy texture drafts are errors on the website. The golden case checks those independently of the upstream warning severity.",
+ "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review.",
  "cases": [
   {
    "label": "Synthetic sheet-metal bracket, 1.5 mm stock (the tool example)",
@@ -78,7 +78,7 @@
    }
   },
   {
-   "label": "Thin 0.9 mm stock: edge distance against 1.574 mm, notch and tab limits",
+   "label": "Thin stock: edge distance, notch and tab limits with a second gauge",
    "arguments": {
     "process": "sheet_metal",
     "features": [
@@ -135,7 +135,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 3.0,
+      "angle_deg": 1.0,
       "texture": "light"
      },
      {
@@ -144,7 +144,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 5.0,
+      "angle_deg": 4.0,
       "texture": "heavy"
      },
      {
@@ -156,15 +156,6 @@
       "type": "boss",
       "thickness": 1.8,
       "wall_thickness": 3.0
-     },
-     {
-      "type": "draft",
-      "angle_deg": 0.25
-     },
-     {
-      "type": "draft",
-      "texture": "shutoff",
-      "angle_deg": 2.0
      }
     ]
    }
@@ -174,16 +165,6 @@
    "arguments": {
     "process": "machining",
     "features": [
-     {
-      "type": "hole",
-      "diameter": 10,
-      "depth": 70
-     },
-     {
-      "type": "hole",
-      "diameter": 10,
-      "depth": 60
-     },
      {
       "type": "wall",
       "thickness": 0.4
@@ -199,6 +180,16 @@
      {
       "type": "pocket",
       "depth": 51
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 70
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 60
      }
     ]
    }
@@ -222,5 +213,14 @@
     ]
    }
   }
- ]
+ ],
+ "known_drift": {
+  "issue": "digitalmodel#8063",
+  "outputs": [
+   "feasible",
+   "violations[].severity",
+   "violations[].limit"
+  ],
+  "basis": "Light and heavy texture minima are mandatory. Thin-stock clearance uses 0.062 in. The golden cases pin the corrected verdict, severities, limits and additional stock and milling warnings."
+ }
 }

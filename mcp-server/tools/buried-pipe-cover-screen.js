@@ -222,6 +222,11 @@ function sandUpliftSpread(d, h, g, phi, roughness) {
   const lo = gov[1].eq_b1_n_per_m;
   return {
     friction_angle_deg: phi,
+    source_status: 'Assumed pending verification against F110 App. B.3: equation numbers B.1 to B.10, factor models, '
+      + 'roughness range, offsets 0.38 and 0.19, angle limits of 30 and 45 deg, the Schaminee warning above 40 deg '
+      + 'and the lower-tail criterion.',
+    mobilisation_note: 'The upper endpoint 0.010H is assumed for App. B.3.3. The alternative sand range attributed '
+      + 'to Table B-2 is 0.005H to 0.008H.',
     models,
     governing: { model: gov[0], uplift_factor: gov[1].value, eq_b1_n_per_m: lo,
       reason: 'lower-tail f is unfavourable for uplift (F110 App. B.3.3)' },
@@ -252,9 +257,11 @@ function clayBearingFactor(depth, r) {
 // uplift_resistance.ploughed_clay_uplift: F110 App. B.4.3 and Table B-8, in the engine's key order.
 function ploughedClayUplift(d, h, g, su, r) {
   const basis = `${F110} App. B.4.3, Eq. (B.22) to (B.24), Table B-8 (ploughing)`;
+  const source_status = 'Assumed pending verification against F110: App. B.4.3, Eq. (B.22) to (B.24) and Table B-8. '
+    + 'The engine assumes Nc stays constant beyond (H + D/2)/D = 4.5.';
   const ratio = h / d;
   if ([1.0, 8.0].some(edge => isClose(ratio, edge)) || !(ratio > 1.0 && ratio < 8.0)) {
-    return { status: 'not established', h_over_d: ratio, basis, reason: 'Table B-8 formulae hold for 1 < H/D < 8' };
+    return { status: 'not established', h_over_d: ratio, basis, source_status, reason: 'Table B-8 formulae hold for 1 < H/D < 8' };
   }
   const nc = clayBearingFactor((h + d / 2.0) / d, r);
   const hc = h + d / 2.0;
@@ -280,7 +287,8 @@ function ploughedClayUplift(d, h, g, su, r) {
     governing,
     max_over_min: governing.high.n_per_m / governing.low.n_per_m,
     mobilisation_displacement_m: [0.2 * d, 0.4 * d],
-    warnings, basis,
+    warnings, basis, source_status,
+    global_basis: "The simplified Table B-8 model omits the gamma' D^2 (1/2 - pi/8) term attributed to Eq. (B.24).",
     safety_factor: 'none applied; F110 Sec. 8.3 gamma_UR is not part of this screen',
   };
 }
@@ -377,14 +385,17 @@ function compute(a) {
   const top = parsed[parsed.length - 1];
   let uplift;
   const clay = a.uplift_remoulded_shear_strength_n_per_m2 !== undefined;
-  if (clay && !(springline === null || springline !== top[0] || top[1] !== 'clay')) {
+  // Unlike flotation, uplift requires material strictly below the springline.
+  // Match cover_screen._one_layer for interfaces rounded by layer addition.
+  const spansSpringline = zCentre - top[2] > Math.max(1e-12, 1e-9 * zCentre);
+  if (clay && spansSpringline && top[1] === 'clay') {
     uplift = { ...ploughedClayUplift(d, cover, top[4], a.uplift_remoulded_shear_strength_n_per_m2,
       a.uplift_clay_roughness), layer: top[0] };
     if (uplift.status === 'established') {
       const head = `layer ${pyRepr(top[0])} is clay:`;
       warnings = warnings.map(w => (w.startsWith(head)
         ? `${head} its liquefaction behaviour differs from sand and is not established in this screen; its uplift `
-          + 'is the DNV-RP-F110 Table B-8 ploughed-clay value'
+          + 'uses the assumed DNV-RP-F110 Table B-8 ploughed-clay value'
         : w));
     }
   } else if (clay) {
@@ -395,7 +406,7 @@ function compute(a) {
     uplift = { status: 'not established',
       reason: 'no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only '
         + '(DNV-RP-F110, October 2007, App. B.3)' };
-  } else if (springline === null || springline !== top[0] || top[1] !== 'sand') {
+  } else if (!spansSpringline || top[1] !== 'sand') {
     uplift = { status: 'not established',
       reason: 'the DNV-RP-F110 App. B.3 sand model is applied to one sand layer from below the springline to the '
         + 'top of the cover, without a berm; layered covers are not established' };
@@ -435,25 +446,25 @@ function compute(a) {
       + 'displaced backfill and is not established otherwise; available '
       + 'download against demand uses pipe submerged weight plus block overburden capped at the lower governing '
       + 'uplift resistance when established. With a friction '
-      + 'angle, the DNV-RP-F110 (October 2007) App. B.3 sand uplift resistance, Eq. (B.1) and (B.3), for every '
+      + 'angle, sand uplift resistance, Eq. (B.1) and (B.3), for every '
       + 'uplift factor model (Eq. (B.5) to (B.10)), the lowest governing, for one sand layer from below the '
-      + 'springline to the top of the cover; with a remoulded shear strength and a roughness, the F110 App. B.4.3 '
-      + 'ploughed clay uplift resistance of Table B-8 (local Eq. (B.22) with Nc by Eq. (B.23), global and drained '
-      + 'models, the lowest governing) for one clay layer, 1 < H/D < 8; no gamma_UR factor is applied.',
+      + 'springline to the top of the cover; with a remoulded shear strength and a roughness, the '
+      + 'ploughed clay uplift resistance (local Eq. (B.22) with Nc by Eq. (B.23), global and drained '
+      + 'models, the lowest governing) for one clay layer, 1 < H/D < 8; no gamma_UR factor is applied. '
+      + 'F110 clause and table attributions for both models are assumed pending verification.',
     references: [
       'Trapezoidal trench and circular segment areas, closed form',
       'Archimedes: specific gravity of saturated soil (gamma\' + rho_w g)/(rho_w g)',
       'DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), '
         + 'flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil',
-      'DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, '
-        + 'Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); '
-        + 'App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8',
+      'DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, '
+        + 'Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'subsea.pipeline.cover_screen.buried_pipe_cover_screen',
       note: 'Closed-form geometry and Archimedes, the DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 vertical '
-        + 'stability checks (#7785) and the DNV-RP-F110 (October 2007) App. B.3 sand uplift resistance '
+        + 'stability checks (#7785) and uplift models with assumed DNV-RP-F110 (October 2007) attributions: App. B.3 sand '
         + '(subsea.pipeline.uplift_resistance.sand_uplift_spread, #7808) and App. B.4.3 ploughed clay uplift '
         + '(ploughed_clay_uplift, #8116), as implemented in digitalmodel.',
     }],
@@ -469,10 +480,10 @@ function compute(a) {
       'Sea water is 1025 kg/m3, the default of the engine; the required download is in N/m. The cover stack must '
         + 'stay inside the trench: the berm option of the engine is not offered.',
       'A screen of a nominal cross-section: as-built profiles, over-dig and settlement are not represented.',
-      'The F110 App. B.3 uplift resistance is for one sand layer from below the springline to the top of the '
+      'The sand uplift resistance is for one sand layer from below the springline to the top of the '
         + 'cover; the values are characteristic, without the F110 Sec. 8.3 gamma_UR factor, and the download '
         + 'check keeps the zero-shear overburden.',
-      'The F110 Table B-8 ploughed clay uplift resistance is for one clay layer from below the springline to the '
+      'The ploughed clay uplift resistance is for one clay layer from below the springline to the '
         + 'top of the cover and 1 < H/D < 8; Nc is held at its value at (H + D/2)/D = 4.5 above that depth (an '
         + 'assumption of the engine); sur outside 2 to 20 kN/m2 and gamma\' outside 5.5 to 8.5 kN/m3 are warned.',
       'Not established: uplift in jetted or intact clay, rock and layered covers, the DNV-RP-F114 comparison, the '
@@ -530,12 +541,13 @@ module.exports = {
       summary: 'Screen of the cover over a buried pipeline: trench, bedding and cover quantities per km, the '
         + 'overburden of the soil block over the pipe, flotation in water and in liquefied backfill and sinking '
         + '(DNV-RP-F109, October 2010, Sec. 3.2 and 3.3), and the available download against a demand the user '
-        + 'gives. Given a friction angle, it adds the DNV-RP-F110 (October 2007) App. B.3 uplift resistance of one '
+        + 'gives. Given a friction angle, it adds the uplift resistance of one '
         + 'sand cover layer for every uplift factor model and the spread between them; given a remoulded shear strength, '
-        + 'the F110 App. B.4.3 ploughed clay uplift resistance of one clay layer. Uplift in jetted or intact clay, '
+        + 'the uplift resistance of one ploughed clay layer. F110 attributions are assumed pending verification. '
+        + 'Uplift in jetted or intact clay, '
         + 'rock and layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
       basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 and '
-        + 'DNV-RP-F110 (October 2007) App. B.3, as implemented by digitalmodel; the required download is an input '
+        + 'assumed DNV-RP-F110 (October 2007) App. B.3 and B.4.3 attributions in digitalmodel; the required download is an input '
         + '(DNV-RP-F110, 2007, Sec. 8.3)',
       example: 'A 0.5 m pipe of 2368.4 N/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a '
         + '2 m deep trench, 1 m wide at the bottom with 1.5:1 side slopes, under 0.8 m of sand and 1 m of rock. '

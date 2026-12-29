@@ -1,6 +1,6 @@
 {
  "tool": "cad_feature_feasibility_check",
- "review_basis": "Based on digitalmodel e7bf7cd1. Protolabs requires 3 degrees for light texture and 5 for heavy texture. Case 3 fails both minima, overriding the upstream advisory severity. Independent check: the Protolabs limits written by hand in tests/js/mcp-tool-cad-feature-feasibility-check.test.js. Case 1: hole 1.0 mm below t = 1.5 mm (warning); flange 5.0 mm below 4 t = 6.0 mm (error); tab 4.0 mm wide, at least max(2 t, 3.2) = 3.2 mm, and 12.0 mm long, at most 5 x 4.0 = 20 mm.",
+ "review_basis": "Hand checks against the linked Protolabs guidelines supplement digitalmodel main 470707d9. Case 2 checks 0.062 in at 25.4 mm/in and a change of stock. Case 3 requires 3 and 5 degrees of draft for light and heavy textures. Case 4 checks 50.8 mm reach per side independently of the depth ratio.",
  "cases": [
   {
    "label": "Synthetic sheet-metal bracket, 1.5 mm stock (the tool example)",
@@ -56,12 +56,13 @@
      "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
      "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
      "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+     "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
     ]
    }
   },
   {
-   "label": "Thin 0.9 mm stock: edge distance against 1.574 mm, notch and tab limits",
+   "label": "Thin stock: edge distance, notch and tab limits with a second gauge",
    "arguments": {
     "process": "sheet_metal",
     "features": [
@@ -100,7 +101,7 @@
        "feature": 0,
        "rule": "hole_edge_distance_min",
        "value": 1.5,
-       "limit": 1.574,
+       "limit": 1.5748,
        "severity": "warning",
        "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
       },
@@ -135,9 +136,25 @@
        "limit": 15,
        "severity": "error",
        "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      },
+      {
+       "feature": 3,
+       "rule": "stock_thickness_uniform",
+       "value": 0.914,
+       "limit": 0.9,
+       "severity": "error",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
+      },
+      {
+       "feature": 3,
+       "rule": "hole_edge_distance_min",
+       "value": 1.574,
+       "limit": 1.5748,
+       "severity": "warning",
+       "source": "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/"
       }
      ],
-     "violation_count": 5,
+     "violation_count": 7,
      "not_checked": []
     },
     "warnings": [],
@@ -145,7 +162,8 @@
      "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
      "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
      "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+     "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
     ]
    }
   },
@@ -258,7 +276,8 @@
      "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
      "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
      "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+     "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
     ]
    }
   },
@@ -309,6 +328,22 @@
        "source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
       },
       {
+       "feature": 0,
+       "rule": "hole_depth_max",
+       "value": 70,
+       "limit": 50.8,
+       "severity": "warning",
+       "source": "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
+      },
+      {
+       "feature": 1,
+       "rule": "hole_depth_max",
+       "value": 60,
+       "limit": 50.8,
+       "severity": "warning",
+       "source": "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
+      },
+      {
        "feature": 2,
        "rule": "feature_thickness_min",
        "value": 0.4,
@@ -325,15 +360,18 @@
        "source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
       }
      ],
-     "violation_count": 3,
+     "violation_count": 5,
      "not_checked": []
     },
-    "warnings": [],
+    "warnings": [
+     "Hole depth exceeds 50.8 mm per side. Confirm access from both sides or use another process."
+    ],
     "references": [
      "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
      "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
      "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+     "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
     ]
    }
   },
@@ -368,7 +406,8 @@
      "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
      "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
      "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+     "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+     "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
     ]
    }
   },

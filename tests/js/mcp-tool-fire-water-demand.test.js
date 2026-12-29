@@ -1,0 +1,85 @@
+/**
+ * fire_water_demand: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ * Expected values are hand arithmetic or the separate line_pressure_drop tool, not this tool.
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+const G = 9.80665;
+const BASIS = { standard: 'user basis', edition: 'project', clause: 'rate table' };
+const ZONES = [
+  { name: 'process deck', area_m2: 400, application_rate_lpm_m2: 10 },
+  { name: 'wellhead', area_m2: 150, application_rate_lpm_m2: 20 },
+];
+const PIPE = { inner_diameter_m: 0.3, roughness_m: 4.5e-5, density_kg_m3: 1025, kinematic_viscosity_m2_s: 1.19e-6 };
+const RING = { ...PIPE, path_a_length_m: 120, path_b_length_m: 360, elevation_change_m: 15 };
+
+describe('fire_water_demand', () => {
+  const tool = () => TOOLS.find(t => t.name === 'fire_water_demand');
+
+  test('adds area times rate over the zones and the hydrant flow', () => {
+    const r = server().call('fire_water_demand', {
+      deluge_zones: ZONES, rate_basis: BASIS, hydrant_count: 2, hydrant_flow_m3_h: 60, hydrant_basis: BASIS,
+    }).structuredContent.result;
+    // 400 x 10 + 150 x 20 = 7,000 L/min = 420 m3/h; 2 hydrants x 60 m3/h = 120 m3/h.
+    expect(r.zones.map(z => z.flow_m3_h)).toEqual([240, 180]);
+    expect(r.deluge_flow_m3_h).toBeCloseTo(420, 12);
+    expect(r.hydrant_flow_m3_h).toBe(120);
+    expect(r.demand_m3_h).toBeCloseTo(540, 12);
+    expect(r.ring_main.status).toBe('not established');
+    expect(r.pump_head_m).toBeNull();
+  });
+
+  test('splits the ring main for equal head loss and sets the pump discharge pressure', () => {
+    const { call } = server();
+    const r = call('fire_water_demand', {
+      deluge_zones: ZONES, rate_basis: BASIS, ring_main: RING, remote_pressure_required_kpa: 700,
+    }).structuredContent.result;
+    const ring = r.ring_main;
+    expect(ring.path_a_flow_m3_h + ring.path_b_flow_m3_h).toBeCloseTo(420, 9);
+    expect(ring.path_a_flow_m3_h).toBeGreaterThan(ring.path_b_flow_m3_h); // the shorter path carries more
+    const line = (q, length) => call('line_pressure_drop', { flow_m3_h: q, length_m: length, ...PIPE })
+      .structuredContent.result.head_loss_m;
+    const ha = line(ring.path_a_flow_m3_h, 120);
+    expect(line(ring.path_b_flow_m3_h, 360) / ha).toBeCloseTo(1, 8);
+    expect(ring.head_loss_m / ha).toBeCloseTo(1, 8);
+    // p = p_remote + rho g (h + dz).
+    const p = 700 + 1025 * G * (ha + 15) / 1000;
+    expect(r.pump_discharge_pressure_kpa / p).toBeCloseTo(1, 8);
+    expect(r.pump_head_m / (p * 1000 / (1025 * G))).toBeCloseTo(1, 8);
+  });
+
+  test('equal paths carry half the demand each', () => {
+    const r = server().call('fire_water_demand', {
+      deluge_zones: ZONES, rate_basis: BASIS, ring_main: { ...RING, path_b_length_m: 120 },
+    }).structuredContent.result;
+    expect(r.ring_main.path_a_flow_m3_h).toBeCloseTo(210, 6);
+  });
+
+  test('a laminar ring with no fittings splits in the inverse ratio of the path lengths', () => {
+    // Laminar h = 32 nu L V / (g D^2) is linear in L Q, so Q_a / Q_b = L_b / L_a = 3: 0.6 m3/h gives 0.45 and 0.15.
+    const r = server().call('fire_water_demand', {
+      deluge_zones: [{ area_m2: 1, application_rate_lpm_m2: 10 }], rate_basis: BASIS,
+      ring_main: { ...RING, inner_diameter_m: 0.05, kinematic_viscosity_m2_s: 0.001 },
+    }).structuredContent.result;
+    expect(r.ring_main.path_a_flow_m3_h).toBeCloseTo(0.45, 9);
+    expect(r.ring_main.path_b_flow_m3_h).toBeCloseTo(0.15, 9);
+  });
+
+  test('refuses rates or hydrant flows without a cited basis', () => {
+    const { call } = server();
+    expect(call('fire_water_demand', { deluge_zones: ZONES, rate_basis: { ...BASIS, clause: ' ' } }).isError).toBe(true);
+    const noBasis = call('fire_water_demand', {
+      deluge_zones: ZONES, rate_basis: BASIS, hydrant_count: 1, hydrant_flow_m3_h: 60,
+    });
+    expect(noBasis.isError).toBe(true);
+    expect(JSON.stringify(noBasis)).toMatch(/hydrant_basis/);
+    const noFlow = call('fire_water_demand', {
+      deluge_zones: ZONES, rate_basis: BASIS, hydrant_count: 2, hydrant_basis: BASIS,
+    });
+    expect(noFlow.isError).toBe(true);
+  });
+
+  test('names its engine', () => {
+    expect(tool().portedFrom).toEqual(['digitalmodel.process_piping.floater_screen.fire_water_demand']);
+  });
+});

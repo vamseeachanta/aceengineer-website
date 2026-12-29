@@ -5,7 +5,7 @@
 // (py_curves.assemble_py_family / soft_clay_py for Matlock soft clay, lateral_soil_response.sand_resistance_n_per_m
 // for API sand) and solves them with py_curves.solve_lateral_pile. Static loading, free head and free toe.
 // This slice carries the two methods matlock_1970_soft_clay and api_sand; the PISA methods follow (#538).
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 const { fsum } = require('../numeric');
 
 const DIGITALMODEL_REVISION = 'a815437f821ddabc60cea16d1d26f3f3b2512426';
@@ -23,7 +23,7 @@ const METHOD_FIELDS = {
 };
 const ALL_FIELDS = ['su_kpa', 'gamma_kn_m3', 'eps50', 'j', 'c1', 'c2', 'c3', 'k_kn_m3'];
 
-// Shared field objects: the list shows each once (listSchema). Depths are below mudline. The upper limits of the
+// Shared field objects: the list shows each once. Depths are below mudline. The upper limits of the
 // layer fields are in LAYER_MAXIMA and checked in crossCheck with the rule that each is greater than zero, and the
 // head loads are bounded there (HEAD_LIMITS); this keeps the listed schema within its size.
 const depth = { type: 'number', minimum: 0, maximum: 200, description: '[m]' };
@@ -359,7 +359,6 @@ module.exports = {
   title: 'Lateral pile response on p-y springs',
   description: 'p-y pile head displacement (m), peak moment (kN m): Matlock soft clay or API sand, static.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { z: depth, r: ratio, w: weight }),
   crossCheck,
   compute,
   unitChecks,

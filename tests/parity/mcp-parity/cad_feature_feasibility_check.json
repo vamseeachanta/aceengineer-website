@@ -100,7 +100,7 @@
    }
   },
   {
-   "label": "Thin 0.9 mm stock: edge distance against 1.574 mm, notch and tab limits",
+   "label": "Thin stock: edge distance, notch and tab limits with a second gauge",
    "arguments": {
     "process": "sheet_metal",
     "features": [
@@ -191,7 +191,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 3.0,
+      "angle_deg": 1.0,
       "texture": "light"
      },
      {
@@ -200,7 +200,7 @@
      },
      {
       "type": "draft",
-      "angle_deg": 5.0,
+      "angle_deg": 4.0,
       "texture": "heavy"
      },
      {
@@ -212,15 +212,6 @@
       "type": "boss",
       "thickness": 1.8,
       "wall_thickness": 3.0
-     },
-     {
-      "type": "draft",
-      "angle_deg": 0.25
-     },
-     {
-      "type": "draft",
-      "texture": "shutoff",
-      "angle_deg": 2.0
      }
     ]
    },
@@ -239,24 +230,24 @@
     "violations[1].limit": 2.921,
     "violations[1].severity": "warning",
     "violations[1].source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-    "violations[2].feature": 7,
-    "violations[2].rule": "rib_ratio_max",
-    "violations[2].value": 0.6666666666666666,
-    "violations[2].limit": 0.6,
+    "violations[2].feature": 4,
+    "violations[2].rule": "draft_angle_min",
+    "violations[2].value": 1.0,
+    "violations[2].limit": 3.0,
     "violations[2].severity": "warning",
-    "violations[2].source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-    "violations[3].feature": 9,
+    "violations[2].source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+    "violations[3].feature": 6,
     "violations[3].rule": "draft_angle_min",
-    "violations[3].value": 0.25,
-    "violations[3].limit": 0.5,
+    "violations[3].value": 4.0,
+    "violations[3].limit": 5.0,
     "violations[3].severity": "warning",
     "violations[3].source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
-    "violations[4].feature": 10,
-    "violations[4].rule": "draft_angle_min",
-    "violations[4].value": 2.0,
-    "violations[4].limit": 3.0,
+    "violations[4].feature": 7,
+    "violations[4].rule": "rib_ratio_max",
+    "violations[4].value": 0.6666666666666666,
+    "violations[4].limit": 0.6,
     "violations[4].severity": "warning",
-    "violations[4].source": "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
+    "violations[4].source": "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
     "not_checked[0]": "feature 2: no wall range held for 'PEEK'",
     "not_checked[1]": "feature 3: no wall range held for None"
    }
@@ -266,16 +257,6 @@
    "arguments": {
     "process": "machining",
     "features": [
-     {
-      "type": "hole",
-      "diameter": 10,
-      "depth": 70
-     },
-     {
-      "type": "hole",
-      "diameter": 10,
-      "depth": 60
-     },
      {
       "type": "wall",
       "thickness": 0.4
@@ -291,6 +272,16 @@
      {
       "type": "pocket",
       "depth": 51
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 70
+     },
+     {
+      "type": "hole",
+      "diameter": 10,
+      "depth": 60
      }
     ]
    },
@@ -298,21 +289,21 @@
     "process": "machining",
     "feasible": true,
     "violations[0].feature": 0,
-    "violations[0].rule": "hole_depth_ratio_max",
-    "violations[0].value": 7.0,
-    "violations[0].limit": 6.0,
+    "violations[0].rule": "feature_thickness_min",
+    "violations[0].value": 0.4,
+    "violations[0].limit": 0.5,
     "violations[0].severity": "warning",
     "violations[0].source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
     "violations[1].feature": 2,
-    "violations[1].rule": "feature_thickness_min",
-    "violations[1].value": 0.4,
-    "violations[1].limit": 0.5,
+    "violations[1].rule": "feature_depth_max",
+    "violations[1].value": 60.0,
+    "violations[1].limit": 51.0,
     "violations[1].severity": "warning",
     "violations[1].source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
     "violations[2].feature": 4,
-    "violations[2].rule": "feature_depth_max",
-    "violations[2].value": 60.0,
-    "violations[2].limit": 51.0,
+    "violations[2].rule": "hole_depth_ratio_max",
+    "violations[2].value": 7.0,
+    "violations[2].limit": 6.0,
     "violations[2].severity": "warning",
     "violations[2].source": "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
    }
@@ -341,5 +332,14 @@
    }
   }
  ],
- "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review. Below-minimum light and heavy texture drafts are errors on the website. The golden case checks those independently of the upstream warning severity."
+ "not_compared": "violation_count (the tool's own count of violations), warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's screening_notice and review.",
+ "known_drift": {
+  "issue": "digitalmodel#8063",
+  "outputs": [
+   "feasible",
+   "violations[].severity",
+   "violations[].limit"
+  ],
+  "basis": "Light and heavy texture minima are mandatory. Thin-stock clearance uses 0.062 in. The golden cases pin the corrected verdict, severities, limits and additional stock and milling warnings."
+ }
 }

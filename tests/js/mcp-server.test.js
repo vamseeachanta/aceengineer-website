@@ -14,6 +14,7 @@ const {
 const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
+const { discover, fields } = require('../mcp-acceptance/discovery');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
@@ -261,7 +262,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false }, prompts: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({
-      name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
+      name: 'aceengineer', version: require('../../package.json').version, title: 'Deckhand',
       description: expect.stringMatching(/read-only.*screening/i),
     });
     expect(json.result.instructions).toBe(INSTRUCTIONS);
@@ -283,6 +284,16 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
+  test.each(['initialize', 'server/discover'])('%s leaves at least 1,000 characters for new tools', method => {
+    const { sizes } = discover(createHandler, method === 'server/discover');
+    const remaining = LIST_LIMIT - sizes.total;
+    if (remaining < 1000) {
+      throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
+        + `Save ${formatCount(1000 - remaining)} more by sharing repeated input schemas or shortening `
+        + 'field titles and tool listDescription text that repeat units or server instructions.');
+    }
+  });
+
   // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).
   test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay below ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
@@ -297,11 +308,15 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(tools.slice(0, FIRST_TOOLS.length).map(t => t.name)).toEqual(FIRST_TOOLS);
     const files = fs.readdirSync(path.join(ROOT, 'mcp-server', 'tools')).filter(f => f.endsWith('.js') && f !== 'common.js');
     expect(tools).toHaveLength(files.length);
+    expect(new Set(tools.map(tool => tool.title)).size).toBe(tools.length);
     for (const tool of tools) {
+      expect(tool.title).toMatch(/^\S[^_\n]{1,30}\S$/);
+      expect(tool.name.length).toBeLessThanOrEqual(64);
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
-      expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
-      expect(tool.description).toBe(TOOLS.find(t => t.name === tool.name).description);
+      expect(tool.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+      const source = TOOLS.find(t => t.name === tool.name);
+      expect(tool.description).toBe(source.listDescription || source.description);
     }
   });
 
@@ -341,8 +356,9 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       cd: 'dimensionless', cm: 'dimensionless', cl: 'dimensionless',
     };
     expect(morison.required).toEqual(Object.keys(morisonUnits));
+    const morisonFields = fields(morison);
     for (const [key, unit] of Object.entries(morisonUnits)) {
-      expect(morison.properties[key].title).toContain(`[${unit}]`);
+      expect(morisonFields[`$.${key}`].unit).toBe(unit);
     }
     expect(byName.sling_tension).toMatch(/centered.*from vertical.*kN/i);
     const sling = tools.find(t => t.name === 'sling_tension').inputSchema;
@@ -890,6 +906,19 @@ describe('result envelope', () => {
     expectClose(envelope.result, bare.outcome.result, 'result');
   });
 
+  test('submerged_pipe_weight distinguishes gas specific gravity from liquid density', () => {
+    const { call } = server();
+    const pipe = density => call('submerged_pipe_weight', {
+      outside_diameter_m: 0.508, wall_thickness_m: 0.0127, steel_density_kg_m3: 7850,
+      coating_density_kg_m3: 0, coating_thickness_m: 0, contents_density_kg_m3: density, water_density_kg_m3: 1025,
+    }).structuredContent;
+    const warning = pipe(0.6).warnings.find(w => w.includes('contents_density_kg_m3'));
+    expect(warning).toMatch(/1000 only for densities in t\/m3 or liquid specific gravity relative to water/);
+    expect(warning).toMatch(/gas specific gravity is relative to air.*density.*pressure and temperature/i);
+    expect(pipe(0.6 * 1.2).result.submerged_weight_n_per_m).toBeCloseTo(-514.93, 2);
+    expect(pipe(0.6 * 1000).result.submerged_weight_n_per_m).toBeCloseTo(560.46, 2);
+  });
+
   test('submerged_pipe_weight preserves zero at neutral buoyancy and the sign on either side', () => {
     // With a bore of 15/16 of the steel diameter, (31 * 8000 + 225 * 64) / 256 = 1025.
     const { call } = server();
@@ -1027,12 +1056,21 @@ describe('result envelope', () => {
     expect(supplied.result.drag_coefficient_source).toBe('supplied');
   });
 
-  test('current_drag warns on the roughness relation at or below a Reynolds number of 1,000,000', () => {
-    const at = extra => server().call('current_drag', { current_speed_m_s: 1, kinematic_viscosity_m2_s: 1e-6, ...extra }).structuredContent;
-    expect(at({ diameter_m: 1, roughness_ratio: 0 }).warnings.join(' ')).toMatch(/Reynolds number is not above 1,000,000/);
-    expect(at({ diameter_m: 1.01, roughness_ratio: 0 }).warnings).toEqual([]);
-    expect(at({ diameter_m: 0.1, drag_coefficient: 1.2 }).warnings).toEqual([]);
-    expect(at({ diameter_m: 1, roughness_ratio: 0 }).method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c205', section: '6.7.1.5' });
+  test('current_drag requires a supplied coefficient for positive flow at or below Re 1,000,000', () => {
+    const { call } = server();
+    const at = extra => call('current_drag', { current_speed_m_s: 1, diameter_m: 0.1, ...extra });
+    const low = at({ roughness_ratio: 0 });
+    expect(low.isError).toBe(true);
+    expect(low.content[0].text).toMatch(/Reynolds.*1,000,000.*drag_coefficient/);
+    expect(low.structuredContent).toBeUndefined();
+    expect(at({ drag_coefficient: 1.2 }).structuredContent.result.drag_n_per_m).toBeCloseTo(61.5, 9);
+    expect(at({ current_speed_m_s: 0, roughness_ratio: 0 }).structuredContent.result.drag_n_per_m).toBe(0);
+
+    const limit = { diameter_m: 1, kinematic_viscosity_m2_s: 1e-6, roughness_ratio: 0 };
+    expect(at(limit).isError).toBe(true);
+    const above = at({ ...limit, diameter_m: 1.000001 }).structuredContent;
+    expect(above.warnings).toEqual([]);
+    expect(above.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c205', section: '6.7.1.5' });
   });
 
   test('tank_sloshing_period agrees with the printed API 650 example and cites the clause', () => {
@@ -1467,9 +1505,13 @@ describe('deployment and client configuration files', () => {
     expect(marketplace.name).toBe('aceengineer');
     expect(marketplace.owner.name).toBeTruthy();
     const entry = marketplace.plugins.find(p => p.name === 'aceengineer');
-    expect(entry.source).toBe('./plugins/aceengineer');
+    expect(entry.source).toEqual({
+      source: 'git-subdir', url: 'https://github.com/vamseeachanta/aceengineer-website.git',
+      path: 'plugins/aceengineer', ref: 'main',
+    });
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
+    expect(plugin.documentationUrl).toBe('https://www.aceengineer.com/mcp/#add');
     for (const manifest of [entry, plugin]) {
       // The tool list is generated; the manifests point at it instead of repeating it.
       expect(manifest.description).toMatch(/read-only.*offshore, pipeline, mooring, fatigue, cost and production screening/i);

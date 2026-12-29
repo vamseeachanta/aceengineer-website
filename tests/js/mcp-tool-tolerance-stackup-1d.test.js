@@ -52,6 +52,29 @@ describe('tolerance_stackup_1d', () => {
     expect(shares.spacer).toBeCloseTo(100 / 9, 10);
   });
 
+  test.each([
+    [10.1, 10, { lower_spec: 0.1 }, true],
+    [10.2, 10, { lower_spec: 0.2 }, true],
+    [10, 10.1, { upper_spec: -0.1 }, true],
+    [10.1, 10, { lower_spec: 0.100001 }, false],
+    [10, 10.1, { upper_spec: -0.100001 }, false],
+  ])('fixed gap %p minus %p against %j', (a, b, limits, passes) => {
+    const dimension_chain = [{ nominal: a, tol: 0 }, { nominal: b, tol: 0, direction: -1 }];
+    const r = ok({ dimension_chain, ...limits }).result;
+    expect(r.worst_case.within_spec).toBe(passes);
+    expect(r.rss.percent_out_of_spec).toBe(passes ? 0 : 100);
+  });
+
+  test.each([
+    [10.1, 9.8, 0.1, { lower_spec: 0.1, upper_spec: 0.5 }, true],
+    [10.6, 10, 0.3, { lower_spec: 0 }, true],
+    [10, 10.6, 0.3, { upper_spec: 0 }, true],
+    [10.599999999, 10, 0.3, { lower_spec: 0 }, false],
+  ])('worst case for %p minus %p, each ±%p, against %j', (a, b, tol, limits, passes) => {
+    const dimension_chain = [{ nominal: a, tol }, { nominal: b, tol, direction: -1 }];
+    expect(ok({ dimension_chain, ...limits }).result.worst_case.within_spec).toBe(passes);
+  });
+
   test('asymmetric deviations shift the RSS mean to the band centre', () => {
     const r = ok({ dimension_chain: [{ nominal: 10, plus: 0.3, minus: 0.1 }, { nominal: 4, plus: 0, minus: 0.2, direction: -1 }] }).result;
     expect(r.method).toBe('worst_case');
@@ -67,7 +90,26 @@ describe('tolerance_stackup_1d', () => {
   test('a uniform link has sigma = half-band / sqrt 3 and a warning', () => {
     const out = ok({ dimension_chain: [{ nominal: 5, tol: 0.3, distribution: 'uniform' }] });
     expect(out.result.rss.sigma).toBeCloseTo(0.3 / Math.sqrt(3), 12);
-    expect(out.warnings.join(' ')).toMatch(/not 3 gap sigma/);
+    expect(out.warnings.join(' ')).toMatch(/half-band may differ from 3 gap sigma/);
+  });
+
+  test.each([
+    [6, [
+      { nominal: 10, tol: 0.2, sigma_level: 6 },
+      { nominal: 6, tol: 0.1, distribution: 'uniform' },
+      { nominal: 2, tol: 0.1, distribution: 'triangular' },
+      { nominal: 1, tol: 0.1, distribution: 'triangular' },
+    ], 0.07],
+    [5, [
+      { nominal: 10, tol: 0.05, sigma_level: 5 },
+      { nominal: 2, tol: 0.04, distribution: 'triangular' },
+      { nominal: 1, tol: 0.02, distribution: 'uniform' },
+    ], 0.0045],
+  ])('mixed links including a %i-sigma normal can give exactly 3 gap sigma', (_, dimension_chain, sumSquares) => {
+    const out = ok({ dimension_chain });
+    expect(out.result.rss.half_band).toBeCloseTo(Math.sqrt(sumSquares), 12);
+    expect(3 * out.result.rss.sigma).toBeCloseTo(Math.sqrt(sumSquares), 12);
+    expect(out.warnings.join(' ')).toMatch(/half-band may differ from 3 gap sigma/);
   });
 
   test('erfc agrees with the C library to 1e-13 relative across the series and fraction ranges', () => {

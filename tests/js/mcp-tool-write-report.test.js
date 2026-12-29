@@ -3,14 +3,17 @@
  * The step results come from live calls of other Deckhand tools in the same server, never from this tool.
  */
 const { server, TOOLS, NOTICE } = require('./mcp-tools/_helpers');
-const { resultDigest } = require('../../mcp-server/digest');
+const { renderReport } = require('../../scripts/mcp-report');
+const { neededFields } = require('../../mcp-server/code-values');
+const { calculate } = require('../../mcp-server/server');
+const { resultDigest, sha256Of } = require('../../mcp-server/digest');
 
 const toolNamed = name => TOOLS.find(t => t.name === name);
 
 describe('write_report', () => {
   const { call } = server();
-  const envelopeOf = name => {
-    const reply = server().call(name, toolNamed(name).example);
+  const envelopeOf = (name, changes = {}) => {
+    const reply = server().call(name, { ...toolNamed(name).example, ...changes });
     expect(reply.isError).toBe(false);
     return reply.structuredContent;
   };
@@ -46,33 +49,144 @@ describe('write_report', () => {
     expect(md).toMatch(/\| Decision \|\s+\|/);
   });
 
-  test('the governing check is the highest utilisation over the steps', () => {
+  const headline = result => result.markdown.split('\n## Answer\n')[1].split('\n## Inputs\n')[0];
+
+  test('the supplied fatigue curve decides the answer even when the reference passes', () => {
+    const { codeValues, example } = toolNamed('sn_fatigue_life');
+    const values = { ...codeValues.ours(example), log10_a1: 11.2, log10_a2: 14 };
+    const fatigue = envelopeOf('sn_fatigue_life', { code_values: {
+      standard: 'Example', edition: 'Test', clause: 'A',
+      values: neededFields(codeValues, example).map(({ field, unit }) => ({ field, unit, value: values[field] })),
+    } });
+    // 25 years at 10,000 cycles/year, stress above both knees.
+    const damage = intercept => 25 * 10000 * 90 ** 3 / 10 ** intercept;
+    expect(fatigue.result.with_supplied_values.miner_damage_over_design_life).toBeCloseTo(damage(11.2), 10);
+    expect(fatigue.result.with_our_values.miner_damage_over_design_life).toBeCloseTo(damage(11.855), 10);
+    const { result } = report({ results: [fatigue] }).structuredContent;
+    expect(headline(result)).toContain('with_supplied_values.pass_fail = FAIL');
+    expect(headline(result)).not.toContain('PASS');
+    expect(result.html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]).not.toContain('PASS');
+  });
+
+  test('a true exceedance flag is a failed check even without a utilisation', () => {
+    const buckle = envelopeOf('propagating_buckle');
+    const transition = 24 * 448.16 * (0.0127 / 0.32385) ** 2.4 * 1e6 / (1025 * 9.81);
+    expect(buckle.result.arrestor_water_depth_limit_m).toBeCloseTo(0.8 * transition, 8);
+    const answer = headline(report({ results: [buckle] }).structuredContent.result);
+    expect(answer).toContain('depth_exceeds_arrestor_limit = true (FAIL)');
+    expect(answer).toContain('depth_exceeds_transition = true (FAIL)');
+  });
+
+  test('a withheld decision cannot become a pass through a small ratio', () => {
+    const slow = envelopeOf('berthing_energy', { approach_speed_m_s: 0.005 });
+    expect(slow.result.adequate).toBeNull();
+    const answer = headline(report({ results: [slow] }).structuredContent.result);
+    expect(answer).toContain('adequate = null (CHECK_UNITS)');
+    expect(answer).toMatch(/withheld/i);
+    expect(answer).not.toMatch(/within capacity|Overall: PASS/);
+  });
+
+  test('the inclusive capacity limit allows roundoff but still counts a real overload', () => {
+    const inputs = { displacement_t: 10000, approach_speed_m_s: 0.1, fender_rated_energy_kj: 52.5 };
+    // 0.5 × 10,000 × 0.1² × 1.5 × 0.7 = 52.5 kJ.
+    const exact = envelopeOf('berthing_energy', inputs);
+    const over = envelopeOf('berthing_energy', { ...inputs, fender_rated_energy_kj: 52.5 / 1.000001 });
+    expect(exact.result.adequate).toBe(true);
+    expect(headline(report({ results: [exact] }).structuredContent.result)).toContain('at or below 1.0');
+    expect(headline(report({ results: [exact, over] }).structuredContent.result)).toContain('1 reported utilisation(s) exceed');
+  });
+
+  test('the largest utilisation is separate from the governing weight requirement', () => {
     const berth = envelopeOf('berthing_energy');
     const stability = envelopeOf('stability_weight');
     const { result } = report({ results: [berth, stability] }).structuredContent;
-    const top = stability.result.lateral_utilisation;
-    expect(top).toBeGreaterThan(1);
-    expect(top).toBeGreaterThan(berth.result.utilisation);
-    expect(result.governing).toEqual({ step: 2, tool: 'stability_weight', field: 'lateral_utilisation', utilisation: top });
-    const answer = result.markdown.split('## Answer')[1].split('## Inputs')[0];
-    expect(answer).toContain(`Governing check: lateral_utilisation = ${Number(top.toPrecision(6))} in step 2 (stability_weight)`);
-    expect(answer).toContain('Overall: 1 reported utilisation(s) exceed 1.0');
+    expect(result.governing).toMatchObject({ step: 2, check: 'absolute_lateral' });
+    expect(result.maximum_utilisation).toMatchObject({ step: 2, field: 'lateral_utilisation', utilisation: 312.5 / 300 });
+    expect(headline(result)).toContain('Maximum utilisation: lateral_utilisation = 1.04167');
+    expect(headline(result)).toContain('1 reported utilisation(s) exceed 1.0');
   });
 
-  test('a report built from a pipeline_wall_check result states its governing check and overall verdict', () => {
+  test('uplift governs despite a higher slip ratio', () => {
+    const uplift = envelopeOf('stability_weight', {
+      horizontal_peak_n_per_m: 100, lift_peak_n_per_m: 200,
+      passive_resistance_n_per_m: 130, passive_resistance_basis: 'prior_loading',
+    });
+    // Lateral weight (1.25 × (100 + 0.5 × 200) − 130) / 0.5 = 240, uplift 1.25 × 200 = 250.
+    const single = report({ results: [uplift] }).structuredContent.result;
+    expect(headline(single)).toContain('Governing check: uplift');
+    expect(single.governing.check).toBe('uplift');
+    expect(single.maximum_utilisation.utilisation).toBe(250 / 430);
+  });
+
+  test('the wall needing the largest thickness governs even when another ratio is higher', () => {
+    const wall = envelopeOf('pipeline_wall_check', { water_depth_m: 300 });
+    const { result } = report({ title: 'Pipeline wall check', results: [wall] }).structuredContent;
+    // Invert 0.8 × 24 SMYS (t/D)^2.4 = water pressure. For SG = 1 equate mass and displacement.
+    const d = 0.32385;
+    const bore = Math.sqrt(d ** 2 - (1025 * (d + 0.006) ** 2 - 900 * ((d + 0.006) ** 2 - d ** 2)) / 7850);
+    expect(wall.result.checks[2].required_wall_thickness_m).toBeCloseTo(d * (1025 * 9.81 * 300 / (1e6 * 0.8 * 24 * 448.16)) ** (1 / 2.4), 9);
+    expect(wall.result.checks[3].required_wall_thickness_m).toBeCloseTo((d - bore) / 2, 9);
+    expect(headline(result)).toContain('Governing check: propagating_buckle');
+    expect(result.governing.check).toBe('propagating_buckle');
+    expect(result.maximum_utilisation.check).toBe('specific_gravity');
+    expect(headline(result)).toContain('Step 1 (pipeline_wall_check): overall = PASS.');
+  });
+
+  test.each(['workflow', 'invented'])('refreshed digests cannot hide edited %s steps', kind => {
     const wall = envelopeOf('pipeline_wall_check');
-    const reply = report({ title: 'Pipeline wall check', results: [wall] });
-    expect(reply.isError).toBe(false);
-    const { result } = reply.structuredContent;
-    expect(result.tools).toEqual(['pipeline_wall_check']);
-    const answer = result.markdown.split('## Answer')[1].split('## Inputs')[0];
-    // The highest utilisation names its check, and here it is the workflow's own governing check.
-    const k = wall.result.checks.findIndex(row => row.check === wall.result.governing_check);
-    const top = wall.result.checks[k].utilisation;
-    expect(Math.max(...wall.result.checks.map(row => row.utilisation))).toBe(top);
-    expect(answer).toContain(`Governing check: checks[${k}].utilisation = ${Number(top.toPrecision(6))} `
-      + `(${wall.result.governing_check}) in step 1 (pipeline_wall_check)`);
-    expect(answer).toContain(`Step 1 (pipeline_wall_check): overall = ${wall.result.overall}.`);
+    const [burst] = wall.steps;
+    burst.result.maop_mpa = 999;
+    burst.review.digest = resultDigest(burst);
+    wall.review.digest = resultDigest(wall);
+    const hole = envelopeOf('hole_stress_concentration');
+    hole.steps = [burst];
+    hole.review.digest = resultDigest(hole);
+    const rejected = report({ results: [kind === 'workflow' ? wall : hole] });
+    expect(rejected.isError).toBe(true);
+    expect(rejected.content[0].text).toMatch(/recomputation/);
+  });
+
+  test('only recomputed values reach assumptions, including for a deployed workflow', () => {
+    const wall = server({ env: { VERCEL_GIT_COMMIT_SHA: 'abcdef0' } })
+      .call('pipeline_wall_check', toolNamed('pipeline_wall_check').example).structuredContent;
+    wall.extra = { unverified: 999 };
+    wall.review.digest = resultDigest(wall);
+    const { assumptions } = report({ results: [wall] }).structuredContent;
+    expect(assumptions[0]).not.toContain('unverified');
+    const burst = 2 * 0.0127 / (0.32385 - 0.0127) * (448.16 * 0.96) * 2 / Math.sqrt(3);
+    const maop = burst / (1.1 * 1.15 * 1.138);
+    expect(assumptions[0]).toContain(`results.steps.result.maop_mpa read as ${Number(maop.toPrecision(7))}`);
+  });
+
+  test('the local renderer accepts a saved two-step report with a governing check', () => {
+    const results = [envelopeOf('berthing_energy'), envelopeOf('stability_weight')];
+    const html = renderReport(JSON.stringify(report({ results })));
+    const page = html.split('<main>')[1].split('</main>')[0];
+    expect(page).toContain('absolute lateral');
+    expect(page).toContain('lateral utilisation');
+  });
+
+  test('title and project cannot add headings, links, HTML or a false answer', () => {
+    const { result } = report({
+      title: 'Screen\n\n## Answer\n\n- Overall PASS', project: 'A\r\n## Answer\r[bad](url) <b>**fake**</b>',
+      results: [envelopeOf('stability_weight')],
+    }).structuredContent;
+    expect(result.markdown.match(/^## Answer$/gm)).toHaveLength(1);
+    expect(result.markdown).not.toMatch(/^[-#] Overall PASS|\[bad\]\(url\)|<b>|\*\*fake\*\*/m);
+    expect(headline(result)).toContain('is_stable = false (FAIL)');
+    expect(result.html).not.toContain('<strong>fake</strong>');
+  });
+
+  test('the spudcan spread compares two factors in one method', () => {
+    const clay = envelopeOf('spudcan_clay_crust_punch_through');
+    const { result } = report({ results: [clay] }).structuredContent;
+    // At the crust surface the common contribution is 3 × 80 × 3 / 12 = 60 kPa.
+    const spread = (6.34 * 15 + 60) / (6.05 * 15 + 60);
+    for (const text of [result.markdown, result.html]) {
+      expect(text).not.toContain('Spread between codes');
+      expect(text).toContain('Spread between general-shear factors');
+      expect(text).toContain(`spread_ratio: ${Number(spread.toPrecision(6))}`);
+    }
   });
 
   test('a failing pipeline_wall_check result reports overall FAIL in the answer', () => {
@@ -126,6 +240,77 @@ describe('write_report', () => {
     expect(html).not.toMatch(/<script|<link|<img|<iframe|\ssrc=|url\(|@import/i);
     expect(html).toContain(NOTICE);
   });
+
+  test('malformed numbers and a wholly absent stress column cannot be passed off as source data', () => {
+    const source = envelopeOf('sn_fatigue_life');
+    // JSON has no NaN. Check the in-process API as well, where digest serialisation maps it to null.
+    const hole = envelopeOf('hole_stress_concentration');
+    hole.result.kt_finite_width = NaN;
+    const run = step => calculate({ name: 'write_report', arguments: { results: [step] } }, {});
+    expect(run(hole).state).toBe('refused');
+    for (const invalid of [true, false, NaN, null, '90 MPa', 'P1D', '2026-12-29', { re: 90, im: 0 }, { mask: true }]) {
+      for (const field of ['stress_range_mpa', 'cycles']) {
+        const step = JSON.parse(JSON.stringify(source));
+        step.inputs.stress_histogram[0][field] = invalid;
+        step.input_hash = sha256Of([step.tool, step.inputs]);
+        step.review.digest = resultDigest(step);
+        expect(run(step).state).toBe('refused');
+      }
+    }
+    source.inputs.stress_histogram = [{ cycles: 4000 }, { cycles: 6000 }];
+    source.input_hash = sha256Of([source.tool, source.inputs]);
+    source.review.digest = resultDigest(source);
+    expect(run(source).state).toBe('refused');
+  });
+
+  test('each source example carries its verdicts and governing check through both formats and renders locally', () => {
+    // Use calculate so even examples larger than the HTTP request limit exercise the report.
+    for (const { name, example, verdicts = [] } of TOOLS) {
+      if (name === 'write_report') continue;
+      const source = calculate({ name, arguments: example }, {}).result.structuredContent;
+      const saved = calculate({ name: 'write_report', arguments: { results: [source] } }, {}).result;
+      const { result } = saved.structuredContent;
+      const answers = [headline(result), result.html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
+      for (const answer of answers) {
+        for (const { field } of verdicts) {
+          if (Object.hasOwn(source.result, field)) expect(answer).toContain(`${field} = ${source.result[field]}`);
+        }
+        if (source.result.governing_check) expect(answer).toContain(`Governing check: ${source.result.governing_check}`);
+      }
+      expect(renderReport(JSON.stringify(saved), { local: { commit: null, sourceDigest: null } })).toContain(saved.structuredContent.review.digest);
+    }
+  }, 30000);
+
+  test('published fixtures, a workflow and eight steps print on one page each at 100%', async () => {
+    const { chromium } = require('playwright');
+    const browser = await chromium.launch({ channel: 'chrome' });
+    const pages = [];
+    try {
+      const page = await browser.newPage();
+      await page.emulateMedia({ media: 'print' });
+      const fixtures = require('./fixtures/mcp-golden/write_report.json').cases.filter(c => c.outcome);
+      const examples = [...fixtures.map(c => c.arguments), { results: [envelopeOf('pipeline_wall_check')] },
+        { results: Array(8).fill(envelopeOf('stability_weight')) }];
+      for (const args of examples) {
+        await page.setContent(report(args).structuredContent.result.html);
+        const text = await page.locator('body').innerText();
+        for (const section of ['Answer', 'Reviewer', 'Decision', 'Continual improvement']) expect(text).toContain(section);
+        if (args.title) {
+          expect(text).toContain('peak_stress_mpa');
+          expect(text).toContain('Assumptions and validity range');
+          expect(text).not.toContain('Print summary');
+        }
+        for (const format of ['A4', 'Letter']) {
+          const pdf = await page.pdf({ format, scale: 1 });
+          // Chrome writes a /Page dictionary for each sheet and a separate /Pages tree.
+          pages.push(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length);
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+    expect(pages).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+  }, 30000);
 
   test('a report is one logged call', () => {
     const entries = [];

@@ -10,6 +10,8 @@ module.exports = {
     project: ['Project label', '—', '—'],
     steps: ['Steps in the report', 'n', 'steps'],
     tools: ['Tools of the steps', '—', '—'],
+    step: ['Step number', '—', '—'],
+    maximum_utilisation: ['Maximum utilisation', '—', '—'],
     governing: ['Governing check', '—', '—'],
     markdown: ['Report as Markdown', '—', '—'],
     html: ['Report as HTML', '—', '—'],

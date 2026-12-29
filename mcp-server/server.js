@@ -809,6 +809,7 @@ function nodeHandler(options = {}) {
 module.exports = {
   createHandler,
   calculate,
+  allFinite,
   readRawBody,
   withinDepth,
   MAX_JSON_DEPTH,

@@ -1,12 +1,12 @@
 {
  "tool": "buried_pipe_cover_screen",
- "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Weights use (SG - 1) times water buoyancy. Downloads regenerated with digitalmodel 470707d9984f592c1e6c2df5b8e4ea7776c38f7d. The mixed-density refusal to establish soil checks and assumed F109 labels are website safeguards. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs use the geometry of digitalmodel #7717, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Weights use (SG - 1) times water buoyancy. Downloads regenerated with digitalmodel d446f498df461f7d3aa4032e3e5ed036aff7fb39. The mixed-density refusal to establish soil checks and assumed F109 labels are website safeguards. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs use the geometry of digitalmodel #7717, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m.",
  "cases": [
   {
    "label": "digitalmodel #7717 geometry with consistent weight, a factor of 1.0 and a 6 kN/m demand (the tool example)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -64,9 +64,9 @@
       "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
-      "available_n_per_m": 9459.830472177871,
+      "available_n_per_m": 9459.827066177872,
       "required_n_per_m": 6000,
-      "margin_n_per_m": 3459.8304721778713,
+      "margin_n_per_m": 3459.8270661778715,
       "status": "pass"
      },
      "quantities_per_km": [

@@ -31,7 +31,7 @@ describe('buried_pipe_cover_screen', () => {
     ({ name, material: 'sand', thickness_m, submerged_unit_weight_n_per_m3 });
 
   test('weight and SG describe the same pipe and content case', () => {
-    expect(tool.example.pipe_submerged_weight_n_per_m).toBeCloseTo(withSG(2.2).pipe_submerged_weight_n_per_m, 6);
+    expect(tool.example.pipe_submerged_weight_n_per_m).toBeCloseTo(withSG(2.2).pipe_submerged_weight_n_per_m, 1);
     const mismatch = run({ ...tool.example, pipe_submerged_weight_n_per_m: 1500 });
     expect(mismatch.isError).toBe(true);
     expect(mismatch.content[0].text).toMatch(/pipe_specific_gravity.*pipe_submerged_weight/);
@@ -40,6 +40,18 @@ describe('buried_pipe_cover_screen', () => {
     expect(actual.ratio).toBeCloseTo(0.928586, 6);
     expect(actual.status).toBe('fail');
     expect(ok(withSG(1)).result.vertical_stability_in_water.status).toBe('fail');
+  });
+
+  test.each([[2368.4, 2.2], [1500, 1.76]])('accepts rounded weight %s N/m and SG %s', (weight, sg) => {
+    const { result } = ok({ ...tool.example, pipe_submerged_weight_n_per_m: weight, pipe_specific_gravity: sg });
+    expect(result.download.available_n_per_m).toBeCloseTo(weight + result.overburden_block_n_per_m, 9);
+    expect(result.liquefied_backfill.ratio).toBeCloseTo(sg / (1 + 9000 / (1025 * G)), 9);
+  });
+
+  test('SG may differ by up to 1% of the value implied by the submerged weight', () => {
+    const check = sg => run({ ...withSG(2), pipe_specific_gravity: sg });
+    for (const sg of [1.98, 2.02]) expect(check(sg).structuredContent).toBeDefined();
+    for (const sg of [1.9799, 2.0201]) expect(check(sg).isError).toBe(true);
   });
 
   test('springline tolerance resolves decimal sums without moving a distinct interface', () => {
@@ -118,7 +130,7 @@ describe('buried_pipe_cover_screen', () => {
 
   test('available download is the pipe weight plus the block overburden, against the demand given', () => {
     const { result: r } = ok(tool.example);
-    expect(r.download.available_n_per_m).toBeCloseTo(2368.403406 + r.overburden_block_n_per_m, 9);
+    expect(r.download.available_n_per_m).toBeCloseTo(2368.4 + r.overburden_block_n_per_m, 9);
     expect(r.download.required_n_per_m).toBe(6000);
     expect(r.download.margin_n_per_m).toBeCloseTo(r.download.available_n_per_m - 6000, 9);
     expect(r.download.status).toBe('pass');

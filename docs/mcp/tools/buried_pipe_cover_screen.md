@@ -18,18 +18,18 @@ The clay screen requires 1 < H/D < 8 and warns for s_ur outside 2 to 20 kN/m2 or
 
 The clause details attributed to DNV-RP-F109 (October 2010) are assumed pending verification. The screen uses 1.1 divided by pipe SG for water flotation (Sec. 3.2, Eq. (3.1)) and a minimum pipe-to-soil ratio of 1.00 for flotation in soil (Sec. 3.3), alongside the caller's ratio. A lighter pipe passes the sinking screen. At an interface within 1e-12 m of the springline the upper layer supplies the layer name. If different submerged unit weights intersect the pipe, both soil checks are not established. The tool does not calculate sinking depth or required download.
 
-Use a separate call for each content case. Maximum content density for sinking and minimum density for flotation are assumed for F109 Sec. 3.3. Pipe SG must agree within 0.000001 with 1 + submerged weight divided by water buoyancy. The engine is digitalmodel `subsea.pipeline.cover_screen.buried_pipe_cover_screen`. The example uses the geometry of digitalmodel #7717. For SG 2.2 the submerged weight is (2.2 − 1) × 1025 × 9.80665 × π × 0.5² / 4 = 2368.403406 N/m.
+Use a separate call for each content case. Maximum content density for sinking and minimum density for flotation are assumed for F109 Sec. 3.3. Pipe SG must be within 1% of 1 + submerged weight divided by water buoyancy. The engine is digitalmodel `subsea.pipeline.cover_screen.buried_pipe_cover_screen`. The example uses the geometry of digitalmodel #7717. For SG 2.2 the submerged weight is (2.2 − 1) × 1025 × 9.80665 × π × 0.5² / 4 ≈ 2368.4 N/m.
 
 Prompt:
 
-> A 0.5 m pipe of 2368.403406 N/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a 2 m deep trench, 1 m wide at the bottom with side slopes of 1.5 horizontal to 1 vertical. It is covered by 0.8 m of sand backfill with a submerged unit weight of 9000 N per cubic metre and then 1 m of rock cover of 11000 N per cubic metre. With a required specific gravity ratio of 1.0 and a required download of 6000 N/m, give the quantities per km, the overburden over the pipe, the flotation ratio and the download margin.
+> A 0.5 m pipe of 2368.4 N/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a 2 m deep trench, 1 m wide at the bottom with side slopes of 1.5 horizontal to 1 vertical. It is covered by 0.8 m of sand backfill with a submerged unit weight of 9000 N per cubic metre and then 1 m of rock cover of 11000 N per cubic metre. With a required specific gravity ratio of 1.0 and a required download of 6000 N/m, give the quantities per km, the overburden over the pipe, the flotation ratio and the download margin.
 
 Arguments:
 
 ```json
 {
   "pipe_outer_diameter_m": 0.5,
-  "pipe_submerged_weight_n_per_m": 2368.403406,
+  "pipe_submerged_weight_n_per_m": 2368.4,
   "pipe_specific_gravity": 2.2,
   "trench_depth_m": 2,
   "trench_bottom_width_m": 1,
@@ -91,9 +91,9 @@ Result:
     "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
   },
   "download": {
-    "available_n_per_m": 9459.830472177871,
+    "available_n_per_m": 9459.827066177872,
     "required_n_per_m": 6000,
-    "margin_n_per_m": 3459.8304721778713,
+    "margin_n_per_m": 3459.8270661778715,
     "status": "pass"
   },
   "quantities_per_km": [

@@ -2,9 +2,9 @@
  "tool": "buried_pipe_cover_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
+  "commit": "d446f498df461f7d3aa4032e3e5ed036aff7fb39",
   "commit_is_origin_main": true,
-  "generated": "2026-12-27",
+  "generated": "2026-12-29",
   "python": "3.12.14"
  },
  "ported_from": [
@@ -562,7 +562,7 @@
    "label": "digitalmodel #7717 geometry with consistent weight, a factor of 1.0 and a 6 kN/m demand (the tool example)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -607,9 +607,9 @@
     "sinking.reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
     "sinking.soil_specific_gravity": 1.8953605772489126,
     "uplift_shear_resistance.status": "not established",
-    "download.available_n_per_m": 9459.830472177871,
+    "download.available_n_per_m": 9459.827066177872,
     "download.required_n_per_m": 6000.0,
-    "download.margin_n_per_m": 3459.8304721778713,
+    "download.margin_n_per_m": 3459.8270661778715,
     "download.status": "pass",
     "quantities_per_km[0].item": "trench",
     "quantities_per_km[0].volume_per_km_m3": 8000.0,

@@ -34,6 +34,7 @@ const RESERVED = ['trench', 'bedding', 'pipe', 'open trench'];
 const MAX_LAYERS = 8;
 const LENGTH = 1000.0;
 const INTERFACE_TOL_M = 1e-12;
+const SG_REL_TOL = 0.01;
 // digitalmodel main holding buried_pipe_cover_screen after digitalmodel #8116 (F110 Table B-8 ploughed clay uplift).
 const DIGITALMODEL_REVISION = '401dbf07ca1da1278faf33780155c673a8ab124d';
 // cover_screen.F109 and F109_GAMMA_W: edition label and the Sec. 3.2 water flotation factor.
@@ -154,9 +155,9 @@ function crossCheck(a) {
   }
   const buoyancy = RHO_W * G * Math.PI * (d / 2) ** 2;
   const sg = 1 + a.pipe_submerged_weight_n_per_m / buoyancy;
-  if (Math.abs(a.pipe_specific_gravity - sg) > 1e-6) {
+  if (!(a.pipe_specific_gravity >= sg * (1 - SG_REL_TOL) && a.pipe_specific_gravity <= sg * (1 + SG_REL_TOL))) {
     return 'pipe_specific_gravity must agree with pipe_submerged_weight_n_per_m for the same content case '
-      + `(expected SG ${sg.toFixed(6)} within 0.000001)`;
+      + `(expected SG ${sg.toFixed(6)} within 1%)`;
   }
   return null;
 }
@@ -466,7 +467,7 @@ function compute(a) {
       'quantities are an estimate from the nominal trapezoidal trench',
       'overburden: vertical block of pipe width above the springline',
       'Use one content case per call. Maximum content density for sinking and minimum for flotation are '
-        + 'assumed for F109 Sec. 3.3. Pipe SG equals 1 + submerged weight divided by water buoyancy within 1e-6.',
+        + 'assumed for F109 Sec. 3.3. Pipe SG must be within 1% of 1 + submerged weight divided by water buoyancy.',
     ],
     validity_range: [
       'Sea water is 1025 kg/m3, the default of the engine; the required download is in N/m. The cover stack must '
@@ -500,7 +501,7 @@ const unitChecks = [
 // Geometry of digitalmodel #7717 with submerged weight (SG - 1) times water buoyancy.
 const EXAMPLE = {
   pipe_outer_diameter_m: 0.5,
-  pipe_submerged_weight_n_per_m: 2368.403406,
+  pipe_submerged_weight_n_per_m: 2368.4,
   pipe_specific_gravity: 2.2,
   trench_depth_m: 2.0,
   trench_bottom_width_m: 1.0,
@@ -540,7 +541,7 @@ module.exports = {
         + 'rock and layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
       basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 (assumed) and '
         + 'assumed DNV-RP-F110 (October 2007) App. B.3 and B.4.3 attributions in digitalmodel. The required download is a caller input.',
-      example: 'A 0.5 m pipe of 2368.403406 N/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a '
+      example: 'A 0.5 m pipe of 2368.4 N/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a '
         + '2 m deep trench, 1 m wide at the bottom with 1.5:1 side slopes, under 0.8 m of sand and 1 m of rock. '
         + 'Give the quantities per km, the overburden and the download margin against 6 kN/m.',
     },

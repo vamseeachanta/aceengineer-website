@@ -555,7 +555,7 @@
    "label": "digitalmodel #7717 geometry with consistent weight, a factor of 1.0 and a 6 kN/m demand (the tool example)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,

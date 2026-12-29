@@ -10,6 +10,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.reusable import tool_test_builder as validate
 
 # Run the real handler in one process. Reuse the live check's comparison rules,
 # discovery's schema expansion and the parity suite's input-dependent tolerances.
@@ -240,11 +243,20 @@ function inspect() {
                 'missing parity outputs or tolerance basis');
     const run = runParity({tools:{[name]:entry}, known_drift:{}});
     requireThat(!run.refused.length, 'refused ' + run.refused[0]?.label);
-    // Every compared output the tool returns for a case needs an expected value from the engine,
-    // and every declared output must be expected somewhere, so a dropped value cannot hide a verdict.
+    // Only a reviewed result with the same fields can establish that a verdict is
+    // optional (e.g. pipe_burst without a design check). Never infer that from
+    // the absence of the verdict in both the current reply and the parity case.
+    const verdicts = (tool.verdicts || []).filter(v => Object.hasOwn(entry.outputs, v.field));
     const covered = new Set();
     for (const c of entry.cases) {
       const node = call(c.arguments).result.structuredContent.result;
+      for (const {field} of verdicts) {
+        if (Object.hasOwn(c.expected, field)) continue;
+        const keys = Object.keys(node).sort();
+        requireThat(!Object.hasOwn(node, field) && golden().some(g =>
+          g.outcome && same(Object.keys(g.outcome.result).sort(), keys)),
+          c.label + ' lacks expected ' + field);
+      }
       const targets = Object.entries(residualTolerances(name, c.arguments)).filter(([, t]) => 'target' in t);
       const expected = new Set([...Object.keys(c.expected), ...targets.map(([field]) => field)]);
       expected.forEach(p => covered.add(pattern(p)));
@@ -284,21 +296,46 @@ try {
 """
 
 
-NUMBER = r"[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
+NUMBER = r"[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?"
+LENGTH_UNITS = {"mm", "cm", "m", "km", "in", "ft", "yd"}
+COMMON_UNITS = LENGTH_UNITS | {"s", "min", "h", "N", "kN", "MN", "lbf", "kip",
+                               "Pa", "kPa", "MPa", "GPa", "bar", "psi", "psia", "ksi"}
+UNIT_NAMES = {
+    "sec": "s", "secs": "s", "second": "s", "seconds": "s", "minute": "min", "minutes": "min",
+    "hr": "h", "hour": "h", "hours": "h", "meter": "m", "meters": "m", "metre": "m", "metres": "m",
+    "foot": "ft", "feet": "ft", "inch": "in", "inches": "in", "kips": "kip",
+}
 
 
 def numbers(text):
-    return [float(n.replace(",", "")) for n in re.findall(NUMBER, text.replace("−", "-"))]
+    """Extract finite decimal quantities from nonempty prose, including signed fractions."""
+    tokens = re.findall(NUMBER, validate.text(text).replace("−", "-"))
+    return [validate.parse_number(n.replace(",", "")) for n in tokens]
 
 
-def inputs(value):
-    if isinstance(value, (dict, list)):
-        for item in value.values() if isinstance(value, dict) else value:
-            yield from inputs(item)
+def inputs(value, schema, key="$"):
+    """Walk page arguments against discovery fields. Numeric leaves are finite JSON numbers."""
+    validate.check(isinstance(schema, dict), "expected discovery fields")
+    field = schema.get(validate.text(key), {})
+    kind = field.get("type")
+    types = kind if isinstance(kind, list) else [kind]
+    if isinstance(value, dict) and (not kind or "object" in types):
+        validate.check(set(field.get("required", [])) <= value.keys(), f"{key} missing required input")
+        for name, item in value.items():
+            yield from inputs(item, schema, f"{key}.{validate.text(name)}")
+    elif isinstance(value, list) and (not kind or "array" in types):
+        validate.check(len(value) >= field.get("minItems", 0), f"{key} missing items")
+        for item in value:
+            yield from inputs(item, schema, key + "[]")
+    elif ("number" in types or "integer" in types or type(value) in (int, float)
+          or field.get("unit") or schema.get(re.sub(r"(\[\])+$", "", key), {}).get("unit")):
+        yield validate.number(value)
     elif isinstance(value, str):
-        yield from numbers(value)
-    elif type(value) in (int, float):
-        yield value
+        # IDs and dates can supply digit groups (e.g. GC478), never floating-point quantities.
+        yield from map(int, re.findall(r"\d+", validate.text(value)))
+    elif key == "$" or key in schema or value is not None:
+        # Opaque nested objects, e.g. a prior report, may contain null metadata.
+        raise ValueError(f"{key} invalid input")
 
 
 def unit_values(value, schema, key="$"):
@@ -354,42 +391,55 @@ def check_named_quantity(match, unit, value, args, schema):
 
 
 def check_text(name, page, examples, facts):
-    """Check testable claims in prose independently of the fenced answers."""
-    if page.splitlines()[0] != f"# `{name}`":
+    """Check a named Markdown page, its nonempty argument examples and discovery schema and ports."""
+    validate.check(re.fullmatch(r"[a-z][a-z0-9_]{0,63}", validate.text(name)), "invalid tool name")
+    validate.fields(facts, "schema ports", "measurement")
+    validate.check(isinstance(facts["schema"], dict), "expected discovery fields")
+    validate.strings(facts["ports"])
+    if validate.text(page).splitlines()[0] != f"# `{name}`":
         raise ValueError("wrong tool heading")
     prompts = re.findall(r"^> (.+)$", page, re.M)
-    if len(prompts) != len(examples):
+    if len(prompts) != len(validate.rows(examples)):
         raise ValueError("need one quoted prompt per example")
     for prompt, example in zip(prompts, examples):
+        validate.fields(example, "args", "result warnings")
         args = example["args"]
+        validate.check(isinstance(args, dict), "expected argument object")
         text = re.sub(r"\b(?:DNV-RP-\w+|ICP-05)\b", "", prompt).replace("−", "-")
         # A rate can cite an omitted default, e.g. dogleg severity per 30 m.
         for key, field in facts["schema"].items():
+            validate.text(key)
+            validate.check(isinstance(field, dict), "expected schema field")
             if key[2:] not in args and "default" in field and field.get("unit"):
-                rate = f"per {field['default']} {field['unit']}"
+                rate = f"per {validate.number(field['default'])} {validate.text(field['unit'])}"
                 text = re.sub(rf"\b{re.escape(rate)}(?![\w/])", "", text)
         given = numbers(text)
-        allowed = list(inputs(args))
+        allowed = list(inputs(args, facts["schema"]))
         for value in given:
             if not any(math.isclose(n, value) for n in allowed):
                 raise ValueError(f"prompt gives {value:g} outside the inputs")
         for key, value in args.items():
             if type(value) in (int, float) and not any(math.isclose(n, value) for n in given):
                 raise ValueError(f"prompt lacks {key}")
-        # A number written with a field's unit must be a value of a field with that unit,
-        # so "20 s wave in 10 m" cannot stand for period 10 s and depth 20 m. A unit that
-        # continues ("kN m²", "kN per cubic metre") is a different unit and is skipped.
+        # Match the longest unit once, even when it is absent from the schema.
+        # Do not mistake the first part of a compound unit for a standalone unit.
         by_unit = {}
         for unit, value in unit_values(args, facts["schema"]):
             by_unit.setdefault(unit, []).append(value)
-        for unit, values in by_unit.items():
-            symbol = {"s": r"(?:s|seconds?)", "m": r"(?:m|met(?:re|er)s?)"}.get(unit, re.escape(unit))
-            quantity = rf"(?<![\w.])({NUMBER}) ?{symbol}(?![\w/²³·^]|\.\w| (?:per\b|\w+[²³]))"
-            for match in re.finditer(quantity, text):
-                value = numbers(match.group(1))[0]
-                if not any(math.isclose(n, value) for n in values):
-                    raise ValueError(f"prompt gives {value:g} {unit}, not a {unit} input")
-                check_named_quantity(match, unit, value, args, facts["schema"])
+        units = by_unit.keys() | COMMON_UNITS | UNIT_NAMES.keys()
+        symbols = "|".join(map(re.escape, sorted(units, key=len, reverse=True)))
+        quantity = rf"(?<![\w.])({NUMBER})(?:\s*|-)({symbols})(?![\w/²³·^]|\.\w| (?:per\b|\w+[²³]))"
+        for match in re.finditer(quantity, text):
+            value = validate.parse_number(match[1].replace(",", ""))
+            unit = UNIT_NAMES.get(match[2], match[2])
+            values = by_unit.get(unit, [])
+            if unit in LENGTH_UNITS:
+                values = values + by_unit.get("length", [])
+            if unit == "MPa":  # CPT pages express the kPa profile in MPa.
+                values = values + [n / 1000 for n in by_unit.get("kPa", [])]
+            if not any(math.isclose(n, value) for n in values):
+                raise ValueError(f"prompt gives {value:g} {unit}, not a {unit} input")
+            check_named_quantity(match, unit, value, args, facts["schema"])
 
     # Check explicit input names even when an optional field is omitted from the example.
     intro = page.split("Prompt:", 1)[0]
@@ -408,7 +458,7 @@ def check_text(name, page, examples, facts):
             raise ValueError("different counts of fields and defaults")
         for field, value in zip(fields, values):
             rule = facts["schema"].get("$." + field, {})
-            if rule.get("default", rule.get("statedDefault")) != value:
+            if validate.number(rule.get("default", rule.get("statedDefault"))) != value:
                 raise ValueError(f"{field} default {value} differs from schema")
     for function in re.findall(r"digitalmodel\s+`([\w.]+)`", page):
         if not any(port == function or port.endswith("." + function)

@@ -1,13 +1,15 @@
 """Exercise tool_check through its public CLI, including drift in isolated copies."""
 
-import importlib.util
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 
 import pytest
+
+from scripts.reusable import tool_check
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = Path("scripts/reusable/tool_check.py")
@@ -51,16 +53,21 @@ def test_tight_limits_fail_independently_of_engineering():
     assert "| Digitalmodel parity | PASS |" in result.stdout
 
 
-def sandbox(root, name, parity=None):
+def sandbox(root, name, parity=None, *, copy_server=False):
     """Copy one tool's page and fixtures. Keep the handler and comparison libraries real."""
-    for path in (SCRIPT, Path(f"docs/mcp/tools/{name}.md"),
+    for path in (SCRIPT, SCRIPT.with_name("tool_test_builder.py"), Path(f"docs/mcp/tools/{name}.md"),
+                 Path("tests/parity/compare.js"), Path("tests/parity/fixture.js"),
                  Path(f"tests/js/fixtures/mcp-golden/{name}.json"),
                  Path(f"tests/js/fixtures/mcp-discovery/{name}.json"),
                  parity or Path(f"tests/parity/mcp-parity/{name}.json")):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, root / path)
-    for path in ("mcp-server", "scripts/mcp-live-check.js", "scripts/mcp-parity",
-                 "tests/mcp-acceptance", "tests/js/mcp-tools", "tests/parity/compare.js"):
+    if copy_server:
+        shutil.copytree(ROOT / "mcp-server", root / "mcp-server")
+    else:
+        (root / "mcp-server").symlink_to(ROOT / "mcp-server", target_is_directory=True)
+    for path in ("scripts/mcp-live-check.js", "scripts/mcp-parity",
+                 "tests/mcp-acceptance", "tests/js/mcp-tools"):
         (root / path).symlink_to(ROOT / path, target_is_directory=(ROOT / path).is_dir())
     good = run(name, root=root)
     assert good.returncode == 0, good.stdout + good.stderr
@@ -82,6 +89,27 @@ def test_missing_parity_output_fails(tmp_path):
     assert result.returncode == 1
     assert "| Digitalmodel parity | FAIL | Synthetic nadir limit 59.8 Hz breached" in result.stdout
     assert "lacks expected nadir_within_limit |" in result.stdout
+
+
+@pytest.mark.parametrize("name,case,field,before,after", [
+    ("microgrid_load_step_screen", 6, "nadir_within_limit", "nadir_within_limit: within,",
+     "nadir_within_limit: within === false ? undefined : within,"),
+    ("pipe_burst", 7, "pass_fail", "pass_fail: atMost(",
+     "pass_fail: args.net_internal_pressure_mpa === 28 && args.pressure_type === 'design_pressure'"
+     " ? undefined : atMost("),
+], ids=["microgrid-limit", "pipe-design-check"])
+def test_verdict_absent_from_both_fixture_and_reply(tmp_path, name, case, field, before, after):
+    sandbox(tmp_path, name, copy_server=True)
+    tool = tmp_path / "mcp-server/tools" / (name.replace("_", "-") + ".js")
+    source = tool.read_text(encoding="utf-8")
+    assert source.count(before) == 1
+    tool.write_text(source.replace(before, after), encoding="utf-8")
+    parity = tmp_path / f"tests/parity/mcp-parity/{name}.json"
+    edit_json(parity, lambda d: d["cases"][case]["expected"].pop(field))
+    result = run(name, root=tmp_path)
+    assert result.returncode == 1
+    assert "| Digitalmodel parity | FAIL |" in result.stdout
+    assert f"lacks expected {field} |" in result.stdout
 
 
 def test_other_engine_parity_is_compared(tmp_path):
@@ -118,9 +146,12 @@ def test_swapped_prompt_inputs_fail(tmp_path):
 @pytest.mark.parametrize("name,before,after", [
     ("berthing_energy", "1.5, 0.7 and 1.0", "1.5, 0.8 and 1.0"),
     ("pile_axial_capacity_sand_icp05", "qc 10 MPa", "qc -10 MPa"),
+    ("pile_axial_capacity_sand_icp05", "qc 10 MPa", "qc 20 MPa"),
     ("gas_well_flowing_bhp", "production_engineering.gas_well_bhp", "production_engineering.gas_well"),
     ("mattress_restraint_spacing", "pipeline.mattress_restraint", "pipeline.other"),
     ("wave_number", "10 s wave in 20 m", "20 seconds wave in 10 metres"),
+    ("wave_number", "20 m of water", ".20 m of water"),
+    ("wave_number", "20 m of water", "20 ft of water"),
     ("microgrid_load_step_screen", "10 MW load step with 20 MW", "20 MW load step with 10 MW"),
     ("pipe_burst", "SMYS of 448.16 MPa and an SMTS of 530.9", "SMYS of 530.9 MPa and an SMTS of 448.16"),
     ("soft_string_torque_drag", "5 kN.m", "5 kN"),
@@ -138,7 +169,68 @@ def test_page_text_accepts_only_matching_claims(tmp_path, name, before, after):
     assert "| Page examples | PASS |" in result.stdout
 
 
+@pytest.mark.parametrize("unit", ["in", "min", "h", "lbf", "kip", "psi", "ksi"])
+def test_prompt_unit_outside_schema(unit):
+    facts = {"schema": {"$.depth": {"unit": "m"}}, "ports": []}
+    with pytest.raises(ValueError, match="prompt gives"):
+        tool_check.check_text("wave", f"# `wave`\n> 20 {unit}", [{"args": {"depth": 20}}], facts)
+
+
+def test_leading_decimal_quantities():
+    assert tool_check.numbers(".20 m, −.5 s, +.25e2 mm") == [0.2, -0.5, 25]
+    facts = {"schema": {"$.depth": {"unit": "m"}, "$.period": {"unit": "s"}}, "ports": []}
+    examples = [{"args": {"depth": 0.2, "period": 10}}]
+    tool_check.check_text("wave", "# `wave`\n> 10 s in .20 m", examples, facts)
+    with pytest.raises(ValueError, match="prompt gives"):
+        tool_check.check_text("wave", "# `wave`\n> .20 s in 10 m", examples, facts)
+
+
+@pytest.mark.parametrize("args", [{}, {"depth": [None, None]}, {"depth": [1, None]}])
+def test_required_numeric_column(args):
+    schema = {"$": {"required": ["depth"]}, "$.depth": {"type": "array", "unit": "m"},
+              "$.depth[]": {"type": "number"}}
+    with pytest.raises(ValueError):
+        tool_check.check_text("wave", "# `wave`\n> What depth?", [{"args": args}], {"schema": schema, "ports": []})
+
+
+@pytest.mark.parametrize("invalid", [None, "1oops"])
+def test_numeric_column_with_inherited_unit(invalid):
+    facts = {"schema": {"$.depth": {"unit": "m"}}, "ports": []}
+    with pytest.raises(ValueError, match="finite number"):
+        tool_check.check_text("wave", "# `wave`\n> 1 m", [{"args": {"depth": [1, invalid]}}], facts)
+
+
+@pytest.mark.parametrize("invalid", [True, 1 + 0j])
+def test_numeric_default_requires_a_json_number(invalid):
+    facts = {"schema": {"$.factor": {"default": invalid}}, "ports": []}
+    with pytest.raises(ValueError, match="finite number"):
+        tool_check.check_text("wave", "# `wave`\n`factor` defaults to 1.\n> Check", [{"args": {}}], facts)
+
+
+@pytest.mark.parametrize("invalid", [
+    True, None, float("nan"), float("inf"), 1j, timedelta(seconds=1), datetime(2026, 1, 1), "1 m",
+])
+def test_numeric_field_cannot_hide_behind_another_value(invalid):
+    facts = {"schema": {"$.depth": {"type": "number", "unit": "m"}}, "ports": []}
+    with pytest.raises(ValueError, match="finite number"):
+        tool_check.check_text("wave", "# `wave`\n> 1", [{"args": {"depth": invalid, "other": 1}}], facts)
+
+
+def test_only_json_numbers_in_numeric_fields_and_defaults():
+    np = pytest.importorskip("numpy")
+    for value in (np.int32(1), np.bool_(True), np.ma.masked, np.float64("nan"),
+                  np.timedelta64(1, "s"), np.datetime64("2026-01-01"), np.complex128(1)):
+        schema = {"$.depth": {"type": "number"}, "$.factor": {"default": value}}
+        facts = {"schema": schema, "ports": []}
+        with pytest.raises(ValueError, match="finite number"):
+            tool_check.check_text("wave", "# `wave`\n> 1", [{"args": {"depth": value, "n": 1}}], facts)
+        with pytest.raises(ValueError, match="finite number"):
+            tool_check.check_text("wave", "# `wave`\n`factor` defaults to 1.\n> Check", [{"args": {}}], facts)
+
+
 @pytest.mark.parametrize("name,parity", [
+    ("scatter_workability", "Digitalmodel parity | PASS"),
+    ("write_report", "Digitalmodel parity | N/A"),
     ("sn_fatigue_life", "Digitalmodel parity | PASS"),
     ("find_tool", "Digitalmodel parity | N/A | No engine"),
     ("code_values_needed", "Digitalmodel parity | N/A | Lists fields"),
@@ -154,14 +246,11 @@ def test_released_tool_contract(name, parity):
 
 
 def test_unit_values_domain():
-    spec = importlib.util.spec_from_file_location("tool_check", ROOT / SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
     schema = {"$.a_m": {"unit": "m"}, "$.flag": {"unit": "m"}, "$.rows": {"unit": "kN"},
               "$.rows[]": {}, "$.name": {"unit": "m"}, "$.none": {}, "$.blank": {"unit": " "}}
     args = {"a_m": 2.5, "flag": True, "rows": [1, [3]], "name": "20", "none": 4, "blank": 5,
             "unknown": 6, "missing": None}
-    assert list(module.unit_values(args, schema)) == [("m", 2.5), ("kN", 1), ("kN", 3)]
+    assert list(tool_check.unit_values(args, schema)) == [("m", 2.5), ("kN", 1), ("kN", 3)]
 
 
 def test_drift_and_missing_inputs(tmp_path):

@@ -1,9 +1,9 @@
 {
   "name": "tool_check",
   "need": "Run this before submitting a new or changed Deckhand tool for review.",
-  "replaces": "Manually comparing the tool, its page and its reference cases, then timing and sizing a local reply.",
-  "input": "Registered tool name and optional --max-bytes and --max-ms limits.",
-  "output": "One Markdown table of offline checks. A failed check or invalid input exits non-zero.",
+  "replaces": "Manual comparison of the tool, page and reference cases, plus local reply timing and sizing. Time saved is an assumption.",
+  "input": "Registered tool name, optional positive integer --max-bytes and positive finite --max-ms.",
+  "output": "One Markdown table of offline checks. Documented whole-tool parity exclusions show N/A. A failed check or invalid input exits non-zero.",
   "example": "python3 scripts/reusable/tool_check.py wave_number",
   "minutes_saved_per_use": 15
 }

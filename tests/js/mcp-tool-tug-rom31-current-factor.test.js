@@ -1,9 +1,7 @@
 /**
  * tug_rom31_current_factor: tests specific to this tool. Shared checks run in mcp-server.test.js.
  *
- * Comparators: the ROM 3.1-99 Table 4.2 text values (C_CT 1.00 in deep water, 6.00 at depth/draft 1.00) and the
- * p. 134 graph points as digitised in digitalmodel tug.rom31_beam_coefficients.CURRENT_TRANSVERSE_FACTOR_CURVE
- * (#7968), written here by hand with linear interpolation done by hand, not read from the tool or the port.
+ * Comparator: digitalmodel #8636 assumed C_CT nodes, with interpolation checked by hand.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
@@ -22,14 +20,14 @@ describe('tug_rom31_current_factor', () => {
     expect(tool.portedFrom).toEqual(['digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor']);
   });
 
-  test('graph points: C_CT at the digitised nodes, with their reading uncertainty', () => {
-    const nodes = [[1.2, 5.46, 0.10], [1.5, 4.08, 0.10], [2.5, 1.93, 0.03], [4.0, 1.36, 0.03], [7.0, 1.06, 0.06]];
+  test('assumed nodes retain their own uncertainty', () => {
+    const nodes = [[1.2, 5.46, 0.10], [1.5, 4.08, 0.10], [2.2, 2.26, 0.05], [2.5, 1.93, 0.03], [4.0, 1.36, 0.03], [7.0, 1.06, 0.06]];
     for (const [ratio, cct, u] of nodes) {
       const r = ok({ water_depth_m: ratio * 10, draft_m: 10 }).result;
       expect(r.depth_draft_ratio).toBeCloseTo(ratio, 12);
       expect(r.c_ct).toBeCloseTo(cct, 9);
-      expect(r.status).toBe('digitised');
-      expect(r.c_ct_uncertainty).toBeGreaterThanOrEqual(u);
+      expect(r.status).toBe('assumed');
+      expect(r.c_ct_uncertainty).toBe(u);
     }
   });
 
@@ -42,28 +40,53 @@ describe('tug_rom31_current_factor', () => {
     expect(mid.c_ct).toBeCloseTo(2.61, 9);
   });
 
-  test('deep water beyond the graph gives the Table 4.2 text value 1.00, with no reading uncertainty', () => {
+  test('deep water uses an assumed 1.00 with no uncertainty estimate', () => {
     const r = ok({ water_depth_m: 1000, draft_m: 10 }).result;
     expect(r.c_ct).toBe(1);
     expect(r.c_ct_uncertainty).toBeNull();
-    expect(r.status).toBe('text');
+    expect(r.status).toBe('assumed');
   });
 
-  test('depth/draft below 1.2 is not established: no value, and a warning names the text and graph conflict', () => {
+  test('the method and warnings distinguish assumptions from verified ROM readings', () => {
+    const e = ok(CASE);
+    expect(e.warnings.join(' ')).toMatch(/assumed pending verification/);
+    expect(JSON.stringify([e.method, tool.catalog])).not.toMatch(/digitised|text value/i);
+    expect(ok({ water_depth_m: 65, draft_m: 10 }).warnings.join(' ')).toMatch(/7\.0.*not sampled/);
+  });
+
+  test('decimal depth/draft 21.07 / 3.01 stays at the assumed 7.0 endpoint', () => {
+    const r = ok({ water_depth_m: 21.07, draft_m: 3.01 }).result;
+    expect(r).toMatchObject({ c_ct: 1.06, c_ct_uncertainty: 0.06, status: 'assumed' });
+  });
+
+  test.each([5.8, 5.9, 6, 6.5, 7])('the uncertainty at depth/draft %s includes 1.00', ratio => {
+    const r = ok({ water_depth_m: ratio * 10, draft_m: 10 }).result;
+    if (ratio === 5.8) expect(r.c_ct).toBeCloseTo(1.10 - 0.6 * 0.03, 12);
+    expect(r.c_ct - r.c_ct_uncertainty).toBeLessThanOrEqual(1);
+  });
+
+  test('the engine treats ratios within 1e-9 relative of a range edge as on it', () => {
+    const at = depth => ok({ water_depth_m: depth, draft_m: 10 }).result;
+    expect(at(9.999999999).status).toBe('not established');
+    expect(at(11.999999999).c_ct).toBe(5.46);
+    expect(at(70.00000001).c_ct).toBe(1.06);
+    expect(at(70.000001).c_ct).toBe(1);
+  });
+
+  test('depth/draft below 1.2 is not established: no value, and a warning names the lower bound', () => {
     const envelope = ok({ water_depth_m: 11, draft_m: 10 });
     expect(envelope.result.c_ct).toBeNull();
     expect(envelope.result.status).toBe('not established');
     expect(envelope.warnings.join(' ')).toMatch(/below 1\.2/);
   });
 
-  test('the report explains a missing C_CT by the text and graph conflict, not by where the graph starts', () => {
-    // ROM 3.1-99 Table 4.2: the graph runs below 1.2 (it reads above 6.4 at 1.07); only the digitisation starts at 1.2.
+  test('the report qualifies the reported text and graph conflict below the assumed range', () => {
     const { answer } = require('../../scripts/mcp/report-tools/tug_rom31_current_factor');
     const r = ok({ water_depth_m: 11, draft_m: 10 }).result;
     const text = answer({}, r, String);
     expect(text).not.toMatch(/graph starts at 1\.2/);
-    expect(text).toMatch(/digitis\w+ starts at 1\.2/);
-    expect(text).toMatch(/text and graph disagree/);
+    expect(text).toMatch(/assumed curve starts at 1\.2/);
+    expect(text).toMatch(/text and graph.*unverified/);
   });
 
   test('C_CT falls as the water deepens, from the shallow end to deep water', () => {

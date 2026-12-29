@@ -110,7 +110,7 @@
        "tool": "tug_rom31_current_factor",
        "domain": "tug",
        "engine_module": "digitalmodel.tug",
-       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
        "edition_basis": null,
        "parity": null,
        "live_since": null

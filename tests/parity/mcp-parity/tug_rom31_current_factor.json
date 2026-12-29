@@ -2,10 +2,10 @@
  "tool": "tug_rom31_current_factor",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "edb22e84a054f52361ac0c6b41f8b369fafce8e0",
+  "commit": "c9bdeb43d9eb7d1d143f1f2bd88250f2986ce61a",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
-  "python": "3.12.3"
+  "generated": "2026-12-29",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor"
@@ -34,7 +34,7 @@
  },
  "cases": [
   {
-   "label": "FFG-7 draft 4.389 m in 8.778 m of water, depth/draft 2.0 on a graph node (the tool example)",
+   "label": "FFG-7 draft 4.389 m in 8.778 m of water, depth/draft 2.0 on an assumed node (the tool example)",
    "arguments": {
     "water_depth_m": 8.778,
     "draft_m": 4.389
@@ -43,11 +43,11 @@
     "depth_draft_ratio": 2.0,
     "c_ct": 2.61,
     "c_ct_uncertainty": 0.1,
-    "status": "digitised"
+    "status": "assumed"
    }
   },
   {
-   "label": "depth/draft 1.25, the steep shallow part of the graph",
+   "label": "depth/draft 1.25, the steep shallow part of the assumed curve",
    "arguments": {
     "water_depth_m": 12.5,
     "draft_m": 10
@@ -56,11 +56,11 @@
     "depth_draft_ratio": 1.25,
     "c_ct": 5.17,
     "c_ct_uncertainty": 0.1,
-    "status": "digitised"
+    "status": "assumed"
    }
   },
   {
-   "label": "depth/draft 3.3, between graph nodes",
+   "label": "depth/draft 3.3, between assumed nodes",
    "arguments": {
     "water_depth_m": 49.5,
     "draft_m": 15
@@ -69,11 +69,11 @@
     "depth_draft_ratio": 3.3,
     "c_ct": 1.568,
     "c_ct_uncertainty": 0.03,
-    "status": "digitised"
+    "status": "assumed"
    }
   },
   {
-   "label": "depth/draft 6.5, where the read is high",
+   "label": "depth/draft 6.5, uncertainty includes 1.00",
    "arguments": {
     "water_depth_m": 65,
     "draft_m": 10
@@ -82,11 +82,11 @@
     "depth_draft_ratio": 6.5,
     "c_ct": 1.065,
     "c_ct_uncertainty": 0.07,
-    "status": "digitised"
+    "status": "assumed"
    }
   },
   {
-   "label": "deep water, depth/draft 50: the Table 4.2 text value 1.00",
+   "label": "deep water, depth/draft 50: assumed 1.00",
    "arguments": {
     "water_depth_m": 500,
     "draft_m": 10
@@ -95,7 +95,7 @@
     "depth_draft_ratio": 50.0,
     "c_ct": 1.0,
     "c_ct_uncertainty": null,
-    "status": "text"
+    "status": "assumed"
    }
   },
   {
@@ -109,6 +109,45 @@
     "c_ct": null,
     "c_ct_uncertainty": null,
     "status": "not established"
+   }
+  },
+  {
+   "label": "depth/draft 5.8, uncertainty reaches 1.00",
+   "arguments": {
+    "water_depth_m": 58,
+    "draft_m": 10
+   },
+   "expected": {
+    "depth_draft_ratio": 5.8,
+    "c_ct": 1.082,
+    "c_ct_uncertainty": 0.08200000000000007,
+    "status": "assumed"
+   }
+  },
+  {
+   "label": "decimal depth/draft 7.0, assumed endpoint",
+   "arguments": {
+    "water_depth_m": 21.07,
+    "draft_m": 3.01
+   },
+   "expected": {
+    "depth_draft_ratio": 7.000000000000001,
+    "c_ct": 1.06,
+    "c_ct_uncertainty": 0.06,
+    "status": "assumed"
+   }
+  },
+  {
+   "label": "depth/draft 2.2, node uncertainty",
+   "arguments": {
+    "water_depth_m": 22,
+    "draft_m": 10
+   },
+   "expected": {
+    "depth_draft_ratio": 2.2,
+    "c_ct": 2.26,
+    "c_ct_uncertainty": 0.05,
+    "status": "assumed"
    }
   }
  ],

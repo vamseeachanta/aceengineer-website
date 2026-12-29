@@ -39,7 +39,7 @@ const inputSchema = {
     loa_m: positive(500, 'Overall length, the yaw arm [m]'),
     superstructure: { enum: Object.keys(KEV), description: 'Table 4.1 K_ev row' },
     loading: { enum: ['ballast', 'full_load'], description: 'Table 4.1 K_ev column' },
-    c_ct: { type: 'number', minimum: 1, maximum: 6, description: 'Table 4.2 C_CT for depth/draft, 1 deep [-]' },
+    c_ct: { type: 'number', minimum: 1, maximum: 6, description: 'Table 4.2 C_CT input, assumed 1 deep [-]' },
     lpp_m: positive(500, 'Length between perpendiculars [m]'),
     beam_m: positive(100, '[m]'),
     draft_m: positive(40, '[m]'),
@@ -96,8 +96,8 @@ function compute(a) {
   const warnings = [
     ...(xg === null ? ['The yaw coefficients are about the centre of gravity (Tables 4.1 and 4.2); the transfer to midships, '
       + 'which tug_push_alongside uses, needs cg_fwd_m, which was not given.'] : []),
-    'The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not applied here; C_CT is a caller input within 1.00 to 6.00, '
-      + 'read from the digitised graph by tug_rom31_current_factor.',
+    'C_CT is a caller input from 1.00 to 6.00. In tug_rom31_current_factor the Table 4.2 C_CT curve against depth/draft '
+      + 'and the deep-water value are assumed pending verification.',
     'The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition '
       + '(1.25 at 90 deg) only.',
     'The tug push-mode loss with speed (ROM 3.1-99 Figure 5.05) is a curve, not transcribed; push fractions in waves and with '

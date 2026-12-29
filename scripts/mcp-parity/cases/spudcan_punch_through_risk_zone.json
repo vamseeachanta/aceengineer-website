@@ -76,6 +76,22 @@
     "q_min_kn": 120,
     "preload_kn": 100
    }
+  },
+  {
+   "label": "Table 1 inclusive boundary at decimal Fs = 1.35",
+   "arguments": {
+    "q_max_kn": 65540.07,
+    "q_min_kn": 40000,
+    "preload_kn": 48548.2
+   }
+  },
+  {
+   "label": "Table 1 inclusive boundary at decimal Fs = 1.50",
+   "arguments": {
+    "q_max_kn": 75000.3,
+    "q_min_kn": 40000,
+    "preload_kn": 50000.2
+   }
   }
  ]
 }

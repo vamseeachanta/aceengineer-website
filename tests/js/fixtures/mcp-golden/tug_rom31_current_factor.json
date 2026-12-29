@@ -1,9 +1,9 @@
 {
  "tool": "tug_rom31_current_factor",
- "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main edb22e84 tug.rom31_beam_coefficients.current_transverse_factor (scripts/mcp-parity/adapters/tug_rom31_current_factor.py, 6 cases, 24 values, no difference). Independent check: the ROM 3.1-99 Table 4.2 text values (1.00 deep, 6.00 at 1.00) and the p. 134 graph points of digitalmodel #7968 with linear interpolation, written by hand in tests/js/mcp-tool-tug-rom31-current-factor.test.js. Case 1: depth/draft 2.0, C_CT 2.61 +/- 0.10.",
+ "review_basis": "Compared with digitalmodel main c9bdeb43 tug.rom31_beam_coefficients.current_transverse_factor (9 parity cases). Table 4.2 values are assumed pending verification. Hand interpolation at depth/draft 2.1 gives (2.61 + 2.26) / 2 = 2.435. At 5.8, 1.10 + 0.6 (1.07 - 1.10) = 1.082, so the uncertainty must reach 0.082 to include 1.00.",
  "cases": [
   {
-   "label": "FFG-7 draft 4.389 m in 8.778 m of water, depth/draft 2.0 on a graph node (the tool example)",
+   "label": "FFG-7 draft 4.389 m in 8.778 m of water, depth/draft 2.0 on an assumed node (the tool example)",
    "arguments": {
     "water_depth_m": 8.778,
     "draft_m": 4.389
@@ -13,19 +13,19 @@
      "depth_draft_ratio": 2,
      "c_ct": 2.61,
      "c_ct_uncertainty": 0.1,
-     "status": "digitised"
+     "status": "assumed"
     },
     "warnings": [
-     "C_CT is read from the p. 134 graph, not tabulated in ROM 3.1-99; c_ct_uncertainty is the reading uncertainty."
+     "The Table 4.2 C_CT values and uncertainties are assumed pending verification."
     ],
     "references": [
-     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
      "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
     ]
    }
   },
   {
-   "label": "depth/draft 1.25, the steep shallow part of the graph",
+   "label": "depth/draft 1.25, the steep shallow part of the assumed curve",
    "arguments": {
     "water_depth_m": 12.5,
     "draft_m": 10
@@ -35,19 +35,19 @@
      "depth_draft_ratio": 1.25,
      "c_ct": 5.17,
      "c_ct_uncertainty": 0.1,
-     "status": "digitised"
+     "status": "assumed"
     },
     "warnings": [
-     "C_CT is read from the p. 134 graph, not tabulated in ROM 3.1-99; c_ct_uncertainty is the reading uncertainty."
+     "The Table 4.2 C_CT values and uncertainties are assumed pending verification."
     ],
     "references": [
-     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
      "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
     ]
    }
   },
   {
-   "label": "depth/draft 3.3, between graph nodes",
+   "label": "depth/draft 3.3, between assumed nodes",
    "arguments": {
     "water_depth_m": 49.5,
     "draft_m": 15
@@ -57,19 +57,19 @@
      "depth_draft_ratio": 3.3,
      "c_ct": 1.568,
      "c_ct_uncertainty": 0.03,
-     "status": "digitised"
+     "status": "assumed"
     },
     "warnings": [
-     "C_CT is read from the p. 134 graph, not tabulated in ROM 3.1-99; c_ct_uncertainty is the reading uncertainty."
+     "The Table 4.2 C_CT values and uncertainties are assumed pending verification."
     ],
     "references": [
-     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
      "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
     ]
    }
   },
   {
-   "label": "depth/draft 6.5, where the read is high",
+   "label": "depth/draft 6.5, uncertainty includes 1.00",
    "arguments": {
     "water_depth_m": 65,
     "draft_m": 10
@@ -79,20 +79,21 @@
      "depth_draft_ratio": 6.5,
      "c_ct": 1.065,
      "c_ct_uncertainty": 0.07,
-     "status": "digitised"
+     "status": "assumed"
     },
     "warnings": [
-     "C_CT is read from the p. 134 graph, not tabulated in ROM 3.1-99; c_ct_uncertainty is the reading uncertainty.",
-     "From depth/draft 5.8 to 7.0 the curve lies on the C_CT = 1 grid line and the read is high: the value lies between 1.00 and the one returned."
+     "The Table 4.2 C_CT values and uncertainties are assumed pending verification.",
+     "The endpoint C_CT of 1.06 at depth/draft 7.0 was not sampled.",
+     "From depth/draft 5.8 to 7.0 the visible edge may overstate C_CT. The uncertainty includes 1.00."
     ],
     "references": [
-     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
      "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
     ]
    }
   },
   {
-   "label": "deep water, depth/draft 50: the Table 4.2 text value 1.00",
+   "label": "deep water, depth/draft 50: assumed 1.00",
    "arguments": {
     "water_depth_m": 500,
     "draft_m": 10
@@ -102,13 +103,13 @@
      "depth_draft_ratio": 50,
      "c_ct": 1,
      "c_ct_uncertainty": null,
-     "status": "text"
+     "status": "assumed"
     },
     "warnings": [
-     "depth/draft beyond 7.0, the end of the graph: the Table 4.2 text value 1.00 for deep water is used"
+     "Beyond depth/draft 7.0 the deep-water C_CT of 1.00 is assumed pending verification."
     ],
     "references": [
-     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
      "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
     ]
    }
@@ -127,10 +128,10 @@
      "status": "not established"
     },
     "warnings": [
-     "depth/draft below 1.2: the Table 4.2 text gives 6.00 at 1.00 but the graph reads above 6.4 at 1.07; C_CT is a caller input here"
+     "C_CT is not established below 1.2. The reported conflict between the Table 4.2 text and graph is unverified."
     ],
     "references": [
-     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
      "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
     ]
    }

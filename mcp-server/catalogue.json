@@ -6383,6 +6383,16 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_punch_through_risk.punch_through_risk_zone"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "Hossain et al. (2025), Paper 13, Table 2 case 1 gives Fs 0.76 and Rp 0.59, zone 1 by Table 1. Hand checks cover the inclusive Fs limits of 1.00, 1.35 and 1.50."
+      },
+      "known_limits": [
+        "proposed for ISO 19905-4; not accepted by the full ISO committee (paper, abstract note)",
+        "Qmax and Qmin are inputs; their accuracy governs the zone (paper, Cautions).",
+        "Geohazards, footprints, boulders, consolidation during a preload halt and dynamic loads are not considered (paper, Cautions).",
+        "A High zone is not the sole basis to reject a jack-up (paper, Cautions)."
       ]
     },
     {
@@ -7385,7 +7395,7 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "Table 4.2 C_CT for depth/draft, 1 deep [-]"
+          "description": "Table 4.2 C_CT input, assumed 1 deep [-]"
         },
         {
           "name": "lpp_m",
@@ -7489,7 +7499,7 @@
       "name": "tug_rom31_current_factor",
       "title": "Ship beam current factor for depth/draft (ROM 3.1-99)",
       "domain": "tug",
-      "purpose": "ROM 3.1-99 Table 4.2 beam current factor C_CT for water depth over draft, the c_ct of tug_rom31_beam_coefficients.",
+      "purpose": "Assumed ROM 3.1-99 Table 4.2 beam current factor C_CT for depth/draft, the c_ct of tug_rom31_beam_coefficients.",
       "inputs": [
         {
           "name": "water_depth_m",
@@ -7507,7 +7517,7 @@
         }
       ],
       "method_references": [
-        "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134); text values 1.00 in deep water and 6.00 at depth/draft 1.00",
+        "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.2, C_CT graph (p. 134) and deep-water rule, assumed pending verification",
         "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
       ],
       "edition_basis": null,
@@ -7515,6 +7525,14 @@
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Linear interpolation of the assumed digitalmodel #8636 values at depth/draft 2.0 and 2.2 gives C_CT = (2.61 + 2.26) / 2 = 2.435 at 2.1."
+      },
+      "known_limits": [
+        "The Table 4.2 curve and deep-water value are assumed pending verification. The 7.0 endpoint was not sampled.",
+        "C_CT may be high from 5.8 to 7.0 and is not established below 1.2."
       ]
     },
     {

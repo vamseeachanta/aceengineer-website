@@ -101,6 +101,8 @@ describe('tug_rom31_beam_coefficients', () => {
     const text = envelope.warnings.join(' ');
     expect(text).toMatch(/cg_fwd_m/);
     expect(text).toMatch(/C_CT curve against depth\/draft/);
+    expect(text).toMatch(/tug_rom31_current_factor.*assumed pending verification/);
+    expect(text).not.toMatch(/digitised graph/);
     expect(text).toMatch(/push fractions in waves and with speed are not established/);
     expect(ok({ ...CASE, cg_fwd_m: 0 }).warnings.join(' ')).not.toMatch(/cg_fwd_m/);
     expect(envelope.method.references.join(' ')).toMatch(/ROM 3\.1-99.*Table 4\.1.*Table 4\.2.*Table 4\.3.*5\.7\.3 a\)/);

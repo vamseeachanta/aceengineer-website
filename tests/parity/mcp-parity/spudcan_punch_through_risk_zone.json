@@ -2,10 +2,10 @@
  "tool": "spudcan_punch_through_risk_zone",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "a21ee9dc6e55086c1d523461bc4e0aa1c1a49df2",
+  "commit": "c9bdeb43d9eb7d1d143f1f2bd88250f2986ce61a",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
-  "python": "3.12.3"
+  "generated": "2026-12-29",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.geotechnical.spudcan_punch_through_risk.punch_through_risk_zone"
@@ -117,6 +117,36 @@
     "risk": "not established",
     "strong_over_weak": false,
     "notes[0]": "Qmin > Qmax: not strong over weak; outside the chart (Fig. 5h)."
+   }
+  },
+  {
+   "label": "Table 1 inclusive boundary at decimal Fs = 1.35",
+   "arguments": {
+    "q_max_kn": 65540.07,
+    "q_min_kn": 40000,
+    "preload_kn": 48548.2
+   },
+   "expected": {
+    "fs": 1.35,
+    "rp": 0.8239234410338592,
+    "zone": 2,
+    "risk": "Moderate to High",
+    "strong_over_weak": true
+   }
+  },
+  {
+   "label": "Table 1 inclusive boundary at decimal Fs = 1.50",
+   "arguments": {
+    "q_max_kn": 75000.3,
+    "q_min_kn": 40000,
+    "preload_kn": 50000.2
+   },
+   "expected": {
+    "fs": 1.5,
+    "rp": 0.7999968000127999,
+    "zone": 3,
+    "risk": "Low to Moderate",
+    "strong_over_weak": true
    }
   }
  ],

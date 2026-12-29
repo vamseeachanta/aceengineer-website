@@ -4,7 +4,7 @@
 const { uniform } = require('./_helpers');
 
 module.exports = {
-  // Invented berths: draft 3 to 25 m, depth/draft 1.5 to 6, inside the digitised Table 4.2 graph.
+  // Invented berths: draft 3 to 25 m, depth/draft 1.5 to 6, inside the assumed Table 4.2 curve.
   cases: r => {
     const draft = uniform(r, 3, 25);
     return { water_depth_m: draft * uniform(r, 1.5, 6), draft_m: draft };

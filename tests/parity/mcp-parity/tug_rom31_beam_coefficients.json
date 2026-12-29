@@ -2,10 +2,10 @@
  "tool": "tug_rom31_beam_coefficients",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "a21ee9dc6e55086c1d523461bc4e0aa1c1a49df2",
+  "commit": "c9bdeb43d9eb7d1d143f1f2bd88250f2986ce61a",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
-  "python": "3.12.3"
+  "generated": "2026-12-29",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"

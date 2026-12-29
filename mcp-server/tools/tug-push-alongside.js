@@ -207,6 +207,22 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.push_alongside.tug_push_alongside'],
   source: 'mcp-server/tools/tug-push-alongside.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The drag-form and two-support statics hand check of the golden review basis (digitalmodel '
+        + 'tests/tug/test_push_alongside_7718.py comparators), worked again in this batch for the tool example: wind 0.5 x 1.222 x 20^2 '
+        + 'x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m, forward push '
+        + '(7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf (2 tugs of 40 tf, utilisation 0.596), aft 35.253 tf (1 tug, 0.881), '
+        + 'the tool values. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Wind and current force and yaw coefficients are user inputs; their ROM 3.1 or published values and the spread between sources are not established.',
+      'The push fraction of bollard pull is a user input; its reduction in waves and with speed is not modelled, so the push capacity can be too high.',
+      'Static screen: mooring line and fender reactions, tug motions in waves and dynamic loads are left out.',
+      'A position that needs a pull is outside the screen and is reported as not established.',
+    ],
+  },
   // No standard clause is applied; the coefficient sources are not established.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,

@@ -7712,8 +7712,16 @@
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The ROM 3.1-99 Table 4.1 to 4.3 forms and values of the golden review basis, written by hand in the tool test, worked again in this batch for the tool example (FFG-7 hull, Lpp 124.36 m, B 11.58 m, D 4.389 m, C_CT 1): A_LC = 124.36 x 4.389 = 545.816 m2; (Lpp + 2D) B / (Lpp D) = 2.82465; in-service C_r 0.004 gives current Cy = 1 + 0.01130 = 1.011299 (new hull 1.002825); wind Cy 1.3 at C_VF 1.3 and Cn = K_ev 0.02 x 1.3 = 0.026, the tool values. The comparator is the printed coefficient tables, not a worked example or a model test."
+      },
+      "known_limits": [
+        "Beam (90 deg) coefficients only; oblique headings are not covered.",
+        "The C_CT shallow-water factor is a caller input within 1.00 to 6.00: the Table 4.2 curve against depth/draft is not transcribed, so a wrong input gives a wrong current force.",
+        "The yaw coefficients are about the centre of gravity; moving them to midships needs cg_fwd_m, else that transfer is not established.",
+        "ROM densities (air 1.225, salt water 1030 kg/m3) differ from the tug_push_alongside defaults, so forces taken across differ by those ratios."
+      ]
     },
     {
       "name": "tug_rom31_bollard_pull",
@@ -7754,8 +7762,16 @@
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_bollard_pull.bollard_pull_from_brake_power"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The ROM 3.1-99 5.4.4 (p. 159) form and printed K_PF rows of the golden review basis (T_PF = K_PF W_R / 1000, W_R in CV, 1 CV = 735.49875 W), worked again in this batch for the tool example: 1103.248125 kW = 1500 CV, fixed pitch, 500-2000 CV row K_PF 10 to 11 gives 15.000 to 16.500 t (mid 15.750 t); the toolkit 0.011 t/kW gives 12.136 t, 0.771 of the ROM mid value; Schottel 3000 CV gives mid 25.500 t, toolkit 0.0145 t/kW ratio 1.255, the tool values. The comparator is the printed coefficient table, not a worked example; no measured bollard-pull test is pinned."
+      },
+      "known_limits": [
+        "Bollard pull from a band of printed coefficients: the pull of a given tug can lie outside the 5.4.4 range (the toolkit factors already fall 23 % below and 25 % above the ROM mid value in the two check cases).",
+        "Brake power 500 to 4000 CV only; outside the table the pull is not established.",
+        "Zero speed, ahead only: pull at speed (Figure 5.05) and push or pull in other directions are not covered.",
+        "Hull condition, propeller fouling, water depth and wave effects on the pull are not modelled."
+      ]
     },
     {
       "name": "tug_rom31_speed_thrust",
@@ -7804,8 +7820,16 @@
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The ROM 3.1-99 Figure 5.05 (p. 154) station readings of the golden review basis, interpolated by hand in the tool test, worked again in this batch for the tool example: fixed pitch at 25 % speed reads 92.1 % against 99.7 % at zero speed, 92.1 / 99.7 = 0.92377, x 30 t = 27.713 t, the tool value. The comparator is a digitisation of a printed figure (reading uncertainty +/-1.0 point on the separate curves), not a worked example."
+      },
+      "known_limits": [
+        "Read from a figure drawn for a 2000 CV tug; tugs of other power are not covered, and the scaling of the curve to them is not established.",
+        "Digitised curve points carry a reading uncertainty of about 1 point of thrust; from 55 % to 90 % speed only the band of all lines is given, not one value.",
+        "The reference speed for 100 % is not stated in the figure: not established.",
+        "Ahead thrust only: push in push mode and thrust in other directions are not covered."
+      ]
     },
     {
       "name": "wave_number",

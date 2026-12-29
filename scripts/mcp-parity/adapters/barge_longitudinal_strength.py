@@ -6,6 +6,7 @@ from __future__ import annotations
 def barge_longitudinal_strength(a):
     from digitalmodel.naval_architecture import barge_longitudinal_strength as barge
     from digitalmodel.naval_architecture.hull_girder_strength import bending_stress_mpa
+    from digitalmodel.naval_architecture.hull_girder_deflection import hull_girder_deflection
     from digitalmodel.structural.weld_strength_aisc import utilization
 
     # Call the same functions as check_barge_strength. Its rule length, block
@@ -23,6 +24,20 @@ def barge_longitudinal_strength(a):
     moment_kn_m = moment * barge.G_M_S2  # unit: tf m to kN m
     deck = bending_stress_mpa(moment_kn_m, section["sm_deck_m3"])
     bottom = bending_stress_mpa(moment_kn_m, section["sm_keel_m3"])
+    deflection = {}
+    if a.get("youngs_modulus_gpa") is not None:
+        out = hull_girder_deflection(
+            sw,
+            youngs_modulus_pa=a["youngs_modulus_gpa"] * 1e9,  # unit: GPa to Pa
+            second_moment_m4=section["inertia_m4"],
+        )
+        deflection = {
+            "midship_x_m": out.midship_x_m,
+            "midship_deflection_m": out.midship_deflection_m,
+            "max_deflection_m": out.max_deflection_m,
+            "x_max_deflection_m": out.x_max_deflection_m,
+            "youngs_modulus_gpa": a["youngs_modulus_gpa"],
+        }
     return {
         **section,
         "displacement_t": sw.displacement_t,
@@ -33,4 +48,5 @@ def barge_longitudinal_strength(a):
         "deck_stress_mpa": deck,
         "bottom_stress_mpa": bottom,
         "utilisation": utilization(max(deck, bottom), a["allowable_stress_mpa"]),
+        **deflection,
     }

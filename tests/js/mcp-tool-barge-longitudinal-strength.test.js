@@ -64,8 +64,38 @@ test('moment closure is independent of force closure and uses the whole span', (
 test('the report identifies the barge dimensions and longitudinal material', () => {
   const { renderReport } = require('../../scripts/mcp-report');
   const report = renderReport(JSON.stringify(call({}).structuredContent));
-  const inputs = report.match(/Inputs as supplied:[^<]+/)[0];
+  // Without youngs_modulus_gpa the report lists it as not supplied, so the line reads "Other inputs".
+  const inputs = report.match(/(?:Other inputs|Inputs) as supplied:[^<]+/)[0];
   expect(inputs).toContain('Barge breadth');
   expect(inputs).toContain('Depth to deck');
   expect(report).toContain('Longitudinal section elements');
+});
+
+test('midship deflection matches the moment-area hand check (digitalmodel#9477)', () => {
+  // 100 m barge, buoyancy 10 t/m, weight 6, 14, 6 t/m over 25, 50, 25 m.
+  // M(50) = -2500 t·m (sagging); midship sits below the end chord by
+  // integral_0^50 x M dx / EI = -6 640 625/3 t·m³ / EI.
+  const { result: r, warnings } = call({
+    length_m: 100, barge_breadth_m: 20,
+    strips: [strip(25, 6, 10), strip(75, 14, 10), strip(100, 6, 10)],
+    youngs_modulus_gpa: 200,
+  }).structuredContent;
+  const inertia = 2 * 0.1 * 2 ** 2 + 0.08;
+  const expected = -6640625 / 3 * 9.81e3 / (200e9 * inertia);
+  expect(r.max_bending_moment_t_m).toBeCloseTo(-2500, 9);
+  expect(r.midship_x_m).toBe(50);
+  expect(r.midship_deflection_m).toBeCloseTo(expected, 12);
+  expect(r.midship_deflection_m).toBeLessThan(0);
+  expect(r.max_deflection_m).toBeCloseTo(expected, 12);
+  expect(r.x_max_deflection_m).toBe(50);
+  expect(r.youngs_modulus_gpa).toBe(200);
+  expect(warnings.join(' ')).not.toMatch(/deflection is not computed/);
+});
+
+test('deflection halves when E doubles and hogging lifts midship', () => {
+  const hog = e => call({ strips: [strip(8, 10, 0), strip(24, 10, 20), strip(32, 10, 0)], youngs_modulus_gpa: e })
+    .structuredContent.result;
+  expect(hog(210).midship_deflection_m).toBeGreaterThan(0);
+  expect(hog(420).midship_deflection_m).toBeCloseTo(hog(210).midship_deflection_m / 2, 15);
+  expect(call({ youngs_modulus_gpa: 0 }).isError).toBe(true);
 });

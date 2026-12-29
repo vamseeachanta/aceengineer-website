@@ -287,3 +287,17 @@ test('the sixteenth batch is off the pending list with the kind of its golden-ca
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('the seventeenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    microgrid_load_step_screen: 'independent code',
+    package_thermal_resistance_stack: 'hand calculation only',
+    package_warpage_screen: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

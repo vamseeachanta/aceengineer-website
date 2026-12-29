@@ -10,8 +10,8 @@ module.exports = {
     const weight = uniform(r, 0.5, 2.5);
     return {
       length_m: length, tension_kn: weight * length * uniform(r, 1.2, 2.5), weight_kn_m: weight,
-      ea_kn: logUniform(r, 1e6, 2e7), offset_mean_m: length * uniform(r, 0, 0.05), offset_dyn_m: length * uniform(r, 0, 0.03),
-      heave_m: uniform(r, 0, 3), tide_m: uniform(r, 0, 1), draft_m: uniform(r, 0, 2),
+      riser_ea_kn: logUniform(r, 1e6, 2e7), offset_mean_m: length * uniform(r, 0, 0.05), offset_dyn_m: length * uniform(r, 0, 0.03),
+      heave_m: uniform(r, 0, 3), tide_m: uniform(r, 0, 1), draft_change_m: uniform(r, 0, 2),
       up_stroke_m: uniform(r, 2, 12), down_stroke_m: uniform(r, 2, 12), neutral: pick(r, ['tensioned', 'untensioned']),
     };
   },
@@ -21,6 +21,6 @@ module.exports = {
     down_stroke_m: ['+down_margin_m', 'v+pass_fail'],
     up_stroke_m: ['+up_margin_m', 'v+pass_fail'],
   },
-  // Stretch is linear in the top tension and inverse in EA.
-  scale: [{ by: { ea_kn: 2 }, expect: { stretch_m: 0.5 } }],
+  // Stretch is proportional to mean tension and inversely proportional to EA.
+  scale: [{ by: { riser_ea_kn: 2 }, expect: { stretch_m: 0.5 } }],
 };

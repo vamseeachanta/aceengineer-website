@@ -97,7 +97,7 @@
   "summary": {
    "rel": 0,
    "abs": 0,
-   "basis": "string with margins to 3 decimals in both engines; digitalmodel's verdict text without its PASS prefix; must be equal"
+   "basis": "Match digitalmodel text without its PASS prefix. Round to three decimals with ties to even, or three significant digits below 0.0005 m."
   }
  },
  "cases": [
@@ -107,12 +107,12 @@
     "length_m": 1828.8,
     "tension_kn": 4000,
     "weight_kn_m": 1.5,
-    "ea_kn": 8000000,
+    "riser_ea_kn": 8000000,
     "offset_mean_m": 54.864,
     "offset_dyn_m": 36.576,
     "heave_m": 1.5,
     "tide_m": 0.5,
-    "draft_m": 1.0,
+    "draft_change_m": 1.0,
     "up_stroke_m": 7.5,
     "down_stroke_m": 7.5,
     "neutral": "tensioned"
@@ -124,12 +124,12 @@
     "length_m": 3048,
     "tension_kn": 7000,
     "weight_kn_m": 1.5,
-    "ea_kn": 8000000,
+    "riser_ea_kn": 8000000,
     "offset_mean_m": 91.44,
     "offset_dyn_m": 60.96,
     "heave_m": 1.5,
     "tide_m": 0.5,
-    "draft_m": 1.0,
+    "draft_change_m": 1.0,
     "up_stroke_m": 7.5,
     "down_stroke_m": 6.5,
     "neutral": "untensioned"
@@ -141,12 +141,12 @@
     "length_m": 1828.8,
     "tension_kn": 4000,
     "weight_kn_m": 1.5,
-    "ea_kn": 8000000,
+    "riser_ea_kn": 8000000,
     "offset_mean_m": 0.0,
     "offset_dyn_m": 0.0,
     "heave_m": 0.0,
     "tide_m": 0.0,
-    "draft_m": 0.0,
+    "draft_change_m": 0.0,
     "up_stroke_m": 0.5,
     "down_stroke_m": 7.5,
     "neutral": "untensioned"
@@ -158,12 +158,12 @@
     "length_m": 1828.8,
     "tension_kn": 4000,
     "weight_kn_m": 1.5,
-    "ea_kn": 8000000,
+    "riser_ea_kn": 8000000,
     "offset_mean_m": 54.864,
     "offset_dyn_m": 36.576,
     "heave_m": 1.5,
     "tide_m": 0.5,
-    "draft_m": 1.0,
+    "draft_change_m": 1.0,
     "up_stroke_m": 2.0,
     "down_stroke_m": 2.0,
     "neutral": "untensioned"
@@ -175,14 +175,31 @@
     "length_m": 500,
     "tension_kn": 1200,
     "weight_kn_m": 2.0,
-    "ea_kn": 3000000,
+    "riser_ea_kn": 3000000,
     "offset_mean_m": 15,
     "offset_dyn_m": 10,
     "heave_m": 1.5,
     "tide_m": 0.5,
-    "draft_m": 1.0,
+    "draft_change_m": 1.0,
     "up_stroke_m": 7.5,
     "down_stroke_m": 7.5,
+    "neutral": "tensioned"
+   }
+  },
+  {
+   "label": "invented: 0.0625 m past the up stop and 0.00001 m past the down stop",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "riser_ea_kn": 8000000,
+    "offset_mean_m": 0,
+    "offset_dyn_m": 0,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_change_m": 1.0,
+    "up_stroke_m": 2.9375,
+    "down_stroke_m": 2.99999,
     "neutral": "tensioned"
    }
   }

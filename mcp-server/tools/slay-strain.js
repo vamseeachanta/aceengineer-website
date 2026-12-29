@@ -182,7 +182,24 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check'],
   source: 'mcp-server/tools/slay-strain.js',
   links: {},
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/slay_strain.json.
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The API RP 1111 (2009) 4.3.2.2 hand check of the golden review basis, worked again in this batch for the tool example '
+        + '(X65, D/t 40, 300 m, 0.5 % ovality, safety factor 2): eb = 0.0127 / 1.016 = 0.0125, Pc = 6.776 MPa, Po = 3.017 MPa, '
+        + 'g = 0.9091, allowable = 0.0125 x (0.9091 - 3.017 / (0.7 x 6.776)) / 2 = 0.001707; sagbend strain 0.508 / 400 = 0.00127, '
+        + 'utilisation (2 x 0.00127 / 0.0125 + 0.6360) / 0.9091 = 0.923, the tool values. A run of the tool in this batch at the '
+        + 'Annex D line-2 flowline inputs (8.625 in x 0.875 in, 70 ksi, 1778 psi, factors 1) gives 0.03685 against the 0.0368 that '
+        + 'the digitalmodel API RP 1111 Annex D test cites from Annex D Table D.4; no tool test pins it.',
+    },
+    known_limits: [
+      'Nominal strain from curvature only: strain concentration at field joints, axial tension and residual curvature are left out, so the real strain can be higher.',
+      'Local buckling under bending and external pressure for D/t up to 50 only; propagating buckling, fracture, fatigue, coating and installation-specification strain limits are not covered.',
+      'The collapse factor is the 2009 printed value; the May 2011 errata factor fo / g gives an equal or higher allowable strain, so the tool can be on the low side.',
+      'The pipe is taken as empty under full hydrostatic pressure; a flooded or pressurised pipe sees less net external pressure.',
+    ],
+  },
+  // Issue #374 record: review_basis in the mcp-golden fixture slay_strain.json.
   // Section 4.3.2.2 was read in the 2009 edition with its May 2011 errata. The strain alone uses no clause.
   editionBasis: args => (isChecked(args) ? followsEdition('API RP 1111', '2009') : EDITION_NOT_ESTABLISHED),
   example: {

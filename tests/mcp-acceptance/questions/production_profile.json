@@ -1,0 +1,37 @@
+[
+  {
+    "id": "production_profile-1",
+    "question": "An invented oil field builds up linearly over one year to 10,000 bbl/day, stays there for two years and then declines exponentially at a nominal decline of ln 2 per year, so the rate halves each year; there is no economic limit. Its recoverable volume is 15 million barrels. How much oil does it produce in years 1 to 6, and what share of the recoverable volume is that?",
+    "tools": [
+      "production_profile"
+    ],
+    "recorded": [
+      {
+        "name": "production_profile",
+        "arguments": {
+          "ramp_years": 1,
+          "plateau_years": 2,
+          "plateau_rate_bopd": 10000,
+          "nominal_decline_di_per_year": 0.6931471805599453,
+          "b_exponent": 0,
+          "economic_limit_bopd": 0,
+          "years": 6,
+          "recoverable_bbl": 15000000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "production_profile.result.total_oil_bbl",
+        "value": 13742013.182241071,
+        "unit": "bbl",
+        "tolerance": 1
+      },
+      {
+        "source": "production_profile.result.share_of_recoverable",
+        "value": 0.9161342121494047,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

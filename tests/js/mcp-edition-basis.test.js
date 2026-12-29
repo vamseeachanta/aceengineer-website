@@ -6,16 +6,16 @@ const fs = require('fs');
 const path = require('path');
 const { TOOLS, createHandler } = require('../../mcp-server/server');
 const { PUBLISHER_EDITIONS } = require('../../mcp-server/editions');
-const { EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor } = require('../../mcp-server/tools/common');
+const {
+  EDITION_NOT_ESTABLISHED, STANDARD_BODIES: BODIES, STANDARD_DESIGNATION: DESIGNATION, followsEdition, editionBasisFor,
+} = require('../../mcp-server/tools/common');
 
 const FOLLOWS = /^Follows \S.* \S+\. A later edition \(.+\) exists and was not checked\.$/;
 const EXAMPLES = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'mcp', 'EXAMPLES.md'), 'utf8');
 
 // A standard is cited through the citation's code_id or publisher, or through a reference that opens with
 // the designation of a standards body. Papers, textbooks and the calculation library are not standards.
-const BODIES = 'API|DNV|DNVGL|DET NORSKE VERITAS|ISO|EN|BS|IEC|ASME|ASTM|AISC|AWS|AGA|ABS|NORSOK|NACE|AMPP|PIANC';
 const CODE_ID = new RegExp(`^(${BODIES})-`, 'i');
-const DESIGNATION = new RegExp(`^(${BODIES})\\b`, 'i');
 const citesStandard = outcome => (outcome.citations || [])
   .some(c => CODE_ID.test(c.code_id || '') || DESIGNATION.test(c.publisher || ''))
   || (outcome.references || []).some(text => DESIGNATION.test(text));

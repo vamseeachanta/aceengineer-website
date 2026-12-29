@@ -1,6 +1,6 @@
 {
  "tool": "riser_travel",
- "review_basis": "Generated 2026-12-20 from digitalmodel.drilling_riser.heave_response.riser_travel at digitalmodel main 36b86b68f9e799ffa2854a6c9a841f791c1ef7b3 (PRO-137, #5476) through scripts/mcp-parity/adapters/riser_travel.py. The two outcome cases are the hand-worked 6,000 ft and 10,000 ft cases of digitalmodel tests/drilling_riser/test_riser_travel_5466.py, with tension, weight and EA in kN. All inputs are invented. The refusal of a top tension below the riser weight is a tool check worded as the other tools.",
+ "review_basis": "Invented 6,000 ft and 10,000 ft cases from digitalmodel tests/drilling_riser/test_riser_travel_5466.py. Independently checked by subtracting the triangle height from the length and multiplying the mean of the end tensions by length / EA. Distances are in m, tensions and EA in kN, weight in water in kN/m. Both motion sums are 3 m. The first case has 2.212569 m left down. In the second case 1.796034 m of stretch counts up and the down stop is exceeded by 0.312384 m. The refusal has bottom tension 2000 - 1.5 × 1828.8 = -743.2 kN. Deckhand applies its shared 1e-9 relative tolerance at the stops. Digitalmodel compares the raw margin with zero.",
  "cases": [
   {
    "label": "invented 6,000 ft riser, tensioned at neutral (digitalmodel hand case)",
@@ -8,12 +8,12 @@
     "length_m": 1828.8,
     "tension_kn": 4000,
     "weight_kn_m": 1.5,
-    "ea_kn": 8000000,
+    "riser_ea_kn": 8000000,
     "offset_mean_m": 54.864,
     "offset_dyn_m": 36.576,
     "heave_m": 1.5,
     "tide_m": 0.5,
-    "draft_m": 1,
+    "draft_change_m": 1,
     "up_stroke_m": 7.5,
     "down_stroke_m": 7.5,
     "neutral": "tensioned"
@@ -52,12 +52,12 @@
     "length_m": 3048,
     "tension_kn": 7000,
     "weight_kn_m": 1.5,
-    "ea_kn": 8000000,
+    "riser_ea_kn": 8000000,
     "offset_mean_m": 91.44,
     "offset_dyn_m": 60.96,
     "heave_m": 1.5,
     "tide_m": 0.5,
-    "draft_m": 1,
+    "draft_change_m": 1,
     "up_stroke_m": 7.5,
     "down_stroke_m": 6.5,
     "neutral": "untensioned"
@@ -96,12 +96,12 @@
     "length_m": 1828.8,
     "tension_kn": 2000,
     "weight_kn_m": 1.5,
-    "ea_kn": 8000000,
+    "riser_ea_kn": 8000000,
     "offset_mean_m": 54.864,
     "offset_dyn_m": 36.576,
     "heave_m": 1.5,
     "tide_m": 0.5,
-    "draft_m": 1,
+    "draft_change_m": 1,
     "up_stroke_m": 7.5,
     "down_stroke_m": 7.5,
     "neutral": "tensioned"

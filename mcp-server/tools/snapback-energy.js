@@ -83,6 +83,20 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.towline.snapback_recoil_energy'],
   source: 'mcp-server/tools/snapback-energy.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis and again in this batch: stretch 0.5 x 50 m x 0.20 = 5 m, '
+        + 'energy 0.5 x 980.665 kN x 5 m = 2451.66 kJ (100 t on a 200 t MBL line, 50 m, 20 % elongation at break). Parity with '
+        + 'digitalmodel tug.towline.snapback_recoil_energy (141aa9fa): 7 cases. No published snap-back energy example is pinned.',
+    },
+    known_limits: [
+      'Linear stretch up to the minimum breaking load; synthetic lines stiffen with load, so the energy of a real line at a given load can be higher or lower than this.',
+      'All the stored energy counts: losses inside the line and energy in the vessel, tails and fittings are not taken off, so the result is an upper value for the line alone.',
+      'No snap-back zone, recoil speed, line path or safe distance, and no limit that separates safe from unsafe.',
+      'Elongation at break is the user\'s data sheet value; wear and age are not modelled.',
+    ],
+  },
   example: { line_load_t: 100, line_length_m: 50, line_mbl_t: 200, elongation_at_break_percent: 20 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

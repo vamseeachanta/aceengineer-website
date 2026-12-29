@@ -1,0 +1,52 @@
+[
+  {
+    "id": "landing_string_screen-1",
+    "question": "An invented landing string hangs inside a marine riser: 1,200 m of 168.275 mm OD pipe with a 12.7 mm wall above 800 m of 139.7 mm OD pipe with a 9.2 mm wall, steel at 7,850 kg/m3 with a Young's modulus of 207 GPa. The bore holds 1,100 kg/m3 fluid at 20 MPa surface pressure and the annulus 1,300 kg/m3 fluid. The payload is 120 kN effective (weight in fluid) and there is no overpull; use g = 9.80665 m/s2. What is the hook load, and what is the axial-force stretch of the string?",
+    "tools": [
+      "landing_string_screen"
+    ],
+    "recorded": [
+      {
+        "name": "landing_string_screen",
+        "arguments": {
+          "sections": [
+            {
+              "od_m": 0.168275,
+              "wall_m": 0.0127,
+              "length_m": 1200,
+              "steel_kg_m3": 7850,
+              "modulus_pa": 207000000000.0
+            },
+            {
+              "od_m": 0.1397,
+              "wall_m": 0.0092,
+              "length_m": 800,
+              "steel_kg_m3": 7850,
+              "modulus_pa": 207000000000.0
+            }
+          ],
+          "payload_n": 120000,
+          "g_m_s2": 9.80665,
+          "bore_kg_m3": 1100,
+          "annulus_kg_m3": 1300,
+          "bore_pressure_pa": 20000000.0,
+          "overpull_n": 0
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "landing_string_screen.result.hook_load_n",
+        "value": 736404.386,
+        "unit": "N",
+        "tolerance": 1
+      },
+      {
+        "source": "landing_string_screen.result.axial_stretch_m",
+        "value": 1.053251,
+        "unit": "m",
+        "tolerance": 1e-05
+      }
+    ]
+  }
+]

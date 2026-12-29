@@ -1,0 +1,404 @@
+{
+ "tool": "production_profile",
+ "review_basis": "Generated 2026-12-20 from digitalmodel main d28bf0239fae441a7765cf08872ff8d55380aed7: field_development.production_profile.generate_production_profile for one WellSchedule at day 0 and production_schedule.estimated_ultimate_recovery, through scripts/mcp-parity/adapters/production_profile.py (years of 365.25 days, Di per year / 365.25). yearly, yearly_oil_bbl, total_oil_bbl and eur_bbl are the Python values; share_of_recoverable, remaining_after_last_year_bbl and cash_flow_value_arguments are one division, subtraction or product of them. Hand check of the first case (Y = 365.25 days): year 1 = 10000 Y / 2 = 1,826,250 bbl; years 2 and 3 = 10000 Y = 3,652,500 bbl each; decline year k = 10000 Y (2^-(k-1) - 2^-k) / ln 2, so year 4 = 2,634,721.8 bbl; total of 6 years = 9,131,250 + 10000 Y (7/8) / ln 2 = 13,742,013.2 bbl; EUR = 9,131,250 + 10000 Y / ln 2 = 14,400,693.6 bbl. Second case: the digitalmodel test (D 0.1/day, b 0.5, limit a quarter of the peak, tail qi/D) scaled to years: tail = 10000 x 365.25 / 0.1 = 36,525,000 bbl, build-up and plateau 10000 x 365.25 x (2/2 + 3) = 14,610,000 bbl, EUR 51,135,000 bbl, all produced by year 30 (the limit is reached 20 years after the decline starts). Inputs are invented. The refusals are tool checks: the recoverable-volume check asked by aceengineer-website #461, and the engine's limit-below-peak rule.",
+ "cases": [
+  {
+   "tool": "production_profile",
+   "label": "invented field: one-year build-up, two years at 10,000 bbl/day, then the rate halves each year; netback 30 and investment 250,000,000",
+   "arguments": {
+    "ramp_years": 1,
+    "plateau_years": 2,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.6931471805599453,
+    "b_exponent": 0,
+    "economic_limit_bopd": 0,
+    "years": 6,
+    "recoverable_bbl": 15000000,
+    "netback_per_bbl": 30,
+    "investment": 250000000
+   },
+   "outcome": {
+    "result": {
+     "yearly": [
+      {
+       "year": 1,
+       "oil_bbl": 1826250,
+       "average_rate_bopd": 5000,
+       "cumulative_oil_bbl": 1826250
+      },
+      {
+       "year": 2,
+       "oil_bbl": 3652500,
+       "average_rate_bopd": 10000,
+       "cumulative_oil_bbl": 5478750
+      },
+      {
+       "year": 3,
+       "oil_bbl": 3652500,
+       "average_rate_bopd": 10000,
+       "cumulative_oil_bbl": 9131250
+      },
+      {
+       "year": 4,
+       "oil_bbl": 2634721.8184234686,
+       "average_rate_bopd": 7213.475204444815,
+       "cumulative_oil_bbl": 11765971.818423469
+      },
+      {
+       "year": 5,
+       "oil_bbl": 1317360.9092117362,
+       "average_rate_bopd": 3606.7376022224125,
+       "cumulative_oil_bbl": 13083332.727635205
+      },
+      {
+       "year": 6,
+       "oil_bbl": 658680.4546058662,
+       "average_rate_bopd": 1803.3688011112013,
+       "cumulative_oil_bbl": 13742013.182241071
+      }
+     ],
+     "yearly_oil_bbl": [
+      1826250,
+      3652500,
+      3652500,
+      2634721.8184234686,
+      1317360.9092117362,
+      658680.4546058662
+     ],
+     "total_oil_bbl": 13742013.182241071,
+     "recoverable_bbl": 15000000,
+     "share_of_recoverable": 0.9161342121494047,
+     "eur_bbl": 14400693.63684694,
+     "remaining_after_last_year_bbl": 658680.4546058681,
+     "cash_flow_value_arguments": {
+      "cash_flows": [
+       -250000000,
+       54787500,
+       109575000,
+       109575000,
+       79041654.55270407,
+       39520827.276352085,
+       19760413.638175987
+      ],
+      "period": "annual"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945",
+     "OpenStax Calculus Volume 1 (2016), sections 5.2 and 6.8 (definite integral; exponential decay)"
+    ]
+   }
+  },
+  {
+   "tool": "production_profile",
+   "label": "digitalmodel test_eur_and_economic_limit_agree_with_profile in years: b = 0.5, Di 0.1/yr, shut-in at a quarter of the plateau rate",
+   "arguments": {
+    "ramp_years": 2,
+    "plateau_years": 3,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.1,
+    "b_exponent": 0.5,
+    "economic_limit_bopd": 2500,
+    "years": 30,
+    "recoverable_bbl": 60000000
+   },
+   "outcome": {
+    "result": {
+     "yearly": [
+      {
+       "year": 1,
+       "oil_bbl": 913125,
+       "average_rate_bopd": 2500,
+       "cumulative_oil_bbl": 913125
+      },
+      {
+       "year": 2,
+       "oil_bbl": 2739375,
+       "average_rate_bopd": 7500,
+       "cumulative_oil_bbl": 3652500
+      },
+      {
+       "year": 3,
+       "oil_bbl": 3652500,
+       "average_rate_bopd": 10000,
+       "cumulative_oil_bbl": 7305000
+      },
+      {
+       "year": 4,
+       "oil_bbl": 3652500,
+       "average_rate_bopd": 10000,
+       "cumulative_oil_bbl": 10957500
+      },
+      {
+       "year": 5,
+       "oil_bbl": 3652500,
+       "average_rate_bopd": 10000,
+       "cumulative_oil_bbl": 14610000
+      },
+      {
+       "year": 6,
+       "oil_bbl": 3478571.428571429,
+       "average_rate_bopd": 9523.809523809525,
+       "cumulative_oil_bbl": 18088571.42857143
+      },
+      {
+       "year": 7,
+       "oil_bbl": 3162337.662337661,
+       "average_rate_bopd": 8658.008658008654,
+       "cumulative_oil_bbl": 21250909.09090909
+      },
+      {
+       "year": 8,
+       "oil_bbl": 2887351.778656129,
+       "average_rate_bopd": 7905.138339920955,
+       "cumulative_oil_bbl": 24138260.86956522
+      },
+      {
+       "year": 9,
+       "oil_bbl": 2646739.1304347813,
+       "average_rate_bopd": 7246.376811594199,
+       "cumulative_oil_bbl": 26785000
+      },
+      {
+       "year": 10,
+       "oil_bbl": 2435000,
+       "average_rate_bopd": 6666.666666666667,
+       "cumulative_oil_bbl": 29220000
+      },
+      {
+       "year": 11,
+       "oil_bbl": 2247692.307692308,
+       "average_rate_bopd": 6153.846153846154,
+       "cumulative_oil_bbl": 31467692.307692308
+      },
+      {
+       "year": 12,
+       "oil_bbl": 2081196.58119658,
+       "average_rate_bopd": 5698.005698005695,
+       "cumulative_oil_bbl": 33548888.888888888
+      },
+      {
+       "year": 13,
+       "oil_bbl": 1932539.682539679,
+       "average_rate_bopd": 5291.005291005282,
+       "cumulative_oil_bbl": 35481428.57142857
+      },
+      {
+       "year": 14,
+       "oil_bbl": 1799261.083743848,
+       "average_rate_bopd": 4926.108374384252,
+       "cumulative_oil_bbl": 37280689.655172415
+      },
+      {
+       "year": 15,
+       "oil_bbl": 1679310.344827585,
+       "average_rate_bopd": 4597.701149425284,
+       "cumulative_oil_bbl": 38960000
+      },
+      {
+       "year": 16,
+       "oil_bbl": 1570967.7419354916,
+       "average_rate_bopd": 4301.075268817225,
+       "cumulative_oil_bbl": 40530967.74193549
+      },
+      {
+       "year": 17,
+       "oil_bbl": 1472782.2580645084,
+       "average_rate_bopd": 4032.258064516108,
+       "cumulative_oil_bbl": 42003750
+      },
+      {
+       "year": 18,
+       "oil_bbl": 1383522.7272727266,
+       "average_rate_bopd": 3787.878787878786,
+       "cumulative_oil_bbl": 43387272.72727273
+      },
+      {
+       "year": 19,
+       "oil_bbl": 1302139.0374331549,
+       "average_rate_bopd": 3565.0623885918,
+       "cumulative_oil_bbl": 44689411.76470588
+      },
+      {
+       "year": 20,
+       "oil_bbl": 1227731.0924369767,
+       "average_rate_bopd": 3361.3445378151314,
+       "cumulative_oil_bbl": 45917142.85714286
+      },
+      {
+       "year": 21,
+       "oil_bbl": 1159523.809523806,
+       "average_rate_bopd": 3174.603174603165,
+       "cumulative_oil_bbl": 47076666.666666664
+      },
+      {
+       "year": 22,
+       "oil_bbl": 1096846.8468468562,
+       "average_rate_bopd": 3003.0030030030284,
+       "cumulative_oil_bbl": 48173513.51351352
+      },
+      {
+       "year": 23,
+       "oil_bbl": 1039118.0654338524,
+       "average_rate_bopd": 2844.950213371259,
+       "cumulative_oil_bbl": 49212631.57894737
+      },
+      {
+       "year": 24,
+       "oil_bbl": 985829.9595141634,
+       "average_rate_bopd": 2699.05533063426,
+       "cumulative_oil_bbl": 50198461.538461536
+      },
+      {
+       "year": 25,
+       "oil_bbl": 936538.4615384638,
+       "average_rate_bopd": 2564.1025641025703,
+       "cumulative_oil_bbl": 51135000
+      },
+      {
+       "year": 26,
+       "oil_bbl": 0,
+       "average_rate_bopd": 0,
+       "cumulative_oil_bbl": 51135000
+      },
+      {
+       "year": 27,
+       "oil_bbl": 0,
+       "average_rate_bopd": 0,
+       "cumulative_oil_bbl": 51135000
+      },
+      {
+       "year": 28,
+       "oil_bbl": 0,
+       "average_rate_bopd": 0,
+       "cumulative_oil_bbl": 51135000
+      },
+      {
+       "year": 29,
+       "oil_bbl": 0,
+       "average_rate_bopd": 0,
+       "cumulative_oil_bbl": 51135000
+      },
+      {
+       "year": 30,
+       "oil_bbl": 0,
+       "average_rate_bopd": 0,
+       "cumulative_oil_bbl": 51135000
+      }
+     ],
+     "yearly_oil_bbl": [
+      913125,
+      2739375,
+      3652500,
+      3652500,
+      3652500,
+      3478571.428571429,
+      3162337.662337661,
+      2887351.778656129,
+      2646739.1304347813,
+      2435000,
+      2247692.307692308,
+      2081196.58119658,
+      1932539.682539679,
+      1799261.083743848,
+      1679310.344827585,
+      1570967.7419354916,
+      1472782.2580645084,
+      1383522.7272727266,
+      1302139.0374331549,
+      1227731.0924369767,
+      1159523.809523806,
+      1096846.8468468562,
+      1039118.0654338524,
+      985829.9595141634,
+      936538.4615384638,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total_oil_bbl": 51135000,
+     "recoverable_bbl": 60000000,
+     "share_of_recoverable": 0.85225,
+     "eur_bbl": 51135000,
+     "remaining_after_last_year_bbl": 0,
+     "cash_flow_value_arguments": null
+    },
+    "warnings": [],
+    "references": [
+     "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945",
+     "OpenStax Calculus Volume 1 (2016), sections 5.2 and 6.8 (definite integral; exponential decay)"
+    ]
+   }
+  },
+  {
+   "tool": "production_profile",
+   "label": "the profile produces more than the recoverable volume",
+   "arguments": {
+    "ramp_years": 1,
+    "plateau_years": 2,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.6931471805599453,
+    "b_exponent": 0,
+    "economic_limit_bopd": 0,
+    "years": 6,
+    "recoverable_bbl": 10000000,
+    "netback_per_bbl": 30,
+    "investment": 250000000
+   },
+   "refused": "Input refused. the profile produces 13,742,000 bbl in 6 years, more than recoverable_bbl (10,000,000 bbl). Lower plateau_rate_bopd or plateau_years, raise nominal_decline_di_per_year, shorten years, or check recoverable_bbl: it is read in barrels, so a volume in million barrels must be multiplied by 1,000,000. Received: plateau_years 2 yr; plateau_rate_bopd 10000 bbl/day; nominal_decline_di_per_year 0.6931472 1/yr; years 6 yr; recoverable_bbl 10000000 bbl."
+  },
+  {
+   "tool": "production_profile",
+   "label": "recoverable volume given in million barrels",
+   "arguments": {
+    "ramp_years": 1,
+    "plateau_years": 2,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.6931471805599453,
+    "b_exponent": 0,
+    "economic_limit_bopd": 0,
+    "years": 6,
+    "recoverable_bbl": 15,
+    "netback_per_bbl": 30,
+    "investment": 250000000
+   },
+   "refused": "Input refused. the profile produces 13,742,000 bbl in 6 years, more than recoverable_bbl (15 bbl). Lower plateau_rate_bopd or plateau_years, raise nominal_decline_di_per_year, shorten years, or check recoverable_bbl: it is read in barrels, so a volume in million barrels must be multiplied by 1,000,000. Received: plateau_years 2 yr; plateau_rate_bopd 10000 bbl/day; nominal_decline_di_per_year 0.6931472 1/yr; years 6 yr; recoverable_bbl 15 bbl."
+  },
+  {
+   "tool": "production_profile",
+   "label": "economic limit at the plateau rate",
+   "arguments": {
+    "ramp_years": 1,
+    "plateau_years": 2,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.6931471805599453,
+    "b_exponent": 0,
+    "economic_limit_bopd": 10000,
+    "years": 6,
+    "recoverable_bbl": 15000000,
+    "netback_per_bbl": 30,
+    "investment": 250000000
+   },
+   "refused": "Input refused. economic_limit_bopd must be below plateau_rate_bopd, or 0 for no shut-in rate. Received: plateau_rate_bopd 10000 bbl/day; economic_limit_bopd 10000 bbl/day. Correct the inputs named above and call again."
+  },
+  {
+   "tool": "production_profile",
+   "label": "netback without the investment",
+   "arguments": {
+    "ramp_years": 1,
+    "plateau_years": 2,
+    "plateau_rate_bopd": 10000,
+    "nominal_decline_di_per_year": 0.6931471805599453,
+    "b_exponent": 0,
+    "economic_limit_bopd": 0,
+    "years": 6,
+    "recoverable_bbl": 15000000,
+    "netback_per_bbl": 30
+   },
+   "refused": "Input refused. give netback_per_bbl and investment together, or neither. Received: netback_per_bbl 30 currency/bbl."
+  }
+ ]
+}

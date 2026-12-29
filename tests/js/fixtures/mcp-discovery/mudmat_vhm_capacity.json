@@ -1,0 +1,22 @@
+{
+  "guidance": ["V-H-M utilisations","su gradient","your factors"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["width_b_m","length_l_m","embedment_depth_m","vertical_load_kn"]},
+    "$.width_b_m": {"type":"number","minimum":0.1,"unit":"m"},
+    "$.length_l_m": {"type":"number","minimum":0.1,"unit":"m"},
+    "$.embedment_depth_m": {"type":"number","unit":"m"},
+    "$.vertical_load_kn": {"type":"number","exclusiveMinimum":0,"unit":"kN"},
+    "$.horizontal_load_kn": {"type":"number","unit":"kN"},
+    "$.moment_knm": {"type":"number","unit":"kNm"},
+    "$.moment_other_axis_knm": {"type":"number","unit":"kNm"},
+    "$.submerged_unit_weight_kn_m3": {"type":"number","unit":"kN/m3"},
+    "$.undrained_shear_strength_kpa": {"type":"number","minimum":0.1,"unit":"kPa"},
+    "$.su_gradient_kpa_per_m": {"type":"number","exclusiveMinimum":0,"unit":"kPa/m"},
+    "$.friction_angle_deg": {"type":"number","minimum":1,"maximum":45,"unit":"deg"},
+    "$.skirt_side_resistance": {"type":"boolean"},
+    "$.resistance_factors": {"type":"object","additionalProperties":false,"required":["bearing","sliding","source"]},
+    "$.resistance_factors.bearing": {"type":"number","minimum":1,"unit":"dimensionless"},
+    "$.resistance_factors.sliding": {"type":"number","minimum":1,"unit":"dimensionless"},
+    "$.resistance_factors.source": {"type":"string"}
+  }
+}

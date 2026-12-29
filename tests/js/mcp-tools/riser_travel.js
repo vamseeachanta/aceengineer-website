@@ -14,9 +14,10 @@ module.exports = {
     ['unknown neutral basis', a => { a.neutral = 'midstroke'; }, /neutral: must be one of/],
     ['text tension', a => { a.tension_kn = '4000'; }, /tension_kn: must be a number/],
     ['tension below riser weight', a => { a.tension_kn = 2000; }, /tension_kn must exceed the riser weight in water/],
+    ['zero bottom tension', a => { a.tension_kn = 2743.2; }, /tension_kn must exceed the riser weight in water/],
     ['offset at the riser length', a => { a.offset_mean_m = 400; a.offset_dyn_m = 100; a.length_m = 500; }, /offset_mean_m \+ offset_dyn_m must be less than length_m/],
   ],
-  overflowFields: [],
+  overflowFields: ['riser_ea_kn', 'draft_change_m'],
   // Rows for tests/js/mcp-limits.test.js. Example riser: down-travel 5.28743053873292 m,
   // up-travel 3 m; the stroke shrinks as s grows.
   limitCases: [
@@ -25,6 +26,6 @@ module.exports = {
   ],
   // Rows for tests/js/mcp-unit-check.test.js.
   unitSlips: [
-    [{ ea_kn: 8000 }, 'ea_kn', 'pass_fail', 'EA in MN'],
+    [{ riser_ea_kn: 8000 }, 'riser_ea_kn', 'pass_fail', 'EA in MN'],
   ],
 };

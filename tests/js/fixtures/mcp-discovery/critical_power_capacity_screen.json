@@ -1,0 +1,15 @@
+{
+  "guidance": ["N+1","2N","block_redundant","reserve"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["design_it_load_kw","topology","path_ratings_kw"]},
+    "$.design_it_load_kw": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"kW"},
+    "$.topology": {"enum":["N","N+1","N+2","N+3","2N","block_redundant"]},
+    "$.path_ratings_kw": {"type":"array","minItems":1,"maxItems":32,"unit":"kW"},
+    "$.path_ratings_kw[]": {"type":"number","exclusiveMinimum":0,"maximum":1000000},
+    "$.derating_factors": {"type":"array","maxItems":8},
+    "$.derating_factors[]": {"type":"object","additionalProperties":false,"required":["name","factor"]},
+    "$.derating_factors[].name": {"type":"string","minLength":1,"maxLength":40},
+    "$.derating_factors[].factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.maintenance_mode": {"type":"boolean"}
+  }
+}

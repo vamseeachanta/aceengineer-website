@@ -1,0 +1,52 @@
+{
+ "guidance": [
+  "Each result is recomputed",
+  "an edited result is refused",
+  "Stores nothing"
+ ],
+ "fields": {
+  "$": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "results"
+   ]
+  },
+  "$.results": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 8
+  },
+  "$.results[]": {
+   "type": "object",
+   "required": [
+    "tool",
+    "inputs",
+    "input_hash",
+    "result"
+   ]
+  },
+  "$.results[].tool": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{1,60}$"
+  },
+  "$.results[].input_hash": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "$.results[].inputs": {
+   "type": "object"
+  },
+  "$.results[].result": {
+   "type": "object"
+  },
+  "$.title": {
+   "type": "string",
+   "maxLength": 120
+  },
+  "$.project": {
+   "type": "string",
+   "maxLength": 80
+  }
+ }
+}

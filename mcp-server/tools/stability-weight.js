@@ -174,9 +174,25 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin'],
   source: 'mcp-server/tools/stability-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/stability_weight.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture stability_weight.json.
   // Section 3.6 was read in the October 2010 edition as amended in November 2011.
   editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check of the first golden case against DNV-RP-F109 (October 2010, amended November 2011), 3.6.2, Eqs. (3.38) '
+        + 'and (3.39): lateral utilisation 1.25 x (200 + 0.5 x 100) / (0.5 x 600) = 1.0417, vertical 1.25 x 100 / 600 = 0.2083, '
+        + 'required weight 1.25 x 250 / 0.5 = 625 N/m. The golden cases were generated from digitalmodel '
+        + 'subsea.on_bottom_stability.dnv_rp_f109 (5b20ebaf), so they are not an independent check. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Absolute static stability only: a line that may move a little within the allowed displacement needs less weight than this result.',
+      'Peak loads H and L are caller inputs: the result is only as good as the hydrodynamic coefficients and the extreme-cycle kinematics behind them.',
+      'Passive resistance R is a caller input with no default; resistance from motion must be left out, or the required weight is understated.',
+      'The safety factor is an input and is not checked against the F109 safety-class tables.',
+      'Later editions of DNV-RP-F109 were not checked.',
+    ],
+  },
   example: {
     submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 200, lift_peak_n_per_m: 100, mu_soil: 0.5, gamma_sc: 1.25,
   },

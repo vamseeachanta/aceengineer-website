@@ -1,0 +1,8 @@
+{
+  "guidance": ["ROM 3.1","bollard pull","brake power"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["brake_power_kw","propeller"]},
+    "$.brake_power_kw": {"type":"number","exclusiveMinimum":0,"maximum":20000,"unit":"kW"},
+    "$.propeller": {"enum":["fixed_pitch","fixed_pitch_nozzle","controllable_pitch","controllable_pitch_nozzle","schottel","voith_schneider"]}
+  }
+}

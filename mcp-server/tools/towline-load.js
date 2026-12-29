@@ -113,6 +113,23 @@ module.exports = {
   // It compares the eight towline and connection values one by one with Noble Denton 0030/ND Rev 6.1, 28 June 2016,
   // 13.2.1, Table 13-1 and 13.2.4; all are equal. DNV-ST-N001 replaced that guideline; its clause locators were not checked.
   editionBasis: followsEdition('Noble Denton 0030/ND', 'Rev 6.1, 2016-06', 'DNV-ST-N001'),
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks against Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4, whose eight values '
+        + 'digitalmodel compared one by one (citations/edition_evidence.yaml): 60 t in other areas, (220 - 60) / 60 x 60 = 160 t and a '
+        + 'bridle leg of 160 + min(40, 40) = 200 t; 30 t in a benign area, 2 x 30 = 60 t and a leg of 60 + min(15, 40) = 75 t. The '
+        + 'golden cases were generated from digitalmodel marine_operations.towing (052064d7), so they are not an independent check. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Minimum-strength rule only: snatch loads in a seaway are not computed, and the dynamic towline tension can exceed this result.',
+      'DNV-ST-N001 clause locators are assumed and not checked against the December 2023 edition.',
+      'Towline length is not checked: a short deployable towline can require a higher breaking load than this result.',
+      'Towage in ice and tug class rules are not covered; either can require a higher factor than this result.',
+      'Shackles, pennants, towing connections and certificates are not checked.',
+    ],
+  },
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

@@ -1,0 +1,493 @@
+{
+ "tool": "slack_tank_free_surface",
+ "review_basis": "Generated 2026-12-27 from digitalmodel, not from the tool: each result and warning list is naval_architecture.free_surface_screen.slack_tank_free_surface_screen(**arguments) run directly at digitalmodel main 8141ba4a (engine of #9274 with the bulkhead fix of #9282), without the method sentence, limits and units. The references are the tool's own text. The heel-mode case was generated the same way at digitalmodel main eceb40cd (engine of #9292 with the flag fix of #9293). Independent check: the two hand checks of digitalmodel #9269 (0.283 m loss and 0.717 m effective GM; 0.071 m and 0.929 m with a centreline bulkhead) and the hand arithmetic in tests/js/mcp-tool-slack-tank-free-surface.test.js.",
+ "cases": [
+  {
+   "label": "hand check 1 of digitalmodel #9269: one slack tank 20 m x 16 m (the tool example)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack"
+     }
+    ],
+    "displaced_volume_m3": 20000,
+    "water_density_t_m3": 1.025,
+    "solid_gm_m": 1.0
+   },
+   "outcome": {
+    "result": {
+     "displacement_t": 20500.0,
+     "solid_gm_m": 1.0,
+     "total_gm_loss_m": 0.2830569105691057,
+     "effective_gm_m": 0.7169430894308944,
+     "gm_effective_positive": true,
+     "tanks": [
+      {
+       "name": "tank 1",
+       "length_m": 20.0,
+       "breadth_m": 16.0,
+       "liquid_density_t_m3": 0.85,
+       "fill_state": "slack",
+       "compartments": 1,
+       "gm_loss_m": 0.2830569105691057,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.07076422764227643,
+         "gm_regained_m": 0.2122926829268293
+        }
+       }
+      }
+     ],
+     "ranking": [
+      "tank 1"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+     "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+    ]
+   }
+  },
+  {
+   "label": "hand check 2 of digitalmodel #9269: the same tank with a centreline bulkhead, both halves slack",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "compartments": 2
+     }
+    ],
+    "displaced_volume_m3": 20000,
+    "water_density_t_m3": 1.025,
+    "solid_gm_m": 1.0
+   },
+   "outcome": {
+    "result": {
+     "displacement_t": 20500.0,
+     "solid_gm_m": 1.0,
+     "total_gm_loss_m": 0.07076422764227643,
+     "effective_gm_m": 0.9292357723577236,
+     "gm_effective_positive": true,
+     "tanks": [
+      {
+       "name": "tank 1",
+       "length_m": 20.0,
+       "breadth_m": 16.0,
+       "liquid_density_t_m3": 0.85,
+       "fill_state": "slack",
+       "compartments": 2,
+       "gm_loss_m": 0.07076422764227643,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.07076422764227643
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.07076422764227643
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 3,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.04422764227642277,
+         "gm_regained_m": 0.026536585365853654
+        }
+       }
+      }
+     ],
+     "ranking": [
+      "tank 1"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+     "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+    ]
+   }
+  },
+  {
+   "label": "four tanks: three compartments (loss / 9), one pressed full, one empty, one slack (made up)",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "DB 1",
+      "length_m": 15,
+      "breadth_m": 18,
+      "liquid_density_t_m3": 1.025,
+      "fill_state": "slack",
+      "compartments": 3
+     },
+     {
+      "name": "FO 2",
+      "length_m": 12,
+      "breadth_m": 10,
+      "liquid_density_t_m3": 0.95,
+      "fill_state": "pressed_full"
+     },
+     {
+      "name": "FW 3",
+      "length_m": 8,
+      "breadth_m": 6,
+      "liquid_density_t_m3": 1.0,
+      "fill_state": "empty"
+     },
+     {
+      "name": "SL 4",
+      "length_m": 10,
+      "breadth_m": 12,
+      "liquid_density_t_m3": 1.2,
+      "fill_state": "slack"
+     }
+    ],
+    "displacement_t": 15000,
+    "km_m": 9.5,
+    "kg_m": 8.6
+   },
+   "outcome": {
+    "result": {
+     "displacement_t": 15000.0,
+     "solid_gm_m": 0.9000000000000004,
+     "total_gm_loss_m": 0.17055,
+     "effective_gm_m": 0.7294500000000004,
+     "gm_effective_positive": true,
+     "tanks": [
+      {
+       "name": "DB 1",
+       "length_m": 15.0,
+       "breadth_m": 18.0,
+       "liquid_density_t_m3": 1.025,
+       "fill_state": "slack",
+       "compartments": 3,
+       "gm_loss_m": 0.05535,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.05535
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.05535
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 4,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.0415125,
+         "gm_regained_m": 0.013837500000000003
+        }
+       }
+      },
+      {
+       "name": "FO 2",
+       "length_m": 12.0,
+       "breadth_m": 10.0,
+       "liquid_density_t_m3": 0.95,
+       "fill_state": "pressed_full",
+       "compartments": 1,
+       "gm_loss_m": 0.0,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.0
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.0
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.0
+        }
+       }
+      },
+      {
+       "name": "FW 3",
+       "length_m": 8.0,
+       "breadth_m": 6.0,
+       "liquid_density_t_m3": 1.0,
+       "fill_state": "empty",
+       "compartments": 1,
+       "gm_loss_m": 0.0,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.0
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.0
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.0
+        }
+       }
+      },
+      {
+       "name": "SL 4",
+       "length_m": 10.0,
+       "breadth_m": 12.0,
+       "liquid_density_t_m3": 1.2,
+       "fill_state": "slack",
+       "compartments": 1,
+       "gm_loss_m": 0.1152,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.1152
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.1152
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.0288,
+         "gm_regained_m": 0.0864
+        }
+       }
+      }
+     ],
+     "ranking": [
+      "SL 4",
+      "DB 1",
+      "FO 2",
+      "FW 3"
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+     "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+    ]
+   }
+  },
+  {
+   "label": "barge with a small solid GM and a wide slack tank: effective GM negative (made up)",
+   "arguments": {
+    "tanks": [
+     {
+      "length_m": 30,
+      "breadth_m": 20,
+      "liquid_density_t_m3": 1.025,
+      "fill_state": "slack"
+     }
+    ],
+    "displacement_t": 6000,
+    "solid_gm_m": 0.5
+   },
+   "outcome": {
+    "result": {
+     "displacement_t": 6000.0,
+     "solid_gm_m": 0.5,
+     "total_gm_loss_m": 3.4166666666666665,
+     "effective_gm_m": -2.9166666666666665,
+     "gm_effective_positive": false,
+     "tanks": [
+      {
+       "name": "tank 1",
+       "length_m": 30.0,
+       "breadth_m": 20.0,
+       "liquid_density_t_m3": 1.025,
+       "fill_state": "slack",
+       "compartments": 1,
+       "gm_loss_m": 3.4166666666666665,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 3.4166666666666665
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 3.4166666666666665
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.8541666666666666,
+         "gm_regained_m": 2.5625
+        }
+       }
+      }
+     ],
+     "ranking": [
+      "tank 1"
+     ]
+    },
+    "warnings": [
+     "Effective GM is zero or negative (-2.917 m): the ship is not stable upright with these slack tanks; it will loll or capsize."
+    ],
+    "references": [
+     "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+     "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+    ]
+   }
+  },
+  {
+   "label": "heel mode at 50 deg (digitalmodel #9292 and #9293): a 1 m fill uncovers the bottom without touching the 10 m roof (high side 6.175 m by hand); a 5 m fill touches both",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 1
+     },
+     {
+      "name": "tank 2",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack",
+      "height_m": 10,
+      "fill_height_m": 5
+     }
+    ],
+    "displacement_t": 20500,
+    "solid_gm_m": 1.0,
+    "heel_deg": 50
+   },
+   "outcome": {
+    "result": {
+     "displacement_t": 20500.0,
+     "solid_gm_m": 1.0,
+     "total_gm_loss_m": 0.5661138211382114,
+     "effective_gm_m": 0.4338861788617886,
+     "gm_effective_positive": true,
+     "tanks": [
+      {
+       "name": "tank 1",
+       "length_m": 20.0,
+       "breadth_m": 16.0,
+       "liquid_density_t_m3": 0.85,
+       "fill_state": "slack",
+       "compartments": 1,
+       "height_m": 10,
+       "fill_height_m": 1,
+       "gm_loss_m": 0.2830569105691057,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.07076422764227643,
+         "gm_regained_m": 0.2122926829268293
+        }
+       },
+       "at_heel": {
+        "height_m": 10.0,
+        "fill_height_m": 1.0,
+        "heeling_moment_t_m": 1421.4444003554768,
+        "gz_reduction_m": 0.06933875123685253,
+        "touches_top": false,
+        "uncovers_bottom": true
+       }
+      },
+      {
+       "name": "tank 2",
+       "length_m": 20.0,
+       "breadth_m": 16.0,
+       "liquid_density_t_m3": 0.85,
+       "fill_state": "slack",
+       "compartments": 1,
+       "height_m": 10,
+       "fill_height_m": 5,
+       "gm_loss_m": 0.2830569105691057,
+       "options": {
+        "pressed_full": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "emptied": {
+         "gm_loss_m": 0.0,
+         "gm_regained_m": 0.2830569105691057
+        },
+        "one_more_lengthwise_bulkhead": {
+         "compartments": 2,
+         "arrangement": "the new bulkhead bisects one existing compartment",
+         "gm_loss_m": 0.07076422764227643,
+         "gm_regained_m": 0.2122926829268293
+        }
+       },
+       "at_heel": {
+        "height_m": 10.0,
+        "fill_height_m": 5.0,
+        "heeling_moment_t_m": 4870.123014135816,
+        "gz_reduction_m": 0.23756697629930812,
+        "touches_top": true,
+        "uncovers_bottom": true
+       }
+      }
+     ],
+     "ranking": [
+      "tank 1",
+      "tank 2"
+     ],
+     "heel_deg": 50.0,
+     "total_gz_reduction_m": 0.30690572753616063
+    },
+    "warnings": [
+     "tank 1: at 50 deg heel the liquid uncovers the bottom; the small-angle loss of GM is not right there, use the heel-dependent moment in at_heel.",
+     "tank 2: at 50 deg heel the liquid touches the tank top; the small-angle loss of GM is not right there, use the heel-dependent moment in at_heel."
+    ],
+    "references": [
+     "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+     "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+    ]
+   }
+  },
+  {
+   "label": "Refused: both displacement_t and displaced_volume_m3",
+   "arguments": {
+    "tanks": [
+     {
+      "name": "tank 1",
+      "length_m": 20,
+      "breadth_m": 16,
+      "liquid_density_t_m3": 0.85,
+      "fill_state": "slack"
+     }
+    ],
+    "displaced_volume_m3": 20000,
+    "water_density_t_m3": 1.025,
+    "solid_gm_m": 1.0,
+    "displacement_t": 20500
+   },
+   "refused": "Input refused. displacement_t: give exactly one of displacement_t or displaced_volume_m3 (with water_density_t_m3). Received: displacement_t 20500 t; displaced_volume_m3 20000 m3; water_density_t_m3 1.025 t/m3."
+  }
+ ]
+}

@@ -128,6 +128,7 @@ const EXAMPLE = { diameter_m: 12, crust_thickness_m: 12, su_crust_kpa: 36, su_so
 
 module.exports = {
   name: 'spudcan_stiff_over_soft_zheng_2016',
+  listTitle: 'Zheng spudcan peak',
   title: 'Spudcan peak in stiff over soft clay (Zheng 2016 fit)',
   description: 'Net spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016).',
   inputSchema,

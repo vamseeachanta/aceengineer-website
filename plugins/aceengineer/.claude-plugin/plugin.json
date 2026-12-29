@@ -21,5 +21,6 @@
   "documentationUrl": "https://www.aceengineer.com/mcp/#add",
   "supportUrl": "https://www.aceengineer.com/mcp/#support",
   "termsOfServiceUrl": "https://www.aceengineer.com/mcp/terms/",
-  "privacyPolicyUrl": "https://www.aceengineer.com/mcp/#privacy"
+  "privacyPolicyUrl": "https://www.aceengineer.com/mcp/#privacy",
+  "icon": "./.claude-plugin/icon.png"
 }

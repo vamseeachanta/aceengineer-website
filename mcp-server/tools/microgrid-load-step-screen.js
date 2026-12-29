@@ -17,12 +17,12 @@ const inputSchema = {
   additionalProperties: false,
   required: ['inertia_constant_h_s', 'droop_pct', 'system_mva', 'step_load_mw', 'spinning_reserve_mw'],
   properties: {
-    inertia_constant_h_s: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: 'Inertia H [s]' },
-    droop_pct: { type: 'number', exclusiveMinimum: 0, maximum: 20, description: 'Governor droop [%]' },
+    inertia_constant_h_s: { type: 'number', exclusiveMinimum: 0, maximum: 30, title: 'H [s]', description: 'Inertia H [s]' },
+    droop_pct: { type: 'number', exclusiveMinimum: 0, maximum: 20, title: 'Governor [%]', description: 'Governor droop [%]' },
     system_mva: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Base [MVA]' },
-    step_load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Load step [MW]' },
-    spinning_reserve_mw: { type: 'number', minimum: 0, maximum: 100000, description: 'Reserve [MW]' },
-    governor_time_constant_s: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Governor Tg [s]' },
+    step_load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: '[MW]', description: 'Load step [MW]' },
+    spinning_reserve_mw: { type: 'number', minimum: 0, maximum: 100000, title: '[MW]', description: 'Reserve [MW]' },
+    governor_time_constant_s: { type: 'number', exclusiveMinimum: 0, maximum: 100, title: 'Tg [s]', description: 'Governor Tg [s]' },
     load_damping_pu: { type: 'number', minimum: 0, maximum: 10, description: 'D, default 0 [pu/pu]' },
     nominal_frequency_hz: { enum: [50, 60], description: 'f0, default 60 [Hz]' },
     nadir_limit_hz: { type: 'number', exclusiveMinimum: 0, maximum: 60, description: 'Min [Hz]' },
@@ -227,6 +227,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'microgrid_load_step_screen',
+  listTitle: 'Microgrid load step',
   title: 'Microgrid load step (RoCoF, nadir, load shed)',
   description: 'Island frequency after a load step: RoCoF, nadir, settling, shed, from H, droop, Tg (limits are your inputs).',
   inputSchema,

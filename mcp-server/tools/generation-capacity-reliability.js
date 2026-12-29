@@ -27,17 +27,17 @@ const inputSchema = {
     unit_ratings_mw: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', exclusiveMinimum: 0, maximum: 10000 },
-      description: 'Rating of each generating unit [MW]',
+      title: 'Per unit [MW]', description: 'Rating of each generating unit [MW]',
     },
     forced_outage_rates: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
+      title: 'In rating order [-]', description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
     },
-    load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Constant load to be served [MW]' },
+    load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: 'Constant [MW]', description: 'Constant load to be served [MW]' },
     n_plus_k: {
       type: 'integer', minimum: 0, maximum: MAX_UNITS - 1,
-      description: 'Number of the largest units out in the deterministic check, default 1 [-]',
+      title: 'Largest units out, default 1 [-]', description: 'Number of the largest units out in the deterministic check, default 1 [-]',
     },
   },
 };
@@ -149,6 +149,7 @@ const EXAMPLE = { unit_ratings_mw: [50, 50], forced_outage_rates: [0.02, 0.02], 
 
 module.exports = {
   name: 'generation_capacity_reliability',
+  listTitle: 'Generation reliability',
   title: 'Generation capacity reliability (capacity outage table, LOLP, N+k)',
   description: 'Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates; not established without them.',
   inputSchema,

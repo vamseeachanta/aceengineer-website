@@ -5,7 +5,7 @@
 // the Table 10-7 resistance formulas in digitalmodel.cathodic_protection._kernels.
 
 const { pyRound } = require('../numeric');
-const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, listSchema } = require('./common');
+const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { CODE_VALUES_SCHEMA, suppliedValues } = require('../code-values');
 
@@ -346,10 +346,10 @@ const codeValues = {
 
 module.exports = {
   name: 'cathodic_protection_anode_design',
+  listTitle: 'Anode design',
   title: 'Cathodic protection anode design (DNV-RP-B401)',
   description: 'DNV-RP-B401 aluminium anodes. Same ambient seawater constants across editions. Bare steel current densities. Breakdown 1 if bare. No strength or leak check. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard, J: density }),
   crossCheck,
   compute,
   unitChecks,

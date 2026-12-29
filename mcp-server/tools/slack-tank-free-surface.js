@@ -18,7 +18,6 @@
 // engine's frame. The top is touched when c + (B / 2n) tan(phi) > H; the bottom uncovered when c - (B / 2n) tan(phi) < 0.
 // Empty and pressed-full tanks have no free surface (loss 0). The status of the answer is gm_effective_positive,
 // the engine's own field; it is not a stability verdict.
-const { listSchema } = require('./common');
 
 const MAX_TANKS = 20;
 const FILL_STATES = ['slack', 'empty', 'pressed_full'];
@@ -33,7 +32,7 @@ const LIMITS = [
   'The loss of GM is not a stability verdict; check the GZ curve against the applicable criteria.',
 ];
 
-// Shared field objects: tools/list shows each once (listSchema).
+// Shared field objects: tools/list shows each once.
 const dim = { type: 'number', exclusiveMinimum: 0, maximum: 500, description: '[m]' };
 const rho = { type: 'number', exclusiveMinimum: 0, maximum: 3, description: '[t/m3]' };
 const height = { type: 'number', minimum: 0, maximum: 200, description: '[m]' };
@@ -49,8 +48,8 @@ const tankSchema = {
     liquid_density_t_m3: rho,
     fill_state: { type: 'string', enum: FILL_STATES },
     compartments: { type: 'integer', minimum: 1, maximum: 20, default: 1, description: '[-]' },
-    height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: 'tank height, with heel_deg [m]' },
-    fill_height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: 'liquid depth upright, with heel_deg [m]' },
+    height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, title: 'With heel_deg [m]', description: 'tank height, with heel_deg [m]' },
+    fill_height_m: { type: 'number', exclusiveMinimum: 0, maximum: 200, title: 'Upright depth with heel_deg [m]', description: 'liquid depth upright, with heel_deg [m]' },
   },
 };
 
@@ -283,13 +282,26 @@ module.exports = {
   title: 'Slack-tank free-surface GM loss',
   description: 'GM lost to slack tanks, effective GM, and what pressing up, emptying or a bulkhead gives back; small angles.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { d: dim, r: rho, h: height }),
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen'],
   source: 'mcp-server/tools/slack-tank-free-surface.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks of digitalmodel#9269: one 20 m x 16 m slack tank, liquid 0.85 t/m3, 20,000 m3 in water of '
+        + '1.025 t/m3 loses 0.283 m of GM (effective GM 0.717 m); the loss with one centreline bulkhead is 0.071 m. It also '
+        + 'agrees with the free-surface correction of semisub_stability, a Deckhand tool, not an independent code. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Small heel angles and wall-sided rectangular tanks only; static liquid, no sloshing.',
+      'When the liquid touches the tank top or uncovers the bottom at heel, the small-angle loss is not right; the direction of the error is not established here.',
+      '2008 IS Code (MSC.267(85)) Part B, 3.3: paragraph assumed, not opened or checked.',
+    ],
+  },
   catalog: {
     label: { text: 'slack tank free surface', intro: 'find the GM lost to slack tanks and what a remedy gives back' },
     page: {

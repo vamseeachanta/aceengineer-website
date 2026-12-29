@@ -28,7 +28,11 @@ const LIMITS = [
   'The whole free surface must be exposed. If the liquid touches the tank top or uncovers the bottom when heeled, '
     + 'the simple formula is not right: give heel_deg with each tank\'s height_m and fill_height_m for the '
     + 'heel-dependent moment with the actual filling.',
-  '2008 IS Code (IMO Res. MSC.267(85)) Part B, 3.3 free surface effects: paragraph assumed, not opened or checked.',
+  '2008 IS Code (IMO Res. MSC.267(85)) Part B, 3.1 "Effect of free surfaces of liquids in tanks" (resolution annex '
+    + 'pp. 38-39; Part A, 2.1.2 applies it to every loading condition): 3.1.1 corrects GM and the GZ curve; 3.1.2 '
+    + 'takes a tank filled to 98 % or more as nominally full (cargo tanks are still corrected at 98 %); 3.1.8 bases '
+    + 'the GM correction on the transverse inertia at 0 deg heel, as this tool does. The tool does not choose the '
+    + 'tanks to include (3.1.3 to 3.1.6) or apply the small-tank exemption of 3.1.12; the fill state is the caller\'s.',
   'The loss of GM is not a stability verdict; check the GZ curve against the applicable criteria.',
 ];
 
@@ -299,7 +303,8 @@ module.exports = {
     known_limits: [
       'Small heel angles and wall-sided rectangular tanks only; static liquid, no sloshing.',
       'When the liquid touches the tank top or uncovers the bottom at heel, the small-angle loss is not right; the direction of the error is not established here.',
-      '2008 IS Code (MSC.267(85)) Part B, 3.3: paragraph assumed, not opened or checked.',
+      '2008 IS Code (MSC.267(85)) Part B, 3.1 opened and checked (3.1.1, 3.1.2, 3.1.8); the tank selection of 3.1.3 '
+        + 'to 3.1.6 and the small-tank exemption of 3.1.12 are not applied.',
     ],
   },
   catalog: {

@@ -35,9 +35,11 @@ module.exports = {
     limit: { none: 'No availability target is an input: the tool compares configurations, it does not judge one against a tier.' },
     sweep: { input: 'it_load_kw', span: [0.5, 1.5], y: 'downtime_h_per_yr' },
   }),
-  answer: (i, r, n) => (r.availability === null
-    ? `Plant availability is not established: MTBF and MTTR were not given for every subsystem; the plant is `
-      + `${r.concurrently_maintainable ? '' : 'not '}concurrently maintainable.`
-    : `Plant steady-state availability is ${n(r.availability)}, about ${n(r.downtime_h_per_yr)} h of cooling loss per year; `
-      + `the plant is ${r.concurrently_maintainable ? '' : 'not '}concurrently maintainable.`),
+  answer: (i, r, n) => {
+    const scope = r.header_availability === null ? 'Excluding the header, steady-state' : 'Plant steady-state';
+    const availability = r.availability === null
+      ? `${scope} availability is not established because subsystem reliability data are missing.`
+      : `${scope} availability is ${n(r.availability)}, about ${n(r.downtime_h_per_yr)} h of cooling loss per year.`;
+    return `${availability} The plant is ${r.concurrently_maintainable ? '' : 'not '}concurrently maintainable.`;
+  },
 };

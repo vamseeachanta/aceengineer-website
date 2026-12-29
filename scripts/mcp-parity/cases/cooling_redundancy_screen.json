@@ -21,8 +21,8 @@
   },
   "downtime_h_per_yr": {
    "rel": 1e-09,
-   "abs": 1e-09,
-   "basis": "(1 - A) x 8760 h: closed form; one ulp of A near 1 is 2.2e-16 x 8760 h, inside 1e-9 h"
+   "abs": 0,
+   "basis": "Direct outage probability times 8760 h. Relative error also checks rare outages."
   },
   "header": {
    "rel": 0,
@@ -66,8 +66,8 @@
   },
   "subsystems[].downtime_h_per_yr": {
    "rel": 1e-09,
-   "abs": 1e-09,
-   "basis": "(1 - A) x 8760 h: closed form; one ulp of A near 1 is 2.2e-16 x 8760 h, inside 1e-9 h"
+   "abs": 0,
+   "basis": "Direct outage probability times 8760 h. Relative error also checks rare outages."
   },
   "subsystems[].configuration": {
    "rel": 0,
@@ -121,8 +121,8 @@
   },
   "subsystems[].comparison[].downtime_h_per_yr": {
    "rel": 1e-09,
-   "abs": 1e-09,
-   "basis": "(1 - A) x 8760 h: closed form; one ulp of A near 1 is 2.2e-16 x 8760 h, inside 1e-9 h"
+   "abs": 0,
+   "basis": "Direct outage probability times 8760 h. Relative error also checks rare outages."
   },
   "subsystems[].comparison[].configuration": {
    "rel": 0,

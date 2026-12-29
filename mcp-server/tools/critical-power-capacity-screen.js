@@ -26,29 +26,29 @@ const inputSchema = {
   additionalProperties: false,
   required: ['design_it_load_kw', 'topology', 'path_ratings_kw'],
   properties: {
-    design_it_load_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e7, description: 'Critical IT load the topology shall carry [kW]' },
+    design_it_load_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e7, title: 'IT load [kW]', description: 'Critical IT load the topology shall carry [kW]' },
     topology: {
       enum: TOPOLOGIES,
-      description: 'N or N+k: modules on one shared output bus; 2N: two independent paths A and B; '
+      title: 'N/N+k shared bus, 2N independent A/B, reserve block last', description: 'N or N+k: modules on one shared output bus; 2N: two independent paths A and B; '
         + 'block_redundant: active blocks plus one reserve block, given last',
     },
     path_ratings_kw: {
       type: 'array', minItems: 1, maxItems: MAX_PATHS,
       items: { type: 'number', exclusiveMinimum: 0, maximum: 1e6 },
-      description: 'Rating of each module, each path (2N: exactly two) or each block with the reserve last [kW]',
+      title: 'Per module/path/block, 2 paths for 2N [kW]', description: 'Rating of each module, each path (2N: exactly two) or each block with the reserve last [kW]',
     },
     derating_factors: {
       type: 'array', maxItems: 8,
       items: {
         type: 'object', additionalProperties: false, required: ['name', 'factor'],
         properties: {
-          name: { type: 'string', minLength: 1, maxLength: 40, description: 'For example ambient, altitude, continuous_load' },
-          factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Factor in (0, 1] on every rating [-]' },
+          name: { type: 'string', minLength: 1, maxLength: 40, title: 'Cause', description: 'For example ambient, altitude, continuous_load' },
+          factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, title: 'All ratings [-]', description: 'Factor in (0, 1] on every rating [-]' },
         },
       },
-      description: 'Derating factors applied to every rating; their product is used. 0.8 applies the NEC 215.2(A)(1) 125 % continuous-load rule',
+      title: 'Multiply factors. NEC 215.2(A)(1) continuous load 0.8', description: 'Derating factors applied to every rating; their product is used. 0.8 applies the NEC 215.2(A)(1) 125 % continuous-load rule',
     },
-    maintenance_mode: { type: 'boolean', description: 'Take the worst unit out for planned work first, then check a further failure; default false' },
+    maintenance_mode: { type: 'boolean', title: 'Worst unit out before failure, default false', description: 'Take the worst unit out for planned work first, then check a further failure; default false' },
   },
 };
 
@@ -119,21 +119,20 @@ function shortfall(kind, usable, out, load) {
   return short;
 }
 
-function remaining(kind, usable, out) {
+function usableCapacity(kind, usable, out) {
+  if (kind === 'block') {
+    const reserve = usable.length - 1;
+    const limits = usable.slice(0, reserve).filter((_, i) => !out.has(i));
+    const lost = reserve - limits.length;
+    if (lost) {
+      if (out.has(reserve)) return 0;
+      limits.push(usable[reserve] / lost); // The reserve carries all lost shares.
+    }
+    return reserve * Math.min(...limits);
+  }
   const live = usable.filter((_, i) => !out.has(i));
   if (kind === '2N') return live.length === 2 ? Math.min(...live) : (live.length ? live[0] : 0.0);
   return sum(live);
-}
-
-function usableCapacity(kind, usable, out) {
-  if (kind === 'parallel') return sum(usable.filter((_, i) => !out.has(i)));
-  if (kind === '2N') return remaining(kind, usable, out);
-  const reserve = usable.length - 1;
-  const actives = [];
-  for (let i = 0; i < reserve; i += 1) if (!out.has(i)) actives.push(i);
-  let total = sum(actives.map(i => usable[i]));
-  if (!out.has(reserve) && actives.length < reserve) total += usable[reserve];
-  return total;
 }
 
 function pathLoads(kind, usable, out, load) {
@@ -262,7 +261,7 @@ function compute(a) {
       maintenance_unit: maint === null ? null : names[maint],
       worst_single_failure: {
         unit: wi === null ? null : names[wi],
-        remaining_kw: wi === null ? null : remaining(kind, usable, new Set([...out, wi])),
+        remaining_kw: wi === null ? null : usableCapacity(kind, usable, new Set([...out, wi])),
         shortfall_kw: ws,
       },
       concurrently_maintainable: maintainable,
@@ -312,6 +311,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'critical_power_capacity_screen',
+  listTitle: 'Power capacity',
   title: 'Data-center critical power capacity and redundancy screen',
   description: 'Usable kW, worst single failure, concurrent maintainability and single points of failure for N, N+k, 2N and block-redundant power paths.',
   inputSchema,

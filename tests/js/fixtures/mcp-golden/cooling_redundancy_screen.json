@@ -1,6 +1,6 @@
 {
  "tool": "cooling_redundancy_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main c2f9e647 thermal.cooling_redundancy.cooling_redundancy_screen (scripts/mcp-parity/adapters/cooling_redundancy_screen.py, 5 cases, 426 values, no difference). Independent check: the binomial k-out-of-n and 2N forms written by hand in tests/js/mcp-tool-cooling-redundancy-screen.test.js. Case 1: A = 990/(990 + 10) = 0.99, 2-of-3 availability 3A^2 - 2A^3 = 0.999702, downtime 2.61048 h per year.",
+ "review_basis": "Results from digitalmodel main 470707d9 thermal.cooling_redundancy.cooling_redundancy_screen. The 2N spare capacity per train comes from the N comparison. Case 5 independently checks three or more outages among five units with q = 4/1000004, giving 5.60629908593024e-12 h/year.",
  "cases": [
   {
    "label": "Synthetic 2 MW hall on 1 MW chillers, N+1, A = 0.99 per unit, looped header (the tool example)",
@@ -30,9 +30,9 @@
        "installed_capacity_kw": 3000,
        "spare_capacity_kw": 1000,
        "unit_availability": 0.99,
-       "availability": 0.9997020000000001,
-       "downtime_h_per_yr": 2.6104799999992068,
-       "failures_per_yr": 0.5203440000000005,
+       "availability": 0.999702,
+       "downtime_h_per_yr": 2.6104800000000004,
+       "failures_per_yr": 0.520344,
        "concurrently_maintainable": true,
        "name": "chillers",
        "comparison": [
@@ -45,7 +45,7 @@
          "spare_capacity_kw": 0,
          "unit_availability": 0.99,
          "availability": 0.9801,
-         "downtime_h_per_yr": 174.32400000000024,
+         "downtime_h_per_yr": 174.324,
          "failures_per_yr": 17.3448,
          "concurrently_maintainable": false
         },
@@ -57,9 +57,9 @@
          "installed_capacity_kw": 3000,
          "spare_capacity_kw": 1000,
          "unit_availability": 0.99,
-         "availability": 0.9997020000000001,
-         "downtime_h_per_yr": 2.6104799999992068,
-         "failures_per_yr": 0.5203440000000005,
+         "availability": 0.999702,
+         "downtime_h_per_yr": 2.6104800000000004,
+         "failures_per_yr": 0.520344,
          "concurrently_maintainable": true
         },
         {
@@ -70,9 +70,9 @@
          "installed_capacity_kw": 4000,
          "spare_capacity_kw": 2000,
          "unit_availability": 0.99,
-         "availability": 0.9999960299999999,
-         "downtime_h_per_yr": 0.03477720000065965,
-         "failures_per_yr": 0.010406880000000018,
+         "availability": 0.99999603,
+         "downtime_h_per_yr": 0.0347772,
+         "failures_per_yr": 0.010406879999999999,
          "concurrently_maintainable": true
         },
         {
@@ -84,7 +84,7 @@
          "spare_capacity_kw": 0,
          "unit_availability": 0.99,
          "availability": 0.99960399,
-         "downtime_h_per_yr": 3.469047600000019,
+         "downtime_h_per_yr": 3.4690476,
          "failures_per_yr": null,
          "concurrently_maintainable": true
         }
@@ -92,15 +92,15 @@
       }
      ],
      "header_availability": null,
-     "availability": 0.9997020000000001,
-     "downtime_h_per_yr": 2.6104799999992068,
+     "availability": 0.999702,
+     "downtime_h_per_yr": 2.6104800000000004,
      "single_points_of_failure": [],
      "concurrently_maintainable": true
     },
     "warnings": [
      "header availability not established (no header MTBF and MTTR); header omitted from the product",
      "looped header assumed to have isolation valves for each segment; valves not checked",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Omitted effects can reduce availability. The direction of error depends on the failure model, so actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -155,8 +155,8 @@
        "installed_capacity_kw": 9600,
        "spare_capacity_kw": 0,
        "unit_availability": 0.9945504087193461,
-       "availability": 0.9997356175528083,
-       "downtime_h_per_yr": 2.3159902373996033,
+       "availability": 0.9997356175528082,
+       "downtime_h_per_yr": 2.3159902374001056,
        "failures_per_yr": null,
        "concurrently_maintainable": true,
        "name": "chillers",
@@ -170,7 +170,7 @@
          "spare_capacity_kw": 0,
          "unit_availability": 0.9945504087193461,
          "availability": 0.983740158451209,
-         "downtime_h_per_yr": 142.43621196740924,
+         "downtime_h_per_yr": 142.43621196740992,
          "failures_per_yr": 5.902440950707254,
          "concurrently_maintainable": false
         },
@@ -182,9 +182,9 @@
          "installed_capacity_kw": 6400,
          "spare_capacity_kw": 1600,
          "unit_availability": 0.9945504087193461,
-         "availability": 0.9998231038209834,
-         "downtime_h_per_yr": 1.5496105281855632,
-         "failures_per_yr": 0.12866356295819556,
+         "availability": 0.9998231038209835,
+         "downtime_h_per_yr": 1.5496105281850094,
+         "failures_per_yr": 0.12866356295819625,
          "concurrently_maintainable": true
         },
         {
@@ -196,8 +196,8 @@
          "spare_capacity_kw": 3200,
          "unit_availability": 0.9945504087193461,
          "availability": 0.9999983947786921,
-         "downtime_h_per_yr": 0.014061738656998557,
-         "failures_per_yr": 0.0017529095770871233,
+         "downtime_h_per_yr": 0.014061738656672677,
+         "failures_per_yr": 0.0017529095770871424,
          "concurrently_maintainable": true
         },
         {
@@ -208,8 +208,8 @@
          "installed_capacity_kw": 9600,
          "spare_capacity_kw": 0,
          "unit_availability": 0.9945504087193461,
-         "availability": 0.9997356175528083,
-         "downtime_h_per_yr": 2.3159902373996033,
+         "availability": 0.9997356175528082,
+         "downtime_h_per_yr": 2.3159902374001056,
          "failures_per_yr": null,
          "concurrently_maintainable": true
         }
@@ -224,8 +224,8 @@
        "spare_capacity_kw": 2400,
        "unit_availability": 0.9996001599360256,
        "availability": 0.9999995205116162,
-       "downtime_h_per_yr": 0.004200318241873724,
-       "failures_per_yr": 0.001049939568479665,
+       "downtime_h_per_yr": 0.004200318241688398,
+       "failures_per_yr": 0.0010499395684796355,
        "concurrently_maintainable": true,
        "name": "pumps",
        "comparison": [
@@ -238,7 +238,7 @@
          "spare_capacity_kw": 0,
          "unit_availability": 0.9996001599360256,
          "availability": 0.999200479744128,
-         "downtime_h_per_yr": 7.0037974414391035,
+         "downtime_h_per_yr": 7.003797441439258,
          "failures_per_yr": 0.8752996202558561,
          "concurrently_maintainable": false
         },
@@ -251,8 +251,8 @@
          "spare_capacity_kw": 2400,
          "unit_availability": 0.9996001599360256,
          "availability": 0.9999995205116162,
-         "downtime_h_per_yr": 0.004200318241873724,
-         "failures_per_yr": 0.001049939568479665,
+         "downtime_h_per_yr": 0.004200318241688398,
+         "failures_per_yr": 0.0010499395684796355,
          "concurrently_maintainable": true
         },
         {
@@ -263,9 +263,9 @@
          "installed_capacity_kw": 9600,
          "spare_capacity_kw": 4800,
          "unit_availability": 0.9996001599360256,
-         "availability": 0.9999999997443837,
-         "downtime_h_per_yr": 0.000002239198839681933,
-         "failures_per_yr": 8.396158084603715e-7,
+         "availability": 0.9999999997443836,
+         "downtime_h_per_yr": 2.2391993867764537e-06,
+         "failures_per_yr": 8.396158084603242e-07,
          "concurrently_maintainable": true
         },
         {
@@ -276,8 +276,8 @@
          "installed_capacity_kw": 9600,
          "spare_capacity_kw": 0,
          "unit_availability": 0.9996001599360256,
-         "availability": 0.9999993607673604,
-         "downtime_h_per_yr": 0.005599677922885071,
+         "availability": 0.9999993607673603,
+         "downtime_h_per_yr": 0.005599677922455605,
          "failures_per_yr": null,
          "concurrently_maintainable": true
         }
@@ -291,9 +291,9 @@
        "installed_capacity_kw": 6000,
        "spare_capacity_kw": 1200,
        "unit_availability": 0.9997600575861794,
-       "availability": 0.9999991369669836,
-       "downtime_h_per_yr": 0.007560169223532753,
-       "failures_per_yr": 0.0012596250512615758,
+       "availability": 0.9999991369669837,
+       "downtime_h_per_yr": 0.007560169223037524,
+       "failures_per_yr": 0.0012596250512618154,
        "concurrently_maintainable": true,
        "name": "CDUs",
        "comparison": [
@@ -306,7 +306,7 @@
          "spare_capacity_kw": 200,
          "unit_availability": 0.9997600575861794,
          "availability": 0.9988008635163924,
-         "downtime_h_per_yr": 10.50443559640247,
+         "downtime_h_per_yr": 10.504435596404829,
          "failures_per_yr": 0.8749495564403598,
          "concurrently_maintainable": false
         },
@@ -318,9 +318,9 @@
          "installed_capacity_kw": 6000,
          "spare_capacity_kw": 1200,
          "unit_availability": 0.9997600575861794,
-         "availability": 0.9999991369669836,
-         "downtime_h_per_yr": 0.007560169223532753,
-         "failures_per_yr": 0.0012596250512615758,
+         "availability": 0.9999991369669837,
+         "downtime_h_per_yr": 0.007560169223037524,
+         "failures_per_yr": 0.0012596250512618154,
          "concurrently_maintainable": true
         },
         {
@@ -331,9 +331,9 @@
          "installed_capacity_kw": 7000,
          "spare_capacity_kw": 2200,
          "unit_availability": 0.9997600575861794,
-         "availability": 0.999999999516856,
-         "downtime_h_per_yr": 0.000004232341170862242,
-         "failures_per_yr": 0.000001057831163580263,
+         "availability": 0.9999999995168561,
+         "downtime_h_per_yr": 4.2323403184859784e-06,
+         "failures_per_yr": 1.0578311635806651e-06,
          "concurrently_maintainable": true
         },
         {
@@ -344,8 +344,8 @@
          "installed_capacity_kw": 10000,
          "spare_capacity_kw": 200,
          "unit_availability": 0.9997600575861794,
-         "availability": 0.9999985620716937,
-         "downtime_h_per_yr": 0.01259625196330827,
+         "availability": 0.9999985620716938,
+         "downtime_h_per_yr": 0.012596251963358087,
          "failures_per_yr": null,
          "concurrently_maintainable": true
         }
@@ -354,14 +354,14 @@
      ],
      "header_availability": 0.9997600575861794,
      "availability": 0.9994943967315453,
-     "downtime_h_per_yr": 4.4290846316633825,
+     "downtime_h_per_yr": 4.429084631662721,
      "single_points_of_failure": [
       "header: single distribution header (no alternate path)"
      ],
      "concurrently_maintainable": false
     },
     "warnings": [
-     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Omitted effects can reduce availability. The direction of error depends on the failure model, so actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -469,7 +469,7 @@
      "dry coolers: availability not established; MTBF and MTTR not given (failure-rate data are not held here)",
      "dry coolers: a unit cannot be taken out for maintenance without loss of cooling",
      "header availability not established (no header MTBF and MTTR); header omitted from the product",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Omitted effects can reduce availability. The direction of error depends on the failure model, so actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -511,8 +511,8 @@
        "spare_capacity_kw": 2500,
        "unit_availability": 0.9910802775024777,
        "availability": 0.9999860895024839,
-       "downtime_h_per_yr": 0.1218559582409462,
-       "failures_per_yr": 0.005043167480092045,
+       "downtime_h_per_yr": 0.12185595824102224,
+       "failures_per_yr": 0.0050431674800920845,
        "concurrently_maintainable": true,
        "name": "chillers",
        "comparison": [
@@ -525,7 +525,7 @@
          "spare_capacity_kw": 500,
          "unit_availability": 0.9910802775024777,
          "availability": 0.9647956463723303,
-         "downtime_h_per_yr": 308.3901377783867,
+         "downtime_h_per_yr": 308.39013777838824,
          "failures_per_yr": 4.225804931110806,
          "concurrently_maintainable": false
         },
@@ -538,8 +538,8 @@
          "spare_capacity_kw": 1500,
          "unit_availability": 0.9910802775024777,
          "availability": 0.9992184841021655,
-         "downtime_h_per_yr": 6.846079265030078,
-         "failures_per_yr": 0.18846503657084793,
+         "downtime_h_per_yr": 6.84607926503047,
+         "failures_per_yr": 0.18846503657084865,
          "concurrently_maintainable": true
         },
         {
@@ -551,8 +551,8 @@
          "spare_capacity_kw": 2500,
          "unit_availability": 0.9910802775024777,
          "availability": 0.9999860895024839,
-         "downtime_h_per_yr": 0.1218559582409462,
-         "failures_per_yr": 0.005043167480092045,
+         "downtime_h_per_yr": 0.12185595824102224,
+         "failures_per_yr": 0.0050431674800920845,
          "concurrently_maintainable": true
         },
         {
@@ -563,8 +563,8 @@
          "installed_capacity_kw": 8000,
          "spare_capacity_kw": 500,
          "unit_availability": 0.9910802775024777,
-         "availability": 0.998760653485658,
-         "downtime_h_per_yr": 10.856675465635814,
+         "availability": 0.9987606534856579,
+         "downtime_h_per_yr": 10.856675465636219,
          "failures_per_yr": null,
          "concurrently_maintainable": true
         }
@@ -573,14 +573,14 @@
      ],
      "header_availability": 0.999999942427638,
      "availability": 0.9999860319309228,
-     "downtime_h_per_yr": 0.12236028511595443,
+     "downtime_h_per_yr": 0.12236028511616975,
      "single_points_of_failure": [],
      "concurrently_maintainable": true
     },
     "warnings": [
      "A looped header assumes two independent paths. MTBF and MTTR apply per path. Whole-header data would count redundancy twice.",
      "looped header assumed to have isolation valves for each segment; valves not checked",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Omitted effects can reduce availability. The direction of error depends on the failure model, so actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",
@@ -616,9 +616,9 @@
        "installed_capacity_kw": 15000,
        "spare_capacity_kw": 6000,
        "unit_availability": 0.999996000016,
-       "availability": 0.9999999999999994,
-       "downtime_h_per_yr": 4.862776847858186e-12,
-       "failures_per_yr": 4.204715904926901e-12,
+       "availability": 0.9999999999999993,
+       "downtime_h_per_yr": 5.606299085930239e-12,
+       "failures_per_yr": 4.204715905009143e-12,
        "concurrently_maintainable": true,
        "name": "towers",
        "comparison": [
@@ -631,7 +631,7 @@
          "spare_capacity_kw": 0,
          "unit_availability": 0.999996000016,
          "availability": 0.9999880000959995,
-         "downtime_h_per_yr": 0.10511915904412028,
+         "downtime_h_per_yr": 0.10511915904560636,
          "failures_per_yr": 0.026279684642522866,
          "concurrently_maintainable": false
         },
@@ -644,8 +644,8 @@
          "spare_capacity_kw": 3000,
          "unit_availability": 0.999996000016,
          "availability": 0.9999999999040012,
-         "downtime_h_per_yr": 8.409491769612032e-7,
-         "failures_per_yr": 4.204732723831642e-7,
+         "downtime_h_per_yr": 8.409487873009144e-07,
+         "failures_per_yr": 4.2047327238727624e-07,
          "concurrently_maintainable": true
         },
         {
@@ -656,9 +656,9 @@
          "installed_capacity_kw": 15000,
          "spare_capacity_kw": 6000,
          "unit_availability": 0.999996000016,
-         "availability": 0.9999999999999994,
-         "downtime_h_per_yr": 4.862776847858186e-12,
-         "failures_per_yr": 4.204715904926901e-12,
+         "availability": 0.9999999999999993,
+         "downtime_h_per_yr": 5.606299085930239e-12,
+         "failures_per_yr": 4.204715905009143e-12,
          "concurrently_maintainable": true
         },
         {
@@ -670,7 +670,7 @@
          "spare_capacity_kw": 0,
          "unit_availability": 0.999996000016,
          "availability": 0.9999999998560023,
-         "downtime_h_per_yr": 0.0000012614198752203265,
+         "downtime_h_per_yr": 1.2614198171752838e-06,
          "failures_per_yr": null,
          "concurrently_maintainable": true
         }
@@ -678,8 +678,8 @@
       }
      ],
      "header_availability": null,
-     "availability": 0.9999999999999994,
-     "downtime_h_per_yr": 4.862776847858186e-12,
+     "availability": 0.9999999999999993,
+     "downtime_h_per_yr": 5.606299085930239e-12,
      "single_points_of_failure": [
       "header: single distribution header (no alternate path)"
      ],
@@ -687,7 +687,7 @@
     },
     "warnings": [
      "header availability not established (no header MTBF and MTTR); header omitted from the product",
-     "common-cause failures, controls, power supply and shared repair crews are not modelled. Actual availability can be higher or lower than this estimate."
+     "common-cause failures, controls, power supply and shared repair crews are not modelled. Omitted effects can reduce availability. The direction of error depends on the failure model, so actual availability can be higher or lower than this estimate."
     ],
     "references": [
      "Rausand, System Reliability Theory, Chapter 4 slides (NTNU RAMS Group, v0.1): slide 12 k-out-of-n binomial; slides 29 and 32 koon MTTF",

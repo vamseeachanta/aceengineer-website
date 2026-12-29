@@ -14,6 +14,47 @@ const plate = {
   anode_length_m: 0.5, anode_utilisation_factor: 0.8,
 };
 
+const bare = { ...plate, initial_current_density_ma_m2: 150, mean_current_density_ma_m2: 70, final_current_density_ma_m2: 100 };
+test.each([
+  // 0.3 A x 25 x 8760 / (2000 x 0.9) = 36.5 kg.
+  ['mass', { ...anode.example, surface_area_m2: 30, anode_net_mass_kg: 36.5, anode_length_m: 1.4, anode_equivalent_radius_m: 0.06,
+    initial_coating_breakdown_factor: 0.05, mean_coating_breakdown_factor: 0.1, final_coating_breakdown_factor: 0.15 }, 1],
+  // 1.5 A / (0.25 x 1.2 / 0.2) = 1.
+  ['initial_current', { ...bare, surface_area_m2: 10, design_life_years: 5, seawater_resistivity_ohm_m: 0.2,
+    anode_net_mass_kg: 25, anode_length_m: 1, anode_utilisation_factor: 0.85 }, 1],
+  // 1.2 A / (0.25 x 0.126 / (0.315 x 0.25)) = 3.
+  ['final_current', { ...bare, surface_area_m2: 12, design_life_years: 1, seawater_resistivity_ohm_m: 0.25,
+    anode_net_mass_kg: 2, anode_length_m: 0.126, anode_width_m: 0.126, anode_thickness_m: 0.06 }, 3],
+])('exact %s capacity needs no extra anode, but a real excess does', (field, args, count) => {
+  const { result } = anode.compute(args);
+  expect(result.number_of_anodes_by_case[field]).toBe(count);
+  expect(result.number_of_anodes).toBe(count);
+  expect(result.installed_net_anode_mass_kg).toBe(count * args.anode_net_mass_kg);
+  const over = anode.compute({ ...args, surface_area_m2: args.surface_area_m2 * (1 + 2e-12) });
+  expect(over.result.number_of_anodes_by_case[field]).toBe(count + 1);
+});
+
+const flange = {
+  ...plate, component: 'flange', surface_area_m2: 0.1, design_life_years: 10,
+  initial_coating_breakdown_factor: 0.002, mean_coating_breakdown_factor: 0.004, final_coating_breakdown_factor: 0.006,
+  anode_net_mass_kg: 0.5, anode_length_m: 0.1, anode_width_m: 0.1, anode_thickness_m: 0.02,
+};
+
+test('small flange retains microamp demands and the corresponding mass', () => {
+  expect(anode.compute(flange).result).toMatchObject({
+    current_demand_a: { initial: 0.00004, mean: 0.00004, final: 0.000078 },
+    required_total_net_anode_mass_kg: 0.00219, // 0.00004 A x 87600 h / (2000 x 0.8)
+    number_of_anodes: 1,
+  });
+});
+
+test('flange protection depends on verified joint continuity even with coated bolts', () => {
+  const text = anode.compute(flange).assumptions.join(' ');
+  expect(text).toMatch(/verify electrical continuity across the joint/i);
+  expect(text).toMatch(/if .*isolated.*protect each side separately/i);
+  expect(text).not.toMatch(/coated bolting.*breaks the path/i);
+});
+
 test('short flush plate exposes five faces initially and the footprint at depletion', () => {
   const output = anode.compute(plate).result.one_anode;
   expect(output.initial_resistance_ohm).toBeCloseTo(0.315 * 0.3 / Math.sqrt(0.17), 6);

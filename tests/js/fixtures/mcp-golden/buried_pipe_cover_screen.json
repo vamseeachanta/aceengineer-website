@@ -1,6 +1,6 @@
 {
  "tool": "buried_pipe_cover_screen",
- "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Numerical results are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); source qualifications, references and warning text are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m.",
+ "review_basis": "Issue #374 (29 Dec 2026). DNV-RP-F109 (October 2010), Sec. 3.2 Eq. (3.1) and Sec. 3.3 read in the DNV archive, page 9. Hand check of the first case: 1.1 / 2.2 = 0.5 in water. For the split gravel case the springline is 0.6 / 2 = 0.1 + 0.2 = 0.3 m. The screen assumes the upper sand governs, so 2 x 10051.81625 / (10051.81625 + 9000) = 1.055208. At equal SG, 1 + 9046.634625 / 10051.81625 = 1.9, flotation passes and sinking is not established. Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Numerical results are the Python values (the tool agrees within 1e-9 relative, tests/parity/mcp-parity/buried_pipe_cover_screen.json); source qualifications, references and warning text are the tool's. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 test case, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m.",
  "cases": [
   {
    "label": "digitalmodel #7717 test case with a factor of 1.0 and a 6 kN/m demand (the tool example)",
@@ -44,6 +44,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -51,11 +52,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -100,7 +103,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -147,6 +150,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "fail",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "fail"
      },
@@ -154,11 +158,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.7333333333333334,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "pipe lighter than the saturated springline layer: no further sinking analysis is required",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -203,7 +209,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -248,6 +254,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "status": "not established",
       "reason": "no flotation safety factor supplied"
      },
@@ -255,11 +262,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -303,7 +312,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -350,6 +359,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -357,11 +367,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -406,7 +418,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -453,6 +465,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -460,11 +473,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -509,7 +524,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -550,6 +565,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1.3,
       "status": "fail"
      },
@@ -557,11 +573,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.6963915600824875
      },
@@ -605,7 +623,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -646,6 +664,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -653,11 +672,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 2.0445873401237313
      },
@@ -698,7 +719,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -740,6 +761,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -747,11 +769,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -875,7 +899,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -918,6 +942,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -925,11 +950,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -1063,7 +1090,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -1111,6 +1138,7 @@
       "f109_minimum_ratio": 1,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "required_ratio": 1,
       "status": "pass"
      },
@@ -1118,11 +1146,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.8953605772489126
      },
@@ -1167,7 +1197,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -1208,6 +1238,7 @@
       "f109_minimum_ratio": 1.0,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "status": "not established",
       "reason": "no flotation safety factor supplied"
      },
@@ -1215,11 +1246,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.6963915600824875
      },
@@ -1303,7 +1336,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }
@@ -1344,6 +1377,7 @@
       "f109_minimum_ratio": 1.0,
       "f109_status": "pass",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "status": "not established",
       "reason": "no flotation safety factor supplied"
      },
@@ -1351,11 +1385,13 @@
       "safety_factor": 1.1,
       "utilisation": 0.5,
       "status": "pass",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+      "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+      "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
      },
      "sinking": {
       "status": "not established",
       "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+      "source_status": "The assumed soil proxy is the saturated layer at the springline. The upper layer governs at an interface.",
       "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
       "soil_specific_gravity": 1.6963915600824875
      },
@@ -1441,7 +1477,7 @@
     "references": [
      "Trapezoidal trench and circular segment areas, closed form",
      "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-     "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+     "DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.",
      "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
     ]
    }

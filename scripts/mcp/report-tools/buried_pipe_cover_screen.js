@@ -20,15 +20,15 @@ module.exports = {
     volume_per_km_m3: ['Volume per km', 'V', 'm³'],
     berm: ['Berm above the seabed'],
     liquefied_backfill: ['Flotation in liquefied backfill'],
-    layer: ['Layer at the springline'],
+    layer: ['Soil layer (assumed springline proxy)'],
     soil_specific_gravity: ['Specific gravity of the saturated layer', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
-    f109_minimum_ratio: ['DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
-    f109_status: ['DNV-RP-F109 Sec. 3.3 flotation check'],
-    vertical_stability_in_water: ['Flotation in water, DNV-RP-F109 Sec. 3.2'],
-    safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
-    sinking: ['Sinking in liquefied backfill'],
+    f109_minimum_ratio: ['Minimum ratio for burial in liquefied soil (F109 Sec. 3.3)', 'SG_p/SG_s,min', '—'],
+    f109_status: ['Flotation with assumed springline proxy (F109 Sec. 3.3)'],
+    vertical_stability_in_water: ['Flotation in water (F109 Sec. 3.2, Eq. 3.1)'],
+    safety_factor: ['Assumed water flotation factor', 'γ_W', '—'],
+    sinking: ['Sinking with assumed springline proxy (F109 Sec. 3.3)'],
     uplift_shear_resistance: ['Uplift resistance (assumed F110 attributions)'],
     source_status: ['Source verification'],
     mobilisation_note: ['Sand mobilisation assumption'],
@@ -70,8 +70,9 @@ module.exports = {
     still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
-    limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '
-      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are applied beside them.' },
+    limit: { none: 'The caller supplies the flotation factor and required download. The F109 screen assumes a water '
+      + 'factor of 1.1 and uses the saturated springline layer as a soil proxy. At a pipe to soil ratio of 1.00, '
+      + 'F109 flotation passes and sinking is not established.' },
     sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m' },
   }),
   answer: (i, r, n) => `The cover over the crown is ${n(r.cover_over_crown_m)} m and the block overburden `

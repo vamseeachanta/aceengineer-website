@@ -14,7 +14,9 @@ current_drag: DNV-RP-C205, 2010-10
 tank_sloshing_period: API STD 650, 11th edition, 2007
 bollard_pull_required: DNV-RP-H103, 2011-04, and DNV-OS-C301, 2011-04
 box_hydro_coefficients: DNV-RP-H103, 2011-04
-buried_pipe_cover_screen: DNV-RP-F109, 2010-10 (in `references`)
+buried_pipe_cover_screen:
+  label: DNV-RP-F109, 2010-10
+  edition_basis: Follows DNV-RP-F109 2010-10. A later edition (2021-05, amended 2025-09) exists and was not checked.
 lateral_pile_response: API RP 2A-WSD, no edition
 mudmat_bearing_capacity: DNV-RP-C212, no edition
 mudmat_vhm_capacity: DNV-RP-C212, no edition, and API RP 2GEO, 2011

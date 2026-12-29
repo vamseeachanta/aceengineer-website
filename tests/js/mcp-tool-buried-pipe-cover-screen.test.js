@@ -95,6 +95,77 @@ describe('buried_pipe_cover_screen', () => {
     expect(light.sinking.reason).toMatch(/no further sinking analysis is required/);
   });
 
+  test('equal specific gravities pass both flotation limits and leave sinking unestablished', () => {
+    // Decimal arithmetic: 1025 × 9.80665 = 10051.81625 and 9046.634625 = 0.9 × 10051.81625.
+    const layers = [{ ...tool.example.layers[0], thickness_m: 1.8, submerged_unit_weight_n_per_m3: 9046.634625 }];
+    const { liquefied_backfill: soil, sinking } = ok({ ...tool.example, layers, pipe_specific_gravity: 1.9 }).result;
+    expect(soil.soil_specific_gravity).toBeCloseTo(1.9, 14);
+    expect(soil.ratio).toBeCloseTo(1, 14);
+    expect({ sinking: sinking.status, flotation: soil.f109_status, caller: soil.status })
+      .toEqual({ sinking: 'not established', flotation: 'pass', caller: 'pass' });
+    const strict = ok({ ...tool.example, layers, pipe_specific_gravity: 1.9, flotation_safety_factor: 1.01 }).result;
+    expect(strict.liquefied_backfill).toMatchObject({ f109_status: 'pass', status: 'fail' });
+    const lighter = ok({ ...tool.example, layers, pipe_specific_gravity: 1.899999 }).result;
+    expect(lighter.liquefied_backfill.f109_status).toBe('fail');
+    expect(lighter.sinking.status).toBe('pass');
+  });
+
+  test('water flotation uses the relative limit without rounding the returned utilisation', () => {
+    const water = pipe_specific_gravity => ok({ ...tool.example, pipe_specific_gravity }).result.vertical_stability_in_water;
+    const near = water(1.0999999999);
+    expect(near.utilisation).toBeGreaterThan(1);
+    expect(near.status).toBe('pass');
+    expect(water(1.1).status).toBe('pass');
+    expect(water(1.099999).status).toBe('fail');
+  });
+
+  test('the upper sand governs at the 0.30 m springline even when the gravel is split', () => {
+    const trench = { ...tool.example, pipe_outer_diameter_m: 0.6, bedding_thickness_m: 0, pipe_specific_gravity: 2 };
+    const sand = { ...trench.layers[0], thickness_m: 1.2 };
+    const gravel = { name: 'gravel', material: 'gravel', thickness_m: 0.3, submerged_unit_weight_n_per_m3: 11000 };
+    const split = [{ ...gravel, name: 'lower gravel', thickness_m: 0.1 }, { ...gravel, name: 'upper gravel', thickness_m: 0.2 }];
+    // Direct weight ratio: 2 × 10051.81625 / (10051.81625 + 9000) = 1.05520818782828645.
+    for (const layers of [[gravel, sand], [...split, sand]]) {
+      const { liquefied_backfill: soil, sinking } = ok({ ...trench, layers }).result;
+      expect(soil.layer).toBe('sand backfill');
+      expect(soil.ratio).toBeCloseTo(1.05520818782828645, 12);
+      expect(soil.f109_status).toBe('pass');
+      expect(soil.status).toBe('pass');
+      expect(sinking.status).toBe('not established');
+    }
+    // A real thickness above the springline still selects gravel.
+    const inside = ok({ ...trench, layers: [{ ...gravel, thickness_m: 0.300001 }, sand] }).result;
+    expect(inside.liquefied_backfill.layer).toBe('gravel');
+    expect(inside.liquefied_backfill.ratio).toBeCloseTo(0.9549595275419526, 12);
+    expect(inside.liquefied_backfill.f109_status).toBe('fail');
+    expect(inside.sinking.status).toBe('pass');
+  });
+
+  test('the checked F109 edition distinguishes the conditional factor and the assumed springline proxy', () => {
+    const { method, result, assumptions } = ok(tool.example);
+    expect(method.edition_basis).toMatch(/^Follows DNV-RP-F109 2010-10\./);
+    expect(method.citations[0]).toMatchObject({ code_id: 'dnv-rp-f109', revision: '2010-10',
+      section: expect.stringMatching(/3\.2.*\(3\.1\).*3\.3.*page 9/) });
+    expect(result.vertical_stability_in_water.source_status).toMatch(/assumed.*1\.1.*negative buoyancy/i);
+    for (const check of [result.liquefied_backfill, result.sinking]) {
+      expect(check.source_status).toMatch(/assumed.*springline/i);
+    }
+    expect(method.description).toMatch(/screen assumes.*springline/i);
+    expect(assumptions.join(' ')).toMatch(/maximum content density for sinking.*minimum.*for flotation/i);
+    expect(tool.catalog.page.summary).toMatch(/assumes.*springline/i);
+  });
+
+  test('the worked example and report identify the assumptions behind the F109 checks', () => {
+    const { renderReport } = require('../../scripts/mcp-report');
+    const html = renderReport(JSON.stringify(ok(tool.example)));
+    const headings = [...html.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(m => m[1]);
+    expect(headings).toContain('Assumed water flotation factor');
+    expect(headings).toContainEqual(expect.stringMatching(/assumed springline proxy/i));
+    expect(page).toContain('https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2010-10/RP-F109.pdf#page=9');
+    expect(page).toMatch(/screen assumes.*springline/i);
+    expect(page).toMatch(/1\.1.*negative buoyancy/i);
+  });
+
   // digitalmodel #7808: DNV-RP-F110 (October 2007) App. B.3 sand uplift, Eq. (B.1) with f from Eq. (B.5) to (B.10).
   const sandOnly = {
     ...tool.example,
@@ -164,6 +235,34 @@ describe('buried_pipe_cover_screen', () => {
     uplift_remoulded_shear_strength_n_per_m2: 5000,
     uplift_clay_roughness: 0.5,
   };
+
+  test('refuses malformed fields, blank layer names and fully missing layer columns through tools/call', () => {
+    // Test the wire forms after conversion to JSON. In particular a duration is text,
+    // even when the source type (np.timedelta64) subclasses an integer.
+    const { call } = server({ callsPerMinute: 1000 });
+    const invalid = [true, false, null, NaN, Infinity, { mask: true, data: 1 }, { real: 1, imag: 2 }, [1], '', ' '];
+    const nonNumeric = [...invalid, '1', '1.5x', 'NaN', 'P1D', '2026-12-29', '12:30:00', '2026-12-29T12:30:00Z'];
+    const fields = tool.inputSchema.properties;
+    for (const key of Object.keys(fields)) {
+      const args = key.startsWith('uplift_clay') || key.startsWith('uplift_remoulded') ? clayOnly : tool.example;
+      for (const value of nonNumeric) {
+        const reply = call(tool.name, { ...args, [key]: value });
+        expect(reply.content[0].text).toContain(key);
+        expect(reply.isError).toBe(true);
+      }
+    }
+    for (const key of fields.layers.items.required) {
+      const missing = tool.example.layers.map(({ [key]: omitted, ...row }) => row);
+      const refusal = call(tool.name, { ...tool.example, layers: missing });
+      expect(refusal.content[0].text).toContain(`layers.0.${key}: field required`);
+      expect(refusal.content[0].text).toContain(`layers.1.${key}: field required`);
+      for (const value of key === 'name' ? invalid : nonNumeric) {
+        const layers = [{ ...tool.example.layers[0], [key]: value }, tool.example.layers[1]];
+        const reply = call(tool.name, { ...tool.example, layers });
+        expect({ field: key, value, refused: reply.isError }).toEqual({ field: key, value, refused: true });
+      }
+    }
+  });
 
   test.each([
     [[0.24], 'established'],

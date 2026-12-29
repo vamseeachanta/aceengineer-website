@@ -1,9 +1,12 @@
 'use strict';
 
+const { atLeast, atMost, below } = require('../limits');
+
 // Buried pipe cover screen: trench and cover quantities, overburden of the vertical block, flotation in liquefied
 // backfill and the available download against a demand the caller supplies in N/m.
 // Port of digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen (issue digitalmodel #7717), in the same
-// order of arithmetic and with the same refusals. Heights are measured up from the trench bottom; layers are listed
+// order of arithmetic. Flotation, sinking and interface ties use the website's shared tolerance.
+// Heights are measured up from the trench bottom. Layers are listed
 // bottom-up from the top of the bedding.
 //   trench area between heights a and b: w (b - a) + s (b^2 - a^2)
 //   block overburden: sum over layers above the springline of gamma' (D h - pipe area in the slice)
@@ -35,9 +38,13 @@ const MAX_LAYERS = 8;
 const LENGTH = 1000.0;
 // digitalmodel main holding buried_pipe_cover_screen after digitalmodel #8116 (F110 Table B-8 ploughed clay uplift).
 const DIGITALMODEL_REVISION = '401dbf07ca1da1278faf33780155c673a8ab124d';
-// cover_screen.F109 and F109_GAMMA_W: edition label and the Sec. 3.2 water flotation factor.
+// cover_screen.F109 and F109_GAMMA_W. Sec. 3.2 permits this factor conditionally.
 const F109 = 'DNV-RP-F109 (October 2010)';
 const F109_GAMMA_W = 1.1;
+const WATER_ASSUMPTION = 'Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of '
+  + 'negative buoyancy has not been documented.';
+const SOIL_ASSUMPTION = 'The assumed soil proxy is the saturated layer at the springline. '
+  + 'The upper layer governs at an interface.';
 // uplift_resistance.F110, F_RANGE, F_MEAN_OFFSET and MOBILISATION_FRACTION.
 const F110 = 'DNV-RP-F110 (October 2007)';
 const F_RANGE = 0.38;
@@ -60,7 +67,7 @@ const layerSchema = {
   additionalProperties: false,
   required: ['name', 'material', 'thickness_m', 'submerged_unit_weight_n_per_m3'],
   properties: {
-    name: { type: 'string' },
+    name: { type: 'string', pattern: '\\S' },
     material: { type: 'string', enum: MATERIALS },
     thickness_m: { type: 'number', description: '[m]' },
     submerged_unit_weight_n_per_m3: { type: 'number', description: '[N/m3]' },
@@ -288,6 +295,8 @@ function ploughedClayUplift(d, h, g, su, r) {
   };
 }
 
+// Input is the JSON object accepted by validate(inputSchema, a) and crossCheck(a) in server.js.
+// All quantities are finite numbers in the declared units. The stack covers the crown within the trench.
 function compute(a) {
   const d = a.pipe_outer_diameter_m;
   const wSub = a.pipe_submerged_weight_n_per_m;
@@ -324,7 +333,8 @@ function compute(a) {
     const lo = Math.max(lo0, zCentre);
     const hi = hi0;
     if (hi > lo) overburden += gamma * (d * (hi - lo) - circleArea(radius, lo - zCentre, hi - zCentre));
-    if (lo0 <= zCentre && zCentre < hi0) springline = [name, gamma];
+    // The upper layer owns an interface, including a tie rounded by summing thicknesses.
+    if (atMost(lo0, zCentre) && below(zCentre, hi0)) springline = [name, gamma];
     if (FINE.includes(material) && hi0 > zCentre) {
       warnings.push(`layer ${pyRepr(name)} is ${material}: its uplift and liquefaction behaviour differ `
         + 'from sand and are not established in this screen');
@@ -341,9 +351,10 @@ function compute(a) {
 
   const waterUtil = F109_GAMMA_W / a.pipe_specific_gravity;
   const inWater = { safety_factor: F109_GAMMA_W, utilisation: waterUtil,
-    status: waterUtil <= 1.0 ? 'pass' : 'fail', basis: `${F109} Sec. 3.2, Eq. (3.1)` };
+    status: atMost(waterUtil, 1.0) ? 'pass' : 'fail', basis: `${F109} Sec. 3.2, Eq. (3.1)`,
+    source_status: WATER_ASSUMPTION };
 
-  const sinking = { status: 'not established', basis: `${F109} Sec. 3.3`,
+  const sinking = { status: 'not established', basis: `${F109} Sec. 3.3`, source_status: SOIL_ASSUMPTION,
     reason: 'sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen '
       + 'does not make' };
   let liquefied;
@@ -355,16 +366,16 @@ function compute(a) {
     const sgSoil = (springline[1] + gammaW) / gammaW;
     const ratio = a.pipe_specific_gravity / sgSoil;
     liquefied = { layer: springline[0], soil_specific_gravity: sgSoil, ratio, f109_minimum_ratio: 1.0,
-      f109_status: ratio >= 1.0 ? 'pass' : 'fail', basis: `${F109} Sec. 3.3` };
+      f109_status: atLeast(ratio, 1.0) ? 'pass' : 'fail', basis: `${F109} Sec. 3.3`, source_status: SOIL_ASSUMPTION };
     sinking.soil_specific_gravity = sgSoil;
-    if (a.pipe_specific_gravity < sgSoil) {
+    if (below(ratio, 1.0)) {
       sinking.status = 'pass';
       sinking.reason = 'pipe lighter than the saturated springline layer: no further sinking analysis is required';
     }
     const sf = a.flotation_safety_factor;
     liquefied = sf === undefined
       ? { ...liquefied, status: 'not established', reason: 'no flotation safety factor supplied' }
-      : { ...liquefied, required_ratio: sf, status: ratio >= sf ? 'pass' : 'fail' };
+      : { ...liquefied, required_ratio: sf, status: atLeast(ratio, sf) ? 'pass' : 'fail' };
   }
 
   // The berm is always none here, so the engine's berm condition drops out.
@@ -420,28 +431,32 @@ function compute(a) {
       uplift_shear_resistance: uplift,
       download,
     },
-    method: 'Nominal trapezoidal trench and cover stack per km; overburden of the vertical soil block of pipe width '
-      + "above the springline (the zero-shear term of the vertical slip model); flotation in liquefied backfill as pipe "
-      + 'SG over the SG of the saturated layer at the springline, against a factor the caller gives and against '
-      + 'the DNV-RP-F109 Sec. 3.3 minimum of 1.00; flotation in water by F109 Sec. 3.2, Eq. (3.1), gamma_W / s_g '
-      + '<= 1.00 with gamma_W = 1.1; sinking passes (F109 Sec. 3.3) for a pipe lighter than the saturated '
-      + 'springline layer and is not established otherwise; available '
-      + 'download, pipe submerged weight plus block overburden, against a demand the caller gives; with a friction '
-      + 'angle, sand uplift resistance, Eq. (B.1) and (B.3), for every '
-      + 'uplift factor model (Eq. (B.5) to (B.10)), the lowest governing, for one sand layer from below the '
-      + 'springline to the top of the cover; with a remoulded shear strength and a roughness, the '
-      + 'ploughed clay uplift resistance (local Eq. (B.22) with Nc by Eq. (B.23), global and drained '
-      + 'models, the lowest governing) for one clay layer, 1 < H/D < 8; no gamma_UR factor is applied. '
+    method: 'Quantities use a nominal trapezoidal trench per km. Overburden is the weight of the soil block of '
+      + 'pipe width above the springline (zero shear). The screen assumes the saturated springline layer represents '
+      + 'the liquefied backfill, using the upper layer at an interface. It compares pipe SG / soil SG with the '
+      + 'caller’s factor and with 1.00 for flotation under DNV-RP-F109 Sec. 3.3. Only a lighter pipe passes '
+      + 'the sinking screen. At equality or above, sinking is not established. In water, Sec. 3.2, Eq. (3.1) '
+      + 'uses gamma_W / s_g <= 1.00. This screen assumes gamma_W = 1.1. Available download is pipe submerged '
+      + 'weight plus block overburden, compared with the caller’s demand. With a friction angle, the screen '
+      + 'calculates sand uplift by Eq. (B.1) and (B.3) for each factor model in Eq. (B.5) to (B.10). '
+      + 'With remoulded shear strength and roughness, it compares local (Eq. (B.22) with Nc by Eq. (B.23)), '
+      + 'global and drained ploughed clay resistance for 1 < H/D < 8. Both models require one layer from below '
+      + 'the springline to the top of the cover. The lowest resistance governs without a gamma_UR factor. '
       + 'F110 clause and table attributions for both models are assumed pending verification.',
     references: [
       'Trapezoidal trench and circular segment areas, closed form',
       'Archimedes: specific gravity of saturated soil (gamma\' + rho_w g)/(rho_w g)',
-      'DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), '
-        + 'flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil',
+      'DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water '
+        + 'factor of 1.1 and uses the saturated springline layer as a proxy for soil.',
       'DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, '
         + 'Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8',
     ],
     citations: [{
+      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10',
+      section: 'Sec. 3.2, Eq. (3.1) and Sec. 3.3, page 9',
+      note: 'Checked the water criterion, conditional factor, soil criteria and content density cases. '
+        + 'The springline proxy is a screening assumption.',
+    }, {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'subsea.pipeline.cover_screen.buried_pipe_cover_screen',
       note: 'Closed-form geometry and Archimedes, the DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 vertical '
@@ -453,8 +468,10 @@ function compute(a) {
       `seawater density ${rhoW} kg/m^3, g = ${G} m/s^2`,
       'quantities are an estimate from the nominal trapezoidal trench',
       'overburden: vertical block of pipe width above the springline',
-      'pipe_specific_gravity is one content case: F109 Sec. 3.3 checks sinking with maximum and flotation with '
-        + 'minimum content density',
+      WATER_ASSUMPTION,
+      SOIL_ASSUMPTION,
+      'Each run uses one pipe_specific_gravity. Under F109 Sec. 3.3 use maximum content density for sinking '
+        + 'and minimum content density for flotation.',
     ],
     validity_range: [
       'Sea water is 1025 kg/m3, the default of the engine; the required download is in N/m. The cover stack must '
@@ -469,8 +486,9 @@ function compute(a) {
       'Not established: uplift in jetted or intact clay, rock and layered covers, the DNV-RP-F114 comparison, the '
         + 'sinking depth (bearing check) of a pipe heavier than the liquefied layer and a calculated required '
         + 'download (digitalmodel #7717).',
-      'The flotation factor and the required download are the caller\'s inputs; beside them the screen applies '
-        + 'the DNV-RP-F109 (October 2010) Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00.',
+      'The caller’s flotation factor and required download are separate inputs. Check that the assumed water '
+        + 'factor and springline proxy suit the project. The soil flotation limit of 1.00 is for required burial '
+        + 'in soil that is or may become liquefied.',
     ],
     warnings,
   };
@@ -510,7 +528,9 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks,
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: docs/mcp/tools/buried_pipe_cover_screen.md links the October 2010 text, page 9.
+  // Only F109 Sec. 3.2 and 3.3 were checked. The F110 uplift attributions remain assumed.
+  editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10'),
   portedFrom: ['digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen'],
   source: 'mcp-server/tools/buried-pipe-cover-screen.js',
   links: {},
@@ -521,12 +541,13 @@ module.exports = {
       summary: 'Screen of the cover over a buried pipeline: trench, bedding and cover quantities per km, the '
         + 'overburden of the soil block over the pipe, flotation in water and in liquefied backfill and sinking '
         + '(DNV-RP-F109, October 2010, Sec. 3.2 and 3.3), and the available download against a demand the user '
-        + 'gives. Given a friction angle, it adds the uplift resistance of one '
+        + 'gives. The screen assumes a water factor of 1.1 and uses the saturated springline layer as a soil proxy. '
+        + 'Given a friction angle, it adds the uplift resistance of one '
         + 'sand cover layer for every uplift factor model and the spread between them; given a remoulded shear strength, '
         + 'the uplift resistance of one ploughed clay layer. F110 attributions are assumed pending verification. '
         + 'Uplift in jetted or intact clay, '
         + 'rock and layered covers and the sinking depth of a pipe heavier than the liquefied layer are not established.',
-      basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 and '
+      basis: 'closed-form trench geometry and Archimedes, DNV-RP-F109 (October 2010) Sec. 3.2 and 3.3 (page 9) and '
         + 'assumed DNV-RP-F110 (October 2007) App. B.3 and B.4.3 attributions in digitalmodel; the required download is an input '
         + '(DNV-RP-F110, 2007, Sec. 8.3)',
       example: 'A 0.5 m pipe of 1.5 kN/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a '

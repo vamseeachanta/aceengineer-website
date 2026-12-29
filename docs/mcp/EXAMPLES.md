@@ -61,7 +61,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2011-04 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `box_hydro_coefficients` | DNV-RP-H103, 2011-04 | The edition was not established. Do not cite a clause from this result without checking it. |
-| `buried_pipe_cover_screen` | DNV-RP-F109, 2010-10 (in `references`) | The edition was not established. Do not cite a clause from this result without checking it. |
+| `buried_pipe_cover_screen` | DNV-RP-F109, 2010-10 | Follows DNV-RP-F109 2010-10. A later edition (2021-05, amended 2025-09) exists and was not checked. |
 | `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_vhm_capacity` | DNV-RP-C212, no edition, and API RP 2GEO, 2011 | The edition was not established. Do not cite a clause from this result without checking it. |
@@ -112,3 +112,7 @@ The publisher's current edition of each cited standard, from `mcp-server/edition
 | DNV-ST-F101 | 2021-08, amended 2021-12 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/), 2026-12-19 |
 | DNV-ST-N001 | 2023-12 | [page](https://www.dnv.com/energy/standards-guidelines/dnv-st-n001-marine-operations-and-marine-warranty/), 2026-12-19 |
 | PIANC WG33 | later edition not checked | no publisher page could be read |
+
+## Continual improvement
+
+Keep a worked example and a link to the checked edition alongside each standard-based calculation.

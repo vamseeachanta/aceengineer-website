@@ -574,7 +574,7 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'Hand and closed-form checks in digitalmodel tests/naval_architecture/test_semisub_stability.py, named in the '
+      comparator: 'Hand and closed-form checks in the digitalmodel semisub_stability unit tests, named in the '
         + 'golden-case review basis: the upright ring example by hand (V = 29,952 m3, KB = 6.3077 m, BM = 17.538 m, GM = 4.598 m), '
         + 'the flooded case against the wall-sided closed solution of a box (13.635 deg), and the trimmed intact GM against a '
         + 'wall-sided solution of the ring trimmed 13.3 deg (GM_T 6.513 m). The golden cases were generated from digitalmodel '

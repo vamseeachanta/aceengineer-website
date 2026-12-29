@@ -236,6 +236,18 @@ describe('buried_pipe_cover_screen', () => {
     uplift_clay_roughness: 0.5,
   };
 
+  test.each([['sand', sandOnly], ['ploughed clay', clayOnly]])(
+    'the %s report distinguishes water flotation from uplift resistance', (_, args) => {
+      const { JSDOM } = require('jsdom');
+      const { renderReport } = require('../../scripts/mcp-report');
+      const report = JSDOM.fragment(renderReport(JSON.stringify(ok(args))));
+      const rows = [...report.querySelectorAll('.quantities tbody tr')]
+        .map(row => [...row.cells].map(cell => cell.textContent));
+      expect(rows.filter(([name]) => name === 'Assumed water flotation factor'))
+        .toEqual([['Assumed water flotation factor', 'γW', '1.100', '—']]);
+      expect(rows).toContainEqual(['Uplift resistance factor (F110)', expect.stringMatching(/^none applied.*F110/)]);
+    });
+
   test('refuses malformed fields, blank layer names and fully missing layer columns through tools/call', () => {
     // Test the wire forms after conversion to JSON. In particular a duration is text,
     // even when the source type (np.timedelta64) subclasses an integer.

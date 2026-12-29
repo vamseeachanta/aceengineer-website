@@ -237,6 +237,23 @@ module.exports = {
   portedFrom: ['digitalmodel.power.generation_screens.microgrid_load_step_screen'],
   source: 'mcp-server/tools/microgrid-load-step-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'A fourth-order Runge-Kutta integration of the swing equation and droop governor, written apart from the '
+        + 'engine\'s closed form in the website\'s microgrid tool test, agrees with the nadir and its time. '
+        + 'The tool example worked again in this batch: p = 10 / 100 = 0.1 pu, RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s, '
+        + 'steady state = -0.1 x 0.05 x 60 = -0.3 Hz, wn = 2 rad/s and zeta = 0.5; an RK4 run (dt 1e-4 s) gives the nadir '
+        + '-0.389531 Hz at 1.209 s, the tool values. The golden values are digitalmodel '
+        + 'power.generation_screens.microgrid_load_step_screen (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Linear aggregate model: governor output is not capped at the spinning reserve, so where the governor would need more than the reserve the computed nadir is shallower than the real one.',
+      'Engine or turbine dynamics beyond the single governor lag Tg, inverter-based resources, load frequency dependence beyond D and protection are not modelled.',
+      'Frequency and RoCoF limits come from the user: IEEE 1547 and NERC values are not held, and compliance is not established without them.',
+      'Without governor_time_constant_s the nadir and settling time are not established.',
+    ],
+  },
   example: EXAMPLE,
   verdicts: [{ field: 'nadir_within_limit', pass: true }, { field: 'rocof_within_limit', pass: true }],
   catalog: {

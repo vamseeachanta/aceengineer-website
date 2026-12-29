@@ -4069,8 +4069,16 @@
       "digitalmodel_source": [
         "digitalmodel.power.generation_screens.microgrid_load_step_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "A fourth-order Runge-Kutta integration of the swing equation and droop governor, written apart from the engine's closed form in the website's microgrid tool test, agrees with the nadir and its time. The tool example worked again in this batch: p = 10 / 100 = 0.1 pu, RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s, steady state = -0.1 x 0.05 x 60 = -0.3 Hz, wn = 2 rad/s and zeta = 0.5; an RK4 run (dt 1e-4 s) gives the nadir -0.389531 Hz at 1.209 s, the tool values. The golden values are digitalmodel power.generation_screens.microgrid_load_step_screen (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Linear aggregate model: governor output is not capped at the spinning reserve, so where the governor would need more than the reserve the computed nadir is shallower than the real one.",
+        "Engine or turbine dynamics beyond the single governor lag Tg, inverter-based resources, load frequency dependence beyond D and protection are not modelled.",
+        "Frequency and RoCoF limits come from the user: IEEE 1547 and NERC values are not held, and compliance is not established without them.",
+        "Without governor_time_constant_s the nadir and settling time are not established."
+      ]
     },
     {
       "name": "mudmat_bearing_capacity",
@@ -4527,8 +4535,15 @@
       "digitalmodel_source": [
         "digitalmodel.thermal.package_thermal.package_thermal_resistance_stack"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the tool example: 100 W, die 0.5 mm at 100 W/m K and TIM 0.05 mm at 5 W/m K, both 100 mm2, sink 0.5 K/W), worked again in this batch: R = t / (k A) gives 0.0005 / (100 x 1e-4) = 0.05 K/W and 0.00005 / (5 x 1e-4) = 0.1 K/W, theta-JA = 0.05 + 0.1 + 0.5 = 0.65 K/W and Tj = 25 + 100 x 0.65 = 90 degC, the tool values. The other golden values are digitalmodel thermal.package_thermal.package_thermal_resistance_stack (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "One-dimensional conduction: spreading resistance is not modelled, so theta-JA is low where a layer is wider than the heat source below it.",
+        "The theta-JA and theta-JC values are network sums, not JESD51 test-board values; the JESD51 clause for each definition is not established.",
+        "Contact resistance at interfaces is left out unless it is given as a layer, so theta-JC is low when it is omitted."
+      ]
     },
     {
       "name": "package_warpage_screen",
@@ -4589,8 +4604,16 @@
       "digitalmodel_source": [
         "digitalmodel.thermal.package_thermal.package_warpage_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the tool example: two 0.5 mm layers of 100 GPa, CTE 3 and 17 ppm/K, heated 200 K, substrate 40 x 30 mm), worked again in this batch with Timoshenko (1925) for equal layers: 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, and the sagitta R - sqrt(R^2 - (L/2)^2) over the 50 mm substrate diagonal = 1316.138 um and over the 14.142 mm die diagonal = 105.023 um, the tool values. The other golden values are digitalmodel thermal.package_thermal.package_warpage_screen (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "JEDEC JESD22-B112 warpage limits by package size are not held: a pass or fail needs warpage_limit_um from the user.",
+        "Constant CTE and modulus over the temperature change, perfect bonds and free ends: viscoelastic mould compound and temperature-dependent properties are not modelled.",
+        "With die_layers the curvature is taken as uniform up to the die edge, so the short zone where shear builds up is neglected.",
+        "A screen of bow after reflow, not a shadow-moire measurement to JESD22-B112."
+      ]
     },
     {
       "name": "pile_axial_capacity_clay",

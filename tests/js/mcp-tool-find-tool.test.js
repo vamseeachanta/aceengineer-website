@@ -62,3 +62,16 @@ describe('find_tool', () => {
     expect(find('find the right tool for my job').result.matches.map(m => m.tool)).not.toContain('find_tool');
   });
 });
+
+test('the published hit rates and worked example match the release catalogue', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/mcp/tools/find_tool.md'), 'utf8');
+  const { call } = server();
+  const find = job => call('find_tool', { job }).structuredContent.result;
+  const ranks = requests.map(([job, expected]) => find(job).matches.find(m => m.tool === expected)?.rank);
+  for (const k of [3, 1]) {
+    const hits = ranks.filter(rank => rank <= k).length;
+    expect(page).toContain(`${hits}/${requests.length} (hit@${k} ${(100 * hits / requests.length).toFixed(1)} %)`);
+  }
+  const [args, sample] = [...page.matchAll(/^`{3}json\n([\s\S]*?)^`{3}$/gm)].map(m => JSON.parse(m[1]));
+  expect(sample).toEqual(find(args.job));
+});

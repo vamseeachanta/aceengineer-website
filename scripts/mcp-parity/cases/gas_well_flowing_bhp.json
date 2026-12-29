@@ -128,6 +128,20 @@
     "bht_f": 180,
     "rate_mmscfd": 0
    }
+  },
+  {
+   "label": "golden case 1 just below 90 degrees: friction survives as the gravity head vanishes (digitalmodel #8753)",
+   "arguments": {
+    "gas_sg": 0.65,
+    "tubing_id_in": 2.441,
+    "rel_roughness": 0.0007,
+    "md_ft": 8000,
+    "inclination_deg": 89.99999999999999,
+    "whp_psia": 1000,
+    "wht_f": 120,
+    "bht_f": 180,
+    "rate_mmscfd": 3
+   }
   }
  ]
 }

@@ -756,3 +756,76 @@ describe('a reply saved before a tool declared its verdict', () => {
     expect(doc(e).querySelector('.verdict').textContent).toBe('Verdict withheld');
   });
 });
+
+describe('pipeline wall reports', () => {
+  const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
+  const run = args => reply(wall.name, { ...wall.example, ...args }).result.structuredContent;
+  const documentOf = e => new JSDOM(render(e)).window.document;
+
+  test('a saved SG pass with suspect density is withheld without changing its numbers', () => {
+    const e = run({ wall_thickness_m: 0.010, coating_density_kg_m3: 9000 });
+    e.result.overall = e.result.checks[3].pass_fail = 'PASS'; // Legacy reply.
+    e.warnings = e.warnings.filter(w => !w.includes(WITHHELD_WARNING));
+    e.review = provisionalReview(e);
+    const doc = documentOf(e);
+    expect(doc.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(doc.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(1);
+    expect(doc.querySelector('.lead').textContent).toContain(String(e.result.governing_required_wall_thickness_m));
+    expect(doc.querySelector('.lead').textContent).not.toContain('PASS');
+  });
+
+  test('malformed saved check rows cannot yield a passing report', () => {
+    for (const update of [{ utilisation: null }, { required_wall_thickness_m: true }, { pass_fail: 'maybe' }]) {
+      const e = run({});
+      Object.assign(e.result.checks[2], update);
+      e.review = provisionalReview(e);
+      expect(() => render(e)).toThrow(/Input refused/);
+    }
+  });
+
+  test('the printed wall can be reused for every governing check', () => {
+    for (const args of [wall.example, ...cases.filter(c => c.tool === wall.name && c.outcome).map(c => c.arguments)]) {
+      const e = run(args);
+      const doc = documentOf(e);
+      const printed = doc.querySelector('.lead').textContent.match(/wall of ([\d.]+) m/)[1];
+      const replay = run({ ...args, wall_thickness_m: Number(printed) });
+      expect(replay.result.checks.find(row => row.check === e.result.governing_check).pass_fail).toBe('PASS');
+      expect(doc.querySelector('.appendix').textContent).toContain(printed);
+      expect(Number(printed)).toBe(e.result.governing_required_wall_thickness_m);
+    }
+  });
+
+  test('a saved burst failure supplies the headline, margin and row verdicts', () => {
+    const doc = documentOf(run({ design_pressure_mpa: 35, water_depth_m: 20, contents_density_kg_m3: 800 }));
+    expect(doc.querySelector('.verdict').textContent).toBe('Limit exceeded');
+    expect(doc.querySelector('.lead').textContent).toMatch(/burst.*FAIL/i);
+    expect(doc.querySelector('.summary').textContent).not.toMatch(/no safety factor/);
+    expect(doc.querySelectorAll('.appendix .bar.fail-fill')).toHaveLength(1);
+    expect(doc.querySelectorAll('.appendix .bar.ok-fill')).toHaveLength(3);
+    expect(documentOf(run({})).querySelector('.verdict').textContent).toBe('Within limit');
+  });
+
+  test('strict limits use the saved failure even at a ratio of one', () => {
+    for (const args of [{ water_depth_m: 360.2840320061017 }, {
+      outside_diameter_m: 0.35, wall_thickness_m: 0.007, coating_thickness_m: 0.049,
+      coating_density_kg_m3: 1450, contents_density_kg_m3: 150, design_pressure_mpa: 8, water_depth_m: 35,
+    }]) {
+      const doc = documentOf(run(args));
+      expect(doc.querySelectorAll('.appendix .bar.fail-fill')).toHaveLength(1);
+      expect(doc.querySelector('.verdict').textContent).toBe('Limit not met');
+      expect(doc.querySelector('.lead').textContent).toMatch(/ratio 1\)/);
+      expect(doc.querySelector('.appendix figure').textContent).toMatch(/must be below 1/);
+      expect(doc.querySelector('.summary').textContent).not.toMatch(/%\) below/);
+    }
+  });
+
+  test('withheld checks retain their own status beside a failure or a pass', () => {
+    const mixed = documentOf(run({ design_pressure_mpa: 35, water_depth_m: 0.5 }));
+    expect(mixed.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(2);
+    expect(mixed.querySelectorAll('.appendix .bar.fail-fill')).toHaveLength(1);
+    const held = documentOf(run({ water_depth_m: 0.5 }));
+    expect(held.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(held.querySelectorAll('.appendix .bar.ok-fill')).toHaveLength(2);
+    expect(held.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(2);
+  });
+});

@@ -7,7 +7,7 @@
 // blocks are flattened (beam.required_zx_in3 becomes required_zx_in3), and noncompact_excluded lists designations only.
 
 const REFERENCES = [
-  'ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, cap of 1 assumed',
+  'ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)',
   'ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W',
   'ASCE 7-16 2.4.5 (8) and (10): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh',
   'ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 with G = 0.85 (26.11.1), F = max(qz G Cf, 16 psf) Af (29.7)',
@@ -223,7 +223,7 @@ function compute(a) {
     assumptions: [
       'Two identical simply supported beams; the equipment weight is shared equally and spread over the footprint length.',
       'Lateral-torsional buckling is not checked: the unbraced length is taken as not more than Lp.',
-      'ap, Rp, Kz, Kd, Cf and Af are the caller\'s; z / h for Fp uses attachment_height_ratio with an assumed cap of 1.',
+      'ap, Rp, Kz, Kd, Cf and Af are the caller\'s; z / h for Fp uses attachment_height_ratio, not more than 1 (13.3.1).',
       'Kzt = Ke = 1.0 and G = 0.85 (rigid, 26.11.1); rooftop GCr (29.4.1) not applied.',
       'Redundancy factor 1.0 for nonstructural components (ASCE 7-16 13.3.1); three shapes are shortlisted.',
     ],

@@ -41,10 +41,12 @@ describe('equipment_support_load_screen', () => {
     expect(r.uplift).toBe(false); // light beam (0.6 - 0.14) x 50 - 14 = 9 kN
   });
 
-  test('the height cap is an explicit screening assumption above roof level', () => {
+  test('ASCE 7-16 13.3.1 permits capping z / h at 1 above roof level', () => {
     const out = ok({ ...CASE, attachment_height_ratio: 1.2 });
-    expect(out.result.seismic_fp_kn).toBeCloseTo(48, 10);
-    expect(out.assumptions.join(' ')).toMatch(/z \/ h.*assumed.*cap.*1/i);
+    expect(out.result.seismic_fp_kn).toBeCloseTo(48, 10); // 0.4 x 100 / 2.5 x (1 + 2 x 1)
+    const cap = expect.stringMatching(/z \/ h.*not more than 1 \(13\.3\.1\)/);
+    expect(out.method.references).toContainEqual(cap);
+    expect(out.assumptions).toContainEqual(cap);
   });
 
   test('the Fy unit warning recognises high-strength W-shapes', () => {

@@ -315,3 +315,17 @@ test('the eighteenth batch is off the pending list with the kind of its golden-c
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('the nineteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    tug_rom31_bollard_pull: 'hand calculation only',
+    tug_rom31_speed_thrust: 'hand calculation only',
+    tug_rom31_beam_coefficients: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

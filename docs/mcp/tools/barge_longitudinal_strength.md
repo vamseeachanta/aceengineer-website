@@ -57,9 +57,10 @@ The sign convention reverses the plotted signs in Fig. 51.3. Positive moment is 
 }
 ```
 
-Warning: Still water only. Wave loads and midship deflection are outside this screen.
+Warning: Still water only. Wave loads are outside this screen.
 Warning: Check the effective section at the peak moment. A smaller local modulus increases stress.
+Warning: Without youngs_modulus_gpa, midship deflection is not computed.
 
 ## Continual improvement
 
-Check future wave loading and deflection calculations against independent worked examples when digitalmodel supports them.
+With `youngs_modulus_gpa`, the tool also returns the midship deflection from the chord through the two ends (Euler-Bernoulli bending, one second moment along the length, hogging upward positive), ported from `hull_girder_deflection` (digitalmodel #9490). The three-strip 100 m sagging barge matches the moment-area hand check of -6 640 625/3 t·m³ / EI. Check future wave loading calculations against independent worked examples when digitalmodel supports them.

@@ -24,6 +24,11 @@ module.exports = {
     x_max_bending_moment_m: ['Peak moment from aft', 'x_M', 'm'],
     deck_stress_mpa: ['Deck stress magnitude', '|σ_d|', 'MPa'],
     bottom_stress_mpa: ['Bottom stress magnitude', '|σ_b|', 'MPa'],
+    youngs_modulus_gpa: ['Elastic modulus supplied', 'E', 'GPa'],
+    midship_x_m: ['Midship from aft', 'x_mid', 'm'],
+    midship_deflection_m: ['Midship deflection from the end chord, hogging up', 'w_mid', 'm'],
+    max_deflection_m: ['Largest signed deflection from the end chord', 'w_max', 'm'],
+    x_max_deflection_m: ['Largest deflection from aft', 'x_w', 'm'],
   },
   plot: ({ q }) => ({
     checked: i => `Still-water longitudinal bending of a ${q(i, 'length_m')} barge`,

@@ -1680,7 +1680,7 @@
       "name": "barge_longitudinal_strength",
       "title": "Barge longitudinal strength",
       "domain": "naval_architecture",
-      "purpose": "Still water only. Barge shear and moment peaks with positions, deck and bottom stress and utilisation against your allowable.",
+      "purpose": "Still water only. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.",
       "inputs": [
         {
           "name": "length_m",
@@ -1730,6 +1730,13 @@
           "unit": "-",
           "required": true,
           "description": "Rule and edition for that allowable [-]"
+        },
+        {
+          "name": "youngs_modulus_gpa",
+          "type": "number",
+          "unit": "GPa",
+          "required": false,
+          "description": "Optional. Your elastic modulus for the midship deflection; no default [GPa]"
         }
       ],
       "method_references": [
@@ -1744,6 +1751,7 @@
         "digitalmodel.naval_architecture.hull_girder_screening.section_properties",
         "digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips",
         "digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa",
+        "digitalmodel.naval_architecture.hull_girder_deflection.hull_girder_deflection",
         "digitalmodel.structural.weld_strength_aisc.utilization"
       ],
       "checked_against": {
@@ -1751,7 +1759,7 @@
         "comparator": "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845 The four-hold example checks the shear and moment peaks. The section and allowable are illustrative."
       },
       "known_limits": [
-        "Still water only. Wave loads and midship deflection are outside this screen.",
+        "Still water only. Wave loads are outside this screen.",
         "Check the effective section at the peak moment. A smaller local modulus increases stress."
       ]
     },

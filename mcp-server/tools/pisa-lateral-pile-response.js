@@ -104,10 +104,6 @@ function crossCheck(args) {
 
 // pisa_py.pisa_conic: normalised resistance of the PISA four-parameter conic; refused where it is not defined.
 function conic(x, xu, n, k, yu) {
-  if (!(n >= 0 && n < 1)) throw new RefusedInput(`not established: the PISA conic curvature n = ${n} is outside [0, 1) here`);
-  if (!(Number.isFinite(k) && k >= (yu / xu) * (1 - 1e-12))) {
-    throw new RefusedInput(`not established: the PISA conic needs initial stiffness k = ${k} above p_u/v_u = ${yu / xu}`);
-  }
   if (x >= xu) return yu;
   const a = 1 - 2 * n;
   const b = (2 * n * x) / xu - (1 - n) * (1 + (x * k) / yu);
@@ -116,10 +112,20 @@ function conic(x, xu, n, k, yu) {
 }
 
 // pisa_py._curve: conic points at FRACTIONS of v_u, scaled to m and kN/m.
-function curve(vu, n, k, pu, displacementScale, resistanceScale) {
-  const xs = [0, ...FRACTIONS.map(f => f * vu)];
-  const ys = [0, ...xs.slice(1).map(x => conic(x, vu, n, k, pu))];
-  return { x: xs.map(x => x * displacementScale), p: ys.map(y => y * resistanceScale) };
+function curve(xu, n, k, yu, displacementScale, resistanceScale) {
+  if (!(n >= 0 && n < 1)) throw new RefusedInput(`not established: the PISA conic curvature n = ${n} is outside [0, 1) here`);
+  if (!(Number.isFinite(k) && k >= (yu / xu) * (1 - 1e-12))) {
+    throw new RefusedInput(`not established: the PISA conic needs initial stiffness k = ${k} above p_u/v_u = ${yu / xu}`);
+  }
+  // Validate once per spring and fill the refined grid without intermediate arrays.
+  const x = new Float64Array(FRACTIONS.length + 1);
+  const p = new Float64Array(x.length);
+  for (let i = 0; i < FRACTIONS.length; i += 1) {
+    const v = FRACTIONS[i] * xu;
+    x[i + 1] = v * displacementScale;
+    p[i + 1] = conic(v, xu, n, k, yu) * resistanceScale;
+  }
+  return { x, p };
 }
 
 // lateral_pile_cases._pisa_curves: a node on an interface takes the upper layer; sigma'_v integrated layer by layer;
@@ -269,7 +275,7 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'independent code',
-      comparator: 'Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m (tests/js/mcp-tool-pisa-lateral-pile-response.test.js).',
+      comparator: 'Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m.',
     },
     known_limits: ['Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.'],
   },

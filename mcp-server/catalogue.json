@@ -5331,7 +5331,7 @@
       ],
       "checked_against": {
         "check_kind": "independent code",
-        "comparator": "Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m (tests/js/mcp-tool-pisa-lateral-pile-response.test.js)."
+        "comparator": "Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m."
       },
       "known_limits": [
         "Omitting distributed moment, base shear and base moment springs understates support for short rigid piles."
@@ -5485,7 +5485,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Three-year discounted price and four-hour energy match in tests/js/mcp-tool-ppa-vs-grid-cost-screen.test.js."
+        "comparator": "Hand check of the three-year example at 7% gives 50.961 USD/MWh. Hourly matching gives 25 of 40 MWh (62.5%)."
       },
       "known_limits": [
         "Equal annual energy is assumed. Hourly settlement prices are missing, so basis risk is unknown."

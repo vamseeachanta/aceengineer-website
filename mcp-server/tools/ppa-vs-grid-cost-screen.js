@@ -143,7 +143,7 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'Three-year discounted price and four-hour energy match in tests/js/mcp-tool-ppa-vs-grid-cost-screen.test.js.',
+      comparator: 'Hand check of the three-year example at 7% gives 50.961 USD/MWh. Hourly matching gives 25 of 40 MWh (62.5%).',
     },
     known_limits: ['Equal annual energy is assumed. Hourly settlement prices are missing, so basis risk is unknown.'],
   },

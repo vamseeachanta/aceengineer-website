@@ -42,14 +42,14 @@ Result:
 
 ```json
 {
-  "head_displacement_m": 0.0011822624473464007,
-  "max_moment_kn_m": 9169.643753696975,
+  "head_displacement_m": 0.0011822624473468556,
+  "max_moment_kn_m": 9169.643753692402,
   "max_moment_depth_m": 9.866666666666667,
   "iterations": 44,
-  "residual_kn": 3.0632708103439654e-7,
-  "force_balance_kn": -0.0000063611707901145564,
-  "moment_balance_kn_m": -0.000030373233667280175
+  "residual_kn": 4.4522906961219633e-7,
+  "force_balance_kn": -0.0000063674231114418944,
+  "moment_balance_kn_m": -0.000030516284538428806
 }
 ```
 
-The head moves 1.182 mm and the peak moment is 9,170 kN m at 9.87 m after 44 iterations. With the same spring grid, digitalmodel agrees to 1e-9 relative. Direct evaluation of the conic on the same beam gives 1.182228 mm and 9,169.605 kN m.
+The head moves 1.182 mm and the peak moment is 9,170 kN m at 9.87 m after 44 iterations. The JSON gives the digitalmodel reference values. The tool matches displacement, peak moment and depth to 1e-9 relative. Direct evaluation of the conic on the same beam gives 1.182228 mm and 9,169.605 kN m.

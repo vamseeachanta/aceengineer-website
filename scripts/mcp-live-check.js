@@ -19,7 +19,6 @@ const DEFAULT_ENDPOINT = 'https://www.aceengineer.com/api/mcp';
 const GOLDEN = path.join(__dirname, '..', 'tests', 'js', 'fixtures', 'mcp-golden.js');
 const { REL_TOL, residualTolerances, withinGoldenTolerance } = require('./mcp-parity/tolerances');
 const EXACT_KEYS = /(oil_bbl|gas_mcf|water_bbl|year|months|number_of|cycles|mass|initial_current|final_current)$/;
-const REWORDED = new Set(['r_squared_basis']);
 const CATALOGUE = path.join(__dirname, '..', 'mcp-server', 'catalogue.json');
 
 // find_tool ranks the committed catalogue, so its tool count and its scores move with every new tool.
@@ -62,8 +61,8 @@ function compare(actual, expected, where, diffs, residuals = {}) {
       diffs.push(`${where}: expected an object`);
       return diffs;
     }
-    const a = Object.keys(actual).filter(k => !REWORDED.has(k)).sort();
-    const e = Object.keys(expected).filter(k => !REWORDED.has(k)).sort();
+    const a = Object.keys(actual).sort();
+    const e = Object.keys(expected).sort();
     if (JSON.stringify(a) !== JSON.stringify(e)) diffs.push(`${where}: keys differ`);
     for (const key of e) compare(actual[key], expected[key], `${where}.${key}`, diffs, residuals);
     return diffs;
@@ -72,14 +71,29 @@ function compare(actual, expected, where, diffs, residuals = {}) {
   return diffs;
 }
 
+// Both the live comparison and the workflow recorder need a calculation, even
+// when the endpoint returns a successful text-only MCP reply.
+function calculationProblem(reply) {
+  if (!Array.isArray(reply?.content)) return 'no tool result';
+  if (reply.isError) return reply.content[0]?.text || 'tool refused without a message';
+  const envelope = reply.structuredContent;
+  const result = envelope?.result;
+  if (!result || typeof result !== 'object' || Array.isArray(result) || !Object.keys(result).length
+    || !Array.isArray(envelope.warnings) || !Array.isArray(envelope.method?.references)
+    || !envelope.code || typeof envelope.code !== 'object' || Array.isArray(envelope.code)) {
+    return 'missing calculation envelope';
+  }
+  return null;
+}
+
 // Returns the list of differences between one tools/call result and its case.
 function checkCase(result, golden) {
-  if (!result || !Array.isArray(result.content)) return ['no tool result'];
   if (golden.refused) {
-    if (result.isError !== true) return ['expected a refusal'];
-    return result.content[0].text === golden.refused ? [] : ['refusal text differs'];
+    if (result?.isError !== true || !Array.isArray(result.content)) return ['expected a refusal'];
+    return result.content[0]?.text === golden.refused ? [] : ['refusal text differs'];
   }
-  if (result.isError) return [`refused: ${result.content[0].text}`];
+  const problem = calculationProblem(result);
+  if (problem) return [result?.isError ? `refused: ${problem}` : problem];
   const envelope = result.structuredContent;
   const [actual, expected, diffs] = followCatalogue(golden.tool, envelope.result, golden.outcome.result);
   compare(actual, expected, 'result', diffs, residualTolerances(golden.tool, golden.arguments));
@@ -113,7 +127,7 @@ async function runCheck(call, golden) {
   for (const c of golden.cases) {
     const result = await call(c.tool, c.arguments);
     const diffs = checkCase(result, c);
-    if (!commit && result && result.structuredContent) commit = result.structuredContent.code.commit;
+    commit ??= result?.structuredContent?.code?.commit ?? null;
     cases.push({ tool: c.tool, label: c.label, kind: c.refused ? 'refusal' : 'result', pass: diffs.length === 0, diffs });
   }
   const tools = {};
@@ -153,7 +167,7 @@ async function main(argv) {
   return report.failed === 0 ? 0 : 1;
 }
 
-module.exports = { compare, checkCase, followCatalogue, runCheck, httpCaller, REL_TOL, DEFAULT_ENDPOINT };
+module.exports = { calculationProblem, compare, checkCase, followCatalogue, runCheck, httpCaller, REL_TOL, DEFAULT_ENDPOINT };
 
 if (require.main === module) {
   main(process.argv.slice(2)).then(code => { process.exitCode = code; }, error => {

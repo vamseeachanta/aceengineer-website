@@ -10,19 +10,20 @@
 // steps.json: { "title": "...", "steps": [ { "id": "burst", "tool": "pipe_burst", "arguments": {...} } ] }
 
 const fs = require('fs');
-const { httpCaller, DEFAULT_ENDPOINT } = require('./mcp-live-check');
+const { calculationProblem, httpCaller, DEFAULT_ENDPOINT } = require('./mcp-live-check');
 
 async function runSteps(call, spec) {
   const steps = [];
   for (const step of spec.steps) {
     const result = await call(step.tool, step.arguments);
-    const ok = Boolean(result) && result.isError === false;
+    const refusal = calculationProblem(result);
+    const ok = refusal === null && result.isError === false;
     steps.push({
       id: step.id,
       tool: step.tool,
       arguments: step.arguments,
       ok,
-      ...(ok ? { response: result.structuredContent } : { refusal: result ? result.content[0].text : 'no result' }),
+      ...(ok ? { response: result.structuredContent } : { refusal: refusal || 'missing success flag' }),
     });
   }
   return { title: spec.title, steps };

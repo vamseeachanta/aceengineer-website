@@ -85,13 +85,6 @@ function expectClose(actual, expected, where, residuals = {}) {
   expect([where, actual]).toEqual([where, expected]);
 }
 
-// Strings reworded in the port (they named the Python library); numbers unchanged.
-const REWORDED = new Set(['r_squared_basis']);
-
-function stripReworded(result) {
-  return JSON.parse(JSON.stringify(result, (key, value) => (REWORDED.has(key) ? undefined : value)));
-}
-
 describe('golden parity with the documented reference calculations', () => {
   test('a pure head moment supplies both closure scales and leaves other fields strict', () => {
     const limits = residualTolerances('lateral_pile_response', {
@@ -134,7 +127,7 @@ describe('golden parity with the documented reference calculations', () => {
     // find_tool: the count follows catalogue.json and the matches are compared by order, not score.
     const [actual, expected, diffs] = followCatalogue(tool, envelope.result, c.outcome.result);
     expect(diffs).toEqual([]);
-    expectClose(stripReworded(actual), stripReworded(expected), 'result', residualTolerances(tool, c.arguments));
+    expectClose(actual, expected, 'result', residualTolerances(tool, c.arguments));
     // Preserve the adjacent floating-point ratios around 15 even within the pressure tolerance.
     if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);

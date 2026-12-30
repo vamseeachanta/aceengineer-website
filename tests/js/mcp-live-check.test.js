@@ -85,3 +85,29 @@ test('the step runner records results and refusals in order', async () => {
   expect(run.steps[0].response.result).toEqual(good.outcome.result);
   expect(run.steps[1].refusal).toBe(bad.refused);
 });
+
+test('the exponential fit must report the reference R² basis', async () => {
+  const c = golden.cases.find(c => c.tool === 'decline_and_eur' && c.arguments.model === 'exponential' && c.outcome);
+  const reply = await localCaller()(c.tool, c.arguments);
+  const result = reply.structuredContent.result;
+  result.r_squared_basis = 'on logarithmic rates';
+  expect(checkCase(reply, c)).toEqual([expect.stringContaining('result.r_squared_basis')]);
+  delete result.r_squared_basis;
+  expect(checkCase(reply, c)).toContain('result: keys differ');
+});
+
+test.each(['structuredContent', 'result', 'method', 'warnings', 'code'])(
+  'missing %s fails the step and the live check without stopping the replay', async field => {
+    const { runSteps } = require('../../scripts/mcp-run-steps');
+    const c = golden.cases.find(c => c.tool === 'pipe_burst' && c.outcome);
+    const good = await localCaller()(c.tool, c.arguments);
+    const bad = { ...good, content: [{ type: 'text', text: '35.97 MPa' }], structuredContent: { ...good.structuredContent } };
+    if (field === 'structuredContent') delete bad.structuredContent;
+    else delete bad.structuredContent[field];
+    const run = await runSteps(async () => bad, { steps: [c] });
+    expect(run.steps[0]).toMatchObject({ ok: false, refusal: 'missing calculation envelope' });
+    const replies = [bad, good];
+    const report = await runCheck(async () => replies.shift(), { cases: [c, c] });
+    expect(report.cases.map(item => item.diffs)).toEqual([['missing calculation envelope'], []]);
+  },
+);

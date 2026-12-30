@@ -12,6 +12,7 @@ including booleans, NaN, dates, times, numbers and bytes, is refused.
 """
 
 import argparse
+import html
 import json
 import re
 from pathlib import Path
@@ -23,8 +24,6 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = "| Tool | Standard and edition named in `citations` | `edition_basis` |"
 SEPARATOR = "|---|---|---|"
 ROW = re.compile(r"\| `([a-z0-9_]+)` \| [^|]+ \| ([^|]+) \|")
-# A row after a blank line: a tool-name first cell, with or without backticks, then a pipe.
-ORPHAN = re.compile(r"`?\s*[a-z0-9_]+\s*`?\s*\|")
 EXAMPLE = "uv run python scripts/reusable/edition_table.py render scripts/reusable/editions.yaml --dry"
 
 
@@ -103,9 +102,11 @@ def locate_table(lines):
         end += 1
 
     # A blank line inside the table would otherwise leave old rows in the prose.
-    # Markdown rows can omit either outer pipe, and any cell may be empty.
-    next_line = next((line.strip() for line in lines[end:] if line.strip()), "")
-    if next_line.startswith("|") or ORPHAN.match(next_line):
+    # Markdown rows can omit either outer pipe, format or escape the tool name and
+    # leave cells empty, so any pipe in the next non-blank line is refused, escaped
+    # (\|) or as an HTML character reference (&#124;, &vert;). The caption has none.
+    next_line = next((line for line in lines[end:] if line.strip()), "")
+    if "|" in html.unescape(next_line):
         raise ValueError("unexpected blank line inside the edition table")
     return start, end, previous
 

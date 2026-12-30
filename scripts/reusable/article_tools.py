@@ -45,6 +45,7 @@ import json
 import posixpath
 import re
 import sys
+import unicodedata
 from collections import defaultdict
 from datetime import date, datetime
 from functools import lru_cache
@@ -248,26 +249,40 @@ def site_page(page):
 # Characters that UTS #46 non-transitional processing (used by the URL Standard)
 # keeps, but the stdlib IDNA 2003 codec would map to other ASCII text.
 DEVIATIONS = "\u00df\u03c2\u200c\u200d"
+# Forbidden domain code points (https://url.spec.whatwg.org/#forbidden-domain-code-point):
+# the forbidden host code points, C0 controls, "%" and U+007F.
+FORBIDDEN_HOST = frozenset(" #/:<>?@[\\]^|%\x7f" + "".join(map(chr, range(0x20))))
 
 
 def ascii_host(host):
     """Percent-decode a urlsplit() hostname and apply domain-to-ASCII
     (https://url.spec.whatwg.org/#concept-domain-to-ascii, Unicode UTS #46).
 
-    Accepts str. ASCII hosts are only lowercased, so empty labels stay distinct.
-    Non-ASCII hosts go through the stdlib IDNA codec, which maps U+3002, U+FF0E
-    and U+FF61 to "." and folds fullwidth letters. Bad UTF-8, deviation
-    characters and hosts the codec cannot map are refused, never treated as local."""
+    Accepts str (checked by text()); "" stays "". ASCII hosts are only lowercased,
+    so empty labels stay distinct. Non-ASCII hosts go through the stdlib IDNA codec,
+    which maps U+3002, U+FF0E and U+FF61 to "." and folds fullwidth letters. The
+    codec's tables are Unicode 3.2, so a code point unassigned there (such as U+1D49,
+    which UTS #46 maps to "e") is refused, as is any host whose mapping differs from
+    NFKC case folding in the current Unicode data. Bad UTF-8, deviation characters,
+    forbidden domain code points before or after mapping, and hosts the codec cannot
+    map are refused (ValueError), never treated as local."""
     if isinstance(host, str) and host == "":
         return ""
-    host = unquote(text(host, "URL host"), errors="strict")
-    if host.isascii():
-        return host.lower()
-    require(not any(char in host for char in DEVIATIONS), f"unsupported URL host: {host}")
-    try:
-        return host.encode("idna").decode("ascii").lower()
-    except UnicodeError as exc:
-        raise ValueError(f"unsupported URL host: {host}") from exc
+    decoded = unquote(text(host, "URL host"), errors="strict")
+    unsupported = f"unsupported URL host: {decoded!r}"
+    if decoded.isascii():
+        result = decoded.lower()
+    else:
+        require(not any(char in decoded for char in DEVIATIONS), unsupported)
+        require(all(unicodedata.ucd_3_2_0.category(char) != "Cn" for char in decoded), unsupported)
+        folded = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", decoded).casefold())
+        try:
+            result = decoded.encode("idna").decode("ascii").lower()
+            require(folded.encode("idna").decode("ascii").lower() == result, unsupported)
+        except UnicodeError as exc:
+            raise ValueError(unsupported) from exc
+    require(not FORBIDDEN_HOST & set(decoded + result), unsupported)
+    return result
 
 
 def origin(url):

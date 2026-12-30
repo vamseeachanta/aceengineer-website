@@ -332,6 +332,22 @@ def test_unmappable_unicode_hosts_refused(href, root):
         tool.target("blog/page.html", href, [root])
 
 
+# Round 3 (second reader): each was a false pass ([] and exit 0). Now refused, exit 2.
+@pytest.mark.parametrize("href", [
+    # U+1D49 maps to "e" in UTS #46, but is unassigned in the codec's Unicode 3.2.
+    "https://www.ac%E1%B5%89engineer.com:443/missing.html",
+    "https://www.ac\u1d49engineer.com/missing.html",
+    # Forbidden domain code points after percent-decoding (URL Standard).
+    "https://www.aceengineer.com%20/missing.html", "https://www%00.aceengineer.com/missing.html",
+    "https://www%09.aceengineer.com/missing.html", "https://www%7F.aceengineer.com/missing.html",
+    "https://www%25.aceengineer.com/missing.html", "https://www%7C.aceengineer.com/missing.html",
+    "https://www.aceengineer.com%2F/missing.html", "https://www.aceengineer.com%3A/missing.html",
+    "https://www%EF%BC%83.aceengineer.com/missing.html",  # fullwidth "#" maps to "#"
+])
+def test_unsupported_or_forbidden_hosts_exit_2(tmp_path, href):
+    assert "unsupported URL host" in check_page(tmp_path, f'<a href="{href}">go</a>', status=2)
+
+
 def test_ascii_host_input_domain():
     np = pytest.importorskip("numpy")
     assert tool.ascii_host("") == "" and tool.ascii_host("WWW%2Ea.com") == "www.a.com"

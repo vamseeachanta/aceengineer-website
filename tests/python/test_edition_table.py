@@ -205,6 +205,10 @@ def test_all_null_catalogue_cannot_empty_the_table(tmp_path):
     # Empty or blank cells, missing backticks and no spaces (second reader, round 2).
     "`towline_load`||Old basis", "`towline_load`| |Old basis|", "towline_load|Old basis",
     "` towline_load ` |  | Old basis", "`towline_load`|",
+    # Escaped punctuation and multi-backtick code spans (second reader, round 3).
+    r"towline\_load | Label | Old basis", "``towline_load`` | Label | Old basis",
+    "*towline_load* | Label | Old basis", "<code>towline_load</code> | Label | Old basis",
+    r"towline_load \| Label \| Old basis", "towline_load &#124; Label &vert; Old basis",
 ])
 def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces, orphan):
     original = EXAMPLES.read_text()

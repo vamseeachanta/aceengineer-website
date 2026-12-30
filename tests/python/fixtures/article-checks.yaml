@@ -1,0 +1,23 @@
+groups:
+  data-centers:
+    - blog/ai-data-center-megaproject-cost-and-constraints.html
+    - blog/ai-data-center-cost-per-gigawatt.html
+    - blog/ai-data-center-power-and-long-lead-equipment.html
+    - blog/ai-data-center-campus-map-stages-and-sponsors.html
+    - blog/ai-data-center-announcement-cost-check.html
+    - blog/ai-data-center-appendix-a-cost-method-sources.html
+    - blog/ai-data-center-appendix-b-campus-tables.html
+  offshore-wind:
+    - blog/offshore-wind-farms-what-goes-in-cost-and-limits.html
+    - blog/how-wind-got-here-from-west-texas-to-the-open-sea.html
+    - blog/what-goes-into-an-offshore-wind-farm-piece-by-piece.html
+    - blog/why-offshore-wind-projects-stalled-and-what-limits-them.html
+    - blog/building-an-offshore-wind-farm-model-from-the-bottom-up.html
+    - blog/offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html
+    - blog/offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html
+    - blog/offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html
+    - blog/offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html
+local_url_roots:
+  - https://www.aceengineer.com
+  - https://aceengineer.com
+allowed_redirects: {}

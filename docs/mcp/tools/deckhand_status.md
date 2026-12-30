@@ -59,7 +59,7 @@ Result:
       "tool": "bollard_pull_required",
       "domain": "tug",
       "engine_module": "digitalmodel.tug",
-      "method_reference": "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+      "method_reference": "DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "parity": {
         "pass": 6,

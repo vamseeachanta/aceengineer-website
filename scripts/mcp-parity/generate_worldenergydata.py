@@ -2,7 +2,7 @@
 
 Same method and file format as generate.py, for tools ported from worldenergydata.
 Reads cases-worldenergydata.json and writes
-tests/parity/mcp-parity-worldenergydata.json. The adapter only renames fields.
+tests/parity/mcp-parity-worldenergydata.json. The cost comparison uses the website award basis and defers four-place rounding to display.
 Also writes tests/js/fixtures/bsee-lease-holder-cases.json, the engine's own lease holder cases with their records.
 
 Usage, from the repository root, with a clean worldenergydata checkout of main:
@@ -21,8 +21,11 @@ import gzip
 import json
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 from generate import ROOT, git, leaves, pattern
+
+sys.path.insert(0, str(ROOT / "scripts" / "mcp"))
 
 CASES = ROOT / "scripts" / "mcp-parity" / "cases-worldenergydata.json"
 OUT = ROOT / "tests" / "parity" / "mcp-parity-worldenergydata.json"
@@ -45,9 +48,32 @@ def cost_escalation_factor(a):
 
 
 def cost_scope_crosscheck(a):
-    from worldenergydata.cost.scope_crosscheck_mcp import mcp_tool
+    from worldenergydata.cost import scope_crosscheck as xc, scope_crosscheck_mcp as engine
 
-    r = mcp_tool(dict(a))
+    from build_cost_crosscheck_snapshot import AWARD_BASIS, award_reference
+
+    # The upstream formatter rounds intermediate rates before comparison and scaling.
+    # Defer only that formatter. The engine still computes all positions, percentiles,
+    # scaled amounts and six-place index factors from the selected award inputs.
+    engine.validate_payload(a)
+    reference = award_reference(xc, engine._default_root())
+    with patch.object(xc, "_round", lambda value: value):
+        r = engine._canonical(xc.cross_check(dict(a), reference=reference))
+    engine._assert_public_escalation(r)
+
+    for e in r["elements"] + r["quantity_checks"]:
+        if e.get("element") in AWARD_BASIS:
+            e["basis"] = AWARD_BASIS[e["element"]]
+        for span in (e.get("range"), e.get("scaled_range")):
+            if span:
+                for key in ("low", "high", "p10", "p50", "p90"):
+                    span[key] = xc._round(span[key])
+        q = e.get("quote", {})
+        if "value_usd_mm_2026" in q:
+            q["value_usd_mm_2026"] = xc._round(q["value_usd_mm_2026"])
+        position = q.get("position") or e.get("position")
+        if position:
+            position["unit_value"] = xc._round(position["unit_value"])
 
     def number(text):
         return None if text is None else float(text)  # the engine returns published unit rates as the CSV text
@@ -60,10 +86,10 @@ def cost_scope_crosscheck(a):
 
     def row(x):
         if x["dataset"] == "unit_rates":
-            values = {"restated_usd_2026": x["restated_usd_2026"],
+            values = {"restated_usd_2026": {k: xc._round(v) for k, v in x["restated_usd_2026"].items()},
                       "published": {k: number(x["published"][k]) for k in ("value", "low", "high")}}
         else:
-            values = {"value": x["value"]}
+            values = {"value": xc._round(x["value"]) if "escalation" in x else x["value"]}
             if "published" in x:
                 values["published"] = {k: x["published"][k] for k in ("capex_usd_mm", "well_count", "capex_scope")}
         if "escalation" in x:
@@ -92,7 +118,6 @@ def cost_scope_crosscheck(a):
 @functools.cache
 def lease_records():
     """The bundled BOEM records. The build script checks that the engine gets the same rows from them as from the full archives."""
-    sys.path.insert(0, str(ROOT / "scripts" / "mcp"))
     from build_bsee_lease_history_snapshot import SnapshotSource
 
     return SnapshotSource()

@@ -1,0 +1,355 @@
+{
+ "tool": "fire_water_demand",
+ "not_compared": "basis texts, minor_loss_basis_a/b, warnings and references: text. The engine's network, mesh, fittings, service and pump-redundancy modes are not ported and are refused by the tool schema.",
+ "ported_from": [
+  "digitalmodel.process_piping.floater_screen.fire_water_demand"
+ ],
+ "outputs": {
+  "zones[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "zones[].area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "zones[].application_rate_lpm_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "zones[].flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "deluge_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hydrant_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "demand_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ring_main.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.head_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.elevation_change_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.minor_loss_k_a": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.minor_loss_k_b": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_check.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_velocity_check.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_velocity_check.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_a_velocity_check.limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_check.margin_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_a_velocity_check.utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_check.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_b_velocity_check.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_b_velocity_check.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.path_b_velocity_check.limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_check.margin_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.path_b_velocity_check.utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "pump_discharge_pressure_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "pump_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up two-zone deluge, 0.3 m ring main of 120 m and 360 m paths, 700 kPa remote (the tool example)",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15
+    },
+    "remote_pressure_required_kpa": 700
+   }
+  },
+  {
+   "label": "demand only, with 2 hydrants of 60 m3/h",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "hydrant_count": 2,
+    "hydrant_flow_m3_h": 60,
+    "hydrant_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    }
+   }
+  },
+  {
+   "label": "equal 120 m paths, no remote pressure",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 120,
+     "elevation_change_m": 15
+    }
+   }
+  },
+  {
+   "label": "fittings K on both paths, a 2.5 m/s bound, unnamed zone, hydrants",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "area_m2": 800,
+      "application_rate_lpm_m2": 12.2
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "hydrant_count": 1,
+    "hydrant_flow_m3_h": 114,
+    "hydrant_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table",
+     "note": "made up"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.25,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15,
+     "minor_loss_k_a": 6,
+     "minor_loss_k_b": 11.5,
+     "velocity_limit_m_s": 2.5
+    },
+    "remote_pressure_required_kpa": 1000
+   }
+  },
+  {
+   "label": "small bore, 1.2 m/s bound exceeded, a drop to the remote node",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.15,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": -4,
+     "velocity_limit_m_s": 1.2
+    },
+    "remote_pressure_required_kpa": 500
+   }
+  },
+  {
+   "label": "laminar ring of viscous fluid at low flow",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "test",
+      "area_m2": 1,
+      "application_rate_lpm_m2": 10
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.05,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 0.001,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15
+    },
+    "remote_pressure_required_kpa": 300
+   }
+  }
+ ]
+}

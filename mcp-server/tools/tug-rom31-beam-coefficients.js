@@ -137,7 +137,7 @@ function compute(a) {
   };
 }
 
-// UFC Figure 4-5 destroyer windage on the Figure 4-11 FFG-7 hull, generic overall length: the digitalmodel test ship.
+// The digitalmodel example combines UFC Figure 4-5 windage with the Figure 4-11 hull and assumes Lpp equals its waterline length.
 const EXAMPLE = {
   wind_area_m2: 2239, loa_m: 135.6, superstructure: 'centred', loading: 'full_load',
   c_ct: 1, lpp_m: 124.36, beam_m: 11.58, draft_m: 4.389,
@@ -145,6 +145,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'tug_rom31_beam_coefficients',
+  listTitle: 'ROM beam loads',
   title: 'Ship beam wind and current coefficients (ROM 3.1-99)',
   description: 'Beam wind and current Cy and yaw Cn of a ship, ROM 3.1-99, as tug_push_alongside inputs.',
   inputSchema,
@@ -153,6 +154,22 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.rom31_beam_coefficients.beam_coefficients'],
   source: 'mcp-server/tools/tug-rom31-beam-coefficients.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The ROM 3.1-99 Table 4.1 to 4.3 forms and values of the golden review basis, written by hand in the tool '
+        + 'test, worked again in this batch for the tool example (FFG-7 hull, Lpp 124.36 m, B 11.58 m, D 4.389 m, C_CT 1): '
+        + 'A_LC = 124.36 x 4.389 = 545.816 m2; (Lpp + 2D) B / (Lpp D) = 2.82465; in-service C_r 0.004 gives current '
+        + 'Cy = 1 + 0.01130 = 1.011299 (new hull 1.002825); wind Cy 1.3 at C_VF 1.3 and Cn = K_ev 0.02 x 1.3 = 0.026, the '
+        + 'tool values. The comparator is the printed coefficient tables, not a worked example or a model test.',
+    },
+    known_limits: [
+      'Beam (90 deg) coefficients only; oblique headings are not covered.',
+      'The C_CT shallow-water factor is a caller input within 1.00 to 6.00: the Table 4.2 curve against depth/draft is not transcribed, so a wrong input gives a wrong current force.',
+      'The yaw coefficients are about the centre of gravity; moving them to midships needs cg_fwd_m, else that transfer is not established.',
+      'ROM densities (air 1.225, salt water 1030 kg/m3) differ from the tug_push_alongside defaults, so forces taken across differ by those ratios.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'ship beam wind and current coefficients by ROM 3.1', intro: 'get ROM 3.1 beam wind and current coefficients of a ship' },
@@ -160,8 +177,9 @@ module.exports = {
       summary: 'Transverse wind and current force coefficients and yaw moment coefficients of a ship at beam incidence from '
         + 'ROM 3.1-99, with the spread over the form factor, loading and hull friction, shaped as the inputs of tug_push_alongside.',
       basis: 'ROM 3.1-99 Tables 4.1, 4.2 and 4.3, as ported by digitalmodel',
-      example: 'A ship 135.6 m overall, 124.36 m between perpendiculars, 11.58 m beam and 4.389 m draft shows 2239 square metres '
-        + 'to the wind in deep water. What are its ROM 3.1 beam wind and current coefficients for a tug push screen?',
+      example: 'A ship 135.6 m overall with an 11.58 m beam and 4.389 m draft shows 2239 square metres to the wind. '
+        + 'Assume the length between perpendiculars equals the 124.36 m waterline length. What are its ROM 3.1 beam wind '
+        + 'and current coefficients in deep water for a tug push screen?',
     },
   },
 };

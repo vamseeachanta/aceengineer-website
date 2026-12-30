@@ -41,6 +41,21 @@ describe('faults reproduced from the independent check', () => {
     expect([right.result.is_stable, right.warnings]).toEqual([true, []]);
   });
 
+  test('a flooded concrete-coated pipe can exceed 20,000 N/m', () => {
+    const { result } = envelope('submerged_pipe_weight', {
+      outside_diameter_m: 1.4, wall_thickness_m: 0.04, coating_thickness_m: 0.1,
+      steel_density_kg_m3: 7850, coating_density_kg_m3: 3200, contents_density_kg_m3: 1025, water_density_kg_m3: 1025,
+    });
+    expect(result.submerged_weight_n_per_m).toBeCloseTo(21497.19, 2);
+    const { warnings } = envelope('stability_weight', { ...SOIL, submerged_weight_n_per_m: 0.682, horizontal_peak_n_per_m: 137 });
+    expect(warnings[0]).toMatch(/1\.4 m.*21,497 N\/m/);
+  });
+
+  test('sling_tension converts 1 kN at standard gravity', () => {
+    const { warnings } = envelope('sling_tension', { load_kn: 100 * 9.80665 / 1000, angle_from_vertical_deg: 30 });
+    expect(warnings[0]).toContain('1 kN is the weight of about 102 kg');
+  });
+
   test('sling_tension: 137000 N entered as kN', () => {
     const slip = envelope('sling_tension', { load_kn: 137000, angle_from_vertical_deg: 32 });
     expect(slip.warnings[0]).toMatch(/load_kn.*read in kN.*ordinary range of 1 to 10000 kN.*in N must be divided by 1000/);

@@ -69,6 +69,7 @@ const round5 = value => Number(value.toFixed(5));
 const total = rows => rows.reduce((sum, row) => sum + (row.share || 0), 0);
 const addsUp = sum => Math.abs(sum - 100) <= SHARE_TOLERANCE;
 const approvalDay = set => set.approved && set.approved.slice(0, 10);
+const hasInterest = row => row.share !== 0;
 const shareKeys = rows => [...new Set(rows.map(row => `${row.company} ${round5(row.share || 0)}`))].sort().join('|');
 const hasAll = (codes, wanted) => [...wanted].every(code => codes.has(code));
 
@@ -93,12 +94,34 @@ function readLease(snapshot, lease) {
     register: register.map(([, effective, , status]) => ({ effective, status: status.trim() })),
     lab: lab.map(([, , , status, effective, expiry]) => ({ effective, expiry, status: status.trim() })),
     present: groupBy(present, row => row.aliquot),
-    sets: ownerSets(dated),
+    sets: ownerSets(dated, lab),
   };
 }
 
+// Only strip a location that identifies the lease's sole block. Keep any further land qualifiers.
+const AREA_CODES = {
+  'MISSISSIPPI CANYON': 'MC', 'GARDEN BANKS': 'GB', 'EAST BREAKS': 'EB', 'GREEN CANYON': 'GC',
+  'WALKER RIDGE': 'WR', 'ALAMINOS CANYON': 'AC', 'KEATHLEY CANYON': 'KC', 'VIOSCA KNOLL': 'VK',
+  'SHIP SHOAL': 'SS', 'EUGENE ISLAND': 'EI', 'MAIN PASS': 'MP', 'SOUTH TIMBALIER': 'ST',
+};
+
+function portion(description, lab) {
+  let text = (description || '').toUpperCase();
+  const location = / OF BLOCK (\d+)(?:, ([A-Z ]+?)(?: AREA)?)?\.?$/.exec(text);
+  if (location && lab.length) {
+    const [, block, name] = location;
+    const area = AREA_CODES[name];
+    if (!lab.some(([, code, number]) => Number(number) === Number(block) && (!area || code.trim() === area))) {
+      const blocks = lab.map(([, code, number]) => `${code.trim()} ${number.trim()}`).join(', ');
+      return { conflict: `the owner description "${description}" conflicts with the lease area and block (${blocks})` };
+    }
+    if (lab.length === 1 && (!name || area)) text = text.slice(0, location.index);
+  }
+  return { wording: text.replace(/[^A-Z0-9]/g, '') };
+}
+
 /** Every dated owner set of a lease, one for each portion (aliquot) and assignment, in approval order. */
-function ownerSets(records) {
+function ownerSets(records, lab) {
   const rows = records.map(([ordinal, aliquot, effective, company, approved, share, description]) => ({
     ordinal, company: company.trim(), share: parsePercent(share), description: clean(description),
     aliquot: aliquot.trim(), effective: parseDate(effective), approved: parseApproval(approved),
@@ -106,8 +129,12 @@ function ownerSets(records) {
   return [...groupBy(rows, row => JSON.stringify([row.aliquot, row.effective, row.approved])).values()]
     .map(group => {
       const { aliquot, effective, approved, description } = group[0];
-      const wording = (description || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      return { aliquot, effective, approved, description, wording, rows: group, total: total(group) };
+      const portions = group.map(row => portion(row.description, lab));
+      const conflict = portions.find(p => p.conflict)?.conflict;
+      return {
+        aliquot, effective, approved, description, wording: portions[0].wording, conflict,
+        rows: group.filter(hasInterest), total: total(group),
+      };
     })
     .sort((a, b) => compareText(a.approved || '', b.approved || '')
       || compareText(a.effective || '', b.effective || '') || compareText(a.aliquot, b.aliquot));
@@ -154,6 +181,7 @@ function setsOn(sets, on) {
     return unclear(`owners are listed for portion ${[...state.keys()][0]} only, not for the rest of the lease`);
   }
   for (const chosen of state.values()) {
+    if (chosen.conflict) return unclear(chosen.conflict);
     for (const other of sets) {
       const sameGround = chosen.aliquot === other.aliquot || chosen.aliquot === WHOLE_LEASE || other.aliquot === WHOLE_LEASE;
       if (sameGround && other.effective > on && other.approved < chosen.approved) {
@@ -168,7 +196,7 @@ function setsOn(sets, on) {
 /** Why the owner sets still open at retrieval disagree with the present-owner file, or null. */
 function presentMismatch(sets, present) {
   const same = sets.length === present.size
-    && sets.every(s => present.has(s.aliquot) && shareKeys(s.rows) === shareKeys(present.get(s.aliquot)));
+    && sets.every(s => present.has(s.aliquot) && shareKeys(s.rows) === shareKeys(present.get(s.aliquot).filter(hasInterest)));
   return same ? null : 'the last dated owner record differs from the present-owner table, which lists no date for the change';
 }
 

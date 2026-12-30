@@ -35,6 +35,7 @@ DATA = Path(__file__).resolve().parents[2] / "mcp-server" / "data"
 def read_groups(path: Path, first_month: str, last_month: str) -> dict[tuple[str, str], list[int]]:
     """Record count and oil, gas and water totals by (lease, field) in one OGOR-A zip."""
     groups: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0])
+    missing = {str(month) for month in range(int(first_month), int(last_month) + 1)}
     with zipfile.ZipFile(path) as archive:
         (name,) = archive.namelist()
         with archive.open(name) as raw:
@@ -42,10 +43,13 @@ def read_groups(path: Path, first_month: str, last_month: str) -> dict[tuple[str
                 month = row[2].strip()
                 if not first_month <= month <= last_month:
                     continue
+                missing.discard(month)
                 group = groups[(row[0].strip(), row[13].strip())]
                 group[0] += 1
                 for i, cell in enumerate(row[5:8], start=1):
                     group[i] += int(cell.strip() or 0)
+    if missing:
+        raise SystemExit(f"{path.name}: missing OGOR-A months {', '.join(sorted(missing))}")
     return groups
 
 

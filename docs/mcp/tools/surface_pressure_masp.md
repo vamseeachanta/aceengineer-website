@@ -24,9 +24,11 @@ With g = 0.052 psi/ft per ppg and P_bh = g (MW - dMW_ob) TD:
 - shut-in: P_s = P_bh - g ρ_i h_i - g MW (TD - h_i) + P_app;
 - partial evacuation: P_bh - g TD (f_hc ρ_i + (1 - f_hc) MW);
 - full evacuation: P_bh - g ρ_i TD;
-- MASP is the largest of these three, and `governing_case` names it (the first of equal cases);
+- MASP is the largest of these three, and `governing_case` names it (the first of bit-equal values; at `hc_fraction` 1 the two evacuation cases can differ in the last bit, and either may then be named);
 - mudline differential: P_bh - g ρ_i h_i - g MW (TD - h_i - Z_ml) - g ρ_sw WD + P_app;
 - shoe-limited pressure: g D_shoe (FG + dFG - MW), a capacity at the shoe that is not part of MASP.
+
+A shut-in balance, an evacuation column equal to MW - dMW_ob, or a mud weight equal to FG + dFG, each within 1e-9 relative, gives exactly 0 rather than a rounding residue, and an influx height equal to the hole below the mudline within the same tolerance is accepted.
 
 `mud_column_holds_well` is true when the shut-in balance before the applied pressure is negative. Gas expansion and migration, temperature, circulation, deviation and equipment ratings are excluded. digitalmodel names Bourgoyne et al. (1986), API Std 53 and the IADC Drilling Manual without confirmed editions or clauses, so the reply carries no `edition_basis`.
 

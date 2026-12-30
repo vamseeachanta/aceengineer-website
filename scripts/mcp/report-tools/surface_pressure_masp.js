@@ -4,7 +4,7 @@
 module.exports = {
   labels: {
     water_depth_ft: ['Water depth', 'WD', 'ft'],
-    air_gap_ft: ['Datum above sea level', 'air gap', 'ft'],
+    air_gap_ft: ['Air gap', 'air gap', 'ft'],
     total_depth_ft: ['Total depth', 'TD', 'ft'],
     mud_ppg: ['Mud weight', 'MW', 'ppg'],
     shoe_fg_ppg: ['Fracture gradient at the shoe', 'FG', 'ppg'],

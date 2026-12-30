@@ -2,9 +2,11 @@
 
 // Port of digitalmodel.well.drilling.masp.masp_screen (static MASP screens of a vertical well), with the same
 // order of arithmetic. The shut-in balance is exact decimal arithmetic in digitalmodel; here a balance within
-// 1e-9 relative of its terms is taken as 0, so a column that exactly balances the influx gives the same flag.
+// 1e-9 relative of its terms is taken as 0, so a column that exactly balances the influx gives the same flag. In the
+// same way an evacuation case whose column density equals the pore-pressure gradient (MW - dMW_ob), and a shoe limit
+// with MW equal to FG + dFG, are 0 and not a rounding residue such as -1.39e-12 psi.
 const { RefusedInput } = require('./common');
-const { below } = require('../limits');
+const { same, atMost, below } = require('../limits');
 
 const G = 0.052; // psi/ft per ppg, digitalmodel casing_seats.PPG_TO_PSI_PER_FT
 const BBL_FT3 = 5.615; // digitalmodel masp._BBL_FT3
@@ -45,7 +47,7 @@ function crossCheck(a) {
   if (!below(mudline, a.total_depth_ft)) return 'water_depth_ft + air_gap_ft must be less than total_depth_ft';
   if (!below(mudline, a.shoe_depth_ft)) return 'shoe_depth_ft must be below the mudline (water_depth_ft + air_gap_ft)';
   if (a.shoe_depth_ft > a.total_depth_ft) return 'shoe_depth_ft must not be deeper than total_depth_ft';
-  if (a.influx_height_ft > a.total_depth_ft - mudline) {
+  if (!atMost(a.influx_height_ft, a.total_depth_ft - mudline)) {
     return 'influx_height_ft must not exceed the interval below the mudline (total_depth_ft - water_depth_ft - air_gap_ft)';
   }
   if (!below(a.pipe_od_in, a.hole_in)) return 'pipe_od_in must be less than hole_in';
@@ -69,9 +71,11 @@ function compute(a) {
   if (Math.abs(influxHead - overbalanceHead) <= 1e-9 * Math.max(Math.abs(influxHead), Math.abs(overbalanceHead))) balance = 0;
   const shutIn = balance + papp;
   const mudlineDiff = bottomHole - G * rho * h - G * mw * (interval - h) - G * rhoSw * wd + papp;
-  const partial = bottomHole - G * td * (f * rho + (1 - f) * mw);
-  const full = bottomHole - G * rho * td;
-  const shoeLimit = G * shoe * (fg + dfg - mw);
+  const pore = mw - ob;
+  const partialRho = f * rho + (1 - f) * mw;
+  const partial = same(partialRho, pore) ? 0 : bottomHole - G * td * partialRho;
+  const full = same(rho, pore) ? 0 : bottomHole - G * rho * td;
+  const shoeLimit = same(fg + dfg, mw) ? 0 : G * shoe * (fg + dfg - mw);
   const cases = { influx_shut_in: shutIn, partial_evacuation: partial, full_evacuation: full };
   let governing = 'influx_shut_in';
   for (const name of ['partial_evacuation', 'full_evacuation']) if (cases[name] > cases[governing]) governing = name;

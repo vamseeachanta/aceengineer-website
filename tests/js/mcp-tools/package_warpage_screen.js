@@ -10,7 +10,7 @@ module.exports = {
     ['one die dimension', a => { a.die_dims_mm = [10]; }, /die_dims_mm: must have at least 2 items/],
     ['a zero limit', a => { a.warpage_limit_um = 0; }, /warpage_limit_um: must be greater than 0/],
     ['curvature too large for a sagitta', a => { a.reflow_delta_t_c = -2e5; a.stack_layers.forEach(x => { x.thickness_mm = 0.01; }); },
-      /stack_layers: the span exceeds the arc diameter/],
+      /stack_layers: the span must be below the arc diameter/],
   ],
   overflowFields: ['reflow_delta_t_c'],
 };

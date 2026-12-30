@@ -53,7 +53,13 @@ describe('slack_tank_free_surface', () => {
     expect(env.result.ranking).toEqual(['tank 1']);
     expect(env.warnings.join(' ')).toMatch(/Effective GM is zero or negative \(-2\.917 m\)/);
     expect(env.validity_range.join(' ')).toMatch(/touches the tank top or uncovers the bottom/);
-    expect(env.validity_range.join(' ')).toMatch(/paragraph assumed, not opened or checked/);
+    // 2008 IS Code free-surface paragraph is Part B, 3.1 (opened in the IMO copy of MSC.267(85), annex p. 38);
+    // Part B, 3.3 is the standard loading conditions, so the earlier locator was wrong.
+    const limits = env.validity_range.join(' ');
+    expect(limits).toMatch(/MSC\.267\(85\)\) Part B, 3\.1 /);
+    expect(limits).toMatch(/3\.1\.2/);
+    expect(limits).not.toMatch(/Part B, 3\.3|paragraph assumed/);
+    expect(tool().evidence.known_limits.join(' ')).not.toMatch(/Part B, 3\.3|paragraph assumed/);
     expect(tool().portedFrom).toEqual(
       ['digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen']);
   });

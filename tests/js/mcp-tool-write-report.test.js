@@ -135,3 +135,15 @@ describe('write_report', () => {
     expect(entries.filter(e => e.event === 'mcp_tool_call').map(e => e.tool)).toEqual(['write_report']);
   });
 });
+
+test('workflow report preserves minimum walls and respects strict equality', () => {
+  const { call } = server();
+  const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
+  for (const args of [wall.example, { ...wall.example, water_depth_m: 360.2840320061017 }]) {
+    const result = call(wall.name, args).structuredContent;
+    const { markdown } = call('write_report', { results: [result] }).structuredContent.result;
+    expect(markdown).toContain(String(result.result.governing_required_wall_thickness_m));
+    for (const row of result.result.checks) expect(markdown).toContain(String(row.required_wall_thickness_m));
+    if (result.result.overall === 'FAIL') expect(markdown).not.toContain('demand within capacity');
+  }
+});

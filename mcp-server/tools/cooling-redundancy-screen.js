@@ -255,6 +255,20 @@ module.exports = {
   portedFrom: ['digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen'],
   source: 'mcp-server/tools/cooling-redundancy-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the tool example: 2 MW on 1 MW chillers, N+1, MTBF 990 h, MTTR 10 h), worked again in this batch: '
+        + 'A = 990 / 1000 = 0.99, 2 of 3 up = 0.99^3 + 3 x 0.99^2 x 0.01 = 0.999702, downtime (1 - 0.999702) x 8760 = 2.610 h/yr and '
+        + '3 x 0.99^2 x 0.01 x 2 / 990 x 8760 = 0.520 failures/yr, the tool values. The other golden values are digitalmodel '
+        + 'thermal.cooling_redundancy.cooling_redundancy_screen (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Units fail and are repaired independently, each with its own repair crew: common-cause failures and shared repair resources are not modelled, so availability is high where they matter.',
+      'MTBF and MTTR come from the user: no failure-rate data (IEEE 493 or other) are held, and availability is not established without them.',
+      'A looped header is taken as two independent paths, and header availability is not established without its own MTBF and MTTR.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'data-center cooling redundancy and availability', intro: 'compare N, N+1 and 2N cooling plant availability' },

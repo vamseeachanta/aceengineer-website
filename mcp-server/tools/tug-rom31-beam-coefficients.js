@@ -154,6 +154,22 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.rom31_beam_coefficients.beam_coefficients'],
   source: 'mcp-server/tools/tug-rom31-beam-coefficients.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The ROM 3.1-99 Table 4.1 to 4.3 forms and values of the golden review basis, written by hand in the tool '
+        + 'test, worked again in this batch for the tool example (FFG-7 hull, Lpp 124.36 m, B 11.58 m, D 4.389 m, C_CT 1): '
+        + 'A_LC = 124.36 x 4.389 = 545.816 m2; (Lpp + 2D) B / (Lpp D) = 2.82465; in-service C_r 0.004 gives current '
+        + 'Cy = 1 + 0.01130 = 1.011299 (new hull 1.002825); wind Cy 1.3 at C_VF 1.3 and Cn = K_ev 0.02 x 1.3 = 0.026, the '
+        + 'tool values. The comparator is the printed coefficient tables, not a worked example or a model test.',
+    },
+    known_limits: [
+      'Beam (90 deg) coefficients only; oblique headings are not covered.',
+      'The C_CT shallow-water factor is a caller input within 1.00 to 6.00: the Table 4.2 curve against depth/draft is not transcribed, so a wrong input gives a wrong current force.',
+      'The yaw coefficients are about the centre of gravity; moving them to midships needs cg_fwd_m, else that transfer is not established.',
+      'ROM densities (air 1.225, salt water 1030 kg/m3) differ from the tug_push_alongside defaults, so forces taken across differ by those ratios.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'ship beam wind and current coefficients by ROM 3.1', intro: 'get ROM 3.1 beam wind and current coefficients of a ship' },

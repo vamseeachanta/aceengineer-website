@@ -416,7 +416,7 @@ def test_home_exception_still_approves_a_valid_single_item_array(tmp_path):
     ("#article", True), ("#article%23author", True), (ORIGIN + "/guide/#article", True),
     ("schema:Article", True), ("#article?x=/y:@", True),
     ("#article#author", False), (ORIGIN + "/guide/#article#author", False),
-    ("##", False), ("#a[b]", False),
+    ("##", False), ("#a[b]", False), ("#a`b", False), ("#a\x7fb", False),
 ])
 def test_jsonld_identifier_fragment_excludes_unescaped_delimiters(tmp_path, identifier, valid):
     # RFC 3987 §2.2: ifragment = *( ipchar / "/" / "?" ); "#", "[" and "]" are not ipchar.

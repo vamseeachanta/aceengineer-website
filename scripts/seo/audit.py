@@ -151,7 +151,7 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
         # Allow relative references, fragments and compact IRIs.
         if not isinstance(identifier, str) or not identifier:
             return False
-        if re.search(r'[\s<>"{}|\\^\x00-\x1f]|%(?![0-9a-fA-F]{2})', identifier):
+        if re.search(r'[\s<>"{}|\\^`\x00-\x1f\x7f]|%(?![0-9a-fA-F]{2})', identifier):
             return False
         # RFC 3987 section 2.2: ifragment = *( ipchar / "/" / "?" ), so "#", "[" and
         # "]" must be percent-encoded after the first "#" delimiter.

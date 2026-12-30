@@ -19,9 +19,9 @@ const inputSchema = {
     contact_diameter_m: { type: 'number', minimum: 0.05, maximum: 2, description: 'Contact diameter, D [m]' },
     su_mudline_kpa: { type: 'number', minimum: 0, maximum: 200, description: 'Undrained shear strength at the mudline, su0 [kPa]' },
     su_gradient_kpa_per_m: { type: 'number', minimum: 0, maximum: 50, description: 'Strength gradient, rho [kPa/m]' },
-    bearing_a: { type: 'number', exclusiveMinimum: 0, maximum: 20, description: 'Bearing factor coefficient a, Nc = a (z/D)^b for z/D >= 0.1 and a 0.1^b (10 z/D)^0.5 below; caller value, no default [-]' },
-    bearing_b: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Bearing factor exponent b of Nc (see bearing_a); caller value, no default [-]' },
-    k_max: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Normalised maximum stiffness, Kmax; caller value, no default [-]' },
+    bearing_a: { type: 'number', exclusiveMinimum: 0, maximum: 20, description: 'Coefficient a: Nc = a (z/D)^b for z/D >= 0.1 and a 0.1^b (10 z/D)^0.5 below; no default [-]' },
+    bearing_b: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Exponent b of Nc (see bearing_a); no default [-]' },
+    k_max: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Normalised maximum stiffness, Kmax; no default [-]' },
   },
 };
 

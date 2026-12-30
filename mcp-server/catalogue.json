@@ -6332,21 +6332,21 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "Bearing factor coefficient a, Nc = a (z/D)^b for z/D >= 0.1 and a 0.1^b (10 z/D)^0.5 below; caller value, no default [-]"
+          "description": "Coefficient a: Nc = a (z/D)^b for z/D >= 0.1 and a 0.1^b (10 z/D)^0.5 below; no default [-]"
         },
         {
           "name": "bearing_b",
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "Bearing factor exponent b of Nc (see bearing_a); caller value, no default [-]"
+          "description": "Exponent b of Nc (see bearing_a); no default [-]"
         },
         {
           "name": "k_max",
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "Normalised maximum stiffness, Kmax; caller value, no default [-]"
+          "description": "Normalised maximum stiffness, Kmax; no default [-]"
         }
       ],
       "method_references": [

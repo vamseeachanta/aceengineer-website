@@ -7,7 +7,7 @@ module.exports = {
     air_gap_ft: ['Datum above sea level', 'air gap', 'ft'],
     total_depth_ft: ['Total depth', 'TD', 'ft'],
     mud_ppg: ['Mud weight', 'MW', 'ppg'],
-    shoe_fracture_ppg: ['Fracture gradient at the shoe', 'FG', 'ppg'],
+    shoe_fg_ppg: ['Fracture gradient at the shoe', 'FG', 'ppg'],
     influx_ppg: ['Influx density', 'rho_i', 'ppg'],
     seawater_ppg: ['Sea-water density', 'rho_sw', 'ppg'],
     overbalance_ppg: ['Overbalance of mud on pore pressure', 'dMW_ob', 'ppg'],

@@ -8,7 +8,7 @@
 | `air_gap_ft` | ft | Datum above sea level; 0 for a sea-level datum. The mudline is at WD + air gap |
 | `total_depth_ft`, `shoe_depth_ft` | ft | True vertical depths from the datum |
 | `mud_ppg` | ppg | Mud weight |
-| `shoe_fracture_ppg` | ppg | Fracture gradient at the shoe |
+| `shoe_fg_ppg` | ppg | Fracture gradient at the shoe |
 | `influx_height_ft`, `influx_ppg` | ft, ppg | Height and density of the influx at the bit |
 | `seawater_ppg` | ppg | Sea-water density for the mudline differential |
 | `overbalance_ppg` | ppg | Mud weight above pore pressure; pore pressure is g (MW - overbalance) TD |
@@ -43,7 +43,7 @@ Arguments:
   "total_depth_ft": 20000,
   "shoe_depth_ft": 15000,
   "mud_ppg": 14,
-  "shoe_fracture_ppg": 15,
+  "shoe_fg_ppg": 15,
   "influx_height_ft": 1000,
   "influx_ppg": 3,
   "seawater_ppg": 8.5,

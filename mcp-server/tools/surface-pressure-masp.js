@@ -18,7 +18,7 @@ const num = (min, max = null, description, exclusive = true) => ({
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['water_depth_ft', 'air_gap_ft', 'total_depth_ft', 'shoe_depth_ft', 'mud_ppg', 'shoe_fracture_ppg',
+  required: ['water_depth_ft', 'air_gap_ft', 'total_depth_ft', 'shoe_depth_ft', 'mud_ppg', 'shoe_fg_ppg',
     'influx_height_ft', 'influx_ppg', 'seawater_ppg', 'overbalance_ppg', 'fg_offset_ppg',
     'hc_fraction', 'applied_psi', 'hole_in', 'pipe_od_in'],
   properties: {
@@ -27,7 +27,7 @@ const inputSchema = {
     total_depth_ft: num(0, null, '[ft]'),
     shoe_depth_ft: num(0, null, '[ft]'),
     mud_ppg: num(0, null, '[ppg]'),
-    shoe_fracture_ppg: num(0, null, '[ppg]'),
+    shoe_fg_ppg: num(0, null, '[ppg]'),
     influx_height_ft: num(0, null, '[ft]', false),
     influx_ppg: num(0, null, '[ppg]'),
     seawater_ppg: num(0, null, '[ppg]'),
@@ -56,7 +56,7 @@ function crossCheck(a) {
 const annularVolume = (dh, dp, length) => Math.PI / 4 * (dh * dh - dp * dp) / IN2_PER_FT2 * length / BBL_FT3;
 
 function compute(a) {
-  const { water_depth_ft: wd, total_depth_ft: td, shoe_depth_ft: shoe, mud_ppg: mw, shoe_fracture_ppg: fg,
+  const { water_depth_ft: wd, total_depth_ft: td, shoe_depth_ft: shoe, mud_ppg: mw, shoe_fg_ppg: fg,
     influx_height_ft: h, influx_ppg: rho, seawater_ppg: rhoSw, overbalance_ppg: ob,
     fg_offset_ppg: dfg, hc_fraction: f, applied_psi: papp,
     hole_in: dh, pipe_od_in: dp } = a;
@@ -100,7 +100,7 @@ function compute(a) {
   if (result.masp_psi < 0) warnings.push('Every surface case is negative: none of these loads puts pressure on the surface equipment.');
   if (result.shoe_broken_down) warnings.push('The mud weight is above the fracture gradient at the shoe: the shoe breaks down statically.');
   if (shoeLimit < 0) {
-    warnings.push('The shoe-limited pressure is negative: the mud weight is above shoe_fracture_ppg + fg_offset_ppg.');
+    warnings.push('The shoe-limited pressure is negative: the mud weight is above shoe_fg_ppg + fg_offset_ppg.');
   }
   if (dfg > 0) {
     warnings.push('fg_offset_ppg is positive, so the shoe limit is above the fracture gradient. The legacy workbook adds 1 ppg; '
@@ -139,7 +139,7 @@ function compute(a) {
 
 const EXAMPLE = {
   water_depth_ft: 5000, air_gap_ft: 0, total_depth_ft: 20000, shoe_depth_ft: 15000, mud_ppg: 14,
-  shoe_fracture_ppg: 15, influx_height_ft: 1000, influx_ppg: 3, seawater_ppg: 8.5,
+  shoe_fg_ppg: 15, influx_height_ft: 1000, influx_ppg: 3, seawater_ppg: 8.5,
   overbalance_ppg: 0.5, fg_offset_ppg: 0, hc_fraction: 0.33, applied_psi: 0,
   hole_in: 12.25, pipe_od_in: 5,
 };
@@ -148,7 +148,7 @@ module.exports = {
   name: 'surface_pressure_masp',
   title: 'Static maximum anticipated surface pressure of a vertical well',
   description: 'Static MASP (psi): shut-in with influx at bit, partial and full evacuation, mudline differential, shoe limit. Vertical well. No well-control approval.',
-  listDescription: 'Static MASP, vertical well: shut-in, evacuation, mudline, shoe.',
+  listDescription: 'Static MASP, vertical well: shut-in, evacuation, mudline.',
   inputSchema,
   crossCheck,
   compute,

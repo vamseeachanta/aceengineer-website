@@ -12,7 +12,7 @@ module.exports = {
     const mud = uniform(r, 9, 18);
     return {
       water_depth_ft: wd, air_gap_ft: gap, total_depth_ft: td, shoe_depth_ft: wd + gap + uniform(r, 0.3, 1) * (td - wd - gap),
-      mud_ppg: mud, shoe_fracture_ppg: mud + uniform(r, -0.5, 3), influx_height_ft: uniform(r, 0, 0.5) * (td - wd - gap),
+      mud_ppg: mud, shoe_fg_ppg: mud + uniform(r, -0.5, 3), influx_height_ft: uniform(r, 0, 0.5) * (td - wd - gap),
       influx_ppg: uniform(r, 1, 8), seawater_ppg: uniform(r, 8.4, 8.7), overbalance_ppg: uniform(r, 0, 1),
       fg_offset_ppg: uniform(r, -1, 1), hc_fraction: uniform(r, 0, 1), applied_psi: uniform(r, 0, 1000),
       hole_in: pick(r, [8.5, 12.25, 17.5]), pipe_od_in: pick(r, [0, 5, 5.5]),
@@ -30,7 +30,7 @@ module.exports = {
     overbalance_ppg: ['-bottom_hole_psi', '-shut_in_surface_psi', '-masp_full_psi', '-masp_psi'],
     applied_psi: ['+shut_in_surface_psi', '+mudline_differential_psi', '+masp_psi'],
     seawater_ppg: ['-mudline_differential_psi'],
-    shoe_fracture_ppg: ['+masp_shoe_psi'],
+    shoe_fg_ppg: ['+masp_shoe_psi'],
     hole_in: ['+influx_volume_bbl', '+annulus_below_mudline_bbl'],
   },
 };

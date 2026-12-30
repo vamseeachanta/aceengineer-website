@@ -13,7 +13,7 @@ def surface_pressure_masp(a):
         TD=a["total_depth_ft"],
         D_shoe=a["shoe_depth_ft"],
         MW=a["mud_ppg"],
-        FG=a["shoe_fracture_ppg"],
+        FG=a["shoe_fg_ppg"],
         h_i=a["influx_height_ft"],
         D_h=a["hole_in"],
         D_p=a["pipe_od_in"],

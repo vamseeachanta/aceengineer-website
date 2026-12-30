@@ -7,7 +7,7 @@ const { server, TOOLS } = require('./mcp-tools/_helpers');
 const G = 0.052;
 const WELL = {
   water_depth_ft: 5000, air_gap_ft: 0, total_depth_ft: 20000, shoe_depth_ft: 15000, mud_ppg: 14,
-  shoe_fracture_ppg: 15, influx_height_ft: 1000, influx_ppg: 3, seawater_ppg: 8.5,
+  shoe_fg_ppg: 15, influx_height_ft: 1000, influx_ppg: 3, seawater_ppg: 8.5,
   overbalance_ppg: 0.5, fg_offset_ppg: 0, hc_fraction: 0.33, applied_psi: 0,
   hole_in: 12.25, pipe_od_in: 5,
 };

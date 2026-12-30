@@ -7225,7 +7225,7 @@
           "description": "[ppg]"
         },
         {
-          "name": "shoe_fracture_ppg",
+          "name": "shoe_fg_ppg",
           "type": "number",
           "unit": "ppg",
           "required": true,

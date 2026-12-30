@@ -464,7 +464,8 @@ function compute(a) {
     references: [
       'Trapezoidal trench and circular segment areas, closed form',
       'Archimedes: specific gravity of saturated soil (gamma\' + rho_w g)/(rho_w g)',
-      'DNV-RP-F109 (October 2010). The water factor of 1.1 (Sec. 3.2, Eq. (3.1)), minimum soil ratio of 1.00 '
+      'DNV-RP-F109 (October 2010), On-Bottom Stability Design of Submarine Pipelines. '
+        + 'The water factor of 1.1 (Sec. 3.2, Eq. (3.1)), minimum soil ratio of 1.00 '
         + 'and sinking exemption (Sec. 3.3) are assumed pending verification.',
       'DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, '
         + 'Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8',

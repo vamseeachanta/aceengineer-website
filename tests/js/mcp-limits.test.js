@@ -128,7 +128,7 @@ describe('both sides of the limit for every verdict', () => {
   test('the table covers every verdict of every tool, and no verdict is left undeclared', () => {
     const declared = TOOLS.filter(t => t.verdicts).map(t => t.name).sort();
     expect([...new Set(VERDICTS.map(([name]) => name))].sort()).toEqual(declared);
-    const VERDICT_FIELD = /pass_fail|^is_|adequate|strong_enough|within|exceeds|fits|^velocity_check_status$/;
+    const VERDICT_FIELD = /^overall$|pass_fail|^is_|adequate|strong_enough|within|exceeds|fits|^velocity_check_status$/;
     for (const tool of TOOLS) {
       const fields = new Set();
       for (const c of golden.cases.filter(c => c.tool === tool.name && c.outcome)) {

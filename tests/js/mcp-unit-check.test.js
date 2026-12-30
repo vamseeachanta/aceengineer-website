@@ -25,10 +25,19 @@ describe('faults reproduced from the independent check', () => {
     expect([right.result.is_stable, right.warnings.some(w => /Check the unit/.test(w))]).toEqual([false, false]);
   });
 
+  test('stability_weight: empty NPS 1/2 Schedule 5 steel pipe in seawater is an ordinary weight', () => {
+    const weight = 9.81 * Math.PI / 4 * (7850 * (0.0213 ** 2 - 0.018 ** 2) - 1025 * 0.0213 ** 2);
+    const { result, warnings } = envelope('stability_weight', {
+      submerged_weight_n_per_m: weight, horizontal_peak_n_per_m: 1, lift_peak_n_per_m: 0.2, mu_soil: 0.5, gamma_sc: 1.25,
+    });
+    expect(result).toMatchObject({ required_weight_n_per_m: 2.75, is_stable: true });
+    expect(warnings).toEqual([]);
+  });
+
   test('stability_weight: 0.682 kN/m entered as N/m keeps its FAIL and warns', () => {
     const slip = envelope('stability_weight', { ...SOIL, submerged_weight_n_per_m: 0.682, horizontal_peak_n_per_m: 137 });
     expect(slip.result.is_stable).toBe(false);
-    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 5 to 50000 N\/m/);
+    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 4 to 50000 N\/m.*Schedule 5.*4\.26 N\/m/);
     expect(slip.warnings).not.toContain(WITHHELD_WARNING);
   });
 
@@ -126,12 +135,16 @@ describe('the other tools', () => {
     const tool = toolNamed(name);
     const args = JSON.parse(JSON.stringify({ ...tool.example, ...change })); // drops undefined
     const reply = envelope(name, args);
-    expect(reply.warnings[0]).toMatch(/^Check the unit/);
-    expect(reply.warnings[0]).toContain(field);
-    expect(reply.warnings[0]).toMatch(/ordinary range/);
+    const warning = reply.steps ? reply.steps.flatMap(step => step.warnings)[0] : reply.warnings[0];
+    expect(warning).toMatch(/^Check the unit/);
+    expect(warning).toContain(field);
+    expect(warning).toMatch(/ordinary range/);
     if (verdict) {
       const { pass } = tool.verdicts.find(v => v.field === verdict);
-      expect(get(tool.compute(args).result, verdict)).toBe(pass); // it would have passed
+      // Workflow steps already include unit checks. Confirm every numeric demand would pass.
+      if (reply.steps) {
+        for (const row of reply.result.checks) expect(row.utilisation).toBeLessThan(1);
+      } else expect(get(tool.compute(args).result, verdict)).toBe(pass);
       expect(get(reply.result, verdict)).toBe(typeof pass === 'string' ? 'CHECK_UNITS' : null);
       expect(reply.warnings).toContain(WITHHELD_WARNING);
     }

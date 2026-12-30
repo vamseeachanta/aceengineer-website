@@ -20,15 +20,15 @@ The clay screen requires 1 < H/D < 8 and warns for s_ur outside 2 to 20 kN/m2 or
 
 ## Vertical stability
 
-The [DNV archive](https://rules.dnv.com/servicedocuments/dnvpm) lists DNV-RP-F109 (October 2010). The following interpretations are **assumed pending verification** against that edition.
+The [DNV archive](https://rules.dnv.com/servicedocuments/dnvpm) lists [DNV-RP-F109 (October 2010), On-Bottom Stability Design of Submarine Pipelines](https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2010-10/RP-F109.pdf#page=9). The screen’s F109 interpretations are **assumed pending verification** for the project.
 
-- **Water flotation** uses gamma_W / s_g <= 1.00 with an assumed factor of 1.1 attributed to Sec. 3.2, Eq. (3.1).
+- **Water flotation** uses gamma_W / s_g <= 1.00 with an assumed factor of 1.1. Sec. 3.2, Eq. (3.1) allows this factor when the probability of negative buoyancy has not been shown to be sufficiently low. The screen always uses 1.1.
 - **Flotation in liquefied backfill** compares the pipe-to-soil specific gravity ratio with an assumed minimum of 1.00 attributed to Sec. 3.3. The caller’s specified ratio is a separate check.
 - **Sinking** passes when the pipe is lighter than the saturated layer at the springline. This exemption from further analysis is an assumption attributed to Sec. 3.3. At equal or greater specific gravity, sinking is not established. The model does not calculate sinking depth.
 
 The tool accepts one pipe specific gravity per run. Use minimum content density for flotation and maximum for sinking under the assumed Sec. 3.3 interpretation. The engine is digitalmodel `subsea.pipeline.cover_screen.buried_pipe_cover_screen`. The example uses the trench and pipe geometry from digitalmodel #7717.
 
-The required download comes from the caller. The assumed attribution to DNV-RP-F110 (October 2007) Sec. 8.3 is unverified.
+The required download comes from the caller. Its assumed attribution to [DNV-RP-F110 (October 2007) Sec. 8.3](https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2007-10/RP-F110.pdf#page=31) remains unverified. That section describes specific cover design. It gives no download demand for this example.
 
 ## Inputs and limits
 
@@ -167,4 +167,4 @@ The saturated sand at the springline has a specific gravity of 1.895, so the pip
 
 ## Continual improvement
 
-Check the assumed unit weight range against project soil data and verify the F109 and F110 attributions against the original editions.
+Check the assumed unit weight range against project soil data and verify that the F109 and F110 assumptions apply to the project.

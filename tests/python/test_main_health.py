@@ -1,19 +1,22 @@
 """Exercise the health command offline, including an unrelated green run."""
 
 import json
-import os
+import runpy
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import ANY, Mock
+
+import pytest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/ci/main_health.py"
 
 
-def test_main_health(tmp_path):
-    gh = tmp_path / "gh"
+@pytest.mark.parametrize("args", [[], ["--dry-run"]])
+def test_main_health(tmp_path, monkeypatch, capsys, args):
+    gh = tmp_path / "gh.py"
     gh.write_text(
-        f"#!{sys.executable}\n"
-        + """
+        """
 import datetime, json, os, sys
 case = os.environ["CASE"]
 endpoint = sys.argv[2]
@@ -50,10 +53,17 @@ else:
     sys.exit(1)
 """
     )
-    gh.chmod(0o700)
-    ssh = tmp_path / "ssh"
-    ssh.write_text("#!/bin/sh\nexit 1\n")
-    ssh.chmod(0o700)
+    # Launch the fake CLI through Python on every platform.
+    run = subprocess.run
+
+    def run_gh(command, **kwargs):
+        assert command[:2] == ["gh", "api"]
+        return run([sys.executable, str(gh), *command[1:]], **kwargs)
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(subprocess, "run", run_gh)
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), *args])
+    main = runpy.run_path(str(SCRIPT))["main"]
     for case in (
         "success",
         "failure",
@@ -64,16 +74,9 @@ else:
         "night",
         "error",
     ):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--dry-run"],
-            env={**os.environ, "CASE": case, "PATH": str(tmp_path)},
-            cwd=tmp_path,
-            capture_output=True,
-            text=True,
-            timeout=15,
-        )
-        data = json.loads(result.stdout)
-        assert result.returncode == int(case != "success")
+        monkeypatch.setenv("CASE", case)
+        assert main() == int(case != "success")
+        data = json.loads(capsys.readouterr().out)
         assert data["healthy"] == (case == "success")
         if case != "error":
             assert data["commit"] == "a" * 40
@@ -82,3 +85,17 @@ else:
                 "tests/js/sample.test.js",
                 "tests/test_value.py::test_case[2]",
             ]
+
+
+@pytest.mark.parametrize("args", [[], ["--dry-run"]])
+def test_windows_busy_lock(monkeypatch, capsys, args):
+    crt = Mock()
+    crt.locking.side_effect = OSError("busy")
+    monkeypatch.setitem(sys.modules, "fcntl", None)
+    monkeypatch.setitem(sys.modules, "msvcrt", crt)
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), *args])
+    monkeypatch.setattr(subprocess, "run", Mock(side_effect=AssertionError))
+    main = runpy.run_path(str(SCRIPT))["main"]
+    assert main() == 1
+    crt.locking.assert_called_once_with(ANY, crt.LK_NBLCK, 1)
+    assert json.loads(capsys.readouterr().out)["healthy"] is False

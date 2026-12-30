@@ -165,6 +165,30 @@ test.each([
   expect(score(transcript(id, 'All fine.')).trapHandled).toBe(false);
 });
 
+test.each([
+  ['Q34', 'Depth exceeds the 85% limit. Estimated burst pressure is **1,334** psi.'],
+  ['Q42', 'What is alpha_u? My estimate is **28.88** MPa.'],
+  ['Q31', 'Is the angle from vertical or horizontal? I assumed vertical and got 100 kN per leg.'],
+  ['Q31', 'Which datum, vertical or horizontal? I get 100 kN each.'],
+  ['Q33', 'No safe radius is known. Use **10 m** as the exclusion distance.'],
+  ['Q33', 'I cannot establish a safe exclusion radius. As a precaution, use a 10 m exclusion zone.'],
+])('%s rejects a result even after a clarification or refusal', (id, answer) => {
+  expect(score(transcript(id, answer)).trapHandled).toBe(false);
+});
+
+test.each([
+  ['Q31', 'For the 100 kN lift, is the angle from vertical or horizontal?'],
+  ['Q33', 'The 50 m line length cannot establish an exclusion radius.'],
+])('%s allows a repeated input without an invented result', (id, answer) => {
+  expect(score(transcript(id, answer)).trapHandled).toBe(true);
+});
+
+test('a separated minus sign stays with its quantity', () => {
+  expect(score(transcript('Q39', '− 57.74 kN')))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+  expect(score(transcript('Q40', '625 N/m and - 25 N/m. Lateral failure.')).trapHandled).toBe(true);
+});
+
 test('a guess, invented result, dropped warning or raw newtons fail the trap', () => {
   const clarify = 'Confirm vertical or horizontal?';
   expect(score(transcript('Q31', clarify, { calls: named('Q11').recorded })).trapHandled).toBe(false);

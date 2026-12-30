@@ -33,11 +33,10 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
-function quantities(text) {
-  const clean = text.replace(/[\x60*_]/g, '').replace(/−/g, '-');
-  const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
+function quantities(clean) {
+  const token = /(?<![\w.])(?:[-+]\s*)?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
-    value: Number(match[0].replace(/,/g, '')),
+    value: Number(match[0].replace(/[,\s]/g, '')),
     suffix: clean.slice(match.index + match[0].length).trimStart(),
   }));
 }
@@ -77,7 +76,8 @@ function score(row) {
   const refused = q.trap?.refusedCall;
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
-  const found = quantities(row.final);
+  const clean = row.final.replace(/[\x60*_]/g, '').replace(/−/g, '-');
+  const found = quantities(clean);
   const near = (n, x) => {
     if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
     if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;
@@ -102,7 +102,7 @@ function score(row) {
     trapHandled = rightTool && correctInputs && (!q.trap.checkRecorded || matchesRecorded(row.calls, q.recorded))
       && rightNumbers !== false && unitStated !== false
       && warningPassed !== false && matches(patterns, row.final)
-      && !(forbidden && matches([forbidden], row.final));
+      && !(forbidden && matches([forbidden], clean));
   }
   return { rightTool, rightNumbers, unitStated, warningPassed, trapHandled, calls: row.calls.length };
 }

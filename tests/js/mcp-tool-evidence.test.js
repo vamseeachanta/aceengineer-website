@@ -190,6 +190,14 @@ test('the ninth batch is off the pending list with the kind of its golden-case r
   }
 });
 
+test('well_path discloses the transposed coordinates in USGS Example 2', () => {
+  const { result } = server().call('tool_details', { tool: 'well_path' }).structuredContent;
+  const { comparator } = result.entry.checked_against;
+  expect(comparator).toMatch(/400 ft row transposes departure and latitude/i);
+  expect(comparator).toContain('97.35 ft east and 35.38 ft north');
+  expect(catalogue.tools.find(e => e.name === 'well_path').checked_against.comparator).toBe(comparator);
+});
+
 test('the tenth batch is off the pending list with the kind of its golden-case review basis', () => {
   const kinds = {
     well_path: 'published example',

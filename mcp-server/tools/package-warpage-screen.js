@@ -39,6 +39,7 @@ const inputSchema = {
     warpage_limit_um: { type: 'number', exclusiveMinimum: 0, description: '[um]' },
     die_layers: {
       type: 'integer', minimum: 1, maximum: 19,
+      title: 'Top die-only layers [count], 1 to total − 1. Omit if all cover the substrate',
       description: '[count] number of top layers that cover only the die (1 to one fewer than the layers); omit when every layer covers the substrate',
     },
   },
@@ -211,6 +212,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'package_warpage_screen',
+  listTitle: 'Chip warpage',
   title: 'Chip package warpage after reflow (layer-stack curvature)',
   description: 'Bow of a bonded chip package layer stack after a temperature change: curvature, sagitta over die and substrate diagonals, CTE-mismatch strain.',
   inputSchema,
@@ -220,6 +222,23 @@ module.exports = {
   portedFrom: ['digitalmodel.thermal.package_thermal.package_warpage_screen'],
   source: 'mcp-server/tools/package-warpage-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the tool example: two 0.5 mm layers of 100 GPa, CTE 3 and 17 ppm/K, heated '
+        + '200 K, substrate 40 x 30 mm), worked again in this batch with Timoshenko (1925) for equal layers: '
+        + '1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, and the sagitta R - sqrt(R^2 - (L/2)^2) over the 50 mm substrate '
+        + 'diagonal = 1316.138 um and over the 14.142 mm die diagonal = 105.023 um, the tool values. The other golden values '
+        + 'are digitalmodel thermal.package_thermal.package_warpage_screen (review basis of the golden case). No published '
+        + 'worked example is pinned.',
+    },
+    known_limits: [
+      'JEDEC JESD22-B112 warpage limits by package size are not held: a pass or fail needs warpage_limit_um from the user.',
+      'Constant CTE and modulus over the temperature change, perfect bonds and free ends: viscoelastic mould compound and temperature-dependent properties are not modelled.',
+      'With die_layers the curvature is taken as uniform up to the die edge, so the short zone where shear builds up is neglected.',
+      'A screen of bow after reflow, not a shadow-moire measurement to JESD22-B112.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'chip package warpage after reflow', intro: 'check the bow of a package layer stack' },

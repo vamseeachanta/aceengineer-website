@@ -27,17 +27,17 @@ const inputSchema = {
     unit_ratings_mw: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', exclusiveMinimum: 0, maximum: 10000 },
-      description: 'Rating of each generating unit [MW]',
+      title: 'Per unit [MW]', description: 'Rating of each generating unit [MW]',
     },
     forced_outage_rates: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
+      title: 'In rating order [-]', description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
     },
-    load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Constant load to be served [MW]' },
+    load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: 'Constant [MW]', description: 'Constant load to be served [MW]' },
     n_plus_k: {
       type: 'integer', minimum: 0, maximum: MAX_UNITS - 1,
-      description: 'Number of the largest units out in the deterministic check, default 1 [-]',
+      title: 'Largest units out, default 1 [-]', description: 'Number of the largest units out in the deterministic check, default 1 [-]',
     },
   },
 };
@@ -149,6 +149,7 @@ const EXAMPLE = { unit_ratings_mw: [50, 50], forced_outage_rates: [0.02, 0.02], 
 
 module.exports = {
   name: 'generation_capacity_reliability',
+  listTitle: 'Generation reliability',
   title: 'Generation capacity reliability (capacity outage table, LOLP, N+k)',
   description: 'Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates; not established without them.',
   inputSchema,
@@ -157,6 +158,22 @@ module.exports = {
   portedFrom: ['digitalmodel.power.generation_screens.generation_capacity_reliability'],
   source: 'mcp-server/tools/generation-capacity-reliability.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The capacity outage table of the golden review basis, written by hand in the tool test '
+        + 'and worked again in this batch for the tool example (two 50 MW units, forced outage rate 0.02, 60 MW load): P(0 out) = 0.98^2 '
+        + '= 0.9604, P(50 MW out) = 2 x 0.02 x 0.98 = 0.0392, P(100 MW out) = 0.0004; LOLP at 60 MW = 0.0396, x 8760 h = 346.896 h per '
+        + 'year at constant load; N+1 leaves 50 MW, margin -10 MW. The tool equals digitalmodel power.generation_screens on 190 values '
+        + 'of 6 parity cases. No published LOLP example (for example a Billinton and Allan table) is pinned.',
+    },
+    known_limits: [
+      'Two-state independent units: common-cause outages, derated states, fuel supply limits and planned maintenance are omitted; outage dependence can move LOLP either way.',
+      'Load held constant all year: holding the annual peak gives an upper bound on LOLE; a load duration curve is not taken.',
+      'Forced outage rates come from the caller; IEEE 493 values are not held, so the result is only as good as the rates given.',
+      'Screening of generating capacity adequacy, not a utility-grade adequacy study.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'generation capacity reliability and loss-of-load probability', intro: 'check generating units against a load with forced outages' },

@@ -15,13 +15,13 @@ const inputSchema = {
   additionalProperties: false,
   required: ['wp_kn', 'sds', 'ap', 'rp', 'ip', 'z_m', 'h_m'],
   properties: {
-    wp_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Component operating weight Wp [kN]' },
-    sds: { type: 'number', exclusiveMinimum: 0, maximum: 5, description: 'Design short-period spectral acceleration SDS [g]' },
-    ap: { type: 'number', minimum: 1, maximum: 2.5, description: 'Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]' },
-    rp: { type: 'number', minimum: 1, maximum: 12, description: 'Component response modification factor Rp [dimensionless]' },
-    ip: { enum: [1.0, 1.5], description: 'Component importance factor Ip, 1.0 or 1.5 (13.1.3) [dimensionless]' },
-    z_m: { type: 'number', minimum: -1000, maximum: 1000, description: 'Attachment height above the base; 0 at or below it [m]' },
-    h_m: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Average roof height above the base [m]' },
+    wp_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, title: 'Operating [kN]', description: 'Component operating weight Wp [kN]' },
+    sds: { type: 'number', exclusiveMinimum: 0, maximum: 5, title: 'Short-period design [g]', description: 'Design short-period spectral acceleration SDS [g]' },
+    ap: { type: 'number', minimum: 1, maximum: 2.5, title: 'Amplification, Table 13.5-1/13.6-1 [dimensionless]', description: 'Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]' },
+    rp: { type: 'number', minimum: 1, maximum: 12, title: 'Response factor [dimensionless]', description: 'Component response modification factor Rp [dimensionless]' },
+    ip: { enum: [1.0, 1.5], title: 'Importance (13.1.3) [dimensionless]', description: 'Component importance factor Ip, 1.0 or 1.5 (13.1.3) [dimensionless]' },
+    z_m: { type: 'number', minimum: -1000, maximum: 1000, title: 'Above base, else 0 [m]', description: 'Attachment height above the base; 0 at or below it [m]' },
+    h_m: { type: 'number', exclusiveMinimum: 0, maximum: 1000, title: 'Mean roof above base [m]', description: 'Average roof height above the base [m]' },
   },
 };
 
@@ -93,6 +93,20 @@ module.exports = {
   portedFrom: ['digitalmodel.structural.equipment_support.nonstructural_seismic_force'],
   source: 'mcp-server/tools/nonstructural-seismic-force.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'ASCE 7-16 Eq. 13.3-1 to 13.3-3 written by hand in the Jest test of this tool and worked '
+        + 'again in this batch for the tool example: Fp = 0.4 x 2.5 x 1.0 x 100 / (6 / 1.5) x (1 + 2 x 0.5) = 50 kN, between '
+        + '0.3 x 1.0 x 1.5 x 100 = 45 kN and 1.6 x 1.0 x 1.5 x 100 = 240 kN; Fv = 0.2 x 1.0 x 100 = 20 kN, the tool values. '
+        + 'Parity with digitalmodel structural.equipment_support.nonstructural_seismic_force: 6 cases. No published worked example is pinned.',
+    },
+    known_limits: [
+      'ASCE 7-16 only: ASCE 7-22 revised Eq. 13.3-1, so the force can differ in either direction under the 2022 edition.',
+      'ap, Rp and Ip are the user\'s; ASCE 7 Tables 13.5-1 and 13.6-1 are not held, and a wrong table row changes Fp in proportion.',
+      'The force only: anchorage (13.4), component capacity, relative displacement and the load combinations are not checked.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'seismic force on equipment', intro: 'size the ASCE 7 Fp on a skid, CDU or generator' },

@@ -60,7 +60,7 @@ function bisect(fn, lo0, hi0) {
   return 0.5 * (lo + hi);
 }
 
-const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
+const positive = (max, description, title = description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, title, description });
 const fahrenheit = description => ({ type: 'number', minimum: -100, maximum: 500, description });
 
 const inputSchema = {
@@ -68,15 +68,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['gas_sg', 'tubing_id_in', 'rel_roughness', 'md_ft', 'inclination_deg', 'whp_psia', 'wht_f', 'bht_f', 'rate_mmscfd'],
   properties: {
-    gas_sg: positive(2, 'Gas SG, air = 1 [-]'),
-    tubing_id_in: positive(12, 'Tubing ID [in]'),
+    gas_sg: positive(2, 'Gas SG, air = 1 [-]', 'Air = 1 [-]'),
+    tubing_id_in: positive(12, 'Tubing ID [in]', '[in]'),
     rel_roughness: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 0.5, description: 'e/d [-]' },
     md_ft: positive(40000, 'Measured depth [ft]'),
     inclination_deg: { type: 'number', minimum: 0, exclusiveMaximum: 90, description: 'From vertical [deg]' },
-    whp_psia: positive(20000, 'Flowing WHP [psia]'),
+    whp_psia: positive(20000, 'Flowing WHP [psia]', 'Flowing [psia]'),
     wht_f: fahrenheit('Wellhead T [degF]'),
     bht_f: fahrenheit('Bottom-hole T [degF]'),
-    rate_mmscfd: { type: 'number', minimum: 0, maximum: 500, description: 'Gas rate [MMscf/d]' },
+    rate_mmscfd: { type: 'number', minimum: 0, maximum: 500, title: 'Gas [MMscf/d]', description: 'Gas rate [MMscf/d]' },
   },
 };
 
@@ -108,8 +108,9 @@ function pressures(a, csHead = a.whp_psia) {
   };
   const residual = pWf => {
     const [z, s] = terms(pWf);
-    const es = ex(s);
-    return pWf * pWf - (es * pHf * pHf + (6.67e-4 * (es - 1) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
+    // Near horizontal, exp(s) can round to 1 while expm1(s) / cosT remains finite (digitalmodel #8753).
+    return pWf * pWf - (ex(s) * pHf * pHf
+      + (6.67e-4 * Math.expm1(s) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
   };
   const pwfAtz = bisect(residual, pHf, hi);
   const [zAvg, s] = terms(pwfAtz);
@@ -190,7 +191,8 @@ function compute(a) {
     method: 'Standing pseudo-criticals Ppc = 677 + 15 sg - 37.5 sg^2, Tpc = 168 + 325 sg - 12.5 sg^2; Brill-Beggs z (A term '
       + 'ending in -0.101); fully rough Moody f = [1/(1.74 - 2 log10(2 e/d))]^2. Average T-z: s = 0.0375 sg L cos(theta)/(T z), '
       + 'p_wf^2 = e^s p_hf^2 + 6.67e-4 (e^s - 1) f q_M^2 z^2 T^2/(d^5 cos(theta)) at the mean temperature and mean pressure, '
-      + 'q_M in Mscf/d. Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
+      + 'q_M in Mscf/d. The friction term uses expm1(s) for e^s - 1 to retain precision near horizontal. '
+      + 'Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
       + 'mid-depth node, (p_lo - p_up)(I_lo + I_up) = 18.75 sg L. Each implicit pressure by bisection on [p_upper, 10 p_hf + 5000]. '
       + `Each method is repeated over ${n} equal depth sections to check for pressure differences above 1%.`,
     references: [
@@ -225,6 +227,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'gas_well_flowing_bhp',
+  listTitle: 'Flowing BHP',
   title: 'Dry-gas well flowing bottom-hole pressure (average T-z, Cullender-Smith)',
   description: 'Dry-gas well flowing BHP psia from WHP and rate: average T-z and Cullender-Smith.',
   inputSchema,

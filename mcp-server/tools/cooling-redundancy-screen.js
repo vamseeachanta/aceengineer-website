@@ -17,23 +17,23 @@ const REFERENCES = [
   'Failure-rate data: user supplied (IEEE 493 values not held here: not established)',
 ];
 
-const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
+const positive = (max, title, description) => ({ title, type: 'number', exclusiveMinimum: 0, maximum: max, description });
 
 const subsystemSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['name', 'unit_capacity_kw', 'configuration'],
   properties: {
-    name: { type: 'string', maxLength: 40, description: 'Subsystem, for example chillers, pumps, CDUs, towers' },
-    unit_capacity_kw: positive(100000, 'Cooling capacity of one unit [kW]'),
+    name: { type: 'string', maxLength: 40, title: 'Subsystem', description: 'Subsystem, for example chillers, pumps, CDUs, towers' },
+    unit_capacity_kw: positive(100000, '[kW]', 'Cooling capacity of one unit [kW]'),
     configuration: {
       enum: [...CONFIGURATIONS, 'k_of_n'],
-      description: 'N, N+1, N+2, 2N (two trains of N), or k_of_n with n_units and k_units',
+      title: '2N = two trains. k_of_n uses n_units, k_units', description: 'N, N+1, N+2, 2N (two trains of N), or k_of_n with n_units and k_units',
     },
-    n_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, description: 'Units installed, k_of_n only [-]' },
-    k_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, description: 'Units that carry the load, k_of_n only; default N [-]' },
-    mtbf_h: positive(1e7, 'Unit mean time between failures, from your reliability source [h]'),
-    mttr_h: positive(1e5, 'Unit mean time to restore [h]'),
+    n_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, title: 'Installed, k_of_n [-]', description: 'Units installed, k_of_n only [-]' },
+    k_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, title: 'Required, k_of_n, default N [-]', description: 'Units that carry the load, k_of_n only; default N [-]' },
+    mtbf_h: positive(1e7, 'MTBF [h]', 'Unit mean time between failures, from your reliability source [h]'),
+    mttr_h: positive(1e5, 'MTTR [h]', 'Unit mean time to restore [h]'),
   },
 };
 
@@ -42,11 +42,11 @@ const inputSchema = {
   additionalProperties: false,
   required: ['it_load_kw', 'subsystems'],
   properties: {
-    it_load_kw: positive(1e6, 'Cooling load the plant shall carry [kW]'),
-    subsystems: { type: 'array', minItems: 1, maxItems: 8, items: subsystemSchema, description: 'Subsystems in series in the cooling path; without MTBF and MTTR availability is not established' },
-    header: { enum: ['single', 'looped'], description: 'Distribution header, default single' },
-    header_mtbf_h: positive(1e7, 'Header mean time between failures [h]'),
-    header_mttr_h: positive(1e5, 'Header mean time to restore [h]'),
+    it_load_kw: positive(1e6, '[kW]', 'Cooling load the plant shall carry [kW]'),
+    subsystems: { type: 'array', minItems: 1, maxItems: 8, items: subsystemSchema, title: 'Series. Availability not established without MTBF and MTTR', description: 'Subsystems in series in the cooling path; without MTBF and MTTR availability is not established' },
+    header: { enum: ['single', 'looped'], title: 'Default single', description: 'Distribution header, default single' },
+    header_mtbf_h: positive(1e7, 'MTBF [h]', 'Header mean time between failures [h]'),
+    header_mttr_h: positive(1e5, 'MTTR [h]', 'Header mean time to restore [h]'),
   },
 };
 
@@ -240,6 +240,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'cooling_redundancy_screen',
+  listTitle: 'Cooling redundancy',
   title: 'Data-center cooling redundancy and availability screen',
   description: 'Cooling plant availability and maintainability for N, N+1, N+2, 2N and k-of-n units, from your MTBF and MTTR.',
   inputSchema,
@@ -248,6 +249,20 @@ module.exports = {
   portedFrom: ['digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen'],
   source: 'mcp-server/tools/cooling-redundancy-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the tool example: 2 MW on 1 MW chillers, N+1, MTBF 990 h, MTTR 10 h), worked again in this batch: '
+        + 'A = 990 / 1000 = 0.99, 2 of 3 up = 0.99^3 + 3 x 0.99^2 x 0.01 = 0.999702, downtime (1 - 0.999702) x 8760 = 2.610 h/yr and '
+        + '3 x 0.99^2 x 0.01 x 2 / 990 x 8760 = 0.520 failures/yr, the tool values. The other golden values are digitalmodel '
+        + 'thermal.cooling_redundancy.cooling_redundancy_screen (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Units fail and are repaired independently, each with its own repair crew: common-cause failures and shared repair resources are not modelled, so availability is high where they matter.',
+      'MTBF and MTTR come from the user: no failure-rate data (IEEE 493 or other) are held, and availability is not established without them.',
+      'A looped header is taken as two independent paths, and header availability is not established without its own MTBF and MTTR.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'data-center cooling redundancy and availability', intro: 'compare N, N+1 and 2N cooling plant availability' },

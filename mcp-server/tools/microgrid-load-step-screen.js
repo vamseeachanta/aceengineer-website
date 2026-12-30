@@ -17,12 +17,12 @@ const inputSchema = {
   additionalProperties: false,
   required: ['inertia_constant_h_s', 'droop_pct', 'system_mva', 'step_load_mw', 'spinning_reserve_mw'],
   properties: {
-    inertia_constant_h_s: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: 'Inertia H [s]' },
-    droop_pct: { type: 'number', exclusiveMinimum: 0, maximum: 20, description: 'Governor droop [%]' },
+    inertia_constant_h_s: { type: 'number', exclusiveMinimum: 0, maximum: 30, title: 'H [s]', description: 'Inertia H [s]' },
+    droop_pct: { type: 'number', exclusiveMinimum: 0, maximum: 20, title: 'Governor [%]', description: 'Governor droop [%]' },
     system_mva: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Base [MVA]' },
-    step_load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Load step [MW]' },
-    spinning_reserve_mw: { type: 'number', minimum: 0, maximum: 100000, description: 'Reserve [MW]' },
-    governor_time_constant_s: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Governor Tg [s]' },
+    step_load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: '[MW]', description: 'Load step [MW]' },
+    spinning_reserve_mw: { type: 'number', minimum: 0, maximum: 100000, title: '[MW]', description: 'Reserve [MW]' },
+    governor_time_constant_s: { type: 'number', exclusiveMinimum: 0, maximum: 100, title: 'Tg [s]', description: 'Governor Tg [s]' },
     load_damping_pu: { type: 'number', minimum: 0, maximum: 10, description: 'D, default 0 [pu/pu]' },
     nominal_frequency_hz: { enum: [50, 60], description: 'f0, default 60 [Hz]' },
     nadir_limit_hz: { type: 'number', exclusiveMinimum: 0, maximum: 60, description: 'Min [Hz]' },
@@ -227,6 +227,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'microgrid_load_step_screen',
+  listTitle: 'Microgrid load step',
   title: 'Microgrid load step (RoCoF, nadir, load shed)',
   description: 'Island frequency after a load step: RoCoF, nadir, settling, shed, from H, droop, Tg (limits are your inputs).',
   inputSchema,
@@ -236,6 +237,23 @@ module.exports = {
   portedFrom: ['digitalmodel.power.generation_screens.microgrid_load_step_screen'],
   source: 'mcp-server/tools/microgrid-load-step-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'A fourth-order Runge-Kutta integration of the swing equation and droop governor, written apart from the '
+        + 'engine\'s closed form in the website\'s microgrid tool test, agrees with the nadir and its time. '
+        + 'The tool example worked again in this batch: p = 10 / 100 = 0.1 pu, RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s, '
+        + 'steady state = -0.1 x 0.05 x 60 = -0.3 Hz, wn = 2 rad/s and zeta = 0.5; an RK4 run (dt 1e-4 s) gives the nadir '
+        + '-0.389531 Hz at 1.209 s, the tool values. The golden values are digitalmodel '
+        + 'power.generation_screens.microgrid_load_step_screen (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Linear aggregate model: governor output is not capped at the spinning reserve, so where the governor would need more than the reserve the computed nadir is shallower than the real one.',
+      'Engine or turbine dynamics beyond the single governor lag Tg, inverter-based resources, load frequency dependence beyond D and protection are not modelled.',
+      'Frequency and RoCoF limits come from the user: IEEE 1547 and NERC values are not held, and compliance is not established without them.',
+      'Without governor_time_constant_s the nadir and settling time are not established.',
+    ],
+  },
   example: EXAMPLE,
   verdicts: [{ field: 'nadir_within_limit', pass: true }, { field: 'rocof_within_limit', pass: true }],
   catalog: {

@@ -146,6 +146,19 @@ module.exports = {
   // Section 4.3.2.1 was read in the 2009 edition.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, youngs_modulus_mpa: 207000, poisson_ratio: 0.3 },
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'API RP 1111 (2009) Annex D worked example, which Equations (9) to (12) reproduce (review basis of the golden '
+        + 'case, issue #374), and a hand check of the first golden case: Py 35.150 MPa, Pe 27.437 MPa, Pc 21.628 MPa; '
+        + 'seamless pipe at 1000 m gives utilisation 0.664.',
+    },
+    known_limits: [
+      'Ovality is excluded: the collapse pressure of an oval pipe is lower than this result.',
+      'External pressure alone: bending and tension combined with pressure are not assessed (see pipe_bending_external_pressure).',
+      'The optional depth check accepts only E = 207000 MPa with nu = 0.3, seawater 1025 kg/m3 and zero internal pressure.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 11,

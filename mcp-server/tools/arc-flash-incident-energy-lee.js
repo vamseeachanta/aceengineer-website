@@ -35,12 +35,13 @@ const inputSchema = {
   additionalProperties: false,
   required: ['system_voltage_kv', 'bolted_fault_current_ka', 'clearing_time_s', 'working_distance_mm'],
   properties: {
-    system_voltage_kv: { type: 'number', minimum: 0.001, maximum: 1000, description: 'System L-L voltage [kV]' },
-    bolted_fault_current_ka: { type: 'number', minimum: 0.001, maximum: 1000, description: 'Bolted 3-phase fault current [kA]' },
-    clearing_time_s: { type: 'number', minimum: 0.001, maximum: 10, description: 'Arcing (clearing) time [s]' },
+    system_voltage_kv: { type: 'number', minimum: 0.001, maximum: 1000, title: 'L-L [kV]', description: 'System L-L voltage [kV]' },
+    bolted_fault_current_ka: { type: 'number', minimum: 0.001, maximum: 1000, title: '3-phase [kA]', description: 'Bolted 3-phase fault current [kA]' },
+    clearing_time_s: { type: 'number', minimum: 0.001, maximum: 10, title: 'Arcing [s]', description: 'Arcing (clearing) time [s]' },
     working_distance_mm: { type: 'number', minimum: 1, maximum: 100000, description: 'Arc to person [mm]' },
     boundary_energy_cal_per_cm2: {
       type: 'number', minimum: 0.01, maximum: 100, default: 1.2,
+      title: '[cal/cm2], default 1.2',
       description: 'Boundary energy [cal/cm2], default 1.2',
     },
   },
@@ -119,6 +120,7 @@ const EXAMPLE = { system_voltage_kv: 34.5, bolted_fault_current_ka: 20, clearing
 
 module.exports = {
   name: 'arc_flash_incident_energy_lee',
+  listTitle: 'Arc flash',
   title: 'Arc-flash incident energy and boundary (Ralph Lee method)',
   description: 'Lee-method arc-flash incident energy at a working distance, and the boundary, from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.',
   inputSchema,
@@ -127,6 +129,20 @@ module.exports = {
   portedFrom: ['digitalmodel.power.protection.arc_flash.arc_flash_incident_energy_lee'],
   source: 'mcp-server/tools/arc-flash-incident-energy-lee.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the tool example, from the digitalmodel test test_arc_flash_lee_8056.py), worked again in this batch: '
+        + 'E = 2.142e6 x 34.5 x 20 x 0.1 / 914.4^2 = 147,798,000 / 836,127.36 = 176.765 J/cm2 (42.248 cal/cm2), boundary '
+        + 'sqrt(2.142e6 x 69 / 5.0208) = 5425.60 mm at 1.2 cal/cm2, the tool values. The equation is the Lee closed form in the cal/cm2 form of '
+        + 'Inshaw and Wilson (2004), eqs (9) and (11) (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'The IEEE 1584-2018 empirical model is not implemented: from 0.208 kV to 15 kV the Lee value is reported, and that it is higher than the empirical model is assumed, not shown.',
+      'The arcing time is the clearing time given and no arcing-current reduction is applied, so a protective device that is slower at the reduced arcing current can make the real energy higher.',
+      'No PPE category is assigned: NFPA 70E assigns categories by its table method, not by incident energy.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'arc-flash incident energy by the Lee method', intro: 'screen the incident energy and arc-flash boundary above the IEEE 1584 range' },

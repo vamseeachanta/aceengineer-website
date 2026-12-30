@@ -41,8 +41,8 @@ const inputSchema = {
   additionalProperties: false,
   required: ['brake_power_kw', 'propeller'],
   properties: {
-    brake_power_kw: { type: 'number', exclusiveMinimum: 0, maximum: 20000, description: 'Tug brake power [kW]' },
-    propeller: { enum: Object.keys(KPF), description: 'ROM 3.1-99 5.4.4 propeller system row' },
+    brake_power_kw: { type: 'number', exclusiveMinimum: 0, maximum: 20000, title: '[kW]', description: 'Tug brake power [kW]' },
+    propeller: { enum: Object.keys(KPF), title: 'ROM 3.1-99 5.4.4 row', description: 'ROM 3.1-99 5.4.4 propeller system row' },
   },
 };
 
@@ -141,6 +141,7 @@ const EXAMPLE = { brake_power_kw: 1103.248125, propeller: 'fixed_pitch' };
 
 module.exports = {
   name: 'tug_rom31_bollard_pull',
+  listTitle: 'ROM bollard pull',
   title: 'Tug bollard pull from brake power (ROM 3.1-99)',
   description: 'Bollard pull range of a tug from brake power and propeller system, ROM 3.1-99 5.4.4, with the toolkit spread.',
   inputSchema,
@@ -149,6 +150,22 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.rom31_bollard_pull.bollard_pull_from_brake_power'],
   source: 'mcp-server/tools/tug-rom31-bollard-pull.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The ROM 3.1-99 5.4.4 (p. 159) form and printed K_PF rows of the golden review basis (T_PF = K_PF W_R / 1000, '
+        + 'W_R in CV, 1 CV = 735.49875 W), worked again in this batch for the tool example: 1103.248125 kW = 1500 CV, fixed pitch, '
+        + '500-2000 CV row K_PF 10 to 11 gives 15.000 to 16.500 t (mid 15.750 t); the toolkit 0.011 t/kW gives 12.136 t, 0.771 of '
+        + 'the ROM mid value; Schottel 3000 CV gives mid 25.500 t, toolkit 0.0145 t/kW ratio 1.255, the tool values. The '
+        + 'comparator is the printed coefficient table, not a worked example; no measured bollard-pull test is pinned.',
+    },
+    known_limits: [
+      'Bollard pull from a band of printed coefficients: the pull of a given tug can lie outside the 5.4.4 range (the toolkit factors already fall 23 % below and 25 % above the ROM mid value in the two check cases).',
+      'Brake power 500 to 4000 CV only; outside the table the pull is not established.',
+      'Zero speed, ahead only: pull at speed (Figure 5.05) and push or pull in other directions are not covered.',
+      'Hull condition, propeller fouling, water depth and wave effects on the pull are not modelled.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'tug bollard pull from brake power by ROM 3.1', intro: 'get the ROM 3.1 bollard pull of a tug from its brake power' },

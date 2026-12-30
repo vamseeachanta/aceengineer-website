@@ -24,6 +24,7 @@ const inputSchema = {
     tool: {
       type: 'string',
       pattern: '^[a-z0-9_]{2,64}$',
+      title: 'Name from find_tool, e.g. pipe_burst',
       description: 'Deckhand tool name, for example pipe_burst (find_tool gives names for a job)',
     },
   },

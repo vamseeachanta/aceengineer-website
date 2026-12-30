@@ -128,6 +128,20 @@ module.exports = {
   // Section 4.3.2.3 was read in the 2009 edition.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, water_depth_m: 600 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check in the review basis of the golden case (issue #374), X65, D/t = 25.5: p_p = 24 x 448.16 x 25.5^-2.4 '
+        + '= 4.528 MPa, transition depth 450.36 m; arrestor limit 0.80 x 4.528 = 3.623 MPa and 360.3 m. Coefficient 24, exponent 2.4 and '
+        + 'factor 0.80 were read in API RP 1111 (2009) Section 4.3.2.3, Equation (18). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Empty pipe: internal pressure is taken as zero, so with contents the net external pressure is lower than the one used here.',
+      'No deduction for wall tolerance or corrosion: a thinner wall gives a lower propagation pressure than this result.',
+      'The collapse (initiation) pressure, the spacing of arrestors and the arrestor design are not given.',
+      'Later editions of API RP 1111 than 2009 were not checked.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 15,

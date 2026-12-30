@@ -119,6 +119,18 @@ module.exports = {
   // Clause 6.7.1.5 was read in the October 2010 edition.
   editionBasis: require('./common').followsEdition('DNV-RP-C205', '2010-10'),
   example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks in the review basis of the golden case: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m, and Cd at '
+        + 'k/D = 0.001 is (29 - 12) / 20 = 0.85 by DNV-RP-C205 (October 2010) 6.7.1.5. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Steady current normal to the member: vortex-induced vibration raises the mean drag above this result.',
+      'No waves, shielding or blockage.',
+      'The roughness relation holds above Re = 1,000,000; a supplied Cd is used as given and is not checked against the flow.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 16,

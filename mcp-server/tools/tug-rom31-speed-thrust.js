@@ -60,13 +60,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['propeller', 'speed_fraction'],
   properties: {
-    propeller: { enum: Object.keys(LEGEND), description: 'ROM 3.1-99 Figure 5.05 propulsion system curve' },
+    propeller: { enum: Object.keys(LEGEND), title: 'ROM 3.1-99 Figure 5.05 curve', description: 'ROM 3.1-99 Figure 5.05 propulsion system curve' },
     speed_fraction: {
       type: 'number', minimum: 0, maximum: 1,
+      title: 'Tug speed / figure 100 % speed [-]',
       description: 'Tug speed as a fraction of the figure 100 % speed [-]',
     },
     bollard_pull_t: {
       type: 'number', exclusiveMinimum: 0, maximum: 500,
+      title: 'Optional zero-speed pull [t] for thrust in t',
       description: 'Optional bollard pull of the tug at zero speed [t]; the thrust in t is given when it is set',
     },
   },
@@ -164,6 +166,7 @@ const EXAMPLE = { propeller: 'fixed_pitch', speed_fraction: 0.25, bollard_pull_t
 
 module.exports = {
   name: 'tug_rom31_speed_thrust',
+  listTitle: 'ROM tug thrust',
   title: 'Tug ahead thrust against speed (ROM 3.1-99)',
   description: 'Ahead thrust of a tug against its speed by ROM 3.1-99 Figure 5.05, six propulsion systems, with the band where curves are not resolved.',
   inputSchema,
@@ -172,6 +175,21 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed'],
   source: 'mcp-server/tools/tug-rom31-speed-thrust.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The ROM 3.1-99 Figure 5.05 (p. 154) station readings of the golden review basis, interpolated by hand in '
+        + 'the tool test, worked again in this batch for the tool example: fixed pitch at 25 % speed reads 92.1 % against '
+        + '99.7 % at zero speed, 92.1 / 99.7 = 0.92377, x 30 t = 27.713 t, the tool value. The comparator is a digitisation '
+        + 'of a printed figure (reading uncertainty +/-1.0 point on the separate curves), not a worked example.',
+    },
+    known_limits: [
+      'Read from a figure drawn for a 2000 CV tug; tugs of other power are not covered, and the scaling of the curve to them is not established.',
+      'Digitised curve points carry a reading uncertainty of about 1 point of thrust; from 55 % to 90 % speed only the band of all lines is given, not one value.',
+      'The reference speed for 100 % is not stated in the figure: not established.',
+      'Ahead thrust only: push in push mode and thrust in other directions are not covered.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'tug ahead thrust against speed by ROM 3.1', intro: 'get the ROM 3.1 ahead thrust of a tug at a speed' },

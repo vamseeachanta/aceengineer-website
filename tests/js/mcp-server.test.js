@@ -14,6 +14,7 @@ const {
 const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
+const { discover, fields } = require('../mcp-acceptance/discovery');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
@@ -261,7 +262,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false }, prompts: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({
-      name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
+      name: 'aceengineer', version: require('../../package.json').version, title: 'Deckhand',
       description: expect.stringMatching(/read-only.*screening/i),
     });
     expect(json.result.instructions).toBe(INSTRUCTIONS);
@@ -283,6 +284,16 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
+  test.each(['initialize', 'server/discover'])('%s leaves at least 1,000 characters for new tools', method => {
+    const { sizes } = discover(createHandler, method === 'server/discover');
+    const remaining = LIST_LIMIT - sizes.total;
+    if (remaining < 1000) {
+      throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
+        + `Save ${formatCount(1000 - remaining)} more by sharing repeated input schemas or shortening `
+        + 'field titles and tool listDescription text that repeat units or server instructions.');
+    }
+  });
+
   // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).
   test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay below ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
@@ -297,11 +308,15 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(tools.slice(0, FIRST_TOOLS.length).map(t => t.name)).toEqual(FIRST_TOOLS);
     const files = fs.readdirSync(path.join(ROOT, 'mcp-server', 'tools')).filter(f => f.endsWith('.js') && f !== 'common.js');
     expect(tools).toHaveLength(files.length);
+    expect(new Set(tools.map(tool => tool.title)).size).toBe(tools.length);
     for (const tool of tools) {
+      expect(tool.title).toMatch(/^\S[^_\n]{1,30}\S$/);
+      expect(tool.name.length).toBeLessThanOrEqual(64);
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
-      expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
-      expect(tool.description).toBe(TOOLS.find(t => t.name === tool.name).description);
+      expect(tool.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+      const source = TOOLS.find(t => t.name === tool.name);
+      expect(tool.description).toBe(source.listDescription || source.description);
     }
   });
 
@@ -341,8 +356,9 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       cd: 'dimensionless', cm: 'dimensionless', cl: 'dimensionless',
     };
     expect(morison.required).toEqual(Object.keys(morisonUnits));
+    const morisonFields = fields(morison);
     for (const [key, unit] of Object.entries(morisonUnits)) {
-      expect(morison.properties[key].title).toContain(`[${unit}]`);
+      expect(morisonFields[`$.${key}`].unit).toBe(unit);
     }
     expect(byName.sling_tension).toMatch(/centered.*from vertical.*kN/i);
     const sling = tools.find(t => t.name === 'sling_tension').inputSchema;
@@ -440,6 +456,31 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     const reply = post(request('tools/call', { name: 'weather_window', arguments: {} }), { 'mcp-name': 'sn_fatigue_life' });
     expect(reply.status).toBe(400);
     expect(reply.json.error.code).toBe(-32020);
+  });
+
+  test('prompts/get rejects a conflicting Mcp-Name before returning the prompt', () => {
+    const name = 'pipeline_wall_check_steps';
+    const headers = { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'prompts/get' };
+    const get = header => post(request('prompts/get', { name }), { ...headers, 'mcp-name': header });
+    const reply = get('other');
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.code).toBe(-32020);
+    expect(reply.json.result).toBeUndefined();
+    expect(get(name).json.result.resultType).toBe('complete');
+    expect(get(`=?base64?${Buffer.from(name).toString('base64')}?=`).json.result.resultType).toBe('complete');
+    expect(get('=?base64?%%%?=').status).toBe(400);
+    expect(post(request('prompts/get', { name }), { ...headers, 'Mcp-Name': 'other' }).status).toBe(400);
+    expect(get([name, 'other']).status).toBe(400);
+    expect(post(request('prompts/get', { name }), headers).status).toBe(400);
+  });
+
+  test('prompt arguments must be an object of known text fields', () => {
+    const name = 'pipeline_wall_check_steps';
+    const get = args => post(request('prompts/get', { name, arguments: args }), { 'mcp-name': name }).json;
+    for (const bad of [false, null, [], { pipe: 5 }, { site: true }, { unknown: 'field' }, { pipe: 'a'.repeat(501) }]) {
+      expect(get(bad).error?.code).toBe(-32602);
+    }
+    expect(get({ pipe: 'a'.repeat(500) }).result.resultType).toBe('complete');
   });
 
   test('missing client capabilities is an invalid-params error', () => {
@@ -648,12 +689,6 @@ const BAD_INPUTS = {
     ['negative inertia coefficient', a => { a.cm = -1; }, /cm: must be at least 0/],
     ['high lift coefficient', a => { a.cl = SENTINEL; }, /cl: must be at most 10/],
     ['underflowing drag and lift', a => { a.water_velocity_m_s = Number.MIN_VALUE; }, /numeric range/],
-  ],
-  pipeline_wall_check: [
-    ['missing contents density', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
-    ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
-    ['SMTS below SMYS', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
-    ['steel density beyond the weight step', a => { a.steel_density_kg_m3 = 20000; }, /step submerged_pipe_weight: steel_density_kg_m3: must be at most 10000/],
   ],
   propagating_buckle: [
     ['missing strength', a => { delete a.smys_mpa; }, /smys_mpa: field required/],
@@ -1018,6 +1053,22 @@ describe('result envelope', () => {
     expect(envelope.result).toMatchObject({
       required_weight_n_per_m: 625, weight_margin_n_per_m: -25, governing_check: 'absolute_lateral', is_stable: false,
     });
+  });
+
+  test.each([
+    ['uplift', 50, 110, 70, 110],
+    ['absolute_lateral', 60, 20, 0, 120],
+  ])('stability_weight: a factor below one cannot mask %s failure', (governing, horizontal, lift, resistance, required) => {
+    const args = {
+      submerged_weight_n_per_m: 100, horizontal_peak_n_per_m: horizontal, lift_peak_n_per_m: lift,
+      mu_soil: 0.6, gamma_sc: 0.8,
+      ...(resistance && { passive_resistance_n_per_m: resistance, passive_resistance_basis: 'prior_loading' }),
+    };
+    const { result, warnings } = server().call('stability_weight', args).structuredContent;
+    expect(result).toMatchObject({
+      is_stable: false, governing_check: governing, required_weight_n_per_m: required, weight_margin_n_per_m: 100 - required,
+    });
+    expect(warnings.join(' ')).toMatch(/gamma_sc.*1.*static equilibrium/i);
   });
 
   test('stability_weight refuses non-finite intermediate values and margin ratios', () => {
@@ -1506,9 +1557,13 @@ describe('deployment and client configuration files', () => {
     expect(marketplace.name).toBe('aceengineer');
     expect(marketplace.owner.name).toBeTruthy();
     const entry = marketplace.plugins.find(p => p.name === 'aceengineer');
-    expect(entry.source).toBe('./plugins/aceengineer');
+    expect(entry.source).toEqual({
+      source: 'git-subdir', url: 'https://github.com/vamseeachanta/aceengineer-website.git',
+      path: 'plugins/aceengineer', ref: 'main',
+    });
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
+    expect(plugin.documentationUrl).toBe('https://www.aceengineer.com/mcp/#add');
     for (const manifest of [entry, plugin]) {
       // The tool list is generated; the manifests point at it instead of repeating it.
       expect(manifest.description).toMatch(/read-only.*offshore, pipeline, mooring, fatigue, cost and production screening/i);

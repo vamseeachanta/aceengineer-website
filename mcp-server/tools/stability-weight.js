@@ -53,7 +53,7 @@ const LOAD_RANGE = {
 };
 const WEIGHT_RANGE = {
   unit: 'N/m', low: 5, high: 50000,
-  basis: 'an empty NPS 1/2 pipe weighs 6 to 9 N/m in sea water and a 1.4 m pipe with concrete coating less than 20,000 N/m',
+  basis: 'a flooded 1.4 m OD pipe with 40 mm steel wall (7850 kg/m³) and 100 mm concrete (3200 kg/m³) weighs about 21,497 N/m in seawater (1025 kg/m³)',
   hint: 'A weight in kN/m must be multiplied by 1000.',
 };
 // The two limits are a factor of 1000 apart, so one load in kN/m next to the other in N/m leaves the

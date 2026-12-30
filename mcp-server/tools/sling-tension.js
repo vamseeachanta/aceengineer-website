@@ -20,7 +20,7 @@ const inputSchema = {
 const unitChecks = [
   {
     field: 'load_kn', unit: 'kN', low: 1, high: 10000,
-    basis: '1 kN is the weight of 100 kg, and 10,000 kN is 1,020 t, above what a pair of slings ordinarily lifts',
+    basis: '1 kN is the weight of about 102 kg, and 10,000 kN is the weight of about 1,020 t, above what a pair of slings ordinarily lifts',
     hint: 'A force in N must be divided by 1000. A mass in tonnes must be multiplied by 9.81.',
   },
   {

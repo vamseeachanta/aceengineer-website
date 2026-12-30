@@ -340,9 +340,13 @@ function compute(args, snapshot = loadSnapshot()) {
       + 'holders_by_lease in the layout of rows.',
     references: ['BOEM Data Center, raw lease files (lease owners, serial register, lease area block, deepwater qualified fields), https://www.data.boem.gov/Main/RawData.aspx'],
     citations: [{
-      code_id: 'worldenergydata', publisher: 'worldenergydata', revision: about.worldenergydata_commit,
+      code_id: 'worldenergydata', publisher: 'worldenergydata', revision: '993e014f2173dd17f62dfcee9bbf0410bb062063',
       section: 'bsee.boem_lease_history.mcp_tool',
-      note: 'Listing of public records. No standard is claimed.',
+      note: 'Holder calculation used for the reference cases. This port checks block conflicts, shortened descriptions and zero interests.',
+    }, {
+      code_id: 'worldenergydata', publisher: 'worldenergydata', revision: about.worldenergydata_commit,
+      section: 'BOEM lease snapshot',
+      note: 'Engine revision used to build and verify the bundled records.',
     }],
     assumptions: [
       'The rows are BOEM\'s records as published on the retrieval date. This is not a title opinion or a legal record: BOEM states that its database may contain errors.',

@@ -249,7 +249,7 @@ def payback(econ: dict) -> tuple[str, str]:
     capex = econ["inputs"]["plant"]["capex_usd"]["value"] / 1e9
     fees = [p["fee_usd_per_mmbtu"] for p in econ["payback"]]
     desc = (
-        f"Years of exports that repay an {capex:.1f} billion dollar, 10 mtpa plant, before discounting: "
+        f"Years of exports to repay USD {capex:.1f} billion for a 10 mtpa plant, before discounting: "
         + ", ".join(f"{p['simple_years']:.1f} years at a fee of {p['fee_usd_per_mmbtu']:.2f} dollars per MMBtu" for p in econ["payback"])
         + f". To repay within a {n} year contract the fee must be {need0:.2f} with no return on the money and {need8:.2f} with {rate} a year; the public fees run from {min(fees):.2f} to {max(fees):.2f}."
     )
@@ -266,7 +266,7 @@ def payback(econ: dict) -> tuple[str, str]:
     o.append(_t(12, 214, "Fixed fee per MMBtu of LNG", "c-mut"))
     o.append('<line class="c-grid" x1="12" x2="348" y1="228" y2="228"/>')
     o.append(_t(12, 250, f"Fee needed to repay in {n} years", bold=True))
-    lo, hi = 2.0, 3.6
+    lo, hi = 2.0, max(3.6, need8 + 0.2)
     X = lambda v: 24 + (v - lo) / (hi - lo) * 312  # noqa: E731
     o.append(_t(X((min(fees) + max(fees)) / 2), 274, f"public fees, {min(fees):.2f} to {max(fees):.2f}", anchor="middle"))
     o.append(_bar(X(min(fees)), 281, X(max(fees)) - X(min(fees)), 22, "i-lite", f"Public fixed fees: USD {min(fees):.2f} to {max(fees):.2f} per MMBtu"))

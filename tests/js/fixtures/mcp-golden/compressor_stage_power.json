@@ -1,0 +1,158 @@
+{
+ "tool": "compressor_stage_power",
+ "review_basis": "Generated 2026-12-30 from the tool; every compared result value equals the value of digitalmodel main c61abd8c production_engineering.gas_compressor.centrifugal_stage_power and reciprocating_stage_power (scripts/mcp-parity/adapters/compressor_stage_power.py, 6 cases, 120 values, within rel 1e-9). Independent check: digitalmodel issue 7837 golden cases (legacy workbook formulas, synthetic inputs), all 18 compared fields of each case within 1e-6 relative or 5e-7 absolute (tests/js/mcp-tool-compressor-stage-power.test.js). Hand check of case 1, reciprocating: exponent z1 (k - 1)/k = 0.973603 x 0.28/1.28 = 0.212975, 3^0.212975 = 1.263609, w = (1.28/0.28) x 3.027 x (14.7/520) x 540 x 0.263609 = 55.686 hp per MMscf/d, brake hp = 24 x 55.686/0.82 = 1629.8.",
+ "cases": [
+  {
+   "label": "the tool example: digitalmodel #7837 golden case 1 (synthetic), 24 MMscf/d from 150 to 450 psia",
+   "arguments": {
+    "rate_mmscfd": 24,
+    "suction_t_f": 80,
+    "suction_p_psia": 150,
+    "discharge_p_psia": 450,
+    "gas_sg": 0.66,
+    "k_ratio": 1.28,
+    "reciprocating_efficiency": 0.82
+   },
+   "outcome": {
+    "result": {
+     "tpc_linear_r": 376.24,
+     "ppc_linear_psia": 670.8,
+     "z1": 0.9736029189326898,
+     "cen_inlet_acfm": 1696.153846153846,
+     "cen_ep_first": 0.7101134224864076,
+     "cen_t2_first_f": 297.47912153624145,
+     "cen_z2": 0.9794044916172584,
+     "cen_inlet_corrected_acfm": 1656.2313075418488,
+     "cen_ep": 0.7097927506838089,
+     "cen_exponent": 0.30818855192485123,
+     "cen_t2_f": 297.59494535354463,
+     "cen_gas_hp": 2004.3602249651835,
+     "cen_brake_hp": 2054.3602249651835,
+     "cen_poly_head_ft_lbf_lbm": 55617.512168760775,
+     "rec_hp_per_mmscfd": 55.68577852060074,
+     "rec_brake_hp": 1629.827664017583,
+     "rec_t2_f": 222.35277753547632,
+     "rec_t_avg_f": 151.17638876773816,
+     "rec_cp_btu_lbmol_f": 9.751763887677381,
+     "rec_heat_btu_d": 43977880.59290303
+    },
+    "warnings": [
+     "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
+     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve."
+    ],
+    "references": [
+     "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",
+     "GPSA Engineering Data Book, section 13, polytropic relations (not confirmed)",
+     "Hall and Yarborough (1973), Oil & Gas Journal, 18 June 1973, z factor (not confirmed)"
+    ]
+   }
+  },
+  {
+   "label": "digitalmodel #7837 golden case 2 (synthetic), 50 MMscf/d from 400 to 1100 psia",
+   "arguments": {
+    "rate_mmscfd": 50,
+    "suction_t_f": 95,
+    "suction_p_psia": 400,
+    "discharge_p_psia": 1100,
+    "gas_sg": 0.72,
+    "k_ratio": 1.27,
+    "reciprocating_efficiency": 0.78,
+    "base_t_f": 60,
+    "base_p_psia": 14.7
+   },
+   "outcome": {
+    "result": {
+     "tpc_linear_r": 395.08,
+     "ppc_linear_psia": 667.35,
+     "z1": 0.9242605662935518,
+     "cen_inlet_acfm": 1361.9290865384614,
+     "cen_ep_first": 0.7071587893496146,
+     "cen_t2_first_f": 292.26845372913283,
+     "cen_z2": 0.9430122902036945,
+     "cen_inlet_corrected_acfm": 1263.116578426858,
+     "cen_ep": 0.7061447464942633,
+     "cen_exponent": 0.30106918765921536,
+     "cen_t2_f": 292.5970650926008,
+     "cen_gas_hp": 3732.3191403204805,
+     "cen_brake_hp": 3782.3191403204805,
+     "cen_poly_head_ft_lbf_lbm": 45311.534403969876,
+     "rec_hp_per_mmscfd": 49.124870703479864,
+     "rec_brake_hp": 3149.030173299991,
+     "rec_t2_f": 217.0492321435995,
+     "rec_t_avg_f": 156.02461607179976,
+     "rec_cp_btu_lbmol_f": 10.640246160717998,
+     "rec_heat_btu_d": 85709835.66647795
+    },
+    "warnings": [
+     "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
+     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve."
+    ],
+    "references": [
+     "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",
+     "GPSA Engineering Data Book, section 13, polytropic relations (not confirmed)",
+     "Hall and Yarborough (1973), Oil & Gas Journal, 18 June 1973, z factor (not confirmed)"
+    ]
+   }
+  },
+  {
+   "label": "digitalmodel #7837 golden case 3 (synthetic), 10 MMscf/d from 80 to 300 psia, base 14.73 psia",
+   "arguments": {
+    "rate_mmscfd": 10,
+    "suction_t_f": 60,
+    "suction_p_psia": 80,
+    "discharge_p_psia": 300,
+    "gas_sg": 0.62,
+    "k_ratio": 1.31,
+    "reciprocating_efficiency": 0.84,
+    "base_t_f": 60,
+    "base_p_psia": 14.73
+   },
+   "outcome": {
+    "result": {
+     "tpc_linear_r": 363.68,
+     "ppc_linear_psia": 673.1,
+     "z1": 0.9857764532844722,
+     "cen_inlet_acfm": 1278.6458333333333,
+     "cen_ep_first": 0.7063092583004186,
+     "cen_t2_first_f": 349.7039641618188,
+     "cen_z2": 0.9914705918304105,
+     "cen_inlet_corrected_acfm": 1263.770554879907,
+     "cen_ep": 0.7061517152024347,
+     "cen_exponent": 0.3351138519945493,
+     "cen_t2_f": 349.783965236216,
+     "cen_gas_hp": 1042.6915290039565,
+     "cen_brake_hp": 1092.6915290039565,
+     "cen_poly_head_ft_lbf_lbm": 73412.58539552902,
+     "rec_hp_per_mmscfd": 68.04833314150636,
+     "rec_brake_hp": 810.0992040655519,
+     "rec_t2_f": 247.8002065340089,
+     "rec_t_avg_f": 153.90010326700445,
+     "rec_cp_btu_lbmol_f": 9.219001032670045,
+     "rec_heat_btu_d": 22853559.93323932
+    },
+    "warnings": [
+     "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
+     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve."
+    ],
+    "references": [
+     "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",
+     "GPSA Engineering Data Book, section 13, polytropic relations (not confirmed)",
+     "Hall and Yarborough (1973), Oil & Gas Journal, 18 June 1973, z factor (not confirmed)"
+    ]
+   }
+  },
+  {
+   "label": "discharge pressure below suction (450 to 150 psia): refused",
+   "arguments": {
+    "rate_mmscfd": 24,
+    "suction_t_f": 80,
+    "suction_p_psia": 450,
+    "discharge_p_psia": 150,
+    "gas_sg": 0.66,
+    "k_ratio": 1.28,
+    "reciprocating_efficiency": 0.82
+   },
+   "refused": "Input refused. discharge_p_psia: must exceed suction_p_psia (450 psia). Received: suction_p_psia 450 psia; discharge_p_psia 150 psia. Correct the inputs named above and call again."
+  }
+ ]
+}

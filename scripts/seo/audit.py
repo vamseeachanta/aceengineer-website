@@ -13,6 +13,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
+from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from xml.etree import ElementTree
@@ -20,6 +21,20 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "config/seo-audit.json"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+BAD_ESCAPE = re.compile(r"%(?![0-9A-Fa-f]{2})")
+
+# RFC 3987 §2.2. Each complete supplementary plane in ucschar ends at
+# U+...FFFD. Plane 14 starts later, and only queries allow iprivate.
+UCSCHAR = (
+    r"\u00a0-\ud7ff\uf900-\ufdcf\ufdf0-\uffef"
+    + "".join(f"{chr(start)}-{chr(start + 0xfffd)}" for start in range(0x10000, 0xe0000, 0x10000))
+    + r"\U000e1000-\U000efffd"
+)
+IPRIVATE = r"\ue000-\uf8ff\U000f0000-\U000ffffd\U00100000-\U0010fffd"
+ASCII_NAME = r"A-Za-z0-9._~!$&'()*+,;=\-"
+IREG_NAME = ASCII_NAME + UCSCHAR + "%"  # Escapes are checked before splitting.
+IAUTHORITY = re.compile(rf"(?:[{IREG_NAME}:]*@)?(?:[{IREG_NAME}]*|\[[{ASCII_NAME}:]+\])(?::[0-9]*)?")
+IPCHAR = IREG_NAME + ":@"
 
 
 def normalize(text):
@@ -55,9 +70,14 @@ class MetadataParser(HTMLParser):
             if "canonical" in attrs.get("rel", "").lower().split():
                 self.values["canonical"].append(attrs.get("href", ""))
         elif tag == "meta":
-            key = (attrs.get("name") or attrs.get("property") or "").lower()
-            if key in {"robots", "googlebot"} or (self.head and key not in {"title", "canonical"}):
-                self.values[key].append(attrs.get("content", ""))
+            name = attrs.get("name", "").lower()
+            key = name or attrs.get("property", "").lower()
+            if key in {"robots", "googlebot"}:
+                if not name:
+                    return
+            elif not self.head or key in {"title", "canonical"}:
+                return
+            self.values[key].append(attrs.get("content", ""))
         elif tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
             self.script = []
 
@@ -101,14 +121,24 @@ def read_page(html):
 
 
 def https_url(value):
-    if not isinstance(value, str):
+    """Accept absolute HTTPS strings with a usable host, no credentials and a valid optional port."""
+    if not isinstance(value, str) or re.search(r"[\s\x00-\x1f\x7f\\]", value) or BAD_ESCAPE.search(value):
         return False
     try:
         parsed = urlsplit(value)
         _ = parsed.port  # urlsplit defers port validation until access.
-        return parsed.scheme == "https" and bool(parsed.hostname) and not (
-            parsed.username or parsed.password or re.search(r"\s", value)
-        )
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None:
+            return False
+        if parsed.netloc.startswith("["):
+            return IPv6Address(parsed.hostname).scope_id is None
+        # Check the domain after percent decoding. IDNA handles international
+        # labels and rejects empty or oversized labels, but accepts ASCII spaces.
+        host = unquote(parsed.hostname, errors="strict").encode("idna").lower().removesuffix(b".")
+        host.decode("idna")  # Verify existing xn-- labels too.
+        if host.rpartition(b".")[2].isdigit():
+            IPv4Address(host.decode("ascii"))
+            return True
+        return bool(re.fullmatch(rb"[A-Za-z0-9._-]+", host))
     except ValueError:
         return False
 
@@ -148,41 +178,29 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
         return obj
 
     def valid_identifier(identifier):
-        # Allow relative references, fragments and compact IRIs.
+        """Accept nonempty JSON strings naming IRI references, compact IRIs or blank nodes."""
         if not isinstance(identifier, str) or not identifier:
             return False
-        if re.search(r'[\s<>"{}|\\^`\x00-\x1f\x7f]|%(?![0-9a-fA-F]{2})', identifier):
-            return False
-        # RFC 3987 section 2.2: ifragment = *( ipchar / "/" / "?" ), so "#", "[" and
-        # "]" must be percent-encoded after the first "#" delimiter.
-        reference, _, fragment = identifier.partition("#")
-        if re.search(r"[#\[\]]", fragment):
-            return False
-        # RFC 3987 section 2.2: a scheme starts with a letter, and the first segment
-        # of a relative path may not hold a colon (write "./12:30"). JSON-LD 1.1
-        # section 4.1.5 compact IRIs ("schema:Article") and "_:" blank nodes share
-        # the scheme form. So "12:30" is refused.
-        head = re.match(r"[^/?#]*", reference).group()
-        if ":" in head and not re.match(r"(?:[A-Za-z][A-Za-z0-9+.-]*|_):", head):
-            return False
-        # Raw "[" and "]" are allowed only around an IP-literal host; ipath and
-        # iquery exclude them, so they must be percent-encoded there.
-        rest = reference.split(":", 1)[1] if ":" in head else reference
-        if rest.startswith("//"):
-            authority = re.match(r"[^/?]*", rest[2:]).group()
-            host = authority.rpartition("@")[2]
-            if "[" in authority.rpartition("@")[0] or (
-                    re.search(r"[\[\]]", host) and not re.fullmatch(r"\[[^\[\]]+\](?::[0-9]*)?", host)):
-                return False
-            rest = rest[2 + len(authority):]
-        if re.search(r"[\[\]]", rest):
+        # urlsplit silently strips some controls, so check the raw input first.
+        if re.search(r"[\x00-\x20]", identifier) or BAD_ESCAPE.search(identifier):
             return False
         try:
             parsed = urlsplit(identifier)
             _ = parsed.port
-            return parsed.scheme not in {"http", "https"} or bool(parsed.hostname)
         except ValueError:
             return False
+        if parsed.scheme in {"http", "https"} and not parsed.hostname:
+            return False
+        # Without a scheme the first path segment cannot contain a colon,
+        # except for the JSON-LD blank node prefix.
+        if not parsed.scheme and ":" in parsed.path.partition("/")[0] and not identifier.startswith("_:"):
+            return False
+        return all((
+            IAUTHORITY.fullmatch(parsed.netloc),
+            re.fullmatch(rf"[{IPCHAR}/]*", parsed.path),
+            re.fullmatch(rf"[{IPCHAR}/?{IPRIVATE}]*", parsed.query),
+            re.fullmatch(rf"[{IPCHAR}/?]*", parsed.fragment),
+        ))
 
     def context_ok(context):
         # Remote contexts and term redefinition require a full JSON-LD processor.
@@ -333,9 +351,12 @@ def audit(built_root, config):
         report["inputs"]["html_sha256"][page] = hashlib.sha256(data).hexdigest()
         row = read_page(data.decode("utf-8"))
         blocks = row.pop("_jsonld")
-        directives = {word.lower() for value in row["robots"] + row["googlebot"]
-                      for word in re.split(r"[,\s]+", value)}
-        indexable = not directives.intersection({"noindex", "none"})
+        # A comma separates rules. The "none" in "max-image-preview: none"
+        # belongs to the preview rule and does not exclude the page.
+        indexable = not any(
+            rule.strip().lower() in {"noindex", "none"}
+            for value in row["robots"] + row["googlebot"] for rule in value.split(",")
+        )
         expected = page_url(page, origin)
         row.update(page=page, url=expected, indexable=indexable, in_sitemap=expected in urls)
         row["lengths"] = {key: [len(value) for value in row[key]] for key in unique}

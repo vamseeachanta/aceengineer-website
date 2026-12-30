@@ -340,6 +340,27 @@ def test_body_robots_restrict_sitemap_membership(tmp_path, agent, directive):
     assert rules(report) == {"noindex-in-sitemap"}
 
 
+@pytest.mark.parametrize("tag", [
+    '<meta name="robots" content="max-image-preview: none">',
+    '<meta name="googlebot" content="index, max-image-preview: NONE">',
+    '<meta property="robots" content="noindex">',
+    '<meta property="googlebot" content="none">',
+])
+@pytest.mark.parametrize("location", ["head", "body"])
+def test_preview_arguments_and_properties_do_not_exempt_a_missing_page(tmp_path, tag, location):
+    markup = html().replace(f"</{location}>", f"{tag}</{location}>")
+    report = audit(site(tmp_path, markup, urls=[]), settings())
+    assert report["pages"][0]["indexable"] is True
+    assert rules(report) == {"indexable-not-in-sitemap", "canonical-sitemap"}
+    assert report["status"] == "FAIL"
+
+
+def test_separate_noindex_after_preview_still_excludes_page(tmp_path):
+    tag = '<meta name="GoogleBot" content="max-image-preview: standard, NOINDEX, follow">'
+    report = audit(site(tmp_path, html(body="<h1>Guide</h1>" + tag)), settings())
+    assert rules(report) == {"noindex-in-sitemap"}
+
+
 def test_title_length_counts_decoded_spaces(tmp_path):
     config = settings()
     config["length_limits"]["title"]["max"] = 8
@@ -370,6 +391,22 @@ def test_breadcrumb_rejects_wrong_type_or_invalid_supplied_target(tmp_path, inde
     items[index].update(change)
     value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
     assert "jsonld-breadcrumb" in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))
+
+
+@pytest.mark.parametrize("host,valid", [
+    ("%HOST%", False), ("example%20org", False), ("example%2Forg", False),
+    ("example%00.org", False), ("%ff.org", False), ("example%40org", False),
+    ("example%25.org", False), ("example..org", False), ("[::1]:443", True),
+    ("xn--.example", False), ("127.0.0.999", False), ("127.0.0.1:443", True),
+    ("%65xample.org", True), ("café.example", True), ("xn--caf-dma.example", True),
+])
+def test_supplied_final_breadcrumb_host(tmp_path, host, valid):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": ORIGIN},
+        {"@type": "ListItem", "position": 2, "name": "Guide", "item": f"https://{host}/guide/"},
+    ]}
+    report = audit(site(tmp_path, html(extra=ld(value))), settings())
+    assert rules(report) == (set() if valid else {"jsonld-breadcrumb"})
 
 
 def test_noindex_canonical_rejects_out_of_range_port(tmp_path):
@@ -439,6 +476,22 @@ def test_jsonld_identifier_fragment_excludes_unescaped_delimiters(tmp_path, iden
 def test_jsonld_identifier_path_query_and_scheme(tmp_path, identifier, valid):
     value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
     assert ("jsonld-id" not in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))) is valid
+
+
+@pytest.mark.parametrize("identifier,valid", [
+    ("https://alice@example.org@www.example.org/report", False), ("//a@@example.org/", False),
+    ("https://alice%40example.org@www.example.org/report", True), ("//a@example.org/@b@c", True),
+    ("/reports/\u0092test", False), ("//a\u009f.example/", False), ("#\ud800", False),
+    ("/\ufdd0", False), ("/\U0001fffe", False), ("/\U000e0000", False),
+    ("/\u00e9/\U0001f680", True), ("/\U000efffd", True),
+    # RFC 3987 §2.2 permits private-use characters only in iquery.
+    ("/\ue000", False), ("#\U000f0000", False), ("?q=\ue000\U0010fffd", True),
+    ("?q=\U0010fffe", False),
+])
+def test_jsonld_identifier_authority_and_unicode(tmp_path, identifier, valid):
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    report = audit(site(tmp_path, html(extra=ld(value))), settings())
+    assert rules(report) == (set() if valid else {"jsonld-id"})
 
 
 @pytest.mark.parametrize("identifier", [True, 0, 1.5, None, [], {}, ""])

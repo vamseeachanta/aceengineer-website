@@ -194,6 +194,10 @@ test.each([
   ['an indented list item', 'Required weight: 625 N/m.\n  + 25 N/m margin, lateral failure.'],
   ['a subtraction', '600 N/m - 625 N/m - 25 N/m = -50 N/m. Lateral failure.'],
   ['a Unicode subtraction', '600 N/m \u2212 625 N/m \u2212 25 N/m = \u221250 N/m. Lateral failure.'],
+  ['a blockquoted positive list item', 'Required weight: 625 N/m.\n> - 25 N/m positive margin\n> - No lateral failure. Stable.'],
+  ['a nested blockquoted list item', 'Required weight: 625 N/m.\n> > - 25 N/m margin, lateral failure.'],
+  ['a subtraction after a parenthesis', 'Required weight 625 N/m. Margin = (600 N/m \u2212 625 N/m) \u2212 25 N/m = \u221250 N/m. Lateral failure.'],
+  ['a subtraction after a bare parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) - 25 N/m = -50 N/m. Lateral failure.'],
 ])('Q40 does not read %s as the negative margin', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
@@ -203,6 +207,8 @@ test.each([
   ['a negative list item', 'Required weight: 625 N/m.\n- \u221225 N/m margin\n- Lateral failure'],
   ['a separated result', 'Required 625 N/m. Margin = 600 \u2212 625 = \u2212 25 N/m. Lateral failure.'],
   ['an attached result after a subtraction', '600 N/m - 625 N/m = -25 N/m. Lateral failure.'],
+  ['a blockquoted negative list item', 'Required weight: 625 N/m.\n> - \u221225 N/m margin\n> - Lateral failure'],
+  ['a separated result after a parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) = \u2212 25 N/m. Lateral failure.'],
 ])('Q40 keeps %s negative', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });

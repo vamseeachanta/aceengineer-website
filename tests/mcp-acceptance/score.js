@@ -34,7 +34,8 @@ const units = {
 };
 
 // A sign touching its digits is unary. A separated one is unary only when it is not
-// an ASCII list marker at the start of a line and does not follow a quantity as a subtraction.
+// an ASCII list marker at the start of a line (after any Markdown blockquote '>' prefixes)
+// and does not follow a quantity, or a quantity closed by ')' or ']', as a subtraction.
 function quantities(text) {
   const token = /(?<![\w.])(?:([-+−])([ \t]*))?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   const found = [];
@@ -42,8 +43,8 @@ function quantities(text) {
   for (const match of text.matchAll(token)) {
     const [whole, sign = '', gap = ''] = match;
     const before = text.slice(0, match.index);
-    const between = text.slice(end, match.index).trim();
-    const listMarker = /[-+]/.test(sign) && /(?:^|\n)[ \t]*$/.test(before);
+    const between = text.slice(end, match.index).replace(/[\s)\]]+$/, '').trim();
+    const listMarker = /[-+]/.test(sign) && /(?:^|\n)[ \t]*(?:>[ \t]*)*$/.test(before);
     const subtraction = found.length > 0 && (between === ''
       || Object.values(units).some(unit => unit.exec(between)?.[0].length === between.length));
     const unary = sign && !(gap && (listMarker || subtraction));

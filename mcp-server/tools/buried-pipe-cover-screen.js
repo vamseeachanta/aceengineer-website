@@ -446,8 +446,8 @@ function compute(a) {
     references: [
       'Trapezoidal trench and circular segment areas, closed form',
       'Archimedes: specific gravity of saturated soil (gamma\' + rho_w g)/(rho_w g)',
-      'DNV-RP-F109 (October 2010), page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. The screen assumes a water '
-        + 'factor of 1.1 and uses the saturated springline layer as a proxy for soil.',
+      `${F109}, On-bottom stability design of submarine pipelines, page 9, Sec. 3.2, Eq. (3.1) and Sec. 3.3. `
+        + 'The screen assumes a water factor of 1.1 and uses the saturated springline layer as a proxy for soil.',
       'DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, '
         + 'Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8',
     ],

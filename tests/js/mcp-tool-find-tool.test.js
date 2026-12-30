@@ -21,6 +21,12 @@ describe('find_tool', () => {
     expect(requests.filter(([, expected]) => !names.has(expected))).toEqual([]);
   });
 
+  test('the seabed stability request keeps stability_weight in the top three', () => {
+    const [job] = requests.find(([, expected]) => expected === 'stability_weight');
+    const { matches } = find(job).result;
+    expect(matches.slice(0, 3).map(m => m.tool)).toContain('stability_weight');
+  });
+
   test('hit@1 on the 30 requests is at least 80 % (P198 target)', () => {
     const ranks = requests.map(([job, expected]) => find(job).result.matches.map(m => m.tool).indexOf(expected));
     const hit1 = ranks.filter(r => r === 0).length / requests.length;

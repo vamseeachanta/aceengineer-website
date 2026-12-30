@@ -8,6 +8,7 @@ const fixture = require('./fixtures/mcp-golden/drafts/drift_to_hazard.json');
 const { tool: name, cases } = fixture;
 
 const loadDraft = require('./mcp-tools/_draft');
+const { fields } = require('../mcp-acceptance/discovery');
 const { server, toolNamed, golden } = loadDraft();
 const { example } = toolNamed(name);
 const { post, call } = server();
@@ -20,7 +21,9 @@ test('only the draft server offers the read-only tool, including its smoke cases
   const tool = post(list).json.result.tools.find(t => t.name === name);
   expect(tool.annotations.readOnlyHint).toBe(true);
   expect(tool.inputSchema.required).toEqual(Object.keys(example));
-  for (const p of Object.values(tool.inputSchema.properties)) expect(p.title).toMatch(/\[(m|m\/s|dimensionless)\]/);
+  // Discovery may move a shared title behind a $ref; resolve it as clients do.
+  const rows = fields(tool.inputSchema, { includeLabels: true });
+  for (const key of Object.keys(tool.inputSchema.properties)) expect(rows['$.' + key].label).toMatch(/\[(m|m\/s|dimensionless)\]/);
   expect(golden.cases.filter(c => c.tool === name)).toHaveLength(cases.length);
 });
 

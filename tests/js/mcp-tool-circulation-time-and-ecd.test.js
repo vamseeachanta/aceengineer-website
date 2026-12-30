@@ -5,6 +5,7 @@ const path = require('node:path');
 const { checkCase } = require('../../scripts/mcp-live-check');
 const { server: released } = require('./mcp-tools/_helpers');
 const loadDraft = require('./mcp-tools/_draft');
+const { fields } = require('../mcp-acceptance/discovery');
 const { server, toolNamed, golden, ROOT } = loadDraft();
 const { tool: name, cases } = require('./fixtures/mcp-golden/drafts/circulation_time_and_ecd.json');
 const { digitalmodel } = require('../parity/mcp-parity/drafts/circulation_time_and_ecd.json');
@@ -26,7 +27,9 @@ test('only an opted-in server lists and accepts the read-only draft', () => {
     ['si', ['m³', 'm³', 'm³', 'm³/stroke', 'strokes/min', 'kg/m³', 'm', 'kPa']],
   ]) {
     expect(groups[system].required.sort()).toEqual(Object.keys(field).sort());
-    Object.keys(field).forEach((key, i) => expect(groups[system].properties[key].title).toContain(`[${units[i]}]`));
+    // Discovery may move a shared title behind a $ref; resolve it as clients do.
+    const rows = fields(tool.inputSchema, { includeLabels: true });
+    Object.keys(field).forEach((key, i) => expect(rows[`$.${system}.${key}`].label).toContain(`[${units[i]}]`));
   }
   expect(golden.cases.filter(c => c.tool === name)).toHaveLength(cases.length);
 });
@@ -55,6 +58,17 @@ test('both documented examples match the hand cases', () => {
   expect(toolNamed(name).example).toEqual({ field });
   expect(blocks).toEqual(cases.slice(0, 2).flatMap(c => [c.arguments, c.outcome.result]));
   for (const c of cases) for (const warning of c.outcome.warnings) expect(doc).toContain(warning);
+});
+
+test('the unconfirmed handbook citation is marked assumed in the tool and both docs', () => {
+  const refs = call(name, cases[0].arguments).structuredContent.method.references;
+  const fluidFacts = refs.filter(r => r.includes('Fluid Facts'));
+  expect(fluidFacts).toHaveLength(1);
+  expect(fluidFacts[0]).toMatch(/assumed/);
+  for (const doc of [name + '.md', 'tow-and-drilling.md']) {
+    const text = fs.readFileSync(path.join(ROOT, 'docs/mcp/drafts', doc), 'utf8').replace(/\s+/g, ' ');
+    expect(text).toMatch(/Fluid Facts Engineering Handbook\*[^.]*chapter 5[^.]*\(assumed:/);
+  }
 });
 
 test('a nonfinite pressure loss is refused at the JSON boundary', () => {

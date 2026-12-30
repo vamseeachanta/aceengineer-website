@@ -47,7 +47,8 @@ Keep field and SI cases separate. The paired units below follow that draft.
 | `to_si`, `from_si` | Keep as conversion helpers. They add no independent engineering decision. | Require the named unit and preserve the distinction between unit conversion and a rounded field formula. |
 
 For pump, volume and lag methods the draft cites *Fluid Facts Engineering
-Handbook*, chapter 5. Pressure methods cite Bourgoyne et al., *Applied
+Handbook*, chapter 5 (assumed: chapter number from the engine docstring, not
+checked against a publisher copy). Pressure methods cite Bourgoyne et al., *Applied
 Drilling Engineering*, chapter 4. Motor methods cite *Navi-Drill Motor
 Handbook*, 13th edition. Survey geometry follows Sawaryn and Thorogood,
 [SPE 84246](https://doi.org/10.2118/84246-PA).

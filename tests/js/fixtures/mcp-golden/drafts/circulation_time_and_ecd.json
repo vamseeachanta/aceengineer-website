@@ -32,7 +32,7 @@
      "Use only annular friction loss at the stated pump rate. Fracture margin and well control are not established."
     ],
     "references": [
-     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Fluid Facts Engineering Handbook (Baker Hughes), chapter 5, equations 5-8 to 5-14 (volumes and circulation); chapter and equation numbers assumed from the engine docstring, not checked against a publisher copy",
      "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
     ]
    }
@@ -67,7 +67,7 @@
      "Use only annular friction loss at the stated pump rate. Fracture margin and well control are not established."
     ],
     "references": [
-     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Fluid Facts Engineering Handbook (Baker Hughes), chapter 5, equations 5-8 to 5-14 (volumes and circulation); chapter and equation numbers assumed from the engine docstring, not checked against a publisher copy",
      "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
     ]
    }
@@ -103,7 +103,7 @@
      "Zero annular pressure loss makes ECD equal to mud weight. Verify the zero loss at this pump rate."
     ],
     "references": [
-     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Fluid Facts Engineering Handbook (Baker Hughes), chapter 5, equations 5-8 to 5-14 (volumes and circulation); chapter and equation numbers assumed from the engine docstring, not checked against a publisher copy",
      "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
     ]
    }
@@ -139,7 +139,7 @@
      "Zero annular pressure loss makes ECD equal to mud weight. Verify the zero loss at this pump rate."
     ],
     "references": [
-     "Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)",
+     "Fluid Facts Engineering Handbook (Baker Hughes), chapter 5, equations 5-8 to 5-14 (volumes and circulation); chapter and equation numbers assumed from the engine docstring, not checked against a publisher copy",
      "Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)"
     ]
    }

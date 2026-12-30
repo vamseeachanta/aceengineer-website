@@ -59,7 +59,7 @@ function compute({ field, si }) {
       + 'ECD = mud weight + annular pressure loss / (factor × TVD). '
       + (si ? 'Use 9.80665 m/s² divided by 1000 for pressure in kPa.' : 'Use the rounded field factor 0.052 psi/ft per ppg.'),
     references: [
-      'Fluid Facts Engineering Handbook, chapter 5, equations 5-8 to 5-14 (volumes and circulation)',
+      'Fluid Facts Engineering Handbook (Baker Hughes), chapter 5, equations 5-8 to 5-14 (volumes and circulation); chapter and equation numbers assumed from the engine docstring, not checked against a publisher copy',
       'Bourgoyne et al., Applied Drilling Engineering, chapter 4 (circulating pressure)',
     ],
     citations: [

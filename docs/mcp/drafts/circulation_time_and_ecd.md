@@ -114,8 +114,10 @@ unit conversion.
 
 [digitalmodel #5502](https://github.com/vamseeachanta/digitalmodel/pull/5502)
 provides [rig_calcs.circulation_times and rig_calcs.ecd](https://github.com/vamseeachanta/digitalmodel/blob/59d4a817607bc91fb3e852a58356cd2cd69dc93b/src/digitalmodel/well/drilling/rig_calcs.py).
-The engine cites *Fluid Facts Engineering Handbook*, chapter 5, equations
-5-8 through 5-14 for volumes and circulation, and Bourgoyne et al.,
+The engine cites *Fluid Facts Engineering Handbook* (Baker Hughes), chapter 5,
+equations 5-8 through 5-14 for volumes and circulation (assumed: no publisher
+copy or contents list was found, so the chapter and equation numbers are
+taken from the engine docstring unchecked), and Bourgoyne et al.,
 *Applied Drilling Engineering*, chapter 4 for circulating pressure.
 The [Energy Glossary entry for ECD](https://glossary.slb.com/en/terms/e/equivalent_circulating_density)
 also gives the field relation.

@@ -20,6 +20,18 @@ import sweep  # noqa: E402
 TOOLS = sweep.load_tools()
 
 
+def test_swab_surge_adapter_distinguishes_numpy_integers_from_durations():
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("digitalmodel.well.drilling.swab_surge")
+    tool = "swab_surge_screen"
+    args = TOOLS[tool]["cases"][0]["arguments"]
+    run = sweep.Adapters()[tool]
+    assert run(dict(args, clinging_constant=np.int32(1))) == run(dict(args, clinging_constant=1))
+    # A duration in nanoseconds can convert to float(1) and pass a range check alone.
+    with pytest.raises((TypeError, ValueError), match="clinging_constant"):
+        run(dict(args, clinging_constant=np.timedelta64(1, "ns")))
+
+
 @pytest.mark.parametrize("changes", [
     dict(displacement_volume_m3=53792, midship_coefficient=1, waterplane_coefficient=0.9, lcb_aft_percent_lwl=-8),
     dict(displacement_volume_m3=20500, midship_coefficient=1, lcb_aft_percent_lwl=55 / 6),

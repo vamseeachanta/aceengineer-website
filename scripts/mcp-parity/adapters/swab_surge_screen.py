@@ -4,6 +4,8 @@ from __future__ import annotations
 
 
 def swab_surge_screen(a):
+    """Map a tool case to SwabSurge. Numeric inputs are finite real scalars, including NumPy numbers."""
+    from digitalmodel.common.validate import finite
     from digitalmodel.well.drilling.swab_surge import SwabSurge
 
     engine = SwabSurge(
@@ -14,7 +16,8 @@ def swab_surge_screen(a):
         tvd=a["tvd_ft"],
         plastic_viscosity=a["plastic_viscosity_cp"],
         yield_point=a["yield_point_lbf_100ft2"],
-        clinging_constant=a.get("clinging_constant", 0.45),
+        # Unlike the other numeric inputs, the engine checks Kc with np.integer, which includes timedelta64.
+        clinging_constant=finite("clinging_constant", a.get("clinging_constant", 0.45)),
         pipe_config=a.get("pipe_end", "closed"),  # rename: pipe_end -> pipe_config
     )
     at_speed = engine.evaluate(a["trip_speed_ft_min"]).as_dict()

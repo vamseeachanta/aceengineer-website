@@ -2,14 +2,14 @@
 
 // Swab and surge pressure of a tripping pipe and the fastest trip speed that keeps the bottom-hole pressure inside
 // the pore/fracture window. Port of digitalmodel.well.drilling.swab_surge.SwabSurge (evaluate and
-// max_safe_trip_speed), with the same arithmetic and refusals. Method (Burkhardt 1961 clinging constant, with the
+// max_safe_trip_speed), with additional input and numeric range checks. Method (Burkhardt 1961 clinging constant, with the
 // Bingham-plastic annular friction of digitalmodel well.drilling.hydraulics):
 //   closed pipe:  V_e = Vp (Kc + Dod^2 / (Dh^2 - Dod^2))
 //   open pipe:    V_e = Vp (Kc + (Dod^2 - Did^2) / (Dh^2 - Dod^2 + Did^2))
 //   dp = [PV V_e / (59850 D_eq^2) + YP / (200 D_eq)] TVD        D_eq = Dh - Dod, field units
 //   dEMW = dp / (0.052 TVD); surge EMW = MW + dEMW, swab EMW = MW - dEMW
 //   safe speed: dp(Vp) = a Vp + b is set equal to the pore (swab) or fracture (surge) margin; 0 when b alone
-//   already exceeds the margin.
+//   reaches or exceeds that direction's margin.
 // The engine's transient_pressure (Joukowsky acoustic screen) is not ported. PV = 0 is refused here (the engine
 // accepts it): the pressure then does not depend on speed, and the engine's 0 speed limits are not physical limits.
 const { RefusedInput } = require('./common');
@@ -21,6 +21,9 @@ const PSI_PER_PPG_FT = 0.052;
 
 const METHOD_REFERENCE = 'Burkhardt, J.A. (1961), Wellbore Pressure Surges Produced by Pipe Movement, JPT 13(6), '
   + 'SPE-1546-G (mud clinging constant); Bingham-plastic annular friction as digitalmodel well.drilling.hydraulics';
+
+const FRICTION_LENGTH = 'The model uses TVD for friction length. In a deviated well, with other model assumptions '
+  + 'held constant, this gives a lower pressure change for moving pipe than using the longer measured depth.';
 
 const inputSchema = {
   type: 'object',
@@ -80,8 +83,13 @@ function compute(a) {
 
   // SwabSurge.max_safe_trip_speed
   const slope = pv * factor / (K_VISCOUS * dEq ** 2) * tvd;
+  // Even with positive viscosity, the pressure slope can underflow to zero.
+  if (slope <= 0 || !Number.isFinite(slope)) {
+    throw new RefusedInput('For this plastic_viscosity_cp, tvd_ft and pipe geometry, the pressure slope '
+      + 'is outside the numeric range of this screen');
+  }
   const offset = yp / (K_YIELD * dEq) * tvd;
-  const speedFor = target => ((target <= offset || slope <= 0.0) ? 0.0 : (target - offset) / slope);
+  const speedFor = target => (target <= offset ? 0.0 : (target - offset) / slope);
   const swabMargin = mw - a.pore_pressure_emw_ppg;
   const surgeMargin = a.fracture_emw_ppg - mw;
   const swabLimit = speedFor(Math.max(0.0, swabMargin) * PSI_PER_PPG_FT * tvd);
@@ -101,9 +109,15 @@ function compute(a) {
     warnings.push(`The mud weight ${mw} ppg is not below the fracture pressure ${a.fracture_emw_ppg} ppg EMW: `
       + 'there is no surge margin, so the surge-limited speed is 0.');
   }
-  if (governing === 0.0 && swabMargin > 0 && surgeMargin > 0) {
-    warnings.push(`The yield-point pressure alone (${offset.toFixed(1)} psi) uses up the smaller margin, so no `
-      + 'moving speed keeps the bottom-hole pressure inside the window in this model.');
+  const swabAtYield = swabMargin > 0 && swabLimit === 0;
+  const surgeAtYield = surgeMargin > 0 && surgeLimit === 0;
+  const yieldPressure = `The yield-point pressure alone (${offset.toFixed(1)} psi) uses up`;
+  if (swabAtYield && surgeAtYield) {
+    warnings.push(`${yieldPressure} both margins. Neither direction permits movement within the pressure window.`);
+  } else if (swabAtYield) {
+    warnings.push(`${yieldPressure} the swab margin. The speed limit for pulling out is 0 ft/min.`);
+  } else if (surgeAtYield) {
+    warnings.push(`${yieldPressure} the surge margin. The speed limit for running in is 0 ft/min.`);
   }
   if (vp > 0 && swabEmw < a.pore_pressure_emw_ppg) {
     warnings.push(`Pulling out at ${vp} ft/min, the swab EMW ${swabEmw.toFixed(3)} ppg is below the pore pressure `
@@ -135,8 +149,7 @@ function compute(a) {
     assumptions: [
       'One pipe-in-hole section over the whole TVD: the same pipe, hole and mud from surface to bottom.',
       'Steady laminar Bingham-plastic flow in the annulus; the yield-point term acts at any non-zero speed.',
-      'The friction length is the TVD, as in the engine; in a deviated well the measured length is longer, so the '
-        + 'pressure is lower than a measured-depth calculation would give.',
+      FRICTION_LENGTH,
       `Clinging constant ${kc} (Burkhardt Kc; 0.45 is the engine's default when none is given); pipe end ${end}.`,
     ],
     validity_range: [
@@ -189,8 +202,8 @@ module.exports = {
     known_limits: [
       'Steady laminar Bingham-plastic friction only: acceleration, transient (acoustic) surge and gel breaking are '
         + 'not included, and they can raise the real peak pressure above this result.',
-      'The friction length is the TVD: in a deviated well the annulus is longer, so the real swab and surge '
-        + 'pressures are higher than this result.',
+      FRICTION_LENGTH,
+      'Plastic viscosity must be positive. At zero viscosity the friction pressure for moving pipe is independent of speed.',
       'One pipe and hole size over the whole depth: the bottom-hole assembly and casing changes are not modelled.',
       'The clinging constant is an input (0.45 by default); the result depends on it directly.',
     ],

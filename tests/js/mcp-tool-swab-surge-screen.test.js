@@ -59,17 +59,63 @@ describe('swab_surge_screen', () => {
     expect(env.warnings.join(' ')).toMatch(/no swab margin/);
   });
 
+  test('yield pressure blocks pulling out but allows running in', () => {
+    const { result, warnings } = call({ ...BASE, yield_point_lbf_100ft2: 40, pore_pressure_emw_ppg: 11.9 }).structuredContent;
+    // 40 x 10000 / (200 x 3.5) = 571.429 psi, between the 52 and 780 psi margins.
+    expect(result.swab_limited_ft_min).toBe(0);
+    expect(result.surge_limited_ft_min).toBeCloseTo(520.603, 3);
+    expect(result.surge_emw_ppg).toBeCloseTo(13.168242, 6);
+    expect(warnings).toContainEqual(expect.stringMatching(/yield-point pressure.*swab margin.*pulling out/i));
+    expect(warnings.join(' ')).not.toMatch(/running in|either direction|no moving speed/i);
+  });
+
+  test('yield pressure blocks running in but allows pulling out', () => {
+    const { result, warnings } = call({ ...BASE, fracture_emw_ppg: 12.1 }).structuredContent;
+    expect(result.surge_limited_ft_min).toBe(0);
+    expect(result.swab_limited_ft_min).toBeCloseTo(763.075, 3);
+    expect(result.swab_emw_ppg).toBeCloseTo(11.518572, 6);
+    expect(warnings).toContainEqual(expect.stringMatching(/yield-point pressure.*surge margin.*running in/i));
+    expect(warnings.join(' ')).not.toMatch(/pulling out|either direction|no moving speed/i);
+  });
+
+  test('yield pressure at the larger margin blocks both directions, even when checking from rest', () => {
+    // 54.6 x 10000 / (200 x 3.5) = 780 psi, exactly the fracture margin.
+    const { result, warnings } = call({ ...BASE, yield_point_lbf_100ft2: 54.6, trip_speed_ft_min: 0 }).structuredContent;
+    expect(result.swab_limited_ft_min).toBe(0);
+    expect(result.surge_limited_ft_min).toBe(0);
+    expect(warnings).toContainEqual(expect.stringMatching(/yield-point pressure.*both margins.*neither direction/i));
+  });
+
+  test('an absent swab margin does not hide a yield-limited surge warning', () => {
+    const args = { ...BASE, pore_pressure_emw_ppg: 12, fracture_emw_ppg: 12.1, trip_speed_ft_min: 0 };
+    const { warnings } = call(args).structuredContent;
+    expect(warnings.join(' ')).toMatch(/no swab margin/);
+    expect(warnings).toContainEqual(expect.stringMatching(/yield-point pressure.*surge margin.*running in/i));
+  });
+
   test('a trip speed that swabs below the pore pressure is flagged', () => {
     const env = call({ ...BASE, trip_speed_ft_min: 900 }).structuredContent;
     expect(env.warnings.join(' ')).toMatch(/below the pore pressure 11 ppg: influx/);
   });
 
-  test('refuses zero plastic viscosity: the pressure would not depend on speed, so no speed limit exists', () => {
-    // Codex review on #895: the engine returns 0 for both limits here, and the tool warned that the yield-point
-    // pressure (214.3 psi) used up a 520 psi margin.
-    const env = call({ ...BASE, plastic_viscosity_cp: 0 });
+  test.each([0, -0])('refuses plastic viscosity %p at the input boundary', plastic_viscosity_cp => {
+    const env = call({ ...BASE, plastic_viscosity_cp });
     expect(env.isError).toBe(true);
-    expect(env.content[0].text).toMatch(/plastic_viscosity_cp/);
+    expect(env.content[0].text).toMatch(/plastic_viscosity_cp: must be greater than 0 cP/);
+  });
+
+  test('refuses an underflowed pressure slope instead of reporting two zero speed limits', () => {
+    const reply = call({ ...BASE, plastic_viscosity_cp: 1e-320 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/plastic_viscosity_cp.*numeric range/);
+  });
+
+  test('the catalogue and the calculation compare friction lengths with other assumptions fixed', () => {
+    const { tools } = require('../../mcp-server/catalogue.json');
+    const { known_limits } = tools.find(t => t.name === 'swab_surge_screen');
+    const length = known_limits.find(line => line.includes('deviated well'));
+    expect(length).toMatch(/TVD.*other model assumptions held constant.*lower.*measured depth/);
+    expect(call(BASE).structuredContent.assumptions).toContain(length);
   });
 
   test('names its engine and states its limits', () => {

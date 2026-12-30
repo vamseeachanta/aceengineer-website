@@ -7335,7 +7335,8 @@
       },
       "known_limits": [
         "Steady laminar Bingham-plastic friction only: acceleration, transient (acoustic) surge and gel breaking are not included, and they can raise the real peak pressure above this result.",
-        "The friction length is the TVD: in a deviated well the annulus is longer, so the real swab and surge pressures are higher than this result.",
+        "The model uses TVD for friction length. In a deviated well, with other model assumptions held constant, this gives a lower pressure change for moving pipe than using the longer measured depth.",
+        "Plastic viscosity must be positive. At zero viscosity the friction pressure for moving pipe is independent of speed.",
         "One pipe and hole size over the whole depth: the bottom-hole assembly and casing changes are not modelled.",
         "The clinging constant is an input (0.45 by default); the result depends on it directly."
       ]

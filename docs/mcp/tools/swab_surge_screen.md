@@ -1,12 +1,12 @@
 # `swab_surge_screen`
 
-`swab_surge_screen` returns the swab and surge pressure and the equivalent mud weights when pipe is pulled out of or run into a hole at a given speed, and the fastest pulling-out and running-in speeds that keep the bottom-hole pressure between the pore and fracture pressures. It is a port of digitalmodel `well.drilling.swab_surge.SwabSurge` (`evaluate` and `max_safe_trip_speed`; website #833).
+`swab_surge_screen` estimates the pressure change and equivalent mud weights when pulling pipe out or running it in. It gives the speed limit for each direction within the pore and fracture pressure window. It uses the calculations from digitalmodel `well.drilling.swab_surge.SwabSurge` (`evaluate` and `max_safe_trip_speed`).
 
-Prompt:
+## Example
 
 > 5-in drill pipe (4.276-in ID, closed end) is tripped at 90 ft/min in an 8.5-in hole at 10,000 ft TVD with 12 ppg mud, PV 30 cP and YP 15 (field units). Pore pressure is 11 ppg and fracture pressure 13.5 ppg EMW. Give the swab and surge pressures and the fastest safe trip speeds.
 
-Arguments:
+### Inputs
 
 ```json
 {
@@ -23,7 +23,7 @@ Arguments:
 }
 ```
 
-Result (digitalmodel main, the golden case):
+### Result from the digitalmodel reference case
 
 ```json
 {
@@ -37,10 +37,45 @@ Result (digitalmodel main, the golden case):
 }
 ```
 
-In round figures: the effective annular mud velocity is 88.12 ft/min and the swab or surge pressure 250.3 psi, so the equivalent mud weight is 12.481 ppg running in and 11.519 ppg pulling out. The fastest speeds are 763.1 ft/min pulling out (swab against the 11 ppg pore pressure) and 1,412.0 ft/min running in (surge against the 13.5 ppg fracture pressure); the pulling-out speed governs.
+At 90 ft/min, the pressure change is 250.3 psi. The equivalent mud weight rises to 12.481 ppg when running in and falls to 11.519 ppg when pulling out. The pulling-out limit of 763.1 ft/min governs. The running-in limit of 1,412.0 ft/min exceeds the maximum speed the tool accepts as an input.
 
-Hand check, in `tests/js/mcp-tool-swab-surge-screen.test.js`: Kc + Dod^2 / (Dh^2 - Dod^2) = 0.45 + 25 / 47.25 = 0.979101; V_e = 90 x 0.979101 = 88.119 ft/min; dp = (30 x 88.119 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10,000 = 36.057 + 214.286 = 250.343 psi; dEMW = 250.343 / (0.052 x 10,000) = 0.481 ppg. At the swab-limited speed the swab EMW equals the pore pressure, and at the surge-limited speed the surge EMW equals the fracture pressure.
+## How to read the limits
 
-Method: Burkhardt (1961) clinging constant for the effective annular mud velocity, V_e = Vp (Kc + displacement term), closed or open pipe; Bingham-plastic annular friction dp = [PV V_e / (59850 D_eq^2) + YP / (200 D_eq)] TVD with D_eq = Dh - Dod, as digitalmodel well.drilling.hydraulics. The safe speeds solve dp(Vp) = margin x 0.052 x TVD; a speed of 0 is returned when the yield-point term alone uses up the margin.
+Each speed limit applies to one direction. The tool compares the swab pressure with the margin above pore pressure when pulling out, and the surge pressure with the margin below fracture pressure when running in. It applies no extra safety margin.
 
-Limits: steady laminar flow only, with no acceleration pressure, transient (acoustic) surge or gel breaking; the friction length is the TVD, so in a deviated well the pressures are lower than a measured-depth calculation gives; one pipe and hole size over the whole depth; the clinging constant is the caller's (0.45 by default). The engine's `transient_pressure` is not ported. No published worked example is pinned yet.
+A zero `governing_ft_min` means at least one direction has no positive speed available. Check `swab_limited_ft_min` and `surge_limited_ft_min` separately. The warning names the direction when yield pressure alone uses up its margin. Only two zero limits rule out movement in both directions.
+
+## Input ranges
+
+Supply finite numbers in the units shown. Only the last two inputs have defaults.
+
+| Input | Range |
+| --- | --- |
+| Pipe and hole diameters | 0 < pipe ID < pipe OD < hole diameter ≤ 40 in |
+| Mud density | Above 0 through 30 ppg |
+| Pore and fracture pressures | 0 < pore pressure < fracture pressure ≤ 30 ppg EMW |
+| True vertical depth (TVD) | Above 0 through 40,000 ft |
+| Plastic viscosity (PV) | Above 0 through 200 cP |
+| Yield point (YP) | 0 through 200 lbf/100 ft² |
+| Trip speed | 0 through 1,000 ft/min |
+| Clinging constant (Kc) | 0 through 1, default 0.45 |
+| Pipe end | `closed` (default) or `open` |
+
+Zero PV would make friction pressure independent of speed for moving pipe. The tool also refuses a pressure slope that rounds to zero or overflows.
+
+## Method and hand check
+
+The tool uses Burkhardt's clinging constant and the steady laminar Bingham-plastic annular friction equation from digitalmodel. At rest the pressure change is zero. The hand check in `tests/js/mcp-tool-swab-surge-screen.test.js` uses the closed pipe above.
+
+- Velocity factor = 0.45 + 25 / (8.5² − 25) ≈ 0.979101.
+- Effective annular velocity = 90 × factor ≈ 88.119 ft/min.
+- Pressure change = [30 × 88.119 / (59850 × 3.5²) + 15 / (200 × 3.5)] × 10,000 ≈ 36.057 + 214.286 = 250.343 psi.
+- Equivalent mud weight change = 250.343 / (0.052 × 10,000) ≈ 0.481 ppg.
+
+The model uses TVD for friction length. In a deviated well, with other model assumptions held constant, this gives a lower pressure change for moving pipe than using the longer measured depth. The comparison does not predict the error in field pressures.
+
+The screen uses one pipe and hole size throughout. It omits acceleration, transient surge and gel breaking. It does not call the engine's `transient_pressure` method.
+
+## Continual improvement
+
+Check the screen against a published worked example when one with documented inputs becomes available.

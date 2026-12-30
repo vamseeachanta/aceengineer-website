@@ -430,7 +430,7 @@ rootPath: "../"
                 curves: {
                     'WJ': { desc: 'Tubular joints, hot spot stress' }
                 },
-                info: 'Curve WJ, API RP 2A-WSD, 21st edition with Supplements 1 to 3, Table 5.5.1-1. It applies to welded tubular joints and takes the hot spot stress range. In air the slope is m = 3 to 10^7 cycles, then m = 5. Cathodic protection divides the life on the m = 3 line by 2 and leaves the m = 5 line unchanged. Free corrosion divides the m = 3 life by 3, with no change of slope. Results hold for walls up to 16 mm. For a thicker wall t, multiply the stress range by (t/16)^0.25 first (5.5.2).'
+                info: 'Curve WJ, API RP 2A-WSD, 21st edition with Supplements 1 to 3, Table 5.5.1-1. It applies to welded tubular joints and takes the hot spot stress range. In air the slope is m = 3 to 10^7 cycles, then m = 5. Cathodic protection divides the life on the m = 3 line by 2 and leaves the m = 5 line unchanged. For free corrosion, this calculator assumes a single slope of m = 3 and divides the air life on that line by 3. Check the API Commentary before using this assumption. Results hold for walls up to 16 mm. For a thicker wall t, multiply the stress range by (t/16)^0.25 first (5.5.2).'
             },
             bs7608: {
                 name: 'BS 7608',
@@ -444,7 +444,7 @@ rootPath: "../"
                     'G': { desc: 'Fillet welds' },
                     'W1': { desc: 'Partial penetration welds' }
                 },
-                info: 'Design curves of BS 7608:2014+A1:2015, clause 16.2, Table 18 (mean minus two standard deviations). Free corrosion divides the design life by 3 (clause 16.3.4, Table 20); class B is first downgraded to class C, so it takes the class C curve. Cathodic protection divides it by 2.5, the factor for joints other than tubular joints. One slope is used at all lives. Clause 16.4 allows a shallower slope at long life under variable amplitude, so this page gives the shorter life there. No thickness correction is applied; check clause 16.3.2 for thick plates.'
+                info: 'Design curves of BS 7608:2014+A1:2015, clause 16.2, Table 18 (mean minus two standard deviations). Free corrosion divides the design life by 3 (clause 16.3.4, Table 20); class B is first downgraded to class C, so it takes the class C curve. With cathodic protection, the life divisor for non-tubular joints at high stress ranges is 2.5. At lower stress ranges the protected curve changes slope and approaches the air curve (Im and Choung, Table 10). This calculator assumes a divisor of 2.5 at all stress ranges and uses one slope throughout. Clause 16.4 allows a shallower slope at long life under variable amplitude, so this page gives the shorter life there. This calculator applies no thickness correction. For thick plates, check clause 16.3.2 (assumed) in your edition of BS 7608.'
             },
             eurocode: {
                 name: 'Eurocode 3',

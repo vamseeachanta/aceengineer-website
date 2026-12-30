@@ -14,12 +14,15 @@
  *     steel) is first downgraded to class C, so it takes the class C curve
  *     divided by 3 (Table 20: C2 = 1.41e13, m = 3.5), as digitalmodel
  *     sn_library.py does since digitalmodel PR #5231.
- *     One slope is used at all lives. Clause 16.4 allows a shallower slope at
- *     long life under variable amplitude; leaving it out gives shorter lives.
+ *     This calculator assumes the high-stress divisor of 2.5 also applies
+ *     below the protected curve knee (Im and Choung, Table 10). It uses one
+ *     slope throughout, omitting the long-life change for variable amplitude
+ *     loading (clause 16.4).
  *   API RP 2A-WSD, 21st edition with Supplements 1 to 3, clause 5.5.1,
  *     Table 5.5.1-1: curve WJ (digitalmodel PR #5106). Cathodic protection
- *     divides the m = 3 line by 2 and keeps the m = 5 line. Free corrosion
- *     divides the m = 3 line by 3 with no change of slope.
+ *     divides the m = 3 line by 2 and keeps the m = 5 line.
+ *     Free corrosion is a calculator assumption: divide life on the m = 3
+ *     line by 3 at all stresses. Supplement 3 points to the Commentary.
  *   EN 1993-1-9: the detail category is the stress range at 2e6 cycles, m = 3
  *     to 5e6 cycles, then m = 5 for variable amplitude. Cut-off at 1e8 cycles.
  *     The standard gives no seawater curve, so only air is offered.

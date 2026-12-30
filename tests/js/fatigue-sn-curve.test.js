@@ -171,6 +171,30 @@ describe('page', () => {
     expect(point.x[0] / N(set, cls, env, 100)).toBeCloseTo(1, 9);
   });
 
+  test('BS 7608 distinguishes the high-stress reduction from the assumed extension', () => {
+    const w = load();
+    choose(w, 'bs7608');
+    const info = el(w, 'curve-info').textContent;
+    expect(info).toMatch(/cathodic protection[^.]*high stress ranges[^.]*2\.5/i);
+    expect(info).toMatch(/assumes[^.]*2\.5 at all stress ranges/i);
+    expect(N('bs7608', 'D', 'seawater_cp', 60)).toBeCloseTo(2814532, 0);
+  });
+
+  test('API WJ identifies both free-corrosion choices as assumptions', () => {
+    const w = load();
+    choose(w, 'api');
+    expect(el(w, 'curve-info').textContent).toMatch(/free corrosion[^.]*assumes[^.]*single slope of m = 3[^.]*divides[^.]*by 3/i);
+    expect(N('api', 'WJ', 'seawater_fc', 100)).toBeCloseTo(1006651, 0);
+  });
+
+  test('BS 7608 flags the unverified thickness clause and the omitted correction', () => {
+    const w = load();
+    choose(w, 'bs7608');
+    const info = el(w, 'curve-info').textContent;
+    expect(info).toMatch(/no thickness correction/i);
+    expect(info).toMatch(/clause 16\.3\.2 \(assumed\)/i);
+  });
+
   test('a BS 7608 class D case that passed on the mean curve now fails', () => {
     const w = load();
     choose(w, 'bs7608');

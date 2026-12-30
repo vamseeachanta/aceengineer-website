@@ -4,7 +4,7 @@ Status: final for owner approval (PR #271). Nothing is posted.
 
 - **Newsletter title**: One LNG export terminal in one picture: what it costs, what it earns and when it pays back
 - **Subtitle**: LNG export terminals · Part 1
-- **Short summary**: A typical new US Gulf Coast LNG export terminal costs about USD 11.8 billion to build, and about 14 years of export fees pay that back.
+- **Short summary**: A typical new US Gulf Coast LNG export terminal costs about USD 11.7 billion to build, and about 14 years of export fees pay that back.
 - **Tagline**: Make engineering enjoyable again
 - **Cover graphic**: `cover.png` (1280 x 720), spec `cover.json`, source `cover.html`. The cover splits the title at the colon; no words dropped.
 - **Profile post text**: `post.txt`, pasted as it is (1,200 to 1,500 characters, three hashtags, one link to the website page). The same text is in `../jan27-LNG-series/part-1.txt`.

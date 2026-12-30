@@ -8,6 +8,8 @@
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
+const { answer } = require('../../scripts/mcp/report-answer');
+
 const AREA = (Math.PI / 4) * 12 * 12;
 
 describe('spudcan_clay_crust_punch_through', () => {
@@ -42,6 +44,49 @@ describe('spudcan_clay_crust_punch_through', () => {
     rel(curve[11].pressure_kpa, 6.05 * 15 + 21 + 6 * 21);
   });
 
+  test('both uniform factors peak between the last crust sample and the interface', () => {
+    const args = { ...tool.example, crust_thickness_m: 6, su_crust_kpa: 40, su_soft_kpa: 39.5, preload_kn: 35000 };
+    const { result } = ok(args);
+    // 10 kPa/m of punching resistance puts the crossings at 5.6975 and 5.683 m.
+    rel(result.peak_reaction_depth_m, 5.6975);
+    rel(result.peak_load_6_05_kn, 281.8825 * AREA);
+    rel(result.peak_load_6_34_kn, 293.381 * AREA);
+    rel(result.interface_load_kn, 280.975 * AREA);
+    expect(result.capacity_drop).toBe(true);
+    expect(result.punch_through_flag).toBe(true);
+    expect(ok({ ...args, preload_kn: 31880 }).result.punch_through_flag).toBe(false);
+  });
+
+  test('a positive gradient can move the governing peak between samples', () => {
+    const args = {
+      diameter_m: 15, crust_thickness_m: 5, su_crust_kpa: 45, su_soft_kpa: 40, soft_bottom_m: 20,
+      crust_weight_kn_m3: 6, soft_weight_kn_m3: 6, preload_kn: 56000, soft_gradient_kpa_m: 3.5,
+    };
+    const { result } = ok(args);
+    // 2.3 kPa between the cap and the interface support, at 9 kPa/m.
+    rel(result.peak_reaction_depth_m, 5 - 2.3 / 9);
+    rel(result.peak_reaction_kn, 55447.14684045135);
+    rel(result.interface_load_kn, 55311.665657265294);
+    expect(result.capacity_drop).toBe(true);
+    expect(result.punch_through_flag).toBe(true);
+  });
+
+  test.each([
+    [9, 135.75, /rises/],
+    [6, 120.75, /constant/],
+  ])('the report describes a crust with unit weight %i and no interior peak', (weight, pressure, trend) => {
+    const inputs = { ...tool.example, diameter_m: 20, crust_thickness_m: 5, su_crust_kpa: 40,
+      crust_weight_kn_m3: weight, preload_kn: 50000 };
+    const { result } = ok(inputs);
+    rel(result.peak_reaction_kn, pressure * AREA_20);
+    if (weight === 9) expect(result.peak_reaction_depth_m).toBe(5);
+    expect(result.capacity_drop).toBe(false);
+    expect(result.punch_through_flag).toBe(false);
+    const summary = answer({ tool: tool.name, inputs, result });
+    expect(summary).toMatch(trend);
+    expect(summary).not.toMatch(/falling|falls/);
+  });
+
   test('a preload below the peak is not flagged', () => {
     const { result } = ok({ ...tool.example, preload_kn: 10000 });
     expect(result.punch_through_flag).toBe(false);
@@ -66,7 +111,7 @@ describe('spudcan_clay_crust_punch_through', () => {
     expect(envelope.validity_range.join(' ')).toMatch(/not an installation acceptance/);
   });
 
-  // digitalmodel #7790: su_b(z) = su_b + k (z - H) with the Hu et al. (2015) equation 5 reference q = 6.34 su_b(z) + 0.56 k D.
+  // digitalmodel #7790: su_b(z) = su_b + k max(0, z - H) with the Hu et al. (2015) equation 5 reference q = 6.34 su_b(z) + 0.56 k D.
   // Lee et al. (2015) Group II geometry (D = 20 m, H = 10 m, 100 over 25 kPa, k = 2 kPa/m, 5.88 kN/m3), soft clay to 100 m.
   const groupII = {
     diameter_m: 20, crust_thickness_m: 10, su_crust_kpa: 100, su_soft_kpa: 25, soft_bottom_m: 100,
@@ -92,6 +137,15 @@ describe('spudcan_clay_crust_punch_through', () => {
     expect(bottom.tip_depth_m).toBe(100);
     rel(bottom.pressure_kpa, 1322.1 + 588, 1e-9);
     expect(envelope.assumptions.join(' ')).toMatch(/gradient 2 kPa\/m/);
+  });
+
+  test('the published support equation holds the interface strength through the crust', () => {
+    const { method, assumptions, result } = ok(groupII);
+    expect(method.description).toContain('su_b(z) = su_b + k max(0, z - H)');
+    expect(assumptions.join(' ')).toContain('su_b(z) = 25 + 2 max(0, z - 10)');
+    rel(result.curve[0].pressure_kpa, 330.9);
+    const page = require('node:fs').readFileSync('docs/mcp/tools/spudcan_clay_crust_punch_through.md', 'utf8');
+    expect(page).toContain('su_b(z) = su_b + k max(0, z - H)');
   });
 
   test('a zero gradient leaves the uniform screen unchanged', () => {

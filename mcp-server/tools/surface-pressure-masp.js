@@ -121,7 +121,9 @@ function compute(a) {
     ],
     assumptions: [
       'Screening only. This is not a well-control approval or a casing, riser or BOP design.',
-      'Vertical well, static fluids, one influx of known height at the bit. All depths are true vertical from one datum.',
+      'Vertical well, static fluids, one influx of known height at the bit. Depths are true vertical. water_depth_ft is measured '
+        + 'from sea level to the mudline. total_depth_ft and shoe_depth_ft are measured from the well datum, air_gap_ft above sea '
+        + 'level, so the mudline is at water_depth_ft + air_gap_ft below the datum.',
       'Mud weight, influx and sea-water densities, overbalance, fracture-gradient offset, hydrocarbon fraction and applied pressure are '
         + 'the user\'s. The tool has no default for them and does not judge them.',
       'One hole and one pipe diameter for both annular volumes.',

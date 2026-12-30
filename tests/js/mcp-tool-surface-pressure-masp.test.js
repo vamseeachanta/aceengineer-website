@@ -47,6 +47,20 @@ describe('surface_pressure_masp', () => {
     expect(server().call('surface_pressure_masp', { ...WELL, influx_height_ft: 16000 }).isError).toBe(true);
   });
 
+  test('water depth is from sea level, total and shoe depths from the air-gap datum', () => {
+    // WD 300 ft, air gap 80 ft, h_i 650 ft: mudline 380 ft below datum, 19,620 ft of hole below it.
+    // 14,040 - 0.052 x 3 x 650 - 0.052 x 14 x 18,970 - 0.052 x 8.5 x 300 = -4.16 psi.
+    const args = { ...WELL, water_depth_ft: 300, air_gap_ft: 80, influx_height_ft: 650 };
+    expect(call(args).result.mudline_differential_psi).toBeCloseTo(-4.16, 9);
+    // Entering the datum-to-mudline 380 ft as water depth is a different well: +18.72 psi,
+    // 0.052 x (14 - 8.5) x 80 = 22.88 psi higher.
+    expect(call({ ...args, water_depth_ft: 380 }).result.mudline_differential_psi).toBeCloseTo(18.72, 9);
+    const text = call(args).assumptions.join(' ');
+    expect(text).toMatch(/water_depth_ft is measured from sea level/);
+    expect(text).toMatch(/total_depth_ft and shoe_depth_ft are measured from the well datum, air_gap_ft above sea level/);
+    expect(text).not.toMatch(/from one datum/);
+  });
+
   test('names its engine and states its limits', () => {
     const tool = TOOLS.find(t => t.name === 'surface_pressure_masp');
     expect(tool.portedFrom).toEqual(['digitalmodel.well.drilling.masp.masp_screen']);

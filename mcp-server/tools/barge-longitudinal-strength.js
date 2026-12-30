@@ -2,6 +2,8 @@
 
 // The section and still-water stages of check_barge_strength. The caller supplies
 // the allowable, so the rule sizing stage and its section ratios do not apply.
+// With `wave_case`, the loads are those of box_barge_wave_bending: weight strips only,
+// box buoyancy solved in still water or on a cosine wave of the caller's height.
 const { RefusedInput } = require('./common');
 
 const G = 9.81; // kN per tonne-force, digitalmodel hull_girder_screening.G_M_S2
@@ -12,6 +14,16 @@ const LIMITS = [
   'Still water only. Wave loads are outside this screen.',
   'Check the effective section at the peak moment. A smaller local modulus increases stress.',
 ];
+const WAVE_SOURCE = 'E. V. Lewis (ed.), Principles of Naval Architecture, Vol. I, SNAME (1988), longitudinal strength: '
+  + 'the ship poised on a wave of its own length. Method only; the wave height and length are the caller\'s.';
+const WAVE_LIMITS = [
+  'Static balance of a wall-sided box of constant breadth on a cosine wave of your height and length. '
+    + 'Smith correction, dynamic and slamming loads are not included. No rule wave height is built in.',
+  LIMITS[1],
+];
+const CASE_SIGN = { still: 0, hogging: 1, sagging: -1 };
+const STATIONS_PER_STRIP = 400; // box_barge_wave_bending default
+const STATIONS_PER_WAVE = 20; // box_barge_wave_bending._STATIONS_PER_WAVE
 
 const inputSchema = {
   type: 'object',
@@ -36,9 +48,9 @@ const inputSchema = {
     },
     strips: {
       type: 'array', minItems: 1, maxItems: 500,
-      description: 'Contiguous uniform loads from zero to length_m. Balance force and moment to 1e-9 relative.',
+      description: 'Contiguous uniform loads from zero to length_m. Balance force and moment to 1e-9 relative. With wave_case, weight only.',
       items: {
-        type: 'object', additionalProperties: false, required: ['x_end_m', 'weight_t_per_m', 'buoyancy_t_per_m'],
+        type: 'object', additionalProperties: false, required: ['x_end_m', 'weight_t_per_m'],
         properties: {
           x_end_m: { type: 'number', exclusiveMinimum: 0, description: 'Strip end from aft [m]' },
           weight_t_per_m: { type: 'number', minimum: 0, description: 'Total weight per length [t/m]' },
@@ -49,6 +61,10 @@ const inputSchema = {
     allowable_stress_mpa: { type: 'number', exclusiveMinimum: 0, description: 'Your bending allowable for both fibres [MPa]' },
     rule_edition: { type: 'string', pattern: '\\S', maxLength: 200, description: 'Rule and edition for that allowable [-]' },
     youngs_modulus_gpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Optional. Your elastic modulus for the midship deflection; no default [GPa]' },
+    wave_case: { type: 'string', enum: ['still', 'hogging', 'sagging'], description: 'Optional. Solves box buoyancy; hogging is crest amidships [-]' },
+    water_density_t_m3: { type: 'number', exclusiveMinimum: 0, maximum: 2, description: 'With wave_case [t/m3]' },
+    wave_height_m: { type: 'number', minimum: 0, maximum: 100, description: 'Crest to trough, unless still [m]' },
+    wave_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Unless still [m]' },
   },
 };
 const NO_DEFLECTION = 'Without youngs_modulus_gpa, midship deflection is not computed.';
@@ -104,6 +120,10 @@ function stillWater({ strips, length_m: length }) {
     }
   }
 
+  const bare = strips.findIndex(s => s.buoyancy_t_per_m === undefined);
+  if (bare >= 0) {
+    throw new RefusedInput(`strips.${bare}.buoyancy_t_per_m: field required without wave_case. Give wave_case to solve the box buoyancy`);
+  }
   for (const { x_end_m: end, weight_t_per_m: w, buoyancy_t_per_m: b } of strips) {
     if (end <= x) throw new RefusedInput('Enter strips with strictly increasing x_end_m from aft');
     const q = w - b;
@@ -126,6 +146,132 @@ function stillWater({ strips, length_m: length }) {
     displacement_t: weight, max_shear_t: peakShear, x_max_shear_m: shearX,
     max_bending_moment_t_m: peakMoment, x_max_bending_moment_m: momentX,
     stations,
+  };
+}
+
+// hull_girder_screening._cumtrapz: cumulative trapezoidal integral starting at 0.
+function cumtrapz(y, x) {
+  const out = [0];
+  for (let i = 1; i < x.length; i += 1) out.push(out[i - 1] + 0.5 * (y[i] + y[i - 1]) * (x[i] - x[i - 1]));
+  return out;
+}
+
+// hull_girder_screening._linear_closure: a + c (x - L/2) with the given discrete integrals.
+function linearClosure(x, forceTarget, momentTarget) {
+  const centre = 0.5 * (x[0] + x[x.length - 1]);
+  const phi = x.map(xi => xi - centre);
+  const ones = x.map(() => 1);
+  const last = arr => arr[arr.length - 1];
+  const a1 = last(cumtrapz(ones, x));
+  const p1 = last(cumtrapz(phi, x));
+  const a2 = last(cumtrapz(cumtrapz(ones, x), x));
+  const p2 = last(cumtrapz(cumtrapz(phi, x), x));
+  const det = a1 * p2 - p1 * a2;
+  if (Math.abs(det) < 1e-12) throw new RefusedInput('Check strips. The station grid is degenerate for the buoyancy balance');
+  const a = (forceTarget * p2 - p1 * momentTarget) / det;
+  const c = (a1 * momentTarget - forceTarget * a2) / det;
+  return phi.map(p => a + c * p);
+}
+
+// numpy.interp at one point inside a non-decreasing grid.
+function interp(xq, x, y) {
+  let j = 0;
+  while (j < x.length - 2 && x[j + 1] <= xq) j += 1;
+  if (x[j] === xq || x[j + 1] === x[j]) return y[j];
+  return (y[j + 1] - y[j]) / (x[j + 1] - x[j]) * (xq - x[j]) + y[j];
+}
+
+// box_barge_wave_bending._draft_extrema: drafts at the ends and every interior stationary point.
+function draftExtrema(meanDraft, trimSlope, amplitude, k, mid) {
+  const u = [-mid, mid];
+  if (amplitude !== 0) {
+    const r = trimSlope / (amplitude * k);
+    if (Math.abs(r) <= 1) {
+      const period = 2 * Math.PI / k;
+      for (const base of [Math.asin(r) / k, (Math.PI - Math.asin(r)) / k]) {
+        const n0 = Math.floor((-mid - base) / period);
+        const n1 = Math.ceil((mid - base) / period);
+        for (let n = n0; n <= n1; n += 1) {
+          const un = base + n * period;
+          if (un >= -mid && un <= mid) u.push(un);
+        }
+      }
+    }
+  }
+  return u.map(ui => meanDraft + trimSlope * ui + amplitude * Math.cos(k * ui));
+}
+
+// box_barge_wave_bending, then the peak rules of still_water_sf_bm.
+function onWave(args) {
+  const { strips, length_m: length, barge_breadth_m: breadth, barge_depth_m: depth, wave_case: kind, water_density_t_m3: rho } = args;
+  if (rho === undefined) throw new RefusedInput('Give water_density_t_m3 with wave_case');
+  if (kind !== 'still' && (args.wave_height_m === undefined || args.wave_length_m === undefined)) {
+    throw new RefusedInput(`Give wave_height_m and wave_length_m for the ${kind} case`);
+  }
+  const height = args.wave_height_m ?? 0;
+  const waveLength = args.wave_length_m ?? length;
+  if (strips.some(s => s.buoyancy_t_per_m !== undefined)) {
+    throw new RefusedInput('With wave_case, the box buoyancy is solved. Remove buoyancy_t_per_m from strips');
+  }
+  const x = [];
+  const weight = [];
+  let start = 0;
+  for (const { x_end_m: end, weight_t_per_m: w } of strips) {
+    if (end <= start) throw new RefusedInput('Enter strips with strictly increasing x_end_m from aft');
+    const step = (end - start) / STATIONS_PER_STRIP;
+    for (let i = 0; i <= STATIONS_PER_STRIP; i += 1) {
+      x.push(i === STATIONS_PER_STRIP ? end : i * step + start);
+      weight.push(w);
+    }
+    start = end;
+  }
+  if (start !== length) throw new RefusedInput(`The last x_end_m is ${start} m. Supply strips ending at length_m`);
+  if (!weight.some(w => w > 0)) throw new RefusedInput('Give positive total weight in strips');
+  const mid = 0.5 * length;
+  let spacing = 0;
+  for (let i = 1; i < x.length; i += 1) spacing = Math.max(spacing, x[i] - x[i - 1]);
+  if (kind !== 'still' && spacing > waveLength / STATIONS_PER_WAVE) {
+    throw new RefusedInput(`Check strips and wave.wave_length_m. Each strip is split into ${STATIONS_PER_STRIP} stations; `
+      + `give at least ${STATIONS_PER_WAVE} stations per wave length (a longer wave or shorter strips)`);
+  }
+  const rhoB = rho * breadth;
+  const sign = CASE_SIGN[kind];
+  const waveB = x.map(xi => rhoB * (sign * 0.5 * height * Math.cos(2.0 * Math.PI * (xi - mid) / waveLength)));
+  const rest = weight.map((w, i) => w - waveB[i]);
+  const restOnce = cumtrapz(rest, x);
+  const linear = linearClosure(x, restOnce[restOnce.length - 1], cumtrapz(restOnce, x)[x.length - 1]);
+  const meanDraft = interp(mid, x, linear) / rhoB;
+  const trimSlope = (linear[linear.length - 1] - linear[0]) / (rhoB * length);
+  const drafts = draftExtrema(meanDraft, trimSlope, sign * 0.5 * height, 2.0 * Math.PI / waveLength, mid);
+  const minDraft = Math.min(...drafts);
+  const maxDraft = Math.max(...drafts);
+  if (!(minDraft > 0)) throw new RefusedInput('Check the wave and strips. The waterline uncovers the bottom; a box on a wave is not valid here');
+  if (maxDraft > depth) throw new RefusedInput('Check the wave and barge_depth_m. The waterline reaches the deck edge; deck immersion is not modelled');
+
+  const net = weight.map((w, i) => w - (linear[i] + waveB[i]));
+  const shear = cumtrapz(net, x);
+  const moment = cumtrapz(shear, x);
+  let iShear = 0;
+  let iHog = 0;
+  let iSag = 0;
+  for (let i = 1; i < x.length; i += 1) {
+    if (Math.abs(shear[i]) > Math.abs(shear[iShear])) iShear = i;
+    if (moment[i] > moment[iHog]) iHog = i;
+    if (moment[i] < moment[iSag]) iSag = i;
+  }
+  const hog = Math.max(moment[iHog], 0);
+  const sag = Math.min(moment[iSag], 0);
+  const [peakMoment, momentX] = Math.abs(sag) > Math.abs(hog) ? [sag, x[iSag]] : [hog, x[iHog]];
+  const displacement = cumtrapz(weight, x)[x.length - 1];
+  if (![displacement, peakMoment, shear[iShear], meanDraft, trimSlope].every(Number.isFinite)) {
+    throw new RefusedInput('The strips or wave exceed the numeric range of this screen');
+  }
+  return {
+    displacement_t: displacement, max_shear_t: shear[iShear], x_max_shear_m: x[iShear],
+    max_bending_moment_t_m: peakMoment, x_max_bending_moment_m: momentX,
+    wave_case: kind, wave_height_m: height, wave_length_m: waveLength,
+    mean_draft_m: meanDraft, trim_slope: trimSlope, min_draft_m: minDraft, max_draft_m: maxDraft,
+    stations: x.map((xi, i) => [xi, shear[i], moment[i]]),
   };
 }
 
@@ -229,7 +375,10 @@ function deflection(stations, youngsPa, inertia) {
 
 function compute(args) {
   const section = sectionProperties(args);
-  const { stations, ...loads } = stillWater(args);
+  const onWaveMode = args.wave_case !== undefined;
+  const loose = ['water_density_t_m3', 'wave_height_m', 'wave_length_m'].filter(k => args[k] !== undefined);
+  if (!onWaveMode && loose.length) throw new RefusedInput(`Give wave_case with ${loose.join(', ')}, or leave them out`);
+  const { stations, ...loads } = onWaveMode ? onWave(args) : stillWater(args);
   const moment = Math.abs(loads.max_bending_moment_t_m) * G;
   const deck = moment / (section.sm_deck_m3 * 1000);
   const bottom = moment / (section.sm_keel_m3 * 1000);
@@ -243,7 +392,7 @@ function compute(args) {
     Object.assign(result, deflection(stations, args.youngs_modulus_gpa * 1e9, section.inertia_m4),
       { youngs_modulus_gpa: args.youngs_modulus_gpa });
   }
-  if (![...Object.values(result), section.sm_deck_m3 * 1000, section.sm_keel_m3 * 1000].every(Number.isFinite)) {
+  if (![...Object.values(result).filter(v => typeof v === 'number'), section.sm_deck_m3 * 1000, section.sm_keel_m3 * 1000].every(Number.isFinite)) {
     throw new RefusedInput('The section_elements or allowable_stress_mpa exceed the numeric range of this screen');
   }
   return {
@@ -253,8 +402,12 @@ function compute(args) {
       + 'Utilisation is the larger stress divided by the supplied allowable. '
       + 'With youngs_modulus_gpa, integrate EI w\'\' = -M twice (cubic Hermite M between stations) '
       + 'and measure w from the chord through the two ends, hogging upward positive. '
-      + 'The largest deflection is searched at the stations and at every point inside a segment where the curve is parallel to the end chord.',
-    references: [SOURCE, `Bending allowable supplied by the caller from ${args.rule_edition}. Verify the edition and value.`],
+      + 'The largest deflection is searched at the stations and at every point inside a segment where the curve is parallel to the end chord.'
+      + (onWaveMode ? ' With wave_case: buoyancy per metre is rho B (T + theta (x - L/2) + eta), with eta = ±(H/2) cos(2 pi (x - L/2) / wave length) '
+        + '(crest amidships for hogging, trough for sagging, zero in still water). Mean draft T and trim slope theta balance weight '
+        + 'in force and moment on 400 stations per strip (trapezoidal rule), as for a box poised on a cosine wave.' : ''),
+    references: [SOURCE, ...(onWaveMode ? [WAVE_SOURCE] : []),
+      `Bending allowable supplied by the caller from ${args.rule_edition}. Verify the edition and value.`],
     assumptions: [
       'The effective midship section applies at the peak. Include own inertia for deep elements.',
       'Peaks retain their signs. Positive moment means hogging (deck in tension), negative means sagging (bottom in tension). '
@@ -266,14 +419,15 @@ function compute(args) {
       'Deflection is Euler-Bernoulli bending with the midship second moment along the whole length. '
         + 'Shear deflection and section changes along the length are not included.',
     ],
-    warnings: withDeflection ? LIMITS : [...LIMITS, NO_DEFLECTION],
+    warnings: [...(onWaveMode ? WAVE_LIMITS : LIMITS), ...(withDeflection ? [] : [NO_DEFLECTION])],
   };
 }
 
 module.exports = {
   name: 'barge_longitudinal_strength',
   title: 'Barge longitudinal strength',
-  description: 'Still water only. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.',
+  description: 'Still water, or a box barge poised on your cosine wave. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.',
+  listDescription: 'Still water, or a box barge poised on your cosine wave. Shear, moment, stress and deflection against your allowable.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -287,6 +441,7 @@ module.exports = {
     'digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips',
     'digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa',
     'digitalmodel.naval_architecture.hull_girder_deflection.hull_girder_deflection',
+    'digitalmodel.naval_architecture.box_barge_wave_bending.box_barge_wave_bending',
     'digitalmodel.structural.weld_strength_aisc.utilization',
   ],
   source: 'mcp-server/tools/barge-longitudinal-strength.js',

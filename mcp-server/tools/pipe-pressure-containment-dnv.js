@@ -205,6 +205,25 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-pressure-containment-dnv.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand calculations of the golden cases (the website golden fixture pipe_pressure_containment_dnv.json), equal to '
+        + 'digitalmodel dnv_burst_resistance and dnv_maop in parity; the 62.0665 MPa burst resistance is also pinned in digitalmodel '
+        + 'test_pipeline_pressure.py::TestDnvBurstResistance::test_hand_value_x65_12_inch. The form, factors and class results were read '
+        + 'against DNV-OS-F101 (October 2013) Sec. 5 C300 and D200 and Tables 5-2 to 5-9 (issue #374). Hand checks worked again in this batch: '
+        + 'D 0.3239 m, t 0.01905 m, SMYS 448 MPa, SMTS 531 MPa: f_cb = min(430.08, 443.270) = 430.08 MPa, p_b = 62.0665 MPa, '
+        + 'MAOP (normal) = 62.0665 / (1.1 x 1.15 x 1.138) = 43.1146 MPa; with 12.5 % tolerance and 3 mm corrosion, t1 = 0.01366875 m, '
+        + 'p_b = 43.7615 MPa, MAOP (normal) 30.3990 MPa (25 MPa gives 0.8224), MAOP (low, x 1.03 system test) 32.1094 MPa against '
+        + '33.0727 MPa without the test. No published worked example with these inputs has been compared.',
+    },
+    known_limits: [
+      'Pressure containment only: collapse, propagating buckling, combined loading and the mill pressure test are not checked, so a PASS here does not cover a pipe that fails one of them.',
+      'No external pressure is credited, so the MAOP of a pipe in deep water is lower than with the credit for p_e.',
+      'Low class: the material strength factor of 1.00 that the edition allows for the system pressure test is not credited, so the low-class MAOP is lower than with that credit.',
+      'Checked against DNV-OS-F101 (October 2013) only; the DNV-ST-F101 edition now in force was not read, and a difference from it is not known in either direction.',
+    ],
+  },
   // Issue #374 record: review_basis in the mcp-golden fixture pipe_pressure_containment_dnv.json.
   // Section 5 B200, C200, C300 and D200 were read in DNV-OS-F101, October 2013, the earlier number of DNV-ST-F101.
   editionBasis: followsEdition('DNV-OS-F101', '2013-10', 'DNV-ST-F101'),

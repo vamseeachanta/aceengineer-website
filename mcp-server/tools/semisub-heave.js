@@ -318,6 +318,20 @@ module.exports = {
   ],
   source: 'mcp-server/tools/semisub-heave.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the golden review basis, worked again in this batch for the tool example: A_w = 4 x 144 = 576 m2, '
+        + 'C = 1.025 x 9.80665 x 576 = 5789.846 kN/m, T_n = 2 pi sqrt((30700.8 + 12000) / 5789.846) = 17.063 s, the tool values. '
+        + 'The RAO table and the cancellation period are checked against digitalmodel naval_architecture.semisub_heave.heave_screen '
+        + 'by parity (5 cases), not by hand. No published worked example or diffraction result is pinned.',
+    },
+    known_limits: [
+      'A strip estimate, not a diffraction analysis: heave is uncoupled from pitch and roll, and wave diffraction by the hull is ignored.',
+      'Added mass and damping are the user\'s and constant with frequency; the RAO near the natural period follows the damping given.',
+      'Not covered: wave drift, slow drift, mooring and riser stiffness, and irregular or short-crested seas.',
+    ],
+  },
   // Invented proportions (digitalmodel EXAMPLE_INPUT): ring pontoon 72 x 72 m, 12 m wide, 8 m high; four 12 x 12 m
   // columns at 60 m spacing; draft 20 m. Not a real unit.
   example: {

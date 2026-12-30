@@ -6236,14 +6236,14 @@
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.jonswap",
         "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.pierson_moskowitz",
+        "digitalmodel.hydrodynamics.seakeeping.operability_analysis",
         "digitalmodel.hydrodynamics.seakeeping.compute_response_spectrum",
-        "digitalmodel.hydrodynamics.seakeeping.spectral_moments",
         "digitalmodel.hydrodynamics.seakeeping.significant_amplitude",
         "digitalmodel.orcawave.motion_statistics.short_term_statistics"
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Golden case 2 by hand: a 1 m/m RAO from 3 to 40 s in a Pierson-Moskowitz sea of Hs 3 m, Tp 10 s gives m0 = 3^2/16 = 0.5625 m2 and significant amplitude 1.5 m; the band holds exp(-1.25 x 0.3^4) = 0.98993 of the energy; the most probable largest in 1,439 cycles is sqrt(2 x 0.5625 x ln 1439) = 2.860 m and the expected largest 2.974 m (Longuet-Higgins 1952). The JONSWAP share is checked against a Simpson integral of the DNV-RP-C205 shape. Other values are checked against digitalmodel seakeeping and motion_statistics by parity (5 cases). No published worked example is pinned."
+        "comparator": "Golden case 2 by hand: a 1 m/m RAO from 3 to 40 s in a Pierson-Moskowitz sea of Hs 3 m, Tp 10 s gives m0 = 3^2/16 = 0.5625 m2 and significant amplitude 1.5 m; the band holds exp(-1.25 x 0.3^4) = 0.98993 of the energy; the most probable largest in 1,439 cycles is sqrt(2 x 0.5625 x ln 1439) = 2.860 m and the expected largest 2.974 m (Longuet-Higgins 1952). The JONSWAP share is checked against a Simpson integral of the DNV-RP-C205 shape. Other values are checked against digitalmodel seakeeping and motion_statistics by parity (7 cases, including the narrow-resonance regression of digitalmodel). No published worked example is pinned."
       },
       "known_limits": [
         "One long-crested sea state and one response; spreading, coupling between motions and the full RAO set are not covered.",

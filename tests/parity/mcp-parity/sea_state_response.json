@@ -2,16 +2,16 @@
  "tool": "sea_state_response",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "cf1a5007b7bff1b21d02cd0f04d08d2c2c5388a7",
+  "commit": "e619ef6370f8f0eca2684bd4d4dd1a205cdccb9e",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-30",
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.jonswap",
   "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.pierson_moskowitz",
+  "digitalmodel.hydrodynamics.seakeeping.operability_analysis",
   "digitalmodel.hydrodynamics.seakeeping.compute_response_spectrum",
-  "digitalmodel.hydrodynamics.seakeeping.spectral_moments",
   "digitalmodel.hydrodynamics.seakeeping.significant_amplitude",
   "digitalmodel.orcawave.motion_statistics.short_term_statistics"
  ],
@@ -19,37 +19,37 @@
   "response_m0": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "significant_amplitude": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "significant_double_amplitude": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "rms": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "response_period_tz_s": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "most_probable_largest": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "expected_largest": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "bandwidth_epsilon": {
    "rel": 1e-06,
@@ -59,7 +59,7 @@
   "response_m2": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "spectrum_share_covered": {
    "rel": 1e-09,
@@ -125,15 +125,15 @@
     "exposure_hours": 3
    },
    "expected": {
-    "response_m0": 0.16298426862913065,
-    "response_m2": 0.061856741946255414,
-    "significant_amplitude": 0.8074262037589086,
-    "significant_double_amplitude": 1.6148524075178172,
-    "rms": 0.4037131018794543,
-    "response_period_tz_s": 10.199037569440248,
-    "most_probable_largest": 1.5067758582806,
-    "expected_largest": 1.569211868565903,
-    "bandwidth_epsilon": 0.29517295092950363,
+    "response_m0": 0.16300136941891738,
+    "response_m2": 0.061858044038806,
+    "significant_amplitude": 0.8074685614162755,
+    "significant_double_amplitude": 1.614937122832551,
+    "rms": 0.40373428070813777,
+    "response_period_tz_s": 10.199465262468019,
+    "most_probable_largest": 1.5068503677710192,
+    "expected_largest": 1.5692898414184107,
+    "bandwidth_epsilon": 0.2952595130319384,
     "spectrum_share_covered": 0.9933962448017624
    }
   },
@@ -162,15 +162,15 @@
    },
    "expected": {
     "response_m0": 0.5625,
-    "response_m2": 0.3942348740469199,
+    "response_m2": 0.39423827951046597,
     "significant_amplitude": 1.5,
     "significant_double_amplitude": 3.0,
     "rms": 0.75,
-    "response_period_tz_s": 7.505223194584972,
-    "most_probable_largest": 2.8601861801541126,
-    "expected_largest": 2.9737045985563784,
-    "bandwidth_epsilon": 0.6164264666013457,
-    "spectrum_share_covered": 0.989926134756063
+    "response_period_tz_s": 7.505190779139139,
+    "most_probable_largest": 2.8601870295643352,
+    "expected_largest": 2.973705414254223,
+    "bandwidth_epsilon": 0.6164323666701809,
+    "spectrum_share_covered": 0.9899261347560627
    }
   },
   {
@@ -222,15 +222,15 @@
     "exposure_hours": 1
    },
    "expected": {
-    "response_m0": 8.493118415607189,
-    "response_m2": 1.517909703904135,
-    "significant_amplitude": 5.828591052941419,
-    "significant_double_amplitude": 11.657182105882837,
-    "rms": 2.9142955264707093,
-    "response_period_tz_s": 14.8624528310003,
-    "most_probable_largest": 9.656702846608583,
-    "expected_largest": 10.164366908682716,
-    "bandwidth_epsilon": 0.34224172415492154,
+    "response_m0": 8.491378558840381,
+    "response_m2": 1.5177049502263222,
+    "significant_amplitude": 5.827994014698499,
+    "significant_double_amplitude": 11.655988029396998,
+    "rms": 2.9139970073492494,
+    "response_period_tz_s": 14.86193284078019,
+    "most_probable_largest": 9.655744453024122,
+    "expected_largest": 10.163354896177118,
+    "bandwidth_epsilon": 0.3422405414136305,
     "spectrum_share_covered": 0.993339547992177
    }
   },
@@ -271,16 +271,16 @@
     "exposure_hours": 12
    },
    "expected": {
-    "response_m0": 0.044902401859007735,
-    "response_m2": 0.04938370413387774,
-    "significant_amplitude": 0.42380373693023393,
-    "significant_double_amplitude": 0.8476074738604679,
-    "rms": 0.21190186846511697,
-    "response_period_tz_s": 5.991324240229796,
-    "most_probable_largest": 0.8931749627869866,
-    "expected_largest": 0.9221932076153565,
-    "bandwidth_epsilon": 0.2869103067737784,
-    "spectrum_share_covered": 0.9917598458645142
+    "response_m0": 0.044904876505110415,
+    "response_m2": 0.049382529293222295,
+    "significant_amplitude": 0.423815415034,
+    "significant_double_amplitude": 0.847630830068,
+    "rms": 0.211907707517,
+    "response_period_tz_s": 5.991560604059508,
+    "most_probable_largest": 0.893197591296714,
+    "expected_largest": 0.9222167001722642,
+    "bandwidth_epsilon": 0.28700928459368225,
+    "spectrum_share_covered": 0.9917598458645139
    }
   },
   {
@@ -319,16 +319,137 @@
     "exposure_hours": 24
    },
    "expected": {
-    "response_m0": 0.1813775936396534,
-    "response_m2": 0.0281337233592321,
-    "significant_amplitude": 0.8517689678302524,
-    "significant_double_amplitude": 1.7035379356605047,
-    "rms": 0.4258844839151262,
-    "response_period_tz_s": 15.953577260492905,
-    "most_probable_largest": 1.7659637775377557,
-    "expected_largest": 1.8252481126088436,
-    "bandwidth_epsilon": 0.5325219209828888,
+    "response_m0": 0.1813683240379256,
+    "response_m2": 0.02813260723010341,
+    "significant_amplitude": 0.8517472020216459,
+    "significant_double_amplitude": 1.7034944040432918,
+    "rms": 0.42587360101082294,
+    "response_period_tz_s": 15.95348604708803,
+    "most_probable_largest": 1.7659192379209738,
+    "expected_largest": 1.8252020383478373,
+    "bandwidth_epsilon": 0.5325422490813386,
     "spectrum_share_covered": 0.9925855515354705
+   }
+  },
+  {
+   "label": "narrow resonance (digitalmodel test_narrow_resonance_is_kept_for_any_band): unit RAO at 0.60 rad/s between zeros at 0.59 and 0.61 rad/s, Pierson-Moskowitz Hs 4 m, Tp 10 s, 3 h; the trapezoid rule gave m0 12.9 % high",
+   "arguments": {
+    "hs_m": 4,
+    "tp_s": 10,
+    "spectrum": "pierson_moskowitz",
+    "rao": [
+     {
+      "period_s": 31.41592653589793,
+      "amplitude": 0
+     },
+     {
+      "period_s": 10.649466622338283,
+      "amplitude": 0
+     },
+     {
+      "period_s": 10.471975511965978,
+      "amplitude": 1
+     },
+     {
+      "period_s": 10.300303782261617,
+      "amplitude": 0
+     },
+     {
+      "period_s": 1.0471975511965976,
+      "amplitude": 0
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   },
+   "expected": {
+    "response_m0": 0.014853308277892056,
+    "response_m2": 0.005347641302154581,
+    "significant_amplitude": 0.24374829868445896,
+    "significant_double_amplitude": 0.4874965973689179,
+    "rms": 0.12187414934222948,
+    "response_period_tz_s": 10.47153458285722,
+    "most_probable_largest": 0.4540083066848353,
+    "expected_largest": 0.4728924594357288,
+    "bandwidth_epsilon": 0.010536389196087166,
+    "spectrum_share_covered": 0.9998498883223612
+   }
+  },
+  {
+   "label": "sharp roll resonance at 10 s, JONSWAP Hs 3 m, Tp 10 s, gamma 3.3, 3 h: bandwidth 0.603, above the 0.6 warning (the trapezoid rule gave 0.595 and no warning)",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "gamma": 3.3,
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 1.18
+     },
+     {
+      "period_s": 7,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 9,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 9.5,
+      "amplitude": 0.5
+     },
+     {
+      "period_s": 9.8,
+      "amplitude": 1
+     },
+     {
+      "period_s": 9.9,
+      "amplitude": 2
+     },
+     {
+      "period_s": 10,
+      "amplitude": 5
+     },
+     {
+      "period_s": 10.1,
+      "amplitude": 2
+     },
+     {
+      "period_s": 10.2,
+      "amplitude": 1
+     },
+     {
+      "period_s": 10.5,
+      "amplitude": 0.5
+     },
+     {
+      "period_s": 11,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 0
+     }
+    ],
+    "rao_unit": "deg/m",
+    "exposure_hours": 3
+   },
+   "expected": {
+    "response_m0": 0.6346835958950134,
+    "response_m2": 0.28180135269975976,
+    "significant_amplitude": 1.5933406363926246,
+    "significant_double_amplitude": 3.186681272785249,
+    "rms": 0.7966703181963123,
+    "response_period_tz_s": 9.42946316724164,
+    "most_probable_largest": 2.990107003440908,
+    "expected_largest": 3.1126274729040593,
+    "bandwidth_epsilon": 0.6030713797352397,
+    "spectrum_share_covered": 0.9933962448017624
    }
   }
  ],

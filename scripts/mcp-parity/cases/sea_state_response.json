@@ -3,8 +3,8 @@
  "ported_from": [
   "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.jonswap",
   "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.pierson_moskowitz",
+  "digitalmodel.hydrodynamics.seakeeping.operability_analysis",
   "digitalmodel.hydrodynamics.seakeeping.compute_response_spectrum",
-  "digitalmodel.hydrodynamics.seakeeping.spectral_moments",
   "digitalmodel.hydrodynamics.seakeeping.significant_amplitude",
   "digitalmodel.orcawave.motion_statistics.short_term_statistics"
  ],
@@ -12,37 +12,37 @@
   "response_m0": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "significant_amplitude": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "significant_double_amplitude": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "rms": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "response_period_tz_s": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "most_probable_largest": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "expected_largest": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "bandwidth_epsilon": {
    "rel": 1e-06,
@@ -52,7 +52,7 @@
   "response_m2": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic on the same grid in both engines; differences come from operation order and numpy pairwise summation only"
+   "basis": "same grid in both engines; m0 from digitalmodel operability_analysis (exact Simpson per interval), m2 and m4 exact by Gauss-Legendre in both; differences come from operation order and summation only"
   },
   "spectrum_share_covered": {
    "rel": 1e-09,
@@ -263,6 +263,103 @@
     ],
     "rao_unit": "m/m",
     "exposure_hours": 24
+   }
+  },
+  {
+   "label": "narrow resonance (digitalmodel test_narrow_resonance_is_kept_for_any_band): unit RAO at 0.60 rad/s between zeros at 0.59 and 0.61 rad/s, Pierson-Moskowitz Hs 4 m, Tp 10 s, 3 h; the trapezoid rule gave m0 12.9 % high",
+   "arguments": {
+    "hs_m": 4,
+    "tp_s": 10,
+    "spectrum": "pierson_moskowitz",
+    "rao": [
+     {
+      "period_s": 31.41592653589793,
+      "amplitude": 0
+     },
+     {
+      "period_s": 10.649466622338283,
+      "amplitude": 0
+     },
+     {
+      "period_s": 10.471975511965978,
+      "amplitude": 1
+     },
+     {
+      "period_s": 10.300303782261617,
+      "amplitude": 0
+     },
+     {
+      "period_s": 1.0471975511965976,
+      "amplitude": 0
+     }
+    ],
+    "rao_unit": "m/m",
+    "exposure_hours": 3
+   }
+  },
+  {
+   "label": "sharp roll resonance at 10 s, JONSWAP Hs 3 m, Tp 10 s, gamma 3.3, 3 h: bandwidth 0.603, above the 0.6 warning (the trapezoid rule gave 0.595 and no warning)",
+   "arguments": {
+    "hs_m": 3,
+    "tp_s": 10,
+    "spectrum": "jonswap",
+    "gamma": 3.3,
+    "rao": [
+     {
+      "period_s": 3,
+      "amplitude": 1.18
+     },
+     {
+      "period_s": 7,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 9,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 9.5,
+      "amplitude": 0.5
+     },
+     {
+      "period_s": 9.8,
+      "amplitude": 1
+     },
+     {
+      "period_s": 9.9,
+      "amplitude": 2
+     },
+     {
+      "period_s": 10,
+      "amplitude": 5
+     },
+     {
+      "period_s": 10.1,
+      "amplitude": 2
+     },
+     {
+      "period_s": 10.2,
+      "amplitude": 1
+     },
+     {
+      "period_s": 10.5,
+      "amplitude": 0.5
+     },
+     {
+      "period_s": 11,
+      "amplitude": 0.3
+     },
+     {
+      "period_s": 14,
+      "amplitude": 0.1
+     },
+     {
+      "period_s": 40,
+      "amplitude": 0
+     }
+    ],
+    "rao_unit": "deg/m",
+    "exposure_hours": 3
    }
   }
  ]

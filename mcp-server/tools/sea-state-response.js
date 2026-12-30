@@ -85,6 +85,32 @@ function interp(x, xp, fp) {
   return out;
 }
 
+// 4-point Gauss-Legendre nodes on [-1, 1] and their weights: exact for a polynomial of degree 7.
+const GAUSS_NODES = [-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526];
+const GAUSS_WEIGHTS = [0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538];
+
+// m0, m2 and m4 of S_r = |RAO|^2 S with both factors linear in w between the grid points. On each interval
+// w^n |RAO|^2 S has degree n + 3 (at most 7 for m4), so 4-point Gauss-Legendre integrates it exactly.
+// The trapezoid rule on the nodes overestimates a narrow resonance: +12.9 % in m0 (+6.3 % in amplitude) for one unit RAO point
+// between two zeros (review of #658; digitalmodel seakeeping.operability_analysis integrates m0 exactly).
+function responseMoments(grid, rao, wave) {
+  const m = [0, 0, 0];
+  for (let i = 1; i < grid.length; i++) {
+    const a = grid[i - 1], h = grid[i] - a;
+    for (let k = 0; k < 4; k++) {
+      const t = (GAUSS_NODES[k] + 1) / 2;
+      const w = a + t * h;
+      const r = rao[i - 1] + t * (rao[i] - rao[i - 1]);
+      const s = wave[i - 1] + t * (wave[i] - wave[i - 1]);
+      const f = GAUSS_WEIGHTS[k] * h / 2 * r * r * s;
+      m[0] += f;
+      m[1] += f * w * w;
+      m[2] += f * w ** 4;
+    }
+  }
+  return m;
+}
+
 // numpy.union1d: sorted values of both, each once.
 function union(a, b) {
   const all = [...a, ...b].sort((p, q) => p - q);
@@ -124,7 +150,7 @@ function compute(args) {
   const share = trapezoid(band, omega) / trapezoid(reference.map(raw), reference);
   const covered = `The RAO table covers periods ${plain(tMin)} to ${plain(tMax)} s, which hold ${(share * 100).toFixed(1)} % of the spectrum energy`;
   if (!(lo <= wp && wp <= hi)) {
-    throw new RefusedInput(`rao: the table covers periods ${plain(tMin)} to ${plain(tMax)} s and misses the spectral peak at Tp = ${plain(args.tp_s)} s. `
+    throw new RefusedInput(`rao: the table covers periods ${plain(tMin)} to ${plain(tMax)} s, which hold ${(share * 100).toFixed(1)} % of the spectrum energy, and misses the spectral peak at Tp = ${plain(args.tp_s)} s. `
       + 'Extend the table to periods on both sides of Tp');
   }
   if (!(share >= MIN_SHARE)) {
@@ -139,10 +165,7 @@ function compute(args) {
   const grid = union(omega, raoFreqs);
   const raoOnGrid = interp(grid, raoFreqs, raoAmps);
   const sOnGrid = interp(grid, omega, sWave);
-  const sResp = grid.map((_, i) => Math.abs(raoOnGrid[i]) ** 2 * sOnGrid[i]);
-  const m0 = trapezoid(sResp, grid);
-  const m2 = trapezoid(sResp.map((s, i) => grid[i] ** 2 * s), grid);
-  const m4 = trapezoid(sResp.map((s, i) => grid[i] ** 4 * s), grid);
+  const [m0, m2, m4] = responseMoments(grid, raoOnGrid, sOnGrid);
   if (!(m0 > 0 && m2 > 0 && m4 > 0)) {
     throw new RefusedInput('rao: every amplitude in the band of the sea state is zero, so there is no response. Check the table');
   }
@@ -183,7 +206,7 @@ function compute(args) {
       table_period_range_s: [tMin, tMax],
     },
     method: 'S_r(w) = |RAO(w)|^2 S(w) on the union of the RAO frequencies and a spectrum grid of at most 1 % of the peak frequency, '
-      + 'both linearly interpolated by frequency; m_n = integral of w^n S_r dw (trapezoid). Significant amplitude 2 sqrt(m0); '
+      + 'both linearly interpolated by frequency; m_n = integral of w^n S_r dw, exact for the two interpolated factors (4-point Gauss-Legendre on each interval). Significant amplitude 2 sqrt(m0); '
       + 'Tz = 2 pi sqrt(m0/m2); N = duration / Tz; most probable largest sqrt(m0) sqrt(2 ln N); '
       + 'expected largest = most probable + 0.5772 m0 / most probable (narrow-band Rayleigh).',
     references: [
@@ -233,8 +256,8 @@ module.exports = {
   portedFrom: [
     'digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.jonswap',
     'digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.pierson_moskowitz',
+    'digitalmodel.hydrodynamics.seakeeping.operability_analysis',
     'digitalmodel.hydrodynamics.seakeeping.compute_response_spectrum',
-    'digitalmodel.hydrodynamics.seakeeping.spectral_moments',
     'digitalmodel.hydrodynamics.seakeeping.significant_amplitude',
     'digitalmodel.orcawave.motion_statistics.short_term_statistics',
   ],
@@ -249,7 +272,7 @@ module.exports = {
         + '= 0.5625 m2 and significant amplitude 1.5 m; the band holds exp(-1.25 x 0.3^4) = 0.98993 of the energy; the most '
         + 'probable largest in 1,439 cycles is sqrt(2 x 0.5625 x ln 1439) = 2.860 m and the expected largest 2.974 m (Longuet-Higgins '
         + '1952). The JONSWAP share is checked against a Simpson integral of the DNV-RP-C205 shape. Other values are checked against '
-        + 'digitalmodel seakeeping and motion_statistics by parity (5 cases). No published worked example is pinned.',
+        + 'digitalmodel seakeeping and motion_statistics by parity (7 cases, including the narrow-resonance regression of digitalmodel). No published worked example is pinned.',
     },
     known_limits: [
       'One long-crested sea state and one response; spreading, coupling between motions and the full RAO set are not covered.',

@@ -95,6 +95,42 @@ describe('sea_state_response', () => {
     expect(call(tool.name, { ...tool.example, exposure_hours: 9 * tz / 3600 }).isError).toBe(true);
   });
 
+  // Review of #658: the trapezoid rule on the union grid overestimated a narrow resonance (m0 0.01677 m2, 12.9 % high).
+  test('a narrow resonance is integrated exactly (digitalmodel test_narrow_resonance_is_kept_for_any_band)', () => {
+    const args = { hs_m: 4, tp_s: 10, spectrum: 'pierson_moskowitz', rao_unit: 'm/m', exposure_hours: 3,
+      rao: [0.2, 0.59, 0.6, 0.61, 6].map((w, i) => ({ period_s: 2 * Math.PI / w, amplitude: i === 2 ? 1 : 0 })) };
+    const { result } = run(args);
+    // Only 0.59 to 0.61 rad/s responds, where the band holds S = scale * S_PM(w). The RAO is a hat of height 1,
+    // so m0 = scale * integral of hat(w)^2 S_PM(w) dw; Simpson with 20,000 steps on each side of the peak.
+    const wp = 2 * Math.PI / 10;
+    const spm = w => 5 / 16 * 4 ** 2 * wp ** 4 / w ** 5 * Math.exp(-1.25 * (wp / w) ** 4);
+    const simpson = (f, a, b, n = 20000) => {
+      const h = (b - a) / n;
+      let s = f(a) + f(b);
+      for (let i = 1; i < n; i += 1) s += (i % 2 ? 4 : 2) * f(a + i * h);
+      return s * h / 3;
+    };
+    const lo = 0.2, hi = 6;
+    const bandM0 = simpson(spm, lo, 0.59, 200000) + simpson(spm, 0.59, 0.61) + simpson(spm, 0.61, hi, 200000);
+    const scale = 4 ** 2 / 16 / bandM0; // Hs = 4 m
+    const hat = w => (w <= 0.6 ? (w - 0.59) / 0.01 : (0.61 - w) / 0.01);
+    const m0 = scale * (simpson(w => hat(w) ** 2 * spm(w), 0.59, 0.6) + simpson(w => hat(w) ** 2 * spm(w), 0.6, 0.61));
+    expect(result.response_m0).toBeCloseTo(0.01485331, 7);
+    expect(Math.abs(result.response_m0 / m0 - 1)).toBeLessThan(2e-3);
+    expect(result.significant_amplitude).toBeCloseTo(0.2438, 3);
+    expect(result.expected_largest).toBeCloseTo(0.472892, 5);
+  });
+
+  test('m2 and m4 are exact too, so a broad-banded response above 0.6 is warned', () => {
+    const periods = [3, 7, 9, 9.5, 9.8, 9.9, 10, 10.1, 10.2, 10.5, 11, 14, 40];
+    const amps = [1.18, 0.1, 0.3, 0.5, 1, 2, 5, 2, 1, 0.5, 0.3, 0.1, 0];
+    const args = { hs_m: 3, tp_s: 10, spectrum: 'jonswap', gamma: 3.3, rao_unit: 'deg/m', exposure_hours: 3,
+      rao: periods.map((p, i) => ({ period_s: p, amplitude: amps[i] })) };
+    const out = run(args);
+    expect(out.result.bandwidth_epsilon).toBeCloseTo(0.603071, 5);
+    expect(out.warnings.join(' ')).toMatch(/broad-banded \(bandwidth 0\.6031\)/);
+  });
+
   test('a roll table answers in degrees', () => {
     expect(run({ ...tool.example, rao_unit: 'deg/m' }).result.response_unit).toBe('deg');
   });

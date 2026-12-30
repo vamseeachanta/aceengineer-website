@@ -49,8 +49,8 @@ def sea_state_response(a):
     from digitalmodel.hydrodynamics.seakeeping import (
         SPECTRUM_STEP_PER_PEAK,
         compute_response_spectrum,
+        operability_analysis,
         significant_amplitude,
-        spectral_moments,
     )
     from digitalmodel.hydrodynamics.wave_spectra import WaveSpectra
     from digitalmodel.orcawave.motion_statistics import ResponseSpectrum, short_term_statistics
@@ -77,7 +77,31 @@ def sea_state_response(a):
     s_on_grid = np.interp(grid, omega, s_wave)
 
     s_resp = compute_response_spectrum(rao_on_grid, s_on_grid)
-    m = spectral_moments(grid, s_resp, orders=[0, 2, 4])
+
+    # m0: digitalmodel operability_analysis for this one sea state. It integrates |H|^2 S, cubic between the
+    # union-grid points, exactly (Simpson on each interval; seakeeping.py, digitalmodel#4275). The limit is
+    # set so high that only m0 is read.
+    state = operability_analysis(
+        rao_freqs, rao_amps, [{"hs": hs, "tp": tp, "probability": 1.0}], {"response": 1e300},
+        spectrum_type="jonswap" if a["spectrum"] == "jonswap" else "pm",
+        gamma=a.get("gamma", 3.3),
+    )["sea_state_results"][0]
+    m0 = state["m0"]
+    # m2 and m4: digitalmodel has no exact integral of w^n |H|^2 S (spectral_moments uses the trapezoid
+    # rule on the nodes, which overestimates a narrow resonance). The adapter integrates the same
+    # interpolated factors exactly instead: w^4 |H|^2 S has degree 7 on each interval, and numpy's
+    # 4-point Gauss-Legendre rule is exact to degree 7. This is the one integral the adapter computes itself.
+    nodes, weights = np.polynomial.legendre.leggauss(4)
+    t = (nodes + 1.0) / 2.0
+    lo_w, h = grid[:-1, None], np.diff(grid)[:, None]
+    w = lo_w + t * h
+    rao_q = rao_on_grid[:-1, None] + t * np.diff(rao_on_grid)[:, None]
+    s_q = s_on_grid[:-1, None] + t * np.diff(s_on_grid)[:, None]
+    f = weights * h / 2.0 * compute_response_spectrum(rao_q.ravel(), s_q.ravel()).reshape(w.shape)
+    m = {2: float(np.sum(f * w**2)), 4: float(np.sum(f * w**4))}
+    if not math.isclose(float(np.sum(f)), m0, rel_tol=1e-12):
+        raise AssertionError("the Gauss-Legendre m0 disagrees with digitalmodel's exact m0")
+    m[0] = m0
     stats = short_term_statistics(
         ResponseSpectrum(frequencies=grid.tolist(), spectral_density=s_resp.tolist(), m0=m[0], m2=m[2], m4=m[4]),
         duration_s=a["exposure_hours"] * 3600.0,

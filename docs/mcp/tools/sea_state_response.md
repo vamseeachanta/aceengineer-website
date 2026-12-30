@@ -69,18 +69,18 @@ Result:
 
 ```json
 {
-  "significant_amplitude": 0.8074262037589086,
-  "significant_double_amplitude": 1.6148524075178172,
-  "rms": 0.4037131018794543,
-  "most_probable_largest": 1.5067758582806,
-  "expected_largest": 1.569211868565903,
+  "significant_amplitude": 0.8074685614162755,
+  "significant_double_amplitude": 1.614937122832551,
+  "rms": 0.40373428070813777,
+  "most_probable_largest": 1.5068503677710192,
+  "expected_largest": 1.5692898414184107,
   "response_unit": "m",
-  "response_period_tz_s": 10.199037569440248,
+  "response_period_tz_s": 10.199465262468019,
   "exposure_hours": 3,
-  "response_cycles": 1058.9234451258849,
-  "bandwidth_epsilon": 0.29517295092950363,
-  "response_m0": 0.16298426862913065,
-  "response_m2": 0.061856741946255414,
+  "response_cycles": 1058.8790414083596,
+  "bandwidth_epsilon": 0.2952595130319384,
+  "response_m0": 0.16300136941891738,
+  "response_m2": 0.061858044038806,
   "spectrum_share_covered": 0.9933962448017624,
   "table_period_range_s": [
     3,

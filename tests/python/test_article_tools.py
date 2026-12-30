@@ -385,8 +385,11 @@ def test_unmappable_unicode_hosts_refused(href, root):
         tool.target("blog/page.html", href, [root])
 
 
-# Round 3 (second reader): each was a false pass ([] and exit 0). Now refused, exit 2.
+# Each was a false pass ([] and exit 0). Now refused, exit 2.
 @pytest.mark.parametrize("href", [
+    # urlsplit accepts IPvFuture syntax and drops the brackets from .hostname.
+    "https://[v1.example.com]/missing.html", "http://user@[v1.example.com]:8080/missing.html",
+    "//[v1.example.com]/missing.html",
     # U+1D49 maps to "e" in UTS #46 but falls outside the checker's Unicode 3.2 repertoire.
     "https://www.ac%E1%B5%89engineer.com:443/missing.html",
     "https://www.ac\u1d49engineer.com/missing.html",

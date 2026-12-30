@@ -292,7 +292,8 @@ def ascii_host(host):
 
 
 def origin(url):
-    """Accept absolute URL text without backslashes. HTTP(S) needs a host.
+    """Accept absolute URL text without backslashes. HTTP(S) requires an
+    unbracketed domain or IPv4 host accepted by ascii_host().
 
     Return scheme://host[:port], dropping the scheme's default port as the URL
     Standard does (https://url.spec.whatwg.org/#port-state). Bad ports are refused.
@@ -300,7 +301,10 @@ def origin(url):
     parts = urlsplit(text(url, "URL"))
     require(parts.scheme and "\\" not in url, f"invalid absolute URL: {url}")
     default = {"http": 80, "https": 443}.get(parts.scheme)
-    require(default is None or parts.hostname, f"missing URL host: {url}")
+    if default is not None:
+        # .hostname strips brackets even for non-IPv6 literals such as [v1.example.com].
+        require("[" not in parts.netloc.rpartition("@")[2], "unsupported URL host: bracketed literal")
+        require(parts.hostname, f"missing URL host: {url}")
     try:
         port = parts.port
     except ValueError as exc:

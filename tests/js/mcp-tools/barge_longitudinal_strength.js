@@ -19,8 +19,10 @@ module.exports = {
     ['zero allowable', a => { a.allowable_stress_mpa = 0; }, /allowable_stress_mpa: must be greater than 0/],
     ['missing edition', a => { delete a.rule_edition; }, /rule_edition: field required/],
     ['blank edition', a => { a.rule_edition = '  '; }, /rule_edition: must match/],
-    ['wave height', a => { a.wave_height_m = 2; }, /unknown field "wave_height_m"/],
-    ['wave case', a => { a.wave_case = 'hogging'; }, /unknown field "wave_case"/],
+    // Wave inputs act only with wave_case (digitalmodel#9477), and the box buoyancy is then solved.
+    ['wave height alone', a => { a.wave_height_m = 2; }, /Give wave_case with wave_height_m/],
+    ['wave case without density', a => { a.wave_case = 'hogging'; }, /Give water_density_t_m3 with wave_case/],
+    ['unknown wave case', a => { a.wave_case = 'quartering'; a.water_density_t_m3 = 1.025; }, /wave_case: must be one of/],
   ],
   overflowFields: ['length_m', 'barge_breadth_m', 'barge_depth_m', 'allowable_stress_mpa'],
   // Textbook mechanics and the caller's own allowable. No code clause is applied.

@@ -168,6 +168,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'energy_tech_screen',
+  listTitle: 'Energy cost',
   title: 'Energy technology levelised cost screen (CRF, LCOE band)',
   description: 'LCOE from your capex, O&M, fuel, capacity factor, WACC and life; no cost data held.',
   inputSchema,

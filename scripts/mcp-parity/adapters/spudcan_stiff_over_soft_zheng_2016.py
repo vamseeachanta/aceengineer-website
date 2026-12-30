@@ -9,7 +9,6 @@ def spudcan_stiff_over_soft_zheng_2016(a):
     r = screen(**a)
     keys = (
         "q_peak_kpa", "q_peak_fit_kpa", "q_peak_over_su_soft", "d_peak_m", "d_peak_over_d", "peak_in_crust",
-        "not_established",
     )
     return {
         **{key: r[key] for key in keys},

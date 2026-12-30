@@ -1,6 +1,6 @@
 {
  "tool": "line_pressure_drop",
- "not_compared": "None: every result field is returned by digitalmodel (velocity_check flattened by the adapter).",
+ "not_compared": "None: every result field is returned by digitalmodel (the adapter flattens velocity_check and marks the duplicate laminar check unavailable).",
  "ported_from": [
   "digitalmodel.process_piping.floater_screen.line_pressure_drop"
  ],

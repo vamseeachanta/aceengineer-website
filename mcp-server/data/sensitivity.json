@@ -1,0 +1,198 @@
+{
+  "digitalmodel_revision": "82404f9165e3d175006a1b5ce7499082b994ddea",
+  "class_drivers": {
+    "pipe_burst": "wall thickness relative to outside diameter",
+    "pipe_pressure_containment_dnv": "effective wall thickness after tolerance and corrosion",
+    "pipe_wall_thickness": "design pressure",
+    "pipe_collapse": "wall thickness relative to outside diameter",
+    "ovality_collapse": "initial ovality",
+    "propagating_buckle": "wall thickness relative to outside diameter",
+    "pipe_bending_external_pressure": "bending strain and net external pressure",
+    "pipe_combined_loading": "net internal pressure and effective tension",
+    "slay_strain": "bend radius",
+    "corrosion_capacity": "defect depth relative to wall thickness",
+    "thermal_growth": "temperature change",
+    "submerged_pipe_weight": "wall thickness at fixed outside diameter",
+    "morison_pipe_loads": "water velocity for drag and acceleration for inertia",
+    "current_drag": "current speed",
+    "seabed_pressure": "water column height",
+    "wave_number": "wave period",
+    "tank_sloshing_period": "liquid depth relative to tank diameter",
+    "mooring_catenary": "horizontal tension relative to submerged weight per length",
+    "pile_axial_capacity_clay": "undrained shear strength",
+    "berthing_energy": "normal approach speed",
+    "bollard_pull_required": "tug efficiency at fixed environmental loads",
+    "towline_load": "continuous bollard pull",
+    "snapback_energy": "line load",
+    "sling_tension": "sling angle from vertical",
+    "cost_escalation_factor": "base and target years",
+    "cost_scope_crosscheck": "development type for peer selection",
+    "wind_lcoe": "net annual energy yield"
+  },
+  "sweeps": {
+    "stability_weight": {
+      "metric": "Supplied / required weight",
+      "cases": {
+        "lateral": {
+          "gamma_sc": [
+            12.54,
+            -10.03
+          ]
+        }
+      }
+    },
+    "cathodic_protection_anode_design": {
+      "metric": "Anode count",
+      "cases": {
+        "stand-off": {
+          "code_values.values.design_driving_voltage_v": [
+            10.95,
+            -9.49
+          ]
+        },
+        "flush": {
+          "code_values.values.design_driving_voltage_v": [
+            11.28,
+            -8.72
+          ]
+        }
+      }
+    },
+    "sn_fatigue_life": {
+      "metric": "Life factor",
+      "cases": {
+        "library": {
+          "stress_histogram[2].stress_range_mpa": [
+            12.92,
+            -14.57
+          ]
+        },
+        "synthetic curve": {
+          "stress_histogram[1].stress_range_mpa": [
+            20.66,
+            -13.09
+          ]
+        }
+      }
+    },
+    "semisub_heave": {
+      "metric": "Peak heave RAO",
+      "cases": {
+        "damped": {
+          "members[2].z_bottom_m": [
+            52.79,
+            -23.37
+          ]
+        }
+      }
+    },
+    "semisub_stability": {
+      "metric": "Damaged GM",
+      "cases": {
+        "flooded": {
+          "columns_m.spacing_trans": [
+            -35.94,
+            39.89
+          ]
+        }
+      }
+    },
+    "mudmat_bearing_capacity": {
+      "metric": "Vertical capacity",
+      "cases": {
+        "drained": {
+          "friction_angle_deg": [
+            -30.6,
+            47.07
+          ]
+        },
+        "undrained": {
+          "width_b_m": [
+            -13.08,
+            13.31
+          ]
+        }
+      }
+    },
+    "jtube_pull_in": {
+      "metric": "Top tension",
+      "cases": {
+        "installation": {
+          "back_tension_kn": [
+            -8.19,
+            8.19
+          ]
+        }
+      }
+    },
+    "scatter_workability": {
+      "metric": "Operable share",
+      "cases": {
+        "interpolated": {
+          "limits.Tp[1]": [
+            45.45,
+            0.0
+          ],
+          "limits.Hs[1]": [
+            0.0,
+            45.45
+          ]
+        }
+      }
+    },
+    "weather_window": {
+      "metric": "Usable time",
+      "cases": {
+        "persistence": {
+          "hs_limit_m": [
+            -100.0,
+            33.33
+          ],
+          "required_duration_hours": [
+            0.0,
+            -100.0
+          ]
+        }
+      }
+    },
+    "casing_kick_tolerance": {
+      "metric": "Influx volume",
+      "cases": {
+        "vertical": {
+          "pore_emw_at_bottom_ppg": [
+            118.53,
+            -93.13
+          ]
+        }
+      }
+    },
+    "decline_and_eur": {
+      "metric": "Recovery",
+      "cases": {
+        "exponential": {
+          "monthly_oil_rate_bopd[7]": [
+            -20.63,
+            26.14
+          ]
+        },
+        "harmonic": {
+          "monthly_oil_rate_bopd[7]": [
+            -12.77,
+            14.95
+          ]
+        }
+      }
+    },
+    "cash_flow_value": {
+      "metric": "NPV",
+      "cases": {
+        "annual": {
+          "cash_flows[0]": [
+            50.0,
+            -50.0
+          ]
+        }
+      }
+    }
+  }
+}

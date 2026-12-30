@@ -5,6 +5,7 @@
 // the same edge-stress expression, the same 3600-cell grid and golden-section refinement, and the same refusals;
 // the Heywood finite-width Kt for a circle from digitalmodel #7691.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const DIGITALMODEL_REVISION = 'ae027c439826e8e6f9d1b6ac1b45928f73906243';
 const FINITE_WIDTH_RATIO_LIMIT = 5;
@@ -88,8 +89,10 @@ const g3 = v => String(Number(v.toPrecision(3)));
 const g6 = v => String(Number(v.toPrecision(6)));
 const degrees = r => (r * 180) / Math.PI;
 
+// Direct calls take the same finite JSON numbers and shape constraints as tools/call.
+// An optional plate width must leave a positive net section.
 function compute(args) {
-  const problem = crossCheck(args);
+  const problem = validate(inputSchema, args) || crossCheck(args);
   if (problem) throw new RefusedInput(problem);
   const a = args.semi_axis_a_mm;
   const b = args.shape === 'circle' ? a : args.semi_axis_b_mm;
@@ -99,7 +102,9 @@ function compute(args) {
 
   const [tMax, kt] = extreme(ratio, 1);
   const [, ktMin] = extreme(ratio, -1);
-  const holeWidth = 2 * Math.sqrt((a * Math.sin(beta)) ** 2 + (b * Math.cos(beta)) ** 2);
+  // Project only ellipses. Trig roundoff can give a full-width circle a fictitious net section.
+  const holeWidth = args.shape === 'circle' ? 2 * a
+    : 2 * Math.sqrt((a * Math.sin(beta)) ** 2 + (b * Math.cos(beta)) ** 2);
 
   const warnings = [];
   let widthRatio = null;
@@ -121,7 +126,7 @@ function compute(args) {
           + 'kt is the infinite-plate value; the Heywood finite-width value is kt_finite_width.');
       }
       if (dOverW > HEYWOOD_ACCURACY_LIMIT_D_OVER_W) {
-        warnings.push(`d/W is ${g3(dOverW)}, above ${HEYWOOD_ACCURACY_LIMIT_D_OVER_W}: the Heywood `
+        warnings.push(`d/W is ${dOverW}, above ${HEYWOOD_ACCURACY_LIMIT_D_OVER_W}: the Heywood `
           + "finite-width fit's stated agreement with Howland (about 2 %) does not cover it.");
       }
     } else if (widthRatio < FINITE_WIDTH_RATIO_LIMIT) {

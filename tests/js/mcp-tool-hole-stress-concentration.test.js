@@ -5,6 +5,9 @@
  * Inglis (1913) Kt = 1 + 2a/b at the end of the a-axis for load normal to it (a/b = 2 gives 5, a/b = 0.5 gives 2).
  * The golden cases are those of digitalmodel tests/structural/stress/test_hole_stress_concentration.py (#7641).
  */
+const { RefusedInput } = require('../../mcp-server/tools/common');
+const { renderReport } = require('../../scripts/mcp-report');
+const { answer } = require('../../scripts/mcp/report-answer');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('hole_stress_concentration', () => {
@@ -50,6 +53,89 @@ describe('hole_stress_concentration', () => {
     expect(wide.warnings.join(' ')).not.toMatch(/infinite-plate/);
     const ellipse = ok({ shape: 'ellipse', semi_axis_a_mm: 20, semi_axis_b_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 80 });
     expect(ellipse.warnings.join(' ')).toMatch(/finite-width increase in Kt for an elliptical hole is not established/);
+  });
+
+  const circle = { shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100 };
+  const angles = [0, 1, 9, 45, 90, 135, 180];
+
+  test('a circle filling the plate has zero net section at every load angle', () => {
+    for (const load_angle_deg of angles) {
+      const reply = run({ ...circle, load_angle_deg, semi_axis_a_mm: 12.5, plate_width_mm: 25 });
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toMatch(/must exceed the hole width across the load \(25 mm\)/);
+    }
+  });
+
+  test('d/W = 14/20 stays inside the Heywood range at every load angle', () => {
+    for (const load_angle_deg of angles) {
+      const { result, warnings } = ok({ ...circle, load_angle_deg, semi_axis_a_mm: 7, plate_width_mm: 20 });
+      expect(warnings.join(' ')).not.toMatch(/Howland/);
+      expect(result.hole_width_across_load_mm).toBe(14);
+      near(result.kt_net_finite_width, 2.027);
+      near(result.kt_finite_width, 2.027 / 0.3);
+      near(result.peak_stress_finite_width_mpa, 2027 / 3);
+    }
+  });
+
+  test('the warning distinguishes 14/19.999 from the 0.7 boundary', () => {
+    const { warnings } = ok({ ...circle, semi_axis_a_mm: 7, plate_width_mm: 19.999, load_angle_deg: 0 });
+    expect(warnings.join(' ')).toContain('d/W is 0.700035');
+    expect(warnings.join(' ')).toContain('above 0.7');
+  });
+
+  test('exactly five diameters never triggers the narrow-plate warning', () => {
+    for (const load_angle_deg of angles) {
+      const { result, warnings } = ok({ ...circle, load_angle_deg, plate_width_mm: 100 });
+      expect(result.width_ratio).toBe(5);
+      expect(warnings).toEqual([]);
+    }
+  });
+
+  test('direct calls and MCP refuse missing or malformed inputs before arithmetic', () => {
+    const bad = [true, false, null, NaN, Infinity, '10', 'bad', '2026-12-30', 'PT1S', [null, null], { re: 1, im: 2 }];
+    for (const key of Object.keys(tool.example)) {
+      for (const value of bad) {
+        const args = { ...tool.example, [key]: value };
+        expect(() => tool.compute(args)).toThrow(RefusedInput);
+        expect(run(args).isError).toBe(true);
+      }
+    }
+    for (const key of [...tool.inputSchema.required, 'semi_axis_b_mm']) {
+      const { [key]: omitted, ...args } = tool.example;
+      expect(() => tool.compute(args)).toThrow(RefusedInput);
+      expect(run(args).isError).toBe(true);
+    }
+  });
+
+  const lead = e => renderReport(JSON.stringify(e)).match(/<span class="lead">(.+?)<\/span>/)[1];
+  const infinite = 'For an infinite plate, Kt is 3 and the peak edge stress is 300 MPa.';
+
+  test('the executive summary pairs each gross Kt with its own peak', () => {
+    const text = lead(ok({ ...circle, plate_width_mm: 40 }));
+    expect(text).toContain(infinite);
+    expect(text).toContain('The Heywood finite-width Kt is 4.25 and the peak edge stress is 425 MPa.');
+    expect(text).toContain('2 hole widths wide');
+  });
+
+  test('the pre-#569 reply and current null fields both omit the finite-width sentence', () => {
+    const saved = require('./fixtures/hole-stress-saved-before-569.json');
+    expect(lead(saved)).toBe(infinite);
+    expect(lead(ok(circle))).toBe(infinite);
+    expect(lead(ok(tool.example))).toBe('For an infinite plate, Kt is 5 and the peak edge stress is 500 MPa. The plate is 10 hole widths wide.');
+  });
+
+  test('the report refuses invalid measurements and never prints a partial finite-width pair', () => {
+    const e = ok({ ...circle, plate_width_mm: 40 });
+    for (const key of ['kt', 'peak_stress_mpa', 'width_ratio', 'kt_finite_width', 'peak_stress_finite_width_mpa']) {
+      for (const value of [true, NaN, 'bad', [null, null]]) {
+        expect(() => answer({ ...e, result: { ...e.result, [key]: value } })).toThrow(/Input refused/);
+      }
+    }
+    for (const key of ['kt_finite_width', 'peak_stress_finite_width_mpa']) {
+      const { [key]: omitted, ...result } = e.result;
+      expect(answer({ ...e, result })).not.toMatch(/Heywood|—/);
+      expect(answer({ ...e, result: { ...result, [key]: null } })).not.toMatch(/Heywood|—/);
+    }
   });
 
   // Heywood (1952) fit as given by the HK PolyU AAE Virtual Lab page "Stress concentration", item 3 "Finite width":

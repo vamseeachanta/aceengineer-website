@@ -1,5 +1,23 @@
 'use strict';
 
+const { validate } = require('../../../mcp-server/validate');
+const { inputSchema, crossCheck } = require('../../../mcp-server/tools/hole-stress-concentration');
+
+// Saved replies always carry the infinite-plate pair. Width results can be
+// null when inapplicable, or absent in replies saved before #569.
+const optionalNumber = { type: ['number', 'null'] };
+const answerSchema = {
+  type: 'object',
+  required: ['kt', 'peak_stress_mpa'],
+  properties: {
+    kt: { type: 'number' },
+    peak_stress_mpa: { type: 'number' },
+    width_ratio: optionalNumber,
+    kt_finite_width: optionalNumber,
+    peak_stress_finite_width_mpa: optionalNumber,
+  },
+};
+
 // Report entries for hole_stress_concentration (format in README.md).
 module.exports = {
   labels: {
@@ -30,7 +48,14 @@ module.exports = {
     limit: { none: 'No limit is an input: the result is an elastic stress concentration, not a pass or fail.' },
     sweep: { input: 'semi_axis_a_mm', span: [0.5, 2], y: 'peak_stress_mpa' },
   }),
-  answer: (i, r, n) => `Kt is ${n(r.kt)} and the peak edge stress is ${n(r.peak_stress_mpa)} MPa`
-    + (r.width_ratio === null ? '.' : `; the plate is ${n(r.width_ratio)} hole widths wide`)
-    + (r.kt_finite_width === null ? (r.width_ratio === null ? '' : '.') : `, and the Heywood finite-width Kt is ${n(r.kt_finite_width)}.`),
+  answer: (i, r, n) => {
+    const problem = validate(inputSchema, i) || crossCheck(i) || validate(answerSchema, r);
+    if (problem) throw new Error(problem);
+    let text = `For an infinite plate, Kt is ${n(r.kt)} and the peak edge stress is ${n(r.peak_stress_mpa)} MPa.`;
+    if (r.width_ratio != null) text += ` The plate is ${n(r.width_ratio)} hole widths wide.`;
+    if (r.kt_finite_width != null && r.peak_stress_finite_width_mpa != null) {
+      text += ` The Heywood finite-width Kt is ${n(r.kt_finite_width)} and the peak edge stress is ${n(r.peak_stress_finite_width_mpa)} MPa.`;
+    }
+    return text;
+  },
 };

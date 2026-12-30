@@ -1780,7 +1780,7 @@
       "name": "barge_longitudinal_strength",
       "title": "Barge longitudinal strength",
       "domain": "naval_architecture",
-      "purpose": "Still water only. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.",
+      "purpose": "Still water, or a box barge poised on your cosine wave. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.",
       "inputs": [
         {
           "name": "length_m",
@@ -1815,7 +1815,7 @@
           "type": "array",
           "unit": null,
           "required": true,
-          "description": "Contiguous uniform loads from zero to length_m. Balance force and moment to 1e-9 relative."
+          "description": "Contiguous uniform loads from zero to length_m. Balance force and moment to 1e-9 relative. With wave_case, weight only."
         },
         {
           "name": "allowable_stress_mpa",
@@ -1837,6 +1837,39 @@
           "unit": "GPa",
           "required": false,
           "description": "Optional. Your elastic modulus for the midship deflection; no default [GPa]"
+        },
+        {
+          "name": "wave_case",
+          "type": "string",
+          "unit": "-",
+          "required": false,
+          "values": [
+            "still",
+            "hogging",
+            "sagging"
+          ],
+          "description": "Optional. Solves box buoyancy; hogging is crest amidships [-]"
+        },
+        {
+          "name": "water_density_t_m3",
+          "type": "number",
+          "unit": "t/m3",
+          "required": false,
+          "description": "With wave_case [t/m3]"
+        },
+        {
+          "name": "wave_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Crest to trough, unless still [m]"
+        },
+        {
+          "name": "wave_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Unless still [m]"
         }
       ],
       "method_references": [
@@ -1852,6 +1885,7 @@
         "digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips",
         "digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa",
         "digitalmodel.naval_architecture.hull_girder_deflection.hull_girder_deflection",
+        "digitalmodel.naval_architecture.box_barge_wave_bending.box_barge_wave_bending",
         "digitalmodel.structural.weld_strength_aisc.utilization"
       ],
       "checked_against": {
@@ -2466,12 +2500,18 @@
           "name": "calculation",
           "type": "enum",
           "unit": null,
-          "required": true,
+          "required": false,
           "values": [
             "sn_fatigue_life",
             "pipe_pressure_containment_dnv",
             "cathodic_protection_anode_design"
           ]
+        },
+        {
+          "name": "code_id",
+          "type": "string",
+          "unit": null,
+          "required": false
         },
         {
           "name": "detail_class",
@@ -5904,6 +5944,47 @@
       ],
       "checked_against": null,
       "known_limits": null
+    },
+    {
+      "name": "rainflow_cycle_count",
+      "title": "Rainflow cycle count (stress histogram)",
+      "domain": "fatigue",
+      "purpose": "Rainflow cycle count of a stress history: range, mean and count per cycle, and a stress-range histogram that sn_fatigue_life takes.",
+      "inputs": [
+        {
+          "name": "stress_history_mpa",
+          "type": "array",
+          "unit": "MPa",
+          "required": true,
+          "description": "Stress values in time order [MPa]"
+        },
+        {
+          "name": "bin_width_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": false,
+          "description": "Histogram bin width; bins start at 0. Default: 20 equal bins over the counted ranges [MPa]"
+        }
+      ],
+      "method_references": [
+        "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+        "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.fatigue.rainflow.rainflow_count",
+        "digitalmodel.fatigue.rainflow.stress_histogram"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "ASTM E1049-85 (Reapproved 2017) Sec. 5.4.4 worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]: range 3: 0.5, 4: 1.5, 6: 0.5, 8: 1.0 and 9: 0.5 cycles, as pinned in digitalmodel (#5054, #5171)."
+      },
+      "known_limits": [
+        "Stress ranges only: no mean-stress correction in the histogram.",
+        "Residual reversals are half cycles; a repeated block history is not closed."
+      ]
     },
     {
       "name": "riser_top_tension",

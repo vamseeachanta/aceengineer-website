@@ -111,7 +111,7 @@ describe('pisa_lateral_pile_response', () => {
     [0.4, 2.8], // Interfaces halfway between nodes: 0.0015% and 0.0007%.
     [0.3, 2.7], // Both interfaces displaced by 0.10 m: 0.27% and 0.43%.
     [6.3, 8.7], // 0.09% and 0.11%.
-    [14.9, 16.9], // 0.09% and 0.11%; the peak moves by one node spacing, 32/120 m.
+    [14.9, 16.9], // 0.09% and 0.11%; the peak moves from 9.600 to 9.733 m, half a node spacing (32/240 m).
   ])('accepts a soft band from %s to %s m that changes by less than 1%%', (top, bottom) => {
     const reply = ok(softBand(top, bottom));
     expect(reply.result.max_moment_kn_m).toBeGreaterThan(0);

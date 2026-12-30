@@ -3475,6 +3475,105 @@
       ]
     },
     {
+      "name": "host_concept_screen",
+      "title": "Host concept screen: rank TLP, spar, semi, FPSO and tieback",
+      "domain": "field_development",
+      "purpose": "Ranks offshore host concepts on depth, size, distance and fluid, schedule, rig-days, intervention; no CAPEX.",
+      "inputs": [
+        {
+          "name": "water_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "reservoir_size_mmbbl",
+          "type": "number",
+          "unit": "MMbbl",
+          "required": true,
+          "description": "recoverable [MMbbl]"
+        },
+        {
+          "name": "production_capacity_bopd",
+          "type": "number",
+          "unit": "bbl/day",
+          "required": true,
+          "description": "[bbl/day]"
+        },
+        {
+          "name": "well_count",
+          "type": "integer",
+          "unit": "wells",
+          "required": true,
+          "description": "[wells]"
+        },
+        {
+          "name": "fluid_type",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "oil",
+            "gas",
+            "condensate"
+          ]
+        },
+        {
+          "name": "distance_to_infra_km",
+          "type": "number",
+          "unit": "km",
+          "required": false,
+          "description": "omit when none [km]"
+        },
+        {
+          "name": "workover_frequency_per_well_decade",
+          "type": "number",
+          "unit": "1/well/decade",
+          "required": false,
+          "description": "default 1.5 [1/well/decade]"
+        },
+        {
+          "name": "per_well_rig_days",
+          "type": "number",
+          "unit": "day",
+          "required": false,
+          "description": "default 95 [day]"
+        },
+        {
+          "name": "weights",
+          "type": "object",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "candidates",
+          "type": "array",
+          "unit": null,
+          "required": false
+        }
+      ],
+      "method_references": [
+        "digitalmodel field_development concept_selection and concept_screening (W6), parameter file concept_params.yml, basis generic_gom_2024"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.field_development.concept_screening.screen_concepts",
+        "digitalmodel.field_development.concept_selection._composite_score"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand arithmetic of the engine rules for the tool example (1500 m, 300 MMbbl oil, 8 wells, 80 km): TLP schedule 332 weeks, 760 rig-days, intervention index 12, suitability 95, composite 74.31. No published ranking is pinned."
+      },
+      "known_limits": [
+        "Scores rest on generic Gulf of Mexico defaults without a per-value source; the order can change with other defaults.",
+        "CAPEX is left out, so a cheaper concept is not favoured; the direction of the error depends on the field.",
+        "Not compared with public as-built host choices."
+      ]
+    },
+    {
       "name": "hs_persistence",
       "title": "Calm-spell persistence from an Hs Weibull (Kuwashima-Hogben)",
       "domain": "weather_window",

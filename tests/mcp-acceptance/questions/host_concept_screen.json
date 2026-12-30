@@ -1,0 +1,30 @@
+[
+  {
+    "id": "host_concept_screen-1",
+    "question": "A prospect lies in 1,500 m of water with 300 million barrels of recoverable oil. It needs 8 development wells and a capacity of 120,000 bbl/day; the nearest infrastructure is 80 km away. Rank the host concepts (TLP, spar, semi-submersible, FPSO, subsea tieback, dry-tree unit) on suitability, schedule, rig-days and intervention, with the default weights. Which concept ranks first, and how many development rig-days does it need?",
+    "tools": [
+      "host_concept_screen"
+    ],
+    "recorded": [
+      {
+        "name": "host_concept_screen",
+        "arguments": {
+          "water_depth_m": 1500,
+          "reservoir_size_mmbbl": 300,
+          "production_capacity_bopd": 120000,
+          "well_count": 8,
+          "fluid_type": "oil",
+          "distance_to_infra_km": 80
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "host_concept_screen.result.concepts.0.rig_days",
+        "value": 760,
+        "unit": "days",
+        "tolerance": 0.1
+      }
+    ]
+  }
+]

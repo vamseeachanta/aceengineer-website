@@ -1,0 +1,376 @@
+{
+ "tool": "host_concept_screen",
+ "review_basis": "Generated 2026-12-30 from digitalmodel main fe4bb075bdc4083a4575e97f42841e3a53be3b15: field_development.concept_screening.screen_concepts with the CAPEX weight 0 and the suitability helpers of concept_selection, through scripts/mcp-parity/adapters/host_concept_screen.py. selected_host, governing_axis and every ranking value except reason are the Python values; lead_over_second is one subtraction of two of them; weights_used are the inputs with the engine defaults. Hand check of the first case, TLP (1500 m, 300 MMbbl oil, 8 wells, 80 km): schedule 260 x 1.00 + 8 x 9 = 332 weeks; rig-days 8 x 95 x 1.00 = 760; intervention 1.00 x 1.5 x 8 = 12; suitability 0.4 x 100 + 0.3 x 100 + 0.2 x 80 + 0.1 x 90 = 95; schedule spread 215 (tieback) to 384 (FPSO) gives 100 x (384 - 332) / 169 = 30.77; rig-day spread 744.8 (dry-tree unit) to 874 (tieback) gives 88.24; intervention 12 is the lowest, 100; weighted (0.25 x 30.77 + 0.15 x 88.24 + 0.25 x 100) / 0.65 = 70.66; composite 0.85 x 70.66 + 0.15 x 95 = 74.31. Second case (2600 m, no infrastructure): TLP (300 to 1,800 m) and Semi (600 to 2,500 m) are outside their depth limits and the tieback has no receiving infrastructure, so all three are gated to 0. No published ranking is pinned.",
+ "cases": [
+  {
+   "label": "1500 m, 300 MMbbl oil, 8 wells, 80 km to infrastructure, default weights (the tool example)",
+   "arguments": {
+    "water_depth_m": 1500,
+    "reservoir_size_mmbbl": 300,
+    "production_capacity_bopd": 120000,
+    "well_count": 8,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 80
+   },
+   "outcome": {
+    "result": {
+     "selected_host": "TLP",
+     "governing_axis": "schedule",
+     "lead_over_second": 5.269999999999996,
+     "weights_used": {
+      "schedule": 0.25,
+      "rig_days": 0.15,
+      "intervention": 0.25
+     },
+     "concepts": [
+      {
+       "host": "TLP",
+       "gated": false,
+       "composite": 74.31,
+       "weighted_axis_score": 70.66,
+       "suitability": 95,
+       "suitability_axes": {
+        "depth_score": 100,
+        "reservoir_score": 100,
+        "distance_score": 80,
+        "fluid_score": 90
+       },
+       "schedule_weeks": 332,
+       "rig_days": 760,
+       "intervention_index": 12,
+       "normalised": {
+        "schedule_score": 30.77,
+        "rig_days_score": 88.24,
+        "intervention_score": 100
+       },
+       "reason": null,
+       "rank": 1
+      },
+      {
+       "host": "Dry_Tree_Unit",
+       "gated": false,
+       "composite": 69.04,
+       "weighted_axis_score": 64.5,
+       "suitability": 94.8,
+       "suitability_axes": {
+        "depth_score": 100,
+        "reservoir_score": 100,
+        "distance_score": 80,
+        "fluid_score": 88
+       },
+       "schedule_weeks": 371,
+       "rig_days": 744.8,
+       "intervention_index": 12,
+       "normalised": {
+        "schedule_score": 7.69,
+        "rig_days_score": 100,
+        "intervention_score": 100
+       },
+       "reason": null,
+       "rank": 2
+      },
+      {
+       "host": "Spar",
+       "gated": false,
+       "composite": 67.08,
+       "weighted_axis_score": 62.24,
+       "suitability": 94.5,
+       "suitability_axes": {
+        "depth_score": 100,
+        "reservoir_score": 100,
+        "distance_score": 80,
+        "fluid_score": 85
+       },
+       "schedule_weeks": 345,
+       "rig_days": 775.2,
+       "intervention_index": 12.6,
+       "normalised": {
+        "schedule_score": 23.08,
+        "rig_days_score": 76.47,
+        "intervention_score": 92.86
+       },
+       "reason": null,
+       "rank": 3
+      },
+      {
+       "host": "Semi",
+       "gated": false,
+       "composite": 42.42,
+       "weighted_axis_score": 33.22,
+       "suitability": 94.5,
+       "suitability_axes": {
+        "depth_score": 100,
+        "reservoir_score": 100,
+        "distance_score": 80,
+        "fluid_score": 85
+       },
+       "schedule_weeks": 358,
+       "rig_days": 798,
+       "intervention_index": 17.4,
+       "normalised": {
+        "schedule_score": 15.38,
+        "rig_days_score": 58.82,
+        "intervention_score": 35.71
+       },
+       "reason": null,
+       "rank": 4
+      },
+      {
+       "host": "Subsea_Tieback",
+       "gated": false,
+       "composite": 41.56,
+       "weighted_axis_score": 38.46,
+       "suitability": 59.1,
+       "suitability_axes": {
+        "depth_score": 100,
+        "reservoir_score": 35,
+        "distance_score": 3,
+        "fluid_score": 80
+       },
+       "schedule_weeks": 215,
+       "rig_days": 874,
+       "intervention_index": 20.4,
+       "normalised": {
+        "schedule_score": 100,
+        "rig_days_score": 0,
+        "intervention_score": 0
+       },
+       "reason": null,
+       "rank": 5
+      },
+      {
+       "host": "FPSO",
+       "gated": false,
+       "composite": 29.21,
+       "weighted_axis_score": 17.78,
+       "suitability": 94,
+       "suitability_axes": {
+        "depth_score": 100,
+        "reservoir_score": 100,
+        "distance_score": 80,
+        "fluid_score": 80
+       },
+       "schedule_weeks": 384,
+       "rig_days": 836,
+       "intervention_index": 18,
+       "normalised": {
+        "schedule_score": 0,
+        "rig_days_score": 29.41,
+        "intervention_score": 28.57
+       },
+       "reason": null,
+       "rank": 6
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel field_development concept_selection and concept_screening (W6), parameter file concept_params.yml, basis generic_gom_2024"
+    ]
+   }
+  },
+  {
+   "label": "2600 m oil, no infrastructure: TLP, Semi and tieback gated; Dry_Tree_Unit at its depth limit",
+   "arguments": {
+    "water_depth_m": 2600,
+    "reservoir_size_mmbbl": 500,
+    "production_capacity_bopd": 150000,
+    "well_count": 12,
+    "fluid_type": "oil"
+   },
+   "outcome": {
+    "result": {
+     "selected_host": "Dry_Tree_Unit",
+     "governing_axis": "schedule",
+     "lead_over_second": 0.04000000000000625,
+     "weights_used": {
+      "schedule": 0.25,
+      "rig_days": 0.15,
+      "intervention": 0.25
+     },
+     "concepts": [
+      {
+       "host": "Dry_Tree_Unit",
+       "gated": false,
+       "composite": 66.34,
+       "weighted_axis_score": 64.5,
+       "suitability": 76.8,
+       "suitability_axes": {
+        "depth_score": 60,
+        "reservoir_score": 100,
+        "distance_score": 70,
+        "fluid_score": 88
+       },
+       "schedule_weeks": 407,
+       "rig_days": 1117.2,
+       "intervention_index": 18,
+       "normalised": {
+        "schedule_score": 7.69,
+        "rig_days_score": 100,
+        "intervention_score": 100
+       },
+       "reason": null,
+       "rank": 1
+      },
+      {
+       "host": "Spar",
+       "gated": false,
+       "composite": 66.3,
+       "weighted_axis_score": 62.24,
+       "suitability": 89.3,
+       "suitability_axes": {
+        "depth_score": 92,
+        "reservoir_score": 100,
+        "distance_score": 70,
+        "fluid_score": 85
+       },
+       "schedule_weeks": 381,
+       "rig_days": 1162.8,
+       "intervention_index": 18.9,
+       "normalised": {
+        "schedule_score": 23.08,
+        "rig_days_score": 76.47,
+        "intervention_score": 92.86
+       },
+       "reason": null,
+       "rank": 2
+      },
+      {
+       "host": "FPSO",
+       "gated": false,
+       "composite": 28.43,
+       "weighted_axis_score": 17.78,
+       "suitability": 88.8,
+       "suitability_axes": {
+        "depth_score": 92,
+        "reservoir_score": 100,
+        "distance_score": 70,
+        "fluid_score": 80
+       },
+       "schedule_weeks": 420,
+       "rig_days": 1254,
+       "intervention_index": 27,
+       "normalised": {
+        "schedule_score": 0,
+        "rig_days_score": 29.41,
+        "intervention_score": 28.57
+       },
+       "reason": null,
+       "rank": 3
+      },
+      {
+       "host": "Semi",
+       "gated": true,
+       "composite": 0,
+       "weighted_axis_score": 33.22,
+       "suitability": 0,
+       "suitability_axes": {
+        "depth_score": 0,
+        "reservoir_score": 100,
+        "distance_score": 70,
+        "fluid_score": 85
+       },
+       "schedule_weeks": 394,
+       "rig_days": 1197,
+       "intervention_index": 26.1,
+       "normalised": {
+        "schedule_score": 15.38,
+        "rig_days_score": 58.82,
+        "intervention_score": 35.71
+       },
+       "reason": "gated: 2,600 m is outside its depth limits of 600 to 2,500 m",
+       "rank": 4
+      },
+      {
+       "host": "Subsea_Tieback",
+       "gated": true,
+       "composite": 0,
+       "weighted_axis_score": 38.46,
+       "suitability": 0,
+       "suitability_axes": {
+        "depth_score": 76,
+        "reservoir_score": 15,
+        "distance_score": 0,
+        "fluid_score": 80
+       },
+       "schedule_weeks": 251,
+       "rig_days": 1311,
+       "intervention_index": 30.6,
+       "normalised": {
+        "schedule_score": 100,
+        "rig_days_score": 0,
+        "intervention_score": 0
+       },
+       "reason": "gated: no receiving infrastructure was given",
+       "rank": 5
+      },
+      {
+       "host": "TLP",
+       "gated": true,
+       "composite": 0,
+       "weighted_axis_score": 70.66,
+       "suitability": 0,
+       "suitability_axes": {
+        "depth_score": 0,
+        "reservoir_score": 100,
+        "distance_score": 70,
+        "fluid_score": 90
+       },
+       "schedule_weeks": 368,
+       "rig_days": 1140,
+       "intervention_index": 18,
+       "normalised": {
+        "schedule_score": 30.77,
+        "rig_days_score": 88.24,
+        "intervention_score": 100
+       },
+       "reason": "gated: 2,600 m is outside its depth limits of 300 to 1,800 m",
+       "rank": 6
+      }
+     ]
+    },
+    "warnings": [
+     "Gated out (composite 0): Semi (2,600 m is outside its depth limits of 600 to 2,500 m); Subsea_Tieback (no receiving infrastructure was given); TLP (2,600 m is outside its depth limits of 300 to 1,800 m).",
+     "Dry_Tree_Unit ranks first, but its schedule, rig-day and access factors are engineering assumptions of the engine with no operating analogue."
+    ],
+    "references": [
+     "digitalmodel field_development concept_selection and concept_screening (W6), parameter file concept_params.yml, basis generic_gom_2024"
+    ]
+   }
+  },
+  {
+   "label": "all three weights 0",
+   "arguments": {
+    "water_depth_m": 1500,
+    "reservoir_size_mmbbl": 300,
+    "production_capacity_bopd": 120000,
+    "well_count": 8,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 80,
+    "weights": {
+     "schedule": 0,
+     "rig_days": 0,
+     "intervention": 0
+    }
+   },
+   "refused": "Input refused. weights: at least one of schedule, rig_days and intervention must be above 0. Correct the inputs named above and call again."
+  },
+  {
+   "label": "a host named twice",
+   "arguments": {
+    "water_depth_m": 1500,
+    "reservoir_size_mmbbl": 300,
+    "production_capacity_bopd": 120000,
+    "well_count": 8,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 80,
+    "candidates": [
+     "TLP",
+     "Spar",
+     "TLP"
+    ]
+   },
+   "refused": "Input refused. candidates: name each host once. Correct the inputs named above and call again."
+  }
+ ]
+}

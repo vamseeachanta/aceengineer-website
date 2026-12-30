@@ -1,0 +1,227 @@
+{
+ "tool": "host_concept_screen",
+ "ported_from": [
+  "digitalmodel.field_development.concept_screening.screen_concepts",
+  "digitalmodel.field_development.concept_selection._composite_score"
+ ],
+ "outputs": {
+  "selected_host": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "a count or a label"
+  },
+  "governing_axis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "a count or a label"
+  },
+  "concepts[].host": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "a count or a label"
+  },
+  "concepts[].rank": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "a count or a label"
+  },
+  "concepts[].gated": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "a count or a label"
+  },
+  "concepts[].composite": {
+   "rel": 0,
+   "abs": 0.01,
+   "basis": "both engines round to 2 decimals with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  },
+  "concepts[].weighted_axis_score": {
+   "rel": 0,
+   "abs": 0.01,
+   "basis": "both engines round to 2 decimals with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  },
+  "concepts[].suitability": {
+   "rel": 0,
+   "abs": 0.01,
+   "basis": "both engines round to 2 decimals with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie (display_round adds digits only for a value that would read 0)"
+  },
+  "concepts[].suitability_axes.depth_score": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "piecewise-linear closed form in both engines; differences come from operation order only"
+  },
+  "concepts[].suitability_axes.reservoir_score": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "piecewise-linear closed form in both engines; differences come from operation order only"
+  },
+  "concepts[].suitability_axes.distance_score": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "piecewise-linear closed form in both engines; differences come from operation order only"
+  },
+  "concepts[].suitability_axes.fluid_score": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "piecewise-linear closed form in both engines; differences come from operation order only"
+  },
+  "concepts[].schedule_weeks": {
+   "rel": 0,
+   "abs": 0.1,
+   "basis": "both engines round to 1 decimal with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  },
+  "concepts[].rig_days": {
+   "rel": 0,
+   "abs": 0.1,
+   "basis": "both engines round to 1 decimal with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  },
+  "concepts[].intervention_index": {
+   "rel": 0,
+   "abs": 0.001,
+   "basis": "both engines round to 3 decimals with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  },
+  "concepts[].normalised.schedule_score": {
+   "rel": 0,
+   "abs": 0.01,
+   "basis": "both engines round to 2 decimals with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  },
+  "concepts[].normalised.rig_days_score": {
+   "rel": 0,
+   "abs": 0.01,
+   "basis": "both engines round to 2 decimals with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  },
+  "concepts[].normalised.intervention_score": {
+   "rel": 0,
+   "abs": 0.01,
+   "basis": "both engines round to 2 decimals with Python's rule (numeric.pyRound in Node); the unrounded values agree to closed-form arithmetic, so one unit in the last place covers a value at a rounding tie"
+  }
+ },
+ "not_compared": "lead_over_second (one subtraction of compared composites), weights_used (the inputs with their defaults), concepts[].reason (the tool's wording of the gate); warnings, method text and references: the tool's wording.",
+ "cases": [
+  {
+   "label": "1500 m, 300 MMbbl oil, 8 wells, 80 km to infrastructure, default weights (the tool example)",
+   "arguments": {
+    "water_depth_m": 1500,
+    "reservoir_size_mmbbl": 300,
+    "production_capacity_bopd": 120000,
+    "well_count": 8,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 80
+   }
+  },
+  {
+   "label": "900 m gas, 40 MMbbl, 4 wells, 12 km: a tieback case, 2 workovers per well per decade",
+   "arguments": {
+    "water_depth_m": 900,
+    "reservoir_size_mmbbl": 40,
+    "production_capacity_bopd": 30000,
+    "well_count": 4,
+    "fluid_type": "gas",
+    "distance_to_infra_km": 12,
+    "workover_frequency_per_well_decade": 2
+   }
+  },
+  {
+   "label": "2600 m oil, no infrastructure: TLP, Semi and tieback gated; Dry_Tree_Unit at its depth limit",
+   "arguments": {
+    "water_depth_m": 2600,
+    "reservoir_size_mmbbl": 500,
+    "production_capacity_bopd": 150000,
+    "well_count": 12,
+    "fluid_type": "oil"
+   }
+  },
+  {
+   "label": "1300 m condensate, TLP and Spar only, intervention weight only, 120 rig-days per well",
+   "arguments": {
+    "water_depth_m": 1300,
+    "reservoir_size_mmbbl": 120,
+    "production_capacity_bopd": 60000,
+    "well_count": 6,
+    "fluid_type": "condensate",
+    "distance_to_infra_km": 25,
+    "per_well_rig_days": 120,
+    "candidates": [
+     "TLP",
+     "Spar"
+    ],
+    "weights": {
+     "schedule": 0,
+     "rig_days": 0,
+     "intervention": 1
+    }
+   }
+  },
+  {
+   "label": "250 m, no infrastructure: every host gated",
+   "arguments": {
+    "water_depth_m": 250,
+    "reservoir_size_mmbbl": 100,
+    "production_capacity_bopd": 50000,
+    "well_count": 5,
+    "fluid_type": "oil"
+   }
+  },
+  {
+   "label": "FPSO alone: a single candidate",
+   "arguments": {
+    "water_depth_m": 2000,
+    "reservoir_size_mmbbl": 250,
+    "production_capacity_bopd": 100000,
+    "well_count": 10,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 150,
+    "candidates": [
+     "FPSO"
+    ]
+   }
+  },
+  {
+   "label": "TLP and Dry_Tree_Unit on intervention only: equal access factors, no axis separates them",
+   "arguments": {
+    "water_depth_m": 1200,
+    "reservoir_size_mmbbl": 220,
+    "production_capacity_bopd": 90000,
+    "well_count": 9,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 40,
+    "candidates": [
+     "TLP",
+     "Dry_Tree_Unit"
+    ],
+    "weights": {
+     "schedule": 0,
+     "rig_days": 0,
+     "intervention": 1
+    }
+   }
+  },
+  {
+   "label": "2100 m oil, 400 MMbbl, 45 km: tieback on its distance ramp, TLP gated, user weights",
+   "arguments": {
+    "water_depth_m": 2100,
+    "reservoir_size_mmbbl": 400,
+    "production_capacity_bopd": 140000,
+    "well_count": 14,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 45,
+    "weights": {
+     "schedule": 0.5,
+     "rig_days": 0.3,
+     "intervention": 0.2
+    }
+   }
+  },
+  {
+   "label": "450 m oil, 30 MMbbl, 3 wells, 5 km: shallow ramps of TLP and tieback reservoir band",
+   "arguments": {
+    "water_depth_m": 450,
+    "reservoir_size_mmbbl": 30,
+    "production_capacity_bopd": 15000,
+    "well_count": 3,
+    "fluid_type": "oil",
+    "distance_to_infra_km": 5
+   }
+  }
+ ]
+}

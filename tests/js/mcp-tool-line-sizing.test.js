@@ -80,6 +80,75 @@ describe('line_sizing', () => {
     expect(JSON.stringify(out.content)).toMatch(/no candidate meets/);
   });
 
+  test('gas below 10 % drop: a line with no subcritical isothermal solution is refused, not passed', () => {
+    // Second reader, round 2, point 1. NPS 3 Sch 40: D = 0.0779272 m, V1 = 0.7 / (π D² / 4) = 146.7675 m/s,
+    // x = ρ V1² / p1 = 0.538518, largest resistance with a subcritical root 1/x - 1 + ln x = 0.238014,
+    // f L / D = 0.267820 > 0.238014, so the isothermal equation has no subcritical root although Δp / p1 = 0.0721.
+    const d = (3.5 - 2 * 0.216) * IN;
+    const v1 = 0.7 / area(d);
+    const x = 5 * v1 * v1 / 2e5;
+    const resistance = swameeJain(5 * v1 * d / 1.2e-5, 4.5e-5 / d) * 1.2 / d;
+    expect(1 / x - 1 + Math.log(x)).toBeCloseTo(0.238014, 6);
+    expect(resistance).toBeCloseTo(0.267820, 6);
+    const out = call({
+      phase: 'gas', flow_m3_s: 0.7, density_kg_m3: 5, viscosity_pa_s: 1.2e-5, length_m: 1.2, roughness_m: 4.5e-5,
+      inlet_pressure_pa_abs: 2e5, velocity_limit_m_s: 170, candidate_nps: [3],
+    });
+    expect(out.isError).toBe(true);
+    expect(JSON.stringify(out.content)).toMatch(/no subcritical isothermal solution/);
+  });
+
+  test('gas below 10 % drop: the pressure budget is checked against the integrated isothermal drop', () => {
+    // Second reader, round 2, point 1. NPS 8: inlet-density estimate 418,293.66 Pa, integrated drop 438,635.53 Pa
+    // (independent root of p1² - p2² = G² (p1/ρ1)(f L/D + 2 ln(p1/p2))), above a 430,000 Pa budget. NPS 10: estimate
+    // 128,517.75 Pa, integrated 130,344.29 Pa, within it.
+    const r = result({ ...GAS, maximum_pressure_drop_pa: 430000 });
+    expect(r.nps).toBe(10);
+    expect(r.flow_method).toBe('inlet_density');
+    expect(r.pressure_drop_pa).toBeCloseTo(128517.754, 2);
+    const reply = call({ ...GAS, maximum_pressure_drop_pa: 430000 }).structuredContent;
+    expect(reply.warnings.join(' ')).toMatch(/integrated isothermal pressure drop is 130,?344/);
+  });
+
+  test('the erosional constant is labelled in US customary units everywhere', () => {
+    // Second reader, round 2, point 2: C = Ve sqrt(ρ) is ft/s times sqrt(lb/ft³), not dimensionless.
+    const tool = TOOLS.find(t => t.name === 'line_sizing');
+    expect(tool.inputSchema.properties.erosional_c_us.description).toMatch(/\[ft\/s \(lb\/ft3\)\^0\.5\]/);
+    const { labels } = require('../../scripts/mcp/report-tools/line_sizing.js');
+    expect(labels.erosional_c_us[2]).not.toBe('—');
+  });
+
+  test('Schedule 10 below NPS 14 is refused before selection: smaller Schedule 10 sizes are not held', () => {
+    // Second reader, round 2, point 3: the table holds Schedule 10 only for NPS 14 to 36, so the water example
+    // with schedules ["10"] would return NPS 14 where NPS 2-1/2 Sch 10 (bore 2.635 in, V = 2.842 m/s) meets 3.048 m/s.
+    const out = call({ ...WATER, schedules: ['10'] });
+    expect(out.isError).toBe(true);
+    expect(JSON.stringify(out.content)).toMatch(/Schedule 10 is held only for NPS 14 to 36/);
+    expect(result({ ...WATER, schedules: ['SCH 10'], candidate_nps: [14, 16] }).nps).toBe(14);
+  });
+
+  test('NPS 3-1/2 XXS is flagged and a skipped smaller size is named', () => {
+    const xxs = call({ ...WATER, schedules: ['XXS'] }).structuredContent;
+    expect(xxs.result.nps).toBe(3.5);
+    expect(xxs.warnings.join(' ')).toMatch(/NPS 3\.5 XXS/);
+    // Sch 120 is held from NPS 4: NPS 3 is skipped, and the reply says so.
+    const r = call({ ...WATER, schedules: ['120'], candidate_nps: [3, 4] }).structuredContent;
+    expect(r.result.nps).toBe(4);
+    expect(r.warnings.join(' ')).toMatch(/not held, so not tried: NPS 3 \(120\)/);
+  });
+
+  test('two-phase: the reply and report say the pressure drop was not calculated, not that there is none', () => {
+    // Second reader, round 2, point 4.
+    const reply = call(TWO_PHASE).structuredContent;
+    const text = [reply.method, ...reply.validity_range, ...reply.warnings].join(' ');
+    expect(text).not.toMatch(/no pressure drop/i);
+    expect(text).toMatch(/Two-phase pressure drop is not calculated/);
+    const { answer } = require('../../scripts/mcp/report-tools/line_sizing.js');
+    const line = answer(TWO_PHASE, reply.result, String);
+    expect(line).toMatch(/Two-phase pressure drop was not calculated\./);
+    expect(line).not.toMatch(/no pressure drop/);
+  });
+
   test('names its engine and states its limits', () => {
     const tool = TOOLS.find(t => t.name === 'line_sizing');
     expect(tool.portedFrom).toEqual(['digitalmodel.process_piping.line_sizing.size_line']);

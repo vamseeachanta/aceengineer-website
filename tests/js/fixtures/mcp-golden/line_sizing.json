@@ -267,7 +267,7 @@
         },
         "warnings": [
           "continuous service, C = 100 chosen by the user",
-          "No pressure-drop, slip, solids or erosion-corrosion model.",
+          "Two-phase pressure drop is not calculated; no slip, solids or erosion-corrosion model.",
           "The API RP 14E erosional velocity is below velocity_limit_m_s and governs the choice."
         ],
         "references": [

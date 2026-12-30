@@ -12,7 +12,7 @@ module.exports = {
     fittings_k: ['Sum of fitting loss coefficients', 'ΣK', '—'],
     elevation_change_m: ['Outlet elevation above inlet', 'Δz', 'm'],
     inlet_pressure_pa_abs: ['Inlet pressure, absolute', 'p1', 'Pa'],
-    erosional_c_us: ['API RP 14E constant', 'C', '—'],
+    erosional_c_us: ['API RP 14E constant, US customary units', 'C', 'ft/s (lb/ft³)^0.5'],
     erosional_c_basis: ['Basis of C'],
     velocity_limit_m_s: ['Velocity limit by service', 'V_lim', 'm/s'],
     schedules: ['Schedules tried'],
@@ -40,5 +40,5 @@ module.exports = {
   }),
   answer: (i, r, n) => `NPS ${n(r.nps)} schedule ${r.schedule}: bore ${n(r.inner_diameter_m)} m, mean velocity (outlet for gas) ${n(r.velocity_m_s)} m/s `
     + `against ${n(i.velocity_limit_m_s)} m/s`
-    + (r.pressure_drop_pa === null ? '; no pressure drop for two-phase flow.' : `; pressure drop ${n(r.pressure_drop_pa)} Pa.`),
+    + (r.pressure_drop_pa === null ? '. Two-phase pressure drop was not calculated.' : `; pressure drop ${n(r.pressure_drop_pa)} Pa.`),
 };

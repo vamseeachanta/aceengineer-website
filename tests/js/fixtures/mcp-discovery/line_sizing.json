@@ -11,7 +11,7 @@
     "$.fittings_k": {"type":"number","minimum":0,"unit":"dimensionless"},
     "$.elevation_change_m": {"type":"number","unit":"m"},
     "$.inlet_pressure_pa_abs": {"type":"number","exclusiveMinimum":0,"unit":"Pa"},
-    "$.erosional_c_us": {"type":"number","exclusiveMinimum":0,"unit":"dimensionless"},
+    "$.erosional_c_us": {"type":"number","exclusiveMinimum":0,"unit":"ft/s (lb/ft3)^0.5"},
     "$.erosional_c_basis": {"type":"string","maxLength":300},
     "$.velocity_limit_m_s": {"type":"number","exclusiveMinimum":0,"unit":"m/s"},
     "$.schedules": {"type":"array","minItems":1,"maxItems":12},

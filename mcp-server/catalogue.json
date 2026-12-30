@@ -4023,7 +4023,7 @@
       "name": "line_sizing",
       "title": "Line sizing",
       "domain": "process_piping",
-      "purpose": "Smallest B36.10M NPS/schedule within velocity, pressure-drop and RP 14E erosional limits.",
+      "purpose": "Smallest held B36.10M NPS/schedule within velocity, pressure-drop and RP 14E erosional limits.",
       "inputs": [
         {
           "name": "phase",
@@ -4095,9 +4095,9 @@
         {
           "name": "erosional_c_us",
           "type": "number",
-          "unit": "dimensionless",
+          "unit": "ft/s (lb/ft3)^0.5",
           "required": false,
-          "description": "[dimensionless]"
+          "description": "US customary [ft/s (lb/ft3)^0.5]"
         },
         {
           "name": "erosional_c_basis",
@@ -4154,7 +4154,8 @@
       "known_limits": [
         "digitalmodel's pressure_design (the B31.3 pressure wall of each candidate) and minimum_wall_m options are not ported: check the wall of the chosen size separately, for example with pipe_wall_thickness.",
         "Velocity limit, roughness, fitting K and the API RP 14E constant C are the user's; no service velocity table is held.",
-        "Gas is horizontal and isothermal with constant Z; two-phase is a velocity screen with no pressure drop.",
+        "Gas is horizontal and isothermal with constant Z; two-phase is a velocity screen: its pressure drop, which can be large, is not calculated.",
+        "Sizes and schedules are the digitalmodel subset of ASME B36.10M: Schedule 10 is held only from NPS 14 (refused below it), and a size with no held wall for a schedule is skipped and named in the warnings.",
         "Swamee-Jain is a fit to Colebrook-White; between Re 2300 and 5000 the friction factor is uncertain."
       ]
     },

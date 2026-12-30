@@ -4,6 +4,9 @@
 // infrastructure.utils.pipe_friction.swamee_jain_friction_factor), with the same order of arithmetic.
 // The bore table is materials.line_pipe NPS_OD_IN and SCHEDULE_WT_IN (ASME B36.10M), copied value for value.
 // Left out: digitalmodel's pressure_design option (B31.3 pressure wall for each candidate). The tool names it as a limit.
+// Added to digitalmodel (PR #892, second reader round 2): a gas line in the inlet-density branch must also have a subcritical
+// isothermal solution, and a pressure budget is checked against the integrated isothermal drop; Schedule 10, which the table
+// holds only from NPS 14, is refused for smaller candidates; sizes skipped for lack of a held wall are named.
 const { RefusedInput } = require('./common');
 
 const IN_TO_M = 0.0254;
@@ -84,7 +87,7 @@ const inputSchema = {
     fittings_k: num('[dimensionless]', { minimum: 0 }),
     elevation_change_m: num('[m]'),
     inlet_pressure_pa_abs: num('[Pa]', { exclusiveMinimum: 0 }),
-    erosional_c_us: num('[dimensionless]', { exclusiveMinimum: 0 }),
+    erosional_c_us: num('US customary [ft/s (lb/ft3)^0.5]', { exclusiveMinimum: 0 }),
     erosional_c_basis: { type: 'string', maxLength: 300 },
     velocity_limit_m_s: num('[m/s]', { exclusiveMinimum: 0 }),
     schedules: {
@@ -112,17 +115,27 @@ function crossCheck(a) {
   return null;
 }
 
-/** Wall thickness (in) of a catalogue NPS and schedule, or null when not tabulated (line_pipe.wt_for_schedule). */
-function wallIn(nps, schedule) {
-  const table = SCHEDULE_WT_IN[String(nps)];
-  if (!table) return null;
+/** The table key of a schedule label: '40' and 'SCH40' read as 'SCH 40' (line_pipe.wt_for_schedule). */
+function scheduleKey(schedule, table = {}) {
   let key = schedule.trim().toUpperCase();
   if (!(key in table)) {
     if (/^[0-9]+$/.test(key)) key = `SCH ${key}`;
     else if (key.startsWith('SCH') && key !== 'SCH' && !key.includes(' ')) key = `SCH ${key.slice(3).trim()}`;
   }
+  return key;
+}
+
+/** Wall thickness (in) of a catalogue NPS and schedule, or null when not tabulated (line_pipe.wt_for_schedule). */
+function wallIn(nps, schedule) {
+  const table = SCHEDULE_WT_IN[String(nps)];
+  if (!table) return null;
+  const key = scheduleKey(schedule, table);
   return key in table ? table[key] : null;
 }
+
+// Schedule 10 is held only from NPS 14 (digitalmodel materials.line_pipe), while thinner Schedule 10 walls of smaller sizes
+// are sold, so a search below NPS 14 could pass over a smaller line. It is refused there before any size is tried.
+const SCH10_FROM_NPS = 14;
 
 /** Darcy f: 64/Re below 2300, else Swamee and Jain (1976). */
 function swameeJain(reynolds, rr) {
@@ -171,7 +184,7 @@ function evaluateLine(a, nps, schedule, wallM) {
     const densityUs = density / LB_FT3_PER_KG_M3;
     if (!densityUs) throw new RefusedInput('density_kg_m3 underflows in the erosional velocity check');
     const erosional = FT_TO_M * a.erosional_c_us / Math.sqrt(densityUs);
-    notes.push(a.erosional_c_basis, 'No pressure-drop, slip, solids or erosion-corrosion model.');
+    notes.push(a.erosional_c_basis, 'Two-phase pressure drop is not calculated; no slip, solids or erosion-corrosion model.');
     const r = {
       ...base, velocity_m_s: velocity, reynolds: null, regime: 'not_calculated', friction_factor: null,
       pressure_drop_pa: null, outlet_pressure_pa_abs: null, flow_method: 'homogeneous_velocity_only',
@@ -195,6 +208,7 @@ function evaluateLine(a, nps, schedule, wallM) {
   finite('pressure_drop_pa', dp);
   if (!velocitySquared) throw new RefusedInput('velocity squared underflows a float');
   let p2 = null;
+  let integratedDrop = null;
   let method = 'darcy_weisbach';
   if (a.phase === 'liquid') {
     dp += density * GRAVITY_M_S2 * (a.elevation_change_m || 0);
@@ -207,6 +221,9 @@ function evaluateLine(a, nps, schedule, wallM) {
       method = 'isothermal';
     } else {
       p2 = p1 - dp;
+      // The inlet-density estimate can be small where the isothermal equation has no subcritical root (choked line):
+      // the integrated solution refuses that line, and its drop is the one a pressure budget is checked against.
+      integratedDrop = p1 - isothermalOutlet(p1, density, velocity, resistance);
     }
     velocity *= p1 / p2;
     if (velocity >= Math.sqrt(p1 / density)) throw new RefusedInput('gas outlet reaches isothermal choking; increase candidate size');
@@ -219,7 +236,7 @@ function evaluateLine(a, nps, schedule, wallM) {
   };
   ['velocity_m_s', 'reynolds', 'friction_factor', 'pressure_drop_pa'].forEach(k => finite(k, r[k]));
   if (p2 !== null) finite('outlet_pressure_pa_abs', p2);
-  return { r, ok: velocity <= limit, notes, citations: [CITATIONS.hydraulics] };
+  return { r, ok: velocity <= limit, notes, citations: [CITATIONS.hydraulics], budgetDrop: integratedDrop ?? dp, integratedDrop };
 }
 
 const fmt = x => String(x);
@@ -228,12 +245,20 @@ function compute(a) {
   const schedules = a.schedules === undefined ? ['40'] : a.schedules;
   const budget = a.maximum_pressure_drop_pa;
   const sizes = a.candidate_nps === undefined ? Object.keys(NPS_OD_IN).map(Number) : a.candidate_nps;
+  const sch10 = schedules.filter(x => scheduleKey(x) === 'SCH 10');
+  const below = sizes.filter(x => x < SCH10_FROM_NPS);
+  if (sch10.length && below.length) {
+    throw new RefusedInput(`Schedule 10 is held only for NPS 14 to 36 here; smaller Schedule 10 sizes exist but are not held, so the `
+      + `smallest line could be missed. Give candidate_nps of 14 and above, or drop "${sch10[0]}" from schedules.`);
+  }
   const rejected = [];
+  const skipped = [];
   for (const nps of [...new Set(sizes)].sort((x, y) => x - y)) {
     const candidates = [];
     for (const schedule of schedules) {
       const w = wallIn(nps, schedule);
       if (w !== null) candidates.push([w * IN_TO_M, schedule]);
+      else skipped.push(`NPS ${fmt(nps)} (${schedule})`);
     }
     candidates.sort((x, y) => (x[0] - y[0]) || (x[1] < y[1] ? -1 : (x[1] > y[1] ? 1 : 0)));
     for (const [wall, schedule] of candidates) {
@@ -245,8 +270,8 @@ function compute(a) {
         rejected.push(`${fmt(nps)}/${schedule}: ${error.message}`);
         continue;
       }
-      if (out.ok && (budget === undefined || out.r.pressure_drop_pa <= budget)) {
-        return finish(a, out);
+      if (out.ok && (budget === undefined || out.budgetDrop <= budget)) {
+        return finish(a, out, skipped);
       }
       rejected.push(`${fmt(nps)}/${schedule}: velocity or pressure budget exceeded`);
     }
@@ -255,8 +280,23 @@ function compute(a) {
     + 'maximum_pressure_drop_pa, or widen candidate_nps or schedules.');
 }
 
-function finish(a, { r, notes, citations }) {
+const MAX_SKIPPED_LISTED = 10;
+
+function finish(a, { r, notes, citations, integratedDrop }, skipped = []) {
   const warnings = [...notes];
+  if (a.maximum_pressure_drop_pa !== undefined && integratedDrop !== null && integratedDrop !== undefined) {
+    warnings.push(`The integrated isothermal pressure drop is ${Math.round(integratedDrop).toLocaleString('en-US')} Pa; `
+      + 'the pressure budget is checked against it, not against the inlet-density estimate.');
+  }
+  if (skipped.length) {
+    const more = skipped.length > MAX_SKIPPED_LISTED ? ` and ${skipped.length - MAX_SKIPPED_LISTED} more` : '';
+    warnings.push(`Sizes not held, so not tried: ${skipped.slice(0, MAX_SKIPPED_LISTED).join(', ')}${more}. The choice is the smallest `
+      + 'size held in the tool\'s table (the digitalmodel subset of ASME B36.10M); check the standard for a smaller line.');
+  }
+  if (r.nps === 3.5 && scheduleKey(r.schedule) === 'XXS') {
+    warnings.push('NPS 3.5 XXS is held in the digitalmodel table, but its listing in ASME B36.10M is not confirmed here; '
+      + 'confirm that the size is obtainable.');
+  }
   if (a.phase === 'two_phase' && r.erosional_velocity_m_s < r.velocity_limit_m_s) {
     warnings.push('The API RP 14E erosional velocity is below velocity_limit_m_s and governs the choice.');
   }
@@ -265,9 +305,10 @@ function finish(a, { r, notes, citations }) {
     method: 'The smallest catalogue NPS that meets the velocity limit and any pressure-drop budget (the returned line meets them); at each NPS the '
       + 'thinner tabulated schedule is tried first. Bore D = OD - 2 t from ASME B36.10M. V = 4 Q / (π D²), Re = ρ V D / μ. Darcy f = '
       + '64/Re below Re 2300, else Swamee and Jain (1976). Δp = (f L / D + K) ρ V² / 2, plus ρ g Δz for liquid. Gas: inlet density while '
-      + 'Δp / p1 <= 0.10, else the horizontal isothermal momentum equation p1² - p2² = G² (p1/ρ1)(f L/D + K + 2 ln(p1/p2)); the '
+      + 'Δp / p1 <= 0.10 (the line must still have a subcritical isothermal solution, and a pressure budget is checked against '
+      + 'the integrated drop), else the horizontal isothermal momentum equation p1² - p2² = G² (p1/ρ1)(f L/D + K + 2 ln(p1/p2)); the '
       + 'outlet velocity V p1/p2 is checked. Two-phase: homogeneous velocity against the limit and the API RP 14E erosional velocity '
-      + 'Ve = 0.3048 C / sqrt(ρ / 16.01846) (C in US units); no pressure drop.',
+      + 'Ve = 0.3048 C / sqrt(ρ / 16.01846), C in US customary units of ft/s (lb/ft³)^0.5. Two-phase pressure drop is not calculated.',
     references: [
       'Darcy-Weisbach and continuity as implemented by digitalmodel process_piping.line_sizing',
       'Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542',
@@ -286,7 +327,7 @@ function finish(a, { r, notes, citations }) {
       'Swamee-Jain fit: 5000 <= Re <= 3e8 and 1e-6 <= ε/D <= 0.01; Re 2300 to 5000 is marked transitional; ε/D above 0.01 '
         + 'and Re above 3e8 are refused.',
       'Gas: horizontal line only; inlet or outlet isothermal choking is refused; local fitting choking is not resolved.',
-      'Two-phase: no slip, slugging, solids, flashing or erosion-corrosion model, and no pressure drop.',
+      'Two-phase: no slip, slugging, solids, flashing or erosion-corrosion model; two-phase pressure drop is not calculated.',
     ],
     warnings,
   };
@@ -300,7 +341,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'line_sizing',
   title: 'Line sizing',
-  description: 'Smallest B36.10M NPS/schedule within velocity, pressure-drop and RP 14E erosional limits.',
+  description: 'Smallest held B36.10M NPS/schedule within velocity, pressure-drop and RP 14E erosional limits.',
   listDescription: 'Pipe size by velocity limit.',
   inputSchema,
   crossCheck,
@@ -321,14 +362,15 @@ module.exports = {
     known_limits: [
       'digitalmodel\'s pressure_design (the B31.3 pressure wall of each candidate) and minimum_wall_m options are not ported: check the wall of the chosen size separately, for example with pipe_wall_thickness.',
       'Velocity limit, roughness, fitting K and the API RP 14E constant C are the user\'s; no service velocity table is held.',
-      'Gas is horizontal and isothermal with constant Z; two-phase is a velocity screen with no pressure drop.',
+      'Gas is horizontal and isothermal with constant Z; two-phase is a velocity screen: its pressure drop, which can be large, is not calculated.',
+      'Sizes and schedules are the digitalmodel subset of ASME B36.10M: Schedule 10 is held only from NPS 14 (refused below it), and a size with no held wall for a schedule is skipped and named in the warnings.',
       'Swamee-Jain is a fit to Colebrook-White; between Re 2300 and 5000 the friction factor is uncertain.',
     ],
   },
   catalog: {
     label: { text: 'line sizing', intro: 'pick a pipe size for a liquid, gas or two-phase line' },
     page: {
-      summary: 'The smallest ASME B36.10M nominal pipe size and schedule that meets a velocity limit, an optional pressure-drop budget '
+      summary: 'The smallest nominal pipe size and schedule held in the tool\'s ASME B36.10M table (the digitalmodel subset) that meets a velocity limit, an optional pressure-drop budget '
         + 'and, for two-phase flow, the API RP 14E erosional velocity, with velocity, Reynolds number, friction factor and pressure drop '
         + 'of the chosen line. Screening only.',
       basis: 'Continuity, Darcy-Weisbach with Swamee and Jain (1976), isothermal gas flow and API RP 14E eq. (2.14) as implemented by digitalmodel',

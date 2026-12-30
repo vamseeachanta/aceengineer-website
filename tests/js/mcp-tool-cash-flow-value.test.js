@@ -98,6 +98,16 @@ describe('cash_flow_value', () => {
     expect(right.irr_per_period).toBeNull();
   });
 
+  test('two stationary points in one scan interval keep the root between them (review round 6 of #758)', () => {
+    // -0.09 (27 - 31x)^4 (50 - 57x) in x = 1/(1 + r): rates 4/27 and 1/7 (14 %). P' is zero at x = 27/31
+    // and x = 7739/8835, both between grid points 1980 and 1981, and has the same sign at both grid points.
+    const cash_flows = [-2391484.5, 13709406.33, -31436112.96, 36041939.82, -20661250.14, 4737662.73];
+    const { result } = run({ ...tool.example, cash_flows });
+    expect(result.rates_per_period).toEqual([expect.closeTo(0.14, 12), expect.closeTo(4 / 27, 12)]);
+    expect(result.irr_per_period).toBeNull();
+    expect(result.irr_annual).toBeNull();
+  });
+
   test('the same fourth-order root alone gives a unique IRR', () => {
     // -0.05 (27y - 31)^4 touches zero at y = 31/27.
     const cash_flows = [-26572.05, 122034.6, -210170.7, 160871.4, -46176.05];

@@ -10,7 +10,7 @@ const { RefusedInput } = require('./common');
 const ZERO_RATE = -1e-9; // a root this close below zero breaks even (finance._ZERO_RATE)
 const SAME_ROOT = 1e-7; // relative spacing below which two roots are one rate (finance._SAME_ROOT)
 const SCAN_POINTS = 4000;
-const NUDGE = 1e-9; // relative step off a grid point where the derivative is zero
+const DEPTH = 4; // derivatives of P used to separate its stationary points; pairs of zeros of P^(4) in one interval are not seen
 const MAX_FLOWS = 600;
 
 const inputSchema = {
@@ -86,46 +86,46 @@ function internalRates(cashFlows, amounts) {
   while (cashFlows[last] === 0) last--;
   const flows = cashFlows.slice(first, last + 1);
   const coefficients = amounts.slice(first, last + 1);
-  const magnitudes = flows.map(Math.abs);
-  const derivative = flows.slice(1).map((v, i) => (i + 1) * v);
-  const exactDerivative = coefficients.slice(1).map((v, i) => BigInt(i + 1) * v);
-  const derivativeMagnitudes = derivative.map(Math.abs);
-  // Use the same signs on the grid and in bisection. Near a repeated root,
-  // cancellation in P' can put the stationary point in the wrong interval.
-  const PSign = (x, stationary = false) => {
-    const f = poly(flows, x);
-    return Math.abs(f) <= 1e-12 * poly(magnitudes, x) ? preciseSign(coefficients, x, stationary) : f;
-  };
-  const dPSign = x => {
-    const d = poly(derivative, x);
-    return Math.abs(d) <= 1e-12 * poly(derivativeMagnitudes, x) ? preciseSign(exactDerivative, x, false) : d;
-  };
-  // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
-  const roots = [];
-  const lo = Math.log(1e-6), hi = Math.log(1e6);
-  let xPrev, fPrev, dPrev;
-  function visit(x, stationary) {
-    const f = PSign(x, stationary);
-    if (f === 0) roots.push(x);
-    else if (fPrev && (f < 0) !== (fPrev < 0)) roots.push(bisect(PSign, xPrev, x, fPrev));
-    xPrev = x;
-    fPrev = f;
+  // Level k holds P^(k): its coefficients in floats, as integers in the unit of decimalUnits, and in magnitude.
+  const levels = [{ f: flows, exact: coefficients }];
+  for (let k = 1; k <= DEPTH && levels[k - 1].f.length > 1; k++) {
+    const { f, exact } = levels[k - 1];
+    levels.push({ f: f.slice(1).map((v, i) => (i + 1) * v), exact: exact.slice(1).map((v, i) => BigInt(i + 1) * v) });
   }
-  for (let i = 0; i <= SCAN_POINTS; i++) {
-    const x = i === 0 ? 1e-6 : i === SCAN_POINTS ? 1e6 : Math.exp(lo + (hi - lo) * i / SCAN_POINTS);
-    const d = dPSign(x);
-    // A zero derivative at a grid point hides the sign on each side of it, and with it any other
-    // stationary point in the neighbouring interval: read the sign just inside the point instead.
-    const xLeft = d === 0 ? x * (1 - NUDGE) : x;
-    const dLeft = d === 0 && dPrev ? dPSign(xLeft) : d;
-    // Equal signs at the grid points can hide a crossing on each side of an extremum.
-    if (dLeft && dPrev && (dLeft < 0) !== (dPrev < 0)) {
-      const xt = bisect(dPSign, xPrev, xLeft, dPrev);
-      visit(xt, true);
+  for (const level of levels) level.abs = level.f.map(Math.abs);
+  // Sign of P^(k)(x), from the integers where the floats cancel. Near a repeated root, cancellation
+  // can reverse the sign of a derivative and put a stationary point in the wrong interval.
+  const S = (k, x, stationary = false) => {
+    const { f, exact, abs } = levels[k];
+    const v = poly(f, x);
+    return Math.abs(v) <= 1e-12 * poly(abs, x) ? preciseSign(exact, x, stationary) : v;
+  };
+  // Zeros of P^(k) strictly inside (a, b). Between consecutive zeros of P^(k+1), P^(k) is monotone and
+  // so has at most one zero, found by bisection or as a touch at the zero of P^(k+1) itself. At the
+  // last level only a sign change between a and b is seen.
+  function zerosInside(k, a, b) {
+    const sa = S(k, a), sb = S(k, b);
+    const knots = k + 1 < levels.length ? zerosInside(k + 1, a, b) : [];
+    const zeros = [];
+    let x0 = a, s0 = sa;
+    for (const x1 of [...knots, b]) {
+      const s1 = x1 === b ? sb : S(k, x1, true);
+      if (s1 === 0 && x1 !== b) zeros.push(x1);
+      else if (s0 && s1 && (s0 < 0) !== (s1 < 0)) zeros.push(bisect(x => S(k, x), x0, x1, s0));
+      x0 = x1;
+      s0 = s1;
     }
-    visit(x, d === 0);
-    dPrev = d === 0 && i < SCAN_POINTS ? dPSign(x * (1 + NUDGE)) : d;
+    return zeros;
   }
+  // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
+  const lo = Math.log(1e-6), hi = Math.log(1e6);
+  const grid = [];
+  for (let i = 0; i <= SCAN_POINTS; i++) grid.push(i === 0 ? 1e-6 : i === SCAN_POINTS ? 1e6 : Math.exp(lo + (hi - lo) * i / SCAN_POINTS));
+  const roots = [];
+  grid.forEach((x, i) => {
+    if (S(0, x, levels.length > 1 && S(1, x) === 0) === 0) roots.push(x);
+    if (i > 0) roots.push(...zerosInside(0, grid[i - 1], x));
+  });
   const distinct = [];
   for (const root of roots.sort((p, q) => p - q)) {
     const group = distinct[distinct.length - 1];

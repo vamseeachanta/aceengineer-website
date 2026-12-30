@@ -24,10 +24,24 @@ module.exports = {
     x_max_bending_moment_m: ['Peak moment from aft', 'x_M', 'm'],
     deck_stress_mpa: ['Deck stress magnitude', '|σ_d|', 'MPa'],
     bottom_stress_mpa: ['Bottom stress magnitude', '|σ_b|', 'MPa'],
+    youngs_modulus_gpa: ['Elastic modulus supplied', 'E', 'GPa'],
+    midship_x_m: ['Midship from aft', 'x_mid', 'm'],
+    midship_deflection_m: ['Midship deflection from the end chord, hogging up', 'w_mid', 'm'],
+    max_deflection_m: ['Largest signed deflection from the end chord', 'w_max', 'm'],
+    x_max_deflection_m: ['Largest deflection from aft', 'x_w', 'm'],
+    wave_height_m: ['Wave height, crest to trough', 'H', 'm'],
+    wave_length_m: ['Wave length', 'λ', 'm'],
+    wave_case: ['Load case'],
+    mean_draft_m: ['Mean draft at midlength', 'T', 'm'],
+    trim_slope: ['Trim slope', 'θ', '-'],
+    min_draft_m: ['Least local draft', 'T_min', 'm'],
+    max_draft_m: ['Greatest local draft', 'T_max', 'm'],
   },
   plot: ({ q }) => ({
-    checked: i => `Still-water longitudinal bending of a ${q(i, 'length_m')} barge`,
-    still: 'the effective modulus at peak bending, local stresses, buckling, wave loads and the supplied allowable',
+    checked: i => (i.wave_case && i.wave_case !== 'still'
+      ? `Longitudinal bending of a ${q(i, 'length_m')} box barge poised on a cosine wave (${i.wave_case})`
+      : `Still-water longitudinal bending of a ${q(i, 'length_m')} barge`),
+    still: 'the effective modulus at peak bending, local stresses, buckling, wave and dynamic loads beyond any wave case supplied, and the supplied allowable',
     limit: ['deck', 'bottom'].map(fibre => ({
       name: `Bending stress at the ${fibre}`, value: (i, r) => r[`${fibre}_stress_mpa`],
       limitName: 'supplied allowable', limit: i => i.allowable_stress_mpa, unit: 'MPa',

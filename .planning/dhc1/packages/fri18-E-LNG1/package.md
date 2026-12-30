@@ -4,7 +4,7 @@ Status: final for owner approval (PR #271). Nothing is posted.
 
 - **Newsletter title**: One LNG export terminal in one picture: what it costs, what it earns and when it pays back
 - **Subtitle**: LNG export terminals · Part 1
-- **Short summary**: A typical new US Gulf Coast LNG export terminal costs about USD 11.8 billion to build, and about 14 years of export fees pay that back.
+- **Short summary**: A typical new US Gulf Coast LNG export terminal costs about USD 13.0 billion to build, and about 15 years of export fees pay that back.
 - **Tagline**: Make engineering enjoyable again
 - **Cover graphic**: `cover.png` (1280 x 720), spec `cover.json`, source `cover.html`. The cover splits the title at the colon; no words dropped.
 - **Profile post text**: `post.txt`, pasted as it is (1,200 to 1,500 characters, three hashtags, one link to the website page). The same text is in `../jan27-LNG-series/part-1.txt`.
@@ -16,7 +16,7 @@ Status: final for owner approval (PR #271). Nothing is posted.
 - **Figures for the edition** (page order; each a 1,200 px image, title kept as text):
   1. Figure 1. One LNG export terminal, from build cost to payback
   2. Figure 2. LNG export capacity worldwide: operating, sanctioned and before FID
-- **Sign-off**: the pages say `Revised 18 Dec 2026`. The house line `Approved: Vamsee Achanta, <date>` is added only on the owner's approval.
+- **Sign-off**: the pages say `Revised 30 Dec 2026`. The house line `Approved: Vamsee Achanta, <date>` is added only on the owner's approval.
 - **Desk steps not done here**: `to_linkedin.py`, `flatten.py`, figure PNGs and `body-flat.html` are built on the desk machine from the site page; the owner presses Publish or Schedule.
 
 ## Order of posting

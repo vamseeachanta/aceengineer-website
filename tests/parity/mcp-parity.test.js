@@ -8,14 +8,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runParity, difference, lookup, FIXTURE } = require('./compare');
 const { loadToolDir } = require('./fixture');
+const { residualTolerances } = require('../../scripts/mcp-parity/tolerances');
 
 const fixture = loadToolDir(FIXTURE);
 const worldenergydata = require('./mcp-parity-worldenergydata.json');
+const assethold = require('./mcp-parity-assethold.json');
 const { TOOLS } = require('../../mcp-server/server');
 
 const { rows, refused } = runParity(fixture);
 const fmt = x => (typeof x === 'number' ? String(Number(x.toPrecision(10))) : JSON.stringify(x));
-const describeRow = r => `${r.label} | ${r.path}: node ${fmt(r.node)}, digitalmodel ${fmt(r.python)}`
+const describeRow = r => `${r.label} | ${r.path}: node ${fmt(r.node)}, reference ${fmt(r.python)}`
   + ` (tolerance rel ${r.tol.rel}, abs ${r.tol.abs})`;
 
 test('each tool fixture records the digitalmodel commit it was generated from', () => {
@@ -41,11 +43,33 @@ test('every server tool is compared or listed as not compared, with stated toler
   }
   for (const [tool, entry] of Object.entries(fixture.tools)) {
     assert.ok(entry.cases.length >= 4, `${tool} needs at least 4 cases`);
-    for (const [out, tol] of Object.entries(entry.outputs)) {
-      assert.ok(tol.rel >= 0 && tol.abs >= 0 && tol.basis, `${tool}.${out} tolerance is incomplete`);
+    for (const c of entry.cases) {
+      const residuals = residualTolerances(tool, c.arguments);
+      for (const [out, declared] of Object.entries(entry.outputs)) {
+        const tol = residuals[out] ?? declared;
+        assert.ok(tol.rel >= 0 && tol.abs >= 0 && declared.basis, `${tool}.${out} tolerance is incomplete`);
+      }
     }
   }
   for (const tool of Object.keys(fixture.known_drift)) assert.ok(tool in fixture.tools, `known_drift names ${tool}`);
+});
+
+test('closure tolerances scale with the case inputs and reject real drift', () => {
+  const pile = rows.filter(r => r.tool === 'lateral_pile_response');
+  for (const c of fixture.tools.lateral_pile_response.cases) {
+    const { head_shear_kn, head_moment_kn_m = 0, embedded_length_m: length } = c.arguments;
+    const force = Math.max(Math.abs(head_shear_kn), Math.abs(head_moment_kn_m) / length);
+    for (const field of ['force_balance_kn', 'residual_kn', 'moment_balance_kn_m']) {
+      const row = pile.find(r => r.label === c.label && r.path === field);
+      const scale = field === 'moment_balance_kn_m' ? force * length : force;
+      assert.equal(row.tol.rel, 0);
+      assert.equal(difference(row.python + 0.9e-9 * scale, row.python, row.tol), null);
+      assert.ok(difference(row.python + 1.1e-9 * scale, row.python, row.tol));
+    }
+  }
+  const angle = rows.find(r => r.tool === 'stress_joint_profile' && r.path === 'residual_deg');
+  assert.equal(angle.python, 0);
+  assert.ok(difference(1e-3, angle.python, angle.tol));
 });
 
 test('comparison helpers', () => {
@@ -68,6 +92,21 @@ test('tools ported from worldenergydata match the values from its main branch', 
   assert.deepEqual(run.refused, [], 'Node refused a parity case');
   for (const tool of ported) {
     assert.ok(worldenergydata.tools[tool].cases.length >= 4, `${tool} needs at least 4 cases`);
+    assert.ok(run.rows.some(r => r.tool === tool), `${tool}: no values compared`);
+  }
+  assert.deepEqual(run.rows.filter(r => r.diff).map(describeRow), []);
+});
+
+test('tools ported from assethold match the values from its main branch', () => {
+  const source = assethold.assethold;
+  assert.match(source.commit, /^[0-9a-f]{40}$/);
+  assert.equal(source.commit_is_origin_main, true, 'expected values must come from assethold main');
+  const ported = TOOLS.filter(t => t.portedPackage === 'assethold').map(t => t.name);
+  assert.deepEqual(Object.keys(assethold.tools), ported);
+  const run = runParity(assethold);
+  assert.deepEqual(run.refused, [], 'Node refused a parity case');
+  for (const tool of ported) {
+    assert.ok(assethold.tools[tool].cases.length >= 4, `${tool} needs at least 4 cases`);
     assert.ok(run.rows.some(r => r.tool === tool), `${tool}: no values compared`);
   }
   assert.deepEqual(run.rows.filter(r => r.diff).map(describeRow), []);

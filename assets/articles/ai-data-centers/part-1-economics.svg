@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-1b" class="chart" viewBox="0 0 400 676" role="img" aria-labelledby="ig-1b-t" aria-describedby="ig-1b-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-1b-t">Figure 2. NPV and IRR of a campus with 1 GW of IT load</title>
+<desc id="ig-1b-d">After tax, no debt. NPV at 2025 contract prices: USD −4.1 billion at 8%, USD −6.6 billion at 10%, USD −8.4 billion at 12%. At late 2026 prices: USD 18.2 billion at 8%, USD 11.1 billion at 10%, USD 5.8 billion at 12%. IRR 5.6 % and 15.0 %. IRR range for one change at a time: Revenue rate, ± 20 %: −1.0 to 11.3 %. All capital, ± 20 %: 0.8 to 12.0 %. Power price, ± 50 %: 4.5 to 6.8 %. Power one year late: 5.4 %. Break-even revenue at 8 %: USD 10.5 million per MW a year.</desc>
+<defs><pattern id="ig-1b-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="676" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">NPV and IRR of a 1 GW campus</text>
+<text x="14" y="48" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">1 GW of IT load, 15 years of service, after tax, no debt</text>
+<circle cx="27" cy="76" r="13" fill="#0b3d5c"/>
+<text x="27" y="81" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="48" y="81" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">NPV, USD billion, at three discount rates</text>
+<rect x="14.0" y="99.0" width="20.0" height="14.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="40" y="111" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">2025 contract prices</text>
+<rect x="200.0" y="99.0" width="20.0" height="14.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="226" y="111" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">late 2026 prices</text>
+<text x="14" y="149" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">8 %</text>
+<rect x="129.9" y="124.0" width="38.1" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="175" y="138" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">−4.1</text>
+<rect x="168.0" y="143.0" width="166.8" height="18.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="340.8" y="157" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">18.2</text>
+<text x="14" y="197" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">10 %</text>
+<rect x="107.3" y="172.0" width="60.7" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="175" y="186" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">−6.6</text>
+<rect x="168.0" y="191.0" width="102.2" height="18.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="276.191" y="205" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">11.1</text>
+<text x="14" y="245" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">12 %</text>
+<rect x="91.2" y="220.0" width="76.8" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="175" y="234" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">−8.4</text>
+<rect x="168.0" y="239.0" width="53.0" height="18.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="226.958" y="253" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">5.8</text>
+<line x1="168.0" y1="118.0" x2="168.0" y2="262.0" stroke="#1d2733" stroke-width="2"/>
+<path d="M188 274 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="304" r="13" fill="#0b3d5c"/>
+<text x="27" y="309" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="48" y="309" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">IRR: 5.6 %, against 15 % at late 2026 prices</text>
+<text x="14" y="336" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">2025 prices, one change at a time. Grey: 8 to 12 % target</text>
+<rect x="237.2" y="346.0" width="74.4" height="208.0" fill="#e6ebee" stroke="none" stroke-width="1.5"/>
+<line x1="88.4" y1="346.0" x2="88.4" y2="554.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="88.4" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">0 %</text>
+<line x1="162.8" y1="346.0" x2="162.8" y2="554.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="162.8" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">4 %</text>
+<line x1="237.2" y1="346.0" x2="237.2" y2="554.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="237.2" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">8 %</text>
+<line x1="311.6" y1="346.0" x2="311.6" y2="554.0" stroke="#aebbc3" stroke-width="1"/>
+<text x="311.6" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="middle">12 %</text>
+<line x1="386.0" y1="346.0" x2="386.0" y2="554.0" stroke="#d5dde5" stroke-width="1"/>
+<text x="386" y="571" font-size="13" font-weight="400" fill="#49616d" text-anchor="end">16 %</text>
+<rect x="70.2" y="367.0" width="229.2" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="65.2185" y="380" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">−1.0</text>
+<text x="304.376" y="380" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">11.3</text>
+<rect x="103.8" y="419.0" width="207.3" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="98.7617" y="432" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">0.8</text>
+<text x="316.064" y="432" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">12.0</text>
+<rect x="172.2" y="471.0" width="41.8" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="167.243" y="484" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">4.5</text>
+<text x="219.013" y="484" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">6.8</text>
+<rect x="188.5" y="523.0" width="4.9" height="16.0" fill="url(#ig-1b-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="183.494" y="536" font-size="13" font-weight="700" fill="#1d2733" text-anchor="end">5.4</text>
+<line x1="193.4" y1="346.0" x2="193.4" y2="554.0" stroke="#1d2733" stroke-width="3"/>
+<text x="14" y="361" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Revenue rate, ± 20 %</text>
+<text x="14" y="413" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">All capital, ± 20 %</text>
+<text x="14" y="465" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power price, ± 50 %</text>
+<text x="14" y="517" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Power one year late</text>
+<path d="M188 578 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="608" r="13" fill="#0b3d5c"/>
+<text x="27" y="613" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="48" y="613" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">The rate it needs to earn 8 %</text>
+<text x="14" y="640" font-size="17" font-weight="700" fill="#1d2733" text-anchor="start">USD 10.5 million per MW a year</text>
+<text x="14" y="660" font-size="13" font-weight="400" fill="#1d2733" text-anchor="start">The 2025 contract pays 9.7. Late 2026 contracts: about 17.</text>
+</svg>

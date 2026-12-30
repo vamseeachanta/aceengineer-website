@@ -1,0 +1,39 @@
+[
+  {
+    "id": "tug_rom31_beam_coefficients-1",
+    "question": "A ship 135.6 m overall and 124.36 m between perpendiculars, 11.58 m beam and 4.389 m draft, shows 2239 square metres to the wind. Its superstructure is centred and it is at full load, in deep water (C_CT 1.00). By ROM 3.1-99, what are its beam wind and beam current force coefficients for a tug push screen?",
+    "tools": [
+      "tug_rom31_beam_coefficients"
+    ],
+    "recorded": [
+      {
+        "name": "tug_rom31_beam_coefficients",
+        "arguments": {
+          "wind_area_m2": 2239,
+          "loa_m": 135.6,
+          "superstructure": "centred",
+          "loading": "full_load",
+          "c_ct": 1,
+          "lpp_m": 124.36,
+          "beam_m": 11.58,
+          "draft_m": 4.389
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tug_rom31_beam_coefficients.result.wind_cy",
+        "value": 1.3,
+        "tolerance": 0.001
+      },
+      {
+        "source": "tug_rom31_beam_coefficients.result.cur_cy",
+        "value": 1.0113,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "C_CT curve|push fractions"
+    ]
+  }
+]

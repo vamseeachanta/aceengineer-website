@@ -96,4 +96,26 @@ function linearFit(xs, ys) {
   return { slope, intercept: ys[0] + (meanOffset - slope * meanX) };
 }
 
-module.exports = { pyRound, fsum, percentile, linearFit };
+/** Python's math.ulp: the gap from |x| to the next larger double (finite x). */
+function ulp(x) {
+  const a = Math.abs(x);
+  if (!Number.isFinite(a)) return a;
+  if (a === Number.MAX_VALUE) return a - nextDown(a);
+  return nextUp(a) - a;
+}
+
+function nextUp(a) {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, a);
+  view.setBigUint64(0, view.getBigUint64(0) + 1n);
+  return view.getFloat64(0);
+}
+
+function nextDown(a) {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, a);
+  view.setBigUint64(0, view.getBigUint64(0) - 1n);
+  return view.getFloat64(0);
+}
+
+module.exports = { pyRound, fsum, percentile, linearFit, ulp };

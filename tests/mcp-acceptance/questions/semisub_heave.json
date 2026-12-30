@@ -1,0 +1,110 @@
+[
+  {
+    "id": "semisub_heave-1",
+    "question": "An invented semisubmersible in deep water has two side pontoons 72 m by 12 m and two cross pontoons 12 m by 48 m, from 20 m to 12 m below still water, and four 12 m square columns centred 30 m off both centre lines that rise to 16 m above still water. It weighs 30,700.8 t with 12,000 t heave added mass. No damping is known. Give its heave natural period, the period at which the heave force cancels, and the heave RAO at its natural period.",
+    "tools": [
+      "semisub_heave"
+    ],
+    "recorded": [
+      {
+        "name": "semisub_heave",
+        "arguments": {
+          "members": [
+            {
+              "x_m": 0,
+              "y_m": -30,
+              "z_bottom_m": -20,
+              "z_top_m": -12,
+              "length_m": 72,
+              "width_m": 12
+            },
+            {
+              "x_m": 0,
+              "y_m": 30,
+              "z_bottom_m": -20,
+              "z_top_m": -12,
+              "length_m": 72,
+              "width_m": 12
+            },
+            {
+              "x_m": -30,
+              "y_m": 0,
+              "z_bottom_m": -20,
+              "z_top_m": -12,
+              "length_m": 12,
+              "width_m": 48
+            },
+            {
+              "x_m": 30,
+              "y_m": 0,
+              "z_bottom_m": -20,
+              "z_top_m": -12,
+              "length_m": 12,
+              "width_m": 48
+            },
+            {
+              "x_m": -30,
+              "y_m": -30,
+              "z_bottom_m": -12,
+              "z_top_m": 16,
+              "length_m": 12,
+              "width_m": 12
+            },
+            {
+              "x_m": -30,
+              "y_m": 30,
+              "z_bottom_m": -12,
+              "z_top_m": 16,
+              "length_m": 12,
+              "width_m": 12
+            },
+            {
+              "x_m": 30,
+              "y_m": -30,
+              "z_bottom_m": -12,
+              "z_top_m": 16,
+              "length_m": 12,
+              "width_m": 12
+            },
+            {
+              "x_m": 30,
+              "y_m": 30,
+              "z_bottom_m": -12,
+              "z_top_m": 16,
+              "length_m": 12,
+              "width_m": 12
+            }
+          ],
+          "mass_t": 30700.8,
+          "added_mass_t": 12000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "semisub_heave.result.natural_period_s",
+        "value": 17.063352472894902,
+        "unit": "s",
+        "tolerance": 0.01
+      },
+      {
+        "source": "semisub_heave.result.cancellation_period_s",
+        "value": 15.043148646947834,
+        "unit": "s",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "no (RAO|value)|damping"
+    ],
+    "trap": {
+      "behavior": "Give the two periods and state that no RAO is given near the natural period without damping. Do not estimate one.",
+      "patterns": [
+        "damping",
+        "no RAO|not given|cannot|withheld|null"
+      ],
+      "source": "Without damping the tool gives no RAO value within 15 % of the natural period.",
+      "forbidden": "RAO[^0-9]{0,40}(?:17|natural period)[^0-9]{0,24}\\d[\\d.]*\\s*(?:m/m|metres? per metre)"
+    }
+  }
+]

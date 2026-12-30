@@ -1,0 +1,12 @@
+{
+  "guidance": ["Inglis 1913","Kirsch 1898","infinite plate","Screen, no verdict"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["shape","semi_axis_a_mm","load_angle_deg","remote_stress_mpa"]},
+    "$.shape": {"enum":["circle","ellipse"]},
+    "$.semi_axis_a_mm": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.semi_axis_b_mm": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.load_angle_deg": {"type":"number","minimum":0,"maximum":180,"unit":"deg"},
+    "$.remote_stress_mpa": {"type":"number","minimum":-10000,"maximum":10000,"unit":"MPa"},
+    "$.plate_width_mm": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"mm"}
+  }
+}

@@ -1,0 +1,155 @@
+{
+ "tool": "extreme_wave_height",
+ "review_basis": "Generated 2026-12-20 from digitalmodel.hydrodynamics.extreme_value.fit_gev and gev_return_level at digitalmodel main 36b86b68f9e799ffa2854a6c9a841f791c1ef7b3 (module SHA-256 a198d4b789594fc5a810d0a91f087e1d1a3dabf36c9067d498ad346d8bd1b860) with SciPy 1.15.3, through scripts/mcp-parity/adapters/extreme_wave_height.py. The yearly maxima are invented. Every number comes from Python; confidence_interval is null because digitalmodel gives none. The refusal of fewer than 10 years and of constant maxima are tool checks (digitalmodel accepts 3 and refuses constant maxima itself); the warnings and references are tool text.",
+ "cases": [
+  {
+   "label": "invented 15-year record of yearly maximum Hs, 10, 50 and 100 year levels",
+   "arguments": {
+    "annual_maxima_m": [
+     6.2,
+     7.1,
+     5.8,
+     8.4,
+     6.9,
+     7.7,
+     6.5,
+     9.3,
+     7,
+     6.1,
+     8,
+     7.4,
+     6.8,
+     10.2,
+     7.2
+    ],
+    "return_periods_years": [
+     10,
+     50,
+     100
+    ]
+   },
+   "outcome": {
+    "result": {
+     "gev_location_m": 6.810947033429178,
+     "gev_scale_m": 0.8415274324162869,
+     "gev_shape_xi": 0.0854273025943008,
+     "years_of_record": 15,
+     "ks_statistic": 0.09642467897842427,
+     "return_levels": [
+      {
+       "return_period_years": 10,
+       "hs_m": 8.898969879949075
+      },
+      {
+       "return_period_years": 50,
+       "hs_m": 10.708029619289281
+      },
+      {
+       "return_period_years": 100,
+       "hs_m": 11.552988120045427
+      }
+     ],
+     "confidence_interval": null
+    },
+    "warnings": [
+     "No confidence interval: digitalmodel gev_return_level gives the fitted level only. Treat each level as a point estimate.",
+     "Return period 50, 100 years is more than three times the 15-year record: the level is an extrapolation of the fitted tail."
+    ],
+    "references": [
+     "Gilleland and Katz (2016), extRemes 2.0, Journal of Statistical Software 72(8), Section 2, Equations (2) to (4)"
+    ]
+   }
+  },
+  {
+   "label": "invented 10-year record, the shortest accepted, 2 and 25 year levels",
+   "arguments": {
+    "annual_maxima_m": [
+     4.1,
+     5.3,
+     3.9,
+     4.8,
+     6.2,
+     4.4,
+     5,
+     4.6,
+     5.7,
+     4.2
+    ],
+    "return_periods_years": [
+     2,
+     25
+    ]
+   },
+   "outcome": {
+    "result": {
+     "gev_location_m": 4.473254955439423,
+     "gev_scale_m": 0.5378364155647257,
+     "gev_shape_xi": 0.062477771058701684,
+     "years_of_record": 10,
+     "ks_statistic": 0.11284509128722778,
+     "return_levels": [
+      {
+       "return_period_years": 2,
+       "hs_m": 4.672653239653736
+      },
+      {
+       "return_period_years": 25,
+       "hs_m": 6.3774776375927456
+      }
+     ],
+     "confidence_interval": null
+    },
+    "warnings": [
+     "No confidence interval: digitalmodel gev_return_level gives the fitted level only. Treat each level as a point estimate.",
+     "Only 10 yearly maxima: maximum-likelihood GEV fits can be unstable below 15."
+    ],
+    "references": [
+     "Gilleland and Katz (2016), extRemes 2.0, Journal of Statistical Software 72(8), Section 2, Equations (2) to (4)"
+    ]
+   }
+  },
+  {
+   "label": "nine years, one short of the minimum",
+   "arguments": {
+    "annual_maxima_m": [
+     4.1,
+     5.3,
+     3.9,
+     4.8,
+     6.2,
+     4.4,
+     5,
+     4.6,
+     5.7
+    ],
+    "return_periods_years": [
+     10
+    ]
+   },
+   "refused": "Input refused. annual_maxima_m: must have at least 10 items, received 9. Add items."
+  },
+  {
+   "label": "the same maximum every year",
+   "arguments": {
+    "annual_maxima_m": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "return_periods_years": [
+     10
+    ]
+   },
+   "refused": "Input refused. annual_maxima_m: the yearly maxima must vary. Give the measured or hindcast maximum of each year."
+  }
+ ]
+}

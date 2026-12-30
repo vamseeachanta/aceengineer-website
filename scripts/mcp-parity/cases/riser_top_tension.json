@@ -1,0 +1,143 @@
+{
+ "tool": "riser_top_tension",
+ "ported_from": [
+  "digitalmodel.drilling_riser.stackup.minimum_slip_ring_tension",
+  "digitalmodel.drilling_riser.assembly.minimum_top_tension_16q",
+  "digitalmodel.drilling_riser.assembly.tensioner_system_factor"
+ ],
+ "outputs": {
+  "slip_ring_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tensioner_system_factor": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "minimum_top_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "minimum_top_tension_no_unit_lost_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "minimum_top_tension_one_unit_lost_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only; null in both for a single tensioner"
+  }
+ },
+ "not_compared": "submerged_weight_kn, buoyancy_uplift_kn, f_wt, f_bt and fleet_angle_factor (echoes of inputs or the stated defaults); weight_tolerance_kn, submerged_weight_term_kn, buoyancy_loss_kn, buoyancy_term_kn and contents_term_kn (one product or difference of inputs: the terms of minimum_slip_ring_tension, which digitalmodel returns only as their sum, compared above); efficiency_and_fleet_angle_kn and tensioners_lost_kn (one difference of compared values); warnings, method text and references: the tool's wording.",
+ "cases": [
+  {
+   "label": "invented riser: 4,000 kN in water, 2,500 kN lift, 14 kN/m3 mud, six tensioners at 90 %, one lost (the tool example)",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 4000,
+    "buoyancy_kn": 2500,
+    "bore_area_m2": 0.19,
+    "mud_kn_m3": 14,
+    "mud_column_m": 1520,
+    "water_kn_m3": 10.05,
+    "water_column_m": 1500,
+    "tensioners": 6,
+    "n_lost": 1,
+    "efficiency": 0.9,
+    "fleet_factor": 1.02,
+    "f_wt": 1.05,
+    "f_bt": 0.96
+   }
+  },
+  {
+   "label": "the same riser without f_wt, f_bt and fleet_factor: the digitalmodel factors 1.05 and 0.96, fleet-angle factor 1.0",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 4000,
+    "buoyancy_kn": 2500,
+    "bore_area_m2": 0.19,
+    "mud_kn_m3": 14,
+    "mud_column_m": 1520,
+    "water_kn_m3": 10.05,
+    "water_column_m": 1500,
+    "tensioners": 6,
+    "n_lost": 1,
+    "efficiency": 0.9
+   }
+  },
+  {
+   "label": "digitalmodel test_minimum_top_tension_16q_composition chain: eight units at 90 %, one lost, fleet-angle factor 1.02",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 3000,
+    "buoyancy_kn": 2000,
+    "bore_area_m2": 0.2,
+    "mud_kn_m3": 12,
+    "mud_column_m": 1000,
+    "water_kn_m3": 10.05,
+    "water_column_m": 980,
+    "tensioners": 8,
+    "n_lost": 1,
+    "efficiency": 0.9,
+    "fleet_factor": 1.02
+   }
+  },
+  {
+   "label": "two of sixteen units lost at 95 %, no buoyancy, heavy mud (the tensioner_system_factor edge of digitalmodel)",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 1800,
+    "buoyancy_kn": 0,
+    "bore_area_m2": 0.1927,
+    "mud_kn_m3": 21,
+    "mud_column_m": 620,
+    "water_kn_m3": 10.05,
+    "water_column_m": 600,
+    "tensioners": 16,
+    "n_lost": 2,
+    "efficiency": 0.95,
+    "f_wt": 1.05,
+    "f_bt": 0.96
+   }
+  },
+  {
+   "label": "single tensioner, none lost: no one-unit-lost tension; complete loss of buoyancy (f_bt 0)",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 900,
+    "buoyancy_kn": 700,
+    "bore_area_m2": 0.15,
+    "mud_kn_m3": 11,
+    "mud_column_m": 400,
+    "water_kn_m3": 10.05,
+    "water_column_m": 390,
+    "tensioners": 1,
+    "n_lost": 0,
+    "efficiency": 1,
+    "f_wt": 1.1,
+    "f_bt": 0
+   }
+  },
+  {
+   "label": "mud lighter than seawater: the contents term is negative",
+   "arguments": {
+    "riser_type": "drilling",
+    "weight_kn": 5200,
+    "buoyancy_kn": 3100,
+    "bore_area_m2": 0.19,
+    "mud_kn_m3": 9,
+    "mud_column_m": 2510,
+    "water_kn_m3": 10.05,
+    "water_column_m": 2500,
+    "tensioners": 4,
+    "n_lost": 1,
+    "efficiency": 0.85,
+    "fleet_factor": 1.05
+   }
+  }
+ ]
+}

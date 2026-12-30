@@ -14,4 +14,6 @@ module.exports = {
     ['text in a flow', a => { a.cash_flows[1] = '300'; }, /cash_flows\.1: must be a number/],
   ],
   overflowFields: ['discount_rate_percent'],
+  // NPV, IRR and payback are textbook definitions with no code clause to cite.
+  uncited: true,
 };

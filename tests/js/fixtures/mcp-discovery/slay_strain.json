@@ -1,0 +1,17 @@
+{
+  "guidance": ["D/2R","API RP 1111 (2009) Section 4.3.2.2","No verdict","≥ 10D","D/t ≤ 50","No default"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","sagbend_radius_m","overbend_radius_m"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.sagbend_radius_m": {"type":"number","minimum":0.1,"maximum":100000,"unit":"m"},
+    "$.overbend_radius_m": {"type":"number","minimum":0.1,"maximum":100000,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.sagbend_water_depth_m": {"type":"number","minimum":0,"maximum":4000,"unit":"m"},
+    "$.overbend_water_depth_m": {"type":"number","minimum":0,"maximum":4000,"unit":"m"},
+    "$.ovality_percent": {"type":"number","minimum":0,"maximum":10,"unit":"percent"},
+    "$.manufacturing": {"enum":["seamless","erw","dsaw"]},
+    "$.strain_amplification_factor": {"type":"number","minimum":1,"maximum":10,"unit":"dimensionless"},
+    "$.bending_safety_factor": {"type":"number","minimum":1,"maximum":10,"unit":"dimensionless"}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "guidance": ["PIANC WG33 (2002)","No abnormal impact or WG211 factors"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["displacement_t","approach_speed_m_s","fender_rated_energy_kj"]},
+    "$.displacement_t": {"type":"number","minimum":1,"maximum":1000000,"unit":"t"},
+    "$.approach_speed_m_s": {"type":"number","minimum":0,"maximum":5,"unit":"m/s"},
+    "$.fender_rated_energy_kj": {"type":"number","minimum":0.001,"maximum":1000000,"unit":"kJ"},
+    "$.mass_coefficient": {"type":"number","minimum":1,"maximum":5,"unit":"dimensionless","statedDefault":1.5},
+    "$.eccentricity_coefficient": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless","statedDefault":0.7},
+    "$.softness_coefficient": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"dimensionless","statedDefault":1}
+  }
+}

@@ -1,0 +1,242 @@
+{
+ "tool": "tug_push_alongside",
+ "ported_from": [
+  "digitalmodel.tug.push_alongside.tug_push_alongside"
+ ],
+ "outputs": {
+  "lateral_force_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "yaw_moment_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_force_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "current_force_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "push_capacity_per_tug_tf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "push_required_forward_tf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "push_required_aft_tf": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation_forward": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation_aft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limiting_wind_speed_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tugs_needed_forward": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "count from ceil of the same ratio; must be equal"
+  },
+  "tugs_needed_aft": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "count from ceil of the same ratio; must be equal"
+  },
+  "tugs_needed_total": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "count from ceil of the same ratio; must be equal"
+  },
+  "status_forward": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "status text from the same comparison; must be equal"
+  },
+  "status_aft": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "status text from the same comparison; must be equal"
+  }
+ },
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes; the tool test checks the pull and no-limit warnings against the engine wording).",
+ "cases": [
+  {
+   "label": "generic 200 m ship after tests/tug/test_push_alongside_7718.py, 20 m/s wind, 0.5 m/s current, 50 tf tugs at 0.8 push (the tool example)",
+   "arguments": {
+    "length_m": 200,
+    "wind_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "cur_m_s": 0.5,
+    "cur_area_m2": 2000,
+    "cur_cy": 0.6,
+    "cur_cn": 0,
+    "fwd_m": 60,
+    "aft_m": 60,
+    "bollard_tf": 50,
+    "push_frac": 0.8
+   }
+  },
+  {
+   "label": "same ship with one tug at each position: the limiting wind speed and a forward fail",
+   "arguments": {
+    "length_m": 200,
+    "wind_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "cur_m_s": 0.5,
+    "cur_area_m2": 2000,
+    "cur_cy": 0.6,
+    "cur_cn": 0,
+    "fwd_m": 60,
+    "aft_m": 60,
+    "bollard_tf": 50,
+    "push_frac": 0.8,
+    "n_fwd": 1,
+    "n_aft": 1
+   }
+  },
+  {
+   "label": "same ship with two tugs forward and one aft: both positions pass",
+   "arguments": {
+    "length_m": 200,
+    "wind_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "cur_m_s": 0.5,
+    "cur_area_m2": 2000,
+    "cur_cy": 0.6,
+    "cur_cn": 0,
+    "fwd_m": 60,
+    "aft_m": 60,
+    "bollard_tf": 50,
+    "push_frac": 0.8,
+    "n_fwd": 2,
+    "n_aft": 1
+   }
+  },
+  {
+   "label": "large bow-off wind moment Cn 0.5: the aft share is a pull, outside the screen",
+   "arguments": {
+    "length_m": 200,
+    "wind_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.5,
+    "cur_m_s": 0.5,
+    "cur_area_m2": 2000,
+    "cur_cy": 0.6,
+    "cur_cn": 0,
+    "fwd_m": 60,
+    "aft_m": 60,
+    "bollard_tf": 50,
+    "push_frac": 0.8,
+    "n_fwd": 3,
+    "n_aft": 1
+   }
+  },
+  {
+   "label": "current only, no wind, current yaw moment 0.02, unequal tug distances, 70 m forward and 50 m aft",
+   "arguments": {
+    "length_m": 200,
+    "wind_m_s": 0,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "cur_m_s": 1.0,
+    "cur_area_m2": 2000,
+    "cur_cy": 0.6,
+    "cur_cn": 0.02,
+    "fwd_m": 70,
+    "aft_m": 50,
+    "bollard_tf": 50,
+    "push_frac": 0.8
+   }
+  },
+  {
+   "label": "no wind load toward the tugs and two tugs each side: no limiting wind speed",
+   "arguments": {
+    "length_m": 200,
+    "wind_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0,
+    "wind_cn": 0,
+    "cur_m_s": 0.5,
+    "cur_area_m2": 2000,
+    "cur_cy": 0.6,
+    "cur_cn": 0,
+    "fwd_m": 60,
+    "aft_m": 60,
+    "bollard_tf": 50,
+    "push_frac": 0.8,
+    "n_fwd": 2,
+    "n_aft": 2
+   }
+  },
+  {
+   "label": "current above one tug's capacity at the forward position: limiting wind speed 0",
+   "arguments": {
+    "length_m": 200,
+    "wind_m_s": 20,
+    "wind_area_m2": 3000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "cur_m_s": 2.0,
+    "cur_area_m2": 2000,
+    "cur_cy": 0.6,
+    "cur_cn": 0.05,
+    "fwd_m": 60,
+    "aft_m": 60,
+    "bollard_tf": 50,
+    "push_frac": 0.8,
+    "n_fwd": 1,
+    "n_aft": 2
+   }
+  },
+  {
+   "label": "300 m ship, 80 tf tugs at 0.9 push, two tugs each side, unequal tug distances",
+   "arguments": {
+    "length_m": 300,
+    "wind_m_s": 20,
+    "wind_area_m2": 6000,
+    "wind_cy": 0.9,
+    "wind_cn": 0.05,
+    "cur_m_s": 0.5,
+    "cur_area_m2": 4500,
+    "cur_cy": 0.6,
+    "cur_cn": 0,
+    "fwd_m": 100,
+    "aft_m": 90,
+    "bollard_tf": 80,
+    "push_frac": 0.9,
+    "n_fwd": 2,
+    "n_aft": 2
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+Power, not the building, sets the opening date of an AI campus.
+
+Reported waits for the power equipment of an AI campus:
+
+- Grid connection: one to two years for many, more than four in primary markets
+- Gas turbines: about three years
+- Generator step-up transformers: 143 weeks
+- Power transformers: 128 weeks
+- Medium-voltage switchgear: 44 weeks
+- Backup generators: 30 to 38 weeks
+
+Generating power on site does not skip the queue. It swaps the grid queue for the turbine queue.
+
+The same queues matter to oil and gas. About 20 % of GE Vernova's contracted gas capacity is for data centers. Bechtel, which is building Rio Grande LNG and Louisiana LNG, is also one of two contractors for about 10 GW of power in Ohio for a data center. No source read for the series shows an LNG project losing a turbine slot to a data center, but the order books are shared.
+
+What to do with this: ask for the date of the grid connection before the date of the data hall, and lock the long-lead electrical items early.
+
+Part 3 of the series follows the power from the grid to the rack, with the lead time at each step: https://www.aceengineer.com/blog/ai-data-center-power-and-long-lead-equipment.html
+
+What is the longest lead item on your project today?
+
+#PowerGeneration #DataCenters #LNG #TheDeckhandChronicles

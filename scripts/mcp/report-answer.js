@@ -43,6 +43,9 @@ const primary = {
 
 function answer({ tool, inputs: i, result: r, pass }) {
   const n = (value, limit) => number(value, false, pass === false, limit);
+  // Tools added later bring their sentence in scripts/mcp/report-tools/<tool>.js.
+  const own = require('./report-tool-files').reportToolFiles()[tool];
+  if (own?.answer) return own.answer(i, r, n);
   if (pass === null) return 'The verdict is withheld. Check the input units.';
   // Use the saved decision even where rounded numbers appear equal.
   function check(quantity, value, unit, limit, bound, ratio, minimum = false) {
@@ -151,7 +154,7 @@ function answer({ tool, inputs: i, result: r, pass }) {
       return `${npv}${irr}; ${r.payback_note}.`;
     }
   }
-  const key = primary[tool];
+  const key = own?.primary || primary[tool];
   const [name, , unit] = labels[key];
   return `The ${name.toLowerCase()} is ${n(r[key])}${unit === '1' ? '' : ' ' + unit}.`;
 }

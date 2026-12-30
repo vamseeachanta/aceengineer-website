@@ -1,0 +1,9 @@
+{
+  "guidance": ["ω²=gk tanh(kh)","No height, current or breaking"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["period_s","water_depth_m"]},
+    "$.period_s": {"type":"number","minimum":0.1,"maximum":90000,"unit":"s"},
+    "$.water_depth_m": {"type":"number","minimum":0.01,"maximum":12000,"unit":"m"},
+    "$.gravity_m_s2": {"type":"number","minimum":9.7,"maximum":9.9,"unit":"m/s2","statedDefault":9.80665}
+  }
+}

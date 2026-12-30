@@ -40,11 +40,11 @@
    }
   },
   {
-   "label": "smooth member below the range of the relation",
+   "label": "supplied Cd below the roughness range",
    "arguments": {
-    "current_speed_m_s": 0.5,
-    "diameter_m": 0.3,
-    "roughness_ratio": 0
+    "current_speed_m_s": 1,
+    "diameter_m": 0.1,
+    "drag_coefficient": 1.2
    }
   },
   {

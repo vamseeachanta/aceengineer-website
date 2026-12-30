@@ -1,0 +1,10 @@
+{
+  "guidance": ["static fluid column","gauge or absolute"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["density_kg_m3","height_m","gravity_m_s2","surface_pressure_pa"]},
+    "$.density_kg_m3": {"type":"number","exclusiveMinimum":0,"maximum":5000,"unit":"kg/m3"},
+    "$.height_m": {"type":"number","minimum":0,"maximum":12000,"unit":"m"},
+    "$.gravity_m_s2": {"type":"number","minimum":9.7,"maximum":10,"unit":"m/s2"},
+    "$.surface_pressure_pa": {"type":"number","minimum":0,"maximum":200000000,"unit":"Pa"}
+  }
+}

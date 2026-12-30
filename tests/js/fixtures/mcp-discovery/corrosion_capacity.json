@@ -1,0 +1,13 @@
+{
+  "guidance": ["DNV-RP-F101 Part B","d/t ≤ 0.85","X80","90650","Required above 50 degC, no default"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_in","wall_thickness_in","defect_depth_in","defect_length_in","smts_psi","pipe_temperature_c"]},
+    "$.outside_diameter_in": {"type":"number","minimum":0.4,"maximum":200,"unit":"in"},
+    "$.wall_thickness_in": {"type":"number","minimum":0.04,"maximum":10,"unit":"in"},
+    "$.defect_depth_in": {"type":"number","minimum":0,"maximum":8.5,"unit":"in"},
+    "$.defect_length_in": {"type":"number","minimum":0,"maximum":1000,"unit":"in"},
+    "$.smts_psi": {"type":"number","minimum":1000,"maximum":300000,"unit":"psi"},
+    "$.pipe_temperature_c": {"type":"number","minimum":-50,"maximum":200,"unit":"degC"},
+    "$.smts_reduction_psi": {"type":"number","minimum":0,"maximum":300000,"unit":"psi"}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "guidance": ["API RP 1111 (2009) §4.3.2.2 Eq (13)","D/t ≤ 50","No tension or propagation","Installation 3.33, in place 2"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","smys_mpa","external_pressure_mpa","internal_pressure_mpa","bending_strain_percent","ovality_percent","manufacturing","load_condition"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.external_pressure_mpa": {"type":"number","minimum":0,"maximum":1000,"unit":"MPa"},
+    "$.internal_pressure_mpa": {"type":"number","minimum":0,"maximum":1000,"unit":"MPa"},
+    "$.bending_strain_percent": {"type":"number","minimum":0,"maximum":10,"unit":"percent"},
+    "$.ovality_percent": {"type":"number","minimum":0,"maximum":10,"unit":"percent"},
+    "$.manufacturing": {"enum":["seamless","erw","dsaw"]},
+    "$.load_condition": {"enum":["installation","in_place"]}
+  }
+}

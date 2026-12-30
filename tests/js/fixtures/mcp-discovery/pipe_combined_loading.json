@@ -1,0 +1,14 @@
+{
+  "guidance": ["API RP 1111 (2009) §4.3.1.2 Eq (8)","No bending","Operational 0.90, others 0.96"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","smys_mpa","smts_mpa","internal_pressure_mpa","external_pressure_mpa","effective_tension_kn","load_condition"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.smts_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.internal_pressure_mpa": {"type":"number","minimum":0,"maximum":1000,"unit":"MPa"},
+    "$.external_pressure_mpa": {"type":"number","minimum":0,"maximum":1000,"unit":"MPa"},
+    "$.effective_tension_kn": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"kN"},
+    "$.load_condition": {"enum":["operational","extreme","hydrotest"]}
+  }
+}

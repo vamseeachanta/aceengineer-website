@@ -89,17 +89,21 @@ function walk(d, acc = []) {
   }
   return acc;
 }
+const { changedFiles, affectsPage } = require('./selection');
+const changes = changedFiles();
 const PAGES = walk(DIST);
+const selected = changes ? PAGES.filter(route => changes.some(file => affectsPage(file, route))) : PAGES;
+const scope = changes ? 'affected pages' : 'every built page';
 
 test.setTimeout(180_000);
 
-test('content links meet WCAG AA on every built page', async ({ page }) => {
+if (selected.length) test(`content links meet WCAG AA on ${scope}`, async ({ page }) => {
   const failures = [];
   let indeterminate = 0;
-  for (const p of PAGES) {
+  for (const p of selected) {
     // A page that is only a meta-refresh redirect has no content of its own: navigating to it destroys the
     // page context mid-check ("Execution context was destroyed"). Do not read it; assert that its target is a
-    // built page instead. The target is checked on its own path, so nothing is skipped.
+    // built page instead. Check the target on its own path when selected.
     const built = fs.readFileSync(path.join(DIST, p), 'utf8');
     const refresh = built.match(/<meta[^>]+http-equiv=["']refresh["'][^>]*content=["'][^"']*url=([^"'\s>]+)/i);
     if (refresh) {
@@ -121,7 +125,7 @@ test('content links meet WCAG AA on every built page', async ({ page }) => {
       }
     }
   }
-  console.log(`checked ${PAGES.length} pages; ${indeterminate} link(s) skipped as indeterminate (gradient ground)`);
+  console.log(`checked ${selected.length} pages; ${indeterminate} link(s) skipped as indeterminate (gradient ground)`);
 
   // RATCHET, not a cliff. The site carries pre-existing contrast debt; a gate that fails
   // on all of it on day one gets muted, and a muted gate protects nothing. So: known
@@ -131,7 +135,7 @@ test('content links meet WCAG AA on every built page', async ({ page }) => {
   const BASELINE = path.join(__dirname, 'contrast-baseline.json');
   const known = new Set(JSON.parse(fs.readFileSync(BASELINE, 'utf8')));
   const fresh = failures.filter((f) => !known.has(f));
-  const fixed = [...known].filter((k) => !failures.includes(k));
+  const fixed = [...known].filter((k) => selected.includes(k.split(' ')[0]) && !failures.includes(k));
 
   console.log(`contrast: ${failures.length} known-or-new below AA, ${fresh.length} NEW, ${fixed.length} now fixed`);
   if (fresh.length) console.log('NEW FAILURES:\n' + fresh.join('\n'));

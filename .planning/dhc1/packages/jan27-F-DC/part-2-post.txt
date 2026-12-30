@@ -1,0 +1,19 @@
+Ask what a gigawatt of AI costs and you will hear anything from USD 10 billion to USD 60 billion. Most of the gap is scope.
+
+There are two estimates inside that one number.
+
+The facility: land, building, substations, switchgear, backup power and cooling. About USD 15 billion for 1 GW of IT load, within a range of 10 to 23. It is a construction estimate, with published cost guides behind it.
+
+The IT equipment: accelerators, servers, storage and network. About USD 30 billion, within a range of 20 to 40. It is a technology purchase, priced by one or two suppliers and reset by each chip generation.
+
+Change one input at a time and the IT rate moves the total by USD 20 billion. The facility rate moves it by USD 13.3 billion.
+
+One result is easy to miss. In 2025 money, the building shell costs about the same per MW as it did in 2020. The growth is in what goes inside: denser power, liquid cooling and the IT equipment.
+
+The practical rule: carry two lines in the budget, each with its own money year and contingency. Then ask which of the two any public figure covers.
+
+Part 2 of the series, with the ranges by source: https://www.aceengineer.com/blog/ai-data-center-cost-per-gigawatt.html
+
+How do you split the two in your own estimates?
+
+#CostEngineering #DataCenters #Megaprojects #TheDeckhandChronicles

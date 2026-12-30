@@ -147,10 +147,10 @@ Result:
     "kg_m": 18.774619132107237,
     "free_surface_correction_m": 0.474002849002849,
     "free_surface_correction_long_m": 1.002849002849003,
-    "gm_trans_m": 4.597531865043761,
-    "gm_long_m": 4.068685711197607,
+    "gm_trans_m": 4.597531865043763,
+    "gm_long_m": 4.068685711197609,
     "assumptions": [
-      "Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height."
+      "Displacement from the level waterline at draft_m; GM and BM at the solved waterplane, trimmed when G is off the column centre; G on the centreline; ballast in all tanks to the same fraction of usable height."
     ]
   },
   "ballast": {

@@ -1,0 +1,12 @@
+{
+  "guidance": ["DNV-RP-C205","Re > 1e6","No waves, shielding or VIV"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["current_speed_m_s","diameter_m"]},
+    "$.current_speed_m_s": {"type":"number","minimum":0,"maximum":10,"unit":"m/s"},
+    "$.diameter_m": {"type":"number","minimum":0.001,"maximum":50,"unit":"m"},
+    "$.drag_coefficient": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"dimensionless"},
+    "$.roughness_ratio": {"type":"number","minimum":0,"maximum":0.1,"unit":"dimensionless"},
+    "$.water_density_kg_m3": {"type":"number","minimum":900,"maximum":1100,"unit":"kg/m3","statedDefault":1025},
+    "$.kinematic_viscosity_m2_s": {"type":"number","minimum":5e-7,"maximum":0.000005,"unit":"m2/s","statedDefault":0.00000119}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "guidance": ["build-up, plateau, Arps decline","share of recoverable","refused above","Feeds cash_flow_value"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["ramp_years","plateau_years","plateau_rate_bopd","nominal_decline_di_per_year","b_exponent","economic_limit_bopd","years","recoverable_bbl"]},
+    "$.ramp_years": {"type":"number","minimum":0,"maximum":20,"unit":"yr"},
+    "$.plateau_years": {"type":"number","minimum":0,"maximum":50,"unit":"yr"},
+    "$.plateau_rate_bopd": {"type":"number","exclusiveMinimum":0,"maximum":5000000,"unit":"bbl/day"},
+    "$.nominal_decline_di_per_year": {"type":"number","minimum":0,"maximum":10,"unit":"1/yr"},
+    "$.b_exponent": {"type":"number","minimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.economic_limit_bopd": {"type":"number","minimum":0,"maximum":100000,"unit":"bbl/day"},
+    "$.years": {"type":"integer","minimum":1,"maximum":60,"unit":"yr"},
+    "$.recoverable_bbl": {"type":"number","exclusiveMinimum":0,"maximum":100000000000,"unit":"bbl"},
+    "$.netback_per_bbl": {"type":"number","minimum":0,"maximum":1000,"unit":"currency/bbl"},
+    "$.investment": {"type":"number","minimum":0,"maximum":10000000000000,"unit":"currency"}
+  }
+}

@@ -136,7 +136,8 @@ module.exports = {
         + 'factor 0.80 were read in API RP 1111 (2009) Section 4.3.2.3, Equation (18). No published worked example is pinned.',
     },
     known_limits: [
-      'Empty pipe: internal pressure is taken as zero, so with contents the net external pressure is lower than the one used here.',
+      'At the assumed zero internal gauge pressure, the full hydrostatic pressure acts across the wall regardless of pipe contents. '
+        + 'Maintaining positive internal gauge pressure reduces the net external pressure.',
       'No deduction for wall tolerance or corrosion: a thinner wall gives a lower propagation pressure than this result.',
       'The collapse (initiation) pressure, the spacing of arrestors and the arrestor design are not given.',
       'Later editions of API RP 1111 than 2009 were not checked.',

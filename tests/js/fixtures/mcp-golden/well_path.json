@@ -1,6 +1,6 @@
 {
  "tool": "well_path",
- "review_basis": "Generated 2026-12-28 from digitalmodel, not from the tool: each result is well.wellpath.workflow.minimum_curvature_survey run directly at digitalmodel main 07f575f8 through scripts/mcp-parity/adapters/well_path.py (renames only), without the method text and limitations. The references are the tool's own text. Independent checks: USGS WRI 83-4275 Example 2 (p. 21) to 0.01 at every station, and the constant-build and azimuth-turn closed forms, by hand in tests/js/mcp-tool-well-path.test.js.",
+ "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result is well.wellpath.workflow.minimum_curvature_survey run directly at digitalmodel main d6604e51 through scripts/mcp-parity/adapters/well_path.py (renames only), without the method text and limitations. The references are the tool's own text. Independent checks: USGS WRI 83-4275 Example 2 (p. 21) to 0.01 ft at every station after conversion, and the constant-build and azimuth-turn closed forms, by hand in tests/js/mcp-tool-well-path.test.js.",
  "cases": [
   {
    "label": "build, turn and hold well (the tool example, made up)",
@@ -103,7 +103,7 @@
    }
   },
   {
-   "label": "USGS WRI 83-4275 Example 2, p. 21 (feet as given; course length 100)",
+   "label": "USGS WRI 83-4275 Example 2, p. 21 (converted to metres, 30.48 m course)",
    "arguments": {
     "survey": [
      {
@@ -112,27 +112,27 @@
       "azimuth_deg": 72.13333333333334
      },
      {
-      "measured_depth_m": 100,
+      "measured_depth_m": 30.48,
       "inclination_deg": 14.666666666666666,
       "azimuth_deg": 69.11666666666666
      },
      {
-      "measured_depth_m": 200,
+      "measured_depth_m": 60.96,
       "inclination_deg": 15.0,
       "azimuth_deg": 70.08333333333333
      },
      {
-      "measured_depth_m": 300,
+      "measured_depth_m": 91.44,
       "inclination_deg": 15.333333333333334,
       "azimuth_deg": 69.35
      },
      {
-      "measured_depth_m": 400,
+      "measured_depth_m": 121.92,
       "inclination_deg": 15.583333333333334,
       "azimuth_deg": 71.01666666666667
      }
     ],
-    "dls_course_length_m": 100
+    "dls_course_length_m": 30.48
    },
    "outcome": {
     "result": {
@@ -148,51 +148,51 @@
        "dls_deg_per_course": 0.0
       },
       {
-       "measured_depth_m": 100.0,
+       "measured_depth_m": 30.48,
        "inclination_deg": 14.666666666666666,
        "azimuth_deg": 69.11666666666666,
-       "tvd_m": 96.77962825195195,
-       "north_m": 8.353770821833368,
-       "east_m": 23.743727627423844,
-       "vertical_section_m": 8.353770821833368,
+       "tvd_m": 29.49843069119495,
+       "north_m": 2.5462293464948105,
+       "east_m": 7.2370881808387875,
+       "vertical_section_m": 2.5462293464948105,
        "dls_deg_per_course": 0.7775383928217758
       },
       {
-       "measured_depth_m": 200.0,
+       "measured_depth_m": 60.96,
        "inclination_deg": 15.0,
        "azimuth_deg": 70.08333333333333,
-       "tvd_m": 193.44710345651143,
-       "north_m": 17.27496118288086,
-       "east_m": 47.73889069350791,
-       "vertical_section_m": 17.27496118288086,
+       "tvd_m": 58.96267713354468,
+       "north_m": 5.265408168542086,
+       "east_m": 14.550813883381212,
+       "vertical_section_m": 5.265408168542086,
        "dls_deg_per_course": 0.4151455910213042
       },
       {
-       "measured_depth_m": 300.0,
+       "measured_depth_m": 91.44,
        "inclination_deg": 15.333333333333334,
        "azimuth_deg": 69.35,
-       "tvd_m": 289.96394418162123,
-       "north_m": 26.346116322895277,
-       "east_m": 72.2781664080444,
-       "vertical_section_m": 26.346116322895277,
-       "dls_deg_per_course": 0.3845993798809947
+       "tvd_m": 88.38101018655814,
+       "north_m": 8.03029625521848,
+       "east_m": 22.030385121171932,
+       "vertical_section_m": 8.03029625521848,
+       "dls_deg_per_course": 0.38459937988099474
       },
       {
-       "measured_depth_m": 400.0,
+       "measured_depth_m": 121.92,
        "inclination_deg": 15.583333333333334,
        "azimuth_deg": 71.01666666666667,
-       "tvd_m": 386.3468044470556,
-       "north_m": 35.378253073063824,
-       "east_m": 97.35203327592079,
-       "vertical_section_m": 35.378253073063824,
-       "dls_deg_per_course": 0.5097196109191716
+       "tvd_m": 117.75850599546254,
+       "north_m": 10.783291536669852,
+       "east_m": 29.672899742500654,
+       "vertical_section_m": 10.783291536669852,
+       "dls_deg_per_course": 0.5097196109191715
       }
      ],
      "max_dls_deg_per_course": 0.7775383928217758,
-     "max_dls_measured_depth_m": 100.0,
-     "total_tvd_m": 386.3468044470556,
-     "horizontal_displacement_m": 103.58107536349358,
-     "dls_course_length_m": 100.0,
+     "max_dls_measured_depth_m": 30.48,
+     "total_tvd_m": 117.75850599546254,
+     "horizontal_displacement_m": 31.571511770792842,
+     "dls_course_length_m": 30.48,
      "vertical_section_azimuth_deg": 0.0
     },
     "warnings": [],

@@ -3,7 +3,10 @@
  * Expected values are a published table (USGS WRI 83-4275, Example 2, p. 21) and closed forms worked by hand,
  * not the tool.
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const fs = require('node:fs');
+const path = require('node:path');
+const { answer } = require('../../scripts/mcp/report-answer');
+const { server, TOOLS, ROOT, golden } = require('./mcp-tools/_helpers');
 
 const st = (md, inc, azi) => ({ measured_depth_m: md, inclination_deg: inc, azimuth_deg: azi });
 const dm = (d, m) => d + m / 60;
@@ -12,9 +15,18 @@ const call = args => server().call('well_path', args);
 describe('well_path', () => {
   const tool = () => TOOLS.find(t => t.name === 'well_path');
 
+  test('the guide and returned assumptions require lengths in metres', () => {
+    const guide = fs.readFileSync(path.join(ROOT, 'docs/mcp/tools/well_path.md'), 'utf8');
+    const reply = call(tool().example).structuredContent;
+    for (const text of [guide, reply.assumptions.join(' ')]) {
+      expect(text).toMatch(/all lengths must be in metres/i);
+      expect(text).not.toMatch(/feet in give feet out/i);
+    }
+  });
+
   test('USGS WRI 83-4275 Example 2 (p. 21): TVD, departure and latitude to 0.01 at every station', () => {
-    // depth, inclination, azimuth, TVD, departure (east), latitude (north); the report works in feet, and lengths
-    // come back in the unit given, so the tool's metre labels do not change the numbers.
+    // USGS depth, inclination, azimuth, TVD, departure (east), latitude (north). Lengths in feet.
+    const metresPerFoot = 0.3048;
     const table = [
       [0, dm(14, 30), dm(72, 8), 0, 0, 0],
       [100, dm(14, 40), dm(69, 7), 96.78, 23.74, 8.36],
@@ -22,14 +34,21 @@ describe('well_path', () => {
       [300, dm(15, 20), dm(69, 21), 289.96, 72.28, 26.34],
       [400, dm(15, 35), dm(71, 1), 386.34, 97.35, 35.38],
     ];
-    const r = call({ survey: table.map(([md, inc, azi]) => st(md, inc, azi)), dls_course_length_m: 100 })
-      .structuredContent.result;
+    const inputs = {
+      survey: table.map(([md, inc, azi]) => st(md * metresPerFoot, inc, azi)),
+      dls_course_length_m: 100 * metresPerFoot,
+    };
+    const r = call(inputs).structuredContent.result;
     table.forEach(([, , , tvd, east, north], i) => {
-      expect(Math.abs(r.stations[i].tvd_m - tvd)).toBeLessThanOrEqual(0.01);
-      expect(Math.abs(r.stations[i].east_m - east)).toBeLessThanOrEqual(0.01);
-      expect(Math.abs(r.stations[i].north_m - north)).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(r.stations[i].tvd_m / metresPerFoot - tvd)).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(r.stations[i].east_m / metresPerFoot - east)).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(r.stations[i].north_m / metresPerFoot - north)).toBeLessThanOrEqual(0.01);
     });
-    expect(Math.abs(r.total_tvd_m - 386.34)).toBeLessThanOrEqual(0.01);
+    expect(r.total_tvd_m).toBeCloseTo(117.758506, 6);
+    expect(r.horizontal_displacement_m).toBeCloseTo(31.571512, 6);
+    expect(answer({ tool: 'well_path', inputs, result: r })).toMatch(/117.8 m.*31.57 m.*per 30.48 m/);
+    const reference = golden.cases.find(c => c.tool === 'well_path' && c.label.includes('Example 2'));
+    expect(reference.arguments).toEqual(inputs);
   });
 
   test('constant build from vertical to 60 deg over 600 m: R sin I, R (1 - cos I) and 3 deg/30 m', () => {

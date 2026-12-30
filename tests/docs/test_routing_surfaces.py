@@ -123,6 +123,10 @@ def test_routing_surfaces_readme_has_no_active_github_pages_block():
         assert banned not in active_text
 
 
+def test_routing_surfaces_readme_does_not_attribute_dns_to_godaddy():
+    assert "dns at godaddy" not in read(README).lower()
+
+
 def test_routing_surfaces_deployment_guide_has_no_active_deploy_yml_reference():
     text = read(DEPLOYMENT_GUIDE)
     has_legacy_banner = text.startswith(DEPLOYMENT_GUIDE_LEGACY_PREFIXES)

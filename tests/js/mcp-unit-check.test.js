@@ -1,6 +1,7 @@
 /**
  * Inputs that look as if they were entered in another unit: mcp-server/unit-check.js.
  */
+const fs = require('fs');
 const path = require('path');
 const { server, TOOLS, golden, toolNamed, toolRows, ROOT } = require('./mcp-tools/_helpers');
 const { loadToolDir } = require('../parity/fixture');
@@ -27,7 +28,7 @@ describe('faults reproduced from the independent check', () => {
   test('stability_weight: 0.682 kN/m entered as N/m keeps its FAIL and warns', () => {
     const slip = envelope('stability_weight', { ...SOIL, submerged_weight_n_per_m: 0.682, horizontal_peak_n_per_m: 137 });
     expect(slip.result.is_stable).toBe(false);
-    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 5 to 50000 N\/m/);
+    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 4 to 50000 N\/m/);
     expect(slip.warnings).not.toContain(WITHHELD_WARNING);
   });
 
@@ -157,6 +158,87 @@ const SEA = { hs_series_m: [0.6, 1.2, 1.7, 2.2, 1.3, 2.1, 1.7, 0.8], time_step_h
 const COLLAPSE = { ...STEEL, youngs_modulus_mpa: 207000, poisson_ratio: 0.3, manufacturing: 'seamless' };
 const unitWarning = reply => reply.warnings.filter(w => /^Check the unit/.test(w));
 
+test.each([
+  ['gap', 0.05, 60, /read as 0\.05 MPa.*next stress range, read as 0\.6 MPa/],
+  ['order', 0.12, 150, /read as 0\.12 MPa.*out of order/],
+])('sn_fatigue_life: one GPa bin among small MPa bins changes the %s', (_, stress, last, reason) => {
+  const run = s => envelope('sn_fatigue_life', histogram([[0.6, 1e7], [1.5, 1e6], [s, 1e6], [last, 500]]));
+  const slip = run(stress);
+  const corrected = run(stress * 1000);
+  expect(slip.result.pass_fail).toBe('CHECK_UNITS');
+  expect(slip.warnings[0]).toMatch(reason);
+  expect(corrected.result.pass_fail).toBe('FAIL');
+  if (stress === 0.05) {
+    // Reading 0.6 as GPa would also sort this permutation, but the gap is still at 0.05.
+    const reordered = histogram([[0.6, 1e7], [60, 500], [1.5, 1e6], [0.05, 1e6]]);
+    expect(envelope('sn_fatigue_life', reordered).warnings[0]).toMatch(reason);
+    expect(slip.result.miner_damage_over_design_life).toBeCloseTo(0.0013326264, 10);
+    expect(corrected.result.miner_damage_over_design_life).toBeCloseTo(1.394882534, 8);
+  }
+});
+
+test('sn_fatigue_life: a safe whole-list ksi reading cannot clear a single GPa bin', () => {
+  const run = s => envelope('sn_fatigue_life', {
+    ...histogram([[s, 30000], [5, 10000]]), environment: 'seawater_cp', thickness_mm: 32, design_life_years: 20,
+  });
+  const slip = run(0.08);
+  expect(slip.result.pass_fail).toBe('CHECK_UNITS');
+  expect(slip.warnings[0]).toMatch(/ksi.*PASS/);
+  expect(slip.warnings[1]).toMatch(/read as 0\.08 MPa.*GPa/);
+  const corrected = run(80);
+  expect(corrected.result.miner_damage_over_design_life).toBeCloseTo(0.61340503, 8);
+  expect(corrected.result.pass_fail).toBe('FAIL');
+});
+
+test.each([
+  [0.5, 5, 'horizontal_peak_n_per_m', 8.125, 1631.5],
+  [50, 0.5, 'lift_peak_n_per_m', 163.15, 812.5],
+])('stability_weight: the endpoint H=%s, L=%s can conceal a kN/m load', (h, l, field, required, converted) => {
+  const args = { ...SOIL, submerged_weight_n_per_m: 250, horizontal_peak_n_per_m: h, lift_peak_n_per_m: l };
+  const slip = envelope('stability_weight', args);
+  expect(slip.result.is_stable).toBeNull();
+  expect(slip.result.required_weight_n_per_m).toBeCloseTo(required, 8);
+  expect(slip.warnings[0]).toContain(field);
+  const corrected = envelope('stability_weight', { ...args, [field]: 500 });
+  expect(corrected.result.is_stable).toBe(false);
+  expect(corrected.result.required_weight_n_per_m).toBeCloseTo(converted, 8);
+});
+
+test('stability_weight: a ratio endpoint is safe when both readings pass', () => {
+  const args = { ...SOIL, submerged_weight_n_per_m: 1000, horizontal_peak_n_per_m: 50, lift_peak_n_per_m: 0.5 };
+  expect(envelope('stability_weight', args).result.is_stable).toBe(true);
+});
+
+test('stability_weight: empty sealed NPS 1/2 Schedule 5 in sea water', () => {
+  const d = 0.0213;
+  const t = 0.00165;
+  const weight = 9.81 * Math.PI * (7850 * t * (d - t) - 1025 * d ** 2 / 4);
+  const run = w => envelope('stability_weight', {
+    ...SOIL, submerged_weight_n_per_m: w, horizontal_peak_n_per_m: 0.5, lift_peak_n_per_m: 0.4,
+  });
+  expect(run(weight).result).toMatchObject({ is_stable: true, required_weight_n_per_m: expect.closeTo(2.145, 8) });
+  expect(run(weight).warnings).toEqual([]);
+  expect(run(3.9).warnings[0]).toMatch(/4\.26 N\/m for Schedule 5 and 12\.27 N\/m for Schedule 80/);
+});
+
+test('pipe_combined_loading: documented guidance keeps a small load that decides failure', () => {
+  const run = t => envelope('pipe_combined_loading', {
+    ...COMBINED, outside_diameter_m: 0.2731, wall_thickness_m: 0.0127, smys_mpa: 450, smts_mpa: 535,
+    internal_pressure_mpa: 38.912, external_pressure_mpa: 0, effective_tension_kn: t,
+  }).result;
+  expect(run(9)).toMatchObject({ pass_fail: 'FAIL', utilisation: expect.closeTo(1.00000128083, 10) });
+  expect(run(0)).toMatchObject({ pass_fail: 'PASS', utilisation: expect.closeTo(0.99999899336, 10) });
+  const guide = fs.readFileSync(path.join(ROOT, 'docs/mcp/tools/pipe_combined_loading.md'), 'utf8');
+  expect(guide).not.toMatch(/enter 0\b/i);
+  expect(guide).toMatch(/keep.*tension.*kN/i);
+});
+
+test('sn_fatigue_life: the W3 warning states the reference thickness', () => {
+  const run = s => envelope('sn_fatigue_life', { ...histogram([[s, 100]]), detail_class: 'W3', thickness_mm: 50 });
+  expect(run(20).result.bins[0].allowable_cycles).toBeCloseTo(6936454, 0);
+  expect(run(19).warnings[0]).toMatch(/W3.*25 mm.*10 million cycles/);
+});
+
 describe('second independent check: a slip that leaves the value in its range', () => {
   test.each([
     ['sn_fatigue_life', '0.1 GPa among MPa', histogram([[0.1, 1e5], [60, 500]]), histogram([[100, 1e5], [60, 500]]), 'read as 0.1 MPa'],
@@ -272,7 +354,10 @@ describe('values that are ordinary in two units', () => {
     expect(missing).toEqual([]);
   });
 
-  test('a long list is given by its ends and its number of values', () => {
+  test('the documented comparison summarises lists longer than four values', () => {
+    for (const file of ['docs/mcp/EXAMPLES.md', 'mcp-server/README.md']) {
+      expect(fs.readFileSync(path.join(ROOT, file), 'utf8')).toMatch(/more than four values.*minimum, maximum and count/i);
+    }
     expect(envelope('weather_window', SEA).assumptions.join(' ')).toContain('hs_series_m read as 0.6 to 2.2 m (8 values)');
   });
 });

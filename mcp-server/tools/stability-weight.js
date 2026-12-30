@@ -3,7 +3,7 @@
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin.
 const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
-const { otherReading, readAs } = require('../unit-check');
+const { otherReading, passesWith, readAs } = require('../unit-check');
 
 const MAX_FORCE_N_PER_M = 1e7;
 const inputSchema = {
@@ -52,12 +52,11 @@ const LOAD_RANGE = {
   hint: 'A load in kN/m must be multiplied by 1000.',
 };
 const WEIGHT_RANGE = {
-  unit: 'N/m', low: 5, high: 50000,
-  basis: 'an empty NPS 1/2 pipe weighs 6 to 9 N/m in sea water and a 1.4 m pipe with concrete coating less than 20,000 N/m',
+  unit: 'N/m', low: 4, high: 50000,
+  basis: 'an empty sealed NPS 1/2 steel pipe in sea water weighs about 4.26 N/m for Schedule 5 and 12.27 N/m for Schedule 80',
   hint: 'A weight in kN/m must be multiplied by 1000.',
 };
-// The two limits are a factor of 1000 apart, so one load in kN/m next to the other in N/m leaves the
-// range for every true ratio inside it. The limits are this tool's own, not those of a standard.
+// The two inclusive endpoints are a factor of 1000 apart. A kN/m slip can map one onto the other.
 const MAX_HORIZONTAL_TO_LIFT = 100;
 const MAX_LIFT_TO_HORIZONTAL = 10;
 const MIN_LATERAL_UTILISATION = 0.01;
@@ -76,10 +75,19 @@ const unitChecks = [
     // Drag and lift are both 0.5 ρ C D U² with coefficients of the same order. Inertia adds to H only,
     // so H can be many times L, while L is never many times H.
     ordinary: `lift_peak_n_per_m at most ${MAX_LIFT_TO_HORIZONTAL} times horizontal_peak_n_per_m, and horizontal at most ${MAX_HORIZONTAL_TO_LIFT} times lift`,
-    relation: ({ horizontal_peak_n_per_m: h, lift_peak_n_per_m: l }) => {
+    relation: args => {
+      const { horizontal_peak_n_per_m: h, lift_peak_n_per_m: l } = args;
       if (!(h > 0 && l > 0)) return null;
       const liftLarge = exceeds(l / h, MAX_LIFT_TO_HORIZONTAL);
-      if (!liftLarge && !exceeds(h / l, MAX_HORIZONTAL_TO_LIFT)) return null;
+      if (!liftLarge && !exceeds(h / l, MAX_HORIZONTAL_TO_LIFT)) {
+        if (below(l / h, MAX_LIFT_TO_HORIZONTAL) && below(h / l, MAX_HORIZONTAL_TO_LIFT)) return null;
+        const field = h < l ? 'horizontal_peak_n_per_m' : 'lift_peak_n_per_m';
+        const converted = args[field] * 1000;
+        const stable = a => passesWith(compute, a, ['is_stable', true]);
+        if (!stable(args) || stable({ ...args, [field]: converted })) return null;
+        return `Check the unit of ${field}, ${readAs(args[field], 'N/m')}. The load ratio is at an endpoint of the ordinary range. `
+          + `If this load is in kN/m, multiplying it by 1000 gives ${converted} N/m and the pipe fails the stability check.`;
+      }
       return `Check the units of horizontal_peak_n_per_m, ${readAs(h, 'N/m')}, and lift_peak_n_per_m, ${readAs(l, 'N/m')}. `
         + `${liftLarge ? `The lift is more than ${MAX_LIFT_TO_HORIZONTAL} times the horizontal load` : `The horizontal load is more than ${MAX_HORIZONTAL_TO_LIFT} times the lift`}. `
         + `The ordinary range is lift up to ${MAX_LIFT_TO_HORIZONTAL} times the horizontal load and horizontal load up to ${MAX_HORIZONTAL_TO_LIFT} times the lift, `

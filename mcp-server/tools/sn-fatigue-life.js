@@ -143,14 +143,24 @@ const inOrder = values => rises(values) || rises([...values].reverse());
 /** A stress range below 1 MPa that does not fit the others, and the reason; else null. */
 function mixedUnits({ stress_histogram: histogram }) {
   const ranges = histogram.filter(bin => bin.cycles > 0).map(bin => bin.stress_range_mpa);
-  const small = ranges.filter(s => below(s, 1));
-  const others = ranges.filter(s => !below(s, 1));
-  if (!small.length || !others.length) return null;
-  const next = Math.min(...others);
-  const suspect = Math.max(...small);
-  if (exceeds(next / suspect, MAX_STEP)) return { suspect, reason: `more than ${MAX_STEP} times smaller than the next stress range, ${readAs(next, 'MPa')}` };
-  if (!inOrder(ranges) && inOrder(ranges.map(s => (below(s, 1) ? s * 1000 : s)))) {
-    return { suspect, reason: 'out of order in a list that is in order when the values below 1 are read in GPa' };
+  const sorted = [...new Set(ranges)].sort((a, b) => a - b);
+  const firstMPa = sorted.findIndex(s => !below(s, 1));
+  if (firstMPa <= 0) return null;
+  // Check all gaps before using the input order, which can suggest a different bin.
+  for (let i = 0; i < firstMPa; i++) {
+    const suspect = sorted[i];
+    const next = sorted[i + 1];
+    if (exceeds(next / suspect, MAX_STEP)) return { suspect, reason: `more than ${MAX_STEP} times smaller than the next stress range, ${readAs(next, 'MPa')}` };
+  }
+  if (inOrder(ranges)) return null;
+  for (const [index, suspect] of ranges.entries()) {
+    if (below(suspect, 1) && inOrder(ranges.map((s, i) => i === index ? s * 1000 : s))) {
+      return { suspect, reason: 'out of order in a list that is in order when this value is read in GPa' };
+    }
+  }
+  // Several small bins may also have been entered together in GPa.
+  if (inOrder(ranges.map(s => (below(s, 1) ? s * 1000 : s)))) {
+    return { suspect: sorted[firstMPa - 1], reason: 'out of order in a list that is in order when the values below 1 are read in GPa' };
   }
   return null;
 }
@@ -176,7 +186,7 @@ const unitChecks = [
     // value from 1 MPa up is asked about. Below 1 MPa no welded detail accumulates damage that matters, and GPa is as likely.
     field: 'largest stress_range_mpa in stress_histogram', unit: 'MPa', low: 20, high: 800,
     value: largestRange,
-    basis: 'at 20 MPa even the lowest curve, W3 in air, allows more than 10 million cycles, and 800 MPa is about twice the yield of structural steel',
+    basis: 'at 20 MPa the W3 curve in air at the 25 mm reference thickness allows more than 10 million cycles, and 800 MPa is about twice the yield of structural steel',
     hint: args => {
       const largest = largestRange(args);
       if (below(largest, 1) || exceeds(largest, 20)) return CONVERT;
@@ -187,6 +197,7 @@ const unitChecks = [
     holds: args => !below(largestRange(args), 1) && !exceeds(largestRange(args), 20) && passesWith(compute, inKsi(args), ['pass_fail', 'PASS']),
   },
   {
+    independent: true, // A whole-list ksi reading cannot resolve a single bin in GPa.
     ordinary: `each stress_range_mpa below 1 MPa within ${MAX_STEP} times of the next larger one`,
     relation: args => {
       const found = mixedUnits(args);

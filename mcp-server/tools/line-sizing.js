@@ -354,7 +354,7 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'The tool example worked by hand: NPS 2-1/2 Sch 40 (bore 2.469 in) gives 0.01 / (π 0.062713² / 4) = 3.238 m/s, above '
+      comparator: 'The tool example worked by hand: NPS 2-1/2 Sch 40 (bore 2.469 in) gives 0.01 / (π 0.062713² / 4) = 3.237 m/s, above '
         + '3.048 m/s; NPS 3 Sch 40 (bore 3.068 in = 0.077927 m) gives 2.0967 m/s, Re = 163,062, Swamee-Jain f = 0.019683 and '
         + 'Δp = f 100 / D ρ V² / 2 = 55,407 Pa, the tool values. Parity with digitalmodel process_piping.line_sizing.size_line. '
         + 'No published worked example is pinned.',

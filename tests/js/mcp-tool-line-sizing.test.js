@@ -26,7 +26,7 @@ const swameeJain = (re, rr) => 0.25 / Math.log10(rr / 3.7 + 5.74 / re ** 0.9) **
 describe('line_sizing', () => {
   test('water at 0.01 m3/s and 3.048 m/s: NPS 2-1/2 Sch 40 is too fast, NPS 3 Sch 40 is chosen', () => {
     const d25 = (2.875 - 2 * 0.203) * IN; // NPS 2-1/2 Sch 40 bore, 2.469 in
-    expect(0.01 / area(d25)).toBeGreaterThan(3.048); // 3.238 m/s, rejected
+    expect(0.01 / area(d25)).toBeGreaterThan(3.048); // 3.2374 m/s, rejected
     const d = (3.5 - 2 * 0.216) * IN; // NPS 3 Sch 40 bore, 3.068 in = 0.0779272 m
     const v = 0.01 / area(d);
     const re = 998 * v * d / 1e-3;

@@ -28,12 +28,12 @@ const subsystemSchema = {
     unit_capacity_kw: positive(100000, '[kW]', 'Cooling capacity of one unit [kW]'),
     configuration: {
       enum: [...CONFIGURATIONS, 'k_of_n'],
-      title: '2N = two trains. k_of_n uses n_units, k_units', description: 'N, N+1, N+2, 2N (two trains of N), or k_of_n with n_units and k_units',
+      title: '2N = two trains', description: 'N, N+1, N+2, 2N (two trains of N), or k_of_n with n_units and k_units',
     },
     n_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, title: 'Installed, k_of_n [-]', description: 'Units installed, k_of_n only [-]' },
     k_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, title: 'Required, k_of_n, default N [-]', description: 'Units that carry the load, k_of_n only; default N [-]' },
-    mtbf_h: positive(1e7, 'MTBF [h]', 'Unit mean time between failures, from your reliability source [h]'),
-    mttr_h: positive(1e5, 'MTTR [h]', 'Unit mean time to restore [h]'),
+    mtbf_h: positive(1e7, '[h]', 'Unit mean time between failures, from your reliability source [h]'),
+    mttr_h: positive(1e5, '[h]', 'Unit mean time to restore [h]'),
   },
 };
 
@@ -43,11 +43,11 @@ const inputSchema = {
   required: ['it_load_kw', 'subsystems'],
   properties: {
     it_load_kw: positive(1e6, '[kW]', 'Cooling load the plant shall carry [kW]'),
-    subsystems: { type: 'array', minItems: 1, maxItems: 8, items: subsystemSchema, title: 'Series. Availability not established without MTBF and MTTR', description: 'Subsystems in series in the cooling path; without MTBF and MTTR availability is not established' },
+    subsystems: { type: 'array', minItems: 1, maxItems: 8, items: subsystemSchema, title: 'Series. Availability not established without MTBF/MTTR', description: 'Subsystems in series in the cooling path; without MTBF and MTTR availability is not established' },
     header: { enum: ['single', 'looped'], title: 'Default single', description: 'Distribution header, default single' },
-    header_basis: { enum: ['per_path'], title: 'Required for looped header MTBF and MTTR', description: 'Required for looped header MTBF and MTTR. Whole-loop data are unsupported.' },
-    header_mtbf_h: positive(1e7, 'MTBF per path if looped [h]', 'Header mean time between failures, per path if looped [h]'),
-    header_mttr_h: positive(1e5, 'MTTR per path if looped [h]', 'Header mean time to restore, per path if looped [h]'),
+    header_basis: { enum: ['per_path'], title: 'Looped MTBF/MTTR must be per path', description: 'Required for looped header MTBF and MTTR. Whole-loop data are unsupported.' },
+    header_mtbf_h: positive(1e7, '[h]', 'Header mean time between failures, per path if looped [h]'),
+    header_mttr_h: positive(1e5, '[h]', 'Header mean time to restore, per path if looped [h]'),
   },
 };
 
@@ -247,6 +247,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'cooling_redundancy_screen',
   listTitle: 'Cooling redundancy',
+  listDescription: 'Availability and maintainability.',
   title: 'Data-center cooling redundancy and availability screen',
   description: 'Cooling plant availability and maintainability for N, N+1, N+2, 2N and k-of-n units, from your MTBF and MTTR.',
   inputSchema,

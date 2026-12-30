@@ -1,5 +1,5 @@
 {
-  "guidance": ["MTBF","not established","k_of_n"],
+  "guidance": ["MTBF","not established","k_of_n","must be per path"],
   "fields": {
     "$": {"type":"object","additionalProperties":false,"required":["it_load_kw","subsystems"]},
     "$.it_load_kw": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kW"},

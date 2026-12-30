@@ -1,6 +1,6 @@
 {
  "tool": "package_warpage_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main e1df6a02 thermal.package_thermal.package_warpage_screen (scripts/mcp-parity/adapters/package_warpage_screen.py, 13 cases, 221 values, largest difference 1.2e-16). Independent check: Timoshenko (1925) bi-metal curvature and the arc sagitta by hand in tests/js/mcp-tool-package-warpage-screen.test.js. Case 1 (heated 200 K): 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, top layer convex; sagitta over the 50 mm substrate diagonal = R - sqrt(R^2 - 0.025^2) = 1316.138 um. die_layers 1 case: half die diagonal 7.0711 mm, sin = 4.2 x 7.0711e-3 = 0.029698; arc 105.02 um plus the straight single-layer substrate 0.029712 x 17.9289 mm = 532.70 um, 637.72 um in all (digitalmodel test_single_layer_substrate_runs_straight_beyond_the_die).",
+ "review_basis": "Timoshenko (1925) bi-metal curvature and arc sagitta by hand in tests/js/mcp-tool-package-warpage-screen.test.js. For 200 K heating, 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, top layer convex; sagitta over the 50 mm substrate diagonal = R - sqrt(R^2 - 0.025^2) = 1316.138 um. With die_layers 1 the covered length is 50 x 10/40 = 12.5 mm. Half-span sine 4.2 x 0.00625 = 0.02625 gives 82.045386 um of arc rise plus 492.357162 um along the 18.75 mm tangent.",
  "cases": [
   {
    "label": "Two equal layers heated 200 K (the tool example; digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal with the sign of dT reversed)",
@@ -57,7 +57,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
+     "The model assumes every layer covers the substrate span. For a smaller die, pass die_layers to model the lower layers beyond its edge. Actual substrate bending can extend beyond the die footprint."
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -120,7 +120,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
+     "The model assumes every layer covers the substrate span. For a smaller die, pass die_layers to model the lower layers beyond its edge. Actual substrate bending can extend beyond the die footprint."
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -186,7 +186,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case",
+     "The model assumes every layer covers the substrate span. For a smaller die, pass die_layers to model the lower layers beyond its edge. Actual substrate bending can extend beyond the die footprint.",
      "substrate-diagonal warpage 1316.138 um exceeds the limit 100.000 um"
     ],
     "references": [
@@ -258,7 +258,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
+     "The model assumes every layer covers the substrate span. For a smaller die, pass die_layers to model the lower layers beyond its edge. Actual substrate bending can extend beyond the die footprint."
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -331,7 +331,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
+     "The model assumes every layer covers the substrate span. For a smaller die, pass die_layers to model the lower layers beyond its edge. Actual substrate bending can extend beyond the die footprint."
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -394,7 +394,7 @@
      ]
     },
     "warnings": [
-     "every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its footprint; pass die_layers for that case"
+     "The model assumes every layer covers the substrate span. For a smaller die, pass die_layers to model the lower layers beyond its edge. Actual substrate bending can extend beyond the die footprint."
     ],
     "references": [
      "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
@@ -442,7 +442,7 @@
       },
       "substrate": {
        "diagonal_mm": 50,
-       "warpage_um": 637.7202542016923
+       "warpage_um": 574.4025476955381
       }
      },
      "die_footprint": {
@@ -495,7 +495,7 @@
     ],
     "reflow_delta_t_c": -200000
    },
-   "refused": "Input refused. stack_layers: the span exceeds the arc diameter; curvature too large for a sagitta. Correct the inputs named above and call again."
+   "refused": "Input refused. stack_layers: the span must be below the arc diameter; curvature too large for a sagitta. Correct the inputs named above and call again."
   }
  ]
 }

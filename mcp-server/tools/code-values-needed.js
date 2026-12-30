@@ -53,7 +53,7 @@ const inputSchema = {
   type: 'object',
   additionalProperties: false,
   // No input is required by the schema: calculation or code_id names the calculation, and crossCheck refuses a call with
-  // neither. code_id has no title, to keep tools/list within its size limit (tests/js/mcp-server.test.js).
+  // neither. code_id has no title, to keep tools/list within its size limit.
   properties: {
     calculation: { enum: [...BY_NAME.keys()] },
     code_id: { type: 'string', maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9 .-]*$' },

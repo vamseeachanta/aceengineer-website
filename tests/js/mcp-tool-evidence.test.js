@@ -121,6 +121,16 @@ test('the fourth batch is off the pending list with the kind of its golden-case 
   }
 });
 
+test('dynamic line tension can cross the static value in either direction', () => {
+  const { known_limits } = catalogue.tools.find(e => e.name === 'mooring_catenary');
+  expect(known_limits).toContainEqual(expect.stringMatching(/rise above or fall below.*static.*peak tension and slack-line events/i));
+});
+
+test('column density relative to the depth average sets the pressure error direction', () => {
+  const { known_limits } = catalogue.tools.find(e => e.name === 'seabed_pressure');
+  expect(known_limits).toContainEqual(expect.stringMatching(/below the depth-averaged density.*underestimates.*above.*overestimates/));
+});
+
 test('the fifth batch is off the pending list with the kind of its golden-case review basis', () => {
   const kinds = {
     thermal_growth: 'hand calculation only',
@@ -146,6 +156,25 @@ test('the sixth batch is off the pending list with the kind of its golden-case r
     expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
+});
+
+test('mattress cases distinguish the original engine from the two later uplift checks', () => {
+  const { comparator } = catalogue.tools.find(e => e.name === 'mattress_restraint_spacing').checked_against;
+  expect(comparator).toMatch(/cases 1-4.*0e886643/i);
+  expect(comparator).toMatch(/cases 5 \(#9043\) and 6 \(#9054\).*parity.*3e7b18e3/i);
+});
+
+test('dogleg side force includes tension through curvature but omits bending stiffness', () => {
+  const { known_limits } = catalogue.tools.find(e => e.name === 'soft_string_torque_drag');
+  expect(known_limits).toContainEqual(expect.stringMatching(/includes.*tension.*curvature.*omits.*bending stiffness/));
+});
+
+test('hook load checks specify bit loads and distinguish tripping from rotation', () => {
+  const { comparator } = catalogue.tools.find(e => e.name === 'soft_string_torque_drag').checked_against;
+  expect(comparator).toMatch(/zero weight and torque on the bit.*vertical/);
+  expect(comparator).toContain('w L (cos 30 +/- mu sin 30)');
+  expect(comparator).toContain('+ for pull-out and - for run-in');
+  expect(comparator).toMatch(/rotating.*w L cos 30/);
 });
 
 test('the seventh batch is off the pending list with the kind of its golden-case review basis', () => {

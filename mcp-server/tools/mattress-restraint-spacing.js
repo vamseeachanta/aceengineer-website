@@ -198,8 +198,9 @@ module.exports = {
       comparator: 'Hand checks of aceengineer-website #684: case 1, '
         + 'q = 400 - 0.5 x (500 - 200) = 250 N/m, R = 0.5 x 50 = 25 kN, s_max = 25,000 / (1.5 x 250) = 66.667 m; case 2, '
         + 'R = 0.5 x (50 - 10) - 5 = 15 kN, s_max = 40.0 m; net line uplift, s_max = 25,000 / (1.5 x 400 + 0.5 x 2000) = '
-        + '15.625 m; digitalmodel #9043, s_max 20.000 m; digitalmodel #9054, lift-off at 25.000 m. The golden cases were '
-        + 'generated from digitalmodel subsea.pipeline.mattress_restraint (main 0e886643), so they are not an independent check. '
+        + '15.625 m; digitalmodel #9043, s_max 20.000 m; digitalmodel #9054, lift-off at 25.000 m. Golden cases 1-4 came from '
+        + 'digitalmodel subsea.pipeline.mattress_restraint at 0e886643. Cases 5 (#9043) and 6 (#9054) passed parity checks '
+        + 'against digitalmodel at 3e7b18e3 in website #687. These engine cases are not independent checks. '
         + 'No published worked example is pinned.',
     },
     known_limits: [

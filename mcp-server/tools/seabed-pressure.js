@@ -109,7 +109,8 @@ module.exports = {
         + 'psi uses the exact 1 psi = 6894.757293168361 Pa (digitalmodel #5344). No published worked example is pinned.',
     },
     known_limits: [
-      'One uniform density over the whole height: a column that is denser at depth (cold water, compression, cuttings) has a higher bottom pressure than this result.',
+      'The model uses one density over the whole height. An input below the depth-averaged density underestimates bottom '
+        + 'pressure. An input above it overestimates bottom pressure.',
       'Static only: flow friction, surge and dynamic pressure are not included, so a circulating or flowing column differs from this result.',
       'Height is the vertical elevation difference; a measured length along a deviated well or riser gives a result that is too high.',
     ],

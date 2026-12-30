@@ -666,7 +666,7 @@
       "known_limits": [
         "Inextensible line: elastic stretch is ignored, so for a given top tension the true reach is longer than this result (most for polyester and wire).",
         "One uniform line: a multi-segment line (chain, wire or polyester, clump weights or buoys) is not modelled.",
-        "Static: no current drag, no vessel motion and no dynamic tension, so the dynamic line tension is higher than this result.",
+        "The static model excludes current drag and vessel motion. Dynamic tension can rise above or fall below this static result. Peak tension and slack-line events are not assessed.",
         "Seabed friction and uplift at the anchor are not checked; the line must reach the seabed with a horizontal tangent."
       ]
     },
@@ -4077,7 +4077,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Hand checks of aceengineer-website #684: case 1, q = 400 - 0.5 x (500 - 200) = 250 N/m, R = 0.5 x 50 = 25 kN, s_max = 25,000 / (1.5 x 250) = 66.667 m; case 2, R = 0.5 x (50 - 10) - 5 = 15 kN, s_max = 40.0 m; net line uplift, s_max = 25,000 / (1.5 x 400 + 0.5 x 2000) = 15.625 m; digitalmodel #9043, s_max 20.000 m; digitalmodel #9054, lift-off at 25.000 m. The golden cases were generated from digitalmodel subsea.pipeline.mattress_restraint (main 0e886643), so they are not an independent check. No published worked example is pinned."
+        "comparator": "Hand checks of aceengineer-website #684: case 1, q = 400 - 0.5 x (500 - 200) = 250 N/m, R = 0.5 x 50 = 25 kN, s_max = 25,000 / (1.5 x 250) = 66.667 m; case 2, R = 0.5 x (50 - 10) - 5 = 15 kN, s_max = 40.0 m; net line uplift, s_max = 25,000 / (1.5 x 400 + 0.5 x 2000) = 15.625 m; digitalmodel #9043, s_max 20.000 m; digitalmodel #9054, lift-off at 25.000 m. Golden cases 1-4 came from digitalmodel subsea.pipeline.mattress_restraint at 0e886643. Cases 5 (#9043) and 6 (#9054) passed parity checks against digitalmodel at 3e7b18e3 in website #687. These engine cases are not independent checks. No published worked example is pinned."
       },
       "known_limits": [
         "Static force balance with peak loads and Coulomb friction: the time history of the storm is not followed.",
@@ -6176,7 +6176,7 @@
         "comparator": "Hand checks of p = p_surface + rho g h in the review basis of the golden case (cases from the digitalmodel fluid column tests): 120,000 + 1000 x 10 x 75 = 870,000 Pa; 1025 x 9.81 x 50 = 502,762.5 Pa. psi uses the exact 1 psi = 6894.757293168361 Pa (digitalmodel #5344). No published worked example is pinned."
       },
       "known_limits": [
-        "One uniform density over the whole height: a column that is denser at depth (cold water, compression, cuttings) has a higher bottom pressure than this result.",
+        "The model uses one density over the whole height. An input below the depth-averaged density underestimates bottom pressure. An input above it overestimates bottom pressure.",
         "Static only: flow friction, surge and dynamic pressure are not included, so a circulating or flowing column differs from this result.",
         "Height is the vertical elevation difference; a measured length along a deviated well or riser gives a result that is too high."
       ]
@@ -6585,10 +6585,10 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Closed forms of digitalmodel #9329, checked by hand: in a vertical well every hook load equals the buoyed weight and the torque is zero; in a straight 30 deg open hole the hook loads are w L (cos 30 +/- mu sin 30) and the torque is mu w L sin 30 r. The golden cases were generated from digitalmodel well.drilling.torque_drag (main d433f5e4), so they are not an independent check. No published worked example of SPE-11380-PA is pinned."
+        "comparator": "Hand checks for digitalmodel #9329 assume zero weight and torque on the bit. In a vertical well every hook load equals the buoyed weight and the torque is zero. In a straight 30 deg open hole the hook load is w L (cos 30 +/- mu sin 30), with + for pull-out and - for run-in. When rotating, the hook load is w L cos 30 and the torque is mu w L sin 30 r. The golden cases were generated from digitalmodel well.drilling.torque_drag (main d433f5e4), so they are not an independent check. No published worked example of SPE-11380-PA is pinned."
       },
       "known_limits": [
-        "Soft string: no bending stiffness, so the side force in a tight dogleg or through a stiff BHA is not represented; a stiff-string model can give a larger side force there, and then larger drag and torque than this result.",
+        "The side force includes the effect of tension acting through curvature. The model omits additional contact force from bending stiffness, which can increase drag and torque in a tight dogleg or with a stiff BHA.",
         "No buckling check: a string in compression (slack-off, weight on bit) is still taken to lie on the wall, so the extra contact force of a buckled string is missing from the run-in drag.",
         "No hydraulic (viscous) drag: pulling out, the real hook load is higher than this result; running in, it is lower.",
         "No travelling-block or top-drive weight and no pressure-area effect: a weight indicator reads the block weight on top of this hook load.",

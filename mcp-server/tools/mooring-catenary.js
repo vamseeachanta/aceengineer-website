@@ -189,7 +189,8 @@ module.exports = {
     known_limits: [
       'Inextensible line: elastic stretch is ignored, so for a given top tension the true reach is longer than this result (most for polyester and wire).',
       'One uniform line: a multi-segment line (chain, wire or polyester, clump weights or buoys) is not modelled.',
-      'Static: no current drag, no vessel motion and no dynamic tension, so the dynamic line tension is higher than this result.',
+      'The static model excludes current drag and vessel motion. Dynamic tension can rise above or fall below this static result. '
+        + 'Peak tension and slack-line events are not assessed.',
       'Seabed friction and uplift at the anchor are not checked; the line must reach the seabed with a horizontal tangent.',
     ],
   },

@@ -332,15 +332,16 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'Closed forms of digitalmodel #9329, checked by hand: in a vertical '
-        + 'well every hook load equals the buoyed weight and the torque is zero; in a straight 30 deg open hole the hook loads '
-        + 'are w L (cos 30 +/- mu sin 30) and the torque is mu w L sin 30 r. The golden cases were generated from digitalmodel '
+      comparator: 'Hand checks for digitalmodel #9329 assume zero weight and torque on the bit. '
+        + 'In a vertical well every hook load equals the buoyed weight and the torque is zero. In a straight 30 deg open hole '
+        + 'the hook load is w L (cos 30 +/- mu sin 30), with + for pull-out and - for run-in. When rotating, the hook load '
+        + 'is w L cos 30 and the torque is mu w L sin 30 r. The golden cases were generated from digitalmodel '
         + 'well.drilling.torque_drag (main d433f5e4), so they are not an independent check. No published worked example of '
         + 'SPE-11380-PA is pinned.',
     },
     known_limits: [
-      'Soft string: no bending stiffness, so the side force in a tight dogleg or through a stiff BHA is not represented; '
-        + 'a stiff-string model can give a larger side force there, and then larger drag and torque than this result.',
+      'The side force includes the effect of tension acting through curvature. The model omits additional contact force '
+        + 'from bending stiffness, which can increase drag and torque in a tight dogleg or with a stiff BHA.',
       'No buckling check: a string in compression (slack-off, weight on bit) is still taken to lie on the wall, so the '
         + 'extra contact force of a buckled string is missing from the run-in drag.',
       'No hydraulic (viscous) drag: pulling out, the real hook load is higher than this result; running in, it is lower.',

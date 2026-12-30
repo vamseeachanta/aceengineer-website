@@ -156,9 +156,13 @@ function ringSplit(ring, demand) {
     minor_loss_k_b: kb,
     head_loss_m: 0.5 * (a.head_loss_m + b.head_loss_m),
     elevation_change_m: ring.elevation_change_m === undefined ? 0 : ring.elevation_change_m,
+    // From the final balanced paths only, not from the bisection trials (as floater_screen._ring_split, #9386).
     warnings: [['a', checkA], ['b', checkB]]
       .filter(([, c]) => c.status === 'exceeds')
-      .map(([label]) => `path ${label}: velocity exceeds the selected upper bound`),
+      .map(([label]) => `path ${label}: velocity exceeds the selected upper bound`)
+      .concat([['a', a], ['b', b]]
+        .filter(([, row]) => row.regime === 'transitional')
+        .map(([label]) => `path ${label}: transitional flow, turbulent correlation used`)),
   };
 }
 

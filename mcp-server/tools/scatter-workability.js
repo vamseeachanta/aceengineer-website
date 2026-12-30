@@ -145,6 +145,20 @@ module.exports = {
   portedFrom: ['digitalmodel.marine_ops.installation.operability.weather_window_operability'],
   source: 'mcp-server/tools/scatter-workability.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case, worked again in this batch: Hs rows 1 and 2 m, Tp columns 6, 8 and 10 s, limits 1, 2 and 1.5 m; '
+        + 'the bins at or under their column limit hold 12 + 3 + 5 + 7 = 27 of 30 counts, 27 / 30 = 90.0 %, the tool value. The other golden '
+        + 'values are digitalmodel marine_ops.installation.operability.weather_window_operability (review basis of the golden case). '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'A scatter diagram has no time sequence: the percentage is not a weather window and gives no duration or waiting time.',
+      'Each bin is judged at its centre, and a bin equal to its limit counts as workable, so coarse bins can raise or lower the result.',
+      'Hs against a Tp-dependent limit only: wind, current, direction and season are not checked unless the counts and limits given carry them.',
+    ],
+  },
   example: { Hs: [1, 2], Tp: [6, 8, 10], counts: [[12, 3, 5], [1, 7, 2]], limits: [1, 2, 1.5] },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

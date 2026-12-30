@@ -2,9 +2,9 @@
  "tool": "gas_well_flowing_bhp",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "e0161057e85cc044c559e530e0b22702a069544b",
+  "commit": "eb2c830372981646ff4c1db815d0345d6a7b0a76",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
+  "generated": "2026-12-29",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -133,8 +133,8 @@
     "s": 0.5657574595475249,
     "i_hf": 172.63571337450787,
     "i_mf": 170.3826218360155,
-    "i_wf": 168.69746443105677,
-    "z_wf": 0.8841009251740996
+    "i_wf": 168.69746443105674,
+    "z_wf": 0.8841009251740994
    }
   },
   {
@@ -193,6 +193,35 @@
     "i_mf": 495.9722260700172,
     "i_wf": 483.9205340858716,
     "z_wf": 0.9046641843395246
+   }
+  },
+  {
+   "label": "golden case 1 just below 90 degrees: friction survives as the gravity head vanishes (digitalmodel #8753)",
+   "arguments": {
+    "gas_sg": 0.65,
+    "tubing_id_in": 2.441,
+    "rel_roughness": 0.0007,
+    "md_ft": 8000,
+    "inclination_deg": 89.99999999999999,
+    "whp_psia": 1000,
+    "wht_f": 120,
+    "bht_f": 180,
+    "rate_mmscfd": 3
+   },
+   "expected": {
+    "pwf_atz_psia": 1064.5866540010616,
+    "pwf_cs_psia": 1064.4969838281245,
+    "pmf_cs_psia": 1031.6417932448871,
+    "ppc_psia": 670.90625,
+    "tpc_r": 373.96875,
+    "f_moody": 0.018028123633461273,
+    "t_avg_r": 610.0,
+    "z_avg": 0.8977005291473457,
+    "s": 1.0087522702201444e-16,
+    "i_hf": 1571.9153043129343,
+    "i_mf": 1509.452405935222,
+    "i_wf": 1458.1152224666737,
+    "z_wf": 0.9140146735031042
    }
   }
  ],

@@ -1,0 +1,50 @@
+/**
+ * pump_suction_npsh: tests specific to this tool. Shared checks run in mcp-server.test.js.
+ */
+const { server, TOOLS } = require('./mcp-tools/_helpers');
+
+const tool = () => TOOLS.find(t => t.name === 'pump_suction_npsh');
+
+describe('pump_suction_npsh', () => {
+  test('the hand check of #838: NPSHa 11.318 m, PASS at 1.3 x 4 m, TDH 33.8 m', () => {
+    const envelope = server().call('pump_suction_npsh', tool().example).structuredContent;
+    const r = envelope.result;
+    expect(r.npsha_m).toBeCloseTo((101325 - 2300) / (998 * 9.80665) + 2 - 0.8, 12);
+    expect(r.npsha_m).toBeCloseTo(11.318, 3);
+    expect(r.margin_m).toBeCloseTo(7.318, 3);
+    expect(r.required_npsha_m).toBeCloseTo(5.2, 12);
+    expect(r.pass_fail).toBe('PASS');
+    expect(r.tdh_m).toBeCloseTo(33.8, 12);
+    expect(envelope.code.ported_from.functions).toEqual([
+      'digitalmodel.process_piping.npsh.check_suction',
+      'digitalmodel.process_piping.npsh.npsh_available',
+      'digitalmodel.process_piping.npsh.total_dynamic_head',
+    ]);
+    expect(envelope.method.text || JSON.stringify(envelope.method)).toContain('invented example margin');
+  });
+
+  test('a suction lift below the required ratio fails; the suction-only call returns no total head', () => {
+    const args = { ...tool().example, surface_height_m: -4.5, suction_loss_m: 1.5, required_ratio: 1.1 };
+    for (const k of ['discharge_pressure_kpa_abs', 'discharge_height_m', 'discharge_loss_m']) delete args[k];
+    const r = server().call('pump_suction_npsh', args).structuredContent.result;
+    expect(r.npsha_m).toBeCloseTo(4.118, 3);
+    expect(r.pass_fail).toBe('FAIL');
+    expect(r.tdh_m).toBeUndefined();
+  });
+
+  test('NPSHa at the required ratio passes; 1e-6 beyond it fails', () => {
+    const npsha = (101325 - 2300) / (998 * 9.80665) + (2 - 0.8);
+    const call = ratio => server().call('pump_suction_npsh', { ...tool().example, required_ratio: ratio }).structuredContent.result;
+    expect(call(npsha / 4).pass_fail).toBe('PASS');
+    expect(call(npsha / 4 * (1 + 1e-6)).pass_fail).toBe('FAIL');
+  });
+
+  test('a non-positive NPSHa and a gravity flow are reported with warnings', () => {
+    const lift = server().call('pump_suction_npsh', { ...tool().example, surface_height_m: -12 }).structuredContent;
+    expect(lift.result.npsha_m).toBeLessThan(0);
+    expect(lift.warnings.join(' ')).toMatch(/NPSHa is not positive/);
+    const gravity = server().call('pump_suction_npsh', { ...tool().example, discharge_height_m: -18, discharge_loss_m: 0.5 }).structuredContent;
+    expect(gravity.result.tdh_m).toBeCloseTo(-18.7, 12);
+    expect(gravity.warnings.join(' ')).toMatch(/TDH is not positive/);
+  });
+});

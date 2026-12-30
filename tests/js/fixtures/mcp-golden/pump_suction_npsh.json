@@ -1,0 +1,142 @@
+{
+ "tool": "pump_suction_npsh",
+ "review_basis": "Generated 2026-12-30 from digitalmodel.process_piping.npsh (check_suction, total_dynamic_head) at 3c5c562bb424cc8023932c8d990c1c202c1e91a6 through scripts/mcp-parity/adapters/pump_suction_npsh.py. Every number except required_npsha_m comes directly from Python; the generator calculated required_npsha_m as required_ratio times npshr_m. Hand checks: example, (101,325 - 2,300) / (998 x 9.80665) + 2 - 0.8 = 11.318 m against 1.3 x 4 = 5.2 m, PASS, and TDH = 0 + (30 - 2) + 0 + 0.8 + 5 = 33.8 m; lift case, 10.118 - 4.5 - 1.5 = 4.118 m against 1.1 x 4 = 4.4 m, FAIL; gravity case, TDH = 0 + (-18 - 2) + 0.8 + 0.5 = -18.7 m. The engine's check_suction refuses a vapour pressure above the surface pressure; the refusal wording, warnings and reference are tool specific.",
+ "cases": [
+  {
+   "label": "tool example (invented): open sump 2 m above datum, NPSHr 4 m, ratio 1.3, vented tank 30 m above datum",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 101.325,
+    "discharge_height_m": 30,
+    "discharge_loss_m": 5
+   },
+   "outcome": {
+    "result": {
+     "pressure_head_m": 10.352980488976813,
+     "vapour_head_m": 0.23500473846184722,
+     "static_head_m": 2,
+     "loss_head_m": 0.8,
+     "npsha_m": 11.317975750514965,
+     "npshr_m": 4,
+     "margin_m": 7.3179757505149645,
+     "margin_ratio": 2.829493937628741,
+     "required_ratio": 1.3,
+     "pass_fail": "PASS",
+     "tdh_pressure_head_m": 0,
+     "tdh_static_head_m": 28,
+     "tdh_velocity_head_m": 0,
+     "tdh_loss_head_m": 5.8,
+     "tdh_m": 33.8,
+     "required_npsha_m": 5.2
+    },
+    "warnings": [
+     "NPSHr is taken at the duty flow from the pump maker; it is not checked here."
+    ],
+    "references": [
+     "digitalmodel process_piping.npsh check_suction and total_dynamic_head (aceengineer-website #838): steady energy balance, no margin built in"
+    ]
+   }
+  },
+  {
+   "label": "made-up suction lift of 4.5 m with 1.5 m loss, NPSHr 4 m at ratio 1.1: FAIL",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": -4.5,
+    "suction_loss_m": 1.5,
+    "npshr_m": 4,
+    "required_ratio": 1.1,
+    "ratio_basis": "invented example margin"
+   },
+   "outcome": {
+    "result": {
+     "pressure_head_m": 10.352980488976813,
+     "vapour_head_m": 0.23500473846184722,
+     "static_head_m": -4.5,
+     "loss_head_m": 1.5,
+     "npsha_m": 4.117975750514965,
+     "npshr_m": 4,
+     "margin_m": 0.11797575051496523,
+     "margin_ratio": 1.0294939376287413,
+     "required_ratio": 1.1,
+     "pass_fail": "FAIL",
+     "required_npsha_m": 4.4
+    },
+    "warnings": [
+     "NPSHr is taken at the duty flow from the pump maker; it is not checked here."
+    ],
+    "references": [
+     "digitalmodel process_piping.npsh check_suction and total_dynamic_head (aceengineer-website #838): steady energy balance, no margin built in"
+    ]
+   }
+  },
+  {
+   "label": "made-up gravity flow to a point 18 m below the datum: TDH negative",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 101.325,
+    "discharge_height_m": -18,
+    "discharge_loss_m": 0.5
+   },
+   "outcome": {
+    "result": {
+     "pressure_head_m": 10.352980488976813,
+     "vapour_head_m": 0.23500473846184722,
+     "static_head_m": 2,
+     "loss_head_m": 0.8,
+     "npsha_m": 11.317975750514965,
+     "npshr_m": 4,
+     "margin_m": 7.3179757505149645,
+     "margin_ratio": 2.829493937628741,
+     "required_ratio": 1.3,
+     "pass_fail": "PASS",
+     "tdh_pressure_head_m": 0,
+     "tdh_static_head_m": -20,
+     "tdh_velocity_head_m": 0,
+     "tdh_loss_head_m": 1.3,
+     "tdh_m": -18.7,
+     "required_npsha_m": 5.2
+    },
+    "warnings": [
+     "NPSHr is taken at the duty flow from the pump maker; it is not checked here.",
+     "TDH is not positive: the flow runs by gravity and pressure alone."
+    ],
+    "references": [
+     "digitalmodel process_piping.npsh check_suction and total_dynamic_head (aceengineer-website #838): steady energy balance, no margin built in"
+    ]
+   }
+  },
+  {
+   "label": "Refused: vapour pressure above the surface pressure (the engine refuses it too)",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 120,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 101.325,
+    "discharge_height_m": 30,
+    "discharge_loss_m": 5
+   },
+   "refused": "Input refused. vapour_pressure_kpa_abs: exceeds surface_pressure_kpa_abs, so the liquid boils at the surface. Received: surface_pressure_kpa_abs 101.325 kPa; vapour_pressure_kpa_abs 120 kPa. Correct the inputs named above and call again."
+  }
+ ]
+}

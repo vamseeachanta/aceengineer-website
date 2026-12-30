@@ -1,0 +1,175 @@
+{
+ "tool": "pump_suction_npsh",
+ "ported_from": [
+  "digitalmodel.process_piping.npsh.check_suction",
+  "digitalmodel.process_piping.npsh.npsh_available",
+  "digitalmodel.process_piping.npsh.total_dynamic_head"
+ ],
+ "outputs": {
+  "pressure_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vapour_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "static_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "loss_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "npsha_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "npshr_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "margin_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_pressure_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_static_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_velocity_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_loss_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "tool example (invented): open sump 2 m above datum, NPSHr 4 m at ratio 1.3, vented tank 30 m above datum",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 101.325,
+    "discharge_height_m": 30,
+    "discharge_loss_m": 5
+   }
+  },
+  {
+   "label": "suction only, same sump",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin"
+   }
+  },
+  {
+   "label": "made-up suction lift 4.5 m, 1.5 m loss, NPSHr 4 m at ratio 1.1 (FAIL: 4.118 m below 4.4 m)",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": -4.5,
+    "suction_loss_m": 1.5,
+    "npshr_m": 4,
+    "required_ratio": 1.1,
+    "ratio_basis": "invented example margin"
+   }
+  },
+  {
+   "label": "made-up pressurised drum at boiling point (p_v = p_s), 3 m above datum, no loss: NPSHa equals the static head",
+   "arguments": {
+    "surface_pressure_kpa_abs": 350,
+    "vapour_pressure_kpa_abs": 350,
+    "density_kg_m3": 998,
+    "surface_height_m": 3,
+    "suction_loss_m": 0,
+    "npshr_m": 2,
+    "required_ratio": 1.5,
+    "ratio_basis": "invented example margin"
+   }
+  },
+  {
+   "label": "made-up hydrocarbon 720 kg/m3, drum 500 kPa abs to 2000 kPa abs discharge 10 m below the suction surface",
+   "arguments": {
+    "surface_pressure_kpa_abs": 500,
+    "vapour_pressure_kpa_abs": 480,
+    "density_kg_m3": 720,
+    "surface_height_m": 6,
+    "suction_loss_m": 0.4,
+    "npshr_m": 2.5,
+    "required_ratio": 1.2,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 2000,
+    "discharge_height_m": -4,
+    "discharge_loss_m": 12
+   }
+  },
+  {
+   "label": "made-up gravity flow: discharge 20 m below the surface, TDH negative",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 101.325,
+    "discharge_height_m": -18,
+    "discharge_loss_m": 0.5
+   }
+  }
+ ],
+ "not_compared": "required_npsha_m: check_suction returns no product of the ratio and NPSHr (the tool reports required_ratio x npshr_m for reading; the verdict uses the exact comparison)."
+}

@@ -5846,6 +5846,111 @@
       "known_limits": null
     },
     {
+      "name": "pump_suction_npsh",
+      "title": "Pump NPSH available and head",
+      "domain": "process_piping",
+      "purpose": "Pump NPSHa from absolute pressures and heights above the pump datum, margin on NPSHr at the user's ratio, total head (m).",
+      "inputs": [
+        {
+          "name": "surface_pressure_kpa_abs",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "vapour_pressure_kpa_abs",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "[kPa]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "surface_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "suction_loss_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "npshr_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "required_ratio",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "ratio_basis",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "discharge_pressure_kpa_abs",
+          "type": "number",
+          "unit": "kPa",
+          "required": false,
+          "description": "[kPa]"
+        },
+        {
+          "name": "discharge_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "discharge_loss_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        }
+      ],
+      "method_references": [
+        "digitalmodel process_piping.npsh check_suction and total_dynamic_head (aceengineer-website #838): steady energy balance, no margin built in"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.npsh.check_suction",
+        "digitalmodel.process_piping.npsh.npsh_available",
+        "digitalmodel.process_piping.npsh.total_dynamic_head"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the tool example: NPSHa = (101,325 - 2,300) / (998 x 9.80665) + 2 - 0.8 = 11.318 m, margin 7.318 m on NPSHr 4 m, PASS against 1.3 x 4 = 5.2 m; TDH = 0 + (30 - 2) + 0 + 0.8 + 5 = 33.8 m. The golden values come from digitalmodel process_piping.npsh, so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The surface velocity head is taken as zero: a suction from a moving stream or small vessel has a little more NPSHa than this result.",
+        "NPSHr is the maker's value for cold water; NPSHr for hot water or hydrocarbons is not corrected.",
+        "Dissolved-gas release and transient suction pressure are not covered; each can make the real NPSHa lower than this result.",
+        "Inducer and suction-specific-speed checks are not made."
+      ]
+    },
+    {
       "name": "riser_top_tension",
       "title": "Minimum top tension of a drilling riser",
       "domain": "drilling_riser",

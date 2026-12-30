@@ -40,7 +40,8 @@ def points(ref: dict[str, dict]) -> list[Point]:
         costs = fid or (r["FID_COST_USD_MM"],)
         later = (r["LATEST_COST_USD_MM"],) if latest is True else latest or ()
         region = {"Australia": "au", "United States": "us"}.get(r["COUNTRY"], "ot")
-        return Point(name, int(r["FID_YEAR"]), region, rates(costs, caps), rates(later, caps), note)
+        return Point(name, int(r["FID_YEAR"]), region, rates(costs, caps), rates(later, caps), note,
+                     epc_only=r["COST_SCOPE_CLASS"] == "epc_only")
 
     rio = ref["rio_grande_lng_p1"]
     return [
@@ -52,20 +53,20 @@ def points(ref: dict[str, dict]) -> list[Point]:
         project("prelude_flng", "Prelude FLNG", "USD 10.8 to 12.6 bn guidance, about USD 19.3 bn implied later, 3.6 mtpa.",
                 fid=(10800, 12600), latest=(19300,)),
         project("ichthys_lng", "Ichthys", "USD 34 bn at FID, USD 40 to 45 bn latest, 8.4 mtpa.", latest=(40000, 45000)),
-        project("coral_south_flng", "Coral South FLNG", "USD 7 bn reported, 3.4 mtpa, includes six subsea wells."),
+        project("coral_south_flng", "Coral South FLNG", "USD 7 bn reported, 3.4 mtpa, includes six subsea wells.", latest=True),
         Point("LNG Canada Phase 1", 2018, "ot", rates((14000, 18000), (14,)), (), "USD 14 to 18 bn plant estimates, 14 mtpa."),
         project("golden_pass_lng", "Golden Pass", "USD 9.25 to 10 bn at FID, USD 11.6 bn by 2022, 16 mtpa.",
                 capacity=(16,), fid=(9250, 10000), latest=True),
-        project("mozambique_lng", "Mozambique LNG", "USD 20 bn reported, 12.88 mtpa."),
+        project("mozambique_lng", "Mozambique LNG", "USD 20 bn reported, 12.88 mtpa.", latest=True),
         project("nfe_qatar", "Qatar North Field East", "USD 28.75 bn, 32 to 33 mtpa.", capacity=(32, 33)),
-        Point("Corpus Christi Stage 3", 2022, "us", rates((5484,), (10,)), (),
-              "USD 5.484 bn EPC contract only, using 10 mtpa. Excludes owner's costs and pipeline.", epc_only=True),
-        project("port_arthur_lng_p1", "Port Arthur Phase 1", "USD 13 bn, 13 to 13.5 mtpa.", capacity=(13, 13.5)),
+        project("corpus_christi_stage3", "Corpus Christi Stage 3",
+                "EPC only, using 10 mtpa. Both prices exclude owner's costs and the pipeline.", latest=True),
+        project("port_arthur_lng_p1", "Port Arthur Phase 1", "USD 13 bn, 13 to 13.5 mtpa.", capacity=(13, 13.5), latest=True),
         project("rio_grande_lng_p1", "Rio Grande Phase 1",
                 f"USD {float(rio['FID_COST_USD_MM']) / 1000:.1f} bn including financing costs, {rio['CAPACITY_MTPA']} mtpa.", latest=True),
         project("louisiana_lng", "Woodside Louisiana LNG", "USD 15.9 bn plant, USD 17.5 bn total, 16.5 mtpa.", fid=(15900, 17500)),
-        project("rio_grande_t4", "Rio Grande Train 4", "USD 6.7 bn, about 6 mtpa, brownfield."),
-        project("rio_grande_t5", "Rio Grande Train 5", "USD 6.7 bn, about 6 mtpa, brownfield."),
+        project("rio_grande_t4", "Rio Grande Train 4", "USD 6.7 bn, about 6 mtpa, brownfield.", latest=True),
+        project("rio_grande_t5", "Rio Grande Train 5", "USD 6.7 bn, about 6 mtpa, brownfield.", latest=True),
     ]
 
 

@@ -9,13 +9,13 @@ Cost at the decision to build, in USD per tonne of yearly capacity, money of the
 
 Several of the Australian figures include gas fields and long pipelines, so part of that gap is scope. Always ask what an announced number covers.
 
-A cost model fitted to 30 public projects puts a new 10 million tonne US plant at about 1,170 in 2026 dollars, or USD 11.7 billion.
+A cost model fitted to 29 public projects puts a new 10 million tonne US plant at about 1,300 in 2026 dollars, or USD 13.0 billion.
 
 Three findings from the model:
 
 1. Location moves the cost most.
-2. Size helps. Doubling capacity cuts the cost per tonne by about 12%.
-3. Expanding an existing site shows no clear saving in the data. Rio Grande Trains 4 and 5 cost about as much per tonne as new plants.
+2. Size helps. Doubling capacity cuts the cost per tonne by about 16%.
+3. The model puts expansions about 21% below new plants of the same size, with exceptions. Rio Grande Trains 4 and 5 cost about as much per tonne as new plants.
 
 And the cold process is less than half of the bill: 42% on average. Tanks, jetty and flare take 27%, power and utilities 20%.
 

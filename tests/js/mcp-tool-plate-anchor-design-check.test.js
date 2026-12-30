@@ -6,6 +6,7 @@
  * tests/geotechnical/test_plate_anchor_cyclic_7320.py of digitalmodel. No expected value is read from the tool.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 // Synthetic anchor of the digitalmodel tests: TC,mean 1000 kN, TC,dyn 500 kN, ULS class 1, Neqv 10, Ucy0 = a0.
 const A0_AT_10 = 1.2415 - 0.1401 * Math.log(10);
@@ -89,9 +90,43 @@ describe('plate_anchor_design_check', () => {
     expect(out({ ...CASE, neqv: 40 }).warnings[0]).toBe('Neqv = 40 is outside the range plotted in Figure 3-4 (3 to 25)');
   });
 
-  test('no root of x = (Td,mean / Td) Ucy(x) in [0, 1] is refused, not extrapolated', () => {
+  test('no sign change of x - (Td,mean / Td) Ucy(x) on [0, 1] is refused, not extrapolated', () => {
     const reply = call('plate_anchor_design_check', { ...CASE, dynamic_tension_kn: 0, ucy0: 3 });
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toMatch(/Ucy is not established/);
+  });
+
+  test('two roots with the same sign at both ends are refused without claiming that no root exists', () => {
+    // ULS CC1: Td = 1000 x 1.10 + 10 x 1.50 = 1115 kN, Td,mean 1100 kN. g(x) = x - (1100 / 1115) Ucy(x) at Neqv 100,
+    // Ucy0 0.4, OCR 10 is -0.008795 at 0.8, +0.005244 at 0.9 and -0.010051 at 1: roots near 0.842744 and 0.962374.
+    const args = { ...CASE, mean_tension_kn: 1000, dynamic_tension_kn: 10, neqv: 100, ucy0: 0.4, ocr: 10 };
+    const g = x => x - (1100 / 1115) * ucyAt(x, 100, 0.4, 10);
+    expect(g(0.8)).toBeCloseTo(-0.008795, 6);
+    expect(g(0.9)).toBeCloseTo(0.005244, 6);
+    expect(g(1)).toBeCloseTo(-0.010051, 6);
+    const reply = call('plate_anchor_design_check', args);
+    expect(reply.isError).toBe(true);
+    const text = reply.content[0].text;
+    expect(text).toMatch(/either no root or more than one in \[0, 1\]/);
+    expect(text).not.toMatch(/no tau_a \/ su,D in \[0, 1\] satisfies/);
+  });
+
+  test('a verdict withheld by the unit check is reported as withheld, not as a failed check', () => {
+    // 1 + 0.5 kN is under the 20 kN unit range: Td = 1.85 kN against Rd 1878.126 kN, so the passing verdict is withheld.
+    const args = { ...CASE, mean_tension_kn: 1, dynamic_tension_kn: 0.5 };
+    const reply = out(args);
+    expect(reply.result.resistance_adequate).toBeNull();
+    expect(reply.warnings.some(w => /withheld until the units are confirmed/.test(w))).toBe(true);
+    const text = answer({ tool: 'plate_anchor_design_check', inputs: args, result: reply.result, pass: null });
+    expect(text).toMatch(/verdict on Rd - Td >= 0 is withheld/);
+    expect(text).not.toMatch(/does not meet/);
+    expect(answer({ tool: 'plate_anchor_design_check', inputs: CASE, result: ok(CASE), pass: true })).toMatch(/so the anchor meets/);
+  });
+
+  test('the standard interpretation is marked as assumed pending source confirmation', () => {
+    const reply = tool.compute(CASE);
+    expect(reply.citations[0].note).toMatch(/assumed, not yet confirmed against an official copy/);
+    expect(reply.citations[0].note).toMatch(/reproduce Figures 3-4 and 3-5 is also assumed/);
+    expect(out(CASE).assumptions.some(a => /safe side; that reading is assumed pending source confirmation/.test(a))).toBe(true);
   });
 });

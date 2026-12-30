@@ -38,5 +38,8 @@ module.exports = {
   }),
   answer: (i, r, n) => `Td is ${n(r.design_tension_kn)} kN (Td,mean ${n(r.design_mean_tension_kn)} kN); Ucy is `
     + `${n(r.cyclic_loading_factor_ucy)} at tau_a / su,D ${n(r.tau_ratio)}; Rd = Rs Ucy / gamma_m = ${n(r.design_resistance_kn)} kN, `
-    + `utilisation ratio Td / Rd ${n(r.utilisation)}, so the anchor ${r.resistance_adequate ? 'meets' : 'does not meet'} Rd - Td >= 0.`,
+    + `utilisation ratio Td / Rd ${n(r.utilisation)}, `
+    // null is a verdict withheld by the unit check: neither met nor failed until the units are confirmed.
+    + (r.resistance_adequate === null ? 'and the verdict on Rd - Td >= 0 is withheld. Check the input units.'
+      : `so the anchor ${r.resistance_adequate ? 'meets' : 'does not meet'} Rd - Td >= 0.`),
 };

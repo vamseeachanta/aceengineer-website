@@ -97,9 +97,13 @@ function characteristicUcy(tdMean, td, neqv, ucy0, ocr) {
     solver = BISECTION;
     let low = 0.0;
     let high = 1.0;
+    // g(x) = x - (Td,mean / Td) Ucy(x) is negative at x = 0. With g(1) < 0 as well, [0, 1] brackets no sign change:
+    // it may hold no root or an even number of roots (two at Rs 2100, 1000 + 10 kN ULS CC1, Neqv 100, Ucy0 0.4, OCR 10),
+    // so bisection cannot pick one and the tool refuses without claiming that no root exists.
     if (high - ratio * ucyAt(high) < 0.0) {
-      throw new RefusedInput('neqv, ucy0, ocr: no tau_a / su,D in [0, 1] satisfies Eqs. (3.18)-(3.19), so Ucy is not '
-        + 'established outside the fitted range of Eq. (3.11); lower the mean share of the tension or check Ucy0');
+      throw new RefusedInput('neqv, ucy0, ocr: x - (Td,mean / Td) Ucy(x) has the same sign at tau_a / su,D = 0 and 1, so '
+        + 'Eqs. (3.18)-(3.19) have either no root or more than one in [0, 1] and Ucy is not established; lower the mean '
+        + 'share of the tension or check Ucy0');
     }
     const start = iteration + 1;
     for (iteration = start; iteration < start + 200; iteration += 1) {
@@ -174,14 +178,18 @@ function compute(a) {
     citations: [{
       code_id: 'dnv-rp-e302', publisher: 'DNV', revision: '2002-12',
       section: 'Sec. 2 Eq. (2.2); Sec. 3.2.5 Eqs. (3.11)-(3.19); Sec. 3.3 Eqs. (3.20)-(3.21); Table 3-1',
-      note: 'Locators and values as read by digitalmodel geotechnical.plate_anchor_cyclic (#8343). The printed slope '
-        + '"-05795" of Eq. (3.13) and "0543" of Eq. (3.16) are read as -0.5795 and 0.543, the values that reproduce '
-        + 'Figures 3-4 and 3-5.',
+      note: 'Locators and values as read by digitalmodel geotechnical.plate_anchor_cyclic (#8343); assumed, not yet '
+        + 'confirmed against an official copy of the December 2002 edition. The digitalmodel reading takes the printed '
+        + 'slope "-05795" of Eq. (3.13) and "0543" of Eq. (3.16) as -0.5795 and 0.543; that these values reproduce '
+        + 'Figures 3-4 and 3-5 is also assumed.',
     }],
     assumptions: [
       'The static resistance Rs (Sec. 3.2.1 to 3.2.4) is the caller\'s value; this tool does not compute it.',
       'Ucy0 is the clay\'s own mean Ucy in purely two-way cyclic loading; it is an input, never a default.',
-      'The guidance that Ucy = 1.0 is normally on the safe side (Sec. 3.2.5.1) is a choice for the user and is not applied.',
+      'The table, equation and figure locators, the coefficients of Eqs. (3.13) and (3.16) and the partial factors of Table 3-1 '
+        + 'are as digitalmodel reads DNV-RP-E302 (December 2002); they are assumed pending confirmation against an official copy.',
+      'digitalmodel reads Sec. 3.2.5.1 as saying that Ucy = 1.0 is normally on the safe side; that reading is assumed pending '
+        + 'source confirmation, and the tool does not apply it.',
     ],
     validity_range: [
       'Plate anchors in clay under a design line tension with a mean and a dynamic part; Eq. (3.11) is fitted to Drammen clay for 0 <= tau_a / su,D <= 1.',

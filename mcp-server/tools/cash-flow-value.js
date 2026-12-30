@@ -87,8 +87,21 @@ function internalRates(cashFlows, amounts) {
   const coefficients = amounts.slice(first, last + 1);
   const magnitudes = flows.map(Math.abs);
   const derivative = flows.slice(1).map((v, i) => (i + 1) * v);
+  const exactDerivative = coefficients.slice(1).map((v, i) => BigInt(i + 1) * v);
+  const derivativeMagnitudes = derivative.map(Math.abs);
   const P = x => poly(flows, x);
   const dP = x => poly(derivative, x);
+  // Near a root of order k >= 3 of P (and k - 1 of P') rounding decides the sign; bisect on the
+  // exact sign there, so the stationary point is placed to float precision
+  // (review round 3 of #758: (y - 1.1)^4 (y - 1.2) lost its 10 % rate).
+  const PSign = x => {
+    const f = P(x);
+    return Math.abs(f) <= 1e-12 * poly(magnitudes, x) ? preciseSign(coefficients, x, false) : f;
+  };
+  const dPSign = x => {
+    const d = dP(x);
+    return Math.abs(d) <= 1e-12 * poly(derivativeMagnitudes, x) ? preciseSign(exactDerivative, x, false) : d;
+  };
   // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
   const roots = [];
   const lo = Math.log(1e-6), hi = Math.log(1e6);
@@ -98,7 +111,7 @@ function internalRates(cashFlows, amounts) {
     // Use the slower integer check only when cancellation could affect the sign.
     if (Math.abs(f) <= 1e-12 * poly(magnitudes, x)) f = preciseSign(coefficients, x, stationary);
     if (f === 0) roots.push(x);
-    else if (fPrev && (f < 0) !== (fPrev < 0)) roots.push(bisect(P, xPrev, x, fPrev));
+    else if (fPrev && (f < 0) !== (fPrev < 0)) roots.push(bisect(PSign, xPrev, x, fPrev));
     xPrev = x;
     fPrev = f;
   }
@@ -107,7 +120,7 @@ function internalRates(cashFlows, amounts) {
     const d = dP(x);
     // Equal signs at the grid points can hide a crossing on each side of an extremum.
     if (d && dPrev && (d < 0) !== (dPrev < 0)) {
-      const xt = bisect(dP, xPrev, x, dPrev);
+      const xt = bisect(dPSign, xPrev, x, dPrev);
       visit(xt, true);
     }
     visit(x, d === 0);
@@ -221,7 +234,7 @@ const EXAMPLE = { cash_flows: [-1000, 300, 400, 500, 200], discount_rate_percent
 module.exports = {
   name: 'cash_flow_value',
   title: 'Cash flow value, rate of return and payback',
-  description: 'NPV, IRR and payback of equally spaced cash flows. Reports a unique IRR or the sole nonnegative IRR. Arithmetic, not investment advice.',
+  description: 'NPV, IRR (unique or sole nonnegative) and payback of equally spaced flows. Arithmetic, not investment advice.',
   inputSchema,
   crossCheck: () => null,
   compute,

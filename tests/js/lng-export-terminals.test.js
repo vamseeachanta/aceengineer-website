@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
@@ -118,8 +119,7 @@ test('the parts quote the cost and payback results as run', () => {
 });
 
 test('source and built page omit editorial notes, planning labels and social drafts', () => {
-  for (const raw of Object.values(PAGES).flatMap(slug => [read('content', slug), read('dist', slug)])) {
-    const html = raw.replace('<p class="signoff">Revised 18 Dec 2026</p>', '');
+  for (const html of Object.values(PAGES).flatMap(slug => [read('content', slug), read('dist', slug)])) {
     expect(html).not.toMatch(/owner(?:['’]s)?\s+(?:brief|review|sign.off)|\(planned\)|for\s+LinkedIn|\[link\]/i);
     expect(html).not.toMatch(/\b(?:MP[A-Z]*\d+|MP-[A-Z])/);
   }
@@ -257,7 +257,8 @@ test('house format: masthead line, tagline, one-line answer and sign-off', () =>
   for (const article of Object.values(articles)) {
     expect(article.querySelector('h1 + .masthead-line').textContent).toMatch(/^The Deckhand Chronicles is the AceEngineer newsletter/);
     expect(article.querySelector('.tagline').textContent).toBe('Make engineering enjoyable again');
-    expect(article.querySelector('#road + .signoff').textContent).toBe('Revised 18 Dec 2026');
+    expect(article.querySelector('#road + .signoff').textContent).toBe('Revised 30 Dec 2026');
+    expect(article.querySelector('#improve').textContent).toBe('Continual improvement');
   }
   for (const key of PARTS) expect(articles[key].querySelector('.tagline + .answer + .info-fig + .series-line')).not.toBeNull();
 });
@@ -379,11 +380,14 @@ test('LinkedIn editions: 1,200 to 1,500 characters, one link to the website part
   }
 });
 
-test('Commonwealth uses the USD 13 billion project cost at FID', () => {
+test('Commonwealth distinguishes the owner’s stated project value from financing', () => {
   const project = csv('lng_cost_reference_class.csv').find(r => r.LNG_PROJECT_ID === 'commonwealth_lng');
   expect(Number(project.FID_COST_USD_MM)).toBe(13000);
   const row = rows('A', 'table-a4').find(r => r[0] === 'Commonwealth LNG');
-  expect(row.slice(2, 5)).toEqual(['13.0', '14.0 to 14.8', '16.4']);
+  expect(row[5]).toContain('Caturus describes it as a USD 13 billion project');
+  expect(row[5]).toContain('USD 9.75 billion');
+  expect(sectionText('A', 's3-now')).toContain('owner’s stated value');
+  expect(row.slice(2, 5)).toEqual(['13.0', '14.0 to 14.4', '16.3']);
 });
 
 test('Plaquemines Phase 2 first LNG precedes commercial operation', () => {
@@ -457,12 +461,13 @@ test('financing packages cannot stand in for LNG capital costs', () => {
 
 test('Plaquemines and CP2 have combined estimates only, without phase costs or predictions', () => {
   const projects = csv('lng_cost_reference_class.csv');
+  const mapIds = csv('lng_map_layers.csv').map(r => r.ID);
+  // The map splits Plaquemines Phase 1 between the 2024 inventory and later additions.
+  expect(mapIds).toEqual(expect.arrayContaining(['plaquemines_lng', 'plaquemines_phase_1_2026',
+    'plaquemines_p2', 'cp2_lng_p1', 'cp2_lng_p2']));
   for (const id of ['plaquemines_p1', 'plaquemines_p2', 'cp2_lng_p1', 'cp2_lng_p2']) {
-    const project = projects.find(r => r.LNG_PROJECT_ID === id);
-    expect(project.FID_COST_USD_MM).toBe('');
-    expect(project.LATEST_COST_USD_MM).toBe('');
-    expect(project.ESCALATION_TO_2026).toBe('');
-    expect(model.model.excluded[id]).toBe('no USD cost at FID');
+    expect(projects.some(r => r.LNG_PROJECT_ID === id)).toBe(false);
+    expect(model.model.residuals).not.toHaveProperty(id);
   }
   expect(titles('2', 'figure-2').join(' ')).not.toMatch(/Plaquemines|CP2/);
   expect(rows('A', 'table-a4').flat().join(' ')).not.toMatch(/Plaquemines|CP2/);
@@ -473,9 +478,93 @@ test('Plaquemines and CP2 have combined estimates only, without phase costs or p
 });
 
 test('the revised LNG fit feeds both the articles and the payback calculation', () => {
-  expect(model.model.n).toBe(30);
-  for (const key of ['1', '2', '5', 'A', 'D']) expect(articles[key].textContent).toMatch(/30 (public )?projects/);
+  expect(model.model.n).toBe(29);
+  for (const key of ['1', '2', '5', 'A', 'D']) expect(articles[key].textContent).toMatch(/29 (public )?projects/);
   const capital = Math.round(model.typical.total_usd_bn * 10) * 1e8;
   expect(econ.inputs.plant.capex_usd.value).toBe(capital);
   for (const p of econ.payback) expect(p.simple_years).toBeCloseTo(capital / p.annual_cash_usd, 8);
+});
+
+test('the cost CSV is the unedited worldenergydata export pinned in source 90', () => {
+  // Run python -m worldenergydata.cost.lng_reference_class out at this commit.
+  // Hash the exported bytes, independently of the copy served by the site.
+  const commit = '1ca34e9ef46e9ff0d5c645710ed7b8a33b6c40e4';
+  const bytes = fs.readFileSync(path.join(dataDir, 'lng_cost_reference_class.csv'));
+  expect(createHash('sha256').update(bytes).digest('hex'))
+    .toBe('171d46aa9b6fe06094947b8bad09df924bbec303813ce1f4636f9770ad7c3edb');
+  expect(articles.D.querySelector('#ref-90').textContent).toContain(commit);
+  expect(articles.D.querySelector(`#ref-90 a[href*="/${commit}/"][href$="/lng_reference_class.py"]`)).not.toBeNull();
+  const peru = csv('lng_cost_reference_class.csv').find(r => r.LNG_PROJECT_ID === 'peru_lng');
+  expect(peru).toMatchObject({ FID_YEAR: '2006', FID_COST_USD_MM: '', LATEST_COST_USD_MM: '3800' });
+  expect(model.model.excluded.peru_lng).toBe('no USD cost at FID');
+});
+
+test('the nominal chart explains its alternative scopes without altering the fit', () => {
+  const basis = articles.A.querySelector('#s2-data + p + ul').textContent;
+  for (const name of ['Golden Pass', 'Prelude', 'Ichthys', 'Qatar', 'Port Arthur', 'Louisiana', 'LNG Canada']) {
+    expect(basis).toContain(name);
+  }
+  expect(basis).toContain('Peru LNG');
+  expect(model.overrun.north_america.n).toBe(7);
+  expect(model.overrun.north_america.quantiles.P80).toBeCloseTo(10.4 + 0.8 * (11.1 - 10.4));
+  expect(model.overrun.all.n).toBe(15);
+  expect(rows('A', 'table-a4').find(r => r[0].includes('Rio Grande LNG Phase 1')).slice(2, 5))
+    .toEqual(['18.0', '19.4 to 20.0', '22.6']);
+});
+
+test('Table A1 attributes each FID cost component to the quarterly filing with the split', () => {
+  const table = articles.A.querySelector('#table-a1');
+  const source = table.parentElement.querySelector('a[href="#ref-11"]');
+  expect(articles.A.querySelector(source.hash + ' a[href$="/next20230930_10q.htm"]')).not.toBeNull();
+  const amounts = [12, 2.3, 3.1, 0.6];
+  const total = amounts.reduce((a, b) => a + b);
+  expect(total).toBeCloseTo(18);
+  expect(rows('A', 'table-a1').slice(0, -1).map(row => row.slice(1))).toEqual(amounts.map(value =>
+    ['about ' + fmt(value), fmt(100 * value / total, 0) + '%', fmt(value * 1000 / 17.6, 0)]));
+});
+
+test('Corpus Christi change orders count in EPC growth only', () => {
+  const latest = 6052.794;
+  const growth = fmt(100 * (latest / 5484 - 1));
+  const row = rows('A', 'table-a2').find(r => r[0].startsWith('Corpus Christi Stage 3'));
+  expect(row[4]).toBe(fmt(latest / 10, 0));
+  expect(sectionText('A', 's3-now')).toContain('change orders raised the EPC price by ' + growth + '%');
+  expect(articles.A.querySelector('#ref-34 a[href$="/exhibit101cchq22026form10q.htm"]')).not.toBeNull();
+  expect(model.model.excluded.corpus_christi_stage3).toMatch(/EPC contract only/);
+  expect(model.overrun.north_america.growth_pct.corpus_christi_stage3).toBe(Number(growth));
+});
+
+test('the fee cases cross 20 years and none repays the build at 8 percent', () => {
+  const capital = 13e9;
+  const annual = [2.25, 2.75, 3].map(fee => 468e6 * fee - 520e6 * 0.81);
+  const years = annual.map(cash => capital / cash);
+  expect(econ.payback.map(p => fmt(p.simple_years))).toEqual(years.map(y => fmt(y)));
+  expect(annual.every(cash => cash < 0.08 * capital)).toBe(true);
+  expect(econ.payback.map(p => p.discounted_years)).toEqual([null, null, null]);
+  expect(articles['1'].textContent).toContain('exceeds 20 years');
+  expect(articles['5'].textContent).toContain('USD 1.04 billion');
+  const marker = [...articles['5'].querySelectorAll('#figure-1 .pt path')].at(-1);
+  expect(Number(marker.getAttribute('d').match(/^M([0-9.]+)/)[1])).toBeLessThanOrEqual(336);
+  const dir = path.resolve(__dirname, '../../.planning/dhc1/packages');
+  const post = file => fs.readFileSync(path.join(dir, file), 'utf8');
+  const lead = post('jan27-LNG-series/part-1.txt');
+  expect(post('fri18-E-LNG1/post.txt')).toBe(lead);
+  expect(lead).toContain('13 to 21 years');
+  expect(post('fri18-E-LNG1/cover.json')).toContain('about 15 years');
+  for (const y of years) expect(post('jan27-LNG-series/part-5.txt')).toContain(fmt(y) + ' years');
+});
+
+test('Table A4 reports the unchanged latest estimates for Rio Grande Trains 4 and 5', () => {
+  const table = rows('A', 'table-a4');
+  for (const train of [4, 5]) {
+    const row = table.find(r => r[0] === 'Rio Grande LNG Train ' + train);
+    expect(row[5]).toContain('USD 6.7 bn');
+    expect(row[5]).toContain('[108]');
+  }
+});
+
+test('Figure A2 labels every completed project even when growth values coincide', () => {
+  const plot = articles.A.querySelector('#figure-a2');
+  const labels = [...plot.querySelectorAll('text.c-halo')].map(label => label.textContent);
+  expect(labels.sort()).toEqual(titles('A', 'figure-a2').map(title => title.split(':')[0]).sort());
 });

@@ -24,7 +24,14 @@ def test_incident_rule_and_annual_filing_have_separate_start_dates():
 
 def test_summer_median_waits_are_positive():
     weather = (BLOG / "wait-on-weather-wave-persistence-monthly-windows.html").read_text(encoding="utf-8")
-    # Pinned replay, without_2010_starts.start_month, July through September.
-    assert f"{206 / 465:.1%} of July start dates wait no time" in weather
+    # study.py at 7492a705, replay(...)[1] for daily UTC starts in July 2011-2025.
+    # Count zero total hours in each year. results.json publishes only the medians and sample sizes.
+    july = [13, 3, 0, 16, 15, 12, 12, 25, 12, 15, 17, 17, 17, 14, 18]
+    attempts = 31 * len(july)
+    assert ", ".join(map(str, july)) in weather
+    assert f"{sum(july)} of {attempts}" in weather
+    assert f"{sum(july) / attempts:.1%} of July start dates wait no time" in weather
+    assert 'wow1_weather_downtime/study.py#L63-L70' in weather
+    # Medians from without_2010_starts.start_month in results.json.
     assert "2 hours in July and 1 hour in both August and September" in weather
     assert "most start dates go at once" not in weather

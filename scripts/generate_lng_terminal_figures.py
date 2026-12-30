@@ -2,9 +2,10 @@
 
 Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data``:
 
-* ``lng_map_layers.csv`` and ``lng_cost_reference_class.csv``: based on the
-  worldenergydata export (``python -m worldenergydata.cost.lng_reference_class``),
-  with project updates cited in Appendices A and B.
+* ``lng_cost_reference_class.csv``: unedited worldenergydata export [90]
+  (``python -m worldenergydata.cost.lng_reference_class out/``). Verify its
+  digest against the original export in tests/js/lng-export-terminals.test.js.
+  Appendix A lists chart conventions. Appendix B documents map updates.
 * ``lng_cost_model.json``: written by digitalmodel
   (``python -m digitalmodel.economics.lng_terminal_cost``).
 * ``lng_train_balance.json``: written by digitalmodel's train energy layer.
@@ -490,7 +491,7 @@ def growth_strip(model: dict, ref: list[dict]) -> str:
     hi = max(hi, math.ceil(max(all_vals) / 10) * 10)
     x0, x1 = 250.0, 740.0
     X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
-    band = 150
+    band = 44 + 18 * max(model["overrun"][k]["n"] for k, _ in rows_)
     H = 70 + band * len(rows_) + 60
     out = [
         f'<svg class="chart" viewBox="0 0 760 {H}" role="img" aria-labelledby="fg-t fg-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
@@ -509,7 +510,7 @@ def growth_strip(model: dict, ref: list[dict]) -> str:
         out.append(t(X(v), top + band * len(rows_) + 18, f"{v}%", "c-mut", "middle"))
     out.append(f'<line class="c-base" x1="{X(0):.1f}" x2="{X(0):.1f}" y1="{top - 6}" y2="{top + band * len(rows_)}"/>')
     out.append(t(X(0), top - 12, "on budget", "c-mut", "middle"))
-    out.append(t((x0 + x1) / 2, top + band * len(rows_) + 42, "Cost growth after FID: latest reported cost against FID budget, same currency and scope", "c-ink", "middle"))
+    out.append(t((x0 + x1) / 2, top + band * len(rows_) + 42, "Growth from FID to latest cost, same currency and scope", "c-ink", "middle"))
     for i, (k, label) in enumerate(rows_):
         o = model["overrun"][k]
         yb = top + i * band
@@ -519,25 +520,21 @@ def growth_strip(model: dict, ref: list[dict]) -> str:
         out.append(t(16, yb + 50, f"{o['n']} projects", "c-mut"))
         out.append(t(16, yb + 68, f"median {num(o['quantiles']['P50'], 0)}%, P80 {num(o['quantiles']['P80'], 0)}%", "c-mut"))
         yc = yb + band / 2
+        close = X(o["quantiles"]["P80"]) - X(o["quantiles"]["P50"]) < 30
         for q, cls in (("P50", "q50"), ("P80", "q80")):
             xq = X(o["quantiles"][q])
             out.append(f'<line class="{cls}" x1="{xq:.1f}" x2="{xq:.1f}" y1="{yb + 12}" y2="{yb + band - 12}"/>')
-            out.append(t(xq, yb + band - 2, q, "c-mut", "middle", ' font-size="11"'))
+            anchor = ("end" if q == "P50" else "start") if close else "middle"
+            out.append(t(xq, yb + band - 2, q, "c-mut", anchor, ' font-size="11"'))
         items = sorted(o["growth_pct"].items(), key=lambda kv: kv[1])
-        clusters: list[list] = []
-        for pid, v in items:
-            if clusters and X(v) - X(clusters[-1][-1][1]) < 10:
-                clusters[-1].append((pid, v))
-            else:
-                clusters.append([(pid, v)])
-        boxes = [(0, yb, 246, yb + band)]
+        # Give each project its own label row, including ties at zero growth.
+        boxes = []
         label_items = []
-        for cl in clusters:
-            for level, (pid, v) in enumerate(cl):
-                cy = yc + (level - (len(cl) - 1) / 2) * 11
-                out.append(f'<g class="pt"><title>{escape(names.get(pid, pid))}: {num(v, 1)}%</title><circle class="g-dot" cx="{X(v):.1f}" cy="{cy:.1f}" r="5"/></g>')
-                boxes.append((X(v) - 5, cy - 5, X(v) + 5, cy + 5))
-                label_items.append((names.get(pid, pid), X(v), cy, 5.0))
+        for level, (pid, v) in enumerate(items):
+            cy = yc + (level - (len(items) - 1) / 2) * 18
+            out.append(f'<g class="pt"><title>{escape(names[pid])}: {num(v, 1)}%</title><circle class="g-dot" cx="{X(v):.1f}" cy="{cy:.1f}" r="5"/></g>')
+            boxes.append((X(v) - 5, cy - 5, X(v) + 5, cy + 5))
+            label_items.append((names[pid], X(v), cy, 5.0))
         out.extend(_place_labels(label_items, boxes, 760, yb + 2, yb + band - 14, 250, 752, size=11))
     out.append("</svg>")
     return "\n".join(out)
@@ -1065,7 +1062,12 @@ def export_blocks(econ: dict, trade: dict) -> dict[str, str]:
     b = econ["breakeven"]
     pay_rows = []
     for c in econ["payback"]:
-        disc = "not within 60 years" if c["discounted_years"] is None else f"{num(c['discounted_years'], 0)} years"
+        if c["annual_cash_usd"] <= c["capex_usd"] * b["discount_rate"]:
+            disc = "never at this cash flow"
+        elif c["discounted_years"] is None:
+            disc = "not within 60 years"
+        else:
+            disc = f"{num(c['discounted_years'], 0)} years"
         pay_rows.append(row([
             f"USD {num(c['fee_usd_per_mmbtu'], 2)} ({escape(c['label'])})",
             num(c["fee_revenue_usd_per_year"] / 1e9, 2),
@@ -1113,7 +1115,9 @@ def _map_desc(layers, which) -> str:
     return "World map with one bubble per capacity entry, bubble area proportional to nameplate capacity in million tonnes per annum, and an enlarged panel of the US Gulf Coast. " + " ".join(parts) + " Table 3 gives totals by region and Table 4 lists every sanctioned and pre-FID project."
 
 
-RIO_FINANCING_COST_MM = 3100  # Interest and financing costs, NextDecade [11].
+# NextDecade Q3 2023 Form 10-Q [11], Phase 1 at FID, USD million.
+# https://www.sec.gov/Archives/edgar/data/1612720/000143774923031608/next20230930_10q.htm
+RIO_FINANCING_COST_MM = 3100
 
 
 def rio_cost_table(rio: dict) -> str:
@@ -1136,7 +1140,8 @@ def rio_cost_table(rio: dict) -> str:
     return html_table(
         "table-1", "Table 1. Rio Grande LNG Phase 1: estimated capital cost at FID, July 2023",
         ["Item", "USD billion", "Share", f"USD per tpa ({capacity:g} mtpa)"], body,
-        f"NextDecade's estimate in nominal 2023 USD includes financing costs and spending before FID {R(11)}. "
+        f"NextDecade lists the four costs at FID in its third-quarter 2023 Form 10-Q {R(11)}. "
+        "The annual report confirms the total in nominal 2023 USD, including financing and spending before FID. "
         "The USD 18.4 billion raised at financial close was the financing package. "
         f"NextDecade still estimated capital cost at USD {num(float(rio['LATEST_COST_USD_MM']) / 1000)} billion in September 2026 {R(108)}.",
     )
@@ -1152,6 +1157,10 @@ def cost_values(ref, points, model, econ) -> dict[str, str]:
     pay = {p["fee_usd_per_mmbtu"]: p for p in econ["payback"]}
     rio = float(ref["rio_grande_lng_p1"]["FID_COST_USD_MM"])
     cw = ref["commonwealth_lng"]
+    corpus = ref["corpus_christi_stage3"]
+    calcasieu = ref["calcasieu_pass"]
+    capex = econ["inputs"]["plant"]["capex_usd"]["value"]
+    p50 = model["overrun"]["north_america"]["quantiles"]["P50"] / 100
     result = {
         "us": costs.label(round(v, -1) for v in costs.bounds(recent)),
         "us-exact": costs.label(costs.bounds(recent)),
@@ -1159,11 +1168,12 @@ def cost_values(ref, points, model, econ) -> dict[str, str]:
         "golden": rates["Golden Pass"],
         "corpus": rates["Corpus Christi Stage 3"],
         "rio": rates["Rio Grande Phase 1"],
-        "rio-latest": costs.label(next(p.latest for p in points if p.name == "Rio Grande Phase 1")),
+        "corpus-growth": num(float(corpus["COST_GROWTH_PCT"])) + "%",
+        "corpus-price": num(float(corpus["LATEST_COST_USD_MM"]), 3),
         "rio-bn": num(rio / 1000),
         "rio-finance": f"{RIO_FINANCING_COST_MM / rio:.0%}",
         "commonwealth": num(float(cw["FID_COST_USD_MM"]) / float(cw["CAPACITY_MTPA"]), 0),
-        "calcasieu": num(10000 / 10, 0),
+        "calcasieu": num(float(calcasieu["LATEST_COST_USD_MM"]) / float(calcasieu["CAPACITY_MTPA"]), 0),
         "n": str(fit["n"]),
         "median": num(ty["total_usd_bn"]),
         "low": num(ty["low_usd_bn"]),
@@ -1181,8 +1191,20 @@ def cost_values(ref, points, model, econ) -> dict[str, str]:
         "slow": num(pay[2.25]["simple_years"]),
         "base": num(pay[2.75]["simple_years"]),
         "fast": num(pay[3.00]["simple_years"]),
-        "discounted": num(pay[3.00]["discounted_years"], 0),
+        "base-years": num(pay[2.75]["simple_years"], 0),
+        "slow-years": num(pay[2.25]["simple_years"], 0),
+        "fast-years": num(pay[3.00]["simple_years"], 0),
+        "sales-years": num(econ["sales"]["capex_over_annual_sales_years"]),
+        "cash-threshold": num(capex * econ["breakeven"]["discount_rate"] / 1e9, 2),
+        "cash-high": num(pay[3.00]["annual_cash_usd"] / 1e6),
+        "growth-bn": num(capex * p50 / 1e9, 2),
+        "growth-years": num(pay[2.75]["simple_years"] * p50),
+        "na-count": str(model["overrun"]["north_america"]["n"]),
+        "na-p80": num(model["overrun"]["north_america"]["quantiles"]["P80"], 0) + "%",
     }
+    for point in points:
+        if point.latest:
+            result[point.name.lower().replace(" ", "-") + "-latest"] = costs.label(point.latest)
     for region in ("north_america", "all"):
         for q in ("P50", "P80"):
             result[f"{region}-{q}"] = num(model["at_completion"][region]["outcomes_usd_bn"][q])
@@ -1288,11 +1310,14 @@ def blocks() -> tuple[dict[str, str], dict[str, str]]:
             st.get("REPORTED", "no update found"),
         ], left={0, 5}))
     out["tbl-conditioned"] = html_table(
-        "table-6", "Table 6. Projects being built with a US dollar FID budget: what the completed-project record implies, USD billion, nominal",
-        ["Project", "FID", "FID budget", "P50 to P80, matched region", "P80, all completed", "Reported since FID"], body,
+        "table-6", "Table 6. What past cost growth implies for projects under construction, nominal USD billion",
+        ["Project", "FID", "Value at FID", "P50 to P80, matched region", "P80, all completed", "Reported since FID"], body,
         f"Matched region: North American projects use the {ov['north_america']['n']} completed North American projects (P50 {num(ov['north_america']['quantiles']['P50'], 0)}%, P80 {num(ov['north_america']['quantiles']['P80'], 0)}%); "
         f"others use the {ov['outside_north_america']['n']} completed projects elsewhere (P50 {num(ov['outside_north_america']['quantiles']['P50'], 0)}%, P80 {num(ov['outside_north_america']['quantiles']['P80'], 0)}%). "
-        f"All completed: {ov['all']['n']} projects, P80 {num(ov['all']['quantiles']['P80'], 0)}%. These are what the record implies, not forecasts of any one project: they ignore how far each project has progressed. Growth in the record is nominal, so it includes inflation during construction. FID budgets are the table's announced cost, which differs in scope between projects (Table 2); Golden Pass is held at the USD 10 bn announced, so its growth is 16% here and 25% against the USD 9.25 bn EPC price in Table 5. EPC-only figures are left out.",
+        f"The combined P80 is {num(ov['all']['quantiles']['P80'], 0)}% across {ov['all']['n']} projects. Calculations use unrounded percentiles. "
+        "The starting values differ in scope (Table 2). Commonwealth uses the owner’s stated value. "
+        "Golden Pass uses the USD 10 bn announcement, giving 16% growth here and 25% against the USD 9.25 bn EPC price in Table 5. "
+        "This table excludes projects with only an EPC price. The growth record includes two like-for-like EPC comparisons, Sabine Pass Train 6 and Corpus Christi Stage 3.",
         left={0, 5},
     )
     out["fig-facility"] = figure(
@@ -1324,7 +1349,7 @@ def blocks() -> tuple[dict[str, str], dict[str, str]]:
         "Range excludes 1 is a two-sided test at the 20% level, not proof of an effect. Every Australian row reports cost including upstream wells and pipelines, and every other non-North American row reports it with upstream or with scope not stated, so the region multipliers cannot be separated from scope or from the 2009 to 2012 boom; Table 8 therefore quotes those regions on the basis they reported. "
         "One project carries the floating factor, so no floating result is drawn from it. Some rows are related phases of one site (for example Rio Grande Trains 4 and 5), so the fit overstates its own precision. "
         "The fit excludes financing packages. Plaquemines and CP2 have only combined estimates for both phases. "
-        "Calcasieu Pass has only a later estimate and Corpus Christi Stage 3 an EPC price. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.",
+        "Calcasieu Pass and Peru LNG have only later estimates. Corpus Christi Stage 3 has an EPC price only. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.",
         left={0, 4, 5},
     )
     body = []
@@ -1344,7 +1369,7 @@ def blocks() -> tuple[dict[str, str], dict[str, str]]:
         9, tornado(model),
         "What moves the cost of a typical 10 mtpa terminal: one factor at a time",
         "Each bar changes one input of the typical case in Table 8 and keeps the rest. Capacity runs from 5 to 20 mtpa; the region bars move the plant to Australia or another region and quote it on the basis those projects reported, including upstream (Table 7); "
-        "brownfield uses its fitted multiplier, whose range includes no change; estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed North American projects (Figure 7). No floating bar is drawn: one project carries that factor. Bars do not add.",
+        "brownfield uses its fitted multiplier from Table 7. Estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed North American projects (Figure 7). No floating bar is drawn: one project carries that factor. Bars do not add.",
     )
     out.update(export_blocks(econ, trade))
     out.update(info_blocks(model, econ, trade, costs.ranges(points)))

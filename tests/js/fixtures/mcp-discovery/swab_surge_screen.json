@@ -1,0 +1,18 @@
+{
+  "guidance": ["swab/surge","pore/fracture window"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["pipe_od_in","pipe_id_in","hole_diameter_in","mud_weight_ppg","tvd_ft","plastic_viscosity_cp","yield_point_lbf_100ft2","trip_speed_ft_min","pore_pressure_emw_ppg","fracture_emw_ppg"]},
+    "$.pipe_od_in": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"in"},
+    "$.pipe_id_in": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"in"},
+    "$.hole_diameter_in": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"in"},
+    "$.mud_weight_ppg": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"ppg"},
+    "$.tvd_ft": {"type":"number","exclusiveMinimum":0,"maximum":40000,"unit":"ft"},
+    "$.plastic_viscosity_cp": {"type":"number","minimum":0,"maximum":200,"unit":"cP"},
+    "$.yield_point_lbf_100ft2": {"type":"number","minimum":0,"maximum":200,"unit":"lbf/100 ft2"},
+    "$.trip_speed_ft_min": {"type":"number","minimum":0,"maximum":1000,"unit":"ft/min"},
+    "$.pore_pressure_emw_ppg": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"ppg"},
+    "$.fracture_emw_ppg": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"ppg"},
+    "$.clinging_constant": {"type":"number","minimum":0,"maximum":1,"default":0.45,"unit":"-"},
+    "$.pipe_end": {"type":"string","enum":["closed","open"],"default":"closed"}
+  }
+}

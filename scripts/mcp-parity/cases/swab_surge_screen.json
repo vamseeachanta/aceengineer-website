@@ -1,0 +1,199 @@
+{
+ "tool": "swab_surge_screen",
+ "ported_from": [
+  "digitalmodel.well.drilling.swab_surge.SwabSurge.evaluate",
+  "digitalmodel.well.drilling.swab_surge.SwabSurge.max_safe_trip_speed"
+ ],
+ "outputs": {
+  "effective_velocity_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "surge_emw_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "swab_emw_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "swab_limited_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "surge_limited_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "governing_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  }
+ },
+ "cases": [
+  {
+   "label": "5-in closed pipe in 8.5-in hole at 10,000 ft, 90 ft/min (the tool example, made up)",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5
+   }
+  },
+  {
+   "label": "same, open-ended pipe",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5,
+    "pipe_end": "open"
+   }
+  },
+  {
+   "label": "same, pipe at rest",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 0,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5
+   }
+  },
+  {
+   "label": "clinging constant 0.3, 60 ft/min",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 60,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5,
+    "clinging_constant": 0.3
+   }
+  },
+  {
+   "label": "tight fracture margin 0.5 ppg",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 12.5
+   }
+  },
+  {
+   "label": "no swab margin: mud weight equals pore pressure",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 12,
+    "fracture_emw_ppg": 13.5
+   }
+  },
+  {
+   "label": "yield point uses up the margin: YP 40, pore 11.9 ppg",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 40,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11.9,
+    "fracture_emw_ppg": 13.5
+   }
+  },
+  {
+   "label": "zero plastic viscosity",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_weight_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 0,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5
+   }
+  },
+  {
+   "label": "5.5-in pipe in 6.125-in hole at 15,000 ft, 16 ppg mud, PV 45, YP 20 (made up)",
+   "arguments": {
+    "pipe_od_in": 5.5,
+    "pipe_id_in": 4.67,
+    "hole_diameter_in": 6.125,
+    "mud_weight_ppg": 16,
+    "tvd_ft": 15000,
+    "plastic_viscosity_cp": 45,
+    "yield_point_lbf_100ft2": 20,
+    "trip_speed_ft_min": 30,
+    "pore_pressure_emw_ppg": 15.2,
+    "fracture_emw_ppg": 17.1
+   }
+  },
+  {
+   "label": "7-in casing open-ended in 8.75-in hole at 8,000 ft (made up)",
+   "arguments": {
+    "pipe_od_in": 7,
+    "pipe_id_in": 6.276,
+    "hole_diameter_in": 8.75,
+    "mud_weight_ppg": 10.5,
+    "tvd_ft": 8000,
+    "plastic_viscosity_cp": 18,
+    "yield_point_lbf_100ft2": 10,
+    "trip_speed_ft_min": 45,
+    "pore_pressure_emw_ppg": 9.6,
+    "fracture_emw_ppg": 12.2,
+    "pipe_end": "open"
+   }
+  }
+ ]
+}

@@ -272,7 +272,7 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 3,
+       "now": 4,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
@@ -310,6 +310,15 @@
        "domain": "well",
        "engine_module": "digitalmodel.well",
        "method_reference": "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "swab_surge_screen",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Burkhardt, J.A. (1961), Wellbore Pressure Surges Produced by Pipe Movement, JPT 13(6), SPE-1546-G (mud clinging constant); Bingham-plastic annular friction as digitalmodel well.drilling.hydraulics",
        "edition_basis": null,
        "parity": null,
        "live_since": null
@@ -461,7 +470,7 @@
      ]
     },
     "warnings": [
-     "soft_string_torque_drag, well_path: newer than the snapshot, so live_since and parity are not established here."
+     "soft_string_torque_drag, swab_surge_screen, well_path: newer than the snapshot, so live_since and parity are not established here."
     ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",

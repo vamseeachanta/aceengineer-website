@@ -90,9 +90,47 @@ describe('sea_state_response', () => {
   test('a longer exposure never gives a smaller expected largest response (review of #473)', () => {
     const tz = run(tool.example).result.response_period_tz_s;
     const expected = cycles => run({ ...tool.example, exposure_hours: cycles * tz / 3600 }).result.expected_largest;
-    const values = [10.01, 11, 20, 100, 1000, 8000].map(expected);
+    const values = [33.01, 34, 50, 100, 1000, 8000].map(expected);
     values.slice(1).forEach((v, i) => expect(v).toBeGreaterThanOrEqual(values[i]));
     expect(call(tool.name, { ...tool.example, exposure_hours: 9 * tz / 3600 }).isError).toBe(true);
+  });
+
+  // Review of #658, round 3: sqrt(2 ln N) and its Euler-gamma correction are large-N forms. For N independent
+  // Rayleigh peaks the largest has F_N(x) = (1 - exp(-x^2 / 2 sigma^2))^N; its mode and mean are computed here
+  // without the tool (golden-section search on the log density, Simpson on the survival function).
+  const finiteSample = (sigma, N) => {
+    const logDensity = x => Math.log(N) + (N - 1) * Math.log1p(-Math.exp(-x * x / 2)) + Math.log(x) - x * x / 2;
+    let a = 0.5, b = 10;
+    for (let i = 0; i < 200; i += 1) {
+      const c = b - (b - a) / 1.618033988749895, d = a + (b - a) / 1.618033988749895;
+      if (logDensity(c) > logDensity(d)) b = d; else a = c;
+    }
+    const survival = x => -Math.expm1(N * Math.log1p(-Math.exp(-x * x / 2)));
+    const n = 200000, top = 20, h = top / n;
+    let s = survival(0) + survival(top);
+    for (let i = 1; i < n; i += 1) s += (i % 2 ? 4 : 2) * survival(i * h);
+    return { mode: sigma * (a + b) / 2, mean: sigma * s * h / 3 };
+  };
+
+  test('an exposure of 20 cycles is refused: the large-N maxima would be 2.6 % low (review of #658, round 3)', () => {
+    const exposure_hours = 0.05666369590260013; // 20 cycles of the example's Tz of 10.199465 s
+    const out = call(tool.name, { ...tool.example, exposure_hours });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/holds 20 response cycles of 10\.2 s; .*needs at least 33/);
+    const exact = finiteSample(0.40373428070813777, 20);
+    expect(exact.mode).toBeCloseTo(1.014978, 5); // the second reader's finite-sample values
+    expect(exact.mean).toBeCloseTo(1.067574, 5);
+  });
+
+  test('from 33 cycles both maxima are within 2 % of the finite-sample Rayleigh values', () => {
+    const tz = run(tool.example).result.response_period_tz_s;
+    expect(call(tool.name, { ...tool.example, exposure_hours: 32.9 * tz / 3600 }).isError).toBe(true);
+    for (const cycles of [33, 50, 100, 1000, 8000]) {
+      const { result } = run({ ...tool.example, exposure_hours: cycles * tz / 3600 });
+      const exact = finiteSample(result.rms, result.response_cycles);
+      expect(Math.abs(result.most_probable_largest / exact.mode - 1)).toBeLessThan(0.02);
+      expect(Math.abs(result.expected_largest / exact.mean - 1)).toBeLessThan(0.02);
+    }
   });
 
   // Review of #658: the trapezoid rule on the union grid overestimated a narrow resonance (m0 0.01677 m2, 12.9 % high).

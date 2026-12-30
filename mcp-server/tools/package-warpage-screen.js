@@ -2,12 +2,12 @@
 
 // Chip package warpage screen: curvature of a bonded layer stack after a temperature change, the circular-arc
 // sagitta over the die and substrate diagonals and the CTE-mismatch strain. Port of
-// digitalmodel.thermal.package_thermal.package_warpage_screen (part of digitalmodel#8060) with the same order of
-// arithmetic. The engine's three parallel lists (CTE, modulus, thickness) are one list of layer objects here; the
+// digitalmodel.thermal.package_thermal.package_warpage_screen (part of digitalmodel#8060) with the substrate strip
+// clipped at the die edge. The engine's three parallel lists (CTE, modulus, thickness) are one list of layer objects here; the
 // adapter splits them. A flat stack has an infinite radius in the engine; here radius_m is null. die_layers (#8401):
 // the top n layers cover only the die, and beyond it the lower layers keep their own curvature.
 const { RefusedInput } = require('./common');
-const { atMost } = require('../limits');
+const { atMost, below } = require('../limits');
 
 const MM = 1e-3;
 
@@ -48,7 +48,7 @@ const inputSchema = {
 // digitalmodel stack_curvature: zero net force and moment per unit width, strain eps0 + kappa z from the bottom face.
 function stackCurvature(layers, deltaT) {
   let a11 = 0; let a12 = 0; let a22 = 0; let b1 = 0; let b2 = 0;
-  let z0 = 0;
+  let z0 = 0; let absLoad = 0;
   for (const layer of layers) {
     const ai = layer.cte_ppm_per_k * 1e-6;
     const ei = layer.modulus_gpa * 1e9;
@@ -60,13 +60,19 @@ function stackCurvature(layers, deltaT) {
     a11 += ei * s1;
     a12 += ei * s2;
     a22 += ei * s3;
-    b1 += ei * ai * deltaT * s1;
-    b2 += ei * ai * deltaT * s2;
+    const thermal = ei * ai * deltaT;
+    b1 += thermal * s1;
+    b2 += thermal * s2;
+    absLoad += Math.abs(thermal * s1);
     z0 = z1;
   }
   const det = a11 * a22 - a12 * a12;
   const eps0 = (b1 * a22 - b2 * a12) / det;
-  const kappa = (a11 * b2 - a12 * b1) / det;
+  // Balanced thermal moments can cancel to within the rounding error of the layer sums.
+  const moment = a11 * b2 - a12 * b1;
+  // Use absolute loads and the full thickness so opposite CTE signs cannot cancel the scale.
+  const roundoff = 8 * layers.length * Number.EPSILON * a11 * absLoad * z0;
+  const kappa = Number.isFinite(roundoff) && Math.abs(moment) <= roundoff ? 0 : moment / det;
   if (!Number.isFinite(kappa) || !Number.isFinite(eps0)) throw new RefusedInput('stack_layers: the stack curvature is not finite');
   return { kappa, midPlane: eps0 + kappa * z0 / 2.0, totalMm: z0 / MM };
 }
@@ -75,7 +81,7 @@ function sagittaUm(kappa, spanM) {
   if (kappa === 0) return 0.0;
   const radius = 1.0 / Math.abs(kappa);
   const half = spanM / 2.0;
-  if (half >= radius) throw new RefusedInput('stack_layers: the span exceeds the arc diameter; curvature too large for a sagitta');
+  if (!below(half, radius)) throw new RefusedInput('stack_layers: the span must be below the arc diameter; curvature too large for a sagitta');
   return (radius - Math.sqrt(radius * radius - half * half)) * 1e6;
 }
 
@@ -86,7 +92,7 @@ function steppedWarpageUm(kappaIn, kappaOut, innerM, spanM) {
   const levels = [0.0];
   for (const [kappa, dx] of [[kappaIn, innerM / 2.0], [kappaOut, (spanM - innerM) / 2.0]]) {
     const s1 = s0 + kappa * dx;
-    if (!(Math.abs(s1) < 1.0)) throw new RefusedInput('stack_layers: the span exceeds the arc diameter; curvature too large for a sagitta');
+    if (!below(Math.abs(s1), 1.0)) throw new RefusedInput('stack_layers: the absolute sine of the slope must stay below 1');
     if (s0 * s1 < 0) levels.push(w + -s0 / kappa * s0 / (Math.sqrt(1.0 - s0 * s0) + 1.0));
     w += dx * (s0 + s1) / (Math.sqrt(1.0 - s0 * s0) + Math.sqrt(1.0 - s1 * s1));
     levels.push(w);
@@ -95,12 +101,15 @@ function steppedWarpageUm(kappaIn, kappaOut, innerM, spanM) {
   return (Math.max(...levels) - Math.min(...levels)) * 1e6;
 }
 
+// Centre the die with long sides parallel, as in the fit check.
+const sides = dims => [...dims].sort((x, y) => x - y);
+
 function crossCheck(a) {
   if (a.die_layers === undefined) return null;
   const n = a.stack_layers.length;
   if (a.die_layers > n - 1) return `die_layers: must be a whole number from 1 to ${n - 1}, got ${a.die_layers}`;
-  const die = [...a.die_dims_mm].sort((x, y) => x - y);
-  const sub = [...a.substrate_dims_mm].sort((x, y) => x - y);
+  const die = sides(a.die_dims_mm);
+  const sub = sides(a.substrate_dims_mm);
   if (die.some((d, i) => !atMost(d, sub[i]))) return 'die_dims_mm: must fit in substrate_dims_mm when die_layers is given';
   return null;
 }
@@ -115,7 +124,11 @@ function compute(a) {
   if (a.die_layers !== undefined) {
     const lower = a.stack_layers.length - a.die_layers;
     const outside = lower === 1 ? 0.0 : stackCurvature(a.stack_layers.slice(0, lower), a.reflow_delta_t_c).kappa;
-    wSub = steppedWarpageUm(kappa, outside, dDie * MM, dSub * MM);
+    // Follow the substrate diagonal to the first die edge. Clamp a rounding-only overfit.
+    const die = sides(a.die_dims_mm);
+    const sub = sides(a.substrate_dims_mm);
+    const covered = dSub * Math.min(1, die[0] / sub[0], die[1] / sub[1]);
+    wSub = steppedWarpageUm(kappa, outside, covered * MM, dSub * MM);
     footprint = { die_layers: a.die_layers, curvature_outside_die_1_m: outside };
   } else {
     wSub = sagittaUm(kappa, dSub * MM);
@@ -135,8 +148,8 @@ function compute(a) {
       governing_warpage_um: governing, basis: 'caller limit against the substrate-diagonal warpage' };
   }
   const warnings = footprint === null ? [
-    'every layer covers the substrate span: a die smaller than its substrate bends the substrate only under its '
-      + 'footprint; pass die_layers for that case',
+    'The model assumes every layer covers the substrate span. For a smaller die, pass die_layers to model the '
+      + 'lower layers beyond its edge. Actual substrate bending can extend beyond the die footprint.',
   ] : [
     `the top ${footprint.die_layers} layer(s) cover only the die: the curvature is taken as uniform up to the die edge, `
       + 'so the short edge zone where shear builds up is neglected',
@@ -166,7 +179,7 @@ function compute(a) {
       + 'equations (zero net force and moment) for the bottom-face strain and the curvature; for two layers this is '
       + 'Timoshenko\'s bi-metal formula (1925). Positive curvature: the top layer is convex. The die-diagonal warpage, '
       + 'and without die_layers the substrate-diagonal warpage, is the sagitta R - sqrt(R^2 - (L/2)^2). With '
-      + 'die_layers n the top n layers cover only the die: the full stack bends under the die diagonal and the lower '
+      + 'die_layers n the top n layers cover only the die. Along the substrate diagonal the full stack bends inside the die footprint and the lower '
       + 'layers beyond it bend with their own stack curvature (zero for one layer), with deflection and slope '
       + 'continuous at the die edge; the substrate warpage is peak to valley along that strip. The CTE-mismatch strain is (max - min CTE) |dT|. '
       + SCREENING_NOTICE,
@@ -184,6 +197,7 @@ function compute(a) {
     }],
     assumptions: [
       'Moduli are used as given: E for a beam, E / (1 - nu) for a biaxially bent plate.',
+      ...(footprint === null ? [] : ['The die is centred on the substrate with the long sides parallel.']),
       'Constant CTE and modulus over the temperature change; perfect bonds; free ends.',
     ],
     validity_range: [
@@ -191,8 +205,8 @@ function compute(a) {
       '2 to 20 layers, each covering the span unless die_layers is given.',
       footprint === null ? 'Curvature below 2 / substrate diagonal (one circular arc over the substrate diagonal).'
         : 'With die_layers: the absolute sine of the slope, accumulated from the centre, below 1 at both segment ends: '
-          + '|kappa| x die diagonal / 2 at the die edge and |kappa x die diagonal / 2 + kappa_out x (substrate diagonal '
-          + '- die diagonal) / 2| at the substrate corner. The 2 / span bound applies to the die diagonal only.',
+          + 'for covered length L along the substrate diagonal D, |kappa| L/2 at the die edge and '
+          + '|kappa L/2 + kappa_out (D - L)/2| at the substrate corner. The die arc also requires |kappa| < 2 / die diagonal.',
     ],
     warnings,
   };

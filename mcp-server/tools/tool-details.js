@@ -24,7 +24,7 @@ const inputSchema = {
     tool: {
       type: 'string',
       pattern: '^[a-z0-9_]{2,64}$',
-      title: 'Name from find_tool, e.g. pipe_burst',
+      title: 'Name from find_tool',
       description: 'Deckhand tool name, for example pipe_burst (find_tool gives names for a job)',
     },
   },
@@ -69,6 +69,7 @@ function compute({ tool }) {
 module.exports = {
   name: 'tool_details',
   title: 'Details of one Deckhand tool',
+  listDescription: 'Read-only catalogue entry of one Deckhand tool and one worked example.',
   description: 'Catalogue entry of one Deckhand tool (domain, purpose, inputs with units, methods, status) and one worked example. Read-only; calculates nothing new.',
   inputSchema,
   crossCheck,

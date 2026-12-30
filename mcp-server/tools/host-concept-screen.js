@@ -318,6 +318,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'host_concept_screen',
   title: 'Host concept screen: rank TLP, spar, semi, FPSO and tieback',
+  listDescription: 'Rank host concepts by depth, size, distance and fluid, schedule, rig-days, intervention. No CAPEX.',
   description: 'Ranks offshore host concepts on depth, size, distance and fluid, schedule, rig-days, intervention; no CAPEX.',
   inputSchema,
   resultSchema,

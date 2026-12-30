@@ -95,7 +95,7 @@ const inputSchema = {
     job: {
       type: 'string',
       maxLength: 500,
-      title: 'Plain words, e.g. subsea pipeline burst pressure',
+      title: 'Job in plain words',
       description: 'The job in plain language, for example: burst pressure of a subsea pipeline',
     },
   },
@@ -141,6 +141,7 @@ module.exports = {
   name: 'find_tool',
   listTitle: 'Find a tool',
   title: 'Find the Deckhand tool for a job',
+  listDescription: 'Up to 3 Deckhand tools for a job in plain words. Keyword scoring over the catalogue, no model call.',
   description: 'Up to 3 Deckhand tools for a job in plain words, ranked, with inputs and reason. Keyword scoring over the catalogue; no model call.',
   inputSchema,
   crossCheck,

@@ -158,7 +158,11 @@ function compute(a) {
   if (a.n_plus_k !== undefined) result.meets_n_plus_k = nReq !== null && serviceable.length >= nReq + a.n_plus_k;
   if (serviceable.length < a.unit_ratings_kw.length) warnings.push('Units with outage probability 1 cannot supply load or reserve.');
   if (lolp > 0 && result.availability === 1) warnings.push('Availability rounds to 1 despite nonzero loss probability.');
-  if (nReq === null) warnings.push('installed capacity does not carry the load with every unit running');
+  if (nReq === null) {
+    warnings.push(result.installed_kw < load - TOL
+      ? 'installed capacity does not carry the load with every unit running'
+      : 'The serviceable units together cannot carry the load.');
+  }
   return {
     result,
     method: 'Capacity-outage probability table built by adding one independent two-state unit at a time: each unit is in '

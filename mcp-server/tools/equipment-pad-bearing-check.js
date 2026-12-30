@@ -38,20 +38,20 @@ const inputSchema = {
   additionalProperties: false,
   required: ['equipment_weight_kn', 'pad_length_m', 'pad_width_m'],
   properties: {
-    equipment_weight_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Equipment weight [kN]' },
-    pad_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Pad length L, along the force [m]' },
-    pad_width_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Pad width B [m]' },
+    equipment_weight_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: '[kN]' },
+    pad_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Along the force [m]' },
+    pad_width_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[m]' },
     soil_allowable_bearing_kpa: {
-      type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Allowable bearing; give this or soil_class [kPa]',
+      type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[kPa]',
     },
-    soil_class: { enum: [1, 2, 3, 4, 5], description: 'IBC 2021 Table 1806.2 class, 1 rock to 5 clay; needed for sliding [-]' },
-    lateral_load: { enum: ['seismic', 'wind'], description: 'Default seismic' },
-    lateral_force_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Nominal Fp or W; default 0 [kN]' },
-    sds: { type: 'number', minimum: 0, maximum: 3, description: 'SDS, needed for seismic [g]' },
-    force_height_m: { type: 'number', minimum: 0, maximum: 100, description: 'Force height above the pad base; default 0 [m]' },
-    eccentricity_m: { type: 'number', minimum: -50, maximum: 50, description: 'Weight offset along L, + with the force; default 0 [m]' },
-    pad_weight_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Pad weight; default 0 [kN]' },
-    anchor_spacing_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Anchor line spacing, optional [m]' },
+    soil_class: { enum: [1, 2, 3, 4, 5], description: '1 rock to 5 clay [-]' },
+    lateral_load: { enum: ['seismic', 'wind'] }, // default seismic
+    lateral_force_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Default 0 [kN]' },
+    sds: { type: 'number', minimum: 0, maximum: 3, description: '[g]' },
+    force_height_m: { type: 'number', minimum: 0, maximum: 100, description: 'Default 0 [m]' },
+    eccentricity_m: { type: 'number', minimum: -50, maximum: 50, description: 'Default 0 [m]' },
+    pad_weight_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Default 0 [kN]' },
+    anchor_spacing_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[m]' },
   },
 };
 
@@ -284,6 +284,7 @@ module.exports = {
   title: 'Equipment pad bearing, overturning and sliding (ASCE 7-16, IBC 1806)',
   description: 'Equipment pad on soil: bearing, overturning, sliding and anchor uplift under seismic or wind load '
     + '(ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2).',
+  listDescription: 'Pad bearing, overturning, sliding, uplift (ASCE 7-16 ASD, IBC 1806.2).',
   inputSchema,
   crossCheck,
   compute,

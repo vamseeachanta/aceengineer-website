@@ -1,5 +1,5 @@
 {
-  "guidance": ["IBC 2021 Table 1806.2","ASCE 7-16 ASD combinations","give this or soil_class"],
+  "guidance": ["ASCE 7-16 ASD","IBC 1806.2"],
   "fields": {
     "$": {"type":"object","additionalProperties":false,"required":["equipment_weight_kn","pad_length_m","pad_width_m"]},
     "$.equipment_weight_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"},

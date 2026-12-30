@@ -2915,28 +2915,28 @@
           "type": "number",
           "unit": "kN",
           "required": true,
-          "description": "Equipment weight [kN]"
+          "description": "[kN]"
         },
         {
           "name": "pad_length_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Pad length L, along the force [m]"
+          "description": "Along the force [m]"
         },
         {
           "name": "pad_width_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Pad width B [m]"
+          "description": "[m]"
         },
         {
           "name": "soil_allowable_bearing_kpa",
           "type": "number",
           "unit": "kPa",
           "required": false,
-          "description": "Allowable bearing; give this or soil_class [kPa]"
+          "description": "[kPa]"
         },
         {
           "name": "soil_class",
@@ -2950,7 +2950,7 @@
             4,
             5
           ],
-          "description": "IBC 2021 Table 1806.2 class, 1 rock to 5 clay; needed for sliding [-]"
+          "description": "1 rock to 5 clay [-]"
         },
         {
           "name": "lateral_load",
@@ -2960,50 +2960,49 @@
           "values": [
             "seismic",
             "wind"
-          ],
-          "description": "Default seismic"
+          ]
         },
         {
           "name": "lateral_force_kn",
           "type": "number",
           "unit": "kN",
           "required": false,
-          "description": "Nominal Fp or W; default 0 [kN]"
+          "description": "Default 0 [kN]"
         },
         {
           "name": "sds",
           "type": "number",
           "unit": "g",
           "required": false,
-          "description": "SDS, needed for seismic [g]"
+          "description": "[g]"
         },
         {
           "name": "force_height_m",
           "type": "number",
           "unit": "m",
           "required": false,
-          "description": "Force height above the pad base; default 0 [m]"
+          "description": "Default 0 [m]"
         },
         {
           "name": "eccentricity_m",
           "type": "number",
           "unit": "m",
           "required": false,
-          "description": "Weight offset along L, + with the force; default 0 [m]"
+          "description": "Default 0 [m]"
         },
         {
           "name": "pad_weight_kn",
           "type": "number",
           "unit": "kN",
           "required": false,
-          "description": "Pad weight; default 0 [kN]"
+          "description": "Default 0 [kN]"
         },
         {
           "name": "anchor_spacing_m",
           "type": "number",
           "unit": "m",
           "required": false,
-          "description": "Anchor line spacing, optional [m]"
+          "description": "[m]"
         }
       ],
       "method_references": [

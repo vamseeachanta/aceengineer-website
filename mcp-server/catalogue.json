@@ -801,9 +801,9 @@
         "comparator": "Hand check of the first golden case against DNV-RP-F109 (October 2010, amended November 2011), 3.6.2, Eqs. (3.38) and (3.39): lateral utilisation 1.25 x (200 + 0.5 x 100) / (0.5 x 600) = 1.0417, vertical 1.25 x 100 / 600 = 0.2083, required weight 1.25 x 250 / 0.5 = 625 N/m. The golden cases were generated from digitalmodel subsea.on_bottom_stability.dnv_rp_f109 (5b20ebaf), so they are not an independent check. No published worked example is pinned."
       },
       "known_limits": [
-        "Absolute static stability only: a line that may move a little within the allowed displacement needs less weight than this result.",
+        "Absolute static stability only. A line allowed to move laterally may need less weight, but the uplift requirement still applies.",
         "Peak loads H and L are caller inputs: the result is only as good as the hydrodynamic coefficients and the extreme-cycle kinematics behind them.",
-        "Passive resistance R is a caller input with no default; resistance from motion must be left out, or the required weight is understated.",
+        "Passive resistance R defaults to zero. A positive value requires initial penetration or prior loading. Including resistance from motion understates the lateral weight requirement.",
         "The safety factor is an input and is not checked against the F109 safety-class tables.",
         "Later editions of DNV-RP-F109 were not checked."
       ]
@@ -4316,7 +4316,7 @@
         "Capacities are ultimate and unfactored: a utilisation below 1 is not an acceptance against any code.",
         "One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base can make the real capacity lower than this result.",
         "Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.",
-        "Above D/B' = 1 the depth factors are held at their D/B' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): for deep embedment this result is lower than the engine's.",
+        "Above D/B' = 1 this tool holds k at 1 while digitalmodel uses arctan(D/B') (website issue #620). This can overstate capacity for 1 < D/B' < tan(1) and understate it for D/B' > tan(1). The crossover is at tan(1 rad) ≈ 1.5574.",
         "Settlement, cyclic loading, punch-through and scour are not covered."
       ]
     },

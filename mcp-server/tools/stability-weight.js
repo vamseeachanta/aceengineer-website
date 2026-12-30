@@ -186,9 +186,10 @@ module.exports = {
         + 'subsea.on_bottom_stability.dnv_rp_f109 (5b20ebaf), so they are not an independent check. No published worked example is pinned.',
     },
     known_limits: [
-      'Absolute static stability only: a line that may move a little within the allowed displacement needs less weight than this result.',
+      'Absolute static stability only. A line allowed to move laterally may need less weight, but the uplift requirement still applies.',
       'Peak loads H and L are caller inputs: the result is only as good as the hydrodynamic coefficients and the extreme-cycle kinematics behind them.',
-      'Passive resistance R is a caller input with no default; resistance from motion must be left out, or the required weight is understated.',
+      'Passive resistance R defaults to zero. A positive value requires initial penetration or prior loading. '
+        + 'Including resistance from motion understates the lateral weight requirement.',
       'The safety factor is an input and is not checked against the F109 safety-class tables.',
       'Later editions of DNV-RP-F109 were not checked.',
     ],

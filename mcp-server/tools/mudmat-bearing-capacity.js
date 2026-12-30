@@ -215,8 +215,8 @@ module.exports = {
       'One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base '
         + 'can make the real capacity lower than this result.',
       'Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.',
-      'Above D/B\' = 1 the depth factors are held at their D/B\' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): '
-        + 'for deep embedment this result is lower than the engine\'s.',
+      "Above D/B' = 1 this tool holds k at 1 while digitalmodel uses arctan(D/B') (website issue #620). "
+        + "This can overstate capacity for 1 < D/B' < tan(1) and understate it for D/B' > tan(1). The crossover is at tan(1 rad) ≈ 1.5574.",
       'Settlement, cyclic loading, punch-through and scour are not covered.',
     ],
   },

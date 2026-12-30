@@ -2657,12 +2657,13 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The three golden cases of digitalmodel #7837 (the legacy workbooks' own formulas on synthetic inputs), all 18 stage fields within 1e-6 relative. Tool example worked by hand: z1 (k - 1)/k = 0.973603 x 0.28/1.28 = 0.212975, 3^0.212975 = 1.263609, w = (1.28/0.28) 3.027 (14.7/520) 540 (0.263609) = 55.686 hp per MMscf/d, reciprocating brake power 24 x 55.686/0.82 = 1629.8 hp. Parity with digitalmodel production_engineering.gas_compressor: 6 cases. No published worked example and no vendor performance curve is pinned."
+        "comparator": "The three golden cases of digitalmodel #7837 (the legacy workbooks' own formulas on synthetic inputs), as revised by digitalmodel #8842 (centrifugal inlet volume corrected by z1/z_base), all compared stage fields within 1e-6 relative or 5e-7 absolute. Tool example worked by hand: z1 (k - 1)/k = 0.973603 x 0.28/1.28 = 0.212975656, 3^0.212975656 = 1.263616, w = (1.28/0.28) 3.027 (14.7/520) 540 (0.263616) = 55.686 hp per MMscf/d, reciprocating brake power 24 x 55.686/0.82 = 1629.8 hp. Parity with digitalmodel production_engineering.gas_compressor: 6 cases. No published worked example and no vendor performance curve is pinned."
       },
       "known_limits": [
         "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions.",
         "The centrifugal efficiency is a correlation of inlet volume and the 50 hp bearing and seal allowance is fixed; a vendor curve governs a real machine.",
-        "One stage of sweet gas at a constant k: no N2, CO2 or H2S correction, no intercooling, no surge, choke, rod load or volumetric efficiency check."
+        "One stage of sweet gas at a constant k: no N2, CO2 or H2S correction, no intercooling, no surge, choke, rod load or volumetric efficiency check.",
+        "The reciprocating heat is reported only at a base of 14.7 psia and 60 degF, where its fixed 2640 lbmol/d per MMscf/d holds."
       ]
     },
     {

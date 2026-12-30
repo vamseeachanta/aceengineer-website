@@ -35,7 +35,9 @@ const GOLDEN = {
   rec_t2_f: [222.352778, 217.049232, 247.800207],
   rec_t_avg_f: [151.176389, 156.024616, 153.900103],
   rec_cp_btu_lbmol_f: [9.751764, 10.640246, 9.219001],
-  rec_heat_btu_d: [43977880.59, 85709835.67, 22853559.93],
+  // Case 3 uses a base of 14.73 psia, where the 2640 lbmol/d per MMscf/d conversion of the heat does not hold, so the tool
+  // reports no heat there (digitalmodel gives 22853559.93 Btu/d on the 14.7 psia, 60 degF basis).
+  rec_heat_btu_d: [43977880.59, 85709835.67, null],
 };
 
 describe('compressor_stage_power', () => {
@@ -47,9 +49,13 @@ describe('compressor_stage_power', () => {
     return reply.structuredContent.result;
   };
 
-  test.each([0, 1, 2])('digitalmodel #7837 golden case %i', i => {
+  test.each([0, 1, 2])('digitalmodel #7837 golden case %i (centrifugal fields as revised by #8842)', i => {
     const r = ok(args(INPUTS[i]));
     for (const [field, values] of Object.entries(GOLDEN)) {
+      if (values[i] === null) {
+        expect([field, r[field]]).toEqual([field, null]);
+        continue;
+      }
       // rel 1e-6, or half a unit of the 6th decimal the issue rounds to.
       const tol = Math.max(1e-6 * Math.abs(values[i]), 5e-7);
       expect([field, Math.abs(r[field] - values[i]) <= tol]).toEqual([field, true]);
@@ -63,6 +69,33 @@ describe('compressor_stage_power', () => {
     delete a.base_t_f;
     delete a.base_p_psia;
     expect(ok(a)).toEqual(given);
+  });
+
+  test.each([
+    ['base_t_f', 32],
+    ['base_p_psia', 14.73],
+    ['base_p_psia', 7.35],
+  ])('heat is not reported at a base other than 14.7 psia and 60 degF (%s = %p)', (field, value) => {
+    const reply = run({ ...args(INPUTS[0]), [field]: value });
+    expect(reply.isError).toBeFalsy();
+    const { result, warnings } = reply.structuredContent;
+    expect(result.rec_heat_btu_d).toBeNull();
+    expect(Number.isFinite(result.rec_brake_hp)).toBe(true);
+    expect(warnings.join(' ')).toMatch(/rec_heat_btu_d is not reported.*14\.7 psia and 60 degF/);
+  });
+
+  test('heat is reported at the 14.7 psia, 60 degF base, given or defaulted', () => {
+    const r = ok(args(INPUTS[0]));
+    expect(r.rec_heat_btu_d).toBeCloseTo(43977880.59, 1);
+    expect(run(args(INPUTS[0])).structuredContent.warnings.join(' ')).not.toMatch(/not reported/);
+  });
+
+  test('the method states that T_avg in the cp expression is in degF, not degR', () => {
+    const method = run(args(INPUTS[0])).structuredContent.method.description;
+    expect(method).toMatch(/cp = 14 sg \+ 0\.01 \(T_avg - 100\) Btu\/\(lbmol degF\) with T_avg in degF/);
+    expect(method).toMatch(/except T_avg in the cp expression, which is in degF/);
+    // cp of the example uses T_avg = 151.176389 degF: 14 x 0.66 + 0.01 x 51.176389 = 9.751764.
+    expect(ok(args(INPUTS[0])).rec_cp_btu_lbmol_f).toBeCloseTo(9.751764, 6);
   });
 
   test('a ratio near one gives no gas power, only the 50 hp allowance', () => {

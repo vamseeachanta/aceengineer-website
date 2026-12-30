@@ -1,9 +1,9 @@
 {
  "tool": "compressor_stage_power",
- "review_basis": "Generated 2026-12-30 from the tool; every compared result value equals the value of digitalmodel main c61abd8c production_engineering.gas_compressor.centrifugal_stage_power and reciprocating_stage_power (scripts/mcp-parity/adapters/compressor_stage_power.py, 6 cases, 120 values, within rel 1e-9). Independent check: digitalmodel issue 7837 golden cases (legacy workbook formulas, synthetic inputs), all 18 compared fields of each case within 1e-6 relative or 5e-7 absolute (tests/js/mcp-tool-compressor-stage-power.test.js). Hand check of case 1, reciprocating: exponent z1 (k - 1)/k = 0.973603 x 0.28/1.28 = 0.212975, 3^0.212975 = 1.263609, w = (1.28/0.28) x 3.027 x (14.7/520) x 540 x 0.263609 = 55.686 hp per MMscf/d, brake hp = 24 x 55.686/0.82 = 1629.8.",
+ "review_basis": "Generated 2026-12-30 from the tool; every compared result value equals the value of digitalmodel main d151e0f7 (gas_compressor unchanged since c61abd8c) production_engineering.gas_compressor.centrifugal_stage_power and reciprocating_stage_power (scripts/mcp-parity/adapters/compressor_stage_power.py, 6 cases, 120 values, within rel 1e-9; rec_heat_btu_d is null on both sides at a base other than 14.7 psia and 60 degF). Independent check: digitalmodel issue 7837 golden cases (legacy workbook formulas, synthetic inputs; centrifugal corrected fields as revised by digitalmodel #8842, z1/z_base), all compared fields of each case within 1e-6 relative or 5e-7 absolute (tests/js/mcp-tool-compressor-stage-power.test.js). Hand check of case 1, reciprocating: exponent z1 (k - 1)/k = 0.973603 x 0.28/1.28 = 0.212975656, 3^0.212975656 = 1.263616, w = (1.28/0.28) x 3.027 x (14.7/520) x 540 x 0.263616 = 55.686 hp per MMscf/d, brake hp = 24 x 55.686/0.82 = 1629.8.",
  "cases": [
   {
-   "label": "the tool example: digitalmodel #7837 golden case 1 (synthetic), 24 MMscf/d from 150 to 450 psia",
+   "label": "the tool example: digitalmodel #7837 golden case 1 (synthetic; centrifugal fields as revised by #8842), 24 MMscf/d from 150 to 450 psia",
    "arguments": {
     "rate_mmscfd": 24,
     "suction_t_f": 80,
@@ -48,7 +48,7 @@
    }
   },
   {
-   "label": "digitalmodel #7837 golden case 2 (synthetic), 50 MMscf/d from 400 to 1100 psia",
+   "label": "digitalmodel #7837 golden case 2 (synthetic; centrifugal fields as revised by #8842), 50 MMscf/d from 400 to 1100 psia",
    "arguments": {
     "rate_mmscfd": 50,
     "suction_t_f": 95,
@@ -95,7 +95,7 @@
    }
   },
   {
-   "label": "digitalmodel #7837 golden case 3 (synthetic), 10 MMscf/d from 80 to 300 psia, base 14.73 psia",
+   "label": "digitalmodel #7837 golden case 3 (synthetic; centrifugal fields as revised by #8842), 10 MMscf/d from 80 to 300 psia, base 14.73 psia",
    "arguments": {
     "rate_mmscfd": 10,
     "suction_t_f": 60,
@@ -128,11 +128,12 @@
      "rec_t2_f": 247.8002065340089,
      "rec_t_avg_f": 153.90010326700445,
      "rec_cp_btu_lbmol_f": 9.219001032670045,
-     "rec_heat_btu_d": 22853559.93323932
+     "rec_heat_btu_d": null
     },
     "warnings": [
      "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
-     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve."
+     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve.",
+     "rec_heat_btu_d is not reported: its molar conversion of 2640 lbmol/d per MMscf/d holds only at a base of 14.7 psia and 60 degF, and the base given differs."
     ],
     "references": [
      "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",

@@ -2,10 +2,10 @@
  "tool": "compressor_stage_power",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "c61abd8cd618659e69b07f84f91fd9fe1279e2b8",
+  "commit": "d151e0f7acd7f5ac08da3ba64781ee1672489b0b",
   "commit_is_origin_main": true,
   "generated": "2026-12-30",
-  "python": "3.12.3"
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.production_engineering.gas_compressor.centrifugal_stage_power",
@@ -218,7 +218,7 @@
     "rec_t2_f": 247.8002065340089,
     "rec_t_avg_f": 153.90010326700445,
     "rec_cp_btu_lbmol_f": 9.219001032670045,
-    "rec_heat_btu_d": 22853559.93323932
+    "rec_heat_btu_d": null
    }
   },
   {
@@ -322,7 +322,7 @@
     "rec_t2_f": 295.6780823522935,
     "rec_t_avg_f": 192.83904117614674,
     "rec_cp_btu_lbmol_f": 9.328390411761468,
-    "rec_heat_btu_d": 506522.39914969966
+    "rec_heat_btu_d": null
    }
   }
  ],

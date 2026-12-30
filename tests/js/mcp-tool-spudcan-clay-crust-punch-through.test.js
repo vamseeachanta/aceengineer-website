@@ -7,6 +7,7 @@
  * Inputs are assumed, not a published case: D = 12 m, H = 3 m, su = 80 over 15 kPa, 7 and 6 kN/m3.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 const AREA = (Math.PI / 4) * 12 * 12;
 
@@ -46,6 +47,102 @@ describe('spudcan_clay_crust_punch_through', () => {
     const { result } = ok({ ...tool.example, preload_kn: 10000 });
     expect(result.punch_through_flag).toBe(false);
     rel(result.punch_through_margin_kn, (6.05 * 15 + 60) * AREA - 10000);
+  });
+
+  const crossing = {
+    ...tool.example, diameter_m: 10, crust_thickness_m: 5, su_crust_kpa: 40, su_soft_kpa: 32.5, preload_kn: 19600,
+  };
+
+  test('each factor peaks at its own crossing between samples', () => {
+    const { result: r } = ok(crossing);
+    // 242 + 7z = 256.625 - 5z at 1.21875 m. For 6.34, 253.6 + 7z = 266.05 - 5z at 1.0375 m.
+    expect(r.peak_reaction_depth_m).toBe(1.21875);
+    rel(r.peak_load_6_05_kn, 250.53125 * 25 * Math.PI);
+    rel(r.peak_load_6_34_kn, 260.8625 * 25 * Math.PI);
+    rel(r.peak_reaction_kn, 19676.678362366697);
+    rel(r.punch_through_margin_kn, 76.678362366697);
+    expect(r.capacity_drop).toBe(true);
+    expect(r.punch_through_flag).toBe(false);
+    expect(r.curve.map(p => p.tip_depth_m)).toEqual([0, 0.5, 1, 1.21875, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 24]);
+    expect(r.curve[3].pressure_kpa).toBe(250.53125);
+  });
+
+  test('a crossing uses cone-adjusted strength and the gradient support at the interface', () => {
+    // 20 x 2 = 40 kPa. The gradient adds 5.6 kPa to punching, so 253.6 + 7z = 271.65 - 5z.
+    const { result: r } = ok({ ...crossing, su_crust_kpa: 20, crust_cone_factor: 2, soft_gradient_kpa_m: 1 });
+    expect(r.peak_reaction_depth_m).toBeCloseTo(1.504166666666667, 12);
+    rel(r.peak_reaction_kn, 20744.656239969852);
+    expect(r.peak_load_6_05_kn).toBeNull();
+  });
+
+  test('a curve rising by 1 kPa/m peaks at the crust base, excluding deeper soft clay', () => {
+    const { result: r } = ok({ ...tool.example, diameter_m: 20, su_crust_kpa: 40 });
+    expect(r.peak_reaction_depth_m).toBe(3);
+    rel(r.peak_reaction_kn, 111.75 * 100 * Math.PI);
+    expect(r.peak_reaction_kn).toBe(r.interface_load_kn);
+    expect(r.capacity_drop).toBe(false);
+  });
+
+  const flat = { ...tool.example, diameter_m: 15, su_crust_kpa: 40, crust_weight_kn_m3: 8 };
+  test.each([8, 7.999999999999999])('roundoff is not a drop at crust weight %s kN/m³', weight => {
+    const out = ok({ ...flat, su_soft_kpa: 11, crust_weight_kn_m3: weight });
+    // 6.05 x 11 + 8(3 - z) + 8z = 90.55 kPa. A one-step reduction in weight is also within roundoff.
+    rel(out.result.peak_reaction_kn, 90.55 * 56.25 * Math.PI);
+    expect(out.result.capacity_drop).toBe(false);
+    expect(out.result.punch_through_flag).toBe(false);
+    expect(out.warnings.join(' ')).not.toMatch(/punch-through is possible/);
+  });
+
+  test('the preload flag applies the advertised tolerance without adjusting the margin', () => {
+    // 150.75 x 36π x (1 - 1e-9) = 17049.42331398238 kN.
+    const near = ok({ ...tool.example, preload_kn: 17049.42333 });
+    expect(near.result.punch_through_flag).toBe(true);
+    expect(near.result.punch_through_margin_kn).toBeGreaterThan(0);
+    expect(ok({ ...tool.example, preload_kn: 17049.423314 }).result.punch_through_flag).toBe(true);
+    expect(ok({ ...tool.example, preload_kn: 17049.4233139 }).result.punch_through_flag).toBe(false);
+  });
+
+  test.each([
+    ['rising', { ...tool.example, diameter_m: 20, su_crust_kpa: 40 }],
+    ['level', flat],
+  ])('the report states the base reaction without claiming a fall on a %s curve', (_, args) => {
+    const text = answer(ok(args));
+    expect(text).not.toMatch(/fall|drop|decreas/i);
+    expect(text).toMatch(/crust base/i);
+    expect(text).toContain('not flagged');
+  });
+
+  test('the server and direct calculation name every missing required field', () => {
+    for (const key of tool.inputSchema.required) {
+      const { [key]: omitted, ...args } = tool.example;
+      expect(run(args).isError).toBe(true);
+      expect(() => tool.compute(args)).toThrow(key);
+    }
+  });
+
+  const invalidNumbers = [true, false, null, NaN, Infinity, '', '12', '3 kPa', new Date(0), 'P1D',
+    { real: 1, imag: 2 }, { value: 1, mask: true }, [null, null]];
+
+  test('the server and direct calculation refuse coercion in all required and optional inputs', () => {
+    for (const key of Object.keys(tool.inputSchema.properties)) {
+      for (const bad of invalidNumbers) {
+        const args = { ...tool.example, [key]: bad };
+        expect(run(args).isError).toBe(true);
+        expect(() => tool.compute(args)).toThrow(key);
+      }
+    }
+  });
+
+  test('the report refuses malformed saved inputs or reactions before formatting them', () => {
+    const saved = ok(tool.example);
+    for (const bad of invalidNumbers) {
+      for (const key of Object.keys(tool.inputSchema.properties)) {
+        expect(() => answer({ ...saved, inputs: { ...saved.inputs, [key]: bad } })).toThrow(key);
+      }
+      for (const key of ['peak_reaction_kn', 'peak_reaction_depth_m', 'interface_load_kn']) {
+        expect(() => answer({ ...saved, result: { ...saved.result, [key]: bad } })).toThrow(key);
+      }
+    }
   });
 
   test('the optional cone factor scales the crust strength and is reported', () => {

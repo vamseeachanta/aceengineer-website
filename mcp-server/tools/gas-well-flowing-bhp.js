@@ -2,8 +2,8 @@
 
 // Flowing bottom-hole pressure of a dry-gas well by the average temperature and z method and by two-step
 // Cullender-Smith. Port of digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz and
-// gas_bhp_cullender_smith (digitalmodel #7836, #7877), with the same order of arithmetic, the same bisection and exact
-// radians (the engine default). US field units, as the engine.
+// gas_bhp_cullender_smith (digitalmodel #7836, #7877), with exact radians and US field units. The adapter confines
+// Cullender-Smith to the physical branch and checks the effect of depth refinement on both approximations.
 const { RefusedInput } = require('./common');
 
 const RANKINE = 460;
@@ -60,7 +60,7 @@ function bisect(fn, lo0, hi0) {
   return 0.5 * (lo + hi);
 }
 
-const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
+const positive = (max, description, title = description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, title, description });
 const fahrenheit = description => ({ type: 'number', minimum: -100, maximum: 500, description });
 
 const inputSchema = {
@@ -68,15 +68,15 @@ const inputSchema = {
   additionalProperties: false,
   required: ['gas_sg', 'tubing_id_in', 'rel_roughness', 'md_ft', 'inclination_deg', 'whp_psia', 'wht_f', 'bht_f', 'rate_mmscfd'],
   properties: {
-    gas_sg: positive(2, 'Gas SG, air = 1 [-]'),
-    tubing_id_in: positive(12, 'Tubing ID [in]'),
+    gas_sg: positive(2, 'Gas SG, air = 1 [-]', 'Air = 1 [-]'),
+    tubing_id_in: positive(12, 'Tubing ID [in]', '[in]'),
     rel_roughness: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 0.5, description: 'e/d [-]' },
     md_ft: positive(40000, 'Measured depth [ft]'),
     inclination_deg: { type: 'number', minimum: 0, exclusiveMaximum: 90, description: 'From vertical [deg]' },
-    whp_psia: positive(20000, 'Flowing WHP [psia]'),
+    whp_psia: positive(20000, 'Flowing WHP [psia]', 'Flowing [psia]'),
     wht_f: fahrenheit('Wellhead T [degF]'),
     bht_f: fahrenheit('Bottom-hole T [degF]'),
-    rate_mmscfd: { type: 'number', minimum: 0, maximum: 500, description: 'Gas rate [MMscf/d]' },
+    rate_mmscfd: { type: 'number', minimum: 0, maximum: 500, title: 'Gas [MMscf/d]', description: 'Gas rate [MMscf/d]' },
   },
 };
 
@@ -88,7 +88,7 @@ function crossCheck(a) {
   return null;
 }
 
-function compute(a) {
+function pressures(a, csHead = a.whp_psia) {
   const sg = a.gas_sg;
   const d = a.tubing_id_in;
   const L = a.md_ft;
@@ -108,8 +108,9 @@ function compute(a) {
   };
   const residual = pWf => {
     const [z, s] = terms(pWf);
-    const es = ex(s);
-    return pWf * pWf - (es * pHf * pHf + (6.67e-4 * (es - 1) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
+    // Near horizontal, exp(s) can round to 1 while expm1(s) / cosT remains finite (digitalmodel #8753).
+    return pWf * pWf - (ex(s) * pHf * pHf
+      + (6.67e-4 * Math.expm1(s) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
   };
   const pwfAtz = bisect(residual, pHf, hi);
   const [zAvg, s] = terms(pwfAtz);
@@ -123,11 +124,22 @@ function compute(a) {
     return x / (0.001 * cosT * x * x + friction);
   };
   const rhs = 18.75 * sg * L;
-  const iHf = integrand(pHf, a.wht_f);
-  const pMf = bisect(p => p - pHf - rhs / (integrand(p, tMf) + iHf), pHf, hi);
-  const iMf = integrand(pMf, tMf);
-  const pWf = bisect(p => p - pMf - rhs / (integrand(p, a.bht_f) + iMf), pMf, hi);
-  const iWf = integrand(pWf, a.bht_f);
+  // Bisect the product, which has no pole at I_lo + I_up = 0. A nonphysical trial
+  // narrows the upper bracket. Reject convergence on that boundary instead of a root.
+  const step = (pUp, iUp, tF) => {
+    const equation = (p, i = integrand(p, tF)) =>
+      iUp > 0 && i > 0 ? (p - pUp) * (i + iUp) - rhs : Infinity;
+    const p = bisect(equation, pUp, 10 * csHead + 5000);
+    const i = integrand(p, tF);
+    // Allow for rounding a small pressure increment to the bisection resolution.
+    if (!(Math.abs(equation(p, i)) <= 1e-9 * rhs + 1e-12 * p * (i + iUp))) {
+      throw new RefusedInput('No positive-z root satisfies the Cullender-Smith pressure step');
+    }
+    return [p, i];
+  };
+  const iHf = integrand(csHead, a.wht_f);
+  const [pMf, iMf] = step(csHead, iHf, tMf);
+  const [pWf, iWf] = step(pMf, iMf, a.bht_f);
   const zWf = zBrillBeggs(a.bht_f + RANKINE, pWf, tpc, ppc);
 
   const result = {
@@ -146,13 +158,43 @@ function compute(a) {
     z_wf: zWf,
   };
   if (!Object.values(result).every(Number.isFinite)) throw new RefusedInput(OVERFLOW);
+  return result;
+}
+
+function compute(a) {
+  const result = pressures(a);
+  const warnings = ['The published sources of both methods and of the Brill-Beggs -0.101 term are not confirmed (digitalmodel #7836).'];
+  // March the two methods independently along the same linear temperature profile.
+  const n = 64;
+  const segment = { ...a, md_ft: a.md_ft / n };
+  let cs = a.whp_psia;
+  try {
+    for (let j = 1; j <= n; j += 1) {
+      segment.bht_f = a.wht_f + (a.bht_f - a.wht_f) * j / n;
+      const next = pressures(segment, cs);
+      segment.whp_psia = next.pwf_atz_psia;
+      cs = next.pwf_cs_psia;
+      segment.wht_f = segment.bht_f;
+    }
+    const atzDiff = 100 * (result.pwf_atz_psia / segment.whp_psia - 1);
+    const csDiff = 100 * (result.pwf_cs_psia / cs - 1);
+    if (Math.abs(atzDiff) > 1 || Math.abs(csDiff) > 1) {
+      warnings.push(`Depth refinement changes pressure by more than 1%. Relative to ${n} equal sections, `
+        + `average T-z differs by ${atzDiff.toFixed(2)}% and Cullender-Smith by ${csDiff.toFixed(2)}%. Check with a finer pressure traverse.`);
+    }
+  } catch (err) {
+    if (!(err instanceof RefusedInput)) throw err;
+    warnings.push('Depth refinement failed. Check the pressure estimates with a finer pressure traverse.');
+  }
   return {
     result,
     method: 'Standing pseudo-criticals Ppc = 677 + 15 sg - 37.5 sg^2, Tpc = 168 + 325 sg - 12.5 sg^2; Brill-Beggs z (A term '
       + 'ending in -0.101); fully rough Moody f = [1/(1.74 - 2 log10(2 e/d))]^2. Average T-z: s = 0.0375 sg L cos(theta)/(T z), '
       + 'p_wf^2 = e^s p_hf^2 + 6.67e-4 (e^s - 1) f q_M^2 z^2 T^2/(d^5 cos(theta)) at the mean temperature and mean pressure, '
-      + 'q_M in Mscf/d. Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
-      + 'mid-depth node, p_lo - p_up = 18.75 sg L/(I_lo + I_up). Each implicit pressure by bisection on [p_upper, 10 p_hf + 5000].',
+      + 'q_M in Mscf/d. The friction term uses expm1(s) for e^s - 1 to retain precision near horizontal. '
+      + 'Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
+      + 'mid-depth node, (p_lo - p_up)(I_lo + I_up) = 18.75 sg L. Each implicit pressure by bisection on [p_upper, 10 p_hf + 5000]. '
+      + `Each method is repeated over ${n} equal depth sections to check for pressure differences above 1%.`,
     references: [
       'Cullender and Smith (1956), Trans. AIME 207 (not confirmed)',
       'Katz et al. (1959), Handbook of Natural Gas Engineering, average temperature and z method (not confirmed)',
@@ -173,7 +215,7 @@ function compute(a) {
       'Brill-Beggs z needs a reduced temperature above 0.92; pressures are bracketed between the upper node and 10 p_hf + 5000 psia.',
       'No liquid loading, no condensate, no non-Darcy or kinetic-energy terms.',
     ],
-    warnings: ['The published sources of both methods and of the Brill-Beggs -0.101 term are not confirmed (digitalmodel #7836).'],
+    warnings,
   };
 }
 
@@ -185,6 +227,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'gas_well_flowing_bhp',
+  listTitle: 'Flowing BHP',
   title: 'Dry-gas well flowing bottom-hole pressure (average T-z, Cullender-Smith)',
   description: 'Dry-gas well flowing BHP psia from WHP and rate: average T-z and Cullender-Smith.',
   inputSchema,

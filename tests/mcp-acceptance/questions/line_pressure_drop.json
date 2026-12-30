@@ -1,0 +1,37 @@
+[
+  {
+    "id": "line_pressure_drop-1",
+    "question": "A 200 mm bore seawater line (density 1025 kg/m3, kinematic viscosity 1.05e-6 m2/s), 150 m long with 0.045 mm roughness and fittings summing to K = 4.5, carries 360 m3/h to an outlet 12 m above the inlet. What are the head loss and the pressure drop, and is the velocity within a 3.5 m/s service limit?",
+    "tools": [
+      "line_pressure_drop"
+    ],
+    "recorded": [
+      {
+        "name": "line_pressure_drop",
+        "arguments": {
+          "flow_m3_h": 360,
+          "inner_diameter_m": 0.2,
+          "length_m": 150,
+          "roughness_m": 0.000045,
+          "density_kg_m3": 1025,
+          "kinematic_viscosity_m2_s": 1.05e-6,
+          "minor_loss_k": 4.5,
+          "elevation_change_m": 12,
+          "velocity_limit_m_s": 3.5
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "line_pressure_drop.result.head_loss_m",
+        "value": 8.299991156792878,
+        "tolerance": 1e-9
+      },
+      {
+        "source": "line_pressure_drop.result.velocity_m_s",
+        "value": 3.1830988618379066,
+        "tolerance": 1e-12
+      }
+    ]
+  }
+]

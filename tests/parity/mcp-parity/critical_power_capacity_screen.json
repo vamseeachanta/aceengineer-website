@@ -2,10 +2,10 @@
  "tool": "critical_power_capacity_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "9f3da726bf1428e7f8112095adb0eabdef394079",
+  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
@@ -169,10 +169,10 @@
     "worst_single_failure.shortfall_kw": 75.0,
     "concurrently_maintainable": false,
     "fault_tolerant": false,
-    "single_points_of_failure[0]": "module 1: its loss leaves 75.0 kW of load not carried",
-    "single_points_of_failure[1]": "module 2: its loss leaves 75.0 kW of load not carried",
-    "single_points_of_failure[2]": "module 3: its loss leaves 75.0 kW of load not carried",
-    "single_points_of_failure[3]": "module 4: its loss leaves 75.0 kW of load not carried",
+    "single_points_of_failure[0]": "module 1: its loss leaves 75 kW of load not carried",
+    "single_points_of_failure[1]": "module 2: its loss leaves 75 kW of load not carried",
+    "single_points_of_failure[2]": "module 3: its loss leaves 75 kW of load not carried",
+    "single_points_of_failure[3]": "module 4: its loss leaves 75 kW of load not carried",
     "single_points_of_failure[4]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
    }
   },
@@ -209,8 +209,8 @@
     "worst_single_failure.shortfall_kw": 100.0,
     "concurrently_maintainable": false,
     "fault_tolerant": false,
-    "single_points_of_failure[0]": "path A: its loss leaves 100.0 kW of load not carried",
-    "single_points_of_failure[1]": "path B: its loss leaves 100.0 kW of load not carried"
+    "single_points_of_failure[0]": "path A: its loss leaves 100 kW of load not carried",
+    "single_points_of_failure[1]": "path B: its loss leaves 100 kW of load not carried"
    }
   },
   {
@@ -247,7 +247,7 @@
     "worst_single_failure.shortfall_kw": 800.0,
     "concurrently_maintainable": false,
     "fault_tolerant": false,
-    "single_points_of_failure[0]": "path B: its loss leaves 800.0 kW of load not carried"
+    "single_points_of_failure[0]": "path B: its loss leaves 800 kW of load not carried"
    }
   },
   {
@@ -307,7 +307,7 @@
     "usable_kw_per_path[1]": 600.0,
     "usable_kw_per_path[2]": 600.0,
     "usable_kw_per_path[3]": 400.0,
-    "usable_kw": 1600.0,
+    "usable_kw": 1200.0,
     "path_load_kw[0]": 0.0,
     "path_load_kw[1]": 400.0,
     "path_load_kw[2]": 400.0,
@@ -316,13 +316,13 @@
     "normal_shortfall_kw": 0.0,
     "maintenance_unit": "block 1",
     "worst_single_failure.unit": "block 2",
-    "worst_single_failure.remaining_kw": 1000.0,
+    "worst_single_failure.remaining_kw": 600.0,
     "worst_single_failure.shortfall_kw": 400.0,
     "concurrently_maintainable": false,
     "fault_tolerant": false,
-    "single_points_of_failure[0]": "block 2: its loss leaves 400.0 kW of load not carried",
-    "single_points_of_failure[1]": "block 3: its loss leaves 400.0 kW of load not carried",
-    "single_points_of_failure[2]": "block 4 (reserve): its loss leaves 400.0 kW of load not carried",
+    "single_points_of_failure[0]": "block 2: its loss leaves 400 kW of load not carried",
+    "single_points_of_failure[1]": "block 3: its loss leaves 400 kW of load not carried",
+    "single_points_of_failure[2]": "block 4 (reserve): its loss leaves 400 kW of load not carried",
     "single_points_of_failure[3]": "transfer switch of each active block: its failure drops that block's load (assumed from the topology; not modelled)"
    }
   },
@@ -345,7 +345,7 @@
     "usable_kw": 950.0,
     "path_load_kw[0]": 473.6842105263158,
     "path_load_kw[1]": 426.3157894736842,
-    "utilisation": 0.9473684210526316,
+    "utilisation": 0.9473684210526315,
     "normal_shortfall_kw": 0.0,
     "maintenance_unit": null,
     "worst_single_failure.unit": "module 1",
@@ -353,8 +353,8 @@
     "worst_single_failure.shortfall_kw": 450.0,
     "concurrently_maintainable": false,
     "fault_tolerant": false,
-    "single_points_of_failure[0]": "module 1: its loss leaves 450.0 kW of load not carried",
-    "single_points_of_failure[1]": "module 2: its loss leaves 400.0 kW of load not carried",
+    "single_points_of_failure[0]": "module 1: its loss leaves 450 kW of load not carried",
+    "single_points_of_failure[1]": "module 2: its loss leaves 400 kW of load not carried",
     "single_points_of_failure[2]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
    }
   },
@@ -385,7 +385,7 @@
     "design_it_load_kw": 2600.0,
     "topology": "N+2",
     "derating_product": 0.776,
-    "usable_kw_per_path[0]": 620.8000000000001,
+    "usable_kw_per_path[0]": 620.8,
     "usable_kw_per_path[1]": 465.6,
     "usable_kw_per_path[2]": 465.6,
     "usable_kw_per_path[3]": 388.0,
@@ -393,8 +393,8 @@
     "path_load_kw[0]": 0.0,
     "path_load_kw[1]": 917.6470588235294,
     "path_load_kw[2]": 917.6470588235294,
-    "path_load_kw[3]": 764.7058823529411,
-    "utilisation": 1.9708914493632503,
+    "path_load_kw[3]": 764.7058823529412,
+    "utilisation": 1.9708914493632506,
     "normal_shortfall_kw": 1280.8,
     "maintenance_unit": "module 1",
     "worst_single_failure.unit": "module 2",
@@ -443,7 +443,80 @@
     "fault_tolerant": false,
     "single_points_of_failure[0]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
    }
+  },
+  {
+   "label": "maintenance tie-break: equal further losses, planned deficit on the 600 kW module (digitalmodel#8646)",
+   "arguments": {
+    "design_it_load_kw": 900,
+    "topology": "N",
+    "path_ratings_kw": [
+     400,
+     400,
+     600
+    ],
+    "maintenance_mode": true
+   },
+   "expected": {
+    "design_it_load_kw": 900.0,
+    "topology": "N",
+    "derating_product": 1.0,
+    "usable_kw_per_path[0]": 400.0,
+    "usable_kw_per_path[1]": 400.0,
+    "usable_kw_per_path[2]": 600.0,
+    "usable_kw": 800.0,
+    "path_load_kw[0]": 450.0,
+    "path_load_kw[1]": 450.0,
+    "path_load_kw[2]": 0.0,
+    "utilisation": 1.125,
+    "normal_shortfall_kw": 100.0,
+    "maintenance_unit": "module 3",
+    "worst_single_failure.unit": "module 1",
+    "worst_single_failure.remaining_kw": 400.0,
+    "worst_single_failure.shortfall_kw": 500.0,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "module 1: its loss leaves 500 kW of load not carried",
+    "single_points_of_failure[1]": "module 2: its loss leaves 500 kW of load not carried",
+    "single_points_of_failure[2]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+   }
+  },
+  {
+   "label": "N+1 on one large and three small modules: firm capacity below the load (digitalmodel#8646)",
+   "arguments": {
+    "design_it_load_kw": 950,
+    "topology": "N+1",
+    "path_ratings_kw": [
+     1000,
+     300,
+     300,
+     300
+    ]
+   },
+   "expected": {
+    "design_it_load_kw": 950.0,
+    "topology": "N+1",
+    "derating_product": 1.0,
+    "usable_kw_per_path[0]": 1000.0,
+    "usable_kw_per_path[1]": 300.0,
+    "usable_kw_per_path[2]": 300.0,
+    "usable_kw_per_path[3]": 300.0,
+    "usable_kw": 1900.0,
+    "path_load_kw[0]": 500.0,
+    "path_load_kw[1]": 150.0,
+    "path_load_kw[2]": 150.0,
+    "path_load_kw[3]": 150.0,
+    "utilisation": 0.5,
+    "normal_shortfall_kw": 0.0,
+    "maintenance_unit": null,
+    "worst_single_failure.unit": "module 1",
+    "worst_single_failure.remaining_kw": 900.0,
+    "worst_single_failure.shortfall_kw": 50.0,
+    "concurrently_maintainable": false,
+    "fault_tolerant": false,
+    "single_points_of_failure[0]": "module 1: its loss leaves 50 kW of load not carried",
+    "single_points_of_failure[1]": "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
+   }
   }
  ],
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+ "not_compared": "installed_kw (engine only), warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
 }

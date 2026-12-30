@@ -15,9 +15,15 @@ function loadGolden(dir = DIR) {
   const read = file => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
   const { loadTools } = require('../../../mcp-server/catalog');
   const order = new Map(loadTools().map((tool, i) => [tool.name, i]));
-  const entries = fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== HEADER).map(read);
-  for (const entry of entries) {
-    if (!fs.existsSync(path.join(dir, `${entry.tool}.json`))) throw new Error(`mcp-golden: file name differs from tool ${entry.tool}`);
+  const folders = dir === DIR && process.env.MCP_DRAFT_TOOLS === '1' ? ['', 'drafts'] : [''];
+  const entries = [];
+  for (const folder of folders) {
+    for (const file of fs.readdirSync(path.join(dir, folder))) {
+      if (!file.endsWith('.json') || file === HEADER) continue;
+      const entry = read(path.join(folder, file));
+      if (file !== `${entry.tool}.json`) throw new Error(`mcp-golden: file name differs from tool ${entry.tool}`);
+      entries.push(entry);
+    }
   }
   entries.sort((a, b) => (order.get(a.tool) ?? Infinity) - (order.get(b.tool) ?? Infinity) || a.tool.localeCompare(b.tool));
   return {

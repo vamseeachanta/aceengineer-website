@@ -40,6 +40,21 @@ describe('cad_feature_feasibility_check', () => {
     expect(r.feasible).toBe(false);
   });
 
+  const mould = feature => ok({ process: 'injection_moulding', features: [feature] }).result;
+
+  test.each([['light', 1, 3], ['heavy', 4, 5]])('%s texture requires its minimum draft', (texture, angle, limit) => {
+    const draft = angle_deg => mould({ type: 'draft', texture, angle_deg });
+    expect(draft(angle)).toMatchObject({ feasible: false, violations: [{ severity: 'error', limit }] });
+    expect(draft(limit)).toMatchObject({ feasible: true, violations: [] });
+  });
+
+  test('the chart name and short name for long-fiber reinforced plastics use the same range', () => {
+    const wall = material => mould({ type: 'wall', thickness: 1, material });
+    const r = wall('Long-fiber reinforced plastics');
+    expect(r).toEqual(wall('long-fiber reinforced'));
+    expect(r.violations[0].limit).toBeCloseTo(1.905, 12);
+  });
+
   test('light and heavy textures require 3 and 5 degrees respectively', () => {
     const drafts = (light, heavy) => ok({ process: 'injection_moulding', features: [
       { type: 'draft', texture: 'light', angle_deg: light }, { type: 'draft', texture: 'heavy', angle_deg: heavy },

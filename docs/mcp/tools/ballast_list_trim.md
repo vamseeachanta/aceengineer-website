@@ -1,6 +1,21 @@
 # `ballast_list_trim`
 
-`ballast_list_trim` returns the list, trim, sinkage and end-draft change of a floater as a set of tanks fills, at each fill step given, by the small-weight method. `hydrostatics` gives the condition with every tank of the set empty: displacement, KG, TCG (+ starboard), KM_T, LCF from the aft perpendicular, MCT 1 m, tonnes per metre immersion and the length between perpendiculars. Each tank gives its capacity, density and centroid (`cx_m` from the aft perpendicular, `cy_m` + starboard, `cz_m` above the keel), and optionally the transverse and longitudinal second moments of its free surface, `i_t_m4` and `i_l_m4`. At each step the added weight w = f x capacity x density gives the sinkage w / TPM, the trim change -sum w (x - LCF) / MCT_eff (+ by the stern) and the list atan(TCG / GM), where GM = KM_T - KG - sum rho i_T / D and MCT_eff = MCT - sum rho i_L / L. The free-surface terms apply only at part-filled steps. The list is not established where GM <= 0, and the trim where MCT_eff <= 0. Hydrostatics are held at the reference draft and centroids are fixed; the centroid, free-surface and hydrostatic tables of the engine are not inputs of this tool. It is a port of digitalmodel `process_piping.floater_screen.ballast_list_trim`.
+For the assumed box barge below, filling one tank adds 205 t. The barge lists 1.73° to starboard and trims 0.368 m by the head. Use this estimate only for small added weights and small angles. A result marked `estimate` does not establish that a large transfer is safe.
+
+The tool calculates list, trim, sinkage and changes in end drafts at each fill step. It ports the fixed-centroid, fixed-inertia case of digitalmodel `process_piping.floater_screen.ballast_list_trim`. Hydrostatics stay at the reference draft. The engine's centroid, free-surface and hydrostatic tables are outside this screen.
+
+## Inputs
+
+Give finite JSON numbers in the units shown in the schema.
+
+- `hydrostatics` describes the vessel with the selected tanks empty. Supply displacement, KG, TCG (positive to starboard), transverse KM, LCF, moment to change trim by one metre, tonnes per metre immersion and length between perpendiculars. Measure LCF from the aft perpendicular. Values from zero through the full length between perpendiculars are valid.
+- `tanks` takes 1 to 20 tanks. Give positive capacity and density, with density at most 30 t/m³. Measure `cx_m` from the aft perpendicular, `cy_m` positive to starboard and `cz_m` above the keel. An optional `tank` label must contain a non-space character and fit in 40 characters. Omit it for a numbered label.
+- For part-filled tanks, give the transverse and longitudinal second moments of the free surface in `i_t_m4` and `i_l_m4`. Omitting either leaves out that correction and produces a warning at part fill.
+- `fill_fractions` takes 1 to 21 values from 0 to 1. Each value applies to every tank. The tool rejects negative fractions. It treats values within 4 × 2⁻⁵² of 0 or 1 as empty or full and rejects larger overshoots above 1.
+
+## Method
+
+Each tank adds weight w = fill fraction × capacity × density. Sinkage is total added weight divided by tonnes per metre immersion. Trim change is −Σw(x − LCF) / MCT_eff, positive by the stern. List is atan(TCG / GM), positive to starboard. At part fill, GM = KM_T − KG − Σρi_T / D and MCT_eff = MCT − Σρi_L / L. A nonpositive GM leaves list undetermined. A nonpositive MCT_eff leaves trim and both draft changes undetermined.
 
 Prompt:
 
@@ -67,4 +82,8 @@ Result:
 }
 ```
 
-The 205 t of seawater sits 30 m forward of the LCF, so the trim change is -205 x 30 / 16,724.58 = -0.368 m (by the head): the forward draft rises 0.284 m and the aft draft falls 0.084 m around a sinkage of 0.100 m. TCG moves to 205 x 5 / 10,455 = 0.098 m and GM to 3.245 m, so the list is atan(0.098 / 3.245) = 1.73 degrees to starboard. The values are a small-weight estimate on assumed box-barge hydrostatics, not a published case.
+The tank centre sits 30 m forward of the LCF. Trim changes by −205 × 30 / 16,724.58 = −0.368 m. With 0.100 m of sinkage, forward draft increases by 0.284 m and aft draft decreases by 0.084 m. TCG moves to 205 × 5 / 10,455 = 0.098 m and GM to 3.245 m, giving atan(0.098 / 3.245) = 1.73° to starboard. This hand calculation uses assumed box-barge hydrostatics.
+
+## Continual improvement
+
+Check the small-weight approximation against a published worked example and establish when a transfer needs displacement-dependent hydrostatics.

@@ -1667,6 +1667,7 @@
       },
       "known_limits": [
         "Small-weight estimate: hydrostatics held at the reference draft.",
+        "Tank density must be positive and at most 30 t/m3.",
         "Fixed centroids and free-surface inertias; the engine's centroid, free-surface and hydrostatic tables are not ported."
       ]
     },

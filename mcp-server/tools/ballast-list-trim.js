@@ -9,6 +9,10 @@
 //   aft = sinkage + trim LCF / L; fwd = sinkage - trim (L - LCF) / L
 // The engine's centroid_table, free_surface_table and hydrostatic_table inputs are not ported (tools/list budget).
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
+const { ulp } = require('../numeric');
+
+const MAX_DENSITY = 30; // t/m3, upper bound of this screen
 
 const REFERENCES = [
   'Small-weight method: sinkage w / TPM, trim change -w (x - LCF) / MCT 1 m',
@@ -48,9 +52,9 @@ const inputSchema = {
         type: 'object', additionalProperties: false,
         required: ['capacity_m3', 'density_t_m3', 'cx_m', 'cy_m', 'cz_m'],
         properties: {
-          tank: { type: 'string', minLength: 1, maxLength: 40 },
+          tank: { type: 'string', minLength: 1, maxLength: 40, pattern: '\\S' },
           capacity_m3: pos('m3'),
-          density_t_m3: pos('t/m3'),
+          density_t_m3: num('t/m3', { exclusiveMinimum: 0, maximum: MAX_DENSITY }),
           cx_m: signed('m'),
           cy_m: signed('m'),
           cz_m: signed('m'),
@@ -69,24 +73,27 @@ const inputSchema = {
 
 const unitChecks = [];
 
-const ulp = x => {
-  if (x === 0) return Number.MIN_VALUE;
-  const exp = Math.floor(Math.log2(Math.abs(x)));
-  return 2 ** (exp - 52);
-};
-
+// Finite fill fractions validated by compute. The engine snaps only within four ulps
+// of an endpoint, a tighter upper bound than the shared inclusive range tolerance.
 function snapFraction(f) {
   for (const edge of [0, 1]) {
     if (Math.abs(f - edge) <= 4 * ulp(1)) return edge;
   }
+  if (f > 1) throw new RefusedInput(`fill_fractions must lie between 0 and 1, got ${f}`);
   return f;
 }
 
+// Accept the same JSON object on direct calls and tools/call. Hydrostatics, tank
+// measurements and fill fractions must be finite numbers in the schema ranges.
+// Only the optional, nonblank tank label is text. LCF cannot exceed LBP.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const h = args.hydrostatics;
-  const dense = args.tanks.findIndex(t => t.density_t_m3 > 30);
+  // Enforce the exact cap even inside the shared validator's rounding tolerance.
+  const dense = args.tanks.findIndex(t => t.density_t_m3 > MAX_DENSITY);
   if (dense >= 0) {
-    throw new RefusedInput(`tanks[${dense}].density_t_m3: must be at most 30, got ${args.tanks[dense].density_t_m3}`);
+    throw new RefusedInput(`tanks.${dense}.density_t_m3: must be at most ${MAX_DENSITY} t/m3, got ${args.tanks[dense].density_t_m3}`);
   }
   if (h.lcf_m > h.lbp_m) {
     throw new RefusedInput(`lcf_m must lie between 0 and lbp_m, got ${h.lcf_m}`);
@@ -220,6 +227,7 @@ module.exports = {
     },
     known_limits: [
       'Small-weight estimate: hydrostatics held at the reference draft.',
+      `Tank density must be positive and at most ${MAX_DENSITY} t/m3.`,
       'Fixed centroids and free-surface inertias; the engine\'s centroid, free-surface and hydrostatic tables are not ported.',
     ],
   },

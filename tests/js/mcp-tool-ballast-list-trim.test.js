@@ -4,6 +4,7 @@
 // Box barge L 100 m, B 20 m, T 5 m, rho 1.025 t/m3 (assumed inputs, as digitalmodel
 // tests/process_piping/test_floater_list_trim_7720.py).
 const tool = require('../../mcp-server/tools/ballast-list-trim');
+const { RefusedInput } = require('../../mcp-server/tools/common');
 
 const L = 100, B = 20, T = 5, RHO = 1.025, KG = 6;
 const DISP = L * B * T * RHO;
@@ -16,6 +17,40 @@ const TANK = { tank: 'fwd stbd', capacity_m3: 200, density_t_m3: RHO, cx_m: 80, 
 const close = (a, b, rel = 1e-12) => expect(Math.abs(a - b)).toBeLessThanOrEqual(rel * Math.max(Math.abs(a), Math.abs(b)));
 
 describe('ballast_list_trim', () => {
+  test('direct calls refuse non-numeric entries in every numeric field', () => {
+    const tank = { ...TANK, i_t_m4: 0, i_l_m4: 0 };
+    const args = { hydrostatics: H, tanks: [tank], fill_fractions: [1] };
+    for (const value of [true, false, null, NaN, Infinity, '1', 'bad', new Date(0), { real: 1 }, [1]]) {
+      for (const key of Object.keys(H)) {
+        expect(() => tool.compute({ ...args, hydrostatics: { ...H, [key]: value } })).toThrow(RefusedInput);
+      }
+      for (const key of Object.keys(tank).filter(k => k !== 'tank')) {
+        expect(() => tool.compute({ ...args, tanks: [{ ...tank, [key]: value }] })).toThrow(RefusedInput);
+      }
+      expect(() => tool.compute({ ...args, fill_fractions: [value] })).toThrow(RefusedInput);
+    }
+  });
+
+  test('direct calls refuse a missing centroid column across all tanks', () => {
+    const { cz_m, ...partial } = TANK;
+    expect(() => tool.compute({ ...tool.example, tanks: [partial, partial] })).toThrow(/cz_m: field required/);
+  });
+
+  test('full fill snaps through four ulps and refuses the next larger value', () => {
+    const step = Number.EPSILON;
+    const result = tool.compute({ ...tool.example, fill_fractions: [1 + 4 * step] }).result;
+    expect(result.steps[0].fill_fraction).toBe(1);
+    expect(() => tool.compute({ ...tool.example, fill_fractions: [1 + 5 * step] })).toThrow(/fill_fractions/);
+  });
+
+  test('a five-ulp GM just below a power of two remains positive', () => {
+    // Immediately below 8 the spacing is 2^(2 - 52), half the spacing at 8.
+    const spacing = 2 ** -50;
+    const hydrostatics = { ...H, displacement_t: 1024, km_t_m: 8 - spacing, kg_m: 8 - 6 * spacing };
+    const { steps } = tool.compute({ hydrostatics, tanks: [TANK], fill_fractions: [0] }).result;
+    expect(steps[0].gm_t_m).toBe(5 * spacing);
+  });
+
   test('full tank matches the small-weight arithmetic', () => {
     const s = tool.compute({ hydrostatics: H, tanks: [TANK], fill_fractions: [1] }).result.steps[0];
     const w = 200 * RHO;

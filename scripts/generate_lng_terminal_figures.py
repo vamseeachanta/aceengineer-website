@@ -11,10 +11,13 @@ Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-const
   (``python -m worldenergydata.cost.lng_trade``).
 * ``lng_export_economics.json``: written by digitalmodel
   (``python -m digitalmodel.economics.lng_export_economics``).
+* ``lng_train_sizes.csv``: capacity, trains, concept and FID year of every project in
+  worldenergydata's ``megaprojects_lng_export_terminals.csv`` at commit 91b2b036 (source 90),
+  read by the Part 7 tests for Table 6 and Figure 4.
 * ``land_world_110m.json`` and ``land_gulf_50m.json``: simplified Natural Earth
   land (public domain), made by ``--land-source`` from the Natural Earth GeoJSON.
 
-The series is five parts and four appendix pages (``PAGES``). Each generated block
+The series is six published parts (1 to 5 and 7) and four appendix pages (``PAGES``). Each generated block
 replaces the text between ``<!-- gen:NAME -->`` and ``<!-- /gen:NAME -->`` on the one
 page that carries it. Blocks are written with the series-wide numbers in ``FIGURES``,
 ``TABLES`` and ``SECTIONS``; ``relabel`` turns them into the numbers and links of the
@@ -52,6 +55,7 @@ PAGES = {
     "3": ("what-gets-an-lng-terminal-built", "Part 3"),
     "4": ("where-us-lng-goes-and-what-a-cargo-is-worth", "Part 4"),
     "5": ("how-many-years-of-exports-pay-back-an-lng-terminal", "Part 5"),
+    "7": ("what-an-lng-terminal-looks-like-typical-designs", "Part 7"),
     "A": ("lng-series-appendix-a-construction-cost-and-overruns", "Appendix A"),
     "B": ("lng-series-appendix-b-projects-maps-and-limits", "Appendix B"),
     "C": ("lng-series-appendix-c-operating-cost-exports-and-payback", "Appendix C"),
@@ -63,10 +67,11 @@ PARTS = (
     ("3", "What gets an LNG terminal built: buyers, permits, lenders and builders"),
     ("4", "Where US LNG goes and what one cargo is worth"),
     ("5", "How many years of exports pay back an LNG terminal"),
+    ("7", "What an LNG terminal looks like: typical designs"),
 )
+PART_KEYS = {n for n, _ in PARTS}
 LATER = (
     ("6", "Why LNG terminals overrun: a reference class from public projects", "in preparation"),
-    ("7", "What an LNG terminal looks like: typical designs", "in preparation"),
     ("8", "Choosing the solution: onshore, nearshore or floating; train size; modular or stick-built", "planned"),
     ("9", "The sanctioned pipeline: what comes online from 2027", "planned"),
 )
@@ -1305,7 +1310,7 @@ def _numbered(kind: str, table: dict, page: str, number: int) -> tuple[str, str]
     """Label and link target of a series-wide figure or table number, seen from ``page``."""
     key, local = table[number]
     label = f"{kind} {local}"
-    if key != page and key in "12345":
+    if key != page and key in PART_KEYS:
         label += f" of {PAGES[key][1]}"
     return label, _target(page, key, f"{kind.lower()}-{local.lower()}")
 
@@ -1398,7 +1403,7 @@ def build_pages() -> dict[Path, tuple[str, str]]:
         for name, body in made.items():
             if PLACEMENT[name] == page:
                 new = replace_block(new, name, body if name.startswith("fig-info") else relabel(body, page))
-        new = replace_block(new, "road", road_map(page) if page in "12345" else appendix_nav(page))
+        new = replace_block(new, "road", road_map(page) if page in PART_KEYS else appendix_nav(page))
         if page != "D":
             new = replace_block(new, "refs", references(new, full))
         out[path] = (old, new)

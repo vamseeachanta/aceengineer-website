@@ -380,6 +380,28 @@ function compute(a) {
       : { ...liquefied, required_ratio: sf, status: ratio >= sf ? 'pass' : 'fail' };
   }
 
+  // The SG input and the SG implied by the submerged weight may differ by the 1% rounding allowance. A verdict that
+  // changes between the two values belongs to neither content case, so it is withheld.
+  const sgWeight = 1 + wSub / (gammaW * Math.PI * radius * radius);
+  const withhold = 'pipe_specific_gravity and the SG implied by pipe_submerged_weight_n_per_m '
+    + `(${sgWeight.toFixed(6)}) give different verdicts for this check; give both for the same content case`;
+  if ((F109_GAMMA_W / sgWeight <= 1.0) !== (inWater.status === 'pass')) {
+    Object.assign(inWater, { status: 'not established', implied_specific_gravity: sgWeight, reason: withhold });
+  }
+  if (liquefied.ratio !== undefined) {
+    const ratioW = sgWeight / liquefied.soil_specific_gravity;
+    let split = false;
+    if ((ratioW >= 1.0) !== (liquefied.f109_status === 'pass')) { liquefied.f109_status = 'not established'; split = true; }
+    if (liquefied.required_ratio !== undefined && (ratioW >= liquefied.required_ratio) !== (liquefied.status === 'pass')) {
+      liquefied.status = 'not established';
+      split = true;
+    }
+    if (split) Object.assign(liquefied, { implied_specific_gravity: sgWeight, reason: withhold });
+    if ((sgWeight < sinking.soil_specific_gravity) !== (sinking.status === 'pass')) {
+      Object.assign(sinking, { status: 'not established', implied_specific_gravity: sgWeight, reason: withhold });
+    }
+  }
+
   // The berm is always none here, so the engine's berm condition drops out.
   const top = parsed[parsed.length - 1];
   let uplift;
@@ -467,7 +489,8 @@ function compute(a) {
       'quantities are an estimate from the nominal trapezoidal trench',
       'overburden: vertical block of pipe width above the springline',
       'Use one content case per call. Maximum content density for sinking and minimum for flotation are '
-        + 'assumed for F109 Sec. 3.3. Pipe SG must be within 1% of 1 + submerged weight divided by water buoyancy.',
+        + 'assumed for F109 Sec. 3.3. Pipe SG must be within 1% of 1 + submerged weight divided by water buoyancy. '
+        + 'A water, soil flotation or sinking verdict that differs between the two SG values is not established.',
     ],
     validity_range: [
       'Sea water is 1025 kg/m3, the default of the engine; the required download is in N/m. The cover stack must '

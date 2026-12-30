@@ -38,6 +38,16 @@ describe('seabed_penetration_resistance', () => {
     rel(result.bearing_factor, 6 * 0.1 ** 0.25 * 0.5, 1e-14);
   });
 
+  // Second reader, round 3: the published input description gave Nc = a (z/D)^b with no depth range; at z/D = 0.025
+  // that reads Nc = 6 x 0.025^0.25 = 2.385812, 41.4 % above the tool's 6 x 0.1^0.25 x 0.5 = 1.687024.
+  test('the bearing-factor input descriptions state both depth branches and no default', () => {
+    const { a, b } = { a: tool.inputSchema.properties.bearing_a.description, b: tool.inputSchema.properties.bearing_b.description };
+    expect(a).toMatch(/Nc = a \(z\/D\)\^b for z\/D >= 0\.1/);
+    expect(a).toMatch(/a 0\.1\^b \(10 z\/D\)\^0\.5 below/);
+    expect(`${a} ${b}`).toMatch(/no default/);
+    expect(b).not.toMatch(/Nc = a \(z\/D\)\^b(?! for)/);
+  });
+
   test.each([[0.001, 167], [0.005, 100], [0.02, 40]])(
     'the normalised secant stiffness at z/D %s matches the paper value %s',
     (zOverD, published) => {

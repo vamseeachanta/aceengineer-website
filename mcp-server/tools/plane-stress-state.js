@@ -170,6 +170,19 @@ module.exports = {
   source: 'mcp-server/tools/plane-stress-state.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example by hand (stress transformation and Mohr\'s circle): sigma 80 and 20 MPa, tau 40 MPa give centre 50, '
+        + 'radius sqrt(30^2 + 40^2) = 50, principals 100 and 0 at 0.5 atan2(80, 60) = 26.565 deg and von Mises 100 MPa; turned 30 deg, '
+        + '50 + 30 cos 60 + 40 sin 60 = 99.641 MPa and -30 sin 60 + 40 cos 60 = -5.981 MPa. Pure shear and equal biaxial cases '
+        + 'by hand too; parity with digitalmodel structural.stress.plane_stress. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Plane stress at one point: through-thickness stresses are taken as zero, so thick walls are outside it.',
+      'Utilisation is the ratio to the caller\'s allowable only; no code check or pass or fail is made.',
+    ],
+  },
   catalog: {
     label: { text: 'plane stress principal stresses', intro: "find principal stresses and Mohr's circle at a point" },
     page: {

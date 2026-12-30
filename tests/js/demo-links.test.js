@@ -133,6 +133,12 @@ describe('sitemap.xml', () => {
   });
 });
 
+test('jumper demo identifies the load factor method as an assumption', () => {
+  const html = readDist('jumper-installation.html');
+  expect(html).not.toMatch(/API\s+(?:Spec\s+)?2C\b|3\.1\.2\(a\)/i);
+  expect(html).toMatch(/assumes the dynamic factor multiplies the lift weight/i);
+});
+
 describe('no external Plotly CDN', () => {
   for (const slug of [...DETAIL_SLUGS, 'index']) {
     test(`dist/demos/${slug}.html has zero cdn.plot.ly references`, () => {

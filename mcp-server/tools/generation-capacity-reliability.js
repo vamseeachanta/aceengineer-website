@@ -158,6 +158,22 @@ module.exports = {
   portedFrom: ['digitalmodel.power.generation_screens.generation_capacity_reliability'],
   source: 'mcp-server/tools/generation-capacity-reliability.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The capacity outage table of the golden review basis, written by hand in the tool test '
+        + 'and worked again in this batch for the tool example (two 50 MW units, forced outage rate 0.02, 60 MW load): P(0 out) = 0.98^2 '
+        + '= 0.9604, P(50 MW out) = 2 x 0.02 x 0.98 = 0.0392, P(100 MW out) = 0.0004; LOLP at 60 MW = 0.0396, x 8760 h = 346.896 h per '
+        + 'year at constant load; N+1 leaves 50 MW, margin -10 MW. The tool equals digitalmodel power.generation_screens on 190 values '
+        + 'of 6 parity cases. No published LOLP example (for example a Billinton and Allan table) is pinned.',
+    },
+    known_limits: [
+      'Two-state independent units: common-cause outages, derated states, fuel supply limits and planned maintenance are omitted; outage dependence can move LOLP either way.',
+      'Load held constant all year: holding the annual peak gives an upper bound on LOLE; a load duration curve is not taken.',
+      'Forced outage rates come from the caller; IEEE 493 values are not held, so the result is only as good as the rates given.',
+      'Screening of generating capacity adequacy, not a utility-grade adequacy study.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'generation capacity reliability and loss-of-load probability', intro: 'check generating units against a load with forced outages' },

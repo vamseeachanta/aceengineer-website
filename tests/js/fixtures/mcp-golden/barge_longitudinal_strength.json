@@ -1,0 +1,215 @@
+{
+ "tool": "barge_longitudinal_strength",
+ "review_basis": "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845 The 32 m four-hold barge displaces 1216 t. Figure signs reversed for weight minus buoyancy give -40 tf at 8 m and -274.3 tf·m (rounded) at 13 + 5/7 m. Both cases use these published loads. The section, breadth, depth and allowable are made up. Full precision from digitalmodel main 322728970afe, via the barge section and strip functions, bending_stress_mpa and the scalar utilization function. Independent check for the first case: I = 2 × 0.1 × 2² + 0.08 = 0.88 m⁴, Z = 0.44 m³, stress = (1920/7) × 9.81 / 440 MPa. The refusal increases one hold weight by 8 t at 28 m from the forward end.",
+ "cases": [
+  {
+   "label": "Barrass and Derrett, Fig. 51.3, four holds with an illustrative section",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 33,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "outcome": {
+    "result": {
+     "area_m2": 0.26,
+     "neutral_axis_m": 2.0,
+     "inertia_m4": 0.88,
+     "sm_deck_m3": 0.44,
+     "sm_keel_m3": 0.44,
+     "displacement_t": 1216.0,
+     "max_shear_t": -40.0,
+     "x_max_shear_m": 8.0,
+     "max_bending_moment_t_m": -274.2857142857143,
+     "x_max_bending_moment_m": 13.714285714285715,
+     "deck_stress_mpa": 6.1153246753246755,
+     "bottom_stress_mpa": 6.1153246753246755,
+     "utilisation": 0.6115324675324676
+    },
+    "warnings": [
+     "Still water only. Wave loads are outside this screen.",
+     "Check the effective section at the peak moment. A smaller local modulus increases stress.",
+     "Without youngs_modulus_gpa, midship deflection is not computed."
+    ],
+    "references": [
+     "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
+     "Bending allowable supplied by the caller from Fictitious test basis, revision A. Verify the edition and value."
+    ]
+   }
+  },
+  {
+   "label": "Same published loading with illustrative bottom stiffeners and lower test allowable",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     },
+     {
+      "name": "bottom longitudinals",
+      "z_m": 0.5,
+      "area_m2": 0.04,
+      "i_self_m4": 0.0002
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 33,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 5,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "outcome": {
+    "result": {
+     "area_m2": 0.3,
+     "neutral_axis_m": 1.8000000000000003,
+     "inertia_m4": 0.9582,
+     "sm_deck_m3": 0.4355454545454546,
+     "sm_keel_m3": 0.5323333333333333,
+     "displacement_t": 1216.0,
+     "max_shear_t": -40.0,
+     "x_max_shear_m": 8.0,
+     "max_bending_moment_t_m": -274.2857142857143,
+     "x_max_bending_moment_m": 13.714285714285715,
+     "deck_stress_mpa": 6.177869219071472,
+     "bottom_stress_mpa": 5.054620270149387,
+     "utilisation": 1.2355738438142945
+    },
+    "warnings": [
+     "Still water only. Wave loads are outside this screen.",
+     "Check the effective section at the peak moment. A smaller local modulus increases stress.",
+     "Without youngs_modulus_gpa, midship deflection is not computed."
+    ],
+    "references": [
+     "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
+     "Bending allowable supplied by the caller from Fictitious test basis, revision A. Verify the edition and value."
+    ]
+   }
+  },
+  {
+   "label": "First hold from aft is 8 t heavier than in Fig. 51.3",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 34,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   },
+   "refused": "Input refused. Check strips. Weight minus buoyancy is 8 t (limit ±0.000001224 t). Forward end moment is 224 t·m (limit ±0.000039168 t·m). Relative tolerance 1e-9."
+  }
+ ]
+}

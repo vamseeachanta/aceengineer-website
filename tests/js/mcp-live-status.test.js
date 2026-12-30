@@ -78,6 +78,33 @@ test('the command writes the status file and the workflow outputs', () => {
   }
 });
 
+// 30 Dec 2026: a tool merged five minutes before the check was on main and not yet live,
+// so 102 of 103 counted as a failure and kept main from being released.
+test('a tool on main that is not released yet does not fail the check', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-status-'));
+  try {
+    const file = name => path.join(dir, name);
+    fs.writeFileSync(file('golden.js'), `module.exports = ${JSON.stringify({ cases: TOOLS.map(tool => ({ tool })) })};`);
+    fs.writeFileSync(file('smoke.txt'), PASS_OUTPUT);
+    fs.writeFileSync(file('issues.json'), '[]');
+    const run = extra => execFileSync(process.execPath, [
+      path.join(ROOT, 'scripts', 'mcp-live-status.js'), '--output', file('smoke.txt'), '--exit-code', '0',
+      '--issues', file('issues.json'), '--out', file('mcp-status.json'), ...extra,
+    ], { encoding: 'utf8' });
+    expect(run(['--golden', file('golden.js')])).toBe('status=pass\naction=none\nissue=\n');
+    expect(JSON.parse(fs.readFileSync(file('mcp-status.json'), 'utf8'))).toMatchObject({ tools_passed: 2, tools_total: 2 });
+    expect(run([])).toContain('status=fail');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the workflow counts the tools of the released version', () => {
+  const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'mcp-live-smoke.yml'), 'utf8');
+  expect(yml).toContain('npm --prefix released run --silent mcp:smoke');
+  expect(yml).toContain('--golden released/tests/js/fixtures/mcp-golden.js');
+});
+
 test('the workflow runs every 6 hours and writes no commit', () => {
   const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'mcp-live-smoke.yml'), 'utf8');
   expect(yml).toMatch(/cron: '\d+ \*\/6 \* \* \*'/);

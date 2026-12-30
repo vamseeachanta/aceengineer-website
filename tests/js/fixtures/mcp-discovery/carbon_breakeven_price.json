@@ -1,0 +1,14 @@
+{
+  "guidance": ["carbon price where the NPV is zero","not investment advice"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["net_cash_flows","emissions_tco2","discount_rate_percent","carbon_prices"]},
+    "$.net_cash_flows": {"type":"array","minItems":2,"maxItems":100,"unit":"currency"},
+    "$.net_cash_flows[]": {"type":"number","minimum":-10000000000000,"maximum":10000000000000},
+    "$.emissions_tco2": {"type":"array","minItems":2,"maxItems":100,"unit":"t CO2"},
+    "$.emissions_tco2[]": {"type":"number","minimum":0,"maximum":10000000000},
+    "$.discount_rate_percent": {"type":"number","minimum":-99,"maximum":1000,"unit":"%"},
+    "$.carbon_prices": {"type":"array","minItems":1,"maxItems":50,"unit":"currency/t CO2"},
+    "$.carbon_prices[]": {"type":"number","minimum":0,"maximum":1000000},
+    "$.search_upper_carbon_price": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"default":2000,"unit":"currency/t CO2"}
+  }
+}

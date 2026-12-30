@@ -2285,6 +2285,68 @@
       "known_limits": null
     },
     {
+      "name": "carbon_breakeven_price",
+      "title": "Carbon break-even price of a field",
+      "domain": "economics",
+      "purpose": "NPV of yearly cash flows over a range of carbon prices, and the carbon price where the NPV is zero. Arithmetic, not investment advice.",
+      "inputs": [
+        {
+          "name": "net_cash_flows",
+          "type": "array",
+          "unit": "currency",
+          "required": true,
+          "description": "yearly, before any carbon cost; first at time 0 [currency]"
+        },
+        {
+          "name": "emissions_tco2",
+          "type": "array",
+          "unit": "t CO2",
+          "required": true,
+          "description": "yearly emissions that pay the carbon price, one per cash flow [t CO2]"
+        },
+        {
+          "name": "discount_rate_percent",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "per year [%]"
+        },
+        {
+          "name": "carbon_prices",
+          "type": "array",
+          "unit": "currency/t CO2",
+          "required": true,
+          "description": "prices at which the NPV is given [currency/t CO2]"
+        },
+        {
+          "name": "search_upper_carbon_price",
+          "type": "number",
+          "unit": "currency/t CO2",
+          "required": false,
+          "description": "highest carbon price searched for the break-even, 2000 if not given [currency/t CO2]"
+        }
+      ],
+      "method_references": [
+        "worldenergydata.economics.carbon: carbon_npv_curve and breakeven_carbon_price (NPV discounted from t = 0)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.economics.carbon.carbon_npv_curve",
+        "worldenergydata.economics.carbon.breakeven_carbon_price"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed form of the tool example: with a4 = sum 1/1.1^t for t = 1 to 4 = 3.169865, NPV(p) = -1 000 000 + (400 000 - 2000 p) a4, so NPV(0) = 267 946.18 and the break-even price is 200 - 500 / a4 = 42.2646 per t CO2. Parity with worldenergydata.economics.carbon. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One flat carbon price for all years; a price path, free allowances or tax relief on the carbon cost are not modelled.",
+        "Annual flows, the first at time 0 and the rest at year end; a mid-year convention gives a different NPV.",
+        "The break-even is searched between 0 and the upper limit only; none is given when the NPV is below zero with no carbon price."
+      ]
+    },
+    {
       "name": "casing_kick_tolerance",
       "title": "Static kick tolerance of one open-hole section",
       "domain": "well",

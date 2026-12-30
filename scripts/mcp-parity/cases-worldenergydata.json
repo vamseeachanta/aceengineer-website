@@ -1074,6 +1074,191 @@
     }
    ]
   },
+  "carbon_breakeven_price": {
+   "ported_from": [
+    "worldenergydata.economics.carbon.carbon_npv_curve",
+    "worldenergydata.economics.carbon.breakeven_carbon_price"
+   ],
+   "not_compared": "breakeven_note is text written by the Node tool. The engine returns None for no break-even; the tool returns null and says why.",
+   "outputs": {
+    "npv_at_zero_carbon_price": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same closed-form discounting in both engines; differences come from operation order only (amounts up to 1e7)"
+    },
+    "npv_by_carbon_price[].carbon_price": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the input price returned"
+    },
+    "npv_by_carbon_price[].npv": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same closed-form discounting in both engines; differences come from operation order only (amounts up to 1e7)"
+    },
+    "breakeven_carbon_price": {
+     "rel": 1e-09,
+     "abs": 2e-06,
+     "basis": "Brent's method in Python (xtol 1e-6, rtol 1e-9); exact root NPV(0) / PV(emissions) of the linear NPV in Node"
+    },
+    "search_upper_carbon_price": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the input limit, or the engine default 2000"
+    }
+   },
+   "cases": [
+    {
+     "label": "invented field, tool example, break-even 42.26",
+     "arguments": {
+      "net_cash_flows": [
+       -1000000,
+       400000,
+       400000,
+       400000,
+       400000
+      ],
+      "emissions_tco2": [
+       0,
+       2000,
+       2000,
+       2000,
+       2000
+      ],
+      "discount_rate_percent": 10,
+      "carbon_prices": [
+       0,
+       25,
+       50,
+       100
+      ]
+     }
+    },
+    {
+     "label": "loses money with no carbon price: no break-even",
+     "arguments": {
+      "net_cash_flows": [
+       -2000000,
+       400000,
+       400000,
+       400000,
+       400000
+      ],
+      "emissions_tco2": [
+       0,
+       2000,
+       2000,
+       2000,
+       2000
+      ],
+      "discount_rate_percent": 10,
+      "carbon_prices": [
+       0,
+       50
+      ]
+     }
+    },
+    {
+     "label": "break-even above the search limit of 40",
+     "arguments": {
+      "net_cash_flows": [
+       -1000000,
+       400000,
+       400000,
+       400000,
+       400000
+      ],
+      "emissions_tco2": [
+       0,
+       2000,
+       2000,
+       2000,
+       2000
+      ],
+      "discount_rate_percent": 10,
+      "carbon_prices": [
+       10,
+       40
+      ],
+      "search_upper_carbon_price": 40
+     }
+    },
+    {
+     "label": "no emissions: price changes nothing",
+     "arguments": {
+      "net_cash_flows": [
+       -500,
+       300,
+       300
+      ],
+      "emissions_tco2": [
+       0,
+       0,
+       0
+      ],
+      "discount_rate_percent": 8,
+      "carbon_prices": [
+       0,
+       100
+      ]
+     }
+    },
+    {
+     "label": "uneven emissions, construction-year emissions, 7 % rate",
+     "arguments": {
+      "net_cash_flows": [
+       -80000000,
+       -40000000,
+       30000000,
+       45000000,
+       40000000,
+       30000000,
+       20000000,
+       10000000
+      ],
+      "emissions_tco2": [
+       5000,
+       8000,
+       60000,
+       90000,
+       80000,
+       60000,
+       40000,
+       20000
+      ],
+      "discount_rate_percent": 7,
+      "carbon_prices": [
+       0,
+       20,
+       60,
+       150,
+       400
+      ]
+     }
+    },
+    {
+     "label": "zero discount rate",
+     "arguments": {
+      "net_cash_flows": [
+       -1000,
+       600,
+       600
+      ],
+      "emissions_tco2": [
+       0,
+       1,
+       1
+      ],
+      "discount_rate_percent": 0,
+      "carbon_prices": [
+       0,
+       100,
+       200
+      ]
+     }
+    }
+   ]
+  },
   "cost_scope_crosscheck": {
    "ported_from": [
     "worldenergydata.cost.scope_crosscheck_mcp.mcp_tool",

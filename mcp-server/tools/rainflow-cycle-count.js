@@ -8,6 +8,7 @@ const { RefusedInput } = require('./common');
 
 const MAX_POINTS = 5000;
 const DEFAULT_BINS = 20;
+const SN_MAX_BINS = 200; // maxItems of stress_histogram in sn_fatigue_life
 
 const inputSchema = {
   type: 'object',
@@ -135,7 +136,9 @@ function binEdges(ranges, width) {
     if (Math.abs(lo - hi) <= 1e-8 + 1e-5 * Math.abs(hi)) hi = lo + 1.0;
     return linspace(lo, hi, DEFAULT_BINS);
   }
-  const n = Math.max(1, Math.ceil(hi / width));
+  let n = Math.max(1, Math.ceil(hi / width));
+  // n x width can round below hi (30 x 4.09 = 122.69999999999999 < 122.7): add the bin that covers it.
+  while (n * width < hi) n += 1;
   if (n > 1000) {
     throw new RefusedInput(`bin_width_mpa gives ${n} bins for the largest range; give a bin width of at least `
       + `${hi / 1000} MPa (at most 1000 bins)`);
@@ -155,6 +158,10 @@ function compute(args) {
   const ranges = rows.map(row => row.range);
   const edges = binEdges(ranges, width);
   const bins = histogram(rows, edges);
+  const warnings = bins.length > SN_MAX_BINS
+    ? [`the histogram has ${bins.length} occupied bins and sn_fatigue_life takes at most ${SN_MAX_BINS} bins: `
+      + 'give a larger bin_width_mpa before passing it on']
+    : [];
   const fullCycles = rows.filter(row => row.count === 1.0).length;
   const halfCycles = rows.length - fullCycles;
   return {
@@ -187,7 +194,7 @@ function compute(args) {
       `Tool limits are 2 to ${MAX_POINTS} values between -10,000 and 10,000 MPa, and at most 1,000 histogram bins.`,
       'A bin is represented by its centre: the damage of a histogram depends on the bin width.',
     ],
-    warnings: [],
+    warnings,
   };
 }
 

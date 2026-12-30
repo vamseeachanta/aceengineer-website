@@ -1151,6 +1151,17 @@
     ],
     "bin_width_mpa": 7
    }
+  },
+  {
+   "label": "width x count rounds below the largest range (30 x 4.09 < 122.7): a 31st bin",
+   "arguments": {
+    "stress_history_mpa": [
+     5.8,
+     128.5,
+     5.8
+    ],
+    "bin_width_mpa": 4.09
+   }
   }
  ]
 }

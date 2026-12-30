@@ -16,6 +16,8 @@ def rainflow_cycle_count(a):
     else:
         # The tool's edges: from 0 in steps of the width, up to the first edge at or above the largest range.
         n = max(1, math.ceil(max(ranges) / width))
+        while n * width < max(ranges):  # n x width can round below the largest range
+            n += 1
         hist = stress_histogram(counts, bin_edges=[k * width for k in range(n + 1)])
     rows = list(zip(ranges, counts["mean_stress"], counts["cycles"]))
     full = sum(1 for _, _, c in rows if c == 1.0)

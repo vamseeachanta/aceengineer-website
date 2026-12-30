@@ -47,6 +47,22 @@ describe('rainflow_cycle_count', () => {
     expect(counts).toEqual({ 50: 0.5, 100: 4.5 });
   });
 
+  test('the last bin edge covers the largest range when width x count rounds below it', () => {
+    // 30 x 4.09 = 122.69999999999999 in floating point, below the 122.7 MPa range: a 31st bin is needed.
+    const r = server().call('rainflow_cycle_count', { stress_history_mpa: [5.8, 128.5, 5.8], bin_width_mpa: 4.09 })
+      .structuredContent.result;
+    expect(r.bin_edges_mpa[r.bin_edges_mpa.length - 1]).toBeGreaterThanOrEqual(122.7);
+    expect(r.stress_histogram.reduce((s, b) => s + b.cycles, 0)).toBe(r.total_cycles);
+  });
+
+  test('warns when the histogram has more bins than sn_fatigue_life takes', () => {
+    const history = [0];
+    for (let k = 1; k <= 250; k += 1) history.push(k, 0);
+    const out = server().call('rainflow_cycle_count', { stress_history_mpa: history, bin_width_mpa: 1 }).structuredContent;
+    expect(out.result.stress_histogram.length).toBeGreaterThan(200);
+    expect(out.warnings.join(' ')).toMatch(/sn_fatigue_life takes at most 200 bins/);
+  });
+
   test('refuses a history with no reversal', () => {
     const out = server().call('rainflow_cycle_count', { stress_history_mpa: [5, 5, 5] });
     expect(out.isError).toBe(true);

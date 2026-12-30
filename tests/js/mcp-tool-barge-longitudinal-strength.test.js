@@ -99,3 +99,27 @@ test('deflection halves when E doubles and hogging lifts midship', () => {
   expect(hog(420).midship_deflection_m).toBeCloseTo(hog(210).midship_deflection_m / 2, 15);
   expect(call({ youngs_modulus_gpa: 0 }).isError).toBe(true);
 });
+
+test('largest deflection is found between stations, as with subdivided strips (digitalmodel#9500)', () => {
+  // Website #815 review case: net load 14, -28/3, 2/3 t/m over 0-10, 10-30 and
+  // 30-100 m, buoyancy 10 t/m, E = 200 GPa and I = 2 x 0.125 x 2² = 1 m⁴.
+  // Station sampling gave 0.051571 m at 50 m; digitalmodel #9500 gives
+  // 0.054451 m at 39.586 m, the value with 100 sub-strips per strip.
+  const spans = [[0, 10, 14], [10, 30, -28 / 3], [30, 100, 2 / 3]];
+  const strips = n => spans.flatMap(([x0, x1, net]) =>
+    Array.from({ length: n }, (_, k) => strip(x0 + (x1 - x0) * (k + 1) / n, 10 + net, 10)));
+  const run = n => call({
+    length_m: 100, barge_breadth_m: 20,
+    section_elements: [{ name: 'bottom', z_m: 0, area_m2: 0.125 }, { name: 'deck', z_m: 4, area_m2: 0.125 }],
+    strips: strips(n), youngs_modulus_gpa: 200,
+  }).structuredContent.result;
+  const coarse = run(1);
+  const fine = run(100);
+  expect(coarse.inertia_m4).toBeCloseTo(1, 15);
+  expect(coarse.midship_deflection_m).toBeCloseTo(fine.midship_deflection_m, 12);
+  expect(coarse.max_deflection_m).toBeCloseTo(0.054451, 6);
+  expect(coarse.x_max_deflection_m).toBeCloseTo(39.586, 3);
+  expect(Math.abs(coarse.max_deflection_m - fine.max_deflection_m)).toBeLessThan(1e-6 * Math.abs(fine.max_deflection_m));
+  expect(Math.abs(coarse.x_max_deflection_m - fine.x_max_deflection_m)).toBeLessThan(0.5);
+  expect([0, 10, 30, 50, 100]).not.toContain(coarse.x_max_deflection_m);
+});

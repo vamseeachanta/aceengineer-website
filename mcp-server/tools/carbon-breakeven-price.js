@@ -47,11 +47,17 @@ function compute(args) {
   let breakeven = null;
   let note;
   const pvEmissions = emissions.reduce((s, e, t) => s + e / (1 + rate) ** t, 0);
+  // With no (discounted) emissions the carbon cost is zero at every price, so the NPV does not depend on it.
+  const flat = 'with no emissions the NPV does not depend on the carbon price';
   if (npv0 * npvUpper > 0) {
-    if (npv0 < 0) note = 'none: the NPV is below zero with no carbon price, and a carbon price only lowers it';
-    else if (pvEmissions === 0) note = 'none: with no emissions the carbon price does not change the NPV';
+    if (pvEmissions === 0) note = `none: ${flat}, and it is ${npv0 < 0 ? 'below' : 'above'} zero at every price`;
+    else if (npv0 < 0) note = 'none: the NPV is below zero with no carbon price, and a carbon price only lowers it';
     else note = `none: the break-even lies above ${upper} per t CO2, the upper limit of the search`;
-  } else if (npv0 === 0 || pvEmissions === 0) {
+  } else if (pvEmissions === 0) {
+    // NPV(0) = 0: the engine's Brent search returns its lower bound, 0.
+    breakeven = 0;
+    note = `${flat} and it is zero, so every carbon price breaks even; 0 is given`;
+  } else if (npv0 === 0) {
     breakeven = 0;
     note = 'the NPV is zero with no carbon price';
   } else {
@@ -60,6 +66,7 @@ function compute(args) {
   }
   const warnings = [];
   if (breakeven === null) warnings.push(`No carbon price between 0 and ${upper} per t CO2 makes the NPV zero: ${note.slice(6)}.`);
+  else if (pvEmissions === 0) warnings.push('With no emissions the NPV is zero at every carbon price; 0 is given as the break-even.');
   return {
     result: {
       npv_at_zero_carbon_price: npv0,
@@ -71,7 +78,8 @@ function compute(args) {
     method: 'NPV(p) = sum (CF[t] - E[t] p) / (1 + r)^t, t = 0 for the first year: the carbon cost of each year is its '
       + 'emissions times the carbon price p, taken from the cash flow before carbon. The break-even price is the p in '
       + '[0, upper] with NPV(p) = 0, given only when NPV(0) and NPV(upper) differ in sign; NPV is linear in p, so it is '
-      + 'NPV(0) / sum E[t] / (1 + r)^t.',
+      + 'NPV(0) / sum E[t] / (1 + r)^t. With no emissions the NPV does not depend on p: no break-even is given unless '
+      + 'the NPV is zero, when every p breaks even and 0 is given.',
     references: ['worldenergydata.economics.carbon: carbon_npv_curve and breakeven_carbon_price (NPV discounted from t = 0)'],
     assumptions: [
       'Annual flows, the first at time 0 (undiscounted) and each later one at the end of its year.',

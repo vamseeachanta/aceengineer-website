@@ -21,5 +21,6 @@ module.exports = {
     sweep: { none: 'The carbon prices are the user\'s own list; no other input is swept.' },
   }),
   answer: (i, r, n) => `With no carbon price the NPV at ${n(i.discount_rate_percent)} % is ${n(r.npv_at_zero_carbon_price)}; `
-    + `${r.breakeven_carbon_price === null ? r.breakeven_note : `it falls to zero at a carbon price of ${n(r.breakeven_carbon_price)} per t CO2`}.`,
+    + `${r.breakeven_carbon_price === null || r.breakeven_carbon_price === 0 ? r.breakeven_note
+      : `it falls to zero at a carbon price of ${n(r.breakeven_carbon_price)} per t CO2`}.`,
 };

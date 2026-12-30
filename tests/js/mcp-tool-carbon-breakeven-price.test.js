@@ -39,6 +39,32 @@ describe('carbon_breakeven_price', () => {
     expect(new Set(none.result.npv_by_carbon_price.map(p => p.npv)).size).toBe(1);
   });
 
+  test('no emissions and a loss: the note says the NPV does not depend on the carbon price', () => {
+    // NPV = -200 + 100 = -100 at every price (rate 0, no carbon cost).
+    const args = { net_cash_flows: [-200, 100], emissions_tco2: [0, 0], discount_rate_percent: 0, carbon_prices: [0, 100] };
+    const loss = run(args);
+    expect(loss.result.npv_by_carbon_price.map(p => p.npv)).toEqual([-100, -100]);
+    expect(loss.result.breakeven_carbon_price).toBeNull();
+    const text = [loss.result.breakeven_note, ...loss.warnings, require('../../scripts/mcp/report-tools/carbon_breakeven_price')
+      .answer(args, loss.result, String)].join(' ');
+    expect(text).not.toMatch(/only lowers/);
+    expect(loss.result.breakeven_note).toMatch(/does not depend on the carbon price/);
+    expect(loss.result.breakeven_note).toMatch(/below zero/);
+  });
+
+  test('no emissions and an NPV of zero: every carbon price breaks even and 0 is returned', () => {
+    const args = { net_cash_flows: [-100, 100], emissions_tco2: [0, 0], discount_rate_percent: 0, carbon_prices: [0, 100] };
+    const flat = run(args);
+    expect(flat.result.npv_by_carbon_price.map(p => p.npv)).toEqual([0, 0]);
+    expect(flat.result.breakeven_carbon_price).toBe(0); // the engine's numeric return
+    expect(flat.result.breakeven_note).toMatch(/every carbon price/);
+    expect(flat.warnings.join(' ')).toMatch(/every carbon price/);
+    const answer = require('../../scripts/mcp/report-tools/carbon_breakeven_price').answer(args, flat.result, String);
+    expect(answer).not.toMatch(/falls to zero/);
+    expect(answer).toMatch(/every carbon price/);
+    expect(flat.method.description).toMatch(/no emissions/);
+  });
+
   test('series of different lengths are refused by name', () => {
     const r = call('carbon_breakeven_price', { ...tool.example, emissions_tco2: [0, 2000, 2000] });
     expect(r.isError).toBe(true);

@@ -1,6 +1,6 @@
 {
  "tool": "slack_tank_free_surface",
- "review_basis": "Generated 2026-12-27 from digitalmodel, not from the tool: each result and warning list is naval_architecture.free_surface_screen.slack_tank_free_surface_screen(**arguments) run directly at digitalmodel main 8141ba4a (engine of #9274 with the bulkhead fix of #9282), without the method sentence, limits and units. The references are the tool's own text. The heel-mode case was generated the same way at digitalmodel main eceb40cd (engine of #9292 with the flag fix of #9293). Independent check: the two hand checks of digitalmodel #9269 (0.283 m loss and 0.717 m effective GM; 0.071 m and 0.929 m with a centreline bulkhead) and the hand arithmetic in tests/js/mcp-tool-slack-tank-free-surface.test.js.",
+ "review_basis": "Generated 2026-12-27 from digitalmodel, not from the tool: each result is naval_architecture.free_surface_screen.slack_tank_free_surface_screen(**arguments) run directly at digitalmodel main 8141ba4a (engine of #9274 with the bulkhead fix of #9282), without the method sentence, limits and units. The references and nonpositive GM warning are the tool's own text. The heel-mode case was generated the same way at digitalmodel main eceb40cd (engine of #9292 with the flag fix of #9293). Independent check: the two hand checks of digitalmodel #9269 (0.283 m loss and 0.717 m effective GM; 0.071 m and 0.929 m with a centreline bulkhead) and the hand arithmetic in tests/js/mcp-tool-slack-tank-free-surface.test.js.",
  "cases": [
   {
    "label": "hand check 1 of digitalmodel #9269: one slack tank 20 m x 16 m (the tool example)",
@@ -339,7 +339,7 @@
      ]
     },
     "warnings": [
-     "Effective GM is zero or negative (-2.917 m): the ship is not stable upright with these slack tanks; it will loll or capsize."
+     "Effective GM is zero or negative (-2.917 m). Check the GZ curve against the applicable stability criteria."
     ],
     "references": [
      "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",

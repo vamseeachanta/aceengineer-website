@@ -54,13 +54,16 @@ function zPositive(tR, p, tpc, ppc) {
 
 const moodyFullyRough = e => pw(1 / (1.74 - 2 * Math.log10(2 * e)), 2);
 
-// gas_well_bhp._bisect.
+// gas_well_bhp._bisect takes a pressure residual and positive, ordered pressure bounds in psia.
 function bisect(fn, lo0, hi0) {
   let lo = lo0;
   let hi = hi0;
   let fLo = fn(lo);
   if (fLo === 0) return lo;
-  if ((fLo > 0) === (fn(hi) > 0)) throw new RefusedInput('no root in the pressure bracket [p_upper, 10 p_hf + 5000]');
+  if ((fLo > 0) === (fn(hi) > 0)) {
+    throw new RefusedInput('No root found in the pressure bracket [p_upper, 10 p_hf + 5000]. '
+      + 'Check whp_psia, md_ft, tubing_id_in and rate_mmscfd');
+  }
   for (let i = 0; i < 200; i += 1) {
     const mid = 0.5 * (lo + hi);
     const fMid = fn(mid);

@@ -4,10 +4,11 @@
 // Port of digitalmodel.geotechnical.pile_load_displacement.load_displacement_curve and
 // head_displacement_at_load, with the springs of digitalmodel.geotechnical.pile_load_transfer
 // (tz_curve, qz_curve, mobilised). Engine issue: vamseeachanta/digitalmodel#7316.
+const { validate } = require('../validate');
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
 
-// pile_load_transfer: t-z and Q-z ordinates as held by digitalmodel (values only). digitalmodel cites
-// API RP 2GEO Sec. 8.4; that locator and the values were not checked against the published text.
+// digitalmodel pile_load_transfer uses a legacy linear sand spring. For clay t-z and tip Q-z only,
+// the API RP 2GEO Sec. 8.4 attribution is assumed, not checked against the published curves.
 const TZ_CLAY = [[0.0, 0.0], [0.0016, 0.30], [0.0031, 0.50], [0.0057, 0.75], [0.0080, 0.90], [0.0100, 1.00]];
 const TZ_CLAY_RESIDUAL_Z_OVER_D = 0.0200;
 const SAND_TZ_PEAK_M = 0.00254;
@@ -32,8 +33,8 @@ const layer = {
   properties: {
     thickness_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
     soil_type: { enum: ['clay', 'sand'] },
-    tmax_kpa: { type: 'number', minimum: 0.1, maximum: 500, description: 'Peak shaft friction [kPa]' },
-    residual_ratio: { type: 'number', minimum: 0.7, maximum: 0.9, description: 't_res/tmax [-]' },
+    tmax_kpa: { type: 'number', minimum: 0.1, maximum: 500, title: '[kPa]', description: 'Peak shaft friction [kPa]' },
+    residual_ratio: { type: 'number', minimum: 0.7, maximum: 0.9, title: '[-]', description: 't_res/tmax [-]' },
   },
 };
 
@@ -42,7 +43,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['ea_kn', 'diameter_m', 'tip_area_m2', 'end_bearing_kpa', 'layers'],
   properties: {
-    ea_kn: { type: 'number', minimum: 1e4, maximum: 1e9, description: 'EA [kN]' },
+    ea_kn: { type: 'number', minimum: 1e4, maximum: 1e9, title: '[kN]', description: 'EA [kN]' },
     diameter_m: { type: 'number', minimum: 0.1, maximum: 5, description: '[m]' },
     tip_area_m2: { type: 'number', minimum: 0.001, maximum: 20, description: '[m2]' },
     end_bearing_kpa: { type: 'number', minimum: 1, maximum: 20000, description: 'q [kPa]' },
@@ -52,10 +53,14 @@ const inputSchema = {
   },
 };
 
+// Both direct calls and the server accept only inputSchema objects with finite, bounded numbers.
+// Clay requires a residual ratio, sand excludes it, and the embedded length is at most 150 m.
 function crossCheck(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) return invalid;
   for (const [i, l] of args.layers.entries()) {
     if (l.soil_type === 'clay' && l.residual_ratio === undefined) {
-      return `layers[${i}].residual_ratio: clay needs t_res/tmax, 0.70 to 0.90. The digitalmodel curves (API RP 2GEO Sec. 8.4 assumed, not checked) set a range, not a value`;
+      return `layers[${i}].residual_ratio: clay needs t_res/tmax, 0.70 to 0.90. The digitalmodel clay curve (API RP 2GEO Sec. 8.4 assumed, not checked) requires a value in this range`;
     }
     if (l.soil_type === 'sand' && l.residual_ratio !== undefined) {
       return `layers[${i}].residual_ratio: give it for clay only. The sand t-z curve has no residual branch`;
@@ -67,8 +72,7 @@ function crossCheck(args) {
 }
 
 // Elements per layer: no longer than 0.5 m, and lambda h <= MAX_LAMBDA_H on the initial t-z slope.
-// Domain: args already checked by the server against inputSchema (finite numbers inside the bounds;
-// null, booleans, text, lists and objects refused there), and by crossCheck.
+// Only called with a pile validated by crossCheck.
 function elementCounts(args) {
   const perimeter = Math.PI * args.diameter_m;
   return args.layers.map(l => {
@@ -131,38 +135,62 @@ function march(segments, tip, ea, tipDisplacement, freeLength) {
   };
 }
 
+// Keep the 40 reported points, but bracket loads using the local peaks between samples too.
+function refinePeaks(points, run) {
+  const trace = [...points];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    let best = points[i];
+    if (best.head_load_kn <= points[i + 1].head_load_kn
+        || (i > 0 && best.head_load_kn < points[i - 1].head_load_kn)) continue;
+    let low = i === 0 ? 0 : points[i - 1].tip_displacement_m;
+    let high = points[i + 1].tip_displacement_m;
+    // Ternary search also works at a kink in the piecewise-linear spring response.
+    for (let j = 0; j < 60; j += 1) {
+      const step = (high - low) / 3;
+      const left = run(low + step);
+      const right = run(high - step);
+      if (left.head_load_kn > best.head_load_kn) best = left;
+      if (right.head_load_kn > best.head_load_kn) best = right;
+      if (left.head_load_kn < right.head_load_kn) low += step;
+      else high -= step;
+    }
+    if (best !== points[i]) trace.push(best);
+  }
+  return trace.sort((a, b) => a.tip_displacement_m - b.tip_displacement_m);
+}
+
 // pile_load_displacement.head_displacement_at_load: bisection on the rising branch.
-function atLoad(points, peak, model, target) {
+// trace is the finite, tip-sorted output of refinePeaks, peak its maximum head load and run the
+// same march for nonnegative tip displacements. target is a validated head_load_kn (1 to 1e6 kN).
+function atLoad(trace, peak, run, target) {
   if (target > peak) {
     return { status: 'not established', head_load_kn: target, head_displacement_m: null, unresolved: false };
   }
   let low = 0.0;
   let high = null;
-  for (const point of points) {
+  for (const point of trace) {
     if (point.head_load_kn >= target) {
       high = point.tip_displacement_m;
       break;
     }
     low = point.tip_displacement_m;
   }
-  const run = z => march(model.segments, model.tip, model.ea, z, model.free);
   for (let i = 0; i < 200; i += 1) {
     const mid = 0.5 * (low + high);
     if (run(mid).head_load_kn < target) low = mid;
     else high = mid;
-    // Relative stop only: an absolute floor would stop the bracket near 1e-15 m, short of the tip displacement
-    // that a long or compressible pile needs for a small head load (second reader, PR #618 round 2).
+    // A long, compressible pile can carry the target with tip movement far below 1e-15 m.
     if (high - low <= 1e-13 * high) break;
   }
   const found = run(high);
-  // Guard (digitalmodel has the same 1e-9 check since #8160): if the 200 bisection steps end on a head load
-  // that is not the one asked for, the head displacement is not reported.
+  // Match digitalmodel's load check (#8160) even when the iteration limit ends the search.
   if (!(Math.abs(found.head_load_kn - target) <= LOAD_TOLERANCE * target)) {
     return { status: 'not established', head_load_kn: target, head_displacement_m: null, unresolved: true };
   }
   return { status: 'established', ...found };
 }
 
+// Accept the piles allowed by crossCheck that need at most MAX_ELEMENTS elements.
 function compute(args) {
   const problem = crossCheck(args);
   if (problem) throw new RefusedInput(problem);
@@ -184,43 +212,48 @@ function compute(args) {
   // Engine default: 40 tip displacements spaced logarithmically from 1e-3 to 1 times the last Q-z ordinate (0.1 D).
   const last = tip[tip.length - 1][0];
   const tips = Array.from({ length: 40 }, (_, i) => last * 10.0 ** (-3.0 + 3.0 * i / 39));
-  const points = tips.map(z => march(segments, tip, ea, z, free));
+  const run = z => march(segments, tip, ea, z, free);
+  const points = tips.map(run);
   if (!points.every(p => Object.values(p).every(Number.isFinite))) {
     throw new RefusedInput('The load-displacement curve falls outside the numeric range of this screen');
   }
-  const peak = Math.max(...points.map(p => p.head_load_kn));
+  const trace = refinePeaks(points, run);
+  const peak = Math.max(...trace.map(p => p.head_load_kn));
   const result = { peak_head_load_kn: peak, element_count: segments.length, points };
   const warnings = [];
   if (args.head_load_kn !== undefined) {
-    const { unresolved, ...at } = atLoad(points, peak, { segments, tip, ea, free }, args.head_load_kn);
+    const { unresolved, ...at } = atLoad(trace, peak, run, args.head_load_kn);
     result.at_head_load = at;
     if (at.status !== 'established') {
       warnings.push(unresolved
-        ? 'The bisection on the tip displacement did not reach this head load within 1e-9 of it in 200 steps: '
-          + 'the tip displacement it needs is below what 200 halvings of the bracket resolve (a long, compressible pile). '
+        ? 'Bisection did not match the requested head load within a relative tolerance of 1e-9. '
+          + 'A long, compressible pile can need a tip displacement below what 200 halvings of the bracket resolve. '
           + 'The head displacement at that load is not established.'
         : 'head_load_kn is above the peak traced head load. The head displacement at that load is not established.');
     }
   }
-  if (points[points.length - 1].head_load_kn < peak) {
-    warnings.push('The head load falls after the peak: the clay t-z springs soften to the residual ratio beyond 0.01 D.');
+  if (trace.some((p, i) => i > 0 && p.head_load_kn < trace[i - 1].head_load_kn)) {
+    warnings.push('The traced head load decreases as the clay t-z springs soften to the residual ratio beyond 0.01 D.');
   }
   return {
     result,
     method: 'Load-transfer marching from the tip over t-z and Q-z springs (digitalmodel pile_load_displacement). '
       + 'For each tip displacement the tip carries Q(z); each element adds t(z_mid) π D h and shortens by the mean axial force h/EA. '
-      + 'A free length shortens by P L_f / EA. Springs: clay t-z to tmax at 0.01 D, residual at 0.02 D; sand t-z to tmax at 2.54 mm; '
-      + 'Q-z to q A at 0.1 D. Each layer is split into equal elements of at most 0.5 m and at most 0.1/λ, '
-      + 'λ = sqrt(k π D / EA) on the initial t-z slope k; 40 tip displacements, '
-      + 'log-spaced from 1e-4 D to 0.1 D. The head displacement at a load is bisected on the rising branch '
-      + 'and is established only where the bisected head load matches the load asked for.',
+      + 'A free length shortens by P L_f / EA. Springs: clay t-z to tmax at 0.01 D, residual at 0.02 D; legacy linear sand t-z to tmax at 2.54 mm, then constant; '
+      + 'Q-z to q A at 0.1 D. Each layer uses equal elements of at most 0.5 m and at most 0.1/λ, '
+      + 'where λ = sqrt(k π D / EA) on the initial t-z slope k. The tool refines local peaks between 40 samples '
+      + 'log-spaced from 1e-4 D to 0.1 D. Bisection on the first rising branch reaching the load must match '
+      + 'the requested head load within 1e-9 relative error in at most 200 steps.',
     references: [
-      'API RP 2GEO Sec. 8.4, assumed and not checked here (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)',
+      'API RP 2GEO Sec. 8.4, assumed, not checked (clay t-z and tip Q-z only, as cited by digitalmodel)',
+      'digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)',
       'digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)',
     ],
     citations: [{
       code_id: 'api-rp-2geo', publisher: 'API', revision: null, section: '8.4',
-      note: 'Section number as cited by digitalmodel, assumed and not checked here. The cross-reference to API RP 2A-WSD 21st edition, Sec. 6.7.2 and 6.7.3, is also assumed and not checked. The published edition was not checked here.',
+      note: 'Clay t-z and tip Q-z only. The section cited by digitalmodel is assumed, not checked. '
+        + 'The cross-reference to API RP 2A-WSD 21st edition, Sec. 6.7.2 and 6.7.3 is also assumed, not checked. '
+        + 'Sand uses the legacy linear spring in digitalmodel.',
     }],
     assumptions: [
       'tmax of each layer and the unit end bearing q are inputs: the static capacity method that gives them is not part of this tool.',
@@ -230,7 +263,7 @@ function compute(args) {
     validity_range: [
       'Static axial compression of a single pile. Cyclic degradation, residual driving stress, group effects and tension are not covered.',
       'The result is a screen and approves no design. Pile settlement acceptance is not established by this tool.',
-      `Embedded length up to ${MAX_EMBEDDED_M} m in up to 40 layers.`,
+      `Embedded length up to ${MAX_EMBEDDED_M} m in up to 40 layers and at most ${MAX_ELEMENTS} elements.`,
     ],
     warnings,
   };
@@ -244,8 +277,11 @@ const EXAMPLE_LAYERS = [
 
 module.exports = {
   name: 'pile_axial_load_displacement',
+  listTitle: 'Settlement',
+  listDescription: 'Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip) assumed. Legacy linear sand.',
   title: 'Pile axial load-displacement (t-z, Q-z)',
-  description: 'API RP 2GEO §8.4 t-z, Q-z (assumed). Settlement, axial compression. Layers from mudline. Static.',
+  description: 'Pile settlement in static axial compression. Clay t-z, tip Q-z (API RP 2GEO §8.4 assumed, not checked). '
+    + 'Legacy linear sand t-z. Layers from mudline.',
   inputSchema,
   crossCheck,
   compute,
@@ -273,10 +309,10 @@ module.exports = {
     },
     page: {
       summary:
-        'Head load against head displacement of a single pile in static axial compression, from the digitalmodel t-z and Q-z '
-        + 'springs (API RP 2GEO Sec. 8.4 assumed, not checked) on each layer and the pile EA, with the head displacement at a given load. The caller gives the peak '
-        + 'unit shaft friction of each layer and the unit end bearing. Cyclic loading, tension and groups are not covered.',
-      basis: 't-z and Q-z curves as implemented by digitalmodel; the API RP 2GEO Section 8.4 locator is assumed, not checked',
+        'Head load and settlement of a single pile in static axial compression. The tool uses the pile EA, '
+        + 'clay or legacy linear sand t-z springs along the shaft and a Q-z spring at the tip. The caller gives '
+        + 'the peak unit shaft friction of each layer and the unit end bearing. Cyclic loading, tension and groups are not covered.',
+      basis: 'digitalmodel legacy linear sand t-z to 2.54 mm, then constant. API RP 2GEO Section 8.4 assumed, not checked, for clay t-z and tip Q-z only',
       example:
         'A pile of 1.2 m diameter with an axial stiffness EA of 15,000,000 kN has 5 m of clay with a peak unit shaft friction '
         + 'of 15 kPa over 10 m of clay at 35 kPa, both with a residual ratio of 0.8, over 10 m of sand at 60 kPa. The unit end '

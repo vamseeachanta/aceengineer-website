@@ -4,7 +4,8 @@
 // Port of digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d (#8076, part of
 // digitalmodel#8063), with the same order of arithmetic (sums compensated as Python 3.12 sum()).
 // The Monte Carlo method of the engine is not offered: its NumPy random stream cannot be reproduced here.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
+const { atLeast, atMost } = require('../limits');
 
 const DISTRIBUTIONS = ['normal', 'uniform', 'triangular'];
 
@@ -105,17 +106,18 @@ function capability(mu, s, lo, hi) {
   return { cp, cpk: sided.length ? Math.min(...sided) : null, cpu, cpl };
 }
 
-function normalOutOfSpec(mu, s, lo, hi) {
-  if (s === 0) return (lo !== null && mu < lo) || (hi !== null && mu > hi) ? 100.0 : 0.0;
+function normalOutOfSpec(mu, s, lo, hi, roundoff) {
+  if (s === 0) return within(mu, mu, lo, hi, roundoff) ? 0.0 : 100.0;
   let frac = 0.0;
   if (lo !== null) frac += 0.5 * erfc((mu - lo) / (s * Math.sqrt(2.0)));
   if (hi !== null) frac += 0.5 * erfc((hi - mu) / (s * Math.sqrt(2.0)));
   return 100.0 * frac;
 }
 
-function within(min, max, lo, hi) {
+function within(min, max, lo, hi, roundoff) {
   if (lo === null && hi === null) return null;
-  return (lo === null || min >= lo) && (hi === null || max <= hi);
+  return (lo === null || atLeast(min, lo) || lo - min <= roundoff)
+    && (hi === null || atMost(max, hi) || max - hi <= roundoff);
 }
 
 // Python 3.12 sum() of floats: Neumaier compensated summation (CPython builtin_sum_impl), so the port gives the
@@ -162,14 +164,16 @@ function compute(a) {
   const gapNominal = sum(links.map(lk => lk.direction * lk.nominal));
   const wcMax = sum(links.map(lk => lk.direction * (lk.nominal + (lk.direction > 0 ? lk.plus : -lk.minus))));
   const wcMin = sum(links.map(lk => lk.direction * (lk.nominal + (lk.direction > 0 ? -lk.minus : lk.plus))));
-  const worst = { min: wcMin, max: wcMax, within_spec: within(wcMin, wcMax, lo, hi) };
+  // Near zero, cancellation leaves rounding at the scale of the original dimensions.
+  const roundoff = Number.EPSILON * sum(links.map(lk => Math.abs(lk.nominal) + Math.max(lk.plus, lk.minus)));
+  const worst = { min: wcMin, max: wcMax, within_spec: within(wcMin, wcMax, lo, hi, roundoff) };
 
   const mean = sum(links.map(lk => lk.direction * lk.mean));
   const rssHalf = Math.sqrt(sum(links.map(lk => lk.half_band ** 2)));
   const sigma = Math.sqrt(sum(links.map(lk => lk.sigma ** 2)));
   const rss = {
     mean, half_band: rssHalf, min: mean - rssHalf, max: mean + rssHalf, sigma,
-    percent_out_of_spec: lo === null && hi === null ? null : normalOutOfSpec(mean, sigma, lo, hi),
+    percent_out_of_spec: lo === null && hi === null ? null : normalOutOfSpec(mean, sigma, lo, hi, roundoff),
     capability: capability(mean, sigma, lo, hi),
   };
   // Links that share a name are summed, so the shares always total 100 %.
@@ -182,7 +186,7 @@ function compute(a) {
   const warnings = [];
   if (links.some(lk => lk.distribution !== 'normal')) {
     warnings.push('RSS limits use the half-bands; gap sigma uses each link\'s own distribution '
-      + '(the RSS band is then not 3 gap sigma)');
+      + '(the RSS half-band may differ from 3 gap sigma)');
   }
   if (lo !== null || hi !== null) warnings.push('RSS out-of-specification fraction takes the gap as normal');
 
@@ -239,13 +243,27 @@ module.exports = {
   title: 'Tolerance stack-up, one dimension (worst case and RSS)',
   description: '1D gap stack-up: worst case, RSS, out-of-spec % and Cp/Cpk. No GD&T.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { len: spec, dev }),
   crossCheck,
   compute,
   erfc,
   portedFrom: ['digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d'],
   source: 'mcp-server/tools/tolerance-stackup-1d.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The linear-stack closed forms of the golden review basis, worked again in this batch for the tool example: '
+        + 'gap 30.5 - 10 - 20 = 0.5; worst case 0 to 1; RSS half-band sqrt(0.2^2 + 0.1^2 + 0.2^2) = 0.300, sigma 0.1, '
+        + 'Cp = 1 / 0.6 = 1.667 and Cpk = 0.5 / 0.3 = 1.667, the tool values. Parity with digitalmodel '
+        + 'specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d: 8 cases. No published worked example is pinned.',
+    },
+    known_limits: [
+      'One-dimensional linear chains only; angular, 2D and 3D stacks are not covered.',
+      'Links are independent; correlated links make the RSS band too narrow.',
+      'Each link is its effective size tolerance: ASME Y14.5 datums and bonus tolerance are not modelled.',
+      'The RSS percent out of specification assumes normal links at the stated sigma level; worst case is the bound when that is not established.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'tolerance stack-up', intro: 'stack a dimension chain by worst case and RSS' },

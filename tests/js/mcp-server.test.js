@@ -14,11 +14,14 @@ const {
 const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
+const { discover, fields } = require('../mcp-acceptance/discovery');
 const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
+const { residualTolerances, withinGoldenTolerance } = require('../../scripts/mcp-parity/tolerances');
+const { followCatalogue } = require('../../scripts/mcp-live-check');
 
 // tools/list order as published before the list was generated from the tool modules.
 const FIRST_TOOLS = [
@@ -54,7 +57,7 @@ function server(options = {}) {
   return { handle, post, call };
 }
 
-function expectClose(actual, expected, where) {
+function expectClose(actual, expected, where, residuals = {}) {
   if (typeof expected === 'number') {
     expect(Number.isFinite(actual)).toBe(true);
     if (Number.isInteger(expected) && Math.abs(expected) < 2 ** 53 && Number.isInteger(actual) && !where.includes('_bopd')) {
@@ -64,19 +67,19 @@ function expectClose(actual, expected, where) {
         return;
       }
     }
-    if (Math.abs(actual - expected) > 1e-9 * Math.abs(expected)) {
+    if (!withinGoldenTolerance(actual, expected, where, residuals)) {
       throw new Error(`${where}: ${actual} differs from ${expected}`);
     }
     return;
   }
   if (Array.isArray(expected)) {
     expect([where, Array.isArray(actual) && actual.length]).toEqual([where, expected.length]);
-    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`));
+    expected.forEach((item, i) => expectClose(actual[i], item, `${where}.${i}`, residuals));
     return;
   }
   if (expected && typeof expected === 'object') {
     expect([where, Object.keys(actual).sort()]).toEqual([where, Object.keys(expected).sort()]);
-    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`);
+    for (const key of Object.keys(expected)) expectClose(actual[key], expected[key], `${where}.${key}`, residuals);
     return;
   }
   expect([where, actual]).toEqual([where, expected]);
@@ -90,6 +93,18 @@ function stripReworded(result) {
 }
 
 describe('golden parity with the documented reference calculations', () => {
+  test('a pure head moment supplies both closure scales and leaves other fields strict', () => {
+    const limits = residualTolerances('lateral_pile_response', {
+      head_shear_kn: 0, head_moment_kn_m: -500, embedded_length_m: 25,
+    });
+    const expected = { moment_balance_kn_m: 0, force_balance_kn: 0, max_moment_depth_m: 0 };
+    const check = changes => expectClose({ ...expected, ...changes }, expected, 'result', limits);
+    check({ moment_balance_kn_m: 4e-7, force_balance_kn: 1e-8 });
+    expect(() => check({ moment_balance_kn_m: 0.5 })).toThrow(/moment_balance_kn_m/);
+    expect(() => check({ force_balance_kn: 3e-8 })).toThrow(/force_balance_kn/);
+    expect(() => check({ max_moment_depth_m: 1e-15 })).toThrow(/max_moment_depth_m/);
+  });
+
   // One server per tool keeps each tool's calls under the per-client rate limit
   // however many tools and cases there are.
   const servers = new Map();
@@ -116,7 +131,10 @@ describe('golden parity with the documented reference calculations', () => {
     }
     expect(result.isError).toBe(false);
     const envelope = result.structuredContent;
-    expectClose(stripReworded(envelope.result), stripReworded(c.outcome.result), 'result');
+    // find_tool: the count follows catalogue.json and the matches are compared by order, not score.
+    const [actual, expected, diffs] = followCatalogue(tool, envelope.result, c.outcome.result);
+    expect(diffs).toEqual([]);
+    expectClose(stripReworded(actual), stripReworded(expected), 'result', residualTolerances(tool, c.arguments));
     // Preserve the adjacent floating-point ratios around 15 even within the pressure tolerance.
     if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);
@@ -244,7 +262,7 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(json.result.protocolVersion).toBe('2025-06-18');
     expect(json.result.capabilities).toEqual({ tools: { listChanged: false }, prompts: { listChanged: false } });
     expect(json.result.serverInfo).toMatchObject({
-      name: 'aceengineer', version: '1.0.0', title: 'Deckhand',
+      name: 'aceengineer', version: require('../../package.json').version, title: 'Deckhand',
       description: expect.stringMatching(/read-only.*screening/i),
     });
     expect(json.result.instructions).toBe(INSTRUCTIONS);
@@ -266,6 +284,16 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
+  test.each(['initialize', 'server/discover'])('%s leaves at least 1,000 characters for new tools', method => {
+    const { sizes } = discover(createHandler, method === 'server/discover');
+    const remaining = LIST_LIMIT - sizes.total;
+    if (remaining < 1000) {
+      throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
+        + `Save ${formatCount(1000 - remaining)} more by sharing repeated input schemas or shortening `
+        + 'field titles and tool listDescription text that repeat units or server instructions.');
+    }
+  });
+
   // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).
   test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay below ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
@@ -280,11 +308,15 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(tools.slice(0, FIRST_TOOLS.length).map(t => t.name)).toEqual(FIRST_TOOLS);
     const files = fs.readdirSync(path.join(ROOT, 'mcp-server', 'tools')).filter(f => f.endsWith('.js') && f !== 'common.js');
     expect(tools).toHaveLength(files.length);
+    expect(new Set(tools.map(tool => tool.title)).size).toBe(tools.length);
     for (const tool of tools) {
+      expect(tool.title).toMatch(/^\S[^_\n]{1,30}\S$/);
+      expect(tool.name.length).toBeLessThanOrEqual(64);
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.inputSchema.additionalProperties).toBe(false);
-      expect(tool.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
-      expect(tool.description).toBe(TOOLS.find(t => t.name === tool.name).description);
+      expect(tool.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+      const source = TOOLS.find(t => t.name === tool.name);
+      expect(tool.description).toBe(source.listDescription || source.description);
     }
   });
 
@@ -324,8 +356,9 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
       cd: 'dimensionless', cm: 'dimensionless', cl: 'dimensionless',
     };
     expect(morison.required).toEqual(Object.keys(morisonUnits));
+    const morisonFields = fields(morison);
     for (const [key, unit] of Object.entries(morisonUnits)) {
-      expect(morison.properties[key].title).toContain(`[${unit}]`);
+      expect(morisonFields[`$.${key}`].unit).toBe(unit);
     }
     expect(byName.sling_tension).toMatch(/centered.*from vertical.*kN/i);
     const sling = tools.find(t => t.name === 'sling_tension').inputSchema;
@@ -423,6 +456,31 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     const reply = post(request('tools/call', { name: 'weather_window', arguments: {} }), { 'mcp-name': 'sn_fatigue_life' });
     expect(reply.status).toBe(400);
     expect(reply.json.error.code).toBe(-32020);
+  });
+
+  test('prompts/get rejects a conflicting Mcp-Name before returning the prompt', () => {
+    const name = 'pipeline_wall_check_steps';
+    const headers = { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'prompts/get' };
+    const get = header => post(request('prompts/get', { name }), { ...headers, 'mcp-name': header });
+    const reply = get('other');
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.code).toBe(-32020);
+    expect(reply.json.result).toBeUndefined();
+    expect(get(name).json.result.resultType).toBe('complete');
+    expect(get(`=?base64?${Buffer.from(name).toString('base64')}?=`).json.result.resultType).toBe('complete');
+    expect(get('=?base64?%%%?=').status).toBe(400);
+    expect(post(request('prompts/get', { name }), { ...headers, 'Mcp-Name': 'other' }).status).toBe(400);
+    expect(get([name, 'other']).status).toBe(400);
+    expect(post(request('prompts/get', { name }), headers).status).toBe(400);
+  });
+
+  test('prompt arguments must be an object of known text fields', () => {
+    const name = 'pipeline_wall_check_steps';
+    const get = args => post(request('prompts/get', { name, arguments: args }), { 'mcp-name': name }).json;
+    for (const bad of [false, null, [], { pipe: 5 }, { site: true }, { unknown: 'field' }, { pipe: 'a'.repeat(501) }]) {
+      expect(get(bad).error?.code).toBe(-32602);
+    }
+    expect(get({ pipe: 'a'.repeat(500) }).result.resultType).toBe('complete');
   });
 
   test('missing client capabilities is an invalid-params error', () => {
@@ -631,12 +689,6 @@ const BAD_INPUTS = {
     ['negative inertia coefficient', a => { a.cm = -1; }, /cm: must be at least 0/],
     ['high lift coefficient', a => { a.cl = SENTINEL; }, /cl: must be at most 10/],
     ['underflowing drag and lift', a => { a.water_velocity_m_s = Number.MIN_VALUE; }, /numeric range/],
-  ],
-  pipeline_wall_check: [
-    ['missing contents density', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
-    ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
-    ['SMTS below SMYS', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
-    ['steel density beyond the weight step', a => { a.steel_density_kg_m3 = 20000; }, /step submerged_pipe_weight: steel_density_kg_m3: must be at most 10000/],
   ],
   propagating_buckle: [
     ['missing strength', a => { delete a.smys_mpa; }, /smys_mpa: field required/],
@@ -873,6 +925,19 @@ describe('result envelope', () => {
     expectClose(envelope.result, bare.outcome.result, 'result');
   });
 
+  test('submerged_pipe_weight distinguishes gas specific gravity from liquid density', () => {
+    const { call } = server();
+    const pipe = density => call('submerged_pipe_weight', {
+      outside_diameter_m: 0.508, wall_thickness_m: 0.0127, steel_density_kg_m3: 7850,
+      coating_density_kg_m3: 0, coating_thickness_m: 0, contents_density_kg_m3: density, water_density_kg_m3: 1025,
+    }).structuredContent;
+    const warning = pipe(0.6).warnings.find(w => w.includes('contents_density_kg_m3'));
+    expect(warning).toMatch(/1000 only for densities in t\/m3 or liquid specific gravity relative to water/);
+    expect(warning).toMatch(/gas specific gravity is relative to air.*density.*pressure and temperature/i);
+    expect(pipe(0.6 * 1.2).result.submerged_weight_n_per_m).toBeCloseTo(-514.93, 2);
+    expect(pipe(0.6 * 1000).result.submerged_weight_n_per_m).toBeCloseTo(560.46, 2);
+  });
+
   test('submerged_pipe_weight preserves zero at neutral buoyancy and the sign on either side', () => {
     // With a bore of 15/16 of the steel diameter, (31 * 8000 + 225 * 64) / 256 = 1025.
     const { call } = server();
@@ -990,6 +1055,22 @@ describe('result envelope', () => {
     });
   });
 
+  test.each([
+    ['uplift', 50, 110, 70, 110],
+    ['absolute_lateral', 60, 20, 0, 120],
+  ])('stability_weight: a factor below one cannot mask %s failure', (governing, horizontal, lift, resistance, required) => {
+    const args = {
+      submerged_weight_n_per_m: 100, horizontal_peak_n_per_m: horizontal, lift_peak_n_per_m: lift,
+      mu_soil: 0.6, gamma_sc: 0.8,
+      ...(resistance && { passive_resistance_n_per_m: resistance, passive_resistance_basis: 'prior_loading' }),
+    };
+    const { result, warnings } = server().call('stability_weight', args).structuredContent;
+    expect(result).toMatchObject({
+      is_stable: false, governing_check: governing, required_weight_n_per_m: required, weight_margin_n_per_m: 100 - required,
+    });
+    expect(warnings.join(' ')).toMatch(/gamma_sc.*1.*static equilibrium/i);
+  });
+
   test('stability_weight refuses non-finite intermediate values and margin ratios', () => {
     const tool = TOOLS.find(t => t.name === 'stability_weight');
     expect(() => tool.compute({ ...tool.example, mu_soil: NaN })).toThrow(/numeric range/);
@@ -1010,12 +1091,21 @@ describe('result envelope', () => {
     expect(supplied.result.drag_coefficient_source).toBe('supplied');
   });
 
-  test('current_drag warns on the roughness relation at or below a Reynolds number of 1,000,000', () => {
-    const at = extra => server().call('current_drag', { current_speed_m_s: 1, kinematic_viscosity_m2_s: 1e-6, ...extra }).structuredContent;
-    expect(at({ diameter_m: 1, roughness_ratio: 0 }).warnings.join(' ')).toMatch(/Reynolds number is not above 1,000,000/);
-    expect(at({ diameter_m: 1.01, roughness_ratio: 0 }).warnings).toEqual([]);
-    expect(at({ diameter_m: 0.1, drag_coefficient: 1.2 }).warnings).toEqual([]);
-    expect(at({ diameter_m: 1, roughness_ratio: 0 }).method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c205', section: '6.7.1.5' });
+  test('current_drag requires a supplied coefficient for positive flow at or below Re 1,000,000', () => {
+    const { call } = server();
+    const at = extra => call('current_drag', { current_speed_m_s: 1, diameter_m: 0.1, ...extra });
+    const low = at({ roughness_ratio: 0 });
+    expect(low.isError).toBe(true);
+    expect(low.content[0].text).toMatch(/Reynolds.*1,000,000.*drag_coefficient/);
+    expect(low.structuredContent).toBeUndefined();
+    expect(at({ drag_coefficient: 1.2 }).structuredContent.result.drag_n_per_m).toBeCloseTo(61.5, 9);
+    expect(at({ current_speed_m_s: 0, roughness_ratio: 0 }).structuredContent.result.drag_n_per_m).toBe(0);
+
+    const limit = { diameter_m: 1, kinematic_viscosity_m2_s: 1e-6, roughness_ratio: 0 };
+    expect(at(limit).isError).toBe(true);
+    const above = at({ ...limit, diameter_m: 1.000001 }).structuredContent;
+    expect(above.warnings).toEqual([]);
+    expect(above.method.citations[0]).toMatchObject({ code_id: 'dnv-rp-c205', section: '6.7.1.5' });
   });
 
   test('tank_sloshing_period agrees with the printed API 650 example and cites the clause', () => {
@@ -1450,9 +1540,13 @@ describe('deployment and client configuration files', () => {
     expect(marketplace.name).toBe('aceengineer');
     expect(marketplace.owner.name).toBeTruthy();
     const entry = marketplace.plugins.find(p => p.name === 'aceengineer');
-    expect(entry.source).toBe('./plugins/aceengineer');
+    expect(entry.source).toEqual({
+      source: 'git-subdir', url: 'https://github.com/vamseeachanta/aceengineer-website.git',
+      path: 'plugins/aceengineer', ref: 'main',
+    });
     const plugin = readJson('plugins/aceengineer/.claude-plugin/plugin.json');
     expect(plugin.name).toBe('aceengineer');
+    expect(plugin.documentationUrl).toBe('https://www.aceengineer.com/mcp/#add');
     for (const manifest of [entry, plugin]) {
       // The tool list is generated; the manifests point at it instead of repeating it.
       expect(manifest.description).toMatch(/read-only.*offshore, pipeline, mooring, fatigue, cost and production screening/i);

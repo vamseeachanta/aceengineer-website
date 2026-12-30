@@ -62,6 +62,18 @@ describe('fault_current_point_to_point', () => {
     expect(high.rating_satisfied).toBe(true);
   });
 
+  test('a rating equal to the fault current within rounding is satisfied (digitalmodel#7106 F14)', () => {
+    const fault = ok(IAEI).result.fault_current_a;
+    // One floating-point step below the computed current: equal to 1e-9 relative, so satisfied.
+    const step = fault - Math.pow(2, Math.floor(Math.log2(fault)) - 52);
+    const atRounding = ok({ ...IAEI, equipment_rating_a: step }).result;
+    expect(atRounding.rating_margin_a).toBeLessThan(0);
+    expect(atRounding.rating_satisfied).toBe(true);
+    expect(ok({ ...IAEI, equipment_rating_a: fault }).result.rating_satisfied).toBe(true);
+    // 1e-6 relative below is beyond rounding and still fails.
+    expect(ok({ ...IAEI, equipment_rating_a: fault * (1 - 1e-6) }).result.rating_satisfied).toBe(false);
+  });
+
   test('X/R is reported only from the %R and %X split; a split far from %Z is flagged', () => {
     const r = ok({ ...IAEI, transformer_percent_r: 1, transformer_percent_x: 5.66 }).result;
     expect(r.x_over_r).toBeCloseTo(5.66, 14);

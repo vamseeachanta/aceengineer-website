@@ -15,7 +15,7 @@ const CONE_FACTOR_RANGE = [1.5, 1.9];
 const NOT_ESTABLISHED = ['iso_19905_1_2016', 'sname_5_5a_brown_meyerhof'];
 const DIGITALMODEL_REVISION = '302017e4';
 
-const kpa = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 500, description });
+const kpa = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 500, title: '[kPa]', description });
 const metres = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
 const weight = { type: 'number', minimum: 0, maximum: 15, description: 'Buoyant [kN/m3]' };
 
@@ -145,7 +145,7 @@ function compute(a) {
       + 'crust base is below the peak and the preload reaches the peak.',
     references: [
       `Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: ${WEAK_LAYER_URL}`,
-      'Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)',
+      'Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
@@ -205,6 +205,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'spudcan_clay_crust_punch_through',
+  listTitle: 'Clay crust punch-through',
   title: 'Spudcan punch-through, stiff clay over soft clay',
   description: 'Spudcan punch-through flag, peak kN, stiff clay crust over soft clay, two-factor spread.',
   inputSchema,

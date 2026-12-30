@@ -8,6 +8,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -17,6 +18,25 @@ sys.path.insert(0, str(ROOT / "scripts" / "mcp-parity"))
 import sweep  # noqa: E402
 
 TOOLS = sweep.load_tools()
+
+
+@pytest.mark.parametrize("changes", [
+    dict(displacement_volume_m3=53792, midship_coefficient=1, waterplane_coefficient=0.9, lcb_aft_percent_lwl=-8),
+    dict(displacement_volume_m3=20500, midship_coefficient=1, lcb_aft_percent_lwl=55 / 6),
+    dict(displacement_volume_m3=15707.592, midship_coefficient=0.939, lcb_aft_percent_lwl=149 / 153),
+    dict(length_waterline_m=88, beam_m=20, draft_m=5, draft_forward_m=5, displacement_volume_m3=8242.96,
+         midship_coefficient=0.986, lcb_aft_percent_lwl=0, bulb_centre_height_m=0, bulb_transverse_area_m2=0),
+])
+def test_holtrop_adapter_refuses_singular_hull_before_calling_engine(changes, monkeypatch):
+    def unexpected_call(**kwargs):
+        pytest.fail("singular hull reached the engine")
+
+    monkeypatch.setitem(sys.modules, "digitalmodel.naval_architecture.holtrop_mennen",
+                        SimpleNamespace(hull_resistance_holtrop=unexpected_call))
+    tool = "hull_resistance_holtrop"
+    args = TOOLS[tool]["cases"][0]["arguments"]
+    with pytest.raises(ValueError, match="singular"):
+        sweep.Adapters()[tool]({**args, **changes})
 
 
 def sample(tool, calls=60, seed=1):
@@ -56,6 +76,29 @@ def test_wrong_coefficient_in_one_branch_is_caught(rows):
     counts, failures = sweep.compare(rows, adapter, TOOLS)
     assert counts["pipe_burst"]["differs"] > 0
     assert "burst_pressure_mpa" in failures[0]
+
+
+def test_sweep_uses_sampled_loads_for_moment_closure():
+    tool = "lateral_pile_response"
+    row = next(r for r in sample(tool, calls=4) if r["result"])
+    args = row["arguments"]
+    scale = abs(args["head_shear_kn"]) * args["embedded_length_m"]
+    field = "moment_balance_kn_m"
+    reference = row["result"][field]
+    adapter = {tool: lambda _: {field: reference}}
+    row["result"][field] = reference + 0.9e-9 * scale
+    assert sweep.compare([row], adapter, TOOLS)[1] == []
+    row["result"][field] = reference + 1e-3 * scale
+    assert field in sweep.compare([row], adapter, TOOLS)[1][0]
+
+
+def test_sweep_checks_rotation_closure_when_adapter_omits_it():
+    tool = "stress_joint_profile"
+    row = next(r for r in sample(tool, calls=5) if r["result"])
+    adapter = {tool: lambda _: {"nodes": 306}}
+    assert sweep.compare([row], adapter, TOOLS)[1] == []
+    row["result"]["residual_deg"] = 1e-3 * row["arguments"]["theta_deg"]
+    assert "residual_deg" in sweep.compare([row], adapter, TOOLS)[1][0]
 
 
 def test_input_only_the_engine_refuses_is_caught(rows):

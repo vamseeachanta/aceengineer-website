@@ -1,0 +1,18 @@
+{
+  "guidance": ["ICP-05","Jardine 2005"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["depth_m","qc_kpa","sigma_v_kpa","outer_diameter_m","inner_diameter_m","penetration_m","delta_f_deg"]},
+    "$.depth_m": {"type":"array","minItems":2,"maxItems":400,"unit":"m"},
+    "$.depth_m[]": {"type":"number","minimum":0,"maximum":300},
+    "$.qc_kpa": {"type":"array","minItems":2,"maxItems":400,"unit":"kPa"},
+    "$.qc_kpa[]": {"type":"number","minimum":0,"maximum":200000},
+    "$.sigma_v_kpa": {"type":"array","minItems":2,"maxItems":400,"unit":"kPa"},
+    "$.sigma_v_kpa[]": {"type":"number","minimum":0,"maximum":10000},
+    "$.outer_diameter_m": {"type":"number","exclusiveMinimum":0,"maximum":3,"unit":"m"},
+    "$.inner_diameter_m": {"type":"number","minimum":0,"maximum":3,"unit":"m"},
+    "$.penetration_m": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"m"},
+    "$.delta_f_deg": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":90,"unit":"deg"},
+    "$.relative_density": {"type":"number","minimum":0,"maximum":1,"unit":"-"},
+    "$.load_direction": {"enum":["compression","tension"]}
+  }
+}

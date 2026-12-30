@@ -241,11 +241,11 @@ rootPath: "../"
 </figure>
 
 <h2 id="chain">From the grid to the rack</h2>
-<p>A campus with 1 GW of IT load draws 1.15 to 1.5 GW. Every megawatt passes through the same chain: grid connection, high-voltage substation, switchgear, transformers, batteries and the rack itself (<a href="#figure-2">Figure 2</a>). The chain is only as early as its slowest link, and the slow links come first.</p>
+<p>A campus with 1 GW of IT load draws 1.15 to 1.5 GW. At a PUE of 1.2, the extra 200 MW covers cooling, other facility loads and losses. Cooling branches off at the transformers before the UPS that feeds the racks (<a href="#figure-2">Figure 2</a>). In normal <a href="https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/backup-power-ups/eaton-93nx-t-ups/qr-codes/eaton-ups-user-manual-93nx-t-200-600kva.pdf#page=25">double-conversion operation</a>, the rectifier supplies the inverter and keeps the batteries charged for backup.</p>
 <figure class="chartfig scrollfig" id="figure-2">
 <svg xmlns="http://www.w3.org/2000/svg" id="fig-chain" class="chart" viewBox="0 0 700 430" role="img" aria-labelledby="fig-chain-t" aria-describedby="fig-chain-d" font-family="Segoe UI,Arial,sans-serif">
 <title id="fig-chain-t">Figure 2. The power chain of an AI campus, from the grid to the rack</title>
-<desc id="fig-chain-d">Block diagram. Grid and transmission feed a high-voltage substation with power transformers, then medium-voltage switchgear, then medium to low voltage transformers, then UPS and batteries, then power distribution units and busway, then rack power shelves, then the accelerators. On-site generation feeds the substation; backup generators feed the switchgear. Cooling and other facility loads take power from the transformers. Each block shows a reported lead time where one was found.</desc>
+<desc id="fig-chain-d">Block diagram. Grid and transmission feed a high-voltage substation with power transformers, then medium-voltage switchgear, then medium to low voltage transformers, then a UPS with battery backup, then power distribution units and busway, then rack power shelves, then the accelerators. On-site generation feeds the substation; backup generators feed the switchgear. Cooling and other facility loads take power from the transformers. Each block shows a reported lead time where one was found.</desc>
 <defs><marker id="pc-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#49616d"/></marker></defs>
 <rect width="700" height="430" fill="#fff"/>
 <text x="12" y="24" font-size="12.5" fill="#49616d">High voltage, left to right; then low voltage, right to left. Lead times are reported averages or ranges.</text>

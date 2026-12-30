@@ -27,6 +27,32 @@ describe('soft_string_torque_drag', () => {
     expect(r.buoyancy_factor).toBeCloseTo(BF, 15);
   });
 
+  test.each([
+    ['default', 0], [30, 0], [5, 0], [1, 0], [30, 3],
+  ])('adds torque across a contact reversal (element length %s, weight on bit %s kN)', (maxLen, wob) => {
+    const r = server().call('soft_string_torque_drag', {
+      survey: [{ measured_depth_m: 0, inclination_deg: 0, azimuth_deg: 0 },
+        { measured_depth_m: 1000, inclination_deg: 0, azimuth_deg: 0 },
+        { measured_depth_m: 1030, inclination_deg: 5, azimuth_deg: 0 }],
+      sections: [{ ...PIPE, length_m: 1030 }], ...COMMON,
+      bit_weight_kn: wob, max_element_length_m: maxLen === 'default' ? undefined : maxLen,
+    }).structuredContent.result;
+
+    // Integrate w R |k - 2 sin(theta)| along the build. Weight on bit shifts
+    // the reversal away from the midpoint, so a single bisection is insufficient.
+    const B = 5 * Math.PI / 180;
+    const wR = 284.7 * BF * (30 / B);
+    const torque = bitWeightN => {
+      const k = Math.sin(B) - bitWeightN / wR;
+      const zero = Math.asin(k / 2);
+      const integral = theta => theta * k + 2 * Math.cos(theta);
+      const contact = wR * (2 * integral(zero) - integral(0) - integral(B));
+      return 0.3 * 0.08415 * contact / 1000;
+    };
+    expect(Math.abs(r.surface_torque_off_bottom_knm / torque(0) - 1)).toBeLessThan(0.01);
+    expect(Math.abs(r.surface_torque_on_bottom_knm / torque(wob * 1000) - 1)).toBeLessThan(0.01);
+  });
+
   test('straight 30 deg hole in open hole: w L (cos 30 +/- mu sin 30) and torque mu w L sin 30 r', () => {
     const r = server().call('soft_string_torque_drag', {
       survey: [{ measured_depth_m: 0, inclination_deg: 30, azimuth_deg: 45 },

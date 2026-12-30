@@ -3,7 +3,8 @@
 // Soft-string torque and drag on a surveyed (minimum-curvature) well path: hook loads pulling out, running in,
 // rotating off and on bottom, and surface torque. Port of digitalmodel.well.drilling.torque_drag.soft_string_torque_drag
 // (digitalmodel #9329; engine in #9331 with the dogleg limit of #9337), with the same element layout, order of
-// arithmetic and refusals. Method: Johancsik, Friesen and Dawson (1984), JPT 36(6), SPE-11380-PA, element by element
+// arithmetic and refusals, plus local torque refinement.
+// Method: Johancsik, Friesen and Dawson (1984), JPT 36(6), SPE-11380-PA, element by element
 // from the bit:
 //   w_b = w_air (1 - rho_mud / rho_steel)                       buoyancy-factor form, same mud inside and outside
 //   axial weight of an element = w_b x dTVD on its minimum-curvature arc
@@ -195,7 +196,7 @@ function elements(path, sections, bf, shoeMd, muCased, muOpen, maxLen) {
 
 const SIGN = { pull_out: 1.0, run_in: -1.0, rotate: 0.0 };
 
-function balance(els, mode, bitForceN, bitTorqueNm) {
+function balance(els, mode, bitForceN, bitTorqueNm, refine = true) {
   let f = bitForceN;
   let m = bitTorqueNm;
   const down = [0.0, 0.0, 1.0];
@@ -233,7 +234,29 @@ function balance(els, mode, bitForceN, bitTorqueNm) {
     }
     if (!converged) throw new RefusedInput('The element balance did not converge; reduce max_element_length_m');
     const normal = normalAt(fTop);
-    if (mode === 'rotate') m += el.mu * normal * el.radius;
+    if (mode === 'rotate') {
+      let torque = el.mu * normal * el.radius;
+      // Across half an arc, tension times dogleg and lateral weight can each
+      // vary by up to |weight| * delta / 2. If contact can reverse, integrate
+      // magnitudes on 32 subarcs so an off-centre zero is resolved as well.
+      if (refine && el.mu > 0 && normal < Math.abs(weight * delta)) {
+        const parts = 32;
+        const subarcs = [];
+        let top = el.top;
+        let start = ta;
+        for (let j = 1; j <= parts; j += 1) {
+          const bot = el.top + length * (j / parts);
+          const end = slerp(ta, tb, delta, j / parts);
+          subarcs.push({ ...el, top, bot, ta: start, tb: end });
+          top = bot;
+          start = end;
+        }
+        const [, refined] = balance(subarcs, mode, f, 0, false);
+        // Keep a margin inside the 1% convergence target for the rest of the string.
+        if (Math.abs(torque - refined) > 0.001 * refined) torque = refined;
+      }
+      m += torque;
+    }
     f = fTop;
   }
   return [f, m];

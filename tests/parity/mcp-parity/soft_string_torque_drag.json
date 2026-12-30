@@ -2,10 +2,10 @@
  "tool": "soft_string_torque_drag",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "108c064c818538f1f1b58039bbef8a23506174de",
+  "commit": "d6604e51b4d311554bb88d2a6bf4aa9a20a527be",
   "commit_is_origin_main": true,
-  "generated": "2026-12-28",
-  "python": "3.12.3"
+  "generated": "2026-12-30",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.well.drilling.torque_drag.soft_string_torque_drag"
@@ -417,6 +417,53 @@
     "buoyancy_factor": 0.8471337579617835,
     "bit_depth_m": 200.2157052,
     "element_count": 22
+   }
+  },
+  {
+   "label": "Contact reversal in the final 30 m build to 5 deg, resolved at 5 m",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1030,
+      "inclination_deg": 5,
+      "azimuth_deg": 0
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 1030,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1000,
+    "max_element_length_m": 5
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 248.50021299779254,
+    "hook_load_run_in_kn": 248.31099931009604,
+    "hook_load_rotate_off_bottom_kn": 248.40517039976504,
+    "hook_load_rotate_on_bottom_kn": 248.40517039976504,
+    "surface_torque_off_bottom_knm": 0.007961026961650972,
+    "surface_torque_on_bottom_knm": 0.007961026961650972,
+    "buoyed_string_weight_kn": 248.41435031847135,
+    "buoyancy_factor": 0.8471337579617835,
+    "bit_depth_m": 1030.0,
+    "element_count": 206
    }
   }
  ],

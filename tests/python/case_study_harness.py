@@ -47,11 +47,11 @@ class Node:
     def find(self, tag):
         return [n for n in self.walk() if n.tag == tag]
 
-    def walk(self):
+    def walk(self, *, exclude=None):
         yield self
         for child in self.children:
-            if isinstance(child, Node):
-                yield from child.walk()
+            if isinstance(child, Node) and child.tag != exclude:
+                yield from child.walk(exclude=exclude)
 
     def text(self):
         # Inline children join without a separator ("Restr<em>icted</em>" reads
@@ -170,7 +170,8 @@ def heading_order(ctx):
 
 def metadata_values(doc, kind):
     if kind == "title":
-        return [norm(n.text()) for n in doc.find("title")]
+        return [norm(n.text()) for head in doc.find("head") for n in head.children
+                if isinstance(n, Node) and n.tag == "title"]
     return [norm(n.attrs.get("content") or "") for n in doc.find("meta")
             if norm(n.attrs.get("name") or "") == "description"]
 
@@ -225,7 +226,7 @@ def json_ld(ctx):
     # schema.org WebPage, CollectionPage (a WebPage subtype), BreadcrumbList.
     types = set()
     scripts = [n for n in ctx.source.find("script")
-               if n.attrs.get("type") == "application/ld+json"]
+               if norm((n.attrs.get("type") or "").partition(";")[0]) == "application/ld+json"]
 
     def collect(value):
         if isinstance(value, list):
@@ -238,7 +239,7 @@ def json_ld(ctx):
             if isinstance(node_type, list):
                 types.update(t for t in node_type if isinstance(t, str))
             for key, child in value.items():
-                if key != "@type":
+                if key not in {"@type", "@context"}:
                     collect(child)
 
     def reject_constant(value):
@@ -269,6 +270,15 @@ def sections(ctx):
     return evaluated([] if valid else ["Section headings or order differ from declared template/allow-list"])
 
 
+def web_origin(parts):
+    # urlsplit lowercases hostname and validates the port on access.
+    host = unquote(parts.hostname or "").lower()
+    if not host or re.search(r"[\s\x00-\x1f\x7f#%/:<>?@\[\\\]\^|]", host):
+        raise ValueError("Invalid host")
+    port = parts.port
+    return parts.scheme, host, 443 if port is None and parts.scheme == "https" else port
+
+
 def href_format(ctx):
     # Local HTTPS policy; RFC 3986 (2005), sections 3 and 4: URI components.
     errors = []
@@ -280,6 +290,8 @@ def href_format(ctx):
         href = (link.attrs["href"] or "").strip()
         try:
             parts = urlsplit(href)
+            if parts.scheme == "https":
+                web_origin(parts)
         except ValueError:
             errors.append(f"Link {index}: malformed URL")
             continue
@@ -288,7 +300,7 @@ def href_format(ctx):
         if parts.scheme in {"mailto", "tel"}:
             invalid |= not bool(parts.path)
         elif parts.scheme:
-            invalid |= parts.scheme != "https" or not bool(parts.netloc)
+            invalid |= parts.scheme != "https"
         else:
             invalid |= bool(parts.netloc)  # Protocol-relative URLs are not explicit HTTPS.
         if invalid:
@@ -306,14 +318,12 @@ def target_file(ctx, href):
     if len(canonical) != 1:
         return None, "", "Canonical URL unavailable for link resolution"
     try:
-        origin = urlsplit(canonical[0])
+        origin = web_origin(urlsplit(canonical[0]))
         target = urlsplit(urljoin(canonical[0], href))
+        if target.scheme in {"mailto", "tel"} or web_origin(target) != origin:
+            return None, "", None
     except ValueError:
         return None, "", "Malformed URL"
-    if not origin.netloc:
-        return None, "", "Canonical URL unavailable for link resolution"
-    if target.scheme in {"mailto", "tel"} or target.netloc != origin.netloc:
-        return None, "", None
     path = (ctx.built_root / unquote(target.path).lstrip("/")).resolve()
     if not path.is_relative_to(ctx.built_root.resolve()):
         return None, "", "Target escapes built tree"
@@ -322,7 +332,13 @@ def target_file(ctx, href):
     return path, unquote(target.fragment), None
 
 
+def has_base_href(doc):
+    return any("href" in n.attrs for n in doc.find("base"))
+
+
 def internal_links(ctx, reports_only=False):
+    if has_base_href(ctx.built):
+        return evaluated(["Unsupported base href changes link resolution"])
     errors = []
     unknown_fragment = False
     for index, link in enumerate(href_nodes(ctx.built), start=1):
@@ -343,9 +359,10 @@ def internal_links(ctx, reports_only=False):
                     unknown_fragment = True
                     continue
                 doc = read_html(path)
-                anchors = {n.attrs.get("id") for n in doc.walk()}
-                anchors.update(n.attrs.get("name") for n in doc.find("a"))
-                if anchor not in anchors:
+                ids = Counter(n.attrs.get("id") for n in doc.walk())
+                if ids[anchor] > 1:
+                    errors.append(f"Link {index}: duplicate target id")
+                elif not ids[anchor] and not any(n.attrs.get("name") == anchor for n in doc.find("a")):
                     errors.append(f"Link {index}: target anchor missing")
     if unknown_fragment and not errors:
         return unavailable("Non-HTML fragment semantics require a format-specific check")
@@ -378,14 +395,18 @@ def landmark_skip(ctx):
         # The partial is checked against the source main, so a stale build cannot
         # hide a source whose main id no longer matches; the built skip link is
         # checked separately against the built main.
-        for doc, label, targets in [(nav, "Shared partial", source_mains),
-                                    (ctx.document, "Page", mains)]:
-            if doc is ctx.source:  # Source has an include, not the expanded link.
+        for doc, label, page, targets in [(nav, "Shared partial", ctx.source, source_mains),
+                                          (ctx.built, "Page", ctx.built, mains)]:
+            if doc is None:
                 continue
+            if has_base_href(page):
+                errors.append(f"{label}: unsupported base href changes skip link resolution")
+                continue
+            ids = Counter(n.attrs.get("id") for n in page.walk())
             skip = [n for n in doc.find("a")
                     if "skip-link" in (n.attrs.get("class") or "").split()]
             valid = any(n.attrs.get("href") == "#" + (m.attrs.get("id") or "")
-                        and bool(m.attrs.get("id")) and bool(norm(n.text()))
+                        and m.attrs.get("id") and ids[m.attrs["id"]] == 1 and norm(n.text())
                         for n in skip for m in targets)
             if not valid:
                 errors.append(f"{label}: skip link does not target main")
@@ -405,7 +426,8 @@ def table_headers(ctx):
     return evaluated([f"{label} table {i}: no nonempty header cells"
                       for label, doc in ctx.documents
                       for i, n in enumerate(doc.find("table"), start=1)
-                      if not any(norm(th.text()) for th in n.find("th"))])
+                      if not any(th.tag == "th" and norm(th.text())
+                                 for th in n.walk(exclude="table"))])
 
 
 def configured_phrases(ctx, setting):
@@ -416,12 +438,14 @@ def configured_phrases(ctx, setting):
     phrases = data.get(setting["key"])
     if not isinstance(phrases, list) or not phrases:
         return unavailable("Configured deny-list is absent or empty")
+    for i, value in enumerate(phrases, start=1):
+        if not isinstance(value, str) or not norm(value):
+            return evaluated([f"Deny-list rule {i} must be a nonempty string"])
     texts = [norm(doc.text()) for _, doc in ctx.documents]
     # Diagnostics identify the rule index, never repeat potentially private text.
     return evaluated([f"Deny-list rule {i} matched page text"
                       for i, value in enumerate(phrases, start=1)
-                      if isinstance(value, str) and norm(value)
-                      and any(norm(value) in text for text in texts)])
+                      if any(norm(value) in text for text in texts)])
 
 
 def private_names(ctx):

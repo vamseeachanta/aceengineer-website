@@ -114,6 +114,10 @@ def test_discovery_is_recursive_and_empty_input_fails(site):
     ('content="Description a"', 'content="Description b"', "description"),
     ('{"@type":"BreadcrumbList"}', '{"@type":"Thing"}', "json_ld"),
     ('{"@type":"WebPage"}', '{"@type":"Article"}', "json_ld"),
+    ('{"@type":"BreadcrumbList"}',
+     ('{"@context":{"@vocab":"https://schema.org/","crumb":{"@id":"breadcrumb",'
+      '"@type":"BreadcrumbList"}}}'), "json_ld"),
+    ("</head>", '<script type="APPLICATION/LD+JSON">{broken</script></head>', "json_ld"),
     ('{"@graph":', '{broken:', "json_ld"),
     ("<h2>Method</h2>", "<h2>Unexpected</h2>", "sections"),
     ("<h2>Scope</h2><h2>Method</h2>",
@@ -123,6 +127,7 @@ def test_discovery_is_recursive_and_empty_input_fails(site):
     ('src="partials/nav.html"', 'src="partials/missing.html"', "landmark_skip"),
     (">Method</a>", ">Click Here</a>", "link_text"),
     ("<th>Input</th>", "<td>Input</td>", "table_headers"),
+    ("<th>Input</th>", "<td><table><tr><th>Inner</th></tr></table></td>", "table_headers"),
     ("<th>Input</th>", "<th> </th>", "table_headers"),
     ("<h1>Example</h1>", "<h1>Restricted Fixture Token</h1>", "copy_deny_list"),
 ])
@@ -131,6 +136,14 @@ def test_source_mutations_fail_with_page_and_check(site, old, new, check):
     result = row(site, check)
     assert result.status == "FAIL", result
     assert "case-studies/a.html" in result.message and check in result.message
+
+
+def test_svg_title_is_independent_of_page_title(site):
+    change(site, "<title>Example a</title>", "")
+    change(site, "</main>", "<svg><title>Diagram A</title></svg></main>")
+    assert row(site, "title").status == "FAIL"
+    change(site, "<head>", "<head><title>Example a</title>")
+    assert row(site, "title").status == "PASS"
 
 
 def test_closing_subsections_can_return_to_a_lower_heading_rank(site):
@@ -168,6 +181,32 @@ def test_built_mutations(site, old, new, check):
     assert row(site, check).status == "FAIL"
 
 
+@pytest.mark.parametrize("authority", ["EXAMPLE.INVALID", "example.invalid:443"])
+def test_equivalent_origins_check_missing_reports(site, authority):
+    change(site, "../reports/example.html#answer",
+           f"https://{authority}/reports/missing.html", built=True)
+    assert row(site, "internal_links").status == "FAIL"
+    assert row(site, "report_links").status == "FAIL"
+    change(site, f"https://{authority}/reports/missing.html",
+           "https://example.invalid:8443/reports/missing.html", built=True)
+    assert row(site, "internal_links").status == "PASS"
+
+
+@pytest.mark.parametrize("built", [False, True])
+def test_skip_target_must_be_unique(site, built):
+    change(site, "<body>", '<body><div id="main">Banner</div>', built=built)
+    assert row(site, "landmark_skip").status == "FAIL"
+    if built:
+        assert row(site, "internal_links").status == "FAIL"
+
+
+def test_base_redirects_skip_link_to_another_page(site):
+    change(site, "<head>", '<head><base href="/reports/">', built=True)
+    (site / "dist/reports/index.html").write_text("<h1>Reports</h1>")
+    assert row(site, "internal_links").status == "FAIL"
+    assert row(site, "landmark_skip").status == "FAIL"
+
+
 def test_internal_urls_decode_anchors_and_ignore_query_strings(site):
     change(site, 'href="#main"', 'href="a.html?view=full#ma%69n"', built=True)
     assert row(site, "internal_links").status == "PASS"
@@ -176,7 +215,11 @@ def test_internal_urls_decode_anchors_and_ignore_query_strings(site):
     assert row(site, "href_format").status == "PASS"
 
 
-@pytest.mark.parametrize("href", ["https://[", "https:///missing", "TODO", "[target]"])
+@pytest.mark.parametrize("href", [
+    "https://[", "https:///missing", "TODO", "[target]",
+    "https://elsewhere.invalid:abc/file", "https://elsewhere.invalid:65536/file",
+    "https://bad host.invalid/path", "https://:443/path",
+])
 def test_invalid_or_placeholder_urls_produce_findings(site, href):
     change(site, 'href="#main"', f'href="{href}"', built=True)
     assert row(site, "href_format").status == "FAIL"
@@ -301,6 +344,17 @@ def test_sections_allow_list_is_exact_and_cannot_hide_new_drift(site):
     assert row(site, "sections").status == "PASS"
     change(site, "<h2>Legacy</h2>", "<h2>New drift</h2>")
     assert row(site, "sections").status == "FAIL"
+
+
+@pytest.mark.parametrize("value", ["null", '""', '"   "', ".nan", "2026-12-28", "12:00:00"])
+def test_unusable_deny_list_cannot_pass(site, value):
+    config_path = site / "contract.json"
+    config = json.loads(config_path.read_text())
+    config["name_deny_list"] = {"path": "brand/copy.yaml", "key": "names"}
+    config_path.write_text(json.dumps(config))
+    (site / "brand/copy.yaml").write_text(f"names: [{value}]\nforbidden_phrases: [{value}]\n")
+    for check in ("private_names", "copy_deny_list"):
+        assert row(site, check).status == "FAIL"
 
 
 def test_private_name_list_is_loaded_and_never_echoed(site):

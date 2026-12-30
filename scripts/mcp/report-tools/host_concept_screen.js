@@ -1,5 +1,7 @@
 'use strict';
 
+const rigDayWeight = ['Rig-day weight', 'w_rig'];
+
 // Report entries for host_concept_screen (format in README.md).
 module.exports = {
   labels: {
@@ -35,8 +37,10 @@ module.exports = {
     schedule_score: ['Schedule score', 'N_t', '—'],
     rig_days_score: ['Rig-day score', 'N_rig', '—'],
     intervention_score: ['Intervention score', 'N_I', '—'],
-    schedule: ['Schedule weight', 'w_t', '—'],
-    intervention: ['Intervention weight', 'w_I', '—'],
+    schedule: ['Schedule weight', 'w_t'],
+    'weights.rig_days': rigDayWeight,
+    'weights_used.rig_days': rigDayWeight,
+    intervention: ['Intervention weight', 'w_I'],
   },
   plot: ({ q }) => ({
     checked: i => `Host concept ranking for ${q(i, 'water_depth_m')} and ${q(i, 'reservoir_size_mmbbl')} recoverable`,

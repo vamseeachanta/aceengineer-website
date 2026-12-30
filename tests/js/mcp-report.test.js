@@ -217,6 +217,57 @@ function report(name, overrides = {}) {
 }
 
 test.each([
+  ['default', {}, '0.1500'],
+  ['zero', { weights: { rig_days: 0 } }, '0'],
+])('host screen separates the %s rig-day weight from development days', (_, overrides, weight) => {
+  const main = report('host_concept_screen', overrides);
+  const [inputs, results] = [...main.querySelectorAll('.pair table')].map(table =>
+    [...table.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent)));
+  const expected = ['Rig-day weight', 'wrig', weight, '1'];
+  expect(results).toContainEqual(expected);
+  if (overrides.weights) expect(inputs).toContainEqual(expected);
+  expect([...inputs, ...results].some(([name]) => name === 'Development rig-days')).toBe(false);
+
+  const table = main.querySelector('.appendix .series');
+  expect(table.tHead.textContent).toContain('Development rig-days (days)');
+  const rows = [...table.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent));
+  expect(rows).toContainEqual(['TLP', 'No', '760.0']); // 8 wells × 95 days × 1.00
+  expect(rows).toHaveLength(6);
+});
+
+test.each([
+  ['a non-finite input weight', e => { e.inputs.weights = { rig_days: NaN }; }],
+  ['a boolean result weight', e => { e.result.weights_used.rig_days = false; }],
+  ['a missing rig-days column', e => { for (const c of e.result.concepts) delete c.rig_days; }],
+  ['text in the rig-days column', e => { e.result.concepts.at(-1).rig_days = '760 days'; }],
+])('host screen refuses a saved report with %s', (_, alter) => {
+  const tool = TOOLS.find(t => t.name === 'host_concept_screen');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  alter(e);
+  e.review = provisionalReview(e);
+  expect(() => render(e)).toThrow(/Input refused.*rig_days/);
+});
+
+test('host screen review changes distinguish rig-day weights from days', () => {
+  const tool = TOOLS.find(t => t.name === 'host_concept_screen');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  Object.assign(e.review, {
+    decision: 'changed', status: 'changed', reviewer: 'Reviewer A', date: '2026-12-01', reason: 'Revised plan',
+    change: [
+      { field: 'result.weights_used.rig_days', from: 0.15, to: 0 },
+      { field: 'result.concepts.0.rig_days', from: 760, to: 800 },
+    ],
+  });
+  e.review.record_digest = recordDigest(e);
+  const { document } = new JSDOM(render(e)).window;
+  const changes = [...document.querySelectorAll('.appendix tr')].filter(row => row.textContent.includes('→'));
+  expect(changes.map(row => [...row.cells].map(cell => cell.textContent))).toEqual([
+    ['Rig-day weight', 'wrig', '0.1500 → 0', '1'],
+    ['Development rig-days', 'Drig', '760.0 → 800.0', 'days'],
+  ]);
+});
+
+test.each([
   ['wave_number', 'wave number', '3 entries'],
   ['tool_details', 'tool details', '1 entry'],
 ])('tool_details labels the catalogue name and inputs for %s', (tool, name, count) => {

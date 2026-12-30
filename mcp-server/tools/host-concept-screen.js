@@ -62,6 +62,26 @@ const inputSchema = {
   },
 };
 
+// Fields the report reads from a saved reply. A small positive duration can round to zero.
+const resultSchema = {
+  type: 'object',
+  required: ['weights_used', 'concepts'],
+  properties: {
+    weights_used: { ...inputSchema.properties.weights, required: Object.keys(DEFAULT_WEIGHTS) },
+    concepts: {
+      ...inputSchema.properties.candidates,
+      items: {
+        type: 'object', required: ['host', 'gated', 'rig_days'],
+        properties: {
+          host: inputSchema.properties.candidates.items,
+          gated: { type: 'boolean' },
+          rig_days: { type: 'number', minimum: 0, description: '[days]' },
+        },
+      },
+    },
+  },
+};
+
 const plain = value => Number(value.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 });
 
 function crossCheck(args) {
@@ -300,6 +320,7 @@ module.exports = {
   title: 'Host concept screen: rank TLP, spar, semi, FPSO and tieback',
   description: 'Ranks offshore host concepts on depth, size, distance and fluid, schedule, rig-days, intervention; no CAPEX.',
   inputSchema,
+  resultSchema,
   crossCheck,
   compute,
   portedFrom: [

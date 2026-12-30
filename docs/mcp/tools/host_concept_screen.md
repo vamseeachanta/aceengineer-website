@@ -174,4 +174,12 @@ Result:
 }
 ```
 
-TLP ranks first with a composite of 74.31, 5.27 points ahead of the dry-tree unit; schedule is the axis that separates them. Production capacity does not change the ranking: in the engine it enters only the CAPEX axis.
+TLP ranks first with a composite of 74.31, 5.27 points ahead of the dry-tree unit. Schedule separates the two. Production capacity enters only the excluded CAPEX calculation and has no effect on the ranking.
+
+The report shows the rig-day weight (`weights.rig_days` when supplied and `weights_used.rig_days` in the result) as dimensionless, with unit `1`. Each weight must be a finite number from 0 to 100. At least one weight must be positive after defaults are applied.
+
+The host table gives development rig-days for each concept in days. For TLP, 8 wells × 95 days per well × 1.00 gives 760 days. Setting the rig-day weight to 0 removes its contribution to the score. The drilling estimate stays at 760 days.
+
+## Continual improvement
+
+Check the assumed Gulf of Mexico factors against published field data and compare the rankings with actual host choices.

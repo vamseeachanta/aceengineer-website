@@ -248,11 +248,17 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
     const notes = [...new Set(values.map(v => v.our_value_note).filter(Boolean))];
     if (notes.length) detail += list(notes);
   } else if (tool === 'host_concept_screen') {
+    // One column per concept, first-ranked first: every score the ranking rests on, then why each gated one is out.
     const { concepts, ...summary } = result;
     totals = summary;
-    const [name, , unit] = labels.rig_days;
-    detail = series('Host concepts', ['Host concept', 'Gated out', `${name} (${unit})`],
-      concepts.map(c => [valueText(c.host), valueText(c.gated), valueText(c.rig_days)]), concepts.length);
+    const keys = ['rank', 'gated', 'composite', 'weighted_axis_score', 'suitability', 'depth_score', 'reservoir_score',
+      'distance_score', 'fluid_score', 'schedule_weeks', 'rig_days', 'intervention_index', 'schedule_score',
+      'rig_days_score', 'intervention_score'];
+    const items = concepts.map(({ suitability_axes, normalised, ...c }) =>
+      ({ ...c, rank: String(c.rank), ...suitability_axes, ...normalised }));
+    const reasons = concepts.filter(c => c.gated).map(c => `${valueText(c.host)}: ${c.reason || 'gated, no reason saved'}`);
+    detail = section(labels.concepts[0], comparison(keys, items, concepts.map(c => valueText(c.host)))
+      + (reasons.length ? `<p>Gated out (composite 0):</p>${list(reasons)}` : ''));
   } else if (tool === 'sn_fatigue_life') {
     const { stress_histogram, ...settings } = inputs;
     const { bins, fatigue_life_basis, allowable_damage, ...summary } = result;

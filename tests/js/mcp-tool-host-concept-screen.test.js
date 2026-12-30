@@ -33,6 +33,23 @@ describe('host_concept_screen', () => {
     expect(result.governing_axis).toBe('schedule');
   });
 
+  test.each([
+    [1800.004, 'TLP', '1800.004 m is outside its depth limits of 300 to 1,800 m'],
+    [299.9999, 'TLP', '299.9999 m is outside its depth limits of 300 to 1,800 m'],
+    [2700, 'TLP', '2,700 m is outside its depth limits of 300 to 1,800 m'],
+  ])('a depth of %s m past a band edge never reads as the edge', (depth, host, text) => {
+    const { result } = run({ ...tool.example, water_depth_m: depth });
+    expect(result.concepts.find(r => r.host === host).reason).toBe(`gated: ${text}`);
+  });
+
+  test('every concept the server returns passes the saved-result schema the report reads', () => {
+    const { validate } = require('../../mcp-server/validate');
+    for (const args of [tool.example, { ...tool.example, candidates: ['Spar'] }, { ...tool.example, water_depth_m: 4000 },
+      { ...tool.example, distance_to_infra_km: undefined }]) {
+      expect(validate(tool.resultSchema, run(args).result)).toBeNull();
+    }
+  });
+
   test('CAPEX is not scored and the reply says why', () => {
     const envelope = run(tool.example);
     expect(envelope.result.weights_used).toEqual({ schedule: 0.25, rig_days: 0.15, intervention: 0.25 });

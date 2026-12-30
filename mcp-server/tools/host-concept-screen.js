@@ -38,6 +38,8 @@ const DEFAULT_WEIGHTS = { schedule: 0.25, rig_days: 0.15, intervention: 0.25 };
 const AXES_BLEND = 0.85;
 const SUITABILITY_BLEND = 0.15;
 const NO_SEPARATING_AXIS = 'none: the first two score the same on every weighted axis';
+const NO_FEASIBLE = 'n/a (no feasible concept)';
+const SINGLE = 'n/a (single candidate)';
 
 const weight = { type: 'number', minimum: 0, maximum: 100, description: '[dimensionless]' };
 const inputSchema = {
@@ -62,20 +64,43 @@ const inputSchema = {
   },
 };
 
-// Fields the report reads from a saved reply. A small positive duration can round to zero.
+// Fields the report reads from a saved reply, each refused when missing. A small positive duration can round to zero.
+const score = { type: 'number', minimum: 0, maximum: 100, description: '[dimensionless]' };
 const resultSchema = {
   type: 'object',
-  required: ['weights_used', 'concepts'],
+  required: ['selected_host', 'governing_axis', 'lead_over_second', 'weights_used', 'concepts'],
   properties: {
+    selected_host: { enum: [...HOSTS, null] },
+    governing_axis: { enum: ['schedule', 'rig_days', 'intervention', NO_SEPARATING_AXIS, NO_FEASIBLE, SINGLE] },
+    lead_over_second: { ...score, type: ['number', 'null'] },
     weights_used: { ...inputSchema.properties.weights, required: Object.keys(DEFAULT_WEIGHTS) },
     concepts: {
       ...inputSchema.properties.candidates,
       items: {
-        type: 'object', required: ['host', 'gated', 'rig_days'],
+        type: 'object',
+        required: ['host', 'gated', 'rank', 'composite', 'weighted_axis_score', 'suitability', 'suitability_axes',
+          'schedule_weeks', 'rig_days', 'intervention_index', 'normalised', 'reason'],
         properties: {
           host: inputSchema.properties.candidates.items,
           gated: { type: 'boolean' },
+          rank: { type: 'integer', minimum: 1, maximum: 6 },
+          composite: score,
+          weighted_axis_score: score,
+          suitability: score,
+          suitability_axes: {
+            type: 'object',
+            required: ['depth_score', 'reservoir_score', 'distance_score', 'fluid_score'],
+            properties: { depth_score: score, reservoir_score: score, distance_score: score, fluid_score: score },
+          },
+          schedule_weeks: { type: 'number', minimum: 0, description: '[weeks]' },
           rig_days: { type: 'number', minimum: 0, description: '[days]' },
+          intervention_index: { type: 'number', minimum: 0, description: '[dimensionless]' },
+          normalised: {
+            type: 'object',
+            required: ['schedule_score', 'rig_days_score', 'intervention_score'],
+            properties: { schedule_score: score, rig_days_score: score, intervention_score: score },
+          },
+          reason: { type: ['string', 'null'], maxLength: 200 },
         },
       },
     },
@@ -173,7 +198,9 @@ function normalise(value, lo, hi) {
 
 function gateReason(host, axes, depth, distance) {
   const [lo, hi] = DEPTH_LIMITS[host];
-  if (axes.depth === 0) return `gated: ${plain(depth)} m is outside its depth limits of ${plain(lo)} to ${plain(hi)} m`;
+  // A depth just past a band edge keeps all its digits, so that it never reads as the edge itself.
+  const shown = [lo, hi].some(edge => plain(edge) === plain(depth)) ? String(depth) : plain(depth);
+  if (axes.depth === 0) return `gated: ${shown} m is outside its depth limits of ${plain(lo)} to ${plain(hi)} m`;
   if (host === 'Subsea_Tieback' && distance === null) return 'gated: no receiving infrastructure was given';
   return null;
 }
@@ -241,8 +268,8 @@ function compute(args) {
   // concept_screening._governing_axis over the feasible concepts.
   const feasible = ranked.filter(r => !r.gated);
   let governing;
-  if (feasible.length === 0) governing = 'n/a (no feasible concept)';
-  else if (feasible.length < 2) governing = 'n/a (single candidate)';
+  if (feasible.length === 0) governing = NO_FEASIBLE;
+  else if (feasible.length < 2) governing = SINGLE;
   else {
     const [top, second] = feasible;
     governing = NO_SEPARATING_AXIS; // the engine's capex entry, weight 0, holds when no other axis is above 0

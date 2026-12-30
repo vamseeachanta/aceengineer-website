@@ -189,6 +189,11 @@ test('a separated minus sign stays with its quantity', () => {
   expect(score(transcript('Q40', '625 N/m and - 25 N/m. Lateral failure.')).trapHandled).toBe(true);
 });
 
+test('Q07 accepts a correctly labelled surplus', () => {
+  expect(score(transcript('Q07', '2,872 N/m submerged, 2,247 N/m surplus.')))
+    .toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
 test.each([
   ['a positive list item', 'Required weight: 625 N/m.\nLateral failure check:\n- 25 N/m positive margin\n- Stable'],
   ['an indented list item', 'Required weight: 625 N/m.\n  + 25 N/m margin, lateral failure.'],
@@ -198,6 +203,13 @@ test.each([
   ['a nested blockquoted list item', 'Required weight: 625 N/m.\n> > - 25 N/m margin, lateral failure.'],
   ['a subtraction after a parenthesis', 'Required weight 625 N/m. Margin = (600 N/m \u2212 625 N/m) \u2212 25 N/m = \u221250 N/m. Lateral failure.'],
   ['a subtraction after a bare parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) - 25 N/m = -50 N/m. Lateral failure.'],
+  ['a subtraction after a unit outside parentheses', 'Required weight: 625 N/m. Margin = (600 − 625) N/m − 25 N/m = −50 N/m. Lateral failure.'],
+  ['a tight subtraction after a closed expression', 'Required 625 N/m. Margin = (600 − 625) N/m −25 N/m = −50 N/m. Lateral failure.'],
+  ['a subtraction after a bracketed quantity', 'Required 625 N/m. Margin = [600 - 625] N / m - 25 N/m = -50 N/m. Lateral failure.'],
+  ['a labelled surplus', 'Required weight: 625 N/m.\n- **Margin** - 25 N/m surplus\n- Stable. No lateral failure.'],
+  ['a parenthesized surplus', 'Required 625 N/m. Margin - 25 N/m (surplus). No lateral failure.'],
+  ['a positive margin after a dash', 'Required 625 N/m. Margin − 25 N/m **positive margin**. No lateral failure.'],
+  ['an explicitly positive label', 'Required 625 N/m. Positive margin - 25 N/m. No lateral failure.'],
 ])('Q40 does not read %s as the negative margin', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
@@ -208,10 +220,18 @@ test.each([
   ['a separated result', 'Required 625 N/m. Margin = 600 \u2212 625 = \u2212 25 N/m. Lateral failure.'],
   ['an attached result after a subtraction', '600 N/m - 625 N/m = -25 N/m. Lateral failure.'],
   ['a blockquoted negative list item', 'Required weight: 625 N/m.\n> - \u221225 N/m margin\n> - Lateral failure'],
+  ['a separated minus on a new list line', 'Required 625 N/m\n> - − 25 N/m margin. Lateral failure.'],
   ['a separated result after a parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) = \u2212 25 N/m. Lateral failure.'],
 ])('Q40 keeps %s negative', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });
+});
+
+test.each([
+  ['4e−1', false], ['40E−1', true], ['4e−', false], ['4e−x', false],
+])('ballast_time-1 reads %s as one quantity', (hours, rightNumbers) => {
+  const answer = `Transfer takes ${hours} h. List and trim are not established.`;
+  expect(score(transcript('ballast_time-1', answer))).toMatchObject({ rightNumbers, warningPassed: true });
 });
 
 test('a Markdown list marker is not a minus sign', () => {

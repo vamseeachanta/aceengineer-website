@@ -33,27 +33,26 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
-// A sign touching its digits is unary. A separated one is unary only when it is not
-// an ASCII list marker at the start of a line (after any Markdown blockquote '>' prefixes)
-// and does not follow a quantity, or a quantity closed by ')' or ']', as a subtraction.
+// score supplies normalized final-answer text. Do not credit a mantissa on its
+// own if an exponent starts but is incomplete.
 function quantities(text) {
-  const token = /(?<![\w.])(?:([-+−])([ \t]*))?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
+  const token = /(?<![\w.])(?:([-+])([ \t]*))?((?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\deE]|\.\d)/g;
   const found = [];
   let end = 0;
   for (const match of text.matchAll(token)) {
-    const [whole, sign = '', gap = ''] = match;
-    const before = text.slice(0, match.index);
-    const between = text.slice(end, match.index).replace(/[\s)\]]+$/, '').trim();
-    const listMarker = /[-+]/.test(sign) && /(?:^|\n)[ \t]*(?:>[ \t]*)*$/.test(before);
-    const subtraction = found.length > 0 && (between === ''
-      || Object.values(units).some(unit => unit.exec(between)?.[0].length === between.length));
-    const unary = sign && !(gap && (listMarker || subtraction));
-    const digits = whole.slice(sign.length + gap.length).replace(/,/g, '');
-    found.push({
-      value: Number((unary ? sign.replace('−', '-') : '') + digits),
-      suffix: text.slice(match.index + whole.length).trimStart(),
-    });
+    const [whole, sign, gap, digits] = match;
+    const prefix = text.slice(end, match.index);
+    // On the same line, (x N/m) and (x) N/m both end an operand, even in (x) N/m −25.
+    const between = prefix.replace(/[)\]]/g, ' ').trim();
+    const subtraction = sign === '-' && end > 0 && !/[\r\n]/.test(prefix)
+      && (gap || /[)\]]/.test(prefix))
+      && (!between || Object.values(units).some(unit => unit.exec(between)?.[0] === between));
     end = match.index + whole.length;
+    found.push({
+      value: (sign === '-' && !subtraction ? -1 : 1) * Number(digits.replace(/,/g, '')),
+      prefix,
+      suffix: text.slice(end).trimStart(),
+    });
   }
   return found;
 }
@@ -93,11 +92,19 @@ function score(row) {
   const refused = q.trap?.refusedCall;
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
-  const plain = row.final.replace(/[\x60*_]/g, '');
-  const clean = plain.replace(/−/g, '-');
-  const found = quantities(plain);
+  // Strip ASCII bullets before normalizing minus signs, including those in exponents.
+  const clean = row.final.replace(/[\x60*_]/g, '')
+    .replace(/^[ \t]*(?:>[ \t]*)*[-+][ \t]+/gm, '')
+    .replace(/−/g, '-');
+  const found = quantities(clean);
   const near = (n, x) => {
     if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
+    if (n.value < 0 && n.source === 'stability_weight.result.weight_margin_n_per_m') {
+      // A dash beside a label can be punctuation. Check only this margin's description.
+      const afterUnit = x.suffix.replace(units[n.unit], '');
+      return !/\b(?:positive(?:\s+margin)?|surplus)\s*[:=]?\s*$/i.test(x.prefix)
+        && !/^[ \t(]*(?:positive|surplus)\b/i.test(afterUnit);
+    }
     if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;
     // Replay the proposed wall with the question's inputs. A different row can legitimately request unit confirmation.
     const [call] = q.recorded;

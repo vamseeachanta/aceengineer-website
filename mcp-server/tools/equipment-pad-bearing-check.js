@@ -293,6 +293,20 @@ module.exports = {
   source: 'mcp-server/tools/equipment-pad-bearing-check.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example by hand (ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2): D = 200 + 72 = 272 kN; '
+        + '(1.0 + 0.14 SDS) D = 310.08 kN with M = 0.7 x 40 x 1.5 = 42 kN m, e = 0.135 m <= L/6, q_max = 310.08 / 12 x '
+        + '(1 + 6 x 0.135 / 4) = 31.09 kPa against 2000 psf = 95.76 kPa. Overturning, sliding and anchor uplift are checked '
+        + 'against digitalmodel structural.equipment_support by parity (7 cases). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Rigid pad with linear soil pressure; passive lateral bearing, pad flexure and punching are not covered.',
+      'Anchor demand is ASD-level without overstrength; anchor design to ASCE 7-16 13.4.2 is not covered.',
+      'Allowable bearing is the IBC presumptive value or the caller\'s; no site-specific geotechnical capacity is computed.',
+    ],
+  },
   catalog: {
     label: { text: 'equipment pad bearing', intro: 'check a skid or generator pad for bearing, overturning and sliding' },
     page: {

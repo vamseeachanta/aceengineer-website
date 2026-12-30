@@ -8,6 +8,7 @@ module.exports = {
     ['a bore as large as the pipe', a => { a.pipe_id_in = a.pipe_od_in; }, /pipe_id_in must be less than pipe_od_in/],
     ['a fracture pressure below the pore pressure', a => { a.fracture_emw_ppg = 10; }, /fracture_emw_ppg must exceed pore_pressure_emw_ppg/],
     ['a clinging constant over 1', a => { a.clinging_constant = 1.2; }, /clinging_constant: must be at most 1/],
+    ['a zero plastic viscosity', a => { a.plastic_viscosity_cp = 0; }, /plastic_viscosity_cp/],
     ['a negative yield point', a => { a.yield_point_lbf_100ft2 = -1; }, /yield_point_lbf_100ft2: must be at least 0/],
     ['no trip speed', a => { delete a.trip_speed_ft_min; }, /trip_speed_ft_min: field required/],
     ['a pipe end that is neither closed nor open', a => { a.pipe_end = 'half'; }, /pipe_end/],

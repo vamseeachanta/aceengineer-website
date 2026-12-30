@@ -9,7 +9,9 @@
 //   dp = [PV V_e / (59850 D_eq^2) + YP / (200 D_eq)] TVD        D_eq = Dh - Dod, field units
 //   dEMW = dp / (0.052 TVD); surge EMW = MW + dEMW, swab EMW = MW - dEMW
 //   safe speed: dp(Vp) = a Vp + b is set equal to the pore (swab) or fracture (surge) margin; 0 when b alone
-//   already exceeds the margin.
+//   already reaches the margin.
+// Zero plastic viscosity is refused: the slope a is then 0, so no finite speed limit exists when b is inside the
+// margin, and the engine's 0 for that case would read as "do not move the pipe". Mud always has PV > 0.
 // The engine's transient_pressure (Joukowsky acoustic screen) is not ported.
 const { RefusedInput } = require('./common');
 
@@ -32,7 +34,7 @@ const inputSchema = {
     hole_diameter_in: { type: 'number', exclusiveMinimum: 0, maximum: 40, description: '[in]' },
     mud_weight_ppg: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: '[ppg]' },
     tvd_ft: { type: 'number', exclusiveMinimum: 0, maximum: 40000, description: '[ft]' },
-    plastic_viscosity_cp: { type: 'number', minimum: 0, maximum: 200, description: '[cP]' },
+    plastic_viscosity_cp: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: '[cP]' },
     yield_point_lbf_100ft2: { type: 'number', minimum: 0, maximum: 200, description: '[lbf/100 ft2]' },
     trip_speed_ft_min: { type: 'number', minimum: 0, maximum: 1000, description: '[ft/min]' },
     pore_pressure_emw_ppg: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: '[ppg]' },
@@ -80,7 +82,8 @@ function compute(a) {
   // SwabSurge.max_safe_trip_speed
   const slope = pv * factor / (K_VISCOUS * dEq ** 2) * tvd;
   const offset = yp / (K_YIELD * dEq) * tvd;
-  const speedFor = target => ((target <= offset || slope <= 0.0) ? 0.0 : (target - offset) / slope);
+  // PV > 0 by the schema, so slope > 0 unless it underflows; then the limit is Infinity and refused below.
+  const speedFor = target => (target <= offset ? 0.0 : (target - offset) / slope);
   const swabMargin = mw - a.pore_pressure_emw_ppg;
   const surgeMargin = a.fracture_emw_ppg - mw;
   const swabLimit = speedFor(Math.max(0.0, swabMargin) * PSI_PER_PPG_FT * tvd);
@@ -188,8 +191,10 @@ module.exports = {
     known_limits: [
       'Steady laminar Bingham-plastic friction only: acceleration, transient (acoustic) surge and gel breaking are '
         + 'not included, and they can raise the real peak pressure above this result.',
-      'The friction length is the TVD: in a deviated well the annulus is longer, so the real swab and surge '
-        + 'pressures are higher than this result.',
+      'The friction length is the TVD: in a deviated well the measured annulus length is longer, so with the other '
+        + 'model assumptions held constant this result is lower than a measured-depth calculation would give.',
+      'Zero plastic viscosity is refused (the engine returns 0 ft/min there): with PV 0 the pressure does not rise '
+        + 'with speed, so the model has no finite speed limit.',
       'One pipe and hole size over the whole depth: the bottom-hole assembly and casing changes are not modelled.',
       'The clinging constant is an input (0.45 by default); the result depends on it directly.',
     ],

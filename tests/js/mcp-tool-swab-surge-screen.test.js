@@ -59,6 +59,18 @@ describe('swab_surge_screen', () => {
     expect(env.warnings.join(' ')).toMatch(/no swab margin/);
   });
 
+  test('zero plastic viscosity is refused by name: the model then has no finite speed limit', () => {
+    // PV 0 leaves dp = YP / (200 x 3.5) x 10,000 = 214.286 psi at every non-zero speed, inside both margins
+    // (520 and 780 psi), so no fastest speed exists; the tool refuses rather than report 0 ft/min.
+    const res = call({ ...BASE, plastic_viscosity_cp: 0 });
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toMatch(/^Input refused\. .*plastic_viscosity_cp/);
+    // A viscosity so small that the slope underflows to 0 must not bring back a 0 ft/min limit: it is refused.
+    const tiny = call({ ...BASE, plastic_viscosity_cp: 1e-320 });
+    expect(tiny.isError).toBe(true);
+    expect(tiny.content[0].text).toMatch(/numeric range/);
+  });
+
   test('a trip speed that swabs below the pore pressure is flagged', () => {
     const env = call({ ...BASE, trip_speed_ft_min: 900 }).structuredContent;
     expect(env.warnings.join(' ')).toMatch(/below the pore pressure 11 ppg: influx/);

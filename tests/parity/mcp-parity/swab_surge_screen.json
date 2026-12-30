@@ -220,30 +220,6 @@
    }
   },
   {
-   "label": "zero plastic viscosity",
-   "arguments": {
-    "pipe_od_in": 5,
-    "pipe_id_in": 4.276,
-    "hole_diameter_in": 8.5,
-    "mud_weight_ppg": 12,
-    "tvd_ft": 10000,
-    "plastic_viscosity_cp": 0,
-    "yield_point_lbf_100ft2": 15,
-    "trip_speed_ft_min": 90,
-    "pore_pressure_emw_ppg": 11,
-    "fracture_emw_ppg": 13.5
-   },
-   "expected": {
-    "effective_velocity_ft_min": 88.1190476190476,
-    "pressure_psi": 214.28571428571428,
-    "surge_emw_ppg": 12.412087912087912,
-    "swab_emw_ppg": 11.587912087912088,
-    "swab_limited_ft_min": 0.0,
-    "surge_limited_ft_min": 0.0,
-    "governing_ft_min": 0.0
-   }
-  },
-  {
    "label": "5.5-in pipe in 6.125-in hole at 15,000 ft, 16 ppg mud, PV 45, YP 20 (made up)",
    "arguments": {
     "pipe_od_in": 5.5,

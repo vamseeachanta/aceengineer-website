@@ -7335,7 +7335,8 @@
       },
       "known_limits": [
         "Steady laminar Bingham-plastic friction only: acceleration, transient (acoustic) surge and gel breaking are not included, and they can raise the real peak pressure above this result.",
-        "The friction length is the TVD: in a deviated well the annulus is longer, so the real swab and surge pressures are higher than this result.",
+        "The friction length is the TVD: in a deviated well the measured annulus length is longer, so with the other model assumptions held constant this result is lower than a measured-depth calculation would give.",
+        "Zero plastic viscosity is refused (the engine returns 0 ft/min there): with PV 0 the pressure does not rise with speed, so the model has no finite speed limit.",
         "One pipe and hole size over the whole depth: the bottom-hole assembly and casing changes are not modelled.",
         "The clinging constant is an input (0.45 by default); the result depends on it directly."
       ]

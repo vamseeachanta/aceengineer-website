@@ -7,7 +7,7 @@
     "$.hole_diameter_in": {"type":"number","exclusiveMinimum":0,"maximum":40,"unit":"in"},
     "$.mud_weight_ppg": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"ppg"},
     "$.tvd_ft": {"type":"number","exclusiveMinimum":0,"maximum":40000,"unit":"ft"},
-    "$.plastic_viscosity_cp": {"type":"number","minimum":0,"maximum":200,"unit":"cP"},
+    "$.plastic_viscosity_cp": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"cP"},
     "$.yield_point_lbf_100ft2": {"type":"number","minimum":0,"maximum":200,"unit":"lbf/100 ft2"},
     "$.trip_speed_ft_min": {"type":"number","minimum":0,"maximum":1000,"unit":"ft/min"},
     "$.pore_pressure_emw_ppg": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"ppg"},

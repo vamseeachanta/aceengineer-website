@@ -2366,12 +2366,18 @@
           "name": "calculation",
           "type": "enum",
           "unit": null,
-          "required": true,
+          "required": false,
           "values": [
             "sn_fatigue_life",
             "pipe_pressure_containment_dnv",
             "cathodic_protection_anode_design"
           ]
+        },
+        {
+          "name": "code_id",
+          "type": "string",
+          "unit": null,
+          "required": false
         },
         {
           "name": "detail_class",

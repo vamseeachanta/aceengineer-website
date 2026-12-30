@@ -91,3 +91,9 @@ test('an edit that breaks a relation between fields clears the old PASS at once'
   expect(text(ctx, 'burstValue')).toBe('--');
   expect(text(ctx, 'burstVerdict')).toBe('');
 });
+
+test('the collapse comparison identifies its implementation and assumed API clause', () => {
+  const note = ctx.document.querySelector('.reference-note').textContent;
+  expect(note).toMatch(/api_collapse_pressure.*assumed reference.*API RP 1111 \(2009\) 4\.3\.2\.1/);
+  expect(note).toMatch(/21\.67 MPa.*15\.17 MPa.*0\.33/);
+});

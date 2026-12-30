@@ -2391,6 +2391,96 @@
       ]
     },
     {
+      "name": "cement_volumes",
+      "title": "Primary cementing slurry, spacer and displacement volumes for one casing string",
+      "domain": "well",
+      "purpose": "Cement slurry, spacer and displacement (bbl) for one casing string in one hole size, with annular excess; top of cement from a slurry volume. Geometry only.",
+      "inputs": [
+        {
+          "name": "hole_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "casing_od_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "casing_id_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "shoe_ft",
+          "type": "number",
+          "unit": null,
+          "required": true,
+          "description": "[ft] MD"
+        },
+        {
+          "name": "collar_ft",
+          "type": "number",
+          "unit": null,
+          "required": true,
+          "description": "[ft] MD"
+        },
+        {
+          "name": "excess",
+          "type": "number",
+          "unit": null,
+          "required": true,
+          "description": "[fraction] annular"
+        },
+        {
+          "name": "toc_ft",
+          "type": "number",
+          "unit": null,
+          "required": true,
+          "description": "[ft] MD"
+        },
+        {
+          "name": "spacer_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "slurry_bbl",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "[bbl] optional"
+        }
+      ],
+      "method_references": [
+        "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.cementing.PrimaryCementing"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: annular capacity (12.25² - 9.625²) × 3π / 9702 = 0.0557811 bbl/ft; nominal slurry 0.0557811 × 2000 = 111.562 bbl, excess 22.312 bbl; bore capacity 8.681² × 3π / 9702 = 0.0732065 bbl/ft, shoe track × 80 ft = 5.857 bbl; total 139.731 bbl; spacer 0.0669373 × 500 = 33.469 bbl; displacement 0.0732065 × 9920 = 726.208 bbl. Parity with digitalmodel well.drilling.cementing. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One hole size and one casing string: no tapered string, liner lap or multi-section annulus.",
+        "Annular excess is the user's; no washout or caliper value is built in.",
+        "Displacement ends at the float collar and excludes surface lines and compressibility.",
+        "Placement pressures and fracture margin are not calculated here."
+      ]
+    },
+    {
       "name": "code_values_needed",
       "title": "Values needed from your own edition of a code",
       "domain": "deckhand",

@@ -1,0 +1,23 @@
+{
+  "guidance": ["pipe size","velocity limit"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["phase","flow_m3_s","density_kg_m3","length_m","roughness_m","velocity_limit_m_s"]},
+    "$.phase": {"type":"string","enum":["liquid","gas","two_phase"]},
+    "$.flow_m3_s": {"type":"number","exclusiveMinimum":0,"unit":"m3/s"},
+    "$.density_kg_m3": {"type":"number","exclusiveMinimum":0,"unit":"kg/m3"},
+    "$.viscosity_pa_s": {"type":"number","exclusiveMinimum":0,"unit":"Pa s"},
+    "$.length_m": {"type":"number","minimum":0,"unit":"m"},
+    "$.roughness_m": {"type":"number","minimum":0,"unit":"m"},
+    "$.fittings_k": {"type":"number","minimum":0,"unit":"dimensionless"},
+    "$.elevation_change_m": {"type":"number","unit":"m"},
+    "$.inlet_pressure_pa_abs": {"type":"number","exclusiveMinimum":0,"unit":"Pa"},
+    "$.erosional_c_us": {"type":"number","exclusiveMinimum":0,"unit":"dimensionless"},
+    "$.erosional_c_basis": {"type":"string","maxLength":300},
+    "$.velocity_limit_m_s": {"type":"number","exclusiveMinimum":0,"unit":"m/s"},
+    "$.schedules": {"type":"array","minItems":1,"maxItems":12},
+    "$.schedules[]": {"type":"string","maxLength":12},
+    "$.candidate_nps": {"type":"array","minItems":1,"maxItems":60,"unit":"in"},
+    "$.candidate_nps[]": {"type":"number","exclusiveMinimum":0},
+    "$.maximum_pressure_drop_pa": {"type":"number","exclusiveMinimum":0,"unit":"Pa"}
+  }
+}

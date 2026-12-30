@@ -41,8 +41,7 @@ describe('line_sizing', () => {
     expect(r.regime).toBe('turbulent');
     expect(r.friction_factor).toBeCloseTo(f, 12);
     expect(r.pressure_drop_pa).toBeCloseTo(f * 100 / d * 998 * v * v / 2, 6); // 55,407 Pa
-    expect(r.method).toBe('darcy_weisbach');
-    expect(r.within_velocity_limit).toBe(true);
+    expect(r.flow_method).toBe('darcy_weisbach');
   });
 
   test('gas below 10 % drop keeps the inlet density and reports the outlet velocity', () => {
@@ -54,7 +53,7 @@ describe('line_sizing', () => {
     expect(dp / 5e6).toBeLessThan(0.1);
     const r = result(GAS);
     expect(r.nps).toBe(8);
-    expect(r.method).toBe('inlet_density');
+    expect(r.flow_method).toBe('inlet_density');
     expect(r.pressure_drop_pa).toBeCloseTo(dp, 6); // 418,294 Pa
     expect(r.outlet_pressure_pa_abs).toBeCloseTo(5e6 - dp, 6);
     expect(r.velocity_m_s).toBeCloseTo(v1 * 5e6 / (5e6 - dp), 9); // 16.906 m/s
@@ -70,7 +69,7 @@ describe('line_sizing', () => {
     expect(r.erosional_velocity_m_s).toBeCloseTo(ve, 12);
     expect(r.velocity_m_s).toBeCloseTo(0.05 / area(d), 9); // 7.839 m/s
     expect(r.pressure_drop_pa).toBeNull();
-    expect(r.method).toBe('homogeneous_velocity_only');
+    expect(r.flow_method).toBe('homogeneous_velocity_only');
   });
 
   test('refuses a two-phase pressure-drop budget, gas elevation and no feasible size', () => {

@@ -1,0 +1,316 @@
+{
+ "tool": "line_sizing",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "0eb09a54e4bf1487f5ed4da506405fb387fe5e71",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.process_piping.line_sizing.size_line"
+ ],
+ "outputs": {
+  "nps": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: catalogue size"
+  },
+  "schedule": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: schedule label as given"
+  },
+  "inner_diameter_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "wall_thickness_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "reynolds": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "regime": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: regime name"
+  },
+  "friction_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "pressure_drop_pa": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic; the isothermal branch bisects 100 times in both engines (abs 1e-6 Pa)"
+  },
+  "outlet_pressure_pa_abs": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic; the isothermal branch bisects 100 times in both engines (abs 1e-6 Pa)"
+  },
+  "velocity_limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "input echoed"
+  },
+  "erosional_velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "flow_method": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: method name"
+  }
+ },
+ "cases": [
+  {
+   "label": "Water at 0.01 m3/s within 3.048 m/s, the tool example: NPS 3 Sch 40 (made up)",
+   "arguments": {
+    "phase": "liquid",
+    "flow_m3_s": 0.01,
+    "density_kg_m3": 998,
+    "viscosity_pa_s": 0.001,
+    "length_m": 100,
+    "roughness_m": 4.5e-05,
+    "velocity_limit_m_s": 3.048
+   },
+   "expected": {
+    "nps": 3.0,
+    "schedule": "40",
+    "inner_diameter_m": 0.07792719999999999,
+    "wall_thickness_m": 0.0054864,
+    "velocity_m_s": 2.0966791421711797,
+    "reynolds": 163061.55817810632,
+    "regime": "turbulent",
+    "friction_factor": 0.019682984767053487,
+    "pressure_drop_pa": 55407.222468312764,
+    "outlet_pressure_pa_abs": null,
+    "velocity_limit_m_s": 3.048,
+    "erosional_velocity_m_s": null,
+    "flow_method": "darcy_weisbach"
+   }
+  },
+  {
+   "label": "Water with fittings and a 20 m rise, Sch 80 and STD tried (made up)",
+   "arguments": {
+    "phase": "liquid",
+    "flow_m3_s": 0.01,
+    "density_kg_m3": 998,
+    "viscosity_pa_s": 0.001,
+    "length_m": 100,
+    "roughness_m": 4.5e-05,
+    "velocity_limit_m_s": 3.048,
+    "fittings_k": 6.5,
+    "elevation_change_m": 20,
+    "schedules": [
+     "80",
+     "STD"
+    ]
+   },
+   "expected": {
+    "nps": 3.0,
+    "schedule": "STD",
+    "inner_diameter_m": 0.07792719999999999,
+    "wall_thickness_m": 0.0054864,
+    "velocity_m_s": 2.0966791421711797,
+    "reynolds": 163061.55817810632,
+    "regime": "turbulent",
+    "friction_factor": 0.019682984767053487,
+    "pressure_drop_pa": 265406.5881879998,
+    "outlet_pressure_pa_abs": null,
+    "velocity_limit_m_s": 3.048,
+    "erosional_velocity_m_s": null,
+    "flow_method": "darcy_weisbach"
+   }
+  },
+  {
+   "label": "Water with a 20 kPa pressure-drop budget: the budget governs (made up)",
+   "arguments": {
+    "phase": "liquid",
+    "flow_m3_s": 0.01,
+    "density_kg_m3": 998,
+    "viscosity_pa_s": 0.001,
+    "length_m": 100,
+    "roughness_m": 4.5e-05,
+    "velocity_limit_m_s": 3.048,
+    "maximum_pressure_drop_pa": 20000
+   },
+   "expected": {
+    "nps": 4.0,
+    "schedule": "40",
+    "inner_diameter_m": 0.1022604,
+    "wall_thickness_m": 0.0060198,
+    "velocity_m_s": 1.2175733794604722,
+    "reynolds": 124260.52173135371,
+    "regime": "turbulent",
+    "friction_factor": 0.019599062697660544,
+    "pressure_drop_pa": 14178.120047797704,
+    "outlet_pressure_pa_abs": null,
+    "velocity_limit_m_s": 3.048,
+    "erosional_velocity_m_s": null,
+    "flow_method": "darcy_weisbach"
+   }
+  },
+  {
+   "label": "Viscous oil in laminar flow (made up)",
+   "arguments": {
+    "phase": "liquid",
+    "flow_m3_s": 0.002,
+    "density_kg_m3": 900,
+    "viscosity_pa_s": 0.5,
+    "length_m": 100,
+    "roughness_m": 4.5e-05,
+    "velocity_limit_m_s": 2
+   },
+   "expected": {
+    "nps": 1.5,
+    "schedule": "40",
+    "inner_diameter_m": 0.040894,
+    "wall_thickness_m": 0.0036829999999999996,
+    "velocity_m_s": 1.5227230750279581,
+    "reynolds": 112.08642737434798,
+    "regime": "laminar",
+    "friction_factor": 0.5709879554484488,
+    "pressure_drop_pa": 1456873.1062809667,
+    "outlet_pressure_pa_abs": null,
+    "velocity_limit_m_s": 2,
+    "erosional_velocity_m_s": null,
+    "flow_method": "darcy_weisbach"
+   }
+  },
+  {
+   "label": "Gas below 10 % drop: inlet density (made up)",
+   "arguments": {
+    "phase": "gas",
+    "flow_m3_s": 0.5,
+    "density_kg_m3": 50,
+    "viscosity_pa_s": 1.2e-05,
+    "length_m": 1000,
+    "roughness_m": 4.5e-05,
+    "inlet_pressure_pa_abs": 5000000,
+    "velocity_limit_m_s": 20
+   },
+   "expected": {
+    "nps": 8.0,
+    "schedule": "40",
+    "inner_diameter_m": 0.2027174,
+    "wall_thickness_m": 0.0081788,
+    "velocity_m_s": 16.905998367540555,
+    "reynolds": 13085124.339918142,
+    "regime": "turbulent",
+    "friction_factor": 0.014133058875014304,
+    "pressure_drop_pa": 418293.6633628629,
+    "outlet_pressure_pa_abs": 4581706.336637137,
+    "velocity_limit_m_s": 20,
+    "erosional_velocity_m_s": null,
+    "flow_method": "inlet_density"
+   }
+  },
+  {
+   "label": "Gas with a long line: isothermal branch (made up)",
+   "arguments": {
+    "phase": "gas",
+    "flow_m3_s": 0.5,
+    "density_kg_m3": 50,
+    "viscosity_pa_s": 1.2e-05,
+    "length_m": 20000,
+    "roughness_m": 4.5e-05,
+    "inlet_pressure_pa_abs": 5000000,
+    "velocity_limit_m_s": 25
+   },
+   "expected": {
+    "nps": 12.0,
+    "schedule": "40",
+    "inner_diameter_m": 0.3032252,
+    "wall_thickness_m": 0.010312400000000001,
+    "velocity_m_s": 9.05671505572332,
+    "reynolds": 8747895.573537169,
+    "regime": "turbulent",
+    "friction_factor": 0.013133359320071094,
+    "pressure_drop_pa": 1177488.146146006,
+    "outlet_pressure_pa_abs": 3822511.853853994,
+    "velocity_limit_m_s": 25,
+    "erosional_velocity_m_s": null,
+    "flow_method": "isothermal"
+   }
+  },
+  {
+   "label": "Two-phase with C = 100: erosional velocity governs (made up)",
+   "arguments": {
+    "phase": "two_phase",
+    "flow_m3_s": 0.05,
+    "density_kg_m3": 200,
+    "length_m": 100,
+    "roughness_m": 4.5e-05,
+    "erosional_c_us": 100,
+    "erosional_c_basis": "continuous service, C = 100 chosen by the user",
+    "velocity_limit_m_s": 20
+   },
+   "expected": {
+    "nps": 3.5,
+    "schedule": "40",
+    "inner_diameter_m": 0.0901192,
+    "wall_thickness_m": 0.0057404,
+    "velocity_m_s": 7.838725698831174,
+    "reynolds": null,
+    "regime": "not_calculated",
+    "friction_factor": null,
+    "pressure_drop_pa": null,
+    "outlet_pressure_pa_abs": null,
+    "velocity_limit_m_s": 20,
+    "erosional_velocity_m_s": 8.626018616863579,
+    "flow_method": "homogeneous_velocity_only"
+   }
+  },
+  {
+   "label": "Water, sizes 4 to 8 only, XS (made up)",
+   "arguments": {
+    "phase": "liquid",
+    "flow_m3_s": 0.05,
+    "density_kg_m3": 998,
+    "viscosity_pa_s": 0.001,
+    "length_m": 100,
+    "roughness_m": 4.5e-05,
+    "velocity_limit_m_s": 3.048,
+    "candidate_nps": [
+     8,
+     4,
+     6
+    ],
+    "schedules": [
+     "XS"
+    ]
+   },
+   "expected": {
+    "nps": 6,
+    "schedule": "XS",
+    "inner_diameter_m": 0.14632939999999997,
+    "wall_thickness_m": 0.0109728,
+    "velocity_m_s": 2.97315081256594,
+    "reynolds": 434189.25576326175,
+    "regime": "turbulent",
+    "friction_factor": 0.016598160546912193,
+    "pressure_drop_pa": 50033.71994587712,
+    "outlet_pressure_pa_abs": null,
+    "velocity_limit_m_s": 3.048,
+    "erosional_velocity_m_s": null,
+    "flow_method": "darcy_weisbach"
+   }
+  }
+ ]
+}

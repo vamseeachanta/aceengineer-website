@@ -6,6 +6,7 @@ module.exports = {
     pipe_outer_diameter_m: ['Pipe outside diameter with coating', 'D', 'm'],
     pipe_submerged_weight_n_per_m: ['Pipe submerged weight', 'w_s', 'N/m'],
     pipe_specific_gravity: ['Pipe specific gravity', 'SG_p', '—'],
+    implied_specific_gravity: ['Pipe specific gravity implied by submerged weight', 'SG_implied', '—'],
     trench_depth_m: ['Trench depth below the seabed', 'H_t', 'm'],
     trench_bottom_width_m: ['Trench bottom width', 'w', 'm'],
     trench_side_slope_h_per_v: ['Trench side slope, H:V', 's', '—'],

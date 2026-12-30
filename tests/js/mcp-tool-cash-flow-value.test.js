@@ -83,6 +83,21 @@ describe('cash_flow_value', () => {
     expect(result.irr_annual).toBeNull();
   });
 
+  test('a zero derivative at a grid point keeps the repeated root beside it (review round 5 of #758)', () => {
+    // -0.01 (150x - 149)^2 (306x - 307)(6x - 5) in x = 1/(1 + r): P(1) = 0.01 and P'(1) = 0 at grid point x = 1.
+    const cash_flows = [-340785.35, 1434762.72, -2260269.36, 1579392, -413100];
+    const { result } = run({ ...tool.example, cash_flows });
+    expect(result.rates_per_period).toEqual([
+      expect.closeTo(-1 / 307, 12), expect.closeTo(1 / 149, 9), expect.closeTo(1 / 5, 12)]);
+    expect(result.irr_per_period).toBeNull();
+    expect(result.irr_annual).toBeNull();
+    // Mirror on the right of x = 1: (150x - 151)^2 (6x - 5)(294x - 293), P(1) = 1 and P'(1) = 0.
+    const right = run({ ...tool.example, cash_flows: [33403465, -139966128, 219411864, -152539200, 39690000] }).result;
+    expect(right.rates_per_period).toEqual([
+      expect.closeTo(-1 / 151, 9), expect.closeTo(1 / 293, 9), expect.closeTo(1 / 5, 12)]);
+    expect(right.irr_per_period).toBeNull();
+  });
+
   test('the same fourth-order root alone gives a unique IRR', () => {
     // -0.05 (27y - 31)^4 touches zero at y = 31/27.
     const cash_flows = [-26572.05, 122034.6, -210170.7, 160871.4, -46176.05];

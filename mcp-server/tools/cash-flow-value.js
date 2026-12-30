@@ -10,6 +10,7 @@ const { RefusedInput } = require('./common');
 const ZERO_RATE = -1e-9; // a root this close below zero breaks even (finance._ZERO_RATE)
 const SAME_ROOT = 1e-7; // relative spacing below which two roots are one rate (finance._SAME_ROOT)
 const SCAN_POINTS = 4000;
+const NUDGE = 1e-9; // relative step off a grid point where the derivative is zero
 const MAX_FLOWS = 600;
 
 const inputSchema = {
@@ -113,13 +114,17 @@ function internalRates(cashFlows, amounts) {
   for (let i = 0; i <= SCAN_POINTS; i++) {
     const x = i === 0 ? 1e-6 : i === SCAN_POINTS ? 1e6 : Math.exp(lo + (hi - lo) * i / SCAN_POINTS);
     const d = dPSign(x);
+    // A zero derivative at a grid point hides the sign on each side of it, and with it any other
+    // stationary point in the neighbouring interval: read the sign just inside the point instead.
+    const xLeft = d === 0 ? x * (1 - NUDGE) : x;
+    const dLeft = d === 0 && dPrev ? dPSign(xLeft) : d;
     // Equal signs at the grid points can hide a crossing on each side of an extremum.
-    if (d && dPrev && (d < 0) !== (dPrev < 0)) {
-      const xt = bisect(dPSign, xPrev, x, dPrev);
+    if (dLeft && dPrev && (dLeft < 0) !== (dPrev < 0)) {
+      const xt = bisect(dPSign, xPrev, xLeft, dPrev);
       visit(xt, true);
     }
     visit(x, d === 0);
-    dPrev = d;
+    dPrev = d === 0 && i < SCAN_POINTS ? dPSign(x * (1 + NUDGE)) : d;
   }
   const distinct = [];
   for (const root of roots.sort((p, q) => p - q)) {

@@ -1,6 +1,6 @@
 # `hull_resistance_holtrop`
 
-`hull_resistance_holtrop` gives the calm-water resistance of a displacement hull by the Holtrop and Mennen (1982) regression, over a list of speeds in knots: RT = RF (1+k1) + RAPP + RW + RB + RTR + RA in N, where RF and RAPP use the ITTC 1957 friction line, RW is the wave-making resistance, RB the bulb, RTR the immersed transom and RA the model-ship correlation allowance, and the effective power PE = RT V in kW. CB = V/(LWL B T) and CP = CB/CM come from the displacement volume on the waterline length, as in H82. The centre of buoyancy is given aft of 0.5 LWL as a percentage of LWL, positive aft (H82 writes the same point forward, as -0.75 for its example). A speed above Fn = 0.4 is returned as `not established` with its reason (Holtrop 1984, section 2); the other speeds are still computed. A bulb centre above 0.6 of the forward draught, a block coefficient above 1 and a transom larger than the midship section are refused. The hull-form envelope (CP 0.55 to 0.85, L/B 3.9 to 9.5, B/T 2.1 to 4.0, Cstern -10 to 10) is from a secondary source and is warned, not enforced. Sea water is 1025 kg/m3 with kinematic viscosity 1.1892e-6 m2/s. Added resistance in waves and wind, shallow water, the propulsion factors and the delivered power are not established. The engine is digitalmodel `naval_architecture.holtrop_mennen.hull_resistance_holtrop`; the KCS and DTMB 5415 towing-tank benchmarks are not established (digitalmodel #7715). The example is the numerical example of H82, p. 170.
+`hull_resistance_holtrop` gives the calm-water resistance of a displacement hull by the Holtrop and Mennen (1982) regression, over a list of speeds in knots: RT = RF (1+k1) + RAPP + RW + RB + RTR + RA in N, where RF and RAPP use the ITTC 1957 friction line, RW is the wave-making resistance, RB the bulb, RTR the immersed transom and RA the model-ship correlation allowance, and the effective power PE = RT V in kW. CB = V/(LWL B T) and CP = CB/CM come from the displacement volume on the waterline length, as in H82. The centre of buoyancy is given aft of 0.5 LWL as a percentage of LWL, positive aft (H82 writes the same point forward, as -0.75 for its example). A speed above Fn = 0.4 is returned as `not established` with its reason (Holtrop 1984, section 2); the other speeds are still computed. A bulb centre above 0.6 of the forward draught, a block coefficient above 1 and a transom larger than the midship section are refused. The aft draught (2 T − TF) must be positive and each appendage with positive wetted area requires 1+k2 of at least 1. For each computed speed, the tool warns if no single ship type in Gaafer (2021), p. 4 covers CP, L/B, B/T and Fn together. The separate Cstern warning uses the span of the stern parameters −10, 0 and +10 from H82 p. 166. Sea water is 1025 kg/m3 with kinematic viscosity 1.1892e-6 m2/s. Added resistance in waves and wind, shallow water, the propulsion factors and the delivered power are not established. The engine is digitalmodel `naval_architecture.holtrop_mennen.hull_resistance_holtrop`; the KCS and DTMB 5415 towing-tank benchmarks are not established (digitalmodel #7715). The example is the numerical example of H82, p. 170.
 
 Prompt:
 
@@ -100,4 +100,15 @@ Result:
 
 Table: resistance of the H82 ship by speed, rounded from the result above.
 
-At 25 knots (Fn 0.287) the wetted surface is 7381.45 m2 and 1+k1 is 1.156. RF is 869.72 kN, RAPP 8.84 kN, RW 556.95 kN, RB 0.049 kN and RTR 0, which give RT = 1792.19 kN and PE = 23050 kW. H82 prints 7381.45 m2, 1.156, 869.63, 8.83, 557.11 and 0.049 kN, 1793.26 kN and 23 063 kW; each value agrees within 0.1 %. Every input is inside the form envelope, so no warning is given.
+At 25 knots (Fn 0.287), the wetted surface is 7381.45 m2 and 1+k1 is 1.156. The example fits the container ship and destroyer limits. The following differences use the unrounded results and the printed H82 p. 170 values. RT and PE agree within 0.1 %.
+
+| Quantity | H82 | Computed | Difference |
+|---|---:|---:|---:|
+| RF [kN] | 869.63 | 869.7175 | +0.0101 % |
+| RAPP [kN] | 8.83 | 8.8369 | +0.0777 % |
+| RW [kN] | 557.11 | 556.9525 | -0.0283 % |
+| RB [kN] | 0.049 | 0.049188 | +0.3831 % |
+| RTR [kN] | 0 | 0 | 0 kN |
+| RA [kN] | 221.98 | 220.5722 | -0.6342 % |
+| RT [kN] | 1793.26 | 1792.1906 | -0.0596 % |
+| PE [kW] | 23063 | 23049.5618 | -0.0583 % |

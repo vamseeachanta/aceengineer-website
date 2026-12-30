@@ -92,6 +92,21 @@ module.exports = {
   source: 'mcp-server/tools/sling-tension.js',
   links: {},
   example: { load_kn: 100, angle_from_vertical_deg: 30 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks of static equilibrium, T = W / (2 cos theta), on the golden cases, which follow the digitalmodel '
+        + 'rigging statics tests: vertical legs 100 / 2 = 50 kN; 3-4-5 triangle with 80 kN, vertical 40 kN per leg, '
+        + 'T = 40 / 0.8 = 50 kN, horizontal 30 kN; 30 degrees from vertical with 100 kN, T = 50 / cos 30 = 57.735 kN, horizontal 28.868 kN. '
+        + 'No published rigging worked example is pinned.',
+    },
+    known_limits: [
+      'Centred load and two equal legs: with an offset centre of gravity or unequal legs one leg carries more than this result.',
+      'Static: lift-off, crane motion and snatch add dynamic load, so the leg tension in a lift is higher than this result.',
+      'No sling, shackle or hook capacity, rating factor or angle derating of a lifting standard is applied.',
+      'The angle is read from vertical: an angle from horizontal entered here gives a tension too low for legs flatter than 45 degrees.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 13,

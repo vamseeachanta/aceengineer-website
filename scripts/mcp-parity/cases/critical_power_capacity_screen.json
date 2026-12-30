@@ -80,7 +80,7 @@
    "basis": "counts, labels and verdicts: equal"
   }
  },
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "not_compared": "installed_kw (engine only), warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
  "cases": [
   {
    "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
@@ -227,6 +227,32 @@
      400,
      400,
      400
+    ]
+   }
+  },
+  {
+   "label": "maintenance tie-break: equal further losses, planned deficit on the 600 kW module (digitalmodel#8646)",
+   "arguments": {
+    "design_it_load_kw": 900,
+    "topology": "N",
+    "path_ratings_kw": [
+     400,
+     400,
+     600
+    ],
+    "maintenance_mode": true
+   }
+  },
+  {
+   "label": "N+1 on one large and three small modules: firm capacity below the load (digitalmodel#8646)",
+   "arguments": {
+    "design_it_load_kw": 950,
+    "topology": "N+1",
+    "path_ratings_kw": [
+     1000,
+     300,
+     300,
+     300
     ]
    }
   }

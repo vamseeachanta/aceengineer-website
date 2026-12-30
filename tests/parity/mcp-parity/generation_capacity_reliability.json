@@ -2,7 +2,7 @@
  "tool": "generation_capacity_reliability",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "7c168811b6258478be4decd409b4ddc0dcee61de",
+  "commit": "1f304e13d0c3516915ee7f5f3a2fcd8783d937d3",
   "commit_is_origin_main": true,
   "generated": "2026-12-26",
   "python": "3.12.3"
@@ -390,6 +390,68 @@
     "n_plus_k.k": 1,
     "n_plus_k.capacity_after_outage_mw": 0.3,
     "n_plus_k.margin_mw": 0.0,
+    "n_plus_k.passes": true
+   }
+  },
+  {
+   "label": "Decimal ratings 10.1, 20.2 and 60.7 MW at 30.3 MW, N+1: zero margin in floating point passes (digitalmodel#8118)",
+   "arguments": {
+    "unit_ratings_mw": [
+     10.1,
+     20.2,
+     60.7
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "load_mw": 30.3,
+    "n_plus_k": 1
+   },
+   "expected": {
+    "installed_capacity_mw": 91.0,
+    "load_mw": 30.3,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 91.0,
+    "capacity_outage_table[0].probability": 0.9411919999999999,
+    "capacity_outage_table[0].cumulative_probability": 0.9999999999999999,
+    "capacity_outage_table[1].capacity_out_mw": 10.1,
+    "capacity_outage_table[1].capacity_available_mw": 80.9,
+    "capacity_outage_table[1].probability": 0.019208,
+    "capacity_outage_table[1].cumulative_probability": 0.058808,
+    "capacity_outage_table[2].capacity_out_mw": 20.2,
+    "capacity_outage_table[2].capacity_available_mw": 70.8,
+    "capacity_outage_table[2].probability": 0.019208,
+    "capacity_outage_table[2].cumulative_probability": 0.039599999999999996,
+    "capacity_outage_table[3].capacity_out_mw": 30.3,
+    "capacity_outage_table[3].capacity_available_mw": 60.7,
+    "capacity_outage_table[3].probability": 0.000392,
+    "capacity_outage_table[3].cumulative_probability": 0.020392,
+    "capacity_outage_table[4].capacity_out_mw": 60.7,
+    "capacity_outage_table[4].capacity_available_mw": 30.299999999999997,
+    "capacity_outage_table[4].probability": 0.019208,
+    "capacity_outage_table[4].cumulative_probability": 0.02,
+    "capacity_outage_table[5].capacity_out_mw": 70.8,
+    "capacity_outage_table[5].capacity_available_mw": 20.200000000000003,
+    "capacity_outage_table[5].probability": 0.000392,
+    "capacity_outage_table[5].cumulative_probability": 0.000792,
+    "capacity_outage_table[6].capacity_out_mw": 80.9,
+    "capacity_outage_table[6].capacity_available_mw": 10.099999999999994,
+    "capacity_outage_table[6].probability": 0.000392,
+    "capacity_outage_table[6].cumulative_probability": 0.00039999999999999996,
+    "capacity_outage_table[7].capacity_out_mw": 91.0,
+    "capacity_outage_table[7].capacity_available_mw": 0.0,
+    "capacity_outage_table[7].probability": 8.000000000000001e-06,
+    "capacity_outage_table[7].cumulative_probability": 8.000000000000001e-06,
+    "loss_of_load_probability": 0.000792,
+    "probability_load_served": 0.999208,
+    "loss_of_load_expectation_h_per_yr_constant_load": 6.937919999999999,
+    "expected_available_capacity_mw": 89.18,
+    "expected_capacity_availability": 0.9800000000000001,
+    "n_plus_k.k": 1,
+    "n_plus_k.capacity_after_outage_mw": 30.299999999999997,
+    "n_plus_k.margin_mw": -3.552713678800501e-15,
     "n_plus_k.passes": true
    }
   }

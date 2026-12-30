@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="ig-4" class="chart" viewBox="0 0 400 474" role="img" aria-labelledby="ig-4-t" aria-describedby="ig-4-d" font-family="Segoe UI,Arial,sans-serif">
-<title id="ig-4-t">Figure 1. The 150 GW of announced AI campuses, one square per gigawatt</title>
-<desc id="ig-4-d">Each square is 1 GW of stated capacity. Running, at least in part: 10 GW, 12 campuses. Under construction: 29.8 GW, 39 campuses. Committed, not yet building: 19.9 GW, 8 campuses. Announced or proposed only: 87.1 GW, 39 campuses. Paused or cancelled: 2.9 GW, 6 campuses.</desc>
+<title id="ig-4-t">Figure 1. The 151 GW of announced AI campuses, one square per gigawatt</title>
+<desc id="ig-4-d">Each square is 1 GW of stated capacity. 27 give IT load totalling 32,816 MW. Running, at least in part: 10.0 GW, 12 campuses. Under construction: 31.0 GW, 40 campuses. Committed, not yet building: 20.5 GW, 8 campuses. Announced or proposed only: 86.8 GW, 38 campuses. Paused or cancelled: 3.0 GW, 6 campuses.</desc>
 <defs><pattern id="ig-4-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
 <rect width="400" height="474" fill="#ffffff"/>
-<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">150 GW announced: how much is real?</text>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">151 GW of stated capacity by stage</text>
 <text x="14" y="48" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">One square is 1 GW of stated capacity</text>
 <rect x="14.0" y="62.0" width="17.0" height="17.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="36.0" y="62.0" width="17.0" height="17.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
@@ -45,7 +45,7 @@
 <rect x="80.0" y="106.0" width="17.0" height="17.0" fill="url(#ig-4-h)" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="102.0" y="106.0" width="17.0" height="17.0" fill="url(#ig-4-h)" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="124.0" y="106.0" width="17.0" height="17.0" fill="url(#ig-4-h)" stroke="#0b3d5c" stroke-width="1.5"/>
-<rect x="146.0" y="106.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="146.0" y="106.0" width="17.0" height="17.0" fill="url(#ig-4-h)" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="168.0" y="106.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="190.0" y="106.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="212.0" y="106.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
@@ -65,7 +65,7 @@
 <rect x="146.0" y="128.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="168.0" y="128.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="190.0" y="128.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
-<rect x="212.0" y="128.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+<rect x="212.0" y="128.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
 <rect x="234.0" y="128.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
 <rect x="256.0" y="128.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
 <rect x="278.0" y="128.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
@@ -152,40 +152,41 @@
 <rect x="190.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
 <rect x="212.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
 <rect x="234.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
-<rect x="256.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#49616d" stroke-width="1.2"/>
-<line x1="259.0" y1="241.0" x2="270.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
-<line x1="270.0" y1="241.0" x2="259.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
+<rect x="256.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
 <rect x="278.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#49616d" stroke-width="1.2"/>
 <line x1="281.0" y1="241.0" x2="292.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
 <line x1="292.0" y1="241.0" x2="281.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
 <rect x="300.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#49616d" stroke-width="1.2"/>
 <line x1="303.0" y1="241.0" x2="314.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
 <line x1="314.0" y1="241.0" x2="303.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
+<rect x="322.0" y="238.0" width="17.0" height="17.0" fill="#ffffff" stroke="#49616d" stroke-width="1.2"/>
+<line x1="325.0" y1="241.0" x2="336.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
+<line x1="336.0" y1="241.0" x2="325.0" y2="252.0" stroke="#49616d" stroke-width="1.5"/>
 <text x="386" y="282" font-size="12.5" font-weight="700" fill="#49616d" text-anchor="end">GW</text>
 <text x="330" y="282" font-size="12.5" font-weight="700" fill="#49616d" text-anchor="end">Campuses</text>
 <rect x="14.0" y="295.0" width="17.0" height="17.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
 <text x="40" y="308" font-size="14" font-weight="600" fill="#1d2733" text-anchor="start">Running, at least in part</text>
 <text x="330" y="308" font-size="14" font-weight="400" fill="#1d2733" text-anchor="end">12</text>
-<text x="386" y="308" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">10</text>
+<text x="386" y="308" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">10.0</text>
 <rect x="14.0" y="321.0" width="17.0" height="17.0" fill="url(#ig-4-h)" stroke="#0b3d5c" stroke-width="1.5"/>
 <text x="40" y="334" font-size="14" font-weight="600" fill="#1d2733" text-anchor="start">Under construction</text>
-<text x="330" y="334" font-size="14" font-weight="400" fill="#1d2733" text-anchor="end">39</text>
-<text x="386" y="334" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">29.8</text>
+<text x="330" y="334" font-size="14" font-weight="400" fill="#1d2733" text-anchor="end">40</text>
+<text x="386" y="334" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">31.0</text>
 <rect x="14.0" y="347.0" width="17.0" height="17.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
 <text x="40" y="360" font-size="14" font-weight="600" fill="#1d2733" text-anchor="start">Committed, not yet building</text>
 <text x="330" y="360" font-size="14" font-weight="400" fill="#1d2733" text-anchor="end">8</text>
-<text x="386" y="360" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">19.9</text>
+<text x="386" y="360" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">20.5</text>
 <rect x="14.0" y="373.0" width="17.0" height="17.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.2" stroke-dasharray="3 2.5"/>
 <text x="40" y="386" font-size="14" font-weight="600" fill="#1d2733" text-anchor="start">Announced or proposed only</text>
-<text x="330" y="386" font-size="14" font-weight="400" fill="#1d2733" text-anchor="end">39</text>
-<text x="386" y="386" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">87.1</text>
+<text x="330" y="386" font-size="14" font-weight="400" fill="#1d2733" text-anchor="end">38</text>
+<text x="386" y="386" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">86.8</text>
 <rect x="14.0" y="399.0" width="17.0" height="17.0" fill="#ffffff" stroke="#49616d" stroke-width="1.2"/>
 <line x1="17.0" y1="402.0" x2="28.0" y2="413.0" stroke="#49616d" stroke-width="1.5"/>
 <line x1="28.0" y1="402.0" x2="17.0" y2="413.0" stroke="#49616d" stroke-width="1.5"/>
 <text x="40" y="412" font-size="14" font-weight="600" fill="#1d2733" text-anchor="start">Paused or cancelled</text>
 <text x="330" y="412" font-size="14" font-weight="400" fill="#1d2733" text-anchor="end">6</text>
-<text x="386" y="412" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">2.9</text>
+<text x="386" y="412" font-size="14" font-weight="700" fill="#1d2733" text-anchor="end">3.0</text>
 <line x1="14.0" y1="426.0" x2="386.0" y2="426.0" stroke="#d5dde5" stroke-width="1.5"/>
-<text x="14" y="448" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">Building or running: 40 GW, about a quarter.</text>
-<text x="14" y="467" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">82 of the 104 campuses state a capacity.</text>
+<text x="14" y="448" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">Building or running: 41 GW, about a quarter.</text>
+<text x="14" y="467" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">85 report capacity. 27 give IT load (32,816 MW).</text>
 </svg>

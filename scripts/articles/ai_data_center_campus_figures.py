@@ -1,6 +1,6 @@
 """Campus figures of the AI data centers series, drawn from the public campus table.
 
-Rewrites four figures in place: the campus map and the sponsor bars (Figures 2
+Rewrites Tables A7a and B6 and four figures: the campus map and sponsor bars (Figures 2
 and 3 of Part 4), the cost per MW dots (Figure 2 of Part 5) and the stage bars
 (Figure B1 of Appendix B). Run from the repository root:
 
@@ -13,14 +13,15 @@ its sponsor group, labels and map positions are set by hand. Rebuild the table v
     uv run --no-project python scripts/articles/ai_data_center_campus_figures.py \
         --refresh ../worldenergydata
 
-The quartiles come from ai_data_center_inputs.json, so refresh
-ai_data_center_infographics.py first.
+Use the campus CSV and source register at CAMPUS_REV below. Refresh
+ai_data_center_infographics.py first with the same table for the cost comparison.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import re
@@ -32,8 +33,17 @@ BLOG = ROOT / "content/blog"
 CAMPUSES = Path(__file__).with_name("ai_data_center_campuses.json")
 INPUTS = Path(__file__).with_name("ai_data_center_inputs.json")
 CAMPUS_CSV = "data/modules/cost/curated/megaprojects_data_center_campuses.csv"
+SOURCES_CSV = CAMPUS_CSV.replace(".csv", "_sources.csv")
+CAMPUS_REV = "2d20e15c9fa73fa907bbecab5934bfc7f36cf35b"
+SOURCE_ROOT = f"https://github.com/vamseeachanta/worldenergydata/blob/{CAMPUS_REV}"
+# A row number only identifies evidence in the exact file used for the link.
+DIGESTS = {
+    CAMPUS_CSV: "01d3b8e566bb1d5591784bb3cf8d9a0cc890718a8d084a411e9372e16ae37747",
+    SOURCES_CSV: "2d97dfc5ef1afa304a01cb992ffd77446f9b248ed8ea8650702ab49b38650bc9",
+}
 PART_4 = "ai-data-center-campus-map-stages-and-sponsors.html"
 PART_5 = "ai-data-center-announcement-cost-check.html"
+APPENDIX_A = "ai-data-center-appendix-a-cost-method-sources.html"
 APPENDIX_B = "ai-data-center-appendix-b-campus-tables.html"
 
 INK, MUTED, GRID = "#1d2733", "#49616d", "#dfe6ea"
@@ -41,7 +51,8 @@ STAGE_WORDS = {
     "pre_fid": "pre-FID", "sanctioned": "sanctioned", "under_construction": "under construction",
     "partially_operating": "partly operating", "operating": "operating", "paused": "paused", "cancelled": "cancelled",
 }
-BASIS_WORDS = {"IT": "IT load", "facility": "facility or grid supply", "unspecified": "basis not stated"}
+BASIS_WORDS = {"IT": "IT load", "facility": "facility or grid supply", "generation": "power generation",
+               "unspecified": "basis not established", None: "not established"}
 # Map marks: fill, opacity with and without a stated capacity, outline, dash.
 MAP_STYLE = {
     "operating": ("#4a2c00", "0.9", "0.9", "#a16207", ""),
@@ -66,18 +77,42 @@ STAGE_BARS = [
 ]
 
 
+def source_rows(root: Path, name: str):
+    path = root / name
+    if hashlib.sha256(path.read_bytes()).hexdigest() != DIGESTS[name]:
+        raise SystemExit(f"Expected {name} at worldenergydata {CAMPUS_REV} for the source links")
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            yield reader.line_num, row
+
+
 def refresh(worldenergydata: Path) -> None:
     campuses = json.loads(CAMPUSES.read_text(encoding="utf-8"))
-    with (worldenergydata / CAMPUS_CSV).open(newline="", encoding="utf-8") as handle:
-        table = {r["CAMPUS_ID"]: r for r in csv.DictReader(handle) if r["RECORD_TYPE"] == "campus"}
+    table = {r["CAMPUS_ID"]: (line, r) for line, r in source_rows(worldenergydata, CAMPUS_CSV)
+             if r["RECORD_TYPE"] == "campus"}
+    evidence = {}
+    for line, source in source_rows(worldenergydata, SOURCES_CSV):
+        if source["ACCESS_RESULT"] == "opened" and source["QUOTE"]:
+            for field in source["SUPPORTS"].split(";"):
+                evidence[source["CAMPUS_ID"], field] = line
     if set(table) != {c["id"] for c in campuses}:
         raise SystemExit("the campus table has new or removed campuses: give each a group, label and position first")
     for c in campuses:
-        row = table[c["id"]]
+        c["row"], row = table[c["id"]]
+        if "panel" not in c:
+            c["label"] = row["CAMPUS"]
         c["mw"] = float(row["PLANNED_CAPACITY_MW"]) if row["PLANNED_CAPACITY_MW"] else None
         c["basis"] = row["CAPACITY_BASIS"] or None
         c["stage"] = row["STATUS"]
+        if (row["PLANNED_CAPACITY_MW"] if c["basis"] == "IT" else "") != row["IT_MW"]:
+            raise SystemExit(f"Check IT load for {c['id']}")
+        if c["mw"]:
+            field = "PLANNED_CAPACITY_MW" if c["basis"] == "unspecified" else "CAPACITY_BASIS"
+            c["mw_source"] = evidence[c["id"], field]
         if "cost_label" in c:
+            c["budget_usd_mm"] = float(row["ANNOUNCED_CAPEX_MM"])
+            c["budget_source"] = evidence[c["id"], "ANNOUNCED_CAPEX_MM"]
             c["usd_mm_per_mw"] = float(row["COST_PER_MW_MM"])
     lines = ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in campuses)
     CAMPUSES.write_text(f"[\n{lines}\n]\n", encoding="utf-8")
@@ -107,6 +142,7 @@ def swap(svg: str, pattern: str, new: str) -> str:
 
 
 def draw_map(svg: str, campuses: list[dict]) -> str:
+    svg = swap(svg, r'(?<=<text x="474" y="55" font-size="13" fill="#1d2733">)[^<]+', "MW not established")
     placed = [c for c in campuses if "panel" in c]
     ranked = sorted((c for c in placed if c["mw"]), key=lambda c: (-c["mw"], c["id"]))
     numbered = re.findall(r"(?<=[:;] )\d+ (.*?), ([\d,]+) MW, ([^;.]*)", svg[: svg.index("</desc>")])
@@ -117,19 +153,19 @@ def draw_map(svg: str, campuses: list[dict]) -> str:
         marks = []
         for c in [c for c in ranked if c["panel"] == panel]:
             fill, opacity, _, edge, dash = MAP_STYLE[c["stage"]]
-            basis = "power generation" if c.get("generation") else BASIS_WORDS[c["basis"]]
+            basis = BASIS_WORDS[c["basis"]]
             dashes = f' stroke-dasharray="{dash}"' if dash else ""
             marks.append(
                 f'<circle cx="{c["x"]:.1f}" cy="{c["y"]:.1f}" r="{max(3.2, 0.25 * math.sqrt(c["mw"])):.1f}" fill="{fill}" '
                 f'fill-opacity="{opacity}" stroke="{edge}" stroke-width="1.8"{dashes}><title>{escape(c["label"], False)}: '
-                f'{c["mw"]:,.0f} MW ({basis}), {STAGE_WORDS[c["stage"]]}</title></circle>')
+                f'{format_mw(c["mw"])} MW ({basis}), {STAGE_WORDS[c["stage"]]}</title></circle>')
         for c in sorted((c for c in placed if not c["mw"] and c["panel"] == panel), key=lambda c: c["id"]):
             fill, _, opacity, edge, _ = MAP_STYLE[c["stage"]]
             x, y = c["x"], c["y"]
             marks.append(
                 f'<polygon points="{x:.1f},{y - 4.2:.1f} {x + 4.2:.1f},{y:.1f} {x:.1f},{y + 4.2:.1f} {x - 4.2:.1f},{y:.1f}" '
                 f'fill="{fill}" fill-opacity="{opacity}" stroke="{edge}" stroke-width="1.6"><title>{escape(c["label"], False)}: '
-                f'capacity not stated, {STAGE_WORDS[c["stage"]]}</title></polygon>')
+                f'capacity not established, {STAGE_WORDS[c["stage"]]}</title></polygon>')
         head, body = svg.split(f'<g clip-path="url(#fig-map-c{panel})">', 1)
         body = swap(body, r'(?:<(circle|polygon) [^>]*><title>[^<]*</title></\1>\n)+(?=<text [^>]*class="lbl">'
                     + ("1<" if panel == "a" else "6<") + ")", "\n".join(marks) + "\n")
@@ -148,7 +184,7 @@ def draw_who(svg: str, campuses: list[dict]) -> str:
             mw = total(members, *keys)
             if mw:
                 rows.append(f'<rect x="{x:.1f}" y="{y}" width="{max(1, mw * k - 2):.1f}" height="22" fill="{fill}">'
-                            f"<title>{escape(name)}, {stage}: {mw:,.0f} MW</title></rect>")
+                            f"<title>{escape(name)}, {stage}: {format_mw(mw)} MW</title></rect>")
                 parts.append(f"{stage} {gw(mw)} GW")
                 x += mw * k
         rows.append(f'<text x="{x + 4:.1f}" y="{y + 16}" font-size="13" fill="{INK}">{gw(total(members))}</text>')
@@ -157,11 +193,13 @@ def draw_who(svg: str, campuses: list[dict]) -> str:
     return swap(svg, r'(?<=Stated capacity, GW \(bases mixed\)</text>\n).*\Z', "\n".join(rows) + "\n")
 
 
+def ranked_costs(campuses: list[dict]) -> list[dict]:
+    return sorted((c for c in campuses if "cost_label" in c), key=lambda c: c["usd_mm_per_mw"])
+
+
 def draw_cost(svg: str, campuses: list[dict]) -> str:
     rc = json.loads(INPUTS.read_text(encoding="utf-8"))["reference_class"]
-    dots = sorted((c for c in campuses if "cost_label" in c), key=lambda c: c["usd_mm_per_mw"])
-    if len(dots) != rc["n"]:
-        raise SystemExit(f"{len(dots)} labelled campuses, but the cost tool kept {rc['n']}")
+    dots = ranked_costs(campuses)
     x = lambda v: 250 + v * 350 / 55
     lo, mid, hi = (f"{rc[q]:.1f}" for q in ("p25", "median", "p75"))
     words = "; ".join(f"{c['cost_label']} {c['usd_mm_per_mw']:.1f} ({STAGE_WORDS[c['stage']]})" for c in dots)
@@ -190,13 +228,15 @@ def draw_cost(svg: str, campuses: list[dict]) -> str:
 
 
 def draw_stages(svg: str, campuses: list[dict]) -> str:
+    svg = swap(svg, r'(?<=text-anchor="middle">)Stated capacity, GW [^<]+',
+               "Stated capacity, GW (IT load, facility, generation or basis not established)")
     rows, words, k = [], [], 340 / 90 / 1000
     for i, (name, stage, fill) in enumerate(STAGE_BARS):
         members = [c for c in campuses if c["stage"] == stage]
         mw, sized, y = total(members), sum(1 for c in members if c["mw"]), 52 + 36 * i
         words.append(f"{name}: {gw(mw)} GW from {sized} of {len(members)} campuses")
         rows += [f'<text x="150" y="{y + 14}" font-size="14" fill="{INK}" text-anchor="end">{name}</text>',
-                 f'<rect x="160" y="{y}" width="{mw * k:.1f}" height="22" rx="4" fill="{fill}"><title>{name}: {mw:,.0f} MW '
+                 f'<rect x="160" y="{y}" width="{mw * k:.1f}" height="22" rx="4" fill="{fill}"><title>{name}: {format_mw(mw)} MW '
                  f"stated by {sized} of {len(members)} campuses</title></rect>"]
         if mw * k > 300:
             rows.append(f'<text x="{152 + mw * k:.1f}" y="{y + 16}" font-size="13" font-weight="600" fill="#fff" '
@@ -208,6 +248,42 @@ def draw_stages(svg: str, campuses: list[dict]) -> str:
     return swap(svg, r"(?<=Campuses \(with MW\)</text>\n).*\Z", "\n".join(rows) + "\n")
 
 
+def link(file: str, line: int, text: str) -> str:
+    return f'<a href="{SOURCE_ROOT}/{file}?plain=1#L{line}">{escape(text)}</a>'
+
+
+def format_mw(mw: float) -> str:
+    return f"{mw:,.2f}".rstrip("0").rstrip(".")
+
+
+def capacity(c: dict) -> str:
+    if c["mw"] is None:
+        return "not established"
+    return link(SOURCES_CSV, c["mw_source"], format_mw(c["mw"]))
+
+
+def campus_rows(campuses: list[dict]) -> str:
+    order = list(BASIS_WORDS)
+    rows = []
+    for c in sorted(campuses, key=lambda c: (order.index(c["basis"]), -(c["mw"] or 0), c["id"])):
+        name = link(CAMPUS_CSV, c["row"], c["label"])
+        rows.append(f'<tr id="campus-{c["id"]}"><th scope="row">{name}</th><td>{capacity(c)}</td>'
+                    f'<td>{BASIS_WORDS[c["basis"]]}</td><td>{STAGE_WORDS[c["stage"]]}</td></tr>')
+    return "\n".join(rows)
+
+
+def cost_rows(campuses: list[dict]) -> str:
+    dots = ranked_costs(campuses)
+    rows = []
+    for rank, c in enumerate(dots, 1):
+        name = link(CAMPUS_CSV, c["row"], c["cost_label"])
+        budget = link(SOURCES_CSV, c["budget_source"], f"{c['budget_usd_mm']:,.0f}")
+        rows.append(f'<tr id="cost-{c["id"]}"><td>{rank}</td><th scope="row">{name}</th><td>{budget}</td>'
+                    f'<td>{capacity(c)}</td><td>{BASIS_WORDS[c["basis"]]}</td>'
+                    f'<td>{c["usd_mm_per_mw"]:.2f}</td></tr>')
+    return "\n".join(rows)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--refresh", type=Path, metavar="WORLDENERGYDATA", help="re-read the campus table first")
@@ -215,6 +291,16 @@ def main() -> int:
     if args.refresh:
         refresh(args.refresh)
     campuses = json.loads(CAMPUSES.read_text(encoding="utf-8"))
+    inputs = json.loads(INPUTS.read_text(encoding="utf-8"))
+    rates = {c["id"]: c["usd_mm_per_mw"] for c in campuses if "cost_label" in c}
+    if rates != inputs["compared"] or len(rates) != inputs["reference_class"]["n"]:
+        raise SystemExit("Check cost labels and rates against the cost tool's selected rows")
+    for page, ident, render in ((APPENDIX_A, "table-a7a", cost_rows), (APPENDIX_B, "table-b6", campus_rows)):
+        path = BLOG / page
+        html = path.read_text(encoding="utf-8")
+        pattern = rf'(?<=<!-- {ident}:start -->\n).*?(?=<!-- {ident}:end -->)'
+        path.write_text(swap(html, pattern, render(campuses) + "\n"), encoding="utf-8")
+        print(f"{ident}: {page}")
     for page, ident, draw in ((PART_4, "fig-map", draw_map), (PART_4, "fig-who", draw_who),
                               (PART_5, "fig-rc", draw_cost), (APPENDIX_B, "fig-stage", draw_stages)):
         path = BLOG / page

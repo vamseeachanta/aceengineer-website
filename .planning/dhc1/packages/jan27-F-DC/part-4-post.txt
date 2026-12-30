@@ -1,18 +1,18 @@
-150 GW of AI campuses have been announced. How much of it is real?
+151 GW of AI campuses have been announced. How much of it is real?
 
 This list sorts 104 campuses in 21 countries by evidence, not by headline. Each square in the graphic is one gigawatt.
 
-- Running, at least in part: 10 GW
-- Under construction: 30 GW
-- Committed, not yet building: 20 GW
-- Announced or proposed only: 87 GW
-- Paused or cancelled: 3 GW
+- Running, at least in part: 10.0 GW
+- Under construction: 31.0 GW
+- Committed, not yet building: 20.5 GW
+- Announced or proposed only: 86.8 GW
+- Paused or cancelled: 3.0 GW
 
-So 40 GW, about a quarter, is being built or running.
+So 41 GW, about a quarter, is being built or running.
 
 Oil and gas has a clear line for this: the final investment decision. A data center has no such formal day, so the list asks for evidence instead. A signed long lease, closed financing or a contractor award counts as a commitment. A letter of intent, a rezoning or a power request does not.
 
-The biggest plans are also the least certain. Power-first developers hold 60.6 GW, and every gigawatt of it is still at the announcement stage. Most start with a gas plant and look for a tenant.
+The biggest plans are also the least certain. Power-first developers hold 61.2 GW, and 60.6 GW of it is still at the announcement stage. Most start with a gas plant and look for a tenant.
 
 One caution: the megawatts mix IT load, grid supply and power generation. Read the total as an order of magnitude.
 

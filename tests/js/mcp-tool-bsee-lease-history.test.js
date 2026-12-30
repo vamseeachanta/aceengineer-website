@@ -108,6 +108,33 @@ describe('owners on a date', () => {
     expect(on('G00985', '2014-01-01').holders.map(h => h.share_pct)).toEqual([100]);
   });
 
+  // The cited records as bundled. On 2026-12-30 every record of these six leases in the seven lease-indexed members
+  // matched BOEM's republished raw files field for field; only the row numbers had moved.
+  test('the cited source records hold the values compared with BOEM', () => {
+    const member = { remarks: 3, lab: 6 };
+    const record = (lease, file, number) => JSON.parse(snapshot.leases.get(lease))[1][member[file]]
+      .find(r => r[0] === number).slice(1);
+    expect(record('G09881', 'lab', 2333)).toEqual(['MC', '850', 'UNIT', '5/1/1988', '']);
+    expect([192083, 192084, 192085].map(n => record('G09881', 'remarks', n))).toEqual([
+      ['A', '2/21/1989', '00689', '5/15/1992', '66.67', 'S1/2 of Block 215, Garden Banks'],
+      ['A', '2/21/1989', '01680', '5/15/1992', '33.33', 'S1/2 of Block 215, Garden Banks'],
+      ['B', '2/21/1989', '00689', '5/15/1992', '100', 'SE1/4;W1/2 of Block 850, Mississippi Canyon.'],
+    ]);
+    expect([181336, 181338, 181339, 65716, 65717].map(n => record('G07958', 'remarks', n))).toEqual([
+      ['A', '1/1/2001', '02481', '2/13/2001', '28.5', 'S1/2 of Block 763, Mississippi Canyon.'],
+      ['A', '5/3/2001', '00689', '9/17/2001 1:00:00 AM', '71.5', 'S1/2 of Block 763, Mississippi Canyon.'],
+      ['A', '5/3/2001', '02481', '9/17/2001 1:00:00 AM', '28.5', 'S1/2 of Block 763, Mississippi Canyon.'],
+      ['A', '6/1/2010', '00689', '7/27/2011', '71.5', 'S1/2'],
+      ['A', '6/1/2010', '02481', '7/27/2011', '28.5', 'S1/2'],
+    ]);
+    expect([228973, 239317, 239798].map(n => record('G03783', 'remarks', n))).toEqual([
+      ['1', '8/1/2015', '03152', '10/13/2016', '100', ''],
+      ['1', '8/1/2015', '00078', '10/13/2016', '0', ''],
+      ['1', '8/1/2015', '03295', '10/13/2016', '0', ''],
+    ]);
+    expect(record('G16368', 'remarks', 58023)).toEqual(['1', '9/1/1996', '00771', '9/1/1996', '100', '']);
+  });
+
   test('G16368 cites the holder calculation separately from the snapshot', () => {
     const reply = envelope({ lease: 'OCS-G16368', as_of: '2000-01-01' });
     expect(reply.result.holders_by_lease[0].holders).toMatchObject([{ source_record: 58023, share_pct: 100 }]);

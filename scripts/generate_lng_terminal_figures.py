@@ -2,8 +2,9 @@
 
 Inputs live in ``assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data``:
 
-* ``lng_map_layers.csv`` and ``lng_cost_reference_class.csv``: exported by
-  worldenergydata (``python -m worldenergydata.cost.lng_reference_class``).
+* ``lng_map_layers.csv`` and ``lng_cost_reference_class.csv``: based on the
+  worldenergydata export (``python -m worldenergydata.cost.lng_reference_class``),
+  with project updates cited in Appendices A and B.
 * ``lng_cost_model.json``: written by digitalmodel
   (``python -m digitalmodel.economics.lng_terminal_cost``).
 * ``lng_train_balance.json``: written by digitalmodel's train energy layer.
@@ -19,7 +20,8 @@ replaces the text between ``<!-- gen:NAME -->`` and ``<!-- /gen:NAME -->`` on th
 page that carries it. Blocks are written with the series-wide numbers in ``FIGURES``,
 ``TABLES`` and ``SECTIONS``; ``relabel`` turns them into the numbers and links of the
 page they land on. Appendix D holds the full source list, and every other page gets
-the entries it cites, under the same numbers. Run::
+the entries it cites, under the same numbers. Repeated values in prose use
+``<!-- lng:KEY -->`` and ``<!-- /lng -->`` around the generated value. Run::
 
     uv run python scripts/generate_lng_terminal_figures.py
     uv run python scripts/generate_lng_terminal_figures.py --check
@@ -38,6 +40,7 @@ import sys
 from html import escape
 from pathlib import Path
 
+import lng_series_costs as costs
 import lng_series_infographics as info
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,6 +96,7 @@ SECTIONS = {  # anchor -> (page key, section label)
 PLACEMENT = {
     "fig-info-1": "1", "fig-overall": "1", "fig-info-2": "2", "fig-tornado": "2", "fig-info-3": "3", "fig-facility": "3",
     "fig-info-4": "4", "fig-exports": "4", "fig-destinations": "4", "fig-info-5": "5", "fig-opex": "5", "fig-payback": "5",
+    "fig-costs": "2", "tbl-rio": "A",
     "fig-growth": "A", "tbl-conditioned": "A", "tbl-factors": "A", "tbl-results": "A",
     "fig-operating": "B", "fig-postfid": "B", "fig-prefid": "B", "tbl-regions": "B", "tbl-pipeline": "B",
     "tbl-cargo": "C", "fig-delivered": "C", "tbl-payback": "C",
@@ -646,7 +650,7 @@ def facility(model: dict, train: dict) -> str:
     # FID gate banner
     o.append('<rect class="gate" x="10" y="12" width="740" height="40" rx="6"/>')
     o.append(t(380, 30, "FID gate: nothing below is built until contracts, finance and permits are in place", "c-ink", "middle", ' font-weight="600"'))
-    o.append(t(380, 46, "sale and purchase agreements for most of the output · project finance · FERC siting and DOE export approvals", "c-mut", "middle", ' font-size="12"'))
+    o.append(t(380, 46, "sale and purchase agreements for most of the output · project finance · FERC approval for this onshore site · DOE export approval", "c-mut", "middle", ' font-size="12"'))
     marks = []
 
     def mark(n: int, x: float, y: float) -> None:
@@ -718,11 +722,11 @@ def facility(model: dict, train: dict) -> str:
             o.append(t(x + w / 2, y0 + 28, f"{label} {s}%", "c-ink", "middle", ' font-size="11.5"'))
         x += w
     o.append(t(10, y0 + 54, "Narrow segments: gas treatment 7%, fractionation 3%, site preparation 1%.", "c-mut", extra=' font-size="11.5"'))
-    o.append(t(10, y0 + 70, "The total follows the bases projects reported, some with a feed pipeline or financing; the split uses plant-only shares.", "c-mut", extra=' font-size="11.5"'))
+    o.append(t(10, y0 + 70, "The total follows the bases projects reported, some with a feed pipeline or financing costs. The split uses plant-only shares.", "c-mut", extra=' font-size="11.5"'))
     # Key
     keys = (
         "1 Offtake and finance: long-term sales contracts and lenders set the FID date.",
-        "2 Permits: FERC siting and construction, DOE export approval for non-FTA buyers.",
+        "2 Permits: FERC approves this onshore terminal. DOE authorises gas exports.",
         "3 Contractors and labour: few LNG builders; construction is about a third of cost.",
         "4 Long-lead items: main cryogenic heat exchanger and refrigeration compressors.",
         "5 Feed gas: each terminal needs its own large pipeline and gas supply.",
@@ -1076,7 +1080,7 @@ def export_blocks(econ: dict, trade: dict) -> dict[str, str]:
         ["Fixed fee per MMBtu", "Fee revenue, USD bn a year", "O&M, USD bn a year", "Cash to the owner, USD bn a year", "Simple payback, years", f"Payback at {b['discount_rate']:.0%} a year"],
         pay_rows,
         f"Build cost: the cost tool's median for a 10 mtpa North American plant in 2026 dollars (Table 8). Fee revenue: {num(econ['inputs']['plant']['contracted_share']['value'] * 100, 0)}% of nameplate output under contract {R(128)}, at {num(econ['annual_mmbtu'] / 1e6, 0)} million MMBtu a year. "
-        f"O&M: USD {num(o['fixed_usd_per_mmbtu'], 2)} per MMBtu on all output {R(128)}. Gas and fuel pass through at 115% of Henry Hub and are left out. "
+        f"O&M: USD {num(o['fixed_usd_per_mmbtu'], 2)} per MMBtu on all output {R(128)}. Payback assumes full recovery of gas and fuel costs. It excludes the fuel shortfall in Section C1. "
         f"No tax, no financing, no time to build, and no income from uncontracted cargoes. The {b['discount_rate']:.0%} discount rate is this article's assumption, not a cited figure. "
         f"Fee that repays the build over a {b['contract_years']}-year contract: USD {num(b['simple_fee_usd_per_mmbtu'], 2)} undiscounted, USD {num(b['discounted_fee_usd_per_mmbtu'], 2)} at {b['discount_rate']:.0%}. Calculation: {R(101)}.",
         left={0},
@@ -1106,10 +1110,86 @@ def _map_desc(layers, which) -> str:
         pts = sorted((p for p in layers if p["LAYER"] == k), key=lambda p: -float(p["CAPACITY_MTPA"]))
         top = ", ".join(f"{p['NAME']} {mtpa(float(p['CAPACITY_MTPA']))}" for p in pts[:5])
         parts.append(f"{LAYER_LABEL[k]}: {len(pts)} entries, {mtpa(round(_cap(pts), 1))} mtpa in total; largest: {top}.")
-    return "World map with one bubble per plant or project, bubble area proportional to nameplate capacity in million tonnes per annum, and an enlarged panel of the US Gulf Coast. " + " ".join(parts) + " Table 3 gives totals by region and Table 4 lists every sanctioned and pre-FID project."
+    return "World map with one bubble per capacity entry, bubble area proportional to nameplate capacity in million tonnes per annum, and an enlarged panel of the US Gulf Coast. " + " ".join(parts) + " Table 3 gives totals by region and Table 4 lists every sanctioned and pre-FID project."
 
 
-def blocks() -> dict[str, str]:
+RIO_FINANCING_COST_MM = 3100  # Interest and financing costs, NextDecade [11].
+
+
+def rio_cost_table(rio: dict) -> str:
+    """NextDecade's FID breakdown [11], divided by the owner's capital estimate."""
+    total = float(rio["FID_COST_USD_MM"])
+    capacity = float(rio["CAPACITY_MTPA"])
+    items = (
+        ("EPC contracts (Bechtel, lump sum)", 12000),
+        ("Owner's costs and contingency", 2300),
+        ("Interest and financing costs during construction", RIO_FINANCING_COST_MM),
+        ("Dredging, conservation and utilities", 600),
+    )
+    if sum(cost for _, cost in items) != total:
+        raise ValueError("Rio Grande Phase 1 cost breakdown differs from the capital estimate")
+    body = [
+        row([name, f"about {num(cost / 1000)}", f"{cost / total:.0%}", num(cost / capacity, 0)])
+        for name, cost in items
+    ]
+    body.append(f'<tr><th scope="row">Total capital cost</th><th>{num(total / 1000)}</th><th>100%</th><th>{num(total / capacity, 0)}</th></tr>')
+    return html_table(
+        "table-1", "Table 1. Rio Grande LNG Phase 1: estimated capital cost at FID, July 2023",
+        ["Item", "USD billion", "Share", f"USD per tpa ({capacity:g} mtpa)"], body,
+        f"NextDecade's estimate in nominal 2023 USD includes financing costs and spending before FID {R(11)}. "
+        "The USD 18.4 billion raised at financial close was the financing package. "
+        f"NextDecade still estimated capital cost at USD {num(float(rio['LATEST_COST_USD_MM']) / 1000)} billion in September 2026 {R(108)}.",
+    )
+
+
+def cost_values(ref, points, model, econ) -> dict[str, str]:
+    """Values repeated in the prose and Table A2, marked with inline lng comments."""
+    ty, fit = model["typical"], model["model"]
+    nominal = math.exp(model["model_nominal"]["coefficients"]["intercept"])
+    factors = {f["factor"]: f["multiplier"] for f in model["factors"]}
+    recent = costs.recent_us(points)
+    rates = {p.name: costs.label(p.fid) for p in points}
+    pay = {p["fee_usd_per_mmbtu"]: p for p in econ["payback"]}
+    rio = float(ref["rio_grande_lng_p1"]["FID_COST_USD_MM"])
+    cw = ref["commonwealth_lng"]
+    result = {
+        "us": costs.label(round(v, -1) for v in costs.bounds(recent)),
+        "us-exact": costs.label(costs.bounds(recent)),
+        "us-count": str(len(recent)),
+        "golden": rates["Golden Pass"],
+        "corpus": rates["Corpus Christi Stage 3"],
+        "rio": rates["Rio Grande Phase 1"],
+        "rio-latest": costs.label(next(p.latest for p in points if p.name == "Rio Grande Phase 1")),
+        "rio-bn": num(rio / 1000),
+        "rio-finance": f"{RIO_FINANCING_COST_MM / rio:.0%}",
+        "commonwealth": num(float(cw["FID_COST_USD_MM"]) / float(cw["CAPACITY_MTPA"]), 0),
+        "calcasieu": num(10000 / 10, 0),
+        "n": str(fit["n"]),
+        "median": num(ty["total_usd_bn"]),
+        "low": num(ty["low_usd_bn"]),
+        "high": num(ty["high_usd_bn"]),
+        "unit": num(ty["usd_per_tpa"], 0),
+        "approx": num(round(ty["usd_per_tpa"], -1), 0),
+        "nominal": num(nominal, 0),
+        "escalation": f"{ty['usd_per_tpa'] / nominal - 1:.0%}",
+        "exponent": num(fit["scale_exponent"], 2),
+        "scale": f"{1 - factors['log_capacity']:.0%}",
+        "brownfield": f"{1 - factors['brownfield']:.0%}",
+        "australia": num(factors["australia"] * factors["integrated_upstream"]),
+        "other": num(factors["other_region"] * factors["integrated_upstream"]),
+        "fee": num(econ["breakeven"]["discounted_fee_usd_per_mmbtu"], 2),
+        "slow": num(pay[2.25]["simple_years"]),
+        "base": num(pay[2.75]["simple_years"]),
+        "fast": num(pay[3.00]["simple_years"]),
+        "discounted": num(pay[3.00]["discounted_years"], 0),
+    }
+    for region in ("north_america", "all"):
+        for q in ("P50", "P80"):
+            result[f"{region}-{q}"] = num(model["at_completion"][region]["outcomes_usd_bn"][q])
+    return result
+
+
+def blocks() -> tuple[dict[str, str], dict[str, str]]:
     layers = read_csv("lng_map_layers.csv")
     ref = read_csv("lng_cost_reference_class.csv")
     model = json.loads((DATA / "lng_cost_model.json").read_text(encoding="utf-8"))
@@ -1118,10 +1198,15 @@ def blocks() -> dict[str, str]:
     econ = json.loads((DATA / "lng_export_economics.json").read_text(encoding="utf-8"))
     trade = json.loads((DATA / "lng_trade.json").read_text(encoding="utf-8"))
     out: dict[str, str] = {}
+    projects = {r["LNG_PROJECT_ID"]: r for r in ref}
+    points = costs.points(projects)
+    values = cost_values(projects, points, model, econ)
+    out["tbl-rio"] = rio_cost_table(projects["rio_grande_lng_p1"])
+    out["fig-costs"] = costs.chart(points, FONT)
     all3 = ("operating", "post_fid", "pre_fid")
     totals = {k: _cap([p for p in layers if p["LAYER"] == k]) for k in all3}
     notes = {
-        "operating": "Operating plants: IGU list of liquefaction plants at the end of 2024 <a href=\"#ref-4\">[4]</a>, less one shut and one idle plant, plus three start-ups of 2025 and 2026 from the project table <a href=\"#ref-90\">[90]</a>. ",
+        "operating": "Operating plants: IGU list of liquefaction plants at the end of 2024 <a href=\"#ref-4\">[4]</a>, less one shut and one idle plant, with 2025 and 2026 additions <a href=\"#ref-90\">[90]</a> and operator updates for Greater Tortue Ahmeyim <a href=\"#ref-137\">[137]</a> and Congo LNG <a href=\"#ref-138\">[138]</a>. ",
         "post_fid": "Sanctioned projects from the worldenergydata project table, statuses to 17 December 2026 <a href=\"#ref-90\">[90]</a>. ",
         "pre_fid": "Pre-FID projects from the worldenergydata project table and pre-FID list; capacities as stated by developers or regulators, some of them peak ratings <a href=\"#ref-90\">[90]</a>. ",
     }
@@ -1136,7 +1221,7 @@ def blocks() -> dict[str, str]:
         "LNG export capacity worldwide: operating, sanctioned and before FID",
         "Filled blue bubbles are operating plants, orange bubbles with a centre dot are sanctioned projects not yet in full operation, "
         "and dashed green rings are projects in development without an FID. Partly operating projects appear at their full sanctioned capacity. "
-        "Sources: IGU plant list <a href=\"#ref-4\">[4]</a> and the worldenergydata project tables, statuses to 17 December 2026 <a href=\"#ref-90\">[90]</a>, with approximate site coordinates <a href=\"#ref-115\">[115]</a>; "
+        "Sources: IGU plant list <a href=\"#ref-4\">[4]</a> and the worldenergydata project tables, statuses to 17 December 2026 <a href=\"#ref-90\">[90]</a>, updated for Greater Tortue Ahmeyim <a href=\"#ref-137\">[137]</a> and Congo LNG <a href=\"#ref-138\">[138]</a>, with approximate site coordinates <a href=\"#ref-115\">[115]</a>; "
         "map outline from Natural Earth <a href=\"#ref-102\">[102]</a>. <a href=\"lng-series-appendix-b-projects-maps-and-limits.html\">Appendix B</a> maps each group alone and lists the projects.",
     )
     names = {"operating": (4, "Operating LNG export plants by capacity"),
@@ -1174,8 +1259,8 @@ def blocks() -> dict[str, str]:
             body.append(row([escape(p["NAME"]), escape(p["COUNTRY"]), mtpa(float(p["CAPACITY_MTPA"])), escape(when or "not stated"), escape(timing or ("" if k == "pre_fid" else "not stated"))], left={0, 1, 3, 4}))
     out["tbl-pipeline"] = html_table(
         "table-4", "Table 4. Sanctioned projects not yet in full operation, and projects before FID",
-        ["Project", "Country", "mtpa", "FID year, or FID target", "First LNG expected"], body,
-        "Sanctioned rows come from the worldenergydata project table and pre-FID rows from its pre-FID list, each with a source, date read and licence per row "
+        ["Project", "Country", "mtpa", "FID year, or FID target", "First LNG (actual or expected)"], body,
+        "The project lists start from the worldenergydata tables "
         '<a href="#ref-90">[90]</a>. Pre-FID capacities are as the developer or regulator states them; some are peak ratings or first phases, and two are derived (see the data file). '
         "Where only a status could be confirmed against its source, the data file marks the row as partly verified.",
         left={0, 1, 3, 4},
@@ -1213,7 +1298,7 @@ def blocks() -> dict[str, str]:
     out["fig-facility"] = figure(
         8, facility(model, train),
         "A typical two-train Gulf Coast terminal: where the money goes and where the limits bite",
-        f"Schematic, not to scale. The total is the cost tool's median for a 10 mtpa North American greenfield plant in 2026 dollars (<a href=\"#s5\">Section 5</a>), on the bases its reference projects reported, which for some include a feed pipeline or financing. "
+        f"Schematic, not to scale. The total is the cost tool's median for a 10 mtpa North American greenfield plant in 2026 dollars (<a href=\"#s5\">Section 5</a>), on the bases its reference projects reported, which for some include a feed pipeline or financing costs. "
         "It is split by the published average shares of plant-only cost by area <a href=\"#ref-3\">[3]</a>, so the split is approximate. Compression power, fuel, storage and cargoes come from the train energy balance "
         "<a href=\"#ref-101\">[101]</a> with cited inputs: 35 MW of shaft power per mtpa <a href=\"#ref-103\">[103]</a>, 41% gas turbine efficiency, two 160,000 m³ tanks and 173,000 m³ carriers <a href=\"#ref-12\">[12]</a>, "
         "and LNG at about 450 kg/m³ <a href=\"#ref-104\">[104]</a>; tank hours use gross tank volume. Driver fuel is only part of plant fuel use, which EIA puts at 7 to 15% of feed gas <a href=\"#ref-83\">[83]</a>.",
@@ -1238,7 +1323,8 @@ def blocks() -> dict[str, str]:
         f"Base: USD {num(m['base_usd_per_tpa'], 0)} per tpa for a 10 mtpa North American greenfield onshore plant. The scale row is the multiplier on cost per tpa when capacity doubles; total cost rises with capacity to the power {m['scale_exponent']:.2f}. "
         "Range excludes 1 is a two-sided test at the 20% level, not proof of an effect. Every Australian row reports cost including upstream wells and pipelines, and every other non-North American row reports it with upstream or with scope not stated, so the region multipliers cannot be separated from scope or from the 2009 to 2012 boom; Table 8 therefore quotes those regions on the basis they reported. "
         "One project carries the floating factor, so no floating result is drawn from it. Some rows are related phases of one site (for example Rio Grande Trains 4 and 5), so the fit overstates its own precision. "
-        "Calcasieu Pass and Corpus Christi Stage 3 are not in the fit: the table holds only financing-based figures for them, outside its cost columns. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.",
+        "The fit excludes financing packages. Plaquemines and CP2 have only combined estimates for both phases. "
+        "Calcasieu Pass has only a later estimate and Corpus Christi Stage 3 an EPC price. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.",
         left={0, 4, 5},
     )
     body = []
@@ -1261,30 +1347,30 @@ def blocks() -> dict[str, str]:
         "brownfield uses its fitted multiplier, whose range includes no change; estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed North American projects (Figure 7). No floating bar is drawn: one project carries that factor. Bars do not add.",
     )
     out.update(export_blocks(econ, trade))
-    out.update(info_blocks(model, econ, trade))
-    return out
+    out.update(info_blocks(model, econ, trade, costs.ranges(points)))
+    return out, values
 
 
-def info_blocks(model: dict, econ: dict, trade: dict) -> dict[str, str]:
+def info_blocks(model: dict, econ: dict, trade: dict, ranges: tuple) -> dict[str, str]:
     """Figure 1 of each part. Placed after relabelling, so links use page file names."""
     link = lambda key, text, anchor="": f'<a href="{PAGES[key][0]}.html{anchor}">{text}</a>'  # noqa: E731
     captions = {
         1: (info.lead(model, econ),
-            f"A typical 10 mtpa US Gulf Coast plant in 2026 dollars. Build cost: median and 80% range of a cost tool fitted to 34 public projects {R(90)}, {R(101)}. "
+            f"A typical 10 mtpa US Gulf Coast plant in 2026 dollars. Build cost: median and 80% range of a cost tool fitted to {model['model']['n']} public projects {R(90)}, {R(101)}. "
             f"Fixed fee: USD 2.75 per MMBtu {R(121)} on 90% of output {R(128)}. Running cost: operations and maintenance at USD 0.81 per MMBtu {R(128)}. "
-            f"Cargo value: 2025 gas price plus the fee. The buyer pays for the gas, so it is left out of the owner's money. Workings: {link('A', 'Appendix A')} and {link('C', 'Appendix C')}."),
-        2: (info.cost(model),
-            f"Upper part: lowest and highest cost per tonne reported at the decision to build, in the money of the year; Corpus Christi Stage 3 is left out because its cost is inferred. Values and sources: {link('A', 'Table A2', '#table-a2')}. "
+            f"Cargo value: 2025 gas price plus the fee. Payback assumes full recovery of gas and fuel costs. Workings: {link('A', 'Appendix A')} and {link('C', 'Appendix C')}."),
+        2: (info.cost(model, ranges),
+            f"Upper part: lowest and highest cost per tonne reported at the decision to build, in the money of the year. The 2019 range is Golden Pass alone. The recent US range excludes the EPC-only price for Corpus Christi Stage 3. Values and sources: {link('A', 'Table A2', '#table-a2')}. "
             f"Box: the cost tool's median and 80% range {R(101)}. Lower part: published average shares of plant cost from 2014 {R(3)}."),
         3: (info.gates(trade),
-            f"Sold share at Rio Grande Phase 1: 16.2 of 17.6 mtpa {R(11)}. Plaquemines financing covers Phases 1 and 2 {R(37)}. Federal approvals: {R(70)}. "
+            f"Sold share at Rio Grande Phase 1: 16.2 of 17.6 mtpa {R(11)}. The USD 21 billion at Plaquemines is the financing raised for both phases {R(37)}. Venture Global estimated their combined cost at USD 23.3 to 23.8 billion in its 2024 annual report {R(112)}. FERC approves onshore and nearshore sites {R(70)}. MARAD licensed the Delfin deepwater port {R(140)}. DOE reviews exports unless the destination qualifies for automatic treatment {R(139)}. "
             f"Build times run from the month of the decision to the month of first LNG, in the worldenergydata project table {R(90)}."),
         4: (info.cargo(econ),
             f"Full ship of 4.07 million MMBtu. Gas and fuel: 115% of the 2025 Henry Hub average {R(125)}, {R(128)}. Fee: USD 2.75 per MMBtu {R(121)}. Ship: charter at USD 60,000 a day {R(121)} for an assumed 12-day voyage, with gas boiled off on the way taken out of the sale. "
             f"Sale: the 2025 average European hub price (TTF) {R(127)}. Calculation: {R(101)}; workings in {link('C', 'Table C1', '#table-c1')}."),
         5: (info.payback(econ),
-            f"Typical 10 mtpa plant at USD 11.8 billion, with 90% of output under contract and operations and maintenance at USD 0.81 per MMBtu {R(128)}. Fees: the lowest and highest at Sabine Pass {R(129)} and the IGU assumption {R(121)}. "
-            f"The 8% is this article's assumption. No tax, interest or time to build. Calculation: {R(101)}; workings in {link('C', 'Table C2', '#table-c2')}."),
+            f"Typical 10 mtpa plant at USD {num(model['typical']['total_usd_bn'])} billion, with 90% of output under contract and operations and maintenance at USD 0.81 per MMBtu {R(128)}. Fees: the lowest and highest at Sabine Pass {R(129)} and the IGU assumption {R(121)}. "
+            f"The calculation assumes full recovery of gas and fuel costs and an 8% discount rate. No tax, interest or time to build. Calculation: {R(101)}; workings in {link('C', 'Table C2', '#table-c2')}."),
     }
     return {
         f"fig-info-{n}": figure("1", svg, title, caption).replace('<figure id="figure-1">', '<figure id="figure-1" class="info-fig">')
@@ -1387,7 +1473,7 @@ def references(html: str, full: dict[int, str]) -> str:
 
 def build_pages() -> dict[Path, tuple[str, str]]:
     """Each page's current text and its freshly generated text."""
-    made = blocks()
+    made, values = blocks()
     if set(made) != set(PLACEMENT):
         raise ValueError(f"blocks without a page: {sorted(set(made) ^ set(PLACEMENT))}")
     full = reference_items()
@@ -1398,6 +1484,8 @@ def build_pages() -> dict[Path, tuple[str, str]]:
         for name, body in made.items():
             if PLACEMENT[name] == page:
                 new = replace_block(new, name, body if name.startswith("fig-info") else relabel(body, page))
+        new = re.sub(r"(<!-- lng:([\w-]+) -->).*?(<!-- /lng -->)",
+                     lambda m: m[1] + values[m[2]] + m[3], new)
         new = replace_block(new, "road", road_map(page) if page in "12345" else appendix_nav(page))
         if page != "D":
             new = replace_block(new, "refs", references(new, full))

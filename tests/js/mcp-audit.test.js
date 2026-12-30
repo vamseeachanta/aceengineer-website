@@ -228,3 +228,23 @@ test('WILD flags the aggregate across locations and directs callers to lease loo
   expect(result.total).toEqual({ oil_bbl: 117370 + 880, gas_mcf: 587164 + 1893813, water_bbl: 531 + 33727 });
   expect(warnings.join(' ')).toMatch(/WILD.*multiple locations.*lease/i);
 });
+
+// The S prefix as a state-lease marker is assumed: BSEE's OGOR-A layout defines LEASE_NUMBER only as
+// the number assigned by the agency with jurisdiction. This pins every bundled S identifier and shows
+// none is a serial in the bundled BOEM federal lease register, so a new or changed identifier fails here.
+test('the state-lease warning covers exactly the 25 bundled S identifiers, none in the federal register', () => {
+  const zlib = require('node:zlib');
+  const path = require('node:path');
+  const expected = ['S00192', 'S00340', 'S00538', 'S00539', 'S00800', 'S01007', 'S01008', 'S01011', 'S01012',
+    'S01366', 'S01367', 'S01423', 'S02869', 'S03522', 'S03528', 'S03529', 'S03839', 'S03840', 'S03841',
+    'S03978', 'S04418', 'S06894', 'S14432', 'S16676', 'S19323'];
+  const flagged = [...new Set(bsee.loadTable().stateLeases.map(row => row.lease))].sort();
+  expect(flagged).toEqual(expected);
+  expect(flagged.every(lease => /^S\d{5}$/.test(lease))).toBe(true);
+  const data = path.join(__dirname, '../../mcp-server/data');
+  const about = JSON.parse(fs.readFileSync(path.join(data, 'bsee_lease_history.json'), 'utf8'));
+  const serials = new Set(zlib.gunzipSync(fs.readFileSync(path.join(data, about.records_file))).toString('utf8')
+    .trimEnd().split('\n').map(line => JSON.parse(line)).filter(Array.isArray).map(row => row[0]));
+  expect(serials.size).toBe(5479);
+  expect(expected.filter(lease => serials.has(lease))).toEqual([]);
+});

@@ -115,6 +115,7 @@ function loadTable() {
         || !volumes.every(Number.isSafeInteger)) {
       throw new Error('invalid identifier, source year or volume in the BSEE table');
     }
+    // Assumed: an S prefix marks a state lease. BSEE publishes no prefix rule; tests pin all 25 S identifiers.
     if (lease.startsWith('S')) stateLeases.push({ lease, field, year: Number(yearText) });
     add(byField, field, Number(yearText), volumes);
     add(byLease, lease, Number(yearText), volumes);

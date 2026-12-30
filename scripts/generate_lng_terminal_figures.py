@@ -442,7 +442,12 @@ def region_group(country: str) -> str:
     raise KeyError(f"no region group for {country!r}")
 
 
-def html_table(table_id: str, caption: str, head: list[str], body: list[str], note: str, left: set[int] = frozenset()) -> str:
+def html_table(table_id: str, caption: str, head: list[str], body: list[str], note: str | list[str], left: set[int] = frozenset()) -> str:
+    if isinstance(note, list):
+        items = "\n".join(f"<li>{item}</li>" for item in note)
+        notes = f'<ul class="tnote">\n{items}\n</ul>'
+    else:
+        notes = f'<p class="tnote">{note}</p>'
     tcls = ' class="t"'
     ths = "".join(
         f'<th scope="col"{tcls if i in left else ""}>{escape(h)}</th>' for i, h in enumerate(head)
@@ -451,7 +456,7 @@ def html_table(table_id: str, caption: str, head: list[str], body: list[str], no
         '<div class="tbl-scroll">\n'
         f'<table id="{table_id}">\n<caption>{caption}</caption>\n'
         f"<thead><tr>{ths}</tr></thead>\n<tbody>\n" + "\n".join(body) + "\n</tbody>\n</table>\n"
-        f'<p class="tnote">{note}</p>\n</div>'
+        f"{notes}\n</div>"
     )
 
 
@@ -793,7 +798,7 @@ def opex_chart(econ: dict, trade: dict) -> str:
     )
     out = [
         f'<svg class="chart" viewBox="0 0 760 {H}" role="img" aria-labelledby="fo-t fo-d" xmlns="http://www.w3.org/2000/svg" {FONT}>',
-        '<title id="fo-t">Figure 10. Operating cost of a US Gulf Coast terminal per MMBtu of LNG, set against the fee that pays for the plant</title>',
+        '<title id="fo-t">Figure 10. US Gulf Coast terminal operating cost and fee per MMBtu of LNG</title>',
         f'<desc id="fo-d">Horizontal bars in US dollars per MMBtu. {escape(desc)}.</desc>',
         f'<rect class="c-bg" width="760" height="{H}"/>',
     ]
@@ -1006,7 +1011,7 @@ def export_blocks(econ: dict, trade: dict) -> dict[str, str]:
     o = econ["operating_cost"]
     out["fig-opex"] = figure(
         10, opex_chart(econ, trade),
-        "Operating cost of a US Gulf Coast terminal per MMBtu of LNG, set against the fee that pays for the plant",
+        "US Gulf Coast terminal operating cost and fee per MMBtu of LNG",
         "Operating cost excludes the gas itself. Fuel and shrink: EIA's estimate that about 14% of feed gas is used in liquefaction "
         f"{R(131)}, valued at the 2025 Henry Hub average {R(125)}. Operations and maintenance: operating and maintenance expense divided by LNG loaded, "
         f"from Cheniere's 2025 annual report {R(128)} and Venture Global's 2025 results {R(130)}; Cheniere's figure covers all its plants, its regas terminal and pipelines. "
@@ -1046,10 +1051,13 @@ def export_blocks(econ: dict, trade: dict) -> dict[str, str]:
         f"Table 9. What one US cargo is worth: a {num(ship['cargo_m3']['value'], 0)} m³ carrier of about {num(econ['cargo_loaded_mmbtu'] / 1e6, 2)} million MMBtu, at 2025 prices",
         ["Route", "Days one way", "Shipping, USD/MMBtu", "Delivered cost, USD/MMBtu", "Price at destination, USD/MMBtu", "Margin, USD/MMBtu", "Cargo value at destination, USD million"],
         route_rows,
-        f"At the terminal gate the same cargo is worth about USD {num(s['cargo_fob_value_usd'] / 1e6, 0)} million: USD {num(s['fob_usd_per_mmbtu'], 2)} per MMBtu, which is 115% of the 2025 Henry Hub average plus a USD {num(econ['inputs']['prices']['fixed_fee_usd_per_mmbtu']['value'], 2)} fixed fee {R(121)}, {R(125)}, {R(128)}. "
-        f"Cargo energy: 174,000 m³ at 52 MMBtu per tonne and 2.222 m³ per tonne of LNG {R(121)}, full ship, so an upper bound. Shipping: charter at USD {num(ship['charter_usd_per_day']['value'], 0)} a day for the round trip, the level two-stroke carriers earned in late 2025 {R(121)}, "
-        f"boil-off of 0.1% of the cargo a day on the laden leg {R(121)}, and USD 0.7 million for a Panama round trip {R(133)}. Voyage days to Japan are IGU's {R(121)}. "
-        f"No public voyage time from the Gulf Coast to northwest Europe was found, so 12 days is this article's assumption. Prices: JKM {R(121)} and TTF {R(127)}, 2025 averages. JKM is a delivered-ex-ship price; TTF is a hub price, so the Europe margin also has to cover regasification, which is not deducted. Calculation: {R(101)}.",
+        [
+            f"At the terminal gate the same cargo is worth about USD {num(s['cargo_fob_value_usd'] / 1e6, 0)} million: USD {num(s['fob_usd_per_mmbtu'], 2)} per MMBtu, which is 115% of the 2025 Henry Hub average plus a USD {num(econ['inputs']['prices']['fixed_fee_usd_per_mmbtu']['value'], 2)} fixed fee {R(121)}, {R(125)}, {R(128)}.",
+            f"Cargo energy: 174,000 m³ at 52 MMBtu per tonne and 2.222 m³ per tonne of LNG {R(121)}, full ship, so an upper bound.",
+            f"Shipping: charter at USD {num(ship['charter_usd_per_day']['value'], 0)} a day for the round trip, the level two-stroke carriers earned in late 2025 {R(121)}, boil-off of 0.1% of the cargo a day on the laden leg {R(121)}, and USD 0.7 million for a Panama round trip {R(133)}.",
+            f"Voyage days to Japan are IGU's {R(121)}. No public voyage time from the Gulf Coast to northwest Europe was found, so 12 days is this article's assumption.",
+            f"Prices: JKM {R(121)} and TTF {R(127)}, 2025 averages. JKM is a delivered-ex-ship price; TTF is a hub price, so the Europe margin also has to cover regasification, which is not deducted. Calculation: {R(101)}.",
+        ],
         left={0},
     )
     out["fig-delivered"] = figure(
@@ -1234,11 +1242,14 @@ def blocks() -> dict[str, str]:
     out["tbl-factors"] = html_table(
         "table-7", "Table 7. What drives the cost per tonne: multipliers fitted to the project list",
         ["Factor", "Multiplier", "80% range", "Projects", "Range excludes 1", "Published comparison"], body,
-        f"Fitted by least squares on the log of cost per tpa in 2026 dollars, {m['n']} projects, R² {m['r_squared']:.2f}, residual standard deviation {m['residual_sd']:.2f} (a factor of about {math.exp(m['residual_sd']):.2f}). "
-        f"Base: USD {num(m['base_usd_per_tpa'], 0)} per tpa for a 10 mtpa North American greenfield onshore plant. The scale row is the multiplier on cost per tpa when capacity doubles; total cost rises with capacity to the power {m['scale_exponent']:.2f}. "
-        "Range excludes 1 is a two-sided test at the 20% level, not proof of an effect. Every Australian row reports cost including upstream wells and pipelines, and every other non-North American row reports it with upstream or with scope not stated, so the region multipliers cannot be separated from scope or from the 2009 to 2012 boom; Table 8 therefore quotes those regions on the basis they reported. "
-        "One project carries the floating factor, so no floating result is drawn from it. Some rows are related phases of one site (for example Rio Grande Trains 4 and 5), so the fit overstates its own precision. "
-        "Calcasieu Pass and Corpus Christi Stage 3 are not in the fit: the table holds only financing-based figures for them, outside its cost columns. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.",
+        [
+            f"Fitted by least squares on the log of cost per tpa in 2026 dollars, {m['n']} projects, R² {m['r_squared']:.2f}, residual standard deviation {m['residual_sd']:.2f} (a factor of about {math.exp(m['residual_sd']):.2f}).",
+            f"Base: USD {num(m['base_usd_per_tpa'], 0)} per tpa for a 10 mtpa North American greenfield onshore plant. The scale row is the multiplier on cost per tpa when capacity doubles; total cost rises with capacity to the power {m['scale_exponent']:.2f}.",
+            "Range excludes 1 is a two-sided test at the 20% level, not proof of an effect.",
+            "Every Australian row reports cost including upstream wells and pipelines, and every other non-North American row reports it with upstream or with scope not stated, so the region multipliers cannot be separated from scope or from the 2009 to 2012 boom; Table 8 therefore quotes those regions on the basis they reported.",
+            "One project carries the floating factor, so no floating result is drawn from it. Some rows are related phases of one site (for example Rio Grande Trains 4 and 5), so the fit overstates its own precision.",
+            "Calcasieu Pass and Corpus Christi Stage 3 are not in the fit: the table holds only financing-based figures for them, outside its cost columns. Costs not in US dollars are left out rather than converted; excluded rows and reasons are in the tool output.",
+        ],
         left={0, 4, 5},
     )
     body = []
@@ -1345,7 +1356,7 @@ DOT, ARROW = '<circle class="ic-fill" cx="22" cy="22" r="9"/>', '<path d="M14 22
 def road_map(page: str) -> str:
     """The series road map at the foot of each part."""
     def cell(cls, icon, head, items):
-        return (f'<li class="rm-c {cls}"><div class="rm-h">{ICON.format(icon)}<p class="rm-k"><strong>{head}</strong></p></div>\n<ul>'
+        return (f'<li class="rm-c {cls}"><div class="rm-h">{ICON.format(icon)}<p class="rm-k">{head}</p></div>\n<ul>'
                 + "\n".join(items) + "</ul></li>")
     now = [f'<li aria-current="page">Part {n}: {title}{"" if title.endswith("?") else "."}</li>' for n, title in PARTS if n == page]
     others = [f'<li><a href="{PAGES[n][0]}.html">Part {n}: {title}</a></li>' for n, title in PARTS if n != page]
@@ -1356,7 +1367,7 @@ def road_map(page: str) -> str:
         '<section class="rm smap" id="road" aria-labelledby="road-h">\n'
         f'<h2 id="road-h">{"Next in this series" if page == "1" else "LNG export terminals: the series"}</h2>\n<ol class="rm-row">\n'
         + "\n".join((cell("rm-now", DOT, "This part", now), cell("rm-next", ARROW, head, others), cell("rm-next", ARROW, "Later", later)))
-        + f'\n</ol>\n<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
+        + f'\n</ol>\n<p class="rm-cat">The details. {apps}</p>\n</section>'
     )
 
 

@@ -378,3 +378,22 @@ test('LinkedIn editions: 1,200 to 1,500 characters, one link to the website part
     expect(fs.statSync(path.join(dir, `part-${key}.png`)).size).toBeGreaterThan(20000);
   }
 });
+
+test('the method and payback diagrams precede the detail and have accessible descriptions', () => {
+  for (const key of ['C', 'D']) {
+    const section = articles[key].querySelector('section');
+    const diagram = section.querySelector('svg[role="img"]');
+    expect(diagram).not.toBeNull();
+    const labels = diagram.getAttribute('aria-labelledby').split(/\s+/);
+    expect(labels.map(id => diagram.querySelector(`#${id}`).tagName)).toEqual(['title', 'desc']);
+    for (const id of labels) expect(diagram.querySelector(`#${id}`).textContent.trim()).not.toBe('');
+  }
+});
+
+test('long model and cargo notes are grouped by assumption', () => {
+  for (const [key, id] of [['A', 'table-a5'], ['C', 'table-c1']]) {
+    const notes = articles[key].querySelector(`#${id} + ul.tnote`);
+    expect(notes.children.length).toBeGreaterThan(1);
+    for (const item of notes.children) expect(item.textContent.trim().split(/\s+/).length).toBeLessThanOrEqual(120);
+  }
+});

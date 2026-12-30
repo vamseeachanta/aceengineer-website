@@ -41,17 +41,38 @@ const countNumbers = text => (text.match(NUMBER) || []).length;
 const collapse = text => text.replace(/\s+/g, ' ').trim();
 const elements = (dom, name) => DomUtils.getElementsByTagName(name, dom, true);
 const textOf = node => collapse(DomUtils.textContent(node));
+// As textOf, but a line break or block element separates the figures either side of it,
+// as the reader sees them: "100<br>1" is two figures, not 1001.
+const SEPARATORS = new Set(['br', 'p', 'div', 'li', 'hr', 'tr', 'td', 'th']);
+function spacedText(node) {
+  const parts = [];
+  (function walk(n) {
+    if (n.type === 'text') parts.push(n.data);
+    else if (n.type === 'comment') parts.push(' ');
+    else {
+      if (SEPARATORS.has(n.name)) parts.push(' ');
+      (n.children || []).forEach(walk);
+      if (SEPARATORS.has(n.name)) parts.push(' ');
+    }
+  }(node));
+  return collapse(parts.join(''));
+}
 
 // Cell text by row, so markup and styling changes do not matter but any changed figure does.
 function tableSignature(table) {
   return JSON.stringify(elements(table, 'tr').map(tr =>
-    DomUtils.getChildren(tr).filter(n => n.name === 'td' || n.name === 'th').map(textOf)));
+    DomUtils.getChildren(tr).filter(n => n.name === 'td' || n.name === 'th').map(spacedText)));
 }
 
-// What a chart states: its labels, bar lengths and plotted points.
+// What a chart states: its labels, bar lengths and plotted points. A label's place is its
+// absolute x/y shifted by its relative dx/dy (SVG 2, 11.2.1), and any tspan or
+// transform that moves it.
+const POSITION = ['x', 'y', 'dx', 'dy', 'rotate', 'transform'];
+const placeOf = node => POSITION.map(a => node.attribs[a]);
 function chartFigures(svg) {
   return [
-    ...elements(svg, 'text').map(t => [textOf(t), t.attribs.x, t.attribs.y]),
+    ...elements(svg, 'text').map(t => [textOf(t), ...placeOf(t),
+      ...elements(t, 'tspan').map(s => [textOf(s), ...placeOf(s)])]),
     ...elements(svg, 'rect').map(({ attribs: r }) => [r.x, r.y, r.width, r.height]),
     ...['polyline', 'polygon'].flatMap(n => elements(svg, n)).map(p => p.attribs.points || ''),
     ...elements(svg, 'circle').map(c => `${c.attribs.cx || ''} ${c.attribs.cy || ''}`),
@@ -110,7 +131,7 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
 
   for (const table of elements(dom, 'table')) {
     const figures = elements(table, 'td').concat(elements(table, 'th'))
-      .reduce((sum, cell) => sum + countNumbers(textOf(cell)), 0);
+      .reduce((sum, cell) => sum + countNumbers(spacedText(cell)), 0);
     if (figures >= MAX_UNSOURCED_FIGURES && !expected.tables.has(tableSignature(table))) {
       errors.push(`${page}: table "${textOf(table).slice(0, 60)}" has ${figures} figures ` +
         `that do not match a registered snapshot; ${fix}`);
@@ -145,8 +166,9 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
   }
 
   const datasets = jsonLdDatasets(dom, page, errors);
+  // A null distribution entry states nothing (JSON-LD 1.1 treats null as no value); check the rest.
   const urls = datasets.flatMap(d => [].concat(d.distribution || []))
-    .map(d => d.contentUrl).filter(u => u !== undefined);
+    .filter(d => d && typeof d === 'object').map(d => d.contentUrl).filter(u => u !== undefined);
   if (cap && cap.status === 'live' && !urls.length) {
     errors.push(`${page}: live capability declares no Dataset distribution.contentUrl`);
   }
@@ -201,10 +223,18 @@ function drilldownData(snapshotFile = DRILLDOWN_SNAPSHOT) {
 
 // The QA/QC hub draws its delta chart by hand in scripts/templates/dc-qaqc-hub.html. Each
 // row is a development name, a bar and a "+N" or "0" label on one line; "N others" stands
-// for the rest, all zero. Compare every row with delta_days in the snapshot.
+// for the rest, all zero. Compare every row with delta_days in the snapshot, and the axis
+// title's subtraction with how the snapshot derives delta_days.
+const HUB_AXIS_TITLE = 'wed − article, total D&C days';
 function hubChartMatches(svg, rows) {
   const PX_PER_DAY = 3; // bar scale used by the template
   const ZERO_BAR_PX = 3; // a zero delta is drawn as a stub
+  // delta_days must be dc_days_wed − dc_days_article in integer days, or the title is not
+  // what the snapshot says. Number.isInteger refuses NaN, null, text and booleans.
+  const derived = r => r.delta_days === null ||
+    ([r.dc_days_wed, r.dc_days_article, r.delta_days].every(Number.isInteger) &&
+     r.delta_days === r.dc_days_wed - r.dc_days_article);
+  if (!Array.isArray(rows) || !rows.every(r => r && typeof r === 'object' && derived(r))) return false;
   const deltas = new Map(rows.filter(r => r.delta_days !== null).map(r => [r.development, r.delta_days]));
   // The accessible description lists the signed differences, then the names with zero difference.
   const description = (svg.attribs['aria-label'] || '').match(/^Delta bars: (.+); (.+) all zero\.$/);
@@ -226,8 +256,9 @@ function hubChartMatches(svg, rows) {
   let others = 0;
   let axisChecked = false;
   for (const [y, texts] of lines) {
-    const [name, label] = texts.map(textOf);
+    const [name, label, title] = texts.map(textOf);
     if (name === '0') {
+      if (texts.length !== 3 || title !== HUB_AXIS_TITLE) return false;
       // The template starts the +100 label 10 px to the left of the scale position.
       const origin = Number(texts[0].attribs.x);
       if (label !== '+100 days' || Number(texts[1].attribs.x) + 10 !== origin + 100 * PX_PER_DAY ||

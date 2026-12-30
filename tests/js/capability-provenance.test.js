@@ -52,6 +52,12 @@ describe('embedded data fails', () => {
       .toEqual([expect.stringMatching(/table .* has 12 figures/)]);
   });
 
+  test('counts figures that a line break separates in a cell', () => {
+    const rows = [1, 2, 3, 4, 5, 6].map(n => `<tr><td>${100 * n}<br>${n}</td></tr>`);
+    expect(check('index.html', `<table>${rows.join('')}</table>`))
+      .toEqual([expect.stringMatching(/table .* has 12 figures/)]);
+  });
+
   test.each(['rect', 'circle'])('counts unlabeled SVG marks (%s)', tag => {
     const chart = n => '<svg>' + Array.from({ length: n }, (_, i) => tag === 'rect'
       ? `<rect width="${10 * (i + 1)}" height="8" y="${10 * i}"/>`
@@ -82,6 +88,12 @@ describe('embedded data fails', () => {
     expect(check(PAGE, swapped)).toEqual([expect.stringMatching(/chart/)]);
   });
 
+  test('relative label offsets cannot swap the country field counts', () => {
+    const usa = edit(read(PAGE), /y="25"(?=[^>]*>USA<)/, 'y="25" dy="34"');
+    const swapped = edit(usa, /y="59"(?=[^>]*>UK<)/, 'y="59" dy="-34"');
+    expect(check(PAGE, swapped)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
   test.each(['NaN,', '/* Q2 */', '// Q2 2026\n'])('ten observations around %j', gap => {
     const series = end => `<script>const oil=[1,2,3,4,5,${gap}6,7,8,9${end}];</script>`;
     expect(check('index.html', series(''))).toEqual([]);
@@ -109,11 +121,34 @@ describe('embedded data fails', () => {
     ['bar length', 'width="357"', 'width="300"'],
     ['development name', '>Buckskin</text>', '>Julia</text>'],
     ['count of the rest', '4 others', '5 others'],
+    ['subtraction direction', 'wed − article', 'article − wed'],
   ])('a changed %s in the hand-drawn hub chart', (_, from, to) => {
     const page = 'dc-qaqc-hub.html';
     const extra = { isSourcedChart: hubChartCheck() };
     expect(check(page, read(page), extra)).toEqual([]);
     expect(check(page, edit(read(page), from, to), extra)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  test.each([
+    ['a delta that is not wed − article', r => ({ ...r, dc_days_article: r.dc_days_article + 1 })],
+    ['a null wed total', r => ({ ...r, dc_days_wed: null })],
+    ['a missing article total', ({ dc_days_article, ...r }) => r],
+    ['a text wed total', r => ({ ...r, dc_days_wed: String(r.dc_days_wed) })],
+    ['a boolean article total', r => ({ ...r, dc_days_article: true })],
+  ])('the hub chart fails against a snapshot with %s', (_, change) => {
+    const page = 'dc-qaqc-hub.html';
+    const file = path.join(SNAPSHOT_DIR, 'aceengineer__worldenergydata-explorer__dc_development_summary.json');
+    const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || require('os').tmpdir(), 'hub-'));
+    try {
+      const write = rows => fs.writeFileSync(path.join(dir, path.basename(file)), JSON.stringify({ ...snapshot, rows }));
+      write(snapshot.rows);
+      expect(check(page, read(page), { isSourcedChart: hubChartCheck(dir) })).toEqual([]);
+      write(snapshot.rows.map(r => (r.development === 'Jack St Malo' ? change(r) : r)));
+      expect(check(page, read(page), { isSourcedChart: hubChartCheck(dir) })).toEqual([expect.stringMatching(/chart/)]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test('drill-down data that differs from the snapshot', () => {
@@ -146,6 +181,12 @@ describe('contentUrl', () => {
     };
     const html = addToMain(read(page), `<script type="application/ld+json">${JSON.stringify(doc)}</script>`);
     expect(check(page, html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
+  });
+
+  test('skips a null distribution entry and checks the rest', () => {
+    const doc = { '@type': 'WebPage', mainEntity: { '@type': 'Dataset', distribution: [null, { contentUrl: 'https://huggingface.co/datasets/aceengineer/no-such-dataset' }] } };
+    const html = addToMain(read('index.html'), `<script type="application/ld+json">${JSON.stringify(doc)}</script>`);
+    expect(check('index.html', html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
   });
 
   test('fails for a dataset that does not exist', () => {

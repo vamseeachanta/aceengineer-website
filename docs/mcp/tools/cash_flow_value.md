@@ -1,6 +1,10 @@
 # `cash_flow_value`
 
-`cash_flow_value` returns the net present value, the internal rate of return and the payback period of equally spaced annual or monthly cash flows. The first flow is at time 0 and each later one at the end of its period; a monthly stream is discounted at (1 + r)^(1/12) - 1 a month. The tool selects a rate only if it is unique or is the sole nonnegative rate. Payback reads not reached or not applicable where it applies. This is arithmetic on the numbers given, not investment advice. The inputs below are invented.
+`cash_flow_value` calculates net present value, internal rate of return and payback for equally spaced annual or monthly cash flows. The first flow occurs at time 0 and each later flow at the end of its period. For an annual discount rate r expressed as a fraction, the monthly rate is (1 + r)^(1/12) − 1.
+
+The tool lists each distinct rate it finds in `rates_per_period`, counting a repeated root once. It selects a rate only if it is unique or is the sole nonnegative rate. If it finds two positive rates, both `irr_per_period` and `irr_annual` are `null`. The scan can miss closely spaced rates.
+
+Payback is the first period when the undiscounted balance recovers from a deficit. The calculation allows for rounding in the supplied amounts. The example uses invented inputs and gives no investment advice.
 
 Prompt:
 
@@ -42,3 +46,7 @@ Result:
   "payback_note": "payback at period 3 (3 years)"
 }
 ```
+
+## Continual improvement
+
+Extend the search to distinguish three crossings within a single scan interval.

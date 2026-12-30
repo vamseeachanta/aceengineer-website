@@ -74,6 +74,23 @@ describe('cash_flow_value', () => {
     expect(third.irr_per_period).toBeCloseTo(0.1, 12);
   });
 
+  test('a fourth-order root near a grid point rules out selecting 20% alone', () => {
+    // -0.03 (27y - 31)^4 (5y - 6) in y = 1 + r. Rounding P' on the grid can reverse its sign.
+    const cash_flows = [-79716.15, 461763.18, -1069836.66, 1239228.72, -717665.19, 166233.78];
+    const { result } = run({ ...tool.example, cash_flows });
+    expect(result.rates_per_period).toEqual([expect.closeTo(4 / 27, 12), expect.closeTo(1 / 5, 12)]);
+    expect(result.irr_per_period).toBeNull();
+    expect(result.irr_annual).toBeNull();
+  });
+
+  test('the same fourth-order root alone gives a unique IRR', () => {
+    // -0.05 (27y - 31)^4 touches zero at y = 31/27.
+    const cash_flows = [-26572.05, 122034.6, -210170.7, 160871.4, -46176.05];
+    const { result } = run({ ...tool.example, cash_flows });
+    expect(result.rates_per_period).toEqual([expect.closeTo(4 / 27, 12)]);
+    expect(result.irr_per_period).toBeCloseTo(4 / 27, 12);
+  });
+
   test('a quadratic with discriminant -4 has no real IRR', () => {
     const { result } = run({ ...tool.example, cash_flows: [-1002101, 2204422, -1212322], discount_rate_percent: 8 });
     expect(result.rates_per_period).toEqual([]);
@@ -112,7 +129,7 @@ describe('cash_flow_value', () => {
     const { result } = run({ ...tool.example, cash_flows: [-100, 170, -60] });
     expect(result.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([-0.5, 0.2]);
     expect(result.irr_per_period).toBeCloseTo(0.2, 12);
-    for (const text of [tool.description, tool.catalog.page.summary]) {
+    for (const text of [tool.description, tool.catalog.page.summary, tool.evidence.known_limits.join(' ')]) {
       expect(text).toMatch(/only nonnegative|sole nonnegative/i);
     }
   });

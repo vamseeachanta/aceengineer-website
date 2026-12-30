@@ -75,7 +75,7 @@ function bisect(f, a, b, fa) {
   return 0.5 * (a + b);
 }
 
-/** Every rate above -100 % per period at which the NPV is zero, ascending (finance.internal_rates_of_return). */
+/** Return the IRRs found, in ascending order. Inputs are validated cash flows and decimalUnits(cashFlows). */
 function internalRates(cashFlows, amounts) {
   if (!(cashFlows.some(v => v > 0) && cashFlows.some(v => v < 0))) return [];
   // Zero flows at either end give roots x = 0 or none, which are not rates (np.roots strips them);
@@ -89,17 +89,14 @@ function internalRates(cashFlows, amounts) {
   const derivative = flows.slice(1).map((v, i) => (i + 1) * v);
   const exactDerivative = coefficients.slice(1).map((v, i) => BigInt(i + 1) * v);
   const derivativeMagnitudes = derivative.map(Math.abs);
-  const P = x => poly(flows, x);
-  const dP = x => poly(derivative, x);
-  // Near a root of order k >= 3 of P (and k - 1 of P') rounding decides the sign; bisect on the
-  // exact sign there, so the stationary point is placed to float precision
-  // (review round 3 of #758: (y - 1.1)^4 (y - 1.2) lost its 10 % rate).
-  const PSign = x => {
-    const f = P(x);
-    return Math.abs(f) <= 1e-12 * poly(magnitudes, x) ? preciseSign(coefficients, x, false) : f;
+  // Use the same signs on the grid and in bisection. Near a repeated root,
+  // cancellation in P' can put the stationary point in the wrong interval.
+  const PSign = (x, stationary = false) => {
+    const f = poly(flows, x);
+    return Math.abs(f) <= 1e-12 * poly(magnitudes, x) ? preciseSign(coefficients, x, stationary) : f;
   };
   const dPSign = x => {
-    const d = dP(x);
+    const d = poly(derivative, x);
     return Math.abs(d) <= 1e-12 * poly(derivativeMagnitudes, x) ? preciseSign(exactDerivative, x, false) : d;
   };
   // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
@@ -107,9 +104,7 @@ function internalRates(cashFlows, amounts) {
   const lo = Math.log(1e-6), hi = Math.log(1e6);
   let xPrev, fPrev, dPrev;
   function visit(x, stationary) {
-    let f = P(x);
-    // Use the slower integer check only when cancellation could affect the sign.
-    if (Math.abs(f) <= 1e-12 * poly(magnitudes, x)) f = preciseSign(coefficients, x, stationary);
+    const f = PSign(x, stationary);
     if (f === 0) roots.push(x);
     else if (fPrev && (f < 0) !== (fPrev < 0)) roots.push(bisect(PSign, xPrev, x, fPrev));
     xPrev = x;
@@ -117,7 +112,7 @@ function internalRates(cashFlows, amounts) {
   }
   for (let i = 0; i <= SCAN_POINTS; i++) {
     const x = i === 0 ? 1e-6 : i === SCAN_POINTS ? 1e6 : Math.exp(lo + (hi - lo) * i / SCAN_POINTS);
-    const d = dP(x);
+    const d = dPSign(x);
     // Equal signs at the grid points can hide a crossing on each side of an extremum.
     if (d && dPrev && (d < 0) !== (dPrev < 0)) {
       const xt = bisect(dPSign, xPrev, x, dPrev);
@@ -258,7 +253,7 @@ module.exports = {
     known_limits: [
       'Flows are equally spaced and end-of-period after the first; mid-period or irregular timing shifts the NPV, upward for flows that arrive earlier.',
       'A monthly rate is the annual rate compounded to the month, (1 + r)^(1/12) - 1; a nominal rate r / 12 is higher and gives a lower NPV for a cost followed by returns.',
-      'No IRR is given when the flows have no rate or several; the NPV still holds, and payback ignores the time value of money.',
+      'The scan can miss closely spaced roots. Of the rates found, the tool selects a unique rate or the sole nonnegative rate. Payback ignores the time value of money.',
       'Arithmetic on the numbers given: no tax, inflation, financing or risk is added, and it is not investment advice.',
     ],
   },

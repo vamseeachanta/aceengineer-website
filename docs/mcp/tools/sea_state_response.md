@@ -1,6 +1,14 @@
 # `sea_state_response`
 
-`sea_state_response` returns the short-term response of one motion of a floating unit in one sea state: the significant amplitude, the most probable and the expected largest response over a stated duration, the mean zero-crossing response period and the spectral bandwidth. The sea state is a JONSWAP or Pierson-Moskowitz spectrum; the RAO is a table of amplitude against wave period, interpolated linearly in frequency and never extrapolated. The tool states the share of the spectrum energy that the table covers and refuses a table that covers less than 95 %, because digitalmodel scales the energy in the table's band up to Hs. The largest-response figures use digitalmodel's large-sample Rayleigh formulas, so the exposure must hold at least 33 response cycles; from 33 cycles they are within 2 % of the finite-sample Rayleigh values, and below that the tool refuses the exposure. It is a screening estimate and approves no design. The inputs below are invented.
+`sea_state_response` estimates the significant amplitude, most probable largest response, expected largest response, mean zero-crossing period and spectral bandwidth of one motion of a floating unit. Use it for screening only.
+
+Enter a significant wave height Hs above 0 and up to 25 m, a peak period Tp from 2 to 30 s and an exposure above 0 and up to 24 h. For JONSWAP, supply gamma from 1 to 7. For Pierson-Moskowitz, omit gamma. Supply 3 to 200 distinct periods from 1 to 100 s and an RAO amplitude from 0 to 1000 m/m or deg/m at each period. The table must give a nonzero response.
+
+The tool interpolates the RAO linearly in frequency and never extrapolates. It reports the share of spectrum energy covered by the table. The table must include the spectral peak and cover at least 95 % of the energy because digitalmodel scales the energy in that band to Hs.
+
+The exposure must span at least **152 response cycles** (duration divided by the response period Tz). This is sufficient to keep digitalmodel's large-sample estimates within 1 % of the finite-sample Rayleigh values for independent peaks. At 152 cycles the most probable largest response is 0.999890 % low and the expected largest response is 0.729787 % high. This comparison assumes a narrow-band response. The tool warns when the bandwidth exceeds 0.6.
+
+The inputs below are invented.
 
 Prompt:
 
@@ -88,3 +96,7 @@ Result:
   ]
 }
 ```
+
+## Continual improvement
+
+Check the narrow-band assumption against a published response record with measured peaks and a matching RAO table.

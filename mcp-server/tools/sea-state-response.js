@@ -7,23 +7,20 @@
 // digitalmodel.orcawave.motion_statistics.short_term_statistics.
 
 const { RefusedInput } = require('./common');
+const { atLeast } = require('../limits');
+const { validate } = require('../validate');
 
 const G = 9.81; // WaveSpectra.g
 const STEP_PER_PEAK = 0.01; // seakeeping.SPECTRUM_STEP_PER_PEAK
 const REFERENCE_PEAK_MULTIPLE = 50; // wave_spectra._REFERENCE_BAND_PEAK_MULTIPLE
 const REFERENCE_POINTS = 20001; // wave_spectra._REFERENCE_BAND_POINTS
 const EULER_GAMMA = 0.5772156649015329;
-// Tool rule (review of #473): mpm + 0.5772 m0 / mpm is an asymptote in N. It falls with N below N = e^(0.5772/2) = 1.33
-// and diverges as N -> 1, so a short exposure would give a larger expected maximum than a long one. digitalmodel
-// refuses only N <= 1.
-// Tool rule (review of #658, round 3): both forms are large-N approximations of the largest of N independent
-// Rayleigh peaks, F_N(x) = (1 - exp(-x^2 / 2 m0))^N. Against the mode and mean of F_N (computed with mpmath) the most
-// probable largest is -4.13 % at 10 cycles, -2.63 % at 20, -1.99 % at 33 and -0.48 % at 1,439; the expected largest
-// is +1.90 %, +1.49 %, +1.24 % and +0.39 %. Both errors shrink as N grows, and both are within 2 % from 33 cycles
-// (the most probable largest crosses -2 % at 32.75), so the tool asks for 33 response cycles and keeps the
-// digitalmodel formulas.
-const MIN_CYCLES = 33;
-const MAX_ERROR_PERCENT = 2;
+// For N independent Rayleigh peaks, F_N(x) = (1 - exp(-x^2 / (2 m0)))^N.
+// The large-N mode error crosses -1 % at N = 151.957081. At 152 cycles the mode
+// and mean errors are -0.999890 % and +0.729787 % (see the finite-sample test).
+const MIN_CYCLES = 152;
+const MAXIMA_LIMIT = `The tool requires at least ${MIN_CYCLES} response cycles. This is sufficient to keep each large-sample `
+  + 'estimate within 1 % of its finite-sample Rayleigh value for independent peaks.';
 // Tool rule: digitalmodel rescales the energy in the table's band to Hs, so the response variance is scaled by
 // 1 / share. Below 95 % that is more than +5.3 % in variance (+2.6 % in amplitude), so the table is refused.
 const MIN_SHARE = 0.95;
@@ -138,7 +135,12 @@ function rawShape(args) {
   };
 }
 
+// One sea state and a nonzero RAO covering the peak and at least 95 % of the energy.
+// Direct calls accept the same schema and spectrum-specific inputs as tools/call.
 function compute(args) {
+  const problem = validate(inputSchema, args) || crossCheck(args);
+  if (problem) throw new RefusedInput(problem);
+
   const rows = [...args.rao].sort((p, q) => q.period_s - p.period_s);
   const raoFreqs = rows.map(r => 2 * Math.PI / r.period_s);
   const raoAmps = rows.map(r => r.amplitude);
@@ -183,10 +185,9 @@ function compute(args) {
   const epsilon = Math.sqrt(Math.max(0, 1 - m2 ** 2 / (m0 * m4)));
   const durationS = args.exposure_hours * 3600;
   const cycles = durationS / tz;
-  if (!(cycles >= MIN_CYCLES)) {
-    throw new RefusedInput(`exposure_hours: ${plain(args.exposure_hours)} h holds ${plain(cycles)} response cycles of ${plain(tz)} s; the largest-response `
-      + `estimate needs at least ${MIN_CYCLES}, so that its large-sample Rayleigh formulas are within ${MAX_ERROR_PERCENT} % of the `
-      + 'finite-sample values. Give a longer exposure');
+  if (!atLeast(cycles, MIN_CYCLES)) {
+    throw new RefusedInput(`exposure_hours: ${plain(args.exposure_hours)} h holds ${Math.floor(cycles)} complete response cycles of ${plain(tz)} s. `
+      + `${MAXIMA_LIMIT} Give a longer exposure`);
   }
   const mpm = sigma * Math.sqrt(2 * Math.log(cycles));
   const expected = mpm + EULER_GAMMA * sigma ** 2 / mpm;
@@ -216,8 +217,7 @@ function compute(args) {
     method: 'S_r(w) = |RAO(w)|^2 S(w) on the union of the RAO frequencies and a spectrum grid of at most 1 % of the peak frequency, '
       + 'both linearly interpolated by frequency; m_n = integral of w^n S_r dw, exact for the two interpolated factors (4-point Gauss-Legendre on each interval). Significant amplitude 2 sqrt(m0); '
       + 'Tz = 2 pi sqrt(m0/m2); N = duration / Tz; most probable largest sqrt(m0) sqrt(2 ln N); '
-      + 'expected largest = most probable + 0.5772 m0 / most probable (narrow-band Rayleigh, large N: within '
-      + `${MAX_ERROR_PERCENT} % of the finite-sample values from ${MIN_CYCLES} cycles).`,
+      + `expected largest = most probable + 0.5772 m0 / most probable (narrow-band Rayleigh). ${MAXIMA_LIMIT}`,
     references: [
       'DNV-RP-C205, sections 3.5.1 and 3.5.2: Pierson-Moskowitz and JONSWAP spectra, as cited by digitalmodel',
       'Longuet-Higgins, M.S., On the statistical distribution of the heights of sea waves, J. Marine Research 11(3), 1952',
@@ -232,7 +232,8 @@ function compute(args) {
     validity_range: [
       'A screening estimate for one sea state and one response. It approves no design and does not replace a motion analysis '
         + 'with the full RAO set, spreading and the operating limits.',
-      `Tool limits: Hs to 25 m, Tp 2 to 30 s, 3 to 200 RAO rows of 1 to 100 s, duration to 24 h; the table must hold ${MIN_SHARE * 100} % of the spectrum energy, and the exposure ${MIN_CYCLES} response cycles (below that the large-N maxima differ from the finite-sample values by more than ${MAX_ERROR_PERCENT} %).`,
+      `Hs up to 25 m, Tp 2 to 30 s, 3 to 200 RAO rows of 1 to 100 s, duration up to 24 h. The table must cover at least ${MIN_SHARE * 100} % of the spectrum energy.`,
+      MAXIMA_LIMIT,
     ],
     warnings,
   };
@@ -287,7 +288,7 @@ module.exports = {
       'One long-crested sea state and one response; spreading, coupling between motions and the full RAO set are not covered.',
       'Linear RAO interpolation in frequency with no extrapolation: a table below 95 % of the spectrum energy is refused.',
       'The maxima assume narrow-band Rayleigh peaks; for a broad-banded response (warned) they are not established.',
-      'The maxima use the large-N Rayleigh forms of digitalmodel: the most probable largest is low by 1.99 % at 33 cycles and 0.48 % at 1,439; the expected largest is high by 1.24 % and 0.39 %. Fewer than 33 cycles is refused.',
+      MAXIMA_LIMIT,
     ],
   },
   catalog: {

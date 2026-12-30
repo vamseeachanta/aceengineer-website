@@ -6290,7 +6290,7 @@
         "One long-crested sea state and one response; spreading, coupling between motions and the full RAO set are not covered.",
         "Linear RAO interpolation in frequency with no extrapolation: a table below 95 % of the spectrum energy is refused.",
         "The maxima assume narrow-band Rayleigh peaks; for a broad-banded response (warned) they are not established.",
-        "The maxima use the large-N Rayleigh forms of digitalmodel: the most probable largest is low by 1.99 % at 33 cycles and 0.48 % at 1,439; the expected largest is high by 1.24 % and 0.39 %. Fewer than 33 cycles is refused."
+        "The tool requires at least 152 response cycles. This is sufficient to keep each large-sample estimate within 1 % of its finite-sample Rayleigh value for independent peaks."
       ]
     },
     {

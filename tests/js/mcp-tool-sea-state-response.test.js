@@ -2,6 +2,7 @@
  * sea_state_response: tests specific to this tool. Shared checks run in mcp-server.test.js.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { RefusedInput } = require('../../mcp-server/tools/common');
 
 describe('sea_state_response', () => {
   const tool = TOOLS.find(t => t.name === 'sea_state_response');
@@ -9,6 +10,26 @@ describe('sea_state_response', () => {
   const run = args => call(tool.name, args).structuredContent;
   const flat = (periods, amplitude) => periods.map(p => ({ period_s: p, amplitude }));
   const pm = { hs_m: 3, tp_s: 10, spectrum: 'pierson_moskowitz', rao_unit: 'm/m', exposure_hours: 3 };
+
+  test('direct calls refuse missing and malformed fields, including either missing RAO column', () => {
+    const bad = [true, false, null, NaN, Infinity, -Infinity, '', '3', 'bad', '4+1j', 'PT3H',
+      '2026-12-30T03:00Z', new Date(0), { mask: true }, { real: 1, imag: 2 }];
+    for (const field of Object.keys(tool.example)) {
+      const { [field]: omitted, ...partial } = tool.example;
+      expect(() => tool.compute(partial)).toThrow(RefusedInput);
+      for (const value of bad) {
+        expect(() => tool.compute({ ...tool.example, [field]: value })).toThrow(RefusedInput);
+      }
+    }
+    for (const field of ['period_s', 'amplitude']) {
+      const missing = tool.example.rao.map(({ [field]: omitted, ...row }) => row);
+      expect(() => tool.compute({ ...tool.example, rao: missing })).toThrow(RefusedInput);
+      for (const value of bad) {
+        const rao = tool.example.rao.map((row, i) => i === 1 ? { ...row, [field]: value } : row);
+        expect(() => tool.compute({ ...tool.example, rao })).toThrow(RefusedInput);
+      }
+    }
+  });
 
   test('a constant RAO c gives m0 = c^2 Hs^2 / 16 and a significant amplitude of c Hs / 2', () => {
     const one = run({ ...pm, rao: flat([3, 10, 40], 1) }).result;
@@ -87,15 +108,7 @@ describe('sea_state_response', () => {
     expect(run(tool.example).assumptions.join(' ')).toMatch(/hold 99\.3 % of the spectrum energy.*raises the response variance by 0\.7 %/);
   });
 
-  test('a longer exposure never gives a smaller expected largest response (review of #473)', () => {
-    const tz = run(tool.example).result.response_period_tz_s;
-    const expected = cycles => run({ ...tool.example, exposure_hours: cycles * tz / 3600 }).result.expected_largest;
-    const values = [33.01, 34, 50, 100, 1000, 8000].map(expected);
-    values.slice(1).forEach((v, i) => expect(v).toBeGreaterThanOrEqual(values[i]));
-    expect(call(tool.name, { ...tool.example, exposure_hours: 9 * tz / 3600 }).isError).toBe(true);
-  });
-
-  // Review of #658, round 3: sqrt(2 ln N) and its Euler-gamma correction are large-N forms. For N independent
+  // sqrt(2 ln N) and its Euler-gamma correction are large-N forms. For N independent
   // Rayleigh peaks the largest has F_N(x) = (1 - exp(-x^2 / 2 sigma^2))^N; its mode and mean are computed here
   // without the tool (golden-section search on the log density, Simpson on the survival function).
   const finiteSample = (sigma, N) => {
@@ -112,24 +125,42 @@ describe('sea_state_response', () => {
     return { mode: sigma * (a + b) / 2, mean: sigma * s * h / 3 };
   };
 
-  test('an exposure of 20 cycles is refused: the large-N maxima would be 2.6 % low (review of #658, round 3)', () => {
-    const exposure_hours = 0.05666369590260013; // 20 cycles of the example's Tz of 10.199465 s
-    const out = call(tool.name, { ...tool.example, exposure_hours });
+  test('the published JONSWAP example at 0.1 h is too short for the large-sample formulas', () => {
+    const { rms, response_period_tz_s } = run(tool.example).result;
+    const exact = finiteSample(rms, 360 / response_period_tz_s);
+    expect(exact.mode).toBeCloseTo(1.099005, 6);
+    expect(exact.mean).toBeCloseTo(1.151257, 6);
+    const out = call(tool.name, { ...tool.example, exposure_hours: 0.1 });
     expect(out.isError).toBe(true);
-    expect(out.content[0].text).toMatch(/holds 20 response cycles of 10\.2 s; .*needs at least 33/);
-    const exact = finiteSample(0.40373428070813777, 20);
-    expect(exact.mode).toBeCloseTo(1.014978, 5); // the second reader's finite-sample values
-    expect(exact.mean).toBeCloseTo(1.067574, 5);
+    expect(out.content[0].text).toMatch(/35 complete response cycles.*at least 152.*within 1 %/);
   });
 
-  test('from 33 cycles both maxima are within 2 % of the finite-sample Rayleigh values', () => {
+  test('the 152-cycle minimum is sufficient even though some shorter exposures meet the target', () => {
+    const { result, method, validity_range } = run(tool.example);
+    const tz = result.response_period_tz_s;
+    for (const cycles of [9, 20, 33, 151.96]) {
+      const out = call(tool.name, { ...tool.example, exposure_hours: cycles * tz / 3600 });
+      expect(out.isError).toBe(true);
+      expect(out.content[0].text).toMatch(/at least 152 response cycles/);
+    }
+    for (const text of [method.description, validity_range.join(' '), tool.evidence.known_limits.join(' ')]) {
+      expect(text).toMatch(/152 response cycles.*sufficient.*within 1 %.*finite-sample Rayleigh/);
+    }
+  });
+
+  test('from 152 cycles both maxima increase and stay within 1 % of the finite-sample Rayleigh values', () => {
     const tz = run(tool.example).result.response_period_tz_s;
-    expect(call(tool.name, { ...tool.example, exposure_hours: 32.9 * tz / 3600 }).isError).toBe(true);
-    for (const cycles of [33, 50, 100, 1000, 8000]) {
+    expect(call(tool.name, { ...tool.example, exposure_hours: 151 * tz / 3600 }).isError).toBe(true);
+    let previousMode = 0, previousMean = 0;
+    for (const cycles of [152, 153, 1000, 8000]) {
       const { result } = run({ ...tool.example, exposure_hours: cycles * tz / 3600 });
       const exact = finiteSample(result.rms, result.response_cycles);
-      expect(Math.abs(result.most_probable_largest / exact.mode - 1)).toBeLessThan(0.02);
-      expect(Math.abs(result.expected_largest / exact.mean - 1)).toBeLessThan(0.02);
+      expect(result.most_probable_largest).toBeGreaterThan(previousMode);
+      expect(result.expected_largest).toBeGreaterThan(previousMean);
+      expect(Math.abs(result.most_probable_largest / exact.mode - 1)).toBeLessThan(0.01);
+      expect(Math.abs(result.expected_largest / exact.mean - 1)).toBeLessThan(0.01);
+      previousMode = result.most_probable_largest;
+      previousMean = result.expected_largest;
     }
   });
 

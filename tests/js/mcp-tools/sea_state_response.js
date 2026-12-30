@@ -13,7 +13,7 @@ module.exports = {
     ['table misses the peak', a => { a.rao = a.rao.filter(r => r.period_s >= 12); }, /covers periods 12 to 40 s, which hold 5\.0 % of the spectrum energy, and misses the spectral peak at Tp = 10 s/],
     ['a period twice', a => { a.rao.push({ period_s: 10, amplitude: 0.7 }); }, /the period 10 s appears twice/],
     ['two rows only', a => { a.rao = a.rao.slice(0, 2); }, /rao: must have at least 3 items/],
-    ['exposure of a few cycles (review of #473)', a => { a.exposure_hours = 0.01; }, /holds 3\.5\d* response cycles of 10\.2 s; the largest-response estimate needs at least 33, so that its large-sample Rayleigh formulas are within 2 % of the finite-sample values/],
+    ['exposure of a few cycles (review of #473)', a => { a.exposure_hours = 0.01; }, /3 complete response cycles of 10\.2 s.*at least 152 response cycles.*within 1 %/],
     ['zero RAO everywhere', a => { a.rao = a.rao.map(r => ({ ...r, amplitude: 0 })); }, /every amplitude in the band of the sea state is zero/],
     ['frequency given as period', a => { a.rao[0].period_s = 0.5; }, /rao\.0\.period_s: must be at least 1/],
     ['Hs above range', a => { a.hs_m = SENTINEL; }, /hs_m: must be at most 25/],

@@ -8448,6 +8448,89 @@
       ]
     },
     {
+      "name": "wellbore_hydraulics",
+      "title": "Annular pressure loss, ECD and hole cleaning of one section",
+      "domain": "well",
+      "purpose": "Annular velocity (ft/min), Bingham-plastic laminar annular loss (psi), ECD (ppg) and cuttings transport ratio for one pipe-in-hole section. No hydraulics programme.",
+      "inputs": [
+        {
+          "name": "pipe_od_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "hole_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "mud_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "flow_gpm",
+          "type": "number",
+          "unit": "gal/min",
+          "required": true,
+          "description": "[gal/min]"
+        },
+        {
+          "name": "tvd_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "measured_depth_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "Flow length [ft]"
+        },
+        {
+          "name": "pv_cp",
+          "type": "number",
+          "unit": "cP",
+          "required": true,
+          "description": "Plastic viscosity [cP]"
+        },
+        {
+          "name": "yp_lbf_100ft2",
+          "type": "number",
+          "unit": "lbf/100 ft²",
+          "required": true,
+          "description": "Yield point [lbf/100 ft²]"
+        }
+      ],
+      "method_references": [
+        "Annular hydraulics of one pipe-in-hole section as implemented by digitalmodel well.drilling.hydraulics. digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4 (section 4.6 for the laminar Bingham annulus term) and API RP 13D; their editions and clauses are not confirmed here"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.hydraulics.WellboreHydraulics"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: AV = 24.51 x 400 / (3.5 x 13.5) = 207.49 ft/min; dp = (20 x 207.49 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10000 = 270.89 psi; ECD = 10 + 270.89 / (0.052 x 10000) = 10.521 ppg; ratio min(207.49 / 120, 1) = 1. Parity with digitalmodel well.drilling.hydraulics. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Laminar Bingham-plastic annulus only; no flow-regime check.",
+        "One section with one hole and pipe size; no string bore or bit losses.",
+        "The 120 ft/min cleaning velocity has no cited source in the engine.",
+        "The rounded factors 0.052 psi/ft per ppg and 24.51 are used."
+      ]
+    },
+    {
       "name": "write_report",
       "title": "One-page calculation report from earlier Deckhand results",
       "domain": "deckhand",

@@ -1,0 +1,151 @@
+{
+ "tool": "wellbore_hydraulics",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "d151e0f7acd7f5ac08da3ba64781ee1672489b0b",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.well.drilling.hydraulics.WellboreHydraulics"
+ ],
+ "outputs": {
+  "annular_velocity_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "annular_loss_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "ecd_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "cuttings_transport_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  }
+ },
+ "cases": [
+  {
+   "label": "tool example: 400 gpm in 8.5 x 5 in, vertical 10,000 ft",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 400,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 10000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   },
+   "expected": {
+    "annular_velocity_ft_min": 207.4920634920635,
+    "annular_loss_psi": 270.88764455139574,
+    "ecd_ppg": 10.520937777983454,
+    "cuttings_transport_ratio": 1.0
+   }
+  },
+  {
+   "label": "deviated: 15,000 ft measured depth over 10,000 ft TVD",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 400,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 15000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   },
+   "expected": {
+    "annular_velocity_ft_min": 207.4920634920635,
+    "annular_loss_psi": 406.33146682709366,
+    "ecd_ppg": 10.78140666697518,
+    "cuttings_transport_ratio": 1.0
+   }
+  },
+  {
+   "label": "slow pump, 150 gpm: transport ratio below 1",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 150,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 10000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   },
+   "expected": {
+    "annular_velocity_ft_min": 77.80952380952382,
+    "annular_loss_psi": 235.51143813534486,
+    "ecd_ppg": 10.45290661179874,
+    "cuttings_transport_ratio": 0.6484126984126986
+   }
+  },
+  {
+   "label": "no circulation",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 0,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 10000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   },
+   "expected": {
+    "annular_velocity_ft_min": 0.0,
+    "annular_loss_psi": 0.0,
+    "ecd_ppg": 10.0,
+    "cuttings_transport_ratio": 0.0
+   }
+  },
+  {
+   "label": "12.25 in hole, 5.5 in pipe, 900 gpm, heavy mud (made up)",
+   "arguments": {
+    "pipe_od_in": 5.5,
+    "hole_in": 12.25,
+    "mud_ppg": 14.2,
+    "flow_gpm": 900,
+    "tvd_ft": 14000,
+    "measured_depth_ft": 16500,
+    "pv_cp": 32,
+    "yp_lbf_100ft2": 22
+   },
+   "expected": {
+    "annular_velocity_ft_min": 184.11267605633802,
+    "annular_loss_psi": 304.5377707488645,
+    "ecd_ppg": 14.618321113666022,
+    "cuttings_transport_ratio": 1.0
+   }
+  },
+  {
+   "label": "narrow annulus, 6 in hole around 4.75 in collars, water (PV 1, YP 0)",
+   "arguments": {
+    "pipe_od_in": 4.75,
+    "hole_in": 6,
+    "mud_ppg": 8.33,
+    "flow_gpm": 250,
+    "tvd_ft": 800,
+    "measured_depth_ft": 800,
+    "pv_cp": 1,
+    "yp_lbf_100ft2": 0
+   },
+   "expected": {
+    "annular_velocity_ft_min": 456.0,
+    "annular_loss_psi": 3.9009523809523805,
+    "ecd_ppg": 8.423772893772894,
+    "cuttings_transport_ratio": 1.0
+   }
+  }
+ ]
+}

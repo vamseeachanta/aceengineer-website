@@ -1,0 +1,14 @@
+{
+  "guidance": ["Bingham plastic","ECD","hole cleaning"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["pipe_od_in","hole_in","mud_ppg","flow_gpm","tvd_ft","measured_depth_ft","pv_cp","yp_lbf_100ft2"]},
+    "$.pipe_od_in": {"type":"number","exclusiveMinimum":0,"maximum":48,"unit":"in"},
+    "$.hole_in": {"type":"number","exclusiveMinimum":0,"maximum":60,"unit":"in"},
+    "$.mud_ppg": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"ppg"},
+    "$.flow_gpm": {"type":"number","minimum":0,"maximum":5000,"unit":"gal/min"},
+    "$.tvd_ft": {"type":"number","exclusiveMinimum":0,"maximum":40000,"unit":"ft"},
+    "$.measured_depth_ft": {"type":"number","exclusiveMinimum":0,"maximum":60000,"unit":"ft"},
+    "$.pv_cp": {"type":"number","minimum":0,"maximum":500,"unit":"cP"},
+    "$.yp_lbf_100ft2": {"type":"number","minimum":0,"maximum":500,"unit":"lbf/100 ft²"}
+  }
+}

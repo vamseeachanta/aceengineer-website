@@ -1,0 +1,108 @@
+{
+ "tool": "wellbore_hydraulics",
+ "ported_from": [
+  "digitalmodel.well.drilling.hydraulics.WellboreHydraulics"
+ ],
+ "outputs": {
+  "annular_velocity_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "annular_loss_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "ecd_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "cuttings_transport_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  }
+ },
+ "cases": [
+  {
+   "label": "tool example: 400 gpm in 8.5 x 5 in, vertical 10,000 ft",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 400,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 10000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   }
+  },
+  {
+   "label": "deviated: 15,000 ft measured depth over 10,000 ft TVD",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 400,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 15000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   }
+  },
+  {
+   "label": "slow pump, 150 gpm: transport ratio below 1",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 150,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 10000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   }
+  },
+  {
+   "label": "no circulation",
+   "arguments": {
+    "pipe_od_in": 5,
+    "hole_in": 8.5,
+    "mud_ppg": 10,
+    "flow_gpm": 0,
+    "tvd_ft": 10000,
+    "measured_depth_ft": 10000,
+    "pv_cp": 20,
+    "yp_lbf_100ft2": 15
+   }
+  },
+  {
+   "label": "12.25 in hole, 5.5 in pipe, 900 gpm, heavy mud (made up)",
+   "arguments": {
+    "pipe_od_in": 5.5,
+    "hole_in": 12.25,
+    "mud_ppg": 14.2,
+    "flow_gpm": 900,
+    "tvd_ft": 14000,
+    "measured_depth_ft": 16500,
+    "pv_cp": 32,
+    "yp_lbf_100ft2": 22
+   }
+  },
+  {
+   "label": "narrow annulus, 6 in hole around 4.75 in collars, water (PV 1, YP 0)",
+   "arguments": {
+    "pipe_od_in": 4.75,
+    "hole_in": 6,
+    "mud_ppg": 8.33,
+    "flow_gpm": 250,
+    "tvd_ft": 800,
+    "measured_depth_ft": 800,
+    "pv_cp": 1,
+    "yp_lbf_100ft2": 0
+   }
+  }
+ ]
+}

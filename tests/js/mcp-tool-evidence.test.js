@@ -343,3 +343,28 @@ test('the twentieth batch is off the pending list with the kind of its golden-ca
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('the twenty-first batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    box_hydro_coefficients: 'independent code',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the twenty-second batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    pipe_pressure_containment_dnv: 'hand calculation only',
+    tug_beam_coefficients: 'published example',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

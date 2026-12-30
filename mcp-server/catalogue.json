@@ -1677,6 +1677,127 @@
       ]
     },
     {
+      "name": "barge_longitudinal_strength",
+      "title": "Barge longitudinal strength",
+      "domain": "naval_architecture",
+      "purpose": "Still water, or a box barge poised on your cosine wave. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.",
+      "inputs": [
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Full loaded span, aft to forward [m]"
+        },
+        {
+          "name": "barge_breadth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Full section breadth [m]"
+        },
+        {
+          "name": "barge_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Baseline to deck extreme fibre [m]"
+        },
+        {
+          "name": "section_elements",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Effective longitudinal plates and stiffeners across the full section"
+        },
+        {
+          "name": "strips",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Contiguous uniform loads from zero to length_m. Balance force and moment to 1e-9 relative. With wave_case, weight only."
+        },
+        {
+          "name": "allowable_stress_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Your bending allowable for both fibres [MPa]"
+        },
+        {
+          "name": "rule_edition",
+          "type": "string",
+          "unit": "-",
+          "required": true,
+          "description": "Rule and edition for that allowable [-]"
+        },
+        {
+          "name": "youngs_modulus_gpa",
+          "type": "number",
+          "unit": "GPa",
+          "required": false,
+          "description": "Optional. Your elastic modulus for the midship deflection; no default [GPa]"
+        },
+        {
+          "name": "wave_case",
+          "type": "string",
+          "unit": "-",
+          "required": false,
+          "values": [
+            "still",
+            "hogging",
+            "sagging"
+          ],
+          "description": "Optional. Solves box buoyancy; hogging is crest amidships [-]"
+        },
+        {
+          "name": "water_density_t_m3",
+          "type": "number",
+          "unit": "t/m3",
+          "required": false,
+          "description": "With wave_case [t/m3]"
+        },
+        {
+          "name": "wave_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Crest to trough, unless still [m]"
+        },
+        {
+          "name": "wave_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Unless still [m]"
+        }
+      ],
+      "method_references": [
+        "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
+        "Bending allowable supplied by the caller from Fictitious test basis, revision A. Verify the edition and value."
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.naval_architecture.barge_longitudinal_strength.check_barge_strength",
+        "digitalmodel.naval_architecture.hull_girder_screening.section_properties",
+        "digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips",
+        "digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa",
+        "digitalmodel.naval_architecture.hull_girder_deflection.hull_girder_deflection",
+        "digitalmodel.naval_architecture.box_barge_wave_bending.box_barge_wave_bending",
+        "digitalmodel.structural.weld_strength_aisc.utilization"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845 The four-hold example checks the shear and moment peaks. The section and allowable are illustrative."
+      },
+      "known_limits": [
+        "Still water only. Wave loads are outside this screen.",
+        "Check the effective section at the peak moment. A smaller local modulus increases stress."
+      ]
+    },
+    {
       "name": "berthing_energy",
       "title": "Berthing energy and fender check (PIANC WG33)",
       "domain": "tug",
@@ -1937,8 +2058,16 @@
       "digitalmodel_source": [
         "digitalmodel.infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The digitalmodel #7737 golden cases: the legacy workbook's own formulas evaluated by a second engine (Python formulas 1.3.4) on four synthetic boxes, 6 decimals, tolerance 1e-6 (digitalmodel test_box_hydro_coefficients.py); the tool equals digitalmodel in parity. Tables T1, T2 and T3 match the DNV-RP-H103 (April 2011) Table B-2 and Table A-2 points except the workbook's own T1 point at L/D = 1000 (digitalmodel #7782). Hand checks worked again in this batch for the tool example (6 x 4 x 0.5 m): x face 4 x 0.5 = 2.0 m2, L/D = 6 / sqrt(2) = 4.2426, CDS 0.95, splash max(3 x 0.95, 2.5) = 2.85; y face 6 x 0.5 = 3.0 m2, W/D = 4 / sqrt(3) = 2.3094, CDS 0.87 + 0.03 x 0.3094 / 0.5 = 0.888564; z face B/H = 6 / 4 = 1.5, CDS 1.16 + 0.04 x 0.5 / 4 = 1.165. Agreement with the workbook checks the port, not the method against model tests."
+      },
+      "known_limits": [
+        "Rotational added-inertia factor CArot is a legacy workbook polynomial fit whose published source is not established; its error is not known in either direction.",
+        "The three-dimensional λ correction of DNV-RP-H103 4.6.3.3 is stated for heave; the workbook also applies it in x and y, so horizontal added mass carries an untested correction.",
+        "i_centre is the uniform solid-box inertia taken about the CoG: a hollow box or frame with the same outer size and its mass in the outer plates and members has a larger inertia, so the result is low for it.",
+        "Coefficients only, from the 2011 edition (since replaced by DNV-RP-N103, 2017): slamming, water entry, wave kinematics, appurtenances and openings other than the z-face perforation are not included."
+      ]
     },
     {
       "name": "bsee_lease_history",
@@ -2271,12 +2400,18 @@
           "name": "calculation",
           "type": "enum",
           "unit": null,
-          "required": true,
+          "required": false,
           "values": [
             "sn_fatigue_life",
             "pipe_pressure_containment_dnv",
             "cathodic_protection_anode_design"
           ]
+        },
+        {
+          "name": "code_id",
+          "type": "string",
+          "unit": null,
+          "required": false
         },
         {
           "name": "detail_class",
@@ -5338,8 +5473,16 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop",
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculations of the golden cases (the website golden fixture pipe_pressure_containment_dnv.json), equal to digitalmodel dnv_burst_resistance and dnv_maop in parity; the 62.0665 MPa burst resistance is also pinned in digitalmodel test_pipeline_pressure.py::TestDnvBurstResistance::test_hand_value_x65_12_inch. The form, factors and class results were read against DNV-OS-F101 (October 2013) Sec. 5 C300 and D200 and Tables 5-2 to 5-9 (issue #374). Hand checks worked again in this batch: D 0.3239 m, t 0.01905 m, SMYS 448 MPa, SMTS 531 MPa: f_cb = min(430.08, 443.270) = 430.08 MPa, p_b = 62.0665 MPa, MAOP (normal) = 62.0665 / (1.1 x 1.15 x 1.138) = 43.1146 MPa; with 12.5 % tolerance and 3 mm corrosion, t1 = 0.01366875 m, p_b = 43.7615 MPa, MAOP (normal) 30.3990 MPa (25 MPa gives 0.8224), MAOP (low, x 1.03 system test) 32.1094 MPa against 33.0727 MPa without the test. No published worked example with these inputs has been compared."
+      },
+      "known_limits": [
+        "Pressure containment only: collapse, propagating buckling, combined loading and the mill pressure test are not checked, so a PASS here does not cover a pipe that fails one of them.",
+        "No external pressure is credited, so the MAOP of a pipe in deep water is lower than with the credit for p_e.",
+        "Low class: the material strength factor of 1.00 that the edition allows for the system pressure test is not credited, so the low-class MAOP is lower than with that credit.",
+        "Checked against DNV-OS-F101 (October 2013) only; the DNV-ST-F101 edition now in force was not read, and a difference from it is not known in either direction."
+      ]
     },
     {
       "name": "pipe_wall_thickness",
@@ -5538,11 +5681,10 @@
         }
       ],
       "method_references": [
-        "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
-        "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
-        "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
-        "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
-        "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+        "DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.",
+        "API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.",
+        "API RP 1111 (2009) Section 4.3.2.3, equation (18) and arrestor factor 0.80 assumed for propagating buckle.",
+        "DNV-RP-F109 (October 2010, amended November 2011) clauses 1.5 and 2.3 assumed for submerged weight."
       ],
       "edition_basis": "Follows DNV-OS-F101 2013-10; API RP 1111 2009; DNV-RP-F109 2010-10, amended 2011-11. A later edition (DNV-ST-F101 2021-08, amended 2021-12; 5th edition, September 2015, reaffirmed April 2026; 2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",
@@ -5702,6 +5844,47 @@
       ],
       "checked_against": null,
       "known_limits": null
+    },
+    {
+      "name": "rainflow_cycle_count",
+      "title": "Rainflow cycle count (stress histogram)",
+      "domain": "fatigue",
+      "purpose": "Rainflow cycle count of a stress history: range, mean and count per cycle, and a stress-range histogram that sn_fatigue_life takes.",
+      "inputs": [
+        {
+          "name": "stress_history_mpa",
+          "type": "array",
+          "unit": "MPa",
+          "required": true,
+          "description": "Stress values in time order [MPa]"
+        },
+        {
+          "name": "bin_width_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": false,
+          "description": "Histogram bin width; bins start at 0. Default: 20 equal bins over the counted ranges [MPa]"
+        }
+      ],
+      "method_references": [
+        "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+        "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.fatigue.rainflow.rainflow_count",
+        "digitalmodel.fatigue.rainflow.stress_histogram"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "ASTM E1049-85 (Reapproved 2017) Sec. 5.4.4 worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]: range 3: 0.5, 4: 1.5, 6: 0.5, 8: 1.0 and 9: 0.5 cycles, as pinned in digitalmodel (#5054, #5171)."
+      },
+      "known_limits": [
+        "Stress ranges only: no mean-stress correction in the histogram.",
+        "Residual reversals are half cycles; a repeated block history is not closed."
+      ]
     },
     {
       "name": "riser_top_tension",
@@ -6152,7 +6335,7 @@
       "name": "slack_tank_free_surface",
       "title": "Slack-tank free-surface GM loss",
       "domain": "naval_architecture",
-      "purpose": "GM lost to slack tanks, effective GM, and what pressing up, emptying or a bulkhead gives back; small angles.",
+      "purpose": "GM lost to slack tanks, effective GM and reductions in free-surface correction at small angles.",
       "inputs": [
         {
           "name": "tanks",
@@ -7498,8 +7681,16 @@
       "digitalmodel_source": [
         "digitalmodel.tug.ufc_beam_coefficients.beam_coefficients"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "The UFC 4-159-03 (12 March 2020) worked examples, values only (the website test file mcp-tool-tug-beam-coefficients.test.js): Figure 4-5 destroyer Cyw = 0.940 C, Figure 4-11 FFG-7 chi = 14.89 and C0 = 0.8489, Table 4-6 FFG-7 current force 1303 kN at T/d = 0.72 within 0.5 %; the tool equals digitalmodel tug.ufc_beam_coefficients.beam_coefficients in parity (5 cases, 70 values). Hand checks worked again in this batch for the tool example: wind Cy 0.864604 / 0.92 = 0.93979, against 0.940 C; T/d = 4.389 / 15 = 0.2926, current Cy = 0.8489 + (3.2 - 0.8489) x 0.2926^2 = 1.05019 with the printed C0, against the tool's 1.050215 with its unrounded C0."
+      },
+      "known_limits": [
+        "Steady beam wind and current at 90 deg only: other headings, gusts and wave drift are not included.",
+        "Eq. 4-10 holds for currents of 1.5 m/s or less in wide channels (UFC 4-159-03 4-5.1); faster currents and restricted channels are outside it, and the error there is not established.",
+        "The empirical wind C values rest on older ship profiles (Table 4-2 note); the spread 0.82 to 1.02 is returned, and the error for a modern profile is not known in either direction.",
+        "The yaw moment sign follows UFC Figure 3-3 about the centre of gravity; mapping it to tug_push_alongside is not established."
+      ]
     },
     {
       "name": "tug_push_alongside",

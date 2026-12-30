@@ -1,10 +1,12 @@
 # `slack_tank_free_surface`
 
-`slack_tank_free_surface` returns the loss of metacentric height (GM) to the free surface of each slack tank of a ship or barge, the total loss and the effective GM, the tanks ranked by loss, and the GM each tank regains when it is pressed up, emptied or split by one more lengthwise bulkhead. It is a port of digitalmodel `naval_architecture.free_surface_screen.slack_tank_free_surface_screen` (digitalmodel #9269, #9274 and #9282).
+`slack_tank_free_surface` returns the loss of metacentric height (GM) to the free surface of each slack tank of a ship or barge, the total loss, the effective GM and the tanks ranked by loss. It is a port of digitalmodel `naval_architecture.free_surface_screen.slack_tank_free_surface_screen` (digitalmodel #9269, #9274 and #9282).
+
+Each tank defaults to one compartment if `compartments` is omitted. For pressing up, emptying or adding a lengthwise bulkhead, `gm_regained_m` measures only the free-surface correction removed, holding solid GM and displacement fixed. Recalculate GM for the new loading condition. Emptying a low tank can reduce effective GM even when the correction disappears.
 
 Prompt:
 
-> A ship of 20,000 m³ displaced volume in sea water of 1.025 t/m³ has a solid GM of 1.00 m. One tank 20 m long and 16 m wide holds liquid of relative density 0.85 and is slack. How much GM is lost, and what does a centreline bulkhead give back?
+> A ship of 20,000 m³ displaced volume in sea water of 1.025 t/m³ has a solid GM of 1.00 m. One tank 20 m long and 16 m wide holds liquid of relative density 0.85 and is slack. Compare the GM loss with and without a centreline bulkhead.
 
 Arguments:
 
@@ -67,7 +69,7 @@ Result:
 }
 ```
 
-In round figures: displacement 20,500 t, loss of GM 0.283 m, effective GM 0.717 m; one more lengthwise bulkhead leaves 0.071 m of loss (0.212 m regained); pressed full or emptied, the tank loses nothing (0.283 m regained).
+At 20,500 t displacement the correction is 0.283 m and effective GM is 0.717 m. A centreline bulkhead reduces the correction by 0.212 m to 0.071 m. Pressing up or emptying removes the entire 0.283 m correction.
 
 Hand check (digitalmodel #9269): I = 20 x 16^3 / 12 = 6,826.7 m4; loss = 0.85 x 6,826.7 / 20,500 = 0.283 m; effective GM = 1.00 - 0.283 = 0.717 m. With a centreline bulkhead, both halves slack: 0.283 / 4 = 0.071 m, effective GM 0.929 m.
 

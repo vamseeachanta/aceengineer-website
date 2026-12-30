@@ -20,7 +20,6 @@ const CHECK_KINDS = ['published example', 'independent code', 'hand calculation 
 
 const EVIDENCE_PENDING = [
   'asset_class_value_anchor',
-  'box_hydro_coefficients',
   'bsee_lease_history',
   'bsee_production_lookup',
   'buried_pipe_cover_screen',
@@ -42,7 +41,6 @@ const EVIDENCE_PENDING = [
   'pile_axial_capacity_sand_cpt',
   'pile_axial_capacity_sand_icp05',
   'pile_axial_load_displacement',
-  'pipe_pressure_containment_dnv',
   'pipeline_wall_check',
   'power_path_availability',
   'production_profile',
@@ -55,7 +53,6 @@ const EVIDENCE_PENDING = [
   'suction_caisson_installation',
   'tool_details',
   'ttr_static_screen',
-  'tug_beam_coefficients',
   'write_report',
 ];
 

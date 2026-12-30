@@ -5,6 +5,7 @@
 // plot reruns the tool's own calculation locally around the checked case. It is
 // drawn only when report-code.js finds the local code the same as the code that
 // produced the saved result; otherwise the report says why it is left out.
+const { atMost } = require('../../mcp-server/limits');
 const { validate } = require('../../mcp-server/validate');
 const { RefusedInput } = require('../../mcp-server/tools/common');
 const { codeValuesProblem } = require('../../mcp-server/code-values');
@@ -42,12 +43,16 @@ function limitRows(entry, e) {
   for (const row of rows) {
     row.ratio = row.value / row.limit;
     row.use = row.minimum ? row.limit / row.value : row.ratio; // above 1 means the limit is not met
-    if (e.pass === null) row.status = 'warn';
+    if (row.verdict) {
+      const saved = row.verdict(e.result);
+      row.status = saved === 'FAIL' ? 'fail' : saved === 'PASS' ? 'ok' : 'warn';
+    } else if (e.pass === null) row.status = 'warn';
     else if (e.pass === undefined) row.status = 'info'; // the tool gives no verdict on these numbers
     else if (e.pass === true) row.status = 'ok';
     else row.status = row.use > 1 ? 'fail' : 'ok';
   }
-  const governing = rows.reduce((a, b) => (b.use > a.use ? b : a));
+  // Sizing can be governed by a different check than the largest current ratio.
+  const governing = rows.find(row => row.governs?.(e.result)) || rows.reduce((a, b) => (b.use > a.use ? b : a));
   return { rows, governing };
 }
 
@@ -191,8 +196,9 @@ const CHARS = 60; // characters of 10-unit text across the plot width
 
 // Each row: name, bar, and the value against its limit with the ratio, on two lines when one is too long.
 function rowText(row) {
-  const failed = row.status === 'fail';
-  const words = STATUS_WORDS[row.status][row.minimum ? 1 : 0];
+  // Extra digits should distinguish an exceedance, not turn strict equality into an apparent pass.
+  const failed = row.status === 'fail' && !(row.strict && atMost(row.value, row.limit));
+  const words = row.status === 'fail' && row.strict ? ` must be below ${row.limit}` : STATUS_WORDS[row.status][row.minimum ? 1 : 0];
   const value = withUnit(number(row.value, false, failed, row.limit), row.unit);
   const limit = withUnit(number(row.limit, false, failed, row.value), row.unit);
   const against = `${value} against ${row.limitName} ${limit}`;
@@ -378,6 +384,9 @@ function margin(limits, e) {
   if (e.pass === null) return 'Not stated while the verdict is withheld; check the input units first.';
   const g = limits.governing;
   const diff = g.value - g.limit;
+  if (g.strict && g.status === 'fail' && atMost(g.value, g.limit)) {
+    return `${g.name} is at the limit and must be below ${g.limit}.`;
+  }
   if (diff === 0) return `${g.name} equals the ${g.limitName}; there is no margin.`;
   const amount = withUnit(number(Math.abs(diff), false), g.unit);
   const pct = number(Math.abs(diff / g.limit) * 100, false);
@@ -442,7 +451,9 @@ function verdict(e, limits) {
   let status;
   let text;
   if (e.pass === null) [status, text] = ['warn', 'Verdict withheld'];
-  else if (e.pass === false) [status, text] = ['fail', limits.governing?.minimum ? 'Below minimum' : 'Limit exceeded'];
+  else if (e.pass === false && limits.governing?.strict && atMost(limits.governing.value, limits.governing.limit)) {
+    [status, text] = ['fail', 'Limit not met'];
+  } else if (e.pass === false) [status, text] = ['fail', limits.governing?.minimum ? 'Below minimum' : 'Limit exceeded'];
   else if (e.pass === true) [status, text] = ['ok', limits.governing?.minimum ? 'Meets minimum' : 'Within limit'];
   else [status, text] = ['info', limits.rows ? 'No verdict given' : 'No limit checked'];
   return `<p class="verdict ${status}"><svg viewBox="0 0 12 12" aria-hidden="true">${shape(status, 6, 6.4, 5)}</svg>${text}</p>`;

@@ -5,6 +5,8 @@ module.exports = {
   labels: {
     tool: ['Tool name'],
     entry: ['Catalogue entry'],
+    'tool_details.name': ['Tool name in catalogue'],
+    'tool_details.inputs': ['Tool inputs'],
     worked_example: ['Worked example'],
     server_version: ['Server version'],
     purpose: ['Tool purpose'],

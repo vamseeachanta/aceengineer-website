@@ -4,6 +4,16 @@
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('snapback_energy', () => {
+  test('a high breaking load prompts a unit check without claiming a chain maximum', () => {
+    const { result, warnings } = server().call('snapback_energy', {
+      line_load_t: 1000, line_length_m: 500, line_mbl_t: 4169.45, elongation_at_break_percent: 2,
+    }).structuredContent;
+    expect(result.stored_energy_kj).toBeCloseTo(11760.12, 2);
+    const warning = warnings.find(w => w.includes('line_mbl_t'));
+    expect(warning).toMatch(/ordinary range of 1 to 3500 tonnes-force.*kN/);
+    expect(warning).not.toMatch(/largest|maximum/i);
+  });
+
   test('snapback_energy equals half the load times the stretch and gives no safe distance', () => {
     const tool = TOOLS.find(t => t.name === 'snapback_energy');
     const { call } = server();

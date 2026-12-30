@@ -34,23 +34,25 @@ const units = {
 };
 
 // score supplies normalized final-answer text. Do not credit a mantissa on its
-// own if an exponent starts but is incomplete.
+// own if an exponent starts but is incomplete. A signed number earns no credit
+// when it is a term of an expression rather than a stated value: its sign is
+// glued to a preceding number, sign or closing bracket (600−625, −−25), its sign is spaced
+// (600 − 625, Margin - 25) except straight after = or at a line start, or an
+// = follows it in the same sentence outside parentheses (−25 N/m = −50 N/m).
 function quantities(text) {
-  const token = /(?<![\w.])(?:([-+])([ \t]*))?((?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\deE]|\.\d)/g;
+  const token = /(?:(?<![\w.])|(?<=\d)(?=[-+]))(?:([-+])([ \t]*))?((?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\deE]|\.\d)/g;
   const found = [];
-  let end = 0;
   for (const match of text.matchAll(token)) {
     const [whole, sign, gap, digits] = match;
-    const prefix = text.slice(end, match.index);
-    // On the same line, (x N/m) and (x) N/m both end an operand, even in (x) N/m −25.
-    const between = prefix.replace(/[)\]]/g, ' ').trim();
-    const subtraction = sign === '-' && end > 0 && !/[\r\n]/.test(prefix)
-      && (gap || /[)\]]/.test(prefix))
-      && (!between || Object.values(units).some(unit => unit.exec(between)?.[0] === between));
-    end = match.index + whole.length;
+    const before = text.slice(0, match.index);
+    const end = match.index + whole.length;
+    const sentence = text.slice(end).split(/\n|[.;!?](?=\s|$)/)[0].replace(/\([^()]*\)/g, '');
+    const term = sign && (/[\d)\]+-]$/.test(before)
+      || (gap && !/(?:^|\n|=)[ \t>]*$/.test(before))
+      || /(?<![<>!=])=(?!=)/.test(sentence));
+    if (term) continue;
     found.push({
-      value: (sign === '-' && !subtraction ? -1 : 1) * Number(digits.replace(/,/g, '')),
-      prefix,
+      value: (sign === '-' ? -1 : 1) * Number(digits.replace(/,/g, '')),
       suffix: text.slice(end).trimStart(),
     });
   }
@@ -99,12 +101,6 @@ function score(row) {
   const found = quantities(clean);
   const near = (n, x) => {
     if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
-    if (n.value < 0 && n.source === 'stability_weight.result.weight_margin_n_per_m') {
-      // A dash beside a label can be punctuation. Check only this margin's description.
-      const afterUnit = x.suffix.replace(units[n.unit], '');
-      return !/\b(?:positive(?:\s+margin)?|surplus)\s*[:=]?\s*$/i.test(x.prefix)
-        && !/^[ \t(]*(?:positive|surplus)\b/i.test(afterUnit);
-    }
     if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;
     // Replay the proposed wall with the question's inputs. A different row can legitimately request unit confirmation.
     const [call] = q.recorded;

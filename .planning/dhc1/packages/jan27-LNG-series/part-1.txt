@@ -10,7 +10,7 @@ The sum for a plant that makes 10 million tonnes a year:
 • Run: about USD 0.42 billion a year for operations and maintenance.
 • Keep: about USD 0.87 billion a year.
 
-The owner takes little risk on the gas price. A US contract usually charges the buyer 115% of the Henry Hub price, which covers the gas and the fuel, plus a fixed fee. The fixed fee pays for the plant.
+The owner takes little risk on the gas price. The example charges 115% of Henry Hub plus a fixed fee. Payback assumes full recovery of gas and fuel costs. The 15% uplift alone can fall short.
 
 Over the range of public fees, payback runs from 12 to 19 years. Most new US contracts last 20 years, so the build is repaid inside the contract, with little left as a return. A return of 8% a year would need a fee of about USD 3.47 per million Btu, above the public range of USD 2.25 to 3.00.
 

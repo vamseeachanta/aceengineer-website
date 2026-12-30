@@ -6,7 +6,7 @@ Years of exports needed to repay the build, before any return on the money:
 • Fee of USD 2.75: 13.6 years
 • Fee of USD 3.00: 12.0 years
 
-All three fit inside a 20-year contract. But money back is different from a return.
+These figures assume full recovery of gas and fuel costs. All three fit inside a 20-year contract. But money back is different from a return.
 
 To earn 8% a year within 20 years, the fee would have to be about USD 3.47. The public fees at Sabine Pass run from USD 2.25 to 3.00, and those contracts were signed more than ten years ago.
 

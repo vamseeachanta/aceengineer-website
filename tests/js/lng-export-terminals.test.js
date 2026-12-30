@@ -290,7 +290,7 @@ test('figures and tables are numbered in page order and every link inside the se
 
 test('every source cited is listed, every listed source is cited, and Appendix D holds them all', () => {
   const full = new Map(Array.from(articles.D.querySelectorAll('.refs li'), li => [li.id, li.textContent]));
-  expect([...full.keys()]).toEqual(Array.from({ length: 134 }, (_, i) => `ref-${i + 1}`));
+  expect([...full.keys()]).toEqual(Array.from({ length: 141 }, (_, i) => `ref-${i + 1}`));
   const used = new Set();
   for (const [key, article] of Object.entries(articles)) {
     const cited = new Set(Array.from(article.querySelectorAll('a[href^="#ref-"]'), a => a.getAttribute('href').slice(1)));
@@ -377,4 +377,77 @@ test('LinkedIn editions: 1,200 to 1,500 characters, one link to the website part
     expect(post).not.toMatch(/[\u2013\u2014]/);
     expect(fs.statSync(path.join(dir, `part-${key}.png`)).size).toBeGreaterThan(20000);
   }
+});
+
+test('Commonwealth uses the USD 13 billion project cost at FID', () => {
+  const project = csv('lng_cost_reference_class.csv').find(r => r.LNG_PROJECT_ID === 'commonwealth_lng');
+  expect(Number(project.FID_COST_USD_MM)).toBe(13000);
+  const row = rows('A', 'table-a4').find(r => r[0] === 'Commonwealth LNG');
+  expect(row.slice(2, 5)).toEqual(['13.0', '14.0 to 14.8', '16.4']);
+});
+
+test('Plaquemines Phase 2 first LNG precedes commercial operation', () => {
+  const projects = rows('B', 'table-b2');
+  expect(projects.find(r => r[0] === 'Plaquemines LNG Phase 2')[4]).toBe('2025');
+  const total = projects.filter(r => ['2027', '2028'].includes(r[4]))
+    .reduce((sum, r) => sum + Number(r[2]), 0);
+  expect(total).toBeCloseTo(144.10);
+  expect(articles.B.textContent).toContain(`${fmt(total, 2)} mtpa`);
+  expect(articles.B.textContent).toContain('mid-2027');
+});
+
+test('the operating map includes nameplate capacity at Tortue and Congo LNG', () => {
+  const operating = titles('B', 'figure-b1');
+  expect(operating).toContainEqual(expect.stringMatching(/Tortue.*2\.7 mtpa/));
+  expect(operating).toContainEqual(expect.stringMatching(/Congo LNG.*3 mtpa/));
+  expect(titles('B', 'figure-b2').join(' ')).not.toMatch(/Tortue/);
+  expect(rows('B', 'table-b1').find(r => r[0] === 'Africa').slice(1, 3)).toEqual(['80.3', '25.2']);
+});
+
+test('operating totals count entries including multiple phases at a site', () => {
+  const count = csv('lng_map_layers.csv').filter(r => r.LAYER === 'operating').length;
+  for (const key of ['1', 'B']) {
+    const text = articles[key].textContent;
+    expect(text).toContain(`520 mtpa in ${count} entries`);
+    expect(text).not.toMatch(/mtpa at \d+ sites/);
+  }
+});
+
+test('federal approvals distinguish gas trade terms and deepwater ports', () => {
+  for (const key of ['3', 'B']) {
+    const text = articles[key].textContent;
+    expect(text).toMatch(/national treatment.*natural gas/);
+    expect(text).toContain('Israel and Costa Rica');
+    expect(text).toMatch(/onshore and nearshore/);
+    expect(text).toMatch(/MARAD.*Delfin/);
+  }
+  const post = fs.readFileSync(path.resolve(__dirname, '../../.planning/dhc1/packages/jan27-LNG-series/part-3.txt'), 'utf8');
+  expect(post).toMatch(/FERC.*onshore and nearshore/);
+  expect(articles['3'].querySelector('#figure-1 svg').textContent).toContain('MARAD');
+});
+
+test('the US pricing example allows oil indexing in other contracts', () => {
+  expect(articles.C.textContent).toMatch(/three quarters.*Brent/);
+  expect(articles.C.textContent).not.toContain('US LNG is priced off US gas, not oil');
+});
+
+test('cash flow assumes full recovery despite a fuel shortfall on contracted output', () => {
+  const price = econ.inputs.prices.henry_hub_usd_per_mmbtu.value;
+  const uplift = price * 0.15;
+  const fuel = price * 0.14 / 0.86;
+  const loss = (fuel - uplift) * econ.contracted_mmbtu_per_year / 1e6;
+  for (const amount of [fmt(uplift, 4), fmt(fuel, 4), fmt(loss, 2)]) {
+    expect(articles.C.textContent).toContain(amount);
+  }
+  for (const key of ['1', '5', 'C']) expect(articles[key].textContent).toMatch(/assumes? full recovery/);
+  expect(articles['4'].textContent).toContain('falls short');
+});
+
+test('CP2 Phase 1 uses the filed nameplate capacity and a single financing rate', () => {
+  const row = rows('A', 'table-a2').find(r => r[0].startsWith('CP2 Phase 1'));
+  expect(row[1]).toBe('14.4');
+  expect(row[3]).toBe(fmt(15100 / 14.4, 0));
+  expect(row[6]).toContain('[112]');
+  const point = Array.from(articles['2'].querySelectorAll('#figure-2 .pt')).find(p => p.textContent.includes('CP2 Phase 1'));
+  expect(point.querySelectorAll('circle')).toHaveLength(1);
 });

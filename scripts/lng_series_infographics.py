@@ -165,14 +165,14 @@ def gates(trade: dict) -> tuple[str, str]:
     }
     times = sorted(trade["build_times"], key=lambda b: (b["MONTHS"], b["FID_DATE"]))
     desc = (
-        f"Before the final investment decision: buyers, with {SOLD_AT_FID_PCT}% of capacity sold at Rio Grande Phase 1; permits from FERC for the site and DOE for the exports; "
+        f"Before the final investment decision: buyers, with {SOLD_AT_FID_PCT}% of capacity sold at Rio Grande Phase 1; FERC approval for onshore and nearshore terminals or a MARAD licence for deepwater ports, and DOE export authorisation; "
         "lenders; and a builder. Months from the decision to first LNG: "
         + ", ".join(f"{names[b['LNG_PROJECT_ID']]} {b['MONTHS']}" for b in times) + "."
     )
     o = _open(3, title, desc, ("Four locks before the decision to", "build, then 2.5 to 7 years of work"))
     locks = (
         ("1 BUYERS", f"{SOLD_AT_FID_PCT}% sold first", "at Rio Grande"),
-        ("2 PERMITS", "FERC for the site,", "DOE for exports"),
+        ("2 PERMITS", "FERC on/near shore", "DOE for exports"),
         ("3 LENDERS", "up to USD 21 bn", "at Plaquemines"),
         ("4 BUILDER", "few firms build", "plants this large"),
     )

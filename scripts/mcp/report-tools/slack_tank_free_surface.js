@@ -21,7 +21,7 @@ module.exports = {
     pressed_full: ['Tank pressed full', '—', '—'],
     emptied: ['Tank emptied', '—', '—'],
     one_more_lengthwise_bulkhead: ['One more lengthwise bulkhead', '—', '—'],
-    gm_regained_m: ['GM regained', 'dGM', 'm'],
+    gm_regained_m: ['Free-surface correction removed at fixed solid GM and displacement', 'dFSC', 'm'],
     arrangement: ['Arrangement', '—', '—'],
     heel_deg: ['Heel angle, large-angle mode', 'phi', 'deg'],
     fill_height_m: ['Liquid depth, upright', 'h', 'm'],

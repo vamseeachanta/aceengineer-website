@@ -1,0 +1,13 @@
+{
+  "guidance": ["DNV-RP-F109 §§1.5, 2.3","0 only if empty","Positive if coated"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","steel_density_kg_m3","coating_density_kg_m3","coating_thickness_m","contents_density_kg_m3","water_density_kg_m3"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.steel_density_kg_m3": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"kg/m3"},
+    "$.coating_density_kg_m3": {"type":"number","minimum":0,"maximum":10000,"unit":"kg/m3"},
+    "$.coating_thickness_m": {"type":"number","minimum":0,"maximum":0.5,"unit":"m"},
+    "$.contents_density_kg_m3": {"type":"number","minimum":0,"maximum":10000,"unit":"kg/m3"},
+    "$.water_density_kg_m3": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"kg/m3"}
+  }
+}

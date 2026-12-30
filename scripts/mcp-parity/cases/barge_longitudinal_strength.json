@@ -1,0 +1,575 @@
+{
+ "tool": "barge_longitudinal_strength",
+ "ported_from": [
+  "digitalmodel.naval_architecture.barge_longitudinal_strength.check_barge_strength",
+  "digitalmodel.naval_architecture.hull_girder_screening.section_properties",
+  "digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips",
+  "digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa",
+  "digitalmodel.structural.weld_strength_aisc.utilization",
+  "digitalmodel.naval_architecture.hull_girder_deflection.hull_girder_deflection"
+ ],
+ "outputs": {
+  "area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "neutral_axis_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "inertia_m4": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "sm_deck_m3": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "sm_keel_m3": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "displacement_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "max_shear_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "x_max_shear_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "max_bending_moment_t_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "x_max_bending_moment_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "deck_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "bottom_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "Exact strip integrals and elastic bending in both engines, allowing for floating-point rounding"
+  },
+  "midship_x_m": {
+   "rel": 1e-09,
+   "abs": 1e-15,
+   "basis": "closed-form Hermite integration in both engines; differences come from operation order only"
+  },
+  "midship_deflection_m": {
+   "rel": 1e-09,
+   "abs": 1e-15,
+   "basis": "closed-form Hermite integration in both engines; differences come from operation order only"
+  },
+  "max_deflection_m": {
+   "rel": 1e-09,
+   "abs": 1e-15,
+   "basis": "closed-form Hermite integration in both engines; differences come from operation order only"
+  },
+  "x_max_deflection_m": {
+   "rel": 1e-09,
+   "abs": 1e-15,
+   "basis": "closed-form Hermite integration in both engines; differences come from operation order only"
+  },
+  "youngs_modulus_gpa": {
+   "rel": 1e-09,
+   "abs": 1e-15,
+   "basis": "closed-form Hermite integration in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "Barrass and Derrett, Fig. 51.3, four holds with an illustrative section",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 33,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   }
+  },
+  {
+   "label": "Same published loading with illustrative bottom stiffeners and lower test allowable",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     },
+     {
+      "name": "bottom longitudinals",
+      "z_m": 0.5,
+      "area_m2": 0.04,
+      "i_self_m4": 0.0002
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 33,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 5,
+    "rule_edition": "Fictitious test basis, revision A"
+   }
+  },
+  {
+   "label": "Uniform weight and block buoyancy, hogging and equal absolute shear peaks",
+   "arguments": {
+    "length_m": 40,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     },
+     {
+      "name": "deck longitudinals",
+      "z_m": 3.5,
+      "area_m2": 0.04,
+      "i_self_m4": 0.0002
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 10,
+      "weight_t_per_m": 16,
+      "buoyancy_t_per_m": 0
+     },
+     {
+      "x_end_m": 30,
+      "weight_t_per_m": 16,
+      "buoyancy_t_per_m": 32
+     },
+     {
+      "x_end_m": 40,
+      "weight_t_per_m": 16,
+      "buoyancy_t_per_m": 0
+     }
+    ],
+    "allowable_stress_mpa": 20,
+    "rule_edition": "Fictitious test basis, revision A"
+   }
+  },
+  {
+   "label": "Uniform buoyancy and a single central load spread over two metres",
+   "arguments": {
+    "length_m": 40,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 19,
+      "weight_t_per_m": 0,
+      "buoyancy_t_per_m": 1
+     },
+     {
+      "x_end_m": 21,
+      "weight_t_per_m": 20,
+      "buoyancy_t_per_m": 1
+     },
+     {
+      "x_end_m": 40,
+      "weight_t_per_m": 0,
+      "buoyancy_t_per_m": 1
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   }
+  },
+  {
+   "label": "Weight and buoyancy coincide throughout",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 10,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   }
+  },
+  {
+   "label": "Sagging followed by hogging with the larger magnitude forward",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 9,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 14,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 5,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 12,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A"
+   }
+  },
+  {
+   "label": "Three-strip 100 m sagging barge, midship deflection against the moment-area hand check (digitalmodel#9477)",
+   "arguments": {
+    "length_m": 100,
+    "barge_breadth_m": 20,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 25,
+      "weight_t_per_m": 6,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 75,
+      "weight_t_per_m": 14,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 100,
+      "weight_t_per_m": 6,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A",
+    "youngs_modulus_gpa": 200
+   }
+  },
+  {
+   "label": "Fig. 51.3 four holds with deflection: midship between stations by cubic Hermite (digitalmodel#9477)",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 33,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 16,
+      "weight_t_per_m": 45,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 39,
+      "buoyancy_t_per_m": 38
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 35,
+      "buoyancy_t_per_m": 38
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A",
+    "youngs_modulus_gpa": 206
+   }
+  },
+  {
+   "label": "Block buoyancy hogging, midship deflection upward (digitalmodel#9477)",
+   "arguments": {
+    "length_m": 32,
+    "barge_breadth_m": 12,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.1
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.1
+     },
+     {
+      "name": "sides",
+      "z_m": 2,
+      "area_m2": 0.06,
+      "i_self_m4": 0.08
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 8,
+      "weight_t_per_m": 10,
+      "buoyancy_t_per_m": 0
+     },
+     {
+      "x_end_m": 24,
+      "weight_t_per_m": 10,
+      "buoyancy_t_per_m": 20
+     },
+     {
+      "x_end_m": 32,
+      "weight_t_per_m": 10,
+      "buoyancy_t_per_m": 0
+     }
+    ],
+    "allowable_stress_mpa": 10,
+    "rule_edition": "Fictitious test basis, revision A",
+    "youngs_modulus_gpa": 210
+   }
+  },
+  {
+   "label": "Asymmetric review barge, largest deflection between stations (website #815 review, digitalmodel#9500)",
+   "arguments": {
+    "length_m": 100,
+    "barge_breadth_m": 20,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.125
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.125
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 10,
+      "weight_t_per_m": 24,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 30,
+      "weight_t_per_m": 0.6666666666666661,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 100,
+      "weight_t_per_m": 10.666666666666666,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 100,
+    "rule_edition": "Fictitious test basis, revision A",
+    "youngs_modulus_gpa": 200
+   }
+  }
+ ]
+}

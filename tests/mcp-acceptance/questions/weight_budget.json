@@ -1,0 +1,102 @@
+[
+  {
+    "id": "weight_budget-1",
+    "question": "An invented semisubmersible has these weight items in SFI groups, with z up from the keel and x from the centre of the column pattern: pontoons and columns (group 21, calculated) 8,000 t at VCG 12 m, LCG 0 m; deck box (26, calculated) 5,000 t at 38 m, 0 m; drilling package (41, estimated) 3,000 t at 44 m, LCG 4 m; living quarters (51, estimated) 1,500 t at 42 m, LCG -4 m; thrusters and engines (61, weighed) 1,200 t at 5 m, 0 m; piping and cables (81, estimated) 2,000 t at 25 m, 0 m. Growth is 0.1 of the weight and 0.3 m for estimated items, 0.05 and 0.1 m for calculated items, and 0 for weighed items. What is the total weight with growth, its centre of gravity and the margin against a displacement of 24,000 t?",
+    "tools": [
+      "weight_budget"
+    ],
+    "recorded": [
+      {
+        "name": "weight_budget",
+        "arguments": {
+          "scheme": "SFI",
+          "items": [
+            {
+              "id": "pontoons and columns",
+              "group": "21",
+              "status": "calculated",
+              "item_mass_t": 8000,
+              "vcg_m": 12,
+              "lcg_m": 0
+            },
+            {
+              "id": "deck box",
+              "group": "26",
+              "status": "calculated",
+              "item_mass_t": 5000,
+              "vcg_m": 38,
+              "lcg_m": 0
+            },
+            {
+              "id": "drilling package",
+              "group": "41",
+              "status": "estimated",
+              "item_mass_t": 3000,
+              "vcg_m": 44,
+              "lcg_m": 4
+            },
+            {
+              "id": "living quarters",
+              "group": "51",
+              "status": "estimated",
+              "item_mass_t": 1500,
+              "vcg_m": 42,
+              "lcg_m": -4
+            },
+            {
+              "id": "thrusters and engines",
+              "group": "61",
+              "status": "weighed",
+              "item_mass_t": 1200,
+              "vcg_m": 5,
+              "lcg_m": 0
+            },
+            {
+              "id": "piping and cables",
+              "group": "81",
+              "status": "estimated",
+              "item_mass_t": 2000,
+              "vcg_m": 25,
+              "lcg_m": 0
+            }
+          ],
+          "growth": {
+            "estimated": {
+              "weight_fraction": 0.1,
+              "vcg_allowance_m": 0.3
+            },
+            "calculated": {
+              "weight_fraction": 0.05,
+              "vcg_allowance_m": 0.1
+            },
+            "weighed": {
+              "weight_fraction": 0,
+              "vcg_allowance_m": 0
+            }
+          },
+          "displacement_t": 24000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "weight_budget.result.margined_weight_t",
+        "value": 22000,
+        "unit": "",
+        "tolerance": 0.01
+      },
+      {
+        "source": "weight_budget.result.vcg_m",
+        "value": 26.332272727272727,
+        "unit": "m",
+        "tolerance": 0.01
+      },
+      {
+        "source": "weight_budget.result.displacement_margin_t",
+        "value": 2000,
+        "unit": "",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

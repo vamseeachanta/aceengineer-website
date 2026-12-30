@@ -1,0 +1,20 @@
+{
+  "guidance": ["RSS","Cp/Cpk","No GD&T"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["dimension_chain"]},
+    "$.dimension_chain": {"type":"array","minItems":1,"maxItems":50},
+    "$.dimension_chain[]": {"type":"object","additionalProperties":false,"required":["nominal"]},
+    "$.dimension_chain[].name": {"type":"string","maxLength":40},
+    "$.dimension_chain[].nominal": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"length"},
+    "$.dimension_chain[].tol": {"type":"number","minimum":0,"maximum":100000,"unit":"length"},
+    "$.dimension_chain[].plus": {"type":"number","minimum":0,"maximum":100000,"unit":"length"},
+    "$.dimension_chain[].minus": {"type":"number","minimum":0,"maximum":100000,"unit":"length"},
+    "$.dimension_chain[].direction": {"enum":[1,-1],"unit":"-"},
+    "$.dimension_chain[].distribution": {"enum":["normal","uniform","triangular"]},
+    "$.dimension_chain[].sigma_level": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"-"},
+    "$.method": {"enum":["worst_case","rss"]},
+    "$.lower_spec": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"length"},
+    "$.upper_spec": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"length"},
+    "$.sigma_level": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"-","statedDefault":3}
+  }
+}

@@ -1,7 +1,23 @@
-Offshore wind farms: what goes in, what it costs and what limits them
+What an offshore wind farm costs, and what decides if it gets built
 
-- A fixed-bottom offshore wind farm costs about USD 5,400 per kW in NREL's 2024 US reference case, all in. The turbine is a third of that (USD 1,770 per kW).
-- From 2023 to 2025 the cost curve turned. Inflation, interest rates and supply chain prices cancelled or reset at least eight US offtake contracts, halted a 1.4 GW UK project and left one UK auction with no offshore wind at all.
-- The binding limits sit outside the turbine. Grid connections, installation vessels, ports, transformers and cables, permits and policy set the date and much of the cost.
+A fixed-bottom offshore wind farm costs about USD 5,400 per kW to build in the US. That makes power at about USD 117 per MWh, and only a third of the build cost is the turbine.
 
-#TheDeckhandChronicles #OffshoreWind #OffshoreEngineering #RenewableEnergy #Energy
+The figures are from NREL's 2024 reference farm: 600 MW in 34 m of water, in 2023 dollars.
+
+- Turbine: USD 1,770 per kW, 33% of the total.
+- Foundations, cables, the offshore substation and installation: 43%.
+- Risk and finance: 19%.
+- Installing the farm costs more than its foundations: USD 830 per kW against USD 789.
+
+A good cost per kW does not get a farm built. Five things decide that:
+
+1. A lease. US federal waters have been closed to new wind leases since January 2025.
+2. A buyer at a price that works. Eight US projects cancelled their power contracts when costs rose.
+3. A subsidy or tax credit.
+4. A wire to the grid. In 2024 more than 500 GW of wind was waiting for a grid connection assessment in nine European countries.
+5. Politics that hold still. In December 2025 five US farms under construction were told to stop work. Courts let all five restart by 2 February 2026.
+
+Part 1A has the cost build-up, the world average cost from 2010 to 2024 and a timeline of ten policy events, with sources:
+https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits.html
+
+#OffshoreWind #OffshoreEngineering #TheDeckhandChronicles

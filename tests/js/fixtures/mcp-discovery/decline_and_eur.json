@@ -1,0 +1,12 @@
+{
+  "guidance": ["Arps (1945)","≥6 positive months","0 if shut in","No reserves estimate"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["first_month","monthly_oil_rate_bopd","model","economic_limit_bopd","max_forecast_months"]},
+    "$.first_month": {"type":"string","maxLength":7,"pattern":"^(19[5-9]\\d|20\\d\\d)-(0[1-9]|1[0-2])$"},
+    "$.monthly_oil_rate_bopd": {"type":"array","minItems":6,"maxItems":480,"unit":"bbl/day"},
+    "$.monthly_oil_rate_bopd[]": {"type":"number","minimum":0,"maximum":1000000},
+    "$.model": {"enum":["exponential","harmonic"]},
+    "$.economic_limit_bopd": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"bbl/day"},
+    "$.max_forecast_months": {"type":"integer","minimum":1,"maximum":600,"unit":"months"}
+  }
+}

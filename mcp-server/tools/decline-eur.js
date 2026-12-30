@@ -6,7 +6,7 @@
 // digitalmodel.production_engineering.marginal_well_economics.monthly_rate.
 
 const { linearFit } = require('../numeric');
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, websiteExample } = require('./common');
 
 const DAYS_PER_YEAR = 365.25;
 const DAYS_PER_MONTH = DAYS_PER_YEAR / 12.0;
@@ -176,6 +176,7 @@ function compute(args) {
       + 'month-by-month Arps rates from the fit, summed while the rate exceeds the economic limit. EUR is '
       + 'the history given plus that sum.',
     references: ['Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945'],
+    citations: [websiteExample('decline_and_eur')],
     assumptions: [
       'Each monthly rate is placed on the first day of its month; qi is the fitted rate on the first day of '
         + 'first_month.',
@@ -196,6 +197,7 @@ function compute(args) {
 
 module.exports = {
   name: 'decline_and_eur',
+  listTitle: 'Decline and EUR',
   title: 'Decline fit and EUR (Arps)',
   description: 'Arps (1945) least squares on ln q or 1/q. EUR (bbl) includes history and forecast to limit or cap. ≥6 positive months. No reserves estimate.',
   inputSchema,

@@ -1,0 +1,8 @@
+{
+  "guidance": ["API 650 Annex E.4.5.2","No wave height, freeboard or seismic loads"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["tank_diameter_m","liquid_height_m"]},
+    "$.tank_diameter_m": {"type":"number","minimum":1,"maximum":200,"unit":"m"},
+    "$.liquid_height_m": {"type":"number","minimum":0.1,"maximum":100,"unit":"m"}
+  }
+}

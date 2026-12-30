@@ -1,0 +1,109 @@
+{
+ "tool": "pipe_embedment",
+ "ported_from": [
+  "digitalmodel.geotechnical.pipe_embedment.static_embedment",
+  "digitalmodel.geotechnical.pipe_embedment.touchdown_embedment"
+ ],
+ "outputs": {
+  "static_embedment_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "static_z_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "static_resistance_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "as_laid_embedment_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "as_laid_z_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "as_laid_resistance_kn_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "lay_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "bisection to 1e-12 D in both engines with the same bracket, test and stopping rule; differences come from operation order only"
+  },
+  "minimum_lay_tension_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "warnings, assumptions and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "soft clay with touchdown, the tool example (digitalmodel test_pipe_touchdown_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 2,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bending_stiffness_knm2": 30000,
+    "lay_tension_kn": 200
+   }
+  },
+  {
+   "label": "soft clay, static only (digitalmodel test_pipe_embedment_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 2,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5
+   }
+  },
+  {
+   "label": "drained sand, static only (digitalmodel test_pipe_embedment_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 15,
+    "gamma_submerged_kn_per_m3": 10,
+    "drainage": "drained",
+    "friction_angle_deg": 35
+   }
+  },
+  {
+   "label": "drained sand with touchdown, invented inputs",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 15,
+    "gamma_submerged_kn_per_m3": 10,
+    "drainage": "drained",
+    "friction_angle_deg": 35,
+    "bending_stiffness_knm2": 100000,
+    "lay_tension_kn": 1000
+   }
+  },
+  {
+   "label": "uniform clay (zero gradient), heavier pipe, invented inputs",
+   "arguments": {
+    "diameter_m": 0.8,
+    "submerged_weight_kn_per_m": 3,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 5,
+    "su_gradient_kpa_per_m": 0
+   }
+  }
+ ]
+}

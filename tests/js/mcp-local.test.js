@@ -155,6 +155,8 @@ describe('local mode with no results folder', () => {
   test('the handshake and tools/list are the hosted ones', () => {
     expect(session.init.result.protocolVersion).toBe('2025-11-25');
     expect(session.init.result.serverInfo.name).toBe('aceengineer');
+    expect(session.init.result.serverInfo.title).toBe('Deckhand');
+    expect(session.stderr).toContain('Deckhand, local mode');
     expect(session.list.result.tools.map(tool => tool.name)).toEqual(TOOLS.map(tool => tool.name));
     expect(session.modern.result.tools.map(tool => tool.name)).toEqual(TOOLS.map(tool => tool.name));
   });

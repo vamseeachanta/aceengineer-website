@@ -1,6 +1,6 @@
 {
  "tool": "semisub_stability",
- "review_basis": "Generated 2026-12-20 from digitalmodel.naval_architecture.semisub_stability.semisub_stability at 36b86b68f9e799ffa2854a6c9a841f791c1ef7b3. Every compared number of the two result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases/semisub_stability.json (tests/parity/mcp-parity/semisub_stability.json). Independent checks in digitalmodel tests/naval_architecture/test_semisub_stability.py: the upright ring example by hand (V = 29,952 m3, KB = 6.3077 m, BM = 17.538 m, GM = 4.598 m) and the flooded case against the wall-sided closed solution of a box (13.635 deg). Inputs are invented. The tool takes grouped inputs (columns_m, pontoon_m, box_m); the parity adapter maps them to the named Python fields. The compartment fit and draft refusals are tool checks.",
+ "review_basis": "Generated 2026-12-20 from digitalmodel.naval_architecture.semisub_stability.semisub_stability at d28bf0239fae441a7765cf08872ff8d55380aed7 (intact GM at the solved trim since digitalmodel #5492; the twin case trims 3.86 deg). Every compared number of the two result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases/semisub_stability.json (tests/parity/mcp-parity/semisub_stability.json). Independent checks in digitalmodel tests/naval_architecture/test_semisub_stability.py: the upright ring example by hand (V = 29,952 m3, KB = 6.3077 m, BM = 17.538 m, GM = 4.598 m) and the flooded case against the wall-sided closed solution of a box (13.635 deg). The trimmed intact GM against an independent wall-sided solution of the ring trimmed 13.3 deg (GM_T 6.513 m; the level-trim KB - KG gave 6.822 m). Inputs are invented. The tool takes grouped inputs (columns_m, pontoon_m, box_m); the parity adapter maps them to the named Python fields. The compartment fit and draft refusals are tool checks.",
  "cases": [
   {
    "label": "invented ring example, mid-length pontoon void",
@@ -138,10 +138,10 @@
       "kg_m": 18.774619132107237,
       "free_surface_correction_m": 0.474002849002849,
       "free_surface_correction_long_m": 1.002849002849003,
-      "gm_trans_m": 4.597531865043761,
-      "gm_long_m": 4.068685711197607,
+      "gm_trans_m": 4.597531865043763,
+      "gm_long_m": 4.068685711197609,
       "assumptions": [
-       "Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height."
+       "Displacement from the level waterline at draft_m; GM and BM at the solved waterplane, trimmed when G is off the column centre; G on the centreline; ballast in all tanks to the same fraction of usable height."
       ]
      },
      "ballast": {
@@ -270,10 +270,10 @@
       "kg_m": 15,
       "free_surface_correction_m": 0,
       "free_surface_correction_long_m": 0,
-      "gm_trans_m": 11.268892546914824,
-      "gm_long_m": 22.429799029735456,
+      "gm_trans_m": 11.249705655462563,
+      "gm_long_m": 22.4106121382832,
       "assumptions": [
-       "Level waterline at draft_m; G on the centreline; ballast in all tanks to the same fraction of usable height."
+       "Displacement from the level waterline at draft_m; GM and BM at the solved waterplane, trimmed when G is off the column centre; G on the centreline; ballast in all tanks to the same fraction of usable height."
       ]
      },
      "ballast": {
@@ -307,11 +307,13 @@
       }
      ],
      "notes": [
-      "The tanks cannot hold the ballast needed for the draft."
+      "The tanks cannot hold the ballast needed for the draft.",
+      "The intact condition is trimmed 5.671 m by the head (3.86 deg); GM and BM are taken at that waterplane."
      ]
     },
     "warnings": [
-     "The tanks cannot hold the ballast needed for the draft."
+     "The tanks cannot hold the ballast needed for the draft.",
+     "The intact condition is trimmed 5.671 m by the head (3.86 deg); GM and BM are taken at that waterplane."
     ],
     "references": [
      "SNAME, Principles of Naval Architecture, Vol. I, Ch. II (intact stability) and Ch. III (subdivision and damaged stability)"

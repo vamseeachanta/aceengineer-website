@@ -18,7 +18,7 @@ This is the last weekly edition of 2026. The Deckhand Chronicles started in Nove
 - **Thu 17 Dec. Run, rerate or repair: API 579-1 Levels 1 to 3 on four corroded areas of one vessel.** Fitness for service, Part 1. https://www.aceengineer.com/blog/run-rerate-or-repair-api-579-pressure-vessel.html
 - **Fri 18 Dec. Offshore wind farms: what goes in, what it costs and what limits them.** Offshore wind, Part 1. https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits.html
 - **Fri 18 Dec. LNG export terminals as megaprojects.** What goes in, what they cost and what limits them. https://www.aceengineer.com/blog/lng-export-terminals-megaproject-cost-and-constraints.html
-- **Fri 18 Dec. AI data centers as megaprojects.** What goes in, what they cost and what limits them. https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html
+- **Fri 18 Dec. AI data centers as megaprojects.** What one gigawatt costs and what limits it. https://www.aceengineer.com/blog/ai-data-center-megaproject-cost-and-constraints.html
 - **Fri 18 Dec. Engineering calculations inside ChatGPT and Claude.** The public AceEngineer MCP server, with two calculations run live. https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html
 
 ## What the road maps cover in January

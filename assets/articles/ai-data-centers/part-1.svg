@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ig-1" class="chart" viewBox="0 0 400 600" role="img" aria-labelledby="ig-1-t" aria-describedby="ig-1-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="ig-1-t">Figure 1. One gigawatt of AI in four numbers</title>
+<desc id="ig-1-d">Four linked steps. 1: a campus with 1 GW of IT load costs about USD 45 billion, USD 15 billion for the facility and USD 30 billion for IT equipment, band USD 30 to 63.3 billion. 2: it draws 1.15 to 1.5 GW at full load. 3: the power equipment sets the date: transformers 128 weeks, gas turbines about 3 years, a grid connection over 4 years in primary markets. 4: of 150 GW announced, 40 GW is being built or running.</desc>
+<defs><pattern id="ig-1-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
+<rect width="400" height="600" fill="#ffffff"/>
+<text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">One gigawatt of AI in four numbers</text>
+<circle cx="27" cy="58" r="13" fill="#0b3d5c"/>
+<text x="27" y="63" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="48" y="63" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">It costs about USD 45 billion</text>
+<rect x="14.0" y="80.0" width="124.0" height="46.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="138.0" y="80.0" width="248.0" height="46.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="54.0" y="91.0" width="44.0" height="24.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="76" y="109" font-size="17" font-weight="700" fill="#1d2733" text-anchor="middle">15</text>
+<text x="262" y="109" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">30</text>
+<text x="14" y="144" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Facility</text>
+<text x="138" y="144" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">IT equipment</text>
+<text x="14" y="162" font-size="13" font-weight="400" fill="#49616d" text-anchor="start">USD billion. Band for the total: 30 to 63</text>
+<path d="M188 178 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="208" r="13" fill="#0b3d5c"/>
+<text x="27" y="213" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="48" y="213" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">It draws 1.15 to 1.5 GW</text>
+<rect x="14.0" y="230.0" width="248.0" height="26.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="262.0" y="230.0" width="37.2" height="26.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="299.2" y="230.0" width="86.8" height="26.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="138" y="248" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1 GW of IT load</text>
+<text x="386" y="274" font-size="13" font-weight="400" fill="#49616d" text-anchor="end">cooling and losses, low to high</text>
+<path d="M188 290 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="320" r="13" fill="#0b3d5c"/>
+<text x="27" y="325" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="48" y="325" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">The power equipment sets the date</text>
+<text x="14" y="357" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Transformers</text>
+<rect x="154.0" y="342.0" width="142.8" height="20.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="162" y="357" font-size="13" font-weight="700" fill="#ffffff" text-anchor="start">128 weeks</text>
+<text x="14" y="385" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Gas turbines</text>
+<rect x="154.0" y="370.0" width="174.0" height="20.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<text x="162" y="385" font-size="13" font-weight="700" fill="#ffffff" text-anchor="start">about 3 years</text>
+<text x="14" y="413" font-size="13" font-weight="600" fill="#1d2733" text-anchor="start">Grid, primary markets</text>
+<rect x="154.0" y="398.0" width="232.0" height="20.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="162.0" y="399.5" width="88.0" height="17.0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="166" y="413" font-size="13" font-weight="700" fill="#1d2733" text-anchor="start">over 4 years</text>
+<path d="M188 438 l12 9 l12 -9" fill="none" stroke="#0b3d5c" stroke-width="3"/>
+<circle cx="27" cy="468" r="13" fill="#0b3d5c"/>
+<text x="27" y="473" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="48" y="473" font-size="15" font-weight="700" fill="#0b3d5c" text-anchor="start">Only 40 of 150 GW is being built or running</text>
+<rect x="14.0" y="490.0" width="24.8" height="30.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="38.8" y="490.0" width="74.1" height="30.0" fill="url(#ig-1-h)" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="112.9" y="490.0" width="49.4" height="30.0" fill="#b9c7d0" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="162.4" y="490.0" width="216.4" height="30.0" fill="#ffffff" stroke="#0b3d5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="378.7" y="490.0" width="7.3" height="30.0" fill="#e3e8eb" stroke="#0b3d5c" stroke-width="1.5"/>
+<line x1="14.0" y1="528.0" x2="112.9" y2="528.0" stroke="#0b3d5c" stroke-width="2"/>
+<text x="14" y="545" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">40 GW</text>
+<text x="120.917" y="545" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">20 GW</text>
+<text x="202.354" y="545" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">87 GW</text>
+<text x="14" y="562" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">building</text>
+<text x="14" y="577" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">or running</text>
+<text x="120.917" y="562" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">committed</text>
+<text x="202.354" y="562" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">announced or proposed only</text>
+<text x="386" y="593" font-size="12" font-weight="400" fill="#49616d" text-anchor="end">The last 3 GW is paused or cancelled.</text>
+</svg>

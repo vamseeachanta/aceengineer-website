@@ -1,0 +1,11 @@
+{
+  "guidance": ["API RP 1111 Section 4.3.2","No design factor","80% for arrestors"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["outside_diameter_m","wall_thickness_m","smys_mpa"]},
+    "$.outside_diameter_m": {"type":"number","minimum":0.01,"maximum":5,"unit":"m"},
+    "$.wall_thickness_m": {"type":"number","minimum":0.001,"maximum":0.25,"unit":"m"},
+    "$.smys_mpa": {"type":"number","minimum":1,"maximum":2000,"unit":"MPa"},
+    "$.water_depth_m": {"type":"number","minimum":0,"maximum":4000,"unit":"m"},
+    "$.seawater_density_kg_m3": {"type":"number","minimum":1000,"maximum":1100,"unit":"kg/m3","statedDefault":1025}
+  }
+}

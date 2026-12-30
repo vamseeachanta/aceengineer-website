@@ -1,0 +1,21 @@
+A new AI campus is announced: so many billion dollars, so many megawatts. Is the budget plausible? One division and three questions will tell you a lot.
+
+Divide the budget by the megawatts. Across 19 announced campuses that can be compared, the median is USD 11.1 million per MW, and the middle half runs from 9.2 to 14.5. That is a normal range for a facility without its computers.
+
+Then ask:
+
+1. Does the budget include the IT equipment? It adds USD 20 to 40 million per MW, usually more than the whole facility.
+
+2. Which megawatts are stated? IT load, grid supply and power plant output are different numbers. Only 5 of the 19 campuses state IT load.
+
+3. What stage is it at? A signed lease or closed financing gives a budget some weight. A letter of intent does not.
+
+A worked example: Meta's Hyperion campus, about USD 27 billion for 2,064 MW of IT power. That is USD 13.1 million per MW, so it reads as a facility budget. The computers would come on top.
+
+This closes the opening five parts. The cost tool and the campus table are both public, so you can run the check on the next announcement yourself.
+
+Part 5: https://www.aceengineer.com/blog/ai-data-center-announcement-cost-check.html
+
+Which announcement should I run through it next?
+
+#CostEngineering #DataCenters #OpenData #TheDeckhandChronicles

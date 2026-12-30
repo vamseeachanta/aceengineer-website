@@ -1,0 +1,161 @@
+{
+ "tool": "pipe_embedment",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main 017700131f9ae2be8b1a0b13ebb2ed5babbbc68c: geotechnical.pipe_embedment.static_embedment and touchdown_embedment through scripts/mcp-parity/adapters/pipe_embedment.py. Every result value is the Python value (the tool agrees within 6e-16 relative on every value of the parity cases); warnings and references are tool text. Independent check (digitalmodel tests/geotechnical/test_pipe_embedment_7322.py and test_pipe_touchdown_7322.py, groundhog 0.15.0 with scipy brentq roots): soft clay D 0.5 m, W 2 kN/m, su 1 + 1.5 z kPa, 6 kN/m3: static z = 0.0567327 m (z/D 0.113465); with EI 30,000 kN m2 and T0 200 kN: as laid z = 0.1223949 m, k_lay = 1.416478, Qv = 2.832956 kN/m; minimum lay tension (3 x sqrt(30000) x 2)^(2/3) = 102.599 kN. Drained sand D 0.5 m, W 15 kN/m, phi 35 deg, 10 kN/m3: z = 0.0334720 m. The other two cases are invented inputs checked by parity only. The DNV-RP-F114 edition and clause are not established.",
+ "cases": [
+  {
+   "tool": "pipe_embedment",
+   "label": "soft clay with touchdown, the tool example (digitalmodel test_pipe_touchdown_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 2,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5,
+    "bending_stiffness_knm2": 30000,
+    "lay_tension_kn": 200
+   },
+   "outcome": {
+    "result": {
+     "static_embedment_m": 0.05673272689978148,
+     "static_z_over_d": 0.11346545379956297,
+     "static_resistance_kn_per_m": 2.0000000000005014,
+     "as_laid_embedment_m": 0.12239491216271647,
+     "as_laid_z_over_d": 0.24478982432543295,
+     "as_laid_resistance_kn_per_m": 2.8329557192731074,
+     "lay_factor": 1.4164778596365537,
+     "minimum_lay_tension_kn": 102.5985568006018
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_embedment",
+   "label": "soft clay, static only (digitalmodel test_pipe_embedment_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 2,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5
+   },
+   "outcome": {
+    "result": {
+     "static_embedment_m": 0.05673272689978148,
+     "static_z_over_d": 0.11346545379956297,
+     "static_resistance_kn_per_m": 2.0000000000005014,
+     "as_laid_embedment_m": null,
+     "as_laid_z_over_d": null,
+     "as_laid_resistance_kn_per_m": null,
+     "lay_factor": null,
+     "minimum_lay_tension_kn": null
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_embedment",
+   "label": "drained sand, static only (digitalmodel test_pipe_embedment_7322.py)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 15,
+    "gamma_submerged_kn_per_m3": 10,
+    "drainage": "drained",
+    "friction_angle_deg": 35
+   },
+   "outcome": {
+    "result": {
+     "static_embedment_m": 0.03347203982070823,
+     "static_z_over_d": 0.06694407964141647,
+     "static_resistance_kn_per_m": 14.999999999928548,
+     "as_laid_embedment_m": null,
+     "as_laid_z_over_d": null,
+     "as_laid_resistance_kn_per_m": null,
+     "lay_factor": null,
+     "minimum_lay_tension_kn": null
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_embedment",
+   "label": "drained sand with touchdown, invented inputs",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 15,
+    "gamma_submerged_kn_per_m3": 10,
+    "drainage": "drained",
+    "friction_angle_deg": 35,
+    "bending_stiffness_knm2": 100000,
+    "lay_tension_kn": 1000
+   },
+   "outcome": {
+    "result": {
+     "static_embedment_m": 0.03347203982070823,
+     "static_z_over_d": 0.06694407964141647,
+     "static_resistance_kn_per_m": 14.999999999928548,
+     "as_laid_embedment_m": 0.05718185200771364,
+     "as_laid_z_over_d": 0.11436370401542728,
+     "as_laid_resistance_kn_per_m": 24.32288188135739,
+     "lay_factor": 1.6215254587571593,
+     "minimum_lay_tension_kn": 587.2301461753294
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_embedment",
+   "label": "uniform clay (zero gradient), heavier pipe, invented inputs",
+   "arguments": {
+    "diameter_m": 0.8,
+    "submerged_weight_kn_per_m": 3,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 5,
+    "su_gradient_kpa_per_m": 0
+   },
+   "outcome": {
+    "result": {
+     "static_embedment_m": 0.0038859988086187517,
+     "static_z_over_d": 0.004857498510773439,
+     "static_resistance_kn_per_m": 2.9999999998608313,
+     "as_laid_embedment_m": null,
+     "as_laid_z_over_d": null,
+     "as_laid_resistance_kn_per_m": null,
+     "lay_factor": null,
+     "minimum_lay_tension_kn": null
+    },
+    "warnings": [],
+    "references": [
+     "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+    ]
+   }
+  },
+  {
+   "tool": "pipe_embedment",
+   "label": "soft clay with a 50 kN/m pipe: beyond the undrained method limit D/2 (digitalmodel refuses it too)",
+   "arguments": {
+    "diameter_m": 0.5,
+    "submerged_weight_kn_per_m": 50,
+    "gamma_submerged_kn_per_m3": 6,
+    "drainage": "undrained",
+    "su_mudline_kpa": 1,
+    "su_gradient_kpa_per_m": 1.5
+   },
+   "refused": "Input refused. embedment not established: submerged_weight_kn_per_m 50 kN/m exceeds the resistance 4.352 kN/m at the method limit z = 0.25 m (D/2 undrained, D drained). Received: submerged_weight_kn_per_m 50 kN/m. Correct the inputs named above and call again."
+  }
+ ]
+}

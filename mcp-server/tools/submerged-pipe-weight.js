@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter.
-const { SITE, RefusedInput } = require('./common');
+const { SITE, RefusedInput, digitalmodelExample } = require('./common');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, WATER_DENSITY } = require('../unit-check');
 
 const inputSchema = {
@@ -51,7 +51,8 @@ const unitChecks = [
   {
     field: 'contents_density_kg_m3', unit: 'kg/m3', low: 1.2, high: 2500,
     basis: 'air at atmospheric pressure is 1.2 kg/m3 and weighted mud about 2400 kg/m3',
-    hint: 'A density in t/m3, or a specific gravity, must be multiplied by 1000.',
+    hint: 'Multiply by 1000 only for densities in t/m3 or liquid specific gravity relative to water at 1000 kg/m3. '
+      + 'Gas specific gravity is relative to air. Enter gas density in kg/m3 at the assessed pressure and temperature.',
   },
 ];
 
@@ -86,7 +87,7 @@ function compute(args) {
     citations: [{
       code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10, amended 2011-11', section: '1.5 and 2.3',
       note: 'Checked against the October 2010 edition as amended in November 2011. Later editions were not checked.',
-    }],
+    }, digitalmodelExample('submerged_pipe_weight')],
     assumptions: [
       'D is the steel outside diameter. Hydrodynamic load tools and water displacement use the coated diameter, '
         + 'D plus twice the radial coating thickness.',
@@ -114,12 +115,27 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter'],
   source: 'mcp-server/tools/submerged-pipe-weight.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-f109-on-bottom-stability.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/submerged_pipe_weight.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture submerged_pipe_weight.json.
   // Sections 1.5 and 2.3 were read in the October 2010 edition as amended in November 2011.
   editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
   example: {
     outside_diameter_m: 0.5, wall_thickness_m: 0.02, steel_density_kg_m3: 7800,
     coating_density_kg_m3: 2400, coating_thickness_m: 0.05, contents_density_kg_m3: 800, water_density_kg_m3: 1000,
+  },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check in the review basis of the golden case (digitalmodel test_weight_geometry_and_reference_gravity), with '
+        + 'the quantities read in DNV-RP-F109 (October 2010, amended November 2011) sections 1.5 and 2.3, which print no summed equation: '
+        + 'D 0.5 m, t 0.02 m, 0.05 m coating, 7800 x 0.0384 + 2400 x 0.11 + 800 x 0.2116 - 1000 x 0.36 = 372.8 kg/m, '
+        + 'x pi/4 x 9.81 = 2872.3 N/m. No published worked example is pinned.',
+    },
+    known_limits: [
+      'One uniform coating: a multi-layer coating (anti-corrosion coat, insulation, concrete) enters as one layer, so its density must be the area-weighted mean of the layers.',
+      'Nominal thicknesses: corrosion and wall-thickness tolerance lower the steel weight, so a corroded or under-tolerance pipe is lighter than this result.',
+      'Water absorption of the coating and marine growth are not included; field joints and anodes are not added.',
+      'Weight only: on-bottom stability, flotation and the safety factors of DNV-RP-F109 are not checked, and later editions were not compared.',
+    ],
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

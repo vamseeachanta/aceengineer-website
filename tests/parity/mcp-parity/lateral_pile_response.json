@@ -2,10 +2,10 @@
  "tool": "lateral_pile_response",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "a815437f821ddabc60cea16d1d26f3f3b2512426",
+  "commit": "f5ca5540cf6efa904c35e0e9e5b4cb1925412363",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
-  "python": "3.12.3"
+  "generated": "2026-12-29",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
@@ -62,13 +62,13 @@
     ]
    },
    "expected": {
-    "head_displacement_m": 0.005521512137519518,
-    "max_moment_kn_m": 276.2803928966495,
+    "head_displacement_m": 0.005521677451326007,
+    "max_moment_kn_m": 276.26657759433766,
     "max_moment_depth_m": 5.25,
-    "iterations": 78,
-    "residual_kn": 9.032468584191378e-07,
-    "force_balance_kn": -9.864879629617462e-06,
-    "moment_balance_kn_m": -7.77874905915632e-05
+    "iterations": 94,
+    "residual_kn": 4.478220071206518e-06,
+    "force_balance_kn": 9.707479264875474e-06,
+    "moment_balance_kn_m": 0.00011334755187338706
    }
   },
   {
@@ -100,13 +100,13 @@
     ]
    },
    "expected": {
-    "head_displacement_m": -0.0004197418913279461,
-    "max_moment_kn_m": 474.8095448211566,
-    "max_moment_depth_m": 0.25,
-    "iterations": 79,
-    "residual_kn": 8.72460444001355e-07,
-    "force_balance_kn": -9.654517597823542e-06,
-    "moment_balance_kn_m": -4.720557893733712e-05
+    "head_displacement_m": -0.00042071278383562255,
+    "max_moment_kn_m": 500.0,
+    "max_moment_depth_m": 0.0,
+    "iterations": 97,
+    "residual_kn": 4.962148263471661e-06,
+    "force_balance_kn": -9.624130314023205e-06,
+    "moment_balance_kn_m": -7.723748848320611e-05
    }
   },
   {

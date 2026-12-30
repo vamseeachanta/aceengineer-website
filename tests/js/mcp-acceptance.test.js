@@ -14,6 +14,91 @@ const transcript = (id, final, changes) => ({
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
 test.each([
+  ['Q11', 'Static pull per leg = 0.5*57.74 kN = 28.87 kN.', '*57.74 kN* per leg.'],
+  ['lateral_pile_response-1', 'Head displacement 0.00552 m. Peak bending moment 0.5*276.27 kN m, i.e. 138.135 kN m.',
+    'Head displacement **0.00552 m**. Peak bending moment **276.27 kN*m**.'],
+  ['Q11', '57.74 * 0.5 kN = 28.87 kN.', '2 * 28.87 kN = **57.74 kN**.'],
+  ['Q11', '**57.74 kN** × 0.5 = 28.87 kN.', '2 × 28.87 kN = 57.74 kN.'],
+  ['Q11', '0.5 * (57.74 kN) = 28.87 kN.', '* 57.74 kN per leg'],
+  ['Q11', 'Pull = f*57.74 kN = 28.87 kN.', 'T = **57.74 kN**. Half of that is T * 0.5.'],
+  ['Q11', '0.5 * (− 57.74 kN) = −28.87 kN.', 'Load 100 kN\n* 57.74 kN per leg'],
+])('%s excludes multiplication operands from the answer in %s', (id, expression, answer) => {
+  expect(score(transcript(id, expression))).toMatchObject({ rightTool: true, rightNumbers: false, unitStated: false });
+  expect(score(transcript(id, answer))).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+});
+
+test.each([
+  ['pile_axial_load_displacement-1', 'Head settlement 0.013873 m. Peak head load 6936.717 kN*m.',
+    'Head settlement 0.013873 m. Peak head load **6936.717 kN**.'],
+  ['hull_resistance_holtrop-1', 'Total resistance 1793260 N*m. Effective power 23063 kW.',
+    '*1793260 N* total resistance and 23063 kW effective power.'],
+  ['Q27', 'Required thickness 18.59953 mm**2.', 'The wall should be **18.59953 mm** thick.'],
+  ['Q11', '**57.74 kN m** in each leg.', '**57.74 kN** in each leg.'],
+])('%s requires the complete unit and accepts Markdown emphasis', (id, compound, emphasized) => {
+  const expected = { rightTool: true, rightNumbers: true };
+  expect(score(transcript(id, compound))).toMatchObject({ ...expected, unitStated: false });
+  expect(score(transcript(id, emphasized))).toMatchObject({ ...expected, unitStated: true });
+});
+
+test.each(['*m', ' ** 2'])('no unit matcher stops before an extra %s', operator => {
+  expect(Object.keys(units).filter(unit => units[unit].test(unit + operator))).toEqual([]);
+});
+
+test.each(['m**2', 'm*s^-1', 'm ^ 2', 'm · m', 'metres per minute', 'meters squared', 'm\n−1', 'm\nPer metre', 'm\nN m'])(
+  'rejects %s as a displacement unit', unit => {
+    const final = `Head displacement 0.00552 ${unit}. Peak bending moment 276.27 kN m.`;
+    expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({
+      rightTool: true, rightNumbers: true, unitStated: false,
+    });
+  },
+);
+
+test.each([
+  'kNm^2', 'kNm / m', 'kN m ^ 2', 'kNm²', 'kNm/m', 'kN·m ³',
+  // Textual division and a double-asterisk exponent (the second reader, round 2).
+  'kN m per m', 'kilonewton-metres per metre', 'kNm per metre', 'kNm**2', 'kN m ** 2',
+])(
+  'rejects %s as a bending moment unit', unit => {
+    const final = `Head displacement 0.00552 m. Peak bending moment 276.28 ${unit}.`;
+    expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({
+      rightTool: true, rightNumbers: true, unitStated: false,
+    });
+  },
+);
+
+test.each([
+  'kN·m·m⁻¹', 'kN m (per metre)', 'kN m**(2)', 'kN m**-1',
+  'kN m ⋅ m⁻¹', 'kN m × m', 'kN m m⁻¹', 'kN m * m', 'kN m (m⁻¹)',
+  'kN m ** (+2)', 'kN m ** −1', 'kN m ** +2', 'kilonewton-metres (per meter)',
+  'kN m * kg', 'kN m x kg', 'kN m**{-1}', 'kN m [per metre]', 'kN m (PER metre)',
+  'kN m mm⁻¹', 'kN·m−1', 'kN m squared', 'kN m<sup>2</sup>',
+  'kNm kg', 'kN m cubed', 'kilonewton-metres cm⁻²', 'kN m.kg', 'kN m **mm⁻¹**',
+])('rejects compound units after Markdown cleanup, %s', unit => {
+  const final = `Head displacement 0.00552 m. Peak bending moment 276.267 ${unit}.`;
+  expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({
+    rightTool: true, rightNumbers: true, unitStated: false,
+  });
+});
+
+test.each(['kN m**(2)', 'kN m**-1', 'kN m**{-1}'])('keeps the power inside a bold quantity, %s', unit => {
+  const final = `Head displacement 0.00552 m. Peak bending moment **276.267 ${unit}**.`;
+  expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({ rightNumbers: true, unitStated: false });
+});
+
+test.each([
+  'Head displacement **0.00552 m**. Peak bending moment **276.27 kN m** at 5.25 m.',
+  '**Head displacement** 0.00552 m. **Peak** 276.27 kNm',
+  '1. Head displacement 0.00552 m\n2. Peak bending moment **276.27 kN m**\n3. Depth 5.25 m',
+])('Markdown emphasis around a moment is not read as an exponent: %s', final => {
+  expect(score(transcript('lateral_pile_response-1', final))).toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
+test.each([['kN m', true], ['kNm', true], ['kilonewton-metres', true], ['kN m per m', false], ['kNm**2', false],
+  ['kilonewton-metres per metre', false], ['kN m.', true]])('the moment pattern on its own, %s', (suffix, accepted) => {
+  expect(units['kN m'].test(suffix)).toBe(accepted);
+});
+
+test.each([
   ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],
   ['te·m²', false], ['tonnes per metre', false], ['te / m3', false],
   // Multiplication forms of an inertia (after-merge read of #715) and the sentence-end control.

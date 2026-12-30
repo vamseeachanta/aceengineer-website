@@ -7,36 +7,69 @@ const { isDeepStrictEqual } = require('node:util');
 const questions = new Map(require('./questions.js').loadQuestions().map(q => [q.id, q]));
 const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'trapHandled'];
 
-const units = {
+// A space alone can introduce another factor. End a metre or moment at
+// punctuation, a table boundary, a connector or the next numbered result.
+const unitEnd = /[)\]]*(?:[.,;:!?](?:\s|$)|\s*(?:$|\|)|\s+(?:at|and|with|for)\s|[ \t]*\r?\n\s*\d)/;
+// Other metre answers put a signed quantity or a warning on the next line.
+// A sign alone can start an exponent, so a signed result needs its own unit.
+const nextLine = /[ \t]*\r?\n\s*(?:[+-]\d+(?:\.\d+)?[ \t]+[a-zA-Z]|[A-Z][a-z]* [a-z]+ \w)/;
+
+const spellings = {
   years: /^(?:years?|yrs?)\b/i,
   days: /^days?\b/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
-  bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
+  bbl: /^(?:bbls?|barrels?)\b/i,
   Mcf: /^(?:Mcf|thousand cubic feet)\b/i,
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
-  kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
-  'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
-  N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
-  m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
+  kN: /^(?:kN|kilonewtons?)\b/,
+  'kN m': new RegExp(`^(?:kN[ ·*-]?m|kilonewton[- ]met(?:er|re)s?)(?=${unitEnd.source})`),
+  N: /^(?:N|newtons?)\b/,
+  m: new RegExp(`^(?:m|met(?:er|re)s?)(?=${unitEnd.source}|${nextLine.source})`),
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
-  // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s.
-  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|x\s*)?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
+  te: /^(?:te|tonnes?)\b(?!\s*(?:per\b|(?:[-.]|x\s*)?force\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
+// Markdown cleanup leaves operators intact. Check after the whole spelling
+// so kN*m can be a moment but never a force. Keep prose such as "kN per leg".
+const continuation = /\s*(?:[\/·×⋅*^²³]|(?:[-.]|x\s*|per\s+)?(?:m[23]?|met(?:er|re)s?|s|seconds?)\b)/;
+const units = {};
+for (const [name, spelling] of Object.entries(spellings)) {
+  units[name] = new RegExp(`${spelling.source}(?!${continuation.source})`, spelling.flags);
+}
+
 function quantities(text) {
-  const clean = text.replace(/[\x60*_]/g, '').replace(/−/g, '-');
+  // score() requires final text to be a string. Remove paired emphasis on a line.
+  // A closing marker needs a space, punctuation or end of text. The ** before
+  // an exponent in **276.267 kN m**-1** is an operator, even inside bold text.
+  const clean = text.replace(/[\x60_]/g, '').replace(/−/g, '-')
+    .replace(/(?<![\w*])(\*{1,3})(?![\s*])(.+?)(?<!\s)\1(?=$|[\s.,;:!?)}\]])/g, '$2');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
-  return Array.from(clean.matchAll(token), match => ({
+  // An operator before a number needs a left operand on the same line.
+  // This leaves list bullets and the star inside a unit such as kN*m alone.
+  const numbers = [...clean.matchAll(token)];
+  const operands = new Set();
+  for (const [i, right] of numbers.entries()) {
+    const left = numbers[i - 1];
+    const before = clean.slice(left?.index ?? 0, right.index);
+    const factorEnd = /\S[ \t]*(?:[*·×⋅]|\bx\b)[\s(+-]*$/.exec(before);
+    if (!factorEnd) continue;
+    operands.add(right);
+    if (!left) continue;
+    // Only a complete unit may intervene. Prose ends the earlier answer.
+    const unit = before.slice(left[0].length, factorEnd.index + 1).replace(/\)+$/, '').trim();
+    if (!unit || Object.values(spellings).some(pattern => pattern.exec(unit)?.[0] === unit)) operands.add(left);
+  }
+  return numbers.filter(match => !operands.has(match)).map(match => ({
     value: Number(match[0].replace(/,/g, '')),
     suffix: clean.slice(match.index + match[0].length).trimStart(),
   }));

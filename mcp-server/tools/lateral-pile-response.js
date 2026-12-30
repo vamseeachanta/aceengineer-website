@@ -8,7 +8,7 @@
 const { RefusedInput } = require('./common');
 const { fsum } = require('../numeric');
 
-const DIGITALMODEL_REVISION = 'a815437f821ddabc60cea16d1d26f3f3b2512426';
+const DIGITALMODEL_REVISION = 'f5ca5540cf6efa904c35e0e9e5b4cb1925412363';
 
 // digitalmodel lateral_pile_cases.DEFAULT_NUMERICS: solver settings recorded in every result, not engineering limits.
 const NUMERICS = {
@@ -125,27 +125,45 @@ function resistanceAt(curve, displacement) {
   return displacement < 0 || Object.is(displacement, -0) ? -resistance : resistance;
 }
 
-function grid() {
+function grid(extraSteps = 0) {
   const values = [0];
-  for (let i = 0; i < NUMERICS.grid_points; i += 1) values.push(NUMERICS.grid_first_m * NUMERICS.grid_ratio ** i);
+  const first = NUMERICS.grid_first_m / NUMERICS.grid_ratio ** extraSteps;
+  for (let i = 0; i < NUMERICS.grid_points + extraSteps; i += 1) values.push(first * NUMERICS.grid_ratio ** i);
   return values;
 }
 
-// py_curves.assemble_py_family with soft_clay_py, static branch: a node on an interface takes the deeper layer.
-function clayCurves(layers, depths, d) {
-  const xs = grid();
+// Validated embedded clay layers, ordered node depths and diameter in metres.
+// The reported solution samples at a point. Only the interface check supplies a full node spacing.
+function clayCurves(layers, depths, d, width = 0) {
+  // Resolve the steep cube-root branch below 10 µm with the engine's geometric grid.
+  const xs = grid(120);
   return depths.map(depth => {
     let index = 0;
-    while (index + 1 < layers.length && layers[index + 1].top_m <= depth) index += 1;
+    while (index + 1 < layers.length && layers[index + 1].top_m <= depth + 2 * Number.EPSILON * depth) index += 1;
     const layer = layers[index];
     let stress = 0;
     for (const item of layers.slice(0, index + 1)) {
       stress += Math.max(0, Math.min(depth, item.bottom_m) - item.top_m) * item.gamma_kn_m3;
     }
-    const su = layer.su_kpa;
-    const pu = Math.min((3 * su + stress) * d + layer.j * su * depth, 9 * su * d);
-    const yc = 2.5 * layer.eps50 * d;
-    return { x: xs, p: xs.map(y => pu * Math.min(0.5 * (y / yc) ** (1 / 3), 1)) };
+    const resistance = soil => {
+      const su = soil.su_kpa;
+      const pu = Math.min((3 * su + stress) * d + soil.j * su * depth, 9 * su * d);
+      const yc = 2.5 * soil.eps50 * d;
+      return xs.map(y => pu * Math.min(0.5 * (y / yc) ** (1 / 3), 1));
+    };
+    const p = resistance(layer);
+    // The weighted check runs only when at most one interface cuts the interval.
+    if (width > 0) {
+      const above = depth - layer.top_m;
+      const below = layer.bottom_m - depth;
+      const neighbour = layers[above < below ? index - 1 : index + 1];
+      const share = 0.5 - Math.min(above, below) / width;
+      if (neighbour && share > 0) {
+        const other = resistance(neighbour);
+        return { x: xs, p: p.map((value, i) => value + share * (other[i] - value)) };
+      }
+    }
+    return { x: xs, p };
   });
 }
 
@@ -203,7 +221,7 @@ function bandSolve(diagonal, first, second, rhs) {
 }
 
 // py_curves.solve_lateral_pile without the PISA rotational and base springs.
-function solve(depths, ei, curves, shear, moment) {
+function solve(depths, ei, curves, shear, moment, tol) {
   const n = depths.length;
   const h = depths[n - 1] / (n - 1);
   if (curves.filter(c => c.p[1] > 0).length < 2) {
@@ -250,7 +268,6 @@ function solve(depths, ei, curves, shear, moment) {
     const forces = weights.map((w, i) => w * reaction[i]);
     const forceBalance = fsum(forces) - shear;
     const momentBalance = fsum(depths.map((z, i) => z * forces[i])) - moment;
-    const tol = NUMERICS.force_tolerance_kn;
     if (increment <= NUMERICS.displacement_tolerance_m && residual <= tol && Math.abs(forceBalance) <= tol
       && Math.abs(momentBalance) <= tol * depths[n - 1]) {
       return { y, iterations: iteration, residual, forceBalance, momentBalance };
@@ -259,18 +276,25 @@ function solve(depths, ei, curves, shear, moment) {
   throw new RefusedInput(`The p-y iteration did not converge in ${NUMERICS.max_iterations} iterations; the load may exceed the soil capacity`);
 }
 
-function compute(args) {
+// Schema- and crossCheck-validated arguments. The tool fixes n and the optional clay width internally.
+function meshResponse(args, n, clayWidth = 0) {
   const length = args.embedded_length_m;
   const d = args.diameter_m;
   const ei = args.ei_kn_m2;
   const moment = args.head_moment_kn_m === undefined ? 0 : args.head_moment_kn_m;
-  const n = NUMERICS.nodes;
   const depths = Array.from({ length: n }, (_, i) => (length * i) / (n - 1));
-  const curves = args.soil_method === 'api_sand' ? sandCurves(args.layers, depths, d) : clayCurves(args.layers, depths, d);
-  const solution = solve(depths, ei, curves, args.head_shear_kn, moment);
+  depths[n - 1] = length; // Multiplying then dividing can put the toe just outside the last layer.
+  // A layer starting at or below the toe has no embedded thickness, so it gives no springs, not even at the toe node.
+  const layers = args.layers.filter(layer => layer.top_m < length);
+  const curves = args.soil_method === 'api_sand' ? sandCurves(layers, depths, d) : clayCurves(layers, depths, d, clayWidth);
+  // On the extended clay grid, roundoff in stiff piles can exceed the absolute
+  // floor. Scale by the larger of the shear and the equivalent force M/L.
+  const forceTolerance = args.soil_method === 'api_sand' ? NUMERICS.force_tolerance_kn
+    : Math.max(NUMERICS.force_tolerance_kn, Math.abs(args.head_shear_kn) / 1e7, Math.abs(moment) / length / 1e7);
+  const solution = solve(depths, ei, curves, args.head_shear_kn, moment, forceTolerance);
   const { y } = solution;
   const h = depths[1];
-  const moments = [0];
+  const moments = [-moment];
   for (let i = 1; i < n - 1; i += 1) moments.push((ei * (y[i - 1] - 2 * y[i] + y[i + 1])) / h ** 2);
   moments.push(0);
   let peak = 0;
@@ -288,30 +312,83 @@ function compute(args) {
   if (![result.head_displacement_m, result.max_moment_kn_m].every(Number.isFinite)) {
     throw new RefusedInput('The response falls outside the numeric range of this screen');
   }
+  // For a locally quadratic moment profile, the second difference is M'' h².
+  // A vertex half a spacing from the nearest node can add |M''| (h/2)² / 2.
+  // The head is checked separately and the free toe has zero moment.
+  const halfStepChange = peak === 0 ? 0 : Math.abs(moments[peak - 1] - 2 * moments[peak] + moments[peak + 1]) / 8;
+  return { result, halfStepChange, forceTolerance };
+}
+
+// server.calculate applies validate(inputSchema, args) and crossCheck before this calculation.
+// All geometry, loads and layer values are finite JSON numbers. Only the head moment may be omitted.
+function compute(args) {
+  const n = NUMERICS.nodes;
+  const { result, halfStepChange, forceTolerance } = meshResponse(args, n);
+  const momentTolerance = forceTolerance * args.embedded_length_m;
   const warnings = [];
-  const ratio = Math.abs(y[0]) / d;
+  const ratio = Math.abs(result.head_displacement_m) / args.diameter_m;
   if (ratio > 0.1) {
     warnings.push(`The head displacement is ${(100 * ratio).toFixed(1)} % of the diameter: the springs are far along their backbones, `
       + 'and small-strain beam theory and the p-y method may not hold.');
   }
-  // digitalmodel sets the head-node moment to zero (moments = [0] + interior + [0]), but just below the mudline
-  // the pile carries the applied moment M0, so the true peak is at least |M0|. Until the engine is fixed the value
-  // stays the engine's (port rule) and a governing head moment is stated here (#553 after-merge read, CHANGES 1).
-  if (Math.abs(moment) > result.max_moment_kn_m) {
-    const m0 = Number(Math.abs(moment).toPrecision(6));
-    const peak = Number(result.max_moment_kn_m.toPrecision(6));
-    warnings.push(`The peak moment excludes the applied head moment of ${m0} kN m at the mudline (0 m): the bending moment there `
-      + `is ${m0} kN m, above the reported ${peak} kN m at ${result.max_moment_depth_m} m. Use ${m0} kN m at 0 m as the peak moment.`);
+  const head = Math.abs(args.head_moment_kn_m ?? 0);
+  if (head && result.max_moment_depth_m <= args.embedded_length_m / (n - 1)) {
+    warnings.push(`The applied ${head} kN m at the head is a lower bound on the physical peak. `
+      + 'A larger moment may occur between the head and the first interior node. Check a finer mesh.');
+  }
+  // Compare each refinement with the reported mesh. A peak between nodes can
+  // move by less than 1% at each halving but more than 1% over both halvings.
+  const intervals = n - 1;
+  const spacing = args.embedded_length_m / intervals;
+  const thin = args.layers.findIndex(layer => {
+    const bottom = Math.min(layer.bottom_m, args.embedded_length_m);
+    return layer.top_m < bottom && bottom - layer.top_m + 2 * Number.EPSILON * bottom < spacing;
+  });
+  if (thin !== -1) {
+    warnings.push(`Layer ${thin + 1} has less embedded thickness than the ${Number(spacing.toPrecision(6))} m node spacing. `
+      + 'The mesh may miss or overrepresent this layer. Verify the response independently before use.');
+  }
+  const checks = [{ nodes: 2 * intervals + 1 }];
+  // Both nested meshes can assign the same interface to the deeper clay and agree within 1%.
+  if (thin === -1 && args.soil_method === 'matlock_1970_soft_clay' && args.layers[1]?.top_m < args.embedded_length_m) {
+    checks.push({ nodes: n, width: spacing });
+  }
+  checks.push({ nodes: 4 * intervals + 1 });
+  let meshWarning;
+  for (const { nodes, width } of checks) {
+    try {
+      const { result: check } = meshResponse(args, nodes, width);
+      const changed = key => Math.abs(result[key] - check[key]) > 0.01 * Math.abs(check[key]);
+      if (!changed('head_displacement_m') && !changed('max_moment_kn_m')) continue;
+      const basis = width ? ' across a clay interface' : '';
+      const sampling = width ? ' and springs weighted by the length in each clay' : '';
+      meshWarning = `Mesh sensitivity${basis} exceeds 1% for head displacement or peak moment. `
+        + `With ${nodes} nodes${sampling} the displacement is `
+        + `${check.head_displacement_m.toPrecision(6)} m and the peak is ${check.max_moment_kn_m.toPrecision(6)} kN m `
+        + `at ${Number(check.max_moment_depth_m.toPrecision(6))} m. Refine further before using the response.`;
+    } catch (error) {
+      if (!(error instanceof RefusedInput)) throw error;
+      const label = width ? 'clay interface' : `${nodes}-node`;
+      meshWarning = `The ${label} mesh check failed. Verify mesh convergence before using the response.`;
+    }
+    break; // The first warning already calls for refinement.
+  }
+  if (meshWarning) warnings.push(meshWarning);
+  else if (halfStepChange > 0.01 * result.max_moment_kn_m) {
+    warnings.push(`The ${n}-node mesh may miss a peak between nodes. The estimated change over half a spacing `
+      + `is ${halfStepChange.toPrecision(6)} kN m, over 1% of the reported peak. Refine the mesh before using the response.`);
   }
   return {
     result,
     method: 'Free-head, free-toe Euler beam on nonlinear lateral springs, discretised by central differences on '
       + `${n} equally spaced nodes; secant stiffness iteration with relaxation ${NUMERICS.relaxation} until the displacement `
-      + `increment is at most ${NUMERICS.displacement_tolerance_m} m and the nodal, force and moment residuals at most `
-      + `${NUMERICS.force_tolerance_kn} kN. Springs: Matlock (1970) static soft clay, p_u = min((3 su + σ'v) D + J su z, 9 su D), `
+      + `increment is at most ${NUMERICS.displacement_tolerance_m} m, nodal and total force residuals at most `
+      + `${Number(forceTolerance.toPrecision(12))} kN and moment imbalance at most `
+      + `${Number(momentTolerance.toPrecision(12))} kN m (force tolerance times embedded length). `
+      + `Springs: Matlock (1970) static soft clay, p_u = min((3 su + σ'v) D + J su z, 9 su D), `
       + "p/p_u = 0.5 (y / 2.5 ε50 D)^(1/3) up to 1; or API sand, p = A p_u tanh(k z y / (A p_u)), A = max(3 - 0.8 z/D, 0.9), "
-      + "p_u = min((C1 z + C2 D) σ'v, C3 D σ'v), with σ'v integrated layer by layer. The peak moment is EI times the central-difference curvature at the interior nodes; "
-      + 'the head node is taken as zero, as digitalmodel, so a larger applied head moment is stated in a warning.',
+      + "p_u = min((C1 z + C2 D) σ'v, C3 D σ'v), with σ'v integrated layer by layer. The peak is the largest absolute nodal moment, "
+      + 'including the applied head moment and EI times the central-difference curvature at interior nodes.',
     references: [
       'Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)',
       'API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs',
@@ -325,7 +402,7 @@ function compute(args) {
     assumptions: [
       'Static (monotonic) loading on the backbone curves; cyclic degradation is not applied.',
       'A node on a layer interface takes the deeper layer for soft clay and the upper layer for sand, as digitalmodel.',
-      'Spring curves are sampled at 101 displacements, at 0 m and at 100 displacements from 1e-5 m rising by a factor 1.15, and held constant beyond the last.',
+      'Springs use zero and 220 positive samples for clay (from 5.203e-13 m) or 100 for sand (from 1e-5 m), spaced by a factor of 1.15 with linear interpolation and a constant tail.',
     ],
     validity_range: [
       'Single pile, free head and free toe. Group effects, scour, cyclic accumulation, axial-lateral coupling and design acceptance are not evaluated.',

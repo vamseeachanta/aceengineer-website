@@ -310,6 +310,38 @@ def test_default_ports_and_roots(tmp_path):
 
 
 @pytest.mark.parametrize("href", [
+    "https://:443/missing.html", "http://:8000/missing.html", "//:443/missing.html",
+    "https://user:pass@/missing.html", "https://", "https://#fragment", "//?query",
+])
+def test_missing_http_host_is_refused(tmp_path, href):
+    assert "missing URL host" in check_page(tmp_path, f'<a href="{href}">go</a>', status=2)
+
+
+@pytest.mark.parametrize("host", [
+    "3d.مثال.com", "3d.%D9%85%D8%AB%D8%A7%D9%84.com", "3d.xn--mgbh0fb.com",
+    "XN--MGBH0FB.3d.com", "مثال.3d.com",
+])
+def test_bidi_rule_applies_to_every_label(tmp_path, host):
+    html = f'<a href="https://{host}/missing.html">go</a>'
+    assert "unsupported URL host" in check_page(tmp_path, html, status=2)
+
+
+def test_valid_hostless_and_external_links(tmp_path):
+    links = ["mailto:hello@example.org", "tel:+123", GIF, "file:///example",
+             "https://web.مثال.com/", "https://3d.café.example/"]
+    html = "".join(f'<a href="{href}">go</a>' for href in links)
+    assert check_page(tmp_path, html, status=0) == []
+    assert tool.target("p.html", "", [tool.ORIGIN]) == ("p.html", "")
+
+
+def test_origin_requires_absolute_url_text():
+    for value in ["", "relative.html", "not a URL", "https://", "https://:443",
+                  "https://exa\nmple.com", "https://example.com/{{x}}", "https://example.com/\\x"]:
+        with pytest.raises(ValueError):
+            tool.origin(value)
+
+
+@pytest.mark.parametrize("href", [
     "https://www\uff0eaceengineer.com/x.html", "https://www%EF%BC%8Eaceengineer.com/x.html",
     "https://www\u3002aceengineer.com/x.html", "https://www\uff61aceengineer.com/x.html",
     "https://\uff37\uff37\uff37.aceengineer.com/x.html",   # fullwidth "WWW"
@@ -405,12 +437,14 @@ def test_invalid_roots_refused(tmp_path, roots):
 
 def test_unusual_values_refused():
     np = pytest.importorskip("numpy")
-    bad = [True, np.bool_(True), None, float("nan"), np.float64("nan"), np.int64(1),
+    bad = [True, np.bool_(True), None, float("nan"), np.float64("nan"), np.int64(1), np.int32(1),
            np.timedelta64(1, "D"), np.datetime64("2026-12-27"), 1j,
            __import__("datetime").timedelta(1), __import__("datetime").datetime(2026, 12, 27),
            np.ma.masked, b"/x.html", "https://www.aceengineer.com:99999/x",
-           "https://www.aceengineer.com:-1/x", "/a\\b"]
+           "https://www.aceengineer.com:-1/x", "/a\\b", "https://exa\nmple.com", "{{x}}"]
     for value in bad:
+        with pytest.raises(ValueError):
+            tool.origin(value)
         with pytest.raises(ValueError):
             tool.target("blog/page.html", value, ["https://www.aceengineer.com"])
         with pytest.raises(ValueError):

@@ -259,16 +259,17 @@ def ascii_host(host):
     """Normalize a domain or IPv4 hostname for offline origin comparison.
 
     Accept "" for an absent host, otherwise text() with strict UTF-8 escapes.
-    Preserve empty ASCII labels. For non-ASCII input, require UTS #46 mapping
-    and IDNA validation within the checker's existing Unicode 3.2 repertoire,
-    excluding deviations. Refuse forbidden characters and unsupported numeric
-    hosts with ValueError instead of silently skipping a link as external.
+    Preserve empty labels in plain ASCII domains. Validate Unicode and Punycode
+    names as whole domains with IDNA. Unicode input must use characters assigned
+    in Unicode 3.2, excluding deviations. Refuse forbidden characters and
+    unsupported numeric hosts with ValueError.
     """
     if isinstance(host, str) and host == "":
         return ""
     decoded = unquote(text(host, "URL host"), errors="strict")
     unsupported = f"unsupported URL host: {decoded!r}"
-    if decoded.isascii():
+    # An xn-- label can make the Bidi Rule apply to every label (idna >= 3.22).
+    if decoded.isascii() and not re.search(r"(?:^|\.)xn--", decoded, re.I):
         result = decoded.lower()
     else:
         require(not any(char in decoded for char in DEVIATIONS), unsupported)
@@ -291,14 +292,19 @@ def ascii_host(host):
 
 
 def origin(url):
-    """Return scheme://host[:port], dropping the scheme's default port as the URL
-    Standard does (https://url.spec.whatwg.org/#port-state). Bad ports are refused."""
-    parts = urlsplit(url)
+    """Accept absolute URL text without backslashes. HTTP(S) needs a host.
+
+    Return scheme://host[:port], dropping the scheme's default port as the URL
+    Standard does (https://url.spec.whatwg.org/#port-state). Bad ports are refused.
+    """
+    parts = urlsplit(text(url, "URL"))
+    require(parts.scheme and "\\" not in url, f"invalid absolute URL: {url}")
+    default = {"http": 80, "https": 443}.get(parts.scheme)
+    require(default is None or parts.hostname, f"missing URL host: {url}")
     try:
         port = parts.port
     except ValueError as exc:
         raise ValueError(f"invalid port in URL: {url}") from exc
-    default = {"http": 80, "https": 443}.get(parts.scheme)
     return f"{parts.scheme}://{ascii_host(parts.hostname or '')}" + (
         "" if port is None or port == default else f":{port}")
 
@@ -314,14 +320,19 @@ def url_root(value):
 def target(page, value, roots):
     """Port of target() in PR #295, shared by series, index and built checks.
 
-    page is a site_page(); value is any str from an attribute; roots is a nonempty
-    list of url_root() values. Other types, bad ports and backslashes are refused.
+    Accept a site_page(), an empty or safe URL reference from an attribute,
+    and a nonempty list of url_root() values. Refuse bad ports and backslashes.
     Returns None for another origin, else (path without leading slash, fragment)."""
     require(isinstance(value, str), f"expected URL text, got {type(value).__name__}")
-    require(isinstance(roots, list) and roots, "expected a list of URL roots")
-    roots = [url_root(root) for root in roots]
+    if value:
+        text(value, "URL")
+    roots = [url_root(root) for root in rows(roots, "URL roots")]
     require("\\" not in value, f"unsafe URL: {value}")
-    absolute = urljoin(page_url(site_page(page), roots[0]), value)
+    base = page_url(site_page(page), roots[0])
+    # urljoin would silently supply the current host for "https://" or "//".
+    if value.startswith("//"):
+        value = urlsplit(base).scheme + ":" + value
+    absolute = value if urlsplit(value).scheme else urljoin(base, value)
     if origin(absolute) not in roots:
         return None
     url = urlsplit(absolute)

@@ -1,10 +1,10 @@
 One LNG export terminal in one picture: what it costs, what it earns and when it pays back
 
-A typical new US Gulf Coast LNG export terminal costs about USD 11.7 billion to build, and about 14 years of export fees pay that back.
+A typical new US Gulf Coast LNG export terminal costs about USD 13.0 billion to build, and about 15 years of export fees pay that back.
 
 The sum for a plant that makes 10 million tonnes a year:
 
-• Build: USD 11.7 billion, spent once. The likely range is USD 8.2 to 16.5 billion.
+• Build: USD 13.0 billion, spent once. The likely range is USD 9.6 to 17.5 billion.
 • Sell: about 128 ship cargoes a year, each worth about USD 28 million at the terminal.
 • Earn: about USD 1.29 billion a year in fixed fees.
 • Run: about USD 0.42 billion a year for operations and maintenance.
@@ -12,7 +12,7 @@ The sum for a plant that makes 10 million tonnes a year:
 
 The owner takes little risk on the gas price. The example charges 115% of Henry Hub plus a fixed fee. Payback assumes full recovery of gas and fuel costs. The 15% uplift alone can fall short.
 
-Over the range of public fees, payback runs from 12 to 19 years. Most new US contracts last 20 years, so the build is repaid inside the contract, with little left as a return. A return of 8% a year would need a fee of about USD 3.45 per million Btu, above the public range of USD 2.25 to 3.00.
+Over the range of public fees, payback runs from 13 to 21 years. Most new US contracts last 20 years. At the lowest fee the contract ends before payback. A return of 8% a year would need a fee of about USD 3.73 per million Btu, above the public range of USD 2.25 to 3.00.
 
 These figures leave out tax, interest and the years of construction. Sources and workings are on the page.
 

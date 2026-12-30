@@ -73,8 +73,9 @@ function bandSolve(diagonal, first, second, rhs) {
   return solution;
 }
 
-// py_curves.solve_lateral_pile without the PISA rotational and base springs.
-function solve(depths, ei, curves, shear, moment) {
+// py_curves.solve_lateral_pile without the PISA rotational and base springs. forceTolerance defaults to the
+// digitalmodel value; only a check solve on a finer grid, which meets a round-off floor above 1e-5 kN, passes another.
+function solve(depths, ei, curves, shear, moment, forceTolerance = NUMERICS.force_tolerance_kn) {
   const n = depths.length;
   const h = depths[n - 1] / (n - 1);
   if (curves.filter(c => c.p[1] > 0).length < 2) {
@@ -121,7 +122,7 @@ function solve(depths, ei, curves, shear, moment) {
     const forces = weights.map((w, i) => w * reaction[i]);
     const forceBalance = fsum(forces) - shear;
     const momentBalance = fsum(depths.map((z, i) => z * forces[i])) - moment;
-    const tol = NUMERICS.force_tolerance_kn;
+    const tol = forceTolerance;
     if (increment <= NUMERICS.displacement_tolerance_m && residual <= tol && Math.abs(forceBalance) <= tol
       && Math.abs(momentBalance) <= tol * depths[n - 1]) {
       return { y, iterations: iteration, residual, forceBalance, momentBalance };

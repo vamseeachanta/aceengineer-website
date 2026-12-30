@@ -5741,7 +5741,7 @@
       },
       "known_limits": [
         "Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.",
-        "The interface check tests sensitivity to layer thickness on the same grid. It does not establish mesh convergence."
+        "The mesh check compares one halving of the node spacing. It does not prove convergence."
       ]
     },
     {

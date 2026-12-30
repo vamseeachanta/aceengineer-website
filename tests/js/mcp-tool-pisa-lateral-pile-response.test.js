@@ -71,6 +71,8 @@ describe('pisa_lateral_pile_response', () => {
     ],
   });
 
+  const mesh = /not established.*halving the node spacing.*finer/i;
+
   test('a soft layer must own a spring, with an interface node assigned to the upper layer', () => {
     // Nodes at 32/120 and 64/120 m straddle the soft layer. Node 15 is at exactly 4 m.
     for (const args of [softBand(0.3, 0.5), softBand(4, 4.1)]) {
@@ -78,45 +80,70 @@ describe('pisa_lateral_pile_response', () => {
       expect(reply.isError).toBe(true);
       expect(reply.content[0].text).toMatch(/layers\[1\].*no spring node/);
     }
-    // The layer owns the 4 m node, but giving it the full node width overstates its support length.
+    // The layer owns the 4 m node, but giving it the full node width overstates its support length (1.72%).
     const thin = run(softBand(3.9, 4));
     expect(thin.isError).toBe(true);
-    expect(thin.content[0].text).toMatch(/interface.*finer/i);
+    expect(thin.content[0].text).toMatch(mesh);
   });
 
+  // A stiff 0.5 m crust over soft clay. Its interface lies on a cell edge, so no 121-node interval is cut, yet the
+  // 121-node peak moment of 82.311787 kN m is 1.73% below the 241-node check value of 83.7625 kN m
+  // (an independent continuous solution gives 83.766834 kN m). The displacement changes by 0.22% only.
+  const crust = {
+    embedded_length_m: 40, diameter_m: 7, ei_kn_m2: 2e9, head_shear_kn: 100, soil_method: 'pisa_cowden_clay_py',
+    layers: [{ top_m: 0, bottom_m: 0.5, su_kpa: 300, g0_kpa: 300000 }, { top_m: 0.5, bottom_m: 40, su_kpa: 10, g0_kpa: 3000 }],
+  };
+
   test.each([
-    [0.3, 2.9, /head_displacement_m/], // Nine nodes carry 2.40 m of a 2.60 m layer.
-    [0.3, 2.7, /head_displacement_m/], // The thickness is right, but both interfaces are displaced by 0.10 m.
-    [6.3, 8.7, /max_moment_kn_m/], // Displacement passes, but the peak differs by more than 0.1%.
-    [14.9, 16.9, /moves the peak/], // Both magnitudes pass, but a different node governs.
-  ])('refuses a response sensitive to the interfaces at %s and %s m', (top, bottom, reason) => {
-    const args = softBand(top, bottom);
+    ['0.30 to 2.90 m soft band', softBand(0.3, 2.9), /head_displacement_m/], // Nine nodes carry 2.40 m of a 2.60 m layer: 3.11%.
+    ['0.5 m stiff crust on soft clay', crust, /max_moment_kn_m/],
+    // At M = 5,428 kN m the head moment governs on 121 nodes, 12.13 m on 241, with magnitudes within 0.04%.
+    ['head moment level with the interior peak', { ...tool.example, head_moment_kn_m: 5428 }, /moves the peak/],
+  ])('refuses a response that changes when the node spacing is halved: %s', (label, args, reason) => {
     const reply = run(args);
     expect(reply.isError).toBe(true);
     expect(reply.structuredContent).toBeUndefined();
-    expect(reply.content[0].text).toMatch(/interface.*finer/i);
+    expect(reply.content[0].text).toMatch(mesh);
     expect(() => tool.compute(args)).toThrow(reason);
   });
 
-  test('accepts the same nine springs when both interfaces fall halfway between nodes', () => {
-    // The cell edges for nodes 2 through 10 are 1.5 and 10.5 grid spacings.
-    const reply = ok(softBand(0.4, 2.8));
-    const page = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pisa_lateral_pile_response.md'), 'utf8');
-    for (const text of [reply.method.description, page]) {
-      expect(text).toContain('0.1% of the split values');
-      expect(text).toContain('leave the peak node unchanged');
-    }
+  test.each([
+    [0.4, 2.8], // Interfaces halfway between nodes: 0.0015% and 0.0007%.
+    [0.3, 2.7], // Both interfaces displaced by 0.10 m: 0.27% and 0.43%.
+    [6.3, 8.7], // 0.09% and 0.11%.
+    [14.9, 16.9], // 0.09% and 0.11%; the peak moves by one node spacing, 32/120 m.
+  ])('accepts a soft band from %s to %s m that changes by less than 1%%', (top, bottom) => {
+    const reply = ok(softBand(top, bottom));
     expect(reply.result.max_moment_kn_m).toBeGreaterThan(0);
   });
 
-  test('the interface check also covers sand with a contrast in stiffness', () => {
+  test('a uniform clay case passes the 241-node check, which needs its load-scaled force tolerance', () => {
+    // With the absolute 1e-5 kN tolerance the 241-node solve stalls at its round-off floor and never converges.
+    const reply = ok({ embedded_length_m: 22.5, diameter_m: 9.04, ei_kn_m2: 3.6e9, head_shear_kn: 1360,
+      soil_method: 'pisa_bothkennar_clay_py', layers: [{ top_m: 0, bottom_m: 22.5, su_kpa: 96.4, g0_kpa: 75400 }] });
+    expect(reply.result.iterations).toBe(32);
+    expect(reply.method.description).toContain('force tolerance of 1e-6 times |H| + |M|/L');
+  });
+
+  test('the method and page state the mesh check', () => {
+    const { method, assumptions } = ok(tool.example);
+    const page = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pisa_lateral_pile_response.md'), 'utf8');
+    for (const text of [method.description, page]) {
+      expect(text).toContain(`${2 * NUMERICS.nodes - 1} nodes`);
+      expect(text).toContain('within 1% of the check values');
+      expect(text).toContain('peak depth within one node spacing (L/120)');
+    }
+    expect(assumptions.join(' ')).toMatch(/1% mesh check limit is a screening assumption/);
+  });
+
+  test('the interface weighting also covers sand with a contrast in stiffness', () => {
     const sand = { gamma_kn_m3: 9, relative_density: 0.6, g0_kpa: 40000 };
     const reply = run({ ...tool.example, soil_method: 'pisa_dunkirk_sand_py', layers: [
       { ...sand, top_m: 0, bottom_m: 3.2 },
       { ...sand, top_m: 3.2, bottom_m: 32, g0_kpa: 3000 },
     ] });
     expect(reply.isError).toBe(true);
-    expect(reply.content[0].text).toMatch(/interface.*finer/i);
+    expect(reply.content[0].text).toMatch(mesh);
   });
 
   test('the zero mudline spring cannot represent a shallow Dunkirk sand layer', () => {

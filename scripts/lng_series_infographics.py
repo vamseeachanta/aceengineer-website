@@ -4,7 +4,7 @@ Each function returns one portrait SVG, 360 by 426 units, so that 14 unit text
 stays readable on a phone. Every mark carries its value as text and the fills
 differ in lightness, so the figures also read in black and white. Numbers come
 from the digitalmodel and worldenergydata outputs kept with the series, except
-the published values in ``COST_RANGES``, ``AREA_GROUPS`` and ``SOLD_AT_FID_PCT``,
+the published values in ``AREA_GROUPS`` and ``SOLD_AT_FID_PCT``,
 which the tests check against the appendix tables and text.
 """
 
@@ -16,13 +16,6 @@ W, H = 360, 426
 FONT = 'font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14"'
 BOLD = ' font-weight="700"'
 
-# Reported cost per tpa at FID: label, lowest, highest, class (Table A2)
-COST_RANGES = (
-    ("US Gulf Coast, 2019", 578, 710, "i-mid"),
-    ("Qatar, 2021", 871, 898, "i-mid"),
-    ("US Gulf Coast, 2022 to 2025", 963, 1170, "i-dark"),
-    ("Australia, 2009 to 2012", 1765, 4048, "i-mid"),
-)
 # Share of plant cost by area, OIES NG 83 (2014), grouped (Figure A1)
 AREA_GROUPS = (
     ("Liquefaction and refrigeration", 42, "i-dark"),
@@ -112,11 +105,10 @@ def lead(model: dict, econ: dict) -> tuple[str, str]:
     return title, "\n".join(o)
 
 
-def cost(model: dict) -> tuple[str, str]:
+def cost(model: dict, rows: tuple) -> tuple[str, str]:
     """Cost per tonne of capacity by wave, and where the money goes."""
     title = "What an LNG export terminal costs per tonne of yearly capacity, and where the money goes"
     ty = model["typical"]
-    rows = [*COST_RANGES]
     desc = (
         "Reported cost at sanction in US dollars per tonne per annum, money of the year: "
         + "; ".join(f"{n}, {a:,} to {b:,}" for n, a, b, _ in rows)
@@ -165,15 +157,15 @@ def gates(trade: dict) -> tuple[str, str]:
     }
     times = sorted(trade["build_times"], key=lambda b: (b["MONTHS"], b["FID_DATE"]))
     desc = (
-        f"Before the final investment decision: buyers, with {SOLD_AT_FID_PCT}% of capacity sold at Rio Grande Phase 1; permits from FERC for the site and DOE for the exports; "
+        f"Before the final investment decision: buyers, with {SOLD_AT_FID_PCT}% of capacity sold at Rio Grande Phase 1; FERC approval for onshore and nearshore terminals or a MARAD licence for deepwater ports, and DOE export authorisation; "
         "lenders; and a builder. Months from the decision to first LNG: "
         + ", ".join(f"{names[b['LNG_PROJECT_ID']]} {b['MONTHS']}" for b in times) + "."
     )
     o = _open(3, title, desc, ("Four locks before the decision to", "build, then 2.5 to 7 years of work"))
     locks = (
         ("1 BUYERS", f"{SOLD_AT_FID_PCT}% sold first", "at Rio Grande"),
-        ("2 PERMITS", "FERC for the site,", "DOE for exports"),
-        ("3 LENDERS", "up to USD 21 bn", "at Plaquemines"),
+        ("2 PERMITS", "FERC on/near shore", "DOE for exports"),
+        ("3 LENDERS", "USD 21 bn raised", "at Plaquemines"),
         ("4 BUILDER", "few firms build", "plants this large"),
     )
     for i, (a, b, c) in enumerate(locks):
@@ -254,14 +246,15 @@ def payback(econ: dict) -> tuple[str, str]:
     n = b["contract_years"]
     need0, need8 = b["simple_fee_usd_per_mmbtu"], b["discounted_fee_usd_per_mmbtu"]
     rate = f"{b['discount_rate'] * 100:.0f}%"
+    capex = econ["inputs"]["plant"]["capex_usd"]["value"] / 1e9
     fees = [p["fee_usd_per_mmbtu"] for p in econ["payback"]]
     desc = (
-        "Years of exports that repay an 11.8 billion dollar, 10 mtpa plant, before discounting: "
+        f"Years of exports that repay an {capex:.1f} billion dollar, 10 mtpa plant, before discounting: "
         + ", ".join(f"{p['simple_years']:.1f} years at a fee of {p['fee_usd_per_mmbtu']:.2f} dollars per MMBtu" for p in econ["payback"])
         + f". To repay within a {n} year contract the fee must be {need0:.2f} with no return on the money and {need8:.2f} with {rate} a year; the public fees run from {min(fees):.2f} to {max(fees):.2f}."
     )
     o = _open(5, title, desc, ("The fee decides how fast an", "LNG terminal pays back"))
-    o.append(_t(12, 72, "Years to repay USD 11.8 bn, no return", bold=True))
+    o.append(_t(12, 72, f"Years to repay USD {capex:.1f} bn, no return", bold=True))
     x0, k = 100, 200 / n
     o.append(f'<line class="q80" x1="{x0 + n * k}" x2="{x0 + n * k}" y1="96" y2="198"/>')
     o.append(_t(348, 91, f"{n}-year contract ends", "c-mut", "end"))

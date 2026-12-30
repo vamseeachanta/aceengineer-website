@@ -140,6 +140,52 @@ function hermiteAt(x0, x1, m0, m1, v0, v1, xq) {
   return [m, v];
 }
 
+// Value of the polynomial sum c[k] s^k.
+const polyAt = (c, s) => c.reduceRight((acc, ck) => acc * s + ck, 0);
+
+// Real roots strictly inside (a, b): bisect between the sorted roots of the
+// derivative, so a small leading coefficient needs no division.
+function rootsIn(c, a, b) {
+  if (c.length <= 2) {
+    if (c.length < 2 || c[1] === 0) return [];
+    const r = -c[0] / c[1];
+    return r > a && r < b ? [r] : [];
+  }
+  const ends = [a, ...rootsIn(c.slice(1).map((ck, k) => (k + 1) * ck), a, b), b];
+  const roots = [];
+  for (let i = 1; i < ends.length; i += 1) {
+    let [lo, hi] = [ends[i - 1], ends[i]];
+    let [flo, fhi] = [polyAt(c, lo), polyAt(c, hi)];
+    if (fhi === 0 && hi < b) roots.push(hi);
+    if (flo === 0 || fhi === 0 || (flo < 0) === (fhi < 0)) continue;
+    for (let k = 0; k < 200; k += 1) {
+      const mid = lo + (hi - lo) / 2;
+      if (mid <= lo || mid >= hi) break;
+      const fm = polyAt(c, mid);
+      if (fm === 0) { lo = mid; hi = mid; break; }
+      if ((fm < 0) === (flo < 0)) { lo = mid; flo = fm; } else { hi = mid; }
+    }
+    roots.push(lo + (hi - lo) / 2);
+  }
+  return roots;
+}
+
+// hull_girder_deflection._interior_extreme: largest |w| at an interior point of one
+// segment where the curve is parallel to the end chord (quartic slope, quintic w).
+function interiorExtreme(x0, x1, m0, m1, v0, v1, relSlope0, rel0, scale) {
+  const h = x1 - x0;
+  if (h <= 0) return [null, 0];
+  const c = [m0, v0, (3 * (m1 - m0) / h - 2 * v0 - v1) / h, (2 * (m0 - m1) / h + v0 + v1) / h ** 2];
+  const slope = [relSlope0, ...c.map((ck, k) => scale * ck / (k + 1))];
+  const rel = [rel0, ...slope.map((ck, k) => ck / (k + 1))];
+  let best = [null, 0];
+  for (const s of rootsIn(slope, 0, h)) {
+    const w = polyAt(rel, s);
+    if (best[0] === null || Math.abs(w) > Math.abs(best[1])) best = [x0 + s, w];
+  }
+  return best;
+}
+
 // hull_girder_deflection: integrate EI w'' = -M twice, measured from the chord through the ends.
 function deflection(stations, youngsPa, inertia) {
   const x = stations.map(s => s[0]);
@@ -154,23 +200,30 @@ function deflection(stations, youngsPa, inertia) {
     v.splice(k, 0, vq);
   }
   const scale = -G * 1e3 / (youngsPa * inertia); // t m -> 1/m
-  let slope = 0;
+  const slope = [0];
   const w = [0];
   for (let i = 1; i < x.length; i += 1) {
     const h = x[i] - x[i - 1];
     const [m0, m1, v0, v1] = [m[i - 1], m[i], v[i - 1], v[i]];
     const one = h * (m0 + m1) / 2 + h ** 2 * (v0 - v1) / 12;
     const two = h ** 2 * (7 * m0 + 3 * m1) / 20 + h ** 3 * (v0 / 20 - v1 / 30);
-    w.push(w[i - 1] + slope * h + scale * two);
-    slope += scale * one;
+    w.push(w[i - 1] + slope[i - 1] * h + scale * two);
+    slope.push(slope[i - 1] + scale * one);
   }
   const last = x.length - 1;
   const rel = x.map((xi, i) => w[i] - (w[0] + (w[last] - w[0]) * (xi - x[0]) / (x[last] - x[0])));
   let iMax = 0;
   rel.forEach((r, i) => { if (Math.abs(r) > Math.abs(rel[iMax])) iMax = i; });
+  let [xMax, wMax] = [x[iMax], rel[iMax]];
+  const chordSlope = (w[last] - w[0]) / (x[last] - x[0]);
+  for (let i = 1; i < x.length; i += 1) {
+    const [xIn, wIn] = interiorExtreme(x[i - 1], x[i], m[i - 1], m[i], v[i - 1], v[i],
+      slope[i - 1] - chordSlope, rel[i - 1], scale);
+    if (xIn !== null && Math.abs(wIn) > Math.abs(wMax)) [xMax, wMax] = [xIn, wIn];
+  }
   return {
     midship_x_m: mid, midship_deflection_m: rel[x.indexOf(mid)],
-    max_deflection_m: rel[iMax], x_max_deflection_m: x[iMax],
+    max_deflection_m: wMax, x_max_deflection_m: xMax,
   };
 }
 
@@ -199,7 +252,8 @@ function compute(args) {
       + 'Use the parallel-axis theorem for I and Z = I / fibre distance. Stress magnitudes are |M| / Z. '
       + 'Utilisation is the larger stress divided by the supplied allowable. '
       + 'With youngs_modulus_gpa, integrate EI w\'\' = -M twice (cubic Hermite M between stations) '
-      + 'and measure w from the chord through the two ends, hogging upward positive.',
+      + 'and measure w from the chord through the two ends, hogging upward positive. '
+      + 'The largest deflection is searched at the stations and at every point inside a segment where the curve is parallel to the end chord.',
     references: [SOURCE, `Bending allowable supplied by the caller from ${args.rule_edition}. Verify the edition and value.`],
     assumptions: [
       'The effective midship section applies at the peak. Include own inertia for deep elements.',

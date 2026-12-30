@@ -2,9 +2,9 @@
  "tool": "barge_longitudinal_strength",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "f081f7c5e3791a883e7a6d2b2b0fbea4fa46bb09",
+  "commit": "d6604e51b4d311554bb88d2a6bf4aa9a20a527be",
   "commit_is_origin_main": true,
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -617,8 +617,8 @@
     "utilisation": 0.6115324675324676,
     "midship_x_m": 16.0,
     "midship_deflection_m": -0.0012560494263018534,
-    "max_deflection_m": -0.0012560494263018534,
-    "x_max_deflection_m": 16.0,
+    "max_deflection_m": -0.0012607861803858255,
+    "x_max_deflection_m": 15.184958380343149,
     "youngs_modulus_gpa": 206
    }
   },
@@ -686,6 +686,66 @@
     "max_deflection_m": 0.003080311688311688,
     "x_max_deflection_m": 16.0,
     "youngs_modulus_gpa": 210
+   }
+  },
+  {
+   "label": "Asymmetric review barge, largest deflection between stations (website #815 review, digitalmodel#9500)",
+   "arguments": {
+    "length_m": 100,
+    "barge_breadth_m": 20,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.125
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.125
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 10,
+      "weight_t_per_m": 24,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 30,
+      "weight_t_per_m": 0.6666666666666661,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 100,
+      "weight_t_per_m": 10.666666666666666,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 100,
+    "rule_edition": "Fictitious test basis, revision A",
+    "youngs_modulus_gpa": 200
+   },
+   "expected": {
+    "area_m2": 0.25,
+    "neutral_axis_m": 2.0,
+    "inertia_m4": 1.0,
+    "sm_deck_m3": 0.5,
+    "sm_keel_m3": 0.5,
+    "displacement_t": 1000.0,
+    "max_shear_t": 140.0,
+    "x_max_shear_m": 10.0,
+    "max_bending_moment_t_m": 1750.0,
+    "x_max_bending_moment_m": 25.0,
+    "deck_stress_mpa": 34.335,
+    "bottom_stress_mpa": 34.335,
+    "utilisation": 0.34335,
+    "midship_x_m": 50.0,
+    "midship_deflection_m": 0.05157062499999996,
+    "max_deflection_m": 0.054450585923567586,
+    "x_max_deflection_m": 39.58619382019725,
+    "youngs_modulus_gpa": 200
    }
   }
  ]

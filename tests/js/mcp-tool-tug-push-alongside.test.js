@@ -254,4 +254,60 @@ describe('tug_push_alongside after-merge read of #575', () => {
     expect(r.tugs_needed_aft).toBe(738842);
     expect(at(2e-9).isError).toBe(true);
   });
+  test('round 4: a fleet whose utilisation passes within 1e-9 of 1 has the feasible wind range 0 to 0', () => {
+    // Calm wind, push_frac 1, one tug each side: the forward current share b is 1 + d of one tug's capacity.
+    // Status uses atMost(util, 1); before round 4 the range was strict, so 1 + 5e-10 gave pass / pass and no range.
+    const calm = { ...tool.example, wind_m_s: 0, wind_cn: 0, push_frac: 1, n_fwd: 1, n_aft: 1 };
+    const at = bollard => ok({ ...calm, bollard_tf: bollard }).result;
+    const pass = at(7.839068383348288); // utilisation 1.0000000005
+    expect(Math.abs(pass.utilisation_forward - 1 - 5e-10)).toBeLessThan(1e-12);
+    expect([pass.status_forward, pass.status_aft]).toEqual(['pass', 'pass']);
+    expect(pass.minimum_wind_speed_m_s).toBe(0);
+    expect(pass.limiting_wind_speed_m_s).toBe(0);
+    const exact = at(7.839068387267823); // utilisation 1
+    expect([exact.minimum_wind_speed_m_s, exact.limiting_wind_speed_m_s]).toEqual([0, 0]);
+    // 2e-9 above capacity fails, and no wind speed is feasible.
+    const over = at(7.839068387267823 / (1 + 2e-9));
+    expect(over.status_forward).toBe('fail');
+    expect(over.minimum_wind_speed_m_s).toBeNull();
+    expect(over.limiting_wind_speed_m_s).toBeNull();
+  });
+  test('round 4: bollard pull equal to the returned forward push gives a range wherever both positions pass', () => {
+    const ship = {
+      length_m: 223, wind_m_s: 0, wind_area_m2: 3000, wind_cy: 0.9, wind_cn: 0, cur_m_s: 1.3, cur_area_m2: 4955,
+      cur_cy: 0.4, cur_cn: 0, fwd_m: 67, aft_m: 67, push_frac: 1, n_fwd: 1, n_aft: 1,
+    };
+    const r = ok({ ...ship, bollard_tf: 87.52528896208187 }).result;
+    expect([r.status_forward, r.status_aft]).toEqual(['pass', 'pass']);
+    expect([r.minimum_wind_speed_m_s, r.limiting_wind_speed_m_s]).toEqual([0, 0]);
+    // Deterministic sweep of 4,000 ships (stations 0.15 to 0.44 L, on the hull); each uses its own returned forward
+    // push as the bollard pull. compute is called directly: the server's per-client rate budget is far below 8,000.
+    const compute = args => tool.compute(args).result;
+    let bad = 0;
+    let passed = 0;
+    for (let i = 0; i < 4000; i += 1) {
+      const length = 80 + (i * 37) % 400;
+      const station = Math.round(length * (0.15 + ((i * 13) % 30) / 100));
+      const args = {
+        ...ship, length_m: length, fwd_m: station, aft_m: station, cur_m_s: 0.1 + ((i * 7) % 49) / 10,
+        cur_area_m2: 100 + (i * 997) % 9900, cur_cy: 0.1 + ((i * 11) % 90) / 100,
+      };
+      expect(tool.crossCheck(args)).toBeNull();
+      const need = compute({ ...args, bollard_tf: 50 }).push_required_forward_tf;
+      const out = compute({ ...args, bollard_tf: need });
+      if (out.status_forward !== 'pass' || out.status_aft !== 'pass') continue;
+      passed += 1;
+      if (out.limiting_wind_speed_m_s === null) bad += 1;
+    }
+    expect(passed).toBeGreaterThan(3000);
+    expect(bad).toBe(0);
+  });
+
+  test('round 4: the page says digitalmodel refuses above the same 1,000,000-tug bound (#9024)', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const doc = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/tug_push_alongside.md'), 'utf8');
+    expect(doc).not.toMatch(/counts on above the bound/);
+    expect(doc).toMatch(/digitalmodel refuses above the same bound of 1,000,000 tugs at one position \(digitalmodel #9024\)/);
+  });
 });

@@ -72,9 +72,9 @@ function crossCheck(args) {
 // loop below bounded (from ceil(ratio) it steps down at most once, as 1e6 x 1e-9 < 1).
 const MAX_TUGS = 1e6;
 
-// Fewest tugs whose utilisation passes atMost(util, 1), the rule of the verdict (engine _tugs_needed). The engine
-// refuses a count that is not finite; the website also refuses one above MAX_TUGS, where float64 steps of 1 are lost
-// near 2^53 and the engine's loop would take ratio x 1e-9 steps.
+// Fewest tugs whose utilisation passes atMost(util, 1), the rule of the verdict (engine _tugs_needed). Both the
+// engine (MAX_TUGS_PER_POSITION, digitalmodel #9024) and the website refuse a count above 1,000,000 or not finite;
+// without the bound float64 steps of 1 are lost near 2^53 and the step-down loop would run ratio x 1e-9 times.
 function tugsNeeded(name, reqTf, capacityTf) {
   if (reqTf <= 0) return 0;
   const ratio = reqTf / capacityTf;
@@ -174,7 +174,10 @@ function compute(args) {
         }
         continue;
       }
-      const [lower, upper] = [-b / a, (cap - b) / a].sort((x, y) => x - y);
+      // A load within the verdict's tolerance of capacity (atMost) counts as at capacity, so a fleet that passes is
+      // not reported as infeasible; one further above stays strict and gives a bound below 0.
+      const held = atMost(b, cap) ? Math.min(b, cap) : b;
+      const [lower, upper] = [-b / a, (cap - held) / a].sort((x, y) => x - y);
       low = Math.max(low, lower);
       high = Math.min(high, upper);
     }

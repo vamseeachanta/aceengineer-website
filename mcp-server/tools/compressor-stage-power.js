@@ -145,6 +145,11 @@ function compute(a) {
     'Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal '
       + 'allowance is fixed; neither is a vendor performance curve.',
   ];
+  if ((a.base_t_f ?? 60) !== 60 || (a.base_p_psia ?? 14.7) !== 14.7) {
+    // Engine follow-up: 2640 lbmol/d per MMscf/d holds at 14.7 psia and 60 degF only; the power terms use pb/Tb.
+    warnings.push('rec_heat_btu_d uses the engine\'s fixed 2640 lbmol/d per MMscf/d, which holds at 14.7 psia and 60 degF only; '
+      + 'with other base conditions the heat is not consistent with the stated rate (the power and temperatures are).');
+  }
   if (result.cen_ep_first < 0.61) {
     warnings.push('The inlet volume is below 1 actual ft3/min, so the efficiency correlation is extrapolated below 0.61.');
   }

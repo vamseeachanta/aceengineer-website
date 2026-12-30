@@ -132,7 +132,8 @@
     },
     "warnings": [
      "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
-     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve."
+     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve.",
+     "rec_heat_btu_d uses the engine's fixed 2640 lbmol/d per MMscf/d, which holds at 14.7 psia and 60 degF only; with other base conditions the heat is not consistent with the stated rate (the power and temperatures are)."
     ],
     "references": [
      "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",

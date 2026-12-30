@@ -72,6 +72,12 @@ describe('compressor_stage_power', () => {
     expect(r.rec_brake_hp).toBeCloseTo(0, 4);
   });
 
+  test('non-standard base conditions warn that the heat keeps the 14.7 psia and 60 degF molar conversion', () => {
+    const warned = a => run(a).structuredContent.warnings.join(' ');
+    expect(warned(args(INPUTS[0]))).not.toMatch(/2640/);
+    expect(warned({ ...args(INPUTS[0]), rate_mmscfd: 48, base_p_psia: 7.35 })).toMatch(/rec_heat_btu_d uses .*2640/);
+  });
+
   test('a discharge pressure at or below suction is refused by name', () => {
     const reply = run({ ...args(INPUTS[0]), discharge_p_psia: 150 });
     expect(reply.isError).toBe(true);

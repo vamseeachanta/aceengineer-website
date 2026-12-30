@@ -44,6 +44,7 @@ import argparse
 import json
 import posixpath
 import re
+import socket
 import sys
 import unicodedata
 from collections import defaultdict
@@ -55,6 +56,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urljoin, urlsplit
 
+import idna
 import yaml
 
 if __name__ == "__main__":
@@ -246,8 +248,7 @@ def site_page(page):
     return page
 
 
-# Characters that UTS #46 non-transitional processing (used by the URL Standard)
-# keeps, but the stdlib IDNA 2003 codec would map to other ASCII text.
+# Keep refusing the four UTS #46 deviations instead of guessing a mapping.
 DEVIATIONS = "\u00df\u03c2\u200c\u200d"
 # Forbidden domain code points (https://url.spec.whatwg.org/#forbidden-domain-code-point):
 # the forbidden host code points, C0 controls, "%" and U+007F.
@@ -255,17 +256,14 @@ FORBIDDEN_HOST = frozenset(" #/:<>?@[\\]^|%\x7f" + "".join(map(chr, range(0x20))
 
 
 def ascii_host(host):
-    """Percent-decode a urlsplit() hostname and apply domain-to-ASCII
-    (https://url.spec.whatwg.org/#concept-domain-to-ascii, Unicode UTS #46).
+    """Normalize a domain or IPv4 hostname for offline origin comparison.
 
-    Accepts str (checked by text()); "" stays "". ASCII hosts are only lowercased,
-    so empty labels stay distinct. Non-ASCII hosts go through the stdlib IDNA codec,
-    which maps U+3002, U+FF0E and U+FF61 to "." and folds fullwidth letters. The
-    codec's tables are Unicode 3.2, so a code point unassigned there (such as U+1D49,
-    which UTS #46 maps to "e") is refused, as is any host whose mapping differs from
-    NFKC case folding in the current Unicode data. Bad UTF-8, deviation characters,
-    forbidden domain code points before or after mapping, and hosts the codec cannot
-    map are refused (ValueError), never treated as local."""
+    Accept "" for an absent host, otherwise text() with strict UTF-8 escapes.
+    Preserve empty ASCII labels. For non-ASCII input, require UTS #46 mapping
+    and IDNA validation within the checker's existing Unicode 3.2 repertoire,
+    excluding deviations. Refuse forbidden characters and unsupported numeric
+    hosts with ValueError instead of silently skipping a link as external.
+    """
     if isinstance(host, str) and host == "":
         return ""
     decoded = unquote(text(host, "URL host"), errors="strict")
@@ -275,13 +273,20 @@ def ascii_host(host):
     else:
         require(not any(char in decoded for char in DEVIATIONS), unsupported)
         require(all(unicodedata.ucd_3_2_0.category(char) != "Cn" for char in decoded), unsupported)
-        folded = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", decoded).casefold())
         try:
-            result = decoded.encode("idna").decode("ascii").lower()
-            require(folded.encode("idna").decode("ascii").lower() == result, unsupported)
-        except UnicodeError as exc:
+            result = idna.encode(decoded, uts46=True).decode("ascii")
+        except idna.IDNAError as exc:
             raise ValueError(unsupported) from exc
     require(not FORBIDDEN_HOST & set(decoded + result), unsupported)
+
+    # https://url.spec.whatwg.org/#concept-ipv4-parser
+    # A numeric final label selects IPv4 parsing, even in a malformed address.
+    address = result.removesuffix(".")
+    if re.fullmatch(r"[0-9]+|0x[0-9a-f]*", address.rpartition(".")[2]):
+        try:
+            return socket.inet_ntoa(socket.inet_aton(address))
+        except OSError as exc:
+            raise ValueError(unsupported) from exc
     return result
 
 

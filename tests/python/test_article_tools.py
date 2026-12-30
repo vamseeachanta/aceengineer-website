@@ -319,6 +319,27 @@ def test_unicode_hosts_map_to_ascii(href):
     assert tool.target("blog/page.html", href, ["https://www.aceengineer.com"]) == ("x.html", "")
 
 
+@pytest.mark.parametrize("host", [
+    "127%2E1", "127%EF%BC%8E1.", "0177.1", "0x7f000001", "2130706433",
+])
+def test_ipv4_aliases_check_the_local_file(tmp_path, host):
+    # 127 * 256**3 + 1 = 2130706433. A different port is still external.
+    html = (f'<a href="http://{host}:8000/missing.html">local</a>'
+            f'<a href="http://{host}:8001/other.html">external</a>')
+    errors = check_page(tmp_path, html, roots=["http://127.0.0.1:8000"])
+    assert [(e["kind"], e["file"]) for e in errors] == [("missing_file", "missing.html")]
+
+
+@pytest.mark.parametrize("host", [
+    "127.0.0.256", "127.09", "0x100000000", "example.123",
+    "www.%CC%81aceengineer.com", "\u0301www.aceengineer.com",
+    "www\u3002\u093eaceengineer.com", "www.%C2%AD%CC%81aceengineer.com",
+])
+def test_invalid_ipv4_or_unicode_label_is_refused(tmp_path, host):
+    html = f'<a href="https://{host}/missing.html">go</a>'
+    assert "unsupported URL host" in check_page(tmp_path, html, status=2)
+
+
 @pytest.mark.parametrize("href, root", [
     # Deviation characters stay distinct under the URL Standard (non-transitional).
     ("https://cla\u00df.com/x.html", "https://class.com"),
@@ -334,7 +355,7 @@ def test_unmappable_unicode_hosts_refused(href, root):
 
 # Round 3 (second reader): each was a false pass ([] and exit 0). Now refused, exit 2.
 @pytest.mark.parametrize("href", [
-    # U+1D49 maps to "e" in UTS #46, but is unassigned in the codec's Unicode 3.2.
+    # U+1D49 maps to "e" in UTS #46 but falls outside the checker's Unicode 3.2 repertoire.
     "https://www.ac%E1%B5%89engineer.com:443/missing.html",
     "https://www.ac\u1d49engineer.com/missing.html",
     # Forbidden domain code points after percent-decoding (URL Standard).

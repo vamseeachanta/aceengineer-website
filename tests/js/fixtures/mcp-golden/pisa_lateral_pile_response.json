@@ -46,7 +46,7 @@
   },
   {
    "tool": "pisa_lateral_pile_response",
-   "label": "PISA Bothkennar clay, same profile, 2,000 kN and 20,000 kN m (invented load)",
+   "label": "Bothkennar clay, 2,000 kN with a +20,000 kN m opposing moment: refused",
    "arguments": {
     "embedded_length_m": 32,
     "diameter_m": 8,
@@ -69,23 +69,7 @@
      }
     ]
    },
-   "outcome": {
-    "result": {
-     "head_displacement_m": 0.00013422865739072645,
-     "max_moment_kn_m": 20000,
-     "max_moment_depth_m": 0,
-     "iterations": 33,
-     "residual_kn": 0.00000873739190865308,
-     "force_balance_kn": -0.0000014761330930923577,
-     "moment_balance_kn_m": -0.000009815008525038138
-    },
-    "warnings": [],
-    "references": [
-     "Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.",
-     "Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.",
-     "Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay."
-    ]
-   }
+   "refused": "Input refused. head_moment_kn_m: A head moment that opposes the shear (H and M of the same sign) is refused: the displacements from H and M cancel, and the mesh check cannot establish the accuracy of their difference. For shear H at height e above the mudline, enter M = -H e. Positive M opposes positive shear. Received: head_moment_kn_m 20000 kN m."
   },
   {
    "tool": "pisa_lateral_pile_response",

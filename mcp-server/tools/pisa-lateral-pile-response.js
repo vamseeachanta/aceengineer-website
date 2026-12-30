@@ -18,6 +18,10 @@ const DIGITALMODEL_REVISION = 'c9bdeb43d9eb';
 const MESH_TOLERANCE = 0.01;
 const CHECK_FORCE_SCALE = 1e-6;
 const SIGN = 'For shear H at height e above the mudline, enter M = -H e. Positive M opposes positive shear.';
+// An opposing moment is refused: the head displacements from H and from M cancel, and one halving of the node spacing
+// cannot bound the error of their difference (a 0.30% change hid a 4.69% error in the second reader's round 7 case).
+const OPPOSING = 'A head moment that opposes the shear (H and M of the same sign) is refused: the displacements from H and M '
+  + 'cancel, and the mesh check cannot establish the accuracy of their difference.';
 const SAND_RANGE = 'Dunkirk sand calibration (Burd et al. 2020, Table 6) covers L/D from 2 to 6 and relative density from 45% to 90%.';
 
 // pisa_py.CALIBRATION_SOURCES (Byrne et al. 2020, Burd et al. 2020 and OpenPile 1.0.3).
@@ -79,6 +83,9 @@ function crossCheck(args) {
     if (name in args && Math.abs(args[name]) > limit) {
       return `${name}: must be between -${limit} and ${limit} [${unit}]; received ${args[name]}`;
     }
+  }
+  if (Math.sign(args.head_shear_kn) * Math.sign(args.head_moment_kn_m ?? 0) > 0) {
+    return `head_moment_kn_m: ${OPPOSING} ${SIGN}`;
   }
   if (args.layers.length > 20) return 'layers: at most 20 layers';
   const method = args.soil_method;
@@ -278,7 +285,7 @@ function compute(args) {
       + "in normalised form; Cowden and Bothkennar clay normalise p by su D and v by su D/G0 (k, n linear in z/D, p_u exponential "
       + "in z/D); Dunkirk sand normalises by σ'v D and σ'v D/G0 (parameters linear in relative density, p_u linear in z/L), with "
       + "σ'v integrated layer by layer. Springs use linear interpolation at 1,024 fractions (i/1024)^4 of v_u. "
-      + SIGN + ' The peak is the largest absolute moment across the head (-M), interior nodes (EI times curvature) and free toe (zero).',
+      + SIGN + ' ' + OPPOSING + ' The peak is the largest absolute moment across the head (-M), interior nodes (EI times curvature) and free toe (zero).',
     references: [
       'Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.',
       'Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.',
@@ -353,7 +360,7 @@ module.exports = {
     page: {
       summary: 'Head displacement, peak bending moment and its depth of a monopile under a mudline shear and moment, on the '
         + 'PISA distributed lateral load springs over a layered profile (Cowden or Bothkennar clay, Dunkirk sand). Research '
-        + 'screen, static loading, no moment or base springs, no safety factor. ' + SIGN + ' ' + SAND_RANGE,
+        + 'screen, static loading, no moment or base springs, no safety factor. ' + SIGN + ' ' + OPPOSING + ' ' + SAND_RANGE,
       basis: 'PISA (2020) p-y conic on an Euler beam, as implemented by digitalmodel',
       example: 'An 8 m monopile, EI 3,000,000,000 kN m², is embedded 32 m in clay (su 80 kPa to 12 m, then 120 kPa; G0 50,000 kPa). '
         + 'What are the head displacement and peak moment under 2,000 kN at the mudline on the Cowden PISA p-y springs?',

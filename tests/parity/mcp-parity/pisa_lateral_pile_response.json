@@ -82,40 +82,6 @@
    }
   },
   {
-   "label": "PISA Bothkennar clay, same profile, 2,000 kN and 20,000 kN m (invented load)",
-   "arguments": {
-    "embedded_length_m": 32,
-    "diameter_m": 8,
-    "ei_kn_m2": 3000000000,
-    "head_shear_kn": 2000,
-    "head_moment_kn_m": 20000,
-    "soil_method": "pisa_bothkennar_clay_py",
-    "layers": [
-     {
-      "top_m": 0,
-      "bottom_m": 12,
-      "su_kpa": 80,
-      "g0_kpa": 50000
-     },
-     {
-      "top_m": 12,
-      "bottom_m": 32,
-      "su_kpa": 120,
-      "g0_kpa": 50000
-     }
-    ]
-   },
-   "expected": {
-    "head_displacement_m": 0.00013422865739072645,
-    "max_moment_kn_m": 20000.0,
-    "max_moment_depth_m": 0.0,
-    "iterations": 33,
-    "residual_kn": 8.73739190865308e-06,
-    "force_balance_kn": -1.4761330930923577e-06,
-    "moment_balance_kn_m": -9.815008525038138e-06
-   }
-  },
-  {
    "label": "PISA Dunkirk sand in two layers, 8 m monopile, 32 m, 2,000 kN (digitalmodel test_lateral_pile_pisa_7317 sand case)",
    "arguments": {
     "embedded_length_m": 32,

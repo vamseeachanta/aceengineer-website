@@ -26,7 +26,43 @@ describe('pisa_lateral_pile_response', () => {
       expect(text).toContain('M = -H e');
     }
     expect(overturning.result.head_displacement_m).toBeGreaterThan(ok(tool.example).result.head_displacement_m);
-    expect(load(60000).result.head_displacement_m).toBeLessThan(0);
+  });
+
+  // Round 7 of the second reader: with H and M of the same sign the head displacements from H and from M cancel.
+  // Two-layer case: H alone gives +20.91 mm and M alone -15.18 mm on 121 nodes; together -0.019573 mm, 4.69% below
+  // an independent continuous solution (-0.020537 mm) while one halving of the spacing changed it by only 0.30%.
+  // Uniform case: -0.124576 mm, 1.45% below -0.126403 mm. Both used to be accepted.
+  const opposing = [
+    ['two layers, interface at 11.95 m', 126400, [
+      { top_m: 0, bottom_m: 11.95, su_kpa: 80, g0_kpa: 50000 }, { top_m: 11.95, bottom_m: 32, su_kpa: 120, g0_kpa: 50000 }]],
+    ['one uniform layer', 128700, [{ top_m: 0, bottom_m: 32, su_kpa: 80, g0_kpa: 50000 }]],
+  ];
+  test.each(opposing)('refuses a head moment that opposes the shear: %s', (label, head_moment_kn_m, layers) => {
+    const args = { embedded_length_m: 32, diameter_m: 6, ei_kn_m2: 1e9, head_shear_kn: 10000, head_moment_kn_m,
+      soil_method: 'pisa_cowden_clay_py', layers };
+    const reply = run(args);
+    expect(reply.isError).toBe(true);
+    expect(reply.structuredContent).toBeUndefined();
+    expect(reply.content[0].text).toMatch(/head_moment_kn_m: A head moment that opposes the shear/);
+    expect(() => tool.compute(args)).toThrow(RefusedInput);
+  });
+
+  test('the sign rule refuses H and M of the same sign only', () => {
+    const refused = (head_shear_kn, head_moment_kn_m) => run({ ...tool.example, head_shear_kn, head_moment_kn_m }).isError;
+    expect(refused(2000, 60000)).toBe(true);
+    expect(refused(-2000, -60000)).toBe(true);
+    expect(refused(2000, 5428)).toBe(true); // Formerly refused because the peak moved; now refused by sign first.
+    expect(refused(2000, 1e-9)).toBe(true);
+    expect(refused(2000, -60000)).toBe(false);
+    expect(refused(-2000, 60000)).toBe(false);
+    expect(refused(2000, 0)).toBe(false);
+    expect(refused(2000, -0)).toBe(false);
+    expect(refused(0, 20000)).toBe(false);
+    expect(refused(-0, -20000)).toBe(false);
+    for (const text of [tool.catalog.page.summary, ok(tool.example).method.description,
+      fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pisa_lateral_pile_response.md'), 'utf8')]) {
+      expect(text).toMatch(/opposes the shear \(H and M of the same sign\) is refused/);
+    }
   });
 
   test('the Cowden example agrees with direct conic evaluation at the published precision', () => {
@@ -37,7 +73,7 @@ describe('pisa_lateral_pile_response', () => {
   });
 
   test('the applied Bothkennar moment governs at the mudline', () => {
-    const reply = ok({ ...tool.example, soil_method: 'pisa_bothkennar_clay_py', head_moment_kn_m: 20000 });
+    const reply = ok({ ...tool.example, soil_method: 'pisa_bothkennar_clay_py', head_shear_kn: 0, head_moment_kn_m: 20000 });
     expect(reply.result).toMatchObject({ max_moment_kn_m: 20000, max_moment_depth_m: 0 });
     expect(reply.warnings.join(' ')).not.toMatch(/excludes the applied/);
   });
@@ -97,8 +133,6 @@ describe('pisa_lateral_pile_response', () => {
   test.each([
     ['0.30 to 2.90 m soft band', softBand(0.3, 2.9), /head_displacement_m/], // Nine nodes carry 2.40 m of a 2.60 m layer: 3.11%.
     ['0.5 m stiff crust on soft clay', crust, /max_moment_kn_m/],
-    // At M = 5,428 kN m the head moment governs on 121 nodes, 12.13 m on 241, with magnitudes within 0.04%.
-    ['head moment level with the interior peak', { ...tool.example, head_moment_kn_m: 5428 }, /moves the peak/],
   ])('refuses a response that changes when the node spacing is halved: %s', (label, args, reason) => {
     const reply = run(args);
     expect(reply.isError).toBe(true);

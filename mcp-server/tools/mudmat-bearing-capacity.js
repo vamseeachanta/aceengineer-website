@@ -2,7 +2,7 @@
 
 // Port of digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity.
 const { RefusedInput } = require('./common');
-const { exceeds } = require('../limits');
+const { atLeast, exceeds } = require('../limits');
 
 const DRAINED_ONLY = ['friction_angle_deg', 'effective_cohesion_kpa', 'interface_friction_angle_deg'];
 const radians = degrees => (degrees * Math.PI) / 180;
@@ -75,7 +75,7 @@ const unitChecks = [
   {
     field: 'vertical_load_kn / (width_b_m × length_l_m)', unit: 'kPa', low: 1, high: 1000,
     value: args => args.vertical_load_kn / (args.width_b_m * args.length_l_m),
-    basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is above what seabed soils carry under a mat',
+    basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is an unusually high applied pressure for a mudmat',
     hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
   },
   {
@@ -92,13 +92,16 @@ function compute(args) {
   const undrained = args.condition === 'undrained';
   const cohesion = undrained ? args.undrained_shear_strength_kpa : args.effective_cohesion_kpa || 0;
 
-  const eccentricity = Math.abs(args.moment_knm || 0) / vertical;
-  const bEff = args.width_b_m - (axis === 'B' ? 2 * eccentricity : 0);
-  const lEff = args.length_l_m - (axis === 'L' ? 2 * eccentricity : 0);
-  if (bEff <= 0 || lEff <= 0) {
-    throw new RefusedInput('The load eccentricity (moment_knm divided by vertical_load_kn) must be less than half the plan dimension '
+  const moment = Math.abs(args.moment_knm || 0);
+  const dimension = axis === 'B' ? args.width_b_m : args.length_l_m;
+  // At overturning, dividing first can leave a spurious positive effective width or length.
+  if (atLeast(2 * moment, vertical * dimension)) {
+    throw new RefusedInput('The load eccentricity (the absolute value of moment_knm divided by vertical_load_kn) must be less than half the plan dimension '
       + 'along eccentricity_axis. Otherwise the foundation overturns');
   }
+  const eccentricity = moment / vertical;
+  const bEff = args.width_b_m - (axis === 'B' ? 2 * eccentricity : 0);
+  const lEff = args.length_l_m - (axis === 'L' ? 2 * eccentricity : 0);
   const area = bEff * lEff;
   const shorter = Math.min(bEff, lEff);
   const ratio = shorter / Math.max(bEff, lEff);
@@ -153,7 +156,7 @@ function compute(args) {
       inclination_factors: inclination,
     },
     method: "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ on the effective area A' = B' L', where the dimension along the "
-      + 'eccentricity is reduced by 2 M / V. Nq = exp(π tan φ) tan²(45° + φ/2), Nc = (Nq - 1) / tan φ (2 + π for undrained), '
+      + 'eccentricity is reduced by 2 |M| / V. Nq = exp(π tan φ) tan²(45° + φ/2), Nc = (Nq - 1) / tan φ (2 + π for undrained), '
       + "Nγ = 1.5 (Nq - 1) tan φ. Sliding resistance is su A' (undrained) or V tan δ + c' A' (drained). "
       + 'Utilisation is the load divided by the ultimate capacity.',
     references: [
@@ -162,8 +165,8 @@ function compute(args) {
     ],
     citations: [{
       code_id: 'dnv-rp-c212', publisher: 'DNV', revision: null, section: null,
-      note: 'Cited by digitalmodel without an edition or clause. The factor forms are those of digitalmodel mudmat_bearing_capacity, '
-        + "with two exceptions. sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's (1973) forms; Brinch Hansen (1970) writes "
+      note: 'Cited by digitalmodel without an edition or clause. digitalmodel uses the same drained shape factors. '
+        + "sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's (1973) forms; Brinch Hansen (1970) writes "
         + "sq = 1 + (B'/L') sin φ. Above D/B' = 1 this tool holds the depth factors at their D/B' = 1 value, whereas digitalmodel "
         + "uses k = arctan(D/B') (website issue #620). The other factors are attributed by digitalmodel to Brinch Hansen (1970); "
         + 'not checked against the bulletin.',
@@ -171,7 +174,7 @@ function compute(args) {
     assumptions: [
       'One uniform soil with one strength. Strength that increases with depth and layered soil are not modelled.',
       'The undrained inclination factor is applied as a product, ic = 0.5 + 0.5 sqrt(1 - H / (A\' su)). Brinch Hansen (1970) writes it as a sum.',
-      'The vertical capacity is the value available while the horizontal load and moment act.',
+      'The vertical capacity is the resistance at the supplied load combination. Recalculate it when the vertical load changes, even at fixed moment.',
       'Side friction, skirts and suction under the base are ignored.',
     ],
     validity_range: [
@@ -197,6 +200,26 @@ module.exports = {
   links: {},
   // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'NAVFAC SP-2209-OCN (2012), Section 4.4, Problem 1 (13 ft square base, su 359 psf), compared in the digitalmodel '
+        + 'published-check test of geotechnical.mudmat (test_mudmat_published_checks.py): printed B\' 9.9 ft, A\' 128.8 ft2, ic 0.868, sc 1.148, dc 1.051, and '
+        + 'Qu 259,260 lb less the 3,898 lb key side friction the method leaves out, within 3 % on the total. Golden-case review basis: '
+        + 'the drained case by hand, 147.07 + 162.75 + 133.77 = 443.59 kPa. The golden cases were generated from digitalmodel '
+        + 'geotechnical.mudmat (5f209c11), so they are not an independent check of the tool.',
+    },
+    known_limits: [
+      'The handbook forms of the factors differ from Brinch Hansen (1970), so agreement with the printed example is to within 3 %, not exact.',
+      'Capacities are ultimate and unfactored: a utilisation below 1 is not an acceptance against any code.',
+      'One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base '
+        + 'can make the real capacity lower than this result.',
+      'Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.',
+      'Above D/B\' = 1 the depth factors are held at their D/B\' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): '
+        + 'for deep embedment this result is lower than the engine\'s.',
+      'Settlement, cyclic loading, punch-through and scour are not covered.',
+    ],
+  },
   example: {
     width_b_m: 4, length_l_m: 8, embedment_depth_m: 0.5, condition: 'undrained', submerged_unit_weight_kn_m3: 6,
     undrained_shear_strength_kpa: 10, vertical_load_kn: 800, horizontal_load_kn: 100, moment_knm: 200,

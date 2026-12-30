@@ -22,6 +22,7 @@ const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
+const { sensitivity } = require('./sensitivity');
 
 // The catalog sets tool order. Each module supplies its description and schema.
 // Vercel bundles mcp-server/** (vercel.json).
@@ -32,13 +33,14 @@ const SERVER_INFO = {
   name: 'aceengineer',
   title: 'Deckhand',
   description: 'Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.',
+  // Release archives and replay jobs copy mcp-server/ without the root package.json.
   version: '1.0.0',
   websiteUrl: 'https://www.aceengineer.com/mcp/',
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
   + 'Ask the user for a missing input. Do not guess it. Only stated defaults apply. '
-  + 'Report warnings, assumptions, method references and edition basis with results. '
+  + 'Report sensitivity, warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
   + 'Leave review to a person. Never fill in the review block. '
   + `Show this notice word for word: "${NOTICE}"`;
@@ -93,6 +95,7 @@ function buildEnvelope(tool, args, outcome, env) {
     notice: NOTICE,
     tool: tool.name,
     result: outcome.result,
+    sensitivity: sensitivity(tool, args),
     warnings: outcome.warnings,
     method: {
       description: outcome.method,
@@ -293,23 +296,91 @@ function recordCall(name, status, started, ctx) {
   }, ctx.options);
 }
 
+// JSON Schema 2020-12 applies the keywords beside a $ref as well as its target.
+// A group of positive numbers, for example, can share type and exclusiveMinimum
+// while keeping distinct upper bounds and units. Never split object rules such
+// as additionalProperties from the properties they govern.
+function shareFieldRules(schema, fields, newAnchor) {
+  const keys = ['type', 'minimum', 'exclusiveMinimum', 'maximum', 'minItems', 'maxItems', 'maxLength', 'title'];
+  const size = value => JSON.stringify(value).length;
+  for (const by of ['exclusiveMinimum', 'minimum', 'minItems', 'maxLength', 'title']) {
+    const groups = new Map();
+    for (const field of fields) {
+      if (field[by] === undefined || !['number', 'integer', 'array', 'string'].includes(field.type)) continue;
+      const key = JSON.stringify([field.type, field[by]]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(field);
+    }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      const common = {};
+      for (const key of keys) {
+        const value = group[0][key];
+        if (value !== undefined && group.every(field => field[key] === value)) common[key] = value;
+      }
+      // Prefer a field that already has exactly these keywords.
+      const target = group.find(field => Object.keys(field).every(k => k === '$anchor' || Object.hasOwn(common, k)));
+      const name = target?.$anchor ?? newAnchor();
+      const ref = { $ref: '#' + name };
+      const saved = size(common) - size(ref);
+      if (target) {
+        if (!target.$anchor && (group.length - 1) * saved <= size({ $anchor: name }) - 1) continue;
+        target.$anchor = name;
+      } else {
+        const definition = { [name]: { $anchor: name, ...common } };
+        // Include the cost of opening $defs the first time this tool needs it.
+        const cost = size(schema.$defs ? definition : { $defs: definition }) - 1;
+        if (group.length * saved <= cost) continue;
+        Object.assign(schema.$defs ??= {}, definition);
+      }
+      for (const field of group) {
+        if (field === target) continue;
+        for (const key of Object.keys(common)) delete field[key];
+        Object.assign(field, ref);
+      }
+    }
+  }
+}
+
 // Field labels are short JSON Schema titles on the wire. Keep the descriptions
 // used by validation, refusal messages and input echoes untouched.
-function fieldTitles(schema) {
-  return JSON.parse(JSON.stringify(schema, (_, node) => {
-    if (typeof node?.description !== 'string') return node;
-    const { description, ...field } = node;
-    return { ...field, title: description };
-  }));
+function discoverySchema(schema) {
+  // Anchor exact duplicates first. Only their first occurrence needs factoring.
+  const first = new Map();
+  let next = 0;
+  const newAnchor = () => 'abcdefghijklmnopqrstuvwxyz'[next++] ?? 'f' + next;
+  function visit(node) {
+    const { properties, items, description, ...field } = node;
+    if (description && !field.title) field.title = description;
+    const key = JSON.stringify({ ...field, properties, items });
+    const prior = first.get(key);
+    if (prior) {
+      prior.$anchor ??= newAnchor();
+      return { $ref: '#' + prior.$anchor };
+    }
+    first.set(key, field);
+    if (properties) field.properties = Object.fromEntries(Object.entries(properties).map(([k, v]) => [k, visit(v)]));
+    if (items) field.items = visit(items);
+    return field;
+  }
+  const result = visit(schema);
+  shareFieldRules(result, [...first.values()], newAnchor);
+  return result;
+}
+
+function listTitle(tool) {
+  const label = tool.listTitle || tool.catalog.label.text;
+  return label[0].toUpperCase() + label.slice(1);
 }
 
 const TOOL_LIST = TOOLS.map(tool => ({
   name: tool.name,
-  description: tool.description,
-  inputSchema: fieldTitles(tool.listSchema || tool.inputSchema),
+  title: listTitle(tool),
+  description: tool.listDescription || tool.description,
+  inputSchema: discoverySchema(tool.inputSchema),
   annotations: {
-    // Destructive and idempotent hints only apply to tools that can write.
     readOnlyHint: true,
+    destructiveHint: false,
     openWorldHint: false,
   },
 }));
@@ -329,19 +400,17 @@ const PROMPT_LIST = PROMPTS.map(({ text, ...listed }) => listed);
 function getPrompt(params) {
   const prompt = PROMPTS.find(p => p.name === params.name);
   if (!prompt) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown prompt: use a name from prompts/list' } };
-  const given = params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments) ? params.arguments : {};
-  const known = {};
-  for (const arg of prompt.arguments) {
-    if (given[arg.name] === undefined) continue;
-    if (typeof given[arg.name] !== 'string' || given[arg.name].length > 500) {
-      return { error: { code: ERR.INVALID_PARAMS, message: `Prompt argument ${arg.name} must be text of at most 500 characters` } };
-    }
-    known[arg.name] = given[arg.name];
-  }
+  // The optional argument object accepts only the prompt's declared text fields.
+  const given = params.arguments === undefined ? {} : params.arguments;
+  const problem = validate({
+    type: 'object', additionalProperties: false,
+    properties: Object.fromEntries(prompt.arguments.map(arg => [arg.name, { type: 'string', maxLength: 500 }])),
+  }, given);
+  if (problem) return { error: { code: ERR.INVALID_PARAMS, message: problem } };
   return {
     result: {
       description: prompt.description,
-      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(known) } }],
+      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(given) } }],
     },
   };
 }
@@ -453,9 +522,17 @@ function checkProtocol(message, headers) {
   if (headerMethod !== undefined && headerMethod !== message.method) {
     return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Method does not match the request body' } });
   }
-  const headerName = header(headers, 'mcp-name');
-  if (headerName !== undefined && message.method === 'tools/call' && headerName !== params.name) {
-    return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Name does not match the request body' } });
+  // Local stdio requests have no HTTP mirrors. A modern HTTP mirror must carry the matching name.
+  if (message.method === 'tools/call' || message.method === 'prompts/get') {
+    const names = Object.entries(headers).filter(([key]) => key.toLowerCase() === 'mcp-name')
+      .flatMap(([, value]) => value);
+    const missing = (headerMethod !== undefined || headerVersion !== undefined) && !names.length;
+    const name = params.name;
+    // Match canonical UTF-8 Base64 as well as plain text. Buffer decoding alone accepts malformed text.
+    const encoded = typeof name === 'string' && `=?base64?${Buffer.from(name).toString('base64')}?=`;
+    if (missing || names.some(value => typeof name !== 'string' || (value !== name && value !== encoded))) {
+      return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Name does not match the request body' } });
+    }
   }
   const caps = meta[META_CAPABILITIES];
   if (!caps || typeof caps !== 'object' || Array.isArray(caps)) {

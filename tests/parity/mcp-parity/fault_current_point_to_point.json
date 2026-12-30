@@ -2,9 +2,9 @@
  "tool": "fault_current_point_to_point",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "68b0170c7e269abbedd3e791bf6fcb44f88f239a",
+  "commit": "cca58e5d923e0355d34332d74d5e3d1772460c38",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -187,6 +187,50 @@
     "x_over_r": null,
     "rating_margin_a": null,
     "rating_satisfied": null
+   }
+  },
+  {
+   "label": "IAEI example, rating one floating-point step below the fault current (within 1e-9 relative: satisfied, digitalmodel#7106 F14)",
+   "arguments": {
+    "transformer_kva": 1500,
+    "transformer_percent_z": 5.75,
+    "secondary_volts_ll": 480,
+    "primary_volts_ll": 13200,
+    "primary_short_circuit_a": 6740,
+    "equipment_rating_a": 26834.879763133435
+   },
+   "expected": {
+    "full_load_current_a": 1804.2195912175807,
+    "source_percent_impedance": 0.9734122423617917,
+    "total_percent_impedance": 6.723412242361792,
+    "fault_current_a": 26834.87976313344,
+    "fault_current_infinite_source_a": 31377.732021175314,
+    "short_circuit_kva": 154097.09624778785,
+    "x_over_r": null,
+    "rating_margin_a": -3.637978807091713e-12,
+    "rating_satisfied": true
+   }
+  },
+  {
+   "label": "IAEI example, rating 1e-6 relative below the fault current (beyond rounding: not satisfied)",
+   "arguments": {
+    "transformer_kva": 1500,
+    "transformer_percent_z": 5.75,
+    "secondary_volts_ll": 480,
+    "primary_volts_ll": 13200,
+    "primary_short_circuit_a": 6740,
+    "equipment_rating_a": 26834.852928253673
+   },
+   "expected": {
+    "full_load_current_a": 1804.2195912175807,
+    "source_percent_impedance": 0.9734122423617917,
+    "total_percent_impedance": 6.723412242361792,
+    "fault_current_a": 26834.87976313344,
+    "fault_current_infinite_source_a": 31377.732021175314,
+    "short_circuit_kva": 154097.09624778785,
+    "x_over_r": null,
+    "rating_margin_a": -0.026834879765374353,
+    "rating_satisfied": false
    }
   }
  ],

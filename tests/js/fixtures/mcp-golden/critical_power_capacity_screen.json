@@ -1,6 +1,6 @@
 {
  "tool": "critical_power_capacity_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 9f3da726 power.datacenter.critical_power_capacity.critical_power_capacity_screen (scripts/mcp-parity/adapters/critical_power_capacity_screen.py, 9 cases, no difference). Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall.",
+ "review_basis": "Compared with digitalmodel main 470707d9984f via scripts/mcp-parity/adapters/critical_power_capacity_screen.py. The 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall.",
  "cases": [
   {
    "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
@@ -104,8 +104,8 @@
      "concurrently_maintainable": false,
      "fault_tolerant": false,
      "single_points_of_failure": [
-      "path A: its loss leaves 100.0 kW of load not carried",
-      "path B: its loss leaves 100.0 kW of load not carried"
+      "path A: its loss leaves 100 kW of load not carried",
+      "path B: its loss leaves 100 kW of load not carried"
      ]
     },
     "warnings": [
@@ -199,7 +199,7 @@
       600,
       400
      ],
-     "usable_kw": 1600,
+     "usable_kw": 1200,
      "path_load_kw": [
       0,
       400,
@@ -211,15 +211,15 @@
      "maintenance_unit": "block 1",
      "worst_single_failure": {
       "unit": "block 2",
-      "remaining_kw": 1000,
+      "remaining_kw": 600,
       "shortfall_kw": 400
      },
      "concurrently_maintainable": false,
      "fault_tolerant": false,
      "single_points_of_failure": [
-      "block 2: its loss leaves 400.0 kW of load not carried",
-      "block 3: its loss leaves 400.0 kW of load not carried",
-      "block 4 (reserve): its loss leaves 400.0 kW of load not carried",
+      "block 2: its loss leaves 400 kW of load not carried",
+      "block 3: its loss leaves 400 kW of load not carried",
+      "block 4 (reserve): its loss leaves 400 kW of load not carried",
       "transfer switch of each active block: its failure drops that block's load (assumed from the topology; not modelled)"
      ]
     },
@@ -296,7 +296,7 @@
     "warnings": [
      "maintenance mode: module 1 is out for planned work; the result describes that state",
      "design IT load exceeds usable capacity: 1280.8 kW not carried with every in-service unit running",
-     "declared N+2 but 4 modules installed against 5 needed at the largest usable rating",
+     "declared N+2 fails: loss of the 2 largest modules leaves 1746.4 kW unserved",
      "capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked"
     ],
     "references": [

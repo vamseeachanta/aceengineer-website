@@ -332,6 +332,32 @@ describe('code_values_needed', () => {
   const list = args => envelope('code_values_needed', args).result;
   const ourValues = result => Object.fromEntries(result.values.map(v => [v.field, v.our_value]));
 
+  test('free corrosion keeps one slope down to the lowest stress range', () => {
+    const curve = { detail_class: 'D', environment: 'free_corrosion' };
+    const lookup = list({ calculation: SN, ...curve });
+    expect(lookup.kept_from_our_method.join(' ')).toMatch(/free corrosion uses one slope/i);
+    const stress_histogram = [20, 10].map(stress_range_mpa => ({ stress_range_mpa, cycles: 1 }));
+    const { bins } = envelope(SN, { ...toolNamed(SN).example, ...curve, thickness_mm: 25, stress_histogram }).result;
+    // Class D at reference thickness, N = 10^11.687 / S^3.
+    expect(bins.map(b => Math.round(b.allowable_cycles))).toEqual([60800901, 486407206]);
+  });
+
+  test('the S-N lookup cites all environments until one is selected', () => {
+    const lookup = args => envelope('code_values_needed', { calculation: SN, ...args }).method;
+    const all = lookup({});
+    for (const [environment, table] of [['air', 'Table 2-1'], ['seawater_cp', 'Table 2-2'], ['free_corrosion', 'Table 2-3']]) {
+      expect(all.references.join(' ')).toContain(table);
+      expect(all.citations[0].section).toContain(table);
+      expect(lookup({ environment }).citations[0].section).toBe(`Sec. 2.4, ${table}`);
+    }
+  });
+
+  test('the anode lookup limits its defaults to ambient seawater', () => {
+    const lookup = list({ calculation: ANODE, b401_edition: '2021' });
+    expect(ourValues(lookup)).toMatchObject({ anode_capacity_ah_per_kg: 2000, design_driving_voltage_v: 0.25 });
+    expect(lookup.kept_from_our_method.join(' ')).toMatch(/ambient seawater.*anode surface temperature up to 30 °C/);
+  });
+
   test.each([
     [{ calculation: SN, detail_class: 'F', environment: 'air' },
       { m1: 3, log10_a1: 11.855, m2: 5, log10_a2: 15.091, slope_change_cycles: 1e7, thickness_exponent_k: 0.25, reference_thickness_mm: 25 }],

@@ -1,0 +1,707 @@
+{
+ "tool": "campaign_weather_downtime",
+ "review_basis": "The result values are digitalmodel values, not the tool's: marine_ops.installation.weather_downtime.HourlyCampaign.analyze at digitalmodel main d96025fe6, through scripts/mcp-parity/adapters/campaign_weather_downtime.py; every compared field of the four answered cases equals it within 1e-12. They were also counted by hand: with Hs 1 m except 2.5 m at hours 4 and 5, a 6 h continuous job at 2 m first fits at hour 6, so it waits 6 h from the first midnight and 0 h from the second; linear P80 of 0 and 0.25 days is 0.2 days. The interruptible job works hours 0-3, waits 4 and 5 and finishes at hour 8 (wait 2 h). A null at hour 4 moves the first window to hour 5 (wait 5 h, charged to missing data). A 30 h tow fits hours 6-35 from the first midnight; from the second only 24 h remain, so that start is censored. The refusal mirrors digitalmodel, which raises the same message. record_hours, p80_wait_limit_days, day_rate, attribution and the warnings echo inputs or fixed text.",
+ "cases": [
+  {
+   "label": "48 h of Hs 1 m with 2.5 m at hours 4 and 5, 6 h continuous lift at 2 m, day rate 1000 (the tool example)",
+   "arguments": {
+    "first_hour_utc": "2026-01-01T00:00Z",
+    "hs_m": [
+     1,
+     1,
+     1,
+     1,
+     2.5,
+     2.5,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "activities": [
+     {
+      "name": "lift",
+      "hours": 6,
+      "hs_limit_m": 2
+     }
+    ],
+    "day_rate": 1000
+   },
+   "outcome": {
+    "result": {
+     "record_hours": 48,
+     "best_months": [
+      1
+     ],
+     "best_dates": [
+      "01-02"
+     ],
+     "p80_wait_limit_days": null,
+     "dates_under_limit": null,
+     "all_starts": {
+      "attempted": 2,
+      "completed": 2,
+      "censored": 0,
+      "attempted_years": 1,
+      "completed_years": 1,
+      "wait_days": {
+       "mean": 0.125,
+       "p50": 0.125,
+       "p80": 0.2,
+       "p90": 0.225
+      },
+      "length_days": {
+       "mean": 0.375,
+       "p50": 0.375,
+       "p80": 0.45,
+       "p90": 0.475
+      },
+      "cost": {
+       "mean": 375,
+       "p50": 375,
+       "p80": 450,
+       "p90": 475
+      }
+     },
+     "by_month": [
+      {
+       "month": 1,
+       "attempted": 2,
+       "completed": 2,
+       "censored": 0,
+       "attempted_years": 1,
+       "completed_years": 1,
+       "wait_days": {
+        "mean": 0.125,
+        "p50": 0.125,
+        "p80": 0.2,
+        "p90": 0.225
+       },
+       "length_days": {
+        "mean": 0.375,
+        "p50": 0.375,
+        "p80": 0.45,
+        "p90": 0.475
+       },
+       "cost": {
+        "mean": 375,
+        "p50": 375,
+        "p80": 450,
+        "p90": 475
+       }
+      }
+     ],
+     "wait_hours_by_activity": [
+      {
+       "activity": "lift",
+       "wait_hours": 6
+      }
+     ],
+     "wait_hours_by_limit": [
+      {
+       "limit": "hs",
+       "wait_hours": 6
+      },
+      {
+       "limit": "tp",
+       "wait_hours": 0
+      },
+      {
+       "limit": "wind",
+       "wait_hours": 0
+      },
+      {
+       "limit": "current",
+       "wait_hours": 0
+      },
+      {
+       "limit": "missing",
+       "wait_hours": 0
+      }
+     ],
+     "attribution": "Completed starts only. Split each blocked hour equally among failed limits and one missing-data share if needed. Charge a run too short for continuous work to the failures that end it.",
+     "day_rate": 1000
+    },
+    "warnings": [
+     "The finished starts cover 1 start year(s). Month and date statistics from a few years do not establish long-term weather downtime."
+    ],
+    "references": [
+     "digitalmodel marine_ops.installation.weather_downtime.HourlyCampaign (historical weather replay)"
+    ]
+   }
+  },
+  {
+   "label": "the same record, 6 h interruptible survey: works hours 0-3, waits 4 and 5",
+   "arguments": {
+    "first_hour_utc": "2026-01-01T00:00Z",
+    "hs_m": [
+     1,
+     1,
+     1,
+     1,
+     2.5,
+     2.5,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "activities": [
+     {
+      "name": "survey",
+      "hours": 6,
+      "hs_limit_m": 2,
+      "interruptible": true
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "record_hours": 48,
+     "best_months": [
+      1
+     ],
+     "best_dates": [
+      "01-02"
+     ],
+     "p80_wait_limit_days": null,
+     "dates_under_limit": null,
+     "all_starts": {
+      "attempted": 2,
+      "completed": 2,
+      "censored": 0,
+      "attempted_years": 1,
+      "completed_years": 1,
+      "wait_days": {
+       "mean": 0.041666666666666664,
+       "p50": 0.041666666666666664,
+       "p80": 0.06666666666666667,
+       "p90": 0.075
+      },
+      "length_days": {
+       "mean": 0.2916666666666667,
+       "p50": 0.2916666666666667,
+       "p80": 0.31666666666666665,
+       "p90": 0.325
+      },
+      "cost": null
+     },
+     "by_month": [
+      {
+       "month": 1,
+       "attempted": 2,
+       "completed": 2,
+       "censored": 0,
+       "attempted_years": 1,
+       "completed_years": 1,
+       "wait_days": {
+        "mean": 0.041666666666666664,
+        "p50": 0.041666666666666664,
+        "p80": 0.06666666666666667,
+        "p90": 0.075
+       },
+       "length_days": {
+        "mean": 0.2916666666666667,
+        "p50": 0.2916666666666667,
+        "p80": 0.31666666666666665,
+        "p90": 0.325
+       },
+       "cost": null
+      }
+     ],
+     "wait_hours_by_activity": [
+      {
+       "activity": "survey",
+       "wait_hours": 2
+      }
+     ],
+     "wait_hours_by_limit": [
+      {
+       "limit": "hs",
+       "wait_hours": 2
+      },
+      {
+       "limit": "tp",
+       "wait_hours": 0
+      },
+      {
+       "limit": "wind",
+       "wait_hours": 0
+      },
+      {
+       "limit": "current",
+       "wait_hours": 0
+      },
+      {
+       "limit": "missing",
+       "wait_hours": 0
+      }
+     ],
+     "attribution": "Completed starts only. Split each blocked hour equally among failed limits and one missing-data share if needed. Charge a run too short for continuous work to the failures that end it.",
+     "day_rate": null
+    },
+    "warnings": [
+     "The finished starts cover 1 start year(s). Month and date statistics from a few years do not establish long-term weather downtime."
+    ],
+    "references": [
+     "digitalmodel marine_ops.installation.weather_downtime.HourlyCampaign (historical weather replay)"
+    ]
+   }
+  },
+  {
+   "label": "a missing reading at hour 4 blocks and is charged to missing data",
+   "arguments": {
+    "first_hour_utc": "2026-01-01T00:00Z",
+    "hs_m": [
+     1,
+     1,
+     1,
+     1,
+     null,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "activities": [
+     {
+      "name": "lift",
+      "hours": 6,
+      "hs_limit_m": 2
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "record_hours": 48,
+     "best_months": [
+      1
+     ],
+     "best_dates": [
+      "01-02"
+     ],
+     "p80_wait_limit_days": null,
+     "dates_under_limit": null,
+     "all_starts": {
+      "attempted": 2,
+      "completed": 2,
+      "censored": 0,
+      "attempted_years": 1,
+      "completed_years": 1,
+      "wait_days": {
+       "mean": 0.10416666666666667,
+       "p50": 0.10416666666666667,
+       "p80": 0.16666666666666666,
+       "p90": 0.1875
+      },
+      "length_days": {
+       "mean": 0.3541666666666667,
+       "p50": 0.3541666666666667,
+       "p80": 0.41666666666666663,
+       "p90": 0.4375
+      },
+      "cost": null
+     },
+     "by_month": [
+      {
+       "month": 1,
+       "attempted": 2,
+       "completed": 2,
+       "censored": 0,
+       "attempted_years": 1,
+       "completed_years": 1,
+       "wait_days": {
+        "mean": 0.10416666666666667,
+        "p50": 0.10416666666666667,
+        "p80": 0.16666666666666666,
+        "p90": 0.1875
+       },
+       "length_days": {
+        "mean": 0.3541666666666667,
+        "p50": 0.3541666666666667,
+        "p80": 0.41666666666666663,
+        "p90": 0.4375
+       },
+       "cost": null
+      }
+     ],
+     "wait_hours_by_activity": [
+      {
+       "activity": "lift",
+       "wait_hours": 5
+      }
+     ],
+     "wait_hours_by_limit": [
+      {
+       "limit": "missing",
+       "wait_hours": 5
+      },
+      {
+       "limit": "hs",
+       "wait_hours": 0
+      },
+      {
+       "limit": "tp",
+       "wait_hours": 0
+      },
+      {
+       "limit": "wind",
+       "wait_hours": 0
+      },
+      {
+       "limit": "current",
+       "wait_hours": 0
+      }
+     ],
+     "attribution": "Completed starts only. Split each blocked hour equally among failed limits and one missing-data share if needed. Charge a run too short for continuous work to the failures that end it.",
+     "day_rate": null
+    },
+    "warnings": [
+     "The finished starts cover 1 start year(s). Month and date statistics from a few years do not establish long-term weather downtime."
+    ],
+    "references": [
+     "digitalmodel marine_ops.installation.weather_downtime.HourlyCampaign (historical weather replay)"
+    ]
+   }
+  },
+  {
+   "label": "a 30 h tow: the start at the second midnight runs out of record and is censored",
+   "arguments": {
+    "first_hour_utc": "2026-01-01T00:00Z",
+    "hs_m": [
+     1,
+     1,
+     1,
+     1,
+     2.5,
+     2.5,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "activities": [
+     {
+      "name": "tow",
+      "hours": 30,
+      "hs_limit_m": 2
+     }
+    ],
+    "p80_wait_limit_days": 1
+   },
+   "outcome": {
+    "result": {
+     "record_hours": 48,
+     "best_months": [
+      1
+     ],
+     "best_dates": [
+      "01-01"
+     ],
+     "p80_wait_limit_days": 1,
+     "dates_under_limit": [
+      "01-01"
+     ],
+     "all_starts": {
+      "attempted": 2,
+      "completed": 1,
+      "censored": 1,
+      "attempted_years": 1,
+      "completed_years": 1,
+      "wait_days": {
+       "mean": 0.25,
+       "p50": 0.25,
+       "p80": 0.25,
+       "p90": 0.25
+      },
+      "length_days": {
+       "mean": 1.5,
+       "p50": 1.5,
+       "p80": 1.5,
+       "p90": 1.5
+      },
+      "cost": null
+     },
+     "by_month": [
+      {
+       "month": 1,
+       "attempted": 2,
+       "completed": 1,
+       "censored": 1,
+       "attempted_years": 1,
+       "completed_years": 1,
+       "wait_days": {
+        "mean": 0.25,
+        "p50": 0.25,
+        "p80": 0.25,
+        "p90": 0.25
+       },
+       "length_days": {
+        "mean": 1.5,
+        "p50": 1.5,
+        "p80": 1.5,
+        "p90": 1.5
+       },
+       "cost": null
+      }
+     ],
+     "wait_hours_by_activity": [
+      {
+       "activity": "tow",
+       "wait_hours": 6
+      }
+     ],
+     "wait_hours_by_limit": [
+      {
+       "limit": "hs",
+       "wait_hours": 6
+      },
+      {
+       "limit": "tp",
+       "wait_hours": 0
+      },
+      {
+       "limit": "wind",
+       "wait_hours": 0
+      },
+      {
+       "limit": "current",
+       "wait_hours": 0
+      },
+      {
+       "limit": "missing",
+       "wait_hours": 0
+      }
+     ],
+     "attribution": "Completed starts only. Split each blocked hour equally among failed limits and one missing-data share if needed. Charge a run too short for continuous work to the failures that end it.",
+     "day_rate": null
+    },
+    "warnings": [
+     "1 of 2 starts did not finish before the record ends; statistics and best months use finished starts only and may understate the wait.",
+     "The finished starts cover 1 start year(s). Month and date statistics from a few years do not establish long-term weather downtime."
+    ],
+    "references": [
+     "digitalmodel marine_ops.installation.weather_downtime.HourlyCampaign (historical weather replay)"
+    ]
+   }
+  },
+  {
+   "label": "a wind limit without a wind record is refused (digitalmodel raises the same)",
+   "arguments": {
+    "first_hour_utc": "2026-01-01T00:00Z",
+    "hs_m": [
+     1,
+     1,
+     1,
+     1,
+     2.5,
+     2.5,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "activities": [
+     {
+      "name": "lift",
+      "hours": 6,
+      "hs_limit_m": 2,
+      "wind_limit_m_s": 15
+     }
+    ]
+   },
+   "refused": "Input refused. provide an hourly wind_m_s series for the specified limit wind_limit_m_s. Correct the inputs named above and call again."
+  }
+ ]
+}

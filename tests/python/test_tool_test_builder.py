@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -341,6 +342,38 @@ def test_concurrent_authored_js_change_is_kept(monkeypatch, tmp_path):
         builder.write(target, "'use strict';\n\n// generated\n", False)
     assert fired and target.read_bytes() == b"'use strict';\n// authored check\n"
     assert [p.name for p in target.parent.iterdir()] == [target.name]
+
+
+def test_concurrent_authored_js_deletion_is_kept(monkeypatch, tmp_path):
+    target = MODULES / f"{GRID}.js"
+    (tmp_path / MODULES).mkdir(parents=True)
+    shortened = b"'use strict';\n"
+    original = shortened + b"module.exports.badInputs = [];\n"
+    (tmp_path / target).write_bytes(original)
+    fired = race(monkeypatch, tmp_path, target, shortened)
+    with pytest.raises(ValueError, match="refusing to replace"):
+        builder.write(target, original.decode() + builder.MARKER, False)
+    assert fired and target.read_bytes() == shortened
+
+
+def test_windows_append_reads_after_locking(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    target = Path(f"{GRID}.js")
+    original = "'use strict';\n"
+    target.write_bytes(original.encode())
+    output = original + builder.MARKER + "\n"
+
+    def locking(fd, mode, size):
+        # The other builder finishes while this one waits for the lock.
+        assert mode == msvcrt.LK_LOCK and size > 0
+        target.write_bytes(output.encode())
+
+    msvcrt = SimpleNamespace(locking=locking, LK_LOCK=1)
+    monkeypatch.setitem(sys.modules, "msvcrt", msvcrt)
+    monkeypatch.setattr(builder, "fcntl", None)
+    builder.write(target, output, False)
+    assert "unchanged" in capsys.readouterr().out
+    assert target.read_bytes() == output.encode()
 
 
 def test_two_real_writers_one_wins_and_one_refuses(tmp_path):

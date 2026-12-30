@@ -88,6 +88,53 @@ describe('write_report', () => {
     }
   });
 
+  test.each([
+    // 40 + 45 + 50 + 60 = 195 MW; without the 60 MW unit 135 MW serves 170 MW, a 35 MW shortfall.
+    ['generation_capacity_reliability', { unit_ratings_mw: [40, 45, 50, 60], forced_outage_rates: [0.02, 0.02, 0.02, 0.02], load_mw: 170, n_plus_k: 1 },
+      'n_plus_k.passes', r => expect(r.n_plus_k.margin_mw).toBeCloseTo(135 - 170, 9)],
+    // 26,834.88 A available against a 25,000 A rating: 1,834.88 A over.
+    ['fault_current_point_to_point', { equipment_rating_a: 25000 }, 'rating_satisfied',
+      r => expect(r.rating_margin_a).toBeCloseTo(25000 - r.fault_current_a, 9)],
+    // Three serviceable 600 kW units against N = 2 and k = 2 needs four.
+    ['power_path_availability', { n_plus_k: 2 }, 'meets_n_plus_k', r => expect(r.units_required_n).toBe(2)],
+    // Worst-case gap 0.5 - 0.5 = 0 lies below a 0.1 lower limit.
+    ['tolerance_stackup_1d', { lower_spec: 0.1 }, 'worst_case.within_spec', r => expect(r.worst_case.min).toBeCloseTo(0, 12)],
+  ])('a false Boolean decision of %s fails the answer and stays in print', (name, changes, field, check) => {
+    const failing = envelopeOf(name, changes);
+    check(failing.result);
+    for (const results of [[failing], Array(8).fill(failing)]) {
+      const { html, markdown } = report({ results }).structuredContent.result;
+      const answers = [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
+      for (const answer of answers) {
+        expect(answer).toContain('Overall: FAIL');
+        expect(answer).toContain(`${field} = false (FAIL)`);
+        expect(answer).not.toContain('No step reports');
+      }
+      // A short report prints in full, so its results table carries the decision on paper.
+      if (!html.includes('<section class="print">')) {
+        expect(html).toContain(`<td>${field}</td><td>false</td>`);
+        continue;
+      }
+      const print = html.split('<section class="print">')[1].split('</section>')[0];
+      const rows = print.split('<th>Results</th><td>').slice(1).map(row => row.split('</td>')[0]);
+      expect(rows).toHaveLength(results.length);
+      for (const row of rows) expect(row).toContain(`${field} = false`);
+    }
+  });
+
+  test('true Boolean decisions pass, an unassessed rating stays undecided, and an infeasible part fails', () => {
+    const answerOf = env => headline(report({ results: [env] }).structuredContent.result);
+    expect(answerOf(envelopeOf('generation_capacity_reliability', { load_mw: 50 }))).toContain('n_plus_k.passes = true (PASS)');
+    expect(answerOf(envelopeOf('power_path_availability'))).toContain('meets_n_plus_k = true (PASS)');
+    expect(answerOf(envelopeOf('tolerance_stackup_1d'))).toContain('worst_case.within_spec = true (PASS)');
+    expect(answerOf(envelopeOf('semisub_stability'))).toContain('ballast.sufficient_with_one_unavailable = true (PASS)');
+    expect(answerOf(envelopeOf('slack_tank_free_surface'))).toContain('gm_effective_positive = true (PASS)');
+    expect(answerOf(envelopeOf('fault_current_point_to_point'))).toContain('rating_satisfied = null (not assessed)');
+    const cad = answerOf(envelopeOf('cad_feature_feasibility_check'));
+    expect(cad).toContain('feasible = false (FAIL)');
+    expect(cad).toContain('Overall: FAIL');
+  });
+
   test('a riser sensitivity failure stays visible without overriding the supplied cut-off', () => {
     const riser = envelopeOf('riser_viv_screen', {
       hydro_diameter_m: undefined, length_m: 2000, tension_kn: 8000, n_modes: 120, power_in: 0.3,
@@ -398,4 +445,16 @@ describe('write_report', () => {
     expect(s.call('write_report', { results: [hole] }).isError).toBe(false);
     expect(entries.filter(e => e.event === 'mcp_tool_call').map(e => e.tool)).toEqual(['write_report']);
   });
+});
+
+test('workflow report preserves minimum walls and respects strict equality', () => {
+  const { call } = server();
+  const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
+  for (const args of [wall.example, { ...wall.example, water_depth_m: 360.2840320061017 }]) {
+    const result = call(wall.name, args).structuredContent;
+    const { markdown } = call('write_report', { results: [result] }).structuredContent.result;
+    expect(markdown).toContain(String(result.result.governing_required_wall_thickness_m));
+    for (const row of result.result.checks) expect(markdown).toContain(String(row.required_wall_thickness_m));
+    if (result.result.overall === 'FAIL') expect(markdown).not.toContain('demand within capacity');
+  }
 });

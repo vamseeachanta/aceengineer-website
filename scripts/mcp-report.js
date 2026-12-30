@@ -68,7 +68,23 @@ function reportView(envelope, tool) {
   // A reply saved before a tool declared its verdicts, or before a unit check was added, can carry a pass beside a
   // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
   // refuses leave no pass standing. Failing verdicts and every number stay as saved.
-  const doubtful = validate(tool.inputSchema, envelope.inputs) === null
+  const problem = validate(tool.inputSchema, envelope.inputs);
+  if (tool.workflowVerdicts) {
+    const invalid = problem || tool.crossCheck(envelope.inputs) || validate(tool.resultSchema, result);
+    if (invalid) throw new Error(invalid);
+    if (new Set(result.checks.map(row => row.check)).size !== tool.stepCount) {
+      throw new Error('Input refused. The saved workflow must contain each check once.');
+    }
+    for (const step of tool.stepCalls(envelope.inputs)) {
+      const refused = validate(step.tool.inputSchema, step.args) || step.tool.crossCheck(step.args);
+      if (refused) throw new Error(refused);
+    }
+    result = tool.workflowVerdicts(envelope.inputs, result);
+    if (result.checks.some(row => row.pass_fail === CHECK_UNITS) && !warnings.includes(WITHHELD_WARNING)) {
+      warnings = [...warnings, WITHHELD_WARNING];
+    }
+  }
+  const doubtful = problem === null
     ? inDoubtPasses(tool, envelope.inputs, result)
     : checks.filter(v => result[v.field] === v.pass);
   if (doubtful.length) {
@@ -245,6 +261,13 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
     detail = series('Lease records', ['Lease', 'Event', 'Date', 'Status', 'BOEM file and record'],
       rows.map(r => [r.lease_number, valueText(r.event), valueText(r.event_date), valueText(r.status),
         `${path.basename(r.source_file)} · ${r.source_record}`]));
+  } else if (tool === 'pipeline_wall_check') {
+    // A minimum is an input to the next run. Preserve the saved decimal in both tables.
+    const { checks, governing_required_wall_thickness_m: wall, ...summary } = result;
+    totals = { ...summary, governing_required_wall_thickness_m: wall == null ? null : String(wall) };
+    detail = series('Wall checks', ['Check', 'Utilisation', 'Verdict', 'Required wall (m)'],
+      checks.map(row => [valueText(row.check), String(row.utilisation),
+        row.pass_fail === 'PASS' ? 'Within limit' : valueText(row.pass_fail), row.required_wall_thickness_m ?? 'Outside limits']));
   } else if (tool === 'pipe_wall_thickness') {
     const { codes, why_they_differ, ...summary } = result;
     given = Object.fromEntries(Object.entries(inputs).filter(([key]) => !key.startsWith('b31_')));

@@ -21,6 +21,17 @@ const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
 const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
 const GOVERNING = /^governing(_check|_criterion|_code|_method|_region|_case|_limit|_combination)?$/;
 const SPREAD = /spread/;
+// Explicit Boolean decisions that a source returns without declaring a verdict. true passes and false is a
+// failed check; null means the source did not assess it (fault current with no equipment rating).
+const DECISIONS = {
+  generation_capacity_reliability: ['n_plus_k.passes'],
+  fault_current_point_to_point: ['rating_satisfied'],
+  power_path_availability: ['meets_n_plus_k'],
+  tolerance_stackup_1d: ['worst_case.within_spec'],
+  semisub_stability: ['ballast.sufficient_with_one_unavailable'],
+  slack_tank_free_surface: ['gm_effective_positive'],
+  cad_feature_feasibility_check: ['feasible'],
+};
 const LAMINAR_FRICTION = 'Laminar friction factor (Hagen-Poiseuille)';
 
 // Loaded on call: the server loads this module through the catalog.
@@ -132,7 +143,8 @@ function answer(steps) {
     const flat = new Map(leaves(supplied ? values : envelope.result));
     for (const { field, value } of verdicts || []) flat.set(field, value);
     const failures = new Set();
-    const declared = new Map((tool.verdicts || []).map(v => [v.field, v]));
+    const declared = new Map([...(tool.verdicts || []), ...(DECISIONS[envelope.tool] || []).map(field => ({ field, pass: true }))]
+      .map(v => [v.field, v]));
     for (const [key, value] of flat) {
       const field = key.split('.').pop();
       const path = prefix + key;
@@ -182,8 +194,10 @@ function answer(steps) {
   if (top) {
     lines.push(`Maximum utilisation: ${top.field} = ${g6(top.utilisation)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}).`);
     const count = utilisations.filter(u => exceeds(u.utilisation, 1)).length;
+    // A strict workflow limit may fail at equality, so its own overall verdict decides (#806).
+    const workflow = summaries.some(step => step.flat.has('overall'));
     if (count) lines.push(`${count} reported utilisation(s) exceed 1.0.`);
-    else if (!failed && !withheld && !undecided) lines.push('Every reported utilisation is at or below 1.0.');
+    else if (!failed && !withheld && !undecided && !workflow) lines.push('Every reported utilisation is at or below 1.0.');
   }
   if (withheld) lines.unshift('Overall pass withheld until the units are confirmed.');
   if (failed) lines.unshift('Overall: FAIL. At least one reported check failed.');
@@ -236,7 +250,9 @@ function blocks(args, summary) {
     }
     h3('Results');
     const fields = leaves(envelope.result);
-    table(['Result', 'Value'], fields.map(([key, value]) => [key, shownValue(value)]));
+    // Minimum wall thicknesses keep every digit (#806).
+    table(['Result', 'Value'], fields.map(([key, value]) =>
+      [key, key.endsWith('required_wall_thickness_m') ? String(value) : shownValue(value)]));
     const spread = fields.filter(([key]) => SPREAD.test(key));
     if (laminar) {
       h3(LAMINAR_FRICTION);

@@ -89,6 +89,7 @@ def local(tmp_path):
     for file in ("mcp-live-check.js", "mcp-parity/tolerances.js",
                  "mcp/build-catalogue.js", "mcp/build-deckhand-status.js"):
         copy(tmp_path, Path("scripts") / file)
+    copy(tmp_path, Path("tests/js/fixtures/find-tool-requests.json"))
     for tool in LOOKUPS:
         copy(tmp_path, GOLDEN / f"{tool}.json")
         copy(tmp_path, QUESTIONS / f"{tool}.json")
@@ -164,3 +165,46 @@ def test_replay_cannot_rebaseline_ranking_or_parity(local):
     next(row for row in data["live"] if row[2])[2] += 1
     snapshot.write_text(json.dumps(data))
     run(local, REFRESH, "deckhand_status", error="parity total")
+
+
+def test_find_tool_replays_the_benchmark_before_publishing(local):
+    benchmark = local / "tests/js/fixtures/find-tool-requests.json"
+    benchmark.write_text(json.dumps({"requests": [
+        ["Burst pressure of a subsea pipeline", "pipe_burst"],
+        ["Burst pressure of a subsea pipeline", "pipeline_wall_check"],
+        ["bake a sourdough loaf", "pipe_burst"],
+    ]}))
+    dry = run(local, REFRESH, "find_tool", "--dry")
+    assert "1/3 (hit@1 33.3 %)" in dry and "2/3 (hit@3 66.7 %)" in dry
+    for invalid in [[], [[None, "pipe_burst"]], [["burst", True]], [["burst"]]]:
+        benchmark.write_text(json.dumps({"requests": invalid}))
+        run(local, REFRESH, "find_tool", "--dry", error="invalid discovery benchmark")
+
+
+def test_lookup_arguments_reject_non_json_scalars():
+    import datetime
+    from scripts.reusable import worked_examples as examples
+
+    np = pytest.importorskip("numpy")
+    data = json.loads((ROOT / GOLDEN / "find_tool.json").read_text())
+    questions = json.loads((ROOT / QUESTIONS / "find_tool.json").read_text())
+    bad = [True, None, float("nan"), np.bool_(False), np.int32(1), np.uint64(2),
+           np.ma.masked, np.ma.array([1], mask=[True])[0], np.timedelta64(1, "ns"),
+           np.datetime64("2026-12-29"), datetime.datetime(2026, 12, 29), datetime.timedelta(days=1),
+           1 + 2j, "bad\nname"]
+    for value in bad:
+        with pytest.raises(ValueError):
+            examples.plan(value, False, {}, {})
+        if type(value) is not bool:  # refresh is a CLI switch
+            with pytest.raises(ValueError):
+                examples.plan("find_tool", value, {}, {})
+        with pytest.raises(ValueError):
+            examples.plan("find_tool", False, value, {})
+        with pytest.raises(ValueError):
+            examples.plan("find_tool", False, {}, value)
+        with pytest.raises(ValueError):
+            examples.replay(value, data, questions)
+        with pytest.raises(ValueError):
+            examples.replay("find_tool", value, questions)
+        with pytest.raises(ValueError):
+            examples.replay("find_tool", data, value)

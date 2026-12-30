@@ -213,6 +213,24 @@ module.exports = {
   portedFrom: ['digitalmodel.infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients'],
   source: 'mcp-server/tools/box-hydro-coefficients.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'The digitalmodel #7737 golden cases: the legacy workbook\'s own formulas evaluated by a second engine (Python formulas 1.3.4) '
+        + 'on four synthetic boxes, 6 decimals, tolerance 1e-6 (digitalmodel test_box_hydro_coefficients.py); the tool '
+        + 'equals digitalmodel in parity. Tables T1, T2 and T3 match the DNV-RP-H103 (April 2011) Table B-2 and Table A-2 points except the '
+        + 'workbook\'s own T1 point at L/D = 1000 (digitalmodel #7782). Hand checks worked again in this batch for the tool example (6 x 4 x 0.5 m): '
+        + 'x face 4 x 0.5 = 2.0 m2, L/D = 6 / sqrt(2) = 4.2426, CDS 0.95, splash max(3 x 0.95, 2.5) = 2.85; y face 6 x 0.5 = 3.0 m2, '
+        + 'W/D = 4 / sqrt(3) = 2.3094, CDS 0.87 + 0.03 x 0.3094 / 0.5 = 0.888564; z face B/H = 6 / 4 = 1.5, CDS 1.16 + 0.04 x 0.5 / 4 = 1.165. '
+        + 'Agreement with the workbook checks the port, not the method against model tests.',
+    },
+    known_limits: [
+      'Rotational added-inertia factor CArot is a legacy workbook polynomial fit whose published source is not established; its error is not known in either direction.',
+      'The three-dimensional λ correction of DNV-RP-H103 4.6.3.3 is stated for heave; the workbook also applies it in x and y, so horizontal added mass carries an untested correction.',
+      'i_centre is the uniform solid-box inertia taken about the CoG: a hollow box or frame with the same outer size and its mass in the outer plates and members has a larger inertia, so the result is low for it.',
+      'Coefficients only, from the 2011 edition (since replaced by DNV-RP-N103, 2017): slamming, water entry, wave kinematics, appurtenances and openings other than the z-face perforation are not included.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'box structure hydrodynamic coefficients', intro: 'get drag and added mass of a box-shaped subsea structure' },

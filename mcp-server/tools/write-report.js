@@ -31,6 +31,14 @@ const DECISIONS = {
   semisub_stability: ['ballast.sufficient_with_one_unavailable'],
   slack_tank_free_surface: ['gm_effective_positive'],
   cad_feature_feasibility_check: ['feasible'],
+  critical_power_capacity_screen: ['concurrently_maintainable'],
+  cooling_redundancy_screen: ['concurrently_maintainable'],
+};
+// Fields printed beside a failed decision of the same step: the lost unit and its shortfall, or the header and
+// the supplied subsystems. Cooling comparison alternatives (subsystems[i].comparison) are not matched.
+const EVIDENCE = {
+  critical_power_capacity_screen: /^worst_single_failure\.(unit|shortfall_kw)$/,
+  cooling_redundancy_screen: /^header$|^subsystems\[\d+\]\.(name|configuration|concurrently_maintainable)$/,
 };
 const LAMINAR_FRICTION = 'Laminar friction factor (Hagen-Poiseuille)';
 
@@ -186,7 +194,10 @@ function answer(steps) {
       lines.push(`Step ${step} (${envelope.tool}): ${path} = ${value}${note}.`);
     }
     const laminar = envelope.tool === 'line_pressure_drop' && envelope.result.regime === 'laminar';
-    return { tool, envelope, flat, failures, laminar };
+    const evidence = EVIDENCE[envelope.tool];
+    const shown = new Set(failures);
+    if (evidence && failures.size) for (const key of flat.keys()) if (evidence.test(key)) shown.add(key);
+    return { tool, envelope, flat, failures, shown, laminar };
   });
 
   const failed = summaries.some(step => step.failures.size);
@@ -341,7 +352,7 @@ function printSummary(steps) {
     if (omitted) kept.push(`${omitted} more in full report`);
     return esc(kept.join('; ') || 'None');
   };
-  const rows = steps.map(({ tool, envelope, flat, failures, laminar }, i) => {
+  const rows = steps.map(({ tool, envelope, flat, shown, laminar }, i) => {
     const { inputs, method, warnings, assumptions, validity_range: limits } = envelope;
     const given = Object.entries(inputs).map(([key, value]) => {
       const unit = declaredUnit(tool.inputSchema.properties?.[key]?.description);
@@ -356,7 +367,7 @@ function printSummary(steps) {
     const optional = [];
     for (const [key, text] of results) {
       if (laminar && key === 'friction_factor') required.push(`${LAMINAR_FRICTION} = ${g6(envelope.result.friction_factor)}`);
-      else if (failures.has(key)) required.push(text);
+      else if (shown.has(key)) required.push(text);
       else optional.push(text);
     }
     const notes = assumptions.filter(item => !item.startsWith('Compare these values with the source:'));

@@ -122,6 +122,59 @@ describe('write_report', () => {
     }
   });
 
+  test('a failed power or cooling maintainability decision fails the answer and stays in print with its shortfall', () => {
+    const printRows = html => html.split('<section class="print">')[1].split('</section>')[0]
+      .split('<th>Results</th><td>').slice(1).map(row => row.split('</td>')[0]);
+    const answerHtml = html => html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0];
+    // 2N on two 1000 kW paths: losing one path leaves 1000 kW, so the shortfall is load - 1000.
+    const power = [900, 1000, 1250, 1500].map(load => envelopeOf('critical_power_capacity_screen', {
+      design_it_load_kw: load, topology: '2N', path_ratings_kw: [1000, 1000], derating_factors: undefined,
+    }));
+    expect(power.map(p => p.result.utilisation)).toEqual([0.45, 0.5, 0.625, 0.75]);
+    expect(power.map(p => p.result.worst_single_failure.shortfall_kw)).toEqual([0, 0, 250, 500]);
+    expect(power.map(p => p.result.concurrently_maintainable)).toEqual([true, true, false, false]);
+    for (const results of [power, Array(8).fill(power[3])]) {
+      const { markdown, html } = report({ results }).structuredContent.result;
+      for (const answer of [headline({ markdown }), answerHtml(html)]) {
+        expect(answer).toContain('Overall: FAIL');
+        expect(answer).toContain('concurrently_maintainable = false (FAIL)');
+        expect(answer).not.toContain('Every reported utilisation');
+      }
+      const rows = printRows(html);
+      expect(rows).toHaveLength(results.length);
+      results.forEach((p, i) => {
+        if (p.result.concurrently_maintainable) return;
+        expect(rows[i]).toContain('concurrently_maintainable = false');
+        expect(rows[i]).toContain(`worst_single_failure.shortfall_kw = ${p.result.worst_single_failure.shortfall_kw}`);
+      });
+    }
+    const passing = headline(report({ results: power.slice(0, 2) }).structuredContent.result);
+    expect(passing).toContain('concurrently_maintainable = true (PASS)');
+    expect(passing).not.toContain('FAIL');
+
+    // The example's N+1 chillers are maintainable; a single header is not, so the plant fails.
+    const cooling = envelopeOf('cooling_redundancy_screen', { header: 'single' });
+    expect(cooling.result.subsystems[0].concurrently_maintainable).toBe(true);
+    expect(cooling.result.concurrently_maintainable).toBe(false);
+    for (const results of [[cooling], Array(8).fill(cooling)]) {
+      const { markdown, html } = report({ results }).structuredContent.result;
+      for (const answer of [headline({ markdown }), answerHtml(html)]) {
+        expect(answer).toContain('Overall: FAIL');
+        expect(answer).toContain('cooling_redundancy_screen): concurrently_maintainable = false (FAIL)');
+        // The comparison alternatives (N, 2N and so on) are not the supplied configuration.
+        expect(answer).not.toContain('comparison');
+      }
+      for (const row of printRows(html)) {
+        expect(row).toContain('concurrently_maintainable = false');
+        expect(row).toContain('header = single');
+        expect(row).toContain('subsystems[0].concurrently_maintainable = true');
+      }
+    }
+    const looped = headline(report({ results: [envelopeOf('cooling_redundancy_screen')] }).structuredContent.result);
+    expect(looped).toContain('concurrently_maintainable = true (PASS)');
+    expect(looped).not.toContain('FAIL');
+  });
+
   test('true Boolean decisions pass, an unassessed rating stays undecided, and an infeasible part fails', () => {
     const answerOf = env => headline(report({ results: [env] }).structuredContent.result);
     expect(answerOf(envelopeOf('generation_capacity_reliability', { load_mw: 50 }))).toContain('n_plus_k.passes = true (PASS)');

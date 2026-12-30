@@ -427,7 +427,7 @@ module.exports = {
   name: 'barge_longitudinal_strength',
   title: 'Barge longitudinal strength',
   description: 'Still water, or a box barge poised on your cosine wave. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.',
-  listDescription: 'Still water, or a box barge poised on your cosine wave. Shear, moment, stress and deflection against your allowable.',
+  listDescription: 'Still water, or a box barge poised on your cosine wave. Shear, moment, stress, deflection against your allowable.',
   inputSchema,
   crossCheck: () => null,
   compute,

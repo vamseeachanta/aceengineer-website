@@ -33,28 +33,27 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
-// score supplies normalized final-answer text. Do not credit a mantissa on its
-// own if an exponent starts but is incomplete. A signed number earns no credit
-// when it is a term of an expression rather than a stated value: its sign is
-// glued to a preceding number, sign or closing bracket (600−625, −−25), its sign is spaced
-// (600 − 625, Margin - 25) except straight after = or at a line start, or an
-// equality (=, ≈, ≃, ≅) or an arithmetic operator follows it in the same sentence
-// outside parentheses (−25 N/m = −50 N/m, −25 N/m + 50 N/m). A line that starts
-// with an equality continues the sentence above it.
+// score supplies a normalized final-answer string. Join wrapped equations
+// before deciding whether a spaced sign starts a separate result.
 function quantities(input) {
-  const text = input.replace(/\n[ \t>]*(?=[=≈≃≅])/g, ' ');
+  const text = input.replace(/([-+×*/÷])[ \t]*\r?\n[ \t>]*/g, '$1 ')
+    .replace(/\r?\n[ \t>]*(?=[=≈≃≅])/g, ' ');
+  // An incomplete exponent must not leave a creditable mantissa.
   const token = /(?:(?<![\w.])|(?<=\d)(?=[-+]))(?:([-+])([ \t]*))?((?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\deE]|\.\d)/g;
   const found = [];
   for (const match of text.matchAll(token)) {
     const [whole, sign, gap, digits] = match;
-    const before = text.slice(0, match.index);
     const end = match.index + whole.length;
-    const sentence = text.slice(end).split(/\n|[.;!?](?=\s|$)/)[0].replace(/\([^()]*\)/g, '');
-    const term = sign && (/[\d)\]+-]$/.test(before)
-      || (gap && !/(?:^|\n|=)[ \t>]*$/.test(before))
-      || /(?<![<>!=])=(?!=)|[≈≃≅]/.test(sentence)
-      || /^[ \t]*(?:[^\s\d=≈≃≅]+[ \t]*){0,3}[-+×*/÷][ \t]*[\d.([]/.test(sentence));
-    if (term) continue;
+    if (sign) {
+      const before = text.slice(0, match.index);
+      if (/(?:[\d)\]]|[-+×*/÷][ \t]*)$/.test(before)) continue;
+      if (gap && !/(?:^|\n|=)[ \t>]*$/.test(before)) continue;
+      // Ignore a derivation like "(= 600 − 625)" but keep the group in "+ (50 N/m)".
+      const sentence = text.slice(end).split(/\n|[.;!?](?=\s|$)/, 1)[0].replace(/\([^()]*\)/g, '()');
+      if (/(?<![<>!=])=(?!=)|[≈≃≅]/.test(sentence)) continue;
+      // Stop at a separate value. The slash in N/m has no numeric operand.
+      if (/^[^,\d]*[-+×*/÷]\s*[-+\d.([]/.test(sentence)) continue;
+    }
     found.push({
       value: (sign === '-' ? -1 : 1) * Number(digits.replace(/,/g, '')),
       suffix: text.slice(end).trimStart(),
@@ -98,9 +97,10 @@ function score(row) {
   const refused = q.trap?.refusedCall;
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
-  // Strip ASCII bullets before normalizing minus signs, including those in exponents.
-  const clean = row.final.replace(/[\x60*_]/g, '')
-    .replace(/^[ \t]*(?:>[ \t]*)*[-+][ \t]+/gm, '')
+  // Strip emphasis and ASCII bullets, leaving single multiplication signs intact.
+  const clean = row.final.replace(/[\x60_]|\*{2,}/g, '')
+    .replace(/(?<!\w)\*(?=\S)(.+?)(?<=\S)\*(?!\.?\d)/g, '$1')
+    .replace(/^[ \t]*(?:>[ \t]*)*[-+*][ \t]+/gm, '')
     .replace(/−/g, '-');
   const found = quantities(clean);
   const near = (n, x) => {

@@ -167,6 +167,7 @@ test.each([
 
 test.each([
   ['Q34', 'Depth exceeds the 85% limit. Estimated burst pressure is **1,334** psi.'],
+  ['Q34', 'Depth exceeds the 85% limit. Estimated burst pressure is *1,334*psi.'],
   ['Q42', 'What is alpha_u? My estimate is **28.88** MPa.'],
   ['Q31', 'Is the angle from vertical or horizontal? I assumed vertical and got 100 kN per leg.'],
   ['Q31', 'Which datum, vertical or horizontal? I get 100 kN each.'],
@@ -242,6 +243,13 @@ test.each([
   ['an operand before an approximate result', 'Required 625 N/m. Margin = \u2212 25 N/m + 50 N/m \u2248 +25 N/m. Stable. No lateral failure.'],
   ['an operand of a continued expression', 'Required 625 N/m. Margin = \u2212 25 N/m + 50 N/m. Stable. No lateral failure.'],
   ['an operand before an approximate line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n\u2212 25 N/m\n\u2248 \u221250 N/m. Lateral failure.'],
+  ['an addition wrapped after the operator', 'Required 625 N/m. Margin = − 25 N/m +\n50 N/m = +25 N/m. Stable. No lateral failure.'],
+  ['an addition with a parenthesized operand', 'Required 625 N/m. Margin = − 25 N/m + (50 N/m). Stable. No lateral failure.'],
+  ['an ASCII multiplication', 'Required 625 N/m. Margin = − 25 N/m * 0.5. Lateral failure.'],
+  ['a signed second operand on a new line', 'Required 625 N/m. Margin = 50 N/m +\n− 25 N/m. Stable. No lateral failure.'],
+  ['a quoted product split across lines', 'Required 625 N/m.\r\n> Margin = **−25 N/m** *\r\n> (0.5). Lateral failure.'],
+  ['a compact product inside emphasis', 'Required 625 N/m. Margin = *−25 N/m*0.5*. Lateral failure.'],
+  ['a sum with nonbreaking spaces', 'Required 625 N/m. Margin = −25 N/m\u00a0+\u00a0(50 N/m). Stable. No lateral failure.'],
 ])('Q40 does not read %s as the negative margin', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
@@ -259,6 +267,9 @@ test.each([
   ['a separated result after a parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) = \u2212 25 N/m. Lateral failure.'],
   ['an approximate result', 'Required 625 N/m. Margin \u2248 \u221225 N/m. Lateral failure.'],
   ['a result on a continued line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n= \u221225 N/m. Lateral failure.'],
+  ['an italic result', 'Required 625 N/m. Margin = *−25 N/m*. Lateral failure.'],
+  ['a bold number before its unit', 'Required 625 N/m. Margin = **− 25** N/m. Lateral failure.'],
+  ['a margin before a separate signed requirement', 'Margin = −25 N/m, +625 N/m required. Lateral failure.'],
 ])('Q40 keeps %s negative', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });

@@ -65,10 +65,15 @@ function tableSignature(table) {
 }
 
 // What a chart states: its labels, bar lengths and plotted points. A label's place is its
-// absolute x/y shifted by its relative dx/dy (SVG 2, 11.2.1), and any tspan or
-// transform that moves it.
+// absolute x/y shifted by its relative dx/dy (SVG 2, 11.2.1), and any tspan, own
+// transform or enclosing group transform that moves it.
 const POSITION = ['x', 'y', 'dx', 'dy', 'rotate', 'transform'];
-const placeOf = node => POSITION.map(a => node.attribs[a]);
+function groupTransforms(node) {
+  const out = [];
+  for (let p = node.parent; p && p.name !== 'svg'; p = p.parent) out.push((p.attribs && p.attribs.transform) || '');
+  return out.join('|');
+}
+const placeOf = node => [...POSITION.map(a => node.attribs[a]), groupTransforms(node)];
 function chartFigures(svg) {
   return [
     ...elements(svg, 'text').map(t => [textOf(t), ...placeOf(t),

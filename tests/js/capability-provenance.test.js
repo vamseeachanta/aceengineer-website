@@ -94,6 +94,15 @@ describe('embedded data fails', () => {
     expect(check(PAGE, swapped)).toEqual([expect.stringMatching(/chart/)]);
   });
 
+  test('a group transform cannot move one country onto the other', () => {
+    const wrap = (html, label, dy) => edit(html, new RegExp(`<text[^>]*>${label}</text>`),
+      html.match(new RegExp(`<text[^>]*>${label}</text>`))[0].replace(/^/, `<g transform="translate(0 ${dy})">`) + '</g>');
+    const plain = s => s.replace(/<g transform="translate\(0 -?34\)">/g, '').replace(/(>(USA|UK)<\/text>)<\/g>/g, '$1');
+    const swapped = wrap(wrap(read(PAGE), 'USA', 34), 'UK', -34);
+    expect(plain(swapped)).toBe(read(PAGE));
+    expect(check(PAGE, swapped)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
   test.each(['NaN,', '/* Q2 */', '// Q2 2026\n'])('ten observations around %j', gap => {
     const series = end => `<script>const oil=[1,2,3,4,5,${gap}6,7,8,9${end}];</script>`;
     expect(check('index.html', series(''))).toEqual([]);

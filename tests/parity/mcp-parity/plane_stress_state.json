@@ -2,9 +2,9 @@
  "tool": "plane_stress_state",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "d9d15b76f3f2175468a8679c55171429c9efc2b3",
+  "commit": "d151e0f7acd7f5ac08da3ba64781ee1672489b0b",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
+  "generated": "2026-12-30",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -376,6 +376,238 @@
     "allowable_mpa": 900.0,
     "von_mises_utilisation": 0.4937885787397549,
     "tresca_utilisation": 0.5555555555555556
+   }
+  },
+  {
+   "label": "Zero determinant in tension gives a zero minor principal and equal shear maxima",
+   "arguments": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.4
+   },
+   "expected": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.4,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 13.600000000000001,
+    "mohr_radius_mpa": 13.600000000000001,
+    "sigma_1_mpa": 27.200000000000003,
+    "sigma_2_mpa": 0.0,
+    "principal_angle_deg": 75.96375653207353,
+    "max_in_plane_shear_mpa": 13.600000000000001,
+    "max_shear_overall_mpa": 13.600000000000001,
+    "von_mises_mpa": 27.200000000000003,
+    "tresca_mpa": 27.200000000000003,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Zero determinant in compression gives a zero major principal and equal shear maxima",
+   "arguments": {
+    "sigma_x_mpa": -1.6,
+    "sigma_y_mpa": -25.6,
+    "tau_xy_mpa": -6.4
+   },
+   "expected": {
+    "sigma_x_mpa": -1.6,
+    "sigma_y_mpa": -25.6,
+    "tau_xy_mpa": -6.4,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": -13.600000000000001,
+    "mohr_radius_mpa": 13.600000000000001,
+    "sigma_1_mpa": 0.0,
+    "sigma_2_mpa": -27.200000000000003,
+    "principal_angle_deg": -14.03624346792648,
+    "max_in_plane_shear_mpa": 13.600000000000001,
+    "max_shear_overall_mpa": 13.600000000000001,
+    "von_mises_mpa": 27.200000000000003,
+    "tresca_mpa": 27.200000000000003,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "One step below 6.4 MPa leaves a positive minor principal",
+   "arguments": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.3999999999999995
+   },
+   "expected": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.3999999999999995,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 13.600000000000001,
+    "mohr_radius_mpa": 13.6,
+    "sigma_1_mpa": 27.200000000000003,
+    "sigma_2_mpa": 4.1796631515300005e-16,
+    "principal_angle_deg": 75.96375653207353,
+    "max_in_plane_shear_mpa": 13.6,
+    "max_shear_overall_mpa": 13.600000000000001,
+    "von_mises_mpa": 27.200000000000003,
+    "tresca_mpa": 27.200000000000003,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "One step above 6.4 MPa leaves a negative minor principal",
+   "arguments": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.400000000000001
+   },
+   "expected": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.400000000000001,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 13.600000000000001,
+    "mohr_radius_mpa": 13.600000000000001,
+    "sigma_1_mpa": 27.200000000000003,
+    "sigma_2_mpa": -4.179663151530001e-16,
+    "principal_angle_deg": 75.96375653207352,
+    "max_in_plane_shear_mpa": 13.600000000000001,
+    "max_shear_overall_mpa": 13.600000000000001,
+    "von_mises_mpa": 27.200000000000003,
+    "tresca_mpa": 27.200000000000003,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude at the former cutoff give +45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": 1e-10
+   },
+   "expected": {
+    "sigma_x_mpa": 100.0,
+    "sigma_y_mpa": 100.0,
+    "tau_xy_mpa": 1e-10,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 100.0,
+    "mohr_radius_mpa": 1e-10,
+    "sigma_1_mpa": 100.0000000001,
+    "sigma_2_mpa": 99.9999999999,
+    "principal_angle_deg": 45.0,
+    "max_in_plane_shear_mpa": 1e-10,
+    "max_shear_overall_mpa": 50.00000000005,
+    "von_mises_mpa": 100.0,
+    "tresca_mpa": 100.0000000001,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude just below the former cutoff give +45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": 9.999999999999999e-11
+   },
+   "expected": {
+    "sigma_x_mpa": 100.0,
+    "sigma_y_mpa": 100.0,
+    "tau_xy_mpa": 9.999999999999999e-11,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 100.0,
+    "mohr_radius_mpa": 9.999999999999999e-11,
+    "sigma_1_mpa": 100.0000000001,
+    "sigma_2_mpa": 99.9999999999,
+    "principal_angle_deg": 45.0,
+    "max_in_plane_shear_mpa": 9.999999999999999e-11,
+    "max_shear_overall_mpa": 50.00000000005,
+    "von_mises_mpa": 100.0,
+    "tresca_mpa": 100.0000000001,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude at the former cutoff give -45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": -1e-10
+   },
+   "expected": {
+    "sigma_x_mpa": 100.0,
+    "sigma_y_mpa": 100.0,
+    "tau_xy_mpa": -1e-10,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 100.0,
+    "mohr_radius_mpa": 1e-10,
+    "sigma_1_mpa": 100.0000000001,
+    "sigma_2_mpa": 99.9999999999,
+    "principal_angle_deg": -45.0,
+    "max_in_plane_shear_mpa": 1e-10,
+    "max_shear_overall_mpa": 50.00000000005,
+    "von_mises_mpa": 100.0,
+    "tresca_mpa": 100.0000000001,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude just below the former cutoff give -45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": -9.999999999999999e-11
+   },
+   "expected": {
+    "sigma_x_mpa": 100.0,
+    "sigma_y_mpa": 100.0,
+    "tau_xy_mpa": -9.999999999999999e-11,
+    "element_angle_deg": null,
+    "sigma_x_turned_mpa": null,
+    "sigma_y_turned_mpa": null,
+    "tau_turned_mpa": null,
+    "mohr_centre_mpa": 100.0,
+    "mohr_radius_mpa": 9.999999999999999e-11,
+    "sigma_1_mpa": 100.0000000001,
+    "sigma_2_mpa": 99.9999999999,
+    "principal_angle_deg": -45.0,
+    "max_in_plane_shear_mpa": 9.999999999999999e-11,
+    "max_shear_overall_mpa": 50.00000000005,
+    "von_mises_mpa": 100.0,
+    "tresca_mpa": 100.0000000001,
+    "allowable_mpa": null,
+    "von_mises_utilisation": null,
+    "tresca_utilisation": null
    }
   }
  ],

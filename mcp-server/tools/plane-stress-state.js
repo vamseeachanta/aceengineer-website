@@ -3,10 +3,12 @@
 // Plane stress state at a point: stresses on a turned element, principal stresses, largest shear in plane and overall,
 // von Mises and Tresca equivalent stresses, and their utilisation against an allowable the caller gives.
 // Port of digitalmodel.structural.stress.plane_stress.plane_stress_state (digitalmodel #8360, aceengineer-website #649),
-// with the same order of arithmetic, the same warnings and the same refusals. No code allowable is held.
+// with the engine's boundary checks. No code allowable is held.
 const { RefusedInput } = require('./common');
+const { ulp } = require('../numeric');
+const { validate } = require('../validate');
 
-const DIGITALMODEL_REVISION = '93ef1b3bf4d5a123541284334462a6d064ee2121';
+const DIGITALMODEL_REVISION = '8a4db1c47dfc515dad0965274d57651b9335ff9b';
 
 const REFERENCES = [
   "Lord, J.K., Richardson, A., Davison, S. and Dillard, D.A. Strength of Materials, Engineering LibreTexts (CC BY-NC-SA 4.0), "
@@ -23,10 +25,9 @@ const ISOTROPIC_WARNING = 'Equal in-plane normal stresses and no shear: every di
 const SAME_SIGN_WARNING = 'Both in-plane principal stresses have the same sign: the largest shear overall acts out of plane '
   + '(with the zero through-thickness stress) and exceeds the largest in-plane shear.';
 
-// Relative size of R against the stress level below which the principal direction is treated as undefined.
-const ISOTROPIC_TOLERANCE = 1e-12;
 const RAD_TO_DEG = 180.0 / Math.PI;
 const DEG_TO_RAD = Math.PI / 180.0;
+const MIN_EXPONENT = Math.log2(Number.MIN_VALUE);
 
 const inputSchema = {
   type: 'object',
@@ -46,24 +47,61 @@ function vonMisesFromPrincipal(s1, s2, s3) {
   return Math.sqrt(0.5 * ((s1 - s2) ** 2 + (s2 - s3) ** 2 + (s3 - s1) ** 2));
 }
 
+// Express a finite stress in units of the smallest binary64 number. Its spacing
+// is a power of two, so dividing by that spacing gives the exact significand.
+function stressUnits(value) {
+  const spacing = ulp(value);
+  const shift = Math.log2(spacing) - MIN_EXPONENT;
+  return BigInt(value / spacing) << BigInt(shift);
+}
+
+// Exact determinant in squared stress units and a nonzero finite principal in MPa.
+// Round the quotient once, as Python does for float(Fraction), even for subnormals.
+function smallPrincipal(det, large) {
+  if (det === 0n) return 0;
+  const numerator = det < 0n ? -det : det;
+  const denominator = stressUnits(Math.abs(large));
+  // Keep the leading 53 bits, or all bits for a subnormal. Break ties to even.
+  const bits = (numerator / denominator).toString(2).length;
+  const shift = Math.max(0, bits - 53);
+  const divisor = denominator << BigInt(shift);
+  let significand = numerator / divisor;
+  const twiceRemainder = 2n * (numerator % divisor);
+  if (twiceRemainder > divisor || (twiceRemainder === divisor && significand % 2n === 1n)) {
+    significand += 1n;
+  }
+  const magnitude = Number(significand) * 2 ** (MIN_EXPONENT + shift);
+  return (det < 0n) !== (large < 0) ? -magnitude : magnitude;
+}
+
+// Finite JSON numbers only. Stresses are within ±10000 MPa, optional turn within
+// ±360 degrees and optional allowable in (0, 10000] MPa. Omit unused fields.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const sx = args.sigma_x_mpa;
   const sy = args.sigma_y_mpa;
   const txy = args.tau_xy_mpa;
   const thetaDeg = args.element_angle_deg ?? null;
   const allow = args.allowable_mpa ?? null;
-  if (allow !== null && !(allow > 0)) throw new RefusedInput(`allowable_mpa must be positive, got ${allow}`);
 
   const centre = 0.5 * (sx + sy);
   const halfDiff = 0.5 * (sx - sy);
-  const radius = Math.hypot(halfDiff, txy);
-  const s1 = centre + radius;
-  const s2 = centre - radius;
+  let radius = Math.hypot(halfDiff, txy);
+  let s1 = centre + radius;
+  let s2 = centre - radius;
+  // Near cancellation use σ1 σ2 = σx σy − τxy². A tolerance on the
+  // determinant itself would erase real loads on either side of zero.
+  if (centre !== 0 && Math.abs(Math.abs(centre) - radius) <= 4 * ulp(radius)) {
+    const det = stressUnits(sx) * stressUnits(sy) - stressUnits(txy) ** 2n;
+    if (centre > 0) s2 = smallPrincipal(det, s1);
+    else s1 = smallPrincipal(det, s2);
+    if (det === 0n) radius = Math.abs(centre);
+  }
 
   const warnings = [THICK_WALL_WARNING];
-  const scale = Math.max(Math.abs(sx), Math.abs(sy), Math.abs(txy));
   let thetaP;
-  if (radius <= ISOTROPIC_TOLERANCE * scale || scale === 0) {
+  if (radius === 0) {
     thetaP = 0.0;
     warnings.push(ISOTROPIC_WARNING);
   } else {
@@ -118,14 +156,14 @@ function compute(args) {
       + 'turned counter-clockwise by θ carries σx\' = c + d cos 2θ + τxy sin 2θ, σy\' = c - d cos 2θ - τxy sin 2θ and '
       + 'τx\'y\' = -d sin 2θ + τxy cos 2θ (Sec. 12.2). The principal stresses are σ1,2 = c ± R with R = √(d² + τxy²), the largest '
       + 'in-plane shear is R, and σ1 acts on the plane turned by θp = ½ atan2(2τxy, σx - σy) (Sec. 12.3, 12.4). With the third '
-      + 'principal stress zero (Sec. 12.5), the largest shear overall is max(|σ1 - σ2|, |σ1|, |σ2|)/2 and the Tresca equivalent '
-      + 'stress is twice that; the von Mises equivalent stress is √(½((σ1 - σ2)² + σ2² + σ1²)). Utilisation is the equivalent '
+      + 'principal stress zero (Sec. 12.5), the largest shear overall is max(|σ1 - σ2|, |σ1|, |σ2|)/2. Digitalmodel also '
+      + 'calculates Tresca as twice that shear and von Mises as √(½((σ1 - σ2)² + σ2² + σ1²)). Utilisation is the equivalent '
       + 'stress over the allowable the caller gives.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'structural.stress.plane_stress.plane_stress_state',
-      note: 'Textbook closed form (Lord et al., Strength of Materials, Chapter 12); no design code is cited and no allowable is held.',
+      note: 'Lord et al., Chapter 12 covers transformation and shear. Digitalmodel adds the equivalent stresses. The caller supplies any allowable.',
     }],
     assumptions: [
       'Plane stress: the through-thickness normal and shear stresses are zero.',

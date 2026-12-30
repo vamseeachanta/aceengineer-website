@@ -182,6 +182,70 @@
     "element_angle_deg": 360,
     "allowable_mpa": 900
    }
+  },
+  {
+   "label": "Zero determinant in tension gives a zero minor principal and equal shear maxima",
+   "arguments": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.4
+   }
+  },
+  {
+   "label": "Zero determinant in compression gives a zero major principal and equal shear maxima",
+   "arguments": {
+    "sigma_x_mpa": -1.6,
+    "sigma_y_mpa": -25.6,
+    "tau_xy_mpa": -6.4
+   }
+  },
+  {
+   "label": "One step below 6.4 MPa leaves a positive minor principal",
+   "arguments": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.3999999999999995
+   }
+  },
+  {
+   "label": "One step above 6.4 MPa leaves a negative minor principal",
+   "arguments": {
+    "sigma_x_mpa": 1.6,
+    "sigma_y_mpa": 25.6,
+    "tau_xy_mpa": 6.400000000000001
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude at the former cutoff give +45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": 1e-10
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude just below the former cutoff give +45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": 9.999999999999999e-11
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude at the former cutoff give -45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": -1e-10
+   }
+  },
+  {
+   "label": "Equal stresses with shear magnitude just below the former cutoff give -45 degrees",
+   "arguments": {
+    "sigma_x_mpa": 100,
+    "sigma_y_mpa": 100,
+    "tau_xy_mpa": -9.999999999999999e-11
+   }
   }
  ]
 }

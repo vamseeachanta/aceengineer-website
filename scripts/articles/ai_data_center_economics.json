@@ -36,7 +36,7 @@
     "it_rate_2026_mm_per_mw": 40.0,
     "revenue_2026_mm_per_mw_year": 17.0,
     "rent_usd_per_kw_month": 165.31,
-    "lng_capex_mm": 11800.0,
+    "lng_capex_mm": 11700.0,
     "lng_fee_revenue_mm_per_year": 1287.0,
     "lng_om_mm_per_year": 421.2,
     "lng_contract_years": 20.0
@@ -417,17 +417,17 @@
   },
   "lng_terminal": {
     "npv_usd_bn": {
-      "8%": -2.866942,
-      "10%": -3.543136,
-      "12%": -4.012953
+      "8%": -2.799174,
+      "10%": -3.477759,
+      "12%": -3.949825
     },
-    "irr": 0.034106,
+    "irr": 0.034915,
     "npv_pre_tax_usd_bn": {
-      "8%": -3.573816,
-      "10%": -4.420762,
-      "12%": -5.007852
+      "8%": -3.488502,
+      "10%": -4.33855,
+      "12%": -4.928552
     },
-    "irr_pre_tax": 0.034349,
-    "payback_years_from_decision": 17.629014
+    "irr_pre_tax": 0.035164,
+    "payback_years_from_decision": 17.513514
   }
 }

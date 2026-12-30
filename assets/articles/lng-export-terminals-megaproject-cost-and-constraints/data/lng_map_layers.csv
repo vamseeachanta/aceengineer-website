@@ -47,7 +47,7 @@ operating,calcasieu_pass_lng,Calcasieu Pass LNG,United States,11.34,29.77,-93.33
 operating,portovaya_lng,Portovaya LNG,Russia,1.5,60.52,28.13,operating,2022,2022,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
 operating,altamira_lng_fast_lng_1,Altamira LNG (Fast LNG 1),Mexico,1.4,22.65,-97.68,operating,2024,2024,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
 operating,plaquemines_lng,Plaquemines LNG,United States,4.448,29.60,-89.89,operating,2024,2024,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
-operating,congo_marine_xii_flng_ex_tango_flng,Congo Marine XII FLNG (ex Tango FLNG),Republic of the Congo,0.6,-4.89,11.88,operating,2024,2024,yes,https://images.connaissancedesenergies.org/articles/pdf-actualites/1763396210-1747916410-igu-world-lng-report-2025.pdf
+operating,congo_lng,Congo LNG Phases 1 and 2,Republic of the Congo,3,-4.89,11.88,operating,2024,2024,yes,https://www.eni.com/en-IT/media/press-release/2026/02/president-congo-and-eni-celebrate-first-lng-cargo.html
 operating,lng_canada_phase_1_2025,LNG Canada Phase 1 (started 2025),Canada,14,54.01,-128.68,operating,2025,2025,yes,https://www.rigzone.com/news/lng_canada_phase_1_completed-09-dec-2025-182486-article/
 operating,corpus_christi_stage_3_2025,Corpus Christi Stage 3 (completed 2026),United States,10,27.89,-97.25,operating,2025,2025,yes,https://www.ogj.com/pipelines-transportation/lng/news/55402237/cheniere-reaches-substantial-completion-at-ccl-stage-3
 operating,plaquemines_phase_1_2026,"Plaquemines Phase 1, capacity added after 2024",United States,8.882,29.60,-89.89,operating,2026,2026,yes,https://investors.ventureglobal.com/news/news-details/2026/Venture-Global-Reports-Third-Quarter-2026-Results/default.aspx
@@ -62,8 +62,8 @@ post_fid,arctic_lng_2,Arctic LNG 2,Russia,19.8,71.00,73.83,partially_operating,2
 post_fid,mozambique_lng,Mozambique LNG,Mozambique,12.88,-10.82,40.56,under_construction,2019,2029,yes,megaprojects_lng_export_terminals.csv
 post_fid,nigeria_lng_t7,Nigeria LNG Train 7,Nigeria,8,4.42,7.16,under_construction,2019,2027,yes,megaprojects_lng_export_terminals.csv
 post_fid,nfe_qatar,Qatar North Field East,Qatar,32,25.91,51.55,under_construction,2021,2027,yes,megaprojects_lng_export_terminals.csv
-post_fid,gta_phase1,Greater Tortue Ahmeyim Phase 1,Mauritania and Senegal,2.4,16.05,-16.62,partially_operating,2018,,no,megaprojects_lng_export_terminals.csv
-post_fid,plaquemines_p2,Plaquemines LNG Phase 2,United States,6.67,29.60,-89.89,under_construction,2023,2027,yes,megaprojects_lng_export_terminals.csv
+operating,gta_phase1,Greater Tortue Ahmeyim Phase 1,Mauritania and Senegal,2.7,16.05,-16.62,operating,2025,2025,no,https://investors.kosmosenergy.com/node/16521
+post_fid,plaquemines_p2,Plaquemines LNG Phase 2,United States,6.67,29.60,-89.89,partially_operating,2023,2025,yes,https://gasprocessingnews.com/news/2025/07/venture-global-begins-producing-lng-from-phase-2-of-plaquemines-plant-us/
 post_fid,rio_grande_t4,Rio Grande LNG Train 4,United States,6,26.02,-97.26,under_construction,2025,2030,yes,megaprojects_lng_export_terminals.csv
 post_fid,rio_grande_t5,Rio Grande LNG Train 5,United States,6,26.02,-97.26,under_construction,2025,2031,yes,megaprojects_lng_export_terminals.csv
 post_fid,port_arthur_p2,Port Arthur LNG Phase 2,United States,13,29.81,-93.96,under_construction,2025,2030,no,megaprojects_lng_export_terminals.csv

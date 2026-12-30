@@ -51,8 +51,8 @@ function tableSignature(table) {
 // What a chart states: its labels, bar lengths and plotted points.
 function chartFigures(svg) {
   return [
-    ...elements(svg, 'text').map(textOf),
-    ...elements(svg, 'rect').map(r => r.attribs.width || ''),
+    ...elements(svg, 'text').map(t => [textOf(t), t.attribs.x, t.attribs.y]),
+    ...elements(svg, 'rect').map(({ attribs: r }) => [r.x, r.y, r.width, r.height]),
     ...['polyline', 'polygon'].flatMap(n => elements(svg, n)).map(p => p.attribs.points || ''),
     ...elements(svg, 'circle').map(c => `${c.attribs.cx || ''} ${c.attribs.cy || ''}`),
     ...elements(svg, 'path').map(p => p.attribs.d || ''),
@@ -74,6 +74,12 @@ function expectedBlocks(cap) {
 
 function jsonLdDatasets(dom, page, errors) {
   const datasets = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if ([].concat(node['@type']).includes('Dataset')) datasets.push(node);
+    Object.values(node).forEach(visit);
+  }
+
   for (const script of elements(dom, 'script')) {
     if (script.attribs.type !== 'application/ld+json') continue;
     let doc;
@@ -83,8 +89,7 @@ function jsonLdDatasets(dom, page, errors) {
       errors.push(`${page}: JSON-LD does not parse (${err.message})`);
       continue;
     }
-    const nodes = Array.isArray(doc) ? doc : (doc && doc['@graph']) || [doc];
-    datasets.push(...nodes.filter(n => n && [].concat(n['@type']).includes('Dataset')));
+    visit(doc);
   }
   return datasets;
 }
@@ -105,7 +110,7 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
 
   for (const table of elements(dom, 'table')) {
     const figures = elements(table, 'td').concat(elements(table, 'th'))
-      .filter(cell => countNumbers(textOf(cell))).length;
+      .reduce((sum, cell) => sum + countNumbers(textOf(cell)), 0);
     if (figures >= MAX_UNSOURCED_FIGURES && !expected.tables.has(tableSignature(table))) {
       errors.push(`${page}: table "${textOf(table).slice(0, 60)}" has ${figures} figures ` +
         `that do not match a registered snapshot; ${fix}`);
@@ -113,13 +118,14 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
   }
 
   for (const svg of elements(dom, 'svg')) {
-    const parts = chartFigures(svg);
-    const figures = countNumbers(parts.slice(0, elements(svg, 'text').length).join(' '));
+    const labels = countNumbers(elements(svg, 'text').map(textOf).join(' '));
+    const marks = elements(svg, 'rect').length + elements(svg, 'circle').length;
     const points = ['polyline', 'polygon'].flatMap(n => elements(svg, n))
       .reduce((n, p) => n + countNumbers((p.attribs.points || '').replace(/,/g, ' ')), 0);
-    if (Math.max(figures, points) >= MAX_UNSOURCED_FIGURES &&
-        !expected.charts.has(JSON.stringify(parts)) && !isSourcedChart(svg)) {
-      errors.push(`${page}: chart with ${Math.max(figures, points)} figures does not match ` +
+    const figures = Math.max(labels, marks, points);
+    if (figures >= MAX_UNSOURCED_FIGURES &&
+        !expected.charts.has(JSON.stringify(chartFigures(svg))) && !isSourcedChart(svg)) {
+      errors.push(`${page}: chart with ${figures} figures does not match ` +
         `a registered snapshot; ${fix}`);
     }
   }
@@ -159,22 +165,24 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
 }
 
 // Outermost [...] and {...} literals made of data only: numbers, strings, keys, true,
-// false, null and nested literals. Code blocks contain other characters and do not match.
+// false, missing values and nested literals. Ignore comments without counting their numbers.
 function dataLiterals(code) {
   const blocks = [];
-  const token = /\s+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?|[A-Za-z_$][\w$]*(?=\s*:)|true|false|null|[[\]{},:]/iy;
+  const token = /\s+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?|[A-Za-z_$][\w$]*(?=\s*:)|true|false|null|NaN|undefined|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|[[\]{},:]/iy;
   for (let start = 0; start < code.length; start++) {
     if (code[start] !== '[' && code[start] !== '{') continue;
     let depth = 0;
     let at = start;
+    const parts = [];
     while (at < code.length) {
       token.lastIndex = at;
       const match = token.exec(code);
       if (!match) break;
       at = token.lastIndex;
+      parts.push(match[0].startsWith('/') ? ' ' : match[0]);
       if (match[0] === '[' || match[0] === '{') depth++;
       if ((match[0] === ']' || match[0] === '}') && --depth === 0) {
-        blocks.push(code.slice(start, at));
+        blocks.push(parts.join(''));
         start = at - 1;
         break;
       }
@@ -198,18 +206,35 @@ function hubChartMatches(svg, rows) {
   const PX_PER_DAY = 3; // bar scale used by the template
   const ZERO_BAR_PX = 3; // a zero delta is drawn as a stub
   const deltas = new Map(rows.filter(r => r.delta_days !== null).map(r => [r.development, r.delta_days]));
+  // The accessible description lists the signed differences, then the names with zero difference.
+  const description = (svg.attribs['aria-label'] || '').match(/^Delta bars: (.+); (.+) all zero\.$/);
+  if (!description) return false;
+  const stated = description[1].replace(' days', '').split(', ');
+  for (const name of description[2].split(/, | and /)) stated.push(`${name} +0`);
+  const expected = [...deltas].map(([name, days]) => `${name} +${days}`);
+  if (JSON.stringify(stated.sort()) !== JSON.stringify(expected.sort())) return false;
+
   const lines = new Map();
   for (const text of elements(svg, 'text')) {
     const y = Number(text.attribs.y);
-    lines.set(y, [...(lines.get(y) || []), textOf(text)]);
+    lines.set(y, [...(lines.get(y) || []), text]);
   }
   const bars = elements(svg, 'rect').map(b => ({
-    middle: Number(b.attribs.y) + Number(b.attribs.height) / 2, width: Number(b.attribs.width),
+    x: Number(b.attribs.x), middle: Number(b.attribs.y) + Number(b.attribs.height) / 2, width: Number(b.attribs.width),
   }));
   const seen = new Set();
   let others = 0;
-  for (const [y, [name, label]] of lines) {
-    if (name === '0') continue; // axis line
+  let axisChecked = false;
+  for (const [y, texts] of lines) {
+    const [name, label] = texts.map(textOf);
+    if (name === '0') {
+      // The template starts the +100 label 10 px to the left of the scale position.
+      const origin = Number(texts[0].attribs.x);
+      if (label !== '+100 days' || Number(texts[1].attribs.x) + 10 !== origin + 100 * PX_PER_DAY ||
+          !bars.every(b => b.x === origin)) return false;
+      axisChecked = true;
+      continue;
+    }
     const bar = bars.find(b => Math.abs(b.middle - y) < 8); // text baseline to bar centre
     const value = label && label.match(/^\+?(-?\d+) ·/);
     if (!bar || !value) return false;
@@ -225,7 +250,7 @@ function hubChartMatches(svg, rows) {
     }
   }
   const unnamed = [...deltas].filter(([name]) => !seen.has(name));
-  return seen.size > 0 && unnamed.length === others && unnamed.every(([, delta]) => delta === 0);
+  return axisChecked && seen.size > 0 && unnamed.length === others && unnamed.every(([, delta]) => delta === 0);
 }
 
 function hubChartCheck(dir = SNAPSHOT_DIR) {

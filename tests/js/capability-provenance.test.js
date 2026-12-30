@@ -46,6 +46,20 @@ describe('embedded data fails', () => {
       .toEqual([expect.stringMatching(/table .* figures that do not match/)]);
   });
 
+  test('counts both the measurement and uncertainty in each cell', () => {
+    const rows = [1, 2, 3, 4, 5, 6].map(n => `<tr><td>${100 * n} ± ${n}</td></tr>`);
+    expect(check('index.html', `<table>${rows.join('')}</table>`))
+      .toEqual([expect.stringMatching(/table .* has 12 figures/)]);
+  });
+
+  test.each(['rect', 'circle'])('counts unlabeled SVG marks (%s)', tag => {
+    const chart = n => '<svg>' + Array.from({ length: n }, (_, i) => tag === 'rect'
+      ? `<rect width="${10 * (i + 1)}" height="8" y="${10 * i}"/>`
+      : `<circle cx="${10 * i}" cy="${i}" r="2"/>`).join('') + '</svg>';
+    expect(check('index.html', chart(9))).toEqual([]);
+    expect(check('index.html', chart(12))).toEqual([expect.stringMatching(/chart with 12 figures/)]);
+  });
+
   test('a page that is not in the registry', () => {
     expect(check('pasted.html', `<main>${numericTable}</main>`)).toHaveLength(1);
   });
@@ -60,6 +74,18 @@ describe('embedded data fails', () => {
     const svg = read(PAGE).match(/<svg[\s\S]*?<\/svg>/)[0];
     const html = edit(read(PAGE), svg, edit(svg, /<text[^>]*>[^<]*<\/text>/, '<text>Elsewhere</text>'));
     expect(check(PAGE, html)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  test('a registered chart must keep each country beside its field count', () => {
+    const moved = edit(read(PAGE), /y="25"(?=[^>]*>USA<)/, 'y="59"');
+    const swapped = edit(moved, /y="59"(?=[^>]*>UK<)/, 'y="25"');
+    expect(check(PAGE, swapped)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  test.each(['NaN,', '/* Q2 */', '// Q2 2026\n'])('ten observations around %j', gap => {
+    const series = end => `<script>const oil=[1,2,3,4,5,${gap}6,7,8,9${end}];</script>`;
+    expect(check('index.html', series(''))).toEqual([]);
+    expect(check('index.html', series(',10'))).toEqual([expect.stringMatching(/inline script embeds 10 figures/)]);
   });
 
   test.each([
@@ -77,6 +103,8 @@ describe('embedded data fails', () => {
   });
 
   test.each([
+    ['axis', '+100 days', '+200 days'],
+    ['accessible description', '+119 days', '+190 days'],
     ['label', '+119 · open', '+118 · open'],
     ['bar length', 'width="357"', 'width="300"'],
     ['development name', '>Buckskin</text>', '>Julia</text>'],
@@ -107,6 +135,18 @@ test('a small table and ordinary code are not treated as data', () => {
 describe('contentUrl', () => {
   const url = 'https://huggingface.co/datasets/aceengineer/worldenergydata-explorer';
   const withUrl = next => edit(read(PAGE), `"contentUrl": "${url}"`, `"contentUrl": "${next}"`);
+
+  test.each(['index.html', PAGE])('checks a nested Dataset on %s', page => {
+    const doc = {
+      '@type': 'WebPage',
+      mainEntity: {
+        '@type': 'Dataset',
+        distribution: { '@type': 'DataDownload', contentUrl: 'https://huggingface.co/datasets/aceengineer/no-such-dataset' },
+      },
+    };
+    const html = addToMain(read(page), `<script type="application/ld+json">${JSON.stringify(doc)}</script>`);
+    expect(check(page, html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
+  });
 
   test('fails for a dataset that does not exist', () => {
     expect(check(PAGE, withUrl('https://huggingface.co/datasets/aceengineer/no-such-dataset')))

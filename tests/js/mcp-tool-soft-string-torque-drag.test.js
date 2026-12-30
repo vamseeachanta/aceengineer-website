@@ -53,6 +53,77 @@ describe('soft_string_torque_drag', () => {
     expect(Math.abs(r.surface_torque_on_bottom_knm / torque(wob * 1000) - 1)).toBeLessThan(0.01);
   });
 
+  test.each([0.5, 1, 2, 10])('keeps a tiny dogleg exact on fine subarcs: build 1 to 1.01 deg, %s m elements', maxLen => {
+    const r = server().call('soft_string_torque_drag', {
+      survey: [{ measured_depth_m: 0, inclination_deg: 1, azimuth_deg: 0 },
+        { measured_depth_m: 30, inclination_deg: 1.01, azimuth_deg: 0 },
+        { measured_depth_m: 3030, inclination_deg: 1.01, azimuth_deg: 0 }],
+      sections: [{ ...PIPE, length_m: 3030 }], mud_density_kg_m3: 1200,
+      friction_cased: 0.2, friction_open: 0, casing_shoe_md_m: 30, max_element_length_m: maxLen,
+    }).structuredContent.result;
+
+    // Tension F0 = w 3000 cos(1.01 deg) enters the build from below. On the build the wall load per
+    // length is w |k - 2 sin(theta)|, k = F0 kappa / w + sin(1.01 deg); it passes through zero near 1.005 deg.
+    const w = 284.7 * BF;
+    const t1 = Math.PI / 180;
+    const t2 = 1.01 * Math.PI / 180;
+    const R = 30 / (t2 - t1);
+    const k = 3000 * Math.cos(t2) / R + Math.sin(t2);
+    const zero = Math.asin(k / 2);
+    // Integral of k - 2 sin(theta) from a to b, without cancellation in cos(a) - cos(b).
+    const g = (a, b) => k * (b - a) - 4 * Math.sin((a + b) / 2) * Math.sin((b - a) / 2);
+    const torque = 0.2 * 0.08415 * w * R * (Math.abs(g(t1, zero)) + Math.abs(g(zero, t2))) / 1000;
+    expect(torque).toBeCloseTo(1.0626076007e-5, 15);
+    expect(Math.abs(r.surface_torque_off_bottom_knm / torque - 1)).toBeLessThan(0.001);
+  });
+
+  // Independent vector integral of mu r |F kappa + w (down - t_z t)| on each minimum-curvature arc,
+  // 1 cm midpoint steps from the bit, F = -3 kN at the bit and dF = w t_z ds when rotating.
+  const TURN = [[0, 0, 0], [1000, 0, 0], [1030, 3, 0], [1060, 4, 50]];
+  const turnTorqueKnm = (() => {
+    const survey = TURN;
+    const w = 284.7 * BF;
+    const unit = ([, inc, azi]) => {
+      const i = inc * Math.PI / 180;
+      const a = azi * Math.PI / 180;
+      return [Math.sin(i) * Math.cos(a), Math.sin(i) * Math.sin(a), Math.cos(i)];
+    };
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    let f = -3000;
+    let torque = 0;
+    for (let s = survey.length - 2; s >= 0; s -= 1) {
+      const a = unit(survey[s]);
+      const b = unit(survey[s + 1]);
+      const length = survey[s + 1][0] - survey[s][0];
+      const cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const beta = Math.atan2(Math.sqrt(dot(cross, cross)), dot(a, b));
+      const p = b.map((x, j) => x - dot(a, b) * a[j]);
+      const pn = Math.sqrt(dot(p, p));
+      const u = pn > 0 ? p.map(x => x / pn) : p;
+      const n = Math.round(length / 0.01);
+      for (let j = n - 1; j >= 0; j -= 1) {
+        const th = beta * (j + 0.5) / n;
+        const t = a.map((x, q) => Math.cos(th) * x + Math.sin(th) * u[q]);
+        const kappa = a.map((x, q) => (beta / length) * (Math.cos(th) * u[q] - Math.sin(th) * x));
+        const fm = f + w * t[2] * length / n / 2;
+        const lat = [0, 1, 2].map(q => fm * kappa[q] + w * ((q === 2 ? 1 : 0) - t[2] * t[q]));
+        const mu = survey[s][0] + length * (j + 0.5) / n <= 1000 ? 0.2 : 0.3;
+        torque += mu * 0.08415 * Math.sqrt(dot(lat, lat)) * length / n;
+        f += w * t[2] * length / n;
+      }
+    }
+    return torque / 1000;
+  })();
+
+  test.each([30, 15, 10, 5, 0.5])('adds torque where the wall load turns in a 3D build and turn (%s m elements)', maxLen => {
+    const r = server().call('soft_string_torque_drag', {
+      survey: TURN.map(([md, inc, azi]) => ({ measured_depth_m: md, inclination_deg: inc, azimuth_deg: azi })),
+      sections: [{ ...PIPE, length_m: 1060 }], ...COMMON, bit_weight_kn: 3, max_element_length_m: maxLen,
+    }).structuredContent.result;
+    expect(turnTorqueKnm).toBeCloseTo(0.01765731036, 7);
+    expect(Math.abs(r.surface_torque_on_bottom_knm / turnTorqueKnm - 1)).toBeLessThan(0.001);
+  });
+
   test('straight 30 deg hole in open hole: w L (cos 30 +/- mu sin 30) and torque mu w L sin 30 r', () => {
     const r = server().call('soft_string_torque_drag', {
       survey: [{ measured_depth_m: 0, inclination_deg: 30, azimuth_deg: 45 },

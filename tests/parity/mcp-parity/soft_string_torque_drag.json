@@ -467,5 +467,13 @@
    }
   }
  ],
- "not_compared": "the method reference and limits (text the engine writes; the tool states the same in method.references and validity_range) and the run-in warning, which the Node tool adds"
+ "not_compared": "the method reference and limits (text the engine writes; the tool states the same in method.references and validity_range) and the run-in warning, which the Node tool adds",
+ "known_drift": {
+  "issue": "digitalmodel#9329",
+  "outputs": [
+   "surface_torque_off_bottom_knm",
+   "surface_torque_on_bottom_knm"
+  ],
+  "basis": "The Node tool sums rotating friction on 32 subarcs of each curved element, keeping the sum when it differs by more than 0.1%. The digitalmodel engine uses the magnitude of the mean wall load, which understates torque where the load reverses or turns within an element and misses the 1% halving check of the issue. In the case with a shorter string the engine gives 0.9411836719 kN.m, Node 0.9412187393 kN.m and an independent 1 cm integral 0.9412248854 kN.m."
+ }
 }

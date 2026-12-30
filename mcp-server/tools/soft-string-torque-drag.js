@@ -90,6 +90,12 @@ function tangent(incDeg, aziDeg) {
 
 const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 const angle = (u, v) => Math.acos(Math.max(-1.0, Math.min(1.0, dot(u, v))));
+// The same angle without acos cancellation (any two non-zero finite vectors; result in [0, pi]). acos of a dot product
+// rounded by 1.1e-16 errs by about 1.1e-16 / delta rad: 1.3% for a 0.5 m subarc / 32 of a 0.01 deg in 30 m build.
+function elementAngle(u, v) {
+  const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  return Math.atan2(Math.sqrt(dot(c, c)), dot(u, v));
+}
 
 function slerp(t1, t2, beta, s) {
   if (beta < 1.0e-12) {
@@ -214,7 +220,7 @@ function balance(els, mode, bitForceN, bitTorqueNm, refine = true) {
     const wLat = [weight * (down[0] - c * tm[0]), weight * (down[1] - c * tm[1]), weight * (down[2] - c * tm[2])];
     let d = [tb[0] - ta[0], tb[1] - ta[1], tb[2] - ta[2]];
     const dn = Math.sqrt(dot(d, d));
-    const delta = angle(ta, tb);
+    const delta = elementAngle(ta, tb);
     if (dn > 0.0) d = [d[0] * delta / dn, d[1] * delta / dn, d[2] * delta / dn];
     const normalAt = fTop => {
       const fm = 0.5 * (f + fTop);
@@ -236,10 +242,10 @@ function balance(els, mode, bitForceN, bitTorqueNm, refine = true) {
     const normal = normalAt(fTop);
     if (mode === 'rotate') {
       let torque = el.mu * normal * el.radius;
-      // Across half an arc, tension times dogleg and lateral weight can each
-      // vary by up to |weight| * delta / 2. If contact can reverse, integrate
-      // magnitudes on 32 subarcs so an off-centre zero is resolved as well.
-      if (refine && el.mu > 0 && normal < Math.abs(weight * delta)) {
+      // On a curved element the wall load can pass through zero or turn (tension times curvature and the
+      // lateral weight point different ways in a turning build), so the magnitude of the mean load understates
+      // the mean magnitude. Sum friction on 32 subarcs and keep it when it differs by more than 0.1%.
+      if (refine && el.mu > 0 && delta > 0.0) {
         const parts = 32;
         const subarcs = [];
         let top = el.top;

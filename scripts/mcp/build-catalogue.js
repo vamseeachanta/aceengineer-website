@@ -38,6 +38,7 @@ const STATUSES = ['in build', 'in proof', 'live', 'retired'];
 const PUBLIC_DOMAINS = [
   'asset_integrity', 'bsee', 'cathodic_protection', 'cost', 'current_loads', 'deckhand', 'drilling_riser',
   'economics', 'fatigue', 'field_development', 'geotechnical', 'hydrodynamics', 'hydrostatics', 'infrastructure',
+  'lifting_lug',
   'marine_operations', 'marine_ops', 'materials', 'modules', 'naval_architecture', 'power', 'process_piping',
   'production_engineering', 'riser', 'specialized', 'structural', 'subsea', 'thermal', 'tug', 'viv_screening',
   'weather_window', 'well', 'wind_energy',

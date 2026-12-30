@@ -14,7 +14,7 @@ module.exports = {
       pipe_od_in: od,
       pipe_id_in: od * uniform(r, 0.75, 0.92),
       hole_diameter_in: od + uniform(r, 1, 4),
-      mud_weight_ppg: mw,
+      mud_density_ppg: mw,
       tvd_ft: uniform(r, 2000, 20000),
       plastic_viscosity_cp: uniform(r, 10, 50),
       yield_point_lbf_100ft2: uniform(r, 5, 30),

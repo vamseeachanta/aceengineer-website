@@ -5,6 +5,7 @@ module.exports = {
   labels: {
     pipe_od_in: ['Pipe outside diameter', 'Dod', 'in'],
     pipe_id_in: ['Pipe inside diameter', 'Did', 'in'],
+    mud_density_ppg: ['Mud density', 'MW', 'ppg'],
     tvd_ft: ['True vertical depth', 'TVD', 'ft'],
     plastic_viscosity_cp: ['Plastic viscosity', 'PV', 'cP'],
     yield_point_lbf_100ft2: ['Yield point', 'YP', 'lbf/100 ft2'],

@@ -10,7 +10,7 @@ def swab_surge_screen(a):
         pipe_od=a["pipe_od_in"],
         pipe_id=a["pipe_id_in"],
         hole_diameter=a["hole_diameter_in"],
-        mud_weight=a["mud_weight_ppg"],
+        mud_weight=a["mud_density_ppg"],
         tvd=a["tvd_ft"],
         plastic_viscosity=a["plastic_viscosity_cp"],
         yield_point=a["yield_point_lbf_100ft2"],

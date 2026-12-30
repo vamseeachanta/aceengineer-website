@@ -7252,7 +7252,7 @@
           "description": "[in]"
         },
         {
-          "name": "mud_weight_ppg",
+          "name": "mud_density_ppg",
           "type": "number",
           "unit": "ppg",
           "required": true,

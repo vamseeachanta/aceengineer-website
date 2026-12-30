@@ -10,7 +10,8 @@
 //   dEMW = dp / (0.052 TVD); surge EMW = MW + dEMW, swab EMW = MW - dEMW
 //   safe speed: dp(Vp) = a Vp + b is set equal to the pore (swab) or fracture (surge) margin; 0 when b alone
 //   already exceeds the margin.
-// The engine's transient_pressure (Joukowsky acoustic screen) is not ported.
+// The engine's transient_pressure (Joukowsky acoustic screen) is not ported. PV = 0 is refused here (the engine
+// accepts it): the pressure then does not depend on speed, and the engine's 0 speed limits are not physical limits.
 const { RefusedInput } = require('./common');
 
 // Friction constants and the psi/ppg/ft factor of the engine.
@@ -24,15 +25,15 @@ const METHOD_REFERENCE = 'Burkhardt, J.A. (1961), Wellbore Pressure Surges Produ
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['pipe_od_in', 'pipe_id_in', 'hole_diameter_in', 'mud_weight_ppg', 'tvd_ft', 'plastic_viscosity_cp',
+  required: ['pipe_od_in', 'pipe_id_in', 'hole_diameter_in', 'mud_density_ppg', 'tvd_ft', 'plastic_viscosity_cp',
     'yield_point_lbf_100ft2', 'trip_speed_ft_min', 'pore_pressure_emw_ppg', 'fracture_emw_ppg'],
   properties: {
     pipe_od_in: { type: 'number', exclusiveMinimum: 0, maximum: 40, description: '[in]' },
     pipe_id_in: { type: 'number', exclusiveMinimum: 0, maximum: 40, description: '[in]' },
     hole_diameter_in: { type: 'number', exclusiveMinimum: 0, maximum: 40, description: '[in]' },
-    mud_weight_ppg: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: '[ppg]' },
+    mud_density_ppg: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: '[ppg]' },
     tvd_ft: { type: 'number', exclusiveMinimum: 0, maximum: 40000, description: '[ft]' },
-    plastic_viscosity_cp: { type: 'number', minimum: 0, maximum: 200, description: '[cP]' },
+    plastic_viscosity_cp: { type: 'number', exclusiveMinimum: 0, maximum: 200, description: '[cP]' },
     yield_point_lbf_100ft2: { type: 'number', minimum: 0, maximum: 200, description: '[lbf/100 ft2]' },
     trip_speed_ft_min: { type: 'number', minimum: 0, maximum: 1000, description: '[ft/min]' },
     pore_pressure_emw_ppg: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: '[ppg]' },
@@ -62,7 +63,7 @@ function compute(a) {
   const kc = a.clinging_constant ?? 0.45;
   const end = a.pipe_end ?? 'closed';
   const tvd = a.tvd_ft;
-  const mw = a.mud_weight_ppg;
+  const mw = a.mud_density_ppg;
   const pv = a.plastic_viscosity_cp;
   const yp = a.yield_point_lbf_100ft2;
   const disp = displacementFactor(a, end);
@@ -154,7 +155,7 @@ const EXAMPLE = {
   pipe_od_in: 5,
   pipe_id_in: 4.276,
   hole_diameter_in: 8.5,
-  mud_weight_ppg: 12,
+  mud_density_ppg: 12,
   tvd_ft: 10000,
   plastic_viscosity_cp: 30,
   yield_point_lbf_100ft2: 15,

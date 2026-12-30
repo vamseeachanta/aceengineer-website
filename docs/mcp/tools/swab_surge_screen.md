@@ -13,7 +13,7 @@ Arguments:
   "pipe_od_in": 5,
   "pipe_id_in": 4.276,
   "hole_diameter_in": 8.5,
-  "mud_weight_ppg": 12,
+  "mud_density_ppg": 12,
   "tvd_ft": 10000,
   "plastic_viscosity_cp": 30,
   "yield_point_lbf_100ft2": 15,

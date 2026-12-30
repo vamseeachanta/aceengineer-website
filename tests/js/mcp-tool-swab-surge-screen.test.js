@@ -6,7 +6,7 @@ const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 // 5-in pipe, 4.276-in ID, 8.5-in hole, 10,000 ft TVD, 12 ppg, PV 30 cP, YP 15 lbf/100 ft2; pore 11, fracture 13.5.
 const BASE = {
-  pipe_od_in: 5, pipe_id_in: 4.276, hole_diameter_in: 8.5, mud_weight_ppg: 12, tvd_ft: 10000,
+  pipe_od_in: 5, pipe_id_in: 4.276, hole_diameter_in: 8.5, mud_density_ppg: 12, tvd_ft: 10000,
   plastic_viscosity_cp: 30, yield_point_lbf_100ft2: 15, trip_speed_ft_min: 90,
   pore_pressure_emw_ppg: 11, fracture_emw_ppg: 13.5,
 };
@@ -62,6 +62,14 @@ describe('swab_surge_screen', () => {
   test('a trip speed that swabs below the pore pressure is flagged', () => {
     const env = call({ ...BASE, trip_speed_ft_min: 900 }).structuredContent;
     expect(env.warnings.join(' ')).toMatch(/below the pore pressure 11 ppg: influx/);
+  });
+
+  test('refuses zero plastic viscosity: the pressure would not depend on speed, so no speed limit exists', () => {
+    // Codex review on #895: the engine returns 0 for both limits here, and the tool warned that the yield-point
+    // pressure (214.3 psi) used up a 520 psi margin.
+    const env = call({ ...BASE, plastic_viscosity_cp: 0 });
+    expect(env.isError).toBe(true);
+    expect(env.content[0].text).toMatch(/plastic_viscosity_cp/);
   });
 
   test('names its engine and states its limits', () => {

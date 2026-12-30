@@ -530,6 +530,46 @@
     "rule_edition": "Fictitious test basis, revision A",
     "youngs_modulus_gpa": 210
    }
+  },
+  {
+   "label": "Asymmetric review barge, largest deflection between stations (website #815 review, digitalmodel#9500)",
+   "arguments": {
+    "length_m": 100,
+    "barge_breadth_m": 20,
+    "barge_depth_m": 4,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.125
+     },
+     {
+      "name": "deck",
+      "z_m": 4,
+      "area_m2": 0.125
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 10,
+      "weight_t_per_m": 24,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 30,
+      "weight_t_per_m": 0.6666666666666661,
+      "buoyancy_t_per_m": 10
+     },
+     {
+      "x_end_m": 100,
+      "weight_t_per_m": 10.666666666666666,
+      "buoyancy_t_per_m": 10
+     }
+    ],
+    "allowable_stress_mpa": 100,
+    "rule_edition": "Fictitious test basis, revision A",
+    "youngs_modulus_gpa": 200
+   }
   }
  ]
 }

@@ -69,6 +69,65 @@ describe('write_report', () => {
     }
   });
 
+  test('both answers use the supplied package limits and leave missing limits undecided', () => {
+    const warpage = 'package_warpage_screen';
+    const thermal = 'package_thermal_resistance_stack';
+    // The two layers and sink give 0.05 + 0.10 + 0.50 K/W. At 150 W, Tj = 25 + 150 × 0.65.
+    const hot = envelopeOf(thermal, { die_power_w: 150 });
+    expect(hot.result.junction_temp_c).toBe(122.5);
+    expect(hot.result.margin_k).toBe(-17.5);
+    const atLimit = envelopeOf(thermal, { die_power_w: 150, tj_limit_c: 122.5 });
+    const cool = envelopeOf(warpage, { reflow_delta_t_c: 60, warpage_limit_um: 500 });
+    const bowed = envelopeOf(warpage, { warpage_limit_um: 500 });
+    for (const [step, field, decision] of [
+      [hot, 'status', 'exceeds limit'], [atLimit, 'status', 'within limit'],
+      [bowed, 'limit.status', 'exceeds limit'], [cool, 'limit.status', 'within limit'],
+    ]) {
+      const { result } = report({ results: [step] }).structuredContent;
+      for (const answer of [headline(result), result.html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]]) {
+        expect(answer).toContain(`${field} = ${decision}`);
+        expect(answer.includes('Overall: FAIL')).toBe(decision === 'exceeds limit');
+      }
+    }
+    const noLimit = report({ results: [envelopeOf(warpage)] }).structuredContent.result;
+    expect(headline(noLimit)).toContain('No step reports');
+  });
+
+  test('compact print keeps each failed package check, its value, limit and warning', () => {
+    const warpage = [60, 80, 100, 120, 140, 160, 180, 200].map(delta =>
+      envelopeOf('package_warpage_screen', { reflow_delta_t_c: delta, warpage_limit_um: 500 }));
+    const hot = envelopeOf('package_thermal_resistance_stack', { die_power_w: 150 });
+    for (const results of [warpage, Array(8).fill(hot)]) {
+      const { result } = report({ results }).structuredContent;
+      const count = results === warpage ? 7 : 8;
+      for (const answer of [headline(result), result.html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]]) {
+        expect(answer).toContain('Overall: FAIL');
+        expect(answer.match(/status = exceeds limit \(FAIL\)/g)).toHaveLength(count);
+      }
+      const print = result.html.split('<section class="print">')[1].split('</section>')[0];
+      const rows = print.split('<h3>Step ').slice(1);
+      expect(rows).toHaveLength(8);
+      rows.forEach((row, i) => {
+        if (results === warpage) {
+          // Equal layers, 1 mm total thickness. Sagitta over the 50 mm substrate diagonal.
+          const radius = 0.001 / (1.5 * 14e-6 * warpage[i].inputs.reflow_delta_t_c);
+          const bow = (radius - Math.sqrt(radius ** 2 - 0.025 ** 2)) * 1e6;
+          expect(warpage[i].result.limit.governing_warpage_um).toBeCloseTo(bow, 8);
+          if (bow <= 500) return;
+          expect(row).toContain('limit.status = exceeds limit');
+          expect(row).toContain(`limit.governing_warpage_um = ${Number(bow.toPrecision(6))}`);
+          expect(row).toContain('limit.limit_um = 500');
+        } else {
+          expect(row).toContain('status = exceeds limit');
+          expect(row).toContain('junction_temp_c = 122.5');
+          expect(row).toContain('tj_limit_c = 105');
+          expect(row).toContain('margin_k = -17.5');
+        }
+        expect(row).toContain(results[i].warnings.find(w => w.includes('exceeds the limit')));
+      });
+    }
+  });
+
   test('print keeps every failed check in both a single step and a crowded summary', () => {
     const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
     const light = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000, pipe_specific_gravity: 1 });

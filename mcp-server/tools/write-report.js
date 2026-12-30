@@ -19,6 +19,13 @@ const FEEDBACK = 'Send feedback or ideas for Deckhand through the idea form on h
 const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
 // A workflow's own verdict field is `overall` (pipeline_wall_check).
 const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
+// Recognise undeclared statuses by exact pairs. "Not established" stays in the results.
+const LIMIT_STATUS = { pass: 'within limit', fail: 'exceeds limit' };
+const STATUS_PAIRS = [
+  { pass: 'PASS', fail: 'FAIL' },
+  { pass: 'pass', fail: 'fail' },
+  LIMIT_STATUS,
+];
 const GOVERNING = /^governing(_check|_criterion|_code|_method|_region|_case|_limit|_combination)?$/;
 const SPREAD = /spread/;
 // Explicit Boolean decisions that a source returns without declaring a verdict. true passes and false is a
@@ -34,11 +41,12 @@ const DECISIONS = {
   critical_power_capacity_screen: ['concurrently_maintainable'],
   cooling_redundancy_screen: ['concurrently_maintainable'],
 };
-// Fields printed beside a failed decision of the same step: the lost unit and its shortfall, or the header and
-// the supplied subsystems. Cooling comparison alternatives (subsystems[i].comparison) are not matched.
+// Evidence printed beside a failed decision. Exclude cooling comparisons and keep the supplied subsystems.
 const EVIDENCE = {
   critical_power_capacity_screen: /^worst_single_failure\.(unit|shortfall_kw)$/,
   cooling_redundancy_screen: /^header$|^subsystems\[\d+\]\.(name|configuration|concurrently_maintainable)$/,
+  package_warpage_screen: /^limit\.(governing_warpage_um|limit_um)$/,
+  package_thermal_resistance_stack: /^(junction_temp_c|tj_limit_c|margin_k)$/,
 };
 const LAMINAR_FRICTION = 'Laminar friction factor (Hagen-Poiseuille)';
 
@@ -165,18 +173,15 @@ function answer(steps) {
         const check = flat.get(key.slice(0, -field.length) + 'check');
         utilisations.push({ ...id, field: path, utilisation: value, ...(typeof check === 'string' && { check }) });
       }
-      // Some checks have nested status fields. Descriptions such as "not established"
-      // and "none" are not pass/fail verdicts.
       const rule = declared.get(key);
-      const lower = value === 'pass' || value === 'fail';
-      const status = /(^|_)status(_|$)/.test(field) && (lower || value === 'PASS' || value === 'FAIL');
-      if (!rule && !VERDICT.test(field) && !status) continue;
+      const pair = STATUS_PAIRS.find(({ pass, fail }) => value === pass || value === fail);
+      if (!rule && !VERDICT.test(field) && !(pair && /(^|_)status(_|$)/.test(field))) continue;
       if (rule?.sensitivity) {
         lines.push(`Step ${step} (${envelope.tool}): ${path} = ${value} (sensitivity only).`);
         continue;
       }
-      const pass = rule?.pass ?? (lower ? 'pass' : 'PASS');
-      const fail = typeof pass === 'boolean' ? !pass : rule?.fail ?? (pass === 'pass' ? 'fail' : 'FAIL');
+      const pass = rule?.pass ?? pair?.pass;
+      const fail = typeof pass === 'boolean' ? !pass : rule?.fail ?? pair?.fail;
       const units = value === CHECK_UNITS || (value === null && envelope.warnings.some(w => w.includes(WITHHELD_WARNING)));
       let note = '';
       if (units) {
@@ -336,8 +341,8 @@ const STYLE = 'body{font-family:Georgia,serif;max-width:46rem;margin:1.5rem auto
   + 'th,td{padding:.25pt 1.8pt}td:first-child:nth-last-child(2){width:40%}.print th{width:12%}'
   + 'tr,footer{break-inside:avoid}footer td{height:12pt}footer td:first-child{width:27%}}';
 
-// Recomputed steps and their failing field paths in the same order. Keep failed
-// checks even if they use up the entire allowance for optional detail.
+// One to eight summaries from answer(), in report order. Keep failed checks
+// even if they use up the entire allowance for optional detail.
 function printSummary(steps) {
   const budget = Math.floor(1200 / steps.length);
   const selection = (entries, limit = budget, required = []) => {
@@ -352,7 +357,7 @@ function printSummary(steps) {
     if (omitted) kept.push(`${omitted} more in full report`);
     return esc(kept.join('; ') || 'None');
   };
-  const rows = steps.map(({ tool, envelope, flat, shown, laminar }, i) => {
+  const rows = steps.map(({ tool, envelope, flat, shown, failures, laminar }, i) => {
     const { inputs, method, warnings, assumptions, validity_range: limits } = envelope;
     const given = Object.entries(inputs).map(([key, value]) => {
       const unit = declaredUnit(tool.inputSchema.properties?.[key]?.description);
@@ -371,6 +376,9 @@ function printSummary(steps) {
       else optional.push(text);
     }
     const notes = assumptions.filter(item => !item.startsWith('Compare these values with the source:'));
+    // A package modelling warning can use the entire allowance before the exceedance warning.
+    const overLimit = [...failures].some(key => flat.get(key) === LIMIT_STATUS.fail);
+    const warningText = selection(warnings, overLimit ? Infinity : budget);
     const basis = steps.length > 2 ? '' : [
       ['Method', [method.description]], ['References', method.references],
       ['Assumptions', notes], ['Validity range', limits],
@@ -378,7 +386,7 @@ function printSummary(steps) {
     return `<h3>Step ${i + 1}: ${esc(envelope.tool)}</h3><p>${esc(tool.title)}</p>`
       + `<table><tbody><tr><th>Inputs</th><td>${selection(given)}</td></tr>`
       + `<tr><th>Results</th><td>${selection(optional, budget, required)}</td></tr></tbody></table>`
-      + `<p><strong>Warnings: ${warnings.length}.</strong> ${selection(warnings)}</p>${basis}`;
+      + `<p><strong>Warnings: ${warnings.length}.</strong> ${warningText}</p>${basis}`;
   });
   return '<section class="print"><h2>Print summary</h2><p>Read the full HTML or Markdown before review. '
     + 'It includes all inputs, results, warnings, methods, references, assumptions and validity limits.</p>'

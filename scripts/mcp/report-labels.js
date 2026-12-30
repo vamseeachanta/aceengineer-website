@@ -508,7 +508,7 @@ const labels = {
   edition: ['Edition'], clause: ['Clause'],
   code_values: ['Code values supplied by the user'],
   code_values_needed: ['Code values needed'],
-  calculation: ['Calculation'],
+  calculation: ['Calculation'], code_id: ['Code identifier'],
   standard_we_checked: ['Standard checked'], edition_we_checked: ['Edition checked'],
   values: ['Code values'], field: ['Field name'], meaning: ['Meaning'],
   ordinary_range: ['Ordinary range', '—', 'as stated'], ordinary_range_basis: ['Basis of ordinary range'],

@@ -123,7 +123,7 @@ main p,main ul,main ol{margin:revert}
 <li>The pump stroke is 39.6 in, 73 % of the surface stroke. Rod stretch and rod dynamics take the rest.</li>
 <li>The shape model, a classifier that gives each of 18 pump conditions a class probability from the card's shape, reads this card as tagging up, the plunger striking at the top of its stroke. The same model missed tagging up in its own ten-example test (Example 5, Figure 2), so this is a weak hypothesis to check at the well. It is independent of the fillage, which comes from the valve points on the pump card, not from the card's shape.</li>
 </ul>
-<p>Two numerical methods are available for the pump card: a finite-difference method [2] and a frequency-domain method [1]. On this well their pump cards differ by 0.26 % (root mean square) of the load range, the span from the smallest to the largest load on the card, so for this problem the two methods are equivalent. Appendices A and B give the example well and the comparison.</p>
+<p>Two numerical methods are available for the pump card: a finite-difference method [2] and a frequency-domain solution of the rod model of Gibbs [1]. On this well their pump cards differ by 0.26 % (root mean square) of the load range, the span from the smallest to the largest load on the card, so for this problem the two methods are equivalent. Appendices A and B give the example well and the comparison.</p>
 <h2 id="ten-conditions">Pump condition diagnostics from surface cards</h2>
 <p>Based on public data, ten common pump conditions are run through the same analysis. Each surface card is built from one of the ten labelled card shapes of a public diagnostic plate [3], taken as a pump card by assumption, at an assumed stroke and load, so the cards illustrate shapes rather than field wells. They are shown in Figure 2.</p>
 <ul>
@@ -159,7 +159,7 @@ main p,main ul,main ol{margin:revert}
 <h2 id="appendix-b">Appendix B The two numerical methods compared</h2>
 <p>The key conclusion of the comparison of the two methods is given in this appendix.</p>
 <ul>
-<li>A finite-difference method [2], the default, and a frequency-domain method [1] compute the pump card. On the example well their pump cards differ by 0.26 % (root mean square) of the load range, and each differs from the card stored in the well record by at most 0.78 %.</li>
+<li>A finite-difference method [2], the default, and a frequency-domain solution of the rod model of Gibbs [1] compute the pump card. On the example well their pump cards differ by 0.26 % (root mean square) of the load range, and each differs from the card stored in the well record by at most 0.78 %.</li>
 <li>For this problem, at this accuracy, the methods are equivalent. All results in this article use the default method.</li>
 <li>As more types of card come in, the two methods are kept side by side: some physical behaviour may be captured better by one method than by the other.</li>
 </ul>

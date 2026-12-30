@@ -119,6 +119,15 @@ test('the filled issue passes the deploy check with and without the flag', () =>
   assert.equal(schemas.find(schema => schema['@type'] === 'Article').datePublished, '2026-10-27');
 });
 
+test('the rod-pump article cites Gibbs [1] for the rod model in both method comparisons', () => {
+  const file = path.resolve(__dirname, '../../content/newsletter/rod-pump-dynamometer-cards/index.html');
+  const html = fs.readFileSync(file, 'utf8');
+  for (const id of ['key-conclusions', 'appendix-b']) {
+    const section = html.split(`<h2 id="${id}">`)[1].split('<h2')[0];
+    assert.match(section, /frequency-domain solution of the rod model of Gibbs \[1\]/, id);
+  }
+});
+
 test('the issue retains the approved article bytes and ten links', () => {
   const html = fs.readFileSync(issue, 'utf8');
   const article = html.match(/<article id="newsletter-edition">([\s\S]*?)<\/article>/)[1];

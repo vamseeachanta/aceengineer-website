@@ -82,11 +82,11 @@ test('infographics show the model, export and table values', () => {
   // Ranges of Part 2 against Table A2: lowest and highest cost per tpa at FID in each group.
   const costs = rows('A', 'table-a2').filter(row => row.length > 1);
   const range = pattern => {
-    const found = costs.filter(row => pattern.test(row[0]) && !/inferred/.test(row[2]))
+    const found = costs.filter(row => pattern.test(row[0]) && row[3] !== 'n/a' && !/EPC only/.test(row[5]))
       .flatMap(row => row[3].replaceAll(',', '').match(/\d+/g).map(Number));
     return `${fmt(Math.min(...found), 0)} to ${fmt(Math.max(...found), 0)}`;
   };
-  for (const pattern of [/^(Golden Pass|Calcasieu Pass)/, /^Qatar North Field East/,
+  for (const pattern of [/^Golden Pass/, /^Qatar North Field East/,
     /^(Corpus|Plaquemines|Port Arthur|Rio Grande|Woodside|CP2)/,
     /^(Gorgon|Queensland|Gladstone|Australia Pacific|Wheatstone|Prelude|Ichthys)/]) expect(svg('2')).toContain(range(pattern));
   expect(svg('2')).toContain(fmt(typical.usd_per_tpa, 0));
@@ -125,17 +125,17 @@ test('source and built page omit editorial notes, planning labels and social dra
   }
 });
 
-test('the US range distinguishes inferred costs from published totals', () => {
+test('the US range uses five reported project costs and excludes the EPC-only contract', () => {
   const costs = rows('A', 'table-a2');
   const us = costs.findIndex(([name]) => name === 'US Gulf Coast');
   expect(us).toBeGreaterThan(-1);
   const recent = costs.slice(us + 1).filter(([name]) => /202[2-5]\)/.test(name));
-  const reported = recent.filter(row => !row[2].includes('inferred'));
-  expect(reported).toHaveLength(8);
+  const reported = recent.filter(row => row[3] !== 'n/a' && !row[5].includes('EPC only'));
+  expect(reported).toHaveLength(5);
   const rates = reported.flatMap(row => row[3].replaceAll(',', '').match(/\d+/g).map(Number));
-  expect([Math.min(...rates), Math.max(...rates)]).toEqual([963, 1170]);
-  expect(recent.find(([name]) => name.startsWith('Corpus Christi'))[3]).toBe('about 800');
-  expect(articles['2'].querySelector('.answer').textContent).toContain('USD 960 to 1,170 per tonne');
+  expect([Math.min(...rates), Math.max(...rates)]).toEqual([963, 1117]);
+  expect(recent.find(([name]) => name.startsWith('Corpus Christi'))[3]).toBe('548');
+  expect(articles['2'].querySelector('.answer').textContent).toContain('USD 960 to 1,120 per tonne');
 });
 
 test('Figure 2 of Part 2 gives the FID and later unit costs in Table A2 for each plotted project', () => {
@@ -290,7 +290,7 @@ test('figures and tables are numbered in page order and every link inside the se
 
 test('every source cited is listed, every listed source is cited, and Appendix D holds them all', () => {
   const full = new Map(Array.from(articles.D.querySelectorAll('.refs li'), li => [li.id, li.textContent]));
-  expect([...full.keys()]).toEqual(Array.from({ length: 134 }, (_, i) => `ref-${i + 1}`));
+  expect([...full.keys()]).toEqual(Array.from({ length: 141 }, (_, i) => `ref-${i + 1}`));
   const used = new Set();
   for (const [key, article] of Object.entries(articles)) {
     const cited = new Set(Array.from(article.querySelectorAll('a[href^="#ref-"]'), a => a.getAttribute('href').slice(1)));
@@ -377,4 +377,105 @@ test('LinkedIn editions: 1,200 to 1,500 characters, one link to the website part
     expect(post).not.toMatch(/[\u2013\u2014]/);
     expect(fs.statSync(path.join(dir, `part-${key}.png`)).size).toBeGreaterThan(20000);
   }
+});
+
+test('Commonwealth uses the USD 13 billion project cost at FID', () => {
+  const project = csv('lng_cost_reference_class.csv').find(r => r.LNG_PROJECT_ID === 'commonwealth_lng');
+  expect(Number(project.FID_COST_USD_MM)).toBe(13000);
+  const row = rows('A', 'table-a4').find(r => r[0] === 'Commonwealth LNG');
+  expect(row.slice(2, 5)).toEqual(['13.0', '14.0 to 14.8', '16.4']);
+});
+
+test('Plaquemines Phase 2 first LNG precedes commercial operation', () => {
+  const projects = rows('B', 'table-b2');
+  expect(projects.find(r => r[0] === 'Plaquemines LNG Phase 2')[4]).toBe('2025');
+  const total = projects.filter(r => ['2027', '2028'].includes(r[4]))
+    .reduce((sum, r) => sum + Number(r[2]), 0);
+  expect(total).toBeCloseTo(144.10);
+  expect(articles.B.textContent).toContain(`${fmt(total, 2)} mtpa`);
+  expect(articles.B.textContent).toContain('mid-2027');
+});
+
+test('the operating map includes nameplate capacity at Tortue and Congo LNG', () => {
+  const operating = titles('B', 'figure-b1');
+  expect(operating).toContainEqual(expect.stringMatching(/Tortue.*2\.7 mtpa/));
+  expect(operating).toContainEqual(expect.stringMatching(/Congo LNG.*3 mtpa/));
+  expect(titles('B', 'figure-b2').join(' ')).not.toMatch(/Tortue/);
+  expect(rows('B', 'table-b1').find(r => r[0] === 'Africa').slice(1, 3)).toEqual(['80.3', '25.2']);
+});
+
+test('operating totals count entries including multiple phases at a site', () => {
+  const count = csv('lng_map_layers.csv').filter(r => r.LAYER === 'operating').length;
+  for (const key of ['1', 'B']) {
+    const text = articles[key].textContent;
+    expect(text).toContain(`520 mtpa in ${count} entries`);
+    expect(text).not.toMatch(/mtpa at \d+ sites/);
+  }
+});
+
+test('federal approvals distinguish gas trade terms and deepwater ports', () => {
+  for (const key of ['3', 'B']) {
+    const text = articles[key].textContent;
+    expect(text).toMatch(/national treatment.*natural gas/);
+    expect(text).toContain('Israel and Costa Rica');
+    expect(text).toMatch(/onshore and nearshore/);
+    expect(text).toMatch(/MARAD.*Delfin/);
+  }
+  const post = fs.readFileSync(path.resolve(__dirname, '../../.planning/dhc1/packages/jan27-LNG-series/part-3.txt'), 'utf8');
+  expect(post).toMatch(/FERC.*onshore and nearshore/);
+  expect(articles['3'].querySelector('#figure-1 svg').textContent).toContain('MARAD');
+});
+
+test('the US pricing example allows oil indexing in other contracts', () => {
+  expect(articles.C.textContent).toMatch(/three quarters.*Brent/);
+  expect(articles.C.textContent).not.toContain('US LNG is priced off US gas, not oil');
+});
+
+test('cash flow assumes full recovery despite a fuel shortfall on contracted output', () => {
+  const price = econ.inputs.prices.henry_hub_usd_per_mmbtu.value;
+  const uplift = price * 0.15;
+  const fuel = price * 0.14 / 0.86;
+  const loss = (fuel - uplift) * econ.contracted_mmbtu_per_year / 1e6;
+  for (const amount of [fmt(uplift, 4), fmt(fuel, 4), fmt(loss, 2)]) {
+    expect(articles.C.textContent).toContain(amount);
+  }
+  for (const key of ['1', '5', 'C']) expect(articles[key].textContent).toMatch(/assumes? full recovery/);
+  expect(articles['4'].textContent).toContain('falls short');
+});
+
+test('financing packages cannot stand in for LNG capital costs', () => {
+  const projects = Object.fromEntries(csv('lng_cost_reference_class.csv').map(r => [r.LNG_PROJECT_ID, r]));
+  const rio = projects.rio_grande_lng_p1;
+  expect(Number(rio.FID_COST_USD_MM)).toBe(18000);
+  expect(Number(rio.LATEST_COST_USD_MM)).toBe(18000);
+  expect(rows('A', 'table-a1').at(-1).slice(1)).toEqual(['18.0', '100%', '1,023']);
+  expect(rows('A', 'table-a2').find(([name]) => name.startsWith('Rio Grande Phase 1'))[3]).toBe('1,023');
+  expect(Math.round(projects.commonwealth_lng.FID_COST_USD_MM / projects.commonwealth_lng.CAPACITY_MTPA)).toBe(1368);
+  expect(titles('2', 'figure-2')).toHaveLength(18);
+  expect(titles('2', 'figure-2').join(' ')).not.toMatch(/Calcasieu Pass|inferred from financing/);
+});
+
+test('Plaquemines and CP2 have combined estimates only, without phase costs or predictions', () => {
+  const projects = csv('lng_cost_reference_class.csv');
+  for (const id of ['plaquemines_p1', 'plaquemines_p2', 'cp2_lng_p1', 'cp2_lng_p2']) {
+    const project = projects.find(r => r.LNG_PROJECT_ID === id);
+    expect(project.FID_COST_USD_MM).toBe('');
+    expect(project.LATEST_COST_USD_MM).toBe('');
+    expect(project.ESCALATION_TO_2026).toBe('');
+    expect(model.model.excluded[id]).toBe('no USD cost at FID');
+  }
+  expect(titles('2', 'figure-2').join(' ')).not.toMatch(/Plaquemines|CP2/);
+  expect(rows('A', 'table-a4').flat().join(' ')).not.toMatch(/Plaquemines|CP2/);
+  const cp2 = rows('A', 'table-a2').find(([name]) => name.startsWith('CP2 Phase 1'));
+  expect(cp2.slice(1, 5)).toEqual(['14.4', 'n/a', 'n/a', 'n/a']);
+  expect(cp2[6]).toContain('[112]');
+  for (const total of ['23.3 to 23.8', '32.5 to 33.5']) expect(sectionText('A', 's2')).toContain(total);
+});
+
+test('the revised LNG fit feeds both the articles and the payback calculation', () => {
+  expect(model.model.n).toBe(30);
+  for (const key of ['1', '2', '5', 'A', 'D']) expect(articles[key].textContent).toMatch(/30 (public )?projects/);
+  const capital = Math.round(model.typical.total_usd_bn * 10) * 1e8;
+  expect(econ.inputs.plant.capex_usd.value).toBe(capital);
+  for (const p of econ.payback) expect(p.simple_years).toBeCloseTo(capital / p.annual_cash_usd, 8);
 });

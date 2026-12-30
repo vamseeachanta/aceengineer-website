@@ -385,3 +385,40 @@ def test_null_reason_leaves_matching_violation_unapproved(tmp_path):
     assert report["status"] == "FAIL"
     assert report["stale_allowlist"] == config["allowlist"]
     assert [v["rule"] for v in report["unapproved"]] == ["h1-count"]
+
+
+@pytest.mark.parametrize("container", [
+    {"@type": "ListItem", "position": 0, "name": "Home"}, "Home", None, 1,
+])
+def test_home_exception_does_not_cover_a_non_array_breadcrumb(tmp_path, container):
+    # Google Breadcrumb (2026): itemListElement is an array of ordered ListItems.
+    # The committed home exception covers only a too-short array.
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": container}
+    home = CONFIG["origin"] + "/"
+    site(tmp_path, html(canonical=home, extra=ld(value)), [home])
+    (tmp_path / "guide/index.html").rename(tmp_path / "index.html")
+    report = audit(tmp_path, CONFIG)
+    assert report["status"] == "FAIL"
+    assert "itemListElement must be an array of ListItems" in [v["detail"] for v in report["unapproved"]]
+
+
+def test_home_exception_still_approves_a_valid_single_item_array(tmp_path):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": CONFIG["origin"] + "/"}]}
+    home = CONFIG["origin"] + "/"
+    site(tmp_path, html(canonical=home, extra=ld(value)), [home])
+    (tmp_path / "guide/index.html").rename(tmp_path / "index.html")
+    report = audit(tmp_path, CONFIG)
+    assert report["status"] == "PASS" and report["unapproved"] == []
+
+
+@pytest.mark.parametrize("identifier,valid", [
+    ("#article", True), ("#article%23author", True), (ORIGIN + "/guide/#article", True),
+    ("schema:Article", True), ("#article?x=/y:@", True),
+    ("#article#author", False), (ORIGIN + "/guide/#article#author", False),
+    ("##", False), ("#a[b]", False),
+])
+def test_jsonld_identifier_fragment_excludes_unescaped_delimiters(tmp_path, identifier, valid):
+    # RFC 3987 §2.2: ifragment = *( ipchar / "/" / "?" ); "#", "[" and "]" are not ipchar.
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    assert ("jsonld-id" not in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))) is valid

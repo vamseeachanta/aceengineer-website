@@ -153,6 +153,10 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
             return False
         if re.search(r'[\s<>"{}|\\^\x00-\x1f]|%(?![0-9a-fA-F]{2})', identifier):
             return False
+        # RFC 3987 section 2.2: ifragment = *( ipchar / "/" / "?" ), so "#", "[" and
+        # "]" must be percent-encoded after the first "#" delimiter.
+        if "#" in identifier and re.search(r"[#\[\]]", identifier.split("#", 1)[1]):
+            return False
         try:
             parsed = urlsplit(identifier)
             _ = parsed.port
@@ -211,7 +215,11 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
             elif kind == "BreadcrumbList":
                 items = value.get("itemListElement")
                 minimum = config["structured_data"]["breadcrumb_min_items"]["value"]
-                if not isinstance(items, list) or len(items) < minimum:
+                # A non-array container is malformed, not short: report it under its
+                # own detail so the home minimum-count exception cannot approve it.
+                if not isinstance(items, list):
+                    add(page, "jsonld-breadcrumb", "itemListElement must be an array of ListItems", "breadcrumb")
+                elif len(items) < minimum:
                     add(page, "jsonld-breadcrumb", "breadcrumb has fewer than the configured minimum items", "breadcrumb")
                 if isinstance(items, list):
                     for position, item in enumerate(items, start=1):  # Google ListItem table, position (2026).

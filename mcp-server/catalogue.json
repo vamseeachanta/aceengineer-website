@@ -5985,6 +5985,47 @@
       "known_limits": null
     },
     {
+      "name": "rainflow_cycle_count",
+      "title": "Rainflow cycle count (stress histogram)",
+      "domain": "fatigue",
+      "purpose": "Rainflow cycle count of a stress history: range, mean and count per cycle, and a stress-range histogram that sn_fatigue_life takes.",
+      "inputs": [
+        {
+          "name": "stress_history_mpa",
+          "type": "array",
+          "unit": "MPa",
+          "required": true,
+          "description": "Stress values in time order [MPa]"
+        },
+        {
+          "name": "bin_width_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": false,
+          "description": "Histogram bin width; bins start at 0. Default: 20 equal bins over the counted ranges [MPa]"
+        }
+      ],
+      "method_references": [
+        "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+        "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.fatigue.rainflow.rainflow_count",
+        "digitalmodel.fatigue.rainflow.stress_histogram"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "ASTM E1049-85 (Reapproved 2017) Sec. 5.4.4 worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]: range 3: 0.5, 4: 1.5, 6: 0.5, 8: 1.0 and 9: 0.5 cycles, as pinned in digitalmodel (#5054, #5171)."
+      },
+      "known_limits": [
+        "Stress ranges only: no mean-stress correction in the histogram.",
+        "Residual reversals are half cycles; a repeated block history is not closed."
+      ]
+    },
+    {
       "name": "riser_top_tension",
       "title": "Minimum top tension of a drilling riser",
       "domain": "drilling_riser",

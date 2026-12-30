@@ -10,7 +10,7 @@ pipe_collapse: API RP 1111, 2009
 corrosion_capacity: DNV-RP-F101, 2010-10
 propagating_buckle: API RP 1111, 2009
 pipeline_wall_check: DNV-OS-F101, 2013-10, API RP 1111, 2009, and DNV-RP-F109, 2010-10, through its four steps
-current_drag: DNV-RP-C205, 2010-10
+current_drag: DNV-RP-C205, 2010-10 for `roughness_ratio` only. With `drag_coefficient`, the reply says “Caller-supplied Cd. The DNV-RP-C205 coefficient clause was not applied.”
 tank_sloshing_period: API STD 650, 11th edition, 2007
 bollard_pull_required: DNV-RP-H103, 2011-04, and DNV-OS-C301, 2011-04
 box_hydro_coefficients: DNV-RP-H103, 2011-04

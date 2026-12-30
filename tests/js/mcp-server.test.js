@@ -1073,6 +1073,8 @@ describe('result envelope', () => {
     const supplied = at({ drag_coefficient: 1.05, diameter_m: 0.5 });
     expect(supplied.result.drag_n_per_m).toBeCloseTo(1076.25, 9); // 0.5 x 1025 x 1.05 x 0.5 x 4
     expect(supplied.result.drag_coefficient_source).toBe('supplied');
+    expect(supplied.method.edition_basis).toMatch(/^Caller-supplied Cd.*DNV-RP-C205.*was not applied/);
+    expect(at({ roughness_ratio: 0.001 }).method.edition_basis).toMatch(/^Follows DNV-RP-C205 2010-10\./);
   });
 
   test('current_drag requires a supplied coefficient for positive flow at or below Re 1,000,000', () => {

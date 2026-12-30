@@ -279,15 +279,17 @@ function quantityCheck(key, args, reference) {
   const points = held.map(r => r.quantities[column]);
   const intervals = points.map(v => [v, v]);
   const span = spanOf(intervals, points);
+  const rows = held.map(r => ({
+    id: r.id, region: r.region, value: r.quantities[column], source_year: r.money_year, money_year: null, fid_year: r.fid_year,
+    ...sourceOf(r), ...r.quantity_sources?.[column],
+  }));
   return {
     ...check,
     status: RANGE,
-    range: { ...span, ...displayBounds(span), n_rows: held.length, money_year: null, source_years: distinctYears(held.map(r => r.money_year)),
-      rows_without_source_year: held.filter(r => r.money_year === null).length },
+    range: { ...span, ...displayBounds(span), n_rows: held.length, money_year: null, source_years: distinctYears(rows.map(r => r.source_year)),
+      rows_without_source_year: rows.filter(r => r.source_year === null).length },
     position: positionOf(value, span, intervals),
-    source_rows: held.map(r => ({
-      id: r.id, region: r.region, value: r.quantities[column], source_year: r.money_year, money_year: null, fid_year: r.fid_year, ...sourceOf(r),
-    })),
+    source_rows: rows,
   };
 }
 
@@ -403,8 +405,9 @@ function compute(args) {
       },
     },
     method: 'Each published figure is restated from its own money year to USD 2026 with two BLS producer price indices in equal weights. The range runs '
-      + 'from the lowest to the highest published value or bound. It needs rows from at least two independent sources: two source pages for a unit rate, '
-      + 'two projects for the register. P10, P50 and P90 are given only for five or more point values, by inclusive linear interpolation. '
+      + 'from the smallest point or lower bound to the largest point or upper bound. A one-sided award can lie beyond that span. '
+      + 'Each range needs at least two independent sources. These are source pages for a unit rate and projects for the register. '
+      + 'P10, P50 and P90 are given only for five or more point values, by inclusive linear interpolation. '
       + 'A quote is restated the same way, divided by the quantity and placed against the range. The position is a comparison, not an acceptance.',
     references: [
       'worldenergydata cost reference tables: unit rates, sanctioned-project register 2016-2026 and field OPEX. The title, address, year and money year of each figure are in its source row',
@@ -418,7 +421,7 @@ function compute(args) {
     assumptions: [
       'Project CAPEX and quantity ranges use every register project with the same development_type. Region, water depth, host type and years are recorded and select nothing.',
       'Do not add overlapping ranges. SURF equipment varies by award. Check each source row for the equipment included and the length or weight used.',
-      'source_year is the year a figure refers to. In the register it is the year of the cost statement, and null where the source states no cost. A count or a length has no money year.',
+      'source_year is the year a figure refers to. Register quantities use the measurement document year where recorded, otherwise the cost year or null. A count or a length has no money year.',
       'The equal weights of the two price indices are a method assumption, not measured cost shares.',
     ],
     validity_range: [

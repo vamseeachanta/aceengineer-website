@@ -1,5 +1,5 @@
 {
-  "guidance": ["Still water only","against your allowable","Balance force and moment to 1e-9 relative"],
+  "guidance": ["Still water, or a box barge poised on your cosine wave","against your allowable","Balance force and moment to 1e-9 relative"],
   "fields": {
     "$": {"type":"object","additionalProperties":false,"required":["length_m","barge_breadth_m","barge_depth_m","section_elements","strips","allowable_stress_mpa","rule_edition"]},
     "$.length_m": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"m"},
@@ -12,12 +12,16 @@
     "$.section_elements[].z_m": {"type":"number","minimum":0,"unit":"m"},
     "$.section_elements[].i_self_m4": {"type":"number","minimum":0,"unit":"m4","statedDefault":0},
     "$.strips": {"type":"array","minItems":1,"maxItems":500},
-    "$.strips[]": {"type":"object","additionalProperties":false,"required":["x_end_m","weight_t_per_m","buoyancy_t_per_m"]},
+    "$.strips[]": {"type":"object","additionalProperties":false,"required":["x_end_m","weight_t_per_m"]},
     "$.strips[].x_end_m": {"type":"number","exclusiveMinimum":0,"unit":"m"},
     "$.strips[].weight_t_per_m": {"type":"number","minimum":0,"unit":"t/m"},
     "$.strips[].buoyancy_t_per_m": {"type":"number","minimum":0,"unit":"t/m"},
     "$.allowable_stress_mpa": {"type":"number","exclusiveMinimum":0,"unit":"MPa"},
     "$.rule_edition": {"type":"string","pattern":"\\S","maxLength":200,"unit":"-"},
-    "$.youngs_modulus_gpa": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"GPa"}
+    "$.youngs_modulus_gpa": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"GPa"},
+    "$.wave_case": {"type":"string","enum":["still","hogging","sagging"],"unit":"-"},
+    "$.water_density_t_m3": {"type":"number","exclusiveMinimum":0,"maximum":2,"unit":"t/m3"},
+    "$.wave_height_m": {"type":"number","minimum":0,"maximum":100,"unit":"m"},
+    "$.wave_length_m": {"type":"number","exclusiveMinimum":0,"maximum":5000,"unit":"m"}
   }
 }

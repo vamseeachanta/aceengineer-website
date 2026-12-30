@@ -1,0 +1,196 @@
+{
+ "tool": "casing_seat_selection",
+ "ported_from": [
+  "digitalmodel.well.drilling.casing_seats.select_casing_seats"
+ ],
+ "not_compared": "casing_sections[].shoe_margin_psi and casing_sections[].zero_volume_kick_intensity_ppg: select_casing_seats does not return them. They are the kick_tolerance closed forms 0.052 D_shoe (FG_shoe - MW) and D_shoe (FG_shoe - MW) / D_bottom, checked by hand in tests/js/mcp-tool-casing-seat-selection.test.js.",
+ "outputs": {
+  "seat_depths_ft[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "section_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: count"
+  },
+  "casing_sections[].shoe_ft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].bottom_ft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].mud_weight_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].required_fracture_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].fracture_at_shoe_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].criterion": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: string"
+  }
+ },
+ "cases": [
+  {
+   "label": "tool example: two seats, 9,000 ft and 4,000 ft, then the profile top",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     14
+    ],
+    "fracture_ppg": [
+     10,
+     13,
+     15.5,
+     17
+    ],
+    "td_ft": 15000,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5
+   }
+  },
+  {
+   "label": "fracture trough at 12,000 ft sets the deepest shoe below it",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     12000,
+     13000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     12.5,
+     13,
+     14
+    ],
+    "fracture_ppg": [
+     10,
+     13,
+     15.5,
+     14.8,
+     15.5,
+     17
+    ],
+    "td_ft": 15000,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5
+   }
+  },
+  {
+   "label": "whole profile holds the requirement: no seat",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     14
+    ],
+    "fracture_ppg": [
+     16,
+     16,
+     16.5,
+     17
+    ],
+    "td_ft": 15000,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5
+   }
+  },
+  {
+   "label": "TD between knots, zero kick margin",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     14
+    ],
+    "fracture_ppg": [
+     10,
+     13,
+     15.5,
+     17
+    ],
+    "td_ft": 13500,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0
+   }
+  },
+  {
+   "label": "deepwater-style narrow window, seven knots, 0.3 ppg margins (made up)",
+   "arguments": {
+    "depths_ft": [
+     6000,
+     8000,
+     10000,
+     12000,
+     14000,
+     16000,
+     18000
+    ],
+    "pore_ppg": [
+     8.6,
+     8.9,
+     9.6,
+     10.8,
+     12.0,
+     13.1,
+     14.0
+    ],
+    "fracture_ppg": [
+     9.4,
+     10.6,
+     11.8,
+     12.9,
+     13.8,
+     14.6,
+     15.3
+    ],
+    "td_ft": 18000,
+    "trip_margin_ppg": 0.3,
+    "kick_margin_ppg": 0.3
+   }
+  }
+ ]
+}

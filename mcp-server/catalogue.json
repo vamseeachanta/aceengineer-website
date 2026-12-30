@@ -2478,6 +2478,75 @@
       ]
     },
     {
+      "name": "casing_seat_selection",
+      "title": "Bottom-up casing seats from pore and fracture pressure",
+      "domain": "well",
+      "purpose": "Casing seat depths (ft) bottom-up from pore and fracture EMW profiles, MW per section, shoe margin and zero-volume kick intensity. Vertical well. No casing programme.",
+      "inputs": [
+        {
+          "name": "depths_ft",
+          "type": "array",
+          "unit": "ft",
+          "required": true,
+          "description": "TVD knots, increasing [ft]"
+        },
+        {
+          "name": "pore_ppg",
+          "type": "array",
+          "unit": "ppg",
+          "required": true,
+          "description": "Pore EMW at each knot [ppg]"
+        },
+        {
+          "name": "fracture_ppg",
+          "type": "array",
+          "unit": "ppg",
+          "required": true,
+          "description": "Fracture EMW at each knot [ppg]"
+        },
+        {
+          "name": "td_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "TVD [ft]"
+        },
+        {
+          "name": "trip_margin_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "MW above pore, no default [ppg]"
+        },
+        {
+          "name": "kick_margin_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "FG above MW, no default [ppg]"
+        }
+      ],
+      "method_references": [
+        "Bottom-up casing seats and static kick tolerance as implemented by digitalmodel well.drilling.casing_seats (issue 3842, screening basis of 19 Dec 2026). No standard or clause is cited: none is established for this method in digitalmodel"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.casing_seats.select_casing_seats"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: at TD 15000 ft MW = 14 + 0.5 = 14.5 ppg and required FG 15 ppg; FG crosses 15 ppg between 5000 ft (13) and 10000 ft (15.5) at 5000 + 2 x 5000 / 2.5 = 9000 ft. From 9000 ft pore 11.4, MW 11.9, required 12.4 ppg, crossing between 0 ft (10) and 5000 ft (13) at 2.4 x 5000 / 3 = 4000 ft. From 4000 ft required 9.92 ppg holds to the top. Seats 9000 and 4000 ft; shoe margins 0.052 x 9000 x 0.5 = 234 psi and 0.052 x 4000 x 0.5 = 104 psi; KI_0 4500 / 15000 = 0.3 and 2000 / 9000 = 0.222 ppg. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Bottom-up selection on the fracture gradient only; other setting-depth criteria are not applied.",
+        "Vertical well, static fluids; no riser margin, deviation, gas expansion or temperature.",
+        "The kick volume of each seat is not computed here; casing_kick_tolerance does that for one section.",
+        "The rounded factor 0.052 psi/ft per ppg is used."
+      ]
+    },
+    {
       "name": "code_values_needed",
       "title": "Values needed from your own edition of a code",
       "domain": "deckhand",

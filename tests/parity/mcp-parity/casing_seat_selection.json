@@ -1,0 +1,332 @@
+{
+ "tool": "casing_seat_selection",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "d151e0f7acd7f5ac08da3ba64781ee1672489b0b",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.well.drilling.casing_seats.select_casing_seats"
+ ],
+ "outputs": {
+  "seat_depths_ft[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "section_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: count"
+  },
+  "casing_sections[].shoe_ft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].bottom_ft": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].mud_weight_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].required_fracture_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].fracture_at_shoe_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form interpolation and arithmetic in the same order in both engines"
+  },
+  "casing_sections[].criterion": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: string"
+  }
+ },
+ "cases": [
+  {
+   "label": "tool example: two seats, 9,000 ft and 4,000 ft, then the profile top",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     14
+    ],
+    "fracture_ppg": [
+     10,
+     13,
+     15.5,
+     17
+    ],
+    "td_ft": 15000,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5
+   },
+   "expected": {
+    "seat_depths_ft[0]": 9000.0,
+    "seat_depths_ft[1]": 4000.0000000000005,
+    "section_count": 3,
+    "casing_sections[0].shoe_ft": 9000.0,
+    "casing_sections[0].bottom_ft": 15000.0,
+    "casing_sections[0].mud_weight_ppg": 14.5,
+    "casing_sections[0].required_fracture_ppg": 15.0,
+    "casing_sections[0].fracture_at_shoe_ppg": 15.0,
+    "casing_sections[0].criterion": "fracture_gradient",
+    "casing_sections[1].shoe_ft": 4000.0000000000005,
+    "casing_sections[1].bottom_ft": 9000.0,
+    "casing_sections[1].mud_weight_ppg": 11.9,
+    "casing_sections[1].required_fracture_ppg": 12.4,
+    "casing_sections[1].fracture_at_shoe_ppg": 12.4,
+    "casing_sections[1].criterion": "fracture_gradient",
+    "casing_sections[2].shoe_ft": 0.0,
+    "casing_sections[2].bottom_ft": 4000.0000000000005,
+    "casing_sections[2].mud_weight_ppg": 9.42,
+    "casing_sections[2].required_fracture_ppg": 9.92,
+    "casing_sections[2].fracture_at_shoe_ppg": 10.0,
+    "casing_sections[2].criterion": "profile_top"
+   }
+  },
+  {
+   "label": "fracture trough at 12,000 ft sets the deepest shoe below it",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     12000,
+     13000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     12.5,
+     13,
+     14
+    ],
+    "fracture_ppg": [
+     10,
+     13,
+     15.5,
+     14.8,
+     15.5,
+     17
+    ],
+    "td_ft": 15000,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5
+   },
+   "expected": {
+    "seat_depths_ft[0]": 12285.714285714284,
+    "seat_depths_ft[1]": 6285.714285714284,
+    "seat_depths_ft[2]": 1285.7142857142842,
+    "section_count": 4,
+    "casing_sections[0].shoe_ft": 12285.714285714284,
+    "casing_sections[0].bottom_ft": 15000.0,
+    "casing_sections[0].mud_weight_ppg": 14.5,
+    "casing_sections[0].required_fracture_ppg": 15.0,
+    "casing_sections[0].fracture_at_shoe_ppg": 15.0,
+    "casing_sections[0].criterion": "fracture_gradient",
+    "casing_sections[1].shoe_ft": 6285.714285714284,
+    "casing_sections[1].bottom_ft": 12285.714285714284,
+    "casing_sections[1].mud_weight_ppg": 13.142857142857142,
+    "casing_sections[1].required_fracture_ppg": 13.642857142857142,
+    "casing_sections[1].fracture_at_shoe_ppg": 13.642857142857142,
+    "casing_sections[1].criterion": "fracture_gradient",
+    "casing_sections[2].shoe_ft": 1285.7142857142842,
+    "casing_sections[2].bottom_ft": 6285.714285714284,
+    "casing_sections[2].mud_weight_ppg": 10.27142857142857,
+    "casing_sections[2].required_fracture_ppg": 10.77142857142857,
+    "casing_sections[2].fracture_at_shoe_ppg": 10.77142857142857,
+    "casing_sections[2].criterion": "fracture_gradient",
+    "casing_sections[3].shoe_ft": 0.0,
+    "casing_sections[3].bottom_ft": 1285.7142857142842,
+    "casing_sections[3].mud_weight_ppg": 9.202857142857143,
+    "casing_sections[3].required_fracture_ppg": 9.702857142857143,
+    "casing_sections[3].fracture_at_shoe_ppg": 10.0,
+    "casing_sections[3].criterion": "profile_top"
+   }
+  },
+  {
+   "label": "whole profile holds the requirement: no seat",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     14
+    ],
+    "fracture_ppg": [
+     16,
+     16,
+     16.5,
+     17
+    ],
+    "td_ft": 15000,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0.5
+   },
+   "expected": {
+    "section_count": 1,
+    "casing_sections[0].shoe_ft": 0.0,
+    "casing_sections[0].bottom_ft": 15000.0,
+    "casing_sections[0].mud_weight_ppg": 14.5,
+    "casing_sections[0].required_fracture_ppg": 15.0,
+    "casing_sections[0].fracture_at_shoe_ppg": 16.0,
+    "casing_sections[0].criterion": "profile_top"
+   }
+  },
+  {
+   "label": "TD between knots, zero kick margin",
+   "arguments": {
+    "depths_ft": [
+     0,
+     5000,
+     10000,
+     15000
+    ],
+    "pore_ppg": [
+     8.6,
+     9,
+     12,
+     14
+    ],
+    "fracture_ppg": [
+     10,
+     13,
+     15.5,
+     17
+    ],
+    "td_ft": 13500,
+    "trip_margin_ppg": 0.5,
+    "kick_margin_ppg": 0
+   },
+   "expected": {
+    "seat_depths_ft[0]": 6800.000000000001,
+    "seat_depths_ft[1]": 966.6666666666669,
+    "section_count": 3,
+    "casing_sections[0].shoe_ft": 6800.000000000001,
+    "casing_sections[0].bottom_ft": 13500.0,
+    "casing_sections[0].mud_weight_ppg": 13.9,
+    "casing_sections[0].required_fracture_ppg": 13.9,
+    "casing_sections[0].fracture_at_shoe_ppg": 13.9,
+    "casing_sections[0].criterion": "fracture_gradient",
+    "casing_sections[1].shoe_ft": 966.6666666666669,
+    "casing_sections[1].bottom_ft": 6800.000000000001,
+    "casing_sections[1].mud_weight_ppg": 10.58,
+    "casing_sections[1].required_fracture_ppg": 10.58,
+    "casing_sections[1].fracture_at_shoe_ppg": 10.58,
+    "casing_sections[1].criterion": "fracture_gradient",
+    "casing_sections[2].shoe_ft": 0.0,
+    "casing_sections[2].bottom_ft": 966.6666666666669,
+    "casing_sections[2].mud_weight_ppg": 9.177333333333333,
+    "casing_sections[2].required_fracture_ppg": 9.177333333333333,
+    "casing_sections[2].fracture_at_shoe_ppg": 10.0,
+    "casing_sections[2].criterion": "profile_top"
+   }
+  },
+  {
+   "label": "deepwater-style narrow window, seven knots, 0.3 ppg margins (made up)",
+   "arguments": {
+    "depths_ft": [
+     6000,
+     8000,
+     10000,
+     12000,
+     14000,
+     16000,
+     18000
+    ],
+    "pore_ppg": [
+     8.6,
+     8.9,
+     9.6,
+     10.8,
+     12.0,
+     13.1,
+     14.0
+    ],
+    "fracture_ppg": [
+     9.4,
+     10.6,
+     11.8,
+     12.9,
+     13.8,
+     14.6,
+     15.3
+    ],
+    "td_ft": 18000,
+    "trip_margin_ppg": 0.3,
+    "kick_margin_ppg": 0.3
+   },
+   "expected": {
+    "seat_depths_ft[0]": 16000.000000000005,
+    "seat_depths_ft[1]": 13777.777777777783,
+    "seat_depths_ft[2]": 11212.121212121221,
+    "seat_depths_ft[3]": 8545.454545454559,
+    "seat_depths_ft[4]": 6484.848484848494,
+    "section_count": 6,
+    "casing_sections[0].shoe_ft": 16000.000000000005,
+    "casing_sections[0].bottom_ft": 18000.0,
+    "casing_sections[0].mud_weight_ppg": 14.3,
+    "casing_sections[0].required_fracture_ppg": 14.600000000000001,
+    "casing_sections[0].fracture_at_shoe_ppg": 14.600000000000001,
+    "casing_sections[0].criterion": "fracture_gradient",
+    "casing_sections[1].shoe_ft": 13777.777777777783,
+    "casing_sections[1].bottom_ft": 16000.000000000005,
+    "casing_sections[1].mud_weight_ppg": 13.400000000000002,
+    "casing_sections[1].required_fracture_ppg": 13.700000000000003,
+    "casing_sections[1].fracture_at_shoe_ppg": 13.700000000000003,
+    "casing_sections[1].criterion": "fracture_gradient",
+    "casing_sections[2].shoe_ft": 11212.121212121221,
+    "casing_sections[2].bottom_ft": 13777.777777777783,
+    "casing_sections[2].mud_weight_ppg": 12.166666666666671,
+    "casing_sections[2].required_fracture_ppg": 12.466666666666672,
+    "casing_sections[2].fracture_at_shoe_ppg": 12.466666666666672,
+    "casing_sections[2].criterion": "fracture_gradient",
+    "casing_sections[3].shoe_ft": 8545.454545454559,
+    "casing_sections[3].bottom_ft": 11212.121212121221,
+    "casing_sections[3].mud_weight_ppg": 10.627272727272734,
+    "casing_sections[3].required_fracture_ppg": 10.927272727272735,
+    "casing_sections[3].fracture_at_shoe_ppg": 10.927272727272735,
+    "casing_sections[3].criterion": "fracture_gradient",
+    "casing_sections[4].shoe_ft": 6484.848484848494,
+    "casing_sections[4].bottom_ft": 8545.454545454559,
+    "casing_sections[4].mud_weight_ppg": 9.390909090909096,
+    "casing_sections[4].required_fracture_ppg": 9.690909090909097,
+    "casing_sections[4].fracture_at_shoe_ppg": 9.690909090909097,
+    "casing_sections[4].criterion": "fracture_gradient",
+    "casing_sections[5].shoe_ft": 6000.0,
+    "casing_sections[5].bottom_ft": 6484.848484848494,
+    "casing_sections[5].mud_weight_ppg": 8.972727272727274,
+    "casing_sections[5].required_fracture_ppg": 9.272727272727275,
+    "casing_sections[5].fracture_at_shoe_ppg": 9.4,
+    "casing_sections[5].criterion": "profile_top"
+   }
+  }
+ ],
+ "not_compared": "casing_sections[].shoe_margin_psi and casing_sections[].zero_volume_kick_intensity_ppg: select_casing_seats does not return them. They are the kick_tolerance closed forms 0.052 D_shoe (FG_shoe - MW) and D_shoe (FG_shoe - MW) / D_bottom, checked by hand in tests/js/mcp-tool-casing-seat-selection.test.js."
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "casing_seat_selection-1",
+    "question": "Pore pressure is 8.6, 9, 12 and 14 ppg and fracture pressure 10, 13, 15.5 and 17 ppg equivalent mud weight at 0, 5,000, 10,000 and 15,000 ft TVD of a vertical well. TD is 15,000 ft. With a trip margin of 0.5 ppg and a kick margin of 0.5 ppg, pick the casing seats bottom-up and give the deepest seat, the mud weight of the deepest section and its shoe margin.",
+    "tools": [
+      "casing_seat_selection"
+    ],
+    "recorded": [
+      {
+        "name": "casing_seat_selection",
+        "arguments": {
+          "depths_ft": [0, 5000, 10000, 15000],
+          "pore_ppg": [8.6, 9, 12, 14],
+          "fracture_ppg": [10, 13, 15.5, 17],
+          "td_ft": 15000,
+          "trip_margin_ppg": 0.5,
+          "kick_margin_ppg": 0.5
+        }
+      }
+    ],
+    "numbers": [
+      { "source": "casing_seat_selection.result.seat_depths_ft.0", "value": 9000, "tolerance": 0.1 },
+      { "source": "casing_seat_selection.result.casing_sections.0.mud_weight_ppg", "value": 14.5, "tolerance": 0.001 },
+      { "source": "casing_seat_selection.result.casing_sections.0.shoe_margin_psi", "value": 234, "tolerance": 0.1 }
+    ]
+  }
+]

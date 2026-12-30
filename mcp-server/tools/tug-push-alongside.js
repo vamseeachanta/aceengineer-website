@@ -6,7 +6,7 @@
 // resisting force and moment the tugs supply, away from the tugs. The force and yaw coefficients and the push
 // fraction are caller inputs: their published values (ROM 3.1, tug push-mode papers) are not established in
 // digitalmodel, so the tool names them as gaps.
-const { EDITION_NOT_ESTABLISHED, RefusedInput, listSchema } = require('./common');
+const { EDITION_NOT_ESTABLISHED, RefusedInput } = require('./common');
 const { atMost, exceeds } = require('../limits');
 
 // push_alongside.G and TF_N: 1 tf = 9.80665 kN (exact). push_alongside.DEFAULT_AIR_DENSITY_KG_M3: the tug toolkit
@@ -16,14 +16,14 @@ const TF_N = 1000 * 9.80665;
 const RHO_AIR = 1.222;
 const RHO_WATER = 1025;
 
-// Shared field objects: tools/list shows each once (listSchema).
+// Shared field objects: tools/list shows each once.
 const coef = { type: 'number', description: '[-]' };
 // Lateral force coefficients are magnitudes toward the tugs (the engine refuses a negative one).
 const cy = { type: 'number', minimum: 0, description: '[-]' };
 const area = { type: 'number', minimum: 0, description: '[m^2]' };
 const count = { type: 'integer', minimum: 1, description: '[-]' };
 // No schema minimum: crossCheck refuses any station aft of the stern or forward of the bow (fwd_m + aft_m above 0
-// with each at most length_m / 2 <= 250 m), so a value below -250 m never passes; this keeps tools/list in budget.
+// with each at most length_m / 2 <= 250 m), so a value below -250 m never passes and a minimum would add nothing.
 const pos = { type: 'number', maximum: 300, description: '[m]' };
 
 const inputSchema = {
@@ -98,7 +98,7 @@ function compute(args) {
   const xF = args.fwd_m;
   // The engine's x_aft is forward positive.
   const xA = -args.aft_m;
-  // The engine defaults; the tool takes no density input, to keep its tools/list entry in its budget.
+  // The engine defaults; the tool takes no density input.
   const rhoA = RHO_AIR;
   const rhoW = RHO_WATER;
   const counts = { forward: args.n_fwd, aft: args.n_aft };
@@ -268,14 +268,28 @@ module.exports = {
   title: 'Tug push to hold a ship alongside in beam wind and current',
   description: 'Tug push (tf) holding a ship in beam wind, current.',
   inputSchema,
-  // One-letter keys keep the tools/list entry within its budget.
-  listSchema: listSchema(inputSchema, { c: coef, y: cy, a: area, n: count, p: pos }),
   crossCheck,
   compute,
   unitChecks,
   portedFrom: ['digitalmodel.tug.push_alongside.tug_push_alongside'],
   source: 'mcp-server/tools/tug-push-alongside.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The drag-form and two-support statics hand check of the golden review basis (the digitalmodel '
+        + 'push-alongside test comparators), worked again in this batch for the tool example: wind 0.5 x 1.222 x 20^2 '
+        + 'x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m, forward push '
+        + '(7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf (2 tugs of 40 tf, utilisation 0.596), aft 35.253 tf (1 tug, 0.881), '
+        + 'the tool values. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Wind and current force and yaw coefficients are user inputs; their ROM 3.1 or published values and the spread between sources are not established.',
+      'The push fraction of bollard pull is a user input; its reduction in waves and with speed is not modelled, so the push capacity can be too high.',
+      'Static screen: mooring line and fender reactions, tug motions in waves and dynamic loads are left out.',
+      'A position that needs a pull is outside the screen and is reported as not established.',
+    ],
+  },
   // No standard clause is applied; the coefficient sources are not established.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,

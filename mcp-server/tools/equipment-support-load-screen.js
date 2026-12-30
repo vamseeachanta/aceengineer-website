@@ -49,10 +49,10 @@ const inputSchema = {
     'wind_speed_ms', 'attachment_height_ratio', 'ap', 'rp', 'cg_height_m',
   ],
   properties: {
-    equipment_weight_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, description: 'Weight [kN]' },
-    footprint_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 50, description: 'Footprint a along span [m]' },
-    beam_spacing_m: { type: 'number', exclusiveMinimum: 0, maximum: 50, description: 'Beam spacing B [m]' },
-    span_m: { type: 'number', exclusiveMinimum: 0, maximum: 50, description: 'Beam span L [m]' },
+    equipment_weight_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e5, title: '[kN]', description: 'Weight [kN]' },
+    footprint_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 50, title: 'a along span [m]', description: 'Footprint a along span [m]' },
+    beam_spacing_m: { type: 'number', exclusiveMinimum: 0, maximum: 50, title: 'B [m]', description: 'Beam spacing B [m]' },
+    span_m: { type: 'number', exclusiveMinimum: 0, maximum: 50, title: 'L [m]', description: 'Beam span L [m]' },
     sds: { type: 'number', minimum: 0, maximum: 3, description: '0: no seismic [g]' },
     importance_factor: { enum: [1.0, 1.5], description: 'Ip [-]' },
     wind_speed_ms: { type: 'number', minimum: 0, maximum: 100, description: 'V; 0: no wind [m/s]' },
@@ -264,6 +264,20 @@ module.exports = {
   portedFrom: ['digitalmodel.structural.equipment_support.equipment_support_load_screen'],
   source: 'mcp-server/tools/equipment-support-load-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the tool example: 100 kN skid, 2 m footprint, two 4 m beams 1.5 m apart, SDS 1.0 g at grade), worked again in this batch: '
+        + 'Fp = max(0.4 x 1 x 1.0 x 100 / 2.5, 0.3 x 1.0 x 1 x 100) = 30 kN (ASCE 7-16 Eq. 13.3-3 governs), per beam 1.14 x 50 + 0.7 x 30 x 1 / 1.5 = 71 kN, '
+        + 'M = 71 x (2 x 4 - 2) / 8 = 53.25 kN m and Zx = 1.67 x 471.30 kip in / 50 ksi = 15.741 in3, the tool values. The other golden values are '
+        + 'digitalmodel structural.equipment_support.equipment_support_load_screen (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Two simply supported beams under a centred patch load: continuous beams, eccentric equipment and the stiffness of the skid are not modelled.',
+      'The beam shortlist checks yielding of compact W shapes only (AISC 360-16 F2.1): lateral-torsional buckling (the unbraced length is taken as not more than Lp), beam self-weight, shear and anchor design (ASCE 7-16 13.4) are not checked.',
+      'Seismic and wind inputs (SDS, ap, Rp, Ip, V, Kz, Kd) come from the user; no site hazard is looked up.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'equipment support beams', intro: 'size the steel beams under a skid or chiller' },

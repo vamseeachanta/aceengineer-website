@@ -4,10 +4,10 @@
 // infrastructure.utils.pipe_friction.swamee_jain_friction_factor), with the same order of arithmetic.
 // The bore table is materials.line_pipe NPS_OD_IN and SCHEDULE_WT_IN (ASME B36.10M), copied value for value.
 // Left out: digitalmodel's pressure_design option (B31.3 pressure wall for each candidate). The tool names it as a limit.
-// Added to digitalmodel (PR #892, second reader round 2): a gas line in the inlet-density branch must also have a subcritical
-// isothermal solution, and a pressure budget is checked against the integrated isothermal drop; Schedule 10, which the table
-// holds only from NPS 14, is refused for smaller candidates; sizes skipped for lack of a held wall are named.
+// Unlike digitalmodel, both gas branches use the subcritical isothermal solution for velocity and pressure limits.
+// Schedule 10 is refused below NPS 14, where the table lacks those walls.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const IN_TO_M = 0.0254;
 const GRAVITY_M_S2 = 9.80665; // standard gravity, as in digitalmodel
@@ -100,6 +100,7 @@ const inputSchema = {
   },
 };
 
+/** Phase requirements and catalogue labels for an inputSchema-validated JSON object. */
 function crossCheck(a) {
   if (a.phase !== 'two_phase' && a.viscosity_pa_s === undefined) return `viscosity_pa_s is required for ${a.phase}`;
   if (a.phase === 'two_phase') {
@@ -107,7 +108,18 @@ function crossCheck(a) {
     if (a.erosional_c_basis === undefined || !a.erosional_c_basis.trim()) return 'erosional_c_basis is required for two_phase: two-phase C choice requires a basis';
     if (a.maximum_pressure_drop_pa !== undefined) return 'maximum_pressure_drop_pa is not taken for two_phase: two-phase pressure-drop sizing is outside the velocity-only model';
   }
-  if (a.schedules !== undefined && a.schedules.some(x => !x.trim())) return 'schedules: every schedule label must be nonempty';
+  if (a.erosional_c_basis !== undefined) {
+    const basis = a.erosional_c_basis.trim();
+    // A standalone scalar, date, time or ISO duration is not a reason for choosing C.
+    const placeholder = /^(?:true|false|none|null|nan|nat|[+-]?infinity|masked)$/i.test(basis);
+    const scalar = /\d/.test(basis) && /^(?:[0-9TZEij:+.()\s-]+|P[0-9YMWDTHS.]+)$/i.test(basis);
+    if (!/\p{L}/u.test(basis) || placeholder || scalar) {
+      return 'erosional_c_basis must explain the choice of C in words';
+    }
+  }
+  if (a.schedules?.some(x => !/^(?:SCH [0-9]+|STD|XS|XXS)$/.test(scheduleKey(x)))) {
+    return 'schedules must contain schedule numbers (such as 40 or SCH 40), STD, XS or XXS';
+  }
   if (a.phase === 'gas') {
     if (a.inlet_pressure_pa_abs === undefined) return 'inlet_pressure_pa_abs is required for gas';
     if ((a.elevation_change_m || 0) !== 0) return 'gas model is horizontal; nonzero elevation_change_m is outside scope';
@@ -171,7 +183,7 @@ function finite(name, value) {
   }
 }
 
-/** One NPS and schedule (evaluate_line). */
+/** One flow validated by inputSchema and crossCheck, a positive NPS, a matched schedule and its catalogue wall in metres. */
 function evaluateLine(a, nps, schedule, wallM) {
   const wall = wallM;
   const diameter = NPS_OD_IN[String(nps)] * IN_TO_M - 2 * wall;
@@ -214,18 +226,18 @@ function evaluateLine(a, nps, schedule, wallM) {
     dp += density * GRAVITY_M_S2 * (a.elevation_change_m || 0);
   } else {
     const p1 = a.inlet_pressure_pa_abs;
-    method = 'inlet_density';
+    // The 10% switch affects only the reported pressure fields. Both limits use the same subcritical root.
+    const integratedP2 = isothermalOutlet(p1, density, velocity, resistance);
+    integratedDrop = p1 - integratedP2;
     if (dp / p1 > 0.10) {
-      p2 = isothermalOutlet(p1, density, velocity, resistance);
-      dp = p1 - p2;
+      p2 = integratedP2;
+      dp = integratedDrop;
       method = 'isothermal';
     } else {
       p2 = p1 - dp;
-      // The inlet-density estimate can be small where the isothermal equation has no subcritical root (choked line):
-      // the integrated solution refuses that line, and its drop is the one a pressure budget is checked against.
-      integratedDrop = p1 - isothermalOutlet(p1, density, velocity, resistance);
+      method = 'inlet_density';
     }
-    velocity *= p1 / p2;
+    velocity *= p1 / integratedP2;
     if (velocity >= Math.sqrt(p1 / density)) throw new RefusedInput('gas outlet reaches isothermal choking; increase candidate size');
     notes.push('Constant T/Z, horizontal gas; flow is actual at inlet; outlet velocity reported.');
     if (a.fittings_k) notes.push('K is distributed equivalent resistance; local fitting choking is not resolved.');
@@ -236,12 +248,15 @@ function evaluateLine(a, nps, schedule, wallM) {
   };
   ['velocity_m_s', 'reynolds', 'friction_factor', 'pressure_drop_pa'].forEach(k => finite(k, r[k]));
   if (p2 !== null) finite('outlet_pressure_pa_abs', p2);
-  return { r, ok: velocity <= limit, notes, citations: [CITATIONS.hydraulics], budgetDrop: integratedDrop ?? dp, integratedDrop };
+  return { r, ok: velocity <= limit, notes, citations: [CITATIONS.hydraulics], budgetDrop: integratedDrop ?? dp };
 }
 
 const fmt = x => String(x);
 
+/** Accept the public JSON domain, including for callers outside the MCP handler. */
 function compute(a) {
+  const problem = validate(inputSchema, a) || crossCheck(a);
+  if (problem) throw new RefusedInput(problem);
   const schedules = a.schedules === undefined ? ['40'] : a.schedules;
   const budget = a.maximum_pressure_drop_pa;
   const sizes = a.candidate_nps === undefined ? Object.keys(NPS_OD_IN).map(Number) : a.candidate_nps;
@@ -282,11 +297,12 @@ function compute(a) {
 
 const MAX_SKIPPED_LISTED = 10;
 
-function finish(a, { r, notes, citations, integratedDrop }, skipped = []) {
+/** Validated inputs, the passing evaluateLine result and skipped catalogue labels in search order. */
+function finish(a, { r, notes, citations, budgetDrop }, skipped = []) {
   const warnings = [...notes];
-  if (a.maximum_pressure_drop_pa !== undefined && integratedDrop !== null && integratedDrop !== undefined) {
-    warnings.push(`The integrated isothermal pressure drop is ${Math.round(integratedDrop).toLocaleString('en-US')} Pa; `
-      + 'the pressure budget is checked against it, not against the inlet-density estimate.');
+  if (r.flow_method === 'inlet_density') {
+    warnings.push(`The integrated isothermal pressure drop is ${Math.round(budgetDrop).toLocaleString('en-US')} Pa. `
+      + 'Outlet velocity and any pressure budget use the integrated solution. Both pressure fields are inlet-density estimates.');
   }
   if (skipped.length) {
     const more = skipped.length > MAX_SKIPPED_LISTED ? ` and ${skipped.length - MAX_SKIPPED_LISTED} more` : '';
@@ -304,10 +320,11 @@ function finish(a, { r, notes, citations, integratedDrop }, skipped = []) {
     result: r,
     method: 'The smallest catalogue NPS that meets the velocity limit and any pressure-drop budget (the returned line meets them); at each NPS the '
       + 'thinner tabulated schedule is tried first. Bore D = OD - 2 t from ASME B36.10M. V = 4 Q / (π D²), Re = ρ V D / μ. Darcy f = '
-      + '64/Re below Re 2300, else Swamee and Jain (1976). Δp = (f L / D + K) ρ V² / 2, plus ρ g Δz for liquid. Gas: inlet density while '
-      + 'Δp / p1 <= 0.10 (the line must still have a subcritical isothermal solution, and a pressure budget is checked against '
-      + 'the integrated drop), else the horizontal isothermal momentum equation p1² - p2² = G² (p1/ρ1)(f L/D + K + 2 ln(p1/p2)); the '
-      + 'outlet velocity V p1/p2 is checked. Two-phase: homogeneous velocity against the limit and the API RP 14E erosional velocity '
+      + '64/Re below Re 2300, else Swamee and Jain (1976). Δp = (f L / D + K) ρ V² / 2, plus ρ g Δz for liquid. '
+      + 'For gas, solve p1² - p2² = G² (p1/ρ1)(f L/D + K + 2 ln(p1/p2)) for the subcritical isothermal outlet pressure p2. '
+      + 'Both branches check and report outlet velocity V p1/p2 and compare p1 - p2 with any budget. The pressure fields show '
+      + 'inlet-density estimates when Δp / p1 <= 0.10 and integrated pressures otherwise. '
+      + 'Two-phase: homogeneous velocity against the limit and the API RP 14E erosional velocity '
       + 'Ve = 0.3048 C / sqrt(ρ / 16.01846), C in US customary units of ft/s (lb/ft³)^0.5. Two-phase pressure drop is not calculated.',
     references: [
       'Darcy-Weisbach and continuity as implemented by digitalmodel process_piping.line_sizing',
@@ -324,8 +341,8 @@ function finish(a, { r, notes, citations, integratedDrop }, skipped = []) {
       'The bore is the nominal catalogue bore. No material grade, pressure rating or B31.3 wall adequacy is checked.',
     ],
     validity_range: [
-      'Swamee-Jain fit: 5000 <= Re <= 3e8 and 1e-6 <= ε/D <= 0.01; Re 2300 to 5000 is marked transitional; ε/D above 0.01 '
-        + 'and Re above 3e8 are refused.',
+      'Swamee-Jain screening bounds from digitalmodel: 5000 <= Re <= 3e8 and 1e-6 <= ε/D <= 0.01. The upper Re bound is assumed. '
+        + 'Re 2300 to below 5000 is transitional. ε/D above 0.01 and Re above 3e8 are refused.',
       'Gas: horizontal line only; inlet or outlet isothermal choking is refused; local fitting choking is not resolved.',
       'Two-phase: no slip, slugging, solids, flashing or erosion-corrosion model; two-phase pressure drop is not calculated.',
     ],
@@ -356,14 +373,14 @@ module.exports = {
       check_kind: 'hand calculation only',
       comparator: 'The tool example worked by hand: NPS 2-1/2 Sch 40 (bore 2.469 in) gives 0.01 / (π 0.062713² / 4) = 3.237 m/s, above '
         + '3.048 m/s; NPS 3 Sch 40 (bore 3.068 in = 0.077927 m) gives 2.0967 m/s, Re = 163,062, Swamee-Jain f = 0.019683 and '
-        + 'Δp = f 100 / D ρ V² / 2 = 55,407 Pa, the tool values. Parity with digitalmodel process_piping.line_sizing.size_line. '
+        + 'Δp = f 100 / D ρ V² / 2 = 55,407 Pa. This water case matches digitalmodel process_piping.line_sizing.size_line. '
         + 'No published worked example is pinned.',
     },
     known_limits: [
       'digitalmodel\'s pressure_design (the B31.3 pressure wall of each candidate) and minimum_wall_m options are not ported: check the wall of the chosen size separately, for example with pipe_wall_thickness.',
       'Velocity limit, roughness, fitting K and the API RP 14E constant C are the user\'s; no service velocity table is held.',
-      'Gas is horizontal and isothermal with constant Z; two-phase is a velocity screen: its pressure drop, which can be large, is not calculated.',
-      'Sizes and schedules are the digitalmodel subset of ASME B36.10M: Schedule 10 is held only from NPS 14 (refused below it), and a size with no held wall for a schedule is skipped and named in the warnings.',
+      'Horizontal gas assumes constant temperature and Z. Both limits use the integrated outlet pressure even when the pressure fields show inlet-density estimates. Two-phase pressure drop can be large and is not calculated.',
+      'Sizes and schedules are the digitalmodel subset of ASME B36.10M. Schedule 10 is held only from NPS 14 and refused below it. Warnings list the first ten skipped size and schedule pairs and count the rest.',
       'Swamee-Jain is a fit to Colebrook-White; between Re 2300 and 5000 the friction factor is uncertain.',
     ],
   },

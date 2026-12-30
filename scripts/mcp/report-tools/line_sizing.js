@@ -38,7 +38,13 @@ module.exports = {
       limit: i => i.velocity_limit_m_s, unit: 'm/s' }],
     sweep: { input: 'flow_m3_s', span: [0.5, 1.5], y: 'velocity_m_s' },
   }),
-  answer: (i, r, n) => `NPS ${n(r.nps)} schedule ${r.schedule}: bore ${n(r.inner_diameter_m)} m, mean velocity (outlet for gas) ${n(r.velocity_m_s)} m/s `
-    + `against ${n(i.velocity_limit_m_s)} m/s`
-    + (r.pressure_drop_pa === null ? '. Two-phase pressure drop was not calculated.' : `; pressure drop ${n(r.pressure_drop_pa)} Pa.`),
+  // The report supplies validated inputs, a successful line_sizing result and its number formatter.
+  answer: (i, r, n) => {
+    const velocity = i.phase === 'gas' ? 'Isothermal outlet velocity' : 'Mean velocity';
+    const line = `NPS ${n(r.nps)} schedule ${r.schedule} has a bore of ${n(r.inner_diameter_m)} m. ${velocity} is `
+      + `${n(r.velocity_m_s)} m/s against ${n(i.velocity_limit_m_s)} m/s.`;
+    if (r.pressure_drop_pa === null) return `${line} Two-phase pressure drop was not calculated.`;
+    const pressure = r.flow_method === 'inlet_density' ? 'The inlet-density estimate of pressure drop' : 'Pressure drop';
+    return `${line} ${pressure} is ${n(r.pressure_drop_pa)} Pa.`;
+  },
 };

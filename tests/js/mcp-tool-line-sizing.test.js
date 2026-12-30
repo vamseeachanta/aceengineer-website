@@ -44,20 +44,53 @@ describe('line_sizing', () => {
     expect(r.flow_method).toBe('darcy_weisbach');
   });
 
-  test('gas below 10 % drop keeps the inlet density and reports the outlet velocity', () => {
+  test('gas without a budget reports integrated outlet velocity and labels the pressure estimate', () => {
     const d = (8.625 - 2 * 0.322) * IN; // NPS 8 Sch 40 bore, 7.981 in
     const v1 = 0.5 / area(d);
     const re = 50 * v1 * d / 1.2e-5;
     const f = swameeJain(re, 4.5e-5 / d);
     const dp = f * 1000 / d * 50 * v1 * v1 / 2;
     expect(dp / 5e6).toBeLessThan(0.1);
-    const r = result(GAS);
+    const { result: r, warnings } = call(GAS).structuredContent;
     expect(r.nps).toBe(8);
     expect(r.flow_method).toBe('inlet_density');
     expect(r.pressure_drop_pa).toBeCloseTo(dp, 6); // 418,294 Pa
     expect(r.outlet_pressure_pa_abs).toBeCloseTo(5e6 - dp, 6);
-    expect(r.velocity_m_s).toBeCloseTo(v1 * 5e6 / (5e6 - dp), 9); // 16.906 m/s
+    // Newton iteration on (s - 1)/x - ln(s) + f L/D = 0, s = (p2/p1)², x = ρ V1²/p1.
+    expect(r.velocity_m_s).toBeCloseTo(v1 * 5e6 / 4561364.468732867, 9);
+    expect(warnings.join(' ')).toMatch(/integrated isothermal pressure drop is 438,?636 Pa/);
+    const { answer } = require('../../scripts/mcp/report-tools/line_sizing.js');
+    const line = answer(GAS, r, String);
+    expect(line).toContain(`${r.velocity_m_s} m/s`);
+    expect(line).toMatch(/inlet-density estimate/i);
   });
+
+  // Independent upper-pressure roots from the same dimensionless Newton equation above.
+  test.each([
+    {
+      args: { ...GAS, flow_m3_s: 0.4, density_kg_m3: 5, length_m: 4.5, inlet_pressure_pa_abs: 2e5,
+        velocity_limit_m_s: 93, maximum_pressure_drop_pa: 25000, candidate_nps: [3, 3.5] },
+      small: 3, tooFast: 95.0557431828, chosen: 3.5, speed: 65.8445455066, drop: '9,522',
+    },
+    {
+      args: { ...GAS, length_m: 1040, velocity_limit_m_s: 17, maximum_pressure_drop_pa: 500000 },
+      small: 8, tooFast: 17.0502879117, chosen: 10, speed: 10.1023108182, drop: '135,631',
+    },
+  ])('gas rejects NPS $small on integrated outlet speed even when its drop fits the budget',
+    ({ args, small, tooFast, chosen, speed, drop }) => {
+      const { result: r, warnings } = call(args).structuredContent;
+      expect(r.nps).toBe(chosen);
+      expect(r.velocity_m_s).toBeCloseTo(speed, 8);
+      expect(warnings.join(' ')).toContain(`${drop} Pa`);
+
+      const { maximum_pressure_drop_pa, ...noBudget } = args;
+      const onlySmall = { ...noBudget, candidate_nps: [small] };
+      expect(call(onlySmall).isError).toBe(true);
+      const relaxed = result({ ...onlySmall, maximum_pressure_drop_pa, velocity_limit_m_s: 100 });
+      expect(relaxed.velocity_m_s).toBeCloseTo(tooFast, 8);
+      expect(result({ ...onlySmall, velocity_limit_m_s: relaxed.velocity_m_s }).nps).toBe(small);
+      expect(call({ ...onlySmall, velocity_limit_m_s: relaxed.velocity_m_s - 1e-8 }).isError).toBe(true);
+    });
 
   test('two-phase: the API RP 14E erosional velocity governs, NPS 3-1/2 Sch 40 is chosen', () => {
     const ve = 0.3048 * 100 / Math.sqrt(200 / 16.01846337396); // 8.626 m/s
@@ -78,6 +111,30 @@ describe('line_sizing', () => {
     const out = call({ ...WATER, candidate_nps: [2] });
     expect(out.isError).toBe(true);
     expect(JSON.stringify(out.content)).toMatch(/no candidate meets/);
+  });
+
+  test('direct calls refuse invalid fields before numeric coercion or candidate selection', () => {
+    const { compute, inputSchema } = TOOLS.find(t => t.name === 'line_sizing');
+    for (const key of Object.keys(inputSchema.properties)) {
+      for (const bad of [false, true, null, NaN, Infinity, new Date(0), { masked: true }, { re: 1, im: 2 }]) {
+        expect(() => compute({ ...GAS, [key]: bad })).toThrow(key);
+      }
+    }
+    for (const key of [...inputSchema.required, 'viscosity_pa_s', 'inlet_pressure_pa_abs']) {
+      const args = { ...GAS };
+      delete args[key];
+      expect(() => compute(args)).toThrow(key);
+    }
+    for (const bad of [false, null, NaN, '8', 'PT8S', '2026-12-30', '1+2j']) {
+      expect(() => compute({ ...GAS, candidate_nps: [bad, 8] })).toThrow('candidate_nps');
+    }
+  });
+
+  test('a malformed schedule cannot hide beside a valid one and a timestamp cannot justify C', () => {
+    for (const invalid of ['2026-12-30', '2026-12-30T00:00:00Z', '12:30', 'PT1S', '1+2j', 'NaN', ' ']) {
+      expect(call({ ...GAS, schedules: [invalid, '40'] }).isError).toBe(true);
+      expect(call({ ...TWO_PHASE, erosional_c_basis: invalid }).isError).toBe(true);
+    }
   });
 
   test('gas below 10 % drop: a line with no subcritical isothermal solution is refused, not passed', () => {

@@ -312,5 +312,12 @@
     "flow_method": "darcy_weisbach"
    }
   }
- ]
+ ],
+ "known_drift": {
+  "issue": "aceengineer-website#839",
+  "outputs": [
+   "velocity_m_s"
+  ],
+  "basis": "For the short gas line, digitalmodel uses the inlet-density pressure estimate for outlet velocity. The tool uses the integrated isothermal pressure for both limits. The golden cases check all velocities, including the independent short-line calculation."
+ }
 }

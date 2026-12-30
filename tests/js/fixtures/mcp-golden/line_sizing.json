@@ -1,6 +1,6 @@
 {
   "tool": "line_sizing",
-  "review_basis": "Results from digitalmodel.process_piping.line_sizing.size_line at digitalmodel main 0eb09a54e4bf1487f5ed4da506405fb387fe5e71. Warnings, references and refusals from the reviewed manifest.",
+  "review_basis": "Results from digitalmodel.process_piping.line_sizing.size_line at digitalmodel main 0eb09a54e4bf1487f5ed4da506405fb387fe5e71 except the short gas outlet velocity. Solving the integrated momentum equation independently gives p2 = 4561364.468733 Pa and V2 = V1 p1/p2. Warnings, references and refusals from the reviewed manifest.",
   "cases": [
     {
       "label": "Water at 0.01 m3/s within 3.048 m/s, the tool example: NPS 3 Sch 40 (made up)",
@@ -175,7 +175,7 @@
           "schedule": "40",
           "inner_diameter_m": 0.2027174,
           "wall_thickness_m": 0.0081788,
-          "velocity_m_s": 16.905998367540555,
+          "velocity_m_s": 16.98139238350654,
           "reynolds": 13085124.339918142,
           "regime": "turbulent",
           "friction_factor": 0.014133058875014304,
@@ -186,7 +186,8 @@
           "flow_method": "inlet_density"
         },
         "warnings": [
-          "Constant T/Z, horizontal gas; flow is actual at inlet; outlet velocity reported."
+          "Constant T/Z, horizontal gas; flow is actual at inlet; outlet velocity reported.",
+          "The integrated isothermal pressure drop is 438,636 Pa. Outlet velocity and any pressure budget use the integrated solution. Both pressure fields are inlet-density estimates."
         ],
         "references": [
           "Darcy-Weisbach and continuity as implemented by digitalmodel process_piping.line_sizing",

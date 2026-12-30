@@ -1,6 +1,10 @@
 # `line_sizing`
 
-`line_sizing` picks the smallest nominal pipe size (NPS) and schedule held in its ASME B36.10M table (the digitalmodel subset, not the full standard) whose bore keeps a liquid, gas or two-phase flow within the user's velocity limit and, for liquid and gas, within an optional pressure-drop budget. For two-phase flow the API RP 14E erosional velocity is a second limit. It returns the velocity, Reynolds number, friction factor and pressure drop of the chosen line. It is a screening check, not a piping design.
+`line_sizing` selects the smallest nominal pipe size (NPS) and schedule in digitalmodel's ASME B36.10M subset that meet the user's velocity limit. Liquid and gas lines can also have a pressure-drop budget. For gas, the integrated isothermal outlet pressure governs both limits. For two-phase flow, the API RP 14E erosional velocity is a second velocity limit. Use this result for screening only.
+
+## Inputs
+
+Supply finite JSON numbers. Flow, density, viscosity, inlet pressure, C, velocity limit, candidate sizes and pressure budget must be positive when supplied. Length, roughness and fitting loss may be zero. Elevation is signed for liquids and must be zero for gas. Omit unused optional fields. The validator refuses nulls, booleans, numeric strings and objects in numeric fields.
 
 | Input | Unit | Meaning |
 |---|---|---|
@@ -13,15 +17,34 @@
 | `elevation_change_m` | m | Rise from inlet to outlet, liquid only, default 0 |
 | `inlet_pressure_pa_abs` | Pa | Absolute inlet pressure; required for gas |
 | `erosional_c_us` | ft/s (lb/ft3)^0.5 | API RP 14E constant C in US customary units (C = Ve sqrt(ρ)); required for two-phase. Enter 100, not its SI equivalent 122 |
-| `erosional_c_basis` | - | The reason C applies; required for two-phase |
+| `erosional_c_basis` | - | Explain the choice of C in words, up to 300 characters. Required for two-phase |
 | `velocity_limit_m_s` | m/s | The user's velocity limit for the service |
-| `schedules` | - | Schedule labels to try, default ["40"]; "40", "SCH 40", "STD", "XS" and "XXS" are read as in digitalmodel. Schedule 10 is held only from NPS 14 and is refused while a smaller size is a candidate |
-| `candidate_nps` | in | Sizes to try, default every catalogue size; a size with no held wall for the schedule is skipped, and the warnings name each skipped size below the choice |
+| `schedules` | - | One to 12 labels of up to 12 characters each, default ["40"]. Use schedule numbers such as "40", "SCH40" or "SCH 40", or "STD", "XS" or "XXS". Schedule 10 is held only for NPS 14 to 36 and refused if any candidate is below NPS 14 |
+| `candidate_nps` | in | One to 60 sizes, default every catalogue size. Warnings list the first ten size and schedule pairs skipped for a missing wall and count the rest |
 | `maximum_pressure_drop_pa` | Pa | Pressure-drop budget; refused for two-phase |
 
-Sizes are tried from the smallest; at each size the thinner tabulated schedule is tried first. Bore D = OD - 2 t. V = 4 Q / (π D²) and Re = ρ V D / μ. The Darcy friction factor is 64/Re below Re 2300, else Swamee and Jain (1976); Re 2300 to 5000 is marked transitional, ε/D above 0.01 and Re above 3e8 are refused. Δp = (f L / D + K) ρ V² / 2, plus ρ g Δz for liquid. Gas keeps the inlet density while Δp / p1 <= 0.10; above that the horizontal isothermal momentum equation is solved, and the outlet velocity is checked. In the inlet-density branch the line must still have a subcritical isothermal solution (a choked line is refused), and a pressure budget is checked against the integrated isothermal drop; both checks are added to digitalmodel. Two-phase gives the homogeneous velocity and Ve = 0.3048 C / sqrt(ρ / 16.01846); two-phase pressure drop is not calculated, though it can be large.
+## Method and limits
 
-digitalmodel's `pressure_design` and `minimum_wall_m` options are not ported: check the wall of the chosen size separately. NPS 3½ XXS is held in the table, but its listing in B36.10M is not confirmed, so a reply that selects it carries a warning. The API RP 14E edition was not read here, so the reply carries the edition basis "not established".
+The search starts with the smallest size and tries the thinnest available wall first. Bore D = OD − 2t and V = 4Q/(πD²). For liquid and gas, Re = ρVD/μ. The Darcy friction factor is 64/Re below Re 2300 and follows Swamee and Jain (1976) otherwise. The tool flags 2300 ≤ Re < 5000 as transitional and refuses ε/D above 0.01 or Re above 3 × 10⁸. That upper Re bound is a digitalmodel screening assumption. The [Fluids reference](https://fluids.readthedocs.io/fluids.friction.html#fluids.friction.Swamee_Jain_1976) gives 10⁸.
+
+For resistance R = fL/D + K, the inlet-density drop is Δp₀ = RρV²/2. Liquid pressure drop also includes ρgΔz.
+
+For horizontal gas at constant temperature and compressibility factor, solve the [isothermal momentum equation](https://fluids.readthedocs.io/fluids.compressible.html#fluids.compressible.isothermal_gas) for the subcritical outlet pressure p₂. With inlet velocity V₁ and mass flux G = ρ₁V₁, the equation is p₁² − p₂² = G²(p₁/ρ₁)(R + 2 ln(p₁/p₂)). A candidate without a subcritical solution is refused. Fitting losses are distributed along the line, so local choking at a fitting is outside this screen.
+
+Both gas branches report and check `velocity_m_s` = V₁p₁/p₂ and compare p₁ − p₂ with any pressure budget. The 10% switch determines only what the two pressure fields report.
+
+| `flow_method` | Condition | `pressure_drop_pa` | `outlet_pressure_pa_abs` |
+|---|---|---|---|
+| `inlet_density` | Δp₀/p₁ ≤ 0.10 | Δp₀ (estimate) | p₁ − Δp₀ (estimate) |
+| `isothermal` | Δp₀/p₁ > 0.10 | p₁ − p₂ | p₂ |
+
+For `inlet_density`, a warning gives the integrated drop to the nearest pascal, even without a budget. The checks use unrounded values. The pinned digitalmodel version uses the estimated outlet pressure for velocity on this branch, so it can select a smaller line.
+
+Two-phase flow uses the homogeneous velocity and Ve = 0.3048 C / sqrt(ρ / 16.01846). The tool leaves Reynolds number, friction factor and pressure drop uncalculated. Two-phase pressure loss can be large.
+
+Check wall adequacy separately. This tool omits digitalmodel's `pressure_design` and `minimum_wall_m` options. Dimensions follow digitalmodel. The full licensed B36.10M table was unavailable and NPS 3½ XXS carries a warning about its unconfirmed listing. The API RP 14E equation locator is assumed and its edition basis is "not established".
+
+## Worked example
 
 Prompt:
 
@@ -60,3 +83,7 @@ Result:
   "erosional_velocity_m_s": null
 }
 ```
+
+## Continual improvement
+
+Recheck the short-line gas comparison when digitalmodel changes its outlet velocity calculation. Verify the assumed standard locators and dimensions against the licensed editions when available.

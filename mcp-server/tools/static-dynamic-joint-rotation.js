@@ -158,7 +158,8 @@ function compute(a) {
       'Constant bore od_m - 2 wt_m along the stress joint; steel section only.',
     ],
     validity_range: [
-      'Rotations inside the joint table; the corrected dynamic rotation is refused outside it.',
+      'The tool refuses any dynamic rotation outside the table, including intermediate interpolation steps. '
+        + 'It does not check the pseudo-static or combined joint rotation against the table.',
       'Stress-joint stresses, von Mises and fatigue checks are not given here.',
     ],
     warnings,

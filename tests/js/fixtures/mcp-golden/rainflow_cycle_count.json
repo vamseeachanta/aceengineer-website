@@ -1,0 +1,365 @@
+{
+ "tool": "rainflow_cycle_count",
+ "review_basis": "cycles, full_cycles, half_cycles and stress_histogram are digitalmodel values, not the tool's: fatigue.rainflow.rainflow_count and stress_histogram at digitalmodel main e0fe0c433, through scripts/mcp-parity/adapters/rainflow_cycle_count.py (the parity fixture). The tool example is the ASTM E1049-85 (Reapproved 2017) Sec. 5.4.4 worked history; its counts (range 3: 0.5, 4: 1.5, 6: 0.5, 8: 1.0, 9: 0.5) are the table of that section as pinned in digitalmodel (#5054, #5171). total_cycles, max_stress_range_mpa, residual_turning_points_mpa and bin_edges_mpa are not returned by digitalmodel; for the example they were worked by hand: four-point counting closes one loop (-1, 3) and leaves the residual -2, 1, -3, 5, -4, 4, -2; total 1 + 6 x 0.5 = 4.0 cycles; largest range 9; edges 0 to 9 in 1 MPa steps. The refusal mirrors digitalmodel, which returns no cycle for a constant history. Parity covers 8 cases.",
+ "cases": [
+  {
+   "label": "ASTM E1049-85 Sec. 5.4.4 worked history, 1 MPa bins (the tool example)",
+   "arguments": {
+    "stress_history_mpa": [
+     -2,
+     1,
+     -3,
+     5,
+     -1,
+     3,
+     -4,
+     4,
+     -2
+    ],
+    "bin_width_mpa": 1
+   },
+   "outcome": {
+    "result": {
+     "cycles": [
+      {
+       "stress_range_mpa": 4,
+       "mean_stress_mpa": 1,
+       "count": 1
+      },
+      {
+       "stress_range_mpa": 3,
+       "mean_stress_mpa": -0.5,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 4,
+       "mean_stress_mpa": -1,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 8,
+       "mean_stress_mpa": 1,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 9,
+       "mean_stress_mpa": 0.5,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 8,
+       "mean_stress_mpa": 0,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 6,
+       "mean_stress_mpa": 1,
+       "count": 0.5
+      }
+     ],
+     "full_cycles": 1,
+     "half_cycles": 6,
+     "total_cycles": 4,
+     "max_stress_range_mpa": 9,
+     "residual_turning_points_mpa": [
+      -2,
+      1,
+      -3,
+      5,
+      -4,
+      4,
+      -2
+     ],
+     "stress_histogram": [
+      {
+       "stress_range_mpa": 3.5,
+       "cycles": 0.5
+      },
+      {
+       "stress_range_mpa": 4.5,
+       "cycles": 1.5
+      },
+      {
+       "stress_range_mpa": 6.5,
+       "cycles": 0.5
+      },
+      {
+       "stress_range_mpa": 8.5,
+       "cycles": 1.5
+      }
+     ],
+     "bin_edges_mpa": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+     "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+    ]
+   }
+  },
+  {
+   "label": "constant amplitude: 0 then 10 reversals of +/-50 MPa, 25 MPa bins",
+   "arguments": {
+    "stress_history_mpa": [
+     0,
+     50,
+     -50,
+     50,
+     -50,
+     50,
+     -50,
+     50,
+     -50,
+     50,
+     -50
+    ],
+    "bin_width_mpa": 25
+   },
+   "outcome": {
+    "result": {
+     "cycles": [
+      {
+       "stress_range_mpa": 100,
+       "mean_stress_mpa": 0,
+       "count": 1
+      },
+      {
+       "stress_range_mpa": 100,
+       "mean_stress_mpa": 0,
+       "count": 1
+      },
+      {
+       "stress_range_mpa": 100,
+       "mean_stress_mpa": 0,
+       "count": 1
+      },
+      {
+       "stress_range_mpa": 100,
+       "mean_stress_mpa": 0,
+       "count": 1
+      },
+      {
+       "stress_range_mpa": 50,
+       "mean_stress_mpa": 25,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 100,
+       "mean_stress_mpa": 0,
+       "count": 0.5
+      }
+     ],
+     "full_cycles": 4,
+     "half_cycles": 2,
+     "total_cycles": 5,
+     "max_stress_range_mpa": 100,
+     "residual_turning_points_mpa": [
+      0,
+      50,
+      -50
+     ],
+     "stress_histogram": [
+      {
+       "stress_range_mpa": 62.5,
+       "cycles": 0.5
+      },
+      {
+       "stress_range_mpa": 87.5,
+       "cycles": 4.5
+      }
+     ],
+     "bin_edges_mpa": [
+      0,
+      25,
+      50,
+      75,
+      100
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+     "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+    ]
+   }
+  },
+  {
+   "label": "plateaus and repeated values",
+   "arguments": {
+    "stress_history_mpa": [
+     0,
+     10,
+     10,
+     10,
+     -5,
+     -5,
+     20,
+     20,
+     3,
+     3,
+     3,
+     15,
+     0,
+     0
+    ],
+    "bin_width_mpa": 5
+   },
+   "outcome": {
+    "result": {
+     "cycles": [
+      {
+       "stress_range_mpa": 12,
+       "mean_stress_mpa": 9,
+       "count": 1
+      },
+      {
+       "stress_range_mpa": 10,
+       "mean_stress_mpa": 5,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 15,
+       "mean_stress_mpa": 2.5,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 25,
+       "mean_stress_mpa": 7.5,
+       "count": 0.5
+      },
+      {
+       "stress_range_mpa": 20,
+       "mean_stress_mpa": 10,
+       "count": 0.5
+      }
+     ],
+     "full_cycles": 1,
+     "half_cycles": 4,
+     "total_cycles": 3,
+     "max_stress_range_mpa": 25,
+     "residual_turning_points_mpa": [
+      0,
+      10,
+      -5,
+      20,
+      0
+     ],
+     "stress_histogram": [
+      {
+       "stress_range_mpa": 12.5,
+       "cycles": 1.5
+      },
+      {
+       "stress_range_mpa": 17.5,
+       "cycles": 0.5
+      },
+      {
+       "stress_range_mpa": 22.5,
+       "cycles": 1
+      }
+     ],
+     "bin_edges_mpa": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+     "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+    ]
+   }
+  },
+  {
+   "label": "monotonic rise: one half cycle",
+   "arguments": {
+    "stress_history_mpa": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "outcome": {
+    "result": {
+     "cycles": [
+      {
+       "stress_range_mpa": 4,
+       "mean_stress_mpa": 3,
+       "count": 0.5
+      }
+     ],
+     "full_cycles": 0,
+     "half_cycles": 1,
+     "total_cycles": 0.5,
+     "max_stress_range_mpa": 4,
+     "residual_turning_points_mpa": [
+      1,
+      5
+     ],
+     "stress_histogram": [
+      {
+       "stress_range_mpa": 4.025,
+       "cycles": 0.5
+      }
+     ],
+     "bin_edges_mpa": [
+      4,
+      4.05,
+      4.1,
+      4.15,
+      4.2,
+      4.25,
+      4.3,
+      4.35,
+      4.4,
+      4.45,
+      4.5,
+      4.55,
+      4.6,
+      4.65,
+      4.7,
+      4.75,
+      4.8,
+      4.85,
+      4.9,
+      4.95,
+      5
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+     "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+    ]
+   }
+  },
+  {
+   "label": "a constant history has no reversal and is refused (digitalmodel returns no cycle)",
+   "arguments": {
+    "stress_history_mpa": [
+     5,
+     5,
+     5
+    ]
+   },
+   "refused": "Input refused. stress_history_mpa has no reversal: give a history with at least two different values."
+  }
+ ]
+}

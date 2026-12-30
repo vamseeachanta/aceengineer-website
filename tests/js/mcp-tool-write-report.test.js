@@ -76,7 +76,7 @@ describe('write_report', () => {
     // The workflow's own governing check (thickest required wall); here it also has the highest utilisation.
     expect(wall.result.governing_check).toBe('specific_gravity');
     expect(answer).toContain('Governing check: specific_gravity in step 1 (pipeline_wall_check), the check that needs the thickest wall '
-      + '(governing_required_wall_thickness_m = 0.0109929 m), as that step defines it.');
+      + `(governing_required_wall_thickness_m = ${String(wall.result.governing_required_wall_thickness_m)} m), as that step defines it.`);
     expect(answer).toContain('Highest utilisation: checks[3].utilisation = 0.873918 (specific_gravity) in step 1 (pipeline_wall_check)');
     expect(answer).toContain(`Step 1 (pipeline_wall_check): overall = ${wall.result.overall}.`);
   });
@@ -92,7 +92,7 @@ describe('write_report', () => {
     const { result } = report({ results: [wall] }).structuredContent;
     const answer = answerOf(result.markdown);
     expect(answer).toContain('Governing check: specific_gravity in step 1 (pipeline_wall_check), the check that needs the thickest wall '
-      + '(governing_required_wall_thickness_m = 0.0109929 m), as that step defines it.');
+      + `(governing_required_wall_thickness_m = ${String(wall.result.governing_required_wall_thickness_m)} m), as that step defines it.`);
     expect(answer).toContain('Highest utilisation: checks[2].utilisation = 3.357 (propagating_buckle) in step 1 (pipeline_wall_check)');
     expect(answer).not.toContain('Governing check: checks[');
     expect(answer).toContain('Step 1 (pipeline_wall_check): overall = FAIL.');
@@ -112,7 +112,7 @@ describe('write_report', () => {
     const { result } = report({ results: [wall] }).structuredContent;
     const answer = answerOf(result.markdown);
     expect(answer).toContain('Governing check: propagating_buckle in step 1 (pipeline_wall_check), the check that needs the thickest wall '
-      + '(governing_required_wall_thickness_m = 0.0117671 m), as that step defines it.');
+      + `(governing_required_wall_thickness_m = ${String(wall.result.governing_required_wall_thickness_m)} m), as that step defines it.`);
     expect(answer).toContain('Highest utilisation: checks[3].utilisation = 0.873918 (specific_gravity)');
     expect(result.html).toContain('<li>Governing check: propagating_buckle in step 1');
     expect(result.governing.check).toBe('propagating_buckle');
@@ -122,19 +122,52 @@ describe('write_report', () => {
   test('two workflow steps each name their own governing check and no single one is named across them', () => {
     const { result } = report({ results: [wallCheck({}), wallCheck({ water_depth_m: 300 })] }).structuredContent;
     const answer = answerOf(result.markdown);
-    expect(answer).toContain('Governing check: specific_gravity in step 1 (pipeline_wall_check)');
-    expect(answer).toContain('Governing check: propagating_buckle in step 2 (pipeline_wall_check)');
+    expect(answer).toContain('Step 1 (pipeline_wall_check) governing check: specific_gravity');
+    expect(answer).toContain('Step 2 (pipeline_wall_check) governing check: propagating_buckle');
+    expect(answer).not.toContain('Governing check:');
     expect(answer).toContain('2 steps state their own governing check');
     expect(result.governing).toBeNull();
     expect(result.highest_utilisation).toMatchObject({ step: 1, check: 'specific_gravity' });
   });
 
-  test('a workflow step governs a report that also holds a plain tool result with a higher utilisation', () => {
+  test('a workflow step does not take over governing from a failing step of another tool', () => {
     const stability = envelopeOf('stability_weight');
+    expect(stability.result.lateral_utilisation).toBeGreaterThan(1);
     const { result } = report({ results: [stability, wallCheck({})] }).structuredContent;
-    expect(result.governing).toMatchObject({ step: 2, check: 'specific_gravity' });
+    const answer = answerOf(result.markdown);
+    expect(result.governing).toBeNull();
     expect(result.highest_utilisation).toMatchObject({ step: 1, tool: 'stability_weight', field: 'lateral_utilisation' });
-    expect(answerOf(result.markdown)).toContain('Highest utilisation: lateral_utilisation = ');
+    // The first line is the failing step's utilisation, not the passing workflow's check.
+    expect(answer.trim().split('\n')[0]).toBe(`- Highest utilisation: lateral_utilisation = ${Number(stability.result.lateral_utilisation.toPrecision(6))} `
+      + 'in step 1 (stability_weight), the highest of 6 utilisations reported.');
+    expect(answer).not.toContain('Governing check:');
+    expect(answer).toContain('Step 2 (pipeline_wall_check) governing check: specific_gravity');
+    expect(answer).toContain('no single governing check is named across the steps');
+    // The workflow verdict does not hide the other step's utilisation above 1.0.
+    expect(answer).toContain('Overall: 1 reported utilisation(s) exceed 1.0');
+  });
+
+  test('a workflow step next to a passing plain tool still names no single governing check', () => {
+    const berth = envelopeOf('berthing_energy');
+    expect(berth.result.utilisation).toBeLessThanOrEqual(1);
+    const { result } = report({ results: [wallCheck({}), berth] }).structuredContent;
+    expect(result.governing).toBeNull();
+    expect(answerOf(result.markdown)).not.toContain('demand within capacity');
+  });
+
+  // 261 m: buckle wall 0.0111037... m by hand, so a wall rounded to six figures (0.0111037) fails the buckle check.
+  test('the governing required wall is printed unrounded, so the printed wall passes the check', () => {
+    const wall = wallCheck({ water_depth_m: 261 });
+    expect(wall.result.governing_check).toBe('propagating_buckle');
+    const need = wall.result.governing_required_wall_thickness_m;
+    expect(need * 1000).toBeCloseTo(11.10372, 4);
+    const { result } = report({ results: [wall] }).structuredContent;
+    const answer = answerOf(result.markdown);
+    expect(answer).toContain(`(governing_required_wall_thickness_m = ${String(need)} m)`);
+    expect(answer).not.toContain('= 0.0111037 m)');
+    const printed = Number(answer.match(/governing_required_wall_thickness_m = ([0-9.e-]+) m/)[1]);
+    expect(wallCheck({ water_depth_m: 261, wall_thickness_m: printed }).result.overall).toBe('PASS');
+    expect(wallCheck({ water_depth_m: 261, wall_thickness_m: 0.0111037 }).result.overall).toBe('FAIL');
   });
 
   test('a workflow check met at no wall is named as governing with that reason', () => {
@@ -242,4 +275,16 @@ describe('write_report', () => {
     expect(s.call('write_report', { results: [hole] }).isError).toBe(false);
     expect(entries.filter(e => e.event === 'mcp_tool_call').map(e => e.tool)).toEqual(['write_report']);
   });
+});
+
+test('workflow report preserves minimum walls and respects strict equality', () => {
+  const { call } = server();
+  const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
+  for (const args of [wall.example, { ...wall.example, water_depth_m: 360.2840320061017 }]) {
+    const result = call(wall.name, args).structuredContent;
+    const { markdown } = call('write_report', { results: [result] }).structuredContent.result;
+    expect(markdown).toContain(String(result.result.governing_required_wall_thickness_m));
+    for (const row of result.result.checks) expect(markdown).toContain(String(row.required_wall_thickness_m));
+    if (result.result.overall === 'FAIL') expect(markdown).not.toContain('demand within capacity');
+  }
 });

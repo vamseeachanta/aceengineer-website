@@ -2,10 +2,10 @@
  "tool": "pile_axial_capacity_sand_cpt",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "e7bf7cd1c2c9864418e4310a2e88526a415279e8",
+  "commit": "20d7c463353b57c877f4f8b8d8e89803d940fec3",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.geotechnical.pile_axial_cpt.unified_axial_capacity"
@@ -132,9 +132,9 @@
    },
    "expected": {
     "load_direction": "compression",
-    "shaft_kn": 3984.2052300305595,
+    "shaft_kn": 3973.541121857787,
     "base_kn": 3926.9908169872415,
-    "total_kn": 7911.196047017801,
+    "total_kn": 7900.531938845028,
     "plug_length_ratio": 0.0,
     "effective_area_ratio": 1.0,
     "qp_kpa": 10000.0
@@ -803,9 +803,9 @@
    },
    "expected": {
     "load_direction": "compression",
-    "shaft_kn": 3973.5894348102306,
+    "shaft_kn": 3973.541121857787,
     "base_kn": 3926.9908169872415,
-    "total_kn": 7900.580251797472,
+    "total_kn": 7900.531938845028,
     "plug_length_ratio": 0.0,
     "effective_area_ratio": 1.0,
     "qp_kpa": 10000.0
@@ -958,9 +958,9 @@
    },
    "expected": {
     "load_direction": "compression",
-    "shaft_kn": 2463.957045762507,
+    "shaft_kn": 2462.7531689668417,
     "base_kn": 1466.773076729323,
-    "total_kn": 3930.73012249183,
+    "total_kn": 3929.5262456961646,
     "plug_length_ratio": 0.9133828591792863,
     "effective_area_ratio": 0.1756719695906941,
     "qp_kpa": 10000.0
@@ -1114,9 +1114,9 @@
    },
    "expected": {
     "load_direction": "tension",
-    "shaft_kn": 1847.9677843218806,
+    "shaft_kn": 1847.064876725131,
     "base_kn": 0.0,
-    "total_kn": 1847.9677843218806,
+    "total_kn": 1847.064876725131,
     "plug_length_ratio": 0.9133828591792863,
     "effective_area_ratio": 0.1756719695906941,
     "qp_kpa": 10000.0
@@ -1321,9 +1321,9 @@
    },
    "expected": {
     "load_direction": "compression",
-    "shaft_kn": 9086.57348564124,
+    "shaft_kn": 9088.446112703883,
     "base_kn": 9243.508064657248,
-    "total_kn": 18330.081550298488,
+    "total_kn": 18331.95417736113,
     "plug_length_ratio": 0.6,
     "effective_area_ratio": 0.4585,
     "qp_kpa": 10000.0
@@ -1473,9 +1473,9 @@
    },
    "expected": {
     "load_direction": "compression",
-    "shaft_kn": 1735.231656240794,
+    "shaft_kn": 1734.4402439915168,
     "base_kn": 1613.4503844022556,
-    "total_kn": 3348.6820406430497,
+    "total_kn": 3347.890628393772,
     "plug_length_ratio": 0.9133828591792863,
     "effective_area_ratio": 0.1756719695906941,
     "qp_kpa": 11000.0
@@ -1679,9 +1679,9 @@
    },
    "expected": {
     "load_direction": "compression",
-    "shaft_kn": 3049.2722492290436,
+    "shaft_kn": 3052.5359432017226,
     "base_kn": 2413.7260368600782,
-    "total_kn": 5462.998286089121,
+    "total_kn": 5466.261980061801,
     "plug_length_ratio": 0.871388352904672,
     "effective_area_ratio": 0.24135079058989228,
     "qp_kpa": 24999.999999999996
@@ -1726,9 +1726,9 @@
    },
    "expected": {
     "load_direction": "compression",
-    "shaft_kn": 1089.4619748125438,
+    "shaft_kn": 1076.612332131363,
     "base_kn": 3926.9908169872415,
-    "total_kn": 5016.452791799786,
+    "total_kn": 5003.603149118604,
     "plug_length_ratio": 0.0,
     "effective_area_ratio": 1.0,
     "qp_kpa": 10000.0

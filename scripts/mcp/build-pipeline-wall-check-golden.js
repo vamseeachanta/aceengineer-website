@@ -2,8 +2,8 @@
 'use strict';
 // Golden cases for pipeline_wall_check (issue #583), by hand calculation, never from the workflow:
 // burst, propagating buckle and specific gravity walls in closed form; the collapse wall by a separate
-// bisection on API RP 1111 Equations (9) and (10). Strings (criteria, references) are copied from the
-// step tools. Writes tests/js/fixtures/mcp-golden/pipeline_wall_check.json.
+// bisection on the assumed API RP 1111 equations (9) and (10). Criteria and references follow the workflow.
+// Writes tests/js/fixtures/mcp-golden/pipeline_wall_check.json.
 //
 //   node scripts/mcp/build-pipeline-wall-check-golden.js
 const fs = require('fs');
@@ -13,14 +13,23 @@ const { calculate } = require('../../mcp-server/server');
 const RHO_W = 1025;
 const G = 9.81;
 const T_MIN = 0.001;
+// Hand-solve just inside the strict passing boundary, allowing for floating-point evaluation.
+const STRICT_TARGET = 1 - 1e-9 - 1e-14;
 const CRITERIA = {
-  burst: 'design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop',
-  collapse: 'water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable',
-  propagating_buckle: 'water pressure ≤ 0.80 p_p, above which buckle arrestors are needed (API RP 1111 4.3.2.3); utilisation = external_to_arrestor_limit_ratio',
-  specific_gravity: 'specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed',
+  burst: 'design pressure ≤ MAOP (DNV-OS-F101, October 2013, Section 5 factors assumed). Utilisation = design_pressure_to_maop',
+  collapse: 'water pressure ≤ f_o p_c (API RP 1111, 2009, equations (9) and (10) assumed, no ovality). Utilisation = water pressure / allowable',
+  propagating_buckle: 'water pressure < 0.80 p_p (API RP 1111, 2009, 4.3.2.3, equation (18) and factor assumed). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio',
+  specific_gravity: 'specific gravity > 1, so the pipe sinks with minimum contents. Utilisation = 1 / specific gravity. Weight basis assumed from DNV-RP-F109 clauses 1.5 and 2.3. On-bottom stability is not assessed',
 };
+
+const REFERENCES = [
+  'DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.',
+  'API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.',
+  'API RP 1111 (2009) Section 4.3.2.3, equation (18) and arrestor factor 0.80 assumed for propagating buckle.',
+  'DNV-RP-F109 (October 2010, amended November 2011) clauses 1.5 and 2.3 assumed for submerged weight.',
+];
 const TOOLS = { burst: 'pipe_pressure_containment_dnv', collapse: 'pipe_collapse', propagating_buckle: 'propagating_buckle', specific_gravity: 'submerged_pipe_weight' };
-const BISECT = 'utilisation 1.0 by bisection to double precision, other inputs held';
+const BISECT = 'passing wall by bisection to double precision, other inputs held';
 const FLOOR = 'at most the tool minimum wall of 0.001 m';
 
 function hand(a) {
@@ -44,13 +53,12 @@ function hand(a) {
     tc = hi;
   }
   const collapse = { u: pw / (fo * pc(t)), t: tc };
-  // Propagating buckle: p_w = 0.80 × 24 SMYS (t/D)^2.4.
-  const buckle = { u: pw / (0.8 * 24 * a.smys_mpa * (t / D) ** 2.4), t: Math.max(T_MIN, D * (pw / (19.2 * a.smys_mpa)) ** (1 / 2.4)) };
-  // Specific gravity: SG = 1 when (rho_s - rho_c)(D^2 - d_i^2) = rho_w Dc^2 - rho_coat (Dc^2 - D^2) - rho_c D^2.
+  // For both strict limits solve at utilisation STRICT_TARGET (1/SG for sinking).
+  const buckle = { u: pw / (0.8 * 24 * a.smys_mpa * (t / D) ** 2.4), t: Math.max(T_MIN, D * (pw / (19.2 * a.smys_mpa * STRICT_TARGET)) ** (1 / 2.4)) };
   const Dc = D + 2 * a.coating_thickness_m;
   const massAt = tt => { const di = D - 2 * tt; return a.steel_density_kg_m3 * (D ** 2 - di ** 2) + a.coating_density_kg_m3 * (Dc ** 2 - D ** 2) + a.contents_density_kg_m3 * di ** 2; };
   const sg = massAt(t) / (RHO_W * Dc ** 2);
-  const rhs = RHO_W * Dc ** 2 - a.coating_density_kg_m3 * (Dc ** 2 - D ** 2) - a.contents_density_kg_m3 * D ** 2;
+  const rhs = RHO_W * Dc ** 2 / STRICT_TARGET - a.coating_density_kg_m3 * (Dc ** 2 - D ** 2) - a.contents_density_kg_m3 * D ** 2;
   const di2 = D ** 2 - rhs / (a.steel_density_kg_m3 - a.contents_density_kg_m3);
   const tsg = rhs <= 0 ? T_MIN : Math.max(T_MIN, (D - Math.sqrt(di2)) / 2);
   return { burst, collapse, propagating_buckle: buckle, specific_gravity: { u: 1 / sg, t: tsg, sg } };
@@ -60,7 +68,7 @@ function caseFor(label, a) {
   const h = hand(a);
   const summary = Object.entries(h).map(([check, v]) => ({
     check, tool: TOOLS[check], criterion: CRITERIA[check], utilisation: v.u,
-    pass_fail: (check === 'specific_gravity' ? v.sg > 1 : v.u <= 1) ? 'PASS' : 'FAIL',
+    pass_fail: (check === 'specific_gravity' || check === 'propagating_buckle' ? v.u < 1 - 1e-9 : v.u <= 1) ? 'PASS' : 'FAIL',
     ...(check === 'specific_gravity' ? { specific_gravity: v.sg } : {}),
     required_wall_thickness_m: v.t, required_wall_basis: v.t === T_MIN ? FLOOR : BISECT,
   }));
@@ -76,7 +84,7 @@ function caseFor(label, a) {
         wall_thickness_m: a.wall_thickness_m, checks: summary,
       },
       warnings: steps.flatMap(s => s.warnings.map(w => `${s.tool}: ${w}`)),
-      references: steps.flatMap(s => s.method.references),
+      references: REFERENCES,
     },
   };
 }
@@ -98,10 +106,10 @@ cases.push({ label: 'SMTS below SMYS', arguments: refusedArgs, refused: 'Input r
 const doc = {
   tool: 'pipeline_wall_check',
   review_basis: 'Hand calculation by scripts/mcp/build-pipeline-wall-check-golden.js (issue #583), not the workflow. '
-    + 'Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-ST-F101 Sec. 5 as in pipe_pressure_containment_dnv). '
-    + 'Propagating buckle wall: t = D (p_w / (0.80 x 24 SMYS))^(1/2.4) (API RP 1111 4.3.2.3). Specific gravity wall: closed form of SG = 1. '
-    + 'Collapse wall: separate bisection on API RP 1111 Equations (9) and (10). Criteria and references are copied from the step tools. '
-    + 'Collapse governs only for thick walls: 0.6 p_c falls below 0.80 p_p near D/t 4.5 here, so the collapse case is a thick-walled Grade A pipe within the tool limits, not a typical line.',
+    + 'Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-OS-F101, October 2013, Section 5 factors assumed as in pipe_pressure_containment_dnv). '
+    + 'Propagating buckle and specific gravity walls use closed forms for p_w / (0.80 p_p) and 1 / SG just below 1 - 1e-9. '
+    + 'Collapse wall by separate bisection. API RP 1111 (2009) equations (9), (10), (18), the 0.80 rule and the DNV-RP-F109 weight clauses are assumed. '
+    + 'For Grade A DSAW, 0.6 p_c = 0.80 p_p at the thick-wall crossover D/t ≈ 7.2517 (34.182 MPa). The example D/t of 4.5 lies on the collapse side.',
   cases,
 };
 fs.writeFileSync(path.join(__dirname, '../../tests/js/fixtures/mcp-golden/pipeline_wall_check.json'), `${JSON.stringify(doc, null, 1)}\n`);

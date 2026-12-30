@@ -26,10 +26,10 @@ const resultSchema = {
   type: 'object',
   required: ['tool', 'inputs', 'input_hash', 'result'],
   properties: {
-    tool: { type: 'string', pattern: '^[a-z][a-z0-9_]{1,60}$', description: 'Tool name, as returned' },
-    input_hash: { type: 'string', pattern: '^sha256:[0-9a-f]{64}$', description: 'input_hash, as returned' },
-    inputs: { type: 'object', description: 'inputs, as returned' },
-    result: { type: 'object', description: 'result, as returned' },
+    tool: { type: 'string', pattern: '^[a-z][a-z0-9_]{1,60}$', title: 'As returned', description: 'Tool name, as returned' },
+    input_hash: { type: 'string', pattern: '^sha256:[0-9a-f]{64}$', title: 'As returned', description: 'input_hash, as returned' },
+    inputs: { type: 'object', title: 'As returned', description: 'inputs, as returned' },
+    result: { type: 'object', title: 'As returned', description: 'result, as returned' },
   },
 };
 
@@ -43,10 +43,11 @@ const inputSchema = {
       minItems: 1,
       maxItems: MAX_RESULTS,
       items: resultSchema,
+      title: 'Unchanged Deckhand results in report order',
       description: `Whole result objects of earlier Deckhand calls, unchanged, one per step in report order (1 to ${MAX_RESULTS})`,
     },
-    title: { type: 'string', maxLength: 120, description: 'Report title typed by the user (optional)' },
-    project: { type: 'string', maxLength: 80, description: 'Project label typed by the user (optional)' },
+    title: { type: 'string', maxLength: 120, title: 'User title', description: 'Report title typed by the user (optional)' },
+    project: { type: 'string', maxLength: 80, title: 'User label', description: 'Project label typed by the user (optional)' },
   },
 };
 
@@ -99,8 +100,11 @@ function checked(given, i) {
  * Input domain: steps as returned by checked(), so each envelope is the tool's own recomputed result, never the
  * caller's copy; every input of write_report has already passed validate.js against inputSchema.
  * A step whose result states its own governing check by required wall (pipeline_wall_check: governing_check with
- * governing_required_wall_thickness_m, the check that needs the thickest wall) governs by that definition; the highest utilisation is then listed separately, because the
- * two can name different checks. With no such step, the governing check is the highest utilisation.
+ * governing_required_wall_thickness_m, the check that needs the thickest wall) governs the report by that definition
+ * only when it is the one such step and no other step reports a utilisation; the highest utilisation is then listed
+ * separately, because the two can name different checks. With two or more such steps, or one together with
+ * utilisations from other steps, no single governing check is named (governing null): each such step's own check and
+ * the highest utilisation are listed. With no such step, the governing check is the highest utilisation.
  */
 function answer(steps) {
   const utilisations = [];
@@ -131,32 +135,46 @@ function answer(steps) {
     }
   });
   const top = utilisations.reduce((best, u) => (best && best.value >= u.value ? best : u), null);
+  // A step's own governing check compares its own checks on its own inputs. It governs the report only when it is
+  // the one stating step and no other step reports a utilisation; otherwise no single governing check is named.
+  const others = stated.length === 1 ? utilisations.filter(u => u.step !== stated[0].step) : [];
+  const single = stated.length === 1 && !others.length;
   const lines = [];
+  const where = top && `${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
+    + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`;
+  if (top && !stated.length) lines.push(`Governing check: ${where}`);
+  if (top && stated.length && !single) lines.push(`Highest utilisation: ${where}`);
   for (const s of stated) {
-    lines.push(`Governing check: ${s.check} in step ${s.step} (${s.tool}), the check that needs the thickest wall`
-      + `${s.wall === null ? ' (not met at any wall within the tool limits)' : ` (governing_required_wall_thickness_m = ${g6(s.wall)} m)`}, as that step defines it.`);
+    // The required wall unrounded, as in the results table: a rounded minimum wall can fall below the passing wall.
+    const need = s.wall === null ? ' (not met at any wall within the tool limits)' : ` (governing_required_wall_thickness_m = ${String(s.wall)} m)`;
+    lines.push(single
+      ? `Governing check: ${s.check} in step ${s.step} (${s.tool}), the check that needs the thickest wall${need}, as that step defines it.`
+      : `Step ${s.step} (${s.tool}) governing check: ${s.check}, the check that needs the thickest wall${need}, as that step defines it.`);
   }
   if (stated.length > 1) {
     lines.push(`${stated.length} steps state their own governing check; each holds for its own inputs, so no single governing check is named across them.`);
+  } else if (others.length) {
+    lines.push(`Step ${stated[0].step} states its own governing check for its own inputs, and other steps report utilisations, so no single governing check is named across the steps.`);
   }
+  if (top && single) lines.push(`Highest utilisation: ${where}`);
   if (top) {
-    const where = `${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
-      + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`;
-    lines.push(stated.length ? `Highest utilisation: ${where}` : `Governing check: ${where}`);
-    lines.push(top.value <= 1
-      ? 'Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).'
-      : `Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
+    // A strict workflow limit may fail at equality, or a unit check may withhold a verdict: with a workflow verdict in
+    // the report, the "all within 1.0" line is left out, but a utilisation above 1.0 is still stated.
+    const workflow = verdicts.some(v => v.field === 'overall');
+    const over = utilisations.filter(u => u.value > 1).length;
+    if (over) lines.push(`Overall: ${over} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
+    else if (!workflow) lines.push('Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).');
   }
   for (const v of verdicts) lines.push(`Step ${v.step} (${v.tool}): ${v.field} = ${v.value}.`);
   if (!lines.length) {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   }
   const highest = top ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value, check: top.check } : null;
-  let governing = top ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value } : null;
-  if (stated.length === 1) {
+  let governing = top && !stated.length ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value } : null;
+  if (single) {
     const [s] = stated;
     governing = { step: s.step, tool: s.tool, field: 'governing_check', check: s.check, required_wall_thickness_m: s.wall };
-  } else if (stated.length > 1) governing = null;
+  }
   return { lines, governing, highest_utilisation: highest };
 }
 
@@ -202,7 +220,8 @@ function blocks(args, steps, summary) {
       ul((Array.isArray(basis) ? basis : [basis]).map(shownValue));
     }
     h3('Results');
-    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) => [key, shownValue(value)]));
+    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) =>
+      [key, key.endsWith('required_wall_thickness_m') ? String(value) : shownValue(value)]));
     const spread = leaves(envelope.result).filter(([key]) => SPREAD.test(key));
     if (spread.length) {
       h3('Spread between codes');
@@ -314,15 +333,16 @@ function compute(args) {
     method: 'Each result is checked, then written out. Checks: the input_hash is recomputed from the tool name and inputs; '
       + 'the review digest, when given, is recomputed from the result; the tool is run again on the same inputs and its result '
       + 'and warnings must be identical. Where a step states its own governing check by required wall (pipeline_wall_check: '
-      + 'governing_check, the check that needs the thickest wall), that is the governing check; with several such steps each is named and governing '
-      + 'is null. Otherwise the governing check is the highest numeric result field named utilisation or unity_check over all steps. '
+      + 'governing_check, the check that needs the thickest wall), that is the governing check when it is the only such step and no other '
+      + 'step reports a utilisation; with several such steps, or one beside utilisations of other steps, each step\'s own check is named '
+      + 'and governing is null, because a step\'s check compares only its own checks on its own inputs. Otherwise the governing check is the highest numeric result field named utilisation or unity_check over all steps. '
       + 'The highest utilisation, with the check its row names, is listed separately; pass/fail verdict fields and a workflow\'s '
       + 'overall verdict are listed as given. A workflow result also brings the assumptions and validity range of each tool it ran. '
       + 'Nothing is calculated beyond that.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [
-      'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures.',
-      'The overall line compares utilisations with 1.0 only; any other acceptance criterion is for the reviewer.',
+      'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures, except required wall thicknesses, which are shown unrounded so that the printed minimum wall passes.',
+      'The overall line compares utilisations with 1.0 only; any other acceptance criterion is for the reviewer. With a workflow verdict in the report, no "all at or below 1.0" line is given, because a strict workflow limit can fail at 1.0; a utilisation above 1.0 is always stated.',
       'Nothing is stored: the report exists only in this reply.',
     ],
     validity_range: [
@@ -335,6 +355,7 @@ function compute(args) {
 
 module.exports = {
   name: NAME,
+  listTitle: 'Write report',
   title: 'One-page calculation report from earlier Deckhand results',
   description: 'Markdown and print-ready HTML report from earlier Deckhand results, with a blank '
     + 'review block. Each result is recomputed; an edited result is refused. Stores nothing.',

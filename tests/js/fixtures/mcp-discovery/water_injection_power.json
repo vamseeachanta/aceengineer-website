@@ -1,0 +1,9 @@
+{
+  "guidance": ["pump efficiency","shaft power"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["flow_m3_h","pressure_rise_bar","pump_efficiency"]},
+    "$.flow_m3_h": {"type":"number","minimum":0,"maximum":50000,"unit":"m3/h"},
+    "$.pressure_rise_bar": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"bar"},
+    "$.pump_efficiency": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"}
+  }
+}

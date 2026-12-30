@@ -8007,6 +8007,52 @@
       ]
     },
     {
+      "name": "water_injection_power",
+      "title": "Water-injection pump power",
+      "domain": "field_development",
+      "purpose": "Hydraulic and shaft power of a water-injection pump from flow, pressure rise and pump efficiency.",
+      "inputs": [
+        {
+          "name": "flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": true,
+          "description": "Water flow through the pump [m3/h]"
+        },
+        {
+          "name": "pressure_rise_bar",
+          "type": "number",
+          "unit": "bar",
+          "required": true,
+          "description": "Discharge minus suction pressure [bar]"
+        },
+        {
+          "name": "pump_efficiency",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Pump efficiency at the duty point, no default [-]"
+        }
+      ],
+      "method_references": [
+        "Pump power from pressure work, P = delta_p Q, and pump efficiency = hydraulic power / shaft power: US DOE, Improving Pumping System Performance, 2nd ed., Section 1, \"System Operating Costs\" (https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf), as cited by digitalmodel field_development.facility_sizing"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.field_development.facility_sizing.water_injection_pump_power"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand arithmetic: 72 m3/h = 0.02 m3/s at 200 bar = 20 MPa gives 20e6 x 0.02 / 1000 = 400 kW hydraulic and 400 / 0.8 = 500 kW shaft, the digitalmodel test case. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Pressure work only: no kinetic or potential energy change.",
+        "Motor and drive losses are excluded; the pump is not selected."
+      ]
+    },
+    {
       "name": "wave_number",
       "title": "Wave number and wavelength in finite depth (linear wave theory)",
       "domain": "hydrodynamics",

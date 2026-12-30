@@ -1,0 +1,117 @@
+{
+ "tool": "water_injection_power",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "e619ef6370f8f0eca2684bd4d4dd1a205cdccb9e",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.field_development.facility_sizing.water_injection_pump_power"
+ ],
+ "outputs": {
+  "flow_m3_h": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "echo of the input: equal"
+  },
+  "pressure_rise_bar": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "echo of the input: equal"
+  },
+  "pump_efficiency": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "echo of the input: equal"
+  },
+  "hydraulic_power_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and the unit conversions only"
+  },
+  "shaft_power_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and the unit conversions only"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up 72 m3/h (0.02 m3/s) at 200 bar and 80 % (the tool example; the digitalmodel hand case)",
+   "arguments": {
+    "flow_m3_h": 72,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.8
+   },
+   "expected": {
+    "flow_m3_h": 72,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.8,
+    "hydraulic_power_kw": 400.0,
+    "shaft_power_kw": 500.0
+   }
+  },
+  {
+   "label": "same duty at 50 % efficiency",
+   "arguments": {
+    "flow_m3_h": 72,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.5
+   },
+   "expected": {
+    "flow_m3_h": 72,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.5,
+    "hydraulic_power_kw": 400.0,
+    "shaft_power_kw": 800.0
+   }
+  },
+  {
+   "label": "zero flow: no power",
+   "arguments": {
+    "flow_m3_h": 0,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.8
+   },
+   "expected": {
+    "flow_m3_h": 0,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.8,
+    "hydraulic_power_kw": 0.0,
+    "shaft_power_kw": 0.0
+   }
+  },
+  {
+   "label": "made-up 500 m3/h at 150 bar and 75 %",
+   "arguments": {
+    "flow_m3_h": 500,
+    "pressure_rise_bar": 150,
+    "pump_efficiency": 0.75
+   },
+   "expected": {
+    "flow_m3_h": 500,
+    "pressure_rise_bar": 150,
+    "pump_efficiency": 0.75,
+    "hydraulic_power_kw": 2083.3333333333335,
+    "shaft_power_kw": 2777.777777777778
+   }
+  },
+  {
+   "label": "made-up small duty: 3.6 m3/h at 12.5 bar, ideal pump",
+   "arguments": {
+    "flow_m3_h": 3.6,
+    "pressure_rise_bar": 12.5,
+    "pump_efficiency": 1
+   },
+   "expected": {
+    "flow_m3_h": 3.6,
+    "pressure_rise_bar": 12.5,
+    "pump_efficiency": 1,
+    "hydraulic_power_kw": 1.25,
+    "shaft_power_kw": 1.25
+   }
+  }
+ ]
+}

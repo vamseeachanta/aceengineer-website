@@ -1,0 +1,29 @@
+[
+  {
+    "id": "water_injection_power-1",
+    "question": "A water-injection pump moves 72 m³/h with a pressure rise of 200 bar at 80 % pump efficiency. What shaft power does it need?",
+    "tools": [
+      "water_injection_power"
+    ],
+    "recorded": [
+      {
+        "name": "water_injection_power",
+        "arguments": {
+          "flow_m3_h": 72,
+          "pressure_rise_bar": 200,
+          "pump_efficiency": 0.8
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "water_injection_power.result.shaft_power_kw",
+        "value": 500.0,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "motor and drive losses not included"
+    ]
+  }
+]

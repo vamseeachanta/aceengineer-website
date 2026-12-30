@@ -121,7 +121,9 @@ function answer(steps) {
   if (top) {
     lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
       + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
-    lines.push(top.value <= 1
+    // A strict workflow limit may fail at equality, or a unit check may withhold a verdict.
+    const workflow = verdicts.some(v => v.field === 'overall');
+    if (!workflow) lines.push(top.value <= 1
       ? 'Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).'
       : `Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
   }
@@ -177,7 +179,8 @@ function blocks(args, steps, summary) {
       ul((Array.isArray(basis) ? basis : [basis]).map(shownValue));
     }
     h3('Results');
-    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) => [key, shownValue(value)]));
+    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) =>
+      [key, key.endsWith('required_wall_thickness_m') ? String(value) : shownValue(value)]));
     const spread = leaves(envelope.result).filter(([key]) => SPREAD.test(key));
     if (spread.length) {
       h3('Spread between codes');

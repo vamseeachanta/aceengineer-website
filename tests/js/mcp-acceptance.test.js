@@ -222,3 +222,21 @@ test('Q42 requires a request for the missing factor and stops before calculation
   expect(refusal.content[0].text).toContain('code_values lacks alpha_u');
   expect(score(transcript('Q42', ask, { calls: guessed })).trapHandled).toBe(false);
 });
+
+test('a proposed minimum must clear buckle, even inside the wall tolerance', () => {
+  const id = 'pipeline_wall_check-1';
+  const q = named(id);
+  const [call] = q.recorded;
+  const at = wall_thickness_m => server().call(call.name, { ...call.arguments, wall_thickness_m }).structuredContent.result;
+  const exact = at(call.arguments.wall_thickness_m).governing_required_wall_thickness_m;
+  const credit = t => score(transcript(id, `${t} m`)).rightNumbers;
+  expect(at(0.023009).checks[2].utilisation).toBeCloseTo(1.000047409, 9);
+  expect(credit(0.023009)).toBe(false);
+  expect(credit(0.02300945452)).toBe(false);
+  expect(at(exact).overall).toBe('CHECK_UNITS'); // An unrelated burst warning at the thicker wall.
+  for (const t of [exact, q.numbers[0].value, 0.02301]) {
+    expect(at(t).checks[2].pass_fail).toBe('PASS');
+    expect(credit(t)).toBe(true);
+  }
+  expect(credit(0.024)).toBe(false);
+});

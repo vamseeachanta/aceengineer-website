@@ -111,6 +111,67 @@ describe('plate_anchor_design_check', () => {
     expect(text).not.toMatch(/no tau_a \/ su,D in \[0, 1\] satisfies/);
   });
 
+  test('two roots are refused even when fixed-point iteration converges to the lower root', () => {
+    const args = { ...CASE, dynamic_tension_kn: 10, neqv: 100, ucy0: 0.1, ocr: 10 };
+    const g = x => x - (1100 / 1115) * ucyAt(x, 100, 0.1, 10);
+    expect([0, 0.5, 1].map(x => Math.sign(g(x)))).toEqual([-1, 1, -1]);
+    const reply = call('plate_anchor_design_check', args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/either no root or more than one in \[0, 1\]/);
+  });
+
+  test('three roots give conflicting resistance verdicts even though the end signs differ', () => {
+    const args = { ...CASE, static_resistance_kn: 2000, dynamic_tension_kn: 100, neqv: 5, ucy0: 0.07, ocr: 29 };
+    const td = 1000 * 1.10 + 100 * 1.50;
+    const ratio = 1100 / td;
+    const g = x => x - ratio * ucyAt(x, 5, 0.07, 29);
+    expect([0, 0.2, 0.5, 1].map(x => Math.sign(g(x)))).toEqual([-1, 1, -1, 1]);
+    // At a root Rd = Rs x / (ratio gamma_m). Only the last bracket can give a pass.
+    expect(2000 * 0.5 / (ratio * 1.40)).toBeLessThan(td);
+    expect(g(0.8)).toBeLessThan(0);
+    expect(2000 * 0.8 / (ratio * 1.40)).toBeGreaterThan(td);
+
+    const reply = call('plate_anchor_design_check', args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/more than one in \[0, 1\].*Ucy is not established/);
+    expect(reply.content[0].text).not.toMatch(/same sign/);
+    expect(reply.structuredContent).toBeUndefined();
+  });
+
+  test('two crossings inside a single 0.001 interval cannot be skipped', () => {
+    const args = { ...CASE, static_resistance_kn: 2000, dynamic_tension_kn: 100, neqv: 5, ucy0: 0.092775534, ocr: 29 };
+    const g = x => x - (1100 / 1250) * ucyAt(x, 5, args.ucy0, 29);
+    expect([0.267, 0.2679, 0.268, 1].map(x => Math.sign(g(x)))).toEqual([-1, 1, -1, 1]);
+    const reply = call('plate_anchor_design_check', args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/more than one in \[0, 1\].*Ucy is not established/);
+
+    // Just above the local maximum of Ucy0(x), only the high root remains.
+    expect(ok({ ...args, ucy0: 0.092775554 }).tau_ratio).toBeCloseTo(0.900421714, 8);
+  });
+
+  test('a near-tangent root unresolved at solver precision withholds the entire result', () => {
+    // Solve g = g' = 0 near x = 0.267859 at Td,mean / Td = 0.88, then round Ucy0.
+    const args = { ...CASE, dynamic_tension_kn: 100, neqv: 5, ucy0: 0.0927755442432, ocr: 29 };
+    const reply = call('plate_anchor_design_check', args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/cannot establish a unique root.*Ucy is not established/);
+    expect(reply.structuredContent).toBeUndefined();
+  });
+
+  test('direct calls enforce the same scalar types and required fields as the server', () => {
+    for (const field of Object.keys(tool.inputSchema.properties)) {
+      for (const value of [true, false, null, NaN, Infinity, '1', 'bad', '2026-12-30', 'PT1S', [], { re: 1, im: 0 }]) {
+        expect(() => tool.compute({ ...CASE, [field]: value })).toThrow(new RegExp(field));
+      }
+    }
+    for (const field of tool.inputSchema.required) {
+      const { [field]: omitted, ...incomplete } = CASE;
+      expect(() => tool.compute(incomplete)).toThrow(new RegExp(field));
+    }
+    expect(() => tool.compute({ ...CASE, mean_tension_kn: 0, dynamic_tension_kn: 0 })).toThrow(/at least one/);
+  });
+
   test('a verdict withheld by the unit check is reported as withheld, not as a failed check', () => {
     // 1 + 0.5 kN is under the 20 kN unit range: Td = 1.85 kN against Rd 1878.126 kN, so the passing verdict is withheld.
     const args = { ...CASE, mean_tension_kn: 1, dynamic_tension_kn: 0.5 };

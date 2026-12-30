@@ -4,9 +4,10 @@
 // DNV-RP-E302 (December 2002) as digitalmodel reads it. Port of digitalmodel.geotechnical.plate_anchor_cyclic
 // (#8343, part of digitalmodel#7320): design_line_tension (Eq. (2.2), Table 3-1), characteristic_cyclic_loading_factor
 // (Sec. 3.2.5, Eqs. (3.11)-(3.19), fixed point then bisection) and plate_anchor_design_check (Sec. 3.3, Eqs. (3.20)-(3.21)),
-// with the same order of arithmetic, branches and refusals. The static resistance Rs is the caller's input.
+// with an additional check for multiple roots before either solver. The static resistance Rs is the caller's input.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
 const { atLeast } = require('../limits');
+const { validate } = require('../validate');
 
 const SOURCE = 'DNV-RP-E302 (December 2002)';
 // Eq. (3.13): (slope on ln Neqv, intercept) for a0, a1, a2, a3, as digitalmodel holds them.
@@ -21,6 +22,13 @@ const PARTIAL_FACTORS = {
 };
 const MAX_ITERATIONS = 500;
 const TOLERANCE = 1e-13;
+// On [0, 1] the schema bounds give |D|, |D'|, |D''| <= 10, 18, 24 for the Drammen cubic
+// (sum the absolute coefficients), and |S|, |S'| <= 11, 10 for S = (Ucy0/a0)(1-x) + x.
+// For K = 1 - B Q in Eq. (3.16), B and its first two derivatives are bounded by 0.4, 0.65, 1
+// and Q = (2/pi) atan[A(OCR-1)] by 1, 0.18, 0.10. Hence |K|, |K'|, |K''| <= 1, 1, 2.
+// The product rule for K D S bounds |g''| as Td,mean / Td <= 1.
+const MAX_CURVATURE = (2 * 10 + 2 * 18 + 24) * 11 + 2 * (10 + 18) * 10;
+const MAX_SUBDIVISIONS = 4096;
 const FIXED_POINT = 'fixed point (Sec. 3.2.5.3 Steps 1-5)';
 const BISECTION = 'bisection on [0, 1] after the fixed-point iteration left the range';
 
@@ -77,10 +85,43 @@ function cyclicLoadingFactor(neqv, x, ucy0, ocr) {
   return ocrAdjustmentFactor(ocr, x) * ucyDrammen(neqv, x) * ((ucy0 / a0) * (1.0 - x) + x);
 }
 
-// digitalmodel characteristic_cyclic_loading_factor: fixed point from Ucy = 1, then bisection on [0, 1].
+// From the validated tensions and Table 3-1: 0 <= tdMean <= td, td > 0 (kN).
+// The remaining arguments retain the schema bounds for Neqv, Ucy0 and OCR.
 function characteristicUcy(tdMean, td, neqv, ucy0, ocr) {
   const ratio = tdMean / td;
   const ucyAt = x => cyclicLoadingFactor(neqv, x, ucy0, ocr);
+  const g = x => x - ratio * ucyAt(x);
+  // Check before either solver: convergence from Ucy = 1 does not establish uniqueness.
+  const g1 = g(1);
+  if (g1 < 0.0) {
+    throw new RefusedInput('neqv, ucy0, ocr: x - (Td,mean / Td) Ucy(x) has the same sign at tau_a / su,D = 0 and 1, so '
+      + 'Eqs. (3.18)-(3.19) have either no root or more than one in [0, 1] and Ucy is not established; lower the mean '
+      + 'share of the tension or check Ucy0');
+  }
+  // Purely dynamic tension gives g(x) = x, with its only root at zero.
+  const pending = ratio === 0 ? [] : [[0, g(0), 1, g1]];
+  let splits = 0;
+  while (pending.length) {
+    const [left, gl, right, gr] = pending.pop();
+    // g starts negative and ends nonnegative. A downward crossing implies another root.
+    if (gl >= 0 && gr <= 0) {
+      throw new RefusedInput('neqv, ucy0, ocr: the root search for Eqs. (3.18)-(3.19) found more than one in [0, 1] '
+        + 'and Ucy is not established. Check Ucy0 and the mean share of the tension');
+    }
+    // Two zeros (including a double zero) force |g| <= max |g''| * width^2 / 2
+    // by the linear interpolation remainder at those zeros. Subdivide only possible pairs.
+    const width = right - left;
+    if (Math.max(Math.abs(gl), Math.abs(gr)) > MAX_CURVATURE * width ** 2 / 2 + TOLERANCE) continue;
+    if (width <= TOLERANCE || splits >= MAX_SUBDIVISIONS) {
+      throw new RefusedInput('neqv, ucy0, ocr: cannot establish a unique root in [0, 1] for Eqs. (3.18)-(3.19). '
+        + 'Ucy is not established. Check Ucy0 and the mean share of the tension');
+    }
+    const mid = (left + right) / 2;
+    const gm = g(mid);
+    pending.push([left, gl, mid, gm], [mid, gm, right, gr]);
+    splits += 1;
+  }
+
   let ucy = null;
   let iteration = 0;
   let solver = FIXED_POINT;
@@ -97,18 +138,10 @@ function characteristicUcy(tdMean, td, neqv, ucy0, ocr) {
     solver = BISECTION;
     let low = 0.0;
     let high = 1.0;
-    // g(x) = x - (Td,mean / Td) Ucy(x) is negative at x = 0. With g(1) < 0 as well, [0, 1] brackets no sign change:
-    // it may hold no root or an even number of roots (two at Rs 2100, 1000 + 10 kN ULS CC1, Neqv 100, Ucy0 0.4, OCR 10),
-    // so bisection cannot pick one and the tool refuses without claiming that no root exists.
-    if (high - ratio * ucyAt(high) < 0.0) {
-      throw new RefusedInput('neqv, ucy0, ocr: x - (Td,mean / Td) Ucy(x) has the same sign at tau_a / su,D = 0 and 1, so '
-        + 'Eqs. (3.18)-(3.19) have either no root or more than one in [0, 1] and Ucy is not established; lower the mean '
-        + 'share of the tension or check Ucy0');
-    }
     const start = iteration + 1;
     for (iteration = start; iteration < start + 200; iteration += 1) {
       const mid = 0.5 * (low + high);
-      if (mid - ratio * ucyAt(mid) < 0.0) low = mid; else high = mid;
+      if (g(mid) < 0.0) low = mid; else high = mid;
       if (high - low <= 1e-15) break;
     }
     ucy = ucyAt(high);
@@ -141,6 +174,8 @@ function formatG(value) {
 }
 
 function compute(a) {
+  const problem = validate(inputSchema, a) || crossCheck(a);
+  if (problem) throw new RefusedInput(problem);
   const ocr = a.ocr ?? 1.0;
   const [gMean, gDyn, gM] = PARTIAL_FACTORS[`${a.limit_state}-${a.consequence_class}`];
   // Eq. (2.2): Td = TC,mean gamma_mean + TC,dyn gamma_dyn; Td,mean = TC,mean gamma_mean.
@@ -171,8 +206,9 @@ function compute(a) {
     },
     method: 'Td = TC,mean gamma_mean + TC,dyn gamma_dyn and Td,mean = TC,mean gamma_mean (Eq. (2.2), Table 3-1). Ucy,Drammen = '
       + 'a0 + a1 x + a2 x^2 + a3 x^3 with a_i linear in ln Neqv (Eqs. (3.11)-(3.13)); KOCR = 1 - B (2 / pi) arctan[A (OCR - 1)] '
-      + '(Eq. (3.16)); Ucy = KOCR Ucy,Drammen [(Ucy0 / a0)(1 - x) + x] with x = (Td,mean / Td) Ucy, iterated from Ucy = 1 '
-      + 'to a fixed point, or bisected on [0, 1] when a trial leaves the range (Eqs. (3.18)-(3.19)). Rd = Rs Ucy / gamma_m '
+      + '(Eq. (3.16)); Ucy = KOCR Ucy,Drammen [(Ucy0 / a0)(1 - x) + x] with x = (Td,mean / Td) Ucy (Eqs. (3.18)-(3.19)). '
+      + 'The tool checks for a unique root on [0, 1] before iterating from Ucy = 1. If iteration leaves the range or fails '
+      + 'to converge, it uses bisection. Rd = Rs Ucy / gamma_m '
       + 'against Td (Eqs. (3.20)-(3.21)).',
     references: [...REFERENCES],
     citations: [{

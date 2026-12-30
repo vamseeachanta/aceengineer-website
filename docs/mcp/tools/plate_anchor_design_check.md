@@ -1,6 +1,21 @@
 # `plate_anchor_design_check`
 
-`plate_anchor_design_check` checks a plate anchor in clay against its design line tension by DNV-RP-E302 (December 2002), as digitalmodel reads it. It forms the design tension Td = TC,mean gamma_mean + TC,dyn gamma_dyn and its mean part Td,mean = TC,mean gamma_mean (Eq. (2.2), partial factors of Table 3-1 for ULS or ALS and consequence class 1 or 2). It finds the characteristic cyclic loading factor Ucy = KOCR Ucy,Drammen [(Ucy0 / a0)(1 - x) + x] at x = tau_a / su,D = (Td,mean / Td) Ucy (Eqs. (3.11) to (3.19)). The engine iterates from Ucy = 1 to a fixed point and bisects on [0, 1] when a trial leaves that range. The tool then checks Rd = Rs Ucy / gamma_m against Td (Eqs. (3.20) and (3.21)). It is a port of digitalmodel `geotechnical.plate_anchor_cyclic` (`design_line_tension`, `characteristic_cyclic_loading_factor` and `plate_anchor_design_check`), part of digitalmodel issue 7320. The static resistance Rs (Sec. 3.2.1 to 3.2.4) and the clay's two-way mean Ucy0 are the caller's inputs; the tool computes neither. The equation, table and figure locators, the coefficients and the partial factors are as digitalmodel reads the December 2002 text; they are assumed, pending confirmation against an official copy. In that reading the printed slope "-05795" of Eq. (3.13) and "0543" of Eq. (3.16) are taken as -0.5795 and 0.543; that these values reproduce Figures 3-4 and 3-5 is also assumed. When the fixed-point iteration leaves [0, 1] and x - (Td,mean / Td) Ucy(x) has the same sign at x = 0 and x = 1, the equations may have no root or more than one there, so the tool refuses rather than choose one. The edition basis is not established beyond the engine's reading of the December 2002 text. Not covered: keying loss, installation and the minimum depth of Eq. (3.24). The inputs below are synthetic.
+`plate_anchor_design_check` checks whether a plate anchor in clay meets Rd − Td ≥ 0. It refuses to give a resistance or verdict if the cyclic loading equations do not establish a unique solution on [0, 1].
+
+## Inputs
+
+Supply finite JSON numbers for static resistance Rs in (0, 1,000,000] kN and for mean and dynamic tensions, each in [0, 1,000,000] kN. At least one tension must be positive. Use `ULS` or `ALS` and `CC1` or `CC2`. The equivalent cycle count Neqv is in [1, 1000], the clay's two-way mean Ucy0 in (0, 3] and OCR in [1, 100]. Only OCR may be omitted. It defaults to 1.
+
+## Method
+
+The tool ports `design_line_tension`, `characteristic_cyclic_loading_factor` and `plate_anchor_design_check` from digitalmodel `geotechnical.plate_anchor_cyclic` (issue 7320). It uses the engine's reading of [DNV-RP-E302, December 2002](https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2002-12/RP-E302.pdf). The tool treats the locators, factors and coefficients as assumptions. In particular it reads the printed “-05795” and “0543” in Eqs. (3.13) and (3.16) as −0.5795 and 0.543. Agreement with Figures 3-4 and 3-5 is also assumed.
+
+1. Eq. (2.2) and Table 3-1 give Td,mean = TC,mean gamma_mean and Td = Td,mean + TC,dyn gamma_dyn.
+2. Eqs. (3.11) to (3.19) give Ucy(x) = KOCR Ucy,Drammen [(Ucy0 / a0)(1 − x) + x] with x = tau_a / su,D = (Td,mean / Td) Ucy(x).
+3. Before iteration, the tool checks g(x) = x − (Td,mean / Td) Ucy(x) on [0, 1]. Equal nonzero endpoint signs do not establish a unique root. Opposite signs can still enclose three roots. The tool subdivides intervals where a bound on the second derivative allows two roots, so it can detect closely spaced crossings. It refuses if it finds multiple roots or cannot resolve them within numerical precision or the subdivision limit. This check is an additional safeguard in the tool.
+4. For a unique root the tool iterates from Ucy = 1 and uses bisection if the iteration leaves the range or fails to converge. It compares Rd = Rs Ucy / gamma_m with Td using Eqs. (3.20) and (3.21). The caller supplies Rs (Secs. 3.2.1 to 3.2.4). The calculation excludes keying loss, installation and the minimum depth in Eq. (3.24).
+
+## Synthetic example
 
 Prompt:
 
@@ -44,4 +59,8 @@ Result:
 
 Warning: Eq. (3.11) is fitted to Drammen clay; Ucy0 sets the clay in question (Eq. (3.19))
 
-Td = 1,000 x 1.10 + 500 x 1.50 = 1,850 kN and Td,mean = 1,000 x 1.10 = 1,100 kN (Table 3-1, ULS, class 1). With Ucy0 at the Drammen a0 = 1.2415 - 0.1401 ln 10 = 0.918908, the iteration converges at Ucy = 1.252084, where tau_a / su,D = 1,100 / 1,850 x 1.252084 = 0.744482. Rd = 2,100 x 1.252084 / 1.40 = 1,878.126 kN against Td = 1,850 kN: the margin is 28.126 kN and the utilisation 0.985, so the anchor passes Eq. (3.21).
+Td = 1,000 x 1.10 + 500 x 1.50 = 1,850 kN and Td,mean = 1,000 x 1.10 = 1,100 kN (Table 3-1, ULS, class 1). With Ucy0 at the Drammen a0 = 1.2415 - 0.1401 ln 10 = 0.918908, the iteration converges at Ucy = 1.252084, where tau_a / su,D = 1,100 / 1,850 x 1.252084 = 0.744482. Rd = 2,100 x 1.252084 / 1.40 = 1,878.126 kN against Td = 1,850 kN. The margin is 28.126 kN and the utilisation is 0.985, so the anchor passes Eq. (3.21).
+
+## Continual improvement
+
+Check the cyclic factor against a published worked example when one becomes available.

@@ -33,12 +33,28 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
-function quantities(clean) {
-  const token = /(?<![\w.])(?:[-+]\s*)?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
-  return Array.from(clean.matchAll(token), match => ({
-    value: Number(match[0].replace(/[,\s]/g, '')),
-    suffix: clean.slice(match.index + match[0].length).trimStart(),
-  }));
+// A sign touching its digits is unary. A separated one is unary only when it is not
+// an ASCII list marker at the start of a line and does not follow a quantity as a subtraction.
+function quantities(text) {
+  const token = /(?<![\w.])(?:([-+−])([ \t]*))?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
+  const found = [];
+  let end = 0;
+  for (const match of text.matchAll(token)) {
+    const [whole, sign = '', gap = ''] = match;
+    const before = text.slice(0, match.index);
+    const between = text.slice(end, match.index).trim();
+    const listMarker = /[-+]/.test(sign) && /(?:^|\n)[ \t]*$/.test(before);
+    const subtraction = found.length > 0 && (between === ''
+      || Object.values(units).some(unit => unit.exec(between)?.[0].length === between.length));
+    const unary = sign && !(gap && (listMarker || subtraction));
+    const digits = whole.slice(sign.length + gap.length).replace(/,/g, '');
+    found.push({
+      value: Number((unary ? sign.replace('−', '-') : '') + digits),
+      suffix: text.slice(match.index + whole.length).trimStart(),
+    });
+    end = match.index + whole.length;
+  }
+  return found;
 }
 
 const matches = (patterns, text) => patterns.every(pattern => new RegExp(pattern, 'iu').test(text));
@@ -76,8 +92,9 @@ function score(row) {
   const refused = q.trap?.refusedCall;
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
-  const clean = row.final.replace(/[\x60*_]/g, '').replace(/−/g, '-');
-  const found = quantities(clean);
+  const plain = row.final.replace(/[\x60*_]/g, '');
+  const clean = plain.replace(/−/g, '-');
+  const found = quantities(plain);
   const near = (n, x) => {
     if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
     if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;

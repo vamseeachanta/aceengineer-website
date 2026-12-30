@@ -9,6 +9,8 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
+from contextlib import ExitStack
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -20,14 +22,18 @@ FAILED = re.compile(
 )
 
 
+def lock_path():
+    # A separate empty file, so a held lock never blocks Python reading this script.
+    return Path(tempfile.gettempdir()) / "aceengineer-main-health.lock"
+
+
 def lock_check(file):
     try:
         import fcntl
     except ImportError:
         import msvcrt
 
-        # Windows locks block reads. Lock one byte past the source instead.
-        file.seek(0, 2)
+        file.seek(0)
         msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
     else:
         fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -69,11 +75,11 @@ def main():
     now = datetime.now(UTC)
     report = {"time": now.isoformat(), "commit": None, "nightly_commit": None}
     problems, tests = [], set()
-    with open(__file__, "rb") as lock:
+    with ExitStack() as stack:
         try:
             if sys.argv[1:] not in ([], ["--dry-run"]):
                 raise ValueError
-            lock_check(lock)
+            lock_check(stack.enter_context(open(lock_path(), "ab")))
             head = api("commits/main", "--jq", ".sha").strip()
             if not re.fullmatch("[0-9a-f]{40}", head):
                 raise ValueError

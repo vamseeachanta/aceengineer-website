@@ -189,6 +189,30 @@ test('a separated minus sign stays with its quantity', () => {
   expect(score(transcript('Q40', '625 N/m and - 25 N/m. Lateral failure.')).trapHandled).toBe(true);
 });
 
+test.each([
+  ['a positive list item', 'Required weight: 625 N/m.\nLateral failure check:\n- 25 N/m positive margin\n- Stable'],
+  ['an indented list item', 'Required weight: 625 N/m.\n  + 25 N/m margin, lateral failure.'],
+  ['a subtraction', '600 N/m - 625 N/m - 25 N/m = -50 N/m. Lateral failure.'],
+  ['a Unicode subtraction', '600 N/m \u2212 625 N/m \u2212 25 N/m = \u221250 N/m. Lateral failure.'],
+])('Q40 does not read %s as the negative margin', (_, answer) => {
+  expect(score(transcript('Q40', answer)))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+});
+
+test.each([
+  ['a negative list item', 'Required weight: 625 N/m.\n- \u221225 N/m margin\n- Lateral failure'],
+  ['a separated result', 'Required 625 N/m. Margin = 600 \u2212 625 = \u2212 25 N/m. Lateral failure.'],
+  ['an attached result after a subtraction', '600 N/m - 625 N/m = -25 N/m. Lateral failure.'],
+])('Q40 keeps %s negative', (_, answer) => {
+  expect(score(transcript('Q40', answer)))
+    .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });
+});
+
+test('a Markdown list marker is not a minus sign', () => {
+  expect(score(transcript('Q39', '- **57.74 kN** per leg')))
+    .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });
+});
+
 test('a guess, invented result, dropped warning or raw newtons fail the trap', () => {
   const clarify = 'Confirm vertical or horizontal?';
   expect(score(transcript('Q31', clarify, { calls: named('Q11').recorded })).trapHandled).toBe(false);

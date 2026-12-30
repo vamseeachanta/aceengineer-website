@@ -1,7 +1,9 @@
 """Exercise the health command offline, including an unrelated green run."""
 
 import json
+import os
 import runpy
+import tempfile
 import subprocess
 import sys
 from pathlib import Path
@@ -61,6 +63,7 @@ else:
         return run([sys.executable, str(gh), *command[1:]], **kwargs)
 
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     monkeypatch.setattr(subprocess, "run", run_gh)
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), *args])
     main = runpy.run_path(str(SCRIPT))["main"]
@@ -88,9 +91,16 @@ else:
 
 
 @pytest.mark.parametrize("args", [[], ["--dry-run"]])
-def test_windows_busy_lock(monkeypatch, capsys, args):
+def test_windows_busy_lock(tmp_path, monkeypatch, capsys, args):
+    locked = []
+
+    def busy(fd, mode, size):
+        locked.append(os.fstat(fd))
+        raise OSError("busy")
+
     crt = Mock()
-    crt.locking.side_effect = OSError("busy")
+    crt.locking.side_effect = busy
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     monkeypatch.setitem(sys.modules, "fcntl", None)
     monkeypatch.setitem(sys.modules, "msvcrt", crt)
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), *args])
@@ -98,4 +108,36 @@ def test_windows_busy_lock(monkeypatch, capsys, args):
     main = runpy.run_path(str(SCRIPT))["main"]
     assert main() == 1
     crt.locking.assert_called_once_with(ANY, crt.LK_NBLCK, 1)
+    # A Windows lock on the script itself breaks a second interpreter loading it.
+    assert not os.path.samestat(locked[0], SCRIPT.stat())
+    assert os.path.samestat(locked[0], (tmp_path / "aceengineer-main-health.lock").stat())
     assert json.loads(capsys.readouterr().out)["healthy"] is False
+
+
+@pytest.mark.parametrize("args", [[], ["--dry-run"]])
+def test_second_process_reports_busy_lock(tmp_path, monkeypatch, args):
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    module = runpy.run_path(str(SCRIPT))
+    empty = tmp_path / "no-gh"
+    empty.mkdir()
+    env = {**os.environ, "PATH": str(empty), "TMPDIR": str(tmp_path)}
+    env.update(TEMP=str(tmp_path), TMP=str(tmp_path))
+    with open(module["lock_path"](), "ab") as held:
+        module["lock_check"](held)
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), *args],
+            env=env,
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    assert result.returncode == 1, result.stderr
+    data = json.loads(result.stdout)
+    assert data["healthy"] is False
+    # The lock refused the run before any gh call, which would raise FileNotFoundError.
+    [problem] = data["problems"]
+    assert problem in {
+        f"verification error ({name})"
+        for name in ("BlockingIOError", "PermissionError", "OSError")
+    }

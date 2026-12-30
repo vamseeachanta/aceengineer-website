@@ -1,8 +1,8 @@
 'use strict';
 
-// GM lost to slack tanks of a ship or barge, and what pressing up, emptying or one more lengthwise bulkhead gives
-// back (screening). Port of digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen
-// (digitalmodel #9269; engine in #9274 and #9282), with the same order of arithmetic and the same warnings:
+// GM lost to slack tanks and changes in the correction at fixed solid GM and displacement.
+// Port of digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen
+// (digitalmodel #9269; engine in #9274 and #9282), with the same order of arithmetic:
 //   moment of one slack tank   i = rho L B^3 / 12                          [t m], rho in t/m3 (USNA EN400 §4.8.3.1)
 //   n equal compartments       i_n = n (rho L (B/n)^3 / 12) = i / n^2
 //   GM loss                    FSC = i_n / displacement                   [m]   (EN400 §4.8.3)
@@ -226,8 +226,7 @@ function compute(a) {
 
   const warnings = [];
   if (effective <= 0.0) {
-    warnings.push(`Effective GM is zero or negative (${effective.toFixed(3)} m): the ship is not stable upright with `
-      + 'these slack tanks; it will loll or capsize.');
+    warnings.push(`Effective GM is zero or negative (${effective.toFixed(3)} m). Check the GZ curve against the applicable stability criteria.`);
   }
   if (gmSolid <= 0.0) warnings.push('Solid GM is zero or negative before any free-surface loss.');
   const heel = {};
@@ -256,8 +255,9 @@ function compute(a) {
       ...heel,
     },
     method: 'GM loss = sum(rho_liquid * l * b**3 / 12 / n**2) / displacement (USNA EN400, Summer 2020, '
-      + '§4.8.3-4.8.3.1). A tank split into n equal lengthwise compartments is n tanks of breadth b / n. Pressing a '
-      + 'tank up or emptying it removes its loss; one more lengthwise bulkhead bisects one existing compartment.',
+      + '§4.8.3-4.8.3.1). Each of n equal compartments has breadth b / n. An extra bulkhead bisects one compartment. '
+      + 'gm_regained_m measures only the free-surface correction removed, holding solid GM and displacement fixed. '
+      + 'Recalculate GM for the new loading condition after emptying or pressing up a tank.',
     references: [
       'USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: '
         + 'free-surface moment of a rectangular tank and the GM loss',
@@ -266,7 +266,7 @@ function compute(a) {
     ],
     assumptions: [
       'Densities in t/m3 and displacement in t; relative densities give the same numbers.',
-      'Every tank, the displacement and the solid GM (or KM and KG) are the caller\'s; nothing is defaulted.',
+      'Each tank defaults to one compartment if compartments is omitted.',
     ],
     validity_range: [LIMITS[0], LIMITS[1], LIMITS[2], LIMITS[3]],
     warnings,
@@ -284,7 +284,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'slack_tank_free_surface',
   title: 'Slack-tank free-surface GM loss',
-  description: 'GM lost to slack tanks, effective GM, and what pressing up, emptying or a bulkhead gives back; small angles.',
+  description: 'GM lost to slack tanks, effective GM and reductions in free-surface correction at small angles.',
   inputSchema,
   crossCheck,
   compute,
@@ -308,17 +308,17 @@ module.exports = {
     ],
   },
   catalog: {
-    label: { text: 'slack tank free surface', intro: 'find the GM lost to slack tanks and what a remedy gives back' },
+    label: { text: 'slack tank free surface', intro: 'find the GM lost to slack tanks and compare free-surface corrections' },
     page: {
       summary: 'Loss of metacentric height (GM) to the free surface of each slack tank of a ship or barge, the total '
-        + 'and the effective GM, the tanks ranked by loss, and the GM each tank regains when pressed up, emptied or '
-        + 'split by one more lengthwise bulkhead. Small heel angles and wall-sided rectangular tanks only; with '
+        + 'and the effective GM, and the tanks ranked by loss. The options compare free-surface corrections at fixed '
+        + 'solid GM and displacement. Recalculate GM for any change in loading. '
+        + 'Small heel angles and wall-sided rectangular tanks only; with '
         + 'heel_deg and each tank\'s height and filling, also the heeling moment at that angle and whether the '
         + 'liquid touches the tank top or uncovers the bottom.',
       basis: 'USNA EN400 (Summer 2020) §4.8.3-4.8.3.1, as implemented by digitalmodel',
       example: 'A ship of 20,000 m3 displaced volume in water of 1.025 t/m3 has a solid GM of 1.00 m and one slack tank '
-        + '20 m long and 16 m wide holding liquid of 0.85 t/m3. How much GM does it lose, and what does a centreline '
-        + 'bulkhead give back?',
+        + '20 m long and 16 m wide holding liquid of 0.85 t/m3. Compare the GM loss with and without a centreline bulkhead.',
     },
   },
 };

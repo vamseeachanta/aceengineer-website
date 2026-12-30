@@ -95,6 +95,13 @@ describe('power_path_availability', () => {
     expect(out.warnings.join(' ')).toMatch(/common-cause failure/);
   });
 
+  test('only 600 of 1200 installed kW can serve the 1000 kW load', () => {
+    const out = ok({ ...CASE, unit_ratings_kw: [600, 600], forced_outage_rates: [1, 0] });
+    expect(out.result).toMatchObject({ installed_kw: 1200, units_required_n: null, loss_of_load_probability: 1 });
+    expect(out.warnings).toContain('The serviceable units together cannot carry the load.');
+    expect(out.warnings.join(' ')).not.toMatch(/installed capacity does not carry/);
+  });
+
   test('a unit with q = 1 is always out: 3 x 600 kW with one dead unit at 1000 kW is N, not N+1 (digitalmodel #8646)', () => {
     // Two serviceable units and N = 2, so the check 2 >= 2 + 1 fails.
     // The dead unit is always out, so load is lost when either live unit is out: 1 - 0.98^2 = 0.0396.

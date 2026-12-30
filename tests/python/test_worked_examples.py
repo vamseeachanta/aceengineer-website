@@ -109,7 +109,8 @@ def test_replay_requires_exact_review_and_restores_both_lookups(local):
     catalogue = json.loads((local / "mcp-server/catalogue.json").read_text())
     count = sum(t["name"] != "find_tool" for t in catalogue["tools"])
     data["cases"] = [no_match]
-    no_match["outcome"]["result"]["catalogue_tools"] = -1
+    stale_count = count - 1
+    no_match["outcome"]["result"]["catalogue_tools"] = stale_count
     find.write_text(json.dumps(data))
 
     tug = json.loads(status.read_text())
@@ -117,7 +118,7 @@ def test_replay_requires_exact_review_and_restores_both_lookups(local):
     questions = json.loads(question.read_text())
     row = questions[0]["numbers"][0]
     approvals = {
-        "find_tool.cases.0.outcome.result.catalogue_tools": [-1, count],
+        "find_tool.cases.0.outcome.result.catalogue_tools": [stale_count, count],
         "deckhand_status.cases.0.outcome.result.counts.live.now": [-1, live["now"]],
         "deckhand_status.questions.0.numbers.0.value": [-1, row["value"]],
     }
@@ -153,7 +154,8 @@ def test_replay_cannot_rebaseline_ranking_or_parity(local):
     find = local / GOLDEN / "find_tool.json"
     data = json.loads(find.read_text())
     matches = data["cases"][0]["outcome"]["result"]["matches"]
-    matches[0]["score"] = -1
+    # Change the score while keeping it positive and preserving the ranking.
+    matches[0]["score"] *= 2
     find.write_text(json.dumps(data))
     assert "find_tool.cases.0.outcome.result.matches.0.score" in run(local, REFRESH, "find_tool", "--dry")
     matches.reverse()

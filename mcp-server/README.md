@@ -41,9 +41,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Ordinary engineering values must pass without a warning. Where a value is ordinary in two units, use
   `otherReading`: the reply states both readings in `assumptions` and withholds nothing. Where a value outside the
   range can be real, word the warning as a question and give the result for both readings (`hint` as a function);
-  `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
-  repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
-  needs one (`[dimensionless]` for a plain number).
+  `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. The default
+  comparison uses the unit in square brackets in each numeric input description (`[dimensionless]` for a plain number).
+  For lists with more than four values it gives the minimum, maximum and count.
 - Keep the full `tools/list` JSON reply and instructions together under the list limit: 48,000 characters plus 1,300
   for each tool added after #421 (`ebba42f`). `tests/mcp-acceptance/list-limit.js` holds the rule and the tools listed at
   `ebba42f`, and computes the limit from the tool modules; `node tests/mcp-acceptance/discovery.js` prints it with the

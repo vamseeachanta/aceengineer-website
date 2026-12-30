@@ -53,6 +53,22 @@ test.each(PARTS)('%s closes with three to five lines on continual improvement', 
   expect(section.querySelector('a[href="mailto:support@aceengineer.com"]')).not.toBeNull();
 });
 
+test('Part 1 distinguishes calculated returns from the rental prices used as inputs', () => {
+  const e = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_economics.json'), 'utf8'));
+  const base = (100 * e.base.irr).toFixed(1);
+  const late = Math.round(100 * e.late_2026_prices.irr);
+  const note = docs.get(PARTS[0]).querySelector('section[aria-labelledby="improve"]').textContent;
+  expect(note).toContain(`calculated returns, ${base} % and about ${late} % a year`);
+  expect(note).toContain('rental prices from one operator, IREN');
+});
+
+test('Part 3 distinguishes the sources of the equipment and grid waits', () => {
+  const doc = docs.get(PARTS[2]);
+  expect(doc.querySelector('section[aria-labelledby="improve"]').textContent)
+    .toContain('market averages, supplier estimates and data center surveys');
+  expect(doc.querySelector('article').textContent).not.toMatch(/market averages for all buyers/i);
+});
+
 test('every relative link and anchor in the series resolves', () => {
   for (const [file, doc] of docs) {
     for (const a of doc.querySelectorAll('article a[href]')) {

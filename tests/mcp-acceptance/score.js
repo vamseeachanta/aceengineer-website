@@ -38,8 +38,11 @@ const units = {
 // when it is a term of an expression rather than a stated value: its sign is
 // glued to a preceding number, sign or closing bracket (600−625, −−25), its sign is spaced
 // (600 − 625, Margin - 25) except straight after = or at a line start, or an
-// = follows it in the same sentence outside parentheses (−25 N/m = −50 N/m).
-function quantities(text) {
+// equality (=, ≈, ≃, ≅) or an arithmetic operator follows it in the same sentence
+// outside parentheses (−25 N/m = −50 N/m, −25 N/m + 50 N/m). A line that starts
+// with an equality continues the sentence above it.
+function quantities(input) {
+  const text = input.replace(/\n[ \t>]*(?=[=≈≃≅])/g, ' ');
   const token = /(?:(?<![\w.])|(?<=\d)(?=[-+]))(?:([-+])([ \t]*))?((?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\deE]|\.\d)/g;
   const found = [];
   for (const match of text.matchAll(token)) {
@@ -49,7 +52,8 @@ function quantities(text) {
     const sentence = text.slice(end).split(/\n|[.;!?](?=\s|$)/)[0].replace(/\([^()]*\)/g, '');
     const term = sign && (/[\d)\]+-]$/.test(before)
       || (gap && !/(?:^|\n|=)[ \t>]*$/.test(before))
-      || /(?<![<>!=])=(?!=)/.test(sentence));
+      || /(?<![<>!=])=(?!=)|[≈≃≅]/.test(sentence)
+      || /^[ \t]*(?:[^\s\d=≈≃≅]+[ \t]*){0,3}[-+×*/÷][ \t]*[\d.([]/.test(sentence));
     if (term) continue;
     found.push({
       value: (sign === '-' ? -1 : 1) * Number(digits.replace(/,/g, '')),

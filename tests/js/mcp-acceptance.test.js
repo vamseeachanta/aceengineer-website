@@ -238,6 +238,10 @@ test.each([
   ['an operand after a parenthetical word', 'Required 625 N/m. 600 N/m − 625 N/m (required) − 25 N/m = −50 N/m. Lateral failure.'],
   ['a doubled sign', 'Required 625 N/m. Margin \u2212\u221225 N/m. Lateral failure.'],
   ['a tight operand after a parenthetical word', 'Required 625 N/m. 600 N/m − 625 N/m (required) −25 N/m = −50 N/m. Lateral failure.'],
+  ['an operand on a continued line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n\u2212 25 N/m\n= \u221250 N/m. Lateral failure.'],
+  ['an operand before an approximate result', 'Required 625 N/m. Margin = \u2212 25 N/m + 50 N/m \u2248 +25 N/m. Stable. No lateral failure.'],
+  ['an operand of a continued expression', 'Required 625 N/m. Margin = \u2212 25 N/m + 50 N/m. Stable. No lateral failure.'],
+  ['an operand before an approximate line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n\u2212 25 N/m\n\u2248 \u221250 N/m. Lateral failure.'],
 ])('Q40 does not read %s as the negative margin', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
@@ -253,6 +257,8 @@ test.each([
   ['a blockquoted negative list item', 'Required weight: 625 N/m.\n> - \u221225 N/m margin\n> - Lateral failure'],
   ['a separated minus on a new list line', 'Required 625 N/m\n> - − 25 N/m margin. Lateral failure.'],
   ['a separated result after a parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) = \u2212 25 N/m. Lateral failure.'],
+  ['an approximate result', 'Required 625 N/m. Margin \u2248 \u221225 N/m. Lateral failure.'],
+  ['a result on a continued line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n= \u221225 N/m. Lateral failure.'],
 ])('Q40 keeps %s negative', (_, answer) => {
   expect(score(transcript('Q40', answer)))
     .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });

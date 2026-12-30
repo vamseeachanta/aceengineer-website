@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = "| Tool | Standard and edition named in `citations` | `edition_basis` |"
 SEPARATOR = "|---|---|---|"
 ROW = re.compile(r"\| `([a-z0-9_]+)` \| [^|]+ \| ([^|]+) \|")
+# A row after a blank line: a tool-name first cell, with or without backticks, then a pipe.
+ORPHAN = re.compile(r"`?\s*[a-z0-9_]+\s*`?\s*\|")
 EXAMPLE = "uv run python scripts/reusable/edition_table.py render scripts/reusable/editions.yaml --dry"
 
 
@@ -101,9 +103,9 @@ def locate_table(lines):
         end += 1
 
     # A blank line inside the table would otherwise leave old rows in the prose.
-    # Markdown rows can omit either outer pipe.
+    # Markdown rows can omit either outer pipe, and any cell may be empty.
     next_line = next((line.strip() for line in lines[end:] if line.strip()), "")
-    if next_line.startswith("|") or re.match(r"`?[a-z0-9_]+`?\s*\|[^|]+\|", next_line):
+    if next_line.startswith("|") or ORPHAN.match(next_line):
         raise ValueError("unexpected blank line inside the edition table")
     return start, end, previous
 

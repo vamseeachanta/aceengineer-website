@@ -252,6 +252,8 @@ REVIEW_CASES = {
     "srcset": f'<img srcset="{GIF} 1x, /missing.png 2x">',
     "port": '<a href="https://www.aceengineer.com:443/blog/missing.html">go</a>',
     "encoded_host": '<a href="https://www%2Eaceengineer.com:443/missing.html">go</a>',
+    # U+FF0E FULLWIDTH FULL STOP maps to "." in domain-to-ASCII (UTS #46).
+    "encoded_unicode_dot": '<a href="https://www%EF%BC%8Eaceengineer.com:443/missing.html">go</a>',
     "template": '<a href="#absent">go</a><template><div id="absent"></div></template>',
 }
 
@@ -268,6 +270,7 @@ def check_page(root, html, roots=("https://www.aceengineer.com",), status=1):
     ("srcset", "missing_file", "missing.png"),
     ("port", "missing_file", "blog/missing.html"),
     ("encoded_host", "missing_file", "missing.html"),
+    ("encoded_unicode_dot", "missing_file", "missing.html"),
     ("template", "missing_anchor", "blog/page.html"),
 ])
 def test_review_false_passes(tmp_path, case, kind, file):
@@ -304,6 +307,45 @@ def test_default_ports_and_roots(tmp_path):
     # A configured root that names its default port matches links without one.
     errors = check_page(tmp_path, '<a href="/gone.html">x</a>', roots=[base + ":443/"])
     assert [e["file"] for e in errors] == ["gone.html"]
+
+
+@pytest.mark.parametrize("href", [
+    "https://www\uff0eaceengineer.com/x.html", "https://www%EF%BC%8Eaceengineer.com/x.html",
+    "https://www\u3002aceengineer.com/x.html", "https://www\uff61aceengineer.com/x.html",
+    "https://\uff37\uff37\uff37.aceengineer.com/x.html",   # fullwidth "WWW"
+    "https://WWW%EF%BC%8EAceEngineer.com:443/x.html",
+])
+def test_unicode_hosts_map_to_ascii(href):
+    assert tool.target("blog/page.html", href, ["https://www.aceengineer.com"]) == ("x.html", "")
+
+
+@pytest.mark.parametrize("href, root", [
+    # Deviation characters stay distinct under the URL Standard (non-transitional).
+    ("https://cla\u00df.com/x.html", "https://class.com"),
+    ("https://cla%C3%9F.com/x.html", "https://class.com"),
+    ("https://www.ace\u200dengineer.com/x.html", "https://www.aceengineer.com"),
+    ("https://www%FFaceengineer.com/x.html", "https://www.aceengineer.com"),  # bad UTF-8
+    ("https://www%EF%BC%8E%EF%BC%8Eaceengineer.com/x.html", "https://www.aceengineer.com"),
+])
+def test_unmappable_unicode_hosts_refused(href, root):
+    with pytest.raises(ValueError):
+        tool.target("blog/page.html", href, [root])
+
+
+def test_ascii_host_input_domain():
+    np = pytest.importorskip("numpy")
+    assert tool.ascii_host("") == "" and tool.ascii_host("WWW%2Ea.com") == "www.a.com"
+    bad = [None, True, np.bool_(True), float("nan"), np.float64("nan"), 1, np.int32(1),
+           np.timedelta64(1, "D"), np.datetime64("2026-12-27"), 1j, b"a.com",
+           np.ma.masked, " ", "a\x00.com", "a%00.com".replace("%00", "\x01"), "{{x}}"]
+    for value in bad:
+        with pytest.raises(ValueError):
+            tool.ascii_host(value)
+
+
+def test_ascii_hosts_with_empty_labels_are_other_origins():
+    assert tool.target("p.html", "https://www..aceengineer.com/x.html",
+                       ["https://www.aceengineer.com"]) is None
 
 
 def test_template_contents_are_inert(tmp_path):

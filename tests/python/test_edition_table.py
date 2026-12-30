@@ -199,11 +199,17 @@ def test_all_null_catalogue_cannot_empty_the_table(tmp_path):
 
 
 @pytest.mark.parametrize("spaces", ["", "  ", " \t"])
-@pytest.mark.parametrize("prefix, suffix", [("| ", " |"), ("", " |"), ("", "")])
-def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces, prefix, suffix):
+@pytest.mark.parametrize("orphan", [
+    "| `towline_load` | Old label | Old basis |", "`towline_load` | Old label | Old basis |",
+    "`towline_load` | Old label | Old basis",
+    # Empty or blank cells, missing backticks and no spaces (second reader, round 2).
+    "`towline_load`||Old basis", "`towline_load`| |Old basis|", "towline_load|Old basis",
+    "` towline_load ` |  | Old basis", "`towline_load`|",
+])
+def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces, orphan):
     original = EXAMPLES.read_text()
     row, = [line for line in original.splitlines(True) if line.startswith("| `towline_load` | Noble")]
-    orphan = f"{prefix}`towline_load` | Old label | Old basis{suffix}{spaces}"
+    orphan += spaces
     broken = original.replace(row, f"\n{orphan}\n").encode()
     doc = tmp_path / "EXAMPLES.md"
     doc.write_bytes(broken)

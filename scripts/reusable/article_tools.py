@@ -245,6 +245,31 @@ def site_page(page):
     return page
 
 
+# Characters that UTS #46 non-transitional processing (used by the URL Standard)
+# keeps, but the stdlib IDNA 2003 codec would map to other ASCII text.
+DEVIATIONS = "\u00df\u03c2\u200c\u200d"
+
+
+def ascii_host(host):
+    """Percent-decode a urlsplit() hostname and apply domain-to-ASCII
+    (https://url.spec.whatwg.org/#concept-domain-to-ascii, Unicode UTS #46).
+
+    Accepts str. ASCII hosts are only lowercased, so empty labels stay distinct.
+    Non-ASCII hosts go through the stdlib IDNA codec, which maps U+3002, U+FF0E
+    and U+FF61 to "." and folds fullwidth letters. Bad UTF-8, deviation
+    characters and hosts the codec cannot map are refused, never treated as local."""
+    if isinstance(host, str) and host == "":
+        return ""
+    host = unquote(text(host, "URL host"), errors="strict")
+    if host.isascii():
+        return host.lower()
+    require(not any(char in host for char in DEVIATIONS), f"unsupported URL host: {host}")
+    try:
+        return host.encode("idna").decode("ascii").lower()
+    except UnicodeError as exc:
+        raise ValueError(f"unsupported URL host: {host}") from exc
+
+
 def origin(url):
     """Return scheme://host[:port], dropping the scheme's default port as the URL
     Standard does (https://url.spec.whatwg.org/#port-state). Bad ports are refused."""
@@ -254,8 +279,7 @@ def origin(url):
     except ValueError as exc:
         raise ValueError(f"invalid port in URL: {url}") from exc
     default = {"http": 80, "https": 443}.get(parts.scheme)
-    host = unquote(parts.hostname or "", errors="strict").lower()
-    return f"{parts.scheme}://{host}" + (
+    return f"{parts.scheme}://{ascii_host(parts.hostname or '')}" + (
         "" if port is None or port == default else f":{port}")
 
 

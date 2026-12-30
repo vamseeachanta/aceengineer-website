@@ -1,0 +1,21 @@
+{
+  "guidance": ["after-tax cash flow by year","not investment advice"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["production_mmbbl","price_usd_per_bbl","opex_usd_million","capex_usd_million","abandonment_usd_million","tax_rate_percent","expensed_fraction","amortisation_years","discount_rate_percent"]},
+    "$.production_mmbbl": {"type":"array","minItems":1,"maxItems":100,"unit":"MMbbl"},
+    "$.production_mmbbl[]": {"type":"number","minimum":0,"maximum":10000000},
+    "$.price_usd_per_bbl": {"type":"array","minItems":1,"maxItems":100,"unit":"USD/bbl"},
+    "$.price_usd_per_bbl[]": {"type":"number","minimum":0,"maximum":10000000},
+    "$.opex_usd_million": {"type":"array","minItems":1,"maxItems":100,"unit":"USD million"},
+    "$.opex_usd_million[]": {"type":"number","minimum":0,"maximum":10000000},
+    "$.capex_usd_million": {"type":"array","minItems":1,"maxItems":100,"unit":"USD million"},
+    "$.capex_usd_million[]": {"type":"number","minimum":0,"maximum":10000000},
+    "$.abandonment_usd_million": {"type":"array","minItems":1,"maxItems":100,"unit":"USD million"},
+    "$.abandonment_usd_million[]": {"type":"number","minimum":0,"maximum":10000000},
+    "$.tax_rate_percent": {"type":"number","minimum":0,"maximum":100,"unit":"%"},
+    "$.expensed_fraction": {"type":"number","minimum":0,"maximum":1,"unit":"-"},
+    "$.amortisation_years": {"type":"integer","minimum":1,"maximum":100,"unit":"yr"},
+    "$.discount_rate_percent": {"type":"number","minimum":0,"maximum":100,"unit":"%"},
+    "$.first_year_offset_years": {"type":"number","minimum":0,"maximum":100,"default":0,"unit":"yr"}
+  }
+}

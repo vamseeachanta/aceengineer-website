@@ -48,14 +48,6 @@
    }
   },
   {
-   "label": "zero flow: no power",
-   "arguments": {
-    "flow_m3_h": 0,
-    "pressure_rise_bar": 200,
-    "pump_efficiency": 0.8
-   }
-  },
-  {
    "label": "made-up 500 m3/h at 150 bar and 75 %",
    "arguments": {
     "flow_m3_h": 500,

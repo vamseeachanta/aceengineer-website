@@ -1,6 +1,6 @@
 {
  "tool": "water_injection_power",
- "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result is field_development.facility_sizing.water_injection_pump_power(flow_m3_s=flow_m3_h / 3600, pressure_rise_pa=pressure_rise_bar x 1e5, efficiency) at digitalmodel main e619ef63, run directly through scripts/mcp-parity/adapters/water_injection_power.py; the inputs are echoed. The warning and the references are the tool's own text. Independent check: hand arithmetic in tests/js/mcp-tool-water-injection-power.test.js (0.02 m3/s x 20 MPa = 400 kW hydraulic, 500 kW shaft at 0.8). The refusal mirrors the engine ValueError for efficiency outside (0, 1]. Parity covers 5 cases.",
+ "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result is field_development.facility_sizing.water_injection_pump_power(flow_m3_s=flow_m3_h / 3600, pressure_rise_pa=pressure_rise_bar x 1e5, efficiency) at digitalmodel main e619ef63, run directly through scripts/mcp-parity/adapters/water_injection_power.py; the inputs are echoed. The warning and the references are the tool's own text. Independent check: hand arithmetic in tests/js/mcp-tool-water-injection-power.test.js (0.02 m3/s x 20 MPa = 400 kW hydraulic, 500 kW shaft at 0.8). The tool refuses zero flow because the duty-point efficiency cannot establish shaft power at shutoff. The engine rejects zero efficiency. Parity covers 4 positive-flow cases.",
  "cases": [
   {
    "label": "made-up 72 m3/h (0.02 m3/s) at 200 bar and 80 % (the tool example; the digitalmodel hand case)",
@@ -49,27 +49,13 @@
    }
   },
   {
-   "label": "zero flow: no power",
+   "label": "zero flow cannot establish shaft power at shutoff",
    "arguments": {
     "flow_m3_h": 0,
     "pressure_rise_bar": 200,
     "pump_efficiency": 0.8
    },
-   "outcome": {
-    "result": {
-     "flow_m3_h": 0.0,
-     "pressure_rise_bar": 200.0,
-     "pump_efficiency": 0.8,
-     "hydraulic_power_kw": 0.0,
-     "shaft_power_kw": 0.0
-    },
-    "warnings": [
-     "motor and drive losses not included: electrical demand is not established by this tool"
-    ],
-    "references": [
-     "Pump power from pressure work, P = delta_p Q, and pump efficiency = hydraulic power / shaft power: US DOE, Improving Pumping System Performance, 2nd ed., Section 1, \"System Operating Costs\" (https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf), as cited by digitalmodel field_development.facility_sizing"
-    ]
-   }
+   "refused": "Input refused. flow_m3_h: must be greater than 0 m3/h, received 0 m3/h. Enter a value greater than 0 and at most 50000 m3/h."
   },
   {
    "label": "made-up 500 m3/h at 150 bar and 75 %",

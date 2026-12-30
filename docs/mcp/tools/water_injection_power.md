@@ -1,6 +1,20 @@
 # `water_injection_power`
 
-`water_injection_power` returns the hydraulic power of a water-injection pump, P_h = Δp Q, and the shaft power at the pump efficiency the caller gives, P_s = P_h / η. Supply `flow_m3_h`, `pressure_rise_bar` (discharge minus suction) and `pump_efficiency`; there is no default efficiency. Only pressure work is counted: kinetic and potential energy changes are neglected, and motor and drive losses are excluded, so the electrical demand is not established. It is a port of digitalmodel `field_development.facility_sizing.water_injection_pump_power`, with the flow converted from m³/h to m³/s and the pressure rise from bar to Pa.
+`water_injection_power` estimates hydraulic and shaft power at a positive-flow duty point. At 72 m³/h, 200 bar and 80 % pump efficiency, the pump delivers 400 kW of hydraulic power and requires 500 kW at the shaft.
+
+**Zero flow is refused.** Hydraulic power is zero at [shutoff](https://datatool.pumps.org/pump-fundamentals/pump-curves.html), but a running pump can still [transfer shaft power into heat](https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/operating-behaviour-1118222). Use the manufacturer's power curve for that condition. The report also refuses saved zero-flow results.
+
+Supply all three inputs as finite numbers. The upper limits are inclusive.
+
+| Input | Accepted range |
+|---|---|
+| `flow_m3_h` | Greater than 0 and at most 50,000 m³/h |
+| `pressure_rise_bar` | Discharge minus suction pressure greater than 0 and at most 2,000 bar |
+| `pump_efficiency` | Duty-point efficiency greater than 0 and at most 1, with no default |
+
+This screening calculation uses pressure work for steady, incompressible flow. It neglects kinetic and potential energy changes and excludes motor and drive losses. The tool rejects results that overflow or round to zero during calculation.
+
+The [DOE pump sourcebook, Section 1, page 9](https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf#page=13) gives the fluid power and pump efficiency relationships. The tool ports digitalmodel `field_development.facility_sizing.water_injection_pump_power`. With the units above, hydraulic power in kW is flow × pressure rise ÷ 36. Divide by pump efficiency for shaft power.
 
 Prompt:
 
@@ -30,4 +44,8 @@ Result:
 
 Warning: motor and drive losses not included: electrical demand is not established by this tool
 
-72 m³/h is 0.02 m³/s and 200 bar is 20 MPa, so the hydraulic power is 20e6 × 0.02 / 1000 = 400 kW and the shaft power at 80 % is 500 kW. The power is a duty-point screen; the pump curve and the motor are the caller's.
+72 m³/h is 0.02 m³/s and 200 bar is 20 MPa. Hydraulic power is 20,000,000 × 0.02 ÷ 1,000 = 400 kW. Shaft power is 400 ÷ 0.8 = 500 kW.
+
+## Continual improvement
+
+Compare the screen with published pump curves across the manufacturer's operating range.

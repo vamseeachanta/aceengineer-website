@@ -7,6 +7,7 @@
 // The tool takes the flow in m3/h and the pressure rise in bar (1 bar = 1e5 Pa) and converts them only.
 // Pressure work only: kinetic and potential energy changes, and motor and drive losses, are excluded.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const PA_PER_BAR = 1e5;
 const S_PER_H = 3600;
@@ -23,7 +24,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['flow_m3_h', 'pressure_rise_bar', 'pump_efficiency'],
   properties: {
-    flow_m3_h: { type: 'number', minimum: 0, maximum: 50000, description: 'Water flow through the pump [m3/h]' },
+    flow_m3_h: { type: 'number', exclusiveMinimum: 0, maximum: 50000, description: 'Positive water flow through the pump [m3/h]' },
     pressure_rise_bar: {
       type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'Discharge minus suction pressure [bar]',
     },
@@ -47,11 +48,16 @@ const unitChecks = [
 ];
 
 function compute(args) {
+  // Direct callers must also supply a positive-flow duty. A running pump can draw power at shutoff.
+  const problem = validate(inputSchema, args);
+  if (problem) throw new RefusedInput(problem);
   const flowM3S = args.flow_m3_h / S_PER_H;
   const pressurePa = args.pressure_rise_bar * PA_PER_BAR;
-  // Adding 0 turns a negative-zero flow into 0, as the engine does.
-  const hydraulic = pressurePa * flowM3S / 1000 + 0;
+  const hydraulic = pressurePa * flowM3S / 1000;
   const shaft = hydraulic / args.pump_efficiency;
+  if (hydraulic === 0 || !Number.isFinite(shaft)) {
+    throw new RefusedInput('The pump power falls outside the numeric range of this screen');
+  }
   const result = {
     flow_m3_h: args.flow_m3_h,
     pressure_rise_bar: args.pressure_rise_bar,
@@ -59,9 +65,6 @@ function compute(args) {
     hydraulic_power_kw: hydraulic,
     shaft_power_kw: shaft,
   };
-  if (!Object.values(result).every(Number.isFinite)) {
-    throw new RefusedInput('The pump power falls outside the numeric range of this screen');
-  }
   return {
     result,
     method: 'hydraulic_power_kw = pressure rise [Pa] x flow [m3/s] / 1000; shaft_power_kw = hydraulic_power_kw / '
@@ -73,7 +76,8 @@ function compute(args) {
     ],
     validity_range: [
       'Motor, drive and gearbox losses are excluded: the shaft power is the pump input, not the electrical demand.',
-      'Tool limits are 0 to 50,000 m3/h, 0 to 2,000 bar and pump_efficiency in (0, 1].',
+      'Flow must be in (0, 50,000] m3/h, pressure rise in (0, 2,000] bar and pump_efficiency in (0, 1].',
+      'The duty-point efficiency cannot establish shaft power at shutoff.',
     ],
     warnings: [
       'motor and drive losses not included: electrical demand is not established by this tool',
@@ -102,6 +106,7 @@ module.exports = {
         + 'hydraulic and 400 / 0.8 = 500 kW shaft, the digitalmodel test case. No published worked example is pinned.',
     },
     known_limits: [
+      'Positive flow only. Shaft power at shutoff is unknown.',
       'Pressure work only: no kinetic or potential energy change.',
       'Motor and drive losses are excluded; the pump is not selected.',
     ],

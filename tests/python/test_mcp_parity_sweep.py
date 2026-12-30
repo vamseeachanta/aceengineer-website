@@ -1,6 +1,6 @@
 """The MCP sweep catches a wrong value and an input only digitalmodel refuses (#365).
 
-The engine is replaced by a stub, so these tests need Node but not digitalmodel.
+The sweep tests use stubs. The water-injection adapter check also runs when digitalmodel is available.
 """
 
 import json
@@ -18,6 +18,22 @@ sys.path.insert(0, str(ROOT / "scripts" / "mcp-parity"))
 import sweep  # noqa: E402
 
 TOOLS = sweep.load_tools()
+
+
+def test_water_injection_adapter_checks_each_scalar_before_converting_units():
+    pytest.importorskip("digitalmodel.field_development.facility_sizing")
+    np = pytest.importorskip("numpy")
+    adapter = sweep.Adapters()["water_injection_power"]
+    duty = dict(flow_m3_h=np.int32(72), pressure_rise_bar=np.int32(200), pump_efficiency=np.int32(1))
+    # 72 × 200 / 36 = 400 kW at unit efficiency.
+    assert adapter(duty)["shaft_power_kw"] == 400
+    for field in duty:
+        for value in (0, -0.0, True, np.bool_(True), np.ma.masked, math.nan, math.inf, None,
+                      np.timedelta64(1, "s"), np.datetime64("2026-01-01"), 1 + 0j, "1x"):
+            with pytest.raises((TypeError, ValueError), match=field):
+                adapter({**duty, field: value})
+        with pytest.raises(KeyError, match=field):
+            adapter({key: value for key, value in duty.items() if key != field})
 
 
 @pytest.mark.parametrize("changes", [

@@ -6,7 +6,7 @@ const { SENTINEL } = require('./_sentinel');
 module.exports = {
   badInputs: [
     ['missing flow', a => { delete a.flow_m3_h; }, /flow_m3_h: field required/],
-    ['negative flow', a => { a.flow_m3_h = -1; }, /flow_m3_h: must be at least 0/],
+    ['negative flow', a => { a.flow_m3_h = -1; }, /flow_m3_h: must be greater than 0/],
     ['zero pressure rise', a => { a.pressure_rise_bar = 0; }, /pressure_rise_bar: must be greater than 0/],
     ['missing efficiency', a => { delete a.pump_efficiency; }, /pump_efficiency: field required/],
     ['zero efficiency', a => { a.pump_efficiency = 0; }, /pump_efficiency: must be greater than 0/],

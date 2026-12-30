@@ -8017,7 +8017,7 @@
           "type": "number",
           "unit": "m3/h",
           "required": true,
-          "description": "Water flow through the pump [m3/h]"
+          "description": "Positive water flow through the pump [m3/h]"
         },
         {
           "name": "pressure_rise_bar",
@@ -8048,6 +8048,7 @@
         "comparator": "Hand arithmetic: 72 m3/h = 0.02 m3/s at 200 bar = 20 MPa gives 20e6 x 0.02 / 1000 = 400 kW hydraulic and 400 / 0.8 = 500 kW shaft, the digitalmodel test case. No published worked example is pinned."
       },
       "known_limits": [
+        "Positive flow only. Shaft power at shutoff is unknown.",
         "Pressure work only: no kinetic or potential energy change.",
         "Motor and drive losses are excluded; the pump is not selected."
       ]

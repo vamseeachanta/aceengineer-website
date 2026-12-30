@@ -52,8 +52,8 @@ const LOAD_RANGE = {
   hint: 'A load in kN/m must be multiplied by 1000.',
 };
 const WEIGHT_RANGE = {
-  unit: 'N/m', low: 5, high: 50000,
-  basis: 'an empty NPS 1/2 pipe weighs 6 to 9 N/m in sea water and a 1.4 m pipe with concrete coating less than 20,000 N/m',
+  unit: 'N/m', low: 4, high: 50000,
+  basis: 'an empty NPS 1/2 Schedule 5 steel pipe with a 1.65 mm wall weighs about 4.26 N/m in seawater and a 1.4 m pipe with concrete coating less than 20,000 N/m',
   hint: 'A weight in kN/m must be multiplied by 1000.',
 };
 // The two limits are a factor of 1000 apart, so one load in kN/m next to the other in N/m leaves the
@@ -61,6 +61,7 @@ const WEIGHT_RANGE = {
 const MAX_HORIZONTAL_TO_LIFT = 100;
 const MAX_LIFT_TO_HORIZONTAL = 10;
 const MIN_LATERAL_UTILISATION = 0.01;
+const effectiveFactor = gamma => Math.max(1, gamma);
 
 const unitChecks = [
   // With no lift there is no second load to compare with.
@@ -91,7 +92,7 @@ const unitChecks = [
     ordinary: 'peak loads that use at least 1 % of the sliding resistance',
     relation: ({ submerged_weight_n_per_m: w, horizontal_peak_n_per_m: h, lift_peak_n_per_m: l, mu_soil: mu, gamma_sc: gamma,
       passive_resistance_n_per_m: r = 0 }) => {
-      const utilisation = gamma * (h + mu * l) / (mu * w + r);
+      const utilisation = effectiveFactor(gamma) * (h + mu * l) / (mu * w + r);
       return utilisation > 0 && below(utilisation, MIN_LATERAL_UTILISATION)
         ? `Check the units of the peak loads, horizontal ${readAs(h, 'N/m')} and lift ${readAs(l, 'N/m')}, and of the weight, ${readAs(w, 'N/m')}. `
           + 'The extreme-cycle loads use less than 1 % of the '
@@ -104,9 +105,11 @@ const unitChecks = [
 function compute(args) {
   const {
     submerged_weight_n_per_m: weight, horizontal_peak_n_per_m: horizontal, lift_peak_n_per_m: lift,
-    mu_soil: mu, gamma_sc: gamma, passive_resistance_n_per_m: resistance = 0,
+    mu_soil: mu, gamma_sc: suppliedGamma, passive_resistance_n_per_m: resistance = 0,
   } = args;
-  const demand = gamma * (horizontal + mu * lift);
+  const gamma = effectiveFactor(suppliedGamma);
+  const unfactored = horizontal + mu * lift;
+  const demand = gamma * unfactored;
   const capacity = mu * weight + resistance;
   const lateral = demand / capacity;
   const requiredVertical = gamma * lift;
@@ -117,7 +120,7 @@ function compute(args) {
   const noLoad = horizontal === 0 && lift === 0;
   if (![demand, capacity, lateral, vertical, required, weight].every(Number.isFinite)
       || (ratio !== null && !Number.isFinite(ratio))
-      || (!noLoad && demand === 0) || (lift > 0 && requiredVertical === 0)) {
+      || (!noLoad && suppliedGamma * unfactored === 0) || (lift > 0 && suppliedGamma * lift === 0)) {
     throw new RefusedInput('Weight, load or utilisation falls outside the numeric range of this screen');
   }
 
@@ -125,6 +128,7 @@ function compute(args) {
   const governing = noLoad ? 'no_load'
     : requiredVertical > 0 && requiredVertical >= requiredLateral ? 'uplift' : 'absolute_lateral';
   const warnings = [];
+  if (suppliedGamma < 1) warnings.push('gamma_sc is below 1. Both checks use 1 to enforce static equilibrium.');
   if (exceeds(lateral, 1)) warnings.push('The supplied submerged weight fails the lateral slip check.');
   if (exceeds(vertical, 1)) warnings.push('The supplied submerged weight fails the uplift check.');
   return {
@@ -177,6 +181,22 @@ module.exports = {
   // Issue #374 record: review_basis in the mcp-golden fixture stability_weight.json.
   // Section 3.6 was read in the October 2010 edition as amended in November 2011.
   editionBasis: require('./common').followsEdition('DNV-RP-F109', '2010-10, amended 2011-11'),
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check of the first golden case against DNV-RP-F109 (October 2010, amended November 2011), 3.6.2, Eqs. (3.38) '
+        + 'and (3.39): lateral utilisation 1.25 x (200 + 0.5 x 100) / (0.5 x 600) = 1.0417, vertical 1.25 x 100 / 600 = 0.2083, '
+        + 'required weight 1.25 x 250 / 0.5 = 625 N/m. The golden cases were generated from digitalmodel '
+        + 'subsea.on_bottom_stability.dnv_rp_f109 (5b20ebaf), so they are not an independent check. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Absolute static stability only: a line that may move a little within the allowed displacement needs less weight than this result.',
+      'Peak loads H and L are caller inputs: the result is only as good as the hydrodynamic coefficients and the extreme-cycle kinematics behind them.',
+      'Passive resistance R is a caller input with no default; resistance from motion must be left out, or the required weight is understated.',
+      'The safety factor is an input and is not checked against the F109 safety-class tables.',
+      'Later editions of DNV-RP-F109 were not checked.',
+    ],
+  },
   example: {
     submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 200, lift_peak_n_per_m: 100, mu_soil: 0.5, gamma_sc: 1.25,
   },

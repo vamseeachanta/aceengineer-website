@@ -75,6 +75,22 @@ describe('critical_power_capacity_screen', () => {
     expect(small.worst_single_failure.shortfall_kw).toBeCloseTo(100, 9);
   });
 
+  test('equal shares limit block capacity before and after transfer to the reserve', () => {
+    const base = { design_it_load_kw: 1200, topology: 'block_redundant' };
+    const r = ok({ ...base, path_ratings_kw: [400, 800, 400] }).result;
+    expect(r.usable_kw).toBe(800); // Two equal shares of at most 400 kW.
+    expect(r.path_load_kw).toEqual([600, 600, 0]);
+    expect(r.normal_shortfall_kw).toBe(200);
+
+    const ratings = [600, 600, 600, 400];
+    const normal = ok({ ...base, path_ratings_kw: ratings }).result;
+    expect(normal.usable_kw).toBe(1800);
+    expect(normal.worst_single_failure.remaining_kw).toBe(1200);
+    const planned = ok({ ...base, path_ratings_kw: ratings, maintenance_mode: true }).result;
+    expect(planned.usable_kw).toBe(1200);
+    expect(planned.worst_single_failure.remaining_kw).toBe(600); // Reserve covers two shares of 200 kW.
+  });
+
   test('a declared N+3 that fails its firm capacity and a load above capacity reach the caller as warnings', () => {
     // Firm capacity after the 3 largest of 4 x 400 kW are lost: 400 kW; 1000 - 400 = 600 kW unserved.
     const w = ok({ design_it_load_kw: 1000, topology: 'N+3', path_ratings_kw: [400, 400, 400, 400] }).warnings.join(' ');

@@ -33,5 +33,5 @@ module.exports = {
   answer: (i, r, n) => (r.status === 'cited'
     ? `ROM 3.1-99 5.4.4 gives a bollard pull of ${n(r.bollard_pull_t_min)} to ${n(r.bollard_pull_t_max)} t for `
       + `${n(r.brake_power_cv)} CV (${r.propeller}).`
-    : `The ROM 3.1-99 5.4.4 bollard pull is not established for ${n(r.brake_power_cv)} CV, outside 500 to 4000 CV.`),
+    : `The ROM 3.1-99 5.4.4 bollard pull is not established for ${Number(r.brake_power_cv.toPrecision(10))} CV, outside 500 to 4000 CV.`),
 };

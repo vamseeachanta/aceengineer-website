@@ -163,6 +163,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'package_thermal_resistance_stack',
+  listTitle: 'Chip temperature',
   title: 'Chip package thermal resistance stack (theta-JC, theta-JA, Tj)',
   description: 'Junction temperature and theta-JC/CA/JA of a chip package layer stack listed from the junction outward; 1-D, no spreading.',
   inputSchema,
@@ -171,6 +172,21 @@ module.exports = {
   portedFrom: ['digitalmodel.thermal.package_thermal.package_thermal_resistance_stack'],
   source: 'mcp-server/tools/package-thermal-resistance-stack.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the tool example: 100 W, die 0.5 mm at 100 W/m K and TIM 0.05 mm at 5 W/m K, '
+        + 'both 100 mm2, sink 0.5 K/W), worked again in this batch: R = t / (k A) gives 0.0005 / (100 x 1e-4) = 0.05 K/W and '
+        + '0.00005 / (5 x 1e-4) = 0.1 K/W, theta-JA = 0.05 + 0.1 + 0.5 = 0.65 K/W and Tj = 25 + 100 x 0.65 = 90 degC, the tool '
+        + 'values. The other golden values are digitalmodel thermal.package_thermal.package_thermal_resistance_stack (review '
+        + 'basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'One-dimensional conduction: spreading resistance is not modelled, so theta-JA is low where a layer is wider than the heat source below it.',
+      'The theta-JA and theta-JC values are network sums, not JESD51 test-board values; the JESD51 clause for each definition is not established.',
+      'Contact resistance at interfaces is left out unless it is given as a layer, so theta-JC is low when it is omitted.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'chip package thermal resistance stack and junction temperature', intro: 'check a die-to-ambient temperature budget' },

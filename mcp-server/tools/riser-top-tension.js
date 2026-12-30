@@ -195,6 +195,19 @@ module.exports = {
   // digitalmodel cites the factors to the 1993 edition and the equations to the 2017 edition with its clause text unconfirmed.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check of the first golden case (review basis): Ws fwt = 4,200 kN, Bn fbt = 2,400 kN, contents term '
+        + '0.19 x (14 x 1520 - 10.05 x 1500) = 1,178.95 kN, T_SRmin = 2,978.95 kN; T_min = 2,978.95 x 6 / (0.9 x 5) x 1.02 = 4,051.372 kN; '
+        + 'with no unit lost 3,376.143 kN. The inputs are invented. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Connected mode only: dynamic tension, stroke, recoil, riser angle and tensioner capacity are not checked.',
+      'The held tension factors fwt 1.05 and fbt 0.96 cite the 1993 first edition of API RP 16Q; the clause text of the 2017 edition is not confirmed.',
+      'Efficiency, fleet-angle factor and weights are user data; the result is only as good as those inputs.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     label: { text: 'drilling riser top tension', intro: 'find the minimum top tension of a drilling riser' },

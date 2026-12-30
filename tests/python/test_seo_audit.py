@@ -422,3 +422,26 @@ def test_jsonld_identifier_fragment_excludes_unescaped_delimiters(tmp_path, iden
     # RFC 3987 §2.2: ifragment = *( ipchar / "/" / "?" ); "#", "[" and "]" are not ipchar.
     value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
     assert ("jsonld-id" not in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))) is valid
+
+
+@pytest.mark.parametrize("identifier,valid", [
+    # Raw brackets in ipath or iquery (RFC 3987 §2.2) are refused; encoded ones pass.
+    ("/reports/[slug]", False), ("?tag[]=a", False),
+    (ORIGIN + "/reports/[slug]", False), (ORIGIN + "/?tag[]=a", False),
+    ("/reports/%5Bslug%5D", True), ("?tag%5B%5D=a", True),
+    # Brackets belong only around an IP-literal host.
+    ("https://[::1]/guide/", True), ("https://[2001:db8::1]:443/#a", True),
+    ("//[::1]/guide/", True), ("https://a[b]/", False), ("https://[u]@example.org/", False),
+    # A scheme starts with a letter; a relative first segment holds no colon.
+    ("12:30", False), ("1a:b", False), (":x", False), ("./12:30", True),
+    ("2026-12-30", True), ("schema:Article", True), ("_:b0", True), ("urn:isbn:0451450523", True),
+])
+def test_jsonld_identifier_path_query_and_scheme(tmp_path, identifier, valid):
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    assert ("jsonld-id" not in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))) is valid
+
+
+@pytest.mark.parametrize("identifier", [True, 0, 1.5, None, [], {}, ""])
+def test_jsonld_identifier_refuses_non_text(tmp_path, identifier):
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    assert "jsonld-id" in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))

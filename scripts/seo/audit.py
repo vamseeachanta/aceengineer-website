@@ -155,7 +155,27 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
             return False
         # RFC 3987 section 2.2: ifragment = *( ipchar / "/" / "?" ), so "#", "[" and
         # "]" must be percent-encoded after the first "#" delimiter.
-        if "#" in identifier and re.search(r"[#\[\]]", identifier.split("#", 1)[1]):
+        reference, _, fragment = identifier.partition("#")
+        if re.search(r"[#\[\]]", fragment):
+            return False
+        # RFC 3987 section 2.2: a scheme starts with a letter, and the first segment
+        # of a relative path may not hold a colon (write "./12:30"). JSON-LD 1.1
+        # section 4.1.5 compact IRIs ("schema:Article") and "_:" blank nodes share
+        # the scheme form. So "12:30" is refused.
+        head = re.match(r"[^/?#]*", reference).group()
+        if ":" in head and not re.match(r"(?:[A-Za-z][A-Za-z0-9+.-]*|_):", head):
+            return False
+        # Raw "[" and "]" are allowed only around an IP-literal host; ipath and
+        # iquery exclude them, so they must be percent-encoded there.
+        rest = reference.split(":", 1)[1] if ":" in head else reference
+        if rest.startswith("//"):
+            authority = re.match(r"[^/?]*", rest[2:]).group()
+            host = authority.rpartition("@")[2]
+            if "[" in authority.rpartition("@")[0] or (
+                    re.search(r"[\[\]]", host) and not re.fullmatch(r"\[[^\[\]]+\](?::[0-9]*)?", host)):
+                return False
+            rest = rest[2 + len(authority):]
+        if re.search(r"[\[\]]", rest):
             return False
         try:
             parsed = urlsplit(identifier)

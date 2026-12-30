@@ -54,9 +54,10 @@ class MetadataParser(HTMLParser):
         elif tag == "link" and self.head:
             if "canonical" in attrs.get("rel", "").lower().split():
                 self.values["canonical"].append(attrs.get("href", ""))
-        elif tag == "meta" and self.head:
+        elif tag == "meta":
             key = (attrs.get("name") or attrs.get("property") or "").lower()
-            self.values[key].append(attrs.get("content", ""))
+            if key in {"robots", "googlebot"} or (self.head and key not in {"title", "canonical"}):
+                self.values[key].append(attrs.get("content", ""))
         elif tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
             self.script = []
 
@@ -73,7 +74,7 @@ class MetadataParser(HTMLParser):
         if tag == "head":
             self.head = False
         elif tag == "title" and self.title is not None:
-            self.values["title"].append(normalize("".join(self.title)))
+            self.values["title"].append("".join(self.title))
             self.title = None
         elif tag == "script" and self.script is not None:
             self.blocks.append("".join(self.script))
@@ -104,6 +105,7 @@ def https_url(value):
         return False
     try:
         parsed = urlsplit(value)
+        _ = parsed.port  # urlsplit defers port validation until access.
         return parsed.scheme == "https" and bool(parsed.hostname) and not (
             parsed.username or parsed.password or re.search(r"\s", value)
         )
@@ -139,6 +141,25 @@ def sitemap_page(url, origin):
 def jsonld_checks(blocks, config, add, not_evaluated, page):
     types = set()
 
+    def unique_object(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate JSON-LD key")
+        return obj
+
+    def valid_identifier(identifier):
+        # Allow relative references, fragments and compact IRIs.
+        if not isinstance(identifier, str) or not identifier:
+            return False
+        if re.search(r'[\s<>"{}|\\^\x00-\x1f]|%(?![0-9a-fA-F]{2})', identifier):
+            return False
+        try:
+            parsed = urlsplit(identifier)
+            _ = parsed.port
+            return parsed.scheme not in {"http", "https"} or bool(parsed.hostname)
+        except ValueError:
+            return False
+
     def context_ok(context):
         # Remote contexts and term redefinition require a full JSON-LD processor.
         return isinstance(context, str) and context.rstrip("/") in {
@@ -161,6 +182,8 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
                 add(page, "jsonld-shape", "graph must contain node objects", "schema")
             return
         context = value.get("@context", inherited)
+        if "@id" in value and not valid_identifier(value["@id"]):
+            add(page, "jsonld-id", "@id must be an IRI reference or compact IRI", "jsonld")
         raw_types = value.get("@type", [])
         node_types = raw_types if isinstance(raw_types, list) else [raw_types]
         if any(not isinstance(kind, str) for kind in node_types):
@@ -190,7 +213,7 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
                 minimum = config["structured_data"]["breadcrumb_min_items"]["value"]
                 if not isinstance(items, list) or len(items) < minimum:
                     add(page, "jsonld-breadcrumb", "breadcrumb has fewer than the configured minimum items", "breadcrumb")
-                else:
+                if isinstance(items, list):
                     for position, item in enumerate(items, start=1):  # Google ListItem table, position (2026).
                         if not isinstance(item, dict):
                             add(page, "jsonld-breadcrumb", "breadcrumb item must be an object", "breadcrumb")
@@ -199,17 +222,22 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
                         name = item.get("name") or (target.get("name") if isinstance(target, dict) else None)
                         target_url = target.get("@id") if isinstance(target, dict) else target
                         valid_position = type(item.get("position")) is int and item["position"] == position
-                        if not isinstance(name, str) or not name.strip() or not valid_position or (position < len(items) and not https_url(target_url or "")):
-                            add(page, "jsonld-breadcrumb", "breadcrumb needs name, ordered position and nonfinal item URL", "breadcrumb")
+                        item_type = item.get("@type")
+                        list_item = "ListItem" in item_type if isinstance(item_type, list) else item_type == "ListItem"
+                        omitted = position == len(items) and "item" not in item
+                        if (not list_item or not isinstance(name, str) or not name.strip() or
+                                not valid_position or (not omitted and not https_url(target_url))):
+                            add(page, "jsonld-breadcrumb", "invalid ListItem type, name, position or URL", "breadcrumb")
         for key, child in value.items():
             if key != "@context":
                 visit(child, context, node_container=key == "@graph")
 
     for block in blocks:
         try:
-            value = json.loads(block, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+            value = json.loads(block, object_pairs_hook=unique_object,
+                               parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
         except (ValueError, TypeError):
-            add(page, "jsonld-parse", "JSON-LD block does not parse as strict JSON", "schema")
+            add(page, "jsonld-parse", "JSON-LD needs valid JSON with unique keys", "jsonld")
             continue
         if not isinstance(value, (dict, list)):
             add(page, "jsonld-shape", "JSON-LD block must be an object or array", "schema")
@@ -344,10 +372,12 @@ def audit(built_root, config):
         keys = ["page", "rule"] if item["rule"].endswith("-unique") else ["page", "rule", "detail"]
         return all(item[key] == entry.get(key) for key in keys)
 
+    def has_reason(entry):
+        return isinstance(entry.get("reason"), str) and bool(entry["reason"].strip())
+
     for item in violations:
-        item["allowed"] = any(matches(item, entry) and bool(entry.get("reason", "").strip())
-                              for entry in allowlist)
-    report["stale_allowlist"] = [entry for entry in allowlist if not entry.get("reason", "").strip()
+        item["allowed"] = any(matches(item, entry) and has_reason(entry) for entry in allowlist)
+    report["stale_allowlist"] = [entry for entry in allowlist if not has_reason(entry)
                                 or not any(matches(item, entry) for item in violations)]
     violations.sort(key=lambda item: (item["page"], item["rule"], item["detail"]))
     report["unapproved"] = [item for item in violations if not item["allowed"]]

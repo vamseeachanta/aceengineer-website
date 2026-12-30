@@ -85,6 +85,14 @@ def test_collects_decoded_head_values_and_counts_without_executing_scripts(tmp_p
 
 @pytest.mark.parametrize(("markup", "expected"), [
     (html().replace("<title>Guide</title>", ""), "title-count"),
+    (html().replace("<title>Guide</title>", '<meta name="title" content="Guide">'), "title-count"),
+    (html().replace('link rel="canonical" href=', 'meta name="canonical" content='), "canonical-count"),
+    (html().replace(f"{ORIGIN}/card.png", f"{ORIGIN}:bad/card.png"), "og-image-url"),
+    (html(extra='<script type="application/ld+json">{"@context":"https://schema.org",'
+                '"@type":"Dataset","@type":"Article"}</script>'), "jsonld-parse"),
+    (html(extra=ld({"@context": "https://schema.org", "@type": "Article", "@id": 123})), "jsonld-id"),
+    (html(extra=ld({"@id": "bad id"})), "jsonld-id"),
+    (html(extra=ld({"@id": ORIGIN + ":bad/"})), "jsonld-id"),
     (html(extra="<title>Other</title>"), "title-count"),
     (html(extra='<meta name="description" content="Other">'), "description-count"),
     (html(extra='<link rel="alternate canonical" href="https://example.org/other">'), "canonical-count"),
@@ -110,7 +118,7 @@ def test_independent_page_mutations(tmp_path, markup, expected):
 
 def test_duplicates_include_both_pages_and_decode_entities(tmp_path):
     site(tmp_path, html(title="Guide &amp; notes"), [URL, ORIGIN + "/other.html"])
-    (tmp_path / "other.html").write_text(html(title="Guide &#38; notes", canonical=ORIGIN + "/other.html"))
+    (tmp_path / "other.html").write_text(html(title="Guide   &#38; notes", canonical=ORIGIN + "/other.html"))
     report = audit(tmp_path, settings())
     for rule in ["title-unique", "description-unique"]:
         assert {v["page"] for v in report["violations"] if v["rule"] == rule} == {
@@ -322,3 +330,58 @@ def test_malformed_breadcrumb_urls_are_diagnostics_instead_of_crashes(tmp_path):
         {"position": 2, "name": "Guide"},
     ]}
     assert "jsonld-breadcrumb" in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))
+
+
+@pytest.mark.parametrize("agent,directive", [("robots", "noindex"), ("googlebot", "none")])
+def test_body_robots_restrict_sitemap_membership(tmp_path, agent, directive):
+    markup = html(body=f'<h1>Guide</h1><meta name="{agent}" content="{directive}">')
+    report = audit(site(tmp_path, markup), settings())
+    assert report["pages"][0]["indexable"] is False
+    assert rules(report) == {"noindex-in-sitemap"}
+
+
+def test_title_length_counts_decoded_spaces(tmp_path):
+    config = settings()
+    config["length_limits"]["title"]["max"] = 8
+    report = audit(site(tmp_path, html(title="A &#32; Guide")), config)
+    assert report["pages"][0]["lengths"]["title"] == [9]
+    assert rules(report) == {"title-length"}
+
+
+@pytest.mark.parametrize("item", [{}, {"@type": "ListItem", "name": "Home", "position": 0}])
+def test_home_exception_only_covers_breadcrumb_count(tmp_path, item):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [item]}
+    home = CONFIG["origin"] + "/"
+    site(tmp_path, html(canonical=home, extra=ld(value)), [home])
+    (tmp_path / "guide/index.html").rename(tmp_path / "index.html")
+    report = audit(tmp_path, CONFIG)
+    assert report["status"] == "FAIL"
+    assert [v["rule"] for v in report["unapproved"]] == ["jsonld-breadcrumb"]
+
+
+@pytest.mark.parametrize("index,change", [
+    (0, {"@type": "WebPage"}), (1, {"@type": "WebPage"}), (1, {"item": 123}), (1, {"item": None}),
+])
+def test_breadcrumb_rejects_wrong_type_or_invalid_supplied_target(tmp_path, index, change):
+    items = [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": ORIGIN},
+        {"@type": "ListItem", "position": 2, "name": "Guide"},
+    ]
+    items[index].update(change)
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+    assert "jsonld-breadcrumb" in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))
+
+
+def test_noindex_canonical_rejects_out_of_range_port(tmp_path):
+    markup = html(canonical=ORIGIN + ":65536/", extra='<meta name="robots" content="noindex">')
+    assert rules(audit(site(tmp_path, markup, urls=[]), settings())) == {"canonical-https"}
+
+
+def test_null_reason_leaves_matching_violation_unapproved(tmp_path):
+    config = settings()
+    config["allowlist"] = [{"page": "guide/index.html", "rule": "h1-count",
+                            "detail": "expected 1; found 0", "reason": None}]
+    report = audit(site(tmp_path, html(body="")), config)
+    assert report["status"] == "FAIL"
+    assert report["stale_allowlist"] == config["allowlist"]
+    assert [v["rule"] for v in report["unapproved"]] == ["h1-count"]

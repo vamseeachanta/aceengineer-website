@@ -1,0 +1,35 @@
+[
+  {
+    "id": "pipe_corrosion_b31g-1",
+    "question": "A 323.85 mm pipe with a 9.525 mm wall, SMYS 358.5 MPa and MAOP 9.0 MPa has a corrosion defect 45 % of the wall deep and 150 mm long. With a safety factor of 1.39, what are its failure and safe pressures by original B31G?",
+    "tools": [
+      "pipe_corrosion_b31g"
+    ],
+    "recorded": [
+      {
+        "name": "pipe_corrosion_b31g",
+        "arguments": {
+          "od_mm": 323.85,
+          "wall_mm": 9.525,
+          "depth_pct_wall": 45,
+          "length_mm": 150,
+          "smys_mpa": 358.5,
+          "maop_mpa": 9.0,
+          "safety_factor": 1.39
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_corrosion_b31g.result.failure_pressure_mpa",
+        "value": 18.343,
+        "tolerance": 0.001
+      },
+      {
+        "source": "pipe_corrosion_b31g.result.safe_pressure_mpa",
+        "value": 13.196,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

@@ -5374,6 +5374,82 @@
       ]
     },
     {
+      "name": "pipe_corrosion_b31g",
+      "title": "Corrosion defect failure pressure (original B31G)",
+      "domain": "asset_integrity",
+      "purpose": "Failure and safe pressure of one axial corrosion defect by original B31G (1.1 SMYS), with an accept, repair or replace screen.",
+      "inputs": [
+        {
+          "name": "od_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "pipe outside diameter D [mm]"
+        },
+        {
+          "name": "wall_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "nominal wall thickness t [mm]"
+        },
+        {
+          "name": "depth_pct_wall",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "maximum defect depth d as a share of the wall, 0 to 80 [%]"
+        },
+        {
+          "name": "length_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "axial defect length L [mm]"
+        },
+        {
+          "name": "smys_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "specified minimum yield strength [MPa]"
+        },
+        {
+          "name": "maop_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "maximum allowable operating pressure [MPa]"
+        },
+        {
+          "name": "safety_factor",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "divisor of the failure pressure, from the user [-]"
+        }
+      ],
+      "method_references": [
+        "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701 (a US government report; no data bundled)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.pipeline_safety.workflow._failure_pressure_b31g",
+        "worldenergydata.pipeline_safety.workflow._determine_verdict"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The worldenergydata engine (_failure_pressure_b31g, _determine_verdict at main 63fa67f) and the hand evaluation of the issue case: OD 323.85 mm, wall 9.525 mm, 45 % deep, 150 mm long, SMYS 358.5 MPa: z = 150^2 / (323.85 x 9.525) = 7.294; M = sqrt(1 + 0.8 z) = 2.614; P_f = 1.1 x 358.5 x 2 x 9.525 / 323.85 x 0.7 / (1 - 0.3 / 2.614) = 18.343 MPa; safe 18.343 / 1.39 = 13.196 MPa, above MAOP 9.0 MPa: accept. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Original B31G only: the modified criterion (0.85 shape factor, flow stress SMYS + 69 MPa, ORNL section 2.2.2) is not applied.",
+        "One isolated axial defect under internal pressure; no interaction, no axial or bending load, no remaining life.",
+        "The verdict follows the user's safety factor; the tool qualifies no factor for a pipeline class."
+      ]
+    },
+    {
       "name": "pipe_embedment",
       "title": "Pipeline as-laid embedment on clay or sand",
       "domain": "geotechnical",

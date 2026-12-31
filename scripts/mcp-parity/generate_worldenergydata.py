@@ -194,7 +194,18 @@ def cash_flow_value(a):
     }
 
 
+def pipe_corrosion_b31g(a):
+    from worldenergydata.pipeline_safety.workflow import _determine_verdict, _failure_pressure_b31g
+
+    # Unrounded engine values: assess_ffs rounds both pressures to four places.
+    pf = _failure_pressure_b31g(a["depth_pct_wall"], a["length_mm"], a["od_mm"], a["wall_mm"], a["smys_mpa"])
+    safe = pf / a["safety_factor"]  # assess_ffs: safe pressure = failure pressure / safety factor
+    return {"failure_pressure_mpa": pf, "safe_pressure_mpa": safe,
+            "verdict": _determine_verdict(safe, a["maop_mpa"], a["depth_pct_wall"], pf)}
+
+
 ADAPTERS = {
+    "pipe_corrosion_b31g": pipe_corrosion_b31g,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,

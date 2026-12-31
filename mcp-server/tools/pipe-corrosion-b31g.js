@@ -1,0 +1,131 @@
+'use strict';
+
+// Failure pressure, safe pressure and an accept, repair or replace screen of one corrosion defect by the original
+// B31G criterion (ASME B31G-1991, as identified and stated in ORNL/TM-2019/1192, sections 2.1 to 2.4, equations 2, 5,
+// 6 and 8). Port of worldenergydata pipeline_safety.workflow._failure_pressure_b31g and _determine_verdict (issue #914).
+// The engine's modified_b31g branch is left out: it uses a legacy flow stress of 0.9 x SMYS, not SMYS + 69 MPa.
+
+const { RefusedInput } = require('./common');
+
+const SOURCE_URL = 'https://www.osti.gov/servlets/purl/1855701';
+const MAX_DEPTH_PCT = 80; // ORNL/TM-2019/1192, section 2.1.1: the criterion covers depths up to 80 % of the wall
+const LONG_FLAW_Z = 20; // z = L^2 / (D t) above 20: long flaw, reduction 1 - d/t (ORNL section 2.2.1)
+const FLOW_FACTOR = 1.1; // original criterion: flow stress = 1.1 x SMYS (ORNL section 2.2.1)
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['od_mm', 'wall_mm', 'depth_pct_wall', 'length_mm', 'smys_mpa', 'maop_mpa', 'safety_factor'],
+  properties: {
+    od_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'pipe outside diameter D [mm]' },
+    wall_mm: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'nominal wall thickness t [mm]' },
+    depth_pct_wall: { type: 'number', minimum: 0, maximum: MAX_DEPTH_PCT, description: 'maximum defect depth d as a share of the wall, 0 to 80 [%]' },
+    length_mm: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'axial defect length L [mm]' },
+    smys_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'specified minimum yield strength [MPa]' },
+    maop_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'maximum allowable operating pressure [MPa]' },
+    safety_factor: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'divisor of the failure pressure, from the user [-]' },
+  },
+};
+
+function compute(args) {
+  const { od_mm: D, wall_mm: t, depth_pct_wall: depth, length_mm: L, smys_mpa: smys, maop_mpa: maop, safety_factor: sf } = args;
+  if (!(t < D / 2)) throw new RefusedInput('wall_mm must be less than half of od_mm, so that the pipe has a bore.');
+  const dt = depth / 100;
+  const z = (L * L) / (D * t);
+  const base = (2 * t / D) * smys * FLOW_FACTOR;
+  const long = L > Math.sqrt(LONG_FLAW_Z * D * t);
+  let folias = null;
+  let reduction;
+  if (long) {
+    reduction = 1 - dt;
+  } else {
+    folias = Math.sqrt(1 + 0.8 * z);
+    const area = (2 / 3) * dt;
+    reduction = (1 - area) / (1 - area / folias);
+  }
+  const failure = base * reduction;
+  const safe = failure / sf;
+  let verdict;
+  if (depth >= MAX_DEPTH_PCT || failure < maop) verdict = 'replace';
+  else if (safe < maop) verdict = 'repair';
+  else verdict = 'accept';
+  const warnings = [];
+  if (sf <= 1) warnings.push(`The safety factor ${sf} does not reduce the failure pressure.`);
+  if (depth >= MAX_DEPTH_PCT) warnings.push('A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure.');
+  return {
+    result: {
+      failure_pressure_mpa: failure,
+      safe_pressure_mpa: safe,
+      length_parameter_z: z,
+      branch: long ? 'long flaw' : 'short flaw',
+      folias_factor: folias,
+      flow_stress_mpa: FLOW_FACTOR * smys,
+      verdict,
+      safe_pressure_to_maop: safe / maop,
+    },
+    method: 'Original B31G: P_f = 1.1 SMYS (2t/D) R, z = L^2/(D t). For z <= 20 (short flaw), M = sqrt(1 + 0.8 z) and '
+      + 'R = (1 - 2/3 d/t) / (1 - 2/3 d/t / M); for z > 20 (long flaw), R = 1 - d/t. Safe pressure = P_f / safety factor. '
+      + 'Screen: replace when d/t >= 80 % or P_f < MAOP; repair when the safe pressure < MAOP; accept otherwise.',
+    citations: [{
+      code_id: 'ornl-tm-2019-1192', publisher: 'Oak Ridge National Laboratory', revision: '2019',
+      section: '2.1 to 2.4, equations 2, 5, 6 and 8',
+      note: 'The report states the original criterion of ASME B31G-1991 (reaffirmed 2004); the ASME text was not read.',
+    }],
+    references: [`ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, equations 2, 5, 6 and 8, ${SOURCE_URL} (a US government report; no data bundled)`],
+    assumptions: [
+      'One isolated corrosion defect, oriented along the pipe axis, under internal pressure only.',
+      `The safety factor ${sf} is the user's; the tool supplies none.`,
+    ],
+    validity_range: [
+      'Original B31G only (flow stress 1.1 x SMYS); not modified B31G, RSTRENG or DNV-RP-F101.',
+      'Depth 0 to 80 % of the wall. No interaction between defects, no axial or bending load and no remaining life.',
+      'No monitoring band: the screen gives accept, repair or replace only.',
+    ],
+    warnings,
+  };
+}
+
+const EXAMPLE = { od_mm: 323.85, wall_mm: 9.525, depth_pct_wall: 45, length_mm: 150, smys_mpa: 358.5, maop_mpa: 9.0, safety_factor: 1.39 };
+
+module.exports = {
+  name: 'pipe_corrosion_b31g',
+  title: 'Corrosion defect failure pressure (original B31G)',
+  description: 'Failure and safe pressure of one axial corrosion defect by original B31G (1.1 SMYS), with an accept, repair or replace screen.',
+  inputSchema,
+  crossCheck: () => null,
+  compute,
+  unitChecks: [],
+  portedFrom: [
+    'worldenergydata.pipeline_safety.workflow._failure_pressure_b31g',
+    'worldenergydata.pipeline_safety.workflow._determine_verdict',
+  ],
+  portedPackage: 'worldenergydata',
+  source: 'mcp-server/tools/pipe-corrosion-b31g.js',
+  links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The worldenergydata engine (_failure_pressure_b31g, _determine_verdict at main 63fa67f) and the hand '
+        + 'evaluation of the issue case: OD 323.85 mm, wall 9.525 mm, 45 % deep, 150 mm long, SMYS 358.5 MPa: '
+        + 'z = 150^2 / (323.85 x 9.525) = 7.294; M = sqrt(1 + 0.8 z) = 2.614; P_f = 1.1 x 358.5 x 2 x 9.525 / 323.85 x '
+        + '0.7 / (1 - 0.3 / 2.614) = 18.343 MPa; safe 18.343 / 1.39 = 13.196 MPa, above MAOP 9.0 MPa: accept. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Original B31G only: the modified criterion (0.85 shape factor, flow stress SMYS + 69 MPa, ORNL section 2.2.2) is not applied.',
+      'One isolated axial defect under internal pressure; no interaction, no axial or bending load, no remaining life.',
+      'The verdict follows the user\'s safety factor; the tool qualifies no factor for a pipeline class.',
+    ],
+  },
+  example: EXAMPLE,
+  catalog: {
+    label: { text: 'corrosion defect B31G pressure', intro: 'screen a corrosion defect by original B31G' },
+    page: {
+      summary: 'Failure pressure, safe pressure and an accept, repair or replace screen of one axial corrosion defect by '
+        + 'the original B31G criterion, with the short or long flaw branch stated.',
+      basis: 'Original B31G as stated in ORNL/TM-2019/1192 (2019)',
+      example: 'A 323.85 mm pipe with a 9.525 mm wall, SMYS 358.5 MPa and MAOP 9.0 MPa has a corrosion defect 45 % of the wall deep '
+        + 'and 150 mm long. With a safety factor of 1.39, what are its failure and safe pressures by original B31G?',
+    },
+  },
+};

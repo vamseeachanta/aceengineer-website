@@ -52,6 +52,8 @@ const PUBLIC_FIELDS = {
       'worldenergydata.common.finance.internal_rates_of_return',
     ],
   },
+  // The engine package worldenergydata.pipeline_safety is not a public domain; a corrosion defect screen is asset integrity.
+  pipe_corrosion_b31g: { domain: 'asset_integrity' },
 };
 
 const { loadTools, domainOf } = require(path.join(ROOT, 'mcp-server', 'catalog'));

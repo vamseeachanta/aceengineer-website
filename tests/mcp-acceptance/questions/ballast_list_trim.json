@@ -1,0 +1,51 @@
+[
+  {
+    "id": "ballast_list_trim-1",
+    "question": "A 100 m x 20 m box barge floats at 5 m draft in seawater of 1.025 t/m³ (10,250 t, KG 6 m, KM 9.1667 m, MCT 16,724.58 t m/m, TPM 2,050 t/m, LCF 50 m from the aft perpendicular). A 200 m³ tank 80 m from the aft perpendicular, 5 m to starboard and 2 m above the keel is filled with seawater. What list and trim result?",
+    "tools": [
+      "ballast_list_trim"
+    ],
+    "recorded": [
+      {
+        "name": "ballast_list_trim",
+        "arguments": {
+          "hydrostatics": {
+            "displacement_t": 10250,
+            "kg_m": 6,
+            "tcg_m": 0,
+            "km_t_m": 9.166666666666668,
+            "lcf_m": 50,
+            "mct_t_m_per_m": 16724.583333333332,
+            "tonnes_per_m_immersion": 2050,
+            "lbp_m": 100
+          },
+          "tanks": [
+            {
+              "tank": "fwd stbd",
+              "capacity_m3": 200,
+              "density_t_m3": 1.025,
+              "cx_m": 80,
+              "cy_m": 5,
+              "cz_m": 2
+            }
+          ],
+          "fill_fractions": [
+            1
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "ballast_list_trim.result.steps.0.trim_change_m",
+        "value": -0.3677,
+        "tolerance": 0.001
+      },
+      {
+        "source": "ballast_list_trim.result.steps.0.list_deg",
+        "value": 1.7305,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

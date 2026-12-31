@@ -4107,6 +4107,173 @@
       ]
     },
     {
+      "name": "lng_cargo_economics",
+      "title": "LNG export plant output, operating cost, shipping and payback",
+      "domain": "economics",
+      "purpose": "LNG plant opex, FOB, shipping, landed cost, DES margin, fixed-fee payback. User prices only.",
+      "inputs": [
+        {
+          "name": "capacity_mtpa",
+          "type": "number",
+          "unit": "mtpa",
+          "required": true,
+          "description": "[mtpa]"
+        },
+        {
+          "name": "utilisation",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "mmbtu_per_t",
+          "type": "number",
+          "unit": "MMBtu/t",
+          "required": true,
+          "description": "[MMBtu/t]"
+        },
+        {
+          "name": "capex_usd",
+          "type": "number",
+          "unit": "USD",
+          "required": true,
+          "description": "[USD]"
+        },
+        {
+          "name": "fuel_share",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "om_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        },
+        {
+          "name": "contracted_share",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "term_years",
+          "type": "integer",
+          "unit": "years",
+          "required": true,
+          "description": "[years]"
+        },
+        {
+          "name": "discount_rate",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "hh_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        },
+        {
+          "name": "hh_slope",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "fee_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        },
+        {
+          "name": "cargo_m3",
+          "type": "number",
+          "unit": "m3",
+          "required": true,
+          "description": "[m3]"
+        },
+        {
+          "name": "fill",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "charter_usd_per_d",
+          "type": "number",
+          "unit": "USD/d",
+          "required": true,
+          "description": "[USD/d]"
+        },
+        {
+          "name": "boil_off_per_d",
+          "type": "number",
+          "unit": "1/d",
+          "required": true,
+          "description": "[1/d]"
+        },
+        {
+          "name": "one_way_days",
+          "type": "number",
+          "unit": "d",
+          "required": true,
+          "description": "[d]"
+        },
+        {
+          "name": "port_canal_usd",
+          "type": "number",
+          "unit": "USD",
+          "required": false,
+          "description": "[USD]"
+        },
+        {
+          "name": "des_price_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        }
+      ],
+      "method_references": [
+        "digitalmodel economics.lng_export_economics (LNG export economics after the plant)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.lng_export_economics.run_inputs"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the tool example: E = 10 x 1e6 x 50 = 500e6 MMBtu; fuel 0.2/0.8 x 4 = 1.0 and opex 1.6 USD/MMBtu; cargo 100000 x 500 / 1e3 x 50 = 2.5e6 MMBtu (200 cargoes); FOB 1.15 x 4 + 3.5 = 8.1 USD/MMBtu; cash 0.9 x 500e6 x 3.5 - 3e8 = 1.275e9 USD/yr, simple payback 12e9 / 1.275e9 = 9.412 years. The other values are digitalmodel run_inputs. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The payback uses the fixed fee only, with level cash, no tax and no construction period.",
+        "Boil-off on the ballast leg, heel and the ship's fuel are not modelled.",
+        "One route and one fixed fee per call; grid-driven plants are not offered (the engine takes several routes, fee cases and grid power).",
+        "The sources of the inputs stay with the user; the digitalmodel cited input file is not bundled."
+      ]
+    },
+    {
       "name": "mattress_restraint_spacing",
       "title": "Mattress restraint and spacing",
       "domain": "subsea",

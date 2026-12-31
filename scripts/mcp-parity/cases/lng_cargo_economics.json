@@ -1,0 +1,374 @@
+{
+ "tool": "lng_cargo_economics",
+ "ported_from": [
+  "digitalmodel.economics.lng_export_economics.run_inputs"
+ ],
+ "outputs": {
+  "annual_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "cargo_loaded_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "cargoes_per_year": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "operating_cost.fuel_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "operating_cost.fixed_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "operating_cost.power_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "operating_cost.total_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "operating_cost.fixed_usd_per_year": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "operating_cost.fuel_share_of_feed": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "contracted_mmbtu_per_year": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "sales.fob_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "sales.annual_sales_usd": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "sales.capex_over_annual_sales_years": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "sales.cargo_fob_value_usd": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "breakeven.contract_years": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "breakeven.discount_rate": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "breakeven.simple_fee_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "breakeven.discounted_fee_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.route": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "label string, equal"
+  },
+  "route.loaded_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.delivered_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.fob_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.shipping_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.delivered_cost_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.destination_price_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.margin_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.fob_value_usd": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "route.destination_value_usd": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.fee_usd_per_mmbtu": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.capex_usd": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.contracted_mmbtu_per_year": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.fee_revenue_usd_per_year": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.fixed_opex_usd_per_year": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.annual_cash_usd": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.simple_years": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.discounted_years": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.discount_rate": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  },
+  "payback.cumulative_cash_usd_bn[]": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and libm exp, log1p and expm1 only"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 10 mtpa plant, a 20-day route with port cost (the tool example)",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 50,
+    "capex_usd": 12000000000.0,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.6,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 3.5,
+    "cargo_m3": 100000,
+    "fill": 1,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 20,
+    "port_canal_usd": 300000,
+    "des_price_usd_per_mmbtu": 10
+   }
+  },
+  {
+   "label": "Input values of digitalmodel tests/field_development/data/lng_export_inputs.json (sources there): 29-day route with canal, fee 2.75",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 52,
+    "capex_usd": 11800000000.0,
+    "fuel_share": 0.14,
+    "om_usd_per_mmbtu": 0.81,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 3.52,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 2.75,
+    "cargo_m3": 174000,
+    "fill": 1,
+    "density_kg_m3": 450,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 29,
+    "port_canal_usd": 700000,
+    "des_price_usd_per_mmbtu": 12.16
+   }
+  },
+  {
+   "label": "Same plant: 49-day route without a port cost (no margin), fee 2.25",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 52,
+    "capex_usd": 11800000000.0,
+    "fuel_share": 0.14,
+    "om_usd_per_mmbtu": 0.81,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 3.52,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 2.25,
+    "cargo_m3": 174000,
+    "fill": 1,
+    "density_kg_m3": 450,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 49,
+    "des_price_usd_per_mmbtu": 12.16
+   }
+  },
+  {
+   "label": "Synthetic plant at 120 % utilisation, a fee that never repays, 12 % over 25 years",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1.2,
+    "mmbtu_per_t": 50,
+    "capex_usd": 12000000000.0,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.6,
+    "contracted_share": 0.9,
+    "term_years": 25,
+    "discount_rate": 0.12,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 1.0,
+    "cargo_m3": 100000,
+    "fill": 1,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 20,
+    "port_canal_usd": 300000,
+    "des_price_usd_per_mmbtu": 10
+   }
+  },
+  {
+   "label": "Synthetic one-year term with zero cash: no recovery",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 50,
+    "capex_usd": 1000000.0,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.001,
+    "contracted_share": 1,
+    "term_years": 1,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 0.001,
+    "cargo_m3": 100000,
+    "fill": 1,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 20,
+    "port_canal_usd": 300000,
+    "des_price_usd_per_mmbtu": 10
+   }
+  },
+  {
+   "label": "Synthetic one-year term, recovery inside the year",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 50,
+    "capex_usd": 1000000.0,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.001,
+    "contracted_share": 1,
+    "term_years": 1,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 0.0016,
+    "cargo_m3": 100000,
+    "fill": 1,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 20,
+    "port_canal_usd": 300000,
+    "des_price_usd_per_mmbtu": 10
+   }
+  },
+  {
+   "label": "Synthetic long voyage with a negative margin",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 50,
+    "capex_usd": 12000000000.0,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.6,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.0,
+    "fee_usd_per_mmbtu": 3.5,
+    "cargo_m3": 100000,
+    "fill": 0.98,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.0015,
+    "one_way_days": 60,
+    "port_canal_usd": 1,
+    "des_price_usd_per_mmbtu": 5
+   }
+  }
+ ]
+}

@@ -1,0 +1,455 @@
+{
+ "tool": "lng_cargo_economics",
+ "review_basis": "The result values are digitalmodel values, not the tool's: economics.lng_export_economics.run_inputs at digitalmodel main 3bffcedca, through scripts/mcp-parity/adapters/lng_cargo_economics.py. Hand check of the first case (synthetic inputs): E = 10 x 1e6 x 50 = 500e6 MMBtu; fuel 0.2 / 0.8 x 4 = 1.0 and opex 1.6 USD/MMBtu; cargo 100000 x 500 / 1e3 x 50 = 2.5e6 MMBtu; FOB 1.15 x 4 + 3.5 = 8.1 USD/MMBtu; cash 0.9 x 500e6 x 3.5 - 3e8 = 1.275e9 USD a year and simple payback 12e9 / 1.275e9 = 9.412 years; simple break-even fee (12e9 / 20 + 3e8) / 450e6 = 2.0 USD/MMBtu. The second and third cases use the input values of digitalmodel tests/field_development/data/lng_export_inputs.json, whose sources are listed there.",
+ "cases": [
+  {
+   "label": "Synthetic 10 mtpa plant, a 20-day route with port cost (the tool example)",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 50,
+    "capex_usd": 12000000000,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.6,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 3.5,
+    "cargo_m3": 100000,
+    "fill": 1,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 20,
+    "port_canal_usd": 300000,
+    "des_price_usd_per_mmbtu": 10
+   },
+   "outcome": {
+    "result": {
+     "annual_mmbtu": 500000000,
+     "cargo_loaded_mmbtu": 2500000,
+     "cargoes_per_year": 200,
+     "operating_cost": {
+      "fuel_usd_per_mmbtu": 1,
+      "fixed_usd_per_mmbtu": 0.6,
+      "power_usd_per_mmbtu": 0,
+      "total_usd_per_mmbtu": 1.6,
+      "fixed_usd_per_year": 300000000,
+      "fuel_share_of_feed": 0.2
+     },
+     "contracted_mmbtu_per_year": 450000000,
+     "sales": {
+      "fob_usd_per_mmbtu": 8.1,
+      "annual_sales_usd": 4050000000,
+      "capex_over_annual_sales_years": 2.962962962962963,
+      "cargo_fob_value_usd": 20250000
+     },
+     "breakeven": {
+      "contract_years": 20,
+      "discount_rate": 0.08,
+      "simple_fee_usd_per_mmbtu": 2,
+      "discounted_fee_usd_per_mmbtu": 3.38272556861735
+     },
+     "route": {
+      "route": "route",
+      "loaded_mmbtu": 2500000,
+      "delivered_mmbtu": 2450472.1620738367,
+      "fob_usd_per_mmbtu": 8.1,
+      "shipping_usd_per_mmbtu": 1.2655420188807185,
+      "delivered_cost_usd_per_mmbtu": 9.365542018880719,
+      "destination_price_usd_per_mmbtu": 10,
+      "margin_usd_per_mmbtu": 0.6344579811192812,
+      "fob_value_usd": 20250000,
+      "destination_value_usd": 24504721.620738365
+     },
+     "payback": {
+      "fee_usd_per_mmbtu": 3.5,
+      "capex_usd": 12000000000,
+      "contracted_mmbtu_per_year": 450000000,
+      "fee_revenue_usd_per_year": 1575000000,
+      "fixed_opex_usd_per_year": 300000000,
+      "annual_cash_usd": 1275000000,
+      "simple_years": 9.411764705882353,
+      "discounted_years": 18.172099670365554,
+      "discount_rate": 0.08,
+      "cumulative_cash_usd_bn": [
+       -12,
+       -10.725,
+       -9.45,
+       -8.175,
+       -6.9,
+       -5.625,
+       -4.35,
+       -3.075,
+       -1.8,
+       -0.525,
+       0.75,
+       2.025,
+       3.3,
+       4.575,
+       5.85,
+       7.125,
+       8.4,
+       9.675,
+       10.95,
+       12.225,
+       13.5
+      ]
+     }
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel economics.lng_export_economics (LNG export economics after the plant)"
+    ]
+   }
+  },
+  {
+   "label": "Input values of digitalmodel tests/field_development/data/lng_export_inputs.json (sources there): 29-day route with canal, fee 2.75",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 52,
+    "capex_usd": 11800000000,
+    "fuel_share": 0.14,
+    "om_usd_per_mmbtu": 0.81,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 3.52,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 2.75,
+    "cargo_m3": 174000,
+    "fill": 1,
+    "density_kg_m3": 450,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 29,
+    "port_canal_usd": 700000,
+    "des_price_usd_per_mmbtu": 12.16
+   },
+   "outcome": {
+    "result": {
+     "annual_mmbtu": 520000000,
+     "cargo_loaded_mmbtu": 4071600,
+     "cargoes_per_year": 127.7139208173691,
+     "operating_cost": {
+      "fuel_usd_per_mmbtu": 0.5730232558139535,
+      "fixed_usd_per_mmbtu": 0.81,
+      "power_usd_per_mmbtu": 0,
+      "total_usd_per_mmbtu": 1.3830232558139537,
+      "fixed_usd_per_year": 421200000,
+      "fuel_share_of_feed": 0.14
+     },
+     "contracted_mmbtu_per_year": 468000000,
+     "sales": {
+      "fob_usd_per_mmbtu": 6.798,
+      "annual_sales_usd": 3534960000,
+      "capex_over_annual_sales_years": 3.338085862357707,
+      "cargo_fob_value_usd": 27678736.8
+     },
+     "breakeven": {
+      "contract_years": 20,
+      "discount_rate": 0.08,
+      "simple_fee_usd_per_mmbtu": 2.1606837606837606,
+      "discounted_fee_usd_per_mmbtu": 3.4680685130623448
+     },
+     "route": {
+      "route": "route",
+      "loaded_mmbtu": 4071600,
+      "delivered_mmbtu": 3955161.8881965764,
+      "fob_usd_per_mmbtu": 6.798,
+      "shipping_usd_per_mmbtu": 1.2569766863086695,
+      "delivered_cost_usd_per_mmbtu": 8.05497668630867,
+      "destination_price_usd_per_mmbtu": 12.16,
+      "margin_usd_per_mmbtu": 4.10502331369133,
+      "fob_value_usd": 27678736.8,
+      "destination_value_usd": 48094768.56047037
+     },
+     "payback": {
+      "fee_usd_per_mmbtu": 2.75,
+      "capex_usd": 11800000000,
+      "contracted_mmbtu_per_year": 468000000,
+      "fee_revenue_usd_per_year": 1287000000,
+      "fixed_opex_usd_per_year": 421200000,
+      "annual_cash_usd": 865800000,
+      "simple_years": 13.62901362901363,
+      "discounted_years": null,
+      "discount_rate": 0.08,
+      "cumulative_cash_usd_bn": [
+       -11.8,
+       -10.9342,
+       -10.0684,
+       -9.2026,
+       -8.3368,
+       -7.471,
+       -6.6052,
+       -5.7394,
+       -4.8736,
+       -4.0078,
+       -3.142,
+       -2.2762,
+       -1.4104,
+       -0.5446,
+       0.3212,
+       1.187,
+       2.0528,
+       2.9186,
+       3.7844,
+       4.6502,
+       5.516
+      ]
+     }
+    },
+    "warnings": [
+     "A null payback means the capital is not recovered within term_years."
+    ],
+    "references": [
+     "digitalmodel economics.lng_export_economics (LNG export economics after the plant)"
+    ]
+   }
+  },
+  {
+   "label": "Same plant: 49-day route without a port cost (no margin), fee 2.25",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 52,
+    "capex_usd": 11800000000,
+    "fuel_share": 0.14,
+    "om_usd_per_mmbtu": 0.81,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 3.52,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 2.25,
+    "cargo_m3": 174000,
+    "fill": 1,
+    "density_kg_m3": 450,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 49,
+    "des_price_usd_per_mmbtu": 12.16
+   },
+   "outcome": {
+    "result": {
+     "annual_mmbtu": 520000000,
+     "cargo_loaded_mmbtu": 4071600,
+     "cargoes_per_year": 127.7139208173691,
+     "operating_cost": {
+      "fuel_usd_per_mmbtu": 0.5730232558139535,
+      "fixed_usd_per_mmbtu": 0.81,
+      "power_usd_per_mmbtu": 0,
+      "total_usd_per_mmbtu": 1.3830232558139537,
+      "fixed_usd_per_year": 421200000,
+      "fuel_share_of_feed": 0.14
+     },
+     "contracted_mmbtu_per_year": 468000000,
+     "sales": {
+      "fob_usd_per_mmbtu": 6.298,
+      "annual_sales_usd": 3274960000,
+      "capex_over_annual_sales_years": 3.6030974424115105,
+      "cargo_fob_value_usd": 25642936.8
+     },
+     "breakeven": {
+      "contract_years": 20,
+      "discount_rate": 0.08,
+      "simple_fee_usd_per_mmbtu": 2.1606837606837606,
+      "discounted_fee_usd_per_mmbtu": 3.4680685130623448
+     },
+     "route": {
+      "route": "route",
+      "loaded_mmbtu": 4071600,
+      "delivered_mmbtu": 3876805.641408441,
+      "fob_usd_per_mmbtu": 6.298,
+      "shipping_usd_per_mmbtu": 1.8331625383798542,
+      "delivered_cost_usd_per_mmbtu": 8.131162538379854,
+      "destination_price_usd_per_mmbtu": 12.16,
+      "margin_usd_per_mmbtu": null,
+      "fob_value_usd": 25642936.8,
+      "destination_value_usd": 47141956.599526644
+     },
+     "payback": {
+      "fee_usd_per_mmbtu": 2.25,
+      "capex_usd": 11800000000,
+      "contracted_mmbtu_per_year": 468000000,
+      "fee_revenue_usd_per_year": 1053000000,
+      "fixed_opex_usd_per_year": 421200000,
+      "annual_cash_usd": 631800000,
+      "simple_years": 18.676796454574234,
+      "discounted_years": null,
+      "discount_rate": 0.08,
+      "cumulative_cash_usd_bn": [
+       -11.8,
+       -11.1682,
+       -10.5364,
+       -9.9046,
+       -9.2728,
+       -8.641,
+       -8.0092,
+       -7.3774,
+       -6.7456,
+       -6.1138,
+       -5.482,
+       -4.8502,
+       -4.2184,
+       -3.5866,
+       -2.9548,
+       -2.323,
+       -1.6912,
+       -1.0594,
+       -0.4276,
+       0.2042,
+       0.836
+      ]
+     }
+    },
+    "warnings": [
+     "Without port_canal_usd there is no margin: shipping and landed costs leave out port charges.",
+     "A null payback means the capital is not recovered within term_years."
+    ],
+    "references": [
+     "digitalmodel economics.lng_export_economics (LNG export economics after the plant)"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic plant at 120 % utilisation, a fee that never repays, 12 % over 25 years",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1.2,
+    "mmbtu_per_t": 50,
+    "capex_usd": 12000000000,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.6,
+    "contracted_share": 0.9,
+    "term_years": 25,
+    "discount_rate": 0.12,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 1,
+    "cargo_m3": 100000,
+    "fill": 1,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 0.001,
+    "one_way_days": 20,
+    "port_canal_usd": 300000,
+    "des_price_usd_per_mmbtu": 10
+   },
+   "outcome": {
+    "result": {
+     "annual_mmbtu": 600000000,
+     "cargo_loaded_mmbtu": 2500000,
+     "cargoes_per_year": 240,
+     "operating_cost": {
+      "fuel_usd_per_mmbtu": 1,
+      "fixed_usd_per_mmbtu": 0.6,
+      "power_usd_per_mmbtu": 0,
+      "total_usd_per_mmbtu": 1.6,
+      "fixed_usd_per_year": 360000000,
+      "fuel_share_of_feed": 0.2
+     },
+     "contracted_mmbtu_per_year": 540000000,
+     "sales": {
+      "fob_usd_per_mmbtu": 5.6,
+      "annual_sales_usd": 3360000000,
+      "capex_over_annual_sales_years": 3.5714285714285716,
+      "cargo_fob_value_usd": 14000000
+     },
+     "breakeven": {
+      "contract_years": 25,
+      "discount_rate": 0.12,
+      "simple_fee_usd_per_mmbtu": 1.5555555555555556,
+      "discounted_fee_usd_per_mmbtu": 3.4999993291001728
+     },
+     "route": {
+      "route": "route",
+      "loaded_mmbtu": 2500000,
+      "delivered_mmbtu": 2450472.1620738367,
+      "fob_usd_per_mmbtu": 5.6,
+      "shipping_usd_per_mmbtu": 1.2150131466365144,
+      "delivered_cost_usd_per_mmbtu": 6.815013146636514,
+      "destination_price_usd_per_mmbtu": 10,
+      "margin_usd_per_mmbtu": 3.184986853363486,
+      "fob_value_usd": 14000000,
+      "destination_value_usd": 24504721.620738365
+     },
+     "payback": {
+      "fee_usd_per_mmbtu": 1,
+      "capex_usd": 12000000000,
+      "contracted_mmbtu_per_year": 540000000,
+      "fee_revenue_usd_per_year": 540000000,
+      "fixed_opex_usd_per_year": 360000000,
+      "annual_cash_usd": 180000000,
+      "simple_years": null,
+      "discounted_years": null,
+      "discount_rate": 0.12,
+      "cumulative_cash_usd_bn": [
+       -12,
+       -11.82,
+       -11.64,
+       -11.46,
+       -11.28,
+       -11.1,
+       -10.92,
+       -10.74,
+       -10.56,
+       -10.38,
+       -10.2,
+       -10.02,
+       -9.84,
+       -9.66,
+       -9.48,
+       -9.3,
+       -9.12,
+       -8.94,
+       -8.76,
+       -8.58,
+       -8.4,
+       -8.22,
+       -8.04,
+       -7.86,
+       -7.68,
+       -7.5
+      ]
+     }
+    },
+    "warnings": [
+     "A null payback means the capital is not recovered within term_years."
+    ],
+    "references": [
+     "digitalmodel economics.lng_export_economics (LNG export economics after the plant)"
+    ]
+   }
+  },
+  {
+   "label": "A boil-off of the whole cargo per day is refused",
+   "arguments": {
+    "capacity_mtpa": 10,
+    "utilisation": 1,
+    "mmbtu_per_t": 50,
+    "capex_usd": 12000000000,
+    "fuel_share": 0.2,
+    "om_usd_per_mmbtu": 0.6,
+    "contracted_share": 0.9,
+    "term_years": 20,
+    "discount_rate": 0.08,
+    "hh_usd_per_mmbtu": 4,
+    "hh_slope": 1.15,
+    "fee_usd_per_mmbtu": 3.5,
+    "cargo_m3": 100000,
+    "fill": 1,
+    "density_kg_m3": 500,
+    "charter_usd_per_d": 60000,
+    "boil_off_per_d": 1,
+    "one_way_days": 20,
+    "port_canal_usd": 300000,
+    "des_price_usd_per_mmbtu": 10
+   },
+   "refused": "Input refused. boil_off_per_d: must be less than 1 1/d, received 1 1/d. Enter a value greater than 0 and less than 1 1/d."
+  }
+ ]
+}

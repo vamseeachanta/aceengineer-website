@@ -23,11 +23,14 @@ Two kinds of lease can be found in one way only:
 - The same assignment can appear in several BOEM files, and each record is a row. Do not add `share_pct` over rows.
 - `source_file` and `source_record` name the BOEM file and the record in it, header excluded.
 - Undated rows, such as the current status, come last. With `as_of` they are left out.
-- Rows from `mv_lease_owners_main` are the owners on the retrieval date, not on an earlier date.
+- In `mv_lease_owners_main`, status `C` marks current owners at retrieval. Status `T` marks a `terminated_interest`. Its effective date is the start of the interest.
+- `share_pct` applies to the interest and portion described in that row. Holders show record title. Read `detail` for depth limits on `operating_rights` and the scope of other `assignment_group` rows.
+- On multi-block leases, location records keep their own area and block. Lease-wide events leave these fields null.
+- `not_issued` covers REJECT, NO-ISS and NO-EXE. A dated `cancelled` event appears from the cancellation date onward.
 
 ## Owners on a date
 
-The owners come from the serial register file `mv_serreg_lease_owner_remarks`, which lists the full set of owners after each assignment. BOEM's other owner file, `mv_lease_owners_main`, lists only the present owners. It is used to confirm the set that is still open at retrieval.
+The owners come from the serial register file `mv_serreg_lease_owner_remarks`, which lists the full set of owners after each assignment. Only current rows in `mv_lease_owners_main` confirm the set still open at retrieval.
 
 With `as_of`, `holders_by_lease` has one entry for each lease:
 
@@ -40,7 +43,7 @@ With `as_of`, `holders_by_lease` has one entry for each lease:
 
 Without `as_of`, `holder_periods` lists every holding of each lease, and `gaps` gives the dates that cannot be answered. `holding_count` is the number of holdings.
 
-- Each holder has its share, portion (`aliquot`), `start_date` and `end_date`, and its BOEM record. `end_date` is the day the next assignment took effect. Where `end_basis` is `lease ended`, it is the last day of the lease. It is null for a present owner.
+- Each holder has its share, portion (`aliquot`), `start_date` and `end_date`, and its BOEM record. `end_date` is the day the next assignment took effect. Where `end_basis` is `lease ended`, it is the last day of the lease. For a lease closed by consolidation, the last holding day precedes the explicit effective date in the BOEM remarks. The end date is null for a present owner.
 - A changed share or portion starts a new holding. The dates are effective dates, which can be earlier than the approval.
 - No owner is given where an assignment was approved after one that takes effect later, for the dates between the two; where a record has no date; where owners are listed for only part of the lease; or where the last set differs from the present owners.
 - `holders_source` names the two BOEM files, their address and the retrieval date. A date after the retrieval is refused.

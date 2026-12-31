@@ -91,8 +91,8 @@ describe('asset_class_value_anchor', () => {
     const bond = { nominal_yield: 0.045, expected_inflation: 0.025, neutral_real_rate: 0.01, modified_duration: 7 };
     const reply = inputs => call(tool.name, { asset_class: 'bonds', horizon_years: 10, scenarios: scenarios(), inputs });
     test.each([
-      ['true', true], ['null (JSON NaN)', null], ['text', '0.045'], ['date text', '2026-12-26'],
-      ['an array', [0.045]], ['an object', { re: 0.045, im: 1 }],
+      ['true', true], ['null (JSON NaN)', null], ['date text', '2026-12-26'],
+      ['an array', [0.045]], ['text with a unit', '0.045 1/yr'], ['an object', { re: 0.045, im: 1 }],
     ])('%s for any bond input is refused', (_, bad) => {
       for (const key of Object.keys(bond)) {
         const r = reply({ ...bond, [key]: bad });

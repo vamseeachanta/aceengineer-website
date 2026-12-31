@@ -41,6 +41,15 @@ describe('arc_flash_incident_energy_lee', () => {
     expect(rel(r.arc_flash_boundary_mm, Math.sqrt(5.12e5 * 69 / 1.2))).toBeLessThan(1e-3);
   });
 
+  test('Lee uses bolted current for energy and calls for checking clearing time at arcing current', () => {
+    const args = { ...CASE, system_voltage_kv: 33, working_distance_mm: 1000 };
+    const { assumptions, result } = ok(args);
+    expect(result.incident_energy_cal_per_cm2).toBeCloseTo(33.789, 3);
+    expect(ok({ ...args, clearing_time_s: 0.5 }).result.incident_energy_cal_per_cm2).toBeCloseTo(168.944, 3);
+    expect(assumptions.join(' ')).toMatch(/maximum-power.*bolted fault current.*verify clearing time.*arcing current/i);
+    expect(assumptions.join(' ')).not.toMatch(/arc in open air at the bolted fault current/i);
+  });
+
   test('at the boundary distance the energy equals the boundary level', () => {
     const b = ok(CASE).result.arc_flash_boundary_mm;
     expect(rel(ok({ ...CASE, working_distance_mm: b }).result.incident_energy_cal_per_cm2, 1.2)).toBeLessThan(1e-9);
@@ -113,7 +122,7 @@ describe('arc_flash_incident_energy_lee', () => {
   // Accepted domain: JSON numbers inside the schema bounds, checked by mcp-server/validate.js before compute runs.
   test.each(['system_voltage_kv', 'bolted_fault_current_ka', 'clearing_time_s', 'working_distance_mm', 'boundary_energy_cal_per_cm2'])(
     'unusual values of %s are refused, never computed', field => {
-      for (const bad of [NaN, Infinity, -Infinity, null, true, false, '0.12', '', [0.12], {}, 1e400]) {
+      for (const bad of [NaN, Infinity, -Infinity, null, true, false, 'about 0.12', '', [0.12], {}, 1e400]) {
         const out = call('arc_flash_incident_energy_lee', { ...CASE, [field]: bad });
         expect(out.isError).toBe(true);
         expect(out.content[0].text).toMatch(new RegExp(`Input refused\\..*${field}`));

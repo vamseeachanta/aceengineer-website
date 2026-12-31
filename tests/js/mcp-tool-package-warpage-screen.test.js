@@ -83,11 +83,13 @@ describe('package_warpage_screen', () => {
     expect(ok({ ...CASE, warpage_limit_um: 5000 }).result.limit.status).toBe('within limit');
   });
 
-  test('a uniform CTE stack does not bend and its radius is null (infinite)', () => {
-    const r = ok({ ...CASE, stack_layers: CASE.stack_layers.map(x => ({ ...x, cte_ppm_per_k: 10 })) }).result;
+  test.each([[[10, 10]], [[15, 15]], [[3, 10, 3]], [[1, -2, 1]]])('balanced thermal moments for CTE %j give a flat stack', ctes => {
+    const stack_layers = ctes.map(cte_ppm_per_k => ({ ...CASE.stack_layers[0], cte_ppm_per_k }));
+    const r = ok({ ...tool.example, stack_layers }).result;
     expect(r.curvature_1_m).toBe(0);
     expect(r.radius_m).toBeNull();
     expect(r.convex_side).toBe('flat');
+    expect(r.warpage.die.warpage_um).toBe(0);
     expect(r.warpage.substrate.warpage_um).toBe(0);
   });
 
@@ -117,20 +119,39 @@ describe('package_warpage_screen', () => {
     expect(JSON.stringify([out.result, out.method.citations])).not.toMatch(/B112/);
     const report = require('../../scripts/mcp/report-tools/package_warpage_screen');
     expect(report.plot({}).still).not.toMatch(/B112/);
+    // B112 is a measurement method with no maximum warpage: no text may say it holds acceptance limits.
+    const entry = require('../../mcp-server/catalogue.json').tools.find(t => t.name === tool.name);
+    for (const text of [tool.evidence.known_limits.join(' '), JSON.stringify(entry)]) {
+      expect(text).not.toMatch(/B112 warpage limits|B112 limit/);
+    }
+    expect(tool.evidence.known_limits.join(' ')).toMatch(/acceptance limits are not held.*warpage_limit_um/);
   });
 
-  test('a smaller die needs die_layers for local bending', () => {
+  test.each([200, -200])('a 50 mm span at the arc diameter is refused at %s K', reflow_delta_t_c => {
+    // |kappa| = 1.5 x 14e-6 x 200 / 0.000105 = 40 1/m.
+    const stack_layers = CASE.stack_layers.map(x => ({ ...x, thickness_mm: 0.0525 }));
+    const args = { ...CASE, stack_layers, reflow_delta_t_c };
+    expect(call(tool.name, args).content[0].text).toMatch(/Input refused.*arc diameter/);
+    expect(call(tool.name, { ...args, substrate_dims_mm: [39.999, 30] }).isError).toBe(false);
+    // A symmetric stack is flat under the die. The remaining 50 mm follows the lower pair.
+    const stepped = { ...args, stack_layers: [...stack_layers, stack_layers[0]], die_layers: 1,
+      die_dims_mm: [6, 8], substrate_dims_mm: [36, 48] };
+    expect(call(tool.name, stepped).content[0].text).toMatch(/Input refused.*sine of the slope/);
+  });
+
+  test('a die smaller than its substrate is reported as needing die_layers', () => {
     const out = ok(CASE);
-    expect(out.warnings.join(' ')).toMatch(/every layer covers the substrate/);
+    expect(out.result.not_established.join(' ')).toMatch(/die smaller than substrate/);
+    expect(out.warnings.join(' ')).toMatch(/assumes every layer covers the substrate.*die_layers.*beyond the die footprint/);
+    expect(out.warnings.join(' ')).not.toMatch(/bends the substrate only/);
   });
 
-  // The diagonal reaches x = 5 mm at 5 / (40/50) = 6.25 mm along the strip.
-  // The remaining 18.75 mm runs along the tangent to the full-stack arc.
-  test('die_layers 1: the substrate runs straight beyond the die, 574.403 um in all', () => {
+  // The 40 x 30 diagonal crosses the centred square over 50 x 10/40 = 12.5 mm.
+  // sin(phi) = 4.2 x 0.00625. Arc rise 82.0454 um plus 18.75 mm of tangent adds up to 574.4025 um.
+  test('die_layers 1: the single-layer substrate runs straight beyond the die edge', () => {
     const out = ok({ ...CASE, die_layers: 1 });
     const r = out.result;
-    const slope = 6.25 / Math.sqrt((1000 / 4.2) ** 2 - 6.25 ** 2);
-    expect(r.warpage.substrate.warpage_um).toBeCloseTo(sagittaUm(-4.2, 12.5) + 18750 * slope, 7);
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(574.402548, 6);
     expect(r.warpage.die.warpage_um).toBeCloseTo(105.02, 2);
     expect(r.die_footprint).toEqual({ die_layers: 1, curvature_outside_die_1_m: 0 });
     expect(r.not_established.join(' ')).not.toMatch(/die smaller/);
@@ -139,8 +160,21 @@ describe('package_warpage_screen', () => {
     expect(ok(CASE).result.die_footprint).toBeNull();
   });
 
+  // The substrate diagonals cross 12 sqrt(2) and 10 sqrt(2) mm of die. The die bow uses its own diagonal.
+  test.each([
+    [[15, 12], 45, [[16, 25, 0.6], [22, 10, 0.3], [2.6, 130, 0.75], [17, 120, 0.5]], -220, 2, 620, 629.302650, 42.566987],
+    [[20, 10], 60, [[12, 25, 0.4], [17, 20, 0.4], [3, 130, 0.7]], -200, 1, 500, 766.005, 111.305802],
+  ])('a rectangular die %j on a %s mm square exceeds the caller limit', (die, side, layers, dt, n, limit, bow, dieBow) => {
+    const stack_layers = layers.map(([cte_ppm_per_k, modulus_gpa, thickness_mm]) => ({ cte_ppm_per_k, modulus_gpa, thickness_mm }));
+    const r = ok({ die_dims_mm: die, substrate_dims_mm: [side, side], stack_layers, reflow_delta_t_c: dt,
+      die_layers: n, warpage_limit_um: limit }).result;
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(bow, 3);
+    expect(r.warpage.die.warpage_um).toBeCloseTo(dieBow, 5);
+    expect(r.limit.status).toBe('exceeds limit');
+  });
+
   test('die_layers with a die as wide as the substrate gives the full arc', () => {
-    const full = { ...CASE, die_dims_mm: [40, 30] };
+    const full = { ...CASE, die_dims_mm: [30, 40] };
     expect(ok({ ...full, die_layers: 1 }).result.warpage.substrate.warpage_um)
       .toBeCloseTo(ok(full).result.warpage.substrate.warpage_um, 9);
   });
@@ -233,7 +267,7 @@ describe('package_warpage_screen', () => {
     ['Infinity limit (JSON null)', a => { a.warpage_limit_um = Infinity; }, /warpage_limit_um: must not be null/],
     ['a boolean modulus', a => { a.stack_layers[1].modulus_gpa = true; }, /stack_layers\.1\.modulus_gpa: must be a number/],
     ['a boolean die_layers', a => { a.die_layers = true; }, /die_layers: must be a whole number/],
-    ['die_layers as text', a => { a.die_layers = '1'; }, /die_layers: must be a whole number/],
+    ['die_layers as text', a => { a.die_layers = 'about 1'; }, /die_layers: must be a whole number/],
     ['a date as dT', a => { a.reflow_delta_t_c = '2026-12-26'; }, /reflow_delta_t_c: must be a number/],
     ['a time as a die dimension', a => { a.die_dims_mm = ['10:00', 10]; }, /die_dims_mm\.0: must be a number/],
     ['a missing CTE column', a => { a.stack_layers.forEach(x => { delete x.cte_ppm_per_k; }); }, /stack_layers\.0\.cte_ppm_per_k: field required/],

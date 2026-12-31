@@ -151,14 +151,30 @@ console.log(JSON.stringify([
 
 
 def replay(tool, data, questions):
+    """Replay reviewed lookup cases and single-call questions. Benchmark rows are pairs of nonempty strings."""
+    require(isinstance(tool, str) and tool in LOOKUPS, "invalid lookup name")
+    require(isinstance(data, dict) and isinstance(data.get("cases"), list), "invalid reviewed cases")
     requests = []
     require(isinstance(questions, list) and questions, "missing acceptance questions")
     for q in questions:
-        require(q["tools"] == [tool] and len(q["recorded"]) == 1, "ambiguous acceptance question")
+        require(isinstance(q, dict) and q.get("tools") == [tool] and isinstance(q.get("recorded"), list)
+                and len(q["recorded"]) == 1, "ambiguous acceptance question")
         request = q["recorded"][0]
-        require(request["name"] == tool and isinstance(request["arguments"], dict),
+        require(isinstance(request, dict) and request.get("name") == tool and isinstance(request.get("arguments"), dict),
                 "wrong recorded lookup")
         requests.append(request["arguments"])
+    benchmark = []
+    if tool == "find_tool":
+        source = Path("tests/js/fixtures/find-tool-requests.json")
+        fixture = parse(read(source), source)
+        benchmark = fixture.get("requests") if isinstance(fixture, dict) else None
+        require(isinstance(benchmark, list) and benchmark and all(
+            isinstance(pair, list) and len(pair) == 2
+            and all(isinstance(word, str) and word.strip() and word.isprintable() for word in pair)
+            and re.fullmatch(r"[a-z][a-z0-9_]*", pair[1])
+            for pair in benchmark
+        ), "invalid discovery benchmark")
+        requests.extend({"job": job} for job, _ in benchmark)
     payload = dict(tool=tool, cases=data["cases"], requests=requests)
     run = subprocess.run(["node", "-e", REPLAY], input=dump(payload), cwd=ROOT, timeout=30,
                          capture_output=True, encoding="utf-8")
@@ -168,8 +184,16 @@ def replay(tool, data, questions):
         if outcome is not None:
             require(case["outcome"]["references"] == outcome["references"], "references changed")
             case["outcome"].update(outcome)
-    for q, reply in zip(questions, replies, strict=True):
+    for q, reply in zip(questions, replies[:len(questions)], strict=True):
         refresh_counts(tool, q["numbers"], reply["result"])
+    if benchmark:
+        ranks = [[match["tool"] for match in reply["result"]["matches"]]
+                 for reply in replies[len(questions):]]
+        scores = []
+        for k in (1, 3):
+            hits = sum(expected in tools[:k] for (_, expected), tools in zip(benchmark, ranks, strict=True))
+            scores.append(f"{hits}/{len(ranks)} (hit@{k} {100 * hits / len(ranks):.1f} %)")
+        return " and ".join(scores)
 
 
 def refresh_counts(tool, rows, result):
@@ -204,6 +228,11 @@ def numbers(value, path):
 
 
 def plan(tool, refresh, changes, reviews):
+    """Plan a named tool update with a Boolean refresh switch and mutable change and review dictionaries."""
+    require(isinstance(tool, str) and re.fullmatch("[a-z][a-z0-9_]*", tool), "invalid tool name")
+    require(type(refresh) is bool and (not refresh or tool in LOOKUPS), "invalid lookup refresh")
+    require(isinstance(changes, dict) and isinstance(reviews, dict), "expected change and review dictionaries")
+    rates = None
     fixture = GOLDEN / f"{tool}.json"
     original = read(fixture)
     data = parse(original, fixture)
@@ -214,7 +243,7 @@ def plan(tool, refresh, changes, reviews):
         questions = parse(text, acceptance)
         records = {"cases": data["cases"], "questions": questions}
         before = dict(numbers(records, tool))
-        replay(tool, data, questions)
+        rates = replay(tool, data, questions)
         first = example(data, tool)
         after = dict(numbers(records, tool))
         for key in sorted(before.keys() | after.keys()):
@@ -226,7 +255,12 @@ def plan(tool, refresh, changes, reviews):
             changes[acceptance] = text, dump(questions) + "\n"
     path = PAGES / f"{tool}.md"
     page = read(path)
-    changes[path] = page, render(page, tool, first)
+    rendered = render(page, tool, first)
+    if rates:
+        rendered, count = re.subn(r"^The benchmark returned .*?$", f"The benchmark returned {rates}.",
+                                  rendered, flags=re.M)
+        require(count == 1, "expected one discovery benchmark line")
+    changes[path] = page, rendered
 
 
 def check_review(path, reviews, dry):

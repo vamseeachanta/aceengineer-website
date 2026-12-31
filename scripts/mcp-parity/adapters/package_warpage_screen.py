@@ -16,18 +16,14 @@ def package_warpage_screen(a):
         layer_moduli_gpa=[x["modulus_gpa"] for x in layers],
         layer_thicknesses_mm=[x["thickness_mm"] for x in layers],
     )
-    die, sub = sorted(a["die_dims_mm"]), sorted(a["substrate_dims_mm"])
-    if any(d > s for d, s in zip(die, sub)):
+    die, sub = sorted(a["die_dims_mm"]), list(a["substrate_dims_mm"])
+    if any(d > s for d, s in zip(die, sorted(sub))):
         raise ValueError("die must fit in substrate")
-    if "die_layers" in a:
-        # The engine uses the die diagonal as its inner span. For the substrate
-        # strip use the largest similar rectangle inside the die, then evaluate
-        # the actual die diagonal separately on a matching substrate.
-        scale = min(d / s for d, s in zip(die, sub))
-        r = engine(**{**a, "die_dims_mm": [s * scale for s in sub]})
-        r["warpage"]["die"] = engine(**{**a, "substrate_dims_mm": die})["warpage"]["die"]
-    else:
-        r = engine(**a)
+    # The tool lays the die's long side along the substrate's long side. The engine
+    # (digitalmodel >= 4c95d8bf) keeps the die as given when it fits and clips the
+    # substrate diagonal at the first die edge, so pass the die in that orientation.
+    a["die_dims_mm"] = die if sub[0] <= sub[1] else die[::-1]
+    r = engine(**a)
     # The tool requests a caller limit and omits the engine's B112 limit attribution.
     r["limit"].pop("gap", None)
     r["not_established"] = [item for item in r["not_established"] if "JESD22-B112" not in item]

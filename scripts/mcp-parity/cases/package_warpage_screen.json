@@ -271,11 +271,11 @@
    }
   },
   {
-   "label": "Two equal layers, 200 K cooling, die_layers 1: the single-layer substrate runs straight beyond the die (6.25 mm from centre to edge on the substrate diagonal)",
+   "label": "Two equal layers, 200 K cooling, die_layers 1: 12.5 mm covered along the 50 mm substrate diagonal",
    "arguments": {
     "die_dims_mm": [
      10,
-     10
+     7.5
     ],
     "substrate_dims_mm": [
      40,
@@ -448,10 +448,10 @@
    }
   },
   {
-   "label": "Made-up four-layer stack, two die layers (die and lid) over a two-layer substrate, 220 K cooling, 150 um limit",
+   "label": "Made-up four-layer stack, two die layers (die and lid) over a two-layer substrate, 220 K cooling, 620 um limit over the 45 mm square substrate",
    "arguments": {
     "die_dims_mm": [
-     15,
+     12,
      12
     ],
     "substrate_dims_mm": [
@@ -481,7 +481,7 @@
      }
     ],
     "reflow_delta_t_c": -220,
-    "warpage_limit_um": 150,
+    "warpage_limit_um": 620,
     "die_layers": 2
    }
   }

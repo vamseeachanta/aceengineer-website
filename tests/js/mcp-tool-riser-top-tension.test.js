@@ -92,10 +92,27 @@ describe('riser_top_tension', () => {
     expect(ok(tool.example).assumptions.join(' ')).toMatch(/Rf here excludes the fleet angle/);
   });
 
-  test('f_wt below 1.05 or f_bt above 0.96 is stated as valid for an accurately weighed or measured riser only', () => {
-    const said = ok({ ...tool.example, f_wt: 1.0, f_bt: 1.0 }).assumptions.join(' ');
-    expect(said).toMatch(/f_wt below 1\.05 and f_bt above 0\.96 are for a riser accurately weighed and measured only/);
-    expect(ok(tool.example).assumptions.join(' ')).not.toMatch(/accurately weighed/);
+  test('ABS weighing requirements apply independently to the weight and buoyancy factors', () => {
+    const weight = /f_wt below 1\.05.*accurately weighed/;
+    const buoyancy = /f_bt above 0\.96.*buoyancy material.*weighed.*submerged.*compress.*rated water depth/;
+    const lighter = ok({ ...tool.example, f_wt: 1 }).assumptions.join(' ');
+    expect(lighter).toMatch(weight);
+    expect(lighter).not.toMatch(buoyancy);
+    const moreLift = ok({ ...tool.example, f_bt: 0.98 });
+    expect(moreLift.result.minimum_top_tension_kn).toBeCloseTo(3983.372, 6);
+    expect(moreLift.assumptions.join(' ')).toMatch(buoyancy);
+    expect(moreLift.assumptions.join(' ')).not.toMatch(weight);
+    expect(ok(tool.example).assumptions.join(' ')).not.toMatch(/f_wt below|f_bt above/);
+  });
+
+  test.each([
+    [1520, 23.75, 'increase'],
+    [1507.5, 0, 'do not change'],
+    [1500, -14.25, 'reduce'],
+  ])('lighter mud over %s m warns according to the signed contents term', (mud_column_m, term, effect) => {
+    const { result, warnings } = ok({ ...tool.example, mud_kn_m3: 10, mud_column_m });
+    expect(result.contents_term_kn).toBeCloseTo(term, 9);
+    expect(warnings.join(' ')).toContain('bore contents ' + effect + ' the tension');
   });
 
   test('the net-uplift refusal says the tension is not positive, and a mud density as a specific gravity is pointed to', () => {
@@ -110,7 +127,7 @@ describe('riser_top_tension', () => {
   // Accepted domain: every field a finite JSON number in its schema range (tensioners, n_lost whole numbers),
   // riser_type one of the enum. The server's schema validator (mcp-server/validate.js) refuses the rest before compute.
   test.each(Object.keys(tool.inputSchema.properties))('%s refuses booleans, null (NaN), text, objects and lists', field => {
-    for (const bad of [true, false, null, NaN, Infinity, '4000', '1e3x', '', {}, [], [1]]) {
+    for (const bad of [true, false, null, NaN, Infinity, 'about 4000', '1e3x', '', {}, [], [1]]) {
       const reply = run({ ...tool.example, [field]: bad });
       expect([field, bad, reply.isError]).toEqual([field, bad, true]);
     }

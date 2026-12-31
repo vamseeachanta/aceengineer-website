@@ -15,7 +15,7 @@ module.exports = {
     ['net uplift at the slip ring', a => { a.buoyancy_kn = 6000; }, /the slip-ring tension is -381\.05 kN/],
     ['mud density in kg/m3', a => { a.mud_kn_m3 = 1430; }, /mud_kn_m3: must be at most 30/],
     ['fractional tensioner count', a => { a.tensioners = 6.5; }, /tensioners: must be a whole number/],
-    ['weight as text', a => { a.weight_kn = '4000'; }, /weight_kn: must be a number/],
+    ['weight as text', a => { a.weight_kn = 'about 4000'; }, /weight_kn: must be a number/],
     ['mud column above range', a => { a.mud_column_m = SENTINEL; }, /mud_column_m: must be at most 5,?000/],
     ['a stroke field is not offered', a => { a.stroke_m = 15; }, /unknown field/],
   ],

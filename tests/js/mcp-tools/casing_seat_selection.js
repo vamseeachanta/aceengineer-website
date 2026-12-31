@@ -15,7 +15,7 @@ module.exports = {
     ['TD below the profile', a => { a.td_ft = 16000; }, /td_ft must be deeper than the first knot/],
     ['negative margin', a => { a.kick_margin_ppg = -0.5; }, /kick_margin_ppg: must be at least 0/],
     ['gradient in kg/m3', a => { a.pore_ppg = [1030, 1080, 1440, 1680]; }, /pore_ppg/],
-    ['text depth', a => { a.td_ft = '15000'; }, /td_ft: must be a number/],
+    ['text depth', a => { a.td_ft = 'about 15000'; }, /td_ft: must be a number/],
     ['window cannot hold the mud', a => { a.kick_margin_ppg = 3.5; }, /no seat can hold this section/],
   ],
   overflowFields: ['td_ft'],

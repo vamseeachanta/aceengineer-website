@@ -1,0 +1,24 @@
+[
+  {
+    "id": "bsee_field_reserves-1",
+    "question": "How much oil does BOEM estimate remains in US Gulf field MC807?",
+    "tools": [
+      "bsee_field_reserves"
+    ],
+    "recorded": [
+      {
+        "name": "bsee_field_reserves",
+        "arguments": {
+          "field": "MC807"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "bsee_field_reserves.result.remaining_oil_mmbbl",
+        "value": 303.624668,
+        "tolerance": 0
+      }
+    ]
+  }
+]

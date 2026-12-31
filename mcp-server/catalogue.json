@@ -2125,6 +2125,40 @@
       ]
     },
     {
+      "name": "bsee_field_reserves",
+      "title": "BOEM original and remaining reserves of a US Gulf field",
+      "domain": "bsee",
+      "purpose": "BOEM yearly estimates of original, cumulative and remaining oil (MMbbl), gas (Bcf) and BOE of one US Gulf field, by BOEM field name code, from the 2024 reserve history.",
+      "inputs": [
+        {
+          "name": "field",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "BOEM field name code such as MC807; case and spaces ignored. A partial code lists the matching fields"
+        }
+      ],
+      "method_references": [
+        "BOEM, BOEM reserve history for fields, Gulf of America OCS Region, as of December 31, 2024, https://www.data.boem.gov/FieldReserves/Files/2024%20Hist.zip, member \"2024 HIST/2024  Reserve History for Fields - GOA OCS Region, December 31, 2024.xlsx\", sheet 2024 OFFLDHIST (file dated 2026-05-19, retrieved 2026-12-31); terms https://www.data.boem.gov/Main/HtmlPage.aspx?page=Disclaimer"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.bsee.fieldreserves_loader.mcp_tool",
+        "worldenergydata.bsee.fieldreserves_loader.field_reserves"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "worldenergydata.bsee.fieldreserves_loader.mcp_tool on the same rows (parity, every value exact), its synthetic fixture (ZZ001 as of 2023: original oil 0.00012 MMbbl, remaining oil 0.0001 MMbbl, remaining gas 0.000448 Bcf), and the BOEM 2024 row of MC807 read from the workbook: original oil 2,102,900,219 bbl, cumulative 1,799,275,551 bbl, remaining 303,624,668 bbl (original less cumulative)."
+      },
+      "known_limits": [
+        "BOEM estimates, revised each year; not a company reserves report.",
+        "Field name codes only: no text name, operator or water depth.",
+        "The snapshot ends at the 2024 vintage and its retrieval date."
+      ]
+    },
+    {
       "name": "bsee_lease_history",
       "title": "BOEM lease ownership and assignment history (US Gulf)",
       "domain": "bsee",

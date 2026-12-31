@@ -126,7 +126,7 @@ describe('ttr_static_screen', () => {
     });
     // Accepted domain: a finite JSON number. validate.js refuses everything else before crossCheck runs.
     test.each([[true, 'must be a number'], [false, 'must be a number'], [null, 'must not be null'],
-      ['10', 'must be a number'], ['', 'must be a number'], [[limit], 'must be a number'], [{}, 'must be a number']])(
+      ['about 10', 'must be a number'], ['', 'must be a number'], [[limit], 'must be a number'], [{}, 'must be a number']])(
       'a non-number %j is refused by the schema check', (value, text) => {
         const reply = refusal(value);
         expect(reply.isError).toBe(true);

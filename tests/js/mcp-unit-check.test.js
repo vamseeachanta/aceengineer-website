@@ -24,10 +24,19 @@ describe('faults reproduced from the independent check', () => {
     expect([right.result.is_stable, right.warnings.some(w => /Check the unit/.test(w))]).toEqual([false, false]);
   });
 
+  test('stability_weight: empty NPS 1/2 Schedule 5 steel pipe in seawater is an ordinary weight', () => {
+    const weight = 9.81 * Math.PI / 4 * (7850 * (0.0213 ** 2 - 0.018 ** 2) - 1025 * 0.0213 ** 2);
+    const { result, warnings } = envelope('stability_weight', {
+      submerged_weight_n_per_m: weight, horizontal_peak_n_per_m: 1, lift_peak_n_per_m: 0.2, mu_soil: 0.5, gamma_sc: 1.25,
+    });
+    expect(result).toMatchObject({ required_weight_n_per_m: 2.75, is_stable: true });
+    expect(warnings).toEqual([]);
+  });
+
   test('stability_weight: 0.682 kN/m entered as N/m keeps its FAIL and warns', () => {
     const slip = envelope('stability_weight', { ...SOIL, submerged_weight_n_per_m: 0.682, horizontal_peak_n_per_m: 137 });
     expect(slip.result.is_stable).toBe(false);
-    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 5 to 50000 N\/m/);
+    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 4 to 50000 N\/m.*Schedule 5.*4\.26 N\/m/);
     expect(slip.warnings).not.toContain(WITHHELD_WARNING);
   });
 
@@ -471,6 +480,6 @@ describe('first-use test: wording', () => {
     expect(envelope(tool.name, old).inputs).toEqual(tool.example);
     expect(envelope(tool.name, { ...tool.example, horizontal_tension_kn: undefined, H: 500 }).inputs).toEqual(tool.example);
     expect(refusal(tool.name, { ...tool.example, H: 500 })).toBe('Input refused. horizontal_tension_kn: give it once, not also under its earlier name H');
-    expect(refusal(tool.name, { ...old, weight: '100' })).toMatch(/submerged_weight_kg_per_m: must be a number/);
+    expect(refusal(tool.name, { ...old, weight: 'about 100' })).toMatch(/submerged_weight_kg_per_m: must be a number/);
   });
 });

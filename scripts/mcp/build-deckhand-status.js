@@ -1,19 +1,29 @@
 #!/usr/bin/env node
 'use strict';
 
-// Builds mcp-server/data/deckhand_status.json, the snapshot read by the deckhand_status tool (issue #543).
+// Builds mcp-server/data/deckhand_status.json, the picture read by the deckhand_status tool (issue #543).
 //
-//   node scripts/mcp/build-deckhand-status.js           read public GitHub state with `gh api` and write the snapshot
-//   node scripts/mcp/build-deckhand-status.js --check   check the committed snapshot against this release (no network);
-//                                                       add --strict at release time to require every tool in it
+//   node scripts/mcp/build-deckhand-status.js           rebuild the live rows, and read the GitHub stages with `gh api`
+//   node scripts/mcp/build-deckhand-status.js --live    rebuild only the live rows (no network); run it in every pull
+//                                                       request that adds, renames or removes a tool
+//   node scripts/mcp/build-deckhand-status.js --check   check the committed picture against this release (no network)
 //
-// Run it at release time, never per call. The snapshot holds only what the release tree cannot give:
-//   live      [tool, live_since, parity_total]  live_since: date the tool file first reached main
+// The live rows are built from the registry the server serves, never typed in:
+//   live      [tool, live_since, parity_total]  one row per tool of loadTools(); live_since: UTC date of the
+//                                               first-parent commit of main that added the tool file at its
+//                                               current path (the release history: main is what is deployed);
+//                                               null while the file is not on main; parity_total: cases in the
+//                                               committed parity fixtures, null when the tool has none
+//   live_utc  committer time of the main commit the live rows were read from
+// The GitHub stages need `gh` and are dated by snapshot_utc:
 //   in_proof  [tool, pull request, opened]      open pull requests here that add a file under mcp-server/tools/
 //   in_build  [issue, engine repo, opened, goal] open issues labelled mcp-candidate in the public repos
 //   promised  [issue, opened, goal]             open mcp-candidate issues of the digitalmodel programme #7286
 //                                               that no Deckhand tool issue names yet
 // Method references and edition basis come from the tool modules at call time.
+//
+// build.js runs checkSnapshot before it renders anything, so a release whose live rows differ from the
+// registry (a tool missing or extra, a parity total or a live date out of date) fails to build.
 
 const fs = require('fs');
 const path = require('path');
@@ -21,16 +31,20 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
+const TOOLS_DIR = 'mcp-server/tools';
 const OWNER = 'vamseeachanta';
 const SITE = 'aceengineer-website';
 // Candidate repos; only those GitHub reports as public at build time are read.
 const REPOS = [SITE, 'digitalmodel', 'worldenergydata', 'assetutilities', 'assethold', 'worldenergydata-wiki',
   'raw-to-knowledge-playbook', 'deckhand-sandbox'];
 const PROGRAMME = 7286;
-const MAX_BYTES = 4096;
+// 52 live rows filled the first 4 kB limit; 16 kB leaves room for about 300 tools.
+const MAX_BYTES = 16384;
 const GOAL_CHARS = 48;
+const UTC_MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
 
 const snakeName = file => path.basename(file, '.js').replace(/-/g, '_');
+const utcMinute = iso => new Date(iso).toISOString().slice(0, 16) + 'Z';
 
 /** Parity cases per tool, from the committed parity fixtures. */
 function parityTotals() {
@@ -47,30 +61,114 @@ function releaseTools() {
   return require(path.join(ROOT, 'mcp-server', 'catalog')).loadTools();
 }
 
+const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+  stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+
 /**
- * Problems of a snapshot against this release; an empty list when it matches. A tool newer than the snapshot is a
- * problem only with `strict` (the release check), so that adding a tool stays a files-only change.
+ * The release history: for each file under mcp-server/tools/, the UTC date of the first-parent commit of `ref`
+ * that added it at that path (renames are not followed). null when the clone has no full history (a shallow
+ * release clone), so dates cannot be proved there. `ref` defaults to origin/main, else HEAD.
  */
-function checkSnapshot(snapshot, { strict = false } = {}) {
+function releaseHistory({ cwd = ROOT, ref = process.env.DECKHAND_STATUS_REF } = {}) {
+  try {
+    if (git(['rev-parse', '--is-shallow-repository'], cwd) !== 'false') return null;
+    if (!ref) {
+      try { git(['rev-parse', '--verify', '-q', 'origin/main'], cwd); ref = 'origin/main'; } catch { ref = 'HEAD'; }
+    }
+    const out = git(['log', ref, '--first-parent', '-m', '--no-renames', '--diff-filter=A', '--format=@%cI',
+      '--name-only', '--', TOOLS_DIR], cwd);
+    const added = new Map();
+    let date = null;
+    for (const line of out.split('\n')) {
+      if (line.startsWith('@')) date = new Date(line.slice(1)).toISOString().slice(0, 10);
+      else if (line.trim()) added.set(line.trim(), date); // newest first, so the oldest add wins
+    }
+    return { ref, head_utc: utcMinute(git(['log', '-1', '--format=%cI', ref], cwd)), added };
+  } catch {
+    return null;
+  }
+}
+
+/** The live rows of this release, built from the registry, the release history and the parity fixtures. */
+function liveRows(history = releaseHistory()) {
+  if (!history) throw new Error('no full git history: the live dates cannot be read (git fetch --unshallow)');
+  const totals = parityTotals();
+  return releaseTools().map(tool => [tool.name, history.added.get(tool.source) ?? null, totals[tool.name] ?? null]);
+}
+
+/**
+ * Problems of a picture against this release; an empty list when it matches. The live rows must name exactly the
+ * tools of this release with their parity totals; where the full history is at hand, every live date must be the
+ * date the release history gives. A null date is a problem only where the history dates the tool before
+ * live_utc (the rows were built after the tool reached main, so the date was known).
+ */
+function checkSnapshot(snapshot, { history = releaseHistory() } = {}) {
   const problems = [];
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(snapshot.snapshot_utc || '')) problems.push('snapshot_utc: not a UTC minute');
+  for (const field of ['snapshot_utc', 'live_utc']) {
+    if (!UTC_MINUTE.test(snapshot[field] || '')) problems.push(`${field}: not a UTC minute`);
+  }
   for (const stage of ['live', 'in_proof', 'in_build', 'promised']) {
     if (!Array.isArray(snapshot[stage])) problems.push(`${stage}: missing`);
   }
   if (problems.length) return problems;
   const totals = parityTotals();
-  const rows = new Map(snapshot.live.map(row => [row[0], row]));
-  for (const tool of releaseTools()) {
-    const row = rows.get(tool.name);
-    if (!row) { if (strict) problems.push(`${tool.name}: in the release but not in the snapshot`); continue; }
-    const expected = totals[tool.name] ?? null;
-    if (row[2] !== expected) problems.push(`${tool.name}: parity total ${row[2]} in the snapshot, ${expected} in the fixtures`);
-    rows.delete(tool.name);
+  const tools = releaseTools();
+  if (snapshot.live.length !== tools.length) {
+    problems.push(`live: ${snapshot.live.length} rows in the picture, ${tools.length} tools in the release`);
   }
-  for (const name of rows.keys()) problems.push(`${name}: in the snapshot but not in the release`);
-  const bytes = Buffer.byteLength(JSON.stringify(snapshot));
-  if (bytes >= MAX_BYTES) problems.push(`snapshot is ${bytes} bytes, limit ${MAX_BYTES}`);
+  const liveDay = snapshot.live_utc.slice(0, 10);
+  const rows = new Map(snapshot.live.map(row => [row[0], row]));
+  for (const tool of tools) {
+    const row = rows.get(tool.name);
+    if (!row) { problems.push(`${tool.name}: in the release but not in the picture`); continue; }
+    rows.delete(tool.name);
+    const expected = totals[tool.name] ?? null;
+    if (row[2] !== expected) problems.push(`${tool.name}: parity total ${row[2]} in the picture, ${expected} in the fixtures`);
+    if (row[1] !== null && !(/^\d{4}-\d{2}-\d{2}$/.test(row[1]) && row[1] <= liveDay)) {
+      problems.push(`${tool.name}: live_since ${row[1]} is not a date on or before live_utc`);
+    }
+    if (!history) continue;
+    const dated = history.added.get(tool.source) ?? null;
+    if (row[1] !== null && row[1] !== dated) {
+      problems.push(`${tool.name}: live since ${row[1]} in the picture, ${dated} in the release history (${history.ref})`);
+    } else if (row[1] === null && dated !== null && dated < liveDay) {
+      problems.push(`${tool.name}: no live date in the picture, ${dated} in the release history (${history.ref})`);
+    }
+  }
+  for (const name of rows.keys()) problems.push(`${name}: in the picture but not in the release`);
+  const bytes = Buffer.byteLength(serialise(snapshot));
+  if (bytes >= MAX_BYTES) problems.push(`picture is ${bytes} bytes, limit ${MAX_BYTES}`);
+  if (problems.length) problems.push('fix: node scripts/mcp/build-deckhand-status.js --live');
   return problems;
+}
+
+/** One row per line, so that two pull requests that each add a tool merge without a conflict. */
+function serialise(snapshot) {
+  const keys = ['snapshot_utc', 'live_utc', 'repos', 'live', 'in_proof', 'in_build', 'promised'];
+  const lines = keys.map(key => {
+    const value = snapshot[key];
+    if (!Array.isArray(value) || !value.length || !Array.isArray(value[0])) return `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`;
+    return `  ${JSON.stringify(key)}: [\n${value.map(row => `    ${JSON.stringify(row)}`).join(',\n')}\n  ]`;
+  });
+  return `{\n${lines.join(',\n')}\n}\n`;
+}
+
+function writeSnapshot(snapshot) {
+  const problems = checkSnapshot(snapshot);
+  if (problems.length) throw new Error(problems.join('\n'));
+  fs.writeFileSync(OUT, serialise(snapshot));
+}
+
+/** Rebuild the live rows and live_utc only; the GitHub stages and snapshot_utc are kept. */
+function buildLive() {
+  const history = releaseHistory();
+  const live = liveRows(history);
+  const old = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  // A pull request that only adds undated rows keeps live_utc, so two such pull requests do not conflict on it.
+  const before = new Map((old.live || []).map(([name, since]) => [name, since]));
+  const sameDates = old.live_utc && live.every(([name, since]) => since === null || before.get(name) === since);
+  writeSnapshot({ ...old, live_utc: sameDates ? old.live_utc : history.head_utc, live });
+  console.log(`wrote ${path.relative(ROOT, OUT)}: ${live.length} live (${live.filter(r => r[1] === null).length} not yet on ${history.ref})`);
 }
 
 // ---------------------------------------------------------------------------
@@ -88,15 +186,6 @@ function pages(route) {
   }
 }
 
-/**
- * Date the tool file first reached main, from the GitHub commit list of that path (a shallow local clone would
- * date every older file to its boundary commit). null for a tool not yet on main.
- */
-function liveSince(tool) {
-  const commits = pages(`repos/${OWNER}/${SITE}/commits?sha=main&path=${encodeURIComponent(tool.source)}`);
-  return commits.length ? commits[commits.length - 1].commit.committer.date.slice(0, 10) : null;
-}
-
 const shortGoal = title => {
   // Drop a lead-in such as "Deckhand tool: " or "Foundation algorithm: ".
   const goal = title.replace(/^[A-Za-z][A-Za-z -]{2,38}:\s+/, '').replace(/\s*\(from [^)]*\)\s*$/, '');
@@ -104,8 +193,8 @@ const shortGoal = title => {
 };
 
 function build() {
-  const totals = parityTotals();
-  const live = releaseTools().map(tool => [tool.name, liveSince(tool), totals[tool.name] ?? null]);
+  const history = releaseHistory();
+  const live = liveRows(history);
   const released = new Set(live.map(([name]) => name));
   const repos = REPOS.filter(repo => gh(`repos/${OWNER}/${repo}`).visibility === 'public');
 
@@ -143,26 +232,26 @@ function build() {
 
   const snapshot = {
     snapshot_utc: new Date().toISOString().slice(0, 16) + 'Z',
+    live_utc: history.head_utc,
     repos,
     live,
     in_proof: inProof,
     in_build: inBuild,
     promised,
   };
-  const problems = checkSnapshot(snapshot, { strict: true });
-  if (problems.length) { throw new Error(problems.join('\n')); }
-  fs.writeFileSync(OUT, `${JSON.stringify(snapshot)}\n`);
-  console.log(`wrote ${path.relative(ROOT, OUT)}: ${Buffer.byteLength(JSON.stringify(snapshot))} bytes, `
+  writeSnapshot(snapshot);
+  console.log(`wrote ${path.relative(ROOT, OUT)}: ${Buffer.byteLength(serialise(snapshot))} bytes, `
     + `${live.length} live, ${inProof.length} in proof, ${inBuild.length} in build, ${promised.length} promised`);
 }
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {
-    const problems = checkSnapshot(JSON.parse(fs.readFileSync(OUT, 'utf8')), { strict: process.argv.includes('--strict') });
+    const problems = checkSnapshot(JSON.parse(fs.readFileSync(OUT, 'utf8')));
     for (const p of problems) console.error(p);
     process.exit(problems.length ? 1 : 0);
   }
-  build();
+  if (process.argv.includes('--live')) buildLive();
+  else build();
 }
 
-module.exports = { checkSnapshot, OUT };
+module.exports = { checkSnapshot, releaseHistory, liveRows, serialise, OUT };

@@ -1,8 +1,9 @@
 'use strict';
 
 // Issue #543: the life cycle of the work behind Deckhand in one call: live, in proof, in build and promised.
-// Reads the release-time snapshot mcp-server/data/deckhand_status.json (scripts/mcp/build-deckhand-status.js)
-// and the tool modules of this release. Makes no network call and calculates nothing.
+// Reads the release picture mcp-server/data/deckhand_status.json (scripts/mcp/build-deckhand-status.js) and the
+// tool modules of this release. The live rows of the picture are built from the same registry and checked against
+// it by the release build, so they cannot fall behind it. Makes no network call and calculates nothing.
 
 const path = require('path');
 const { editionBasisFor } = require('./common');
@@ -43,17 +44,22 @@ function methodReference(tool) {
   return references && references.length ? references[0] : 'not stated';
 }
 
-/** Rows that entered the stage within `days` of the snapshot, by their date field. */
+const utcTime = minute => Date.parse(minute.replace('Z', ':00Z'));
+
+/** Rows dated within `days` before `at` (never after it), by their date field. Undated rows are not counted. */
 function entered(rows, dateOf, days, at) {
   return rows.filter(row => {
     const date = dateOf(row);
-    return date && at - Date.parse(`${date}T00:00Z`) < days * DAY_MS;
+    if (!date) return false;
+    const age = at - Date.parse(`${date}T00:00Z`);
+    return age >= 0 && age < days * DAY_MS;
   }).length;
 }
 
 function compute({ domain }) {
   const snap = snapshot();
-  const at = Date.parse(snap.snapshot_utc.replace('Z', ':00Z'));
+  const githubAt = utcTime(snap.snapshot_utc);
+  const liveAt = utcTime(snap.live_utc);
   const byName = new Map(snap.live.map(([name, since, total]) => [name, { since, total }]));
   const self = module.exports.name;
   const live = releaseTools()
@@ -64,7 +70,7 @@ function compute({ domain }) {
         tool: tool.name,
         domain: domainOf(tool),
         engine_module: engineModule(tool),
-        method_reference: tool.name === self ? 'Release snapshot of public GitHub state' : methodReference(tool),
+        method_reference: tool.name === self ? 'Release picture of the registry and public GitHub state' : methodReference(tool),
         edition_basis: tool.editionBasis ? editionBasisFor(tool, tool.example) : null,
         parity: row.total === null ? null : { pass: row.total, total_cases: row.total },
         live_since: row.since,
@@ -73,20 +79,23 @@ function compute({ domain }) {
   const inProof = snap.in_proof.map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
   const inBuild = snap.in_build.map(([issue, engine_repo, opened, goal]) => ({ issue, engine_repo: engine_repo || 'not stated', opened, goal }));
   const newer = live.filter(r => !byName.has(r.tool)).map(r => r.tool);
+  const notOnMain = live.filter(r => byName.has(r.tool) && r.live_since === null).map(r => r.tool);
   const promised = snap.promised.map(([issue, opened, goal]) => ({ issue, opened, goal }));
   const stages = {
-    live: [live, r => r.live_since],
-    in_proof: [inProof, r => r.opened],
-    in_build: [inBuild, r => r.opened],
-    promised: [promised, r => r.opened],
+    live: [live, r => r.live_since, liveAt],
+    in_proof: [inProof, r => r.opened, githubAt],
+    in_build: [inBuild, r => r.opened, githubAt],
+    promised: [promised, r => r.opened, githubAt],
   };
-  const counts = Object.fromEntries(Object.entries(stages).map(([stage, [rows, dateOf]]) => [stage, {
+  const counts = Object.fromEntries(Object.entries(stages).map(([stage, [rows, dateOf, at]]) => [stage, {
     now: rows.length,
+    ...(stage === 'live' ? { dated: rows.filter(dateOf).length } : {}),
     entered_last_7_days: entered(rows, dateOf, 7, at),
     entered_last_30_days: entered(rows, dateOf, 30, at),
   }]));
   return {
     result: {
+      live_utc: snap.live_utc,
       snapshot_utc: snap.snapshot_utc,
       ...(domain === undefined ? {} : { domain }),
       counts,
@@ -97,21 +106,27 @@ function compute({ domain }) {
       allowance: 'not counted yet',
       repos_read: snap.repos,
     },
-    method: 'Release snapshot of public GitHub state joined to the tool modules of this release. Nothing is calculated.',
+    method: 'Release picture: the live tools of this registry dated from the release history of main, and a snapshot '
+      + 'of public GitHub state for the other stages. Nothing is calculated.',
     references: ['scripts/mcp/build-deckhand-status.js (snapshot builder)', 'scripts/mcp-parity/cases/ (parity cases per tool)'],
     assumptions: [
-      'Live means a tool of this release. live_since is the date its file first reached main at its current path (renames are not followed, so a tool moved from an older file shows the move date); null for a tool not yet on main at the snapshot.',
+      'Live means a tool of this release; counts.live.now is the number of tools this server serves. live_since is the UTC date '
+        + 'the first-parent commit of main added its file at its current path (renames are not followed, so a tool moved '
+        + 'from an older file shows the move date); null for a tool not yet on main when the live rows were read (live_utc).',
       'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
         + 'A tool with no digitalmodel or worldenergydata engine has parity null.',
       'In proof: an open pull request here that adds a tool file. In build: an open mcp-candidate issue in a public repo. '
         + 'Promised: an open mcp-candidate issue of digitalmodel programme #7286 that no Deckhand tool issue names yet.',
-      'entered_last_7_days and entered_last_30_days count rows of the stage dated in that window before the snapshot. '
-        + 'Rows that left the stage are not counted.',
+      'entered_last_7_days and entered_last_30_days count rows of the stage dated in that window before live_utc (live) '
+        + 'or snapshot_utc (the other stages). Rows without a date and rows that left the stage are not counted; '
+        + 'counts.live.dated is the number of live tools with a date.',
     ],
-    validity_range: [`The state at ${snap.snapshot_utc}, not the state at the time of the call.`],
-    warnings: newer.length
-      ? [`${newer.join(', ')}: newer than the snapshot, so live_since and parity are not established here.`]
-      : [],
+    validity_range: [`Live tools as of ${snap.live_utc}; in proof, in build and promised as of ${snap.snapshot_utc}. `
+      + 'Not the state at the time of the call.'],
+    warnings: [
+      ...(newer.length ? [`${newer.join(', ')}: newer than the picture, so live_since and parity are not established here.`] : []),
+      ...(notOnMain.length ? [`${notOnMain.join(', ')}: not on main at ${snap.live_utc}, so live_since is not established and not counted.`] : []),
+    ],
   };
 }
 
@@ -119,7 +134,7 @@ module.exports = {
   name: 'deckhand_status',
   listTitle: 'Deckhand status',
   title: 'Deckhand status: live, in proof, in build and promised tools',
-  description: 'What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.',
+  description: 'What Deckhand does today: live tools with method, edition, parity and live date; tools in proof, in build and promised. Release picture, dated first.',
   inputSchema,
   crossCheck,
   compute,
@@ -136,8 +151,8 @@ module.exports = {
       summary:
         'Lists the live tools with method reference, edition basis and parity cases, the tools in proof, the '
         + 'candidate tools in build and the promised slices, with counts per stage over the last 7 and 30 days. '
-        + 'Built from public GitHub state at release time.',
-      basis: 'Release snapshot of public GitHub state',
+        + 'Live tools come from the registry of this release; the other stages from public GitHub state at release time.',
+      basis: 'Release picture of the registry and public GitHub state',
       example: 'Which Deckhand tools are live for geotechnical work, and what is being built next?',
     },
   },

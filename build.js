@@ -115,6 +115,17 @@ function validateSloshingRelease(repoRoot = path.resolve('.')) {
   };
 }
 
+// The deckhand_status picture must describe this release: one live row per tool the server serves, with its
+// parity total and, where the clone has full history, the date the release history gives (issue #543). A release
+// whose picture has fallen behind the registry fails here, before any page is rendered. No network I/O.
+function assertDeckhandStatusCurrent(file) {
+  const { checkSnapshot, OUT } = require('./scripts/mcp/build-deckhand-status');
+  const problems = checkSnapshot(JSON.parse(fs.readFileSync(file || OUT, 'utf8')));
+  if (problems.length) {
+    throw new Error(`deckhand_status picture differs from this release:\n  ${problems.join('\n  ')}`);
+  }
+}
+
 // Load canonical firm-copy (brand/copy.yaml) — single source of truth (issue #9).
 // Exposed to every page as the `copy` template object, e.g. {{ copy.firm_lede }}.
 // Cached so each build only reads/parses once.
@@ -675,6 +686,7 @@ async function build() {
   _reportRows = renderReportRows(reports);
   // Fail before rendering if provenance is absent or paired CSV values differ.
   _chartBundles = loadChartBundles();
+  assertDeckhandStatusCurrent();
 
   const samples = validateSamples(loadSamples(), { assetsRoot: './assets' });
   _sampleLocals = sampleLocals(samples, loadCopy());
@@ -834,4 +846,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { writeLlmsFullTxt, formatLlmsPageLine, PAGE_DESCRIPTION_PATTERNS, renderHtml, processFile, buildCapabilityDetailPages, sourceFileFor, loadSamples, validateSamples, sampleLocals, buildSamplePages, parseFrontMatter, getHtmlFiles, ensureDir, copyRobotsTxt, writeLlmsTxt, loadCopy, loadCapabilities, loadHydratedCapabilities, validateSloshingRelease, writeSitemap, builtPages, buildCSS, copyAssets, verifyVendoredAssets, BUNDLE_INPUTS, CSS_NOT_COPIED, PURGE_SAFELIST, PURGE_REQUIRED, PURGE_MIN_REDUCTION, canonicalUrlFor, gitLastModified, gitHistoryAvailable, SITE_ORIGIN, SITEMAP_EXCLUDE };
+module.exports = { writeLlmsFullTxt, formatLlmsPageLine, PAGE_DESCRIPTION_PATTERNS, renderHtml, processFile, buildCapabilityDetailPages, sourceFileFor, loadSamples, validateSamples, sampleLocals, buildSamplePages, parseFrontMatter, getHtmlFiles, ensureDir, copyRobotsTxt, writeLlmsTxt, loadCopy, loadCapabilities, loadHydratedCapabilities, validateSloshingRelease, assertDeckhandStatusCurrent, writeSitemap, builtPages, buildCSS, copyAssets, verifyVendoredAssets, BUNDLE_INPUTS, CSS_NOT_COPIED, PURGE_SAFELIST, PURGE_REQUIRED, PURGE_MIN_REDUCTION, canonicalUrlFor, gitLastModified, gitHistoryAvailable, SITE_ORIGIN, SITEMAP_EXCLUDE };

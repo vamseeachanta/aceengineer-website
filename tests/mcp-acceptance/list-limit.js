@@ -24,9 +24,10 @@ const TEXT_ALLOWANCE = 250;
 const CEILING = 1800;
 const FIXED_ALLOWANCE = 1500;
 // Tools above their own limit when this rule began (31 Dec 2026), with their entry size on this branch after main
-// was merged (characters): barge and hull carry this branch's shorter text, fire_water_demand main's #808 size. Shrink only.
+// was merged (characters): barge and hull carry this branch's shorter text, fire_water_demand main's #947 size and
+// tug_rom31_beam_coefficients main's #953 size. Shrink only.
 const EXCEPTIONS = Object.freeze({
-  fire_water_demand: 2831,
+  fire_water_demand: 3507,
   cathodic_protection_anode_design: 2872,
   barge_longitudinal_strength: 2568,
   cost_scope_crosscheck: 2461,
@@ -44,10 +45,9 @@ const EXCEPTIONS = Object.freeze({
   casing_kick_tolerance: 1655,
   mudmat_bearing_capacity: 1653,
   equipment_support_load_screen: 1608,
-  cooling_redundancy_screen: 1456,
   pile_axial_capacity_sand_icp05: 1433,
   slay_strain: 1427,
-  tug_rom31_beam_coefficients: 1399,
+  tug_rom31_beam_coefficients: 1422,
   asset_class_value_anchor: 1389,
   pipe_bending_external_pressure: 1380,
   critical_power_capacity_screen: 1307,

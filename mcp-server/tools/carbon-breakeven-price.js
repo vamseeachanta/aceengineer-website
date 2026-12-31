@@ -23,9 +23,23 @@ const inputSchema = {
   },
 };
 
-/** dcf.calculate_npv on the schedule that carbon._schedule_at_price builds at one carbon price. */
+// An NPV whose size is within this fraction of the summed discounted flows is rounding, and is taken as zero.
+// Floating-point addition of n terms errs by at most about n x 2.2e-16 of the summed sizes, 2.2e-14 at 100 years.
+const ZERO_FRACTION = 1e-12;
+
+/**
+ * dcf.calculate_npv on the schedule that carbon._schedule_at_price builds at one carbon price. Returns 0 when the
+ * sum is within rounding of zero (|NPV| <= 1e-12 x sum |CF[t] - E[t] p| / (1 + r)^t); the engine compares the raw sum.
+ */
 function npvAt(flows, emissions, rate, price) {
-  return flows.reduce((s, cf, t) => s + (cf - emissions[t] * price) / (1 + rate) ** t, 0);
+  let npv = 0;
+  let size = 0;
+  flows.forEach((cf, t) => {
+    const term = (cf - emissions[t] * price) / (1 + rate) ** t;
+    npv += term;
+    size += Math.abs(term);
+  });
+  return Math.abs(npv) <= ZERO_FRACTION * size ? 0 : npv;
 }
 
 function compute(args) {
@@ -49,7 +63,8 @@ function compute(args) {
   const pvEmissions = emissions.reduce((s, e, t) => s + e / (1 + rate) ** t, 0);
   // With no (discounted) emissions the carbon cost is zero at every price, so the NPV does not depend on it.
   const flat = 'with no emissions the NPV does not depend on the carbon price';
-  if (npv0 * npvUpper > 0) {
+  // Compare signs, not the product, which underflows to 0 for very small flows.
+  if (Math.sign(npv0) * Math.sign(npvUpper) > 0) {
     if (pvEmissions === 0) note = `none: ${flat}, and it is ${npv0 < 0 ? 'below' : 'above'} zero at every price`;
     else if (npv0 < 0) note = 'none: the NPV is below zero with no carbon price, and a carbon price only lowers it';
     else note = `none: the break-even lies above ${upper} per t CO2, the upper limit of the search`;
@@ -77,9 +92,11 @@ function compute(args) {
     },
     method: 'NPV(p) = sum (CF[t] - E[t] p) / (1 + r)^t, t = 0 for the first year: the carbon cost of each year is its '
       + 'emissions times the carbon price p, taken from the cash flow before carbon. The break-even price is the p in '
-      + '[0, upper] with NPV(p) = 0, given only when NPV(0) and NPV(upper) differ in sign; NPV is linear in p, so it is '
-      + 'NPV(0) / sum E[t] / (1 + r)^t. With no emissions the NPV does not depend on p: no break-even is given unless '
-      + 'the NPV is zero, when every p breaks even and 0 is given.',
+      + '[0, upper] with NPV(p) = 0, given only when NPV(0) and NPV(upper) differ in sign or one of them is zero; NPV is '
+      + 'linear in p, so it is NPV(0) / sum E[t] / (1 + r)^t. An NPV within 1e-12 of sum |CF[t] - E[t] p| / (1 + r)^t '
+      + 'is rounding and is given as 0, so a field whose return equals the discount rate breaks even at 0; the engine '
+      + 'compares the raw floating-point sum and can give none there. With no emissions the NPV does not depend on p: '
+      + 'no break-even is given unless the NPV is zero, when every p breaks even and 0 is given.',
     references: ['worldenergydata.economics.carbon: carbon_npv_curve and breakeven_carbon_price (NPV discounted from t = 0)'],
     assumptions: [
       'Annual flows, the first at time 0 (undiscounted) and each later one at the end of its year.',

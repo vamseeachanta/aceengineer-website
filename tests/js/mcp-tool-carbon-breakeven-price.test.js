@@ -65,6 +65,49 @@ describe('carbon_breakeven_price', () => {
     expect(flat.method.description).toMatch(/no emissions/);
   });
 
+  test('an NPV that is zero on paper but not in floating point breaks even at 0', () => {
+    // -100 + 110 / 1.1 = 0 exactly; in floating point 110 / 1.1 = 99.99999999999999.
+    const args = { net_cash_flows: [-100, 110], emissions_tco2: [0, 20], discount_rate_percent: 10, carbon_prices: [0, 1] };
+    const even = run(args);
+    expect(even.result.npv_at_zero_carbon_price).toBe(0);
+    expect(even.result.breakeven_carbon_price).toBe(0);
+    expect(even.result.breakeven_note).toBe('the NPV is zero with no carbon price');
+    expect(even.warnings).toEqual([]);
+    // NPV(1) = -20 / 1.1 = -18.1818...
+    expect(even.result.npv_by_carbon_price[1].npv).toBeCloseTo(-20 / 1.1, 12);
+    // No emissions: zero at every price, so every price breaks even.
+    const flat = run({ ...args, emissions_tco2: [0, 0] });
+    expect(flat.result.npv_by_carbon_price.map(p => p.npv)).toEqual([0, 0]);
+    expect(flat.result.breakeven_carbon_price).toBe(0);
+    expect(flat.result.breakeven_note).toMatch(/every carbon price/);
+    // The reviewer's sweep: [-c, 1.1 c] at 10 % is zero on paper for every c.
+    for (let c = 100; c <= 2000; c += 100) {
+      expect(run({ ...args, net_cash_flows: [-c, 1.1 * c], emissions_tco2: [0, 2000] }).result.breakeven_carbon_price).toBe(0);
+    }
+    // The other sign: -0.3 + 0.1 + 0.2 = 5.55e-17 in floating point.
+    const up = run({ net_cash_flows: [-0.3, 0.1, 0.2], emissions_tco2: [0, 0, 0], discount_rate_percent: 0, carbon_prices: [0] });
+    expect(up.result.breakeven_carbon_price).toBe(0);
+    // A real NPV of one part in 1e9 of the flows is not rounding: -1e9 + 1 000 000 001 = 1.
+    const small = run({ net_cash_flows: [-1e9, 1e9 + 1], emissions_tco2: [0, 1], discount_rate_percent: 0, carbon_prices: [0] });
+    expect(small.result.npv_at_zero_carbon_price).toBe(1);
+    expect(small.result.breakeven_carbon_price).toBe(1);
+  });
+
+  test('very small flows: the sign test does not underflow', () => {
+    // NPV(0) = 1e-170 and NPV(2000) = 1e-170 - 2000 x 1e-170 < 0; their product underflows to -0.
+    const r = run({ net_cash_flows: [-1e-170, 2e-170], emissions_tco2: [0, 1e-170], discount_rate_percent: 0, carbon_prices: [0] });
+    expect(r.result.breakeven_carbon_price).toBeCloseTo(1, 12);
+    const loss = run({ net_cash_flows: [-2e-170, 1e-170], emissions_tco2: [0, 1e-170], discount_rate_percent: 0, carbon_prices: [0] });
+    expect(loss.result.breakeven_carbon_price).toBeNull();
+    expect(loss.result.breakeven_note).toMatch(/below zero with no carbon price/);
+  });
+
+  test('the report answer with no break-even reads as a sentence', () => {
+    const args = { ...tool.example, net_cash_flows: [-2000000, 400000, 400000, 400000, 400000] };
+    const answer = require('../../scripts/mcp/report-tools/carbon_breakeven_price').answer(args, run(args).result, String);
+    expect(answer).toMatch(/; there is no break-even carbon price \(the NPV is below zero/);
+  });
+
   test('series of different lengths are refused by name', () => {
     const r = call('carbon_breakeven_price', { ...tool.example, emissions_tco2: [0, 2000, 2000] });
     expect(r.isError).toBe(true);

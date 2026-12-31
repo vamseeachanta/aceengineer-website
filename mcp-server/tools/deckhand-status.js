@@ -134,7 +134,7 @@ module.exports = {
   name: 'deckhand_status',
   listTitle: 'Deckhand status',
   title: 'Deckhand status: live, in proof, in build and promised tools',
-  description: 'What Deckhand does today: live tools with method, edition, parity and live date; tools in proof, in build and promised. Release picture, dated first.',
+  description: 'What Deckhand does today: live tools with method, edition, parity and live date; tools in proof, in build and promised. Release snapshot, not live state.',
   inputSchema,
   crossCheck,
   compute,

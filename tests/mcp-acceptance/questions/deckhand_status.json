@@ -24,9 +24,6 @@
         "value": 52,
         "tolerance": 0
       }
-    ],
-    "warning": [
-      "newer than the snapshot"
     ]
   }
 ]

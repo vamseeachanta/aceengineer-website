@@ -4,8 +4,10 @@
 module.exports = {
   labels: {
     domain: ['Engine domain'],
+    live_utc: ['Live tools read at (UTC)'],
     snapshot_utc: ['Snapshot time (UTC)'],
     now: ['Count at the snapshot', 'n', 'items'],
+    dated: ['Live tools with a live date', 'n_dated', 'items'],
     entered_last_7_days: ['Entered in the last 7 days', 'n_7', 'items'],
     entered_last_30_days: ['Entered in the last 30 days', 'n_30', 'items'],
     live: ['Live tools'],

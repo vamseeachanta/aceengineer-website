@@ -1,0 +1,167 @@
+{
+ "tool": "tug_rom31_bollard_pull",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main dc28ef4c tug.rom31_bollard_pull.bollard_pull_from_brake_power (scripts/mcp-parity/adapters/tug_rom31_bollard_pull.py, 7 cases, 140 values, no difference). Independent check: the ROM 3.1-99 5.4.4 form T_PF = K_PF W_R / 1000 and the printed K_PF rows, written by hand in tests/js/mcp-tool-tug-rom31-bollard-pull.test.js, with 1 CV = 735.49875 W. Case 1: 1500 CV fixed pitch, 15.0 to 16.5 t; toolkit 0.011 t/kW gives 12.136 t, 0.771 of the ROM mid value.",
+ "cases": [
+  {
+   "label": "1500 CV fixed-pitch tug, 500-2000 CV band, toolkit conventional below the ROM row (the tool example)",
+   "arguments": {
+    "brake_power_kw": 1103.248125,
+    "propeller": "fixed_pitch"
+   },
+   "outcome": {
+    "result": {
+     "brake_power_kw": 1103.248125,
+     "brake_power_cv": 1500,
+     "propeller": "fixed_pitch",
+     "rom_row": "Hélices de paso fijo",
+     "band_cv": "500-2000",
+     "kpf_min": 10,
+     "kpf_mid": 10.5,
+     "kpf_max": 11,
+     "kpf_t_per_kw_min": 0.013596216173039043,
+     "kpf_t_per_kw_mid": 0.014276026981690995,
+     "kpf_t_per_kw_max": 0.014955837790342947,
+     "bollard_pull_t_min": 15,
+     "bollard_pull_t_mid": 15.75,
+     "bollard_pull_t_max": 16.5,
+     "toolkit_propulsion": "conventional",
+     "toolkit_factor_t_per_kw": 0.011,
+     "toolkit_bollard_pull_t": 12.135729375,
+     "toolkit_ratio_to_rom_mid": 0.7705225,
+     "toolkit_inside_rom_range": false,
+     "status": "cited"
+    },
+    "warnings": [
+     "Pull at speed (figure 5.5 curves) and push or pull in directions other than ahead are not tabulated in 5.4.4: not established."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and section numbers only"
+    ]
+   }
+  },
+  {
+   "label": "3000 CV Schottel tug, 2000-4000 CV band, toolkit ASD above the ROM row",
+   "arguments": {
+    "brake_power_kw": 2206.49625,
+    "propeller": "schottel"
+   },
+   "outcome": {
+    "result": {
+     "brake_power_kw": 2206.49625,
+     "brake_power_cv": 3000,
+     "propeller": "schottel",
+     "rom_row": "Hélices sistema Schottel",
+     "band_cv": "2000-4000",
+     "kpf_min": 8,
+     "kpf_mid": 8.5,
+     "kpf_max": 9,
+     "kpf_t_per_kw_min": 0.010876972938431234,
+     "kpf_t_per_kw_mid": 0.011556783747083186,
+     "kpf_t_per_kw_max": 0.012236594555735138,
+     "bollard_pull_t_min": 24,
+     "bollard_pull_t_mid": 25.5,
+     "bollard_pull_t_max": 27,
+     "toolkit_propulsion": "asd",
+     "toolkit_factor_t_per_kw": 0.0145,
+     "toolkit_bollard_pull_t": 31.994195625000003,
+     "toolkit_ratio_to_rom_mid": 1.2546743382352943,
+     "toolkit_inside_rom_range": false,
+     "status": "cited"
+    },
+    "warnings": [
+     "Pull at speed (figure 5.5 curves) and push or pull in directions other than ahead are not tabulated in 5.4.4: not established."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and section numbers only"
+    ]
+   }
+  },
+  {
+   "label": "2000 CV Voith-Schneider tug, the edge of both bands: the 500-2000 CV row",
+   "arguments": {
+    "brake_power_kw": 1470.9975,
+    "propeller": "voith_schneider"
+   },
+   "outcome": {
+    "result": {
+     "brake_power_kw": 1470.9975,
+     "brake_power_cv": 2000,
+     "propeller": "voith_schneider",
+     "rom_row": "Hélices sistema Voith-Schneider",
+     "band_cv": "500-2000",
+     "kpf_min": 9,
+     "kpf_mid": 9.25,
+     "kpf_max": 9.5,
+     "kpf_t_per_kw_min": 0.012236594555735138,
+     "kpf_t_per_kw_mid": 0.012576499960061115,
+     "kpf_t_per_kw_max": 0.01291640536438709,
+     "bollard_pull_t_min": 18,
+     "bollard_pull_t_mid": 18.5,
+     "bollard_pull_t_max": 19,
+     "toolkit_propulsion": "tractor_vsp",
+     "toolkit_factor_t_per_kw": 0.012,
+     "toolkit_bollard_pull_t": 17.65197,
+     "toolkit_ratio_to_rom_mid": 0.9541605405405404,
+     "toolkit_inside_rom_range": false,
+     "status": "cited"
+    },
+    "warnings": [
+     "2000 CV is the edge of both bands: the 500-2000 CV row is used; the 2000-4000 CV row gives K_PF 8.5 to 9.",
+     "Pull at speed (figure 5.5 curves) and push or pull in directions other than ahead are not tabulated in 5.4.4: not established."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and section numbers only"
+    ]
+   }
+  },
+  {
+   "label": "invented 5000 kW tug, 6798 CV, above the 5.4.4 table: not established",
+   "arguments": {
+    "brake_power_kw": 5000,
+    "propeller": "fixed_pitch_nozzle"
+   },
+   "outcome": {
+    "result": {
+     "brake_power_kw": 5000,
+     "brake_power_cv": 6798.108086519522,
+     "propeller": "fixed_pitch_nozzle",
+     "rom_row": "Hélices de paso fijo con tobera",
+     "band_cv": null,
+     "kpf_min": null,
+     "kpf_mid": null,
+     "kpf_max": null,
+     "kpf_t_per_kw_min": null,
+     "kpf_t_per_kw_mid": null,
+     "kpf_t_per_kw_max": null,
+     "bollard_pull_t_min": null,
+     "bollard_pull_t_mid": null,
+     "bollard_pull_t_max": null,
+     "toolkit_propulsion": null,
+     "toolkit_factor_t_per_kw": null,
+     "toolkit_bollard_pull_t": null,
+     "toolkit_ratio_to_rom_mid": null,
+     "toolkit_inside_rom_range": null,
+     "status": "not established"
+    },
+    "warnings": [
+     "Brake power 6798 CV is outside 500 to 4000 CV, the range of the 5.4.4 K_PF table: the bollard pull is not established."
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and section numbers only"
+    ]
+   }
+  },
+  {
+   "label": "an unknown propeller row: refused",
+   "arguments": {
+    "brake_power_kw": 1000,
+    "propeller": "rotor"
+   },
+   "refused": "Input refused. propeller: must be one of \"fixed_pitch\", \"fixed_pitch_nozzle\", \"controllable_pitch\", \"controllable_pitch_nozzle\", \"schottel\", \"voith_schneider\", received \"rotor\". Use one of these values."
+  }
+ ]
+}

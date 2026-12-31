@@ -1,0 +1,33 @@
+[
+  {
+    "id": "hs_persistence-1",
+    "question": "Monthly significant wave height follows a two-parameter Weibull with shape 1.8 and scale 2.0 m. By the Kuwashima and Hogben persistence model, what fraction of the time is Hs below 2.5 m, and how many days does a calm spell below 2.5 m last on average?",
+    "tools": [
+      "hs_persistence"
+    ],
+    "recorded": [
+      {
+        "name": "hs_persistence",
+        "arguments": {
+          "k": 1.8,
+          "lam_m": 2.0,
+          "h_t_m": 2.5
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "hs_persistence.result.P_below",
+        "value": 0.776,
+        "unit": "",
+        "tolerance": 0.01
+      },
+      {
+        "source": "hs_persistence.result.tau_calm_mean_days",
+        "value": 4.465,
+        "unit": "days",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

@@ -23,6 +23,42 @@ describe('bollard_pull_required', () => {
   const still = { wind_parts: [], wind_speed_m_s: 0, current_speed_m_s: 0, bow_area_m2: 200, drag_coefficient: 1,
     beam_m: 40, hs_m: 0, reflection_coefficient: 0.88, tug_efficiency: 1, gravity_m_s2: 9.78 };
 
+  test('zero coefficients identify each omitted exposed part even when another part takes wind', () => {
+    const { call } = server();
+    const part = { area_m2: 250, shape_coefficient: 1, height_coefficient: 1 };
+    const wind_parts = [{ ...part, height_coefficient: 0 }, { ...part, area_m2: 50 }, { ...part, shape_coefficient: 0 }];
+    const args = { ...still, wind_speed_m_s: 20, tug_efficiency: 0.8, wind_parts };
+    const { result, warnings } = call('bollard_pull_required', args).structuredContent;
+    expect(result.wind_force_tf).toBeGreaterThan(0);
+    expect(warnings.join(' ')).toContain('wind_parts[0].height_coefficient');
+    expect(warnings.join(' ')).toContain('wind_parts[2].shape_coefficient');
+    expect(warnings.join(' ')).not.toContain('wind_parts[1]');
+    const omitted = call('bollard_pull_required', { ...args, wind_parts: [wind_parts[0]] }).structuredContent;
+    expect(omitted.warnings.join(' ')).not.toMatch(/no wind area/);
+  });
+
+  test.each(['bow_area_m2', 'drag_coefficient'])('positive current and zero %s require confirmation', field => {
+    const { call } = server();
+    const args = { ...still, current_speed_m_s: 2, bow_area_m2: 120, drag_coefficient: 0.8, beam_m: 30, tug_efficiency: 0.75 };
+    const { result, warnings } = call('bollard_pull_required', { ...args, [field]: 0 }).structuredContent;
+    expect(result.required_bollard_pull_tf).toBe(0);
+    expect(warnings.join(' ')).toContain(field);
+    expect(warnings.join(' ')).toMatch(/confirm .*current load/i);
+    expect(call('bollard_pull_required', args).structuredContent.result.required_bollard_pull_tf).toBeCloseTo(26.75735, 5);
+    expect(call('bollard_pull_required', { ...still, [field]: 0 }).structuredContent.warnings).toEqual([]);
+  });
+
+  test('efficiency depends on the tug and sea state without a fixed size trend', () => {
+    const { assumptions } = server().call('bollard_pull_required', { ...still, hs_m: 3 }).structuredContent;
+    expect(assumptions.join(' ')).toMatch(/efficiency .*depends on tug characteristics and sea state/i);
+  });
+
+  test('a small current triggers a unit check without prescribing a slack-water speed', () => {
+    const { warnings } = server().call('bollard_pull_required', { ...still, current_speed_m_s: 0.005 }).structuredContent;
+    expect(warnings.join(' ')).toMatch(/Check the unit of current_speed_m_s/);
+    expect(warnings.join(' ')).not.toMatch(/slack water still drifts|1 cm\/s/);
+  });
+
   test('local gravity scales the wave drift', () => {
     const tool = TOOLS.find(t => t.name === 'bollard_pull_required');
     const { call } = server();

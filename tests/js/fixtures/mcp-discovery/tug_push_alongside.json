@@ -1,0 +1,21 @@
+{
+  "guidance": ["Tug push (tf)","beam wind"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["length_m","wind_m_s","wind_area_m2","wind_cy","wind_cn","cur_m_s","cur_area_m2","cur_cy","cur_cn","fwd_m","aft_m","bollard_tf","push_frac"]},
+    "$.length_m": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"m"},
+    "$.wind_m_s": {"type":"number","minimum":0,"maximum":80,"unit":"m/s"},
+    "$.wind_area_m2": {"type":"number","minimum":0,"unit":"m^2"},
+    "$.wind_cy": {"type":"number","unit":"-"},
+    "$.wind_cn": {"type":"number","unit":"-"},
+    "$.cur_m_s": {"type":"number","minimum":0,"maximum":5,"unit":"m/s"},
+    "$.cur_area_m2": {"type":"number","minimum":0,"unit":"m^2"},
+    "$.cur_cy": {"type":"number","unit":"-"},
+    "$.cur_cn": {"type":"number","unit":"-"},
+    "$.fwd_m": {"type":"number","minimum":-300,"maximum":300,"unit":"m"},
+    "$.aft_m": {"type":"number","minimum":-300,"maximum":300,"unit":"m"},
+    "$.bollard_tf": {"type":"number","exclusiveMinimum":0,"unit":"tf"},
+    "$.push_frac": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.n_fwd": {"type":"integer","minimum":1,"unit":"-"},
+    "$.n_aft": {"type":"integer","minimum":1,"unit":"-"}
+  }
+}

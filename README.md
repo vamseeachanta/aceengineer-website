@@ -2,6 +2,33 @@
 
 This repository builds https://aceengineer.com: the company pages, the blog, case studies, newsletters, engineering calculators, data-backed reports and a read-only MCP server. Vercel builds `main` and publishes `dist/`, so merging a pull request to `main` releases it.
 
+## Objective
+
+The Deckhand MCP and the site. Every tool returns inputs, method, code spread, warnings and sources; the user's AI writes the report. Life-cycle tool #543, 50-call counter #544.
+
+- Serves: More useful MCP tools; Every tool proven right; Reach
+- Measure: Live tools; merged-to-live time; calls per user (from January).
+- Ecosystem objective: watch real-world work, help with the Deckhand MCP, reach people, do the work, offer paid support, and improve every cycle.
+- Seamless rule: each repository states what it hands to the next layer and one measure. Work that moves neither this repository's measure nor an ecosystem objective's measure waits.
+
+## Use Deckhand, the MCP server
+
+Deckhand is the public, read-only MCP server of this repository: offshore, subsea and pipeline calculations with the method, code clause and validity range of each result. No sign-in. URL: `https://www.aceengineer.com/api/mcp` (Streamable HTTP).
+
+| Client | Command |
+|---|---|
+| Claude Code | `claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp` |
+| OpenAI Codex CLI | `codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp` |
+| Gemini CLI | `gemini mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp` |
+| claude.ai, Claude Desktop, ChatGPT, other clients | [docs/mcp/INSTALL.md](docs/mcp/INSTALL.md) |
+| Any of these, with nothing sent out | `npm run mcp:local` from a clone ([docs/mcp/LOCAL.md](docs/mcp/LOCAL.md)) |
+
+Table 1. Connect a client
+
+To check it, ask: "Use Deckhand to find the tension in each leg of two identical slings carrying a centered 100 kN load at 30 degrees from vertical." The expected answer is 57.735 kN per leg. `npm run mcp:smoke` calls each tool once against the live server.
+
+The tool list comes from the tool modules, so it is not repeated here. `tools/list` and the [/mcp page](https://www.aceengineer.com/mcp/) give it. [docs/mcp/tools/](docs/mcp/tools/) has one page per tool with its inputs, limits and a worked example. The server is described in [mcp-server/README.md](mcp-server/README.md).
+
 ## Change a page
 
 1. Work in a branch. Edit the source in `content/` or `assets/`. Never edit `dist/`.
@@ -46,7 +73,7 @@ Documentation:
 | Build command | `NEWSLETTER_DEPLOY_CHECK=1 npm run build` |
 | Domain | aceengineer.com, DNS at GoDaddy |
 | Nightly rebuild | `.github/workflows/nightly-rebuild.yml`, 07:17 UTC, when the deploy hook secret is set |
-| Contact form | web3forms.com |
+| Contact form and `/mcp/` tool idea form | web3forms.com |
 
 ## Visual regression tests
 

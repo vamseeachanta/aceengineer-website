@@ -8,7 +8,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
 const { loadTools } = require('../mcp-server/catalog');
-const { CHECK_UNITS, WITHHELD_WARNING } = require('../mcp-server/unit-check');
+const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold } = require('../mcp-server/unit-check');
+const { validate } = require('../mcp-server/validate');
 const labels = require('./mcp/report-labels');
 const { number, answer } = require('./mcp/report-answer');
 const steps = require('./mcp/report-steps');
@@ -64,8 +65,34 @@ function reportView(envelope, tool) {
     result = { ...values, ...Object.fromEntries(verdicts.map(v => [v.field, v.value])) };
   }
   const checks = tool.verdicts || [];
-  const failed = checks.some(({ field, pass }) =>
-    result[field] === (typeof pass === 'boolean' ? !pass : 'FAIL'));
+  // A reply saved before a tool declared its verdicts, or before a unit check was added, can carry a pass beside a
+  // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
+  // refuses leave no pass standing. Failing verdicts and every number stay as saved.
+  const problem = validate(tool.inputSchema, envelope.inputs);
+  if (tool.workflowVerdicts) {
+    const invalid = problem || tool.crossCheck(envelope.inputs) || validate(tool.resultSchema, result);
+    if (invalid) throw new Error(invalid);
+    if (new Set(result.checks.map(row => row.check)).size !== tool.stepCount) {
+      throw new Error('Input refused. The saved workflow must contain each check once.');
+    }
+    for (const step of tool.stepCalls(envelope.inputs)) {
+      const refused = validate(step.tool.inputSchema, step.args) || step.tool.crossCheck(step.args);
+      if (refused) throw new Error(refused);
+    }
+    result = tool.workflowVerdicts(envelope.inputs, result);
+    if (result.checks.some(row => row.pass_fail === CHECK_UNITS) && !warnings.includes(WITHHELD_WARNING)) {
+      warnings = [...warnings, WITHHELD_WARNING];
+    }
+  }
+  const doubtful = problem === null
+    ? inDoubtPasses(tool, envelope.inputs, result)
+    : checks.filter(v => result[v.field] === v.pass);
+  if (doubtful.length) {
+    result = withhold(doubtful, result);
+    if (!warnings.includes(WITHHELD_WARNING)) warnings = [...warnings, WITHHELD_WARNING];
+  }
+  const failed = checks.some(({ field, pass, fail = 'FAIL' }) =>
+    result[field] === (typeof pass === 'boolean' ? !pass : fail));
   const withheld = checks.some(({ field }) => result[field] === CHECK_UNITS
     || (result[field] === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
   let pass;
@@ -142,10 +169,10 @@ const lengths = new Set(['outside_diameter_m', 'wall_thickness_m', 'corrosion_al
   'coating_thickness_m', 'coated_diameter_m', 't1_m', 'outside_diameter_in', 'wall_thickness_in', 'pipe_diameter_in']);
 const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'trees', 'manifolds', 'risers']);
 
-function fields(data, failed = false, group = '') {
+function fields(data, failed = false, group = '', tool = '') {
   return Object.entries(data).flatMap(([key, value]) => {
     if (!Object.hasOwn(labels, key)) throw new Error(`Missing report label for ${key}.`);
-    const [name, symbol, unit] = labels[key];
+    const [name, symbol, unit] = labels[tool + '.' + key] || labels[key];
     if (key === 'calculation') return [[name, symbol, catalog.get(value).title, unit]];
     if (key === 'quotes' && value) {
       return Object.entries(value).map(([item, quote]) => {
@@ -154,7 +181,7 @@ function fields(data, failed = false, group = '') {
       });
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '');
+      return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '', tool);
     }
     if (Array.isArray(value) && value.length > 8 && value.every(Number.isFinite)) {
       const range = [Math.min(...value), Math.max(...value)].map(v => number(v, true)).join(' to ');
@@ -234,6 +261,13 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
     detail = series('Lease records', ['Lease', 'Event', 'Date', 'Status', 'BOEM file and record'],
       rows.map(r => [r.lease_number, valueText(r.event), valueText(r.event_date), valueText(r.status),
         `${path.basename(r.source_file)} · ${r.source_record}`]));
+  } else if (tool === 'pipeline_wall_check') {
+    // A minimum is an input to the next run. Preserve the saved decimal in both tables.
+    const { checks, governing_required_wall_thickness_m: wall, ...summary } = result;
+    totals = { ...summary, governing_required_wall_thickness_m: wall == null ? null : String(wall) };
+    detail = series('Wall checks', ['Check', 'Utilisation', 'Verdict', 'Required wall (m)'],
+      checks.map(row => [valueText(row.check), String(row.utilisation),
+        row.pass_fail === 'PASS' ? 'Within limit' : valueText(row.pass_fail), row.required_wall_thickness_m ?? 'Outside limits']));
   } else if (tool === 'pipe_wall_thickness') {
     const { codes, why_they_differ, ...summary } = result;
     given = Object.fromEntries(Object.entries(inputs).filter(([key]) => !key.startsWith('b31_')));
@@ -253,6 +287,10 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
   } else if (tool === 'cost_escalation_factor') {
     const { source, ...summary } = result;
     totals = summary;
+  } else if (tool === 'write_report') {
+    // The Markdown and HTML texts are the report itself; this report lists what they cover.
+    const { markdown, html, ...summary } = result;
+    totals = summary;
   }
   // Show each supplied quantity once. On the anode tool these values also
   // replace ordinary inputs used for the reference calculation.
@@ -270,7 +308,7 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
     }
   }
   const supplied = fields(given);
-  const calculated = fields(totals, pass === false);
+  const calculated = fields(totals, pass === false, '', tool);
   return `${code_values ? codeValues(code_values) + '\n' : ''}<div class="pair">
 ${section('Inputs supplied by the user', table(supplied))}
 ${section(code_values ? 'Results with supplied values' : 'Results', table(calculated))}

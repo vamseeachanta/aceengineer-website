@@ -130,7 +130,7 @@ module.exports = {
   portedFrom: ['digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect'],
   source: 'mcp-server/tools/corrosion-capacity.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/corrosion_capacity.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture corrosion_capacity.json.
   // Part B, Section 8.2, was read in the October 2010 edition.
   editionBasis: require('./common').followsEdition('DNV-RP-F101', '2010-10'),
   example: { outside_diameter_in: 30, wall_thickness_in: 0.375, defect_depth_in: 0.15, defect_length_in: 8, smts_psi: 66700, pipe_temperature_c: 20 },

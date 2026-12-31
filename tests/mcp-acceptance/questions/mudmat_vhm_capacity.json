@@ -1,0 +1,37 @@
+[
+  {
+    "id": "mudmat_vhm_capacity-1",
+    "question": "A 6 m by 10 m mudmat sits at 0 m embedment on clay whose undrained shear strength is 5 kPa at the mudline and rises 1.5 kPa per metre. It carries 800 kN vertical load, 120 kN horizontal load, a 300 kNm moment reducing the width and a 200 kNm moment reducing the length. What are the unfactored bearing and sliding utilisations?",
+    "tools": [
+      "mudmat_vhm_capacity"
+    ],
+    "recorded": [
+      {
+        "name": "mudmat_vhm_capacity",
+        "arguments": {
+          "width_b_m": 6,
+          "length_l_m": 10,
+          "embedment_depth_m": 0,
+          "undrained_shear_strength_kpa": 5,
+          "su_gradient_kpa_per_m": 1.5,
+          "vertical_load_kn": 800,
+          "horizontal_load_kn": 120,
+          "moment_knm": 300,
+          "moment_other_axis_knm": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mudmat_vhm_capacity.result.bearing_utilisation",
+        "value": 0.5386,
+                "tolerance": 0.01
+      },
+      {
+        "source": "mudmat_vhm_capacity.result.sliding_utilisation",
+        "value": 0.4812,
+                "tolerance": 0.01
+      }
+    ]
+  }
+]

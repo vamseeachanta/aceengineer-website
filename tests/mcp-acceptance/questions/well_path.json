@@ -1,0 +1,71 @@
+[
+  {
+    "id": "well_path-1",
+    "question": "A well is surveyed every 100 m from the surface to 600 m measured depth; the inclination rises by 10° at each station, from vertical to 60°, at a constant azimuth of 45°. By the minimum-curvature method, give the true vertical depth and the horizontal displacement at 600 m, and the dogleg severity per 30 m.",
+    "tools": [
+      "well_path"
+    ],
+    "recorded": [
+      {
+        "name": "well_path",
+        "arguments": {
+          "survey": [
+            {
+              "measured_depth_m": 0,
+              "inclination_deg": 0,
+              "azimuth_deg": 45
+            },
+            {
+              "measured_depth_m": 100,
+              "inclination_deg": 10,
+              "azimuth_deg": 45
+            },
+            {
+              "measured_depth_m": 200,
+              "inclination_deg": 20,
+              "azimuth_deg": 45
+            },
+            {
+              "measured_depth_m": 300,
+              "inclination_deg": 30,
+              "azimuth_deg": 45
+            },
+            {
+              "measured_depth_m": 400,
+              "inclination_deg": 40,
+              "azimuth_deg": 45
+            },
+            {
+              "measured_depth_m": 500,
+              "inclination_deg": 50,
+              "azimuth_deg": 45
+            },
+            {
+              "measured_depth_m": 600,
+              "inclination_deg": 60,
+              "azimuth_deg": 45
+            }
+          ],
+          "vertical_section_azimuth_deg": 45
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "well_path.result.total_tvd_m",
+        "value": 496.2,
+        "tolerance": 0.1
+      },
+      {
+        "source": "well_path.result.horizontal_displacement_m",
+        "value": 286.5,
+        "tolerance": 0.1
+      },
+      {
+        "source": "well_path.result.max_dls_deg_per_course",
+        "value": 3.0,
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

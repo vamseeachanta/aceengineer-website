@@ -171,8 +171,10 @@ const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'tr
 
 function fields(data, failed = false, group = '', tool = '') {
   return Object.entries(data).flatMap(([key, value]) => {
-    if (!Object.hasOwn(labels, key)) throw new Error(`Missing report label for ${key}.`);
-    const [name, symbol, unit] = labels[tool + '.' + key] || labels[key];
+    // A tool-qualified entry (tool.key) wins: two tools may give one field name different meanings.
+    const entry = (tool && labels[tool + '.' + key]) || labels[key];
+    if (!entry) throw new Error(`Missing report label for ${key}.`);
+    const [name, symbol, unit] = entry;
     if (key === 'calculation') return [[name, symbol, catalog.get(value).title, unit]];
     if (key === 'quotes' && value) {
       return Object.entries(value).map(([item, quote]) => {
@@ -307,7 +309,7 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
       if (totals[v.field] === v.pass) delete totals[v.field];
     }
   }
-  const supplied = fields(given);
+  const supplied = fields(given, false, '', tool);
   const calculated = fields(totals, pass === false, '', tool);
   return `${code_values ? codeValues(code_values) + '\n' : ''}<div class="pair">
 ${section('Inputs supplied by the user', table(supplied))}
@@ -398,7 +400,7 @@ function inputsNote(e, toolDef, findings) {
   const { missing, assumed, unusual, words } = classifyInputs({ ...e, inputs }, toolDef, findings);
   const rows = [];
   for (const [key, why] of unusual) {
-    for (const [name, , value, unit, inMm] of fields({ [key]: inputs[key] })) {
+    for (const [name, , value, unit, inMm] of fields({ [key]: inputs[key] }, false, '', toolDef.name)) {
       rows.push({ kind: 'unusual', word: words.get(key), name, value: withUnit(value, unit) + (inMm ? ` (${inMm} mm)` : ''), why });
     }
   }
@@ -410,7 +412,7 @@ function inputsNote(e, toolDef, findings) {
   for (const { key } of missing) rows.push({ kind: 'missing', name: nameOf(key), value: 'Not supplied', why: 'not supplied; the tool calculates without it' });
   const shown = rows.slice(0, MAX_NOTE_ROWS);
   const marked = new Set(unusual.keys());
-  const rest = fields(Object.fromEntries(Object.entries(inputs).filter(([key]) => !marked.has(key))));
+  const rest = fields(Object.fromEntries(Object.entries(inputs).filter(([key]) => !marked.has(key))), false, '', toolDef.name);
   const items = rest.map(([name, , value, unit]) => `${name} ${withUnit(value, unit)}`);
   let others = '';
   let length = 0;

@@ -4,7 +4,8 @@
 module.exports = {
   labels: {
     hs_m: ['Significant wave height', 'H_s', 'm'],
-    tp_s: ['Peak period', 'T_p', 's'],
+    // campaign_weather_downtime owns tp_s for an hourly series; one sea state has one peak period.
+    'sea_state_response.tp_s': ['Peak period', 'T_p', 's'],
     spectrum: ['Wave spectrum'],
     gamma: ['JONSWAP peakedness', 'γ'],
     rao: ['RAO table'],

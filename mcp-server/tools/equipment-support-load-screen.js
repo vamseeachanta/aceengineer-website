@@ -223,7 +223,7 @@ function compute(a) {
     assumptions: [
       'Two identical simply supported beams; the equipment weight is shared equally and spread over the footprint length.',
       'Lateral-torsional buckling is not checked: the unbraced length is taken as not more than Lp.',
-      'ap, Rp, Kz, Kd, Cf and Af are the caller\'s; z / h for Fp uses attachment_height_ratio, not more than 1 (13.3.1).',
+      'ap, Rp, Kz, Kd, Cf and Af are the caller\'s; z / h for Fp uses attachment_height_ratio, not more than 1 (13.3.1, assumed: the cap is read in UFC 3-301-01 for ASCE 7-22, not in the ASCE 7-16 text).',
       'Kzt = Ke = 1.0 and G = 0.85 (rigid, 26.11.1); rooftop GCr (29.4.1) not applied.',
       'Redundancy factor 1.0 for nonstructural components (ASCE 7-16 13.3.1); three shapes are shortlisted.',
     ],

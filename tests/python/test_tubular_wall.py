@@ -174,3 +174,8 @@ def test_generator_is_current():
     spec.loader.exec_module(module)
     res = module.results()
     assert module.render(TEXT, res) == TEXT
+
+
+def test_executive_summary_is_at_most_120_words():
+    summary = TEXT.split('<h2 id="summary">Summary</h2>')[1].split('<p class="notice">')[0]
+    assert len(visible(summary).split()) <= 120

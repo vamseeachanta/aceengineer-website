@@ -18,7 +18,7 @@ module.exports = {
     ['a negative lateral force coefficient', a => { a.cur_cy = -0.6; }, /cur_cy: must be at least 0/],
     ['a tug count of true', a => { a.n_aft = true; }, /n_aft: must be a whole number/],
     ['a null tug count', a => { a.n_fwd = null; }, /n_fwd: must not be null/],
-    ['length as text', a => { a.length_m = '200'; }, /length_m: must be a number/],
+    ['length as text', a => { a.length_m = 'about 200'; }, /length_m: must be a number/],
     ['a field the engine does not take', a => { a.wave_height_m = 1; }, /unknown field/],
   ],
   overflowFields: ['length_m', 'wind_area_m2', 'bollard_tf'],

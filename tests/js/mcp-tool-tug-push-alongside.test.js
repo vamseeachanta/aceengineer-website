@@ -200,10 +200,10 @@ describe('tug_push_alongside after-merge read of #575', () => {
     expect(ok(tool.example).method.description).toMatch(/x_aft = -aft_m/);
   });
 
-  test('the domain: Cy below 0, a tug off the ship, booleans, null, NaN, text and lists are refused', () => {
+  test('the domain: Cy below 0, a tug off the ship, booleans, null, NaN, text that is not a plain number and lists are refused', () => {
     const refused = [
       { wind_cy: -0.1 }, { cur_cy: -0.1 }, { fwd_m: 101 }, { aft_m: 101 }, { wind_cn: true }, { n_fwd: null },
-      { wind_m_s: NaN }, { bollard_tf: '50' }, { cur_cn: [0] }, { length_m: '2026-12-26' }, { n_aft: 0 },
+      { wind_m_s: NaN }, { bollard_tf: 'about 50' }, { cur_cn: [0] }, { length_m: '2026-12-26' }, { n_aft: 0 },
       { fwd_m: -301 }, { aft_m: -301 }, { fwd_m: -1e6, aft_m: -1e6 }, { fwd_m: -150, aft_m: 160 }, { fwd_m: -Infinity },
     ];
     for (const change of refused) expect(run({ ...tool.example, ...change }).isError).toBe(true);
@@ -303,6 +303,41 @@ describe('tug_push_alongside after-merge read of #575', () => {
     expect(bad).toBe(0);
   });
 
+  test('round 5: where the feasible range is one wind speed, crossed bounds still give that speed', () => {
+    // The wind speed is the tool's own minimum for a large fleet and the bollard pull its own forward push there,
+    // so the forward utilisation is 1. 25.743868 = sqrt((102.5e6 - 615000 x 60) / 120 / 824.85).
+    const edge = {
+      ...tool.example, wind_cn: 0, cur_m_s: 1, cur_cn: 0.5, push_frac: 1, n_fwd: 1, n_aft: 1,
+      wind_m_s: 25.743868435756543, bollard_tf: 174.20151971706275,
+    };
+    const r = ok(edge).result;
+    expect([r.status_forward, r.status_aft]).toEqual(['pass', 'pass']);
+    expect(r.minimum_wind_speed_m_s).toBeCloseTo(25.743868435756543, 9);
+    expect(r.limiting_wind_speed_m_s).toBe(r.minimum_wind_speed_m_s);
+    // 2e-9 above capacity fails, and no wind speed is feasible.
+    const over = ok({ ...edge, bollard_tf: edge.bollard_tf / (1 + 2e-9) }).result;
+    expect(over.status_forward).toBe('fail');
+    expect([over.minimum_wind_speed_m_s, over.limiting_wind_speed_m_s]).toEqual([null, null]);
+    // Sweep of 3,000 fleets built the same way: every one that passes both positions has a range.
+    const compute = args => tool.compute(args).result;
+    let passed = 0;
+    let bad = 0;
+    for (let i = 0; i < 3000; i += 1) {
+      const base = {
+        ...edge, cur_m_s: 0.2 + ((i * 7) % 48) / 10, cur_cn: 0.05 + ((i * 11) % 90) / 100,
+        cur_cy: 0.1 + ((i * 13) % 90) / 100, n_fwd: 1000, n_aft: 1000, bollard_tf: 50,
+      };
+      const v = compute(base).minimum_wind_speed_m_s;
+      if (v === null || v === 0 || v > 80) continue;
+      const need = compute({ ...base, wind_m_s: v }).push_required_forward_tf;
+      const out = compute({ ...base, wind_m_s: v, n_fwd: 1, n_aft: 1, bollard_tf: need });
+      if (out.status_forward !== 'pass' || out.status_aft !== 'pass') continue;
+      passed += 1;
+      if (out.minimum_wind_speed_m_s === null) bad += 1;
+    }
+    expect(passed).toBeGreaterThan(1000);
+    expect(bad).toBe(0);
+  });
   test('round 4: the page says digitalmodel refuses above the same 1,000,000-tug bound (#9024)', () => {
     const fs = require('fs');
     const path = require('path');

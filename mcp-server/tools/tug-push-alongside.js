@@ -52,8 +52,9 @@ const inputSchema = {
   },
 };
 
-// Accepted domain (validate.js, before compute): every field a finite JSON number, and n_fwd, n_aft whole
-// numbers of 1 or more; booleans, null, text, lists and objects are refused. length_m in (0, 500], wind_m_s in
+// Accepted domain (validate.js, before compute): every field a finite number, and n_fwd, n_aft whole numbers
+// of 1 or more. A text that is exactly a plain number ("50") is read as that number first (coerce.js, #925);
+// booleans, null, other text ("about 50", "NaN", dates), lists and objects are refused. length_m in (0, 500], wind_m_s in
 // [0, 80], cur_m_s in [0, 5], areas and Cy at least 0, Cn any finite number, positions at most 300 (crossCheck
 // bounds them below), bollard_tf above 0, push_frac in (0, 1]. Then, as in the engine: both tugs on the ship and the forward tug
 // forward of the aft tug.
@@ -174,12 +175,25 @@ function compute(args) {
         }
         continue;
       }
-      // A load within the verdict's tolerance of capacity (atMost) counts as at capacity, so a fleet that passes is
-      // not reported as infeasible; one further above stays strict and gives a bound below 0.
-      const held = atMost(b, cap) ? Math.min(b, cap) : b;
-      const [lower, upper] = [-b / a, (cap - held) / a].sort((x, y) => x - y);
+      const [lower, upper] = [-b / a, (cap - b) / a].sort((x, y) => x - y);
       low = Math.max(low, lower);
       high = Math.min(high, upper);
+    }
+    // low and high can come from different positions and cross by rounding where the range is a single speed.
+    // Then the verdict's own rule decides: if either bound, as a wind speed, passes both positions, the range is
+    // that one speed; otherwise there is none.
+    if (low > high) {
+      const passesAt = v2 => {
+        const v = Math.sqrt(v2);
+        const pushes = share(fwUnit * v ** 2 + fc, mwUnit * v ** 2 + mc);
+        return pushes.every((req, i) => req >= 0
+          && atMost(req / TF_N / ([counts.forward, counts.aft][i] * capacityTf), 1));
+      };
+      const point = [low, high].find(v2 => v2 >= 0 && v2 !== Infinity && passesAt(v2));
+      if (point !== undefined) {
+        low = point;
+        high = point;
+      }
     }
     if (low <= high) {
       minimum = Math.sqrt(low);

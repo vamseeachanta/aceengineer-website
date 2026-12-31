@@ -20,16 +20,16 @@ module.exports = {
     volume_per_km_m3: ['Volume per km', 'V', 'm³'],
     berm: ['Berm above the seabed'],
     liquefied_backfill: ['Flotation in liquefied backfill'],
-    layer: ['Soil layer (assumed springline proxy)'],
-    soil_specific_gravity: ['Specific gravity of the saturated layer', 'SG_s', '—'],
+    layer: ['Layer at the springline'],
+    soil_specific_gravity: ['Specific gravity of displaced saturated backfill', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
     f109_minimum_ratio: ['Minimum ratio for burial in liquefied soil (F109 Sec. 3.3)', 'SG_p/SG_s,min', '—'],
-    f109_status: ['Flotation with assumed springline proxy (F109 Sec. 3.3)'],
+    f109_status: ['Flotation in liquefied soil (F109 Sec. 3.3)'],
     vertical_stability_in_water: ['Flotation in water (F109 Sec. 3.2, Eq. 3.1)'],
     safety_factor: ['Safety factor', 'SF', '—'],
     'buried_pipe_cover_screen.vertical_stability_in_water.safety_factor': ['Assumed water flotation factor', 'γ_W', '—'],
-    sinking: ['Sinking with assumed springline proxy (F109 Sec. 3.3)'],
+    sinking: ['Sinking in liquefied backfill (F109 Sec. 3.3)'],
     uplift_shear_resistance: ['Uplift resistance (assumed F110 attributions)'],
     'buried_pipe_cover_screen.uplift_shear_resistance.safety_factor': ['Uplift resistance factor (F110)'],
     source_status: ['Source verification'],
@@ -73,11 +73,14 @@ module.exports = {
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
     limit: { none: 'The caller supplies the flotation factor and required download. The F109 screen assumes a water '
-      + 'factor of 1.1 and uses the saturated springline layer as a soil proxy. At a pipe to soil ratio of 1.00, '
-      + 'F109 flotation passes and sinking is not established.' },
-    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m' },
+      + 'factor of 1.1 and weights soil SG by the pipe area displaced in each layer. At a pipe to soil ratio of '
+      + '1.00, F109 flotation passes and sinking is not established.' },
+    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',
+      vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
+        pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },
   }),
   answer: (i, r, n) => `The cover over the crown is ${n(r.cover_over_crown_m)} m and the block overburden `
-    + `${n(r.overburden_block_n_per_m)} N/m; the available download is ${n(r.download.available_n_per_m)} N/m `
-    + `(download check: ${r.download.status}).`,
+    + `${n(r.overburden_block_n_per_m)} N/m. The available download is `
+    + (r.download.available_n_per_m === undefined ? `not established. ${r.download.reason}.`
+      : `${n(r.download.available_n_per_m)} N/m (download check: ${r.download.status}).`),
 };

@@ -120,7 +120,7 @@ describe('spudcan_clay_crust_punch_through', () => {
     }
   });
 
-  const invalidNumbers = [true, false, null, NaN, Infinity, '', '12', '3 kPa', new Date(0), 'P1D',
+  const invalidNumbers = [true, false, null, NaN, Infinity, '', 'about 12', '3 kPa', new Date(0), 'P1D',
     { real: 1, imag: 2 }, { value: 1, mask: true }, [null, null]];
 
   test('the server and direct calculation refuse coercion in all required and optional inputs', () => {

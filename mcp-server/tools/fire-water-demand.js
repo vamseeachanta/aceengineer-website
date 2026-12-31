@@ -19,18 +19,24 @@ const REFERENCES = [
   'Ring main split by equal Darcy-Weisbach head loss on the two paths (line_pressure_drop)',
 ];
 
-const basisSchema = description => ({
+// Identical titles let tools/list reference the same schema for both sources.
+// The catalogue keeps the field-specific descriptions below.
+const basisSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['standard', 'edition', 'clause'],
-  description,
+  title: 'Cited rate or flow source',
   properties: {
-    standard: { type: 'string', minLength: 1, maxLength: 200, description: 'Standard or design basis named [-]' },
+    standard: { type: 'string', minLength: 1, maxLength: 200, description: 'Standard or design basis [-]' },
     edition: { type: 'string', minLength: 1, maxLength: 100, description: 'Edition or revision [-]' },
     clause: { type: 'string', minLength: 1, maxLength: 200, description: 'Clause or table [-]' },
-    note: { type: 'string', maxLength: 500, description: 'Optional note [-]' },
+    note: { type: 'string', maxLength: 500, description: '[-]' },
   },
-});
+};
+
+const pathLoss = {
+  type: 'number', minimum: 0, maximum: 1000, description: 'Sum of fitting K values, default 0 [dimensionless]',
+};
 
 const inputSchema = {
   type: 'object',
@@ -41,28 +47,34 @@ const inputSchema = {
       type: 'array',
       minItems: 1,
       maxItems: 20,
+      title: 'Simultaneous zones in one fire area',
       description: 'Zones discharging at the same time in the design fire area',
       items: {
         type: 'object',
         additionalProperties: false,
         required: ['area_m2', 'application_rate_lpm_m2'],
         properties: {
-          name: { type: 'string', maxLength: 100, description: 'Zone name [-]' },
+          name: { type: 'string', maxLength: 100, description: '[-]' },
           area_m2: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Protected area [m2]' },
           application_rate_lpm_m2: {
-            type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Application rate, from rate_basis [L/min/m2]',
+            type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'From rate_basis [L/min/m2]',
           },
         },
       },
     },
-    rate_basis: basisSchema('Cited source of the application rates'),
+    rate_basis: { ...basisSchema, description: 'Cited source of the application rates' },
     hydrant_count: { type: 'integer', minimum: 0, maximum: 100, description: 'Hydrants or monitors at once, default 0 [-]' },
-    hydrant_flow_m3_h: { type: 'number', minimum: 0, maximum: 10000, description: 'Flow per hydrant, default 0 [m3/h]' },
-    hydrant_basis: basisSchema('Cited source of the hydrant flow; required when it is positive'),
+    hydrant_flow_m3_h: {
+      type: 'number', minimum: 0, maximum: 10000,
+      title: 'Per hydrant, default 0 [m3/h]. If positive, cite hydrant_basis',
+      description: 'Flow per hydrant, default 0 [m3/h]',
+    },
+    hydrant_basis: { ...basisSchema, description: 'Cited source of the hydrant flow; required when it is positive' },
     ring_main: {
       type: 'object',
       additionalProperties: false,
       required: ['inner_diameter_m', 'roughness_m', 'density_kg_m3', 'kinematic_viscosity_m2_s', 'path_a_length_m', 'path_b_length_m'],
+      title: 'Two open paths of equal bore from supply to one offtake',
       description: 'One supply node and one remote offtake joined by two open paths of the same bore',
       properties: {
         inner_diameter_m: { type: 'number', minimum: 0.005, maximum: 5, description: '[m]' },
@@ -71,14 +83,15 @@ const inputSchema = {
         kinematic_viscosity_m2_s: { type: 'number', minimum: 1e-8, maximum: 0.01, description: '[m2/s]' },
         path_a_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: '[m]' },
         path_b_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: '[m]' },
-        minor_loss_k_a: { type: 'number', minimum: 0, maximum: 1000, description: 'Fittings sum on path a, default 0 [dimensionless]' },
-        minor_loss_k_b: { type: 'number', minimum: 0, maximum: 1000, description: 'Fittings sum on path b, default 0 [dimensionless]' },
+        minor_loss_k_a: pathLoss,
+        minor_loss_k_b: pathLoss,
         elevation_change_m: { type: 'number', minimum: -10000, maximum: 10000, description: 'Rise to the remote node, default 0 [m]' },
         velocity_limit_m_s: { type: 'number', exclusiveMinimum: 0, maximum: 50, description: 'Upper bound for both paths [m/s]' },
       },
     },
     remote_pressure_required_kpa: {
-      type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Pressure needed at the remote node [kPa]',
+      type: 'number', exclusiveMinimum: 0, maximum: 10000,
+      title: 'At remote node [kPa]', description: 'Pressure needed at the remote node [kPa]',
     },
   },
 };

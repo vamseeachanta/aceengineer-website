@@ -1,0 +1,116 @@
+{
+ "tool": "water_injection_power",
+ "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result is field_development.facility_sizing.water_injection_pump_power(flow_m3_s=flow_m3_h / 3600, pressure_rise_pa=pressure_rise_bar x 1e5, efficiency) at digitalmodel main e619ef63, run directly through scripts/mcp-parity/adapters/water_injection_power.py; the inputs are echoed. The warning and the references are the tool's own text. Independent check: hand arithmetic in tests/js/mcp-tool-water-injection-power.test.js (0.02 m3/s x 20 MPa = 400 kW hydraulic, 500 kW shaft at 0.8). The tool refuses zero flow because the duty-point efficiency cannot establish shaft power at shutoff. The engine rejects zero efficiency. Parity covers 4 positive-flow cases.",
+ "cases": [
+  {
+   "label": "made-up 72 m3/h (0.02 m3/s) at 200 bar and 80 % (the tool example; the digitalmodel hand case)",
+   "arguments": {
+    "flow_m3_h": 72,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.8
+   },
+   "outcome": {
+    "result": {
+     "flow_m3_h": 72.0,
+     "pressure_rise_bar": 200.0,
+     "pump_efficiency": 0.8,
+     "hydraulic_power_kw": 400.0,
+     "shaft_power_kw": 500.0
+    },
+    "warnings": [
+     "motor and drive losses not included: electrical demand is not established by this tool"
+    ],
+    "references": [
+     "Pump power from pressure work, P = delta_p Q, and pump efficiency = hydraulic power / shaft power: US DOE, Improving Pumping System Performance, 2nd ed., Section 1, \"System Operating Costs\" (https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf), as cited by digitalmodel field_development.facility_sizing"
+    ]
+   }
+  },
+  {
+   "label": "same duty at 50 % efficiency",
+   "arguments": {
+    "flow_m3_h": 72,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.5
+   },
+   "outcome": {
+    "result": {
+     "flow_m3_h": 72.0,
+     "pressure_rise_bar": 200.0,
+     "pump_efficiency": 0.5,
+     "hydraulic_power_kw": 400.0,
+     "shaft_power_kw": 800.0
+    },
+    "warnings": [
+     "motor and drive losses not included: electrical demand is not established by this tool"
+    ],
+    "references": [
+     "Pump power from pressure work, P = delta_p Q, and pump efficiency = hydraulic power / shaft power: US DOE, Improving Pumping System Performance, 2nd ed., Section 1, \"System Operating Costs\" (https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf), as cited by digitalmodel field_development.facility_sizing"
+    ]
+   }
+  },
+  {
+   "label": "zero flow cannot establish shaft power at shutoff",
+   "arguments": {
+    "flow_m3_h": 0,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0.8
+   },
+   "refused": "Input refused. flow_m3_h: must be greater than 0 m3/h, received 0 m3/h. Enter a value greater than 0 and at most 50000 m3/h."
+  },
+  {
+   "label": "made-up 500 m3/h at 150 bar and 75 %",
+   "arguments": {
+    "flow_m3_h": 500,
+    "pressure_rise_bar": 150,
+    "pump_efficiency": 0.75
+   },
+   "outcome": {
+    "result": {
+     "flow_m3_h": 500.0,
+     "pressure_rise_bar": 150.0,
+     "pump_efficiency": 0.75,
+     "hydraulic_power_kw": 2083.3333333333335,
+     "shaft_power_kw": 2777.777777777778
+    },
+    "warnings": [
+     "motor and drive losses not included: electrical demand is not established by this tool"
+    ],
+    "references": [
+     "Pump power from pressure work, P = delta_p Q, and pump efficiency = hydraulic power / shaft power: US DOE, Improving Pumping System Performance, 2nd ed., Section 1, \"System Operating Costs\" (https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf), as cited by digitalmodel field_development.facility_sizing"
+    ]
+   }
+  },
+  {
+   "label": "made-up small duty: 3.6 m3/h at 12.5 bar, ideal pump",
+   "arguments": {
+    "flow_m3_h": 3.6,
+    "pressure_rise_bar": 12.5,
+    "pump_efficiency": 1
+   },
+   "outcome": {
+    "result": {
+     "flow_m3_h": 3.6,
+     "pressure_rise_bar": 12.5,
+     "pump_efficiency": 1.0,
+     "hydraulic_power_kw": 1.25,
+     "shaft_power_kw": 1.25
+    },
+    "warnings": [
+     "motor and drive losses not included: electrical demand is not established by this tool"
+    ],
+    "references": [
+     "Pump power from pressure work, P = delta_p Q, and pump efficiency = hydraulic power / shaft power: US DOE, Improving Pumping System Performance, 2nd ed., Section 1, \"System Operating Costs\" (https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf), as cited by digitalmodel field_development.facility_sizing"
+    ]
+   }
+  },
+  {
+   "label": "zero efficiency is refused (the engine requires efficiency in (0, 1])",
+   "arguments": {
+    "flow_m3_h": 72,
+    "pressure_rise_bar": 200,
+    "pump_efficiency": 0
+   },
+   "refused": "Input refused. pump_efficiency: must be greater than 0, received 0. Enter a value greater than 0 and at most 1."
+  }
+ ]
+}

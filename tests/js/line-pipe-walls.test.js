@@ -257,3 +257,31 @@ test('round 4: edition label and the API 5L table citation', () => {
   expect(ref6.textContent).toMatch(/46th edition, Table 7 \(assumed\)/);
   expect(ref6.querySelector('.assumed')).not.toBeNull();
 });
+
+test('capability release: worked case through two to five live tools, limits and continual improvement', () => {
+  const doc = new JSDOM(read(slug)).window.document;
+  const worked = table.rows.find(r => r.grade === 'X65 (worked)' && r.nps === 12 && r.depth_m === 1500 && r.pressure_mpa === 30);
+  const mm = i => worked.required_mm[i].toFixed(3);
+  // The summary opens with the one-case answer: the pressure spread and the governing propagation wall.
+  const lead = doc.querySelector('#summary').closest('section').querySelector('p').textContent;
+  expect(lead).toContain(`between ${mm(0)} and ${mm(2)} mm`);
+  expect(doc.querySelector('#summary').closest('section').textContent)
+    .toContain(`API RP 1111 asks for ${mm(0)} mm, ASME B31.4 and B31.8 for ${mm(6)} mm and DNV-ST-F101 for ${mm(3)} mm`);
+  // Table 4: the tool calls in order, each linked to its documentation.
+  const calls = [...doc.querySelectorAll('#s7 ~ * caption, section caption')]
+    .find(c => /^Table 4\./.test(c.textContent)).closest('table').querySelectorAll('tbody tr');
+  expect(calls.length).toBeGreaterThanOrEqual(2);
+  expect(calls.length).toBeLessThanOrEqual(5);
+  for (const row of calls) {
+    expect(row.querySelector('a').href).toMatch(/docs\/mcp\/tools\/[a-z_]+\.md$/);
+  }
+  expect(calls[0].textContent).toContain(`utilisation ${worked.utilisation[0][4].toFixed(3)}`);
+  expect(calls[1].textContent).toContain(`ratio ${worked.utilisation[3][4].toFixed(3)}`);
+  expect(calls[3].textContent).toContain(`ratio ${worked.utilisation[2][4].toFixed(3)}`);
+  // Table 5 names a limit for every tool of Table 4, and the article ends with Continual improvement.
+  const limits = doc.querySelector('#s10').closest('section').querySelectorAll('tbody tr');
+  expect([...limits].map(r => r.querySelector('code').textContent))
+    .toEqual([...calls].map(r => r.querySelector('code').textContent));
+  expect(doc.querySelector('#s11').textContent).toBe('11. Continual improvement');
+  expect(doc.body.textContent).not.toMatch(/mooring|tug|fender|berth/i);
+});

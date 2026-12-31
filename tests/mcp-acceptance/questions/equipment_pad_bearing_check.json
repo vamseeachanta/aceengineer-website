@@ -1,7 +1,7 @@
 [
   {
     "id": "equipment_pad_bearing_check-1",
-    "question": "A 200 kN skid stands on a 4 m by 3 m concrete pad weighing 72 kN on sand, IBC 2021 class 4. Its seismic force Fp is 40 kN acting 1.5 m above the pad base, SDS is 1.0 g and the anchor lines are 2 m apart. What is the peak bearing pressure under the ASCE 7-16 ASD seismic combination, and does the pad pass bearing, overturning and sliding?",
+    "question": "A 200 kN skid stands on a 4 m by 3 m concrete pad weighing 72 kN on gravel, IBC 2021 class 3. Its seismic force Fp is 60 kN, the code minimum for this unit, acting 1.5 m above the pad base; SDS is 1.0 g and the anchor lines are 2 m apart. What is the peak bearing pressure under the ASCE 7-16 ASD seismic combinations, and does the pad pass bearing, overturning and sliding?",
     "tools": [
       "equipment_pad_bearing_check"
     ],
@@ -12,9 +12,9 @@
           "equipment_weight_kn": 200,
           "pad_length_m": 4,
           "pad_width_m": 3,
-          "soil_class": 4,
+          "soil_class": 3,
           "lateral_load": "seismic",
-          "lateral_force_kn": 40,
+          "lateral_force_kn": 60,
           "sds": 1.0,
           "force_height_m": 1.5,
           "pad_weight_kn": 72,
@@ -25,12 +25,12 @@
     "numbers": [
       {
         "source": "equipment_pad_bearing_check.result.bearing_q_max_kpa",
-        "value": 31.09,
+        "value": 33.715,
         "tolerance": 0.001
       },
       {
         "source": "equipment_pad_bearing_check.result.sliding_ratio",
-        "value": 1.117142857,
+        "value": 1.042666667,
         "tolerance": 0.001
       }
     ]

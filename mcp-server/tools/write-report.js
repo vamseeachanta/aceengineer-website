@@ -95,10 +95,35 @@ function checked(given, i) {
   return { tool, envelope: fresh };
 }
 
+/**
+ * The verdicts a step's tool declares (tool.verdicts), read from its result: 'pass' when the value is the passing
+ * one, 'open' when it is null or missing (not established or withheld), else 'fail' (or 'open' for a value that
+ * is neither the declared pass nor the declared fail).
+ */
+function declaredVerdicts(steps) {
+  const out = [];
+  steps.forEach(({ tool, envelope }, i) => {
+    const result = envelope.result || {};
+    for (const v of tool.verdicts || []) {
+      if (!Object.hasOwn(result, v.field)) continue;
+      const value = result[v.field];
+      let state;
+      if (value === v.pass) state = 'pass';
+      else if (value === null || value === undefined) state = 'open';
+      else if (v.fail !== undefined) state = value === v.fail ? 'fail' : 'open';
+      else state = 'fail';
+      const failed = Array.isArray(result.failed_checks) && result.failed_checks.length ? result.failed_checks : null;
+      out.push({ step: i + 1, tool: envelope.tool, field: v.field, value, state, failed });
+    }
+  });
+  return out;
+}
+
 /** The governing check: the highest utilisation over all steps, and every pass/fail verdict. */
 function answer(steps) {
   const utilisations = [];
   const verdicts = [];
+  const declared = declaredVerdicts(steps);
   steps.forEach(({ envelope }, i) => {
     const flat = leaves(envelope.result);
     const byKey = new Map(flat);
@@ -118,16 +143,33 @@ function answer(steps) {
   });
   const top = utilisations.reduce((best, u) => (best && best.value >= u.value ? best : u), null);
   const lines = [];
+  // A strict workflow limit may fail at equality, or a unit check may withhold a verdict.
+  const workflow = verdicts.some(v => v.field === 'overall');
+  // A tool's own verdict outranks its utilisations: a check without a utilisation (sliding, overturning) can fail,
+  // and a check that is not established withholds the pass.
+  const failing = declared.filter(v => v.state === 'fail');
+  const open = declared.filter(v => v.state === 'open');
+  const named = v => `${v.field} = ${shownValue(v.value)} in step ${v.step} (${v.tool})`
+    + `${v.failed ? `, failed checks: ${v.failed.join(', ')}` : ''}`;
   if (top) {
     lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
       + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
-    // A strict workflow limit may fail at equality, or a unit check may withhold a verdict.
-    const workflow = verdicts.some(v => v.field === 'overall');
-    if (!workflow) lines.push(top.value <= 1
-      ? 'Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).'
-      : `Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
+  }
+  if (!workflow && top && top.value > 1) {
+    lines.push(`Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
+  }
+  if (!workflow && failing.length) {
+    lines.push(`Overall: not within limits: ${failing.map(named).join('; ')}.`);
+  } else if (!workflow && open.length) {
+    lines.push(`Overall: no overall pass is given: ${open.map(named).join('; ')} (not established).`);
+  } else if (!workflow && top && top.value <= 1) {
+    lines.push('Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).');
   }
   for (const v of verdicts) lines.push(`Step ${v.step} (${v.tool}): ${v.field} = ${v.value}.`);
+  const shown = new Set(verdicts.map(v => `${v.step} ${v.field}`));
+  for (const v of declared) {
+    if (!shown.has(`${v.step} ${v.field}`)) lines.push(`Step ${v.step} (${v.tool}): ${v.field} = ${shownValue(v.value)}.`);
+  }
   if (!lines.length) {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   }

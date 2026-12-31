@@ -12,7 +12,7 @@ module.exports = {
     lateral_force_kn: ['Total lateral force', 'F', 'kN'],
     sds: ['Design short-period spectral acceleration', 'S_DS', 'g'],
     force_height_m: ['Height of the lateral force above the pad base', 'h_F', 'm'],
-    eccentricity_m: ['Static offset of the equipment weight', 'e_0', 'm'],
+    eccentricity_m: ['Static offset of the equipment weight along L, + in the force direction', 'e_0', 'm'],
     pad_weight_kn: ['Pad self-weight', 'W_pad', 'kN'],
     anchor_spacing_m: ['Lever arm between anchor lines', 'd', 'm'],
     within_limits: ['All checks within their limits', 'within', '—'],
@@ -36,6 +36,7 @@ module.exports = {
     sliding_demand_kn: ['Sliding demand', 'H', 'kN'],
     sliding_resistance_kn: ['Sliding resistance', 'R_s', 'kN'],
     sliding_ratio: ['Sliding ratio', 'R_s/H', '—'],
+    sliding_contact_area_m2: ['Contact area, stability combination', 'A_c', 'm²'],
     anchor_tension_per_side_kn: ['Anchor tension per side', 'T', 'kN'],
     anchor_shear_kn: ['Anchor shear', 'V', 'kN'],
     soil_vertical_kpa: ['Presumptive vertical bearing', 'q_IBC', 'kPa'],
@@ -55,8 +56,12 @@ module.exports = {
     ],
     sweep: { input: 'lateral_force_kn', span: [0.2, 1.8], y: 'bearing_q_max_kpa' },
   }),
-  answer: (i, r, n) => `Peak bearing is ${n(r.bearing_q_max_kpa)} kPa against ${n(r.bearing_allowable_kpa)} kPa `
-    + `(bearing ratio ${n(r.bearing_utilisation)}); overturning ratio M_R/M_OT ${r.overturning_ratio == null ? 'not established' : n(r.overturning_ratio)}, `
-    + `sliding ratio R_s/H ${r.sliding_ratio == null ? 'not established' : n(r.sliding_ratio)}.`,
+  answer: (i, r, n) => {
+    const none = r.sliding_demand_kn === 0 && r.overturning_moment_knm === 0;
+    const ratio = v => (none ? 'none (no lateral demand)' : v == null ? 'not established' : n(v));
+    return `Peak bearing is ${r.bearing_q_max_kpa == null ? 'not established (resultant outside the pad)' : `${n(r.bearing_q_max_kpa)} kPa`} `
+      + `against ${n(r.bearing_allowable_kpa)} kPa (bearing ratio ${r.bearing_utilisation == null ? 'none' : n(r.bearing_utilisation)}); `
+      + `overturning ratio M_R/M_OT ${ratio(r.overturning_ratio)}, sliding ratio R_s/H ${ratio(r.sliding_ratio)}.`;
+  },
   primary: 'bearing_q_max_kpa',
 };

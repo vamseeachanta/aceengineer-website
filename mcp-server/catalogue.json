@@ -2983,7 +2983,7 @@
           "type": "number",
           "unit": "kN",
           "required": false,
-          "description": "Default 0 [kN]"
+          "description": "Nominal (unfactored) Fp or W, default 0 [kN]"
         },
         {
           "name": "sds",
@@ -3004,7 +3004,7 @@
           "type": "number",
           "unit": "m",
           "required": false,
-          "description": "Default 0 [m]"
+          "description": "Weight offset along L, + in force direction, default 0 [m]"
         },
         {
           "name": "pad_weight_kn",
@@ -3022,8 +3022,8 @@
         }
       ],
       "method_references": [
-        "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh for bearing, (0.6 - 0.14 SDS) D + 0.7 Eh for stability",
-        "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W for bearing, 0.6 D + 0.6 W for stability",
+        "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
+        "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
         "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
         "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
       ],
@@ -3035,7 +3035,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The tool example by hand (ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2): D = 200 + 72 = 272 kN; (1.0 + 0.14 SDS) D = 310.08 kN with M = 0.7 x 40 x 1.5 = 42 kN m, e = 0.135 m <= L/6, q_max = 310.08 / 12 x (1 + 6 x 0.135 / 4) = 31.09 kPa against 2000 psf = 95.76 kPa. Overturning, sliding and anchor uplift are checked against digitalmodel structural.equipment_support by parity (7 cases). No published worked example is pinned."
+        "comparator": "The tool example by hand (ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2): D = 200 + 72 = 272 kN; (1.0 + 0.14 SDS) D = 310.08 kN with M = 0.7 x 60 x 1.5 = 63 kN m, e = 0.2032 m <= L/6, q_max = 310.08 / 12 x (1 + 6 x 0.2032 / 4) = 33.72 kPa against 3000 psf = 143.64 kPa; sliding 0.35 x 0.46 x 272 = 43.79 kN against 42 kN. Overturning, sliding and anchor uplift are checked against digitalmodel structural.equipment_support by parity. No published worked example is pinned."
       },
       "known_limits": [
         "Rigid pad with linear soil pressure; passive lateral bearing, pad flexure and punching are not covered.",

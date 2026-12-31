@@ -143,14 +143,14 @@
  "not_compared": "sliding_basis (the engine words it as basis or note), warnings, assumptions, method, references and citations (text the tool writes).",
  "cases": [
   {
-   "label": "Synthetic 200 kN skid on a 4 m x 3 m pad on IBC class 4 sand, Fp 40 kN at 1.5 m, SDS 1.0 g (the tool example)",
+   "label": "Synthetic 200 kN skid on a 4 m x 3 m pad on IBC class 3 gravel, Fp 60 kN (Eq. 13.3-3 floor) at 1.5 m, SDS 1.0 g (the tool example)",
    "arguments": {
     "equipment_weight_kn": 200,
     "pad_length_m": 4,
     "pad_width_m": 3,
-    "soil_class": 4,
+    "soil_class": 3,
     "lateral_load": "seismic",
-    "lateral_force_kn": 40,
+    "lateral_force_kn": 60,
     "sds": 1.0,
     "force_height_m": 1.5,
     "pad_weight_kn": 72,
@@ -199,7 +199,7 @@
    }
   },
   {
-   "label": "Wind on a light unit on a small pad: triangular contact and overturning fails",
+   "label": "Wind on a light unit on a small pad: the reduced-D resultant leaves the pad, all three checks fail",
    "arguments": {
     "equipment_weight_kn": 100,
     "pad_length_m": 2,
@@ -233,6 +233,87 @@
     "eccentricity_m": -0.3,
     "pad_weight_kn": 36
    }
+  },
+  {
+   "label": "Wind on a 3 m x 2 m pad: triangular contact, the reduced-D combination governs bearing (66.7 kPa)",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "pad_length_m": 3,
+    "pad_width_m": 2,
+    "soil_class": 2,
+    "lateral_load": "wind",
+    "lateral_force_kn": 60,
+    "force_height_m": 2.0
+   }
+  },
+  {
+   "label": "Second reader: class 5 clay, wind 70 kN at 2.7 m: cohesion on the partial contact area, sliding fails",
+   "arguments": {
+    "equipment_weight_kn": 126,
+    "pad_length_m": 3,
+    "pad_width_m": 3,
+    "soil_class": 5,
+    "lateral_load": "wind",
+    "lateral_force_kn": 70,
+    "force_height_m": 2.7,
+    "pad_weight_kn": 54
+   }
+  },
+  {
+   "label": "Codex: 100 kN on 2 x 2 m class 5, allowable 200 kPa, wind 20 kN at 4 m: cohesion 7.47 kN against 12 kN",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "pad_length_m": 2,
+    "pad_width_m": 2,
+    "soil_allowable_bearing_kpa": 200,
+    "soil_class": 5,
+    "lateral_load": "wind",
+    "lateral_force_kn": 20,
+    "force_height_m": 4
+   }
+  },
+  {
+   "label": "Second reader: class 3 gravel, wind 100 kN at 3.75 m: 0.6 D + 0.6 W gives 160 kPa, bearing fails",
+   "arguments": {
+    "equipment_weight_kn": 246,
+    "pad_length_m": 3,
+    "pad_width_m": 3,
+    "soil_class": 3,
+    "lateral_load": "wind",
+    "lateral_force_kn": 100,
+    "force_height_m": 3.75,
+    "pad_weight_kn": 54
+   }
+  },
+  {
+   "label": "Codex: 100 kN on 2 x 2 m class 1, allowable 100 kPa, wind 45 kN at 2 m: 200 kPa, bearing fails",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "pad_length_m": 2,
+    "pad_width_m": 2,
+    "soil_allowable_bearing_kpa": 100,
+    "soil_class": 1,
+    "lateral_load": "wind",
+    "lateral_force_kn": 45,
+    "force_height_m": 2
+   }
   }
- ]
+ ],
+ "known_drift": {
+  "issue": "digitalmodel#8134",
+  "outputs": [
+   "within_limits",
+   "bearing_combination",
+   "overturning_combination",
+   "bearing_vertical_kn",
+   "bearing_eccentricity_m",
+   "bearing_contact_length_m",
+   "bearing_q_max_kpa",
+   "bearing_q_min_kpa",
+   "bearing_utilisation",
+   "sliding_resistance_kn",
+   "sliding_ratio"
+  ],
+  "basis": "The tool carries the fixes of digitalmodel#8134 (open): bearing over D and both lateral combinations, class 5 cohesion over the contact area of the stability combination, and the ASCE 7-16 2.4.5 locator for the seismic combinations. On all 12 cases the tool equals the #8134 head 0e4ccf3d with no difference (checked 30 Dec 2026). When #8134 merges, regenerate from digitalmodel main and remove this entry. The golden cases and the hand tests pin the corrected values."
+ }
 }

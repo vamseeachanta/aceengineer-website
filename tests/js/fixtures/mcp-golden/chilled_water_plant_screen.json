@@ -1,6 +1,6 @@
 {
  "tool": "chilled_water_plant_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 71aa4269 thermal.chilled_water_plant.chilled_water_plant_screen (scripts/mcp-parity/adapters/chilled_water_plant_screen.py, 6 cases, no difference). Independent check: the hand arithmetic of the digitalmodel #8043 test written out in tests/js/mcp-tool-chilled-water-plant-screen.test.js. Case 1: NIST water at 10 degC, 999.702 kg/m3 and 4195.16 J/(kg K); m = 1e6 / (4195.16 x 6) = 39.7283 kg/s, 39.740 L/s; 0.2 m bore at 1.265 m/s; 4 chillers (N+1 on ceil(1000 / 350) = 3).",
+ "review_basis": "Result values written 2026-12-30 from digitalmodel main 15f3d838 thermal.chilled_water_plant.chilled_water_plant_screen through scripts/mcp-parity/adapters/chilled_water_plant_screen.py wherever the adapter returns the field, not from the tool; warnings, references and gap text are the tool's. Hand check of case 1: NIST water at 10 degC, 999.702 kg/m3 and 4195.16 J/(kg K); m = 1e6 / (4195.16 x 6) = 39.7283 kg/s, Q = 0.0397402 m3/s; 0.2 m bore at 1.26497 m/s; V^2/2g = 0.081585 m; friction 0.02 x 200 / 0.2 x 0.081585 = 1.63169 m, fittings 10 x 0.081585 = 0.81585 m, head 1.63169 + 0.81585 + 15 = 17.4475 m; rho g Q H = 6797.6 W, shaft 6797.6 / 0.75 = 9063.5 W; 4 chillers (N+1 on ceil(1000 / 350) = 3).",
  "cases": [
   {
    "label": "Synthetic 1 MW hall, 7 to 13 degC, 350 kW chillers N+1, fixed f = 0.02 on a 200 m main (the tool example; digitalmodel test BASE)",
@@ -53,8 +53,8 @@
       "redundancy": "N+1",
       "required": 2,
       "installed": 3,
-      "installed_capacity": 0.07500000000000001,
-      "spare_capacity": 0.035259835587102314,
+      "installed_capacity": 0.075,
+      "spare_capacity": 0.0352598355871023,
       "spare_capacity_one_unit_out": 0.010259835587102306
      },
      "main": {
@@ -79,15 +79,16 @@
       "glycol mixture properties",
       "velocity limit basis (caller value)",
       "equipment pressure drops (caller fixed head)",
-      "comparison with a published hydronic worked example"
+      "published comparison for plant counts, loop hydraulics and pump power"
      ]
     },
     "warnings": [],
     "references": [
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
-     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
-     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
-     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+     "Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s (lines 446 and 456).",
+     "energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)",
+     "main Darcy-Weisbach with fixed f = 0.02 and minor losses (process_piping.hydraulics.pipe_head_loss)",
+     "pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)"
     ]
    }
   },
@@ -150,7 +151,7 @@
       "installed": 4,
       "installed_capacity": 0.1,
       "spare_capacity": 0.06333010708071676,
-      "spare_capacity_one_unit_out": 0.03833010708071676
+      "spare_capacity_one_unit_out": 0.03833010708071675
      },
      "main": {
       "status": "sized",
@@ -184,15 +185,17 @@
       "glycol mixture properties",
       "velocity limit basis (caller value)",
       "equipment pressure drops (caller fixed head)",
-      "comparison with a published hydronic worked example"
+      "published comparison for plant counts, loop hydraulics and pump power"
      ]
     },
     "warnings": [],
     "references": [
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
-     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
-     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
-     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+     "Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s (lines 446 and 456).",
+     "energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)",
+     "main Darcy-Weisbach with Colebrook-White and minor losses (process_piping.hydraulics.pipe_head_loss)",
+     "branch Darcy-Weisbach with Colebrook-White and minor losses (process_piping.hydraulics.pipe_head_loss)",
+     "pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)"
     ]
    }
   },
@@ -245,15 +248,15 @@
       "redundancy": "N+1",
       "required": 2,
       "installed": 3,
-      "installed_capacity": 0.07500000000000001,
-      "spare_capacity": 0.035259835587102314,
+      "installed_capacity": 0.075,
+      "spare_capacity": 0.0352598355871023,
       "spare_capacity_one_unit_out": 0.010259835587102306
      },
      "main": {
       "status": "not established",
       "bore_m": null,
       "velocity_m_s": null,
-      "gap": "no candidate bore keeps 0.0397402 m3/s at or below 2.000 m/s (largest 0.100 m gives 5.060 m/s)",
+      "gap": "no candidate bore keeps 0.0397402 m3/s at or below 2.0 m/s (largest 0.1 m gives 5.059874884477837 m/s)",
       "flow_m3_s": 0.0397401644128977,
       "head_loss_m": null
      },
@@ -267,17 +270,17 @@
       "glycol mixture properties",
       "velocity limit basis (caller value)",
       "equipment pressure drops (caller fixed head)",
-      "comparison with a published hydronic worked example"
+      "published comparison for plant counts, loop hydraulics and pump power"
      ]
     },
     "warnings": [
-     "no candidate bore keeps 0.0397402 m3/s at or below 2.000 m/s (largest 0.100 m gives 5.060 m/s)"
+     "no candidate bore keeps 0.0397402 m3/s at or below 2.0 m/s (largest 0.1 m gives 5.059874884477837 m/s)"
     ],
     "references": [
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
-     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
-     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
-     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+     "Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s (lines 446 and 456).",
+     "energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)",
+     "pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)"
     ]
    }
   },
@@ -356,17 +359,18 @@
       "glycol mixture properties",
       "velocity limit basis (caller value)",
       "equipment pressure drops (caller fixed head)",
-      "comparison with a published hydronic worked example"
+      "published comparison for plant counts, loop hydraulics and pump power"
      ]
     },
     "warnings": [
-     "Re 2582 is transitional; the turbulent correlation was used"
+     "main Re 2582 is transitional. Used Colebrook-White."
     ],
     "references": [
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
-     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
-     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
-     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+     "Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s (lines 446 and 456).",
+     "energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)",
+     "main Darcy-Weisbach with Colebrook-White and minor losses (process_piping.hydraulics.pipe_head_loss)",
+     "pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)"
     ]
    }
   },
@@ -426,7 +430,7 @@
      "main": {
       "status": "sized",
       "bore_m": 0.02,
-      "velocity_m_s": 0.12649687211194593,
+      "velocity_m_s": 0.12649687211194596,
       "flow_m3_s": 0.0000397401644128977,
       "reynolds": 1936.7359835218106,
       "friction_factor": 0.03304528884913924,
@@ -445,15 +449,16 @@
       "glycol mixture properties",
       "velocity limit basis (caller value)",
       "equipment pressure drops (caller fixed head)",
-      "comparison with a published hydronic worked example"
+      "published comparison for plant counts, loop hydraulics and pump power"
      ]
     },
     "warnings": [],
     "references": [
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
-     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
-     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
-     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+     "Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s (lines 446 and 456).",
+     "energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)",
+     "main Darcy-Weisbach with 64/Re and minor losses (process_piping.hydraulics.pipe_head_loss)",
+     "pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)"
     ]
    }
   },
@@ -474,7 +479,8 @@
     ],
     "main": {
      "length_m": 120,
-     "friction_factor": 0.018
+     "friction_factor": 0.018,
+     "minor_loss_k": 0
     },
     "fixed_head_m": 15,
     "pump_efficiency": 0.75
@@ -533,15 +539,16 @@
       "glycol mixture properties",
       "velocity limit basis (caller value)",
       "equipment pressure drops (caller fixed head)",
-      "comparison with a published hydronic worked example"
+      "published comparison for plant counts, loop hydraulics and pump power"
      ]
     },
     "warnings": [],
     "references": [
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
-     "Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)",
-     "Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)",
-     "Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)"
+     "Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s (lines 446 and 456).",
+     "energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)",
+     "main Darcy-Weisbach with fixed f = 0.018 and minor losses (process_piping.hydraulics.pipe_head_loss)",
+     "pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)"
     ]
    }
   },

@@ -1,6 +1,6 @@
 # `chilled_water_plant_screen`
 
-`chilled_water_plant_screen` is a reviewer's hand check of a data-center chilled-water plant and loop. From the heat load and the supply and return temperatures it gives the mass and volume flow, m = Q / (cp dT), with water density, cp and viscosity linear between the NIST Chemistry WebBook rows (SRD 69, water, isobar 0.101325 MPa, 5 to 15 degC) at the mean temperature. Chillers are counted on heat load and pumps on flow: n = ceil(load / unit capacity), and N installs n, N+1 installs n + 1, 2N installs 2n, with the spare capacity also given with one unit out. The main, and an optional index branch at its share of the flow, take the smallest candidate bore whose mean velocity 4Q / (pi D^2) is at or below the velocity limit; the head loss is Darcy-Weisbach (f L / D + K) V^2 / (2g), with f from Colebrook-White (64 / Re below Re 2300) for a roughness, or a fixed f. The pump head is the main loss, the branch loss and the fixed equipment head; the hydraulic power is rho g Q H and the shaft power that over the efficiency. It is a port of digitalmodel `thermal.chilled_water_plant.chilled_water_plant_screen`, part of digitalmodel issue 8043. The velocity limit, bores, roughness, fitting coefficients, equipment head, pump efficiency are the caller's values; no ASHRAE, pipe-schedule or vendor value is built in. Not established: glycol mixture properties (the screen covers water only), the basis of the velocity limit, equipment pressure drops, and a comparison with a published hydronic worked example. A pipe that cannot be sized within the limit is reported with pump head and power not established. The inputs below are the synthetic hall of the digitalmodel hand-check test. The tool takes the whole loop load (IT plus other heat loads) in it_load_kw, the pumps take the chiller redundancy, and the branch share is branch_flow_fraction; digitalmodel's separate non-IT load, pump redundancy and dT-range warning are not exposed, to keep the tool within the shared tools/list size limit.
+`chilled_water_plant_screen` is a reviewer's hand check of a data-center chilled-water plant and loop. From the heat load and the supply and return temperatures it gives the mass and volume flow, m = Q / (cp dT), with water density, cp and viscosity linear between the NIST Chemistry WebBook rows (SRD 69, water, isobar 0.101325 MPa, 5 to 15 degC) at the mean temperature. Chillers are counted on heat load and pumps on flow: n = ceil(load / unit capacity), and N installs n, N+1 installs n + 1, 2N installs 2n, with the spare capacity also given with one unit out. The main, and an optional index branch at its share of the flow, take the smallest candidate bore whose mean velocity 4Q / (pi D^2) is at or below the velocity limit; the head loss is Darcy-Weisbach (f L / D + K) V^2 / (2g), with f from Colebrook-White (64 / Re below Re 2300) for a roughness, or a fixed f. The pump head is the main loss, the branch loss and the fixed equipment head; the hydraulic power is rho g Q H and the shaft power that over the efficiency. It is a port of digitalmodel `thermal.chilled_water_plant.chilled_water_plant_screen`, part of digitalmodel issue 8043. The velocity limit, bores, roughness, fitting coefficients, equipment head, pump efficiency are the caller's values; no ASHRAE, pipe-schedule or vendor value is built in. Not established: glycol mixture properties (the screen covers water only), the basis of the velocity limit, equipment pressure drops, and a published comparison for plant counts, loop hydraulics and pump power. Each leg needs minor_loss_k (zero for no fittings), as in the engine. A pipe that cannot be sized within the limit is reported with pump head and power not established. The inputs below are the synthetic hall of the digitalmodel hand-check test. The tool takes the whole loop load (IT plus other heat loads) in it_load_kw, the pumps take the chiller redundancy, and the branch share is branch_flow_fraction; digitalmodel's separate non-IT load, pump redundancy and dT-range warning are not exposed, to keep the tool within the shared tools/list size limit.
 
 Prompt:
 
@@ -62,8 +62,8 @@ Result:
     "redundancy": "N+1",
     "required": 2,
     "installed": 3,
-    "installed_capacity": 0.07500000000000001,
-    "spare_capacity": 0.035259835587102314,
+    "installed_capacity": 0.075,
+    "spare_capacity": 0.0352598355871023,
     "spare_capacity_one_unit_out": 0.010259835587102306
   },
   "main": {
@@ -88,7 +88,7 @@ Result:
     "glycol mixture properties",
     "velocity limit basis (caller value)",
     "equipment pressure drops (caller fixed head)",
-    "comparison with a published hydronic worked example"
+    "published comparison for plant counts, loop hydraulics and pump power"
   ]
 }
 ```

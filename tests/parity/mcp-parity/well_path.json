@@ -1,0 +1,497 @@
+{
+ "tool": "well_path",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "07f575f8ece8a1f0e029193e79b1e76750ea2e20",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-28",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.well.wellpath.workflow.minimum_curvature_survey"
+ ],
+ "outputs": {
+  "stations[].tvd_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].north_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].east_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].vertical_section_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].dls_deg_per_course": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].measured_depth_m": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "stations[].inclination_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "stations[].azimuth_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "max_dls_deg_per_course": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "total_tvd_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "horizontal_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "max_dls_measured_depth_m": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "dls_course_length_m": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "vertical_section_azimuth_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "build, turn and hold well (the tool example, made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 0,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 800,
+      "inclination_deg": 30,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 1100,
+      "inclination_deg": 30,
+      "azimuth_deg": 120
+     },
+     {
+      "measured_depth_m": 2000,
+      "inclination_deg": 30,
+      "azimuth_deg": 120
+     }
+    ],
+    "vertical_section_azimuth_deg": 100
+   },
+   "expected": {
+    "stations[0].measured_depth_m": 0.0,
+    "stations[0].inclination_deg": 0.0,
+    "stations[0].azimuth_deg": 0.0,
+    "stations[0].tvd_m": 0.0,
+    "stations[0].north_m": 0.0,
+    "stations[0].east_m": 0.0,
+    "stations[0].vertical_section_m": 0.0,
+    "stations[0].dls_deg_per_course": 0.0,
+    "stations[1].measured_depth_m": 500.0,
+    "stations[1].inclination_deg": 0.0,
+    "stations[1].azimuth_deg": 90.0,
+    "stations[1].tvd_m": 500.0,
+    "stations[1].north_m": 0.0,
+    "stations[1].east_m": 0.0,
+    "stations[1].vertical_section_m": 0.0,
+    "stations[1].dls_deg_per_course": 0.0,
+    "stations[2].measured_depth_m": 800.0,
+    "stations[2].inclination_deg": 30.0,
+    "stations[2].azimuth_deg": 90.0,
+    "stations[2].tvd_m": 786.4788975654117,
+    "stations[2].north_m": 4.700303975165923e-15,
+    "stations[2].east_m": 76.76178925121035,
+    "stations[2].vertical_section_m": 75.59560518968112,
+    "stations[2].dls_deg_per_course": 2.999999999999999,
+    "stations[3].measured_depth_m": 1100.0,
+    "stations[3].inclination_deg": 30.0,
+    "stations[3].azimuth_deg": 120.0,
+    "stations[3].tvd_m": 1047.7548978921689,
+    "stations[3].north_m": -37.71194228036046,
+    "stations[3].east_m": 217.50467389362058,
+    "stations[3].vertical_section_m": 220.74889922009461,
+    "stations[3].dls_deg_per_course": 1.48709444522637,
+    "stations[4].measured_depth_m": 2000.0,
+    "stations[4].inclination_deg": 30.0,
+    "stations[4].azimuth_deg": 120.0,
+    "stations[4].tvd_m": 1827.1777612981637,
+    "stations[4].north_m": -262.71194228036035,
+    "stations[4].east_m": 607.2161055966179,
+    "stations[4].vertical_section_m": 643.6105785737533,
+    "stations[4].dls_deg_per_course": 0.0,
+    "max_dls_deg_per_course": 2.999999999999999,
+    "max_dls_measured_depth_m": 800.0,
+    "total_tvd_m": 1827.1777612981637,
+    "horizontal_displacement_m": 661.610885273695,
+    "dls_course_length_m": 30.0,
+    "vertical_section_azimuth_deg": 100.0
+   }
+  },
+  {
+   "label": "USGS WRI 83-4275 Example 2, p. 21 (feet as given; course length 100)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 14.5,
+      "azimuth_deg": 72.13333333333334
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 14.666666666666666,
+      "azimuth_deg": 69.11666666666666
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 15.0,
+      "azimuth_deg": 70.08333333333333
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 15.333333333333334,
+      "azimuth_deg": 69.35
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 15.583333333333334,
+      "azimuth_deg": 71.01666666666667
+     }
+    ],
+    "dls_course_length_m": 100
+   },
+   "expected": {
+    "stations[0].measured_depth_m": 0.0,
+    "stations[0].inclination_deg": 14.5,
+    "stations[0].azimuth_deg": 72.13333333333334,
+    "stations[0].tvd_m": 0.0,
+    "stations[0].north_m": 0.0,
+    "stations[0].east_m": 0.0,
+    "stations[0].vertical_section_m": 0.0,
+    "stations[0].dls_deg_per_course": 0.0,
+    "stations[1].measured_depth_m": 100.0,
+    "stations[1].inclination_deg": 14.666666666666666,
+    "stations[1].azimuth_deg": 69.11666666666666,
+    "stations[1].tvd_m": 96.77962825195195,
+    "stations[1].north_m": 8.353770821833368,
+    "stations[1].east_m": 23.743727627423844,
+    "stations[1].vertical_section_m": 8.353770821833368,
+    "stations[1].dls_deg_per_course": 0.7775383928217758,
+    "stations[2].measured_depth_m": 200.0,
+    "stations[2].inclination_deg": 15.0,
+    "stations[2].azimuth_deg": 70.08333333333333,
+    "stations[2].tvd_m": 193.44710345651143,
+    "stations[2].north_m": 17.27496118288086,
+    "stations[2].east_m": 47.73889069350791,
+    "stations[2].vertical_section_m": 17.27496118288086,
+    "stations[2].dls_deg_per_course": 0.4151455910213042,
+    "stations[3].measured_depth_m": 300.0,
+    "stations[3].inclination_deg": 15.333333333333334,
+    "stations[3].azimuth_deg": 69.35,
+    "stations[3].tvd_m": 289.96394418162123,
+    "stations[3].north_m": 26.346116322895277,
+    "stations[3].east_m": 72.2781664080444,
+    "stations[3].vertical_section_m": 26.346116322895277,
+    "stations[3].dls_deg_per_course": 0.3845993798809947,
+    "stations[4].measured_depth_m": 400.0,
+    "stations[4].inclination_deg": 15.583333333333334,
+    "stations[4].azimuth_deg": 71.01666666666667,
+    "stations[4].tvd_m": 386.3468044470556,
+    "stations[4].north_m": 35.378253073063824,
+    "stations[4].east_m": 97.35203327592079,
+    "stations[4].vertical_section_m": 35.378253073063824,
+    "stations[4].dls_deg_per_course": 0.5097196109191716,
+    "max_dls_deg_per_course": 0.7775383928217758,
+    "max_dls_measured_depth_m": 100.0,
+    "total_tvd_m": 386.3468044470556,
+    "horizontal_displacement_m": 103.58107536349358,
+    "dls_course_length_m": 100.0,
+    "vertical_section_azimuth_deg": 0.0
+   }
+  },
+  {
+   "label": "constant build 0 to 60 deg over 600 m at azimuth 45 deg (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 10,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 20,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 30,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 40,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 50,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 600,
+      "inclination_deg": 60,
+      "azimuth_deg": 45
+     }
+    ],
+    "vertical_section_azimuth_deg": 45
+   },
+   "expected": {
+    "stations[0].measured_depth_m": 0.0,
+    "stations[0].inclination_deg": 0.0,
+    "stations[0].azimuth_deg": 45.0,
+    "stations[0].tvd_m": 0.0,
+    "stations[0].north_m": 0.0,
+    "stations[0].east_m": 0.0,
+    "stations[0].vertical_section_m": 0.0,
+    "stations[0].dls_deg_per_course": 0.0,
+    "stations[1].measured_depth_m": 100.0,
+    "stations[1].inclination_deg": 10.0,
+    "stations[1].azimuth_deg": 45.0,
+    "stations[1].tvd_m": 99.49307700452988,
+    "stations[1].north_m": 6.1550225289889795,
+    "stations[1].east_m": 6.155022528988979,
+    "stations[1].vertical_section_m": 8.704516337208162,
+    "stations[1].dls_deg_per_course": 3.000000000000004,
+    "stations[2].measured_depth_m": 200.0,
+    "stations[2].inclination_deg": 20.0,
+    "stations[2].azimuth_deg": 45.0,
+    "stations[2].tvd_m": 195.9631072102033,
+    "stations[2].north_m": 24.433072871004267,
+    "stations[2].east_m": 24.433072871004267,
+    "stations[2].vertical_section_m": 34.55358302462437,
+    "stations[2].dls_deg_per_course": 3.000000000000004,
+    "stations[3].measured_depth_m": 300.0,
+    "stations[3].inclination_deg": 30.0,
+    "stations[3].azimuth_deg": 45.0,
+    "stations[3].tvd_m": 286.4788975654116,
+    "stations[3].north_m": 54.27878171554348,
+    "stations[3].east_m": 54.278781715543474,
+    "stations[3].vertical_section_m": 76.76178925121036,
+    "stations[3].dls_deg_per_course": 2.9999999999999925,
+    "stations[4].measured_depth_m": 400.0,
+    "stations[4].inclination_deg": 40.0,
+    "stations[4].azimuth_deg": 45.0,
+    "stations[4].tvd_m": 368.2901715834118,
+    "stations[4].north_m": 94.7853023020227,
+    "stations[4].east_m": 94.78530230202269,
+    "stations[4].vertical_section_m": 134.04666002915422,
+    "stations[4].dls_deg_per_course": 3.0000000000000147,
+    "stations[5].measured_depth_m": 500.0,
+    "stations[5].inclination_deg": 50.0,
+    "stations[5].azimuth_deg": 45.0,
+    "stations[5].tvd_m": 438.91113510166906,
+    "stations[5].north_m": 144.72186449971016,
+    "stations[5].east_m": 144.72186449971014,
+    "stations[5].vertical_section_m": 204.66762354741144,
+    "stations[5].dls_deg_per_course": 3.000000000000004,
+    "stations[6].measured_depth_m": 600.0,
+    "stations[6].inclination_deg": 60.0,
+    "stations[6].azimuth_deg": 45.0,
+    "stations[6].tvd_m": 496.1960058796129,
+    "stations[6].north_m": 202.57117113534886,
+    "stations[6].east_m": 202.57117113534883,
+    "stations[6].vertical_section_m": 286.47889756541156,
+    "stations[6].dls_deg_per_course": 2.9999999999999925,
+    "max_dls_deg_per_course": 3.0000000000000147,
+    "max_dls_measured_depth_m": 400.0,
+    "total_tvd_m": 496.1960058796129,
+    "horizontal_displacement_m": 286.47889756541156,
+    "dls_course_length_m": 30.0,
+    "vertical_section_azimuth_deg": 45.0
+   }
+  },
+  {
+   "label": "horizontal azimuth turn 0 to 90 deg, tie-in at 1,000 m TVD (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 90,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1471.238898038469,
+      "inclination_deg": 90,
+      "azimuth_deg": 90
+     }
+    ],
+    "tie_in_tvd_m": 1000,
+    "tie_in_north_m": -50,
+    "tie_in_east_m": 25
+   },
+   "expected": {
+    "stations[0].measured_depth_m": 1000.0,
+    "stations[0].inclination_deg": 90.0,
+    "stations[0].azimuth_deg": 0.0,
+    "stations[0].tvd_m": 1000.0,
+    "stations[0].north_m": -50.0,
+    "stations[0].east_m": 25.0,
+    "stations[0].vertical_section_m": -50.0,
+    "stations[0].dls_deg_per_course": 0.0,
+    "stations[1].measured_depth_m": 1471.238898038469,
+    "stations[1].inclination_deg": 90.0,
+    "stations[1].azimuth_deg": 90.0,
+    "stations[1].tvd_m": 1000.0,
+    "stations[1].north_m": 249.99999999999994,
+    "stations[1].east_m": 324.99999999999994,
+    "stations[1].vertical_section_m": 249.99999999999994,
+    "stations[1].dls_deg_per_course": 5.729577951308232,
+    "max_dls_deg_per_course": 5.729577951308232,
+    "max_dls_measured_depth_m": 1471.238898038469,
+    "total_tvd_m": 1000.0,
+    "horizontal_displacement_m": 424.2640687119284,
+    "dls_course_length_m": 30.0,
+    "vertical_section_azimuth_deg": 0.0
+   }
+  },
+  {
+   "label": "a 1e-9 deg dogleg (ratio factor near 1)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 30,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 30.000000001,
+      "azimuth_deg": 0
+     }
+    ]
+   },
+   "expected": {
+    "stations[0].measured_depth_m": 0.0,
+    "stations[0].inclination_deg": 30.0,
+    "stations[0].azimuth_deg": 0.0,
+    "stations[0].tvd_m": 0.0,
+    "stations[0].north_m": 0.0,
+    "stations[0].east_m": 0.0,
+    "stations[0].vertical_section_m": 0.0,
+    "stations[0].dls_deg_per_course": 0.0,
+    "stations[1].measured_depth_m": 100.0,
+    "stations[1].inclination_deg": 30.000000001,
+    "stations[1].azimuth_deg": 0.0,
+    "stations[1].tvd_m": 86.60254037800755,
+    "stations[1].north_m": 50.00000000075575,
+    "stations[1].east_m": 0.0,
+    "stations[1].vertical_section_m": 50.00000000075575,
+    "stations[1].dls_deg_per_course": 0.0,
+    "max_dls_deg_per_course": 0.0,
+    "max_dls_measured_depth_m": 0.0,
+    "total_tvd_m": 86.60254037800755,
+    "horizontal_displacement_m": 50.00000000075575,
+    "dls_course_length_m": 30.0,
+    "vertical_section_azimuth_deg": 0.0
+   }
+  },
+  {
+   "label": "a 150 deg dogleg (atan2 branch of the dogleg angle)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 10,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 160,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 170,
+      "azimuth_deg": 30
+     }
+    ],
+    "dls_course_length_m": 10
+   },
+   "expected": {
+    "stations[0].measured_depth_m": 0.0,
+    "stations[0].inclination_deg": 10.0,
+    "stations[0].azimuth_deg": 0.0,
+    "stations[0].tvd_m": 0.0,
+    "stations[0].north_m": 0.0,
+    "stations[0].east_m": 0.0,
+    "stations[0].vertical_section_m": 0.0,
+    "stations[0].dls_deg_per_course": 0.0,
+    "stations[1].measured_depth_m": 100.0,
+    "stations[1].inclination_deg": 160.0,
+    "stations[1].azimuth_deg": 0.0,
+    "stations[1].tvd_m": 6.431335347044899,
+    "stations[1].north_m": 73.51049939332094,
+    "stations[1].east_m": 0.0,
+    "stations[1].vertical_section_m": 73.51049939332094,
+    "stations[1].dls_deg_per_course": 15.0,
+    "stations[2].measured_depth_m": 200.0,
+    "stations[2].inclination_deg": 170.0,
+    "stations[2].azimuth_deg": 30.0,
+    "stations[2].tvd_m": -90.16811968223932,
+    "stations[2].north_m": 98.22649673600911,
+    "stations[2].east_m": 4.3580971866346445,
+    "stations[2].vertical_section_m": 98.22649673600911,
+    "stations[2].dls_deg_per_course": 1.2352264477597337,
+    "max_dls_deg_per_course": 15.0,
+    "max_dls_measured_depth_m": 100.0,
+    "total_tvd_m": -90.16811968223932,
+    "horizontal_displacement_m": 98.32312887676714,
+    "dls_course_length_m": 10.0,
+    "vertical_section_azimuth_deg": 0.0
+   }
+  }
+ ],
+ "not_compared": "the method text and limitations the engine writes (the tool states the same in method and validity_range)"
+}

@@ -5,7 +5,8 @@
 // #8132, part of digitalmodel#8043), with the same order of arithmetic. Water properties are the NIST rows that
 // digitalmodel holds; every design limit (velocity, bores, roughness, fittings, fixed head, efficiency) is a caller input.
 
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
+const { ulp } = require('../numeric');
 
 const GRAVITY = 9.80665; // standard gravity (CGPM 1901)
 const US_GALLON_M3 = 3.785411784e-3; // exact by definition (231 cubic inches)
@@ -32,12 +33,35 @@ const NIST_WATER = [
 const WATER_SOURCE = 'NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, '
   + 'water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)';
 
-const REFERENCES = [
-  WATER_SOURCE,
-  'Energy balance Q = m cp dT (digitalmodel thermal.liquid_cooling.coolant_flow)',
-  'Darcy-Weisbach with Colebrook-White and minor losses (digitalmodel process_piping.hydraulics.pipe_head_loss)',
-  'Pump power rho g Q H / eta (digitalmodel thermal.liquid_cooling.pump_power)',
-];
+// chilled_water_plant.FLOW_CHECK
+const FLOW_CHECK = 'Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus '
+  + 'IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s '
+  + '(lines 446 and 456).'; // the engine string also carries the server notice, which the report prints once
+
+// Python str() of a float: shortest digits, '.0' on whole numbers, exponent form below 1e-4 and from 1e16.
+function pyFloat(x) {
+  const [mant, expText] = x.toExponential().split('e');
+  const e = Number(expText);
+  if (e < -4 || e >= 16) return `${mant}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+  return Number.isInteger(x) ? x.toFixed(1) : String(x);
+}
+
+// Python format(x, '.6g').
+function pyG6(x) {
+  const [mant, expText] = x.toExponential(5).split('e');
+  const e = Number(expText);
+  const strip = t => (t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t);
+  if (e < -4 || e >= 6) return `${strip(mant)}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
+  return strip(x.toFixed(Math.max(0, 5 - e)));
+}
+
+// float(count * Decimal(str(u))): the exact decimal product, rounded once to a double.
+function decimalTimes(count, u) {
+  const [mant, expText] = u.toExponential().split('e');
+  const [whole, frac = ''] = mant.split('.');
+  const digits = BigInt(whole + frac) * BigInt(count);
+  return Number(`${digits}e${Number(expText) - frac.length}`);
+}
 
 const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
 const nonNegative = (max, description) => ({ type: 'number', minimum: 0, maximum: max, description });
@@ -54,6 +78,7 @@ const legSchema = {
     minor_loss_k: nonNegative(10000, '[-]'),
   },
 };
+legSchema.required = ['length_m', 'minor_loss_k'];
 
 const inputSchema = {
   type: 'object',
@@ -77,8 +102,6 @@ const inputSchema = {
   },
 };
 
-// math.isclose(a, b, rel_tol=1e-9)
-const isClose = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
 
 function crossCheck(a) {
   if (!(a.return_c > a.supply_c)) return `return_c: must be above supply_c (${a.supply_c})`;
@@ -129,28 +152,35 @@ function waterProperties(t) {
 // chilled_water_plant.plant_count
 function plantCount(load, unit, redundancy) {
   const ratio = load / unit;
-  const r = Math.round(ratio);
-  const n = isClose(ratio, r) ? Math.max(1, r) : Math.ceil(ratio);
+  // The stated rating is multiplied before rounding; one float step at the load counts as zero when that step is
+  // less than half a unit and smaller than the load.
+  const step = ulp(load);
+  const tolerance = step < Math.min(load, unit / 2) ? step : 0.0;
+  const capacityFor = count => {
+    const capacity = decimalTimes(count, unit);
+    return Math.abs(capacity - load) <= tolerance ? load : capacity;
+  };
+  let n = Math.floor(ratio);
+  if (capacityFor(n) < load) n += 1;
   const installed = { N: n, 'N+1': n + 1, '2N': 2 * n }[redundancy];
+  const capacity = capacityFor(installed);
   return {
-    redundancy, required: n, installed, installed_capacity: installed * unit,
-    spare_capacity: installed * unit - load, spare_capacity_one_unit_out: (installed - 1) * unit - load,
+    redundancy, required: n, installed, installed_capacity: capacity,
+    spare_capacity: capacity - load, spare_capacity_one_unit_out: capacityFor(installed - 1) - load,
   };
 }
 
 // chilled_water_plant.select_bore
 function selectBore(q, candidates, limit) {
-  const bores = [...candidates].sort((x, y) => x - y);
-  for (const d of bores) {
-    const v = q / (Math.PI * d * d / 4.0);
-    if (v <= limit || isClose(v, limit)) return { status: 'sized', bore_m: d, velocity_m_s: v };
+  const rows = candidates.map(d => [d, q / (Math.PI * (d * d) / 4.0)]).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  for (const [d, v] of rows) {
+    if (v <= limit) return { status: 'sized', bore_m: d, velocity_m_s: v };
   }
-  const d = bores[bores.length - 1];
-  const v = q / (Math.PI * d ** 2 / 4.0);
+  const [d, v] = rows[rows.length - 1];
   return {
     status: 'not established', bore_m: null, velocity_m_s: null,
-    gap: `no candidate bore keeps ${q.toPrecision(6)} m3/s at or below ${limit.toFixed(3)} m/s `
-      + `(largest ${d.toFixed(3)} m gives ${v.toFixed(3)} m/s)`,
+    gap: `no candidate bore keeps ${pyG6(q)} m3/s at or below ${pyFloat(limit)} m/s `
+      + `(largest ${pyFloat(d)} m gives ${pyFloat(v)} m/s)`,
   };
 }
 
@@ -186,7 +216,7 @@ function pipeLoss(leg, q, candidates, limit, water) {
   const v = q / (Math.PI * d ** 2 / 4.0);
   const re = Math.abs(v) * d / water.kinematic_viscosity_m2_s;
   const velocityHead = v * v / (2.0 * GRAVITY);
-  const hm = (leg.minor_loss_k ?? 0) * velocityHead;
+  const hm = leg.minor_loss_k * velocityHead;
   const f = leg.friction_factor !== undefined ? leg.friction_factor : colebrookWhite(re, leg.roughness_m / d);
   const hf = f * leg.length_m / d * velocityHead;
   return {
@@ -211,10 +241,19 @@ function compute(a) {
   const branch = a.branch === undefined ? null
     : pipeLoss(a.branch, q * a.branch_flow_fraction, a.candidate_bores_m, a.velocity_limit_m_s, water);
   const legs = [main, branch].filter(r => r !== null);
-  for (const r of legs) {
-    if (r.status !== 'sized') warnings.push(r.gap);
-    else if (r.reynolds >= LAMINAR_RE && r.reynolds < TURBULENT_RE) {
-      warnings.push(`Re ${r.reynolds.toFixed(0)} is transitional; the turbulent correlation was used`);
+  const lossReferences = [];
+  for (const [name, spec, r] of [['main', a.main, main], ['branch', a.branch, branch]]) {
+    if (r === null) continue;
+    if (r.status !== 'sized') {
+      warnings.push(r.gap);
+      continue;
+    }
+    let method;
+    if (spec.friction_factor !== undefined) method = `fixed f = ${pyFloat(r.friction_factor)}`;
+    else method = r.reynolds < LAMINAR_RE ? '64/Re' : 'Colebrook-White';
+    lossReferences.push(`${name} Darcy-Weisbach with ${method} and minor losses (process_piping.hydraulics.pipe_head_loss)`);
+    if (r.reynolds >= LAMINAR_RE && r.reynolds < TURBULENT_RE) {
+      warnings.push(`${name} Re ${r.reynolds.toFixed(0)} is transitional. Used ${method}.`);
     }
   }
   let head = null;
@@ -244,7 +283,8 @@ function compute(a) {
       pump_power: pumpPower,
       not_established: [
         'glycol mixture properties', 'velocity limit basis (caller value)',
-        'equipment pressure drops (caller fixed head)', 'comparison with a published hydronic worked example',
+        'equipment pressure drops (caller fixed head)',
+        'published comparison for plant counts, loop hydraulics and pump power',
       ],
     },
     method: 'Load to flow: m = Q / (cp dT), V = m / rho, with water density, cp and viscosity linear in temperature '
@@ -254,7 +294,13 @@ function compute(a) {
       + 'is at or below the limit. Head loss: Darcy-Weisbach (f L / D + K) V^2 / (2g), with f from Colebrook-White '
       + '(64 / Re below Re 2300) or a fixed f. Pump head: main loss, branch loss at its share of the flow and the fixed '
       + 'equipment head. Pump power: rho g Q H, and over the efficiency for the shaft.',
-    references: [...REFERENCES],
+    references: [
+      WATER_SOURCE,
+      FLOW_CHECK,
+      'energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)',
+      ...lossReferences,
+      'pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)',
+    ],
     citations: [{
       code_id: 'NIST Chemistry WebBook SRD 69', publisher: 'NIST', revision: 'retrieved 2026-12-26',
       section: 'Thermophysical Properties of Fluid Systems, water (C7732185), isobar 0.101325 MPa, 5 to 15 degC',
@@ -295,15 +341,34 @@ const EXAMPLE = {
 module.exports = {
   name: 'chilled_water_plant_screen',
   title: 'Data-center chilled-water plant and loop sizing screen',
+  listTitle: 'Chilled-water plant and loop',
   description: 'Chilled-water flow (NIST water, 5 to 15 degC), chiller and pump counts, bores, pump head, power.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { leg: legSchema }),
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.thermal.chilled_water_plant.chilled_water_plant_screen'],
   source: 'mcp-server/tools/chilled-water-plant-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example (1000 kW, 7 to 13 degC, 350 kW chillers N+1, 0.025 m3/s pumps, 200 m main with f = 0.02 '
+        + 'and K = 10, bores 0.15 / 0.2 / 0.25 m within 2 m/s, 15 m fixed head, efficiency 0.75), worked by hand: NIST water '
+        + 'at 10 degC, 999.702 kg/m3 and 4195.16 J/(kg K); m = 1e6 / (4195.16 x 6) = 39.7283 kg/s, Q = 0.0397402 m3/s; '
+        + '0.2 m bore at 1.26497 m/s; V^2/2g = 0.081585 m; friction 1.63169 m, fittings 0.81585 m, head 17.4475 m; '
+        + 'rho g Q H = 6797.6 W, shaft 9063.5 W; 4 chillers (N+1 on ceil(1000 / 350) = 3). The tool values. '
+        + 'Every other output equals digitalmodel thermal.chilled_water_plant.chilled_water_plant_screen on main (parity). '
+        + 'The engine checks evaporator mass flow only against EnergyPlus data; no published worked example covers counts, '
+        + 'hydraulics or pump power.',
+    },
+    known_limits: [
+      'Water only, 5 to 15 degC; glycol loops are not covered.',
+      'Velocity limit, bores, roughness, fittings, equipment head and efficiency are the caller\'s; none is built in.',
+      'One main and at most one index branch; parallel circuits and pump curves are not modelled.',
+      'Pumps take the chiller redundancy; the engine\'s non-IT load, pump redundancy and delta-T range are not inputs here.',
+    ],
+  },
   catalog: {
     label: { text: 'data-center chilled-water plant and loop sizing', intro: 'check chilled-water flow, plant count and pump head' },
     page: {

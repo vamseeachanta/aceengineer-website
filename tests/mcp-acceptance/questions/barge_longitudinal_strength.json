@@ -1,0 +1,107 @@
+[
+  {
+    "id": "barge_longitudinal_strength-1",
+    "question": "For a 32 m barge of breadth 12 m and depth 4 m, four holds end at 8, 16, 24 and 32 m from aft. Weights are 33, 45, 39 and 35 t/m respectively with 38 t/m buoyancy throughout. Bottom and deck each have 0.1 m² at heights 0 and 4 m. The sides together have 0.06 m² at 2 m with own inertia 0.08 m⁴. Use a made-up allowable of 10 MPa from Fictitious test basis, revision A. Find the signed still-water peak shear and bending moment, their positions, both stress magnitudes and utilisation.",
+    "tools": [
+      "barge_longitudinal_strength"
+    ],
+    "recorded": [
+      {
+        "name": "barge_longitudinal_strength",
+        "arguments": {
+          "length_m": 32,
+          "barge_breadth_m": 12,
+          "barge_depth_m": 4,
+          "section_elements": [
+            {
+              "name": "bottom",
+              "z_m": 0,
+              "area_m2": 0.1
+            },
+            {
+              "name": "deck",
+              "z_m": 4,
+              "area_m2": 0.1
+            },
+            {
+              "name": "sides",
+              "z_m": 2,
+              "area_m2": 0.06,
+              "i_self_m4": 0.08
+            }
+          ],
+          "strips": [
+            {
+              "x_end_m": 8,
+              "weight_t_per_m": 33,
+              "buoyancy_t_per_m": 38
+            },
+            {
+              "x_end_m": 16,
+              "weight_t_per_m": 45,
+              "buoyancy_t_per_m": 38
+            },
+            {
+              "x_end_m": 24,
+              "weight_t_per_m": 39,
+              "buoyancy_t_per_m": 38
+            },
+            {
+              "x_end_m": 32,
+              "weight_t_per_m": 35,
+              "buoyancy_t_per_m": 38
+            }
+          ],
+          "allowable_stress_mpa": 10,
+          "rule_edition": "Fictitious test basis, revision A"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "barge_longitudinal_strength.result.max_shear_t",
+        "value": -40,
+        "tolerance": 0,
+        "unit": "tf"
+      },
+      {
+        "source": "barge_longitudinal_strength.result.x_max_shear_m",
+        "value": 8,
+        "tolerance": 0,
+        "unit": "m"
+      },
+      {
+        "source": "barge_longitudinal_strength.result.max_bending_moment_t_m",
+        "value": -274.3,
+        "tolerance": 0.05
+      },
+      {
+        "source": "barge_longitudinal_strength.result.x_max_bending_moment_m",
+        "value": 13.7143,
+        "tolerance": 0.001,
+        "unit": "m"
+      },
+      {
+        "source": "barge_longitudinal_strength.result.deck_stress_mpa",
+        "value": 6.1153,
+        "tolerance": 0.001,
+        "unit": "MPa"
+      },
+      {
+        "source": "barge_longitudinal_strength.result.bottom_stress_mpa",
+        "value": 6.1153,
+        "tolerance": 0.001,
+        "unit": "MPa"
+      },
+      {
+        "source": "barge_longitudinal_strength.result.utilisation",
+        "value": 0.61153,
+        "tolerance": 0.0001
+      }
+    ],
+    "warning": [
+      "still water only",
+      "effective section"
+    ]
+  }
+]

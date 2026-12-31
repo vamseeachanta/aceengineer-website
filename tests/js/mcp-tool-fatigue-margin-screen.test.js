@@ -8,6 +8,7 @@
  * No expected value is read from the tool or from the digitalmodel port.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 // Synthetic steel part chosen for hand arithmetic: Sut 450 MPa (f = 0.9 holds below about 490 MPa), Se' 225 MPa, ka 0.8.
 const CASE = {
@@ -63,6 +64,51 @@ describe('fatigue_margin_screen', () => {
     expect(r.local_mean_stress_mpa).toBeCloseTo(30, 12);
   });
 
+  test.each([
+    [40, 120, 2, 0.8, 240, 320],
+    [60, 50, 3, 1, 220, 330],
+  ])('a %i MPa amplitude can pass the Kf check and still yield locally', (sa, sm, kt, ka, fatiguePeak, peak) => {
+    const out = ok({ ...CASE, stress_amplitude_mpa: sa, mean_stress_mpa: sm, kt, notch_sensitivity: 0.5,
+      surface_and_size_factors: { ka } });
+    expect(out.result.first_cycle_yield_factor_of_safety).toBeCloseTo(300 / fatiguePeak, 12);
+    expect(out.result.elastic_peak_stress_mpa).toBe(peak);
+    expect(out.result.elastic_peak_yield_factor_of_safety).toBeCloseTo(300 / peak, 12);
+    expect(out.warnings.join(' ')).toMatch(/elastic peak.*local yielding/i);
+    expect(out.method.description).toContain('lowest fatigue factor');
+  });
+
+  test('a compressive extreme can yield even though the maximum stress is -230 MPa', () => {
+    const out = ok({ ...CASE, stress_amplitude_mpa: 50, mean_stress_mpa: -280 });
+    expect(out.warnings.join(' ')).not.toMatch(/sigma_max/);
+    expect(out.warnings.join(' ')).toMatch(/absolute peak/i);
+    expect(out.result.elastic_peak_yield_factor_of_safety).toBeCloseTo(300 / 330, 12);
+  });
+
+  test.each([250, 260])('refuse a nominal tensile peak at or above Sut without Sy (mean %i MPa)', mean => {
+    const reply = call(tool.name, { stress_amplitude_mpa: 200, mean_stress_mpa: mean,
+      ultimate_strength_mpa: 450, endurance_limit_mpa: 225 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/nominal tensile peak.*Sut/);
+  });
+
+  test.each([[116, 160], [160, 50]])('%i MPa on %i MPa is exactly at Se', (sa, sm) => {
+    const out = ok({ ...CASE, stress_amplitude_mpa: sa, mean_stress_mpa: sm, cycles: 1e7 });
+    expect(out.result.infinite_life).toBe(true);
+    expect(out.result.life_cycles).toBeNull();
+    expect(out.result.margin_of_safety).toBe(0);
+    expect(answer(out)).toContain('at or below the corrected endurance limit');
+    expect(ok({ ...CASE, stress_amplitude_mpa: sa + 1e-8, mean_stress_mpa: sm }).result.infinite_life).toBe(false);
+  });
+
+  test('the 405 MPa endpoint is on the high-cycle line', () => {
+    const inputs = { stress_amplitude_mpa: 405, mean_stress_mpa: 0, ultimate_strength_mpa: 450,
+      yield_strength_mpa: 420, endurance_limit_mpa: 225 };
+    const out = ok(inputs);
+    expect(out.warnings.join(' ')).not.toMatch(/low-cycle/);
+    expect(out.result.life_cycles).toBe(1000);
+    expect(ok({ ...inputs, stress_amplitude_mpa: 405.001 }).warnings.join(' ')).toMatch(/low-cycle/);
+  });
+
   test('below Se the life is infinite and life_cycles is null', () => {
     const r = ok({ ...CASE, stress_amplitude_mpa: 100 }).result;
     expect(r.infinite_life).toBe(true);
@@ -74,6 +120,7 @@ describe('fatigue_margin_screen', () => {
     const out = ok(noSy);
     expect(out.result.factor_of_safety.soderberg).toBeNull();
     expect(out.result.first_cycle_yield_factor_of_safety).toBeNull();
+    expect(out.result.elastic_peak_yield_factor_of_safety).toBeNull();
     expect(out.result.governing_criterion).toBe('goodman');
     expect(out.result.not_established.join(' ')).toMatch(/Soderberg factor and first-cycle yield/);
   });

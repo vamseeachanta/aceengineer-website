@@ -67,8 +67,8 @@ describe('chilled_water_plant_screen', () => {
 
   test('no bore within the limit is reported, not refused', () => {
     const s = ok({ ...tool.example, candidate_bores_m: [0.1] });
-    // 0.0397 m3/s in 0.1 m: 4Q / (pi D^2) = 5.060 m/s.
-    expect(s.warnings).toEqual(['no candidate bore keeps 0.0397402 m3/s at or below 2.000 m/s (largest 0.100 m gives 5.060 m/s)']);
+    // 0.0397 m3/s in 0.1 m: 4Q / (pi D^2) = 5.060 m/s; the engine prints the floats as Python str().
+    expect(s.warnings).toEqual(['no candidate bore keeps 0.0397402 m3/s at or below 2.0 m/s (largest 0.1 m gives 5.059874884477837 m/s)']);
     expect(s.result.main.status).toBe('not established');
     expect(s.result.pump_head_m).toBeNull();
     expect(s.result.pump_power.status).toBe('not established');
@@ -82,7 +82,7 @@ describe('chilled_water_plant_screen', () => {
   });
 
   test('a laminar main takes f = 64 / Re', () => {
-    const r = ok({ ...tool.example, it_load_kw: 1, candidate_bores_m: [0.02], main: { length_m: 20, roughness_m: 0 } }).result;
+    const r = ok({ ...tool.example, it_load_kw: 1, candidate_bores_m: [0.02], main: { length_m: 20, roughness_m: 0, minor_loss_k: 0 } }).result;
     expect(r.main.reynolds).toBeLessThan(2300);
     expect(r.main.friction_factor).toBeCloseTo(64 / r.main.reynolds, 12);
   });
@@ -90,7 +90,7 @@ describe('chilled_water_plant_screen', () => {
   test('a temperature off the NIST rows, a return at or below supply, both friction bases and a lone branch share are refused', () => {
     expect(out({ ...tool.example, return_c: 16 }).isError).toBe(true);
     expect(out({ ...tool.example, return_c: 7 }).content[0].text).toMatch(/return_c: must be above supply_c/);
-    expect(out({ ...tool.example, main: { length_m: 200, friction_factor: 0.02, roughness_m: 1e-5 } }).content[0].text)
+    expect(out({ ...tool.example, main: { length_m: 200, friction_factor: 0.02, roughness_m: 1e-5, minor_loss_k: 0 } }).content[0].text)
       .toMatch(/main: give one of roughness_m or friction_factor/);
     expect(out({ ...tool.example, branch_flow_fraction: 0.5 }).content[0].text).toMatch(/branch_flow_fraction: give it with branch/);
   });

@@ -1,0 +1,107 @@
+{
+ "tool": "ballast_time",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "652207445b461659b20e9b4af215cf5710d87083",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-29",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.process_piping.floater_screen.ballast_time"
+ ],
+ "outputs": {
+  "transfer_volume_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "number_of_pumps": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "pump_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "time_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up 12,000 m3 transfer, 2 pumps of 1,500 m3/h (the tool example)",
+   "arguments": {
+    "transfer_volume_m3": 12000,
+    "number_of_pumps": 2,
+    "pump_flow_m3_h": 1500
+   },
+   "expected": {
+    "transfer_volume_m3": 12000.0,
+    "number_of_pumps": 2,
+    "pump_flow_m3_h": 1500.0,
+    "time_h": 4.0
+   }
+  },
+  {
+   "label": "same volume, 2 pumps, target 6 h: duty per pump",
+   "arguments": {
+    "transfer_volume_m3": 12000,
+    "number_of_pumps": 2,
+    "target_time_h": 6
+   },
+   "expected": {
+    "transfer_volume_m3": 12000.0,
+    "number_of_pumps": 2,
+    "pump_flow_m3_h": 1000.0,
+    "time_h": 6.0
+   }
+  },
+  {
+   "label": "one pump by default, 850 m3 at 240 m3/h",
+   "arguments": {
+    "transfer_volume_m3": 850,
+    "pump_flow_m3_h": 240
+   },
+   "expected": {
+    "transfer_volume_m3": 850.0,
+    "number_of_pumps": 1,
+    "pump_flow_m3_h": 240.0,
+    "time_h": 3.5416666666666665
+   }
+  },
+  {
+   "label": "three pumps, 45,000 m3 in 9.5 h",
+   "arguments": {
+    "transfer_volume_m3": 45000,
+    "number_of_pumps": 3,
+    "target_time_h": 9.5
+   },
+   "expected": {
+    "transfer_volume_m3": 45000.0,
+    "number_of_pumps": 3,
+    "pump_flow_m3_h": 1578.9473684210527,
+    "time_h": 9.5
+   }
+  },
+  {
+   "label": "small transfer: 3.7 m3 with one 12.5 m3/h pump",
+   "arguments": {
+    "transfer_volume_m3": 3.7,
+    "number_of_pumps": 1,
+    "pump_flow_m3_h": 12.5
+   },
+   "expected": {
+    "transfer_volume_m3": 3.7,
+    "number_of_pumps": 1,
+    "pump_flow_m3_h": 12.5,
+    "time_h": 0.29600000000000004
+   }
+  }
+ ],
+ "not_compared": "list_and_trim and basis: the tool ports time and duty only; list_and_trim is always not established without list_trim, and basis is text."
+}

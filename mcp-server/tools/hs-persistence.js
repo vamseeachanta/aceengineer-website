@@ -116,6 +116,7 @@ const EXAMPLE = { k: 1.8, lam_m: 2.0, h_t_m: 2.5 };
 
 module.exports = {
   name: 'hs_persistence',
+  listTitle: 'Calm spells',
   title: 'Calm-spell persistence from an Hs Weibull (Kuwashima-Hogben)',
   description: 'Mean calm-spell duration in days and its distribution below an Hs limit, Kuwashima-Hogben model.',
   inputSchema,
@@ -124,6 +125,23 @@ module.exports = {
   portedFrom: ['digitalmodel.weather_window.persistence.hs_persistence'],
   source: 'mcp-server/tools/hs-persistence.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'The three golden cases of digitalmodel issue 7835, computed from the legacy operability workbook formulas with '
+        + 'synthetic inputs: P_below, tau_calm_mean_days and the CDF at x = 0.5, 1 and 1.5 agree to 1e-6 relative (case 1: '
+        + 'P = 0.77559454, tau_l = 4.46491738 days). Parity with digitalmodel weather_window.persistence.hs_persistence (825e3f83): '
+        + '6 cases, 58 values, largest relative difference 7.9e-16. The workbook and the engine share the same formulas, '
+        + 'so neither checks the method against Kuwashima and Hogben (1986).',
+    },
+    known_limits: [
+      'The Kuwashima and Hogben (1986) constants (A = 35/sqrt(C) h, beta = 0.6 C^0.287, alpha_l = 0.267 k (h_t/h_bar)^-0.4) have not been checked against the paper (digitalmodel issue 7835).',
+      'tau_storm_mean_days comes from the identity tau_l (1 - P)/P, which is not in the workbook and has no golden case.',
+      'Hs is taken as one 2-parameter Weibull over the period; seasonal change within the period is not modelled.',
+      'Statistics from the distribution only; no Hs time series is used, and there is no weather-forecast uncertainty.',
+      'Singular as P_below approaches 0 or 1; those inputs are refused.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'calm-spell persistence below an Hs limit', intro: 'estimate how long a calm spell below a wave-height limit lasts' },

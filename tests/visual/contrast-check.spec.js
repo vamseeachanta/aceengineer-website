@@ -85,11 +85,11 @@ function walk(d, acc = []) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const f = path.join(d, e.name);
     if (e.isDirectory()) walk(f, acc);
-    else if (e.name.endsWith('.html')) acc.push('/' + path.relative(DIST, f));
+    else if (e.name.endsWith('.html')) acc.push(builtRoute(DIST, f));
   }
   return acc;
 }
-const { changedFiles, affectsPage } = require('./selection');
+const { builtRoute, changedFiles, affectsPage } = require('./selection');
 const changes = changedFiles();
 const PAGES = walk(DIST);
 const selected = changes ? PAGES.filter(route => changes.some(file => affectsPage(file, route))) : PAGES;

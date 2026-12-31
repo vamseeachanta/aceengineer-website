@@ -210,10 +210,12 @@ describe('VIV screening article, tool questions and limits', () => {
     expect(text).toMatch(/lists the six calls/);
     expect(text).not.toMatch(/five calls/);
     expect(text).toMatch(/At 11\.5 MPa the engine returns PASS\s*;\s*only the tool withholds the verdict/);
-    const words = html.replace(/<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ');
-    const body = words.slice(words.indexOf('<article'), words.lastIndexOf('</article>') + 1 || undefined);
-    const count = body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /\w/.test(w)).length;
+    // Visible words in <article>, without code and SVG: the wordCount method of round 2.
+    const words = html.replace(/<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>/g, ' ');
+    const body = words.slice(words.indexOf('<article'), words.lastIndexOf('</article>'));
+    const count = body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    expect(html).toContain(`"wordCount": "${count}"`);
     const minutes = Number((index.match(/vortex-induced[\s\S]*?Reading Time:<\/strong> (\d+) minutes/) || [])[1]);
-    expect(Math.abs(minutes - count / 200)).toBeLessThan(2.5);
+    expect(minutes).toBe(Math.round(count / 200));
   });
 });

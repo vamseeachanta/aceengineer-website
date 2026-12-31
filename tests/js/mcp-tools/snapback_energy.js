@@ -12,7 +12,7 @@ module.exports = {
     ['no load', a => { a.line_load_t = 0; }, /line_load_t: must be at least 0\.001/],
     ['length above range', a => { a.line_length_m = SENTINEL * 10; }, /line_length_m: must be at most 5000/],
     ['zero elongation', a => { a.elongation_at_break_percent = 0; }, /elongation_at_break_percent: must be at least 0\.1/],
-    ['text load', a => { a.line_load_t = '100'; }, /line_load_t: must be a number/],
+    ['text load', a => { a.line_load_t = 'about 100'; }, /line_load_t: must be a number/],
   ],
   overflowFields: ['line_length_m'],
 };

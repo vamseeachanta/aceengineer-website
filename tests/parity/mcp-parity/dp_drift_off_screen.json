@@ -1,0 +1,151 @@
+{
+ "tool": "dp_drift_off_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "4c616d7bc3210dfb9db782d19bcb7baeefb430dc",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-31",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.drilling_riser.drift_off.drift_off_kinematics"
+ ],
+ "outputs": {
+  "f_net_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "time_to_limit_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "point_of_disconnect_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "lead_time_margin_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "constructed benchmark W2006 of digitalmodel #9655: 113.2 m, 36,520 N on 1.0e7 kg, EDS 45 s, from rest (the tool example)",
+   "arguments": {
+    "r_watch_m": 113.2,
+    "f_env_n": 36520,
+    "m_eff_kg": 10000000.0,
+    "t_eds_s": 45
+   },
+   "expected": {
+    "f_net_n": 36520.0,
+    "time_to_limit_s": 248.98479523554948,
+    "point_of_disconnect_m": 75.97948875098982,
+    "lead_time_margin_s": 203.98479523554948,
+    "status": "drift_off"
+   }
+  },
+  {
+   "label": "station held: 50 % of 80 kN surviving thrust against 40 kN",
+   "arguments": {
+    "r_watch_m": 60,
+    "f_env_n": 40000,
+    "surviving_thrust_n": 80000,
+    "thrust_efficiency_frac": 0.5,
+    "m_eff_kg": 50000000.0,
+    "t_eds_s": 60
+   },
+   "expected": {
+    "f_net_n": 0.0,
+    "time_to_limit_s": null,
+    "point_of_disconnect_m": 60,
+    "lead_time_margin_s": null,
+    "status": "station_held"
+   }
+  },
+  {
+   "label": "escalate: offset 25 m beyond a 20 m watch circle, 10 s elapsed",
+   "arguments": {
+    "r_watch_m": 20,
+    "f_env_n": 100000,
+    "m_eff_kg": 50000000.0,
+    "t_eds_s": 60,
+    "x0_m": 25,
+    "t_now_s": 10
+   },
+   "expected": {
+    "f_net_n": 100000.0,
+    "time_to_limit_s": 0.0,
+    "point_of_disconnect_m": 25,
+    "lead_time_margin_s": -70.0,
+    "status": "escalate"
+   }
+  },
+  {
+   "label": "escalate: 4 m left at 0.1 m/s, limit reached in 30.990 s, inside the 60 s EDS",
+   "arguments": {
+    "r_watch_m": 20,
+    "f_env_n": 100000,
+    "m_eff_kg": 50000000.0,
+    "t_eds_s": 60,
+    "x0_m": 16,
+    "v0_mps": 0.1
+   },
+   "expected": {
+    "f_net_n": 100000.0,
+    "time_to_limit_s": 30.622577482985495,
+    "point_of_disconnect_m": 16,
+    "lead_time_margin_s": -29.377422517014505,
+    "status": "escalate"
+   }
+  },
+  {
+   "label": "made up: partial thrust credit, initial offset and speed, 20 s elapsed",
+   "arguments": {
+    "r_watch_m": 90,
+    "f_env_n": 850000,
+    "surviving_thrust_n": 600000,
+    "thrust_efficiency_frac": 0.7,
+    "m_eff_kg": 65000000.0,
+    "t_eds_s": 40,
+    "x0_m": 12,
+    "v0_mps": 0.05,
+    "t_now_s": 20
+   },
+   "expected": {
+    "f_net_n": 430000.0,
+    "time_to_limit_s": 146.1900989007679,
+    "point_of_disconnect_m": 54.60815844471989,
+    "lead_time_margin_s": 86.19009890076791,
+    "status": "drift_off"
+   }
+  },
+  {
+   "label": "made up: drifting back toward the centre at the loss of position",
+   "arguments": {
+    "r_watch_m": 150,
+    "f_env_n": 2000000.0,
+    "m_eff_kg": 120000000.0,
+    "t_eds_s": 50,
+    "x0_m": -5,
+    "v0_mps": -0.2
+   },
+   "expected": {
+    "f_net_n": 2000000.0,
+    "time_to_limit_s": 148.90872872099865,
+    "point_of_disconnect_m": 56.74272606583447,
+    "lead_time_margin_s": 98.90872872099865,
+    "status": "drift_off"
+   }
+  }
+ ]
+}

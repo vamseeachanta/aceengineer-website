@@ -1,0 +1,121 @@
+{
+ "tool": "dp_drift_off_screen",
+ "review_basis": "Generated 2026-12-31 from digitalmodel, not from the tool: each result is drilling_riser.drift_off.drift_off_kinematics run directly through scripts/mcp-parity/adapters/dp_drift_off_screen.py at digitalmodel main 4c616d7b (infinite times as null). The warnings and references are the tool's own text. Independent check: the hand checks of digitalmodel #9655, written in tests/js/mcp-tool-dp-drift-off-screen.test.js: a = 36,520 / 1.0e7 = 0.003652 m/s2; t = sqrt(2 x 113.2 / 0.003652) = 248.98 s; margin 203.98 s; disconnect offset 0.5 x 0.003652 x 203.98^2 = 75.98 m.",
+ "cases": [
+  {
+   "label": "constructed benchmark W2006 of digitalmodel #9655: 113.2 m, 36,520 N on 1.0e7 kg, EDS 45 s, from rest (the tool example)",
+   "arguments": {
+    "r_watch_m": 113.2,
+    "f_env_n": 36520,
+    "m_eff_kg": 10000000,
+    "t_eds_s": 45
+   },
+   "outcome": {
+    "result": {
+     "f_net_n": 36520,
+     "time_to_limit_s": 248.98479523554948,
+     "point_of_disconnect_m": 75.97948875098982,
+     "lead_time_margin_s": 203.98479523554948,
+     "status": "drift_off"
+    },
+    "warnings": [
+     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed"
+    ],
+    "references": [
+     "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
+    ]
+   }
+  },
+  {
+   "label": "station held: 50 % of 80 kN surviving thrust against 40 kN",
+   "arguments": {
+    "r_watch_m": 60,
+    "f_env_n": 40000,
+    "surviving_thrust_n": 80000,
+    "thrust_efficiency_frac": 0.5,
+    "m_eff_kg": 50000000,
+    "t_eds_s": 60
+   },
+   "outcome": {
+    "result": {
+     "f_net_n": 0,
+     "time_to_limit_s": null,
+     "point_of_disconnect_m": 60,
+     "lead_time_margin_s": null,
+     "status": "station_held"
+    },
+    "warnings": [
+     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed",
+     "station held: the credited thrust balances the environmental force, so the vessel does not drift off; time to limit and lead-time margin are null (infinite in the engine)"
+    ],
+    "references": [
+     "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
+    ]
+   }
+  },
+  {
+   "label": "escalate: offset 25 m beyond a 20 m watch circle, 10 s elapsed",
+   "arguments": {
+    "r_watch_m": 20,
+    "f_env_n": 100000,
+    "m_eff_kg": 50000000,
+    "t_eds_s": 60,
+    "x0_m": 25,
+    "t_now_s": 10
+   },
+   "outcome": {
+    "result": {
+     "f_net_n": 100000,
+     "time_to_limit_s": 0,
+     "point_of_disconnect_m": 25,
+     "lead_time_margin_s": -70,
+     "status": "escalate"
+    },
+    "warnings": [
+     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed",
+     "escalate: the vessel is at or beyond the watch circle, or an EDS started now does not finish before it reaches the limit; disconnect now"
+    ],
+    "references": [
+     "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
+    ]
+   }
+  },
+  {
+   "label": "escalate: 4 m left at 0.1 m/s, limit reached in 30.990 s, inside the 60 s EDS",
+   "arguments": {
+    "r_watch_m": 20,
+    "f_env_n": 100000,
+    "m_eff_kg": 50000000,
+    "t_eds_s": 60,
+    "x0_m": 16,
+    "v0_mps": 0.1
+   },
+   "outcome": {
+    "result": {
+     "f_net_n": 100000,
+     "time_to_limit_s": 30.622577482985495,
+     "point_of_disconnect_m": 16,
+     "lead_time_margin_s": -29.377422517014505,
+     "status": "escalate"
+    },
+    "warnings": [
+     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed",
+     "escalate: the vessel is at or beyond the watch circle, or an EDS started now does not finish before it reaches the limit; disconnect now"
+    ],
+    "references": [
+     "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
+    ]
+   }
+  },
+  {
+   "label": "Refused: a zero effective mass",
+   "arguments": {
+    "r_watch_m": 113.2,
+    "f_env_n": 36520,
+    "m_eff_kg": 0,
+    "t_eds_s": 45
+   },
+   "refused": "Input refused. m_eff_kg: must be greater than 0 kg, received 0 kg. Enter a value greater than 0 and at most 10000000000 kg."
+  }
+ ]
+}

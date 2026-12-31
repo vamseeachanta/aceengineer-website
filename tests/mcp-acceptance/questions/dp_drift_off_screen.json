@@ -1,0 +1,35 @@
+[
+  {
+    "id": "dp_drift_off_screen-1",
+    "question": "A DP drilling vessel with an effective mass of 1.0e7 kg loses all thrust under a 36,520 N environmental force. The riser watch circle is 113.2 m and the emergency disconnect sequence takes 45 s. How long until it reaches the watch circle, and what margin does that leave over the EDS?",
+    "tools": [
+      "dp_drift_off_screen"
+    ],
+    "recorded": [
+      {
+        "name": "dp_drift_off_screen",
+        "arguments": {
+          "r_watch_m": 113.2,
+          "f_env_n": 36520,
+          "m_eff_kg": 10000000,
+          "t_eds_s": 45
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "dp_drift_off_screen.result.time_to_limit_s",
+        "value": 248.98,
+        "tolerance": 0.01
+      },
+      {
+        "source": "dp_drift_off_screen.result.lead_time_margin_s",
+        "value": 203.98,
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "a lower bound on the time to limit"
+    ]
+  }
+]

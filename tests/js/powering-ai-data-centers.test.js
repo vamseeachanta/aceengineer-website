@@ -1,12 +1,13 @@
 /**
- * Worked numbers in the powering AI data centers article.
+ * Worked numbers in the powering AI data centers article (r4, one 100 MW campus).
  *
- * The comparator is EIA, Assumptions to the Annual Energy Outlook 2026,
- * Electricity Market Module, Table 3 (2025 dollars), and the inputs the
- * article states: 1 GW IT at a PUE of 1.2, 80 % average use, 20-year life,
- * cost of capital 7, 9 and 12 % with delivered gas at USD 2.91, 4.00 and
- * 6.00 per MMBtu. Each check recomputes a figure and looks for it in the
- * source page, so a changed input without a changed figure fails here.
+ * Comparators: EIA, Assumptions to the Annual Energy Outlook 2026, Electricity
+ * Market Module, Table 3 (2025 dollars); PJM 2020 to 2024 class average EFORd;
+ * the inputs the article states. The arithmetic here is written apart from the
+ * Deckhand tools and the digitalmodel engine: a binomial capacity outage table,
+ * the capital recovery factor and the swing-equation step. Each check recomputes
+ * a figure and looks for it in the page, so a changed input without a changed
+ * figure fails here.
  *
  * @jest-environment node
  */
@@ -17,115 +18,203 @@ const path = require('path');
 const PAGE = path.join(__dirname, '..', '..', 'content', 'blog',
   'powering-ai-data-centers-grid-gas-turbines-nuclear.html');
 const html = fs.readFileSync(PAGE, 'utf8');
+const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 // EIA AEO2026 EMM Table 3.
-const CC = { fom: 16.23, vom: 3.49 };                       // single shaft
-const AERO = { fom: 9.99, vom: 5.97, heatRate: 9447 };      // aeroderivative
-
-const PEAK_MW = 1200;
-const USE = 0.8;
-const MWH_PER_YEAR = PEAK_MW * USE * 8760;                  // about 8.4 TWh
+const CC = { fom: 16.23, vom: 3.49, heatRate: 6226 };
+const AERO = { fom: 9.99, vom: 5.97, heatRate: 9447 };
+const FC = { fom: 37.77, vom: 0.72, heatRate: 6469 };
 
 const crf = (r, n) => (r * (1 + r) ** n) / ((1 + r) ** n - 1);
+// USD per MWh at a capacity factor cf of the installed plant.
+const lcoe = ({ capex, fom, vom, heatRate, gas, rate, cf, life = 20 }) =>
+  (capex * crf(rate, life) + fom) / (8.76 * cf) + vom + (heatRate * gas) / 1000;
 
-// USD per MWh for an own plant sized at peak times (1 + spare).
-function lcoe({ capex, fom, vom, heatRate, gas, rate, spare = 0.25, life = 20 }) {
-  const kw = PEAK_MW * 1000 * (1 + spare);
-  const fixed = (capex * crf(rate, life) + fom) * kw;
-  return fixed / MWH_PER_YEAR + (heatRate * gas) / 1000 + vom;
+// 100 MW IT campus.
+const PEAK = 120;           // MW at PUE 1.2
+const AVG = 96;             // MW at 80 % IT use
+const MWH = AVG * 8760;     // 0.84 TWh
+const ENGINE = 412 / 40;    // 10.3 MW
+const Q_ENGINE = 0.10185;   // PJM Diesel - Utility, nearest class
+const Q_AERO = 0.07954;     // PJM combustion turbine 20 to 49 MW
+
+const choose = (n, k) => { let c = 1; for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i; return c; };
+// LOLE in hours a year of n identical units against a constant load.
+function lole(n, unit, q, load) {
+  const need = Math.ceil(load / unit - 1e-9);   // units that must be in service
+  let p = 0;
+  for (let out = n - need + 1; out <= n; out++) p += choose(n, out) * q ** out * (1 - q) ** (n - out);
+  return p * 8760;
 }
 
-// Fixed cost a year, USD billion, for the 1.5 GW plant.
-const fixedPerYear = (capex, rate) => ((capex * crf(rate, 20) + AERO.fom) * 1.5e6) / 1e9;
+describe('generic cost rows of Figure 1 (80 % load factor, no spare)', () => {
+  const band = (e, capex, life = 20) => [[0.07, 2.91], [0.09, 4.0], [0.12, 6.0]]
+    .map(([rate, gas]) => lcoe({ capex, ...e, gas, rate, cf: 0.8, life }));
 
-describe('own combined cycle plant', () => {
-  test('central case is USD 89.1 per MWh, as in Figure 3', () => {
-    const v = lcoe({ capex: 2800, ...CC, heatRate: 7000, gas: 4.0, rate: 0.09 });
-    expect(v).toBeCloseTo(89.1, 1);
-    expect(html).toContain('Central 89.1');
+  test('combined cycle at EIA cost is USD 39 to 64, central 48', () => {
+    const [lo, mid, hi] = band(CC, 1086);
+    expect([Math.round(lo), Math.round(mid), Math.round(hi)]).toEqual([39, 48, 64]);
+    expect(html).toContain('Combined cycle, EIA cost: 39 to 64');
+    expect(text).toContain('makes power at about USD 48 per MWh');
+  });
+
+  test('aeroderivative run flat out is USD 66 to 108, central 81', () => {
+    const [lo, mid, hi] = band(AERO, 2275);
+    expect([Math.round(lo), Math.round(mid), Math.round(hi)]).toEqual([66, 81, 108]);
+    expect(html).toContain('Aeroderivative, run flat out: 66 to 108');
+  });
+
+  test('fuel cells are USD 137 to 203, about twice an aeroderivative and 3.4 times combined cycle', () => {
+    const [lo, mid, hi] = band(FC, 8287);
+    expect([Math.round(lo), Math.round(hi)]).toEqual([137, 203]);
+    expect(Math.round(mid)).toBe(162);
+    expect(Math.round((mid / band(AERO, 2275)[1]) * 10) / 10).toBe(2.0);
+    expect(Math.round((mid / band(CC, 1086)[1]) * 10) / 10).toBe(3.4);
+    expect(text).toContain('about 3.4 times a combined cycle plant at EIA cost');
+  });
+
+  test('own combined cycle with 25 % spare is USD 63 to 113 by capital cost', () => {
+    const own = capex => lcoe({ capex, ...CC, heatRate: 7000, gas: 4.0, rate: 0.09, cf: 0.8 / 1.25 });
+    expect(own(2800)).toBeCloseTo(89.1, 1);
+    expect([Math.round(own(1450)), Math.round(own(4000))]).toEqual([63, 113]);
+    expect(html).toContain('Own CC plant, 25 % spare: 63 to 113');
   });
 });
 
-describe('option C, aeroderivatives', () => {
-  const at = (capex, rate, gas) => Math.round(lcoe({ capex, ...AERO, gas, rate }));
-
-  test('central values are USD 90 and 111 per MWh at USD 2,275 and 3,370 per kW', () => {
-    expect([at(2275, 0.09, 4.0), at(3370, 0.09, 4.0)]).toEqual([90, 111]);
-  });
-
-  test('low and high band is USD 74 to 145 per MWh', () => {
-    expect(at(2275, 0.07, 2.91)).toBe(74);
-    expect(at(3370, 0.12, 6.0)).toBe(145);
-    expect(html).toContain('<td>90 to 111 (74 to 145)</td>');
+describe('Step 1: the cost of waiting for a 100 MW campus', () => {
+  test('a year costs about USD 0.45 billion against a USD 0.076 billion power bill', () => {
+    const wait = 45e9 * 0.10 * (100 / 1000);
+    const bill = MWH * 90;
+    expect(wait / 1e9).toBeCloseTo(0.45, 3);
+    expect((bill / 1e9).toFixed(3)).toBe('0.076');
+    expect(Math.round(wait / bill)).toBe(6);
+    expect((MWH / 1e6).toFixed(2)).toBe('0.84');
+    expect(text).toContain('about USD 0.45 billion a year, or USD 1.2 million a day');
   });
 });
 
-describe('bridge plant after the grid arrives', () => {
-  test('fixed cost is USD 0.39 to 0.57 billion a year, 46 to 68 per MWh', () => {
-    const lo = fixedPerYear(2275, 0.09);
-    const hi = fixedPerYear(3370, 0.09);
-    expect(lo.toFixed(2)).toBe('0.39');
-    expect(hi.toFixed(2)).toBe('0.57');
-    expect(Math.round((lo * 1e9) / MWH_PER_YEAR)).toBe(46);
-    expect(Math.round((hi * 1e9) / MWH_PER_YEAR)).toBe(68);
-    expect(html).toContain('USD 0.39 to 0.57 billion a year');
-    expect(html).toContain('about USD 46 to 68 per MWh');
+describe('Step 2: capacity adequacy (Table 5)', () => {
+  test.each([
+    [6, 35, Q_AERO, '73.4'],
+    [7, 35, Q_AERO, '10.1'],
+    [8, 35, Q_AERO, '1.27'],
+    [16, ENGINE, Q_ENGINE, '160'],
+    [18, ENGINE, Q_ENGINE, '11.5'],
+    [19, ENGINE, Q_ENGINE, '2.72'],
+  ])('%i units of %f MW give the LOLE in Table 5', (n, unit, q, shown) => {
+    const v = lole(n, unit, q, PEAK);
+    const digits = shown.includes('.') ? shown.split('.')[1].length : 0;
+    expect(v.toFixed(digits)).toBe(shown);
+    expect(html).toContain(`<td>${shown}</td></tr>`);
   });
 
-  test('running cost while bridging is USD 33 to 63 per MWh', () => {
-    const run = gas => Math.round((AERO.heatRate * gas) / 1000 + AERO.vom);
-    expect([run(2.91), run(6.0)]).toEqual([33, 63]);
-    expect(html).toContain('fuel and running cost is USD 33 to 63 per MWh');
+  test('14 engines pass N+2 and still miss the target by about 165 times', () => {
+    const v = lole(14, ENGINE, Q_ENGINE, PEAK);
+    expect(Math.round(v)).toBe(1443);
+    expect(14 * ENGINE - 2 * ENGINE).toBeGreaterThanOrEqual(PEAK);
+    expect(Math.round(v / 8.76 / 5) * 5).toBe(165);
+    expect(text).toContain('missed the target by a factor of about 165');
   });
 
-  test('schedule gain: bridge in 2029 to 2030 against a grid date', () => {
-    const gain = gridYear => [gridYear - 2030, gridYear - 2029];
-    expect(gain(2030)).toEqual([0, 1]);   // three-year grid date
-    expect(gain(2031)).toEqual([1, 2]);   // four years or more
-    expect(html).toContain('A three-year grid date (2030) leaves a gain of zero to one year');
+  test('19 engines at the 96 MW average give about 0.04 hours a year', () => {
+    expect(lole(19, ENGINE, Q_ENGINE, AVG).toFixed(2)).toBe('0.04');
   });
 });
 
-describe('firm capacity with two units out', () => {
-  const installed = spare => PEAK_MW * (1 + spare);
-  const firm = (spare, unitMw) => installed(spare) - 2 * unitMw;
+describe('Step 3: cost of the bridge plant', () => {
+  const plant = (n, unit, capex, rate = 0.09, gas = 4.0) =>
+    lcoe({ capex, ...AERO, gas, rate, cf: AVG / (n * unit) });
 
-  test('aeroderivatives of 35 to 50 MW cover the peak at 10 and 25 % spare', () => {
-    for (const unit of [35, 50]) {
-      expect(firm(0.25, unit)).toBeGreaterThanOrEqual(1400);
-      expect(firm(0.10, unit)).toBeGreaterThanOrEqual(PEAK_MW);
+  test('19 engines: USD 104.1 and 132.0 per MWh, band 85.8 to 170.0', () => {
+    expect(plant(19, ENGINE, 2275).toFixed(1)).toBe('104.1');
+    expect(plant(19, ENGINE, 3370).toFixed(1)).toBe('132.0');
+    expect(plant(19, ENGINE, 2275, 0.07, 2.91).toFixed(1)).toBe('85.8');
+    expect(plant(19, ENGINE, 3370, 0.12, 6.0).toFixed(1)).toBe('170.0');
+    expect(text).toContain('USD 104.1 per MWh: capital 58.0');
+  });
+
+  test('8 aeroderivatives: USD 130.1 and 170.0 per MWh', () => {
+    expect(plant(8, 35, 2275).toFixed(1)).toBe('130.1');
+    expect(plant(8, 35, 3370).toFixed(1)).toBe('170.0');
+  });
+
+  test('engine capital USD 445 to 660 million; fixed cost USD 51 to 74 million, 60 to 88 per MWh', () => {
+    const kw = 19 * ENGINE * 1000;
+    expect([Math.round((2275 * kw) / 1e6), Math.round((3370 * kw) / 1e6)]).toEqual([445, 660]);
+    const fixed = capex => (capex * crf(0.09, 20) + AERO.fom) * kw;
+    expect([Math.round(fixed(2275) / 1e6), Math.round(fixed(3370) / 1e6)]).toEqual([51, 74]);
+    expect([Math.round(fixed(2275) / MWH), Math.round(fixed(3370) / MWH)]).toEqual([60, 88]);
+    expect(text).toContain('USD 51 to 74 million a year, adds USD 60 to 88 per MWh');
+  });
+});
+
+describe('Step 4: island frequency after a unit trip', () => {
+  const step = (unit, base, h, droop = 0.05) => {
+    const p = unit / base;
+    return { rocof: (p / (2 * h)) * 60, ss: p * droop * 60 };
+  };
+
+  test('one engine trip: RoCoF 0.83 and 8.3 Hz/s, steady state 0.17 Hz', () => {
+    const base = 18 * ENGINE;
+    expect(step(ENGINE, base, 2).rocof.toFixed(2)).toBe('0.83');
+    expect(step(ENGINE, base, 0.2).rocof.toFixed(1)).toBe('8.3');
+    expect(step(ENGINE, base, 2).ss.toFixed(2)).toBe('0.17');
+    expect(text).toContain('RoCoF −0.83 Hz per second at H = 2 s and −8.3 Hz per second at H = 0.2 s');
+  });
+
+  test('one aeroderivative trip: RoCoF 0.46 Hz/s at H 9.3 s, steady state 0.43 Hz', () => {
+    expect(step(35, 245, 9.3).rocof.toFixed(2)).toBe('0.46');
+    expect(step(35, 245, 9.3).ss.toFixed(2)).toBe('0.43');
+  });
+});
+
+describe('Section 5: emissions and gas at 100 MW', () => {
+  test('CO2 is about 0.29 million t on the grid and 0.42 on gas', () => {
+    expect(((MWH * 767.2) / 2204.62 / 1e6).toFixed(2)).toBe('0.29');
+    expect(((AERO.heatRate * 53.06 * MWH) / 1e12).toFixed(2)).toBe('0.42');
+  });
+
+  test('gas use is about 21,800 MMBtu a day, 0.021 Bcf/d', () => {
+    const mmbtu = (AVG * 1000 * 24 * AERO.heatRate) / 1e6;
+    expect(Math.round(mmbtu / 100) * 100).toBe(21800);
+    expect((mmbtu / 1.037e6).toFixed(3)).toBe('0.021');
+    expect(text).toContain('about 21,800 MMBtu a day, about 0.021 Bcf/d');
+  });
+});
+
+describe('report form', () => {
+  test('ends with a Continual improvement section before the references', () => {
+    const improve = html.indexOf('id="improve-h"');
+    expect(improve).toBeGreaterThan(0);
+    expect(improve).toBeLessThan(html.indexOf('id="references"'));
+    expect(html).toContain('>9. Continual improvement</h2>');
+  });
+
+  test('every table and figure has a numbered caption, and each is cited in the text', () => {
+    const tables = [...html.matchAll(/<caption>Table (\d+)\./g)].map(m => Number(m[1]));
+    expect(tables).toEqual(tables.map((_, i) => i + 1));
+    const figs = [...html.matchAll(/<figcaption>Figure (\d+)\./g)].map(m => Number(m[1]));
+    expect(figs).toEqual([1, 2]);
+    const body = text.replace(/Table \d+\. [^.]*\./g, '');
+    for (const n of tables) expect({ n, cited: new RegExp(`Tables? (\\d+ and )?${n}\\b`).test(body) }).toEqual({ n, cited: true });
+  });
+
+  test('every reference is cited and every citation has a reference', () => {
+    const cited = new Set([...html.matchAll(/href="#ref-(\d+)"/g)].map(m => m[1]));
+    const listed = new Set([...html.matchAll(/<li id="ref-(\d+)"/g)].map(m => m[1]));
+    expect([...listed].filter(x => !cited.has(x))).toEqual([]);
+    expect([...cited].filter(x => !listed.has(x))).toEqual([]);
+  });
+
+  test('links the documentation of each tool used', () => {
+    for (const tool of ['generation_capacity_reliability', 'energy_tech_screen', 'microgrid_load_step_screen']) {
+      expect(html).toContain(`docs/mcp/tools/${tool}.md`);
     }
   });
 
-  test('combined cycle blocks must be 150 MW or less at 25 % spare', () => {
-    expect(firm(0.25, 150)).toBeGreaterThanOrEqual(PEAK_MW);
-    expect(firm(0.25, 151)).toBeLessThan(PEAK_MW);
-    expect(firm(0.25, 627)).toBeLessThan(PEAK_MW);
-  });
-});
-
-describe('selection and strategy (Section 11)', () => {
-  test('a year of waiting per 100 MW of IT is about USD 0.45 billion against a 0.08 billion power bill', () => {
-    const wait = 45e9 * 0.10 * (100 / 1000);
-    const bill = (100 * 1.2 * USE * 8760 * 90) / 1e9;
-    expect(wait / 1e9).toBeCloseTo(0.45, 2);
-    expect(bill.toFixed(2)).toBe('0.08');
-    expect(html).toContain('about USD 0.45 billion for each 100 MW of IT load');
-  });
-
-  test('150 MW of fuel cells at EIA cost is about USD 1.2 billion', () => {
-    expect(Math.round((150e3 * 8287) / 1e8) / 10).toBe(1.2);
-    expect(html).toContain('150 MW of fuel cells is about USD 1.2 billion');
-  });
-
-  test('Waterford 5 cost growth is 63 %', () => {
-    expect(Math.round((1.755 / 1.079 - 1) * 100)).toBe(63);
-    expect(html).toContain('Waterford 5 rose 63 %');
-  });
-
-  test('new LNG capacity of three terminals is 4.0 plus 0.7 Bcf/d', () => {
-    expect(4.0 + 0.7).toBeCloseTo(4.7, 5);
-    expect(html).toContain('New LNG capacity, three terminals: 4.7');
+  test('carries no price list and no code-compliance claim', () => {
+    expect(text).not.toMatch(/complies with|compliant with|code compliance is shown/i);
+    expect(text).toContain('A qualified engineer checks');
   });
 });
 
@@ -185,43 +274,6 @@ describe('series map', () => {
   });
 });
 
-describe('sources and wording from the second review', () => {
-  const crfOf = r => crf(r, 20);
-  test('reference 102 points at the pinned campus table, not the closed pull request', () => {
-    const ref = html.slice(html.indexOf('<li id="ref-102">'), html.indexOf('<li id="ref-103">'));
-    expect(ref).not.toMatch(/pull\/2255/);
-    expect(ref).toContain('worldenergydata/blob/80457d71a86012befc82439541c295a41e383835/data/modules/cost/curated/megaprojects_data_center_campuses.csv');
-  });
-
-  test('the USD 89 step separates spare units (84) from smaller blocks and heat rate', () => {
-    const marketNoSpare = lcoe({ capex: 2700, ...CC, heatRate: 6226, gas: 4.0, rate: 0.09, spare: 0 });
-    const spareOnly = lcoe({ capex: 2700, ...CC, heatRate: 6226, gas: 4.0, rate: 0.09 });
-    expect(crfOf(0.09)).toBeCloseTo(0.10955, 5);
-    expect(Math.round(marketNoSpare)).toBe(73);
-    expect(Math.round(spareOnly)).toBe(84);
-    expect(html).toContain('With 25 % spare units for an off-grid campus it is about USD 84.');
-  });
-
-  test('fuel cells cost about 2.0 times an aeroderivative and 3.4 times combined cycle at EIA cost', () => {
-    expect(Math.round((161.5 / 80.7) * 10) / 10).toBe(2.0);
-    expect(Math.round((161.5 / 47.7) * 10) / 10).toBe(3.4);
-    expect(html).toContain('about twice as much per MWh as an aeroderivative plant, and about three and a half times');
-    expect(html).not.toContain('two to three times as much per MWh');
-  });
-
-  test('grid-only CO2 is about 2.9 million t at the US eGRID average', () => {
-    const t = (MWH_PER_YEAR * 767.2) / 2204.62 / 1e6;
-    expect(t).toBeCloseTo(2.93, 2);
-    expect(html).toContain('about 2.9 million t at the US average');
-  });
-
-  test('the gas plant figure of Part 2 is reconciled', () => {
-    expect(Math.round(1.5 * 2800) / 1000).toBeCloseTo(4.2, 6);
-    expect(Math.round(1.3 * 3300) / 1000).toBeCloseTo(4.29, 6);
-    expect(html).toContain('Part 2 uses USD 4.3 billion, for a 1.3 GW plant at USD 3.3 million per MW');
-  });
-});
-
 describe('public page carries no internal material', () => {
   test.each([
     ['job code', /MPDC\d/],
@@ -233,47 +285,3 @@ describe('public page carries no internal material', () => {
   });
 });
 
-describe('wording from the third review', () => {
-  const GRID_T = (MWH_PER_YEAR * 767.2) / 2204.62 / 1e6;         // eGRID US average, Mt
-  const AERO_T = (AERO.heatRate * 53.06 * MWH_PER_YEAR) / 1e12;  // Btu/kWh x kg/MMBtu, Mt
-
-  test('aeroderivatives emit about 44 % more CO2 than the average grid', () => {
-    expect(AERO_T).toBeCloseTo(4.22, 2);
-    expect(Math.round((AERO_T / GRID_T - 1) * 100)).toBe(44);
-    expect(html).toContain('on aeroderivatives, the recommended bridge, it emits about 44 % more');
-    expect(html).not.toContain('A campus on its own gas emits about as much as one on the average US grid.');
-  });
-
-  test('no Figure 3 input moves the annual bill by more than about USD 220 million', () => {
-    // Figure 3 ends, USD per MWh, central 89.0956; IT use changes energy too.
-    const energy = use => PEAK_MW * use * 8760;
-    const central = 89.0956 * MWH_PER_YEAR;
-    const ends = [
-      [62.7, USE], [112.5, USE],          // capital cost
-      [108.3, 0.6], [82.7, 0.9],          // average IT use
-      [81.5, USE], [103.1, USE],          // gas price
-      [81.5, USE], [101.2, USE],          // cost of capital
-      [82.2, USE], [100.6, USE],          // spare capacity
-      [86.0, USE], [98.9, USE],           // heat rate
-    ];
-    const swing = ends.map(([v, u]) => Math.abs(v * energy(u) - central) / 1e6);
-    expect(Math.round(Math.max(...swing))).toBe(222);
-    expect(Math.min(...swing)).toBeGreaterThan(20);
-    expect(html).toContain('Each changes the bill by up to about USD 220 million a year either way');
-    expect(html).not.toContain('tens of millions of dollars a year');
-  });
-
-  test('transformer bar labels the 2024 range and the Q2 2025 average', () => {
-    expect(Math.round((80 / 52.18) * 10) / 10).toBe(1.5);
-    expect(Math.round(210 / 52.18)).toBe(4);
-    expect(Math.round((128 / 52.18) * 10) / 10).toBe(2.5);
-    expect(html).toContain('>range 2024, average Q2 2025</text>');
-  });
-
-  test('dated company figures and table labels match their sources', () => {
-    expect(html).toContain('In February 2026, AEP reported 56 GW');
-    expect(html).toContain('Southern Company had about 17 GW signed in July 2026');
-    expect(html).not.toContain('<th scope="row">After 2030</th>');
-    expect(html).toContain('all rows but Narvik are also in');
-  });
-});

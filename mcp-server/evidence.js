@@ -45,10 +45,8 @@ const EVIDENCE_PENDING = [
   'spudcan_punch_through',
   'spudcan_stiff_over_soft_zheng_2016',
   'static_dynamic_joint_rotation',
-  'stress_joint_profile',
   'suction_caisson_installation',
   'tool_details',
-  'ttr_static_screen',
   'write_report',
 ];
 

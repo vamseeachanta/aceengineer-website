@@ -7342,8 +7342,16 @@
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.stress_joint_profile"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel issue #7829 linear-joint golden cases 1 to 3 (workbook formulas with synthetic inputs, reproduced there by an independent plain-Python march), matched within relative 1e-6 and 2e-6 on rotations, and digitalmodel riser.flex_joint_profile.stress_joint_profile (equal on every compared value). Hand check of case 1 (254 x 20 mm pipe, 1,500 kN, 30 kNm/deg joint, 6 deg): K_inf = sqrt(EI T) = 97.917 kNm/deg; with K_sj 117.418 kNm/deg, theta_fj = 6 K_sj / (30 + K_sj) = 4.779 deg, phi_0 = 1.221 deg, M_0 = 30 theta_fj = 143.369 kNm."
+      },
+      "known_limits": [
+        "Synthetic inputs only: no published stress-joint design or measured profile is compared.",
+        "Constant positive effective tension; no weight, current or pressure along the pipe.",
+        "Linear (secant) flex-joint stiffness; a nonlinear joint curve is not represented.",
+        "Steel section only, with a constant bore; stress-joint stresses, von Mises and fatigue are not given."
+      ]
     },
     {
       "name": "suction_caisson_installation",
@@ -7760,8 +7768,17 @@
         "digitalmodel.drilling_riser.riser_response.solve_static_response",
         "digitalmodel.drilling_riser.riser_response_base_spring.solve_static_response_base_spring"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel subsea.riser.ttr_screening.screen_ttr (within 1e-9 relative on every compared value of the website parity file), and a hand check of the tool example (1,500 m TTR, 0.27305 m x 0.020244 m casing with a 0.1143 m x 0.00688 m inner string): w_s = g (7850 A_steel + 800 A_contents - 1025 A_displaced) = 1142.904 N/m with g = 9.80665 m/s2; top tension 1.4 w_s L = 2,400,098.086 N; base tension 0.4 w_s L = 685,742.310 N; geometric stroke 30^2 / (hypot(1500, 30) + 1500) = 0.29997 m; EI of the outer casing 26,758,677.967 N m2."
+      },
+      "known_limits": [
+        "Hand calculation and engine parity only: no published TTR worked example or field measurement is compared.",
+        "Static screen: no tensioner dynamics, keel-joint contact, VIV or fatigue.",
+        "The stroke is the geometric part only; elastic stretch is left out, so the stroke demand can be understated.",
+        "One uniform EI from the outer casing; inner strings add weight but no stiffness, and the current load is uniform over the length.",
+        "Small-angle beam (tan theta = theta); end angles above 10 deg are answered with a warning, not refused."
+      ]
     },
     {
       "name": "tug_beam_coefficients",

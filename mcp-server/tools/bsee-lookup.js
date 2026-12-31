@@ -176,7 +176,8 @@ function compute(args) {
     .map(row => `${row.year} is a part year: ${row.months_covered} months are on file.`);
   const states = table.stateLeases.filter(row => row[args.lookup_by] === args.code && row.year >= args.first_year && row.year <= args.last_year);
   if (states.length) {
-    warnings.push(`OGOR-A records include state leases (${[...new Set(states.map(row => row.lease))].sort().join(', ')}). Totals include their reported volumes.`);
+    warnings.push('OGOR-A records include leases numbered with an S prefix, taken as state leases (assumed; BSEE publishes no prefix rule): '
+      + `${[...new Set(states.map(row => row.lease))].sort().join(', ')}. Totals include their reported volumes.`);
   }
   if (args.lookup_by === 'field' && args.code === 'WILD') {
     warnings.push('WILD aggregates records from multiple locations. Use lookup_by="lease" with a lease number for individual production.');
@@ -229,6 +230,8 @@ function compute(args) {
         + '(null volumes). Totals cover only years with records. months_covered describes the source file across all codes.',
       'Each total includes rows bearing the requested code. A row with a blank field or lease contributes only '
         + 'to its identified lease or field. A field can span several leases.',
+      'A lease number with an S prefix is taken as a state lease. This is assumed: BSEE defines the lease number only as '
+        + 'the number assigned by the agency with jurisdiction and publishes no prefix rule.',
     ],
     validity_range: [`US Gulf production reported in BSEE OGOR-A, ${first} to ${last}, as retrieved on the dates listed under source.`],
     warnings,

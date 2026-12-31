@@ -229,6 +229,24 @@ test('WILD flags the aggregate across locations and directs callers to lease loo
   expect(warnings.join(' ')).toMatch(/WILD.*multiple locations.*lease/i);
 });
 
+// The S-prefix rule is assumed, so the reply itself must say so: callers see neither the docs page nor the code comment.
+test('the state-lease warning tells callers the S-prefix rule is assumed', () => {
+  const stated = 'OGOR-A records include leases numbered with an S prefix, taken as state leases '
+    + '(assumed; BSEE publishes no prefix rule): ';
+  const tail = '. Totals include their reported volumes.';
+  const sp027 = bsee.compute({ lookup_by: 'field', code: 'SP027', first_year: 2025, last_year: 2025 });
+  expect(sp027.warnings).toContain(`${stated}S01011, S01012${tail}`);
+  expect(sp027.result.total).toEqual({ oil_bbl: 0, gas_mcf: 0, water_bbl: 0 });
+  const wild = bsee.compute({ lookup_by: 'field', code: 'WILD', first_year: 2024, last_year: 2024 });
+  const wildState = wild.warnings.filter(text => text.startsWith('OGOR-A records include'));
+  expect(wildState).toHaveLength(1);
+  expect(wildState[0].startsWith(stated)).toBe(true);
+  expect(wildState[0].endsWith(tail)).toBe(true);
+  expect(wild.assumptions.join(' ')).toMatch(/S prefix.*state lease.*assumed/i);
+  const gc478 = bsee.compute({ lookup_by: 'field', code: 'GC478', first_year: 2024, last_year: 2024 });
+  expect(gc478.warnings.join(' ')).not.toMatch(/state lease/i);
+});
+
 // The S prefix as a state-lease marker is assumed: BSEE's OGOR-A layout defines LEASE_NUMBER only as
 // the number assigned by the agency with jurisdiction. This pins every bundled S identifier and shows
 // none is a serial in the bundled BOEM federal lease register, so a new or changed identifier fails here.

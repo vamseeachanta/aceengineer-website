@@ -132,6 +132,11 @@
         "testMatch": ["<rootDir>/tests/js/metadata.test.js"]
       },
       {
+        "displayName": "workability-tool",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/workability-tool.test.js"]
+      },
+      {
         "displayName": "workability-scatter-article",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/workability-scatter-article.test.js"]

@@ -113,7 +113,7 @@ describe('step 3: campaign_weather_downtime on the 2021, 2022 and 2023 records',
   test('the headline and recommendations are the rounded three-year and single-year results', () => {
     const mar = month('all', 3); const jul = month('all', 7);
     expect(text).toContain(`waited a mean of ${round(mar.mean, 1)} days on weather when it started in March, and ${round(jul.mean, 1)} days when it started in July`);
-    expect(text).toContain(`allow about ${round(mar.p80, 0)} days of waiting on weather (P80 ${round(mar.p80, 1)} days)`);
+    expect(text).toContain(`allow about ${round(mar.p80, 0)} days of waiting on weather. The P80 wait was ${round(mar.p80, 1)} days.`);
     expect(text).toContain(`The P80 wait was ${round(mar.p80, 1)} days. The March means in 2021 and 2023 were ${round(month(2021, 3).mean, 1)} and ${round(month(2023, 3).mean, 1)} days.`);
     const summer = [6, 7, 8, 9];
     const pooledMax = Math.max(...summer.map(m => month('all', m).p80));
@@ -121,7 +121,7 @@ describe('step 3: campaign_weather_downtime on the 2021, 2022 and 2023 records',
     const yearly = years.flatMap(y => summer.map(m => ({ y, m, p80: month(y, m).p80 })));
     const worst = yearly.reduce((a, b) => (b.p80 > a.p80 ? b : a));
     expect([worst.y, worst.m]).toEqual([2022, 8]);
-    expect(text).toContain(`the P80 wait over the three years together was 0.6 days or less, but single years reached ${round(worst.p80, 1)} days (August 2022)`);
+    expect(text).toContain(`In those months the P80 wait over the three years was 0.6 days or less. One month stands out: starts in August 2022 had a P80 wait of ${round(worst.p80, 1)} days`);
     const mar22 = month(2022, 3).mean;
     expect(mar22).toBeLessThan(Math.min(month(2021, 3).mean, month(2023, 3).mean) / 2);
     expect(text).toContain(`The March mean of 2022 was ${round(mar22, 2)} days, less than half the March mean of 2021 or 2023`);
@@ -210,4 +210,52 @@ test('the MCP product is named Deckhand and the blog index lists the article und
   expect(offshore.querySelector(`a[href="${slug}.html"]`)).not.toBeNull();
   const card = index.querySelector(`.blog-post h2 a[href="${slug}.html"]`).closest('.blog-post');
   expect(card.previousElementSibling).toBe(topics);
+});
+
+// The page follows docs/article-standard.md (owner's reviews of 31 Dec 2026).
+describe('article standard', () => {
+  const E = require(path.join(root, 'assets/js/workability-engine.js'));
+  const station = JSON.parse(read('assets/data/workability/ndbc-42002-2021-2023.json'));
+  const words = node => node.textContent.split(/\s+/).filter(Boolean).length;
+
+  test('the parts come in the order of the standard, with Continual improvement last', () => {
+    const ids = [...article.querySelectorAll('article > section')].map(s => s.id);
+    expect(ids).toEqual(['summary', 'what', 'tool', 'coverage', 'trust', 'reproduce', 'method', 'limits-short', 'references', 'improve']);
+    expect(article.querySelector('h1').textContent).toBe('Which months can a wave-limited marine job run, and how long will it wait?');
+    expect(article.querySelectorAll('#what li')).toHaveLength(3);
+    // Every method part is in a fold, and the tables and figures a checker needs are kept there.
+    const folds = [...article.querySelectorAll('#method > details')];
+    expect(folds).toHaveLength(8);
+    for (const id of ['table-1', 'table-2', 'table-3', 'table-4', 'table-5', 'table-6', 'figure-1', 'figure-2']) {
+      expect(article.getElementById(id).closest('details')).not.toBeNull();
+    }
+  });
+
+  test('the executive summary stands alone in at most 120 words and its numbers are the tool result', () => {
+    const box = article.querySelector('#summary .highlight-box');
+    expect(words(box)).toBeLessThanOrEqual(120);
+    expect(box.querySelector('a')).toBeNull();
+    expect(box.textContent).not.toMatch(/[Ss]ection|[Tt]able \d|[Ff]igure \d|[Ss]ee below|[Ss]ee above|later/);
+    const r = E.analyseSeries(station, { hs: 1.5, hours: 18, prepHours: 12, prepHs: 2.5 });
+    expect(box.textContent).toContain(`Hs was at or below 1.5 m in ${round(r.share_pct, 1)}% of the hours, about ${round(r.share_pct * 3.6525, 0)} days a year`);
+    for (const job of ['an installation', 'a lift', 'a dive', 'a survey', 'an inspection']) expect(box.textContent).toContain(job);
+    expect(box.textContent).toContain('choose the season and the waiting time to budget');
+  });
+
+  test('the main text above the folds is about 700 words at most, the tool comes before any method', () => {
+    const top = article.querySelector('article').cloneNode(true);
+    top.querySelectorAll('svg, details, #references, #improve, table, pre, noscript, form').forEach(n => n.remove());
+    expect(words(top)).toBeLessThanOrEqual(700);
+    const order = [...article.querySelectorAll('article > section')].map(s => s.id);
+    expect(order.indexOf('tool')).toBeLessThan(order.indexOf('method'));
+  });
+
+  test('the notice is at the tool, the reproduce part has one prompt and one link to /mcp/, dated', () => {
+    expect(article.getElementById('tool').textContent).toContain('Screening result. Verify with a qualified engineer before use.');
+    const rep = article.getElementById('reproduce');
+    expect(rep.querySelectorAll('pre')).toHaveLength(1);
+    expect(rep.querySelectorAll('a[href="/mcp/"]')).toHaveLength(1);
+    expect(rep.textContent).toContain('Called on 31 December 2026, scatter_workability returned 72.7%');
+    expect(rep.textContent).toContain('This sends the table to the Deckhand server.');
+  });
 });

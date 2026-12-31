@@ -20,12 +20,13 @@ const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
 const SPREAD = /spread/;
 // Flags that a tool returns without declaring them in tool.verdicts (simulated test, 31 Dec 2026). A status text reads as
 // a verdict only for these values; others (computed, established, sized, ...) describe the result and are not verdicts.
-const STATUS = /(^|_)status$/;
+// status, velocity_check_status and status_forward / status_aft (tug_push_alongside) all name a status field.
+const STATUS = /(^|_)status(_|$)/;
 const STATUS_PASS = /^(pass|within|within limit)$/i;
 const STATUS_FAIL = /fail|exceed/i;
 const STATUS_OPEN = /^not established$/i;
 const PASS_WHEN_TRUE = new Set(['passes', 'rating_satisfied', 'meets_n_plus_k', 'feasible', 'within_spec',
-  'sufficient_with_one_unavailable', 'gm_effective_positive']);
+  'sufficient_with_one_unavailable', 'gm_effective_positive', 'declared_redundancy_met']);
 const PASS_WHEN_FALSE = new Set(['punch_through_flag']);
 const FACTOR_OF_SAFETY = /(^|_)factor_of_safety$/;
 

@@ -518,5 +518,5 @@
    }
   }
  ],
- "not_compared": "installed_kw (engine only), warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+ "not_compared": "installed_kw (engine only), declared_redundancy_shortfall_kw and declared_redundancy_met (tool only, from the compared shortfall arithmetic; checked by hand in the golden fixture), warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
 }

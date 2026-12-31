@@ -274,6 +274,46 @@ describe('write_report never gives an all-clear over a failed flag', () => {
     expect(result.verdict).toBe('met');
     expect(answerOf(result.markdown)).toContain('Overall: every reported utilisation is at or below 1.0 and every pass/fail flag passed');
   });
+
+  test('a status_aft of not established (tug_push_alongside) gives not established, not an all-clear', () => {
+    const pull = golden.cases.find(g => g.tool === 'tug_push_alongside' && g.outcome && g.outcome.result.status_aft === 'not established');
+    const envelope = run(pull.tool, pull.arguments);
+    expect([envelope.result.status_forward, envelope.result.status_aft, envelope.result.utilisation_aft]).toEqual(['pass', 'not established', null]);
+    const { result } = call('write_report', { results: [envelope] }).structuredContent;
+    expect(result.verdict).toBe('not established');
+    expect(answerOf(result.markdown)).not.toMatch(ALL_CLEAR);
+    expect(answerOf(result.markdown)).toContain('status_aft');
+    // sized (no tug count given) describes the result and is no verdict: the example stays met on its utilisations.
+    const sized = run('tug_push_alongside', toolNamed('tug_push_alongside').example);
+    expect([sized.result.status_forward, sized.result.status_aft]).toEqual(['sized', 'sized']);
+    expect(call('write_report', { results: [sized] }).structuredContent.result.verdict).toBe('met');
+  });
+
+  test('a declared redundancy that fails (critical_power_capacity_screen) gives not met while utilisation is below 1.0', () => {
+    const cases = [
+      // [inputs, utilisation in normal operation, declared shortfall kW by hand, verdict]
+      [{ design_it_load_kw: 1500, topology: 'N+1', path_ratings_kw: [475, 475, 475, 475] }, 1500 / 1900, 1500 - 3 * 475, 'not met'],
+      [{ design_it_load_kw: 1000, topology: '2N', path_ratings_kw: [900, 900] }, 500 / 900, 1000 - 900, 'not met'],
+      [{ design_it_load_kw: 1000, topology: 'N+3', path_ratings_kw: [400, 400, 400, 400] }, 1000 / 1600, 1000 - 400, 'not met'],
+      [{ design_it_load_kw: 950, topology: 'N+1', path_ratings_kw: [1000, 300, 300, 300] }, 950 / 1900, 950 - 900, 'not met'],
+      // N declares no redundancy: not fault tolerant, but met.
+      [{ design_it_load_kw: 900, topology: 'N', path_ratings_kw: [500, 450] }, 900 / 950, 0, 'met'],
+      [{ design_it_load_kw: 1350, topology: 'N+1', path_ratings_kw: [475, 475, 475, 475] }, 1350 / 1900, 0, 'met'],
+    ];
+    for (const [args, util, short, verdict] of cases) {
+      const envelope = run('critical_power_capacity_screen', args);
+      expect(envelope.result.utilisation).toBeCloseTo(util, 12);
+      expect(envelope.result.utilisation).toBeLessThan(1);
+      expect(envelope.result.declared_redundancy_shortfall_kw).toBeCloseTo(short, 9);
+      expect(envelope.result.declared_redundancy_met).toBe(short === 0);
+      const { result } = call('write_report', { results: [envelope] }).structuredContent;
+      expect([args, result.verdict]).toEqual([args, verdict]);
+      if (verdict === 'not met') {
+        expect(answerOf(result.markdown).trim().split('\n')[0])
+          .toBe('- FAILED: step 1 (critical_power_capacity_screen): declared_redundancy_met = false; it passes at true.');
+      }
+    }
+  });
 });
 
 describe('write_report takes an unchanged result sent without its warnings', () => {

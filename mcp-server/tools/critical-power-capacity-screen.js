@@ -241,6 +241,19 @@ function compute(a) {
       warnings.push(`declared N+${k} fails: loss of the ${k} largest modules leaves ${fmtG(load - firm)} kW unserved`);
     }
   }
+  // The redundancy the topology declares, judged in the design state (every unit in service, maintenance mode or not):
+  // N carries the load; N+k carries it after its k largest modules are lost; 2N and block redundant carry it after
+  // the worst single loss of a path or block.
+  const none = new Set();
+  let declaredShort;
+  if (kind === 'parallel') {
+    const largest = usable.map((u, i) => [u, i]).sort((x, y) => y[0] - x[0]).slice(0, k).map(([, i]) => i);
+    declaredShort = shortfall(kind, usable, new Set(largest), load);
+  } else {
+    declaredShort = Math.max(shortfall(kind, usable, none, load), worst(kind, usable, none, load)[1]);
+  }
+  declaredShort = Math.max(declaredShort, 0.0);
+  const declaredMet = declaredShort <= TOL;
   warnings.push('capacity view only: switchgear, transfer switches, cables, controls, '
     + 'transfer time and ride-through are not checked');
 
@@ -266,6 +279,8 @@ function compute(a) {
       },
       concurrently_maintainable: maintainable,
       fault_tolerant: faultTolerant,
+      declared_redundancy_shortfall_kw: declaredShort,
+      declared_redundancy_met: declaredMet,
       single_points_of_failure: spofs,
     },
     method: 'Usable rating = rating x product of the derating factors. N and N+k: modules on one shared output bus, load '
@@ -273,7 +288,9 @@ function compute(a) {
       + 'equally, either path carries the whole load, usable capacity the smaller path. Block redundant: equal shares on the '
       + 'active blocks; the reserve block (last rating) picks up a lost block. Each unit is removed in turn; the shortfall is '
       + 'the load not carried. Concurrently maintainable (capacity view): no shortfall for any single removal; fault tolerant: '
-      + 'that and no shared output bus. Maintenance mode removes the unit that leaves the worst further failure first. '
+      + 'that and no shared output bus. Declared redundancy (design state, every unit in service): N carries the load, N+k '
+      + 'carries it after its k largest modules are lost, 2N and block redundant carry it after the worst single loss; it is '
+      + 'met when that leaves no shortfall. Maintenance mode removes the unit that leaves the worst further failure first. '
       + 'Utilisation is the highest load-to-usable ratio of the units in the evaluated state.',
     references: [...REFERENCES],
     citations: [

@@ -84,6 +84,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `tug_push_alongside` | No standard clause; coefficients and push fraction are inputs | The edition was not established. Do not cite a clause from this result without checking it. |
 | `suction_caisson_installation` | DNV-RP-E303, October 2005 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `equipment_support_load_screen` | ASCE 7-16; AISC 360-16 | The edition was not established. Do not cite a clause from this result without checking it. |
+| `plate_anchor_design_check` | DNV-RP-E302, December 2002 | The edition was not established. Do not cite a clause from this result without checking it. |
 
 Table: `method.edition_basis` by tool, last updated 26 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 

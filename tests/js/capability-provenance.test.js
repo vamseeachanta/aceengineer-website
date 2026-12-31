@@ -20,7 +20,7 @@ const check = (page, html, extra = {}) => checkPage({ page, html, registry, ...e
 
 // Replace that must take effect, so a markup change cannot turn a test into a no-op.
 function edit(html, from, to) {
-  const out = html.replace(from, () => to);
+  const out = html.replace(from, typeof to === 'function' ? to : () => to);
   expect(out).not.toBe(html);
   return out;
 }
@@ -71,10 +71,15 @@ describe('embedded data fails', () => {
     expect(check(PAGE, html)).toEqual([expect.stringMatching(/chart/)]);
   });
 
-  test.each(['rect', 'circle'])('counts unlabeled SVG marks (%s)', tag => {
-    const chart = n => '<svg>' + Array.from({ length: n }, (_, i) => tag === 'rect'
-      ? `<rect width="${10 * (i + 1)}" height="8" y="${10 * i}"/>`
-      : `<circle cx="${10 * i}" cy="${i}" r="2"/>`).join('') + '</svg>';
+  const MARK = {
+    rect: i => `<rect width="${10 * (i + 1)}" height="8" y="${10 * i}"/>`,
+    circle: i => `<circle cx="${10 * i}" cy="${i}" r="2"/>`,
+    line: i => `<line x1="0" x2="${10 * (i + 1)}" y1="${10 * i}" y2="${10 * i}" stroke-width="8"/>`,
+    path: i => `<path d="M0 ${10 * i}h${10 * (i + 1)}v8h-${10 * (i + 1)}z"/>`,
+    ellipse: i => `<ellipse cx="${10 * i}" cy="5" rx="${i + 1}" ry="2"/>`,
+  };
+  test.each(Object.keys(MARK))('counts unlabeled SVG marks (%s)', tag => {
+    const chart = n => '<svg>' + Array.from({ length: n }, (_, i) => MARK[tag](i)).join('') + '</svg>';
     expect(check('index.html', chart(9))).toEqual([]);
     expect(check('index.html', chart(12))).toEqual([expect.stringMatching(/chart with 12 figures/)]);
   });
@@ -181,6 +186,42 @@ describe('embedded data fails', () => {
   });
 
   test.each([
+    ['SMIL swaps two developments', html => edit(edit(html, '>Jack St Malo</text>', '>Jack St Malo<set attributeName="y" to="56"/></text>'),
+      '>Buckskin</text>', '>Buckskin<set attributeName="y" to="32"/></text>')],
+    ['SMIL shortens a bar', html => edit(html, /<rect[^>]*width="357"[^>]*\/>/, m => `${m.slice(0, -2)}><set attributeName="width" to="150"/></rect>`)],
+    ['animateTransform moves a label', html => edit(html, '>+119 · open</text>',
+      '>+119 · open<animateTransform attributeName="transform" type="translate" to="0 24" fill="freeze"/></text>')],
+    ['a foreignObject adds a value', html => edit(html, /D&amp;C days<\/text>\s*<\/g>/,
+      m => `${m}<foreignObject x="300" y="185" width="200" height="20"><div>+500 days</div></foreignObject>`)],
+    ['textLength stretches a label', html => edit(html, 'x="515" y="32"', 'x="515" y="32" textLength="80"')],
+    ['a textPath moves a name', html => edit(html, '<text x="142" y="32">Jack St Malo</text>',
+      '<path id="r2" d="M 0 56 H 142"/><text x="142" y="32"><textPath href="#r2">Jack St Malo</textPath></text>')],
+    ['a third text on a row', html => edit(html, '+119 · open</text>', '+119 · open</text><text x="570" y="32">+219</text>')],
+    ['a second bar over a row', html => edit(html, /<rect[^>]*width="357"[^>]*\/>/, m => `${m}<rect x="150" y="22" width="450" height="13"/>`)],
+    ['a bar on no row', html => edit(html, /<rect[^>]*width="357"[^>]*\/>/, m => `${m}<rect x="150" y="186" width="300" height="13"/>`)],
+    ['a line drawn as a bar', html => edit(html, '<line x1="150" y1="14" x2="150" y2="196"/>',
+      '<line x1="150" y1="14" x2="150" y2="196"/><line x1="150" y1="28" x2="600" y2="28" stroke-width="13"/>')],
+    ['a moved axis line', html => edit(html, 'x1="150" y1="14" x2="150"', 'x1="300" y1="14" x2="300"')],
+    ['a NaN bar width', html => edit(html, 'width="357"', 'width="NaN"')],
+    ['a missing bar width', html => edit(html, 'width="357" ', '')],
+    ['an exponent coordinate', html => edit(html, 'x="515" y="32"', 'x="515" y="3.2e1"')],
+    ['a class on a label', html => edit(html, 'x="515" y="32"', 'x="515" y="32" class="shift"')],
+  ])('the hub chart refuses %s', (_, change) => {
+    expect(hubCheck(read(HUB))).toEqual([]);
+    expect(hubCheck(change(read(HUB)))).toEqual([expect.stringMatching(/hub delta chart/)]);
+  });
+
+  test.each([
+    ['a style transform halves a bar', html => edit(html, /<rect(?=[^>]*width="460")/, '<rect style="transform:translate(80px,0) scale(.5,1)"')],
+    ['a set child lengthens a bar', html => edit(html, /<rect[^>]*width="425"[^>]*>/, m => `${m}<set attributeName="width" to="460"/>`)],
+    ['style offsets swap two labels', html => edit(edit(html, /(<text[^>]*)(>USA<)/, (_, t, l) => `${t} style="transform:translateY(34px)"${l}`),
+      /(<text[^>]*)(>UK<)/, (_, t, l) => `${t} style="transform:translateY(-34px)"${l}`)],
+  ])('a registered chart refuses %s', (_, change) => {
+    expect(check(PAGE, read(PAGE))).toEqual([]);
+    expect(check(PAGE, change(read(PAGE)))).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  test.each([
     ['a delta that is not wed − article', r => ({ ...r, dc_days_article: r.dc_days_article + 1 })],
     ['a null wed total', r => ({ ...r, dc_days_wed: null })],
     ['a missing article total', ({ dc_days_article, ...r }) => r],
@@ -220,6 +261,7 @@ test('a small table and ordinary code are not treated as data', () => {
 
 describe('contentUrl', () => {
   const url = 'https://huggingface.co/datasets/aceengineer/worldenergydata-explorer';
+  const bad = 'https://huggingface.co/datasets/aceengineer/no-such-dataset';
   const withUrl = next => edit(read(PAGE), `"contentUrl": "${url}"`, `"contentUrl": "${next}"`);
 
   test.each(['index.html', PAGE])('checks a nested Dataset on %s', page => {
@@ -254,6 +296,15 @@ describe('contentUrl', () => {
   test('skips a null distribution entry and checks the rest', () => {
     const doc = { '@type': 'WebPage', mainEntity: { '@type': 'Dataset', distribution: [null, { contentUrl: 'https://huggingface.co/datasets/aceengineer/no-such-dataset' }] } };
     const html = addToMain(read('index.html'), `<script type="application/ld+json">${JSON.stringify(doc)}</script>`);
+    expect(check('index.html', html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
+  });
+
+  test.each([
+    ['two distribution spellings', { distribution: { contentUrl: url }, 'schema:distribution': { contentUrl: bad } }],
+    ['two contentUrl spellings', { distribution: { contentUrl: url, 'https://schema.org/contentUrl': bad } }],
+    ['a contentUrl array', { distribution: { contentUrl: [url, bad] } }],
+  ])('checks every value under %s', (_, body) => {
+    const html = addToMain(read('index.html'), `<script type="application/ld+json">${JSON.stringify({ '@type': 'Dataset', ...body })}</script>`);
     expect(check('index.html', html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
   });
 

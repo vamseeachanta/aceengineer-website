@@ -71,30 +71,21 @@ function tableSignature(table) {
     DomUtils.getChildren(tr).filter(n => n.name === 'td' || n.name === 'th').map(spacedText)));
 }
 
-// What a chart states: its labels, bar lengths and plotted points. A label's place is its
-// absolute x/y shifted by its relative dx/dy (SVG 2, 11.2.1), and any tspan, own
-// transform or enclosing group transform that moves it.
-const POSITION = ['x', 'y', 'dx', 'dy', 'rotate', 'transform'];
-function groupTransforms(node) {
-  const out = [];
-  for (let p = node.parent; p && p.name !== 'svg'; p = p.parent) out.push((p.attribs && p.attribs.transform) || '');
-  return out.join('|');
+// What a chart draws: every element in it, with its name, all its attributes and its text,
+// in document order. A moved label (x, y, dx, dy, a transform or a style on it or a group,
+// a tspan), a rescaled mark, an animation child (SVG 1.1, 19.2) or an added element of any
+// kind changes the signature, so only the chart the registry renders matches.
+function chartSignature(svg) {
+  const walk = n => {
+    if (n.type === 'text') return collapse(n.data) || null;
+    if (!n.name) return null; // comments and directives draw nothing
+    const attribs = Object.entries(n.attribs || {}).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
+    return [n.name, attribs, (n.children || []).map(walk).filter(c => c !== null)];
+  };
+  return JSON.stringify(walk(svg));
 }
-const placeOf = node => [...POSITION.map(a => node.attribs[a]), groupTransforms(node)];
-// A mark's geometry and every transform that scales or moves it (CSS Transforms 1, 3):
-// translate(80 0) scale(.5 1) keeps a bar's left edge but halves its length.
-const markOf = (node, attrs) => [...attrs.map(a => node.attribs[a] || ''),
-  node.attribs.transform || '', groupTransforms(node)];
-function chartFigures(svg) {
-  return [
-    ...elements(svg, 'text').map(t => [textOf(t), ...placeOf(t),
-      ...elements(t, 'tspan').map(s => [textOf(s), ...placeOf(s)])]),
-    ...elements(svg, 'rect').map(r => markOf(r, ['x', 'y', 'width', 'height'])),
-    ...['polyline', 'polygon'].flatMap(n => elements(svg, n)).map(p => markOf(p, ['points'])),
-    ...elements(svg, 'circle').map(c => markOf(c, ['cx', 'cy'])),
-    ...elements(svg, 'path').map(p => markOf(p, ['d'])),
-  ];
-}
+// SVG graphics elements that draw a mark (SVG 2, 1.6 "graphics element"); text is counted by its labels.
+const MARKS = ['rect', 'circle', 'ellipse', 'line', 'path', 'polyline', 'polygon', 'use', 'image'];
 
 // Tables and charts the registry is entitled to put on a capability's page.
 function expectedBlocks(cap) {
@@ -104,7 +95,7 @@ function expectedBlocks(cap) {
     if (!table.data) continue;
     const dom = parseDocument(renderChartFor(table) + renderTable(table));
     elements(dom, 'table').forEach(t => tables.add(tableSignature(t)));
-    elements(dom, 'svg').forEach(s => charts.add(JSON.stringify(chartFigures(s))));
+    elements(dom, 'svg').forEach(s => charts.add(chartSignature(s)));
   }
   return { tables, charts };
 }
@@ -113,10 +104,10 @@ function expectedBlocks(cap) {
 // full IRI ("https://schema.org/Dataset"); JSON-LD 1.1, 3.5 allows each.
 const SCHEMA_IRI = /^(?:https?:\/\/schema\.org\/|schema:)/;
 const schemaTerm = value => (typeof value === 'string' ? value.replace(SCHEMA_IRI, '') : value);
-function schemaValue(node, term) {
-  const key = Object.keys(node).find(k => schemaTerm(k) === term);
-  return key === undefined ? undefined : node[key];
-}
+// Every spelling of the term counts: in JSON-LD 1.1 they expand to one IRI and all values stand.
+// A null value states nothing.
+const schemaValues = (node, term) => Object.keys(node).filter(k => schemaTerm(k) === term)
+  .flatMap(k => [].concat(node[k])).filter(v => v !== null && v !== undefined);
 
 function jsonLdDatasets(dom, page, errors) {
   const datasets = [];
@@ -175,11 +166,11 @@ function checkPage({ page, html, registry, sourcedScriptData = [], hubChart = nu
   for (const svg of elements(dom, 'svg')) {
     if (designated.includes(svg)) continue;
     const labels = countNumbers(elements(svg, 'text').map(textOf).join(' '));
-    const marks = elements(svg, 'rect').length + elements(svg, 'circle').length;
+    const marks = MARKS.reduce((n, name) => n + elements(svg, name).length, 0);
     const points = ['polyline', 'polygon'].flatMap(n => elements(svg, n))
       .reduce((n, p) => n + countNumbers((p.attribs.points || '').replace(/,/g, ' ')), 0);
     const figures = Math.max(labels, marks, points);
-    if (figures >= MAX_UNSOURCED_FIGURES && !expected.charts.has(JSON.stringify(chartFigures(svg)))) {
+    if (figures >= MAX_UNSOURCED_FIGURES && !expected.charts.has(chartSignature(svg))) {
       errors.push(`${page}: chart with ${figures} figures does not match ` +
         `a registered snapshot; ${fix}`);
     }
@@ -201,9 +192,8 @@ function checkPage({ page, html, registry, sourcedScriptData = [], hubChart = nu
 
   const datasets = jsonLdDatasets(dom, page, errors);
   // A null distribution entry states nothing (JSON-LD 1.1 treats null as no value); check the rest.
-  const urls = datasets.flatMap(d => [].concat(schemaValue(d, 'distribution') || []))
-    .filter(d => d && typeof d === 'object').map(d => schemaValue(d, 'contentUrl'))
-    .filter(u => u !== undefined);
+  const urls = datasets.flatMap(d => schemaValues(d, 'distribution'))
+    .filter(d => typeof d === 'object').flatMap(d => schemaValues(d, 'contentUrl'));
   if (cap && cap.status === 'live' && !urls.length) {
     errors.push(`${page}: live capability declares no Dataset distribution.contentUrl`);
   }
@@ -263,21 +253,35 @@ function drilldownData(snapshotFile = DRILLDOWN_SNAPSHOT) {
 // title's subtraction with how the snapshot derives delta_days.
 const HUB_AXIS_TITLE = 'wed − article, total D&C days';
 const isHubChart = svg => /^Delta bars:/.test(svg.attribs['aria-label'] || '');
-// The template places every label and bar by absolute x and y only. Anything that moves or
-// scales an element after that (dx, dy, rotate, a transform on it or a group, a tspan, a
-// nested viewport, a reused element or a style rule) would put a value where the checks below
-// do not look (SVG 2, 11.2.1; CSS Transforms 1, 3), so the chart is refused.
-const HUB_MOVERS = ['dx', 'dy', 'rotate', 'transform', 'textLength', 'lengthAdjust', 'style'];
-const HUB_FORBIDDEN = ['tspan', 'textPath', 'svg', 'use', 'style', 'foreignObject', 'a', 'switch'];
+// The template draws the chart from five element kinds placed by absolute coordinates only.
+// Anything else (an animation child, a transform, dx/dy, a style, a class, a tspan, a nested
+// viewport, a link) could draw a value where the checks below do not look, so the chart is
+// refused. htmlparser2 lowercases names in HTML mode, so the lists are lowercase.
+const HUB_ALLOWED = {
+  svg: ['viewbox', 'role', 'aria-label', 'xmlns'],
+  g: ['stroke', 'stroke-width', 'font-family', 'font-size', 'font-weight', 'fill', 'text-anchor'],
+  line: ['x1', 'y1', 'x2', 'y2'],
+  rect: ['x', 'y', 'width', 'height', 'rx', 'fill'],
+  text: ['x', 'y', 'fill'],
+};
+const HUB = { origin: 150, axis: { x1: 150, y1: 14, x2: 150, y2: 196 }, barHeight: 13, gap: 8, pxPerDay: 3, zeroBar: 3 };
+const tags = node => (node.children || []).filter(n => n.name);
 function hubPlacedPlainly(svg) {
-  if (HUB_FORBIDDEN.some(name => elements(svg.children || [], name).length)) return false;
-  return DomUtils.findAll(n => HUB_MOVERS.some(a => n.attribs && a in n.attribs), svg.children || []).length === 0 &&
-    !HUB_MOVERS.some(a => a in svg.attribs);
+  const allowed = n => n.name in HUB_ALLOWED &&
+    Object.keys(n.attribs).every(a => HUB_ALLOWED[n.name].includes(a));
+  const leaf = n => ['line', 'rect', 'text'].includes(n.name) && allowed(n) && tags(n).length === 0;
+  // A stroke on a group would widen the bars in it, so only the axis group may carry one.
+  const group = n => n.name === 'g' && allowed(n) && tags(n).every(leaf) &&
+    (!('stroke' in n.attribs || 'stroke-width' in n.attribs) || tags(n).every(c => c.name === 'line'));
+  return allowed(svg) && tags(svg).every(n => leaf(n) || group(n));
 }
+// A coordinate as the template writes it: a plain decimal. Anything else is NaN and matches nothing.
+const coord = (node, name) => (/^-?\d+(?:\.\d+)?$/.test(node.attribs[name] || '') ? Number(node.attribs[name]) : NaN);
+
+// Each data row is a development name, a bar and a "+N · note" or "0 · note" label; "N others"
+// stands for the rest, all zero. The axis row is "0", "+100 days" and the title.
 function hubChartMatches(svg, rows) {
   if (!hubPlacedPlainly(svg)) return false;
-  const PX_PER_DAY = 3; // bar scale used by the template
-  const ZERO_BAR_PX = 3; // a zero delta is drawn as a stub
   // delta_days must be dc_days_wed − dc_days_article in integer days, or the title is not
   // what the snapshot says. Number.isInteger refuses NaN, null, text and booleans.
   const derived = r => r.delta_days === null ||
@@ -293,44 +297,57 @@ function hubChartMatches(svg, rows) {
   const expected = [...deltas].map(([name, days]) => `${name} +${days}`);
   if (JSON.stringify(stated.sort()) !== JSON.stringify(expected.sort())) return false;
 
+  const axisLines = elements(svg, 'line');
+  if (axisLines.length !== 1 || Object.entries(HUB.axis).some(([a, v]) => coord(axisLines[0], a) !== v)) return false;
   const lines = new Map();
   for (const text of elements(svg, 'text')) {
-    const y = Number(text.attribs.y);
+    const y = coord(text, 'y');
     lines.set(y, [...(lines.get(y) || []), text]);
   }
-  const bars = elements(svg, 'rect').map(b => ({
-    x: Number(b.attribs.x), middle: Number(b.attribs.y) + Number(b.attribs.height) / 2, width: Number(b.attribs.width),
-  }));
+  const rects = elements(svg, 'rect');
+  const used = new Set();
   const seen = new Set();
   let others = 0;
   let axisChecked = false;
   for (const [y, texts] of lines) {
-    const [name, label, title] = texts.map(textOf);
-    if (name === '0') {
-      if (texts.length !== 3 || title !== HUB_AXIS_TITLE) return false;
+    if (Number.isNaN(y)) return false;
+    if (texts.length === 3) {
       // The template starts the +100 label 10 px to the left of the scale position.
-      const origin = Number(texts[0].attribs.x);
-      if (label !== '+100 days' || Number(texts[1].attribs.x) + 10 !== origin + 100 * PX_PER_DAY ||
-          !bars.every(b => b.x === origin)) return false;
+      const [zero, scale, title] = texts;
+      if (axisChecked || textOf(zero) !== '0' || coord(zero, 'x') !== HUB.origin ||
+          textOf(scale) !== '+100 days' || coord(scale, 'x') + 10 !== HUB.origin + 100 * HUB.pxPerDay ||
+          textOf(title) !== HUB_AXIS_TITLE) return false;
       axisChecked = true;
       continue;
     }
-    const bar = bars.find(b => Math.abs(b.middle - y) < 8); // text baseline to bar centre
-    const value = label && label.match(/^\+?(-?\d+) ·/);
-    if (!bar || !value) return false;
+    if (texts.length !== 2) return false;
+    // Exactly one bar per row, centred within 8 px of the text baseline, from the axis.
+    const near = rects.filter(r => Math.abs(coord(r, 'y') + HUB.barHeight / 2 - y) < 8);
+    if (near.length !== 1 || used.has(near[0])) return false;
+    const bar = near[0];
+    used.add(bar);
+    const width = coord(bar, 'width');
+    if (coord(bar, 'x') !== HUB.origin || coord(bar, 'height') !== HUB.barHeight) return false;
+    // The name ends 8 px left of the axis; the label starts 8 px right of its bar.
+    const name = texts.find(t => coord(t, 'x') === HUB.origin - HUB.gap);
+    const label = texts.find(t => coord(t, 'x') === HUB.origin + width + HUB.gap);
+    if (!name || !label || name === label) return false;
+    const value = textOf(label).match(/^\+?(-?\d+) ·/);
+    if (!value) return false;
     const delta = Number(value[1]);
-    if (bar.width !== (delta === 0 ? ZERO_BAR_PX : delta * PX_PER_DAY)) return false;
-    const rest = name.match(/^(\d+) others$/);
+    if (width !== (delta === 0 ? HUB.zeroBar : delta * HUB.pxPerDay)) return false;
+    const rest = textOf(name).match(/^(\d+) others$/);
     if (rest) {
-      if (delta !== 0) return false;
+      if (delta !== 0 || others) return false;
       others = Number(rest[1]);
     } else {
-      if (deltas.get(name) !== delta) return false;
-      seen.add(name);
+      if (deltas.get(textOf(name)) !== delta || seen.has(textOf(name))) return false;
+      seen.add(textOf(name));
     }
   }
   const unnamed = [...deltas].filter(([name]) => !seen.has(name));
-  return axisChecked && seen.size > 0 && unnamed.length === others && unnamed.every(([, delta]) => delta === 0);
+  return axisChecked && used.size === rects.length && seen.size > 0 &&
+    unnamed.length === others && unnamed.every(([, delta]) => delta === 0);
 }
 
 function hubChartCheck(dir = SNAPSHOT_DIR) {

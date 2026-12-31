@@ -52,8 +52,8 @@ const LOAD_RANGE = {
   hint: 'A load in kN/m must be multiplied by 1000.',
 };
 const WEIGHT_RANGE = {
-  unit: 'N/m', low: 5, high: 50000,
-  basis: 'an empty NPS 1/2 pipe weighs 6 to 9 N/m in sea water and a 1.4 m pipe with concrete coating less than 20,000 N/m',
+  unit: 'N/m', low: 4, high: 50000,
+  basis: 'an empty NPS 1/2 Schedule 5 steel pipe with a 1.65 mm wall weighs about 4.26 N/m in seawater and a 1.4 m pipe with concrete coating less than 20,000 N/m',
   hint: 'A weight in kN/m must be multiplied by 1000.',
 };
 // The two limits are a factor of 1000 apart, so one load in kN/m next to the other in N/m leaves the
@@ -61,6 +61,7 @@ const WEIGHT_RANGE = {
 const MAX_HORIZONTAL_TO_LIFT = 100;
 const MAX_LIFT_TO_HORIZONTAL = 10;
 const MIN_LATERAL_UTILISATION = 0.01;
+const effectiveFactor = gamma => Math.max(1, gamma);
 
 const unitChecks = [
   // With no lift there is no second load to compare with.
@@ -91,7 +92,7 @@ const unitChecks = [
     ordinary: 'peak loads that use at least 1 % of the sliding resistance',
     relation: ({ submerged_weight_n_per_m: w, horizontal_peak_n_per_m: h, lift_peak_n_per_m: l, mu_soil: mu, gamma_sc: gamma,
       passive_resistance_n_per_m: r = 0 }) => {
-      const utilisation = gamma * (h + mu * l) / (mu * w + r);
+      const utilisation = effectiveFactor(gamma) * (h + mu * l) / (mu * w + r);
       return utilisation > 0 && below(utilisation, MIN_LATERAL_UTILISATION)
         ? `Check the units of the peak loads, horizontal ${readAs(h, 'N/m')} and lift ${readAs(l, 'N/m')}, and of the weight, ${readAs(w, 'N/m')}. `
           + 'The extreme-cycle loads use less than 1 % of the '
@@ -104,9 +105,11 @@ const unitChecks = [
 function compute(args) {
   const {
     submerged_weight_n_per_m: weight, horizontal_peak_n_per_m: horizontal, lift_peak_n_per_m: lift,
-    mu_soil: mu, gamma_sc: gamma, passive_resistance_n_per_m: resistance = 0,
+    mu_soil: mu, gamma_sc: suppliedGamma, passive_resistance_n_per_m: resistance = 0,
   } = args;
-  const demand = gamma * (horizontal + mu * lift);
+  const gamma = effectiveFactor(suppliedGamma);
+  const unfactored = horizontal + mu * lift;
+  const demand = gamma * unfactored;
   const capacity = mu * weight + resistance;
   const lateral = demand / capacity;
   const requiredVertical = gamma * lift;
@@ -117,7 +120,7 @@ function compute(args) {
   const noLoad = horizontal === 0 && lift === 0;
   if (![demand, capacity, lateral, vertical, required, weight].every(Number.isFinite)
       || (ratio !== null && !Number.isFinite(ratio))
-      || (!noLoad && demand === 0) || (lift > 0 && requiredVertical === 0)) {
+      || (!noLoad && suppliedGamma * unfactored === 0) || (lift > 0 && suppliedGamma * lift === 0)) {
     throw new RefusedInput('Weight, load or utilisation falls outside the numeric range of this screen');
   }
 
@@ -125,6 +128,7 @@ function compute(args) {
   const governing = noLoad ? 'no_load'
     : requiredVertical > 0 && requiredVertical >= requiredLateral ? 'uplift' : 'absolute_lateral';
   const warnings = [];
+  if (suppliedGamma < 1) warnings.push('gamma_sc is below 1. Both checks use 1 to enforce static equilibrium.');
   if (exceeds(lateral, 1)) warnings.push('The supplied submerged weight fails the lateral slip check.');
   if (exceeds(vertical, 1)) warnings.push('The supplied submerged weight fails the uplift check.');
   return {

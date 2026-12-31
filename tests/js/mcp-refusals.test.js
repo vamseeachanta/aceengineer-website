@@ -77,7 +77,7 @@ describe('a refused number is named back with its unit, the allowed range and th
 
   test('a number given as text', () => {
     expect(refusal('seabed_pressure', { ...toolNamed('seabed_pressure').example, density_kg_m3: '1025 kg/m3' }))
-      .toBe('Input refused. density_kg_m3: must be a number, received "1025 kg/m3". Enter a number greater than 0 and at most 5000 kg/m3. '
+      .toBe('Input refused. density_kg_m3: must be a number, for example 1025; received the text "1025 kg/m3". Enter a number greater than 0 and at most 5000 kg/m3. '
         + 'Give the number without quotes or a unit; the unit is fixed by the field name.');
   });
 

@@ -15,7 +15,7 @@ const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
 const { discover, fields } = require('../mcp-acceptance/discovery');
-const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
+const { listLimit, formatCount, RESERVE } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -284,12 +284,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test.each(['initialize', 'server/discover'])('%s leaves at least 1,000 characters for new tools', method => {
+  test.each(['initialize', 'server/discover'])(`%s leaves at least ${formatCount(RESERVE)} characters for new tools`, method => {
     const { sizes } = discover(createHandler, method === 'server/discover');
     const remaining = LIST_LIMIT - sizes.total;
-    if (remaining < 1000) {
+    if (remaining < RESERVE) {
       throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
-        + `Save ${formatCount(1000 - remaining)} more by sharing repeated input schemas or shortening `
+        + `Save ${formatCount(RESERVE - remaining)} more by sharing repeated input schemas or shortening `
         + 'field titles and tool listDescription text that repeat units or server instructions.');
     }
   });
@@ -503,7 +503,7 @@ const BAD_INPUTS = {
   sn_fatigue_life: [
     ['missing field', a => { delete a.allowable_damage; }, /allowable_damage: field required/],
     ['unknown class', a => { a.detail_class = 'T'; }, /detail_class: must be one of/],
-    ['text for a number', a => { a.thickness_mm = '25'; }, /thickness_mm: must be a number/],
+    ['text for a number', a => { a.thickness_mm = 'about 25'; }, /thickness_mm: must be a number/],
     ['above range', a => { a.thickness_mm = SENTINEL; }, /thickness_mm: must be at most 200/],
     ['too many bins', a => { a.stress_histogram = Array(201).fill({ stress_range_mpa: 50, cycles: 1 }); }, /at most 200 items/],
     ['zero stress', a => { a.stress_histogram = [{ stress_range_mpa: 0, cycles: 5 }]; }, /stress_histogram.0.stress_range_mpa: must be greater than 0/],
@@ -517,7 +517,7 @@ const BAD_INPUTS = {
     ['boolean for a number', a => { a.hs_limit_m = true; }, /hs_limit_m: must be a number/],
   ],
   cathodic_protection_anode_design: [
-    ['unknown edition', a => { a.b401_edition = '1993'; }, /b401_edition: must be one of/],
+    ['unknown edition', a => { a.b401_edition = 'about 1993'; }, /b401_edition: must be one of/],
     ['resistivity out of range', a => { a.seawater_resistivity_ohm_m = SENTINEL; }, /seawater_resistivity_ohm_m: must be at most 1/],
     ['breakdown factors fall', a => { a.final_coating_breakdown_factor = 0.5; }, /must not fall from initial to mean to final/],
     ['flush dimensions on a stand-off', a => { a.anode_width_m = 0.2; }, /a stand_off anode needs anode_equivalent_radius_m/],
@@ -534,7 +534,7 @@ const BAD_INPUTS = {
     ['lower-case code', a => { a.code = 'gc478'; }, /code: must match the pattern/],
     ['years reversed', a => { a.first_year = 2025; a.last_year = 2024; }, /first_year must not be after last_year/],
     ['unknown lookup kind', a => { a.lookup_by = 'well'; }, /lookup_by: must be one of/],
-    ['year as text', a => { a.first_year = '2024'; }, /first_year: must be a whole number/],
+    ['year as text', a => { a.first_year = 'about 2024'; }, /first_year: must be a whole number/],
   ],
   pipe_burst: [
     ['missing strength', a => { delete a.smts_mpa; }, /smts_mpa: field required/],
@@ -546,7 +546,7 @@ const BAD_INPUTS = {
     ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
     ['yield above tensile', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
     ['strength above range', a => { a.smts_mpa = SENTINEL; }, /smts_mpa: must be at most 2000/],
-    ['text strength', a => { a.smys_mpa = '448'; }, /smys_mpa: must be a number/],
+    ['text strength', a => { a.smys_mpa = 'about 448'; }, /smys_mpa: must be a number/],
     ['boolean strength', a => { a.smys_mpa = true; }, /smys_mpa: must be a number/],
     ['null thickness', a => { a.wall_thickness_m = null; }, /wall_thickness_m: must not be null/],
   ],
@@ -563,7 +563,7 @@ const BAD_INPUTS = {
     ['modulus in Pa', a => { a.youngs_modulus_mpa = 207e9; }, /youngs_modulus_mpa: must be at most 300000/],
     ['negative Poisson ratio', a => { a.poisson_ratio = -0.1; }, /poisson_ratio: must be at least 0/],
     ['incompressible limit', a => { a.poisson_ratio = 0.5; }, /poisson_ratio: must be less than 0.5/],
-    ['text ratio', a => { a.poisson_ratio = '0.3'; }, /poisson_ratio: must be a number/],
+    ['text ratio', a => { a.poisson_ratio = 'about 0.3'; }, /poisson_ratio: must be a number/],
   ],
   corrosion_capacity: [
     ['missing depth', a => { delete a.defect_depth_in; }, /defect_depth_in: field required/],
@@ -581,7 +581,7 @@ const BAD_INPUTS = {
     ['negative length', a => { a.defect_length_in = -1; }, /defect_length_in: must be at least 0/],
     ['depth without length', a => { a.defect_length_in = 0; }, /defect_length_in must be positive/],
     ['excessive length', a => { a.defect_length_in = SENTINEL; }, /defect_length_in: must be at most/],
-    ['text strength', a => { a.smts_psi = '66700'; }, /smts_psi: must be a number/],
+    ['text strength', a => { a.smts_psi = 'about 66700'; }, /smts_psi: must be a number/],
     ['zero strength', a => { a.smts_psi = 0; }, /smts_psi: must be at least/],
     ['excessive strength', a => { a.smts_psi = 1e7; }, /smts_psi: must be at most/],
   ],
@@ -599,12 +599,12 @@ const BAD_INPUTS = {
     ['massless coating', a => { a.coating_density_kg_m3 = 0; }, /coating_density_kg_m3 must be positive/],
     ['negative contents density', a => { a.contents_density_kg_m3 = -1; }, /contents_density_kg_m3: must be at least 0/],
     ['density above range', a => { a.steel_density_kg_m3 = SENTINEL; }, /steel_density_kg_m3: must be at most/],
-    ['text density', a => { a.water_density_kg_m3 = '1025'; }, /water_density_kg_m3: must be a number/],
+    ['text density', a => { a.water_density_kg_m3 = 'about 1025'; }, /water_density_kg_m3: must be a number/],
   ],
   mooring_catenary: [
     ['missing length', a => { delete a.length_m; }, /length_m: field required/],
     ['extra field', a => { a.stiffness = 1; }, /unknown field/],
-    ['text tension', a => { a.horizontal_tension_kn = '500'; }, /horizontal_tension_kn: must be a number/],
+    ['text tension', a => { a.horizontal_tension_kn = 'about 500'; }, /horizontal_tension_kn: must be a number/],
     ['zero tension', a => { a.horizontal_tension_kn = 0; }, /horizontal_tension_kn: must be at least/],
     ['excessive tension', a => { a.horizontal_tension_kn = 1e6; }, /horizontal_tension_kn: must be at most/],
     ['zero span', a => { a.height_m = 0; }, /height_m: must be at least/],
@@ -629,7 +629,7 @@ const BAD_INPUTS = {
     ['reversed periods', a => { a.Tp.reverse(); }, /Tp must be strictly increasing/],
     ['missing row', a => { a.counts.pop(); }, /one row per Hs/],
     ['extra column', a => { a.counts[1].push(1); }, /one column per Tp/],
-    ['text count', a => { a.counts[0][0] = '2'; }, /counts.0.0: must be a number/],
+    ['text count', a => { a.counts[0][0] = 'about 2'; }, /counts.0.0: must be a number/],
     ['negative occurrence', a => { a.counts[0][1] = -SENTINEL; }, /counts.0.1: must be at least 0/],
     ['excessive count', a => { a.counts[0][0] = 1e11; }, /counts.0.0: must be at most/],
     ['negative limit', a => { a.limits = -1; }, /limits: must be at least 0/],
@@ -648,7 +648,7 @@ const BAD_INPUTS = {
     ['negative horizontal peak', a => { a.horizontal_peak_n_per_m = -SENTINEL; }, /horizontal_peak_n_per_m: must be at least 0/],
     ['negative lift peak', a => { a.lift_peak_n_per_m = -1; }, /lift_peak_n_per_m: must be at least 0/],
     ['excessive peak', a => { a.lift_peak_n_per_m = 1e8; }, /lift_peak_n_per_m: must be at most/],
-    ['text friction', a => { a.mu_soil = '0.5'; }, /mu_soil: must be a number/],
+    ['text friction', a => { a.mu_soil = 'about 0.5'; }, /mu_soil: must be a number/],
     ['zero friction', a => { a.mu_soil = 0; }, /mu_soil: must be greater than 0/],
     ['excessive friction', a => { a.mu_soil = SENTINEL; }, /mu_soil: must be at most/],
     ['zero safety factor', a => { a.gamma_sc = 0; }, /gamma_sc: must be greater than 0/],
@@ -667,7 +667,7 @@ const BAD_INPUTS = {
     ['missing load', a => { delete a.load_kn; }, /load_kn: field required/],
     ['missing angle', a => { delete a.angle_from_vertical_deg; }, /angle_from_vertical_deg: field required/],
     ['unequal leg angles', a => { a.right_angle_deg = 45; }, /unknown field/],
-    ['text load', a => { a.load_kn = '100'; }, /load_kn: must be a number/],
+    ['text load', a => { a.load_kn = 'about 100'; }, /load_kn: must be a number/],
     ['zero load', a => { a.load_kn = 0; }, /load_kn: must be greater than 0/],
     ['negative load', a => { a.load_kn = -1; }, /load_kn: must be greater than 0/],
     ['negative angle', a => { a.angle_from_vertical_deg = -1; }, /angle_from_vertical_deg: must be at least 0/],
@@ -682,7 +682,7 @@ const BAD_INPUTS = {
     ['diameter above range', a => { a.coated_diameter_m = SENTINEL; }, /coated_diameter_m: must be at most 6/],
     ['zero density', a => { a.water_density_kg_m3 = 0; }, /water_density_kg_m3: must be greater than 0/],
     ['high density', a => { a.water_density_kg_m3 = SENTINEL; }, /water_density_kg_m3: must be at most 2000/],
-    ['text velocity', a => { a.water_velocity_m_s = '1'; }, /water_velocity_m_s: must be a number/],
+    ['text velocity', a => { a.water_velocity_m_s = 'about 1'; }, /water_velocity_m_s: must be a number/],
     ['excessive reverse flow', a => { a.water_velocity_m_s = -SENTINEL; }, /water_velocity_m_s: must be at least -20/],
     ['high acceleration', a => { a.water_acceleration_m_s2 = SENTINEL; }, /water_acceleration_m_s2: must be at most 100/],
     ['negative drag coefficient', a => { a.cd = -1; }, /cd: must be at least 0/],
@@ -699,7 +699,7 @@ const BAD_INPUTS = {
     ['negative depth', a => { a.water_depth_m = -1; }, /water_depth_m: must be at least 0/],
     ['depth above range', a => { a.water_depth_m = SENTINEL; }, /water_depth_m: must be at most 4000/],
     ['fresh water density', a => { a.seawater_density_kg_m3 = 998; }, /seawater_density_kg_m3: must be at least 1000/],
-    ['text strength', a => { a.smys_mpa = '448'; }, /smys_mpa: must be a number/],
+    ['text strength', a => { a.smys_mpa = 'about 448'; }, /smys_mpa: must be a number/],
     ['null depth', a => { a.water_depth_m = null; }, /water_depth_m: must not be null/],
   ],
   current_drag: [
@@ -712,7 +712,7 @@ const BAD_INPUTS = {
     ['roughness in millimetres', a => { a.roughness_ratio = 3; }, /roughness_ratio: must be at most 0\.1/],
     ['zero coefficient', a => { delete a.roughness_ratio; a.drag_coefficient = 0; }, /drag_coefficient: must be greater than 0/],
     ['density above range', a => { a.water_density_kg_m3 = SENTINEL; }, /water_density_kg_m3: must be at most 1100/],
-    ['text diameter', a => { a.diameter_m = '1.2'; }, /diameter_m: must be a number/],
+    ['text diameter', a => { a.diameter_m = 'about 1.2'; }, /diameter_m: must be a number/],
     ['underflowing drag', a => { a.current_speed_m_s = Number.MIN_VALUE; }, /numeric range/],
   ],
   tank_sloshing_period: [
@@ -722,7 +722,7 @@ const BAD_INPUTS = {
     ['negative diameter', a => { a.tank_diameter_m = -40; }, /tank_diameter_m: must be at least 1/],
     ['diameter in millimetres', a => { a.tank_diameter_m = SENTINEL; }, /tank_diameter_m: must be at most 200/],
     ['height above range', a => { a.liquid_height_m = 101; }, /liquid_height_m: must be at most 100/],
-    ['text height', a => { a.liquid_height_m = '20'; }, /liquid_height_m: must be a number/],
+    ['text height', a => { a.liquid_height_m = 'about 20'; }, /liquid_height_m: must be a number/],
     ['null diameter', a => { a.tank_diameter_m = null; }, /tank_diameter_m: must not be null/],
   ],
   wind_lcoe: [
@@ -732,7 +732,7 @@ const BAD_INPUTS = {
     ['no energy', a => { a.net_energy_mwh_per_mw_yr = 0; }, /net_energy_mwh_per_mw_yr: must be at least 1/],
     ['energy above full output', a => { a.net_energy_mwh_per_mw_yr = SENTINEL; }, /net_energy_mwh_per_mw_yr: must be at most 8760/],
     ['negative capital cost', a => { a.capex_usd_per_kw = -1; }, /capex_usd_per_kw: must be at least 0/],
-    ['text capital cost', a => { a.capex_usd_per_kw = '5411'; }, /capex_usd_per_kw: must be a number/],
+    ['text capital cost', a => { a.capex_usd_per_kw = 'about 5411'; }, /capex_usd_per_kw: must be a number/],
     ['null operating cost', a => { a.opex_usd_per_kw_yr = null; }, /opex_usd_per_kw_yr: must not be null/],
   ],
   cost_escalation_factor: [
@@ -743,7 +743,7 @@ const BAD_INPUTS = {
     ['year before coverage', a => { a.base_year = 1997; }, /base_year: must be at least 1998/],
     ['year after coverage', a => { a.target_year = 2027; }, /target_year: must be at most 2026/],
     ['fraction of a year', a => { a.base_year = 2010.5; }, /base_year: must be a whole number/],
-    ['year as text', a => { a.base_year = '2010'; }, /base_year: must be a whole number/],
+    ['year as text', a => { a.base_year = 'about 2010'; }, /base_year: must be a whole number/],
   ],
 };
 for (const [name, cases] of Object.entries(TOOL_CASES)) {
@@ -1053,6 +1053,22 @@ describe('result envelope', () => {
     expect(envelope.result).toMatchObject({
       required_weight_n_per_m: 625, weight_margin_n_per_m: -25, governing_check: 'absolute_lateral', is_stable: false,
     });
+  });
+
+  test.each([
+    ['uplift', 50, 110, 70, 110],
+    ['absolute_lateral', 60, 20, 0, 120],
+  ])('stability_weight: a factor below one cannot mask %s failure', (governing, horizontal, lift, resistance, required) => {
+    const args = {
+      submerged_weight_n_per_m: 100, horizontal_peak_n_per_m: horizontal, lift_peak_n_per_m: lift,
+      mu_soil: 0.6, gamma_sc: 0.8,
+      ...(resistance && { passive_resistance_n_per_m: resistance, passive_resistance_basis: 'prior_loading' }),
+    };
+    const { result, warnings } = server().call('stability_weight', args).structuredContent;
+    expect(result).toMatchObject({
+      is_stable: false, governing_check: governing, required_weight_n_per_m: required, weight_margin_n_per_m: 100 - required,
+    });
+    expect(warnings.join(' ')).toMatch(/gamma_sc.*1.*static equilibrium/i);
   });
 
   test('stability_weight refuses non-finite intermediate values and margin ratios', () => {

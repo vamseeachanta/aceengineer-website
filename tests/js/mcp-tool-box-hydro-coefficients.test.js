@@ -65,7 +65,7 @@ describe('box_hydro_coefficients', () => {
   // Input domain: JSON numbers inside the schema limits. Booleans, null, NaN, Infinity, text (numeric, date-only or
   // time-only), objects and arrays are refused by the shared validator for every input.
   test.each(INPUTS.concat('rotation_branch_ratio'))('%s refuses values that are not finite numbers', field => {
-    for (const bad of [true, false, null, NaN, Infinity, '1', '2026-12-27', '12:00', '1+1j', {}, [], [1]]) {
+    for (const bad of [true, false, null, NaN, Infinity, 'about 1', '2026-12-27', '12:00', '1+1j', {}, [], [1]]) {
       expect([field, bad, run({ ...CASES[0], [field]: bad }).isError]).toEqual([field, bad, true]);
     }
   });

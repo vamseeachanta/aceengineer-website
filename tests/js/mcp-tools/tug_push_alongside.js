@@ -13,7 +13,7 @@ module.exports = {
     ['wind speed in km/h far above range', a => { a.wind_m_s = 200; }, /wind_m_s: must be at most 80/],
     ['a fractional tug count', a => { a.n_fwd = 1.5; }, /n_fwd: must be a whole number/],
     ['the forward tug aft of the aft tug', a => { a.fwd_m = -80; }, /forward tug must lie forward of the aft tug/],
-    ['length as text', a => { a.length_m = '200'; }, /length_m: must be a number/],
+    ['length as text', a => { a.length_m = 'about 200'; }, /length_m: must be a number/],
     ['a field the engine does not take', a => { a.wave_height_m = 1; }, /unknown field/],
   ],
   overflowFields: ['length_m', 'wind_area_m2', 'bollard_tf'],

@@ -20,12 +20,10 @@ const CHECK_KINDS = ['published example', 'independent code', 'hand calculation 
 
 const EVIDENCE_PENDING = [
   'asset_class_value_anchor',
-  'bsee_lease_history',
   'bsee_production_lookup',
   'cad_feature_feasibility_check',
   'cathodic_protection_anode_design',
   'code_values_needed',
-  'cost_scope_crosscheck',
   'deckhand_status',
   'decline_and_eur',
   'energy_tech_screen',

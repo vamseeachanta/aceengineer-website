@@ -20,7 +20,14 @@ NAMES = {
 
 def tug_rom31_beam_coefficients(a):
     from digitalmodel.tug.rom31_beam_coefficients import beam_coefficients as engine
+    from digitalmodel.tug.rom31_beam_coefficients import current_transverse_factor
 
+    a = dict(a)
+    depth = a.pop("water_depth_m", None)
+    cct = (None if depth is None
+           else current_transverse_factor(water_depth_m=depth, draft_m=a["draft_m"]))
+    if cct is not None:
+        a["c_ct"] = cct["value"]
     r = engine(**{NAMES[k]: v for k, v in a.items()})
     w, c = r["wind"], r["current"]
     return {
@@ -38,6 +45,10 @@ def tug_rom31_beam_coefficients(a):
         "cur_cy_new_hull": c["spread"]["lateral_coefficient"][0],
         "cur_cy_in_service": c["spread"]["lateral_coefficient"][-1],
         "cur_friction_part": c["friction_part"],
+        "c_ct": a["c_ct"],
+        "c_ct_status": "given" if cct is None else cct["status"],
+        "c_ct_uncertainty": None if cct is None else cct["uncertainty"],
+        "depth_draft_ratio": None if cct is None else cct["depth_draft_ratio"],
         "length_m": r["ship_length_m"],
         # The engine names the missing centre of gravity as a gap when the yaw stays about it.
         "yaw_about": ("centre_of_gravity" if any("cg_forward_of_midships_m" in g for g in r["gaps"])

@@ -1,21 +1,11 @@
 'use strict';
 
 // Port of digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor (#8636).
-const { below, exceeds } = require('../limits');
-const { ulp } = require('../numeric');
+// The curve and its interpolation live in ../rom31-current, shared with tug_rom31_beam_coefficients.
+const { below } = require('../limits');
+const { CCT_FIRST: FIRST, currentTransverseFactor } = require('../rom31-current');
 
 const ROM = 'Puertos del Estado ROM 3.1-99 (Spanish edition)';
-// Assumed (depth/draft, C_CT, uncertainty). The graph sampling excluded 7.0.
-const CURVE = [
-  [1.2, 5.46, 0.10], [1.3, 4.88, 0.10], [1.4, 4.47, 0.10], [1.5, 4.08, 0.10],
-  [1.6, 3.78, 0.10], [1.7, 3.46, 0.10], [1.8, 3.18, 0.10], [1.9, 2.87, 0.10],
-  [2.0, 2.61, 0.10], [2.2, 2.26, 0.05], [2.5, 1.93, 0.03], [3.0, 1.67, 0.03],
-  [3.5, 1.50, 0.03], [4.0, 1.36, 0.03], [4.5, 1.25, 0.03], [5.0, 1.17, 0.03],
-  [5.5, 1.10, 0.03], [6.0, 1.07, 0.07], [7.0, 1.06, 0.06],
-];
-const FIRST = CURVE[0][0];
-const LAST = CURVE[CURVE.length - 1][0];
-const DEEP_WATER_CCT = 1.0;
 
 const inputSchema = {
   type: 'object',
@@ -37,26 +27,19 @@ function compute(a) {
   const warnings = [];
   let value = null;
   let uncertainty = null;
-  if (exceeds(ratio, LAST)) {
-    value = DEEP_WATER_CCT;
-    warnings.push('Beyond depth/draft 7.0 the deep-water C_CT of 1.00 is assumed pending verification.');
-  } else if (below(ratio, FIRST)) {
+  if (below(ratio, FIRST)) {
     warnings.push('C_CT is not established below 1.2. The reported conflict between the Table 4.2 text and graph is unverified.');
   } else {
-    const r = Math.min(LAST, Math.max(FIRST, ratio));
-    const node = CURVE.find(([x]) => Math.abs(r - x) <= ulp(x));
-    if (node) {
-      [, value, uncertainty] = node;
+    const shared = currentTransverseFactor(a.water_depth_m, a.draft_m);
+    ({ value, uncertainty } = shared);
+    if (uncertainty === null) {
+      warnings.push('Beyond depth/draft 7.0 the deep-water C_CT of 1.00 is assumed pending verification.');
     } else {
-      const i = CURVE.findIndex(([x]) => x > r);
-      const [x0, y0, u0] = CURVE[i - 1];
-      const [x1, y1, u1] = CURVE[i];
-      value = y0 + (r - x0) / (x1 - x0) * (y1 - y0);
-      uncertainty = Math.max(u0, u1, r >= 5.8 ? value - 1 : 0);
+      const r = Math.min(ratio, 7.0);
+      warnings.push('The Table 4.2 C_CT values and uncertainties are assumed pending verification.');
+      if (r > 6) warnings.push('The endpoint C_CT of 1.06 at depth/draft 7.0 was not sampled.');
+      if (r >= 5.8) warnings.push('From depth/draft 5.8 to 7.0 the visible edge may overstate C_CT. The uncertainty includes 1.00.');
     }
-    warnings.push('The Table 4.2 C_CT values and uncertainties are assumed pending verification.');
-    if (r > 6) warnings.push('The endpoint C_CT of 1.06 at depth/draft 7.0 was not sampled.');
-    if (r >= 5.8) warnings.push('From depth/draft 5.8 to 7.0 the visible edge may overstate C_CT. The uncertainty includes 1.00.');
   }
 
   const status = value === null ? 'not established' : 'assumed';

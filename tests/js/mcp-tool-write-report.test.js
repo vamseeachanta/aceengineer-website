@@ -9,12 +9,414 @@ const toolNamed = name => TOOLS.find(t => t.name === name);
 
 describe('write_report', () => {
   const { call } = server();
-  const envelopeOf = name => {
-    const reply = server().call(name, toolNamed(name).example);
+  const envelopeOf = (name, changes = {}) => {
+    const reply = server().call(name, { ...toolNamed(name).example, ...changes });
     expect(reply.isError).toBe(false);
     return reply.structuredContent;
   };
   const report = args => call('write_report', args);
+
+  const answers = results => {
+    const { markdown, html } = report({ results }).structuredContent.result;
+    return [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
+  };
+
+  test('a failed download check overrides a water utilisation of 0.5', () => {
+    const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
+    expect(cover.result.download.margin_n_per_m).toBeCloseTo(-540.173, 3);
+    for (const answer of answers([cover])) {
+      expect(answer).toContain('download.status = fail');
+      expect(answer).toContain('sinking.status = not established');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('both buckle limits fail even without a numeric utilisation', () => {
+    const buckle = envelopeOf('propagating_buckle');
+    for (const answer of answers([buckle])) {
+      expect(answer).toContain('depth_exceeds_arrestor_limit = true');
+      expect(answer).toContain('depth_exceeds_transition = true');
+      expect(answer).not.toContain('No step reports');
+    }
+    for (const answer of answers([envelopeOf('berthing_energy'), buckle])) {
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a withheld stability verdict stays withheld below unity', () => {
+    const stability = envelopeOf('stability_weight', { horizontal_peak_n_per_m: 1, lift_peak_n_per_m: 100 });
+    expect(stability.result.is_stable).toBeNull();
+    for (const answer of answers([stability])) {
+      expect(answer).toContain('is_stable = null');
+      expect(answer).toMatch(/withheld.*units/i);
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('false is a pass for the buckle exceedance flags', () => {
+    const buckle = envelopeOf('propagating_buckle', { water_depth_m: 100 });
+    for (const answer of answers([buckle, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('depth_exceeds_arrestor_limit = false');
+      expect(answer).toContain('demand within capacity');
+    }
+  });
+
+  test('a passing utilisation describes only the reported ratios, even beside a step without a verdict', () => {
+    for (const answer of answers([envelopeOf('berthing_energy'), envelopeOf('hole_stress_concentration')])) {
+      expect(answer).toContain('demand within capacity for those comparisons only');
+      expect(answer).not.toContain('Overall:');
+    }
+  });
+
+  test.each([
+    // Goodman stress 260 / (1 - 90/450) = 325 MPa. Margin 180/325 - 1, both yield factors 300/350.
+    [{ stress_amplitude_mpa: 260, mean_stress_mpa: 90, cycles: 1e7 },
+      ['margin_of_safety = -0.446154', 'first_cycle_yield_factor_of_safety = 0.857143', 'elastic_peak_yield_factor_of_safety = 0.857143']],
+    // Margin 180/200 - 1. The peak is below yield.
+    [{ mean_stress_mpa: 0, cycles: 1e6 }, ['margin_of_safety = -0.1']],
+    // Kf = 1.5 gives 240 MPa, but Kt = 2 gives 320 MPa and 300/320 = 0.9375.
+    [{ stress_amplitude_mpa: 40, mean_stress_mpa: 120, kt: 2, notch_sensitivity: 0.5 },
+      ['elastic_peak_yield_factor_of_safety = 0.9375']],
+  ])('fatigue margin and yield failures are independent of berthing utilisation (%#)', (changes, failures) => {
+    const fatigue = envelopeOf('fatigue_margin_screen', changes);
+    for (const answer of [...answers([fatigue]), ...answers([fatigue, envelopeOf('berthing_energy')])]) {
+      for (const failure of failures) expect(answer).toContain(`Step 1 (fatigue_margin_screen): ${failure}`);
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test.each([180, undefined])('zero fatigue margin with yield strength %p does not imply a failure', strength => {
+    // At Se = 0.8 × 225 = 180 MPa, the margin is zero and any supplied yield factor is exactly one.
+    const fatigue = envelopeOf('fatigue_margin_screen', {
+      stress_amplitude_mpa: 180, mean_stress_mpa: 0, cycles: 1e6, yield_strength_mpa: strength,
+    });
+    expect(fatigue.result.margin_of_safety).toBe(0);
+    expect(fatigue.result.elastic_peak_yield_factor_of_safety).toBe(strength === undefined ? null : 1);
+    for (const answer of answers([fatigue, envelopeOf('berthing_energy')])) {
+      expect(answer).not.toContain('margin_of_safety');
+      expect(answer).not.toContain('yield_factor_of_safety');
+      expect(answer).toContain('demand within capacity for those comparisons only');
+    }
+  });
+
+  test('a requested J-tube bending check stays unresolved when the wire has no bending data', () => {
+    const line = [{ name: 'wire', length_m: 60, submerged_weight_kn_m: 0.1 }];
+    const wire = envelopeOf('jtube_pull_in', { line });
+    expect(wire.result).not.toHaveProperty('bending_pass_fail');
+    const berth = envelopeOf('berthing_energy');
+    for (const answer of answers([berth, wire])) {
+      expect(answer).toContain('Step 2 (jtube_pull_in): peak_bending_stress_mpa = null (bending not evaluated');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    const unrequested = envelopeOf('jtube_pull_in', { line, allowable_bending_stress_mpa: undefined, allowable_basis: undefined });
+    for (const answer of answers([berth, unrequested])) {
+      expect(answer).not.toContain('peak_bending_stress_mpa');
+      expect(answer).toContain('demand within capacity for those comparisons only');
+    }
+  });
+
+  test('an empty support shortlist identifies the limits of the catalogue searched', () => {
+    const support = envelopeOf('equipment_support_load_screen', { equipment_weight_kn: 5000, span_m: 12 });
+    // P = 1.14 × 5000/2 + 0.7 × 1500/1.5 = 3550 kN. M = P × (24 - 2)/8 = 9762.5 kN m.
+    expect(support.result.required_zx_in3).toBeCloseTo(2885.94, 2);
+    expect(support.result.shortlist).toEqual([]);
+    for (const answer of answers([support, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('Step 1 (equipment_support_load_screen): shortlist = []');
+      expect(answer).toContain('no compact W-shape in the searched catalogue carries the governing moment');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    for (const answer of answers([envelopeOf('equipment_support_load_screen')])) {
+      expect(answer).not.toContain('shortlist = []');
+      expect(answer).toContain('demand within capacity');
+    }
+  });
+
+  test('a single 1350 kW N+1 step fails despite normal utilisation below one', () => {
+    const power = envelopeOf('critical_power_capacity_screen', {
+      design_it_load_kw: 1350, topology: 'N+1', path_ratings_kw: [500, 500, 500],
+      derating_factors: [{ name: 'ambient', factor: 0.95 }],
+    });
+    expect(power.result.utilisation).toBeCloseTo(1350 / 1425, 12);
+    expect(power.result.worst_single_failure).toMatchObject({ remaining_kw: 950, shortfall_kw: 400 });
+    for (const answer of answers([power])) {
+      expect(answer).toContain('concurrently_maintainable = false');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a failed N+1 check is not reported as demand within capacity', () => {
+    // Four 0.475 MW units, one lost: 1.425 MW against 1.7 MW, a 0.275 MW shortfall.
+    const generation = envelopeOf('generation_capacity_reliability', {
+      unit_ratings_mw: [0.475, 0.475, 0.475, 0.475], forced_outage_rates: [0.02, 0.02, 0.02, 0.02], load_mw: 1.7, n_plus_k: 1,
+    });
+    expect(generation.result.n_plus_k.capacity_after_outage_mw).toBeCloseTo(1.425, 9);
+    expect(generation.result.n_plus_k.margin_mw).toBeCloseTo(-0.275, 9);
+    expect(generation.result.n_plus_k.passes).toBe(false);
+    // 4 x 500 kW x 0.95 = 1900 kW usable; 1700 / 1900 = 0.894737; one module lost leaves 1425 kW.
+    const power = envelopeOf('critical_power_capacity_screen', { design_it_load_kw: 1700 });
+    expect(power.result.utilisation).toBeCloseTo(1700 / 1900, 12);
+    expect(power.result.worst_single_failure.shortfall_kw).toBeCloseTo(275, 9);
+    expect(power.result.concurrently_maintainable).toBe(false);
+    for (const answer of answers([generation, power])) {
+      expect(answer).toContain('utilisation = 0.894737');
+      expect(answer).toContain('Step 1 (generation_capacity_reliability): n_plus_k.passes = false.');
+      expect(answer).toContain('Step 2 (critical_power_capacity_screen): concurrently_maintainable = false.');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    for (const answer of answers([generation])) {
+      expect(answer).toContain('n_plus_k.passes = false');
+      expect(answer).not.toContain('No step reports');
+    }
+  });
+
+  test.each([
+    ['fault_current_point_to_point', { equipment_rating_a: 22000 }, 'rating_satisfied = false'],
+    ['fault_current_point_to_point', { equipment_rating_a: 25000 }, 'rating_satisfied = false'],
+    ['semisub_stability', { weight_t: 22000 }, 'ballast.sufficient_with_one_unavailable = false'],
+    ['cad_feature_feasibility_check', {}, 'feasible = false'],
+    ['tolerance_stackup_1d', { upper_spec: 0.9 }, 'worst_case.within_spec = false'],
+  ])('%s with %j states its failed decision', (name, changes, line) => {
+    const step = envelopeOf(name, changes);
+    for (const answer of [...answers([step]), ...answers([step, envelopeOf('berthing_energy')])]) {
+      expect(answer).toContain(line);
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a passing N+1 check still allows a favourable answer', () => {
+    // Two 50 MW units, one lost: 50 MW against 40 MW, a 10 MW margin.
+    const generation = envelopeOf('generation_capacity_reliability', { load_mw: 40 });
+    expect(generation.result.n_plus_k.margin_mw).toBeCloseTo(10, 9);
+    expect(generation.result.n_plus_k.passes).toBe(true);
+    for (const answer of answers([generation, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('n_plus_k.passes = true');
+      expect(answer).toContain('demand within capacity');
+    }
+  });
+
+  test.each([
+    [0.25, -0.25, false],
+    [0.5, 0, false],
+    [1, 0.5, true],
+  ])('a passing berthing step respects the GM sign check at solid GM %s m', (solid, effective, positive) => {
+    // Free-surface loss = (1 × 12 × 10³ / 12) / (2000 × 1) = 0.5 m.
+    const tank = envelopeOf('slack_tank_free_surface', {
+      tanks: [{ length_m: 12, breadth_m: 10, liquid_density_t_m3: 1, fill_state: 'slack' }],
+      displaced_volume_m3: 2000, water_density_t_m3: 1, solid_gm_m: solid,
+    });
+    expect(tank.result.effective_gm_m).toBe(effective);
+    for (const answer of answers([envelopeOf('berthing_energy'), tank])) {
+      expect(answer).toContain(`Step 2 (slack_tank_free_surface): gm_effective_positive = ${positive}.`);
+      if (positive) {
+        expect(answer).toContain('demand within capacity');
+      } else {
+        expect(answer).toContain('at least one check failed or remains unresolved');
+        expect(answer).not.toContain('demand within capacity');
+      }
+    }
+  });
+
+  // 6 m x 10 m base, V = 800 kN: B - 2e = 0 at 2,400 kNm and L - 2e = 0 at 4,000 kNm (zero effective width or length).
+  test.each([
+    [{ moment_knm: 2400 }, 'B'], [{ moment_knm: 2880 }, 'B'],
+    [{ moment_other_axis_knm: 4000 }, 'L'], [{ moment_other_axis_knm: 4800 }, 'L'], [{ moment_other_axis_knm: -4800 }, 'L'],
+  ])('an overturning mudmat with %j blocks a favourable answer without resistance factors', (changes, side) => {
+    const mudmat = envelopeOf('mudmat_vhm_capacity', changes);
+    expect(mudmat.result.bearing_utilisation).toBeNull();
+    for (const answer of answers([mudmat, envelopeOf('mudmat_vhm_capacity')])) {
+      expect(answer).toContain(`Step 1 (mudmat_vhm_capacity): governing_check = overturning: ${side} - 2e `);
+      expect(answer).toContain('Step 1 (mudmat_vhm_capacity): bearing_utilisation = null.');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a mudmat inside its base adds no line and keeps the favourable answer', () => {
+    // 2,399 kNm leaves B' = 6 - 2 x 2.99875 = 0.0025 m.
+    for (const mudmat of [envelopeOf('mudmat_vhm_capacity'), envelopeOf('mudmat_vhm_capacity', { moment_knm: 2399, horizontal_load_kn: 0 })]) {
+      for (const answer of answers([mudmat])) expect(answer).not.toContain('governing_check');
+    }
+    for (const answer of answers([envelopeOf('mudmat_vhm_capacity')])) expect(answer).toContain('demand within capacity');
+  });
+
+  test.each([
+    [[{ type: 'wall', thickness: 2, material: 'PEEK' }], 'feature 0'],
+    [[{ type: 'wall', thickness: 2, material: 'ABS' }, { type: 'wall', thickness: 2, material: 'PEEK' }], 'feature 1'],
+    [[{ type: 'wall', thickness: 2, material: 'PEEK' }, { type: 'wall', thickness: 2, material: 'ABS' }], 'feature 0'],
+  ])('unchecked CAD features %j block a favourable answer', (features, which) => {
+    const cad = envelopeOf('cad_feature_feasibility_check', { process: 'injection_moulding', features });
+    expect(cad.result.feasible).toBe(true);
+    for (const answer of answers([cad, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('Step 1 (cad_feature_feasibility_check): feasible = true.');
+      expect(answer).toContain(`Step 1 (cad_feature_feasibility_check): not_checked = ${which}: no wall range held for 'PEEK'.`);
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('fully checked CAD features add no not_checked line', () => {
+    const cad = envelopeOf('cad_feature_feasibility_check', { process: 'injection_moulding', features: [{ type: 'wall', thickness: 2, material: 'ABS' }] });
+    expect(cad.result.not_checked).toEqual([]);
+    for (const answer of answers([cad, envelopeOf('berthing_energy')])) {
+      expect(answer).not.toContain('not_checked');
+      expect(answer).toContain(cad.result.feasible ? 'demand within capacity' : 'at least one check failed');
+    }
+  });
+
+  test.each([
+    // KM = 310/13 m. Loaded KG = 24.018782 m, free-surface losses 0.474003 and 1.002849 m.
+    [{ kg_m: 31 }, ['gm_trans_m = -0.646631', 'gm_long_m = -1.17548']],
+    // Lowering the unballasted KG by 1 m adds 23000/30700.8 m to both heights.
+    [{ kg_m: 30 }, ['gm_long_m = -0.426311']],
+    // No ballast or free surfaces. KG = KB + BM = 82/13 + 228/13 m.
+    [{ kg_m: 310 / 13, weight_t: 30700.8, tanks: [] }, ['gm_trans_m = 0', 'gm_long_m = 0']],
+  ])('non-positive intact semisub GM overrides passing ballast and mudmat checks (%#)', (changes, heights) => {
+    const semisub = envelopeOf('semisub_stability', { ...changes, compartments: [] });
+    for (const answer of answers([semisub, envelopeOf('mudmat_vhm_capacity')])) {
+      expect(answer).toContain('ballast.sufficient_with_one_unavailable = true');
+      for (const height of heights) expect(answer).toContain(`Step 1 (semisub_stability): intact.${height}`);
+      if (heights.length === 1) expect(answer).not.toContain('intact.gm_trans_m');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  const UNRESOLVED = { box_m: [-36, -24, 24, 36, 8, 24], permeability: 0.95 };
+  const SOLVED = toolNamed('semisub_stability').example.compartments[0];
+  test.each([
+    [[UNRESOLVED], 0], [[UNRESOLVED, SOLVED], 0], [[SOLVED, UNRESOLVED], 1],
+  ])('a flooded case without equilibrium blocks a passing ballast decision (%#)', (compartments, at) => {
+    const semisub = envelopeOf('semisub_stability', { compartments });
+    // Usable with tank 1 out 8,662.808 t against 30,700.8 - 23,000 = 7,700.8 t required: margin 962.008 t.
+    expect(semisub.result.ballast.margin_with_one_unavailable_t).toBeCloseTo(962.008, 6);
+    expect(semisub.result.ballast.sufficient_with_one_unavailable).toBe(true);
+    expect(semisub.result.flooded[at].gm_damaged_m).toBeCloseTo(-0.416923, 6);
+    for (const answer of answers([semisub, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('ballast.sufficient_with_one_unavailable = true.');
+      expect(answer).toContain(`Step 1 (semisub_stability): flooded[${at}].equilibrium_heel_deg = null.`);
+      expect(answer).not.toContain(`flooded[${1 - at}].equilibrium_heel_deg`);
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a clay-crust punch-through flag blocks the passing spudcan utilisation', () => {
+    const crust = envelopeOf('spudcan_clay_crust_punch_through');
+    const spudcan = envelopeOf('spudcan_punch_through');
+    // 30,000 / 17,049.423331 = 1.759590; margin 17,049.423331 - 30,000 = -12,950.576669 kN.
+    expect(crust.result.preload_to_peak_ratio).toBeCloseTo(1.75959, 5);
+    expect(crust.result.punch_through_margin_kn).toBeCloseTo(-12950.576669, 5);
+    expect(spudcan.result.preload_utilisation_of_peak).toBeCloseTo(0.766242, 6);
+    for (const answer of answers([crust, spudcan])) {
+      expect(answer).toContain('Step 1 (spudcan_clay_crust_punch_through): punch_through_flag = true.');
+      expect(answer).toContain('Step 2 (spudcan_punch_through): punch_through_flag = false.');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    for (const answer of answers([spudcan])) expect(answer).toContain('demand within capacity');
+  });
+
+  test.each([NaN, true, null, '4800', '4.8e3x', { value: 4800 }, [4800], Infinity])(
+    'a mudmat result whose moment is edited to %p is refused', bad => {
+      const { sha256Of } = require('../../mcp-server/digest');
+      const edited = JSON.parse(JSON.stringify(envelopeOf('mudmat_vhm_capacity')));
+      edited.inputs.moment_other_axis_knm = bad;
+      try { edited.input_hash = sha256Of([edited.tool, edited.inputs]); } catch { /* not hashable: refused below anyway */ }
+      const reply = report({ results: [edited] });
+      expect(reply.isError).toBe(true);
+    });
+
+  test('an N+k decision edited to pass is refused', () => {
+    // The example plant: two 50 MW units, one lost, 50 MW against 60 MW.
+    const generation = envelopeOf('generation_capacity_reliability');
+    expect(generation.result.n_plus_k.passes).toBe(false);
+    const edited = JSON.parse(JSON.stringify(generation));
+    edited.result.n_plus_k.passes = true;
+    if (edited.review) edited.review.digest = resultDigest(edited);
+    const reply = report({ results: [edited] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/results\.0: the result of generation_capacity_reliability does not match a recomputation/);
+  });
+
+  // Booleans in tool examples that are not pass/fail decisions: validity ranges, hazard and state flags, topology
+  // properties, alternatives compared and catalogue fields. Every other Boolean must reach the answer.
+  const NOT_DECISIONS = new Set([
+    'weather_window windows_truncated', 'decline_and_eur economic_limit_reached',
+    'semisub_stability flooded[i].small_angle_differs_more_than_5pct', 'asset_class_value_anchor price_reverts_to_anchor',
+    'arc_flash_incident_energy_lee in_ieee_1584_voltage_range', 'casing_kick_tolerance no_tolerance',
+    'cooling_redundancy_screen subsystems[i].concurrently_maintainable',
+    'cooling_redundancy_screen subsystems[i].comparison[i].concurrently_maintainable',
+    'critical_power_capacity_screen fault_tolerant', 'equipment_support_load_screen uplift',
+    'fatigue_margin_screen infinite_life', 'find_tool matches[i].inputs[i].required',
+    'jtube_pull_in segments[i].intrados_contact', 'jtube_pull_in segments[i].extrados_contact',
+    'pipe_wall_thickness codes[i].mill_undertolerance_applied', 'riser_viv_screen escalation_required',
+    'riser_viv_screen il_lock_in_unassessed', 'riser_viv_screen modes[i].cf_lock_in', 'riser_viv_screen modes[i].il_lock_in',
+    'spudcan_clay_crust_punch_through capacity_drop',
+    'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
+    'spudcan_punch_through_risk_zone strong_over_weak',
+    'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
+    'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
+    'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
+  ]);
+  const booleans = (value, prefix = '') => {
+    if (Array.isArray(value)) return value.flatMap((v, i) => booleans(v, `${prefix}[${i}]`));
+    if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => booleans(v, prefix ? `${prefix}.${k}` : k));
+    return typeof value === 'boolean' ? [[prefix, value]] : [];
+  };
+
+  test('every Boolean decision in a tool example reaches the answer', () => {
+    const missed = [];
+    for (const tool of TOOLS.filter(t => t.name !== 'write_report')) {
+      const reply = server().call(tool.name, tool.example);
+      if (reply.isError) continue;
+      const decisions = booleans(reply.structuredContent.result)
+        .filter(([key]) => !NOT_DECISIONS.has(`${tool.name} ${key.replace(/\[\d+\]/g, '[i]')}`));
+      if (!decisions.length) continue;
+      const [answer] = answers([reply.structuredContent]);
+      for (const [key, value] of decisions) {
+        if (!answer.includes(`): ${key} = ${value}.`)) missed.push(`${tool.name} ${key}`);
+      }
+    }
+    expect(missed).toEqual([]);
+  });
+
+  test('a string verdict awaiting unit confirmation blocks a favourable answer', () => {
+    const pipe = envelopeOf('pipe_combined_loading', { internal_pressure_mpa: 60, external_pressure_mpa: 50 });
+    for (const answer of answers([pipe])) {
+      expect(answer).toContain('pass_fail = CHECK_UNITS');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a failed verdict with supplied factors survives a pass with the default factors', () => {
+    const tool = toolNamed('pipe_pressure_containment_dnv');
+    const ours = tool.codeValues.ours(tool.example);
+    const values = tool.codeValues.fields.filter(f => !f.when || f.when(tool.example))
+      .map(({ field, unit }) => ({ field, unit, value: field === 'gamma_m' ? 1.2 : ours[field] }));
+    const pipe = envelopeOf(tool.name, { design_pressure_mpa: 30, code_values: { standard: 'Example', edition: '2030', clause: '1.2', values } });
+    for (const answer of answers([pipe, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('with_supplied_values.design_pressure_within_maop = false');
+      expect(answer).toContain('with_our_values.design_pressure_within_maop = true');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test.each([
+    ['spudcan_clay_crust_punch_through', {}, 'Peak loads for N = 6.34 and N = 6.05', 'spread_ratio: 1.02886'],
+    ['spudcan_clay_crust_punch_through', { soft_gradient_kpa_m: 1 }, 'N = 6.34 only', 'spread_ratio: 1'],
+    ['line_pressure_drop', {}, 'Swamee-Jain and Colebrook-White', 'swamee_jain_spread_percent: 0.57107'],
+    ['line_pressure_drop', { flow_m3_h: 0.1 }, 'Laminar: f = 64/Re with no independent check', 'swamee_jain_spread_percent: null'],
+  ])('%s identifies the basis of the spread with %j', (name, changes, basis, spread) => {
+    const { markdown, html } = report({ results: [envelopeOf(name, changes)] }).structuredContent.result;
+    for (const text of [markdown, html]) {
+      expect(text).not.toContain('Spread between codes');
+      expect(text).toContain(basis);
+      expect(text).toContain(spread);
+    }
+  });
 
   test('a report from two earlier results puts the answer first and has every section', () => {
     const hole = envelopeOf('hole_stress_concentration');

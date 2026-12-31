@@ -2,7 +2,12 @@
 
 // Beam (90 deg) wind and current force and yaw coefficients of a ship from ROM 3.1-99, shaped as the inputs of
 // tug_push_alongside. Port of digitalmodel.tug.rom31_beam_coefficients.beam_coefficients (#7941, part of
-// digitalmodel#7718), with the same order of arithmetic. Values and table numbers of ROM 3.1-99 only.
+// digitalmodel#7718), with the same order of arithmetic. Values and table numbers of ROM 3.1-99 only. With water_depth_m
+// in place of c_ct, C_CT comes from a port of digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor,
+// shared with tug_rom31_current_factor in mcp-server/rom31-current.js.
+
+const { atMost } = require('../limits');
+const { CCT_FIRST, currentTransverseFactor } = require('../rom31-current');
 
 const ROM = 'Puertos del Estado ROM 3.1-99 (Spanish edition)';
 // rom31_beam_coefficients.WIND_FORM_FACTOR_SIMPLIFIED: Table 4.1 C_VF 1.0 to 1.3, 1.3 without model tests.
@@ -33,13 +38,14 @@ const positive = (max, description) => ({ type: 'number', exclusiveMinimum: 0, m
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['wind_area_m2', 'loa_m', 'superstructure', 'loading', 'c_ct', 'lpp_m', 'beam_m', 'draft_m'],
+  required: ['wind_area_m2', 'loa_m', 'superstructure', 'loading', 'lpp_m', 'beam_m', 'draft_m'],
   properties: {
-    wind_area_m2: positive(100000, 'Lateral wind area A_LV [m^2]'),
-    loa_m: positive(500, 'Overall length, the yaw arm [m]'),
+    wind_area_m2: positive(100000, 'Wind area A_LV [m^2]'),
+    loa_m: positive(500, 'LOA, yaw arm [m]'),
     superstructure: { enum: Object.keys(KEV), description: 'Table 4.1 K_ev row' },
     loading: { enum: ['ballast', 'full_load'], description: 'Table 4.1 K_ev column' },
-    c_ct: { type: 'number', minimum: 1, maximum: 6, description: 'Table 4.2 C_CT input, assumed 1 deep [-]' },
+    c_ct: { type: 'number', minimum: 1, maximum: 6, description: 'Table 4.2 C_CT, 1 deep [-]' },
+    water_depth_m: positive(11000, 'For C_CT [m]'),
     lpp_m: positive(500, 'Length between perpendiculars [m]'),
     beam_m: positive(100, '[m]'),
     draft_m: positive(40, '[m]'),
@@ -49,12 +55,23 @@ const inputSchema = {
   },
 };
 
-// Every input is bounded by the schema; no cross-field limit applies at beam incidence.
-function crossCheck() {
+// Exactly one of c_ct and water_depth_m; the Table 4.2 curve starts at depth/draft 1.2.
+function crossCheck(a) {
+  const given = ['c_ct', 'water_depth_m'].filter(k => a[k] !== undefined);
+  if (given.length !== 1) return 'c_ct, water_depth_m: give exactly one of them';
+  if (a.water_depth_m === undefined) return null;
+  const ratio = a.water_depth_m / a.draft_m;
+  if (!atMost(1.0, ratio)) return `water_depth_m: water depth ${a.water_depth_m} m is less than the draft ${a.draft_m} m`;
+  if (!atMost(CCT_FIRST, ratio)) {
+    return 'water_depth_m: below depth/draft 1.2 the Table 4.2 C_CT is not established (the graph conflicts with the text '
+      + 'value 6.00 at 1.00); give c_ct instead';
+  }
   return null;
 }
 
 function compute(a) {
+  const fromDepth = a.water_depth_m === undefined ? null : currentTransverseFactor(a.water_depth_m, a.draft_m);
+  const cct = fromDepth === null ? a.c_ct : fromDepth.value;
   const cvf = a.wind_form_factor ?? CVF_DEFAULT;
   const cr = a.friction_coef ?? CR_IN_SERVICE;
   const xg = a.cg_fwd_m ?? null;
@@ -66,8 +83,8 @@ function compute(a) {
   const cnWRange = Object.values(kevRow).map(k => cvf * k + shift * cvf).sort((x, y) => x - y);
   // Tables 4.2 and 4.3: C_y = C_CT + C_r A_TCF / A_LC, A_TCF = (Lpp + 2D) B, A_LC = Lpp D.
   const ratio = ((a.lpp_m + 2.0 * a.draft_m) * a.beam_m) / (a.lpp_m * a.draft_m);
-  const cyC = a.c_ct + cr * ratio;
-  const cyCRange = [CR_NEW, CR_IN_SERVICE].map(c => a.c_ct + c * ratio);
+  const cyC = cct + cr * ratio;
+  const cyCRange = [CR_NEW, CR_IN_SERVICE].map(c => cct + c * ratio);
   const cnC = cyC * KEC + shift * cyC;
   const windSpread = [CVF_MIN, CVT_GENERAL, CVF_MAX];
 
@@ -86,6 +103,10 @@ function compute(a) {
     cur_cy_new_hull: cyCRange[0],
     cur_cy_in_service: cyCRange[1],
     cur_friction_part: cr * ratio,
+    c_ct: cct,
+    c_ct_status: fromDepth === null ? 'given' : 'assumed',
+    c_ct_uncertainty: fromDepth === null ? null : fromDepth.uncertainty,
+    depth_draft_ratio: fromDepth === null ? null : fromDepth.ratio,
     length_m: a.loa_m,
     yaw_about: xg === null ? 'centre_of_gravity' : 'midships',
     holding_load_factor: HOLDING,
@@ -96,8 +117,12 @@ function compute(a) {
   const warnings = [
     ...(xg === null ? ['The yaw coefficients are about the centre of gravity (Tables 4.1 and 4.2); the transfer to midships, '
       + 'which tug_push_alongside uses, needs cg_fwd_m, which was not given.'] : []),
-    'C_CT is a caller input from 1.00 to 6.00. In tug_rom31_current_factor the Table 4.2 C_CT curve against depth/draft '
-      + 'and the deep-water value are assumed pending verification.',
+    ...(fromDepth === null
+      ? [`C_CT = ${cct} is a caller input; the C_CT curve against depth/draft (Table 4.2 graph, p. 134) is used only when `
+        + 'water_depth_m is given instead.']
+      : [`C_CT = ${cct} at depth/draft ${fromDepth.ratio} is read from the Table 4.2 graph (p. 134); the graph readings `
+        + `are assumed pending verification against the printed ROM 3.1-99${fromDepth.uncertainty === null ? ''
+          : `, reading uncertainty +/- ${fromDepth.uncertainty}`}.`, ...fromDepth.gaps]),
     'The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition '
       + '(1.25 at 90 deg) only.',
     'The tug push-mode loss with speed (ROM 3.1-99 Figure 5.05) is a curve, not transcribed; push fractions in waves and with '
@@ -109,7 +134,8 @@ function compute(a) {
     result,
     method: 'Beam wind at 90 deg, Table 4.1 simplified form F_TV = (rho/2g) C_VF V^2 A_LV: drag-form C_y = C_VF on A_LV; yaw '
       + 'about the CG C_n = K_ev C_VF with yaw arm L = overall length and eccentricity positive toward the bow. Beam current, '
-      + 'Tables 4.2 and 4.3: C_y = C_CT + C_r (Lpp + 2D) B / (Lpp D) on A_LC = Lpp D, K_ec = 0 at 90 deg. A CG x_g forward of '
+      + 'Tables 4.2 and 4.3: C_y = C_CT + C_r (Lpp + 2D) B / (Lpp D) on A_LC = Lpp D, K_ec = 0 at 90 deg; with water_depth_m, '
+      + 'C_CT is interpolated linearly in the Table 4.2 graph readings from depth/draft 1.2 to 7.0, 1.00 beyond. A CG x_g forward of '
       + 'midships adds (x_g / L) C_y to each yaw coefficient. Spread: C_VF 1.0 to 1.3 and the general-form C_VT 1.25; K_ev '
       + 'ballast and full load; C_r 0.001 (new) to 0.004 (in service). The 5.7.3 a) holding factor 1.25 is reported, not applied.',
     references: [
@@ -127,7 +153,8 @@ function compute(a) {
         + 'tugs, on either side.',
       `Wind form factor C_VF = ${cvf} (Table 4.1 simplified form; 1.3 without model tests).`,
       `K_ev = ${kev} (${a.superstructure} superstructure, ${a.loading}).`,
-      `Current C_CT = ${a.c_ct} supplied for the depth/draft ratio; friction C_r = ${cr} on A_TCF = (Lpp + 2D) B.`,
+      `Current C_CT = ${cct} ${fromDepth === null ? 'supplied for the depth/draft ratio' : 'from the Table 4.2 graph'}; `
+        + `friction C_r = ${cr} on A_TCF = (Lpp + 2D) B.`,
     ],
     validity_range: [
       'Beam incidence (90 deg) only; other headings use the full Table 4.1 and 4.2 forms, not ported.',
@@ -152,7 +179,10 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
-  portedFrom: ['digitalmodel.tug.rom31_beam_coefficients.beam_coefficients'],
+  portedFrom: [
+    'digitalmodel.tug.rom31_beam_coefficients.beam_coefficients',
+    'digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor',
+  ],
   source: 'mcp-server/tools/tug-rom31-beam-coefficients.js',
   links: {},
   evidence: {
@@ -166,7 +196,7 @@ module.exports = {
     },
     known_limits: [
       'Beam (90 deg) coefficients only; oblique headings are not covered.',
-      'The C_CT shallow-water factor is a caller input within 1.00 to 6.00: the Table 4.2 curve against depth/draft is not transcribed, so a wrong input gives a wrong current force.',
+      'The C_CT shallow-water factor is a caller input within 1.00 to 6.00, or read from water_depth_m on Table 4.2 graph readings (p. 134) assumed pending verification; below depth/draft 1.2 it is not established and the depth is refused.',
       'The yaw coefficients are about the centre of gravity; moving them to midships needs cg_fwd_m, else that transfer is not established.',
       'ROM densities (air 1.225, salt water 1030 kg/m3) differ from the tug_push_alongside defaults, so forces taken across differ by those ratios.',
     ],

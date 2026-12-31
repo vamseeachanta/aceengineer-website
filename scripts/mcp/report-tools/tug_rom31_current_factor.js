@@ -4,9 +4,9 @@
 module.exports = {
   labels: {
     draft_m: ['Draft', 'T', 'm'],
-    depth_draft_ratio: ['Water depth over draft', 'h/T', '—'],
+    depth_draft_ratio: ['Water depth over draft', 'h/D', '—'],
     c_ct: ['Current pressure factor for depth/draft (ROM 4.2)', 'C_CT', '—'],
-    c_ct_uncertainty: ['Assumed uncertainty of C_CT', 'ΔC_CT', '—'],
+    c_ct_uncertainty: ['Reading uncertainty of C_CT (ROM 4.2 graph)', 'ΔC_CT', '—'],
   },
   plot: ({ q }) => ({
     checked: i => `the ROM 3.1-99 beam current factor for a ${q(i, 'draft_m')} draft in ${q(i, 'water_depth_m')} of water`,

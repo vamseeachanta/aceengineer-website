@@ -104,4 +104,47 @@ describe('tug_rom31_current_factor', () => {
     expect(run({ water_depth_m: 9, draft_m: 10 }).isError).toBe(true);
     expect(ok(CASE).method.references.join(' ')).toMatch(/ROM 3\.1-99.*Table 4\.2.*p\. 134/);
   });
+
+  test('one Table 4.2 curve: both ROM tools read the shared module, so a change to it moves both', () => {
+    jest.isolateModules(() => {
+      const real = jest.requireActual('../../mcp-server/rom31-current');
+      jest.doMock('../../mcp-server/rom31-current', () => ({
+        ...real,
+        currentTransverseFactor: (depth, draft) => ({ ...real.currentTransverseFactor(depth, draft), value: 9.99 }),
+      }));
+      const factor = require('../../mcp-server/tools/tug-rom31-current-factor');
+      const beam = require('../../mcp-server/tools/tug-rom31-beam-coefficients');
+      expect(factor.compute(CASE).result.c_ct).toBe(9.99);
+      const { c_ct: _omit, ...beamArgs } = beam.example;
+      expect(beam.compute({ ...beamArgs, water_depth_m: CASE.water_depth_m }).result.c_ct).toBe(9.99);
+    });
+    jest.dontMock('../../mcp-server/rom31-current');
+  });
+
+  test('the two ROM tools give the same C_CT and uncertainty at every ratio from 1.2 to 11000', () => {
+    const ratios = [1.2 - 1e-12, 1.2, 1.25, 2, 2.1, 2.75, 5.5, 5.5000001, 5.8, 6.5, 7, 7 + 1e-12, 7 + 1e-8, 50, 11000 / 4.389];
+    for (const ratio of ratios) {
+      const depth = ratio * 4.389;
+      const f = ok({ water_depth_m: depth, draft_m: 4.389 }).result;
+      const b = call('tug_rom31_beam_coefficients', {
+        wind_area_m2: 2239, loa_m: 135.6, superstructure: 'centred', loading: 'full_load',
+        water_depth_m: depth, lpp_m: 124.36, beam_m: 11.58, draft_m: 4.389,
+      }).structuredContent.result;
+      expect([b.c_ct, b.c_ct_uncertainty]).toEqual([f.c_ct, f.c_ct_uncertainty]);
+    }
+    // Below 1.2 neither gives a value: this tool says "not established", the beam tool refuses water_depth_m.
+    expect(ok({ water_depth_m: 11, draft_m: 10 }).result.c_ct).toBeNull();
+  });
+
+  test('the shared function refuses ratios outside its domain; the tool refuses non-numbers', () => {
+    const { currentTransverseFactor } = jest.requireActual('../../mcp-server/rom31-current');
+    for (const [d, t] of [[NaN, 1], [1, NaN], [Infinity, 1], [1, 0], [1.1, 1], [true, true], [12n, 10n], [-12, -10 * 2]]) {
+      expect(() => currentTransverseFactor(d, t)).toThrow();
+    }
+    expect(currentTransverseFactor(20, 10).value).toBe(2.61);
+    for (const bad of [true, 'NaN', 'abc', 'Infinity', '1e400', '', '0x14', null, [], {}, '2026-01-01', 'P1D', 0, -20]) {
+      expect(run({ water_depth_m: bad, draft_m: 10 }).isError).toBe(true);
+      expect(run({ water_depth_m: 20, draft_m: bad }).isError).toBe(true);
+    }
+  });
 });

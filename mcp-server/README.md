@@ -104,7 +104,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   main. `data/bsee_lease_history.jsonl.gz` holds the BOEM records of `bsee_lease_history` for a subset of blocks, pinned by the sha256 in
   `data/bsee_lease_history.json`, which states the rule; `scripts/mcp/build_bsee_lease_history_snapshot.py` writes both from one retrieval of
   the BOEM archives and checks them against the full archives. `lease-holders.js` works out the owners on a date from those records;
-  `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. No outbound calls are made.
+  `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives.
+  `data/bsee_decommissioning_estimate.csv.gz` holds the Gulf rows of the curated BSEE decommissioning cost table of worldenergydata
+  (the columns the lookup reads, values unchanged) for `bsee_decommissioning_estimate`, pinned by the gzip and CSV sha256 in
+  `data/bsee_decommissioning_estimate.json` with the archive address, its sha256 and the retrieval date;
+  `scripts/mcp/build_bsee_decommissioning_snapshot.py` writes both with the engine's loader, and
+  `scripts/mcp/build_bsee_decommissioning_golden.py` writes the reference cases and the all-lease comparison with the engine. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 - Local mode: `npm run mcp:local` (`local.js`) serves the same handler over stdio with no network connection, no usage log
   and no file written unless `--results-dir` is given. It states the commit and a digest of `mcp-server/` at start.

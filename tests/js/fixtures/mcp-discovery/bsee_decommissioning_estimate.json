@@ -1,0 +1,48 @@
+{
+  "guidance": [
+    "BSEE",
+    "G02638",
+    "MC194"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "$.lease": {
+      "type": "string",
+      "maxLength": 12,
+      "pattern": "^ *[Gg]? ?0*([0-9]{1,5}) *$"
+    },
+    "$.field": {
+      "type": "string",
+      "maxLength": 12,
+      "pattern": "^ *([A-Za-z]{2}) ?([0-9]{1,4}[A-Za-z]?) *$"
+    },
+    "$.asset_class": {
+      "type": "string",
+      "enum": [
+        "platform",
+        "well",
+        "pipeline",
+        "floating host"
+      ]
+    },
+    "$.scope": {
+      "type": "string",
+      "enum": [
+        "installed",
+        "proposed",
+        "site clearance"
+      ]
+    },
+    "$.percentile": {
+      "type": "string",
+      "enum": [
+        "P50",
+        "P70",
+        "P90"
+      ]
+    }
+  }
+}

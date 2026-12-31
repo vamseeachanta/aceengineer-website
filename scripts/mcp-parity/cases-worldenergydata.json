@@ -417,6 +417,136 @@
     }
    ]
   },
+  "bsee_decommissioning_estimate": {
+   "ported_from": [
+    "worldenergydata.decommissioning.abex_lookup.mcp_tool",
+    "worldenergydata.decommissioning.abex_lookup.lookup"
+   ],
+   "not_compared": "query, units, notes and source: the engine adds snapshot_age_days and stale to source, which change by day; the tool gives the age in validity_range. Every lease and field code of the snapshot is also compared in tests/js/mcp-tool-bsee-decommissioning-estimate.test.js.",
+   "outputs": {
+    "leases[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: lease numbers as BSEE gives them"
+    },
+    "groups[].lease": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: lease number"
+    },
+    "groups[].asset_class": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: asset class of the curated table"
+    },
+    "groups[].scope": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: scope of the curated table"
+    },
+    "groups[].usd_mm.P50": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the table value read, no arithmetic"
+    },
+    "groups[].usd_mm.P70": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the table value read, no arithmetic"
+    },
+    "groups[].usd_mm.P90": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the table value read, no arithmetic"
+    },
+    "groups[].deterministic_usd_mm": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the table value read"
+    },
+    "groups[].asset_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: count"
+    },
+    "groups[].block_water_depth_m": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the table value read"
+    },
+    "groups[].structure_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: text"
+    },
+    "groups[].pipeline_km": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the table value read"
+    },
+    "groups[].field_codes[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: field codes on the lease"
+    },
+    "groups[].bsee_columns.P50": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BSEE table and columns"
+    },
+    "groups[].bsee_columns.P70": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BSEE table and columns"
+    },
+    "groups[].bsee_columns.P90": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BSEE table and columns"
+    }
+   },
+   "cases": [
+    {
+     "label": "lease G02638 (the tool example, issue #919 rows)",
+     "arguments": {
+      "lease": "G02638"
+     }
+    },
+    {
+     "label": "field MC194, every lease on it",
+     "arguments": {
+      "field": "MC194"
+     }
+    },
+    {
+     "label": "G02638 platform installed at P90 only",
+     "arguments": {
+      "lease": "G02638",
+      "asset_class": "platform",
+      "scope": "installed",
+      "percentile": "P90"
+     }
+    },
+    {
+     "label": "lease G05868 with a floating host",
+     "arguments": {
+      "lease": "G05868"
+     }
+    },
+    {
+     "label": "lease G02647 with pipelines and two field codes",
+     "arguments": {
+      "lease": "G02647"
+     }
+    },
+    {
+     "label": "field EB160, leases that also list other fields",
+     "arguments": {
+      "field": "EB160"
+     }
+    }
+   ]
+  },
   "bsee_lease_history": {
    "ported_from": [
     "worldenergydata.bsee.boem_lease_history.mcp_tool",

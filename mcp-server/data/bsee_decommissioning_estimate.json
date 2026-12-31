@@ -1,0 +1,34 @@
+{
+ "about": "Gulf (GoM) rows of the curated BSEE decommissioning table of worldenergydata, the columns read by worldenergydata.decommissioning.abex_lookup.lookup, values unchanged. Written by scripts/mcp/build_bsee_decommissioning_snapshot.py.",
+ "csv_file": "bsee_decommissioning_estimate.csv.gz",
+ "gz_sha256": "af14312570bb23b60c785d684d2218470deb26256bc55b0dc749ed4c4364f0d0",
+ "csv_sha256": "24fe58f762eefd788a9ad7fc6943c7dacc14c25b238559be680e65da307d66f7",
+ "rows": 2169,
+ "leases": 369,
+ "columns": [
+  "ASSET_OR_LEASE",
+  "FIELD",
+  "ASSET_CLASS",
+  "SCOPE",
+  "WATER_DEPTH_M",
+  "ASSET_COUNT",
+  "STRUCTURE_TYPE",
+  "PIPELINE_KM",
+  "ESTIMATE_USD_MM",
+  "DETERMINISTIC_USD_MM",
+  "PERCENTILE",
+  "TABLE_REFERENCE"
+ ],
+ "source": {
+  "dataset": "BSEE Decommissioning Cost Estimates (mv_decom_cost_totals and related tables)",
+  "address": "https://www.data.bsee.gov/Leasing/Files/DecomCostEstRawData.zip",
+  "archive_sha256": "08e08611c0bf32cc2161321dc00106eb1a1fe5bcf6d9d4188389018d1b2954e7",
+  "query_rules": "https://www.data.bsee.gov/Leasing/DecomCostEst/Default.aspx",
+  "terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer",
+  "licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105.",
+  "retrieved": "2026-12-14",
+  "table": "worldenergydata data/modules/cost/curated/abex_observations.csv",
+  "table_sha256": "7c322df54576b00050676060ca6ad6c54772745d5f248a15e9b94e65a13a448e",
+  "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
+ }
+}

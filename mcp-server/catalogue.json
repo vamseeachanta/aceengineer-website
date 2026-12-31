@@ -4316,6 +4316,60 @@
       ]
     },
     {
+      "name": "metocean_weibull_hs",
+      "title": "Weibull fit of wave heights and Hs at an exceedance probability",
+      "domain": "metocean",
+      "purpose": "Two- or three-parameter maximum-likelihood Weibull fit of significant wave height samples, and Hs at given probabilities of exceedance per sample. A fit to all samples, not a return-period analysis.",
+      "inputs": [
+        {
+          "name": "hs_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "significant wave height samples, each > 0, 30 to 200,000 values [m]"
+        },
+        {
+          "name": "n_params",
+          "type": "integer",
+          "unit": "-",
+          "required": true,
+          "values": [
+            2,
+            3
+          ],
+          "description": "2: shape and scale, location fixed at 0 m; 3: shape, scale and location all fitted [-]"
+        },
+        {
+          "name": "exceedance_probabilities",
+          "type": "array",
+          "unit": "-",
+          "required": false,
+          "description": "optional probabilities of exceedance per sample, each strictly between 0 and 1 [-]"
+        }
+      ],
+      "method_references": [
+        "Engine: worldenergydata.metocean.ndbc_analysis.fit_weibull_hs and mcp_tool, https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-metocean/src/worldenergydata/metocean/ndbc_analysis.py (MIT)",
+        "Method: scipy.stats.weibull_min maximum-likelihood fit, https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.weibull_min.html (BSD-3-Clause)",
+        "Data: caller-supplied samples; no data bundled."
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.metocean.ndbc_analysis.mcp_tool",
+        "worldenergydata.metocean.ndbc_analysis.fit_weibull_hs"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "worldenergydata golden fixture metocean_weibull_hs.json of issue 2383 (scipy.stats.weibull_min.fit, 200 samples drawn from Weibull(1.5, 2.0 m)): two parameters shape 1.4775, scale 1.8692 m; three parameters shape 1.2869, scale 1.6765 m, location 0.6300 m. Agreement within 3e-5 relative, the scipy search tolerance; the log-likelihood here is equal or higher."
+      },
+      "known_limits": [
+        "Not a return-period analysis; samples are taken as independent.",
+        "A probability below 1/n is an extrapolation of the fitted tail and is flagged.",
+        "A three-parameter fit with no interior maximum (shape at or below 1) is refused, as is one of more than 20,000 samples (run time); the engine takes up to 200,000."
+      ]
+    },
+    {
       "name": "microgrid_load_step_screen",
       "title": "Microgrid load step (RoCoF, nadir, load shed)",
       "domain": "power",

@@ -187,14 +187,14 @@ describe('report form', () => {
     const improve = html.indexOf('id="improve-h"');
     expect(improve).toBeGreaterThan(0);
     expect(improve).toBeLessThan(html.indexOf('id="references"'));
-    expect(html).toContain('>9. Continual improvement</h2>');
+    expect(html).toContain('>10. Continual improvement</h2>');
   });
 
   test('every table and figure has a numbered caption, and each is cited in the text', () => {
     const tables = [...html.matchAll(/<caption>Table (\d+)\./g)].map(m => Number(m[1]));
     expect(tables).toEqual(tables.map((_, i) => i + 1));
     const figs = [...html.matchAll(/<figcaption>Figure (\d+)\./g)].map(m => Number(m[1]));
-    expect(figs).toEqual([1, 2]);
+    expect(figs).toEqual([1, 2, 3]);
     const body = text.replace(/Table \d+\. [^.]*\./g, '');
     for (const n of tables) expect({ n, cited: new RegExp(`Tables? (\\d+ and )?${n}\\b`).test(body) }).toEqual({ n, cited: true });
   });
@@ -256,7 +256,7 @@ describe('series map', () => {
 
   test('is Part 6 and links each published part under its own number', () => {
     expect((box.match(/<li>/g) || []).length).toBe(6);
-    expect(box).toContain('<strong>Part 6: Powering AI data centers: grid, gas turbines and nuclear. You are here.</strong>');
+    expect(box).toContain('<strong>Part 6: Grid, gas turbines or nuclear: which can power an AI data center first, and at what cost? You are here.</strong>');
     for (const [file, n] of PUBLISHED) {
       const own = fs.readFileSync(path.join(blog, file), 'utf8');
       expect(own).toContain(`<p class="part">Part ${n} of the series`);
@@ -329,12 +329,11 @@ describe('second read s2: wording matches the sources and the arithmetic', () =>
     expect(text).toContain('Its use as the cost of an engine plant is assumed');
   });
 
-  test('engine costs are marked assumed in the metadata, Summary and Section 7 (s2-5)', () => {
-    for (const m of html.match(/"?description"?\s*(?:content=|:)\s*"[^"]+"/g)) expect(m).toContain('cost assumed');
-    expect(meta).toContain('cost assumed equal to an aeroderivative');
-    const answer = text.match(/Answer\. .*?A qualified engineer checks any real design\./)[0];
-    expect(answer).toContain('cost assumed equal to EIA\'s aeroderivative');
-    expect(answer).toContain('at constant peak');
+  test('engine costs are marked assumed wherever they appear (s2-5)', () => {
+    // r5: the headline case is aeroderivatives, where EIA's cost applies as stated.
+    for (const m of html.match(/"?description"?\s*(?:content=|:)\s*"[^"]+"/g)) expect(m).not.toMatch(/engine/i);
+    expect(meta).toContain('gas turbines on site from 2029 at about USD 130 per MWh');
+    expect(text).toContain('EIA gives no engine cost, so that figure assumes the aeroderivative cost per kW');
     expect(text).toContain('with 30 % less capital (assumed: same cost per kW)');
   });
 
@@ -354,5 +353,149 @@ describe('second read s2: wording matches the sources and the arithmetic', () =>
     expect(term.toExponential(3)).toBe('2.685e-4');
     expect(+(75582 * 1.158e-8 * 0.3068).toExponential(3)).toBeCloseTo(2.685e-4, 7);
     expect(text).toContain('75,582 × 1.158 × 10 -8 × 0.3068 = 2.685 × 10 -4');
+  });
+});
+
+describe('r5: the tool on the page', () => {
+  const tool = require('../../assets/js/ai-power-options.js');
+  const { JSDOM } = require('jsdom');
+  const worked = tool.compute({ itMw: 100, year: 2029 });
+  const gas = worked.options.find(o => o.id === 'gas');
+
+  test('sizes the worked case at 8 × 35 MW, the fewest that meet 8.76 h a year (Table 6)', () => {
+    expect(gas.units).toBe(8);
+    expect(lole(7, 35, Q_AERO, PEAK)).toBeGreaterThan(8.76);
+    expect(lole(8, 35, Q_AERO, PEAK)).toBeLessThanOrEqual(8.76);
+    expect(gas.loleHours.toFixed(2)).toBe(lole(8, 35, Q_AERO, PEAK).toFixed(2));
+    expect(gas.loleHours.toFixed(2)).toBe('1.27');
+  });
+
+  test('gas cost matches this file\'s own LCOE: 108, 130.1 and 216 per MWh; capital USD 637 to 944 million', () => {
+    const cf = AVG / 280;
+    const own = (capex, rate, g) => lcoe({ capex, ...AERO, gas: g, rate, cf });
+    expect(gas.cost.lo).toBeCloseTo(own(2275, 0.07, 2.91), 9);
+    expect(gas.cost.mid).toBeCloseTo(own(2275, 0.09, 4.0), 9);
+    expect(gas.cost.hi).toBeCloseTo(own(3370, 0.12, 6.0), 9);
+    expect([Math.round(gas.cost.lo), gas.cost.mid.toFixed(1), Math.round(gas.cost.hi)]).toEqual([108, '130.1', 216]);
+    expect(gas.capital).toBe('USD 637 million to 944 million for 280 MW');
+  });
+
+  test('own values replace the central cost per kW and gas price', () => {
+    const r = tool.compute({ itMw: 100, year: 2029, capex: 3000, gas: 5 });
+    const own = lcoe({ capex: 3000, ...AERO, gas: 5, rate: 0.09, cf: AVG / 280 });
+    expect(r.options[1].cost.own).toBeCloseTo(own, 9);
+    expect(tool.renderTable(r)).toContain(`With your values: ${own.toFixed(1)}`);
+  });
+
+  test('a larger site needs more turbines and the wait per year scales with size', () => {
+    const r = tool.compute({ itMw: 500, year: 2031 });
+    expect(r.options[1].units).toBe(25);
+    expect(lole(24, 35, Q_AERO, 600)).toBeGreaterThan(8.76);
+    expect(r.waitPerYear).toBeCloseTo(500 * 45e6 * 0.1, 3);
+  });
+
+  test.each([
+    [{ itMw: 24, year: 2029 }], [{ itMw: 1001, year: 2029 }], [{ itMw: 100, year: 2026 }],
+    [{ itMw: 100, year: 2041 }], [{ itMw: 100, year: 2029.5 }], [{ itMw: '', year: 2029 }],
+    [{ itMw: 100, year: 2029, capex: 100 }], [{ itMw: 100, year: 2029, gas: 'x' }],
+  ])('outside the range no number is given: %j', input => {
+    const r = tool.compute(input);
+    expect(r.ok).toBe(false);
+    const out = tool.renderAll(r);
+    expect(out).toContain('No result');
+    expect(out).not.toMatch(/<figure|<table|per MWh \(|first power \d/);
+  });
+
+  test('verdicts against the wanted year', () => {
+    expect(worked.options.map(o => o.verdict.key)).toEqual(['possible', 'possible', 'likely', 'late']);
+    expect(tool.compute({ itMw: 100, year: 2027 }).options.map(o => o.verdict.key)).toEqual(['late', 'late', 'possible', 'late']);
+  });
+
+  test('the static worked case on the page is the engine\'s own output', () => {
+    const block = html.match(/<!-- tool:start -->\n([\s\S]*?)\n<!-- tool:end -->/)[1];
+    expect(block).toBe(tool.renderAll(worked));
+    expect(block).toContain('8 × 35 MW, first power 2029 to 2030, at about USD 130 per MWh (108 to 216)');
+  });
+
+  test('each start, cost and lead item in Table 1 carries a source and its year', () => {
+    const doc = new JSDOM(tool.renderTable(worked)).window.document;
+    const rows = [...doc.querySelectorAll('tbody tr')];
+    expect(rows.map(r => r.querySelector('th').textContent)).toEqual([
+      'Grid connection', 'Gas turbines on site (8 × 35 MW)', 'Nuclear: an existing plant or a restart', 'Nuclear: a new reactor']);
+    for (const r of rows) {
+      for (const label of ['Earliest likely first power', 'Cost of power, USD per MWh', 'Longest lead item']) {
+        const cell = r.querySelector(`td[data-label="${label}"]`).innerHTML;
+        expect({ row: r.querySelector('th').textContent, label, ok: /, 20(2[4-6]) <a href="#ref-\d+">/.test(cell) })
+          .toEqual({ row: r.querySelector('th').textContent, label, ok: true });
+      }
+    }
+    for (const ref of Object.values(tool.SOURCES).map(s => s.ref)) expect(html).toContain(`<li id="ref-${ref}">`);
+  });
+
+  test('the form recomputes in the browser', async () => {
+    const dom = new JSDOM(html, { runScripts: 'outside-only' });
+    dom.window.eval(fs.readFileSync(require.resolve('../../assets/js/ai-power-options.js'), 'utf8'));
+    if (dom.window.document.readyState === 'loading') await new Promise(r => dom.window.document.addEventListener('DOMContentLoaded', r));
+    const doc = dom.window.document;
+    const it = doc.getElementById('pt-it');
+    it.value = '500';
+    it.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    expect(doc.getElementById('power-tool-out').textContent).toContain('For 500 MW wanted in 2029');
+    it.value = '5000';
+    it.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    expect(doc.getElementById('power-tool-out').textContent).toContain('No result');
+    for (const id of ['pt-it', 'pt-year', 'pt-capex', 'pt-gas']) expect(doc.querySelector(`label[for="${id}"]`)).not.toBeNull();
+    expect(html).toContain('<script src="{{ rootPath }}assets/js/ai-power-options.js" defer></script>');
+  });
+});
+
+describe('r5: article standard', () => {
+  const { JSDOM } = require('jsdom');
+  const doc = new JSDOM(html).window.document;
+  const words = t => t.split(/\s+/).filter(w => /\w/.test(w)).length;
+
+  test('title is the reader\'s question', () => {
+    expect(doc.querySelector('h1').textContent).toBe('Grid, gas turbines or nuclear: which can power an AI data center first, and at what cost?');
+  });
+
+  test('executive summary stands alone in at most 120 words, with the main number', () => {
+    const p = doc.querySelector('#summary p').textContent;
+    expect(words(p)).toBeLessThanOrEqual(120);
+    expect(p).toContain('USD 130 per MWh');
+    expect(p).not.toMatch(/Section|Table|Figure|below|above/);
+    expect(p).toContain('It does not size a plant or set a contract price');
+  });
+
+  test('order: summary, what you can do here (three lines), tool, trust, Deckhand, then the folds', () => {
+    const ids = ['summary', 'what', 'tool', 'trust', 'deckhand', 'method', 'limits', 'improve', 'references'];
+    const pos = ids.map(id => html.indexOf(`id="${id}"`));
+    expect(pos.every(p => p > 0)).toBe(true);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+    expect(doc.querySelectorAll('#what li')).toHaveLength(3);
+    expect(html.indexOf('<details')).toBeGreaterThan(html.indexOf('id="deckhand"'));
+    expect(doc.querySelectorAll('#method details.fold').length).toBeGreaterThanOrEqual(9);
+  });
+
+  test('main text above the folds is at most about 700 words', () => {
+    const a = doc.querySelector('article').cloneNode(true);
+    let n = a.querySelector('#method');
+    while (n) { const next = n.nextElementSibling; n.remove(); n = next; }
+    a.querySelectorAll('header, figure, table, #series, form').forEach(x => x.remove());
+    expect(words(a.textContent)).toBeLessThanOrEqual(700);
+  });
+
+  test('the notice sits at the tool, and the Deckhand section gives a prompt, dated results and one link', () => {
+    expect(doc.querySelector('#tool .notice').textContent).toBe('Screening result. Verify with a qualified engineer before use.');
+    const d = doc.querySelector('#deckhand');
+    expect(d.querySelector('blockquote.prompt')).not.toBeNull();
+    expect(d.textContent).toContain('Called on 31 December 2026 (server 1.0.0, commit 2db34b4)');
+    expect(d.textContent).toContain('1.27 hours a year');
+    expect(d.textContent).toContain('USD 130.06 per MWh (118.58 at 7 % and 148.49 at 12 %)');
+    expect([...d.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['../mcp/']);
+  });
+
+  test('names no client, person other than the author, or advice on shares', () => {
+    expect(text).not.toMatch(/\bshares? (?:of|in) (?:the )?(?:company|stock)|buy the stock|investors should/i);
+    expect(text).not.toMatch(/a share of (?:an|such)/);
   });
 });

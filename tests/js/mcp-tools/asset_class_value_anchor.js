@@ -9,7 +9,7 @@ module.exports = {
     ['a missing equity input', a => { delete a.inputs.cape; }, /method equity_cape \(equities\) needs cape/],
     ['a scenario override of another method', a => { a.scenarios[0].overrides = { tbill_yield: 0.03 }; }, /scenarios\.base\.overrides: tbill_yield is not an input/],
     ['a rate in percent', a => { a.inputs.dividend_yield = 1.5; }, /inputs\.dividend_yield: must be at most 1 1\/yr/],
-    ['an input as text', a => { a.inputs.cape = '30'; }, /inputs\.cape: must be a number/],
+    ['an input as text with a unit', a => { a.inputs.cape = '30 x'; }, /inputs\.cape: must be a number/],
     ['no scenario basis', a => { delete a.scenarios[2].basis; }, /basis: field required/],
     ['a blank scenario basis', a => { a.scenarios[1].basis = '  '; }, /scenarios\.higher_inflation\.basis: state the basis/],
     ['a scenario given twice', a => { a.scenarios[2] = { ...a.scenarios[1] }; }, /policy_normalised not given/],

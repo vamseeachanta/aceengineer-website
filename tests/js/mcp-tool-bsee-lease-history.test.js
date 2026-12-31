@@ -232,3 +232,52 @@ test('the reply is a listing without a verdict, cites no standard and carries an
   expect(reply.result.units).toEqual({ share_pct: 'percent', dates: 'YYYY-MM-DD' });
   expect(reply.review).toMatchObject({ status: 'provisional', reviewer: null, date: null, decision: null, change: null });
 });
+
+test('operating rights below 11,000 ft do not confer record title', () => {
+  const reply = envelope({ lease: 'G16367', as_of: '1999-08-01' });
+  expect(reply.result.rows.find(r => r.source_record === 4874)).toMatchObject({
+    event: 'operating_rights', share_pct: 100, joined_records: expect.stringContaining('assigns.txt:79342'),
+    detail: expect.stringContaining('11,000'),
+  });
+  expect(reply.result.holders_by_lease[0].holders).toMatchObject([{ source_record: 58022, share_pct: 100 }]);
+  expect(reply.assumptions.join(' ')).toMatch(/share_pct.*operating rights/i);
+});
+
+test('consolidation ends the separate holding before the effective day, even if approved later', () => {
+  const lease = 'G11872';
+  expect(result({ lease, as_of: '1995-03-31' }).holders_by_lease[0].holders)
+    .toMatchObject([{ share_pct: 100, end_date: '1995-03-31' }]);
+  expect(result({ lease }).holder_periods[0].holders).toMatchObject([{ end_date: '1995-03-31' }]);
+  for (const as_of of ['1995-04-01', '1995-04-08']) {
+    expect(result({ lease, as_of })).toMatchObject({ holders_by_lease: [{ status: 'not_in_force', holders: [] }], holders_as_of: [] });
+  }
+  expect(result({ lease: 'G06766', as_of: '1999-01-01' }).holders_by_lease[0].holders).toEqual([]);
+});
+
+test('area-block records retain their own locations on a multi-block lease', () => {
+  const { rows } = result({ lease: 'G01452' });
+  expect(rows.find(r => r.source_record === 12912)).toMatchObject({ area_code: 'MP', block_number: 43 });
+  expect(rows.find(r => r.source_record === 18327)).toMatchObject({ area_code: 'BS', block_number: 54 });
+  expect(rows.find(r => r.event === 'lease_effective')).toMatchObject({ area_code: null, block_number: null });
+});
+
+test('only current interests confirm ownership at retrieval', () => {
+  const reply = envelope({ lease: 'G38079', as_of: '2026-12-19' });
+  expect(reply.result.rows.find(r => r.source_record === 2480)).toMatchObject({ status: 'T', event: 'terminated_interest' });
+  expect(reply.result.holders_by_lease).toMatchObject([{ status: 'not_determinable', holders: [] }]);
+  expect(reply.assumptions.join(' ')).toMatch(/status C.*status T.*terminated/i);
+});
+
+test('dated history includes cancellation from the day it takes effect', () => {
+  const cancellation = as_of => result({ lease: 'G33197', as_of }).rows.find(r => r.source_record === 29507);
+  expect(cancellation('2015-11-29')).toBeUndefined();
+  for (const day of ['2015-11-30', '2015-12-01']) {
+    expect(cancellation(day)).toMatchObject({ event: 'cancelled', event_date: '2015-11-30', status: 'CANCEL' });
+  }
+});
+
+test.each([['G01093', 'REJECT'], ['G23947', 'NO-ISS'], ['G35787', 'NO-EXE']])('%s was never issued', (lease, status) => {
+  const { rows } = result({ lease });
+  expect(rows.filter(r => r.event === 'lease_effective')).toHaveLength(0);
+  expect(rows.find(r => r.event === 'not_issued')).toMatchObject({ status, effective_date: null, event_date: null });
+});

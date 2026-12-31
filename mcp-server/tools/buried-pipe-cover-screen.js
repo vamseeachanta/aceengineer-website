@@ -491,17 +491,17 @@ function compute(a) {
         + 'Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8',
     ],
     citations: [{
+      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10',
+      section: 'Sec. 3.2, Eq. (3.1) and Sec. 3.3, page 9',
+      note: 'Checked the water criterion, conditional factor, soil criteria and content density cases. '
+        + 'Weighting soil SG across layers is a website assumption.',
+    }, {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'subsea.pipeline.cover_screen.buried_pipe_cover_screen',
       note: 'For vertical stability (#7785), digitalmodel uses the saturated springline layer. It adds the full '
         + `block weight to submerged pipe weight for download. ${WEBSITE_EXTENSIONS} The engine supplies the sand `
         + 'and ploughed clay uplift models (subsea.pipeline.uplift_resistance.sand_uplift_spread, #7808 and '
         + 'ploughed_clay_uplift, #8116) with assumed DNV-RP-F110 (October 2007) App. B.3 and B.4.3 attributions.',
-    }, {
-      code_id: 'dnv-rp-f109', publisher: 'DNV', revision: '2010-10',
-      section: 'Sec. 3.2, Eq. (3.1) and Sec. 3.3, page 9',
-      note: 'Checked the water criterion, conditional factor, soil criteria and content density cases. '
-        + 'Weighting soil SG across layers is a website assumption.',
     }],
     assumptions: [
       `seawater density ${rhoW} kg/m^3, g = ${G} m/s^2`,

@@ -43,7 +43,7 @@ describe('buried_pipe_cover_screen', () => {
 
   test('the public method distinguishes the website extensions from the engine and F109', () => {
     const { method } = ok(tool.example);
-    for (const text of [method.description, method.citations[0].note, tool.catalog.page.basis, page]) {
+    for (const text of [method.description, method.citations.find(c => c.code_id === 'digitalmodel').note, tool.catalog.page.basis, page]) {
       expect(text).toMatch(/area weighting.*download cap.*website extensions to digitalmodel/i);
       expect(text).toMatch(/layered.soil.*F109.*3\.3.*assumed pending verification/i);
     }

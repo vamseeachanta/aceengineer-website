@@ -164,3 +164,56 @@ describe('VIV screening article, worked case through the tools', () => {
     expect(text).not.toMatch(/0\.55180/);
   });
 });
+
+// PR #264 round 5 (31 December 2026): the second reader's points on the
+// public text of the tool walk-through.
+describe('VIV screening article, tool questions and limits', () => {
+  const rows = [...html.matchAll(/<tr><th scope="row">(\d)<\/th>([\s\S]*?)<\/tr>/g)]
+    .reduce((acc, r) => ({ ...acc, [r[1]]: r[2] }), {});
+  const question = step => (rows[step].match(/<td>[\s\S]*?<\/td><td>([\s\S]*?)<\/td>/) || [])[1] || '';
+
+  test('references are listed in citation order, so [7] and [8] land on the right source', () => {
+    const refs = html.slice(html.indexOf('<h2 id="refs">'));
+    const ids = [...refs.matchAll(/<li id="(ref\d+)"/g)].map(r => r[1]);
+    expect(ids).toEqual(['ref1', 'ref2', 'ref3', 'ref4', 'ref5', 'ref6', 'ref7', 'ref8']);
+    expect(refs).not.toMatch(/<li[^>]* value=/);
+  });
+
+  test('step 3 question carries every required input of riser_viv_screen', () => {
+    const q = question('3');
+    for (const s of ['1,500 m', '0.3556 m', '0.3048 m', '200,000 MPa', '383.43 kg/m', '2,500 kN', 'pinned',
+      '1.19 × 10⁻⁶ m²/s', '1.50 m/s at 0 m', '1.30 m/s at 50 m', '1.00 m/s at 100 m', '0.50 m/s at 500 m',
+      '0.30 m/s at 1,000 m', '0.10 m/s at 1,500 m', 'Mass ratio 3.77', 'damping 0.01', '103 modes', 'DFF 10']) {
+      expect(q).toContain(s);
+    }
+    expect(q).not.toMatch(/Table 1|Table 2/);
+    expect(html).toMatch(/<tr><th scope="row">Effective mass per metre, with added mass and contents<\/th><td><i>m<\/i><\/td><td>383\.43 kg\/m<\/td><\/tr>/);
+  });
+
+  test('step 1 question says the riser is entered as a drilling riser, as an arithmetic check', () => {
+    expect(question('1')).toMatch(/as a drilling riser/);
+    expect(question('1')).toMatch(/arithmetic check/);
+  });
+
+  test('Table 8 and Section 5.1 do not advise entering other risers as drilling risers', () => {
+    expect(text).not.toMatch(/Another riser is entered as a drilling riser/);
+    expect(text).toMatch(/does not cover other riser types/);
+    expect(text).toMatch(/only as an arithmetic check of the weight against 2\.5 MN, not as a required tension for this riser/);
+  });
+
+  test('Table 8 states that the weight and buoyancy factors are user inputs with defaults', () => {
+    expect(text).not.toMatch(/fixed values in the tool/);
+    expect(text).toMatch(/weight and buoyancy factors\s*,\s*f_wt\s+and\s+f_bt\s*,\s*default to 1\.05 and 0\.96 and can be set by the user/);
+  });
+
+  test('call count, reading time and engine agreement at 11.5 MPa', () => {
+    expect(text).toMatch(/lists the six calls/);
+    expect(text).not.toMatch(/five calls/);
+    expect(text).toMatch(/At 11\.5 MPa the engine returns PASS\s*;\s*only the tool withholds the verdict/);
+    const words = html.replace(/<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ');
+    const body = words.slice(words.indexOf('<article'), words.lastIndexOf('</article>') + 1 || undefined);
+    const count = body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /\w/.test(w)).length;
+    const minutes = Number((index.match(/vortex-induced[\s\S]*?Reading Time:<\/strong> (\d+) minutes/) || [])[1]);
+    expect(Math.abs(minutes - count / 200)).toBeLessThan(2.5);
+  });
+});

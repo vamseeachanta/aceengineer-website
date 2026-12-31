@@ -190,7 +190,7 @@ module.exports = {
       check_kind: 'hand calculation only',
       comparator: 'The first golden case worked by hand from the digitalmodel test_weld_preheat.py comparators: '
         + 'CET = 0.15 + 1.42/10 + 0.15/20 + 0.10/40 = 0.302 and Tp = 210.494 + 111.165 + 108.901 - 23.991 - 328 = 78.569 degC. '
-        + 'Parity with digitalmodel materials.weld_preheat.weld_preheat (aaa7b110): 8 cases within 1e-9 relative. '
+        + 'Parity with digitalmodel materials.weld_preheat.weld_preheat (401dbf07): 8 cases within 1e-9 relative. '
         + 'The engine read its coefficients from secondary public pages, so neither checks them against EN 1011-2; '
         + 'no published worked example is pinned.',
     },

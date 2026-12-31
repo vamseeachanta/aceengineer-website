@@ -101,8 +101,8 @@ module.exports = {
         + 'No published rigging worked example is pinned.',
     },
     known_limits: [
-      'Centred load and two equal legs: with an offset centre of gravity or unequal legs one leg carries more than this result.',
-      'Static: lift-off, crane motion and snatch add dynamic load, so the leg tension in a lift is higher than this result.',
+      'The calculation assumes a centred load and two equal legs. An offset centre of gravity or unequal legs can overload one leg.',
+      'The calculation is static. Lift-off, crane motion and snatch can increase peak tension.',
       'No sling, shackle or hook capacity, rating factor or angle derating of a lifting standard is applied.',
       'The angle is read from vertical: an angle from horizontal entered here gives a tension too low for legs flatter than 45 degrees.',
     ],

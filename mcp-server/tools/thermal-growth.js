@@ -78,9 +78,10 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'Hand checks of dL = L alpha dT (OpenStax University Physics Volume 2, section 1.3, Equation 1.2) on the golden '
-        + 'cases, which follow the digitalmodel thermal expansion tests: 1000 x 1.2e-5 x 50 = 0.6 m (heating) and -0.6 m (cooling); '
-        + '12,000 x 1.17e-5 x 85 = 11.934 m, strain 9.945e-4. No published pipeline worked example is pinned.',
+      comparator: 'Hand checks of dL = L alpha dT (OpenStax University Physics Volume 2, section 1.3, Equation 1.2). '
+        + 'The digitalmodel heating and cooling tests give 1000 x 1.2e-5 x 50 = 0.6 m and -0.6 m for the reverse change. '
+        + 'For a synthetic 12 km flowline, the hand calculation gives 12,000 x 1.17e-5 x 85 = 11.934 m, strain 9.945e-4. '
+        + 'No published pipeline worked example is pinned.',
     },
     known_limits: [
       'Free growth only: soil friction, anchors and end restraint hold a real pipeline back, so its end expansion is lower than this result.',

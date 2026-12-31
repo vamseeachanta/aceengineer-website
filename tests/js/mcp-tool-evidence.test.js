@@ -387,3 +387,23 @@ test('the twenty-second batch is off the pending list with the kind of its golde
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('sling asymmetry and motion can raise tension without always doing so', () => {
+  const { known_limits } = tools.find(t => t.name === 'sling_tension').evidence;
+  // For 100 kN at 30 and 60 degrees, both tensions (86.603 and 50 kN) are below the 60-degree estimate.
+  // Slowing an upward lift at 0.1 g also reduces tension to 90% of the static value.
+  expect(known_limits).toContainEqual(expect.stringMatching(/unequal legs can overload one leg/));
+  expect(known_limits).toContainEqual(expect.stringMatching(/snatch can increase peak tension/));
+});
+
+test('thermal growth separates the synthetic flowline from the heating and cooling tests', () => {
+  const { comparator } = tools.find(t => t.name === 'thermal_growth').evidence.checked_against;
+  expect(comparator).toMatch(/digitalmodel heating and cooling tests.*0\.6 m.*-0\.6 m/);
+  expect(comparator).toMatch(/synthetic 12 km flowline.*11\.934 m/i);
+});
+
+test('weld preheat cites the revision and case count of its parity fixture', () => {
+  const fixture = require('../parity/mcp-parity/weld_preheat.json');
+  const { comparator } = tools.find(t => t.name === 'weld_preheat').evidence.checked_against;
+  expect(comparator).toContain(`(${fixture.digitalmodel.commit.slice(0, 8)}): ${fixture.cases.length} cases`);
+});

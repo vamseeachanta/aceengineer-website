@@ -71,3 +71,18 @@ test('refuses series of different lengths and an impossible tax rate', () => {
   expect(call({ ...FIELD, tax_rate_percent: 120 }).isError).toBe(true);
   expect(call({ ...FIELD, expensed_fraction: 1.5 }).isError).toBe(true);
 });
+
+test('equal NPV signs at 0 % and 500 % are not taken as proof that no rate exists (review of #872)', () => {
+  // Zero tax, net flows -100, 230, -132: NPV -2.000 at 0 % and -26.672 at 500 %, yet zero at 10 % and 20 %.
+  const { result: r, warnings } = call({
+    production_mmbbl: [0, 1, 0], price_usd_per_bbl: [0, 230, 0],
+    opex_usd_million: [0, 0, 0], capex_usd_million: [100, 0, 0], abandonment_usd_million: [0, 0, 132],
+    tax_rate_percent: 0, expensed_fraction: 1, amortisation_years: 1, discount_rate_percent: 10,
+  }).structuredContent;
+  r.net_cash_flow_usd_million.forEach((v, i) => expect(v).toBeCloseTo([-100, 230, -132][i], 12));
+  expect(Math.abs(r.npv_usd_million)).toBeLessThan(1e-9);
+  expect(r.irr_percent).toBeNull();
+  const text = warnings.join(' ');
+  expect(text).toMatch(/same sign at 0 % and 500 %.*there may be none or several/);
+  expect(text).not.toMatch(/keeps its sign/);
+});

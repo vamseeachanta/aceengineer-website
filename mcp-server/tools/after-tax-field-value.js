@@ -52,7 +52,7 @@ function midYearNpv(flows, rate, offset) {
   return flows.reduce((s, c, i) => s + c / (1 + rate) ** (offset + i + 0.5), 0);
 }
 
-/** field_valuation.internal_rate_of_return: the root on [0, 5], or null when the NPV keeps its sign there. */
+/** field_valuation.internal_rate_of_return: the root on [0, 5], or null when the NPV has the same sign at both ends (none bracketed, or several). */
 function internalRate(flows) {
   const f = r => midYearNpv(flows, r, 0);
   let [lo, hi] = [IRR_LOW, IRR_HIGH];
@@ -103,7 +103,8 @@ function compute(args) {
       + 'Loss carry-forward is not offered, because the engine has none.',
     'Payback and break-even price are not given: the engine has neither.',
   ];
-  if (irr === null) warnings.push('No rate of return is given: the NPV keeps its sign from 0 % to 500 % a year.');
+  if (irr === null) warnings.push('No rate of return is given: the NPV has the same sign at 0 % and 500 % a year, '
+    + 'so no single rate is bracketed; there may be none or several.');
   if (life < n) warnings.push(`Revenue is at or below opex after year ${life}; the flows of the later years are still counted.`);
   return {
     result: {

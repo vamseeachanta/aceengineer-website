@@ -3392,7 +3392,7 @@
       "name": "fire_water_demand",
       "title": "Fire-water demand and ring main",
       "domain": "process_piping",
-      "purpose": "Deluge and hydrant fire-water demand, two-path ring main split and pump head. Rates are inputs.",
+      "purpose": "Deluge and hydrant fire-water demand, two-path ring main split or loop of segments, and pump head. Rates are inputs.",
       "inputs": [
         {
           "name": "deluge_zones",
@@ -3434,7 +3434,7 @@
           "type": "object",
           "unit": null,
           "required": false,
-          "description": "One supply node and one remote offtake joined by two open paths of the same bore"
+          "description": "One bore: path_a_length_m and path_b_length_m, or segments with offtakes_m3_h"
         },
         {
           "name": "remote_pressure_required_kpa",
@@ -3461,7 +3461,7 @@
       },
       "known_limits": [
         "Application rates and hydrant flows are the user's; no clause-located rate table is held.",
-        "Two-path ring main only: several offtakes, sectioning valves, cross-connections and the pump-redundancy check are not ported."
+        "Two-path or single-loop ring main only: cross-connections, further supplies and the pump-redundancy check are not ported."
       ]
     },
     {

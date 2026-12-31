@@ -19,7 +19,7 @@
     "$.hydrant_basis.edition": {"type":"string","minLength":1,"maxLength":100,"unit":"-"},
     "$.hydrant_basis.clause": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
     "$.hydrant_basis.note": {"type":"string","maxLength":500,"unit":"-"},
-    "$.ring_main": {"type":"object","additionalProperties":false,"required":["inner_diameter_m","roughness_m","density_kg_m3","kinematic_viscosity_m2_s","path_a_length_m","path_b_length_m"]},
+    "$.ring_main": {"type":"object","additionalProperties":false,"required":["inner_diameter_m","roughness_m","density_kg_m3","kinematic_viscosity_m2_s"]},
     "$.ring_main.inner_diameter_m": {"type":"number","minimum":0.005,"maximum":5,"unit":"m"},
     "$.ring_main.roughness_m": {"type":"number","minimum":0,"maximum":0.01,"unit":"m"},
     "$.ring_main.density_kg_m3": {"type":"number","minimum":100,"maximum":2500,"unit":"kg/m3"},
@@ -30,6 +30,14 @@
     "$.ring_main.minor_loss_k_b": {"type":"number","minimum":0,"maximum":1000,"unit":"dimensionless","statedDefault":0},
     "$.ring_main.elevation_change_m": {"type":"number","minimum":-10000,"maximum":10000,"unit":"m","statedDefault":0},
     "$.ring_main.velocity_limit_m_s": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m/s"},
+    "$.ring_main.segments": {"type":"array","minItems":2,"maxItems":50},
+    "$.ring_main.segments[]": {"type":"object","additionalProperties":false,"required":["length_m"]},
+    "$.ring_main.segments[].length_m": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m"},
+    "$.ring_main.segments[].closed": {"type":"boolean","unit":"-"},
+    "$.ring_main.segments[].minor_loss_k": {"type":"number","minimum":0,"maximum":1000,"unit":"dimensionless","statedDefault":0},
+    "$.ring_main.segments[].velocity_limit_m_s": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m/s"},
+    "$.ring_main.offtakes_m3_h": {"type":"object","additionalProperties":{"type":"number","description":"Offtake flow [m3/h]"},"unit":"m3/h"},
+    "$.ring_main.node_elevations_m": {"type":"object","additionalProperties":{"type":"number","description":"Node elevation [m]"},"unit":"m","statedDefault":0},
     "$.remote_pressure_required_kpa": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"kPa"}
   }
 }

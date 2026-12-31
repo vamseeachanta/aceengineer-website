@@ -2,50 +2,84 @@
    sentence, one chart and the table. No network, no innerHTML. */
 (function () {
   'use strict';
-  var V = window.VivScreen;
+  var V = window.VivScreen, C = window.CalcInputs;
   var form = document.getElementById('viv-form');
-  if (!V || !form) return;
+  if (!V || !C || !form) return;
   var NS = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return document.getElementById(id); };
 
+  // Each worked case is the form as served (every input at its value in the page source) with
+  // the geometry, tension or speed of the case on top, so that a button gives the worked case
+  // whatever was edited before it.
   var PRESETS = {
-    'riser-worked': { kind: 'riser', 'r-od': '0.3556', 'r-wall': '0.0254', 'r-length': '1500', 'r-tension': '2500',
-      'r-current': '0 1.50\n50 1.30\n100 1.00\n500 0.50\n1000 0.30\n1500 0.10' },
-    'riser-tension': { kind: 'riser', 'r-od': '0.3556', 'r-wall': '0.0254', 'r-length': '1500', 'r-tension': '5000',
-      'r-current': '0 1.50\n50 1.30\n100 1.00\n500 0.50\n1000 0.30\n1500 0.10' },
-    'span-seabed': { kind: 'span', 's-od': '0.2731', 's-wall': '0.0127', 's-length': '34', 's-speed': '0.10' },
-    'span-260': { kind: 'span', 's-od': '0.2731', 's-wall': '0.0127', 's-length': '34', 's-speed': '0.80' },
+    'riser-worked': { kind: 'riser' },
+    'riser-tension': { kind: 'riser', 'r-tension': '5000' },
+    'span-seabed': { kind: 'span' },
+    'span-260': { kind: 'span', 's-speed': '0.80' },
   };
 
-  function num(id, lo, hi, label, opts) {
-    var el = $(id), t = (el.value || '').trim().replace(/,/g, '');
-    var v = Number(t);
-    if (t === '' || !isFinite(v)) throw new Error(label + ': enter a number.');
-    var okLo = opts && opts.openLow ? v > lo : v >= lo, okHi = opts && opts.openHigh ? v < hi : v <= hi;
-    if (!okLo || !okHi) throw new Error(label + ' must be ' + (opts && opts.openLow ? 'above ' : 'from ') + lo
-      + (opts && opts.openHigh ? ' and below ' : ' to ') + hi + '. Outside that range the page gives no number.');
-    return v;
+  // A comma is read only as a thousands separator (1,500 or 2,500.5); any other comma, such as
+  // a decimal comma in 0,1, is refused by CalcInputs.check rather than read as another number.
+  var THOUSANDS = /^\d{1,3}(,\d{3})+(\.\d+)?$/;
+  function reading(raw, spec) {
+    var t = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (THOUSANDS.test(t)) t = t.replace(/,/g, '');
+    var r = C.check(t, spec);
+    if (r.error) throw new Error(r.error + (t.indexOf(',') >= 0 ? ' Use a point for decimals.' : ''));
+    return r.value;
   }
 
+  // Accepted domain of every field: finite decimal text (optionally with thousands commas) inside
+  // the stated range. Blank, NaN, Infinity, hexadecimal, dates, times, true or false, a decimal
+  // comma and a missing field are refused with a message and no result.
+  var UNIT = { 'r-od': 'm', 'r-wall': 'm', 'r-length': 'm', 'r-tension': 'kN', 'r-e': 'MPa', 'r-steel': 'kg/m³',
+    'r-contents': 'kg/m³', 'r-nu': 'm²/s', 'r-life': 'years', 's-od': 'm', 's-wall': 'm', 's-length': 'm',
+    's-speed': 'm/s', 's-e': 'MPa', 's-steel': 'kg/m³', 's-contents': 'kg/m³', 's-gap': 'm' };
+  function num(id, lo, hi, label, opts) {
+    var el = $(id);
+    var spec = { label: label, unit: UNIT[id] || '' };
+    spec[opts && opts.openLow ? 'minExclusive' : 'min'] = lo;
+    spec[opts && opts.openHigh ? 'maxExclusive' : 'max'] = hi;
+    if (!el) throw new Error(label + ' is missing from the page. Reload the page.');
+    return reading(el.value, spec);
+  }
+
+  // One speed, or one "depth speed" pair per line (or separated by ;), depths from the top down.
   function profile(text) {
-    var parts = text.trim().split(/[\n;]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-    if (parts.length === 1 && /^[0-9.]+$/.test(parts[0])) parts = ['0 ' + parts[0]];
+    var parts = String(text === undefined || text === null ? '' : text).trim().split(/[\n;]+/)
+      .map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!parts.length) throw new Error('Current: give at least one speed.');
+    var depth = { label: 'Current: depth', unit: 'm', min: 0, max: 10000 };
+    var speed = { label: 'Current: speed', unit: 'm/s', min: 0, max: 3 };
     var pts = parts.map(function (line) {
-      var xs = line.split(/[\s,]+/).filter(Boolean).map(Number);
-      if (xs.length !== 2 || !xs.every(isFinite)) throw new Error('Current: give one speed, or one depth and speed pair per line ("depth speed").');
-      return xs;
+      var xs = line.split(/\s+/);
+      if (parts.length === 1 && xs.length === 1) return [0, reading(xs[0], speed)];
+      if (xs.length !== 2) throw new Error('Current: give one speed, or one depth and speed pair per line ("depth speed").');
+      return [reading(xs[0], depth), reading(xs[1], speed)];
     });
-    if (!pts.length) throw new Error('Current: give at least one speed.');
-    for (var i = 0; i < pts.length; i += 1) {
-      if (pts[i][0] < 0) throw new Error('Current: depths start at 0 m at the top of the riser.');
-      if (i && pts[i][0] <= pts[i - 1][0]) throw new Error('Current: list each depth once, from the top down.');
-      if (pts[i][1] < 0 || pts[i][1] > 3) throw new Error('Current: speeds must be from 0 to 3 m/s. Outside that range the page gives no number.');
+    for (var i = 1; i < pts.length; i += 1) {
+      if (pts[i][0] <= pts[i - 1][0]) throw new Error('Current: list each depth once, from the top down.');
     }
     if (Math.max.apply(null, pts.map(function (p) { return p[1]; })) === 0) throw new Error('Current: the speeds cannot all be zero.');
     return pts;
   }
 
   function f(v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  // A number without rounding it to a whole value (37.5, 200, 0.4), up to six decimals.
+  function exact(v) { return v.toLocaleString('en-US', { maximumFractionDigits: 6 }); }
+  // Decimals for a current and its onset speeds: 3 (those of the onset speeds), and more, up to 6,
+  // while the current and an onset it differs from would print alike, so that a printed pair
+  // never reads the wrong way round (0.2691 below an onset of 0.26914 is not "0.269 at 0.269").
+  function speedDigits(u, onsets) {
+    var d = 3;
+    while (d < 6 && onsets.some(function (o) { return u !== o && f(u, d) === f(o, d); })) d += 1;
+    return d;
+  }
+  // How far below onset, in per cent with one decimal; more decimals while it would print as 0.0.
+  function pctBelow(u, onset) {
+    var v = 100 * (1 - u / onset);
+    return C.nonZeroText(v, v.toFixed(1), 6);
+  }
   function years(v) {
     if (v === null || v === undefined) return 'not given';
     if (!isFinite(v)) return 'unlimited';
@@ -115,14 +149,27 @@
       design_life_years: num('r-life', 0, 200, 'Design life', { openLow: true }), dff: num('r-dff', 0, 100, 'Design fatigue factor', { openLow: true }),
       power_in: num('r-powerin', 0, 1, 'Power-in fraction', { openLow: true, openHigh: true }),
     };
-    var r = V.riserScreen(a), s = r.shown, req = f(r.requiredYears, 0) + ' years';
+    var r = V.riserScreen(a), s = r.shown, req = exact(r.requiredYears) + ' years';
+    // A life short of the requirement never prints as the requirement (199.96 is not "200").
+    var life = function () {
+      var v = r.lifeYears;
+      if (v === null || !isFinite(v) || v > 1e6) return years(v);
+      var d = v < 10 ? 2 : v < 100 ? 1 : 0;
+      // ...and a short life that is not zero never prints as 0.00 years.
+      var t = C.nonZeroText(v, C.ratioText(v, r.answer !== 'act', d, r.requiredYears, 1, true), 8);
+      return f(Number(t), (t.split('.')[1] || '').length) + ' years';
+    };
+    // No mode passes the power-in fraction: the screen counts no damage and estimates no life.
+    var noneCounted = r.longPath && r.dominantMode === null && r.lifeYears !== null;
+    var noneText = 'no cross-flow mode passes the power-in fraction of ' + exact(a.power_in) + ', so the screen counts no damage and gives no fatigue life';
     var text;
     if (r.answer === 'act') {
-      text = 'Act: the screen gives a cross-flow fatigue life of ' + years(r.lifeYears) + ' against the ' + req
+      text = 'Act: the screen gives a cross-flow fatigue life of ' + life() + ' against the ' + req
         + ' required, in mode ' + r.dominantMode + '. Reduce the response (for example strakes over the length where mode '
         + r.dominantMode + ' draws energy, or more tension) and confirm with a full multimode VIV analysis.';
     } else if (r.answer === 'clear') {
-      text = r.lockIn ? 'Clear: the cross-flow life of ' + years(r.lifeYears) + ' meets the ' + req + ' required and no in-line lock-in is flagged.'
+      text = r.lockIn ? (noneCounted ? 'Clear: ' + r.lockIn + ' modes can lock in, but ' + noneText + '; no in-line lock-in is flagged.'
+        : 'Clear: the cross-flow life of ' + life() + ' meets the ' + req + ' required and no in-line lock-in is flagged.')
         : 'Clear: no mode of this riser locks in at this current; at the fastest current, mode 1 has a reduced velocity of '
           + f(s.vrHigh, 2) + ', below the lowest band edge of 1.';
     } else {
@@ -135,25 +182,28 @@
         T10: 'the dominant mode meets the life but uses more than 0.10 of the allowable damage',
       }[r.reasons[0]] || 'the screen raises rule ' + r.reasons.join(', ');
       text = 'Needs a closer look: ' + r.lockIn + ' of ' + r.modesChecked + ' modes can lock in, and ' + why
-        + (r.longPath && r.lifeYears !== null ? '. The cross-flow estimate for mode ' + r.dominantMode + ' is ' + years(r.lifeYears) + ' against ' + req : '')
+        + (noneCounted ? '. ' + noneText.charAt(0).toUpperCase() + noneText.slice(1)
+          : r.longPath && r.lifeYears !== null ? '. The cross-flow estimate for mode ' + r.dominantMode + ' is ' + life() + ' against ' + req : '')
         + '. Assess it with a full VIV analysis before closing the point.';
     }
     var label = 'Mode ' + s.mode + (s.vrHigh - s.vrLow > 1e-9 ? ', slowest to fastest current' : ' at this current');
     var c = chart([
       { lo: 3, hi: 16, fill: '#ccebe7', label: 'Cross-flow 3 to 16' },
-      { lo: 4, hi: 8, fill: '#9fd6cd', inner: 'Largest response 4 to 8' },
+      { lo: 4, hi: 8, fill: '#9fd6cd', inner: 'Screen amplitude curve 4 to 8, not verified' },
       { lo: 1.0, hi: 3.5, fill: '#f5c98f', op: 0.75, label: 'In-line 1 to 3.5', dy: 14 },
     ], s.vrLow, s.vrHigh, 20, label,
       'Reduced velocity of mode ' + s.mode + ' from ' + f(s.vrLow, 2) + ' to ' + f(s.vrHigh, 2)
-      + ', against the lock-in bands: in-line 1 to 3.5, cross-flow 3 to 16, largest response 4 to 8.');
+      + ', against the screen\'s lock-in bands: in-line 1 to 3.5, cross-flow 3 to 16, and its amplitude curve 4 to 8 (not verified; DNV-RP-C205 puts the largest response normally at 5 to 9).');
     var table = [
       ['Answer', WORD[r.answer] + ' (tool verdict ' + r.status + (r.reasons.length ? ', rule ' + r.reasons.join(', ') : '') + ')'],
       ['Path', r.longPath ? 'Long riser (longer than 100 diameters), power-in fraction ' + a.power_in : 'Short riser (100 diameters or less)'],
       ['Modes checked', String(r.modesChecked)],
       ['Modes that can lock in', r.lockIn + ' (cross-flow ' + r.cfCount + ', in-line ' + r.ilCount + ')'],
       ['Mode shown on the chart', 'Mode ' + s.mode + ', ' + f(s.f, 4) + ' Hz, reduced velocity ' + f(s.vrLow, 2) + ' to ' + f(s.vrHigh, 2)],
-      ['Stress range, dominant mode', r.stressRangeMpa === null ? 'not given' : f(r.stressRangeMpa, 2) + ' MPa (mode ' + r.dominantMode + ')'],
-      ['Cross-flow fatigue life', years(r.lifeYears) + ' against ' + req + ' (design life × DFF)'],
+      ['Stress range, dominant mode', noneCounted ? 'none: no mode passes the power-in fraction'
+        : r.stressRangeMpa === null ? 'not given' : f(r.stressRangeMpa, 2) + ' MPa (mode ' + r.dominantMode + ')'],
+      ['Cross-flow fatigue life', (noneCounted ? 'not estimated: no mode passes the power-in fraction of ' + exact(a.power_in) : life())
+        + ' against ' + req + ' (design life × DFF)'],
       ['Mass per metre and mass ratio', f(r.mass, 2) + ' kg/m with contents and added mass; ' + f(r.massRatio, 3)],
       ['Reynolds number at the fastest current', f(r.reynolds, 0)],
     ];
@@ -172,26 +222,28 @@
       gamma_k: num('s-gk', 0.5, 3, 'Safety factor on Ks'),
     };
     var r = V.spanScreen(a), u = a.speed_m_s;
+    var d = speedDigits(u, [r.onsetSpeedIL, r.onsetSpeedCF]);
+    var U = f(u, d), IL = f(r.onsetSpeedIL, d), CF = f(r.onsetSpeedCF, d);
     var text;
     if (r.answer === 'act') {
-      text = 'Act: cross-flow vibration starts at ' + f(r.onsetSpeedCF, 3) + ' m/s and this current is ' + f(u, 2)
+      text = 'Act: cross-flow vibration starts at ' + CF + ' m/s and this current is ' + U
         + ' m/s. Shorten the span with an extra support, fit strakes, or show by a DNV-RP-F105 fatigue assessment that the span lasts.';
     } else if (r.ilOnset) {
-      text = 'Needs a closer look: in-line vibration starts at ' + f(r.onsetSpeedIL, 3) + ' m/s and this current is ' + f(u, 2)
-        + ' m/s; cross-flow starts at ' + f(r.onsetSpeedCF, 3) + ' m/s. Assess in-line fatigue by DNV-RP-F105 before closing the point.';
+      text = 'Needs a closer look: in-line vibration starts at ' + IL + ' m/s and this current of ' + U
+        + ' m/s is past it; it is ' + pctBelow(u, r.onsetSpeedCF) + ' % below cross-flow onset at ' + CF + ' m/s. Assess in-line fatigue by DNV-RP-F105 before closing the point.';
     } else if (r.nearIL) {
-      text = 'Needs a closer look: the current of ' + f(u, 2) + ' m/s is only ' + f(100 * (1 - u / r.onsetSpeedIL), 0)
-        + ' % below in-line onset at ' + f(r.onsetSpeedIL, 3) + ' m/s. Confirm the current at pipe level and how often it occurs.';
+      text = 'Needs a closer look: the current of ' + U + ' m/s is only ' + pctBelow(u, r.onsetSpeedIL)
+        + ' % below in-line onset at ' + IL + ' m/s. Confirm the current at pipe level and how often it occurs.';
     } else {
-      text = 'Clear: the current of ' + f(u, 2) + ' m/s is ' + f(100 * (1 - u / r.onsetSpeedIL), 0)
-        + ' % below in-line onset at ' + f(r.onsetSpeedIL, 3) + ' m/s, so the span does not start to shake in-line or cross-flow.';
+      text = 'Clear: the current of ' + U + ' m/s is ' + pctBelow(u, r.onsetSpeedIL)
+        + ' % below in-line onset at ' + IL + ' m/s, so the span does not start to shake in-line or cross-flow.';
     }
     var xmax = Math.min(20, Math.max(3, Math.ceil(1.3 * Math.max(r.vr, r.onsetVrCF))));
     var c = chart([
       { lo: 0, hi: r.onsetVrIL, fill: '#e3f2e1', label: 'No vibration' },
       { lo: r.onsetVrIL, hi: r.onsetVrCF, fill: '#f5c98f', op: 0.75, label: 'In-line', dy: 14 },
       { lo: r.onsetVrCF, hi: xmax, fill: '#ccebe7', label: 'Cross-flow and in-line' },
-    ], r.vr, r.vr, xmax, 'This span at ' + f(u, 2) + ' m/s',
+    ], r.vr, r.vr, xmax, 'This span at ' + U + ' m/s',
       'Reduced velocity ' + f(r.vr, 3) + ' against in-line onset ' + f(r.onsetVrIL, 3) + ' and cross-flow onset ' + f(r.onsetVrCF, 3) + '.');
     var table = [
       ['Answer', WORD[r.answer]],
@@ -199,8 +251,8 @@
       ['Effective mass, with contents and added mass', f(r.mass, 2) + ' kg/m'],
       ['Stability parameter Ks', f(r.ks, 3)],
       ['Reduced velocity of this case', f(r.vr, 3)],
-      ['In-line onset', 'reduced velocity ' + f(r.onsetVrIL, 3) + ', current ' + f(r.onsetSpeedIL, 3) + ' m/s'],
-      ['Cross-flow onset', 'reduced velocity ' + f(r.onsetVrCF, 3) + ', current ' + f(r.onsetSpeedCF, 3) + ' m/s'],
+      ['In-line onset', 'reduced velocity ' + f(r.onsetVrIL, 3) + ', current ' + IL + ' m/s'],
+      ['Cross-flow onset', 'reduced velocity ' + f(r.onsetVrCF, 3) + ', current ' + CF + ' m/s'],
     ];
     return { kind: r.answer, text: text, chart: c, table: table };
   }
@@ -230,6 +282,9 @@
     b.addEventListener('click', function () {
       var p = PRESETS[b.getAttribute('data-preset')];
       form.querySelector('input[name="viv-case"][value="' + p.kind + '"]').checked = true;
+      Array.prototype.forEach.call($(p.kind + '-fields').querySelectorAll('input, textarea'), function (el) {
+        el.value = el.defaultValue;
+      });
       for (var id in p) if (id !== 'kind') $(id).value = p[id];
       run();
     });

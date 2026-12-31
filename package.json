@@ -139,7 +139,7 @@
       {
         "displayName": "viv-screening-article",
         "testEnvironment": "node",
-        "testMatch": ["<rootDir>/tests/js/viv-screening-article.test.js", "<rootDir>/tests/js/viv-screen-engine.test.js"]
+        "testMatch": ["<rootDir>/tests/js/viv-screening-article.test.js", "<rootDir>/tests/js/viv-screen-engine.test.js", "<rootDir>/tests/js/viv-screen-page.test.js"]
       },
       {
         "displayName": "node",

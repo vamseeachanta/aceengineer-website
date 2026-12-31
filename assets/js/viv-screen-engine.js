@@ -6,7 +6,7 @@
  *     (mcp-server/tools/riser-viv-screen.js, itself a port of
  *     digitalmodel.viv_screening.workflow.router), in the same order of arithmetic.
  *   spanScreen(): port of digitalmodel SpanNaturalFrequency and SpanOnsetScreening
- *     (DNV-RP-F105 2006 Sec. 4.3.5, 4.4.6 and 6.8), pinned ends, no sag, no axial force.
+ *     (DNV-RP-F105 2006 Sec. 4.3.5, 4.4.6, 6.7.2 and 6.9.1), pinned ends, no sag, no axial force.
  * The page adds one thing of its own: the plain-English answer (clear, closer look, act),
  * which is a mapping of the verdicts below and is stated on the page.
  *

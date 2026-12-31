@@ -4,7 +4,7 @@
 
 ## Inputs
 
-Supply finite JSON numbers. Flow, density, viscosity, inlet pressure, C, velocity limit, candidate sizes and pressure budget must be positive when supplied. Length, roughness and fitting loss may be zero. Elevation is signed for liquids and must be zero for gas. Omit unused optional fields. The validator refuses nulls, booleans, numeric strings and objects in numeric fields.
+Supply finite JSON numbers. Flow, density, viscosity, inlet pressure, C, velocity limit, candidate sizes and pressure budget must be positive when supplied. Length, roughness and fitting loss may be zero. Elevation is signed for liquids and must be zero for gas. Omit unused optional fields. The endpoint reads plain-number text such as "0.01" as that number. Nulls, booleans, objects and other text in numeric fields are refused.
 
 | Input | Unit | Meaning |
 |---|---|---|

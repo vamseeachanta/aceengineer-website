@@ -233,4 +233,20 @@ describe('line_sizing', () => {
     expect(tool.portedFrom).toEqual(['digitalmodel.process_piping.line_sizing.size_line']);
     expect(tool.evidence.known_limits.length).toBeGreaterThan(0);
   });
+  test('the Inputs page states what the endpoint does with text in numeric fields', () => {
+    const fs = require('fs');
+    const page = fs.readFileSync(require('path').join(__dirname, '..', '..', 'docs', 'mcp', 'tools', 'line_sizing.md'), 'utf8');
+    expect(page).toContain('reads plain-number text such as "0.01" as that number');
+    expect(page).not.toMatch(/refuses[^.]*numeric strings/);
+    // Plain-number text is read as the number (coerce.js): same reply as the water example.
+    const asNumber = result(WATER);
+    expect(result({ ...WATER, flow_m3_s: '0.01' })).toEqual(asNumber); // NPS 3 Sch 40, 2.096679 m/s
+    expect(result({ ...WATER, velocity_limit_m_s: ' 3.048 ' })).toEqual(asNumber);
+    expect(result({ ...WATER, candidate_nps: ['3', '4'] }).nps).toBe(3);
+    expect(result({ ...WATER, candidate_nps: '[3,4]' }).nps).toBe(3);
+    // Nulls, booleans, objects and other text stay refused.
+    for (const bad of [null, true, {}, '1 m', 'NaN', '1,000', '2026-12-31', '12:00', '']) {
+      expect(call({ ...WATER, flow_m3_s: bad }).isError).toBe(true);
+    }
+  });
 });

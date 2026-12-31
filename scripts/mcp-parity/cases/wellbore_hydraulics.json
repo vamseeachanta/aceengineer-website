@@ -19,7 +19,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in the same order in both engines"
   },
-  "cuttings_transport_ratio": {
+  "capped_cleaning_velocity_ratio": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic in the same order in both engines"
@@ -53,7 +53,7 @@
    }
   },
   {
-   "label": "slow pump, 150 gpm: transport ratio below 1",
+   "label": "slow pump, 150 gpm: capped cleaning velocity ratio below 1",
    "arguments": {
     "pipe_od_in": 5,
     "hole_in": 8.5,

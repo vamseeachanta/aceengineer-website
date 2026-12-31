@@ -1,16 +1,19 @@
 'use strict';
 
 // Port of digitalmodel.well.drilling.hydraulics.WellboreHydraulics (annular velocity, Bingham-plastic annular friction,
-// ECD and cuttings transport ratio for one pipe-in-hole section), with the same order of arithmetic. The engine's exact
+// ECD and capped cleaning velocity ratio for one pipe-in-hole section), with the same order of arithmetic. The engine's exact
 // Fraction path for subnormal products is not needed inside this tool's input bounds.
 const { RefusedInput } = require('./common');
 const { below } = require('../limits');
+const { validate } = require('../validate');
 
 const G = 0.052; // psi/ft per ppg, digitalmodel hydraulics.FIELD_GRADIENT_FACTOR
 const AV_FACTOR = 24.51; // ft/min per gal/min / in², digitalmodel annular_velocity
 const K_VISCOUS = 59850.0; // digitalmodel pressure_drop_annulus, slot-flow viscous term
 const K_YIELD = 200.0; // digitalmodel pressure_drop_annulus, slot-flow yield term
 const MIN_CLEANING_AV = 120.0; // ft/min, digitalmodel WellboreHydraulics._MIN_CLEANING_AV_FT_MIN (uncited in the engine)
+const RATIO = `capped ratio to the assumed ${MIN_CLEANING_AV} ft/min cleaning velocity`;
+const TRANSPORT_LIMIT = 'Cuttings transport efficiency is unknown because the model omits slip velocity.';
 
 const num = (min, max, description, exclusive = true) => ({
   type: 'number', ...(exclusive ? { exclusiveMinimum: min } : { minimum: min }), maximum: max, description,
@@ -38,7 +41,11 @@ function crossCheck(a) {
   return null;
 }
 
+// Direct calls take the same eight finite numbers as tools/call, with pipe OD below hole size and MD >= TVD.
 function compute(a) {
+  const invalid = validate(inputSchema, a) || crossCheck(a);
+  if (invalid) throw new RefusedInput(invalid);
+
   const { pipe_od_in: pipe, hole_in: hole, mud_ppg: mw, flow_gpm: q, tvd_ft: tvd, measured_depth_ft: md,
     pv_cp: pv, yp_lbf_100ft2: yp } = a;
   // annular_velocity: the area is factored to keep precision for a narrow annulus.
@@ -49,27 +56,27 @@ function compute(a) {
     loss = ((pv * av) / (K_VISCOUS * dEq ** 2) + yp / (K_YIELD * dEq)) * md;
   }
   const ecd = mw + loss / (G * tvd);
-  const ctr = av <= 0 ? 0 : Math.min(av / MIN_CLEANING_AV, 1.0);
+  const velocityRatio = av <= 0 ? 0 : Math.min(av / MIN_CLEANING_AV, 1.0);
   const result = {
     annular_velocity_ft_min: av,
     annular_loss_psi: loss,
     ecd_ppg: ecd,
-    cuttings_transport_ratio: ctr,
+    capped_cleaning_velocity_ratio: velocityRatio,
   };
   if (!Object.values(result).every(Number.isFinite)) {
     throw new RefusedInput('The hydraulics fall outside the numeric range of this tool: check flow_gpm, hole_in and pipe_od_in');
   }
   const warnings = [];
   if (av < MIN_CLEANING_AV) {
-    warnings.push(`The annular velocity is below 120 ft/min, the engine's minimum for cuttings transport in water-based mud: `
-      + 'hole cleaning may be poor. The threshold is the engine\'s, without a cited source.');
+    warnings.push(`Annular velocity is below ${MIN_CLEANING_AV} ft/min, the assumed cleaning velocity for water-based mud. `
+      + 'The engine cites no source for this threshold.');
   }
   if (q === 0) warnings.push('flow_gpm is 0: no circulation, so the annular loss is 0 and ECD equals the mud weight.');
   return {
     result,
     method: 'Annular velocity AV = 24.51 q / (D_h² - D_p²) ft/min. Annular friction, Bingham-plastic laminar slot flow with gap '
       + 'D_eq/2: dp/dL = PV AV / (59850 D_eq²) + YP / (200 D_eq) psi/ft, D_eq = D_h - D_p, over the measured depth. '
-      + 'ECD = MW + dp / (0.052 TVD). Cuttings transport ratio = min(AV / 120 ft/min, 1).',
+      + `ECD = MW + dp / (0.052 TVD). The ${RATIO} is min(AV / ${MIN_CLEANING_AV}, 1). ${TRANSPORT_LIMIT}`,
     references: [
       'Annular hydraulics of one pipe-in-hole section as implemented by digitalmodel well.drilling.hydraulics. digitalmodel names '
         + 'Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4 (section 4.6 for the laminar Bingham '
@@ -103,9 +110,10 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'wellbore_hydraulics',
-  title: 'Annular pressure loss, ECD and hole cleaning of one section',
-  description: 'Annular velocity (ft/min), Bingham-plastic laminar annular loss (psi), ECD (ppg) and cuttings transport ratio for one pipe-in-hole section. No hydraulics programme.',
-  listDescription: 'Annular loss, ECD and hole cleaning, Bingham plastic.',
+  title: 'Annular pressure loss, ECD and capped cleaning velocity ratio',
+  description: 'Annular velocity (ft/min), laminar Bingham-plastic annular loss (psi), ECD (ppg) and the '
+    + `${RATIO} for one pipe-in-hole section. ${TRANSPORT_LIMIT}`,
+  listDescription: 'Bingham plastic annular loss and ECD. Capped ratio to assumed hole cleaning velocity. Cuttings transport efficiency is unknown.',
   inputSchema,
   crossCheck,
   compute,
@@ -116,27 +124,28 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'The tool example worked by hand: AV = 24.51 x 400 / (3.5 x 13.5) = 207.49 ft/min; dp = (20 x 207.49 / (59850 x '
-        + '3.5^2) + 15 / (200 x 3.5)) x 10000 = 270.89 psi; ECD = 10 + 270.89 / (0.052 x 10000) = 10.521 ppg; ratio min(207.49 / '
-        + '120, 1) = 1. Parity with digitalmodel well.drilling.hydraulics. No published worked example is pinned.',
+      comparator: 'Hand calculation for the example. AV = 24.51 x 400 / (3.5 x 13.5) = 207.49 ft/min. '
+        + 'dp = (20 x 207.49 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10000 = 270.89 psi. '
+        + 'ECD = 10 + 270.89 / (0.052 x 10000) = 10.521 ppg. The capped velocity ratio is min(207.49 / 120, 1) = 1. '
+        + 'Parity with digitalmodel well.drilling.hydraulics. No published worked example is pinned.',
     },
     known_limits: [
       'Laminar Bingham-plastic annulus only; no flow-regime check.',
       'One section with one hole and pipe size; no string bore or bit losses.',
       'The 120 ft/min cleaning velocity has no cited source in the engine.',
+      TRANSPORT_LIMIT,
       'The rounded factors 0.052 psi/ft per ppg and 24.51 are used.',
     ],
   },
   catalog: {
-    label: { text: 'wellbore hydraulics (ECD)', intro: 'screen annular pressure loss, ECD and hole cleaning' },
+    label: { text: 'wellbore hydraulics (ECD)', intro: 'screen annular loss, ECD and the capped ratio to an assumed cleaning velocity' },
     page: {
       summary: 'Annular velocity, Bingham-plastic laminar annular friction loss over the measured depth, equivalent circulating '
-        + 'density at the vertical depth and a cuttings transport ratio for one pipe-in-hole section. Screening only: not a '
-        + 'hydraulics programme.',
+        + `density at the vertical depth and the ${RATIO} for one pipe-in-hole section. ${TRANSPORT_LIMIT}`,
       basis: 'Bingham-plastic slot flow as implemented by digitalmodel. No standard clause is confirmed',
       example: 'Mud of 10 ppg with a plastic viscosity of 20 cP and a yield point of 15 lbf per hundred square feet circulates at 400 gal/min '
-        + 'up an 8.5 in hole around 5 in pipe, 10,000 ft deep and vertical. What are the annular pressure loss and the ECD, and '
-        + 'is the annular velocity enough to clean the hole?',
+        + 'up an 8.5 in hole around 5 in pipe, 10,000 ft deep and vertical. Give the annular pressure loss, ECD and '
+        + 'the capped ratio of annular velocity to the assumed cleaning velocity.',
     },
   },
 };

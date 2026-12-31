@@ -1,5 +1,5 @@
 {
-  "guidance": ["Bingham plastic","ECD","hole cleaning"],
+  "guidance": ["Bingham plastic","ECD","capped ratio to assumed hole cleaning velocity","cuttings transport efficiency is unknown"],
   "fields": {
     "$": {"type":"object","additionalProperties":false,"required":["pipe_od_in","hole_in","mud_ppg","flow_gpm","tvd_ft","measured_depth_ft","pv_cp","yp_lbf_100ft2"]},
     "$.pipe_od_in": {"type":"number","exclusiveMinimum":0,"maximum":48,"unit":"in"},

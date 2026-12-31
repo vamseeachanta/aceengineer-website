@@ -1,6 +1,6 @@
 {
  "tool": "wellbore_hydraulics",
- "review_basis": "Generated 2026-12-30 from the tool; the result values agree with digitalmodel.well.drilling.hydraulics.WellboreHydraulics at d151e0f7acd7 to 1e-9 relative (tests/parity/mcp-parity/wellbore_hydraulics.json, 6 cases, no difference). Hand check of the first case: AV = 24.51 x 400 / (3.5 x 13.5) = 207.49 ft/min; dp = (20 x 207.49 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10000 = 270.89 psi; ECD = 10 + 270.89 / 520 = 10.521 ppg; transport ratio min(207.49 / 120, 1) = 1. The warnings are tool text. All inputs are made up, not field data.",
+ "review_basis": "Generated 2026-12-30 from the tool; the result values agree with digitalmodel.well.drilling.hydraulics.WellboreHydraulics at d151e0f7acd7 to 1e-9 relative (tests/parity/mcp-parity/wellbore_hydraulics.json, 6 cases, no difference). Hand check of the first case: AV = 24.51 x 400 / (3.5 x 13.5) = 207.49 ft/min; dp = (20 x 207.49 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10000 = 270.89 psi; ECD = 10 + 270.89 / 520 = 10.521 ppg; capped ratio to the assumed cleaning velocity min(207.49 / 120, 1) = 1. The warnings are tool text. All inputs are made up, not field data.",
  "cases": [
   {
    "label": "tool example: 400 gpm in 8.5 x 5 in, vertical 10,000 ft",
@@ -19,7 +19,7 @@
      "annular_velocity_ft_min": 207.4920634920635,
      "annular_loss_psi": 270.88764455139574,
      "ecd_ppg": 10.520937777983454,
-     "cuttings_transport_ratio": 1
+     "capped_cleaning_velocity_ratio": 1
     },
     "warnings": [],
     "references": [
@@ -44,7 +44,7 @@
      "annular_velocity_ft_min": 207.4920634920635,
      "annular_loss_psi": 406.33146682709366,
      "ecd_ppg": 10.78140666697518,
-     "cuttings_transport_ratio": 1
+     "capped_cleaning_velocity_ratio": 1
     },
     "warnings": [],
     "references": [
@@ -53,7 +53,7 @@
    }
   },
   {
-   "label": "slow pump, 150 gpm: transport ratio below 1",
+   "label": "slow pump, 150 gpm: capped cleaning velocity ratio below 1",
    "arguments": {
     "pipe_od_in": 5,
     "hole_in": 8.5,
@@ -69,10 +69,10 @@
      "annular_velocity_ft_min": 77.80952380952382,
      "annular_loss_psi": 235.51143813534486,
      "ecd_ppg": 10.45290661179874,
-     "cuttings_transport_ratio": 0.6484126984126986
+     "capped_cleaning_velocity_ratio": 0.6484126984126986
     },
     "warnings": [
-     "The annular velocity is below 120 ft/min, the engine's minimum for cuttings transport in water-based mud: hole cleaning may be poor. The threshold is the engine's, without a cited source."
+     "Annular velocity is below 120 ft/min, the assumed cleaning velocity for water-based mud. The engine cites no source for this threshold."
     ],
     "references": [
      "Annular hydraulics of one pipe-in-hole section as implemented by digitalmodel well.drilling.hydraulics. digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4 (section 4.6 for the laminar Bingham annulus term) and API RP 13D; their editions and clauses are not confirmed here"
@@ -96,10 +96,10 @@
      "annular_velocity_ft_min": 0,
      "annular_loss_psi": 0,
      "ecd_ppg": 10,
-     "cuttings_transport_ratio": 0
+     "capped_cleaning_velocity_ratio": 0
     },
     "warnings": [
-     "The annular velocity is below 120 ft/min, the engine's minimum for cuttings transport in water-based mud: hole cleaning may be poor. The threshold is the engine's, without a cited source.",
+     "Annular velocity is below 120 ft/min, the assumed cleaning velocity for water-based mud. The engine cites no source for this threshold.",
      "flow_gpm is 0: no circulation, so the annular loss is 0 and ECD equals the mud weight."
     ],
     "references": [
@@ -124,7 +124,7 @@
      "annular_velocity_ft_min": 184.11267605633802,
      "annular_loss_psi": 304.5377707488645,
      "ecd_ppg": 14.618321113666022,
-     "cuttings_transport_ratio": 1
+     "capped_cleaning_velocity_ratio": 1
     },
     "warnings": [],
     "references": [
@@ -149,7 +149,7 @@
      "annular_velocity_ft_min": 456,
      "annular_loss_psi": 3.9009523809523805,
      "ecd_ppg": 8.423772893772894,
-     "cuttings_transport_ratio": 1
+     "capped_cleaning_velocity_ratio": 1
     },
     "warnings": [],
     "references": [

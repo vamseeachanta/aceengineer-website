@@ -14,7 +14,7 @@ module.exports = {
   // Friction accumulates over the flow length: doubling it doubles the loss.
   scale: [{ by: { measured_depth_ft: 2, tvd_ft: 2 }, expect: { annular_loss_psi: 2, annular_velocity_ft_min: 1, ecd_ppg: 1 } }],
   dirs: {
-    flow_gpm: ['+annular_velocity_ft_min', '+annular_loss_psi', '+ecd_ppg', '+cuttings_transport_ratio'],
+    flow_gpm: ['+annular_velocity_ft_min', '+annular_loss_psi', '+ecd_ppg', '+capped_cleaning_velocity_ratio'],
     pv_cp: ['+annular_loss_psi', '+ecd_ppg'],
     yp_lbf_100ft2: ['+annular_loss_psi', '+ecd_ppg'],
     mud_ppg: ['+ecd_ppg'],

@@ -471,6 +471,34 @@ describe('write_report', () => {
     }
   });
 
+  test('sand punch-through stays visible at exact peak utilisation and above it in eight steps', () => {
+    const name = 'spudcan_punch_through';
+    // Use the unrounded source peak at equality. The independent Site 3 pressure is 405.061054 kPa.
+    const peak = envelopeOf(name).result.peak_load_kn;
+    expect(peak).toBeCloseTo(405.061054 * 114.7, 2);
+    for (const ratio of [1, 1.2]) {
+      const step = envelopeOf(name, { preload_kn: ratio * peak });
+      const { result } = report({ results: Array(8).fill(step) }).structuredContent;
+      const answers = [headline(result), result.html.split('<h2>Answer</h2>')[1].split('<div class="screen">')[0]];
+      const print = result.html.split('<section class="print">')[1].split('</section>')[0];
+      for (const answer of answers) {
+        expect(answer).not.toMatch(/Every reported utilisation|PASS|FAIL/);
+        expect(answer).toContain(`Maximum utilisation: preload_utilisation_of_peak = ${ratio} `);
+        if (ratio > 1) expect(answer).toContain('8 reported utilisation(s) exceed 1.0');
+      }
+      for (const text of [...answers, print]) {
+        const lines = text.split(/\n|<\/li>|<\/p>/).filter(line => line.includes('punch_through_flag = true'));
+        expect(lines).toHaveLength(8);
+        for (const line of lines) {
+          expect(line).toContain(`preload_kn = ${ratio === 1 ? 46460.5 : 55752.6}`);
+          expect(line).toContain('peak_load_kn = 46460.5');
+          expect(line).toContain(`preload_utilisation_of_peak = ${ratio}`);
+          expect(line).toContain(step.warnings[0]);
+        }
+      }
+    }
+  });
+
   test('the spudcan spread compares two factors in one method', () => {
     const clay = envelopeOf('spudcan_clay_crust_punch_through');
     const { result } = report({ results: [clay] }).structuredContent;
@@ -586,11 +614,22 @@ describe('write_report', () => {
       await page.emulateMedia({ media: 'print' });
       const fixtures = require('./fixtures/mcp-golden/write_report.json').cases.filter(c => c.outcome);
       const examples = [...fixtures.map(c => c.arguments), { results: [envelopeOf('pipeline_wall_check')] },
-        { results: Array(8).fill(envelopeOf('stability_weight')) }, sweep];
+        { results: Array(8).fill(envelopeOf('stability_weight')) }, sweep,
+        // Two long unit warnings precede the hazard warning in the source reply.
+        { project: 'W'.repeat(80), results: Array(8).fill(envelopeOf('spudcan_clay_crust_punch_through', {
+          preload_kn: 2000000, su_crust_kpa: 320, crust_cone_factor: 1.1,
+        })) },
+        { results: Array(8).fill(envelopeOf('spudcan_punch_through', { preload_kn: 60000 })) }];
       for (const args of examples) {
         await page.setContent(report(args).structuredContent.result.html);
         const text = await page.locator('body').innerText();
         for (const section of ['Answer', 'Reviewer', 'Decision', 'Continual improvement']) expect(text).toContain(section);
+        if (args.results.every(step => step.result.punch_through_flag)) {
+          const summary = await page.locator('.print').innerText();
+          expect(summary.match(/punch_through_flag = true/g) || []).toHaveLength(8);
+          expect(summary.match(/punch-through is possible/g) || []).toHaveLength(8);
+          if (args.project) expect(summary.match(/Check units\. 2 more in full report/g) || []).toHaveLength(8);
+        }
         if (args.title) {
           expect(text).toContain('peak_stress_mpa');
           expect(text).toContain('Assumptions and validity range');

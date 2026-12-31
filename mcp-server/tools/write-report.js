@@ -206,13 +206,17 @@ function answer(steps) {
     // A negative margin alone says nothing about whether resistance drops.
     let punchThrough;
     if (flat.has('punch_through_flag')) {
-      punchThrough = ['punch_through_flag', 'preload_kn', 'peak_reaction_kn', 'peak_load_kn', 'punch_through_margin_kn']
+      // Reaching the peak can trigger the flag at utilisation 1. Never infer an all-clear from the ratio.
+      undecided = true;
+      const loads = ['punch_through_flag', 'preload_kn', 'peak_reaction_kn', 'peak_load_kn',
+        'punch_through_margin_kn', 'preload_utilisation_of_peak']
         .filter(key => flat.has(key))
         .map(key => `${key} = ${shownValue(flat.get(key))}`).join(', ') + '.';
       // Unit advice stays with the step. Keep the source's screening warnings in the answer.
       const units = unitWarnings(tool, envelope.inputs);
       const warnings = envelope.warnings.filter(w => !units.includes(w));
-      lines.push([`Step ${step} (${envelope.tool}): ${punchThrough}`, ...warnings].join(' '));
+      punchThrough = { text: [loads, ...warnings].join(' '), units };
+      lines.push(`Step ${step} (${envelope.tool}): ${punchThrough.text}`);
     }
     return { tool, envelope, flat, failures, shown, laminar, punchThrough };
   });
@@ -374,8 +378,11 @@ function printSummary(steps) {
   };
   const rows = steps.map(({ tool, envelope, flat, shown, failures, laminar, punchThrough }, i) => {
     const heading = `<h3>Step ${i + 1}: ${esc(envelope.tool)}</h3>`;
-    // Reuse the complete screen instead of selecting fragments of its resistance curve and warnings.
-    if (punchThrough) return `${heading}<p>${esc([punchThrough, ...envelope.warnings].join(' '))}</p>`;
+    // Keep the complete screen. Only the extra unit advice competes for space.
+    if (punchThrough) {
+      const advice = punchThrough.units.length ? `<p>Check units. ${selection(punchThrough.units)}</p>` : '';
+      return `${heading}<p>${esc(punchThrough.text)}</p>${advice}`;
+    }
     const { inputs, method, warnings, assumptions, validity_range: limits } = envelope;
     const given = Object.entries(inputs).map(([key, value]) => {
       const unit = declaredUnit(tool.inputSchema.properties?.[key]?.description);

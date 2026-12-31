@@ -147,3 +147,44 @@ test('workflow report preserves minimum walls and respects strict equality', () 
     if (result.result.overall === 'FAIL') expect(markdown).not.toContain('demand within capacity');
   }
 });
+
+describe('the overall line counts only a failing verdict as a failure', () => {
+  const { call } = server();
+  const answerOf = (name, args) => {
+    const step = call(name, args).structuredContent;
+    const reply = call('write_report', { results: [step] });
+    expect(reply.isError).toBe(false);
+    return reply.structuredContent.result.markdown.split('## Answer')[1].split('## Inputs')[0];
+  };
+  const example = name => toolNamed(name).example;
+
+  test.each([
+    ['sn_fatigue_life', { thickness_mm: 5.994 }, 'pass_fail'],
+    ['weather_window', { hs_limit_m: 6.006 }, 'pass_fail'],
+    ['casing_kick_tolerance', { trip_margin_ppg: 0.0999 }, 'pass_fail'],
+  ])('a pass withheld by the unit check (%s) is open, not a failure', (name, change, field) => {
+    const answer = answerOf(name, { ...example(name), ...change });
+    expect(answer).toContain(`${field} = CHECK_UNITS`);
+    expect(answer).not.toContain('not within limits');
+    expect(answer).toContain('Overall: no overall pass is given');
+  });
+
+  test("riser_viv_screen 'escalate' is open, not a failure", () => {
+    const golden = require('./fixtures/mcp-golden/riser_viv_screen.json').cases[0].arguments;
+    const answer = answerOf('riser_viv_screen', golden);
+    expect(answer).toContain('screening_pass_fail = escalate');
+    expect(answer).not.toContain('not within limits');
+    expect(answer).toContain('Overall: no overall pass is given');
+  });
+
+  test('a declared failing value still fails: text FAIL, and true where the pass is false', () => {
+    // pipe_burst declares pass: 'PASS' and no fail value: 100 MPa against its allowable gives utilisation 2.20 and FAIL.
+    const burst = answerOf('pipe_burst', {
+      ...example('pipe_burst'), net_internal_pressure_mpa: 100, burst_design_factor: 0.9, pressure_type: 'design_pressure',
+    });
+    expect(burst).toContain('Overall: not within limits: pass_fail = FAIL in step 1 (pipe_burst).');
+    // propagating_buckle declares pass: false, so true is the failing value (3000 m is past the arrestor limit).
+    const buckle = answerOf('propagating_buckle', { ...example('propagating_buckle'), water_depth_m: 3000 });
+    expect(buckle).toContain('Overall: not within limits: depth_exceeds_arrestor_limit = true');
+  });
+});

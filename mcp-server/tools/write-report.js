@@ -96,9 +96,20 @@ function checked(given, i) {
 }
 
 /**
+ * The failing value of a declared verdict: the declared `fail`; else the opposite of a true/false `pass`; else the
+ * text 'FAIL' or 'fail' for a text `pass`. Any other value (CHECK_UNITS from the unit check, 'escalate') is not a
+ * failure.
+ */
+function isFailing(v, value) {
+  if (v.fail !== undefined) return value === v.fail;
+  if (typeof v.pass === 'boolean') return value === !v.pass;
+  return value === 'FAIL' || value === 'fail';
+}
+
+/**
  * The verdicts a step's tool declares (tool.verdicts), read from its result: 'pass' when the value is the passing
- * one, 'open' when it is null or missing (not established or withheld), else 'fail' (or 'open' for a value that
- * is neither the declared pass nor the declared fail).
+ * one, 'fail' when it is the failing one (isFailing), else 'open': null or missing (not established or withheld),
+ * or a value that is neither pass nor fail (CHECK_UNITS, 'escalate').
  */
 function declaredVerdicts(steps) {
   const out = [];
@@ -109,9 +120,8 @@ function declaredVerdicts(steps) {
       const value = result[v.field];
       let state;
       if (value === v.pass) state = 'pass';
-      else if (value === null || value === undefined) state = 'open';
-      else if (v.fail !== undefined) state = value === v.fail ? 'fail' : 'open';
-      else state = 'fail';
+      else if (isFailing(v, value)) state = 'fail';
+      else state = 'open';
       const failed = Array.isArray(result.failed_checks) && result.failed_checks.length ? result.failed_checks : null;
       out.push({ step: i + 1, tool: envelope.tool, field: v.field, value, state, failed });
     }

@@ -162,13 +162,21 @@ describe('equipment_pad_bearing_check', () => {
   });
 
   test('every field refuses booleans, null, NaN, infinities, text, dates, arrays and objects', () => {
-    const bad = [true, false, null, NaN, Infinity, -Infinity, '1', '', '2026-01-01', '12:00', [], [1], {}];
+    // Number text such as '1' is read as a number since main's #925; text that is not a finite number is refused.
+    const bad = [true, false, null, NaN, Infinity, -Infinity, '', 'NaN', 'Infinity', 'about 12', '1e3 kN', 'P1D', '1+2j',
+      '2026-01-01', '12:00', '2026-01-01T12:00:00Z', [], [1], {}];
     for (const field of Object.keys(tool.inputSchema.properties)) {
       for (const value of bad) {
         const reply = call('equipment_pad_bearing_check', { ...CASE, [field]: value });
         expect([field, value, reply.isError]).toEqual([field, value, true]);
       }
     }
+  });
+
+  test("number text is read as the number ('200' as 200), and is refused where the field is a choice", () => {
+    expect(ok({ ...CASE, equipment_weight_kn: '200' }).result).toEqual(ok(CASE).result);
+    expect(ok({ ...CASE, pad_length_m: ' 4 ' }).result).toEqual(ok(CASE).result);
+    expect(call('equipment_pad_bearing_check', { ...CASE, lateral_load: '1' }).isError).toBe(true);
   });
 
   describe('write_report states the verdict of this tool', () => {

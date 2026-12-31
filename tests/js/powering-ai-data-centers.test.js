@@ -330,9 +330,9 @@ describe('second read s2: wording matches the sources and the arithmetic', () =>
   });
 
   test('engine costs are marked assumed wherever they appear (s2-5)', () => {
-    // r5: the headline case is aeroderivatives, where EIA's cost applies as stated.
+    // r5: the headline case is aeroderivatives at EIA's aeroderivative cost.
     for (const m of html.match(/"?description"?\s*(?:content=|:)\s*"[^"]+"/g)) expect(m).not.toMatch(/engine/i);
-    expect(meta).toContain('gas turbines on site from 2029 at about USD 130 per MWh');
+    expect(meta).toContain('gas turbines from 2029 at about USD 130');
     expect(text).toContain('EIA gives no engine cost, so that figure assumes the aeroderivative cost per kW');
     expect(text).toContain('with 30 % less capital (assumed: same cost per kW)');
   });
@@ -361,6 +361,7 @@ describe('r5: the tool on the page', () => {
   const { JSDOM } = require('jsdom');
   const worked = tool.compute({ itMw: 100, year: 2029 });
   const gas = worked.options.find(o => o.id === 'gas');
+  const doc0 = new JSDOM(html).window.document;
 
   test('sizes the worked case at 8 × 35 MW, the fewest that meet 8.76 h a year (Table 6)', () => {
     expect(gas.units).toBe(8);
@@ -377,7 +378,7 @@ describe('r5: the tool on the page', () => {
     expect(gas.cost.mid).toBeCloseTo(own(2275, 0.09, 4.0), 9);
     expect(gas.cost.hi).toBeCloseTo(own(3370, 0.12, 6.0), 9);
     expect([Math.round(gas.cost.lo), gas.cost.mid.toFixed(1), Math.round(gas.cost.hi)]).toEqual([108, '130.1', 216]);
-    expect(gas.capital).toBe('USD 637 million to 944 million for 280 MW');
+    expect(gas.capital).toBe('USD 637 million (EIA) to 944 million (assumed high end, USD 3,370 per kW) for 280 MW');
   });
 
   test('own values replace the central cost per kW and gas price', () => {
@@ -385,6 +386,66 @@ describe('r5: the tool on the page', () => {
     const own = lcoe({ capex: 3000, ...AERO, gas: 5, rate: 0.09, cf: AVG / 280 });
     expect(r.options[1].cost.own).toBeCloseTo(own, 9);
     expect(tool.renderTable(r)).toContain(`With your values: ${own.toFixed(1)}`);
+  });
+
+  test('your own cost and gas price set the answer and the capital (s3-4)', () => {
+    // USD 10,000 per kW and USD 20 per MMBtu: by hand 1,105.45 / 3.00343 + 5.97 + 188.94 = 562.97.
+    const r = tool.compute({ itMw: 100, year: 2029, capex: 10000, gas: 20 });
+    const own = lcoe({ capex: 10000, ...AERO, gas: 20, rate: 0.09, cf: AVG / 280 });
+    const fcOwn = lcoe({ capex: 8287, ...FC, gas: 20, rate: 0.09, cf: 0.8 / 1.25 });
+    expect([Math.round(own), Math.round(fcOwn)]).toEqual([563, 299]);
+    const answer = tool.renderAnswer(r);
+    expect(answer).toContain('USD 563 per MWh with your values');
+    expect(answer).toContain('USD 299 per MWh with your values');
+    expect(answer).not.toContain('USD 130 per MWh');
+    expect(r.options[1].capital).toBe('USD 2.80 billion at your USD 10,000 per kW for 280 MW (EIA basis 637 million; assumed high end 944 million)');
+    expect(text).toContain('Your cost per kW sets the turbine answer, cost and capital');
+  });
+
+  test('the answer names both supplies an owner can order, and points to engines (s3-1)', () => {
+    const fc = worked.options.find(o => o.id === 'fuel-cell');
+    // By hand: 8,287 x 0.109546 + 37.77 = 945.58; / (8.76 x 0.64) = 168.66; + 0.72 + 25.88 = 195.26.
+    expect(fc.cost.mid).toBeCloseTo(lcoe({ capex: 8287, ...FC, gas: 4.0, rate: 0.09, cf: 0.64 }), 9);
+    expect([Math.round(fc.cost.lo), Math.round(fc.cost.mid), Math.round(fc.cost.hi)]).toEqual([166, 195, 244]);
+    expect(fc.installedMw).toBeCloseTo(150, 9);
+    expect(fc.capital).toBe('USD 1.24 billion at EIA\'s USD 8,287 per kW for 150 MW');
+    const a2027 = tool.renderAnswer(tool.compute({ itMw: 100, year: 2027 }));
+    expect(a2027).not.toMatch(/by your own order is gas turbines/);
+    expect(a2027).toContain('you can order fuel cells (150 MW), first power 2027 to 2028');
+    expect(a2027).toContain('gas engines take about as long as turbines');
+    expect(tool.compute({ itMw: 100, year: 2027 }).options.find(o => o.id === 'fuel-cell').verdict.key).toBe('possible');
+    expect(html).not.toMatch(/secure by (your|its) own order/);
+  });
+
+  test('existing nuclear gives no date: both dated restarts are contracted to others (s3-2)', () => {
+    for (const year of [2027, 2029, 2033, 2040]) {
+      for (const itMw of [25, 100, 1000]) {
+        const o = tool.compute({ itMw, year }).options.find(x => x.id === 'nuclear-existing');
+        expect(o.verdict.key).toBe('none');
+      }
+    }
+    const o = worked.options.find(x => x.id === 'nuclear-existing');
+    expect(o.startNote).toContain('to Microsoft');
+    expect(o.startNote).toContain('with CIPCO buying the rest');
+    expect(html).not.toContain('2027 to 2029 where a plant exists');
+  });
+
+  test('an open-ended grid range never reads more than Possible (s3-3)', () => {
+    for (const year of [2031, 2035, 2040]) {
+      expect(tool.compute({ itMw: 100, year }).options[0].verdict.text).toBe('Possible');
+    }
+  });
+
+  test('the USD 3,370 per kW high end is marked assumed for turbines (s3-6)', () => {
+    expect(gas.costNote).toContain('USD 3,370 per kW, from a reported gas plant whose source names no equipment, assumed for turbines');
+    expect(gas.capital).toContain('assumed high end');
+    expect(doc0.querySelector('#trust').textContent).toContain('its use for turbines is assumed');
+    expect(text).not.toContain('applies without an assumption');
+  });
+
+  test('the wanted-year label stays inside the chart at 2040 (note)', () => {
+    const svg = tool.renderChart(tool.compute({ itMw: 100, year: 2040 }));
+    expect(svg).toContain('<text x="470.0" y="12" font-size="13" text-anchor="end"');
   });
 
   test('a larger site needs more turbines and the wait per year scales with size', () => {
@@ -398,7 +459,12 @@ describe('r5: the tool on the page', () => {
     [{ itMw: 24, year: 2029 }], [{ itMw: 1001, year: 2029 }], [{ itMw: 100, year: 2026 }],
     [{ itMw: 100, year: 2041 }], [{ itMw: 100, year: 2029.5 }], [{ itMw: '', year: 2029 }],
     [{ itMw: 100, year: 2029, capex: 100 }], [{ itMw: 100, year: 2029, gas: 'x' }],
-  ])('outside the range no number is given: %j', input => {
+    [{ itMw: NaN, year: 2029 }], [{ itMw: true, year: 2029 }], [{ itMw: 100, year: false }],
+    [{ itMw: new Date(), year: 2029 }], [{ itMw: [100], year: 2029 }], [{ itMw: 100n, year: 2029 }],
+    [{ itMw: Infinity, year: 2029 }], [{ itMw: '0x64', year: 2029 }], [{ itMw: '1,000', year: 2029 }],
+    [{ itMw: null, year: 2029 }], [{ itMw: 100, year: 2029, capex: true }], [{ itMw: 100, year: 2029, gas: NaN }],
+    [{ itMw: 100, year: 2029, gas: { badInput: true } }], [{}], [undefined],
+  ])('outside the range or malformed, no number is given: case %#', input => {
     const r = tool.compute(input);
     expect(r.ok).toBe(false);
     const out = tool.renderAll(r);
@@ -406,23 +472,38 @@ describe('r5: the tool on the page', () => {
     expect(out).not.toMatch(/<figure|<table|per MWh \(|first power \d/);
   });
 
+  test('blank optional inputs use the article values; numeric text is read', () => {
+    for (const blank of [null, undefined, '', '  ']) {
+      const r = tool.compute({ itMw: '100', year: '2029', capex: blank, gas: blank });
+      expect(r.ok).toBe(true);
+      expect(r.own).toBe(false);
+    }
+  });
+
   test('verdicts against the wanted year', () => {
-    expect(worked.options.map(o => o.verdict.key)).toEqual(['possible', 'possible', 'likely', 'late']);
-    expect(tool.compute({ itMw: 100, year: 2027 }).options.map(o => o.verdict.key)).toEqual(['late', 'late', 'possible', 'late']);
+    expect(worked.options.map(o => o.id)).toEqual(['grid', 'gas', 'fuel-cell', 'nuclear-existing', 'nuclear-new']);
+    expect(worked.options.map(o => o.verdict.key)).toEqual(['possible', 'possible', 'likely', 'none', 'late']);
+    expect(tool.compute({ itMw: 100, year: 2027 }).options.map(o => o.verdict.key)).toEqual(['late', 'late', 'possible', 'none', 'late']);
   });
 
   test('the static worked case on the page is the engine\'s own output', () => {
     const block = html.match(/<!-- tool:start -->\n([\s\S]*?)\n<!-- tool:end -->/)[1];
     expect(block).toBe(tool.renderAll(worked));
-    expect(block).toContain('8 × 35 MW, first power 2029 to 2030, at about USD 130 per MWh (108 to 216)');
+    expect(block).toContain('gas turbines (8 × 35 MW), 2029 to 2030 at about USD 130 per MWh (108 to 216)');
   });
 
-  test('each start, cost and lead item in Table 1 carries a source and its year', () => {
+  test('each start, cost and lead item, and each capital figure, in Table 1 carries a source and its year', () => {
     const doc = new JSDOM(tool.renderTable(worked)).window.document;
     const rows = [...doc.querySelectorAll('tbody tr')];
     expect(rows.map(r => r.querySelector('th').textContent)).toEqual([
-      'Grid connection', 'Gas turbines on site (8 × 35 MW)', 'Nuclear: an existing plant or a restart', 'Nuclear: a new reactor']);
+      'Grid connection', 'Gas turbines on site (8 × 35 MW)', 'Fuel cells on site (150 MW)',
+      'Nuclear: an existing plant or a restart', 'Nuclear: a new reactor']);
     for (const r of rows) {
+      const capital = r.querySelector('td[data-label="Capital"]').innerHTML;
+      if (/USD [\d.,]+ (million|billion)/.test(capital)) {
+        expect({ row: r.querySelector('th').textContent, ok: /, 20(2[4-6]) <a href="#ref-\d+">/.test(capital) })
+          .toEqual({ row: r.querySelector('th').textContent, ok: true });
+      }
       for (const label of ['Earliest likely first power', 'Cost of power, USD per MWh', 'Longest lead item']) {
         const cell = r.querySelector(`td[data-label="${label}"]`).innerHTML;
         expect({ row: r.querySelector('th').textContent, label, ok: /, 20(2[4-6]) <a href="#ref-\d+">/.test(cell) })
@@ -434,6 +515,7 @@ describe('r5: the tool on the page', () => {
 
   test('the form recomputes in the browser', async () => {
     const dom = new JSDOM(html, { runScripts: 'outside-only' });
+    dom.window.eval(fs.readFileSync(require.resolve('../../assets/js/calculator-inputs.js'), 'utf8'));
     dom.window.eval(fs.readFileSync(require.resolve('../../assets/js/ai-power-options.js'), 'utf8'));
     if (dom.window.document.readyState === 'loading') await new Promise(r => dom.window.document.addEventListener('DOMContentLoaded', r));
     const doc = dom.window.document;
@@ -445,7 +527,7 @@ describe('r5: the tool on the page', () => {
     it.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     expect(doc.getElementById('power-tool-out').textContent).toContain('No result');
     for (const id of ['pt-it', 'pt-year', 'pt-capex', 'pt-gas']) expect(doc.querySelector(`label[for="${id}"]`)).not.toBeNull();
-    expect(html).toContain('<script src="{{ rootPath }}assets/js/ai-power-options.js" defer></script>');
+    expect(html).toContain('<script src="{{ rootPath }}assets/js/calculator-inputs.js" defer></script>\n<script src="{{ rootPath }}assets/js/ai-power-options.js" defer></script>');
   });
 });
 

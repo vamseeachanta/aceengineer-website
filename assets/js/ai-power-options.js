@@ -1,26 +1,37 @@
 /**
- * AI data center power options: grid, gas turbines and nuclear.
+ * AI data center power options: grid, gas turbines, fuel cells and nuclear.
  *
  * Pure functions (no DOM) for the tool on
  * content/blog/powering-ai-data-centers-grid-gas-turbines-nuclear.html,
  * plus a small browser wiring block at the end.
  *
  * Every number comes from the article or its series, each with its source and
- * year (SOURCES). The gas turbine plant is sized with the exact binomial
- * capacity outage table (Billinton and Allan 1996, ch. 2), the same method as
- * Deckhand's generation_capacity_reliability, and costed with the capital
- * recovery factor LCOE, the same formula as Deckhand's energy_tech_screen.
- * Nothing is interpolated: each result is computed for the inputs given.
+ * year (SOURCES); a value whose source does not cover its use is marked assumed.
+ * The gas turbine plant is sized with the exact binomial capacity outage table
+ * (Billinton and Allan 1996, ch. 2), the same method as Deckhand's
+ * generation_capacity_reliability, and costed with the capital recovery factor
+ * LCOE, the same formula as Deckhand's energy_tech_screen. Nothing is
+ * interpolated: each result is computed for the inputs given.
  *
- * Exports: SOURCES, LIMITS, BASIS, validate, turbineCount, lole, crf, lcoe,
- * compute, renderAnswer, renderChart, renderTable, renderAll.
+ * Accepted input domain (validate, compute): itMw a number or numeric text from
+ * 25 to 1,000; year a whole number from 2027 to 2040; capex (USD per kW, 500 to
+ * 10,000) and gas (USD per MMBtu, 1 to 20) optional, blank or null for the
+ * defaults. Each input is checked with the shared CalcInputs.check
+ * (assets/js/calculator-inputs.js): NaN, infinity, booleans, dates, objects,
+ * arrays, big integers, thousands separators and other malformed text are
+ * refused, and a refused input gives no number.
+ *
+ * Exports: SOURCES, LIMITS, BASIS, FIELDS, validate, turbineCount, lole, crf,
+ * lcoe, compute, renderAnswer, renderChart, renderTable, renderAll.
  */
 (function (root, factory) {
   'use strict';
-  const api = factory();
+  const inputs = typeof module === 'object' && module.exports
+    ? require('./calculator-inputs.js') : root.CalcInputs;
+  const api = factory(inputs);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.AiPowerOptions = api;
-}(typeof self !== 'undefined' ? self : this, function () {
+}(typeof self !== 'undefined' ? self : this, function (CalcInputs) {
   'use strict';
 
   // Reference numbers are the article's reference list.
@@ -34,6 +45,7 @@
     gev: { label: 'GE Vernova', year: 2026, ref: 12 },
     eiaAeo: { label: 'EIA AEO2026', year: 2026, ref: 15 },
     btm: { label: 'behind-the-meter gas plant report', year: 2026, ref: 21 },
+    bloom: { label: 'AEP and Bloom Energy', year: 2024, ref: 23 },
     sttPrice: { label: 'EIA STEO', year: 2026, ref: 28 },
     permit: { label: 'Power Engineering', year: 2026, ref: 33 },
     eford: { label: 'PJM class average', year: 2025, ref: 35 },
@@ -57,7 +69,7 @@
     forcedOutage: 0.07954,    // PJM EFORd, combustion turbines 20 to 49 MW
     targetHours: 8.76,        // screening target: 0.1 % of the hours at constant peak
     capex: 2275,              // EIA AEO2026 aeroderivative, 2025 USD per kW
-    capexHigh: 3370,          // behind-the-meter gas plant, USD 2.3 billion for 682 MW
+    capexHigh: 3370,          // behind-the-meter gas plant, USD 2.3 billion for 682 MW; no equipment named, assumed for turbines
     fom: 9.99,                // USD per kW-year, EIA AEO2026
     vom: 5.97,                // USD per MWh, EIA AEO2026
     heatRate: 9447,           // Btu per kWh, EIA AEO2026
@@ -65,35 +77,39 @@
     low: { rate: 0.07, gas: 2.91 },
     central: { rate: 0.09, gas: 4.0 },
     high: { rate: 0.12, gas: 6.0 },
-    restartMaxMw: 835,        // the larger of the two restarts with announced dates
+    fuelCell: { capex: 8287, fom: 37.77, vom: 0.72, heatRate: 6469 },   // EIA AEO2026
+    fuelCellSpare: 1.25,      // fuel cells installed = 1.25 x peak, 25 % spare units (assumed)
   };
 
-  function num(v) {
-    if (v === null || v === undefined || v === '') return null;
-    const n = typeof v === 'number' ? v : Number(String(v).replace(/,/g, '').trim());
-    return Number.isFinite(n) ? n : NaN;
+  // Input specifications for the shared check (calculator-inputs.js).
+  const FIELDS = {
+    itMw: { id: 'pt-it', label: 'Site size', unit: 'MW of IT load', min: LIMITS.itMin, max: LIMITS.itMax },
+    year: { id: 'pt-year', label: 'Wanted year', integer: true, min: LIMITS.yearMin, max: LIMITS.yearMax },
+    capex: { id: 'pt-capex', label: 'Your turbine plant cost', unit: 'USD per kW', min: LIMITS.capexMin, max: LIMITS.capexMax, optional: true },
+    gas: { id: 'pt-gas', label: 'Your delivered gas price', unit: 'USD per MMBtu', min: LIMITS.gasMin, max: LIMITS.gasMax, optional: true },
+  };
+
+  /**
+   * One input through the shared check. Only a number or a string can hold a value;
+   * any other type (boolean, Date, object, array, bigint, the browser's unreadable
+   * text) goes to the check as unreadable input and is refused.
+   */
+  function readField(raw, spec) {
+    const blank = raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === '');
+    if (spec.optional && blank) return { value: null };
+    const typed = typeof raw === 'string' || typeof raw === 'number';
+    return CalcInputs.check(typed ? raw : '', spec, !typed && !blank);
   }
 
   /** Check the inputs. Outside the range no number is given. */
   function validate(raw) {
-    const it = num(raw.itMw);
-    const year = num(raw.year);
-    const capex = num(raw.capex);
-    const gas = num(raw.gas);
-    const errors = [];
-    if (it === null || Number.isNaN(it) || it < LIMITS.itMin || it > LIMITS.itMax) {
-      errors.push(`Site size must be ${LIMITS.itMin} to ${LIMITS.itMax.toLocaleString('en-US')} MW of IT load.`);
+    const out = { errors: [] };
+    for (const key of Object.keys(FIELDS)) {
+      const r = readField(raw ? raw[key] : undefined, FIELDS[key]);
+      if (r.error) { out.errors.push(r.error); out[key] = NaN; } else out[key] = r.value;
     }
-    if (year === null || Number.isNaN(year) || !Number.isInteger(year) || year < LIMITS.yearMin || year > LIMITS.yearMax) {
-      errors.push(`Wanted year must be a whole year from ${LIMITS.yearMin} to ${LIMITS.yearMax}.`);
-    }
-    if (capex !== null && (Number.isNaN(capex) || capex < LIMITS.capexMin || capex > LIMITS.capexMax)) {
-      errors.push(`Your turbine plant cost must be USD ${LIMITS.capexMin} to ${LIMITS.capexMax.toLocaleString('en-US')} per kW, or left empty.`);
-    }
-    if (gas !== null && (Number.isNaN(gas) || gas < LIMITS.gasMin || gas > LIMITS.gasMax)) {
-      errors.push(`Your gas price must be USD ${LIMITS.gasMin} to ${LIMITS.gasMax} per MMBtu, or left empty.`);
-    }
-    return { ok: errors.length === 0, errors, itMw: it, year, capex, gas };
+    out.ok = out.errors.length === 0;
+    return out;
   }
 
   /** LOLE in hours a year of n identical units against a constant load. */
@@ -123,14 +139,24 @@
     return (capex * crf(rate, b.life) + b.fom) / (8.76 * cf) + b.vom + (b.heatRate * gas) / 1000;
   }
 
-  function verdict(lo, hi, year) {
-    if (year >= hi) return { key: 'likely', text: 'Likely by then' };
+  /** An open-ended range ("or later") never reads more than Possible; no dated supply gives no date. */
+  function verdict(start, year) {
+    const { lo, hi, openEnd } = start;
+    if (lo === null) return { key: 'none', text: 'No date: no output on offer' };
+    if (year >= hi && !openEnd) return { key: 'likely', text: 'Likely by then' };
     if (year >= lo) return { key: 'possible', text: 'Possible' };
     return { key: 'late', text: `Not by then: ${lo - year} ${lo - year === 1 ? 'year' : 'years'} late at best` };
   }
 
+  function fmtMoney(usd) {
+    if (usd >= 1e9) return `${(usd / 1e9).toFixed(2)} billion`;
+    return `${Math.round(usd / 1e6).toLocaleString('en-US')} million`;
+  }
+
+  const mw = x => Math.round(x).toLocaleString('en-US');
+
   /** Results for one site. Returns { ok:false, errors } outside the range. */
-  function compute(raw, b = BASIS) {
+  function compute(raw = {}, b = BASIS) {
     const v = validate(raw);
     if (!v.ok) return { ok: false, errors: v.errors };
     const it = v.itMw;
@@ -146,46 +172,75 @@
       high: lcoe({ capex: b.capexHigh, ...b.high, cf, b }),
       own: own ? lcoe({ capex: v.capex ?? b.capex, rate: b.central.rate, gas: v.gas ?? b.central.gas, cf, b }) : null,
     };
+    const gasCapital = v.capex !== null
+      ? `USD ${fmtMoney(installed * 1000 * v.capex)} at your USD ${v.capex.toLocaleString('en-US')} per kW for ${mw(installed)} MW (EIA basis ${fmtMoney(installed * 1000 * b.capex)}; assumed high end ${fmtMoney(installed * 1000 * b.capexHigh)})`
+      : `USD ${fmtMoney(installed * 1000 * b.capex)} (EIA) to ${fmtMoney(installed * 1000 * b.capexHigh)} (assumed high end, USD 3,370 per kW) for ${mw(installed)} MW`;
+    // Fuel cells: EIA cost and heat rate, 25 % spare units above the peak (assumed).
+    const fc = { ...b, ...b.fuelCell };
+    const fcMw = peak * b.fuelCellSpare;
+    const fcCf = avg / fcMw;
+    const fcCost = {
+      low: lcoe({ capex: fc.capex, ...b.low, cf: fcCf, b: fc }),
+      central: lcoe({ capex: fc.capex, ...b.central, cf: fcCf, b: fc }),
+      high: lcoe({ capex: fc.capex, ...b.high, cf: fcCf, b: fc }),
+      own: v.gas !== null ? lcoe({ capex: fc.capex, rate: b.central.rate, gas: v.gas, cf: fcCf, b: fc }) : null,
+    };
     const options = [
       {
         id: 'grid', name: 'Grid connection',
-        start: { lo: 2028, hi: 2031, text: '2028 to 2031 or later' },
+        start: { lo: 2028, hi: 2031, openEnd: true, text: '2028 to 2031 or later' },
         startNote: 'Half of builders report one to two years for a utility connection; primary markets wait more than four.',
         startSrc: ['tt', 'jll'],
         cost: { lo: 85, hi: 117, text: '85 to 117' },
         costNote: 'US industrial average 2025 to 2026, up to the PJM total wholesale cost of 2026.',
         costSrc: ['eiaPrice', 'pjm'],
         capital: 'Substation and upgrade security; no public cost per kW',
+        capitalSrc: [],
         lead: 'Large power transformer: 80 to 210 weeks',
         leadSrc: ['woodmac'],
       },
       {
         id: 'gas', name: `Gas turbines on site (${n} × ${b.unitMw} MW)`,
         start: { lo: 2029, hi: 2030, text: '2029 to 2030' },
-        startNote: 'Small turbines are delivered 18 to 36 months after an order placed in January 2027; the air permit runs alongside.',
+        startNote: 'Small turbines are delivered 18 to 36 months after an order placed in January 2027; the air permit runs alongside. EPRI also says a gas turbine ordered now would on average not run until 2031; that average includes the large units.',
         startSrc: ['epri'],
         cost: { lo: gasCost.low, hi: gasCost.high, mid: gasCost.central, own: gasCost.own,
           text: `${Math.round(gasCost.low)} to ${Math.round(gasCost.high)}, central ${Math.round(gasCost.central)}` },
-        costNote: `EIA aeroderivative cost and heat rate; ${n} units run at ${Math.round(cf * 100)} % of their rating; 7 to 12 % cost of capital, gas USD 2.91 to 6.00 per MMBtu; high end at USD 3,370 per kW.`,
+        costNote: `EIA aeroderivative cost and heat rate; ${n} units run at ${Math.round(cf * 100)} % of their rating; 7 to 12 % cost of capital, gas USD 2.91 to 6.00 per MMBtu; high end at USD 3,370 per kW, from a reported gas plant whose source names no equipment, assumed for turbines.`,
         costSrc: ['eiaAeo', 'btm', 'sttPrice'],
-        capital: `USD ${fmtMoney(installed * 1000 * b.capex)} to ${fmtMoney(installed * 1000 * b.capexHigh)} for ${installed.toLocaleString('en-US')} MW`,
+        capital: gasCapital,
+        capitalSrc: ['eiaAeo', 'btm'],
         lead: 'Turbine delivery: 18 to 36 months for small units; large turbines more than five years, with slots offered for 2032',
         leadSrc: ['epri', 'gev'],
         units: n, installedMw: installed, capacityFactor: cf,
         loleHours: lole(n, b.unitMw, b.forcedOutage, peak),
       },
       {
+        id: 'fuel-cell', name: `Fuel cells on site (${mw(fcMw)} MW)`,
+        start: { lo: 2027, hi: 2028, text: '2027 to 2028' },
+        startNote: 'The maker says a site can be online in as little as six to nine months; the range allows to 2028.',
+        startSrc: ['bloom'],
+        cost: { lo: fcCost.low, hi: fcCost.high, mid: fcCost.central, own: fcCost.own,
+          text: `${Math.round(fcCost.low)} to ${Math.round(fcCost.high)}, central ${Math.round(fcCost.central)}` },
+        costNote: `EIA fuel cell cost and heat rate; 25 % spare units above the peak (assumed), run at ${Math.round(fcCf * 100)} % of their rating; 7 to 12 % cost of capital, gas USD 2.91 to 6.00 per MMBtu. Prices are not published.`,
+        costSrc: ['eiaAeo', 'sttPrice'],
+        capital: `USD ${fmtMoney(fcMw * 1000 * fc.capex)} at EIA's USD 8,287 per kW for ${mw(fcMw)} MW`,
+        capitalSrc: ['eiaAeo'],
+        lead: 'Price and supply: one main supplier, and prices are not published',
+        leadSrc: ['bloom'],
+        installedMw: fcMw, capacityFactor: fcCf,
+      },
+      {
         id: 'nuclear-existing', name: 'Nuclear: an existing plant or a restart',
-        start: { lo: 2027, hi: 2029, text: '2027 to 2029, only where a plant can be contracted' },
-        startNote: 'The two restarts with announced dates aim at 2027 (835 MW) and the first quarter of 2029 (615 MW).',
+        start: { lo: null, hi: null, text: 'No dated output on offer' },
+        startNote: 'Both restarts with announced dates are contracted to others: Crane (835 MW, possibly 2027) to Microsoft; Duane Arnold (615 MW, by the first quarter of 2029) to Google, with CIPCO buying the rest.',
         startSrc: ['crane', 'duane'],
         cost: { lo: 70, hi: 115, text: '70 to 115' },
-        costNote: 'Analyst estimates of contract values, not contract terms.',
+        costNote: 'Analyst estimates of contract values, not contract terms; only where a plant has output to sell.',
         costSrc: ['nucPrice'],
         capital: 'None directly; a long purchase contract',
-        lead: peak > b.restartMaxMw
-          ? `A plant to buy from: few exist, and the ${Math.round(peak)} MW peak is larger than either restart with an announced date`
-          : 'A plant to buy from: few exist, and restarts take about three years from agreement',
+        capitalSrc: [],
+        lead: 'A plant with output to sell: the sources here show none for a new campus',
         leadSrc: ['crane', 'duane'],
       },
       {
@@ -197,18 +252,14 @@
         costNote: 'Unsubsidized range for new nuclear.',
         costSrc: ['lazard'],
         capital: 'No public figure for part of one reactor\'s output',
+        capitalSrc: [],
         lead: 'The reactor build: six years in EIA planning data',
         leadSrc: ['eiaAeo'],
       },
     ];
-    for (const o of options) o.verdict = verdict(o.start.lo, o.start.hi, v.year);
+    for (const o of options) o.verdict = verdict(o.start, v.year);
     const waitPerYear = it * b.campusUsdPerMw * b.carry;
     return { ok: true, itMw: it, year: v.year, peakMw: peak, avgMw: avg, own, ownCapex: v.capex, ownGas: v.gas, options, waitPerYear };
-  }
-
-  function fmtMoney(usd) {
-    if (usd >= 1e9) return `${(usd / 1e9).toFixed(2)} billion`;
-    return `${Math.round(usd / 1e6).toLocaleString('en-US')} million`;
   }
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -217,13 +268,17 @@
     return `${esc(s.label)}, ${s.year} <a href="#ref-${s.ref}">[${s.ref}]</a>`;
   }).join('; ');
 
-  /** One sentence. */
+  /** The answer: the supplies you can order yourself, then the grid and nuclear. */
   function renderAnswer(r) {
     if (!r.ok) return `<p class="tool-answer" role="alert">No result: ${r.errors.map(esc).join(' ')}</p>`;
-    const gas = r.options[1];
-    const grid = r.options[0];
-    const firstLate = gas.verdict.key === 'late' ? ` That is ${gas.start.lo - r.year} ${gas.start.lo - r.year === 1 ? 'year' : 'years'} after ${r.year}; each year late costs about USD ${fmtMoney(r.waitPerYear)} of carrying cost on the idle campus.` : '';
-    return `<p class="tool-answer"><strong>For ${r.itMw.toLocaleString('en-US')} MW wanted in ${r.year}:</strong> the supply you can secure by your own order is gas turbines on site, ${gas.units} × 35 MW, first power ${gas.start.text}, at about USD ${Math.round(gas.cost.mid)} per MWh (${Math.round(gas.cost.lo)} to ${Math.round(gas.cost.hi)}); the grid costs USD ${grid.cost.text} but its date is the utility's, ${grid.start.text}.${firstLate}</p>`;
+    const by = id => r.options.find(o => o.id === id);
+    const gas = by('gas'), fc = by('fuel-cell'), grid = by('grid');
+    const price = o => (o.cost.own !== null && o.cost.own !== undefined
+      ? `USD ${Math.round(o.cost.own)} per MWh with your values (${Math.round(o.cost.lo)} to ${Math.round(o.cost.hi)} on the article's values)`
+      : `USD ${Math.round(o.cost.mid)} per MWh (${Math.round(o.cost.lo)} to ${Math.round(o.cost.hi)})`);
+    const gap = gas.start.lo - r.year;
+    const late = gas.verdict.key === 'late' ? ` Turbines come ${gap} ${gap === 1 ? 'year' : 'years'} after ${r.year}; each year late costs about USD ${fmtMoney(r.waitPerYear)} of carrying cost on the idle campus.` : '';
+    return `<p class="tool-answer"><strong>For ${r.itMw.toLocaleString('en-US')} MW wanted in ${r.year}:</strong> you can order fuel cells (${mw(fc.installedMw)} MW), first power ${fc.start.text} at about ${price(fc)}, or gas turbines (${gas.units} × 35 MW), ${gas.start.text} at about ${price(gas)}; gas engines take about as long as turbines. The grid costs USD ${grid.cost.text}, but its date is the utility's: ${grid.start.text}. Both dated nuclear restarts are sold to others.${late}</p>`;
   }
 
   /** Bar chart of the start ranges against the wanted year. */
@@ -231,14 +286,16 @@
     if (!r.ok) return '';
     const W = 480, x0 = 122, x1 = 470, y0 = 2027, y1 = 2041;
     const X = y => (x0 + ((y - y0) / (y1 - y0)) * (x1 - x0)).toFixed(1);
-    const colours = { grid: '#2a6fdb', gas: '#c2410c', 'nuclear-existing': '#0a8f7a', 'nuclear-new': '#0a8f7a' };
+    const colours = { grid: '#2a6fdb', gas: '#c2410c', 'fuel-cell': '#7a5af5', 'nuclear-existing': '#0a8f7a', 'nuclear-new': '#0a8f7a' };
     const rows = r.options.map((o, i) => {
       const y = 30 + i * 40;
-      const short = { grid: 'Grid', gas: 'Gas turbines', 'nuclear-existing': 'Nuclear, existing', 'nuclear-new': 'Nuclear, new' }[o.id];
+      const short = { grid: 'Grid', gas: 'Gas turbines', 'fuel-cell': 'Fuel cells', 'nuclear-existing': 'Nuclear, existing', 'nuclear-new': 'Nuclear, new' }[o.id];
+      const label = `<text x="${x0 - 8}" y="${y + 11}" font-size="14" text-anchor="end" fill="#1d2733">${esc(short)}</text>`;
+      if (o.start.lo === null) return `${label}<text x="${x0 + 6}" y="${y + 11}" font-size="13" fill="#49616d">${esc(o.start.text)}</text>`;
       const hi = o.start.hi + 1;   // a bar runs to the end of its last year
       const tail = `<title>${esc(o.name)}: ${esc(o.start.text)}</title>`;
-      const arrow = o.id === 'grid' ? `<path d="M${X(hi)} ${y} l8 7 l-8 7z" fill="${colours[o.id]}"/>` : '';
-      return `<text x="${x0 - 8}" y="${y + 11}" font-size="14" text-anchor="end" fill="#1d2733">${esc(short)}</text>`
+      const arrow = o.start.openEnd ? `<path d="M${X(hi)} ${y} l8 7 l-8 7z" fill="${colours[o.id]}"/>` : '';
+      return label
         + `<rect x="${X(o.start.lo)}" y="${y}" width="${(X(hi) - X(o.start.lo)).toFixed(1)}" height="14" rx="3" fill="${colours[o.id]}">${tail}</rect>${arrow}`;
     }).join('');
     let ticks = '';
@@ -248,7 +305,9 @@
     }
     const h = 30 + r.options.length * 40 + 40;
     const wx = X(Math.min(r.year + 1, y1));   // wanted: power by the end of that year
-    const want = `<line x1="${wx}" x2="${wx}" y1="16" y2="${22 + r.options.length * 40}" stroke="#1d2733" stroke-width="2" stroke-dasharray="5 3"/><text x="${wx}" y="12" font-size="13" text-anchor="middle" fill="#1d2733">wanted: by the end of ${r.year}</text>`;
+    // The label is about 160 units wide: near the right edge it ends at the line.
+    const anchor = Number(wx) > W - 90 ? 'end' : 'middle';
+    const want = `<line x1="${wx}" x2="${wx}" y1="16" y2="${22 + r.options.length * 40}" stroke="#1d2733" stroke-width="2" stroke-dasharray="5 3"/><text x="${wx}" y="12" font-size="13" text-anchor="${anchor}" fill="#1d2733">wanted: by the end of ${r.year}</text>`;
     const desc = r.options.map(o => `${o.name}: ${o.start.text}`).join('; ');
     return `<svg xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-labelledby="tool-chart-t" aria-describedby="tool-chart-d" font-family="Segoe UI,Arial,sans-serif">`
       + `<title id="tool-chart-t">Figure 1. Earliest likely first power by supply, against the wanted year</title>`
@@ -262,13 +321,14 @@
     const rows = r.options.map(o => {
       let cost = `${esc(o.cost.text)}<br><span class="src">${esc(o.costNote)} ${cite(o.costSrc)}</span>`;
       if (o.cost.own !== null && o.cost.own !== undefined) cost += `<br><strong>With your values: ${o.cost.own.toFixed(1)}</strong>`;
+      const capSrc = o.capitalSrc.length ? `<br><span class="src">${cite(o.capitalSrc)}</span>` : '';
       return `<tr><th scope="row">${esc(o.name)}</th>`
         + `<td data-label="Earliest likely first power">${esc(o.start.text)}<br><span class="verdict verdict-${o.verdict.key}">${esc(o.verdict.text)}</span><br><span class="src">${esc(o.startNote)} ${cite(o.startSrc)}</span></td>`
         + `<td data-label="Cost of power, USD per MWh">${cost}</td>`
-        + `<td data-label="Capital">${esc(o.capital)}</td>`
+        + `<td data-label="Capital">${esc(o.capital)}${capSrc}</td>`
         + `<td data-label="Longest lead item">${esc(o.lead)}<br><span class="src">${cite(o.leadSrc)}</span></td></tr>`;
     }).join('\n');
-    return `<div class="tablewrap"><table class="text tool-table">\n<thead><tr><th scope="col">Supply</th><th scope="col">Earliest likely first power</th><th scope="col">Cost of power, USD per MWh</th><th scope="col">Capital</th><th scope="col">Longest lead item</th></tr></thead>\n<tbody>\n${rows}\n</tbody>\n<caption>Table 1. Supply options for ${r.itMw.toLocaleString('en-US')} MW of IT load (${Math.round(r.peakMw).toLocaleString('en-US')} MW peak) wanted in ${r.year}. Source and year under each value.</caption>\n</table></div>`;
+    return `<div class="tablewrap"><table class="text tool-table">\n<thead><tr><th scope="col">Supply</th><th scope="col">Earliest likely first power</th><th scope="col">Cost of power, USD per MWh</th><th scope="col">Capital</th><th scope="col">Longest lead item</th></tr></thead>\n<tbody>\n${rows}\n</tbody>\n<caption>Table 1. Supply options for ${r.itMw.toLocaleString('en-US')} MW of IT load (${Math.round(r.peakMw).toLocaleString('en-US')} MW peak) wanted in ${r.year}. Source and year under each value; the capital only where a public figure exists.</caption>\n</table></div>`;
   }
 
   function renderAll(r) {
@@ -283,7 +343,11 @@
       const out = document.getElementById('power-tool-out');
       if (!form || !out) return;
       const run = () => {
-        const f = name => form.elements[name].value;
+        // A number field holding unreadable text reads as "": pass it on as refused input.
+        const f = name => {
+          const el = form.elements[name];
+          return el.validity && el.validity.badInput ? { badInput: true } : el.value;
+        };
         out.innerHTML = renderAll(compute({ itMw: f('itMw'), year: f('year'), capex: f('capex'), gas: f('gas') }));
       };
       form.addEventListener('input', run);
@@ -294,5 +358,5 @@
     else start();
   }
 
-  return { SOURCES, LIMITS, BASIS, validate, turbineCount, lole, crf, lcoe, compute, renderAnswer, renderChart, renderTable, renderAll };
+  return { SOURCES, LIMITS, BASIS, FIELDS, validate, turbineCount, lole, crf, lcoe, compute, renderAnswer, renderChart, renderTable, renderAll };
 }));

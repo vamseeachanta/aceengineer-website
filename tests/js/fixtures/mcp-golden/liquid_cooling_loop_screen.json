@@ -1,6 +1,6 @@
 {
  "tool": "liquid_cooling_loop_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 7c168811 thermal.liquid_cooling_loop.liquid_cooling_loop_screen (scripts/mcp-parity/adapters/liquid_cooling_loop_screen.py, 6 cases, 246 values, no difference; sweep 300 calls, 134 answered by both and the same, none differing). Independent check: the NIST SRD 69 water row at 35 degC, the energy balance, the Colebrook-White residual and Darcy-Weisbach, worked by hand in tests/js/mcp-tool-liquid-cooling-loop-screen.test.js. Case 1: 100 kW from 30 degC with a 10 K rise needs 2.393 kg/s of water, split equally over two 25 mm branches.",
+ "review_basis": "Result values written 2026-12-30 from digitalmodel main fa2654ee thermal.liquid_cooling_loop.liquid_cooling_loop_screen through scripts/mcp-parity/adapters/liquid_cooling_loop_screen.py, not from the tool; warnings and references are the tool's text. Hand check of case 1 (the tool example): NIST row at 35 degC, rho 994.033 kg/m3, cp 4179.26 J/(kg K), mu 0.000719126 Pa s; m = 100000 / (4179.26 x 10) = 2.39277 kg/s; per branch V = 2.45188 m/s, Re = 84,730, Colebrook-White f = 0.0189176, rho V^2/2 = 2,987.93 Pa; drop (0.0189176 x 400 + 5) x 2,987.93 = 37.549 kPa; class W32.",
  "cases": [
   {
    "label": "100 kW, two equal branches of 10 m x 25 mm, K 5 each (the tool example)",
@@ -41,8 +41,10 @@
      "mass_flow_kg_s": 2.3927680977015067,
      "total_flow_lpm": 144.42788706420248,
      "total_flow_gpm": 38.153811343501246,
-     "loop_pressure_drop_kpa": 37.5494957584947,
+     "loop_pressure_drop_kpa": 37.549495758494714,
      "flow_imbalance_ratio": 1,
+     "split_established": true,
+     "split_max_residual_kpa": 0,
      "branches": [
       {
        "flow_lpm": 72.21394353210124,
@@ -78,6 +80,7 @@
      "pump_flow_lpm": null,
      "pump_flow_gpm": null,
      "pump_pressure_kpa": null,
+     "pump_residual_kpa": null,
      "pump_flow_margin_pct": null,
      "pump_meets_required_flow": null,
      "return_temp_c": 40,
@@ -104,7 +107,7 @@
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)",
      "Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction",
      "Darcy-Weisbach with minor losses; K values are caller supplied",
-     "ASHRAE TC9.9 liquid-cooling classes W17 to W45 and W+, cited by class name (class number = upper facility water supply temperature, degC)"
+     "ASHRAE TC9.9 Thermal Guidelines for Data Processing Environments, 5th ed. (2021), liquid-cooling classes W17 to W45 and W+, upper limits assumed by class name, clause number not established (class number = upper facility water supply temperature, degC)"
     ]
    }
   },
@@ -148,6 +151,8 @@
      "total_flow_gpm": 28.625516926164988,
      "loop_pressure_drop_kpa": 60.00281235271466,
      "flow_imbalance_ratio": 1,
+     "split_established": true,
+     "split_max_residual_kpa": 0,
      "branches": [
       {
        "flow_lpm": 108.3593690953964,
@@ -175,6 +180,7 @@
      "pump_flow_lpm": null,
      "pump_flow_gpm": null,
      "pump_pressure_kpa": null,
+     "pump_residual_kpa": null,
      "pump_flow_margin_pct": null,
      "pump_meets_required_flow": null,
      "return_temp_c": 40,
@@ -197,7 +203,7 @@
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)",
      "Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction",
      "Darcy-Weisbach with minor losses; K values are caller supplied",
-     "ASHRAE TC9.9 liquid-cooling classes W17 to W45 and W+, cited by class name (class number = upper facility water supply temperature, degC)"
+     "ASHRAE TC9.9 Thermal Guidelines for Data Processing Environments, 5th ed. (2021), liquid-cooling classes W17 to W45 and W+, upper limits assumed by class name, clause number not established (class number = upper facility water supply temperature, degC)"
     ]
    }
   },
@@ -270,6 +276,8 @@
      "total_flow_gpm": 57.43940450162453,
      "loop_pressure_drop_kpa": 21.224256079338367,
      "flow_imbalance_ratio": 1.4618580039835911,
+     "split_established": true,
+     "split_max_residual_kpa": 7.105427357601002e-15,
      "branches": [
       {
        "flow_lpm": 84.19240658458664,
@@ -317,9 +325,10 @@
        ]
       }
      ],
-     "pump_flow_lpm": 490.4227139085157,
-     "pump_flow_gpm": 129.55597485626564,
-     "pump_pressure_kpa": 100.26750735031638,
+     "pump_flow_lpm": 490.4227139085156,
+     "pump_flow_gpm": 129.5559748562656,
+     "pump_pressure_kpa": 100.26750735031641,
+     "pump_residual_kpa": 1.4210854715202004e-14,
      "pump_flow_margin_pct": 125.55243387420818,
      "pump_meets_required_flow": true,
      "return_temp_c": 50,
@@ -344,7 +353,7 @@
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)",
      "Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction",
      "Darcy-Weisbach with minor losses; K values are caller supplied",
-     "ASHRAE TC9.9 liquid-cooling classes W17 to W45 and W+, cited by class name (class number = upper facility water supply temperature, degC)"
+     "ASHRAE TC9.9 Thermal Guidelines for Data Processing Environments, 5th ed. (2021), liquid-cooling classes W17 to W45 and W+, upper limits assumed by class name, clause number not established (class number = upper facility water supply temperature, degC)"
     ]
    }
   },
@@ -404,6 +413,8 @@
      "total_flow_gpm": 38.366334449584855,
      "loop_pressure_drop_kpa": 36.55223433704603,
      "flow_imbalance_ratio": 1,
+     "split_established": true,
+     "split_max_residual_kpa": 0,
      "branches": [
       {
        "flow_lpm": 72.61618726717184,
@@ -436,10 +447,11 @@
        ]
       }
      ],
-     "pump_flow_lpm": 104.23465317887079,
-     "pump_flow_gpm": 27.535882257102095,
+     "pump_flow_lpm": 104.23465317887077,
+     "pump_flow_gpm": 27.53588225710209,
      "pump_pressure_kpa": 19.57653468211292,
-     "pump_flow_margin_pct": -28.229051192561748,
+     "pump_residual_kpa": 0,
+     "pump_flow_margin_pct": -28.229051192561762,
      "pump_meets_required_flow": false,
      "return_temp_c": 55,
      "approach_temp_k": 1,
@@ -462,7 +474,7 @@
      "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)",
      "Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction",
      "Darcy-Weisbach with minor losses; K values are caller supplied",
-     "ASHRAE TC9.9 liquid-cooling classes W17 to W45 and W+, cited by class name (class number = upper facility water supply temperature, degC)"
+     "ASHRAE TC9.9 Thermal Guidelines for Data Processing Environments, 5th ed. (2021), liquid-cooling classes W17 to W45 and W+, upper limits assumed by class name, clause number not established (class number = upper facility water supply temperature, degC)"
     ]
    }
   },

@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const { neededFields } = require('../../mcp-server/code-values');
 const { provisionalReview, recordDigest, resultDigest } = require('../../mcp-server/digest');
+const { WITHHELD_WARNING } = require('../../mcp-server/unit-check');
 const { renderReport } = require('../../scripts/mcp-report');
 const { asLocalResult, localCode } = require('../../scripts/mcp/report-code');
 const labels = require('../../scripts/mcp/report-labels');
@@ -214,6 +215,18 @@ function report(name, overrides = {}) {
   const { document } = new JSDOM(render(e)).window;
   return document.querySelector('main');
 }
+
+test.each([
+  ['wave_number', 'wave number', '3 entries'],
+  ['tool_details', 'tool details', '1 entry'],
+])('tool_details labels the catalogue name and inputs for %s', (tool, name, count) => {
+  const main = report('tool_details', { tool });
+  const rows = [...main.querySelectorAll('.pair tbody tr')].map(row => [...row.cells].map(cell => cell.textContent));
+  const headings = rows.map(([heading]) => heading);
+  expect(headings.filter(heading => /Line section|rates as decimals/.test(heading))).toEqual([]);
+  expect(rows).toContainEqual(['Tool name in catalogue', '—', name, '—']);
+  expect(rows).toContainEqual(['Tool inputs', '—', count, '—']);
+});
 
 test('the list of needed values gives each quantity and unit without a verdict', () => {
   const main = report('code_values_needed');
@@ -698,4 +711,133 @@ test('a long review comment is shortened on page 1 and printed in full in the ap
   expect(comment.length).toBeLessThan(200);
   expect(comment).toMatch(/…$/);
   expect(new JSDOM(html).window.document.querySelector('.appendix').textContent).toContain(reason);
+});
+
+describe('a reply saved before a tool declared its verdict', () => {
+  // line_pressure_drop at 5eabad77^ (before #730) returned 'within' beside a flow-unit warning and withheld nothing.
+  // 0.01 m3/h through 0.05 m bore is 0.0014147 m/s; read as 0.01 m3/s it is 5.0930 m/s against the 2 m/s limit.
+  const before = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/line-pressure-drop-saved-before-730.json'), 'utf8'));
+  const doc = e => new JSDOM(render(e)).window.document;
+  const clone = e => JSON.parse(JSON.stringify(e));
+
+  test('is a saved pass with a unit warning and no withheld verdict', () => {
+    expect(before.within.result.velocity_check_status).toBe('within');
+    expect(before.within.warnings[0]).toMatch(/^Check the unit of flow_m3_h/);
+    expect(before.within.warnings).not.toContain(WITHHELD_WARNING);
+    expect(resultDigest(before.within)).toBe(before.within.review.digest);
+  });
+
+  test('withholds the saved pass when the unit is in doubt', () => {
+    const d = doc(before.within);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent).toBe('The head loss is 0.0001847 m. Velocity verdict withheld. Check the input units.');
+    expect(d.querySelector('main').textContent).not.toMatch(/\(within\)|Within limit/);
+    expect(d.querySelector('.appendix').textContent).toContain(WITHHELD_WARNING);
+  });
+
+  test('keeps a saved exceedance carrying the same warning', () => {
+    const d = doc(before.exceeds);
+    expect(d.querySelector('.verdict').textContent).toBe('Limit exceeded');
+    expect(d.querySelector('.lead').textContent).toBe('The head loss is 0.0001847 m. The velocity ratio is 1.415 against the 0.001 m/s limit (exceeds).');
+  });
+
+  test('keeps a saved pass with ordinary units', () => {
+    const e = clone(before.within);
+    e.inputs.flow_m3_h = 36;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    expect(doc(e).querySelector('.verdict').textContent).toBe('Within limit');
+  });
+
+  test.each([
+    ['a boolean', true], ['null', null], ['text', '36'], ['an array', [36]], ['an object', {}],
+    ['a date', '2026-12-27'], ['a duration', 'P1D'], ['a complex number', '36+0j'], ['NaN as text', 'NaN'],
+  ])('leaves no pass standing when the saved flow is %s', (_, value) => {
+    const e = clone(before.within);
+    e.inputs.flow_m3_h = value;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    expect(doc(e).querySelector('.verdict').textContent).toBe('Verdict withheld');
+  });
+
+  test('leaves no pass standing when a required saved input is missing', () => {
+    const e = clone(before.within);
+    delete e.inputs.flow_m3_h;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    expect(doc(e).querySelector('.verdict').textContent).toBe('Verdict withheld');
+  });
+});
+
+describe('pipeline wall reports', () => {
+  const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
+  const run = args => reply(wall.name, { ...wall.example, ...args }).result.structuredContent;
+  const documentOf = e => new JSDOM(render(e)).window.document;
+
+  test('a saved SG pass with suspect density is withheld without changing its numbers', () => {
+    const e = run({ wall_thickness_m: 0.010, coating_density_kg_m3: 9000 });
+    e.result.overall = e.result.checks[3].pass_fail = 'PASS'; // Legacy reply.
+    e.warnings = e.warnings.filter(w => !w.includes(WITHHELD_WARNING));
+    e.review = provisionalReview(e);
+    const doc = documentOf(e);
+    expect(doc.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(doc.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(1);
+    expect(doc.querySelector('.lead').textContent).toContain(String(e.result.governing_required_wall_thickness_m));
+    expect(doc.querySelector('.lead').textContent).not.toContain('PASS');
+  });
+
+  test('malformed saved check rows cannot yield a passing report', () => {
+    for (const update of [{ utilisation: null }, { required_wall_thickness_m: true }, { pass_fail: 'maybe' }]) {
+      const e = run({});
+      Object.assign(e.result.checks[2], update);
+      e.review = provisionalReview(e);
+      expect(() => render(e)).toThrow(/Input refused/);
+    }
+  });
+
+  test('the printed wall can be reused for every governing check', () => {
+    for (const args of [wall.example, ...cases.filter(c => c.tool === wall.name && c.outcome).map(c => c.arguments)]) {
+      const e = run(args);
+      const doc = documentOf(e);
+      const printed = doc.querySelector('.lead').textContent.match(/wall of ([\d.]+) m/)[1];
+      const replay = run({ ...args, wall_thickness_m: Number(printed) });
+      expect(replay.result.checks.find(row => row.check === e.result.governing_check).pass_fail).toBe('PASS');
+      expect(doc.querySelector('.appendix').textContent).toContain(printed);
+      expect(Number(printed)).toBe(e.result.governing_required_wall_thickness_m);
+    }
+  });
+
+  test('a saved burst failure supplies the headline, margin and row verdicts', () => {
+    const doc = documentOf(run({ design_pressure_mpa: 35, water_depth_m: 20, contents_density_kg_m3: 800 }));
+    expect(doc.querySelector('.verdict').textContent).toBe('Limit exceeded');
+    expect(doc.querySelector('.lead').textContent).toMatch(/burst.*FAIL/i);
+    expect(doc.querySelector('.summary').textContent).not.toMatch(/no safety factor/);
+    expect(doc.querySelectorAll('.appendix .bar.fail-fill')).toHaveLength(1);
+    expect(doc.querySelectorAll('.appendix .bar.ok-fill')).toHaveLength(3);
+    expect(documentOf(run({})).querySelector('.verdict').textContent).toBe('Within limit');
+  });
+
+  test('strict limits use the saved failure even at a ratio of one', () => {
+    for (const args of [{ water_depth_m: 360.2840320061017 }, {
+      outside_diameter_m: 0.35, wall_thickness_m: 0.007, coating_thickness_m: 0.049,
+      coating_density_kg_m3: 1450, contents_density_kg_m3: 150, design_pressure_mpa: 8, water_depth_m: 35,
+    }]) {
+      const doc = documentOf(run(args));
+      expect(doc.querySelectorAll('.appendix .bar.fail-fill')).toHaveLength(1);
+      expect(doc.querySelector('.verdict').textContent).toBe('Limit not met');
+      expect(doc.querySelector('.lead').textContent).toMatch(/ratio 1\)/);
+      expect(doc.querySelector('.appendix figure').textContent).toMatch(/must be below 1/);
+      expect(doc.querySelector('.summary').textContent).not.toMatch(/%\) below/);
+    }
+  });
+
+  test('withheld checks retain their own status beside a failure or a pass', () => {
+    const mixed = documentOf(run({ design_pressure_mpa: 35, water_depth_m: 0.5 }));
+    expect(mixed.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(2);
+    expect(mixed.querySelectorAll('.appendix .bar.fail-fill')).toHaveLength(1);
+    const held = documentOf(run({ water_depth_m: 0.5 }));
+    expect(held.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(held.querySelectorAll('.appendix .bar.ok-fill')).toHaveLength(2);
+    expect(held.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(2);
+  });
 });

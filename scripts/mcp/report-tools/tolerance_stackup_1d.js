@@ -1,0 +1,45 @@
+'use strict';
+
+// Report entries for tolerance_stackup_1d (format in README.md).
+module.exports = {
+  labels: {
+    dimension_chain: ['Dimension chain', 'chain', '—'],
+    nominal: ['Nominal dimension', 'd', 'length'],
+    tol: ['Symmetric tolerance', '±t', 'length'],
+    plus: ['Upper deviation', '+t', 'length'],
+    minus: ['Lower deviation', '−t', 'length'],
+    direction: ['Direction in the gap', 'd_i', '—'],
+    distribution: ['Link distribution', 'dist', '—'],
+    sigma_level: ['Band in normal sigma', 'k', '—'],
+    lower_spec: ['Gap lower specification limit', 'LSL', 'length'],
+    upper_spec: ['Gap upper specification limit', 'USL', 'length'],
+    gap_nominal: ['Nominal gap', 'g_0', 'length'],
+    worst_case: ['Worst-case gap range', 'g_wc', 'length'],
+    rss: ['RSS gap statistics', 'g_rss', 'length'],
+    variance_contribution: ['Share of gap variance per link', 'share', '%'],
+    links: ['Links as used', 'links', '—'],
+    specification: ['Gap specification', 'spec', 'length'],
+    min: ['Lowest gap', 'g_min', 'length'],
+    max: ['Highest gap', 'g_max', 'length'],
+    within_spec: ['Range within the specification', 'in spec', '—'],
+    half_band: ['Half-band', 't', 'length'],
+    sigma: ['Standard deviation', 'σ', 'length'],
+    percent_out_of_spec: ['Share out of specification, normal gap', 'p_out', '%'],
+    capability: ['Process capability of the gap', 'C', '—'],
+    cp: ['Process capability index', 'C_p', '—'],
+    cpk: ['Process capability index, centred', 'C_pk', '—'],
+    cpu: ['Upper capability index', 'C_pu', '—'],
+    cpl: ['Lower capability index', 'C_pl', '—'],
+    percent: ['Share of gap variance', 'share', '%'],
+    lower: ['Lower specification limit', 'LSL', 'length'],
+    upper: ['Upper specification limit', 'USL', 'length'],
+  },
+  plot: () => ({
+    checked: () => 'One-dimensional tolerance stack-up of the gap',
+    still: 'geometric tolerances, datum shifts and bonus tolerance (ASME Y14.5), and whether the links are independent',
+    limit: { none: 'The specification limits are optional inputs; the tool reports the gap against them.' },
+    sweep: { none: 'The inputs are a list of links, so no single input is swept.' },
+  }),
+  answer: (i, r, n) => `The gap is ${n(r.gap_nominal)} nominal, ${n(r.worst_case.min)} to ${n(r.worst_case.max)} by worst case `
+    + `and ${n(r.rss.min)} to ${n(r.rss.max)} by RSS.`,
+};

@@ -30,6 +30,34 @@ describe('gas_well_flowing_bhp', () => {
   const run = a => call('gas_well_flowing_bhp', a);
   const ok = a => run(a).structuredContent;
 
+  test('Cullender-Smith finds the positive-z root before the pole at 16651 psia', () => {
+    const { result: r } = ok(args([0.56, 4, 0.0005, 18000, 0, 2500, 150, 480, 5]));
+    expect(r.pwf_cs_psia).toBeCloseTo(3287.2014, 3);
+    expect(r.z_wf).toBeGreaterThan(0);
+    expect((r.pmf_cs_psia - 2500) * (r.i_hf + r.i_mf)).toBeCloseTo(189000, 4);
+    expect((r.pwf_cs_psia - r.pmf_cs_psia) * (r.i_mf + r.i_wf)).toBeCloseTo(189000, 4);
+  });
+
+  test('a step that reaches the positive-z boundary without a root is refused', () => {
+    const reply = run(args([0.60, 4, 0.0005, 18000, 0, 7000, 100, 500, 5]));
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/positive-z root/);
+  });
+
+  test('warns when both pressures agree within 1% but differ from depth refinement by over 3%', () => {
+    // Independent RK4 integration of dp/dL = 18.75 sg/I gives 5028.799 psia at 512 and 1024 steps.
+    const { result: r, warnings } = ok(args([0.65, 2.441, 0.0007, 20000, 0, 1000, 60, 340, 20]));
+    expect(r.pwf_atz_psia).toBeCloseTo(5187.23, 2);
+    expect(r.pwf_cs_psia).toBeCloseTo(5218.43, 2);
+    expect(warnings.join(' ')).toMatch(/average T-z.*3\.12%.*Cullender-Smith.*3\.77%/i);
+  });
+
+  test('one method exceeding 1% is enough for a depth warning', () => {
+    const well = args([0.65, 2.441, 0.0007, 8000, 0, 1000, 60, 340, 20]);
+    expect(ok(well).warnings.join(' ')).toMatch(/average T-z.*0\.83%.*Cullender-Smith.*1\.04%/i);
+    expect(ok({ ...well, md_ft: 7000 }).warnings.join(' ')).not.toMatch(/depth refinement/i);
+  });
+
   test('the tool is listed, ports both digitalmodel methods, and its example is golden case 1', () => {
     expect(tool).toBeDefined();
     expect(tool.portedFrom).toEqual([
@@ -52,6 +80,24 @@ describe('gas_well_flowing_bhp', () => {
     const { result: r } = ok({ ...CASES[0][0], rate_mmscfd: 0 });
     expect(Math.abs(r.pwf_atz_psia / (1000 * Math.exp(r.s / 2)) - 1)).toBeLessThan(1e-9);
     expect(Math.abs(r.pwf_cs_psia / r.pwf_atz_psia - 1)).toBeLessThan(5e-3);
+  });
+
+  test('near horizontal, friction survives even when exp(s) rounds to one', () => {
+    const well = { ...CASES[0][0], inclination_deg: 89.99999999999999 };
+    const { result: r } = ok(well);
+    expect(r.s).toBeGreaterThan(0);
+    expect(Math.exp(r.s)).toBe(1);
+    // As cos(theta) tends to zero, (exp(s) - 1) / cos(theta) tends to 0.0375 sg L / (T z).
+    const limit = Math.sqrt(well.whp_psia ** 2 + 6.67e-4 * 0.0375 * well.gas_sg * well.md_ft
+      * r.f_moody * (1000 * well.rate_mmscfd) ** 2 * r.z_avg * r.t_avg_r / well.tubing_id_in ** 5);
+    expect(r.pwf_atz_psia).toBeCloseTo(1064.586654, 6);
+    expect(r.pwf_atz_psia).toBeCloseTo(limit, 6);
+    expect(r.pwf_cs_psia).toBeCloseTo(1064.496984, 6);
+    // Direct integration of d(p²)/dL = 0.0375 sg [p² cos(theta)/(zT) + 666.6 f q² zT/d⁵]
+    // with local z and a linear 580–640 degR profile gives 1064.542585 psia (DOP853, max step L/16 to L/1024).
+    for (const p of [r.pwf_atz_psia, r.pwf_cs_psia]) {
+      expect(Math.abs(p - 1064.542585)).toBeLessThan(0.05);
+    }
   });
 
   test('a wellhead temperature below the Brill-Beggs range (Tpr <= 0.92) is refused', () => {

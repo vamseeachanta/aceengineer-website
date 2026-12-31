@@ -1,6 +1,10 @@
 # `find_tool`
 
-`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df), where N is the number of tools and df the number of tools whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning. On the 30 hand-written requests in `tests/js/fixtures/find-tool-requests.json` (issue #582, pilot P198) the first tool is the expected one for 27 (hit@1 90.0 %) and the expected tool is in the first three for 30 (hit@3 100.0 %).
+`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df), where N is the number of tools and df the number of tools whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning.
+
+The benchmark uses the hand-written requests in `tests/js/fixtures/find-tool-requests.json` and the release catalogue. Hit@1 counts requests where the expected tool ranks first. Hit@3 counts requests where it ranks in the first three.
+
+The benchmark returned 27/30 (hit@1 90.0 %) and 30/30 (hit@3 100.0 %).
 
 Prompt:
 
@@ -24,7 +28,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 24.243,
+      "score": 26.87,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -68,7 +72,7 @@ Result:
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 23.241,
+      "score": 24.222,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -136,8 +140,8 @@ Result:
     {
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
-      "title": "Pipe pressure containment (DNV-ST-F101)",
-      "score": 20.476,
+      "title": "Pipe pressure containment (DNV-OS-F101)",
+      "score": 22.751,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -193,7 +197,11 @@ Result:
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 76,
+  "catalogue_tools": 101,
   "server_version": "1.0.0"
 }
 ```
+
+## Continual improvement
+
+Refresh the scores and benchmark with `python scripts/reusable/worked_examples.py refresh_lookup_examples find_tool --dry` after catalogue changes. Track misses such as the request for seabed stability when evaluating ranking changes.

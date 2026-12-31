@@ -1,0 +1,460 @@
+{
+ "tool": "generation_capacity_reliability",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "1f304e13d0c3516915ee7f5f3a2fcd8783d937d3",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.power.generation_screens.generation_capacity_reliability"
+ ],
+ "outputs": {
+  "installed_capacity_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "load_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "loss_of_load_probability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "probability_load_served": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "expected_available_capacity_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "expected_capacity_availability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_outage_table[].capacity_out_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_outage_table[].capacity_available_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_outage_table[].probability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_outage_table[].cumulative_probability": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "n_plus_k.capacity_after_outage_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "n_plus_k.margin_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "loss_of_load_expectation_h_per_yr_constant_load": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "LOLP x 8760 h: closed form"
+  },
+  "n_plus_k.k": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "n_plus_k.passes": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic two 50 MW units, forced outage rate 0.02, 60 MW load, N+1 (the tool example)",
+   "arguments": {
+    "unit_ratings_mw": [
+     50,
+     50
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_mw": 60,
+    "n_plus_k": 1
+   },
+   "expected": {
+    "installed_capacity_mw": 100.0,
+    "load_mw": 60.0,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 100.0,
+    "capacity_outage_table[0].probability": 0.9603999999999999,
+    "capacity_outage_table[0].cumulative_probability": 0.9999999999999999,
+    "capacity_outage_table[1].capacity_out_mw": 50.0,
+    "capacity_outage_table[1].capacity_available_mw": 50.0,
+    "capacity_outage_table[1].probability": 0.0392,
+    "capacity_outage_table[1].cumulative_probability": 0.039599999999999996,
+    "capacity_outage_table[2].capacity_out_mw": 100.0,
+    "capacity_outage_table[2].capacity_available_mw": 0.0,
+    "capacity_outage_table[2].probability": 0.0004,
+    "capacity_outage_table[2].cumulative_probability": 0.0004,
+    "loss_of_load_probability": 0.039599999999999996,
+    "probability_load_served": 0.9604,
+    "loss_of_load_expectation_h_per_yr_constant_load": 346.89599999999996,
+    "expected_available_capacity_mw": 98.0,
+    "expected_capacity_availability": 0.98,
+    "n_plus_k.k": 1,
+    "n_plus_k.capacity_after_outage_mw": 50.0,
+    "n_plus_k.margin_mw": -10.0,
+    "n_plus_k.passes": false
+   }
+  },
+  {
+   "label": "Two 50 MW units at 50 MW: one unit carries the load, N+1 passes at zero margin",
+   "arguments": {
+    "unit_ratings_mw": [
+     50,
+     50
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_mw": 50,
+    "n_plus_k": 1
+   },
+   "expected": {
+    "installed_capacity_mw": 100.0,
+    "load_mw": 50.0,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 100.0,
+    "capacity_outage_table[0].probability": 0.9603999999999999,
+    "capacity_outage_table[0].cumulative_probability": 0.9999999999999999,
+    "capacity_outage_table[1].capacity_out_mw": 50.0,
+    "capacity_outage_table[1].capacity_available_mw": 50.0,
+    "capacity_outage_table[1].probability": 0.0392,
+    "capacity_outage_table[1].cumulative_probability": 0.039599999999999996,
+    "capacity_outage_table[2].capacity_out_mw": 100.0,
+    "capacity_outage_table[2].capacity_available_mw": 0.0,
+    "capacity_outage_table[2].probability": 0.0004,
+    "capacity_outage_table[2].cumulative_probability": 0.0004,
+    "loss_of_load_probability": 0.0004,
+    "probability_load_served": 0.9996,
+    "loss_of_load_expectation_h_per_yr_constant_load": 3.504,
+    "expected_available_capacity_mw": 98.0,
+    "expected_capacity_availability": 0.98,
+    "n_plus_k.k": 1,
+    "n_plus_k.capacity_after_outage_mw": 50.0,
+    "n_plus_k.margin_mw": 0.0,
+    "n_plus_k.passes": true
+   }
+  },
+  {
+   "label": "Unequal units 30 and 20 MW, N+0, four outage states",
+   "arguments": {
+    "unit_ratings_mw": [
+     30,
+     20
+    ],
+    "forced_outage_rates": [
+     0.1,
+     0.05
+    ],
+    "load_mw": 25,
+    "n_plus_k": 0
+   },
+   "expected": {
+    "installed_capacity_mw": 50.0,
+    "load_mw": 25.0,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 50.0,
+    "capacity_outage_table[0].probability": 0.855,
+    "capacity_outage_table[0].cumulative_probability": 1.0,
+    "capacity_outage_table[1].capacity_out_mw": 20.0,
+    "capacity_outage_table[1].capacity_available_mw": 30.0,
+    "capacity_outage_table[1].probability": 0.045000000000000005,
+    "capacity_outage_table[1].cumulative_probability": 0.14500000000000002,
+    "capacity_outage_table[2].capacity_out_mw": 30.0,
+    "capacity_outage_table[2].capacity_available_mw": 20.0,
+    "capacity_outage_table[2].probability": 0.095,
+    "capacity_outage_table[2].cumulative_probability": 0.1,
+    "capacity_outage_table[3].capacity_out_mw": 50.0,
+    "capacity_outage_table[3].capacity_available_mw": 0.0,
+    "capacity_outage_table[3].probability": 0.005000000000000001,
+    "capacity_outage_table[3].cumulative_probability": 0.005000000000000001,
+    "loss_of_load_probability": 0.1,
+    "probability_load_served": 0.9,
+    "loss_of_load_expectation_h_per_yr_constant_load": 876.0,
+    "expected_available_capacity_mw": 46.0,
+    "expected_capacity_availability": 0.92,
+    "n_plus_k.k": 0,
+    "n_plus_k.capacity_after_outage_mw": 50.0,
+    "n_plus_k.margin_mw": 25.0,
+    "n_plus_k.passes": true
+   }
+  },
+  {
+   "label": "Six 2.5 MW gensets and two 5 MW turbines, mixed outage rates, 18 MW load, N+2",
+   "arguments": {
+    "unit_ratings_mw": [
+     2.5,
+     2.5,
+     2.5,
+     2.5,
+     2.5,
+     2.5,
+     5,
+     5
+    ],
+    "forced_outage_rates": [
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.05,
+     0.05,
+     0.04,
+     0.04
+    ],
+    "load_mw": 18,
+    "n_plus_k": 2
+   },
+   "expected": {
+    "installed_capacity_mw": 25.0,
+    "load_mw": 18.0,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 25.0,
+    "capacity_outage_table[0].probability": 0.7363369829606399,
+    "capacity_outage_table[0].cumulative_probability": 0.9999999999999998,
+    "capacity_outage_table[1].capacity_out_mw": 2.5,
+    "capacity_outage_table[1].capacity_available_mw": 22.5,
+    "capacity_outage_table[1].probability": 0.16860239110655995,
+    "capacity_outage_table[1].cumulative_probability": 0.2636630170393599,
+    "capacity_outage_table[2].capacity_out_mw": 5.0,
+    "capacity_outage_table[2].capacity_available_mw": 20.0,
+    "capacity_outage_table[2].probability": 0.07721586628031998,
+    "capacity_outage_table[2].cumulative_probability": 0.09506062593279999,
+    "capacity_outage_table[3].capacity_out_mw": 7.5,
+    "capacity_outage_table[3].capacity_available_mw": 17.5,
+    "capacity_outage_table[3].probability": 0.014834508046079997,
+    "capacity_outage_table[3].cumulative_probability": 0.017844759652479995,
+    "capacity_outage_table[4].capacity_out_mw": 10.0,
+    "capacity_outage_table[4].capacity_available_mw": 15.0,
+    "capacity_outage_table[4].probability": 0.00262111903204,
+    "capacity_outage_table[4].cumulative_probability": 0.0030102516064,
+    "capacity_outage_table[5].capacity_out_mw": 12.5,
+    "capacity_outage_table[5].capacity_available_mw": 12.5,
+    "capacity_outage_table[5].probability": 0.00035838383431999996,
+    "capacity_outage_table[5].cumulative_probability": 0.00038913257436,
+    "capacity_outage_table[6].capacity_out_mw": 15.0,
+    "capacity_outage_table[6].capacity_available_mw": 10.0,
+    "capacity_outage_table[6].probability": 2.932295164e-05,
+    "capacity_outage_table[6].cumulative_probability": 3.074874004e-05,
+    "capacity_outage_table[7].capacity_out_mw": 17.5,
+    "capacity_outage_table[7].capacity_available_mw": 7.5,
+    "capacity_outage_table[7].probability": 1.3876708800000001e-06,
+    "capacity_outage_table[7].cumulative_probability": 1.4257884e-06,
+    "capacity_outage_table[8].capacity_out_mw": 20.0,
+    "capacity_outage_table[8].capacity_available_mw": 5.0,
+    "capacity_outage_table[8].probability": 3.757212e-08,
+    "capacity_outage_table[8].cumulative_probability": 3.811752e-08,
+    "capacity_outage_table[9].capacity_out_mw": 22.5,
+    "capacity_outage_table[9].capacity_available_mw": 2.5,
+    "capacity_outage_table[9].probability": 5.4216e-10,
+    "capacity_outage_table[9].cumulative_probability": 5.454e-10,
+    "capacity_outage_table[10].capacity_out_mw": 25.0,
+    "capacity_outage_table[10].capacity_available_mw": 0.0,
+    "capacity_outage_table[10].probability": 3.2400000000000003e-12,
+    "capacity_outage_table[10].cumulative_probability": 3.2400000000000003e-12,
+    "loss_of_load_probability": 0.017844759652479995,
+    "probability_load_served": 0.98215524034752,
+    "loss_of_load_expectation_h_per_yr_constant_load": 156.32009455572475,
+    "expected_available_capacity_mw": 24.049999999999997,
+    "expected_capacity_availability": 0.9619999999999999,
+    "n_plus_k.k": 2,
+    "n_plus_k.capacity_after_outage_mw": 15.0,
+    "n_plus_k.margin_mw": -3.0,
+    "n_plus_k.passes": false
+   }
+  },
+  {
+   "label": "Installed capacity below the load: LOLP is 1; n_plus_k defaulted",
+   "arguments": {
+    "unit_ratings_mw": [
+     50,
+     50
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02
+    ],
+    "load_mw": 120
+   },
+   "expected": {
+    "installed_capacity_mw": 100.0,
+    "load_mw": 120.0,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 100.0,
+    "capacity_outage_table[0].probability": 0.9603999999999999,
+    "capacity_outage_table[0].cumulative_probability": 0.9999999999999999,
+    "capacity_outage_table[1].capacity_out_mw": 50.0,
+    "capacity_outage_table[1].capacity_available_mw": 50.0,
+    "capacity_outage_table[1].probability": 0.0392,
+    "capacity_outage_table[1].cumulative_probability": 0.039599999999999996,
+    "capacity_outage_table[2].capacity_out_mw": 100.0,
+    "capacity_outage_table[2].capacity_available_mw": 0.0,
+    "capacity_outage_table[2].probability": 0.0004,
+    "capacity_outage_table[2].cumulative_probability": 0.0004,
+    "loss_of_load_probability": 0.9999999999999999,
+    "probability_load_served": 1.1102230246251565e-16,
+    "loss_of_load_expectation_h_per_yr_constant_load": 8759.999999999998,
+    "expected_available_capacity_mw": 98.0,
+    "expected_capacity_availability": 0.98,
+    "n_plus_k.k": 1,
+    "n_plus_k.capacity_after_outage_mw": 50.0,
+    "n_plus_k.margin_mw": -70.0,
+    "n_plus_k.passes": false
+   }
+  },
+  {
+   "label": "Decimal ratings whose sums round in the table key (0.1 + 0.2 MW), zero outage rate on one unit",
+   "arguments": {
+    "unit_ratings_mw": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "forced_outage_rates": [
+     0.0,
+     0.5,
+     0.25
+    ],
+    "load_mw": 0.3,
+    "n_plus_k": 1
+   },
+   "expected": {
+    "installed_capacity_mw": 0.6,
+    "load_mw": 0.3,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 0.6,
+    "capacity_outage_table[0].probability": 0.375,
+    "capacity_outage_table[0].cumulative_probability": 1.0,
+    "capacity_outage_table[1].capacity_out_mw": 0.1,
+    "capacity_outage_table[1].capacity_available_mw": 0.5,
+    "capacity_outage_table[1].probability": 0.0,
+    "capacity_outage_table[1].cumulative_probability": 0.625,
+    "capacity_outage_table[2].capacity_out_mw": 0.2,
+    "capacity_outage_table[2].capacity_available_mw": 0.39999999999999997,
+    "capacity_outage_table[2].probability": 0.375,
+    "capacity_outage_table[2].cumulative_probability": 0.625,
+    "capacity_outage_table[3].capacity_out_mw": 0.3,
+    "capacity_outage_table[3].capacity_available_mw": 0.3,
+    "capacity_outage_table[3].probability": 0.125,
+    "capacity_outage_table[3].cumulative_probability": 0.25,
+    "capacity_outage_table[4].capacity_out_mw": 0.4,
+    "capacity_outage_table[4].capacity_available_mw": 0.19999999999999996,
+    "capacity_outage_table[4].probability": 0.0,
+    "capacity_outage_table[4].cumulative_probability": 0.125,
+    "capacity_outage_table[5].capacity_out_mw": 0.5,
+    "capacity_outage_table[5].capacity_available_mw": 0.09999999999999998,
+    "capacity_outage_table[5].probability": 0.125,
+    "capacity_outage_table[5].cumulative_probability": 0.125,
+    "capacity_outage_table[6].capacity_out_mw": 0.6,
+    "capacity_outage_table[6].capacity_available_mw": 0.0,
+    "capacity_outage_table[6].probability": 0.0,
+    "capacity_outage_table[6].cumulative_probability": 0.0,
+    "loss_of_load_probability": 0.125,
+    "probability_load_served": 0.875,
+    "loss_of_load_expectation_h_per_yr_constant_load": 1095.0,
+    "expected_available_capacity_mw": 0.425,
+    "expected_capacity_availability": 0.7083333333333334,
+    "n_plus_k.k": 1,
+    "n_plus_k.capacity_after_outage_mw": 0.3,
+    "n_plus_k.margin_mw": 0.0,
+    "n_plus_k.passes": true
+   }
+  },
+  {
+   "label": "Decimal ratings 10.1, 20.2 and 60.7 MW at 30.3 MW, N+1: zero margin in floating point passes (digitalmodel#8118)",
+   "arguments": {
+    "unit_ratings_mw": [
+     10.1,
+     20.2,
+     60.7
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "load_mw": 30.3,
+    "n_plus_k": 1
+   },
+   "expected": {
+    "installed_capacity_mw": 91.0,
+    "load_mw": 30.3,
+    "capacity_outage_table[0].capacity_out_mw": 0.0,
+    "capacity_outage_table[0].capacity_available_mw": 91.0,
+    "capacity_outage_table[0].probability": 0.9411919999999999,
+    "capacity_outage_table[0].cumulative_probability": 0.9999999999999999,
+    "capacity_outage_table[1].capacity_out_mw": 10.1,
+    "capacity_outage_table[1].capacity_available_mw": 80.9,
+    "capacity_outage_table[1].probability": 0.019208,
+    "capacity_outage_table[1].cumulative_probability": 0.058808,
+    "capacity_outage_table[2].capacity_out_mw": 20.2,
+    "capacity_outage_table[2].capacity_available_mw": 70.8,
+    "capacity_outage_table[2].probability": 0.019208,
+    "capacity_outage_table[2].cumulative_probability": 0.039599999999999996,
+    "capacity_outage_table[3].capacity_out_mw": 30.3,
+    "capacity_outage_table[3].capacity_available_mw": 60.7,
+    "capacity_outage_table[3].probability": 0.000392,
+    "capacity_outage_table[3].cumulative_probability": 0.020392,
+    "capacity_outage_table[4].capacity_out_mw": 60.7,
+    "capacity_outage_table[4].capacity_available_mw": 30.299999999999997,
+    "capacity_outage_table[4].probability": 0.019208,
+    "capacity_outage_table[4].cumulative_probability": 0.02,
+    "capacity_outage_table[5].capacity_out_mw": 70.8,
+    "capacity_outage_table[5].capacity_available_mw": 20.200000000000003,
+    "capacity_outage_table[5].probability": 0.000392,
+    "capacity_outage_table[5].cumulative_probability": 0.000792,
+    "capacity_outage_table[6].capacity_out_mw": 80.9,
+    "capacity_outage_table[6].capacity_available_mw": 10.099999999999994,
+    "capacity_outage_table[6].probability": 0.000392,
+    "capacity_outage_table[6].cumulative_probability": 0.00039999999999999996,
+    "capacity_outage_table[7].capacity_out_mw": 91.0,
+    "capacity_outage_table[7].capacity_available_mw": 0.0,
+    "capacity_outage_table[7].probability": 8.000000000000001e-06,
+    "capacity_outage_table[7].cumulative_probability": 8.000000000000001e-06,
+    "loss_of_load_probability": 0.000792,
+    "probability_load_served": 0.999208,
+    "loss_of_load_expectation_h_per_yr_constant_load": 6.937919999999999,
+    "expected_available_capacity_mw": 89.18,
+    "expected_capacity_availability": 0.9800000000000001,
+    "n_plus_k.k": 1,
+    "n_plus_k.capacity_after_outage_mw": 30.299999999999997,
+    "n_plus_k.margin_mw": -3.552713678800501e-15,
+    "n_plus_k.passes": true
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

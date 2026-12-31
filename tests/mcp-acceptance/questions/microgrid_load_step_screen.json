@@ -1,0 +1,42 @@
+[
+  {
+    "id": "microgrid_load_step_screen-1",
+    "question": "An islanded 100 MVA system with an aggregate inertia constant of 5 s, 5 % governor droop and a 0.5 s governor time constant takes a 10 MW load step with 20 MW of spinning reserve at 60 Hz. What are the initial rate of change of frequency, the steady-state frequency and the frequency nadir?",
+    "tools": [
+      "microgrid_load_step_screen"
+    ],
+    "recorded": [
+      {
+        "name": "microgrid_load_step_screen",
+        "arguments": {
+          "inertia_constant_h_s": 5,
+          "droop_pct": 5,
+          "system_mva": 100,
+          "step_load_mw": 10,
+          "spinning_reserve_mw": 20,
+          "governor_time_constant_s": 0.5
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "microgrid_load_step_screen.result.rocof_hz_per_s",
+        "value": -0.6,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "microgrid_load_step_screen.result.steady_state_frequency_hz",
+        "value": 59.7,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "microgrid_load_step_screen.result.frequency_nadir_hz",
+        "value": 59.61,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "no frequency or RoCoF limit given"
+    ]
+  }
+]

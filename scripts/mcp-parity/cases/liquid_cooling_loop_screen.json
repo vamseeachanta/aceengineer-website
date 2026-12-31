@@ -163,6 +163,21 @@
    "rel": 0,
    "abs": 0,
    "basis": "strings, booleans and nulls: equal"
+  },
+  "split_max_residual_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "pump_residual_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same iterations (Colebrook-White, bisection) in both engines; differences come from operation order and log10 rounding only"
+  },
+  "split_established": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and nulls: equal"
   }
  },
  "not_compared": "warnings, assumptions, method and references (text the tool writes from the engine flags and not_established list, which is compared).",
@@ -377,6 +392,70 @@
       480
      ]
     ]
+   }
+  },
+  {
+   "label": "2.11 kW, two smooth 25 mm branches of 10 m and 20 m, K 0: the split sits on the Re 2300 jump (not established)",
+   "arguments": {
+    "it_load_kw": 2.11,
+    "supply_temp_c": 30,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 0
+     },
+     {
+      "segments": [
+       {
+        "length_m": 20,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "100 kW, two equal branches with cold-plate data: parallel junction not established; facility supply 1 degC below the 2 degC class minimum",
+   "arguments": {
+    "it_load_kw": 100,
+    "supply_temp_c": 30,
+    "target_dt_c": 10,
+    "branches": [
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     },
+     {
+      "segments": [
+       {
+        "length_m": 10,
+        "diameter_m": 0.025,
+        "roughness_m": 1.5e-06
+       }
+      ],
+      "k_factor": 5
+     }
+    ],
+    "coldplate_thermal_resistance_c_per_w": 0.02,
+    "chip_power_w": 1000,
+    "junction_limit_c": 85,
+    "facility_supply_temp_c": 1
    }
   }
  ]

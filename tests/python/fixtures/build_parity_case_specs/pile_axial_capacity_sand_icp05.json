@@ -1,0 +1,58 @@
+{
+  "tool": "pile_axial_capacity_sand_icp05",
+  "ported_from": [
+    "digitalmodel.geotechnical.pile_axial_icp05.icp05_axial_capacity"
+  ],
+  "not_compared": "warnings, assumptions, method, references, citations and validity range (text the tool writes); digitalmodel's source and limits fields are text.",
+  "tolerance_groups": {
+    "arithmetic": {
+      "rel": 1e-09,
+      "abs": 1e-09,
+      "basis": "closed-form arithmetic in both engines; differences come from operation order only (NumPy pairwise sums in np.trapezoid against a running sum)"
+    },
+    "exact": {
+      "rel": 0,
+      "abs": 0,
+      "basis": "counts, labels and verdicts: equal"
+    }
+  },
+  "outputs": {
+    "shaft_kn": "arithmetic",
+    "base_kn": "arithmetic",
+    "total_kn": "arithmetic",
+    "equivalent_radius_m": "arithmetic",
+    "qc_avg_kpa": "arithmetic",
+    "delta_f_deg": "arithmetic",
+    "load_direction": "exact",
+    "plugged": "exact"
+  },
+  "cases": [
+    {
+      "golden": "Synthetic uniform sand on a 1 m grid, qc 10 MPa, closed-ended 1 m pile at 20 m, delta_f 29 deg (the tool example)"
+    },
+    {
+      "golden": "Same sand on a 0.1 m grid"
+    },
+    {
+      "golden": "Open-ended 1 m pile, Di 0.95 m, Dr 0.5 (unplugged), compression"
+    },
+    {
+      "golden": "Open-ended 1 m pile, Di 0.95 m, Dr 0.5, tension (a 0.9, b 0.8)"
+    },
+    {
+      "golden": "Open-ended 1 m pile, Di 0.3 m, Dr 0.8, qc 20 MPa (plugged, Ar governs)"
+    },
+    {
+      "golden": "2 m open-ended pile, tip between CPT points, Dr 0.6, delta_f 28 deg"
+    },
+    {
+      "golden": "Linear qc = 1000 + 500 z on a 0.7 m grid, closed-ended"
+    },
+    {
+      "golden": "Invented two-layer profile, loose over dense, 0.762 m pile at 22 m, Dr 0.7, delta_f 26 deg"
+    },
+    {
+      "golden": "Short pile with the profile ending exactly at L + 1.5 D"
+    }
+  ]
+}

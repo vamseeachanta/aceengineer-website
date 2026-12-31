@@ -8,11 +8,12 @@
 const { RefusedInput } = require('./common');
 const { fsum } = require('../numeric');
 
-const DIGITALMODEL_REVISION = 'a22a5971fc9d70f6907083d3618ad4d46b298260';
+const DIGITALMODEL_REVISION = 'fa2654eeb724a8b894a4680899640fe3d777bfbf';
 
 const US_GALLON_M3 = 3.785411784e-3;
 const LAMINAR_LIMIT_RE = 2300.0;
 const TURBULENT_LIMIT_RE = 4000.0;
+const SPLIT_REL_TOL = 1e-6; // largest branch drop residual, as a fraction of the shared drop
 
 // liquid_cooling_loop.NIST_WATER_ISOBAR_0101325_MPA: [T degC, density kg/m3, cp J/(g K), viscosity Pa s].
 const NIST = [
@@ -36,7 +37,9 @@ const NIST = [
 const WATER_SOURCE = 'NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, '
   + 'water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)';
 const ASHRAE_W_CLASSES = [['W17', 17.0], ['W27', 27.0], ['W32', 32.0], ['W40', 40.0], ['W45', 45.0]];
-const ASHRAE_SOURCE = 'ASHRAE TC9.9 liquid-cooling classes W17 to W45 and W+, cited by class name '
+const ASHRAE_SOURCE = 'ASHRAE TC9.9 Thermal Guidelines for Data Processing Environments, '
+  + '5th ed. (2021), liquid-cooling classes W17 to W45 and W+, '
+  + 'upper limits assumed by class name, clause number not established '
   + '(class number = upper facility water supply temperature, degC)';
 const NOTICE = 'Screening estimate for a direct-to-chip loop before CFD; not a design. '
   + 'Check header, CDU and quick-disconnect losses and the vendor cold-plate data.';
@@ -69,7 +72,7 @@ const inputSchema = {
               },
             },
           },
-          k_factor: num(0, 1000, 'Sum of K at segment 1 [-]', false),
+          k_factor: num(0, 1000, 'K sum [-]', false),
         },
       },
     },
@@ -78,15 +81,15 @@ const inputSchema = {
     junction_limit_c: num(0, 150, '[degC]'),
     facility_supply_temp_c: num(0, 60, '[degC]', false),
     pump_curve: {
-      type: 'array', minItems: 2, maxItems: 20, description: 'Pump points [L/min, kPa]',
+      type: 'array', minItems: 2, maxItems: 20, description: 'Pump [L/min, kPa]',
       items: { type: 'array', minItems: 2, maxItems: 2, items: num(0, 100000, '[L/min | kPa]', false) },
     },
   },
 };
 
 function crossCheck(a) {
-  const mean = a.supply_temp_c + a.target_dt_c / 2.0;
-  if (mean > 60) return 'target_dt_c: the mean coolant temperature must be within the tabulated 15 to 60 degC';
+  // The engine checks both endpoints against the NIST rows.
+  if (a.supply_temp_c + a.target_dt_c > 60) return 'target_dt_c: the return temperature must be within the tabulated 15 to 60 degC';
   for (const [i, b] of a.branches.entries()) {
     for (const [j, s] of b.segments.entries()) {
       if (s.roughness_m / s.diameter_m >= 0.1) return `branches.${i}.segments.${j}: roughness / diameter must be below 0.1`;
@@ -116,6 +119,8 @@ function waterProperties(t) {
 }
 
 function ashraeClass(t) {
+  // ASHRAE Thermal Guidelines, 5th ed., reference card Table 3.1: the 2 degC minimum applies to all classes.
+  if (t < 2.0) return 'not established';
   for (const [name, upper] of ASHRAE_W_CLASSES) if (t <= upper) return name;
   return 'W+';
 }
@@ -139,7 +144,9 @@ function segmentState(q, [length, d, rough, k], rho, mu) {
   const v = q / (Math.PI * d * d / 4.0);
   const re = rho * v * d / mu;
   const f = colebrook(re, rough / d);
-  return [v, re, f, (f * length / d + k) * rho * v * v / 2.0];
+  const drop = (f * length / d + k) * rho * v * v / 2.0;
+  if (!Number.isFinite(drop) || drop <= 0) throw new RefusedInput('branches: segment pressure drop is out of range');
+  return [v, re, f, drop];
 }
 
 function branchDp(q, branch, rho, mu) {
@@ -174,7 +181,20 @@ function split(totalQ, branches, rho, mu) {
   const dp = bisect(p => fsum(flowAt(p)), totalQ, 0.0, dpHi);
   const flows = flowAt(dp);
   const scale = totalQ / fsum(flows);
-  return [flows.map(q => q * scale), dp];
+  const scaled = flows.map(q => q * scale);
+  // At Re 2300 the final flows can all land on the other side of the jump.
+  const drops = scaled.map((qi, i) => branchDp(qi, branches[i], rho, mu));
+  return [scaled, Math.min(...drops) === Math.max(...drops) ? drops[0] : dp];
+}
+
+// math.isclose(a, b, rel_tol=1e-9)
+const isClose = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(Math.abs(x), Math.abs(y));
+const within = (res, lim) => res <= lim || isClose(res, lim);
+
+function splitResidual(flows, dp, branches, rho, mu) {
+  if (branches.length === 1) return [0.0, true];
+  const residual = Math.max(...flows.map((qi, i) => Math.abs(branchDp(qi, branches[i], rho, mu) - dp)));
+  return [residual, within(residual, SPLIT_REL_TOL * dp)];
 }
 
 function interp(pts, x) {
@@ -201,6 +221,7 @@ function compute(a) {
   const m = loadW / (cp * (tRet - tSup));
   const q = m / rho;
   const totalLpm = q * 60000.0;
+  if (!(q > 0)) throw new RefusedInput('it_load_kw: gives an unrepresentable volume flow');
   const [flows, dp] = split(q, branches, rho, mu);
   const flags = [];
   const notEstablished = ['header, CDU and quick-disconnect pressure losses (not modelled)'];
@@ -219,21 +240,37 @@ function compute(a) {
     };
   });
   let imbalance = 1.0;
+  let residualKpa = 0.0;
   if (branches.length > 1) {
     const fr = branchRows.map(r => r.flow_fraction);
     imbalance = Math.max(...fr) / Math.min(...fr);
+    residualKpa = Math.max(...branchRows.map(r => Math.abs(r.pressure_drop_kpa - dp / 1000.0)));
+  }
+  const splitOk = within(residualKpa, SPLIT_REL_TOL * (dp / 1000.0));
+  if (!splitOk) {
+    const drops = branchRows.map(r => r.pressure_drop_kpa.toFixed(6)).join(', ');
+    flags.push(`parallel split has no equal-drop solution: branch drops ${drops} kPa (a branch sits on the Re 2300 friction jump)`);
+    notEstablished.push('parallel split and loop pressure drop (branch drops differ at the Re 2300 laminar/turbulent friction jump)');
   }
 
   let pump = {
-    flow_lpm: null, flow_gpm: null, pressure_kpa: null, required_flow_lpm: null, flow_margin_pct: null, meets_required_flow: null,
+    flow_lpm: null, flow_gpm: null, pressure_kpa: null, residual_kpa: null, required_flow_lpm: null,
+    flow_margin_pct: null, meets_required_flow: null,
   };
   if (pts === null) {
     notEstablished.push('pump operating point (no pump_curve given)');
+  } else if (!splitOk) {
+    notEstablished.push('pump duty comparison (parallel split not established at required flow)');
   } else {
-    const gap = qLpm => {
+    const systemKpa = qLpm => {
       const qq = qLpm / 60000.0;
-      const sysKpa = qq <= 0 ? 0.0 : split(qq, branches, rho, mu)[1] / 1000.0;
-      return interp(pts, qLpm) - sysKpa;
+      return qq <= 0 ? 0.0 : split(qq, branches, rho, mu)[1] / 1000.0;
+    };
+    const gap = qLpm => interp(pts, qLpm) - systemKpa(qLpm);
+    const pumpResidual = qLpm => {
+      const p = interp(pts, qLpm);
+      const res = Math.abs(p - systemKpa(qLpm));
+      return [res, within(res, SPLIT_REL_TOL * p)];
     };
     let [lo, hi] = [pts[0][0], pts[pts.length - 1][0]];
     if (gap(lo) < 0 || gap(hi) > 0) {
@@ -246,20 +283,42 @@ function compute(a) {
         if (gap(mid) > 0) lo = mid;
         else hi = mid;
       }
-      const qOp = 0.5 * (lo + hi);
+      // Both final bracket ends are candidates: an exact crossing on the Re 2300 jump lies at one end.
+      const ends = (lo === hi ? [lo] : [lo, hi]).map(x => [x, pumpResidual(x)])
+        .sort((x, y) => x[1][0] - y[1][0]);
+      const hit = ends.find(e => e[1][1]);
+      const qOp = hit ? hit[0] : 0.5 * (lo + hi);
       const need = totalLpm;
-      pump = {
-        flow_lpm: qOp, flow_gpm: qOp / 60000.0 / US_GALLON_M3 * 60.0, pressure_kpa: interp(pts, qOp),
-        required_flow_lpm: need, flow_margin_pct: (qOp - need) / need * 100.0, meets_required_flow: qOp >= need,
-      };
-      if (qOp < need) flags.push(`pump delivers ${qOp.toFixed(1)} L/min against ${need.toFixed(1)} L/min required`);
+      const pOp = interp(pts, qOp);
+      const [residualOp, pressureOk] = pumpResidual(qOp);
+      const qqOp = qOp / 60000.0;
+      const [splitResOp, splitOkOp] = qqOp > 0
+        ? splitResidual(...split(qqOp, branches, rho, mu), branches, rho, mu) : [0.0, true];
+      if (pressureOk && !splitOkOp) {
+        flags.push(`parallel split has no equal-drop solution at the pump flow ${qOp.toFixed(3)} L/min: branch drop residual `
+          + `${(splitResOp / 1000.0).toFixed(6)} kPa (a branch sits on the Re 2300 friction jump); pump point not established`);
+        notEstablished.push('pump operating point (the parallel split at the pump flow has no equal-drop solution at the Re 2300 laminar/turbulent friction jump)');
+      } else if (pressureOk) {
+        pump = {
+          flow_lpm: qOp, flow_gpm: qOp / 60000.0 / US_GALLON_M3 * 60.0, pressure_kpa: pOp, residual_kpa: residualOp,
+          required_flow_lpm: need, flow_margin_pct: (qOp - need) / need * 100.0, meets_required_flow: qOp >= need,
+        };
+        if (qOp < need) flags.push(`pump delivers ${qOp.toFixed(1)} L/min against ${need.toFixed(1)} L/min required`);
+      } else {
+        flags.push(`pump curve and system curve do not meet: at ${qOp.toFixed(3)} L/min the pump gives ${pOp.toFixed(6)} kPa `
+          + `and the system needs ${systemKpa(lo).toFixed(6)} to ${systemKpa(hi).toFixed(6)} kPa either side (a segment sits on the Re 2300 friction jump)`);
+        notEstablished.push('pump operating point (the system curve jumps across the pump curve at the Re 2300 laminar/turbulent friction jump)');
+      }
     }
   }
 
   let tj = null;
   let headroom = null;
   const rCp = a.coldplate_thermal_resistance_c_per_w;
-  if (rCp !== undefined && a.chip_power_w !== undefined) {
+  if (branches.length > 1 && rCp !== undefined && a.chip_power_w !== undefined) {
+    flags.push('mixed return temperature cannot establish parallel branch junction headroom');
+    notEstablished.push('junction temperature and headroom (missing branch heat loads)');
+  } else if (rCp !== undefined && a.chip_power_w !== undefined) {
     tj = tRet + rCp * a.chip_power_w;
     if (a.junction_limit_c !== undefined) {
       headroom = a.junction_limit_c - tj;
@@ -290,12 +349,15 @@ function compute(a) {
       mass_flow_kg_s: m,
       total_flow_lpm: totalLpm,
       total_flow_gpm: q / US_GALLON_M3 * 60.0,
-      loop_pressure_drop_kpa: dp / 1000.0,
+      loop_pressure_drop_kpa: splitOk ? dp / 1000.0 : null,
       flow_imbalance_ratio: imbalance,
+      split_established: splitOk,
+      split_max_residual_kpa: residualKpa,
       branches: branchRows,
       pump_flow_lpm: pump.flow_lpm,
       pump_flow_gpm: pump.flow_gpm,
       pump_pressure_kpa: pump.pressure_kpa,
+      pump_residual_kpa: pump.residual_kpa,
       pump_flow_margin_pct: pump.flow_margin_pct,
       pump_meets_required_flow: pump.meets_required_flow,
       return_temp_c: tRet,
@@ -310,9 +372,11 @@ function compute(a) {
     method: 'Energy balance Q = m cp dT with the coolant at the mean of supply and return temperature (water: NIST '
       + 'SRD 69 rows, 15 to 60 degC, linear between rows). Segment dp = (f L/D + K) rho V^2/2 with the Darcy f from '
       + 'Colebrook-White (64/Re below Re 2300; 2300 to 4000 flagged). Parallel branches share one pressure drop, '
-      + 'found by nested bisection so the branch flows sum to the total. The pump point is the tabulated curve '
-      + 'crossing the system curve of the same branches (closed loop, no static head). T_j = T_return + R P. '
-      + 'ASHRAE W class by name for the facility supply (or the loop supply). Header and CDU losses are not modelled.',
+      + 'found by nested bisection so the branch flows sum to the total; a split whose branch drops differ by more than '
+      + '1e-6 of the shared drop (a branch on the Re 2300 jump) is not established. The pump point is the tabulated curve '
+      + 'crossing the system curve of the same branches (closed loop, no static head), checked at both '
+      + 'bracket ends. One branch: T_j = T_return + R P; parallel branches: not established. '
+      + 'ASHRAE W class by name for the facility supply (or the loop supply), not established below 2 degC. Header and CDU losses are not modelled.',
     references: [
       WATER_SOURCE,
       'Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction',
@@ -331,7 +395,7 @@ function compute(a) {
       'Water only: glycol mixture properties are not established, and stated coolant properties are not an input of this tool.',
     ],
     validity_range: [
-      'Water: mean coolant temperature 15 to 60 degC (the NIST rows).',
+      'Water: supply and return 15 to 60 degC (the NIST rows).',
       'Up to 4 parallel branches of up to 4 segments between one supply and one return header (call time); header, CDU and quick-disconnect losses are not modelled.',
       'Closed loop without static head; pump efficiency and power are not computed.',
     ],
@@ -359,6 +423,26 @@ module.exports = {
   source: 'mcp-server/tools/liquid-cooling-loop-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example (100 kW, water from 30 degC, 10 K rise, two branches of 10 m x 25 mm, roughness 1.5e-6 m, K 5), '
+        + 'worked by hand: NIST row at the 35 degC mean, rho 994.033 kg/m3, cp 4179.26 J/(kg K), mu 0.000719126 Pa s; '
+        + 'm = 100000 / (4179.26 x 10) = 2.39277 kg/s, Q = 2.39277 / 994.033 = 2.40713e-3 m3/s (144.43 L/min); '
+        + 'per branch V = 1.20357e-3 / 4.90874e-4 = 2.45188 m/s, Re = 994.033 x 2.45188 x 0.025 / 0.000719126 = 84,730; '
+        + 'Colebrook-White f = 0.0189176; rho V^2/2 = 2,987.93 Pa; friction 0.0189176 x 400 x 2,987.93 = 22.610 kPa, '
+        + 'K 5 x 2,987.93 = 14.940 kPa, loop drop 37.549 kPa; class W32 for 30 degC. The tool values. '
+        + 'Every other output equals digitalmodel thermal.liquid_cooling_loop.liquid_cooling_loop_screen on main (parity). '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Water only, supply and return 15 to 60 degC; the engine\'s PG25 and PG50 glycol rows and stated coolants are not inputs here.',
+      'Header, CDU and quick-disconnect losses are not inputs here (the engine\'s series_segments and rated_losses), so the loop drop and pump duty are low when those losses matter.',
+      'One K sum per branch at the first segment\'s velocity; at most 4 branches of 4 segments.',
+      'A branch on the Re 2300 friction jump gives no equal-drop split: the loop drop and pump point are then not established.',
+      'Parallel branches: junction temperature and headroom are not established, because the mixed return does not give the hottest outlet.',
+    ],
+  },
   catalog: {
     label: { text: 'direct-to-chip cooling loop', intro: 'screen a direct-to-chip liquid cooling loop' },
     page: {

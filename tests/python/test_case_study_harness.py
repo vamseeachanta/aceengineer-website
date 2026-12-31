@@ -304,6 +304,24 @@ def test_nested_json_ld_breadcrumb_is_recognized(site):
     assert row(site, "json_ld").status == "PASS"
 
 
+@pytest.mark.parametrize("media_type", ["APPLICATION/LD+JSON",
+                                        "application/ld+json; charset=utf-8"])
+@pytest.mark.parametrize("value", ["null", '"crumb"'])
+def test_json_ld_value_object_is_not_a_breadcrumb_node(site, media_type, value):
+    """JSON-LD 1.1 section 9.5: an object with @value is a value object, not a node."""
+    change(site, '<script type="application/ld+json">', f'<script type="{media_type}">')
+    change(site, '{"@graph":[{"@type":"WebPage"},\n{"@type":"BreadcrumbList"}]}',
+           '{"@context":"https://schema.org","@type":"WebPage",\n'
+           f' "breadcrumb":{{"@type":"BreadcrumbList","@value":{value}}}}}')
+    assert row(site, "json_ld").status == "FAIL"
+
+
+def test_json_ld_value_object_contents_are_not_searched(site):
+    change(site, '{"@graph":[{"@type":"WebPage"},\n{"@type":"BreadcrumbList"}]}',
+           '{"@type":"WebPage","name":{"@value":{"@type":"BreadcrumbList"}}}')
+    assert row(site, "json_ld").status == "FAIL"
+
+
 def test_json_ld_rejects_non_json_numbers(site):
     change(site, '"@type":"WebPage"', '"@type":"WebPage","value":NaN')
     assert row(site, "json_ld").status == "FAIL"

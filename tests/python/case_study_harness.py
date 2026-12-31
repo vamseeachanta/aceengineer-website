@@ -233,6 +233,10 @@ def json_ld(ctx):
             for item in value:
                 collect(item)
         elif isinstance(value, dict):
+            if "@value" in value:
+                # JSON-LD 1.1 section 9.5: a value object; its @type is a datatype
+                # and its contents are literal data, never node objects.
+                return
             node_type = value.get("@type", [])
             if isinstance(node_type, str):
                 node_type = [node_type]

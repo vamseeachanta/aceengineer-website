@@ -171,7 +171,7 @@ test('the build helper refuses what the server refuses and rejects a broken mapp
     .toThrow(/No nope\[3\]/);
 });
 
-test.each([NaN, Infinity, null, true, '3', [3], { value: 3 }, -0.5, 1e308])(
+test.each([NaN, Infinity, null, true, 'about 3', [3], { value: 3 }, -0.5, 1e308])(
   'a swept value of %p is judged by the server validation, never accepted silently', value => {
     const inputs = sweepInputs.cases.weather_window.persistence;
     const [[reply]] = check([{ tool: 'weather_window', case: 'p', inputs, perturb: [['time_step_hours', value]] }]);

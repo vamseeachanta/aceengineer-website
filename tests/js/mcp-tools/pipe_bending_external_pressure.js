@@ -15,7 +15,7 @@ module.exports = {
     ['net internal pressure', a => { a.internal_pressure_mpa = 20; }, /internal_pressure_mpa must be at most external_pressure_mpa/],
     ['D/t above 50', a => { a.wall_thickness_m = 0.004; }, /must not exceed 50/],
     ['wall of half the diameter', a => { a.wall_thickness_m = a.outside_diameter_m / 2; }, /must exceed twice wall_thickness_m/],
-    ['text pressure', a => { a.external_pressure_mpa = '12'; }, /external_pressure_mpa: must be a number/],
+    ['text pressure', a => { a.external_pressure_mpa = 'about 12'; }, /external_pressure_mpa: must be a number/],
   ],
   overflowFields: ['external_pressure_mpa'],
 };

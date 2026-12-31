@@ -4,7 +4,7 @@ For the example below, the principal stresses are 100 and 0 MPa, with the larger
 
 ## Inputs and limits
 
-Supply three finite JSON numbers in MPa, each from −10000 to 10000. The normal stresses `sigma_x_mpa` and `sigma_y_mpa` are positive in tension. The signed shear is `tau_xy_mpa`. The optional counter-clockwise turn `element_angle_deg` ranges from −360 to 360 degrees. The optional `allowable_mpa` must be positive and at most 10000 MPa. Omit unused fields. An omitted turn leaves the turned stresses null, and an omitted allowable leaves both utilisations null. The tool refuses inputs that produce a non-finite result.
+Supply three finite JSON numbers in MPa, each from −10000 to 10000; the server also reads a plain number sent as text, such as "20", and lists it under `_meta` `com.aceengineer/text_read_as_values`. The normal stresses `sigma_x_mpa` and `sigma_y_mpa` are positive in tension. The signed shear is `tau_xy_mpa`. The optional counter-clockwise turn `element_angle_deg` ranges from −360 to 360 degrees. The optional `allowable_mpa` must be positive and at most 10000 MPa. Omit unused fields. An omitted turn leaves the turned stresses null, and an omitted allowable leaves both utilisations null. The tool refuses inputs that produce a non-finite result.
 
 Use this screen at a point where through-thickness stresses are negligible. Thick walls with significant radial stress require a different model. The caller supplies the allowable, its source and the safety factor. The tool reports ratios and gives no pass or fail.
 

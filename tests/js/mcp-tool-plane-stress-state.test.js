@@ -115,13 +115,24 @@ describe('plane_stress_state', () => {
   );
 
   // JSON carries missing and masked values as omissions or null, dates and durations as text.
+  // The server reads plain numeric text as a number (mcp-server/coerce.js, #925); text that is not a plain number
+  // stays refused. compute() itself takes JSON numbers only, so it refuses '20' too.
   test.each(Object.keys(tool.example))('%s requires a finite number in both compute and the server', field => {
-    for (const value of [null, true, false, NaN, Infinity, -Infinity, '1e', '20', '2026-12-26', '12:30', 'P1D',
-      { re: 1, im: 2 }, { masked: true }, [1], 10001]) {
+    for (const value of [null, true, false, NaN, Infinity, -Infinity, '1e', 'about 20', '', 'NaN', 'Infinity',
+      '2026-12-26', '12:30', 'P1D', { re: 1, im: 2 }, { masked: true }, [1], 10001]) {
       const args = { ...tool.example, [field]: value };
-      expect(run(args).isError).toBe(true);
+      expect([field, value, run(args).isError]).toEqual([field, value, true]);
       expect(() => tool.compute(args)).toThrow(field);
     }
+    expect(() => tool.compute({ ...tool.example, [field]: '20' })).toThrow(field);
+  });
+
+  test('the server reads a stress sent as plain text as its number and says so', () => {
+    const out = run({ sigma_x_mpa: 80, sigma_y_mpa: '20', tau_xy_mpa: 40 });
+    expect(out.isError).toBeFalsy();
+    near(out.structuredContent.result.sigma_1_mpa, 100);
+    near(out.structuredContent.result.sigma_2_mpa, 0);
+    expect(out._meta['com.aceengineer/text_read_as_values']).toEqual(['sigma_y_mpa']);
   });
 
   test.each(tool.inputSchema.required)('missing %s is refused by name', field => {

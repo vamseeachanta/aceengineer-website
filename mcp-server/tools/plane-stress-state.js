@@ -74,8 +74,10 @@ function smallPrincipal(det, large) {
   return (det < 0n) !== (large < 0) ? -magnitude : magnitude;
 }
 
-// Finite JSON numbers only. Stresses are within ±10000 MPa, optional turn within
-// ±360 degrees and optional allowable in (0, 10000] MPa. Omit unused fields.
+// Finite JSON numbers only. The server reads plain numeric text such as "20" as its
+// number before this runs (coerce.js); compute() itself refuses text. Stresses are
+// within ±10000 MPa, optional turn within ±360 degrees and optional allowable in
+// (0, 10000] MPa. Omit unused fields.
 function compute(args) {
   const invalid = validate(inputSchema, args);
   if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));

@@ -95,9 +95,11 @@ describe('deckhand_status', () => {
     expect(reply.result.counts.live.entered_last_30_days).toBe(inWindow(30, all) - inWindow(30, dropped));
     expect(reply.result.counts.live.dated).toBe(TOOLS.length - 1);
     expect(reply.result.live.find(r => r.tool === 'pipe_collapse').live_since).toBe('date not recorded');
-    // Without a built picture the parity totals are not established, and the reply says so.
-    expect(reply.result.live.find(r => r.tool === 'pipe_burst').parity).toBeNull();
-    expect(reply.warnings.join(' ')).toMatch(/not in the built picture \(npm run build\), so parity is not established/);
+    // Without a built file the server makes the same picture in memory, so parity is still established.
+    const totals = parityTotals();
+    expect(reply.result.live.find(r => r.tool === 'pipe_burst').parity)
+      .toEqual({ pass: totals.pipe_burst, total_cases: totals.pipe_burst });
+    expect(reply.warnings.join(' ')).not.toMatch(/not in the built picture/);
     expect(reply.warnings.join(' ')).toMatch(/\bpipe_collapse\b[^:]*: date not recorded, so not counted/);
   });
 
@@ -113,6 +115,12 @@ describe('deckhand_status', () => {
       expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual(built);
       expect(maker.pictureProblems(built)).toEqual([]);
       // The server answers from the served registry, even with a built file made before the tool was added.
+      jest.restoreAllMocks();
+      const before = path.join(dir, 'before.json');
+      maker.writePicture(before);
+      withFake();
+      const real = picture.loadPicture;
+      jest.spyOn(picture, 'loadPicture').mockImplementation(tools => real(tools, { file: before }));
       const reply = call('deckhand_status', { domain: 'subsea' }).structuredContent;
       const row = reply.result.live.find(t => t.tool === 'fake_new_tool');
       expect(row).toMatchObject({ engine_module: 'digitalmodel.subsea', parity: null, live_since: 'date not recorded' });
@@ -149,14 +157,25 @@ describe('deckhand_status', () => {
       .toContain('retired_tool: in the picture but not served');
   });
 
-  test('the server finds the picture npm run build wrote, under mcp-server/ where Vercel bundles it', () => {
-    // Jest's global set-up runs npm run build, so the built file is there and is the picture of this release.
-    const built = JSON.parse(fs.readFileSync(picture.BUILT_FILE, 'utf8'));
-    expect(built).toEqual(maker.buildPicture());
-    expect(maker.pictureProblems(built)).toEqual([]);
-    const loaded = picture.loadPicture(TOOLS);
-    expect([loaded.live_utc, loaded.unbuilt, [...loaded.rows].map(([name, r]) => [name, r.since, r.total])])
-      .toEqual([built.live_utc, [], built.live]);
+  test('the server reads the picture npm run build writes, or makes the same one when the file is missing', () => {
+    const dir = tmp();
+    try {
+      // The file the build writes is the picture of this release, and the server serves exactly its rows.
+      const file = path.join(dir, 'built.json');
+      require('../../build').buildDeckhandStatus(file);
+      const built = JSON.parse(fs.readFileSync(file, 'utf8'));
+      expect(built).toEqual(maker.buildPicture());
+      expect(maker.pictureProblems(built)).toEqual([]);
+      const rowsOf = loaded => [loaded.live_utc, loaded.unbuilt, [...loaded.rows].map(([name, r]) => [name, r.since, r.total])];
+      expect(rowsOf(picture.loadPicture(TOOLS, { file }))).toEqual([built.live_utc, [], built.live]);
+      // With no built file (a CI job that downloads the site, a fresh clone) the rows are the same, made in memory.
+      expect(rowsOf(picture.loadPicture(TOOLS, { file: path.join(dir, 'missing.json') }))).toEqual([built.live_utc, [], built.live]);
+      expect(picture.inMemoryPicture(TOOLS, picture.readDates())).toEqual(built);
+      // Whichever state this checkout is in, the default path gives the same rows.
+      expect(rowsOf(picture.loadPicture(TOOLS))).toEqual([built.live_utc, [], built.live]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
     // vercel.json bundles mcp-server/** with the function; the file is made by the build, never committed.
     expect(path.relative(ROOT, picture.BUILT_FILE)).toMatch(/^mcp-server\//);
     expect(require('../../vercel.json').functions['api/mcp.js'].includeFiles).toBe('mcp-server/**');

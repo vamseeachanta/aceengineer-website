@@ -87,7 +87,7 @@ def local(tmp_path):
     for folder in ("mcp-server", "tests/parity"):
         shutil.copytree(ROOT / folder, tmp_path / folder)
     for file in ("mcp-live-check.js", "mcp-parity/tolerances.js",
-                 "mcp/build-catalogue.js", "mcp/build-deckhand-status.js"):
+                 "mcp/build-catalogue.js", "mcp/build-deckhand-status.js", "mcp/deckhand-picture.js"):
         copy(tmp_path, Path("scripts") / file)
     copy(tmp_path, Path("tests/js/fixtures/find-tool-requests.json"))
     for tool in LOOKUPS:
@@ -160,10 +160,13 @@ def test_replay_cannot_rebaseline_ranking_or_parity(local):
     find.write_text(json.dumps(data))
     run(local, REFRESH, "find_tool", error="result.matches")
     assert json.loads(find.read_text()) == data
-    snapshot = local / "mcp-server/data/deckhand_status.json"
-    data = json.loads(snapshot.read_text())
+    # The live parity totals come from the parity fixtures: a built picture that differs fails the replay.
+    built = local / "mcp-server/data/deckhand_status.built.json"
+    picture = subprocess.check_output(["node", "-p", "JSON.stringify(require('./scripts/mcp/deckhand-picture').buildPicture())"],
+                                      cwd=local, text=True)
+    data = json.loads(picture)
     next(row for row in data["live"] if row[2])[2] += 1
-    snapshot.write_text(json.dumps(data))
+    built.write_text(json.dumps(data))
     run(local, REFRESH, "deckhand_status", error="parity total")
 
 

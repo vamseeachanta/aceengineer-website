@@ -103,8 +103,8 @@
        "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
        "edition_basis": null,
        "parity": {
-        "pass": 5,
-        "total_cases": 5
+        "pass": 11,
+        "total_cases": 11
        },
        "live_since": "2026-12-25"
       },

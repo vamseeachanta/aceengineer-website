@@ -9,8 +9,9 @@
 //                        node scripts/mcp/build-deckhand-status.js --dates fills the missing dates from git.
 //
 // build.js calls writePicture, which writes mcp-server/data/deckhand_status.built.json (not committed), reads it
-// back and fails the build when it differs from the served tools. The server reads only that file
-// (mcp-server/deckhand-picture.js), so the picture is always that of the release being built.
+// back and fails the build when it differs from the served tools. The server reads that file
+// (mcp-server/deckhand-picture.js), so the picture is always that of the release being built; where the file is
+// missing (no build run), the server calls buildPicture itself, so both paths make the same rows.
 
 const fs = require('fs');
 const path = require('path');

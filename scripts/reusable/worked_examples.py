@@ -117,15 +117,20 @@ def render(page, tool, case):
 
 
 # Use the actual offline handler. The live checker pins match order and refusal
-# text independently of scores. The snapshot checker reads parity fixtures.
+# text independently of scores. The picture checker reads parity fixtures: a built
+# picture must match them, and without one the server makes its rows from them.
 REPLAY = """
+const fs = require('fs');
 const {createSession} = require('./mcp-server/local');
 const {checkCase} = require('./scripts/mcp-live-check');
 const {catalogueProblems} = require('./scripts/mcp/build-catalogue');
 const {checkSnapshot} = require('./scripts/mcp/build-deckhand-status');
+const {BUILT_FILE} = require('./mcp-server/deckhand-picture');
+const {pictureProblems} = require('./scripts/mcp/deckhand-picture');
 const problems = [
   ...catalogueProblems(require('./mcp-server/catalogue.json')),
   ...checkSnapshot(require('./mcp-server/data/deckhand_status.json')),
+  ...(fs.existsSync(BUILT_FILE) ? pictureProblems(JSON.parse(fs.readFileSync(BUILT_FILE, 'utf8'))) : []),
 ];
 if (problems.length) throw Error(problems.join('\\n'));
 const {tool, cases, requests} = JSON.parse(require('fs').readFileSync(0, 'utf8'));

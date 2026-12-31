@@ -336,6 +336,23 @@ module.exports = {
   portedFrom: ['digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop'],
   source: 'mcp-server/tools/hull-resistance-holtrop.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'published example',
+      comparator: 'Holtrop and Mennen (1982), numerical example on p. 170 (205 m waterline, 37 500 m3, 25 kn), printed values '
+        + 'as asserted in digitalmodel test_hull_resistance_holtrop_7715.py: the tool gives RT 1792.19 kN against 1793.26 kN printed (-0.060 %) '
+        + 'and PE 23 049.6 kW against 23 063 kW (-0.058 %; PE = RT x 12.8611 m/s); RA 220.57 kN against 221.98 kN (-0.634 %) and '
+        + 'RB 0.0492 kN against 0.049 kN (+0.38 %). Independent code: digitalmodel naval_architecture.holtrop_mennen.'
+        + 'hull_resistance_holtrop agrees within 1e-9 relative (website parity file of the tool).',
+    },
+    known_limits: [
+      'One printed example only: no towing-tank comparison is made in the tool; the KCS and DTMB 5415 benchmarks stay open in digitalmodel #7715.',
+      'KCS model at even keel (digitalmodel #8100, bare hull, Cstern 0, no RAPP or RA): the regression CT is 5.97 % above the tank CT at Fr 0.260; one hull, not a general bias.',
+      'Fn above 0.4 is not established; a speed above it is returned as not established, not computed.',
+      'Calm deep water only: no added resistance in waves or wind, no shallow-water correction, no propulsion factors.',
+      'Sea water density and viscosity are fixed at the engine values; appendage form factors 1+k2 are the user\'s choice and move RAPP directly.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'hull resistance', intro: 'estimate the calm-water resistance and effective power of a ship' },

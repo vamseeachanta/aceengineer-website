@@ -40,8 +40,6 @@ const EVIDENCE_PENDING = [
   'power_path_availability',
   'production_profile',
   'riser_viv_screen',
-  'spudcan_clay_crust_punch_through',
-  'spudcan_stiff_over_soft_zheng_2016',
   'static_dynamic_joint_rotation',
   'suction_caisson_installation',
   'tool_details',

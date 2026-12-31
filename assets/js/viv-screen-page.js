@@ -1,0 +1,254 @@
+/* Page script for the VIV article tool. Reads the form, runs window.VivScreen, writes the answer
+   sentence, one chart and the table. No network, no innerHTML. */
+(function () {
+  'use strict';
+  var V = window.VivScreen;
+  var form = document.getElementById('viv-form');
+  if (!V || !form) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var PRESETS = {
+    'riser-worked': { kind: 'riser', 'r-od': '0.3556', 'r-wall': '0.0254', 'r-length': '1500', 'r-tension': '2500',
+      'r-current': '0 1.50\n50 1.30\n100 1.00\n500 0.50\n1000 0.30\n1500 0.10' },
+    'riser-tension': { kind: 'riser', 'r-od': '0.3556', 'r-wall': '0.0254', 'r-length': '1500', 'r-tension': '5000',
+      'r-current': '0 1.50\n50 1.30\n100 1.00\n500 0.50\n1000 0.30\n1500 0.10' },
+    'span-seabed': { kind: 'span', 's-od': '0.2731', 's-wall': '0.0127', 's-length': '34', 's-speed': '0.10' },
+    'span-260': { kind: 'span', 's-od': '0.2731', 's-wall': '0.0127', 's-length': '34', 's-speed': '0.80' },
+  };
+
+  function num(id, lo, hi, label, opts) {
+    var el = $(id), t = (el.value || '').trim().replace(/,/g, '');
+    var v = Number(t);
+    if (t === '' || !isFinite(v)) throw new Error(label + ': enter a number.');
+    var okLo = opts && opts.openLow ? v > lo : v >= lo, okHi = opts && opts.openHigh ? v < hi : v <= hi;
+    if (!okLo || !okHi) throw new Error(label + ' must be ' + (opts && opts.openLow ? 'above ' : 'from ') + lo
+      + (opts && opts.openHigh ? ' and below ' : ' to ') + hi + '. Outside that range the page gives no number.');
+    return v;
+  }
+
+  function profile(text) {
+    var parts = text.trim().split(/[\n;]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length === 1 && /^[0-9.]+$/.test(parts[0])) parts = ['0 ' + parts[0]];
+    var pts = parts.map(function (line) {
+      var xs = line.split(/[\s,]+/).filter(Boolean).map(Number);
+      if (xs.length !== 2 || !xs.every(isFinite)) throw new Error('Current: give one speed, or one depth and speed pair per line ("depth speed").');
+      return xs;
+    });
+    if (!pts.length) throw new Error('Current: give at least one speed.');
+    for (var i = 0; i < pts.length; i += 1) {
+      if (pts[i][0] < 0) throw new Error('Current: depths start at 0 m at the top of the riser.');
+      if (i && pts[i][0] <= pts[i - 1][0]) throw new Error('Current: list each depth once, from the top down.');
+      if (pts[i][1] < 0 || pts[i][1] > 3) throw new Error('Current: speeds must be from 0 to 3 m/s. Outside that range the page gives no number.');
+    }
+    if (Math.max.apply(null, pts.map(function (p) { return p[1]; })) === 0) throw new Error('Current: the speeds cannot all be zero.');
+    return pts;
+  }
+
+  function f(v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function years(v) {
+    if (v === null || v === undefined) return 'not given';
+    if (!isFinite(v)) return 'unlimited';
+    if (v > 1e6) return 'more than 1,000,000 years';
+    return f(v, v < 10 ? 2 : v < 100 ? 1 : 0) + ' years';
+  }
+
+  function svg(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // One chart: reduced velocity across, the ranges in which shaking starts shaded, the case drawn on top.
+  function chart(zones, caseLo, caseHi, xmax, caseLabel, title) {
+    var X0 = 30, X1 = 580, x = function (v) { return X0 + (X1 - X0) * Math.min(v, xmax) / xmax; };
+    var s = svg('svg', { viewBox: '0 0 600 236', role: 'img', 'aria-label': title, 'class': 'viv-chart' });
+    s.appendChild(svg('title', {}, title));
+    s.appendChild(svg('rect', { x: X0, y: 40, width: X1 - X0, height: 100, fill: '#fff', stroke: '#9aa9b4' }));
+    // A label near either edge is anchored to that edge so that it stays inside the chart.
+    var place = function (mid) { return mid > 470 ? [X1, 'end'] : mid < 130 ? [X0, 'start'] : [mid, 'middle']; };
+    zones.forEach(function (z) {
+      var mid = x((z.lo + Math.min(z.hi, xmax)) / 2);
+      s.appendChild(svg('rect', { x: x(z.lo), y: 40, width: Math.max(0, x(z.hi) - x(z.lo)), height: 100, fill: z.fill, 'fill-opacity': z.op || 1 }));
+      if (z.label) { var at = place(mid); s.appendChild(svg('text', { x: at[0], y: 32 - (z.dy || 0), 'text-anchor': at[1], 'class': 'label' }, z.label)); }
+      if (z.inner) s.appendChild(svg('text', { x: mid, y: 130, 'text-anchor': 'middle' }, z.inner));
+    });
+    var step = xmax <= 5 ? 0.5 : xmax <= 10 ? 1 : 2;
+    for (var t = 0; t <= xmax + 1e-9; t += step) {
+      s.appendChild(svg('path', { d: 'M' + x(t) + ' 140v5', stroke: '#536a7a' }));
+      s.appendChild(svg('text', { x: x(t), y: 162, 'text-anchor': 'middle' }, String(Math.round(t * 10) / 10)));
+    }
+    s.appendChild(svg('text', { x: 305, y: 188, 'text-anchor': 'middle', 'class': 'label' }, 'Reduced velocity U / (f D), dimensionless'));
+    var y0 = 80, mark = function (y, lo, hi) {
+      if (hi - lo > 1e-9) s.appendChild(svg('path', { d: 'M' + lo + ' ' + y + 'H' + hi, stroke: '#0b2f5c', 'stroke-width': 9 }));
+      else s.appendChild(svg('circle', { cx: lo, cy: y, r: 8, fill: '#0b2f5c', stroke: '#fff', 'stroke-width': 2 }));
+    };
+    mark(y0, x(caseLo), x(caseHi));
+    if (caseHi > xmax) s.appendChild(svg('path', { d: 'M' + (X1 - 2) + ' ' + (y0 - 10) + 'l10 10 -10 10Z', fill: '#0b2f5c' }));
+    mark(218, X0 + 4, caseHi - caseLo > 1e-9 ? X0 + 34 : X0 + 4);
+    s.appendChild(svg('text', { x: X0 + 46, y: 224, 'class': 'label' }, caseLabel + (caseHi > xmax ? ' (runs past ' + xmax + ')' : '')));
+    return s;
+  }
+
+  function rows(tbody, list) {
+    while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+    list.forEach(function (r) {
+      var tr = document.createElement('tr'), th = document.createElement('th'), td = document.createElement('td');
+      th.scope = 'row'; th.textContent = r[0]; td.textContent = r[1];
+      tr.appendChild(th); tr.appendChild(td); tbody.appendChild(tr);
+    });
+  }
+
+  var WORD = { clear: 'Clear', closer: 'Needs a closer look', act: 'Act' };
+
+  function riser() {
+    var D = num('r-od', 0.02, 2.1, 'Outside diameter');
+    var a = {
+      od_m: D, wall_m: num('r-wall', 0, D / 2, 'Wall thickness', { openLow: true, openHigh: true }),
+      length_m: num('r-length', 1, 10000, 'Length between pins'), tension_kn: num('r-tension', 0, 100000, 'Effective tension'),
+      profile: profile($('r-current').value),
+      youngs_modulus_mpa: num('r-e', 100000, 300000, "Young's modulus"), steel_kg_m3: num('r-steel', 1000, 9000, 'Steel density'),
+      contents_kg_m3: num('r-contents', 0, 2000, 'Contents density'), ca: num('r-ca', 0, 3, 'Added mass coefficient'),
+      damping: num('r-damping', 0.0005, 0.2, 'Damping'), nu_m2_s: num('r-nu', 6e-7, 2e-6, 'Kinematic viscosity'),
+      exposure: num('r-exposure', 0, 1, 'Share of the year with this current', { openLow: true }),
+      design_life_years: num('r-life', 0, 200, 'Design life', { openLow: true }), dff: num('r-dff', 0, 100, 'Design fatigue factor', { openLow: true }),
+      power_in: num('r-powerin', 0, 1, 'Power-in fraction', { openLow: true, openHigh: true }),
+    };
+    var r = V.riserScreen(a), s = r.shown, req = f(r.requiredYears, 0) + ' years';
+    var text;
+    if (r.answer === 'act') {
+      text = 'Act: the screen gives a cross-flow fatigue life of ' + years(r.lifeYears) + ' against the ' + req
+        + ' required, in mode ' + r.dominantMode + '. Reduce the response (for example strakes over the length where mode '
+        + r.dominantMode + ' draws energy, or more tension) and confirm with a full multimode VIV analysis.';
+    } else if (r.answer === 'clear') {
+      text = r.lockIn ? 'Clear: the cross-flow life of ' + years(r.lifeYears) + ' meets the ' + req + ' required and no in-line lock-in is flagged.'
+        : 'Clear: no mode of this riser locks in at this current; at the fastest current, mode 1 has a reduced velocity of '
+          + f(s.vrHigh, 2) + ', below the lowest band edge of 1.';
+    } else {
+      var why = {
+        T1: 'the riser is too short (100 diameters or less) for the long-riser estimate, so the screen needs a modal stress the page does not have',
+        T4: 'more than 200 modes would be needed to reach a reduced velocity below 1',
+        T5: 'the Reynolds number is outside 300 to 10 million',
+        T6: 'in-line lock-in is flagged and this screen does not assess in-line fatigue',
+        T7: 'the dominant mode locks in where the response curve gives no amplitude',
+        T10: 'the dominant mode meets the life but uses more than 0.10 of the allowable damage',
+      }[r.reasons[0]] || 'the screen raises rule ' + r.reasons.join(', ');
+      text = 'Needs a closer look: ' + r.lockIn + ' of ' + r.modesChecked + ' modes can lock in, and ' + why
+        + (r.longPath && r.lifeYears !== null ? '. The cross-flow estimate for mode ' + r.dominantMode + ' is ' + years(r.lifeYears) + ' against ' + req : '')
+        + '. Assess it with a full VIV analysis before closing the point.';
+    }
+    var label = 'Mode ' + s.mode + (s.vrHigh - s.vrLow > 1e-9 ? ', slowest to fastest current' : ' at this current');
+    var c = chart([
+      { lo: 3, hi: 16, fill: '#ccebe7', label: 'Cross-flow 3 to 16' },
+      { lo: 4, hi: 8, fill: '#9fd6cd', inner: 'Largest response 4 to 8' },
+      { lo: 1.0, hi: 3.5, fill: '#f5c98f', op: 0.75, label: 'In-line 1 to 3.5', dy: 14 },
+    ], s.vrLow, s.vrHigh, 20, label,
+      'Reduced velocity of mode ' + s.mode + ' from ' + f(s.vrLow, 2) + ' to ' + f(s.vrHigh, 2)
+      + ', against the lock-in bands: in-line 1 to 3.5, cross-flow 3 to 16, largest response 4 to 8.');
+    var table = [
+      ['Answer', WORD[r.answer] + ' (tool verdict ' + r.status + (r.reasons.length ? ', rule ' + r.reasons.join(', ') : '') + ')'],
+      ['Path', r.longPath ? 'Long riser (longer than 100 diameters), power-in fraction ' + a.power_in : 'Short riser (100 diameters or less)'],
+      ['Modes checked', String(r.modesChecked)],
+      ['Modes that can lock in', r.lockIn + ' (cross-flow ' + r.cfCount + ', in-line ' + r.ilCount + ')'],
+      ['Mode shown on the chart', 'Mode ' + s.mode + ', ' + f(s.f, 4) + ' Hz, reduced velocity ' + f(s.vrLow, 2) + ' to ' + f(s.vrHigh, 2)],
+      ['Stress range, dominant mode', r.stressRangeMpa === null ? 'not given' : f(r.stressRangeMpa, 2) + ' MPa (mode ' + r.dominantMode + ')'],
+      ['Cross-flow fatigue life', years(r.lifeYears) + ' against ' + req + ' (design life × DFF)'],
+      ['Mass per metre and mass ratio', f(r.mass, 2) + ' kg/m with contents and added mass; ' + f(r.massRatio, 3)],
+      ['Reynolds number at the fastest current', f(r.reynolds, 0)],
+    ];
+    return { kind: r.answer, text: text, chart: c, table: table };
+  }
+
+  function span() {
+    var D = num('s-od', 0.02, 2.1, 'Outside diameter');
+    var a = {
+      od_m: D, wall_m: num('s-wall', 0, D / 2, 'Wall thickness', { openLow: true, openHigh: true }),
+      length_m: num('s-length', 1, 300, 'Span length'), speed_m_s: num('s-speed', 0, 3, 'Current speed at the pipe'),
+      youngs_modulus_mpa: num('s-e', 100000, 300000, "Young's modulus"), steel_kg_m3: num('s-steel', 1000, 9000, 'Steel density'),
+      contents_kg_m3: num('s-contents', 0, 2000, 'Contents density'), gap_m: num('s-gap', 0, 50, 'Gap to the seabed'),
+      structural_damping: num('s-zs', 0, 0.2, 'Structural damping'), hydro_damping: num('s-zh', 0, 0.2, 'Hydrodynamic damping'),
+      gamma_on_il: num('s-gil', 0.5, 3, 'In-line onset factor'), gamma_on_cf: num('s-gcf', 0.5, 3, 'Cross-flow onset factor'),
+      gamma_k: num('s-gk', 0.5, 3, 'Safety factor on Ks'),
+    };
+    var r = V.spanScreen(a), u = a.speed_m_s;
+    var text;
+    if (r.answer === 'act') {
+      text = 'Act: cross-flow vibration starts at ' + f(r.onsetSpeedCF, 3) + ' m/s and this current is ' + f(u, 2)
+        + ' m/s. Shorten the span with an extra support, fit strakes, or show by a DNV-RP-F105 fatigue assessment that the span lasts.';
+    } else if (r.ilOnset) {
+      text = 'Needs a closer look: in-line vibration starts at ' + f(r.onsetSpeedIL, 3) + ' m/s and this current is ' + f(u, 2)
+        + ' m/s; cross-flow starts at ' + f(r.onsetSpeedCF, 3) + ' m/s. Assess in-line fatigue by DNV-RP-F105 before closing the point.';
+    } else if (r.nearIL) {
+      text = 'Needs a closer look: the current of ' + f(u, 2) + ' m/s is only ' + f(100 * (1 - u / r.onsetSpeedIL), 0)
+        + ' % below in-line onset at ' + f(r.onsetSpeedIL, 3) + ' m/s. Confirm the current at pipe level and how often it occurs.';
+    } else {
+      text = 'Clear: the current of ' + f(u, 2) + ' m/s is ' + f(100 * (1 - u / r.onsetSpeedIL), 0)
+        + ' % below in-line onset at ' + f(r.onsetSpeedIL, 3) + ' m/s, so the span does not start to shake in-line or cross-flow.';
+    }
+    var xmax = Math.min(20, Math.max(3, Math.ceil(1.3 * Math.max(r.vr, r.onsetVrCF))));
+    var c = chart([
+      { lo: 0, hi: r.onsetVrIL, fill: '#e3f2e1', label: 'No vibration' },
+      { lo: r.onsetVrIL, hi: r.onsetVrCF, fill: '#f5c98f', op: 0.75, label: 'In-line', dy: 14 },
+      { lo: r.onsetVrCF, hi: xmax, fill: '#ccebe7', label: 'Cross-flow and in-line' },
+    ], r.vr, r.vr, xmax, 'This span at ' + f(u, 2) + ' m/s',
+      'Reduced velocity ' + f(r.vr, 3) + ' against in-line onset ' + f(r.onsetVrIL, 3) + ' and cross-flow onset ' + f(r.onsetVrCF, 3) + '.');
+    var table = [
+      ['Answer', WORD[r.answer]],
+      ['Natural frequency, pinned ends', f(r.fn, 4) + ' Hz'],
+      ['Effective mass, with contents and added mass', f(r.mass, 2) + ' kg/m'],
+      ['Stability parameter Ks', f(r.ks, 3)],
+      ['Reduced velocity of this case', f(r.vr, 3)],
+      ['In-line onset', 'reduced velocity ' + f(r.onsetVrIL, 3) + ', current ' + f(r.onsetSpeedIL, 3) + ' m/s'],
+      ['Cross-flow onset', 'reduced velocity ' + f(r.onsetVrCF, 3) + ', current ' + f(r.onsetSpeedCF, 3) + ' m/s'],
+    ];
+    return { kind: r.answer, text: text, chart: c, table: table };
+  }
+
+  function kind() { return form.querySelector('input[name="viv-case"]:checked').value; }
+
+  function run() {
+    var k = kind(), out = $('viv-answer'), box = $('viv-chart'), body = $('viv-table');
+    $('riser-fields').hidden = k !== 'riser';
+    $('span-fields').hidden = k !== 'span';
+    while (box.firstChild) box.removeChild(box.firstChild);
+    try {
+      var res = k === 'riser' ? riser() : span();
+      out.textContent = res.text;
+      out.className = 'viv-answer viv-' + res.kind;
+      box.appendChild(res.chart);
+      rows(body, res.table);
+      $('viv-result').hidden = false;
+    } catch (err) {
+      out.textContent = err.message;
+      out.className = 'viv-answer viv-error';
+      rows(body, []);
+    }
+  }
+
+  Array.prototype.forEach.call(form.querySelectorAll('[data-preset]'), function (b) {
+    b.addEventListener('click', function () {
+      var p = PRESETS[b.getAttribute('data-preset')];
+      form.querySelector('input[name="viv-case"][value="' + p.kind + '"]').checked = true;
+      for (var id in p) if (id !== 'kind') $(id).value = p[id];
+      run();
+    });
+  });
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  run();
+
+  // A link to a section inside a closed fold opens the fold.
+  function openTo(hash) {
+    if (!hash || hash.length < 2) return;
+    var t = document.getElementById(decodeURIComponent(hash.slice(1)));
+    for (var p = t; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+  }
+  window.addEventListener('hashchange', function () { openTo(location.hash); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) openTo(a.getAttribute('href'));
+  });
+  openTo(location.hash);
+})();

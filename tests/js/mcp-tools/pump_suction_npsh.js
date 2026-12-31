@@ -14,7 +14,7 @@ module.exports = {
     ['liquid boiling at the surface', a => { a.vapour_pressure_kpa_abs = 120; }, /vapour_pressure_kpa_abs: exceeds surface_pressure_kpa_abs/],
     ['a negative suction loss', a => { a.suction_loss_m = -1; }, /suction_loss_m: must be at least 0/],
     ['discharge pressure without its height and loss', a => { delete a.discharge_height_m; }, /discharge_height_m: the total head needs/],
-    ['density as text', a => { a.density_kg_m3 = '998'; }, /density_kg_m3: must be a number/],
+    ['density as text with a unit', a => { a.density_kg_m3 = '998 kg/m3'; }, /density_kg_m3: must be a number/],
     ['a field the engine does not take', a => { a.discharge_velocity_m_s = 2; }, /unknown field/],
   ],
   overflowFields: ['surface_pressure_kpa_abs', 'npshr_m'],

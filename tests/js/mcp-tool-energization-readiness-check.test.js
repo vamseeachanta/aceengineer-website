@@ -27,6 +27,26 @@ describe('energization_readiness_check', () => {
     expect(tool.portedFrom).toEqual(['digitalmodel.power.datacenter.commissioning.energization_readiness_check']);
   });
 
+  test('the published prompts and the doc name every switchgear record the example sends', () => {
+    // A prompt that leaves out a required record gives the opposite verdict to its own example (review round 2, point 1).
+    const fs = require('fs');
+    const path = require('path');
+    const root = path.join(__dirname, '..', '..');
+    const doc = fs.readFileSync(path.join(root, 'docs/mcp/tools/energization_readiness_check.md'), 'utf8');
+    const question = JSON.parse(fs.readFileSync(
+      path.join(root, 'tests/mcp-acceptance/questions/energization_readiness_check.json'), 'utf8'))[0].question;
+    const docPrompt = doc.split('\n').find(l => l.startsWith('> '));
+    const named = { visual_and_mechanical_inspection: /visual and mechanical/, insulation_resistance: /insulation resistance/,
+      contact_resistance: /contact resistance/, protective_device_test: /protective device/, ground_resistance: /ground resistance/ };
+    expect(Object.keys(named)).toEqual(SWITCHGEAR);
+    for (const text of [tool.catalog.page.example, docPrompt, question]) {
+      for (const re of Object.values(named)) expect(text).toMatch(re);
+    }
+    expect(doc).toMatch(/All five switchgear records are present/);
+    expect(doc).not.toMatch(/All four switchgear records/);
+    expect(doc).not.toMatch(/switchgear, which now includes contact resistance, transformers/);
+  });
+
   test('every record, 2.4 ohm, settings, as-builts and the safe work condition: ready, never a sign-off', () => {
     const r = ok(CASE).result;
     expect(r.ready).toBe(true);

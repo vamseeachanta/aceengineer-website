@@ -1,7 +1,7 @@
 [
   {
     "id": "energization_readiness_check-1",
-    "question": "A switchgear line-up has its visual and mechanical inspection, insulation resistance, protective device test and ground resistance records, measures 2.4 ohm to ground, has its protective-device settings applied from the coordination study and its as-builts issued, but the NFPA 70E electrically safe work condition is not yet confirmed. Is it ready to energize, and what is still open?",
+    "question": "A switchgear line-up has its visual and mechanical inspection, insulation resistance, contact resistance, protective device test and ground resistance records, measures 2.4 ohm to ground, has its protective-device settings applied from the coordination study and its as-builts issued, but the NFPA 70E electrically safe work condition is not yet confirmed. Is it ready to energize, and what is still open?",
     "tools": [
       "energization_readiness_check"
     ],

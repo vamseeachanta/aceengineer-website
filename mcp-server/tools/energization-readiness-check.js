@@ -259,8 +259,8 @@ module.exports = {
         + 'record, an unevaluated or exceeded ground resistance, unapplied settings, missing as-builts and an unconfirmed '
         + 'NFPA 70E safe work condition, each with its source document.',
       basis: 'ASHRAE Guideline 0 and 1.1 process structure, NETA ATS test categories and NFPA 70E, cited by document and section name, with an assumed 5 ohm ground screen, as ported by digitalmodel',
-      example: 'A switchgear line-up has its visual and mechanical, insulation resistance, protective device and ground '
-        + 'resistance records, measures 2.4 ohm to ground, has its settings applied and its as-builts issued, and the '
+      example: 'A switchgear line-up has its visual and mechanical, insulation resistance, contact resistance, protective '
+        + 'device and ground resistance records, measures 2.4 ohm to ground, has its settings applied and its as-builts issued, and the '
         + 'electrically safe work condition is confirmed. Is it ready to energize?',
     },
   },

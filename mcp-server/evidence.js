@@ -30,7 +30,6 @@ const EVIDENCE_PENDING = [
   'fatigue_margin_screen',
   'find_tool',
   'gas_well_flowing_bhp',
-  'hull_resistance_holtrop',
   'landing_string_screen',
   'lateral_pile_response',
   'pile_axial_capacity_clay',
@@ -42,13 +41,10 @@ const EVIDENCE_PENDING = [
   'production_profile',
   'riser_viv_screen',
   'spudcan_clay_crust_punch_through',
-  'spudcan_punch_through',
   'spudcan_stiff_over_soft_zheng_2016',
   'static_dynamic_joint_rotation',
-  'stress_joint_profile',
   'suction_caisson_installation',
   'tool_details',
-  'ttr_static_screen',
   'write_report',
 ];
 

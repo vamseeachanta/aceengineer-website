@@ -3857,8 +3857,17 @@
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "Holtrop and Mennen (1982), numerical example on p. 170 (205 m waterline, 37 500 m3, 25 kn), printed values as asserted in digitalmodel test_hull_resistance_holtrop_7715.py: the tool gives RT 1792.19 kN against 1793.26 kN printed (-0.060 %) and PE 23 049.6 kW against 23 063 kW (-0.058 %; PE = RT x 12.8611 m/s); RA 220.57 kN against 221.98 kN (-0.634 %) and RB 0.0492 kN against 0.049 kN (+0.38 %). Independent code: digitalmodel naval_architecture.holtrop_mennen.hull_resistance_holtrop agrees within 1e-9 relative (website parity file of the tool)."
+      },
+      "known_limits": [
+        "One printed example only: no towing-tank comparison is made in the tool; the KCS and DTMB 5415 benchmarks stay open in digitalmodel #7715.",
+        "KCS model at even keel (digitalmodel #8100, bare hull, Cstern 0, no RAPP or RA): the regression CT is 5.97 % above the tank CT at Fr 0.260; one hull, not a general bias.",
+        "Fn above 0.4 is not established; a speed above it is returned as not established, not computed.",
+        "Calm deep water only: no added resistance in waves or wind, no shallow-water correction, no propulsion factors.",
+        "Sea water density and viscosity are fixed at the engine values; appendage form factors 1+k2 are the user's choice and move RAPP directly."
+      ]
     },
     {
       "name": "jtube_pull_in",
@@ -4993,6 +5002,63 @@
         "Constant CTE and modulus over the temperature change, perfect bonds and free ends: viscoelastic mould compound and temperature-dependent properties are not modelled.",
         "With die_layers the curvature is taken as uniform up to the die edge, so the short zone where shear builds up is neglected.",
         "A screen of bow after reflow, not a shadow-moire measurement to JESD22-B112."
+      ]
+    },
+    {
+      "name": "padeye_check",
+      "title": "Padeye bearing, pull-out and net area",
+      "domain": "lifting_lug",
+      "purpose": "Pin bearing stress, pull-out and net areas of a built-up padeye; no allowables.",
+      "inputs": [
+        {
+          "name": "load_n",
+          "type": "number",
+          "unit": "N",
+          "required": true,
+          "description": "[N]"
+        },
+        {
+          "name": "pin_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "[mm]"
+        },
+        {
+          "name": "hole_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "[mm]"
+        },
+        {
+          "name": "plates",
+          "type": "array",
+          "unit": null,
+          "required": true
+        }
+      ],
+      "method_references": [
+        "digitalmodel lifting_lug.padeye_checks (aceengineer-website #837): padeye_bearing_stress, padeye_pullout_shear_area, padeye_net_tension_area, cheek_plate_load"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.lifting_lug.padeye_checks.padeye_bearing_stress",
+        "digitalmodel.lifting_lug.padeye_checks.padeye_pullout_shear_area",
+        "digitalmodel.lifting_lug.padeye_checks.padeye_net_tension_area",
+        "digitalmodel.lifting_lug.padeye_checks.cheek_plate_load"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of aceengineer-website #837: total thickness 40 + 2 x 20 = 80 mm; bearing 500,000 / (90 x 80) = 69.444 MPa; pull-out area 2 x ((180 - 47) x 40 + 2 x (150 - 47) x 20) = 18,880 mm2; net area (360 - 94) x 40 + 2 x (300 - 94) x 20 = 18,880 mm2; cheek plate load 500,000 x 20 / 80 = 125,000 N. The golden cases were generated from digitalmodel lifting_lug.padeye_checks, so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Nominal stresses: contact peaks, pin bending and hole ovalisation are not included.",
+        "Geometric areas: the full plate width beyond the hole is counted, which can exceed the design area a code permits.",
+        "No allowable stress or verdict: the user compares load / area with the code they work to.",
+        "Shear and net-tension stresses and the weld checks are not engine outputs of this family, so they are left out; the base section is not in this tool."
       ]
     },
     {
@@ -7066,8 +7132,17 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_tool.spudcan_punch_through"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel test_spudcan_tool_7321.py, a 60-digit evaluation of Hu et al. (2015) equations 4-14 for Hossain et al. (2019) Site 3 as catalogued in digitalmodel data/spudcan_penetration, and geotechnical.spudcan_tool.spudcan_punch_through (equal on every parity value). Hand check of the tool example: peak 405.061 kPa x 114.7 m2 = 46 460.503 kN at 0.12 x 4.9 = 0.588 m; interface (11 x 4.9 / 12.1 + 10.5) x 22.13 + 0.9 x 4.9 x 7.3 = 363.137 kPa, 41 651.824 kN; 35 600 kN is 0.766 of the peak, equilibrium 0.451 m; peak recovery 4.9 + (405.061 - 363.137) / 13.908 = 7.914 m."
+      },
+      "known_limits": [
+        "No comparison with a measured field or centrifuge load-penetration curve is made: the check is of the equations, not of the method.",
+        "Sand critical-state friction (31 degrees), log crushing strength (10) and cone angle (13 degrees) are illustrative values; the peak moves with them and they are not qualified for a site.",
+        "Two layers only, sand over clay, with 0.16 <= H/D <= 1.0 as calibrated by Hu et al. (2015).",
+        "Mobilisation to the peak and the peak-to-interface line are straight lines, not the post-peak solution; static equilibrium only, no dynamic punch-through run.",
+        "No safety factor; SNAME T&RB 5-5A and ISO 19905-1 clauses are not established."
+      ]
     },
     {
       "name": "spudcan_stiff_over_soft_zheng_2016",
@@ -7342,8 +7417,16 @@
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.stress_joint_profile"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel issue #7829 linear-joint golden cases 1 to 3 (workbook formulas with synthetic inputs, reproduced there by an independent plain-Python march), matched within relative 1e-6 and 2e-6 on rotations, and digitalmodel riser.flex_joint_profile.stress_joint_profile (equal on every compared value). Hand check of case 1 (254 x 20 mm pipe, 1,500 kN, 30 kNm/deg joint, 6 deg): K_inf = sqrt(EI T) = 97.917 kNm/deg; with K_sj 117.418 kNm/deg, theta_fj = 6 K_sj / (30 + K_sj) = 4.779 deg, phi_0 = 1.221 deg, M_0 = 30 theta_fj = 143.369 kNm."
+      },
+      "known_limits": [
+        "Synthetic inputs only: no published stress-joint design or measured profile is compared.",
+        "Constant positive effective tension; no weight, current or pressure along the pipe.",
+        "Linear (secant) flex-joint stiffness; a nonlinear joint curve is not represented.",
+        "Steel section only, with a constant bore; stress-joint stresses, von Mises and fatigue are not given."
+      ]
     },
     {
       "name": "suction_caisson_installation",
@@ -7760,8 +7843,17 @@
         "digitalmodel.drilling_riser.riser_response.solve_static_response",
         "digitalmodel.drilling_riser.riser_response_base_spring.solve_static_response_base_spring"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel subsea.riser.ttr_screening.screen_ttr (within 1e-9 relative on every compared value of the website parity file), and a hand check of the tool example (1,500 m TTR, 0.27305 m x 0.020244 m casing with a 0.1143 m x 0.00688 m inner string): w_s = g (7850 A_steel + 800 A_contents - 1025 A_displaced) = 1142.904 N/m with g = 9.80665 m/s2; top tension 1.4 w_s L = 2,400,098.086 N; base tension 0.4 w_s L = 685,742.310 N; geometric stroke 30^2 / (hypot(1500, 30) + 1500) = 0.29997 m; EI of the outer casing 26,758,677.967 N m2."
+      },
+      "known_limits": [
+        "Hand calculation and engine parity only: no published TTR worked example or field measurement is compared.",
+        "Static screen: no tensioner dynamics, keel-joint contact, VIV or fatigue.",
+        "The stroke is the geometric part only; elastic stretch is left out, so the stroke demand can be understated.",
+        "One uniform EI from the outer casing; inner strings add weight but no stiffness, and the current load is uniform over the length.",
+        "Small-angle beam (tan theta = theta); end angles above 10 deg are answered with a warning, not refused."
+      ]
     },
     {
       "name": "tug_beam_coefficients",

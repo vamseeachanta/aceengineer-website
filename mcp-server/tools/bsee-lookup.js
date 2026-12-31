@@ -226,6 +226,7 @@ function compute(args) {
 
 module.exports = {
   name: 'bsee_production_lookup',
+  listTitle: 'BSEE output',
   title: 'BSEE production lookup (US Gulf)',
   description: 'BSEE OGOR-A US Gulf annual oil/water (bbl), gas (Mcf). Last year partial. Distinguish zero from no record.',
   inputSchema,

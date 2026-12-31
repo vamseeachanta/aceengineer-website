@@ -1,0 +1,308 @@
+{
+ "tool": "equipment_support_load_screen",
+ "ported_from": [
+  "digitalmodel.structural.equipment_support.equipment_support_load_screen"
+ ],
+ "outputs": {
+  "governing_beam_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing_beam_moment_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing_max_reaction_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing_min_reaction_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "seismic_fp_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "seismic_fv_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_qz_kpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_force_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_zx_in3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fy_ksi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "omega_b": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "flange_limit": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "web_limit": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].lateral_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].beam_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].light_beam_load_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].beam_moment_knm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].max_reaction_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].min_reaction_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].horizontal_per_support_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "combinations[].combination": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "shortlist[].flange_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "shortlist[].web_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "shortlist[].utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "shortlist[].designation": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "shortlist[].weight_lb_per_ft": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "shortlist[].zx_in3": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "governing_combination": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "uplift": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "seismic_fp_governing": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "noncompact_excluded[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings, booleans and catalogue values must be equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method, references and validity range (text the tool writes); digitalmodel's edition_basis and notice.",
+ "cases": [
+  {
+   "label": "Synthetic 100 kN skid on two 4 m beams 1.5 m apart, SDS 1.0 g at grade (the tool example)",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 1.0,
+    "importance_factor": 1.0,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "cg_height_m": 1.0
+   }
+  },
+  {
+   "label": "Same skid with its centre of gravity 5 m up: uplift on the light beam",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 1.0,
+    "importance_factor": 1.0,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "cg_height_m": 5
+   }
+  },
+  {
+   "label": "Wind only, 40 m/s with Kz 1.0, Kd 0.85, Cf 1.3, Af 3 m2",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 0,
+    "importance_factor": 1.0,
+    "wind_speed_ms": 40,
+    "attachment_height_ratio": 0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "cg_height_m": 1.0,
+    "kz": 1.0,
+    "kd": 0.85,
+    "cf": 1.3,
+    "projected_area_m2": 3
+   }
+  },
+  {
+   "label": "Seismic and wind, roof attachment z/h 1.0, Ip 1.5, ap 2.5, Rp 6",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 0.8,
+    "importance_factor": 1.5,
+    "wind_speed_ms": 45,
+    "attachment_height_ratio": 1.0,
+    "ap": 2.5,
+    "rp": 6.0,
+    "cg_height_m": 1.0,
+    "kz": 1.0,
+    "kd": 0.85,
+    "cf": 1.3,
+    "projected_area_m2": 3
+   }
+  },
+  {
+   "label": "Fp at the Eq. 13.3-2 upper bound, ap 2.5, Rp 1.0",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 1.0,
+    "importance_factor": 1.0,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0.8,
+    "ap": 2.5,
+    "rp": 1.0,
+    "cg_height_m": 1.0
+   }
+  },
+  {
+   "label": "A992 at 65 ksi, 300 kN chiller on 6 m beams",
+   "arguments": {
+    "equipment_weight_kn": 300,
+    "footprint_length_m": 3,
+    "beam_spacing_m": 2.0,
+    "span_m": 6,
+    "sds": 1.0,
+    "importance_factor": 1.0,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "cg_height_m": 1.5,
+    "fy_ksi": 65
+   }
+  },
+  {
+   "label": "A 5000 kN module on 12 m beams: no compact shape carries the moment",
+   "arguments": {
+    "equipment_weight_kn": 5000,
+    "footprint_length_m": 2,
+    "beam_spacing_m": 1.5,
+    "span_m": 12,
+    "sds": 1.0,
+    "importance_factor": 1.0,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "cg_height_m": 1.0
+   }
+  },
+  {
+   "label": "Dead load only (SDS 0, no wind), footprint the full span",
+   "arguments": {
+    "equipment_weight_kn": 100,
+    "footprint_length_m": 4,
+    "beam_spacing_m": 1.5,
+    "span_m": 4,
+    "sds": 0,
+    "importance_factor": 1.0,
+    "wind_speed_ms": 0,
+    "attachment_height_ratio": 0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "cg_height_m": 1.0
+   }
+  }
+ ]
+}

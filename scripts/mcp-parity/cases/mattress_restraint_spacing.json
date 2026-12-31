@@ -1,0 +1,239 @@
+{
+ "tool": "mattress_restraint_spacing",
+ "ported_from": [
+  "digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing"
+ ],
+ "outputs": {
+  "line_friction_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "unrestrained_line_load_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_restraint_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "transferred_line_uplift_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_normal_force_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_spacing_limit_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "max_spacing_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "spacing_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_sliding_margin": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "mattress_uplift_margin": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "line_type": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "check case 1 of #684: mattress without own load (the tool example)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5
+   }
+  },
+  {
+   "label": "check case 2 of #684: mattress with 5 kN horizontal load and 10 kN lift",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 5,
+    "mat_lift_kn": 10,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5
+   }
+  },
+  {
+   "label": "check case 1 at a given spacing of 40 m",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 40
+   }
+  },
+  {
+   "label": "follow-up of #684: line lift 2500 N/m above its weight, 40 m spacing (lift-off)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 40
+   }
+  },
+  {
+   "label": "line friction holds the load: no mattress needed (made up)",
+   "arguments": {
+    "line_h_n_per_m": 100,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 30
+   }
+  },
+  {
+   "label": "line friction holds the line but the mattress slides under its own load",
+   "arguments": {
+    "line_h_n_per_m": 100,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 30,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 30
+   }
+  },
+  {
+   "label": "mattress horizontal load above its friction: no restraint (made up)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 30,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5
+   }
+  },
+  {
+   "label": "cable at 80 m spacing, beyond the largest spacing (made up)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 200,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "line_type": "cable",
+    "spacing_m": 80
+   }
+  },
+  {
+   "label": "line lift equal to its weight, spacing at the largest spacing (made up)",
+   "arguments": {
+    "line_h_n_per_m": 400,
+    "line_lift_n_per_m": 500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 41.666666666666664
+   }
+  },
+  {
+   "label": "Codex review of #686: line uplift without horizontal load, mattress slides at 24 m (digitalmodel #9043)",
+   "arguments": {
+    "line_h_n_per_m": 0,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 5,
+    "mat_lift_kn": 0,
+    "mat_mu": 0.5,
+    "safety_factor": 1.5,
+    "spacing_m": 24
+   }
+  },
+  {
+   "label": "Codex review of #9043 and #687: uplift only, zero mattress friction, 10 m (digitalmodel #9054)",
+   "arguments": {
+    "line_h_n_per_m": 0,
+    "line_lift_n_per_m": 2500,
+    "line_w_n_per_m": 500,
+    "line_mu": 0.5,
+    "mat_w_kn": 50,
+    "mat_h_kn": 0,
+    "mat_lift_kn": 0,
+    "mat_mu": 0,
+    "safety_factor": 1.5,
+    "spacing_m": 10
+   }
+  }
+ ]
+}

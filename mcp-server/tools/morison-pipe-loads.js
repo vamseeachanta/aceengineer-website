@@ -29,12 +29,12 @@ const unitChecks = [
   WATER_DENSITY,
   {
     field: 'coated_diameter_m', unit: 'm', low: 0.02, high: 3,
-    basis: 'the largest line pipe is 1.42 m and thick coating or marine growth can double it',
+    basis: 'a 60-inch pipe is 1.524 m across before coating or marine growth',
     hint: 'A diameter in inches must be multiplied by 0.0254.',
   },
   {
     field: 'water_velocity_m_s', unit: 'm/s', low: 0.01, high: 10,
-    basis: 'a wave crest moves water no faster than the wave itself, and large breaking waves reach about 10 m/s',
+    basis: '10 m/s corresponds to about 51 kPa of dynamic pressure in seawater',
     hint: 'A velocity in cm/s must be divided by 100.',
   },
   {
@@ -95,6 +95,20 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads'],
   source: 'mcp-server/tools/morison-pipe-loads.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the coated pipe of the digitalmodel on-bottom stability test), worked again in this batch: '
+        + 'drag 0.5 x 1025 x 0.7 x 0.4239 x 1 x |1| = 152.074 N/m, inertia 1025 x 3.29 x pi x 0.4239^2 / 4 x 0.5 = 237.961 N/m, '
+        + 'total 390.036 N/m, lift 0.5 x 1025 x 0.9 x 0.4239 x 1^2 = 195.524 N/m, the tool values. The other golden values are digitalmodel '
+        + 'subsea.on_bottom_stability.simplified.hydrodynamic_loads (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Cd, Cm and Cl come from the user: none is chosen for roughness, Keulegan-Carpenter number, current ratio or seabed proximity, and the forces scale directly with them.',
+      'Fixed pipe in uniform flow at one instant: no pipe motion (relative velocity), no wake or flow history, no embedment or trench shielding.',
+      'One instant only: the peak force of a wave cycle, and on-bottom stability against it, are not found here.',
+    ],
+  },
   example: {
     coated_diameter_m: 0.4239, water_velocity_m_s: 1, water_acceleration_m_s2: 0.5, water_density_kg_m3: 1025,
     cd: 0.7, cm: 3.29, cl: 0.9,

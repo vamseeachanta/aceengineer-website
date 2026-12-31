@@ -6503,7 +6503,7 @@
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Pipe invert below the mudline, z [m]"
+          "description": "Invert below mudline, z [m]"
         },
         {
           "name": "contact_diameter_m",
@@ -6517,7 +6517,7 @@
           "type": "number",
           "unit": "kPa",
           "required": true,
-          "description": "Undrained shear strength at the mudline, su0 [kPa]"
+          "description": "Undrained strength at mudline, su0 [kPa]"
         },
         {
           "name": "su_gradient_kpa_per_m",
@@ -6531,14 +6531,14 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "Coefficient a: Nc = a (z/D)^b for z/D >= 0.1 and a 0.1^b (10 z/D)^0.5 below; no default [-]"
+          "description": "Nc = a (z/D)^b for z/D >= 0.1, a 0.1^b (10 z/D)^0.5 below; no default [-]"
         },
         {
           "name": "bearing_b",
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "Exponent b of Nc (see bearing_a); no default [-]"
+          "description": "Exponent b (see bearing_a); no default [-]"
         },
         {
           "name": "k_max",

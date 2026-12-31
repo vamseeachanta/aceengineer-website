@@ -1,0 +1,165 @@
+{
+ "tool": "padeye_check",
+ "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result is lifting_lug.padeye_checks run directly through scripts/mcp-parity/adapters/padeye_check.py at digitalmodel main 7509dabf (padeye_bearing_stress, padeye_pullout_shear_area, padeye_net_tension_area, cheek_plate_load). The warnings and references are the tool's own text. Independent check: the hand check of aceengineer-website #837, written in tests/js/mcp-tool-padeye-check.test.js: T = 40 + 2 x 20 = 80 mm; f_p = 500,000 / (90 x 80) = 69.444 MPa; A_s = 2 x ((180 - 47) x 40 + 2 x (150 - 47) x 20) = 18,880 mm2; A_n = (360 - 94) x 40 + 2 x (300 - 94) x 20 = 18,880 mm2; one cheek plate 500,000 x 20 / 80 = 125,000 N.",
+ "cases": [
+  {
+   "label": "hand check of aceengineer-website #837: 500 kN, 90 mm pin, 94 mm hole, main plate R 180 x 40, two cheeks R 150 x 20 (the tool example)",
+   "arguments": {
+    "load_n": 500000,
+    "pin_mm": 90,
+    "hole_mm": 94,
+    "plates": [
+     {
+      "radius_mm": 180,
+      "thickness_mm": 40,
+      "count": 1
+     },
+     {
+      "radius_mm": 150,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "total_thickness_mm": 80,
+     "bearing_stress_mpa": 69.44444444444444,
+     "pullout_shear_area_mm2": 18880,
+     "net_tension_area_mm2": 18880,
+     "plates": [
+      {
+       "radius_mm": 180,
+       "thickness_mm": 40,
+       "count": 1,
+       "load_n": 250000
+      },
+      {
+       "radius_mm": 150,
+       "thickness_mm": 20,
+       "count": 2,
+       "load_n": 125000
+      }
+     ]
+    },
+    "warnings": [
+     "nominal stresses and geometric areas only: contact peaks, pin bending, hole ovalisation, the design area a code permits beyond the hole and every allowable stress are not covered"
+    ],
+    "references": [
+     "digitalmodel lifting_lug.padeye_checks (aceengineer-website #837): padeye_bearing_stress, padeye_pullout_shear_area, padeye_net_tension_area, cheek_plate_load"
+    ]
+   }
+  },
+  {
+   "label": "main plate only, count defaulted",
+   "arguments": {
+    "load_n": 120000,
+    "pin_mm": 50,
+    "hole_mm": 53,
+    "plates": [
+     {
+      "radius_mm": 100,
+      "thickness_mm": 30
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "total_thickness_mm": 30,
+     "bearing_stress_mpa": 80,
+     "pullout_shear_area_mm2": 4410,
+     "net_tension_area_mm2": 4410,
+     "plates": [
+      {
+       "radius_mm": 100,
+       "thickness_mm": 30,
+       "count": 1,
+       "load_n": 120000
+      }
+     ]
+    },
+    "warnings": [
+     "nominal stresses and geometric areas only: contact peaks, pin bending, hole ovalisation, the design area a code permits beyond the hole and every allowable stress are not covered"
+    ],
+    "references": [
+     "digitalmodel lifting_lug.padeye_checks (aceengineer-website #837): padeye_bearing_stress, padeye_pullout_shear_area, padeye_net_tension_area, cheek_plate_load"
+    ]
+   }
+  },
+  {
+   "label": "two pairs of cheek plates of different radius",
+   "arguments": {
+    "load_n": 2500000,
+    "pin_mm": 140,
+    "hole_mm": 147,
+    "plates": [
+     {
+      "radius_mm": 300,
+      "thickness_mm": 60,
+      "count": 1
+     },
+     {
+      "radius_mm": 260,
+      "thickness_mm": 30,
+      "count": 2
+     },
+     {
+      "radius_mm": 220,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "total_thickness_mm": 160,
+     "bearing_stress_mpa": 111.60714285714286,
+     "pullout_shear_area_mm2": 61280,
+     "net_tension_area_mm2": 61280,
+     "plates": [
+      {
+       "radius_mm": 300,
+       "thickness_mm": 60,
+       "count": 1,
+       "load_n": 937500
+      },
+      {
+       "radius_mm": 260,
+       "thickness_mm": 30,
+       "count": 2,
+       "load_n": 468750
+      },
+      {
+       "radius_mm": 220,
+       "thickness_mm": 20,
+       "count": 2,
+       "load_n": 312500
+      }
+     ]
+    },
+    "warnings": [
+     "nominal stresses and geometric areas only: contact peaks, pin bending, hole ovalisation, the design area a code permits beyond the hole and every allowable stress are not covered"
+    ],
+    "references": [
+     "digitalmodel lifting_lug.padeye_checks (aceengineer-website #837): padeye_bearing_stress, padeye_pullout_shear_area, padeye_net_tension_area, cheek_plate_load"
+    ]
+   }
+  },
+  {
+   "label": "Refused: a hole smaller than the pin",
+   "arguments": {
+    "load_n": 500000,
+    "pin_mm": 90,
+    "hole_mm": 85,
+    "plates": [
+     {
+      "radius_mm": 180,
+      "thickness_mm": 40,
+      "count": 1
+     }
+    ]
+   },
+   "refused": "Input refused. hole_mm: the hole must not be smaller than the pin. Received: hole_mm 85 mm. Correct the inputs named above and call again."
+  }
+ ]
+}

@@ -16,28 +16,44 @@ describe('extreme_wave_height', () => {
     expect(listed.inputSchema.properties.return_periods_years.title).toContain('[years]');
   });
 
-  test('a second start recovers the higher-likelihood 25-year level at either scale', () => {
+  test('a higher-likelihood second start only warns; the SciPy fit is kept at either scale', () => {
     const data = [0.97, 0.62, 0.65, 0.62, 0.91, 0.65, 0.82, 0.84, 0.83, 0.69, 0.89, 0.62, 0.67, 0.69, 0.63, 0.66, 0.86, 0.68, 0.99, 0.63];
-    for (const factor of [1, 2]) {
-      const { result } = tool.compute({ annual_maxima_m: data.map(x => x * factor), return_periods_years: [25] });
-      // Independent SciPy restart, log likelihood 18.09398 on the original record.
-      expect(result.return_levels[0].hs_m / factor).toBeCloseTo(1.78188, 3);
+    // digitalmodel and main. As given, SciPy stops at a local optimum (log likelihood 18.01617, 1.429549 m);
+    // the second start reaches 18.09398 (1.78188 m), so the result warns. Doubled, SciPy itself finds 3.563626 m.
+    for (const [factor, level, warned] of [[1, 1.429549, true], [2, 3.563626, false]]) {
+      const out = tool.compute({ annual_maxima_m: data.map(x => x * factor), return_periods_years: [25] });
+      expect(out.result.return_levels[0].hs_m).toBeCloseTo(level, 5);
+      expect(/second start .* higher likelihood/.test(out.warnings.join(' '))).toBe(warned);
     }
   });
 
-  test('rejects a restart with xi below -1, where the likelihood has no finite maximum', () => {
+  test.each([['as given', false, 0], ['reversed', true, 0], ['near-tied by 1e-12 m', false, 1e-12]])('keeps the fit when the second start follows tied minima to a singular fit (%s)', (_, reverse, gap) => {
+    let j = 0;
+    const data = [1.1, 1.4, 1, 1.1, 1.4, 1.1, 1, 1, 1.4, 1.4, 1.2, 1, 1.1, 1, 1.2, 1.4, 1, 1.1, 1.1, 1.1].map(v => (v === 1 ? 1 + gap * j++ : v));
+    const { result } = tool.compute({ annual_maxima_m: reverse ? data.slice().reverse() : data, return_periods_years: [25] });
+    // As given, the second start reaches xi = 3.125854 and scale 5.479e-14 m on six tied minima (25-year level 1.000000 m);
+    // near-tied, it reaches scale 3.048e-10 m and 1.000002 m.
+    // digitalmodel and main: xi = 0.745984, scale 0.074238 m, 25-year level 2.030927 m, KS 0.264146.
+    expect(result.gev_shape_xi).toBeCloseTo(0.745984, 6);
+    expect(result.gev_scale_m).toBeCloseTo(0.074238, 6);
+    expect(result.return_levels[0].hs_m).toBeCloseTo(2.030927, 6);
+    expect(result.ks_statistic).toBeCloseTo(0.264146, 6);
+  });
+
+  test('keeps the fit and does not warn when the second start ends below xi = -1', () => {
     const data = [3.6, 2.5, 2.9, 2.6, 4.8, 4.8, 2.6, 2.6, 4.6, 2.7, 4.2, 4.4, 4.6, 4.2, 3, 3.4, 4.2, 2.7, 4.7, 2.5];
     const { result } = tool.compute({ annual_maxima_m: data, return_periods_years: [25] });
-    // The restart stops at xi = -1.05446 with its endpoint 8.8e-17 m above 4.8 m (25-year level 4.758116 m).
+    // The second start stops at xi = -1.05446 with its endpoint 8.8e-17 m above 4.8 m (25-year level 4.758116 m).
     // The SciPy start is kept: xi = 0.532425 and 7.769856 m, as on main.
     expect(result.gev_shape_xi).toBeCloseTo(0.532425, 5);
     expect(result.return_levels[0].hs_m).toBeCloseTo(7.769856, 5);
+    expect(tool.compute({ annual_maxima_m: data, return_periods_years: [25] }).warnings.join(' ')).not.toMatch(/second start/);
   });
 
-  test('keeps the 100-year level when a singular restart fits a single record high', () => {
+  test('keeps the 100-year level when a singular second start fits a single record high', () => {
     const data = [13.2, 13.3, 13.5, 6.4, 9.1, 11.49, 9.48, 7.2, 9.84, 10.7, 9.69, 10.0];
     const { result } = tool.compute({ annual_maxima_m: data, return_periods_years: [100] });
-    // digitalmodel fit_gev and gev_return_level. The restart at xi = -1.1015 gives only 13.4763 m.
+    // digitalmodel fit_gev and gev_return_level. The second start at xi = -1.1015 would give 13.4763 m.
     expect(result.return_levels[0].hs_m).toBeCloseTo(13.821644, 5);
     expect(result.gev_shape_xi).toBeCloseTo(-0.582708, 5);
   });

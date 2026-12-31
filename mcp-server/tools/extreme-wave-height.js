@@ -4,12 +4,12 @@
 // fit of scipy.stats.genextreme (SciPy 1.15.3), so this module follows SciPy's own path: the same starting point
 // (_fitstart: shape +-0.5 by the sign of the skewness, location and scale from the first two moments), the same
 // penalised negative log-likelihood and the same Nelder-Mead search (scipy.optimize.fmin, xtol = ftol = 1e-4,
-// at most 600 evaluations per start), with numpy's pairwise summation and a Gumbel restart. The parity file states the tolerance.
+// at most 600 evaluations per start), with numpy's pairwise summation. A Gumbel second start is a warning check only. The parity file states the tolerance.
 const { RefusedInput } = require('./common');
 
 const MIN_YEARS = 10;
 const FATOL = 1e-4;
-const MAX_RESTART_C = 1; // SciPy shape c = -xi; above 1 the GEV likelihood has no finite maximum.
+const MAX_RESTART_C = 1; // SciPy shape c = -xi; at and above 1 the GEV likelihood has no finite maximum.
 const LOG_XMAX = 709.782712893384; // log(numpy.finfo(float).max)
 const XMIN = 2.2250738585072014e-308; // numpy.finfo(float).tiny
 // genextreme.stats(c, moments='mv') for the two starting shapes (SciPy 1.15.3).
@@ -242,14 +242,15 @@ function fitGev(data) {
   const error = fitError(initial, data);
   if (error) throw new RefusedInput(`annual_maxima_m: ${error}. Check the yearly maxima`);
 
-  // Restart at Gumbel moment estimates. Keep the SciPy fit for ties within its objective tolerance.
-  // Require xi > -1. At xi = -1 the likelihood increases as the upper endpoint approaches the sample maximum.
-  // Below -1 it grows without bound (Hosking, Wallis and Wood 1985, p. 255).
+  // Second start at Gumbel moment estimates, as a check only: it never replaces the SciPy fit, because the GEV
+  // likelihood has singular ridges (xi <= -1, or tied and near-tied smallest maxima with a large xi) that a
+  // free search can follow to an arbitrarily higher likelihood. Below xi = -1 every record has such a ridge
+  // (Hosking, Wallis and Wood 1985, p. 255), so a lower loss there says nothing about the SciPy fit.
   const beta = Math.sqrt(6 * variance(data)) / Math.PI;
   const retry = fmin(loss, [0, mean(data) - 0.5772156649015329 * beta, beta]);
-  const usable = retry && retry.params[0] < MAX_RESTART_C && !fitError(retry, data);
-  const best = usable && retry.loss < initial.loss - FATOL ? retry : initial;
-  const [c, loc, scale] = best.params;
+  const higher = Boolean(retry && retry.params.every(Number.isFinite) && retry.params[0] < MAX_RESTART_C
+    && retry.loss < initial.loss - FATOL);
+  const [c, loc, scale] = initial.params;
   const sorted = data.slice().sort((p, q) => p - q);
   const n = sorted.length;
   let ks = 0;
@@ -257,7 +258,7 @@ function fitGev(data) {
     const F = gevCdf((v - loc) / scale, c);
     ks = Math.max(ks, (i + 1) / n - F, F - i / n);
   });
-  return { loc, scale, xi: -c, n, ks };
+  return { loc, scale, xi: -c, n, ks, higher };
 }
 
 // gev_return_level: annual quantile with exceedance probability 1/T; exact Gumbel limit.
@@ -286,6 +287,9 @@ function compute(args) {
   if (fit.xi < -0.5) {
     warnings.push(`Fitted shape ξ = ${plain(fit.xi)} is below -0.5, where the maximum-likelihood estimate is not regular (Smith 1985). Treat the levels as unreliable.`);
   }
+  if (fit.higher) {
+    warnings.push('A second start from Gumbel moment estimates found a higher likelihood than this fit, at a shape above ξ = -1: the fit may be a local optimum, or the likelihood may have a near-singular spike at the smallest maxima. Treat the levels as unreliable.');
+  }
   if (fit.xi < -1) {
     warnings.push(`Below ξ = -1 the GEV likelihood is unbounded as the upper endpoint approaches the largest maximum (Hosking, Wallis and Wood 1985): this fit is where SciPy's search stopped, not a maximum.`);
   }
@@ -300,7 +304,7 @@ function compute(args) {
       confidence_interval: null,
     },
     method: 'Generalised extreme value distribution fitted by maximum likelihood to one maximum per year (scipy.stats.genextreme.fit, '
-      + 'Nelder-Mead with a Gumbel restart). Return level for T years, the annual quantile with exceedance probability 1/T: '
+      + 'Nelder-Mead; a second start from Gumbel moment estimates only adds a warning). Return level for T years, the annual quantile with exceedance probability 1/T: '
       + 'z_T = μ + σ ((-ln(1 - 1/T))^(-ξ) - 1) / ξ, and z_T = μ - σ ln(-ln(1 - 1/T)) in the Gumbel limit ξ = 0. '
       + 'ξ > 0 is a heavy upper tail. ks_statistic is the Kolmogorov-Smirnov distance to the fitted CDF: descriptive, not a significance test.',
     references: ['Gilleland and Katz (2016), extRemes 2.0, Journal of Statistical Software 72(8), Section 2, Equations (2) to (4)'],

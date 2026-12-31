@@ -62,3 +62,22 @@ describe('find_tool', () => {
     expect(find('find the right tool for my job').result.matches.map(m => m.tool)).not.toContain('find_tool');
   });
 });
+
+test('the published hit rates and worked example match the release catalogue', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/mcp/tools/find_tool.md'), 'utf8');
+  const { call } = server();
+  const find = job => call('find_tool', { job }).structuredContent.result;
+  const ranks = requests.map(([job, expected]) => find(job).matches.find(m => m.tool === expected)?.rank);
+  for (const k of [3, 1]) {
+    const hits = ranks.filter(rank => rank <= k).length;
+    expect(page).toContain(`${hits}/${requests.length} (hit@${k} ${(100 * hits / requests.length).toFixed(1)} %)`);
+  }
+  const [args, sample] = [...page.matchAll(/^`{3}json\n([\s\S]*?)^`{3}$/gm)].map(m => JSON.parse(m[1]));
+  // Each new catalogue tool moves every score by about 0.4 % (log(1 + N/df)). Two tool pull requests that were green alone
+  // turned main red together on 29 Dec 2026, so the page may lag: the same tools, ranks, inputs and reasons, scores within 5 %.
+  const live = find(args.job);
+  const still = r => ({ ...r, catalogue_tools: null, matches: r.matches.map(m => ({ ...m, score: null })) });
+  expect(still(sample)).toEqual(still(live));
+  expect(Math.abs(sample.catalogue_tools / live.catalogue_tools - 1)).toBeLessThan(0.1);
+  sample.matches.forEach((m, i) => expect(Math.abs(m.score / live.matches[i].score - 1)).toBeLessThan(0.05));
+});

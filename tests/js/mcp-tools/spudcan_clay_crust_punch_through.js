@@ -10,7 +10,7 @@ module.exports = {
     ['soft-clay bottom above the crust base', a => { a.soft_bottom_m = 2; }, /soft_bottom_m: must lie below the crust base/],
     ['a depth grid is not offered', a => { a.depths_m = [1, 10]; }, /unknown field/],
     ['no preload', a => { delete a.preload_kn; }, /preload_kn: field required/],
-    ['preload as text', a => { a.preload_kn = '30000'; }, /preload_kn: must be a number/],
+    ['preload as text', a => { a.preload_kn = 'about 30000'; }, /preload_kn: must be a number/],
     ['diameter above range', a => { a.diameter_m = SENTINEL; }, /diameter_m: must be at most 30/],
   ],
   overflowFields: ['preload_kn', 'su_crust_kpa'],

@@ -27,7 +27,7 @@
     "numbers": [
       {
         "source": "pipeline_wall_check.result.governing_required_wall_thickness_m",
-        "value": 0.023009,
+        "value": 0.0230094545211111,
         "unit": "m",
         "tolerance": 1e-06
       }

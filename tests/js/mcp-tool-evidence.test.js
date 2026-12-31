@@ -217,3 +217,154 @@ test('the eleventh batch is off the pending list with the kind of its golden-cas
     expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
   }
 });
+
+test('the twelfth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    tolerance_stackup_1d: 'hand calculation only',
+    jtube_pull_in: 'hand calculation only',
+    line_pressure_drop: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the thirteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    cash_flow_value: 'hand calculation only',
+    nonstructural_seismic_force: 'hand calculation only',
+    semisub_heave: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the fourteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    wind_lcoe: 'published example',
+    weather_window: 'hand calculation only',
+    extreme_wave_height: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the fifteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    morison_pipe_loads: 'hand calculation only',
+    pipe_combined_loading: 'hand calculation only',
+    scatter_workability: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the sixteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    arc_flash_incident_energy_lee: 'hand calculation only',
+    cooling_redundancy_screen: 'hand calculation only',
+    equipment_support_load_screen: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the seventeenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    microgrid_load_step_screen: 'independent code',
+    package_thermal_resistance_stack: 'hand calculation only',
+    package_warpage_screen: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the eighteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    pipe_wall_thickness: 'hand calculation only',
+    slay_strain: 'hand calculation only',
+    tug_push_alongside: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the nineteenth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    tug_rom31_bollard_pull: 'hand calculation only',
+    tug_rom31_speed_thrust: 'hand calculation only',
+    tug_rom31_beam_coefficients: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the twentieth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    mudmat_vhm_capacity: 'independent code',
+    generation_capacity_reliability: 'hand calculation only',
+    critical_power_capacity_screen: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the twenty-first batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    box_hydro_coefficients: 'independent code',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the twenty-second batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    pipe_pressure_containment_dnv: 'hand calculation only',
+    tug_beam_coefficients: 'published example',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});

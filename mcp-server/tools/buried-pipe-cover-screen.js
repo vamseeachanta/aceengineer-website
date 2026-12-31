@@ -557,6 +557,23 @@ module.exports = {
   source: 'mcp-server/tools/buried-pipe-cover-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand calculations of the golden cases (the website golden fixture buried_pipe_cover_screen.json), equal to digitalmodel '
+        + 'subsea.pipeline.cover_screen.buried_pipe_cover_screen in parity. Worked again in this batch for the tool example (D 0.5 m, '
+        + '0.3 m sand at 9000 N/m3 and 1.0 m rock at 11000 N/m3): overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 '
+        + '= 7091.43 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, saturated sand SG 1.895 and flotation ratio 2.2 / 1.895 = 1.161; '
+        + 'the 35 deg sand case with f = 0.1 + 5/30: 11857.4 N/m. The DNV-RP-F110 equation attributions are assumed, not verified; no published '
+        + 'worked example has been compared.',
+    },
+    known_limits: [
+      'Nominal trapezoidal trench: over-dig, as-built profiles and settlement are not represented.',
+      'Uplift resistance is characteristic, without the F110 Sec. 8.3 factor; the download check keeps the zero-shear overburden, which understates resistance.',
+      'One sand or one ploughed clay layer for the uplift term: jetted or intact clay, rock and layered covers are not established.',
+      'Sinking depth of a pipe heavier than the liquefied layer is not calculated; the required download is the caller\'s input.',
+    ],
+  },
   catalog: {
     label: { text: 'buried pipe cover', intro: 'screen the trench and cover over a buried pipeline' },
     page: {

@@ -99,7 +99,7 @@ describe('mudmat_bearing_capacity', () => {
 // condition and eccentricity_axis take one of their listed texts, and nothing else. JSON carries no NaN, NumPy, masked,
 // timedelta, datetime or complex value, so each arrives as null, a boolean or a text; the server's schema check
 // (mcp-server/validate.js) refuses all of them, naming the field.
-const WRONG_TYPES = [true, false, null, '', '12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
+const WRONG_TYPES = [true, false, null, '', 'about 12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
 describe('mudmat_bearing_capacity refuses every value outside its input domain', () => {
   const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
   const rows = Object.keys(tool.inputSchema.properties).flatMap(field => WRONG_TYPES.map(value => [field, value]));

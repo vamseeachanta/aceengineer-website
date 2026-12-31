@@ -1,9 +1,9 @@
 {
  "tool": "buried_pipe_cover_screen",
- "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Weights use (SG - 1) times water buoyancy. Downloads regenerated with digitalmodel d446f498df461f7d3aa4032e3e5ed036aff7fb39. The mixed-density refusal to establish soil checks and assumed F109 labels are website safeguards. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs use the geometry of digitalmodel #7717, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main e0161057e85cc044c559e530e0b22702a069544b: subsea.pipeline.cover_screen.buried_pipe_cover_screen through scripts/mcp-parity/adapters/buried_pipe_cover_screen.py. Hand updates use submerged weight (SG - 1) × 1025 × 9.80665 × πD²/4 rounded to 0.01 N/m, plus block weight capped at the low governing resistance for download. For the split pipe the upper layer displaces (acos(0.8) - 0.8 × 0.6)/π of the area. The assumed F109 labels and the withholding of verdicts that the weight-implied SG reverses are website safeguards. Hand check of the first case: overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.427 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, SG of saturated sand (9000 + 1025 g)/(1025 g) = 1.895, ratio 2.2/1.895 = 1.161; hand check of the 35 deg sand case, DNV-RP-F110 (October 2007) App. B.3 Eq. (B.1) with the Eq. (B.8) lower bound f = 0.1 + 5/30: 9000 x 1.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 0.2667 x 9000 x 1.55^2 = 11857.4 N/m (tests/js/mcp-tool-buried-pipe-cover-screen.test.js). The refusals are cross checks of the tool, in the engine's wording. The inputs are the digitalmodel #7717 geometry, a single 1.8 m sand cover for the uplift term and variations of it, invented. The two ploughed clay cases were added on 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d (subsea.pipeline.uplift_resistance.ploughed_clay_uplift, digitalmodel #8116) through the same adapter. Hand check of the first: DNV-RP-F110 (October 2007) Table B-8 drained model 7000 x 1.3 x 0.5 + 0.25 x 7000 x 1.55^2 = 8754.375 N/m, below the local model 0.55 x Nc x 5000 x 0.5 with Nc = 2 pi [1 + arctan(3.1) x 1.5/3] = 10.238 by Eq. (B.23), 14076.8 N/m, and the global model 7000 x 1.3 x 0.5 + 2 x 5000 x 1.55 = 20050 N/m.",
  "cases": [
   {
-   "label": "digitalmodel #7717 geometry with consistent weight, a factor of 1.0 and a 6 kN/m demand (the tool example)",
+   "label": "digitalmodel #7717 geometry, weight for SG 2.2, a factor of 1.0 and a 6 kN/m demand (the tool example)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
     "pipe_submerged_weight_n_per_m": 2368.4,
@@ -109,7 +109,7 @@
    "label": "the tool example with a pipe of specific gravity 1.5, lighter than the saturated sand: DNV-RP-F109 Sec. 3.3 sinking pass and liquefied flotation fail",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 986.834753,
+    "pipe_submerged_weight_n_per_m": 986.83,
     "pipe_specific_gravity": 1.5,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -167,9 +167,9 @@
       "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
-      "available_n_per_m": 8078.261819177871,
+      "available_n_per_m": 8078.257066177871,
       "required_n_per_m": 6000,
-      "margin_n_per_m": 2078.261819177871,
+      "margin_n_per_m": 2078.257066177871,
       "status": "pass"
      },
      "quantities_per_km": [
@@ -212,7 +212,7 @@
    "label": "no factor and no demand: both not established",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -268,7 +268,7 @@
       "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
-      "available_n_per_m": 9459.830472177871,
+      "available_n_per_m": 9459.827066177872,
       "status": "not established",
       "reason": "no required download supplied"
      },
@@ -312,7 +312,7 @@
    "label": "demand of 10000 N/m: fails",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -370,9 +370,9 @@
       "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
-      "available_n_per_m": 9459.830472177871,
+      "available_n_per_m": 9459.827066177872,
       "required_n_per_m": 10000,
-      "margin_n_per_m": -540.1695278221287,
+      "margin_n_per_m": -540.1729338221285,
       "status": "fail"
      },
      "quantities_per_km": [
@@ -415,7 +415,7 @@
    "label": "pipe split across two layers at 0.2 m above the centre",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -448,9 +448,13 @@
      },
      "liquefied_backfill": {
       "layer": "sand backfill",
-      "status": "not established",
-      "f109_status": "not established",
-      "reason": "layers with different submerged unit weights intersect the pipe. Layered buoyancy is not modelled"
+      "soil_specific_gravity": 1.905715724624575,
+      "ratio": 1.154421916958994,
+      "f109_minimum_ratio": 1,
+      "f109_status": "pass",
+      "basis": "Displaced-area weighting is a website extension to digitalmodel. The layered-soil interpretation of DNV-RP-F109 (October 2010) Sec. 3.3 is assumed pending verification.",
+      "required_ratio": 1,
+      "status": "pass"
      },
      "vertical_stability_in_water": {
       "safety_factor": 1.1,
@@ -460,17 +464,18 @@
      },
      "sinking": {
       "status": "not established",
-      "basis": "DNV-RP-F109 (October 2010) Sec. 3.3 (assumed)",
-      "reason": "layers with different submerged unit weights intersect the pipe. Layered buoyancy is not modelled"
+      "basis": "Displaced-area weighting is a website extension to digitalmodel. The layered-soil interpretation of DNV-RP-F109 (October 2010) Sec. 3.3 is assumed pending verification.",
+      "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
+      "soil_specific_gravity": 1.905715724624575
      },
      "uplift_shear_resistance": {
       "status": "not established",
       "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
-      "available_n_per_m": 9789.392833578711,
+      "available_n_per_m": 9789.389427578712,
       "required_n_per_m": 6000,
-      "margin_n_per_m": 3789.3928335787114,
+      "margin_n_per_m": 3789.3894275787115,
       "status": "pass"
      },
      "quantities_per_km": [
@@ -513,7 +518,7 @@
    "label": "thin clay cover, open trench above, factor 1.3 fails",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -565,9 +570,9 @@
       "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
-      "available_n_per_m": 3606.180013027233,
+      "available_n_per_m": 3606.1766070272333,
       "required_n_per_m": 6000,
-      "margin_n_per_m": -2393.819986972767,
+      "margin_n_per_m": -2393.8233929727667,
       "status": "fail"
      },
      "quantities_per_km": [
@@ -609,7 +614,7 @@
    "label": "springline in a single gravel layer on no bedding",
    "arguments": {
     "pipe_outer_diameter_m": 0.3,
-    "pipe_submerged_weight_n_per_m": 852.625226,
+    "pipe_submerged_weight_n_per_m": 852.63,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -661,9 +666,9 @@
       "reason": "no uplift_friction_angle_deg supplied; the overburden is the zero-shear term only (DNV-RP-F110, October 2007, App. B.3)"
      },
      "download": {
-      "available_n_per_m": 5679.024593794706,
+      "available_n_per_m": 5679.029367794706,
       "required_n_per_m": 6000,
-      "margin_n_per_m": -320.97540620529435,
+      "margin_n_per_m": -320.97063220529435,
       "status": "fail"
      },
      "quantities_per_km": [
@@ -702,7 +707,7 @@
    "label": "one sand layer of 1.8 m, friction angle 35 deg: DNV-RP-F110 App. B.3 uplift for every f model, lower bound governs",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -838,9 +843,9 @@
       "layer": "sand backfill"
      },
      "download": {
-      "available_n_per_m": 8459.830472177871,
+      "available_n_per_m": 8459.827066177872,
       "required_n_per_m": 6000,
-      "margin_n_per_m": 2459.8304721778713,
+      "margin_n_per_m": 2459.8270661778715,
       "status": "pass"
      },
      "quantities_per_km": [
@@ -879,7 +884,7 @@
    "label": "one sand layer, 42 deg with KP roughness -0.97 (F110 Table B-1 value): Schaminee note above 40 deg",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -1026,9 +1031,9 @@
       "layer": "sand backfill"
      },
      "download": {
-      "available_n_per_m": 8459.830472177871,
+      "available_n_per_m": 8459.827066177872,
       "required_n_per_m": 6000,
-      "margin_n_per_m": 2459.8304721778713,
+      "margin_n_per_m": 2459.8270661778715,
       "status": "pass"
      },
      "quantities_per_km": [
@@ -1067,7 +1072,7 @@
    "label": "sand under rock with a friction angle: layered cover, uplift not established",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -1126,9 +1131,9 @@
       "reason": "the DNV-RP-F110 App. B.3 sand model is applied to one sand layer from below the springline to the top of the cover, without a berm; layered covers are not established"
      },
      "download": {
-      "available_n_per_m": 9459.830472177871,
+      "available_n_per_m": 9459.827066177872,
       "required_n_per_m": 6000,
-      "margin_n_per_m": 3459.8304721778713,
+      "margin_n_per_m": 3459.8270661778715,
       "status": "pass"
      },
      "quantities_per_km": [
@@ -1171,7 +1176,7 @@
    "label": "one ploughed clay layer of 1.8 m, sur 5 kPa, r 0.5: DNV-RP-F110 Table B-8 uplift, drained model governs",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -1265,7 +1270,7 @@
       "layer": "clay backfill"
      },
      "download": {
-      "available_n_per_m": 7106.180013027233,
+      "available_n_per_m": 7106.176607027233,
       "status": "not established",
       "reason": "no required download supplied"
      },
@@ -1307,7 +1312,7 @@
    "label": "ploughed clay, soft clay sur 1.5 kPa, smooth pipe: local model governs the low end, sur outside the Table B-8 range",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -1403,9 +1408,10 @@
       "layer": "clay backfill"
      },
      "download": {
-      "available_n_per_m": 7106.180013027233,
+      "available_n_per_m": 6047.699504265724,
       "status": "not established",
-      "reason": "no required download supplied"
+      "reason": "no required download supplied",
+      "basis": "The download cap is a website extension to digitalmodel. The governing uplift resistance limits the block weight credited to the pipe."
      },
      "quantities_per_km": [
       {
@@ -1445,7 +1451,7 @@
    "label": "refused: cover stack top below the pipe crown",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -1468,7 +1474,7 @@
    "label": "refused: cover stack above the seabed (no berm in this tool)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 1.5,
     "trench_bottom_width_m": 1,
@@ -1497,7 +1503,7 @@
    "label": "refused: trench bottom narrower than the pipe",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 0.4,
@@ -1526,7 +1532,7 @@
    "label": "refused: a zero layer thickness",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -1555,7 +1561,7 @@
    "label": "refused: an empty layer list",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -1571,7 +1577,7 @@
    "label": "refused: a friction angle of 90 deg",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2,
     "trench_bottom_width_m": 1,
@@ -1595,7 +1601,7 @@
    "label": "refused: a friction angle and a clay shear strength together",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 2368.403406,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,

@@ -9,6 +9,7 @@ module.exports = {
     const d = uniform(r, 0.2, 1.0);
     const bedding = uniform(r, 0, 0.3);
     const sand = uniform(r, 1.0, 1.5) * d + uniform(r, 0.1, 0.5);
+    const sg = uniform(r, 1.1, 3.0);
     const rock = uniform(r, 0.3, 1.5);
     const sg = uniform(r, 1.1, 3.0);
     return {
@@ -32,10 +33,9 @@ module.exports = {
     trench_bottom_width_m: ['+quantities_per_km.0.volume_per_km_m3'],
   },
   paths: [
-    // Raise submerged weight and the corresponding excess SG together.
     args => ({
-      args: { ...args, pipe_submerged_weight_n_per_m: 1.15 * args.pipe_submerged_weight_n_per_m,
-        pipe_specific_gravity: 1 + 1.15 * (args.pipe_specific_gravity - 1) },
+      args: { ...args, pipe_submerged_weight_n_per_m: args.pipe_submerged_weight_n_per_m * 1.15,
+        pipe_specific_gravity: 1 + (args.pipe_specific_gravity - 1) * 1.15 },
       check: (a, b) => b.download.available_n_per_m > a.download.available_n_per_m
         && b.download.margin_n_per_m > a.download.margin_n_per_m
         && b.liquefied_backfill.ratio > a.liquefied_backfill.ratio,

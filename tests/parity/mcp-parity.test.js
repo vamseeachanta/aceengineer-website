@@ -13,7 +13,7 @@ const { residualTolerances } = require('../../scripts/mcp-parity/tolerances');
 const fixture = loadToolDir(FIXTURE);
 const worldenergydata = require('./mcp-parity-worldenergydata.json');
 const assethold = require('./mcp-parity-assethold.json');
-const { TOOLS } = require('../../mcp-server/server');
+const { TOOLS, calculate } = require('../../mcp-server/server');
 
 const { rows, refused } = runParity(fixture);
 const fmt = x => (typeof x === 'number' ? String(Number(x.toPrecision(10))) : JSON.stringify(x));
@@ -60,14 +60,15 @@ test('buried pipe springline belongs to the upper sand with or without a split b
   const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
   const profiles = fixture.tools[tool.name].cases.filter(c => c.label.startsWith('springline interface'));
   assert.equal(profiles.length, 2);
-  for (const profile of profiles) {
-    const { liquefied_backfill: soil, sinking } = tool.compute(profile.arguments).result;
+  // Densities differ across the pipe, so main's displaced-area weighting sets the soil SG.
+  const [plain, split] = profiles.map(p => tool.compute(p.arguments).result);
+  for (const { liquefied_backfill: soil, sinking } of [plain, split]) {
     assert.equal(soil.layer, 'upper');
-    assert.equal(soil.status, 'not established');
-    assert.equal(soil.f109_status, 'not established');
-    assert.equal(sinking.status, 'not established');
-    assert.equal(soil.ratio, undefined);
+    assert.match(soil.basis, /Displaced-area weighting/);
+    assert.equal(sinking.soil_specific_gravity, soil.soil_specific_gravity);
   }
+  assert.deepEqual(split.liquefied_backfill, plain.liquefied_backfill);
+  assert.deepEqual(split.sinking, plain.sinking);
 });
 
 test('closure tolerances scale with the case inputs and reject real drift', () => {
@@ -126,6 +127,43 @@ test('tools ported from assethold match the values from its main branch', () => 
     assert.ok(run.rows.some(r => r.tool === tool), `${tool}: no values compared`);
   }
   assert.deepEqual(run.rows.filter(r => r.diff).map(describeRow), []);
+});
+
+// Check the domain independently of digitalmodel. The pinned engine also returns
+// a finite resistance for the exact zero in the bulb immersion denominator.
+const holtrop = TOOLS.find(t => t.name === 'hull_resistance_holtrop');
+const shallow = {
+  length_waterline_m: 200, beam_m: 50, draft_m: 0.2, draft_forward_m: 0.2, displacement_volume_m3: 1200,
+  bulb_transverse_area_m2: 0, bulb_centre_height_m: 0, transom_area_m2: 0,
+  appendage_areas_m2: [], appendage_form_factors: [], speeds_knots: [10],
+};
+for (const [label, changes, reason] of [
+  // 9.80665 (3.8864789452921 - 2 - 2) + 0.15 (2.72428737)^2 = 0.
+  ['zero bulb radicand', { draft_forward_m: 3.8864789452921, bulb_centre_height_m: 2,
+    bulb_transverse_area_m2: 64, speeds_knots: [5.295591] }, /bulb_transverse_area_m2/],
+  ['negative wetted area', shallow, /wetted surface/i],
+  // B/T = 195 and CB = 0.514 make the surface multiplier exactly zero.
+  ['zero wetted area', { ...shallow, beam_m: 39, displacement_volume_m3: 801.84,
+    midship_coefficient: 1, waterplane_coefficient: 0.7625 }, /wetted surface/i],
+  ['Re below 100', { speeds_knots: [0.000001] }, /Reynolds.*100/],
+  ['log10(Re) rounds to 2', { speeds_knots: [0.0000011276194489806668] }, /Reynolds.*100/],
+]) {
+  test(`hull_resistance_holtrop refuses ${label}`, () => {
+    const { result } = calculate({ name: holtrop.name, arguments: { ...holtrop.example, ...changes } }, {});
+    assert.equal(result.isError, true, `expected refusal for ${label}`);
+    assert.match(result.content[0].text, reason);
+  });
+}
+
+test('hull_resistance_holtrop computes the exact decimal Fn limit', () => {
+  // 12.71334106^2 / (9.80665 * 103.00984593865) = 4/25. RT and PE from H82 by hand.
+  const args = { ...holtrop.example, length_waterline_m: 103.00984593865, beam_m: 16, draft_m: 5,
+    draft_forward_m: 5, displacement_volume_m3: 4687.5, bulb_centre_height_m: 2, speeds_knots: [24.712758] };
+  const { result } = calculate({ name: holtrop.name, arguments: args }, {});
+  const [row] = result.structuredContent.result.by_speed;
+  assert.equal(row.status, 'computed');
+  assert.ok(Math.abs(row.rt_n - 705166.507144) < 1e-5);
+  assert.ok(Math.abs(row.pe_kw - 8965.022309) < 1e-6);
 });
 
 for (const tool of Object.keys(fixture.tools)) {

@@ -221,7 +221,22 @@ def carbon_breakeven_price(a):
     }
 
 
+def metocean_weibull_hs(a):
+    from worldenergydata.metocean.ndbc_analysis import mcp_tool
+
+    r = mcp_tool(dict(a))
+    return {
+        "n_samples": r["n_samples"],
+        "n_params": r["n_params"],
+        "weibull_shape": r["shape"],
+        "scale_m": r["scale_m"],
+        "location_m": r["location_m"],
+        "hs_at_exceedance": [{"probability": h["probability"], "hs_m": h["hs_m"]} for h in r["hs_at_exceedance"]],
+    }
+
+
 ADAPTERS = {
+    "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,

@@ -1,6 +1,6 @@
 {
  "tool": "barge_longitudinal_strength",
- "review_basis": "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845 The 32 m four-hold barge displaces 1216 t. Figure signs reversed for weight minus buoyancy give -40 tf at 8 m and -274.3 tf·m (rounded) at 13 + 5/7 m. Both cases use these published loads. The section, breadth, depth and allowable are made up. Full precision from digitalmodel main 322728970afe, via the barge section and strip functions, bending_stress_mpa and the scalar utilization function. Independent check for the first case: I = 2 × 0.1 × 2² + 0.08 = 0.88 m⁴, Z = 0.44 m³, stress = (1920/7) × 9.81 / 440 MPa. The refusal increases one hold weight by 8 t at 28 m from the forward end.",
+ "review_basis": "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845 The 32 m four-hold barge displaces 1216 t. Figure signs reversed for weight minus buoyancy give -40 tf at 8 m and -274.3 tf·m (rounded) at 13 + 5/7 m. Both cases use these published loads. The section, breadth, depth and allowable are made up. Full precision from digitalmodel main 322728970afe, via the barge section and strip functions, bending_stress_mpa and the scalar utilization function. Independent check for the first case: I = 2 × 0.1 × 2² + 0.08 = 0.88 m⁴, Z = 0.44 m³, stress = (1920/7) × 9.81 / 440 MPa. The refusal increases one hold weight by 8 t at 28 m from the forward end. The wave case is a uniform 100 m × 20 m box barge of 82 t/m (draft 4.0 m) poised on a 5 m cosine wave of hull length, crest amidships: hand check ρBHL²/(4π²) = 25 963.5 t·m at 50 m and ρBHL/(4π) = 815.7 t at the quarter points; full precision from digitalmodel main cc916f794492 via box_barge_wave_bending (400 stations per strip, 25 962.5 t·m).",
  "cases": [
   {
    "label": "Barrass and Derrett, Fig. 51.3, four holds with an illustrative section",
@@ -68,8 +68,9 @@
      "utilisation": 0.6115324675324676
     },
     "warnings": [
-     "Still water only. Wave loads and midship deflection are outside this screen.",
-     "Check the effective section at the peak moment. A smaller local modulus increases stress."
+     "Still water only. Wave loads are outside this screen.",
+     "Check the effective section at the peak moment. A smaller local modulus increases stress.",
+     "Without youngs_modulus_gpa, midship deflection is not computed."
     ],
     "references": [
      "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
@@ -149,12 +150,85 @@
      "utilisation": 1.2355738438142945
     },
     "warnings": [
-     "Still water only. Wave loads and midship deflection are outside this screen.",
-     "Check the effective section at the peak moment. A smaller local modulus increases stress."
+     "Still water only. Wave loads are outside this screen.",
+     "Check the effective section at the peak moment. A smaller local modulus increases stress.",
+     "Without youngs_modulus_gpa, midship deflection is not computed."
     ],
     "references": [
      "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
      "Bending allowable supplied by the caller from Fictitious test basis, revision A. Verify the edition and value."
+    ]
+   }
+  },
+  {
+   "label": "Uniform box barge hogging on a 5 m wave of hull length (digitalmodel#9495)",
+   "arguments": {
+    "length_m": 100,
+    "barge_breadth_m": 20,
+    "barge_depth_m": 8,
+    "section_elements": [
+     {
+      "name": "bottom",
+      "z_m": 0,
+      "area_m2": 0.4
+     },
+     {
+      "name": "deck",
+      "z_m": 8,
+      "area_m2": 0.4
+     },
+     {
+      "name": "sides",
+      "z_m": 4,
+      "area_m2": 0.16,
+      "i_self_m4": 0.85
+     }
+    ],
+    "strips": [
+     {
+      "x_end_m": 100,
+      "weight_t_per_m": 82
+     }
+    ],
+    "allowable_stress_mpa": 150,
+    "rule_edition": "Synthetic test, revision W",
+    "wave_case": "hogging",
+    "water_density_t_m3": 1.025,
+    "wave_height_m": 5,
+    "wave_length_m": 100
+   },
+   "outcome": {
+    "result": {
+     "area_m2": 0.9600000000000001,
+     "neutral_axis_m": 4.0,
+     "inertia_m4": 13.65,
+     "sm_deck_m3": 3.4125,
+     "sm_keel_m3": 3.4125,
+     "displacement_t": 8200.0,
+     "max_shear_t": -815.6523117537159,
+     "x_max_shear_m": 75.0,
+     "max_bending_moment_t_m": 25962.485606601826,
+     "x_max_bending_moment_m": 50.0,
+     "deck_stress_mpa": 74.63501356798943,
+     "bottom_stress_mpa": 74.63501356798943,
+     "utilisation": 0.49756675711992954,
+     "wave_case": "hogging",
+     "wave_height_m": 5.0,
+     "wave_length_m": 100.0,
+     "mean_draft_m": 4.000000000000001,
+     "trim_slope": -1.2477823652372492e-16,
+     "min_draft_m": 1.4999999999999947,
+     "max_draft_m": 6.500000000000001
+    },
+    "warnings": [
+     "Static balance of a wall-sided box of constant breadth on a cosine wave of your height and length. Smith correction, dynamic and slamming loads are not included. No rule wave height is built in.",
+     "Check the effective section at the peak moment. A smaller local modulus increases stress.",
+     "Without youngs_modulus_gpa, midship deflection is not computed."
+    ],
+    "references": [
+     "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
+     "E. V. Lewis (ed.), Principles of Naval Architecture, Vol. I, SNAME (1988), longitudinal strength: the ship poised on a wave of its own length. Method only; the wave height and length are the caller's.",
+     "Bending allowable supplied by the caller from Synthetic test, revision W. Verify the edition and value."
     ]
    }
   },

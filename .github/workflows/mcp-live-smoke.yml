@@ -86,7 +86,8 @@ jobs:
             gh issue list --state open --limit 1000 --json number,title,author > issues.json
           fi
           node scripts/mcp-live-status.js --output smoke.txt --exit-code "$CODE" \
-            --issues issues.json --out mcp-status.json --issue-body issue.md | tee -a "$GITHUB_OUTPUT"
+            --issues issues.json --golden released/tests/js/fixtures/mcp-golden.js \
+            --out mcp-status.json --issue-body issue.md | tee -a "$GITHUB_OUTPUT"
           node -p "require('./scripts/mcp-live-status.js').ISSUE_TITLE" > title.txt
           cat mcp-status.json
 

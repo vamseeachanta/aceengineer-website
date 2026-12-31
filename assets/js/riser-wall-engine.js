@@ -1,0 +1,141 @@
+/**
+ * Riser wall engine for the page tool of
+ * content/blog/riser-wall-thickness-pressure-and-tension.html.
+ *
+ * Pure functions, no DOM. The equations are those of the Deckhand tools
+ * (mcp-server/tools/pipe-burst.js, pipe-collapse.js, pipe-combined-loading.js),
+ * which port digitalmodel api_internal_pressure_check, api_external_collapse_check
+ * and api_combined_loading_internal_check (API RP 1111, 2009):
+ *
+ *   burst      p_b = 0.90 (SMYS + SMTS) t / (D - t)            for D/t > 15
+ *              p_b = 0.45 (SMYS + SMTS) ln(D / (D - 2t))       for D/t <= 15
+ *              utilisation = p / (0.80 f_d p_b), f_d = 0.75 (design pressure)
+ *   collapse   p_y = 2 SMYS t / D, p_e = 2 E (t/D)^3 / (1 - nu^2),
+ *              p_c = p_y p_e / sqrt(p_y^2 + p_e^2),
+ *              utilisation = 1025 x 9.81 x depth / 1e6 / (0.7 p_c), casing empty
+ *   combined   sqrt((p / p_b)^2 + (T / T_y)^2) / 0.90, T_y = SMYS pi (D - t) t
+ *
+ * t is the nominal wall less the 1.0 mm allowance. Pressure and tension are
+ * taken at the top, the collapse check at the wellhead (water depth).
+ * Tests: tests/js/riser-wall-tool.test.js compares this file with live tool replies.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.RiserWallEngine = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var KSI = 6.894757293168; // MPa per ksi
+  function mpa(ksi) { return Math.round(ksi * KSI * 100) / 100; }
+
+  // Minimum yield and tensile strengths in ksi, as API 5L (PSL 2) and API 5CT state them, in MPa to 0.01.
+  var GRADES = [
+    ['X52', 52, 66, 'API 5L'], ['X56', 56, 71, 'API 5L'], ['X60', 60, 75, 'API 5L'],
+    ['X65', 65, 77, 'API 5L'], ['X70', 70, 82, 'API 5L'], ['X80', 80, 90, 'API 5L'],
+    ['L80', 80, 95, 'API 5CT'], ['N80Q', 80, 100, 'API 5CT'], ['C90', 90, 100, 'API 5CT'],
+    ['T95', 95, 105, 'API 5CT'], ['P110', 110, 125, 'API 5CT'], ['Q125', 125, 135, 'API 5CT'],
+  ].map(function (g) { return { name: g[0], smys: mpa(g[1]), smts: mpa(g[2]), spec: g[3] }; });
+
+  var FIXED = {
+    allowance_mm: 1.0, burst_design_factor: 0.75, design_pressure_factor: 0.80,
+    collapse_factor: 0.7, seawater_kg_m3: 1025, gravity: 9.81,
+    youngs_modulus_mpa: 207000, poisson_ratio: 0.3, combined_limit: 0.90,
+  };
+
+  // The worked case of the article.
+  var DEFAULTS = { od_m: 0.27305, wall_mm: 19.05, grade: 'X65', smys: 448.16, smts: 530.9,
+    depth_m: 1400, pressure_mpa: 34.5, tension_kn: 2121.27 };
+
+  // Tool limits (validity_range of the three tools). Outside them no number is given.
+  function validate(x) {
+    var errors = [];
+    function num(v) { return typeof v === 'number' && isFinite(v); }
+    ['od_m', 'wall_mm', 'smys', 'smts', 'depth_m', 'pressure_mpa', 'tension_kn'].forEach(function (k) {
+      if (!num(x[k])) errors.push(k + ' must be a number');
+    });
+    if (errors.length) return errors;
+    var t = (x.wall_mm - FIXED.allowance_mm) / 1000;
+    if (x.od_m < 0.01 || x.od_m > 5) errors.push('Outside diameter must be 0.01 to 5 m.');
+    if (t < 0.001 || t > 0.25) errors.push('Wall less the 1.0 mm allowance must be 1 to 250 mm.');
+    if (x.od_m <= 2 * t) errors.push('The diameter must exceed twice the wall.');
+    if (x.smys < 1 || x.smys > 2000 || x.smts < 1 || x.smts > 2000) errors.push('Strengths must be 1 to 2,000 MPa.');
+    if (x.smts < x.smys) errors.push('SMTS must be at least SMYS.');
+    if (x.depth_m < 0 || x.depth_m > 4000) errors.push('Water depth must be 0 to 4,000 m.');
+    if (x.pressure_mpa < 0 || x.pressure_mpa > 1000) errors.push('Design pressure must be 0 to 1,000 MPa.');
+    if (x.tension_kn < 0 || x.tension_kn > 1000000) errors.push('Top tension must be 0 to 1,000,000 kN.');
+    return errors;
+  }
+
+  function burstPressure(d, t, smys, smts) {
+    return d / t <= 15
+      ? 0.45 * (smys + smts) * Math.log(d / (d - 2 * t))
+      : 0.90 * (smys + smts) * t / (d - t);
+  }
+
+  // The tools treat a value within 1e-9 (relative) of its limit as at the limit.
+  function atMost(u, limit) { return u <= limit * (1 + 1e-9); }
+
+  function check(x) {
+    var d = x.od_m;
+    var t = (x.wall_mm - FIXED.allowance_mm) / 1000;
+    var pb = burstPressure(d, t, x.smys, x.smts);
+    var allowable = FIXED.design_pressure_factor * FIXED.burst_design_factor * pb;
+    var burst = x.pressure_mpa / allowable;
+
+    var py = 2 * x.smys * (t / d);
+    var pe = 2 * FIXED.youngs_modulus_mpa * Math.pow(t / d, 3) / (1 - FIXED.poisson_ratio * FIXED.poisson_ratio);
+    var pc = py * pe / Math.sqrt(py * py + pe * pe);
+    var water = x.depth_m > 0 ? FIXED.seawater_kg_m3 * FIXED.gravity * x.depth_m / 1e6 : 0;
+    var collapse = water / (FIXED.collapse_factor * pc);
+
+    var ty = x.smys * 1e6 * Math.PI * (d - t) * t / 1000; // kN
+    var ratio = Math.sqrt(Math.pow(x.pressure_mpa / pb, 2) + Math.pow(x.tension_kn / ty, 2));
+    var combined = ratio / FIXED.combined_limit;
+
+    var checks = [
+      { key: 'burst', name: 'Burst', where: 'top', utilisation: burst },
+      { key: 'collapse', name: 'Collapse, empty casing', where: 'wellhead', utilisation: collapse },
+      { key: 'combined', name: 'Pressure with tension', where: 'top', utilisation: combined },
+    ];
+    var highest = checks.reduce(function (a, b) { return b.utilisation > a.utilisation ? b : a; });
+    return {
+      checked_wall_mm: t * 1000, d_over_t: d / t, wall_over_d: x.wall_mm / 1000 / d,
+      burst: { burst_pressure_mpa: pb, allowable_pressure_mpa: allowable, utilisation: burst, form: d / t <= 15 ? 'thick_wall' : 'thin_wall' },
+      collapse: { yield_pressure_mpa: py, elastic_collapse_pressure_mpa: pe, collapse_pressure_mpa: pc,
+        water_pressure_mpa: water, utilisation: collapse },
+      combined: { yield_tension_kn: ty, combined_load_ratio: ratio, utilisation: combined },
+      checks: checks, highest: highest,
+      passes: checks.every(function (c) { return atMost(c.utilisation, 1); }),
+    };
+  }
+
+  // Lightest nominal wall, in steps of 0.01 mm, that passes all three checks with the
+  // other inputs held (the top tension too). null when no wall up to 40 % of D passes.
+  function lightestWall(x) {
+    var top = Math.floor(x.od_m * 1000 * 0.4 * 100);
+    for (var n = Math.round((FIXED.allowance_mm + 1) * 100); n <= top; n += 1) {
+      var y = Object.assign({}, x, { wall_mm: n / 100 });
+      if (check(y).passes) return n / 100;
+    }
+    return null;
+  }
+
+  function fmt(v, digits) {
+    return v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  // One sentence: the verdict, its governing check and the lightest wall that passes.
+  function sentence(x, r, lightest) {
+    var h = r.highest;
+    var head = r.passes
+      ? 'The ' + fmt(x.wall_mm, 2) + ' mm wall passes all three checks; the highest is '
+      : 'The ' + fmt(x.wall_mm, 2) + ' mm wall fails; the highest check is ';
+    var tail = lightest === null
+      ? ', and no wall up to 40 % of the diameter passes.'
+      : ', and the lightest wall that passes is ' + fmt(lightest, 2) + ' mm.';
+    return head + h.name.toLowerCase() + ' at the ' + h.where + ', ' + fmt(h.utilisation, 3) + tail;
+  }
+
+  return { GRADES: GRADES, FIXED: FIXED, DEFAULTS: DEFAULTS, validate: validate, check: check,
+    lightestWall: lightestWall, sentence: sentence, fmt: fmt, burstPressure: burstPressure };
+}));

@@ -200,7 +200,7 @@ def f3(x):
 
 
 def table_candidates(res):
-    head = ("<table>\n<caption>Table 3. Candidate walls through the three pressure checks of the worked case "
+    head = ("<table>\n<caption>Table 5. Candidate walls through the three pressure checks of the worked case "
             "(engine run; the live tools give the same values)</caption>\n<thead><tr>"
             "<th>Nominal wall (in)</th><th>Nominal (mm)</th><th>Checked wall (mm)</th><th>Top tension (kN)</th>"
             "<th>Burst</th><th>Collapse, empty</th><th>Pressure + tension</th><th>Largest design pressure (MPa)</th>"
@@ -237,7 +237,7 @@ def table_methods(res):
             ok = "passes" if all(x is not None and x <= 1 for x in v.values()) else "fails"
             rows.append(f"<tr><td>{w:.3f}</td><td class=\"t\">{names[key]}</td><td>{f3(v['burst'])}</td>"
                         f"<td>{f3(v['collapse'])}</td><td>{f3(v['combined'])}</td><td class=\"t\">{ok}</td></tr>")
-    head = ("<table>\n<caption>Table 5. The same section and loads through two riser methods held in the engine</caption>\n"
+    head = ("<table>\n<caption>Table 7. The same section and loads through two riser methods held in the engine</caption>\n"
             "<thead><tr><th>Nominal wall (in)</th><th class=\"t\">Method</th><th>Burst or containment</th>"
             "<th>Collapse, empty</th><th>Pressure + tension</th><th class=\"t\">Result</th></tr></thead>\n<tbody>")
     note = (f"<p class=\"tnote\">First passing candidate: API RP 1111 tools {res['first_pass_in']:.3f} in, "
@@ -266,18 +266,18 @@ def _spread(labels, gap=17):
 
 
 def figure_walls(res):
-    """Figure 1: utilisation of each check against the nominal wall."""
+    """Figure 2: utilisation of each check against the nominal wall."""
     W, H, L, R, T, B = 760, 380, 70, 600, 30, 320
     x0, x1, y1 = 11.0, 21.0, 1.6
     X = lambda mm: L + (mm - x0) / (x1 - x0) * (R - L)
     Y = lambda u: B - u / y1 * (B - T)
-    out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="f1-t f1-d" '
+    out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="f2-t f2-d" '
            'xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">']
     r = res["rows"]
     desc = "; ".join(f"{x['nominal_mm']:.2f} mm: burst {x['burst']:.3f}, collapse {x['collapse']:.3f}, "
                      f"pressure and tension {x['combined']:.3f}" for x in r)
-    out.append('<title id="f1-t">Figure 1. Utilisation of each check against the nominal wall</title>')
-    out.append(f'<desc id="f1-d">{desc}.</desc>')
+    out.append('<title id="f2-t">Figure 2. Utilisation of each check against the nominal wall</title>')
+    out.append(f'<desc id="f2-d">{desc}.</desc>')
     out.append(f'<rect class="c-bg" width="{W}" height="{H}"/>')
     for u in (0, 0.4, 0.8, 1.2, 1.6):
         out.append(f'<line class="c-grid" x1="{L}" x2="{R}" y1="{Y(u):.1f}" y2="{Y(u):.1f}"/>')
@@ -314,27 +314,27 @@ def figure_walls(res):
     out.append(f'<text class="c-ink c-halo" x="{X(nxt["nominal_mm"]) + 6:.1f}" y="{T + 14}">'
                f'{nxt["nominal_mm"]:.2f} mm: carried</text>')
     out.append("</svg>")
-    return ('<figure id="figure-1">\n<div class="fig-scroll">' + "\n".join(out) + "</div>\n"
-            '<figcaption><p class="fig-title">Figure 1. Utilisation of each check against the nominal wall, '
-            "worked case</p>Solid lines: the three API RP 1111 checks the live tools make (values in Table 3). "
-            "Dashed: burst by the API STD 2RD strategy of the engine on the same section (Table 5). "
-            "In the tool checks, burst controls every candidate; Table 5 gives the other indices of the 2RD strategy. Drawn by <code>scripts/articles/tubular_wall.py</code> from digitalmodel "
+    return ('<figure id="figure-2">\n<div class="fig-scroll">' + "\n".join(out) + "</div>\n"
+            '<figcaption><p class="fig-title">Figure 2. Utilisation of each check against the nominal wall, '
+            "worked case</p>Solid lines: the three API RP 1111 checks the live tools make (values in Table 5). "
+            "Dashed: burst by the API STD 2RD strategy of the engine on the same section (Table 7). "
+            "In the tool checks, burst controls every candidate; Table 7 gives the other indices of the 2RD strategy. Drawn by <code>scripts/articles/tubular_wall.py</code> from digitalmodel "
             '<a href="#ref-3">[3]</a> to <a href="#ref-5">[5]</a>.</figcaption>\n</figure>')
 
 
 def figure_along(res):
-    """Figure 2: checks along the riser for the carried wall."""
+    """Figure 3: checks along the riser for the carried wall."""
     W, H, L, R, T, B = 760, 360, 70, 600, 30, 300
     data = res["along_next"]
     d1 = BASE.length_m
     X = lambda d: L + d / d1 * (R - L)
     Y = lambda u: B - u / 1.2 * (B - T)
     nxt = next(x for x in res["rows"] if x["nominal_in"] == res["next_in"])
-    out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="f2-t f2-d" '
+    out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="f3-t f3-d" '
            'xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">']
     top, bot = data[0], data[-1]
-    out.append(f'<title id="f2-t">Figure 2. Checks along the riser for the {nxt["nominal_mm"]:.2f} mm wall</title>')
-    out.append(f'<desc id="f2-d">At the top: burst {top["burst"]:.3f}, pressure and tension {top["combined"]:.3f}, '
+    out.append(f'<title id="f3-t">Figure 3. Checks along the riser for the {nxt["nominal_mm"]:.2f} mm wall</title>')
+    out.append(f'<desc id="f3-d">At the top: burst {top["burst"]:.3f}, pressure and tension {top["combined"]:.3f}, '
                f'collapse 0. At the wellhead, {d1:,.0f} m: burst {bot["burst"]:.3f}, pressure and tension '
                f'{bot["combined"]:.3f}, collapse of the empty casing {bot["collapse_empty"]:.3f}.</desc>')
     out.append(f'<rect class="c-bg" width="{W}" height="{H}"/>')
@@ -355,8 +355,8 @@ def figure_along(res):
         out.append(f'<g class="pt"><title>{label}</title>{_poly(pts, cls)}</g>')
         out.append(f'<text class="c-ink c-halo" x="{R + 8}" y="{pts[-1][1] + 4:.1f}">{label}</text>')
     out.append("</svg>")
-    return ('<figure id="figure-2">\n<div class="fig-scroll">' + "\n".join(out) + "</div>\n"
-            f'<figcaption><p class="fig-title">Figure 2. Where each check is highest along the riser, '
+    return ('<figure id="figure-3">\n<div class="fig-scroll">' + "\n".join(out) + "</div>\n"
+            f'<figcaption><p class="fig-title">Figure 3. Where each check is highest along the riser, '
             f'{nxt["nominal_mm"]:.2f} mm wall</p>Shut in: {BASE.design_mpa} MPa at the top plus an oil column of '
             f'{BASE.oil:,.0f} kg/m<sup>3</sup>, against seawater outside. Effective tension falls from '
             f'{top["tension_kn"]:,.0f} kN at the top to {bot["tension_kn"]:,.0f} kN at the wellhead (ttr_static_screen). '

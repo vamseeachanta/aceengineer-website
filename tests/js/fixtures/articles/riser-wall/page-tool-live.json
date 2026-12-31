@@ -1,0 +1,354 @@
+{
+ "called": "2026-12-31",
+ "server": "https://www.aceengineer.com/api/mcp",
+ "server_commit": "2db34b4436e5ea7b4451929848b28998124afb51",
+ "note": "Live Deckhand replies for the page tool. Each case: pipe_burst (burst_design_factor 0.75, design_pressure, net pressure = top pressure), pipe_collapse (seamless, E 207000 MPa, nu 0.3, water_depth_m = depth), pipe_combined_loading (internal = top pressure, external 0, operational). The checked wall is the nominal wall less 1.0 mm. Only the numbers the page uses are kept.",
+ "cases": [
+  {
+   "id": 1,
+   "label": "Worked case, 0.750 in wall",
+   "inputs": {
+    "od_m": 0.27305,
+    "nominal_wall_mm": 19.05,
+    "grade": "X65",
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "depth_m": 1400,
+    "pressure_mpa": 34.5,
+    "top_tension_kn": 2121.27
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 62.37188117647059,
+    "allowable_pressure_mpa": 37.423128705882355,
+    "utilisation": 0.9218897829506467,
+    "pass_fail": "PASS"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 54.01532578405519,
+    "yield_pressure_mpa": 59.251331258011355,
+    "elastic_collapse_pressure_mpa": 131.42077529501532,
+    "water_pressure_mpa": 14.07735,
+    "utilisation": 0.37231100077779083,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.7141487523800713,
+    "yield_tension_kn": 6480.378177160877,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 2,
+   "label": "Worked case, 0.700 in wall",
+   "inputs": {
+    "od_m": 0.27305,
+    "nominal_wall_mm": 17.78,
+    "grade": "X65",
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "depth_m": 1400,
+    "pressure_mpa": 34.5,
+    "top_tension_kn": 1994
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 57.69603980177157,
+    "allowable_pressure_mpa": 34.61762388106295,
+    "utilisation": 0.9966021965728477,
+    "pass_fail": "PASS"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 48.83639663135255,
+    "yield_pressure_mpa": 55.082401025453215,
+    "elastic_collapse_pressure_mpa": 105.58647121824961,
+    "water_pressure_mpa": 14.07735,
+    "utilisation": 0.4117932809786632,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.7585126455117742,
+    "yield_tension_kn": 6054.422014977108,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 3,
+   "label": "9-5/8 in L80, 872 m, 51.7 MPa",
+   "inputs": {
+    "od_m": 0.244475,
+    "nominal_wall_mm": 11.049,
+    "grade": "L80",
+    "smys_mpa": 551.58,
+    "smts_mpa": 655.0,
+    "depth_m": 872,
+    "pressure_mpa": 51.7,
+    "top_tension_kn": 1500
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 46.549572905735715,
+    "allowable_pressure_mpa": 27.929743743441435,
+    "utilisation": 1.8510731954760733,
+    "pass_fail": "FAIL"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 25.923100438316357,
+    "yield_pressure_mpa": 45.34473807137745,
+    "elastic_collapse_pressure_mpa": 31.595419289244475,
+    "water_pressure_mpa": 8.768178,
+    "utilisation": 0.48319716236234683,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 1.2998352909360387,
+    "yield_tension_kn": 4082.1316495669953,
+    "pass_fail": "FAIL"
+   }
+  },
+  {
+   "id": 4,
+   "label": "14-7/8 in X80, 1324 m",
+   "inputs": {
+    "od_m": 0.377825,
+    "nominal_wall_mm": 15.0876,
+    "grade": "X80",
+    "smys_mpa": 551.58,
+    "smts_mpa": 620.53,
+    "depth_m": 1324,
+    "pressure_mpa": 20,
+    "top_tension_kn": 3000
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 40.85638472260483,
+    "allowable_pressure_mpa": 24.513830833562903,
+    "utilisation": 0.8158659548477086,
+    "pass_fail": "PASS"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 20.45884774484315,
+    "yield_pressure_mpa": 41.13247354198373,
+    "elastic_collapse_pressure_mpa": 23.58293811657291,
+    "water_pressure_mpa": 13.313151,
+    "utilisation": 0.9296118422725449,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.6608817366921634,
+    "yield_tension_kn": 8879.394533646717,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 5,
+   "label": "13-3/8 in P110, 1463 m",
+   "inputs": {
+    "od_m": 0.339725,
+    "nominal_wall_mm": 13.0556,
+    "grade": "P110",
+    "smys_mpa": 758.42,
+    "smts_mpa": 861.84,
+    "depth_m": 1463,
+    "pressure_mpa": 41.4,
+    "top_tension_kn": 2500
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 53.65128941060715,
+    "allowable_pressure_mpa": 32.19077364636429,
+    "utilisation": 1.2860827905164627,
+    "pass_fail": "FAIL"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 19.01890738818381,
+    "yield_pressure_mpa": 53.82711400103024,
+    "elastic_collapse_pressure_mpa": 20.330259230277335,
+    "water_pressure_mpa": 14.71083075,
+    "utilisation": 1.1049779080924822,
+    "pass_fail": "FAIL"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.9067616628722033,
+    "yield_tension_kn": 9412.053031589163,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 6,
+   "label": "16 in X65, 1049 m",
+   "inputs": {
+    "od_m": 0.4064,
+    "nominal_wall_mm": 20.6248,
+    "grade": "X65",
+    "smys_mpa": 448.16,
+    "smts_mpa": 530.9,
+    "depth_m": 1049,
+    "pressure_mpa": 15,
+    "top_tension_kn": 1200
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 44.70935835389653,
+    "allowable_pressure_mpa": 26.825615012337924,
+    "utilisation": 0.5591670495942419,
+    "pass_fail": "PASS"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 33.06200844955199,
+    "yield_pressure_mpa": 43.282728188976385,
+    "elastic_collapse_pressure_mpa": 51.22872762325757,
+    "water_pressure_mpa": 10.54795725,
+    "utilisation": 0.45576512328751295,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.39310266559891166,
+    "yield_tension_kn": 10686.77886783932,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 7,
+   "label": "6-5/8 in X70, 2500 m, thick wall form",
+   "inputs": {
+    "od_m": 0.1683,
+    "nominal_wall_mm": 14.27,
+    "grade": "X70",
+    "smys_mpa": 482.63,
+    "smts_mpa": 565.37,
+    "depth_m": 2500,
+    "pressure_mpa": 69,
+    "top_tension_kn": 600
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 80.93250892273905,
+    "allowable_pressure_mpa": 48.55950535364344,
+    "utilisation": 1.420937044096618,
+    "pass_fail": "FAIL"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 72.02895204460731,
+    "yield_pressure_mpa": 76.10814141414141,
+    "elastic_collapse_pressure_mpa": 223.0074488285262,
+    "water_pressure_mpa": 25.138125,
+    "utilisation": 0.4985718398431952,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.9711023837740822,
+    "yield_tension_kn": 3119.254831845562,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 8,
+   "label": "20 in X60, 3000 m, collapse fails",
+   "inputs": {
+    "od_m": 0.508,
+    "nominal_wall_mm": 15.0,
+    "grade": "X60",
+    "smys_mpa": 413.69,
+    "smts_mpa": 517.11,
+    "depth_m": 3000,
+    "pressure_mpa": 10,
+    "top_tension_kn": 2000
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 23.74105263157895,
+    "allowable_pressure_mpa": 14.244631578947372,
+    "utilisation": 0.7020188584434393,
+    "pass_fail": "PASS"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 8.787038134123488,
+    "yield_pressure_mpa": 22.801811023622047,
+    "elastic_collapse_pressure_mpa": 9.522520559274914,
+    "water_pressure_mpa": 30.16575,
+    "utilisation": 4.904261016471304,
+    "pass_fail": "FAIL"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.5293016650965138,
+    "yield_tension_kn": 8988.348034996392,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 9,
+   "label": "10-3/4 in Q125, 103.4 MPa, thick wall form",
+   "inputs": {
+    "od_m": 0.27305,
+    "nominal_wall_mm": 25.4,
+    "grade": "Q125",
+    "smys_mpa": 861.84,
+    "smts_mpa": 930.79,
+    "depth_m": 2000,
+    "pressure_mpa": 103.4,
+    "top_tension_kn": 4000
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 158.83067935116645,
+    "allowable_pressure_mpa": 95.29840761069988,
+    "utilisation": 1.08501288313647,
+    "pass_fail": "FAIL"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 139.16045024227589,
+    "yield_pressure_mpa": 154.02963559787585,
+    "elastic_collapse_pressure_mpa": 324.63989199364323,
+    "water_pressure_mpa": 20.1105,
+    "utilisation": 0.2064472029536304,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 0.7722861778208954,
+    "yield_tension_kn": 16426.8695926739,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "id": 10,
+   "label": "12-3/4 in X52, burst fails",
+   "inputs": {
+    "od_m": 0.32385,
+    "nominal_wall_mm": 12.7,
+    "grade": "X52",
+    "smys_mpa": 358.53,
+    "smts_mpa": 455.05,
+    "depth_m": 900,
+    "pressure_mpa": 30,
+    "top_tension_kn": 800
+   },
+   "pipe_burst": {
+    "burst_pressure_mpa": 27.445130225852953,
+    "allowable_pressure_mpa": 16.467078135511773,
+    "utilisation": 1.8218168246438362,
+    "pass_fail": "FAIL"
+   },
+   "pipe_collapse": {
+    "collapse_pressure_mpa": 16.52290590056262,
+    "yield_pressure_mpa": 25.90582677165354,
+    "elastic_collapse_pressure_mpa": 21.45284178618174,
+    "water_pressure_mpa": 9.049725,
+    "utilisation": 0.7824397626684031,
+    "pass_fail": "PASS"
+   },
+   "pipe_combined_loading": {
+    "utilisation": 1.2336169669816863,
+    "yield_tension_kn": 4113.62382692052,
+    "pass_fail": "FAIL"
+   }
+  }
+ ],
+ "lightest_wall_bracket": {
+  "case": 1,
+  "note": "pipe_burst on the worked case at the checked walls either side of the lightest passing nominal wall, 17.73 mm",
+  "pass": {
+   "nominal_mm": 17.73,
+   "wall_thickness_m": 0.01673,
+   "utilisation": 0.9997757098190808,
+   "pass_fail": "PASS"
+  },
+  "fail": {
+   "nominal_mm": 17.72,
+   "wall_thickness_m": 0.01672,
+   "utilisation": 1.000412690109413,
+   "pass_fail": "FAIL"
+  }
+ }
+}

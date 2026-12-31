@@ -113,9 +113,7 @@ def test_selection_and_page_numbers():
 
 def test_page_structure():
     assert TEXT.count("<h1") == 1
-    numbered = re.findall(r'<h2 id="s\d">(\d)\. ', TEXT)
-    assert numbered == [str(i) for i in range(1, len(numbered) + 1)]
-    for kind, count in (("Table", 6), ("Figure", 2)):
+    for kind, count in (("Table", 8), ("Figure", 3)):
         for i in range(1, count + 1):
             assert f"{kind} {i}." in TEXT, f"{kind} {i} caption"
     refs = set(re.findall(r'id="ref-(\d+)"', TEXT))
@@ -123,8 +121,50 @@ def test_page_structure():
     assert cited == refs
     tail = TEXT.split('<h2 id="improve">')[1]
     assert tail.startswith("Continual improvement</h2>")
-    assert "Screening result" in TEXT or "screening result" in TEXT
+    assert "Screening result. Verify with a qualified engineer before use." in TEXT
     assert "A qualified engineer checks it" in TEXT
+    # Article standard order: summary, what you can do, the tool, trust, Deckhand, folds, limits.
+    order = ['id="summary"', 'id="here"', 'id="tool"', 'id="figure-1"', 'id="use"', 'id="trust"', 'id="deckhand"',
+             'id="method"', "<details", 'id="limits"', 'id="improve"']
+    positions = [TEXT.index(k) for k in order]
+    assert positions == sorted(positions)
+
+
+def test_hand_check_prints_the_corrected_area_and_yield_pressure():
+    t = 18.05
+    displaced = pi / 4 * 0.27305**2
+    p_y = 2 * SMYS * t / D
+    assert f"{displaced:.6f}" == "0.058556"
+    assert f"{p_y:.3f}" == "59.251"
+    table = TEXT.split("Table 6. Hand check")[1].split("</table>")[0]
+    assert table.count("0.058556") == 2 and "0.058557" not in TEXT
+    assert table.count("59.251") == 2 and "59.252" not in TEXT
+
+
+def article_words(html_text):
+    body = html_text.split('<article id="article">')[1].split("</article>")[0]
+    body = re.sub(r"<(svg|script|style)\b.*?</\1>", " ", body, flags=re.S)
+    return [w for w in visible(body).split() if re.search(r"\w", w)]
+
+
+def test_word_count_metadata_fits_the_text():
+    stated = int(re.search(r'"wordCount": "(\d+)"', TEXT).group(1))
+    assert stated == len(article_words(TEXT))
+
+
+def test_main_text_above_the_folds_is_short():
+    main = TEXT.split("<h1")[1].split('<h2 id="method">')[0]
+    for block in ("figure", "table", "form", "svg"):
+        main = re.sub(rf"<{block}\b.*?</{block}>", " ", main, flags=re.S)
+    words = [w for w in visible(main).split() if re.search(r"\w", w)]
+    assert len(words) <= 720, len(words)
+
+
+def test_generated_blocks_without_engine_are_current():
+    spec = importlib.util.spec_from_file_location("riser_wall_page", ROOT / "scripts/articles/riser_wall_page.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.render(TEXT, module.rows()) == TEXT
 
 
 @pytest.mark.skipif(importlib.util.find_spec("digitalmodel") is None, reason="digitalmodel not on the path")

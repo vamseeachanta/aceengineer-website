@@ -298,7 +298,7 @@
       {
         "displayName": "riser-wall-article",
         "testEnvironment": "node",
-        "testMatch": ["<rootDir>/tests/js/riser-wall-article.test.js"]
+        "testMatch": ["<rootDir>/tests/js/riser-wall-article.test.js", "<rootDir>/tests/js/riser-wall-tool.test.js", "<rootDir>/tests/js/riser-wall-tool-dom.test.js"]
       },
       {
         "displayName": "commercial-copy",

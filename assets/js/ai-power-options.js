@@ -226,7 +226,7 @@
         costSrc: ['eiaAeo', 'sttPrice'],
         capital: `USD ${fmtMoney(fcMw * 1000 * fc.capex)} at EIA's USD 8,287 per kW for ${mw(fcMw)} MW`,
         capitalSrc: ['eiaAeo'],
-        lead: 'Price and supply: one main supplier, and prices are not published',
+        lead: 'Supply: the 1 GW deal on record is with one maker, and prices are not published',
         leadSrc: ['bloom'],
         installedMw: fcMw, capacityFactor: fcCf,
       },

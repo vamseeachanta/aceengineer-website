@@ -332,7 +332,9 @@ function hubChartMatches(svg, rows) {
     const name = texts.find(t => coord(t, 'x') === HUB.origin - HUB.gap);
     const label = texts.find(t => coord(t, 'x') === HUB.origin + width + HUB.gap);
     if (!name || !label || name === label) return false;
-    const value = textOf(label).match(/^\+?(-?\d+) ·/);
+    // The note after the dot is words only ("open", "recovered bore", "recompletion", "exact"):
+    // lowercase ASCII letters and spaces, so no figure in any script can ride in it unchecked.
+    const value = textOf(label).match(/^\+?(-?\d+) · [a-z]+(?: [a-z]+)*$/);
     if (!value) return false;
     const delta = Number(value[1]);
     if (width !== (delta === 0 ? HUB.zeroBar : delta * HUB.pxPerDay)) return false;

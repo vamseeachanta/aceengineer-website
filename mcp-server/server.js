@@ -22,6 +22,7 @@ const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
+const { sensitivity } = require('./sensitivity');
 
 // The catalog sets tool order. Each module supplies its description and schema.
 // Vercel bundles mcp-server/** (vercel.json).
@@ -39,7 +40,7 @@ const SERVER_INFO = {
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
   + 'Ask the user for a missing input. Do not guess it. Only stated defaults apply. '
-  + 'Report warnings, assumptions, method references and edition basis with results. '
+  + 'Report sensitivity, warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
   + 'Leave review to a person. Never fill in the review block. '
   + `Show this notice word for word: "${NOTICE}"`;
@@ -94,6 +95,7 @@ function buildEnvelope(tool, args, outcome, env) {
     notice: NOTICE,
     tool: tool.name,
     result: outcome.result,
+    sensitivity: sensitivity(tool, args),
     warnings: outcome.warnings,
     method: {
       description: outcome.method,
@@ -398,19 +400,17 @@ const PROMPT_LIST = PROMPTS.map(({ text, ...listed }) => listed);
 function getPrompt(params) {
   const prompt = PROMPTS.find(p => p.name === params.name);
   if (!prompt) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown prompt: use a name from prompts/list' } };
-  const given = params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments) ? params.arguments : {};
-  const known = {};
-  for (const arg of prompt.arguments) {
-    if (given[arg.name] === undefined) continue;
-    if (typeof given[arg.name] !== 'string' || given[arg.name].length > 500) {
-      return { error: { code: ERR.INVALID_PARAMS, message: `Prompt argument ${arg.name} must be text of at most 500 characters` } };
-    }
-    known[arg.name] = given[arg.name];
-  }
+  // The optional argument object accepts only the prompt's declared text fields.
+  const given = params.arguments === undefined ? {} : params.arguments;
+  const problem = validate({
+    type: 'object', additionalProperties: false,
+    properties: Object.fromEntries(prompt.arguments.map(arg => [arg.name, { type: 'string', maxLength: 500 }])),
+  }, given);
+  if (problem) return { error: { code: ERR.INVALID_PARAMS, message: problem } };
   return {
     result: {
       description: prompt.description,
-      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(known) } }],
+      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(given) } }],
     },
   };
 }
@@ -522,9 +522,17 @@ function checkProtocol(message, headers) {
   if (headerMethod !== undefined && headerMethod !== message.method) {
     return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Method does not match the request body' } });
   }
-  const headerName = header(headers, 'mcp-name');
-  if (headerName !== undefined && message.method === 'tools/call' && headerName !== params.name) {
-    return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Name does not match the request body' } });
+  // Local stdio requests have no HTTP mirrors. A modern HTTP mirror must carry the matching name.
+  if (message.method === 'tools/call' || message.method === 'prompts/get') {
+    const names = Object.entries(headers).filter(([key]) => key.toLowerCase() === 'mcp-name')
+      .flatMap(([, value]) => value);
+    const missing = (headerMethod !== undefined || headerVersion !== undefined) && !names.length;
+    const name = params.name;
+    // Match canonical UTF-8 Base64 as well as plain text. Buffer decoding alone accepts malformed text.
+    const encoded = typeof name === 'string' && `=?base64?${Buffer.from(name).toString('base64')}?=`;
+    if (missing || names.some(value => typeof name !== 'string' || (value !== name && value !== encoded))) {
+      return rpcReply(400, id, { error: { code: ERR.HEADER_MISMATCH, message: 'Header mismatch: Mcp-Name does not match the request body' } });
+    }
   }
   const caps = meta[META_CAPABILITIES];
   if (!caps || typeof caps !== 'object' || Array.isArray(caps)) {

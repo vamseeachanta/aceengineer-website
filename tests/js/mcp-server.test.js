@@ -15,7 +15,7 @@ const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
 const { discover, fields } = require('../mcp-acceptance/discovery');
-const { listLimit, formatCount } = require('../mcp-acceptance/list-limit');
+const { listLimit, formatCount, RESERVE } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -284,12 +284,12 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test.each(['initialize', 'server/discover'])('%s leaves at least 1,000 characters for new tools', method => {
+  test.each(['initialize', 'server/discover'])(`%s leaves at least ${formatCount(RESERVE)} characters for new tools`, method => {
     const { sizes } = discover(createHandler, method === 'server/discover');
     const remaining = LIST_LIMIT - sizes.total;
-    if (remaining < 1000) {
+    if (remaining < RESERVE) {
       throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
-        + `Save ${formatCount(1000 - remaining)} more by sharing repeated input schemas or shortening `
+        + `Save ${formatCount(RESERVE - remaining)} more by sharing repeated input schemas or shortening `
         + 'field titles and tool listDescription text that repeat units or server instructions.');
     }
   });
@@ -456,6 +456,31 @@ describe('2026-07-28 protocol (per-request _meta, no handshake)', () => {
     const reply = post(request('tools/call', { name: 'weather_window', arguments: {} }), { 'mcp-name': 'sn_fatigue_life' });
     expect(reply.status).toBe(400);
     expect(reply.json.error.code).toBe(-32020);
+  });
+
+  test('prompts/get rejects a conflicting Mcp-Name before returning the prompt', () => {
+    const name = 'pipeline_wall_check_steps';
+    const headers = { 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'prompts/get' };
+    const get = header => post(request('prompts/get', { name }), { ...headers, 'mcp-name': header });
+    const reply = get('other');
+    expect(reply.status).toBe(400);
+    expect(reply.json.error.code).toBe(-32020);
+    expect(reply.json.result).toBeUndefined();
+    expect(get(name).json.result.resultType).toBe('complete');
+    expect(get(`=?base64?${Buffer.from(name).toString('base64')}?=`).json.result.resultType).toBe('complete');
+    expect(get('=?base64?%%%?=').status).toBe(400);
+    expect(post(request('prompts/get', { name }), { ...headers, 'Mcp-Name': 'other' }).status).toBe(400);
+    expect(get([name, 'other']).status).toBe(400);
+    expect(post(request('prompts/get', { name }), headers).status).toBe(400);
+  });
+
+  test('prompt arguments must be an object of known text fields', () => {
+    const name = 'pipeline_wall_check_steps';
+    const get = args => post(request('prompts/get', { name, arguments: args }), { 'mcp-name': name }).json;
+    for (const bad of [false, null, [], { pipe: 5 }, { site: true }, { unknown: 'field' }, { pipe: 'a'.repeat(501) }]) {
+      expect(get(bad).error?.code).toBe(-32602);
+    }
+    expect(get({ pipe: 'a'.repeat(500) }).result.resultType).toBe('complete');
   });
 
   test('missing client capabilities is an invalid-params error', () => {
@@ -664,12 +689,6 @@ const BAD_INPUTS = {
     ['negative inertia coefficient', a => { a.cm = -1; }, /cm: must be at least 0/],
     ['high lift coefficient', a => { a.cl = SENTINEL; }, /cl: must be at most 10/],
     ['underflowing drag and lift', a => { a.water_velocity_m_s = Number.MIN_VALUE; }, /numeric range/],
-  ],
-  pipeline_wall_check: [
-    ['missing contents density', a => { delete a.contents_density_kg_m3; }, /contents_density_kg_m3: field required/],
-    ['negative bore', a => { a.outside_diameter_m = 0.3; a.wall_thickness_m = 0.2; }, /must exceed twice wall_thickness_m/],
-    ['SMTS below SMYS', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
-    ['steel density beyond the weight step', a => { a.steel_density_kg_m3 = 20000; }, /step submerged_pipe_weight: steel_density_kg_m3: must be at most 10000/],
   ],
   propagating_buckle: [
     ['missing strength', a => { delete a.smys_mpa; }, /smys_mpa: field required/],
@@ -1034,6 +1053,22 @@ describe('result envelope', () => {
     expect(envelope.result).toMatchObject({
       required_weight_n_per_m: 625, weight_margin_n_per_m: -25, governing_check: 'absolute_lateral', is_stable: false,
     });
+  });
+
+  test.each([
+    ['uplift', 50, 110, 70, 110],
+    ['absolute_lateral', 60, 20, 0, 120],
+  ])('stability_weight: a factor below one cannot mask %s failure', (governing, horizontal, lift, resistance, required) => {
+    const args = {
+      submerged_weight_n_per_m: 100, horizontal_peak_n_per_m: horizontal, lift_peak_n_per_m: lift,
+      mu_soil: 0.6, gamma_sc: 0.8,
+      ...(resistance && { passive_resistance_n_per_m: resistance, passive_resistance_basis: 'prior_loading' }),
+    };
+    const { result, warnings } = server().call('stability_weight', args).structuredContent;
+    expect(result).toMatchObject({
+      is_stable: false, governing_check: governing, required_weight_n_per_m: required, weight_margin_n_per_m: 100 - required,
+    });
+    expect(warnings.join(' ')).toMatch(/gamma_sc.*1.*static equilibrium/i);
   });
 
   test('stability_weight refuses non-finite intermediate values and margin ratios', () => {

@@ -19,7 +19,7 @@ module.exports = {
       /fill_height_m: tank 1: fill_height_m must be below height_m/],
   ],
   overflowFields: ['solid_gm_m', 'displaced_volume_m3'],
-  // No code clause is applied: a textbook relation (USNA EN400 §4.8.3), named in references; the 2008 IS Code
-  // paragraph is assumed, not checked, so it is not published as a citation.
+  // No code clause is applied: a textbook relation (USNA EN400 §4.8.3), named in references. The 2008 IS Code
+  // Part B, 3.1 sets when the correction is made, not the formula; it is stated in the limits, not cited.
   uncited: true,
 };

@@ -335,6 +335,22 @@ module.exports = {
   ],
   source: 'mcp-server/tools/pipe-wall-thickness.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The code wall equations of the golden review basis (digitalmodel compare_b31_wall_thickness; the NPS 6 case '
+        + 'follows the digitalmodel pressure-thickness test), worked again in this batch for the tool example, NPS 12 at '
+        + '10 MPa: B31.1 t = 10 x 323.9 / (2 x (118 + 10 x 0.4)) = 13.275 mm, + 3 mm = 16.275 mm, / 0.875 = 18.600 mm (governing); '
+        + 'B31.3 t = 3239 / 284 = 11.405 mm; B31.4 t = 3239 / (2 x 0.72 x 241) = 9.333 mm, + 3 mm = 12.333 mm (thinnest), the tool values. '
+        + 'No published worked example is pinned, and no edition of B31.1, B31.4 or B31.8 was checked.',
+    },
+    known_limits: [
+      'Allowable stresses, design, joint and temperature factors are user inputs: no code stress or location-class table is built in, so a wrong input gives a wrong wall.',
+      'Thin-wall pressure design only: external pressure, bends, branches, sustained and occasional loads, fatigue and hydrotest are not covered.',
+      'B31.4 and B31.8 nominal walls exclude mill undertolerance, so they are thinner than the wall to order when the pipe specification has one.',
+      'The equations follow digitalmodel; the B31.1, B31.4 and B31.8 editions are not established.',
+    ],
+  },
   // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {

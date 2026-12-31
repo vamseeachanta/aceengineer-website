@@ -49,4 +49,4 @@ Result:
 
 ## Continual improvement
 
-Extend the search to distinguish three crossings within a single scan interval.
+Count the roots in each scan interval exactly (Sturm), so that two zeros of the fourth derivative in one interval are also separated.

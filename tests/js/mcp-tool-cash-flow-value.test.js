@@ -190,6 +190,34 @@ describe('cash_flow_value', () => {
     }
   });
 
+  test('a coefficient 10^283 times smaller than the largest keeps its value (round 8, point 1)', () => {
+    // a - b x^n has the one root x = (a / b)^(1/n), so the rate is (b / a)^(1/n) - 1 = 10^(283 / n) - 1.
+    for (const [n, period] of [[599, 'monthly'], [99, 'annual']]) {
+      const flows = [1e-270, ...Array(n - 1).fill(0), -1e13];
+      const { result } = run({ cash_flows: flows, discount_rate_percent: 5, period });
+      const exact = 10 ** (283 / n) - 1; // 1.96793298 for n = 599, 721.08090 for n = 99
+      expect(result.rates_per_period).toHaveLength(1);
+      expect(result.irr_per_period / exact - 1).toBeLessThan(1e-9);
+      expect(exact / result.irr_per_period - 1).toBeLessThan(1e-9);
+    }
+  });
+
+  test('a root of order 5 or 20 on the grid point x = 1 does not hide the root beside it (round 8, point 2)', () => {
+    const times = (p, q) => p.reduce((r, a, i) => { q.forEach((b, j) => { r[i + j] += a * b; }); return r; }, Array(p.length + q.length - 1).fill(0));
+    const stream = (m, linear) => Array(m).fill([1, -1]).reduce(times, linear);
+    // (1 - x)^m (500 - 501 x): rates 0 and 501/500 - 1 = 0.2 %, two at or above zero, so none is selected.
+    for (const m of [5, 6, 20]) {
+      const { result } = run({ ...tool.example, cash_flows: stream(m, [500, -501]) });
+      expect(result.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([0, 0.002]);
+      expect(result.irr_per_period).toBeNull();
+    }
+    // (1 - x)^5 (502 - 501 x): rates 501/502 - 1 = -0.199 % and 0; 0 is the only one at or above zero.
+    const { result } = run({ ...tool.example, cash_flows: stream(5, [502, -501]) });
+    expect(result.rates_per_period).toHaveLength(2);
+    expect(result.rates_per_period[0]).toBeCloseTo(-1 / 502, 9);
+    expect(result.irr_per_period).toBeCloseTo(0, 9);
+  });
+
   test('the result says it is arithmetic, not investment advice', () => {
     expect(run(tool.example).validity_range[0]).toMatch(/not investment advice/);
   });

@@ -83,11 +83,15 @@ const derivative = c => c.slice(1).map((v, i) => BigInt(i + 1) * v);
 const absBig = v => (v < 0n ? -v : v);
 const gcdBig = (a, b) => { while (b) [a, b] = [b, a % b]; return absBig(a); };
 
-// Floating copies for poly, scaled by a power of two so that none overflows.
+const bitLength = v => absBig(v).toString(2).length;
+// Floating copies for poly, all divided by one power of two 2^shift so that none overflows. Each is
+// rounded from its own top 53 bits, so a small coefficient keeps its value instead of being cut to 0.
 function toFloats(c) {
-  const bits = Math.max(...c.map(v => absBig(v).toString(2).length));
-  const shift = BigInt(Math.max(0, bits - 900));
-  return c.map(v => Number(v >> shift));
+  const shift = Math.max(0, Math.max(...c.map(bitLength)) - 900);
+  return c.map(v => {
+    const k = Math.max(0, bitLength(v) - 53);
+    return Number(v >> BigInt(k)) * 2 ** (k - shift);
+  });
 }
 
 // Monic gcd(P, P') modulo a prime p < 2^26, so that products of residues are exact in floats.
@@ -192,17 +196,28 @@ function positiveRoots(c) {
   // Zeros of P^(k) strictly inside (a, b) where P^(k) changes sign. Between consecutive such zeros
   // of P^(k+1), P^(k) is monotone and so changes sign at most once. At the last level only a sign
   // change between a and b is seen. A zero without a sign change is a repeated root, found below.
+  // Where P^(k)(x) = 0 exactly, its sign just to the right (side 1) or left (side -1) of x is that
+  // of side^j P^(k+j)(x) for the lowest j whose derivative does not vanish there, found exactly.
+  const near = (k, x, side) => {
+    for (let q = derivative(levels[k].exact), j = 1; q.length; q = derivative(q), j++) {
+      const s = preciseSign(q, x);
+      if (s) return j % 2 && side < 0 ? -s : s;
+    }
+    throw new Error('constant polynomial has no zero');
+  };
   function zerosInside(k, a, b) {
-    const sa = S(k, a), sb = S(k, b);
     const knots = k + 1 < levels.length ? zerosInside(k + 1, a, b) : [];
     const zeros = [];
-    let x0 = a, s0 = sa;
+    let x0 = a, s0 = S(k, a);
+    if (s0 === 0) s0 = near(k, a, 1);
     for (const x1 of [...knots, b]) {
-      const s1 = x1 === b ? sb : S(k, x1);
-      if (s1 === 0 && x1 !== b) zeros.push(x1);
-      else if (s0 && s1 && (s0 < 0) !== (s1 < 0)) zeros.push(bisect(x => S(k, x), x0, x1, s0));
+      let s1 = S(k, x1);
+      const zero = s1 === 0;
+      if (zero) s1 = near(k, x1, -1);
+      if ((s0 < 0) !== (s1 < 0)) zeros.push(bisect(x => S(k, x), x0, x1, s0));
+      if (zero && x1 !== b) zeros.push(x1);
       x0 = x1;
-      s0 = s1;
+      s0 = zero ? near(k, x1, 1) : s1;
     }
     return zeros;
   }

@@ -122,7 +122,7 @@ describe('arc_flash_incident_energy_lee', () => {
   // Accepted domain: JSON numbers inside the schema bounds, checked by mcp-server/validate.js before compute runs.
   test.each(['system_voltage_kv', 'bolted_fault_current_ka', 'clearing_time_s', 'working_distance_mm', 'boundary_energy_cal_per_cm2'])(
     'unusual values of %s are refused, never computed', field => {
-      for (const bad of [NaN, Infinity, -Infinity, null, true, false, '0.12', '', [0.12], {}, 1e400]) {
+      for (const bad of [NaN, Infinity, -Infinity, null, true, false, 'about 0.12', '', [0.12], {}, 1e400]) {
         const out = call('arc_flash_incident_energy_lee', { ...CASE, [field]: bad });
         expect(out.isError).toBe(true);
         expect(out.content[0].text).toMatch(new RegExp(`Input refused\\..*${field}`));

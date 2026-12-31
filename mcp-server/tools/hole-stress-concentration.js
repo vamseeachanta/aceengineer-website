@@ -10,6 +10,7 @@ const { validate } = require('../validate');
 
 const DIGITALMODEL_REVISION = 'ae027c439826e8e6f9d1b6ac1b45928f73906243';
 const FINITE_WIDTH_RATIO_LIMIT = 5;
+const ELLIPSE_LIMIT = 'This tool does not calculate the finite-width correction for elliptical holes. A separate analysis is required for that correction.';
 // Upper d/W of the stated ~2 % agreement of the Heywood fit with Howland (HK PolyU AAE Virtual Lab).
 const HEYWOOD_ACCURACY_LIMIT_D_OVER_W = 0.7;
 const GRID_CELLS = 3600;
@@ -90,7 +91,8 @@ const g3 = v => String(Number(v.toPrecision(3)));
 const g6 = v => String(Number(v.toPrecision(6)));
 const degrees = r => (r * 180) / Math.PI;
 
-// Direct calls take the same finite JSON numbers and shape constraints as tools/call.
+// Direct calls take finite JSON numbers only, with the ranges and shape constraints of tools/call.
+// tools/call reads a plain-number text as that number first (coerce.js, #925); compute does not.
 // An optional plate width must leave a positive net section.
 function compute(args) {
   const problem = validate(inputSchema, args) || crossCheck(args);
@@ -103,7 +105,6 @@ function compute(args) {
 
   const [tMax, kt] = extreme(ratio, 1);
   const [, ktMin] = extreme(ratio, -1);
-  // Project only ellipses. Trig roundoff can give a full-width circle a fictitious net section.
   const holeWidth = args.shape === 'circle' ? 2 * a
     : 2 * Math.sqrt((a * Math.sin(beta)) ** 2 + (b * Math.cos(beta)) ** 2);
 
@@ -114,7 +115,8 @@ function compute(args) {
   let peakFw = null;
   if ('plate_width_mm' in args) {
     const width = args.plate_width_mm;
-    if (width <= holeWidth) {
+    // Projection roundoff must not turn a zero ligament into a load-bearing section.
+    if (width - holeWidth <= 4 * Number.EPSILON * width) {
       throw new RefusedInput(`plate_width_mm (${g6(width)}) must exceed the hole width across the load (${g6(holeWidth)} mm)`);
     }
     widthRatio = width / holeWidth;
@@ -131,8 +133,8 @@ function compute(args) {
           + "finite-width fit's stated agreement with Howland (about 2 %) does not cover it.");
       }
     } else if (!atLeast(widthRatio, FINITE_WIDTH_RATIO_LIMIT)) {
-      warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}): `
-        + 'the infinite-plate assumption does not hold and the finite-width increase in Kt for an elliptical hole is not established.');
+      warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}). `
+        + `The infinite-plate assumption does not hold. ${ELLIPSE_LIMIT}`);
     }
   }
 
@@ -191,7 +193,7 @@ function compute(args) {
       'kt_finite_width is for a central circular hole in a strip loaded along its length.',
     ],
     validity_range: [
-      'For an elliptical hole the finite-width increase in Kt is not established and not included; a plate under 5 hole widths across the load is warned.',
+      `${ELLIPSE_LIMIT} The tool warns when the plate spans fewer than 5 hole widths across the load.`,
       'The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 it is warned. '
         + 'The comparison with Howland values is not established here.',
       'Elastic only: local yielding at the edge, notch sensitivity for fatigue and holes near other holes or edges are excluded.',

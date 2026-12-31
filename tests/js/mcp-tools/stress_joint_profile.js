@@ -10,7 +10,7 @@ module.exports = {
     ['no tension', a => { delete a.tension_kn; }, /tension_kn: field required/],
     ['rotation in radians above 30 deg would be degrees', a => { a.theta_deg = 45; }, /theta_deg: must be at most 30/],
     ['zero joint stiffness', a => { a.k_fj_knm_deg = 0; }, /k_fj_knm_deg: must be greater than 0/],
-    ['diameter as text', a => { a.od_m = '0.254'; }, /od_m: must be a number/],
+    ['diameter as text', a => { a.od_m = 'about 0.254'; }, /od_m: must be a number/],
     ['two step lengths', a => { a.steps_m = [0.025, 0.04]; }, /steps_m/],
     ['a non-linear table is not an input', a => { a.joint_table = []; }, /unknown field/],
   ],

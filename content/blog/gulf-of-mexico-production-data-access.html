@@ -544,9 +544,11 @@ def fit_decline_curve(lease_number, bsee_data):
     """
     # Filter to specific lease. BSEE reports production monthly, per well,
     # so sum the rows of each month before fitting.
+    lease = bsee_data[bsee_data['LEASE_NUMBER'] == lease_number]
+    if lease['PROD_DATE'].isna().any():
+        raise ValueError("Incomplete lease history: missing PROD_DATE")
     df_lease = (
-        bsee_data[bsee_data['LEASE_NUMBER'] == lease_number]
-        .groupby('PROD_DATE', as_index=False)['OIL_PROD'].sum()
+        lease.groupby('PROD_DATE', as_index=False)['OIL_PROD'].sum()
         .sort_values('PROD_DATE')
     )
 

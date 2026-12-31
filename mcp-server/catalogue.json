@@ -2285,6 +2285,93 @@
       "known_limits": null
     },
     {
+      "name": "campaign_weather_downtime",
+      "title": "Campaign waiting on weather from an hourly record",
+      "domain": "marine_ops",
+      "purpose": "Activities in order through an hourly Hs/Tp/wind/current record from each UTC midnight: wait, length, cost P50-P90 by start month; hours by limit.",
+      "inputs": [
+        {
+          "name": "first_hour_utc",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "e.g. 2020-01-01T00:00Z"
+        },
+        {
+          "name": "hs_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "Hourly, null if missing [m]"
+        },
+        {
+          "name": "tp_s",
+          "type": "array",
+          "unit": "s",
+          "required": false,
+          "description": "[s]"
+        },
+        {
+          "name": "wind_m_s",
+          "type": "array",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        },
+        {
+          "name": "current_m_s",
+          "type": "array",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        },
+        {
+          "name": "activities",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "p80_wait_limit_days",
+          "type": [
+            "number",
+            "null"
+          ],
+          "unit": "d",
+          "required": false,
+          "description": "[d]"
+        },
+        {
+          "name": "day_rate",
+          "type": [
+            "number",
+            "null"
+          ],
+          "unit": "currency",
+          "required": false,
+          "description": "Per day [currency]"
+        }
+      ],
+      "method_references": [
+        "digitalmodel marine_ops.installation.weather_downtime.HourlyCampaign (historical weather replay)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.marine_ops.installation.weather_downtime.HourlyCampaign"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand counts of the golden cases: 48 h of Hs 1 m with 2.5 m at hours 4 and 5 and a 6 h job at 2 m waits 6 h from the first midnight and 0 h from the second (P80 0.2 days). The other values are digitalmodel HourlyCampaign.analyze. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The 95 % ranges from resampling whole years are not returned; digitalmodel gives them.",
+        "Per-date statistics are not returned; best_dates and dates_under_limit are.",
+        "The record is the user's: gaps, a short record or a non-representative period bias the result."
+      ]
+    },
+    {
       "name": "casing_kick_tolerance",
       "title": "Static kick tolerance of one open-hole section",
       "domain": "well",

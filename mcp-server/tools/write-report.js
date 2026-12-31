@@ -126,8 +126,9 @@ function answer(steps) {
       }
       if (typeof value === 'string' && VERDICT.test(field)) verdicts.push({ step: i + 1, tool: envelope.tool, field: key, value });
     }
-    // Only a result that defines its governing check by the wall it needs (pipeline_wall_check); a governing_check of a
-    // single tool (stability_weight, mudmat_*) is its highest utilisation, which the line below already names.
+    // Only a result that defines its governing check by the wall it needs (pipeline_wall_check). A single tool's own
+    // governing_check (stability_weight, mudmat_*) is not read here: it names the check by the tool's own rule, or
+    // states why none was found (mudmat_vhm_capacity: 'overturning: ...'); the report names its utilisations instead.
     const own = envelope.result.governing_check;
     if (typeof own === 'string' && Object.prototype.hasOwnProperty.call(envelope.result, 'governing_required_wall_thickness_m')) {
       const wall = envelope.result.governing_required_wall_thickness_m;

@@ -324,8 +324,8 @@ function measure(root) {
   return [false, true].map(modern => {
     const {tools, sizes} = discover(createHandler, modern);
     const entries = Object.fromEntries(tools.map(t => [t.name, JSON.stringify(t).length]));
-    const limits = Object.fromEntries(tools.map(t => [t.name, toolLimit(t.name)]));
-    const limit = listLimit(tools.map(t => t.name));
+    const limits = Object.fromEntries(tools.map(t => [t.name, toolLimit(t)]));
+    const limit = listLimit(tools);
     return {entries, limits, ...sizes, limit, headroom: limit - sizes.total};
   });
 }

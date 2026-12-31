@@ -53,9 +53,12 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
-- List size: each tool's entry in `tools/list` stays within 1,300 characters per tool, judged by its own size and never
-  by what the other tools use. Tools that were larger when this rule began are named in `EXCEPTIONS` with their size
-  then; they may not grow, a smaller size lowers their number, and the list only shrinks. The whole reply plus
+- List size: each tool's entry in `tools/list` stays within its own limit, the larger of 1,300 characters and its
+  skeleton + 250, judged by its own entry and never by what the other tools use. The skeleton is the entry with every
+  title and description emptied: its JSON rules and input names, which no wording can shorten. A tool with few inputs
+  has 1,300; one with many inputs gets 250 characters of text on top of its rules. The limit is at most 1,800: a tool
+  whose skeleton + 250 is larger must be split. Tools that were above their own limit when this rule began are named in
+  `EXCEPTIONS` with their size then; they may not grow, a smaller size lowers their number, and the list only shrinks. The whole reply plus
   instructions stays within the sum of the per-tool limits, one separator per tool and a fixed allowance for the
   wrapper and instructions, so a new tool within its own limit always passes and edits no limit.
   `tests/mcp-acceptance/list-limit.js` holds the rule; `node tests/mcp-acceptance/discovery.js` prints it with the

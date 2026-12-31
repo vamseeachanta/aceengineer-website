@@ -3,19 +3,26 @@
 // The one size rule for the tools/list reply plus the server instructions, in characters.
 //
 // 1. Each tool: its entry in tools/list (the JSON of { name, title, description, inputSchema, annotations })
-//    stays within PER_TOOL_LIMIT. A tool is judged by its own size, never by what the other tools use.
-// 2. A tool that was above PER_TOOL_LIMIT when this rule began is named in EXCEPTIONS with its size then.
-//    It may not grow. When it shrinks, lower its number; at or below PER_TOOL_LIMIT, delete its line. The
-//    list only shrinks: no name is added.
-// 3. The whole reply: at most the sum of the per-tool limits (EXCEPTIONS size or PER_TOOL_LIMIT), one
-//    separator per tool, and FIXED_ALLOWANCE for the JSON-RPC wrapper, protocol metadata and server
-//    instructions. A new tool within its own limit therefore always passes, and the reply grows by at
-//    most PER_TOOL_LIMIT + 1 per added tool.
-// Read by tests/js/mcp-server.test.js, tests/js/mcp-discovery.test.js and tests/mcp-acceptance/discovery.js.
+//    stays within its own limit, the larger of PER_TOOL_LIMIT and its skeleton + TEXT_ALLOWANCE. The skeleton
+//    is the entry with every title and description emptied: the JSON rules and input names that no wording can
+//    shorten. A tool with few inputs therefore has PER_TOOL_LIMIT; one with many inputs gets TEXT_ALLOWANCE
+//    characters of text on top of its rules. A tool is judged by its own entry, never by what the other tools use.
+// 2. CEILING caps the limit of every tool not in EXCEPTIONS. A tool whose skeleton + TEXT_ALLOWANCE is above it
+//    must be split into smaller tools.
+// 3. A tool that was above its own limit when this rule began is named in EXCEPTIONS with its size then. It may
+//    not grow. When it shrinks, lower its number; at or below its own limit, delete its line. The list only
+//    shrinks: no name is added.
+// 4. The whole reply: at most the sum of the per-tool limits, one separator per tool, and FIXED_ALLOWANCE for
+//    the JSON-RPC wrapper, protocol metadata and server instructions. A new tool within its own limit therefore
+//    always passes.
+// Read by tests/js/mcp-server.test.js, tests/js/mcp-discovery.test.js, tests/mcp-acceptance/discovery.js and
+// scripts/reusable/page_and_size_checks.py.
 
 const PER_TOOL_LIMIT = 1300;
+const TEXT_ALLOWANCE = 250;
+const CEILING = 1800;
 const FIXED_ALLOWANCE = 1500;
-// Tools above PER_TOOL_LIMIT on main at 31 Dec 2026, with their entry size then (characters). Shrink only.
+// Tools above their own limit on main at 31 Dec 2026, with their entry size then (characters). Shrink only.
 const EXCEPTIONS = Object.freeze({
   fire_water_demand: 3290,
   cathodic_protection_anode_design: 2872,
@@ -31,24 +38,16 @@ const EXCEPTIONS = Object.freeze({
   pipe_pressure_containment_dnv: 1886,
   tug_beam_coefficients: 1822,
   campaign_weather_downtime: 1758,
-  weight_budget: 1669,
   bollard_pull_required: 1655,
   casing_kick_tolerance: 1655,
   mudmat_bearing_capacity: 1653,
   equipment_support_load_screen: 1608,
-  slack_tank_free_surface: 1562,
-  buried_pipe_cover_screen: 1560,
   cooling_redundancy_screen: 1456,
-  riser_top_tension: 1449,
   pile_axial_capacity_sand_icp05: 1433,
   slay_strain: 1427,
   tug_rom31_beam_coefficients: 1399,
   asset_class_value_anchor: 1389,
   pipe_bending_external_pressure: 1380,
-  mudmat_vhm_capacity: 1348,
-  pipeline_wall_check: 1337,
-  lateral_pile_response: 1326,
-  static_dynamic_joint_rotation: 1313,
   critical_power_capacity_screen: 1307,
 });
 // Tool names at ebba42f (PR #421), in that tools/list order. tools/list keeps this order; later tools follow.
@@ -70,12 +69,26 @@ const formatCount = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 /** Characters of one tools/list entry. */
 const entrySize = entry => JSON.stringify(entry).length;
 
-/** The limit of one tool: its EXCEPTIONS size, or PER_TOOL_LIMIT. */
-const toolLimit = name => (Object.hasOwn(EXCEPTIONS, name) ? EXCEPTIONS[name] : PER_TOOL_LIMIT);
+/** The entry with every title and description emptied; an input named title or description keeps its name. */
+function skeleton(node, names = false) {
+  if (Array.isArray(node)) return node.map(n => skeleton(n));
+  if (!node || typeof node !== 'object') return node;
+  return Object.fromEntries(Object.entries(node).map(([k, v]) => [k,
+    !names && (k === 'title' || k === 'description') && typeof v === 'string' ? '' : skeleton(v, k === 'properties' || k === '$defs')]));
+}
+
+/** Characters of the skeleton. */
+const skeletonSize = entry => entrySize(skeleton(entry));
+
+/** The limit rule 1 and 2 give one entry: the larger of PER_TOOL_LIMIT and skeleton + TEXT_ALLOWANCE, at most CEILING. */
+const ownLimit = entry => Math.min(CEILING, Math.max(PER_TOOL_LIMIT, skeletonSize(entry) + TEXT_ALLOWANCE));
+
+/** The limit of one entry: its EXCEPTIONS size, or its own limit. */
+const toolLimit = entry => (Object.hasOwn(EXCEPTIONS, entry.name) ? EXCEPTIONS[entry.name] : ownLimit(entry));
 
 /** Limit of tools/list plus instructions: sum of the per-tool limits + one separator per tool + FIXED_ALLOWANCE. */
-function listLimit(names) {
-  return names.reduce((sum, name) => sum + toolLimit(name) + 1, FIXED_ALLOWANCE);
+function listLimit(entries) {
+  return entries.reduce((sum, entry) => sum + toolLimit(entry) + 1, FIXED_ALLOWANCE);
 }
 
 // Where the characters of an entry go, so that a failure says what to shorten.
@@ -96,20 +109,28 @@ function largestParts(entry) {
     + (longest ? `; longest field titles: ${longest}` : '');
 }
 
-/** One message per tool entry that breaks rule 1 or 2; [] when all pass. */
+/** One message per tool entry that breaks rule 1, 2 or 3; [] when all pass. */
 function toolProblems(entries) {
   const problems = [];
   for (const entry of entries) {
     const size = entrySize(entry);
-    const limit = toolLimit(entry.name);
+    const limit = toolLimit(entry);
+    const own = ownLimit(entry);
+    const bones = skeletonSize(entry);
     const excepted = Object.hasOwn(EXCEPTIONS, entry.name);
-    if (size > limit) {
+    if (size > limit && !excepted && bones + TEXT_ALLOWANCE > CEILING) {
+      problems.push(`${entry.name} uses ${formatCount(size)} characters in tools/list; its JSON rules and input names alone `
+        + `take ${formatCount(bones)}, so with ${formatCount(TEXT_ALLOWANCE)} of text it is above the ceiling of `
+        + `${formatCount(CEILING)}: split it into smaller tools.`);
+    } else if (size > limit) {
       problems.push(`${entry.name} uses ${formatCount(size)} characters in tools/list, above its ${excepted ? 'recorded size' : 'limit'} `
-        + `of ${formatCount(limit)}: shorten it by ${formatCount(size - limit)}. Largest parts: ${largestParts(entry)}. `
-        + 'Shorten listDescription, drop words a field title repeats from the description or the server instructions, '
+        + `of ${formatCount(limit)} (skeleton ${formatCount(bones)}): shorten it by ${formatCount(size - limit)}. `
+        + `Largest parts: ${largestParts(entry)}. `
+        + 'Give fields a short title (the full description stays in tool_details) or shorten listDescription, '
+        + 'drop words a field title repeats from the description or the server instructions, '
         + 'or share identical field rules with a $anchor; keep every unit, range, stated default, warning and edition.');
-    } else if (excepted && size <= PER_TOOL_LIMIT) {
-      problems.push(`${entry.name} is now ${formatCount(size)} characters, within ${formatCount(PER_TOOL_LIMIT)}: `
+    } else if (excepted && size <= own) {
+      problems.push(`${entry.name} is now ${formatCount(size)} characters, within its own limit of ${formatCount(own)}: `
         + 'delete its line from EXCEPTIONS in tests/mcp-acceptance/list-limit.js.');
     } else if (excepted && size < limit) {
       problems.push(`${entry.name} shrank to ${formatCount(size)} characters: lower its EXCEPTIONS size from `
@@ -125,7 +146,7 @@ function toolProblems(entries) {
 
 /** Message when tools/list plus instructions break rule 3, else ''. */
 function totalProblem(entries, total, label = 'tools/list plus instructions') {
-  const limit = listLimit(entries.map(e => e.name));
+  const limit = listLimit(entries);
   if (total <= limit) return '';
   const fixed = total - entries.reduce((s, e) => s + entrySize(e) + 1, 0);
   return `${label} uses ${formatCount(total)} of ${formatCount(limit)} characters. The tool entries are within their limits only if `
@@ -133,6 +154,6 @@ function totalProblem(entries, total, label = 'tools/list plus instructions') {
 }
 
 module.exports = {
-  PER_TOOL_LIMIT, FIXED_ALLOWANCE, EXCEPTIONS, BASE_COMMIT, BASE_TOOLS,
-  formatCount, entrySize, toolLimit, listLimit, toolProblems, totalProblem,
+  PER_TOOL_LIMIT, TEXT_ALLOWANCE, CEILING, FIXED_ALLOWANCE, EXCEPTIONS, BASE_COMMIT, BASE_TOOLS,
+  formatCount, entrySize, skeleton, skeletonSize, ownLimit, toolLimit, listLimit, toolProblems, totalProblem,
 };

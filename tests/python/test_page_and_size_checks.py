@@ -148,10 +148,10 @@ def test_discovery_matches_helpers_and_repeats(tmp_path):
         const {listLimit, toolLimit} = require('./tests/mcp-acceptance/list-limit');
         console.log(JSON.stringify([false, true].map(modern => {
           const {tools, sizes} = discover(createHandler, modern);
-          const limit = listLimit(tools.map(t => t.name));
+          const limit = listLimit(tools);
           const costs = process.argv.slice(1).map(name =>
             JSON.stringify(tools.find(t => t.name === name)).length);
-          const own = process.argv.slice(1).map(toolLimit);
+          const own = process.argv.slice(1).map(name => toolLimit(tools.find(t => t.name === name)));
           return {sizes, limit, costs, own};
         })));
     """, *names]))

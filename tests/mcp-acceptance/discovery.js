@@ -129,7 +129,7 @@ if (require.main === module) {
     if (!tools.length) throw new Error(`No tool ${name}`);
     for (const tool of tools) process.stdout.write(name ? format([], fields(tool.inputSchema)) : `${tool.name}\n${format([], fields(tool.inputSchema))}`);
   } else {
-    const { listLimit, formatCount, toolProblems, totalProblem, PER_TOOL_LIMIT, EXCEPTIONS } = require('./list-limit');
+    const { listLimit, formatCount, toolProblems, totalProblem, PER_TOOL_LIMIT, TEXT_ALLOWANCE, CEILING, EXCEPTIONS } = require('./list-limit');
     const legacy = discover(createHandler, false);
     const names = legacy.tools.map(tool => tool.name);
     const modern = discover(createHandler, true);
@@ -139,8 +139,9 @@ if (require.main === module) {
     const titles = JSON.stringify(legacy.tools).length - JSON.stringify(withoutTitles).length;
     const bytes = Buffer.byteLength(JSON.stringify(legacy.tools)) - Buffer.byteLength(JSON.stringify(withoutTitles));
     console.log(`Tool titles add ${formatCount(titles)} characters (${formatCount(bytes)} UTF-8 bytes) to each reply.`);
-    console.log(`${names.length} tools, ${Object.keys(EXCEPTIONS).length} excepted from ${formatCount(PER_TOOL_LIMIT)} per tool: `
-      + `limit ${formatCount(listLimit(names))} characters.`);
+    console.log(`${names.length} tools, each within the larger of ${formatCount(PER_TOOL_LIMIT)} and its skeleton + `
+      + `${formatCount(TEXT_ALLOWANCE)} (at most ${formatCount(CEILING)}), ${Object.keys(EXCEPTIONS).length} excepted: `
+      + `limit ${formatCount(listLimit(legacy.tools))} characters.`);
     const problems = [...toolProblems(legacy.tools),
       ...[legacy, modern].map((d, i) => totalProblem(d.tools, d.sizes.total, i ? 'server/discover' : 'initialize')).filter(Boolean)];
     if (problems.length) {

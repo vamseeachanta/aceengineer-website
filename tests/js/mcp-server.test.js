@@ -16,7 +16,7 @@ const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
 const { discover, fields } = require('../mcp-acceptance/discovery');
 const { listLimit, formatCount, toolProblems, totalProblem } = require('../mcp-acceptance/list-limit');
-const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
+const LIST_LIMIT = listLimit(discover(createHandler, false).tools);
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
@@ -284,7 +284,8 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  // Each tool is judged by its own entry: 1,300 characters, or its recorded size if it is in EXCEPTIONS (list-limit.js).
+  // Each tool is judged by its own entry: the larger of 1,300 and its skeleton + 250 (at most 1,800), or its recorded
+  // size if it is in EXCEPTIONS (list-limit.js).
   test('every tools/list entry stays within its own limit', () => {
     expect(toolProblems(discover(createHandler, false).tools)).toEqual([]);
   });

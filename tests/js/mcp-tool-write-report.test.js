@@ -349,7 +349,8 @@ describe('write_report', () => {
     'arc_flash_incident_energy_lee in_ieee_1584_voltage_range', 'casing_kick_tolerance no_tolerance',
     'cooling_redundancy_screen subsystems[i].concurrently_maintainable',
     'cooling_redundancy_screen subsystems[i].comparison[i].concurrently_maintainable',
-    'critical_power_capacity_screen fault_tolerant', 'equipment_support_load_screen uplift',
+    'critical_power_capacity_screen fault_tolerant', 'energization_readiness_check safe_work_gate_applies',
+    'energization_readiness_check sign_off', 'equipment_support_load_screen uplift',
     'fatigue_margin_screen infinite_life', 'find_tool matches[i].inputs[i].required',
     'jtube_pull_in segments[i].intrados_contact', 'jtube_pull_in segments[i].extrados_contact',
     'pipe_wall_thickness codes[i].mill_undertolerance_applied', 'riser_viv_screen escalation_required',
@@ -380,6 +381,19 @@ describe('write_report', () => {
       }
     }
     expect(missed).toEqual([]);
+  });
+
+  test('a not-ready energization verdict is not answered favourably beside a passing step', () => {
+    const notReady = envelopeOf('energization_readiness_check', { ground_ohm: 7.5, protection_set: false, safe_work_confirmed: false });
+    expect(notReady.result.ready).toBe(false);
+    for (const other of ['berthing_energy', 'sn_fatigue_life']) {
+      for (const answer of answers([notReady, envelopeOf(other)])) {
+        expect(answer).toContain('Overall: at least one check failed or remains unresolved.');
+        expect(answer).toContain('(energization_readiness_check): ready = false.');
+        expect(answer).not.toContain('demand within capacity');
+      }
+    }
+    for (const answer of answers([notReady])) expect(answer).not.toContain('No step reports');
   });
 
   test('a string verdict awaiting unit confirmation blocks a favourable answer', () => {

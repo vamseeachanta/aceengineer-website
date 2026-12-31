@@ -105,4 +105,22 @@ describe('energization_readiness_check', () => {
     expect(r.readiness_gaps[0].source).toMatch(/^ASHRAE Guideline 1\.1/);
     expect(ok({ ...CASE, records_present: [] }).result.readiness_gaps[0].source).toMatch(/^NETA/);
   });
+  test('a measured ground value is screened on every type, and the method and doc say so', () => {
+    // A chiller requires no ground record, yet 7.5 ohm still fails the assumed 5 ohm screen, as in digitalmodel.
+    // The published text once limited the screen to types requiring the record (review round 3, point 2).
+    const chiller = ok({
+      equipment_type: 'chiller', protection_set: true, as_builts: true,
+      records_present: ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check', 'safety_interlock_test'],
+      ground_ohm: 7.5,
+    });
+    expect(chiller.result.ready).toBe(false);
+    const gaps = chiller.result.readiness_gaps.map(g => g.gap);
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0]).toMatch(/^measured ground resistance 7\.5 ohm exceeds the screening limit of 5 ohm /);
+    const doc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'docs/mcp/tools/energization_readiness_check.md'), 'utf8');
+    for (const text of [chiller.method.description, doc.split('\n')[2]]) {
+      expect(text).not.toMatch(/where a ground resistance record is required, the measured value/);
+      expect(text).toMatch(/for every equipment type/);
+    }
+  });
 });

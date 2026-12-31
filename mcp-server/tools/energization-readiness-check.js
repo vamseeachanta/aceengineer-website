@@ -194,8 +194,8 @@ function compute(a) {
     },
     method: 'Gate screen for one piece of equipment: each acceptance record the equipment type requires (NETA ATS '
       + 'categories for electrical equipment, ASHRAE Guideline 1.1 checklist content for mechanical equipment) must be '
-      + 'present; where a ground resistance record is required, the measured value must not exceed the project limit '
-      + '(an assumed 5 ohm screening default, pending project confirmation, when none is given; equal within a relative 1e-9 passes); protective-device '
+      + 'present; a measured ground resistance, when given, must not exceed the project limit for every equipment type '
+      + '(an assumed 5 ohm screening default, pending project confirmation, when none is given; equal within a relative 1e-9 passes), and a missing value blocks only where the record is required; protective-device '
       + 'or interlock settings must be applied and as-builts issued (ASHRAE Guideline 0); for electrical equipment the '
       + 'electrically safe work condition (an assumed project rule informed by NFPA 70E) must be confirmed. Ready means no gap is named.',
     references: methodReferences,

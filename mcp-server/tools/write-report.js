@@ -38,6 +38,8 @@ const DECISIONS = {
   // True when the preload reaches the governing peak resistance. False alone does not accept the installation.
   spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false }],
   spudcan_punch_through: [{ field: 'punch_through_flag', pass: false }],
+  // Ready means no gap is named. It is a screening verdict, not a release to energize.
+  energization_readiness_check: [{ field: 'ready', pass: true }],
 };
 
 // Loaded on call: the server loads this module through the catalog.

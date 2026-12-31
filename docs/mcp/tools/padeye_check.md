@@ -2,11 +2,11 @@
 
 `padeye_check` returns nominal pin bearing stress, two-plane pull-out shear area, net area across the hole and the load on each plate of a lifting padeye. Each plate takes load in proportion to its effective thickness.
 
-Both areas use the full plate width outside the hole. [AISC ASD (1989), D3.2, p. 5-41](https://www.aisc.org/globalassets/aisc/manual/15th-ed-ref-list/specification-for-structural-steel-buildings-allowable-stress-design-and-plastic-design.pdf#page=31) limits the transverse width that can count for a pin-connected plate. The tool applies no width limits or allowable stresses and gives no verdict. Use the design area and allowable stress from the governing code.
+Both areas use the full plate width outside the hole. [AISC ASD (1989), D3.2, p. 5-41](https://www.aisc.org/globalassets/aisc/manual/15th-ed-ref-list/specification-for-structural-steel-buildings-allowable-stress-design-and-plastic-design.pdf#page=31) is assumed to limit the transverse width that can count for a pin-connected plate (clause text not confirmed: the publisher PDF refused access). The tool applies no width limits or allowable stresses and gives no verdict. Use the design area and allowable stress from the governing code.
 
 ## Inputs
 
-Supply finite JSON numbers within the following schema limits. The server allows for rounding at inclusive bounds.
+Supply finite numbers within the following schema limits. Through the server, a text that is exactly a plain number (for example "90") is read as that number; any other text is refused. A direct call to `compute` takes JSON numbers only. The server allows for rounding at inclusive bounds.
 
 - `load_n` is the pin load from 0 to 1,000,000,000 N.
 - Dimensions are positive and at most 10,000 mm. The hole diameter must be at least the pin diameter.

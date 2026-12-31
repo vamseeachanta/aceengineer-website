@@ -36,7 +36,7 @@ describe('padeye_check', () => {
 
   test('direct calls and the server reject nonnumeric values in every input', () => {
     // Call calculate before JSON serialization can turn NaN and Infinity into null.
-    const invalid = [true, false, null, NaN, Infinity, -Infinity, '1e', '90', 'P1D', new Date(0),
+    const invalid = [true, false, null, NaN, Infinity, -Infinity, '1e', 'about 90', 'P1D', new Date(0),
       '2026-12-30', { real: 1, imag: 2 }, { value: 1, mask: true }, [null]];
     for (const value of invalid) {
       for (const field of ['load_n', 'pin_mm', 'hole_mm', 'plates', 'radius_mm', 'thickness_mm', 'count']) {
@@ -45,6 +45,31 @@ describe('padeye_check', () => {
         expect(calculate({ name: tool.name, arguments: args }, {}).state).toBe('invalid_input');
         expect(() => tool.compute(args)).toThrow(field);
       }
+    }
+  });
+
+  test('plain number text: the server reads it as the number, a direct call refuses it', () => {
+    // coerce.js (main #925) reads a text that is exactly a plain number as that number before validation.
+    const asText = {
+      ...BASE, load_n: '500000', pin_mm: '90', hole_mm: '94',
+      plates: [{ radius_mm: '180', thickness_mm: '40' }, { radius_mm: '150', thickness_mm: '20', count: '2' }],
+    };
+    const { call } = server();
+    const fromText = call(tool.name, asText).structuredContent.result;
+    const fromNumbers = call(tool.name, BASE).structuredContent.result;
+    expect(fromText).toEqual(fromNumbers);
+    // T = 40 + 2 x 20 = 80 mm; f_p = 500,000 / (90 x 80) = 69.444 MPa.
+    expect(fromText.bearing_stress_mpa).toBeCloseTo(500000 / 7200, 9);
+    for (const field of ['load_n', 'pin_mm', 'hole_mm', 'radius_mm', 'thickness_mm', 'count']) {
+      const args = field in BASE ? { ...BASE, [field]: String(BASE[field]) }
+        : { ...BASE, plates: [PLATES[0], { ...PLATES[1], [field]: String(PLATES[1][field] ?? 1) }] };
+      expect(calculate({ name: tool.name, arguments: args }, {}).state).toBe('ok');
+      expect(() => tool.compute(args)).toThrow(field);
+    }
+    // Text read as a number still meets the schema: count '5' is above 4 and '1.5' is not whole.
+    for (const count of ['5', '1.5']) {
+      const args = { ...BASE, plates: [PLATES[0], { ...PLATES[1], count }] };
+      expect(calculate({ name: tool.name, arguments: args }, {}).state).toBe('invalid_input');
     }
   });
 
@@ -65,6 +90,7 @@ describe('padeye_check', () => {
     const env = call('padeye_check', BASE).structuredContent;
     const note = env.validity_range.find(line => line.includes('AISC'));
     expect(note).toContain('AISC ASD (1989) D3.2');
+    expect(note).toMatch(/is assumed to limit .*\(clause text not confirmed\)/);
     expect(note).toMatch(/transverse width/);
     expect(note).toMatch(/does not apply these limits or any allowable stress/);
 

@@ -11,7 +11,7 @@ module.exports = {
     ['a zero plate thickness', a => { a.plates[0].thickness_mm = 0; }, /thickness_mm: must be greater than 0/],
     ['no plates', a => { a.plates = []; }, /plates/],
     ['a negative load', a => { a.load_n = -1; }, /load_n: must be at least 0/],
-    ['a load as text', a => { a.load_n = '500000'; }, /load_n: must be a number/],
+    ['a load as text', a => { a.load_n = 'about 500000'; }, /load_n: must be a number/],
     ['a field the engine does not take', a => { a.yield_mpa = 355; }, /unknown field/],
   ],
   overflowFields: ['load_n', 'pin_mm'],

@@ -56,8 +56,10 @@ function crossCheck(a) {
   return null;
 }
 
-// Direct calls take the same bounded, finite JSON numbers as tools/call. Load is nonnegative, dimensions
-// are positive, the pin fits the hole and each plate extends beyond it. Counts are optional whole numbers.
+// Direct calls take bounded, finite JSON numbers only; text is refused. tools/call first reads a text that is
+// exactly a plain number ("90") as that number (coerce.js), so the server accepts it where compute does not.
+// Load is nonnegative, dimensions are positive, the pin fits the hole and each plate extends beyond it.
+// Counts are optional whole numbers.
 function compute(a) {
   const invalid = validate(inputSchema, a) || crossCheck(a);
   if (invalid) throw new RefusedInput(invalid);
@@ -115,8 +117,8 @@ function compute(a) {
     ],
     validity_range: [
       'Nominal P/A stresses and geometric areas. Contact peaks, pin bending and hole ovalisation are not included.',
-      'Both geometric areas use the full plate width outside the hole. AISC ASD (1989) D3.2 (p. 5-41) limits the transverse '
-        + 'width counted for pin-connected plates. This tool does not apply these limits or any allowable stress. '
+      'Both geometric areas use the full plate width outside the hole. AISC ASD (1989) D3.2 (p. 5-41) is assumed to limit '
+        + 'the transverse width that can count for pin-connected plates (clause text not confirmed). This tool does not apply these limits or any allowable stress. '
         + 'Use the design area and allowable stress from the governing code.',
     ],
     warnings,

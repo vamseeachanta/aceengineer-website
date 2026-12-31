@@ -10,6 +10,7 @@ const EXAMPLE = {
   hole_in: 12.25, casing_od_in: 9.625, casing_id_in: 8.681, shoe_ft: 10000, collar_ft: 9920,
   excess: 0.2, toc_ft: 8000, spacer_ft: 500,
 };
+const CATALOGUE = require('../../mcp-server/catalogue.json');
 const call = args => server().call('cement_volumes', args);
 
 describe('cement_volumes', () => {
@@ -55,5 +56,14 @@ describe('cement_volumes', () => {
     const out = call(EXAMPLE).structuredContent;
     expect(out.validity_range.join(' ')).toMatch(/Placement pressures/);
     expect(out.assumptions.join(' ')).toMatch(/Screening only/);
+  });
+
+  test('the catalogue gives a unit for every input (find_tool, tool_details)', () => {
+    const entry = CATALOGUE.tools.find(t => t.name === 'cement_volumes');
+    const units = Object.fromEntries(entry.inputs.map(i => [i.name, i.unit]));
+    expect(units).toEqual({
+      hole_in: 'in', casing_od_in: 'in', casing_id_in: 'in', shoe_ft: 'ft', collar_ft: 'ft',
+      excess: 'fraction', toc_ft: 'ft', spacer_ft: 'ft', slurry_bbl: 'bbl',
+    });
   });
 });

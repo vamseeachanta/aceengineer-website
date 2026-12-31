@@ -20,12 +20,12 @@ const inputSchema = {
     hole_in: num(true, '[in]'),
     casing_od_in: num(true, '[in]'),
     casing_id_in: num(true, '[in]'),
-    shoe_ft: num(true, '[ft] MD'),
-    collar_ft: num(false, '[ft] MD'),
-    excess: num(false, '[fraction] annular'),
-    toc_ft: num(false, '[ft] MD'),
+    shoe_ft: num(true, 'MD [ft]'),
+    collar_ft: num(false, 'MD [ft]'),
+    excess: num(false, 'annular [fraction]'),
+    toc_ft: num(false, 'MD [ft]'),
     spacer_ft: num(false, '[ft]'),
-    slurry_bbl: num(false, '[bbl] optional'),
+    slurry_bbl: num(false, 'optional [bbl]'),
   },
 };
 

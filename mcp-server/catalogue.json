@@ -2570,30 +2570,30 @@
         {
           "name": "shoe_ft",
           "type": "number",
-          "unit": null,
+          "unit": "ft",
           "required": true,
-          "description": "[ft] MD"
+          "description": "MD [ft]"
         },
         {
           "name": "collar_ft",
           "type": "number",
-          "unit": null,
+          "unit": "ft",
           "required": true,
-          "description": "[ft] MD"
+          "description": "MD [ft]"
         },
         {
           "name": "excess",
           "type": "number",
-          "unit": null,
+          "unit": "fraction",
           "required": true,
-          "description": "[fraction] annular"
+          "description": "annular [fraction]"
         },
         {
           "name": "toc_ft",
           "type": "number",
-          "unit": null,
+          "unit": "ft",
           "required": true,
-          "description": "[ft] MD"
+          "description": "MD [ft]"
         },
         {
           "name": "spacer_ft",
@@ -2605,9 +2605,9 @@
         {
           "name": "slurry_bbl",
           "type": "number",
-          "unit": null,
+          "unit": "bbl",
           "required": false,
-          "description": "[bbl] optional"
+          "description": "optional [bbl]"
         }
       ],
       "method_references": [

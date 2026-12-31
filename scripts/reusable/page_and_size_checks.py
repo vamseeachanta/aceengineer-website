@@ -318,17 +318,18 @@ def compare_demo_results(manifest):
 # Keep serialization and UTF-16 character counts on the same side as the gate.
 DISCOVER = """
 const {discover} = require('./tests/mcp-acceptance/discovery');
-const {listLimit, PER_ADDED_TOOL, RESERVE} = require('./tests/mcp-acceptance/list-limit');
+const {listLimit, toolLimit} = require('./tests/mcp-acceptance/list-limit');
 function measure(root) {
   const {createHandler} = require(root + '/mcp-server/server');
   return [false, true].map(modern => {
     const {tools, sizes} = discover(createHandler, modern);
     const entries = Object.fromEntries(tools.map(t => [t.name, JSON.stringify(t).length]));
+    const limits = Object.fromEntries(tools.map(t => [t.name, toolLimit(t.name)]));
     const limit = listLimit(tools.map(t => t.name));
-    return {entries, ...sizes, limit, headroom: limit - sizes.total};
+    return {entries, limits, ...sizes, limit, headroom: limit - sizes.total};
   });
 }
-console.log(JSON.stringify([PER_ADDED_TOOL, RESERVE, measure(process.argv[1]), measure('.')]));
+console.log(JSON.stringify([measure(process.argv[1]), measure('.')]));
 """
 
 
@@ -363,26 +364,28 @@ def report_tool_listing_cost(manifest):
         if not re.fullmatch("[a-z][a-z0-9_]*", string(name)):
             raise ValueError(f"invalid tool name {name}")
     unique((name, None) for name in names)
-    allowance, reserve, baseline, current = discovery(manifest["baseline"])
+    baseline, current = discovery(manifest["baseline"])
     entries, totals = [], []
     review = False
     for protocol, old, new in zip(("legacy", "modern"), baseline, current):
         for name in names:
             if name not in new["entries"]:
                 raise ValueError(f"unknown {protocol} tool {name}")
-            count = new["entries"][name]
+            count, own = new["entries"][name], new["limits"][name]
             previous = old["entries"].get(name)
             entries.append([protocol, name, previous if previous is not None else "new",
-                            count, f"{count - allowance:+d}"])
+                            count, own, f"{count - own:+d}"])
+            review |= count > own
         for source, sizes in ((manifest["baseline"], old), ("checkout", new)):
             totals.append([protocol, source, sizes["list"], sizes["instructions"],
                            sizes["total"], sizes["limit"], sizes["headroom"]])
-        review |= new["headroom"] < reserve
-    print(table(["Protocol", "Tool", "Baseline", "Characters", f"Characters − {allowance}"], entries))
+        review |= new["headroom"] < 0
+    print(table(["Protocol", "Tool", "Baseline", "Characters", "Own limit", "Characters − own limit"], entries))
     print()
     print(table(["Protocol", "Source", "List", "Instructions", "Total", "Limit", "Headroom"], totals))
     if review:
-        print(f"\nReview required. Each checkout protocol must leave at least {reserve:,} characters.")
+        print("\nReview required. Each tool must stay within its own limit and each checkout protocol "
+              "within the sum of the per-tool limits.")
     return int(review)
 
 
@@ -400,8 +403,8 @@ def main(argv=None):
          "optional comma thousands groups. Units must agree. Tolerances are absolute."),
         (report_tool_listing_cost, (".json",), LISTING,
          "Measure the checkout and a trusted local ancestor. Supply baseline (commit SHA) "
-         "and tools (an array of candidate names). Both checkout protocols must keep "
-         "the reserve defined in tests/mcp-acceptance/list-limit.js."),
+         "and tools (an array of candidate names). Each tool must stay within its own "
+         "limit and both checkout protocols within the limit in tests/mcp-acceptance/list-limit.js."),
     ]:
         cmd = sub.add_parser(action.__name__, help=description, description=description,
                              formatter_class=formatter, epilog=f"Example\n  {example}")

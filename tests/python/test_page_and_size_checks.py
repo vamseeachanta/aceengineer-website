@@ -145,19 +145,19 @@ def test_discovery_matches_helpers_and_repeats(tmp_path):
     measurements = json.loads(subprocess.check_output(["node", "-e", """
         const {createHandler} = require('./mcp-server/server');
         const {discover} = require('./tests/mcp-acceptance/discovery');
-        const {listLimit, PER_ADDED_TOOL} = require('./tests/mcp-acceptance/list-limit');
+        const {listLimit, toolLimit} = require('./tests/mcp-acceptance/list-limit');
         console.log(JSON.stringify([false, true].map(modern => {
           const {tools, sizes} = discover(createHandler, modern);
           const limit = listLimit(tools.map(t => t.name));
           const costs = process.argv.slice(1).map(name =>
             JSON.stringify(tools.find(t => t.name === name)).length);
-          return {sizes, limit, costs, allowance: PER_ADDED_TOOL};
+          const own = process.argv.slice(1).map(toolLimit);
+          return {sizes, limit, costs, own};
         })));
     """, *names]))
     for protocol, data in zip(("legacy", "modern"), measurements):
-        for name, cost in zip(names, data["costs"]):
-            difference = cost - data["allowance"]
-            assert f"| {protocol} | {name} | {cost} | {cost} | {difference:+d} |" in first.stdout
+        for name, cost, own in zip(names, data["costs"], data["own"]):
+            assert f"| {protocol} | {name} | {cost} | {cost} | {own} | {cost - own:+d} |" in first.stdout
         size = data["sizes"]
         limit = data["limit"]
         expected = (f"{size['list']} | {size['instructions']} | {size['total']} | "
@@ -196,22 +196,23 @@ def test_unknown_tool(tmp_path):
     assert not report.stdout
 
 
-@pytest.mark.parametrize("legacy,modern", [
-    (1001, 1000), (1000, 1000), (999, 1000), (1000, 999), (500, 500), (1, 1), (0, 0), (-1, -1),
+# A candidate is judged by its own limit (20 here); the checkout total only by the sum of the limits.
+@pytest.mark.parametrize("size,legacy,modern", [
+    (20, 0, 0), (19, 5, 5), (21, 5, 5), (20, -1, 0), (20, 0, -1), (1, 1, 1),
 ])
-def test_new_entry_at_the_shared_limit(legacy, modern, monkeypatch, capsys):
-    old = dict(entries={}, list=80, instructions=10, limit=100, total=90, headroom=10)
-    current = [dict(entries={"candidate": 19}, list=1990 - free, instructions=10, limit=2000,
-                    total=2000 - free, headroom=free) for free in (legacy, modern)]
-    monkeypatch.setattr(checks, "discovery", lambda _: (20, 1000, [old, old], current))
-    review = min(legacy, modern) < 1000
+def test_new_entry_at_its_own_limit(size, legacy, modern, monkeypatch, capsys):
+    old = dict(entries={}, limits={}, list=80, instructions=10, limit=100, total=90, headroom=10)
+    current = [dict(entries={"candidate": size}, limits={"candidate": 20}, list=1990 - free, instructions=10,
+                    limit=2000, total=2000 - free, headroom=free) for free in (legacy, modern)]
+    monkeypatch.setattr(checks, "discovery", lambda _: ([old, old], current))
+    review = size > 20 or min(legacy, modern) < 0
     assert checks.report_tool_listing_cost(dict(baseline="abc1234", tools=["candidate"])) == review
     output = capsys.readouterr().out
-    assert "modern | candidate | new | 19 | -1" in output
+    assert f"modern | candidate | new | {size} | 20 | {size - 20:+d}" in output
     assert f"legacy | checkout | {1990 - legacy} | 10 | {2000 - legacy} | 2000 | {legacy}" in output
     assert ("Review required" in output) == review
     if review:
-        assert "at least 1,000 characters" in output
+        assert "within its own limit" in output
 
 
 GENERATED = ('window.PLOTLYENV=window.PLOTLYENV || {}; '

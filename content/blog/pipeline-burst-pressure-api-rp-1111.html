@@ -160,18 +160,18 @@ rootPath: "../"
 <main id="main" class="art">
 <article>
 <header>
-<div class="mast">The Deckhand Chronicles · Pipeline engineering · 16 December 2026</div>
+<div class="mast">The Deckhand Chronicles · Pipeline engineering · 31 December 2026</div>
 <h1>Pipeline wall thickness across four codes for API 5L pipe</h1>
 </header>
 
 <section class="summary" aria-labelledby="summary">
 <h2 id="summary">Summary</h2>
-<p><strong>One line, one depth, one pressure: NPS 12 seamless X65 pipe (323.850 mm outside diameter) at a design pressure of 30 MPa in 1,500 m of water. The four codes ask for between 14.622 and 23.009 mm of wall, and no listed wall can be recommended without a separate buckle arrestor design.</strong></p>
+<p><strong>One line, one depth, one pressure: NPS 12 seamless X65 pipe (323.850 mm outside diameter) at a design pressure of 30 MPa in 1,500 m of water. The four codes ask for between 14.622 and 23.009 mm of wall. No listed wall can be recommended: the walls that pass API propagation leave the DNV propagation check without a result, and the lighter walls need buckle arrestors.</strong></p>
 <ul>
 <li><b>Pressure containment spreads by 5%.</b> API RP 1111 asks for 14.622 mm, ASME B31.4 and B31.8 for 15.055 mm and DNV-ST-F101 for 15.417 mm. DNV is highest because it removes 12.5% fabrication tolerance and adds 10% incidental pressure.</li>
 <li><b>Buckle propagation governs.</b> API RP 1111 asks for 23.009 mm. The DNV propagation equation solves to 22.786 mm, but D/t<sub>2</sub> = 14.21 there, below the 15 &lt; D/t<sub>2</sub> &lt; 45 range of the equation, so DNV gives no result.</li>
 <li><b>No listed wall closes the case.</b> The 25.400 mm wall (SCH 120 and XXS) passes the API propagation check at 0.789. At that wall D/t<sub>2</sub> = 12.75, so the DNV check has no result.</li>
-<li><b>With arrestors, SCH 80 (17.475 mm) is the lightest listed wall.</b> It passes pressure containment and collapse under all four codes, but fails API propagation at 1.935, so the arrestors must stop a running buckle.</li>
+<li><b>With arrestors, SCH 80 (17.475 mm) is the lightest listed wall.</b> It passes pressure containment under all four codes and collapse under API RP 1111 and DNV-ST-F101, but fails API propagation at 1.935, so the arrestors must stop a running buckle.</li>
 <li><b>The live Deckhand tools agree with the engine.</b> Four tool calls reproduce the governing numbers to three decimals. One combined tool gives a lower DNV pressure wall because it has no input for fabrication tolerance.</li>
 </ul>
 <p>Across all 1,458 API 5L catalogue cases on the same grid, a listed wall can be recommended in 478.</p>
@@ -223,7 +223,7 @@ rootPath: "../"
 <h2 id="s2">2. What changes across the catalogue</h2>
 <div class="tbl-wrap">
 <table>
-<caption>Table 2. Governing checks and wall recommendations by depth for nine catalogue grades. Each row covers 18 sizes at three design pressures. "Open" means the answer depends on the DNV-ST-F101 propagation equation outside its range.</caption>
+<caption>Table 2. Governing checks and wall recommendations by depth for nine catalogue grades. Each row covers nine grades, 18 sizes and three design pressures, 486 cases. "Open" means the answer depends on the DNV-ST-F101 propagation equation outside its range.</caption>
 <thead><tr><th scope="col">Depth (m)</th><th scope="col">Pressure governs</th><th scope="col">Propagation governs</th><th scope="col">Governing open</th><th scope="col">Wall recommended</th><th scope="col">None passes</th><th scope="col">Recommendation open</th></tr></thead>
 <tbody>
 <tr><th scope="row">10</th><td>0</td><td>0</td><td>486</td><td>215</td><td>103</td><td>168</td></tr>
@@ -239,7 +239,7 @@ rootPath: "../"
 <li>The shallow end sees 5, 15 or 30 MPa internal design pressure with zero external pressure. DNV uses 1.1 times design pressure.</li>
 <li>The empty pipe sees seawater pressure at 10, 500 or 1,500 m. Increasing the design pressure leaves the empty pipe checks unchanged.</li>
 <li>Collapse never sets the largest wall on this grid, including the cases where the governing check is open. It still matters if a separate system arrests a running buckle.</li>
-<li>Where the governing check is open, the other checks still rank. At 10 m, pressure containment requires the most wall in 414 cases and API propagation in 72. At 1,500 m, API propagation leads in all 486.</li>
+<li>Where the governing check is open, the other checks still rank. At 10 m, pressure containment requires the most wall in 414 cases and API propagation in 72. At 1,500 m, API propagation requires the most wall in all 486 cases, open or not.</li>
 </ul></li>
 <li><b>Grade can change which code governs.</b>
 <ul>
@@ -298,7 +298,7 @@ rootPath: "../"
 <p>Look for <code>d_over_t</code> = 15, <code>form</code> = <code>thick_wall</code> and <code>burst_pressure_mpa</code> &asymp; 63.04694. Without the optional <code>burst_design_factor</code>, <code>net_internal_pressure_mpa</code> and <code>pressure_type</code> inputs, the tool returns the unfactored burst pressure. With all three it also checks the allowable pressure.</p>
 
 <h3 id="s3-3">4.3 DNV-ST-F101 partial safety factors</h3>
-<p class="equation"><i>t</i><sub>2</sub> = <i>t</i> &minus; <i>t</i><sub>corr</sub>, &nbsp; <i>t</i><sub>1</sub> = <i>t</i><sub>2</sub> (1 &minus; 0.125)<br>
+<p class="equation"><i>t</i><sub>2</sub> = <i>t</i> &minus; <i>t</i><sub>corr</sub>, &nbsp; <i>t</i><sub>1</sub> = <i>t</i> (1 &minus; 0.125) &minus; <i>t</i><sub>corr</sub><br>
 <i>f</i><sub>cb</sub> = min(0.96 SMYS, 0.96 SMTS / 1.15)<br>
 <i>p</i><sub>b</sub> = [2 <i>t</i><sub>1</sub> / (<i>D</i> &minus; <i>t</i><sub>1</sub>)] (2 / &radic;3) <i>f</i><sub>cb</sub><br>
 <i>p</i><sub>li</sub> &minus; <i>p</i><sub>e</sub> &le; <i>p</i><sub>b</sub> / (&gamma;<sub>SC</sub> &gamma;<sub>m</sub>)</p>
@@ -393,25 +393,25 @@ rootPath: "../"
 
 <section aria-labelledby="s7">
 <h2 id="s7">7. The worked pipe through the Deckhand tools</h2>
-<p>The Deckhand server at <code>https://www.aceengineer.com/api/mcp</code> exposes the same equations as read-only tools. An engineer types a question in ChatGPT, Claude or Codex and the assistant calls the tool. Table 4 lists the five calls for the worked pipe, in order, with the question, the inputs and the result. The calls were made on 31 December 2026 against server commit 50ccde7b [9].</p>
+<p>The Deckhand server at <code>https://www.aceengineer.com/api/mcp</code> exposes the API and ASME equations of Table 3 and the DNV pressure containment check as read-only tools. A user asks an AI assistant (ChatGPT, Claude or Codex) a question and the assistant calls the tool. Table 4 lists the five calls for the worked pipe, in order, with the question, the inputs and the result. The calls were made on 31 December 2026 against server commit 50ccde7b [9].</p>
 <h3 id="s7-1">7.1 Inputs and their sources</h3>
 <ul>
 <li>Outside diameter 323.850 mm (NPS 12) and the listed walls, from the ASME B36.10M schedules in the digitalmodel catalogue [7] <span class="assumed">(assumed)</span>.</li>
 <li>SMYS 448.16 MPa and SMTS 530.9 MPa, which are 65 ksi and 77 ksi, the X65 minimum strengths of the original example [6] <span class="assumed">(assumed)</span>.</li>
 <li>Design pressure 30 MPa and water depth 1,500 m, chosen by the user for this case.</li>
 <li>Seawater 1,025 kg/m<sup>3</sup> and g = 9.81 m/s<sup>2</sup>, so the empty pipe sees 15.083 MPa. Young's modulus 207 GPa, Poisson's ratio 0.3, seamless pipe, no corrosion allowance.</li>
-<li>Design factors are inputs the user supplies: 0.90 burst test factor for API RP 1111 (0.72 overall on design pressure), F = 0.72 and joint factor 1.0 for both ASME codes, and the normal safety class with 12.5% fabrication tolerance for DNV.</li>
+<li>The DNV-OS-F101 (2013) medium safety class is called "normal" in the tools. Design factors are inputs the user supplies: 0.90 burst test factor for API RP 1111 (0.72 overall on design pressure), F = 0.72 and joint factor 1.0 for both ASME codes, and the normal safety class with 12.5% fabrication tolerance for DNV.</li>
 </ul>
 <h3 id="s7-2">7.2 Tool calls in order</h3>
 <div class="tbl-wrap"><table>
-<caption>Table 4. Tool calls for the worked pipe. Each result agrees with the digitalmodel engine in Table 3 to the three decimals shown.</caption>
+<caption>Table 4. Tool calls for the worked pipe. Steps 1 to 4 and the step 5 collapse and propagation results agree with the digitalmodel engine in Table 3 to the three decimals shown. The step 5 burst result differs (Table 5).</caption>
 <thead><tr><th>Step and tool</th><th>Question typed</th><th>Inputs beyond the pipe and steel</th><th>Result</th></tr></thead>
 <tbody>
 <tr><td style="white-space:normal">1. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md"><code>pipe_burst</code></a></td><td style="white-space:normal;text-align:left">Check API RP 1111 burst for a 323.85 mm by 12.7 mm X65 pipe at 30 MPa design pressure with a burst design factor of 0.90.</td><td style="white-space:normal;text-align:left">burst_design_factor 0.90, net_internal_pressure_mpa 30, pressure_type design_pressure</td><td style="white-space:normal;text-align:left">p<sub>b</sub> = 35.965 MPa, limit 25.895 MPa, utilisation 1.159, FAIL. At 14.622 mm the limit is 29.999 MPa.</td></tr>
-<tr><td style="white-space:normal">2. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_pressure_containment_dnv.md"><code>pipe_pressure_containment_dnv</code></a></td><td style="white-space:normal;text-align:left">Check DNV pressure containment for the same pipe, normal safety class, 12.5% fabrication tolerance, 30 MPa design pressure.</td><td style="white-space:normal;text-align:left">safety_class normal, fabrication_tolerance_pct 12.5, design_pressure_mpa 30</td><td style="white-space:normal;text-align:left">t<sub>1</sub> = 11.113 mm, p<sub>b</sub> = 35.305 MPa, MAOP 24.525 MPa, ratio 1.223, FAIL. At 15.417 mm the ratio is 1.000.</td></tr>
+<tr><td style="white-space:normal">2. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_pressure_containment_dnv.md"><code>pipe_pressure_containment_dnv</code></a></td><td style="white-space:normal;text-align:left">Check DNV pressure containment for the same pipe, normal safety class, 12.5% fabrication tolerance, 30 MPa design pressure.</td><td style="white-space:normal;text-align:left">safety_class normal, fabrication_tolerance_pct 12.5, design_pressure_mpa 30</td><td style="white-space:normal;text-align:left">t<sub>1</sub> = 11.113 mm, p<sub>b</sub> = 35.305 MPa, MAOP 24.525 MPa (26.977 / 1.1), ratio 1.223, FAIL. At 15.417 mm the ratio is 1.000.</td></tr>
 <tr><td style="white-space:normal">3. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_wall_thickness.md"><code>pipe_wall_thickness</code></a></td><td style="white-space:normal;text-align:left">What wall do ASME B31.4 and B31.8 need for 30 MPa in a 323.85 mm X65 pipe with F = 0.72 and no corrosion allowance?</td><td style="white-space:normal;text-align:left">b31_4 and b31_8 design_factor 0.72, joint_factor 1, temperature_derating_factor 1</td><td style="white-space:normal;text-align:left">15.055 mm under both codes.</td></tr>
 <tr><td style="white-space:normal">4. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/propagating_buckle.md"><code>propagating_buckle</code></a></td><td style="white-space:normal;text-align:left">Can a buckle propagate along this empty pipe at 1,500 m? Repeat for the 17.475 and 25.400 mm walls.</td><td style="white-space:normal;text-align:left">water_depth_m 1500, seawater_density_kg_m3 1025</td><td style="white-space:normal;text-align:left">p<sub>p</sub> = 4.528 MPa, arrestor limit 3.623 MPa, ratio 4.163. Ratio 1.935 at 17.475 mm and 0.789 at 25.400 mm.</td></tr>
-<tr><td style="white-space:normal">5. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md"><code>pipeline_wall_check</code></a></td><td style="white-space:normal;text-align:left">Run the combined wall check for this empty, uncoated pipe at 30 MPa and 1,500 m and tell me which check governs.</td><td style="white-space:normal;text-align:left">safety_class normal, manufacturing seamless, steel 7,850 kg/m<sup>3</sup>, no coating, no contents</td><td style="white-space:normal;text-align:left">Propagating buckle governs at 23.009 mm. Collapse 0.996. Burst 1.065 with a 13.490 mm wall needed (Section 10).</td></tr>
+<tr><td style="white-space:normal">5. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md"><code>pipeline_wall_check</code></a></td><td style="white-space:normal;text-align:left">Run the combined wall check for this empty, uncoated pipe at 30 MPa and 1,500 m and tell me which check governs.</td><td style="white-space:normal;text-align:left">safety_class normal, manufacturing seamless, steel 7,850 kg/m<sup>3</sup>, no coating, no contents</td><td style="white-space:normal;text-align:left">Propagating buckle governs at 23.009 mm. Collapse 0.996. Burst 1.065 with a 13.490 mm wall needed (Table 5).</td></tr>
 </tbody>
 </table></div>
 <p>The DNV collapse and propagation results in Table 3 come from the engine only. No live tool gives them yet (Section 11).</p>
@@ -419,10 +419,10 @@ rootPath: "../"
 
 <section aria-labelledby="s8">
 <h2 id="s8">8. Hand check</h2>
-<p>Three lines check the walls that decide the case, using the inputs in Section 7.1.</p>
+<p>Three lines check the results that decide the case, using the inputs in Section 7.1.</p>
 <ul>
 <li><b>ASME pressure.</b> t = p D / (2 F SMYS) = 30 &times; 323.85 / (2 &times; 0.72 &times; 448.16) = 15.055 mm. This agrees with step 3.</li>
-<li><b>API propagation.</b> 0.80 &times; 24 SMYS (t/D)<sup>2.4</sup> = 15.083 MPa gives t/D = (15.083 / 8,604.67)<sup>1/2.4</sup> = 0.07105 and t = 23.009 mm. This agrees with step 4 and step 5.</li>
+<li><b>API propagation.</b> 0.80 &times; 24 SMYS (t/D)<sup>2.4</sup> = 15.083 MPa gives t/D = (15.083 / 8,604.67)<sup>1/2.4</sup> = 0.07105 and t = 23.009 mm. This agrees with step 5. Step 4 repeated at 23.009 mm returns a ratio of 1.000.</li>
 <li><b>DNV pressure.</b> At 12.700 mm, p<sub>b</sub> / (&gamma;<sub>SC</sub> &gamma;<sub>m</sub>) = 35.305 / 1.3087 = 26.977 MPa, with &gamma;<sub>SC</sub> = 1.138 for pressure containment and &gamma;<sub>m</sub> = 1.15. Against 33 MPa incidental pressure this gives 1.223. This agrees with step 2.</li>
 </ul>
 <p>Sections 4 and 5 give the full equations. Appendix A.2 reruns all 12 checks on digitalmodel main.</p>
@@ -444,11 +444,11 @@ rootPath: "../"
 <caption>Table 5. Known limits of the five tools in Table 4, from each tool's reply and documentation.</caption>
 <thead><tr><th>Tool</th><th>Known limits</th></tr></thead>
 <tbody>
-<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md"><code>pipe_burst</code></a></td><td style="white-space:normal;text-align:left">Equations checked against API RP 1111 (2009); the 2015 edition was not checked. Joint and temperature factors are 1.0. No corrosion deduction and no combined loads. Uses the thick-wall form at D/t = 15 (Section 4.2).</td></tr>
+<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md"><code>pipe_burst</code></a></td><td style="white-space:normal;text-align:left">Equations checked against API RP 1111 (2009). The 2015 edition [1] was not checked, so the tool and Table 3 assume the two give the same equations and factors. Joint and temperature factors are 1.0. No corrosion deduction and no combined loads. Uses the thick-wall form at D/t = 15 (Section 4.2).</td></tr>
 <tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_pressure_containment_dnv.md"><code>pipe_pressure_containment_dnv</code></a></td><td style="white-space:normal;text-align:left">Checked against DNV-OS-F101 (October 2013); DNV-ST-F101 (2021) was not checked. The tool's "normal" class is "medium" in that edition. No external pressure credit. Other editions only through <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/code_values_needed.md"><code>code_values_needed</code></a> with values the user confirms. Pressure containment only.</td></tr>
 <tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_wall_thickness.md"><code>pipe_wall_thickness</code></a></td><td style="white-space:normal;text-align:left">Edition not established. Design, joint and temperature factors are the user's inputs. The B31.4 and B31.8 walls exclude mill undertolerance. Internal pressure only.</td></tr>
 <tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/propagating_buckle.md"><code>propagating_buckle</code></a></td><td style="white-space:normal;text-align:left">API RP 1111 (2009) equation and 0.80 arrestor factor. Empty pipe, no tolerance deduction. Does not give arrestor spacing or design, nor the collapse (initiation) pressure.</td></tr>
-<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md"><code>pipeline_wall_check</code></a></td><td style="white-space:normal;text-align:left">Its burst check uses DNV pressure containment with no fabrication tolerance, so it asks for 13.490 mm where Table 3 asks for 15.417 mm. Collapse and propagation use the API equations only. No combined loading. Counts as four calls.</td></tr>
+<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md"><code>pipeline_wall_check</code></a></td><td style="white-space:normal;text-align:left">Its burst check uses DNV pressure containment with no fabrication tolerance, so it asks for 13.490 mm where Table 3 asks for 15.417 mm. Collapse and propagation use the API equations only. No combined loading.</td></tr>
 </tbody>
 </table></div>
 </section>

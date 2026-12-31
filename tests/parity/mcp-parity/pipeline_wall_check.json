@@ -1,0 +1,4 @@
+{
+ "tool": "pipeline_wall_check",
+ "not_compared": "Workflow with no digitalmodel function of its own: it runs pipe_pressure_containment_dnv, pipe_collapse, propagating_buckle and submerged_pipe_weight, which are compared here, and returns their envelopes unchanged (tests/js/mcp-tool-pipeline-wall-check.test.js checks that). The summary and required walls are checked against hand calculations in tests/js/fixtures/mcp-golden/pipeline_wall_check.json."
+}

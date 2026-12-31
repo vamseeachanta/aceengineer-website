@@ -1,7 +1,9 @@
 /**
  * riser_top_tension: tests specific to this tool. Shared checks run in mcp-server.test.js.
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const fs = require('fs');
+const path = require('path');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 
 describe('riser_top_tension', () => {
   const tool = TOOLS.find(t => t.name === 'riser_top_tension');
@@ -63,5 +65,54 @@ describe('riser_top_tension', () => {
 
   test('the result is a screen and approves no design', () => {
     expect(ok(tool.example).validity_range.join(' ')).toMatch(/approves no design/);
+  });
+  // ABS GN Drilling Riser Analysis (2017) 3/3 iii): Ws is the submerged riser weight above the point of consideration,
+  // and Hm, Hw run to that point. The riser hangs below the slip ring, so Ws is the riser below it (#529 after-merge read).
+  test('Ws is defined as the riser below the slip ring, down to the point of consideration', () => {
+    const said = ok(tool.example).assumptions.join(' ');
+    expect(said).toMatch(/Ws is the weight in water of the riser below the slip ring, down to the point of consideration \(usually the LMRP\)/);
+    expect(said).toMatch(/Hm and Hw run to the same point/);
+    expect(said).not.toMatch(/above the slip ring/);
+  });
+
+  test('no public text calls Ws the weight above the slip ring', () => {
+    const files = ['mcp-server/tools/riser-top-tension.js', 'scripts/mcp/report-tools/riser_top_tension.js',
+      'docs/mcp/tools/riser_top_tension.md', 'tests/mcp-acceptance/questions/riser_top_tension.json'];
+    for (const f of files) expect([f, fs.readFileSync(path.join(ROOT, f), 'utf8')]).not.toEqual([f, expect.stringMatching(/above the slip ring|to the slip ring/)]);
+    const labels = require('../../scripts/mcp/report-tools/riser_top_tension.js').labels;
+    expect(labels.submerged_weight_kn[0]).toBe('Riser weight in water below the slip ring, to the point of consideration');
+  });
+
+  test('the short-mud-column warning names the point of consideration', () => {
+    const { warnings } = ok({ ...tool.example, mud_column_m: 1400 });
+    expect(warnings.join(' ')).toMatch(/In a riser full of mud down to the point of consideration it is normally the longer/);
+  });
+
+  test('the efficiency is said to exclude the fleet angle, which has its own factor', () => {
+    expect(ok(tool.example).assumptions.join(' ')).toMatch(/Rf here excludes the fleet angle/);
+  });
+
+  test('f_wt below 1.05 or f_bt above 0.96 is stated as valid for an accurately weighed or measured riser only', () => {
+    const said = ok({ ...tool.example, f_wt: 1.0, f_bt: 1.0 }).assumptions.join(' ');
+    expect(said).toMatch(/f_wt below 1\.05 and f_bt above 0\.96 are for a riser accurately weighed and measured only/);
+    expect(ok(tool.example).assumptions.join(' ')).not.toMatch(/accurately weighed/);
+  });
+
+  test('the net-uplift refusal says the tension is not positive, and a mud density as a specific gravity is pointed to', () => {
+    const uplift = run({ ...tool.example, buoyancy_kn: 6000 }).content[0].text;
+    expect(uplift).toMatch(/is not positive: the factored buoyancy is not outweighed by the factored riser weight and the bore contents/);
+    expect(uplift).not.toMatch(/carry more than/);
+    const sg = run({ ...tool.example, mud_kn_m3: 1.43 });
+    expect(sg.isError).toBe(true);
+    expect(sg.content[0].text).toMatch(/mud_kn_m3.*a specific gravity by 9\.80665; a mud weight in ppg by 1\.1751/s);
+  });
+
+  // Accepted domain: every field a finite JSON number in its schema range (tensioners, n_lost whole numbers),
+  // riser_type one of the enum. The server's schema validator (mcp-server/validate.js) refuses the rest before compute.
+  test.each(Object.keys(tool.inputSchema.properties))('%s refuses booleans, null (NaN), text, objects and lists', field => {
+    for (const bad of [true, false, null, NaN, Infinity, '4000', '1e3x', '', {}, [], [1]]) {
+      const reply = run({ ...tool.example, [field]: bad });
+      expect([field, bad, reply.isError]).toEqual([field, bad, true]);
+    }
   });
 });

@@ -1,0 +1,168 @@
+{
+ "tool": "hs_persistence",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "825e3f83aefab2175a56624c941730938b246a9f",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.weather_window.persistence.hs_persistence"
+ ],
+ "outputs": {
+  "P_below": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  },
+  "tau_calm_mean_days": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  },
+  "tau_storm_mean_days": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  },
+  "x[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "echo of the requested x values: must be equal"
+  },
+  "calm_duration_cdf[]": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; the tool's Lanczos gamma agrees with Python math.gamma to about 1e-15 relative, and other differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "the tool example: digitalmodel issue 7835 golden case 1, k = 1.8, lam = 2.0 m, h_t = 2.5 m",
+   "arguments": {
+    "k": 1.8,
+    "lam_m": 2.0,
+    "h_t_m": 2.5
+   },
+   "expected": {
+    "P_below": 0.7755945415356361,
+    "tau_calm_mean_days": 4.4649173791022045,
+    "tau_storm_mean_days": 1.291850029629044,
+    "x[0]": 0.5,
+    "x[1]": 1.0,
+    "x[2]": 1.5,
+    "calm_duration_cdf[0]": 0.6908662959618828,
+    "calm_duration_cdf[1]": 0.7919667652358784,
+    "calm_duration_cdf[2]": 0.8444984313658903
+   }
+  },
+  {
+   "label": "issue 7835 golden case 2: k = 1.5, lam = 1.2 m, h_t = 1.5 m",
+   "arguments": {
+    "k": 1.5,
+    "lam_m": 1.2,
+    "h_t_m": 1.5
+   },
+   "expected": {
+    "P_below": 0.7527962752955224,
+    "tau_calm_mean_days": 3.956804885180412,
+    "tau_storm_mean_days": 1.2993381312380792,
+    "x[0]": 0.5,
+    "x[1]": 1.0,
+    "x[2]": 1.5,
+    "calm_duration_cdf[0]": 0.7472233252574265,
+    "calm_duration_cdf[1]": 0.8270579351585409,
+    "calm_duration_cdf[2]": 0.8678326579270288
+   }
+  },
+  {
+   "label": "issue 7835 golden case 3: k = 2.2, lam = 3.0 m, h_t = 4.0 m",
+   "arguments": {
+    "k": 2.2,
+    "lam_m": 3.0,
+    "h_t_m": 4.0
+   },
+   "expected": {
+    "P_below": 0.847876807026549,
+    "tau_calm_mean_days": 6.535446581810116,
+    "tau_storm_mean_days": 1.1725677519343332,
+    "x[0]": 0.5,
+    "x[1]": 1.0,
+    "x[2]": 1.5,
+    "calm_duration_cdf[0]": 0.6329893428261358,
+    "calm_duration_cdf[1]": 0.7573904555589337,
+    "calm_duration_cdf[2]": 0.8233720577231214
+   }
+  },
+  {
+   "label": "case 1 with requested x = 0, 0.25, 1, 2, 4",
+   "arguments": {
+    "k": 1.8,
+    "lam_m": 2.0,
+    "h_t_m": 2.5,
+    "x": [
+     0,
+     0.25,
+     1,
+     2,
+     4
+    ]
+   },
+   "expected": {
+    "P_below": 0.7755945415356361,
+    "tau_calm_mean_days": 4.4649173791022045,
+    "tau_storm_mean_days": 1.291850029629044,
+    "x[0]": 0.0,
+    "x[1]": 0.25,
+    "x[2]": 1.0,
+    "x[3]": 2.0,
+    "x[4]": 4.0,
+    "calm_duration_cdf[0]": 0.0,
+    "calm_duration_cdf[1]": 0.5843130684088231,
+    "calm_duration_cdf[2]": 0.7919667652358784,
+    "calm_duration_cdf[3]": 0.8775142991670384,
+    "calm_duration_cdf[4]": 0.9396850395728521
+   }
+  },
+  {
+   "label": "low threshold, small P_below: k = 0.8, lam = 2.5 m, h_t = 0.3 m",
+   "arguments": {
+    "k": 0.8,
+    "lam_m": 2.5,
+    "h_t_m": 0.3
+   },
+   "expected": {
+    "P_below": 0.1675457855502276,
+    "tau_calm_mean_days": 0.7957673310427616,
+    "tau_storm_mean_days": 3.9537841329312644,
+    "x[0]": 0.5,
+    "x[1]": 1.0,
+    "x[2]": 1.5,
+    "calm_duration_cdf[0]": 0.6159260666483104,
+    "calm_duration_cdf[1]": 0.7474950157005298,
+    "calm_duration_cdf[2]": 0.8177491028005102
+   }
+  },
+  {
+   "label": "high threshold, P_below near 1: k = 3.0, lam = 1.5 m, h_t = 3.0 m",
+   "arguments": {
+    "k": 3.0,
+    "lam_m": 1.5,
+    "h_t_m": 3.0
+   },
+   "expected": {
+    "P_below": 0.9996645373720975,
+    "tau_calm_mean_days": 1660.6076506680229,
+    "tau_storm_mean_days": 0.5572587458914372,
+    "x[0]": 0.5,
+    "x[1]": 1.0,
+    "x[2]": 1.5,
+    "calm_duration_cdf[0]": 0.5811875360724502,
+    "calm_duration_cdf[1]": 0.7277870828623799,
+    "calm_duration_cdf[2]": 0.8072298670403144
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes); the engine's reference string."
+}

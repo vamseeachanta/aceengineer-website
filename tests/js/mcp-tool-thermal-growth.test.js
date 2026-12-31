@@ -14,6 +14,15 @@ describe('thermal_growth', () => {
     for (const [key, unit] of Object.entries(growthUnits)) expect(growth.properties[key].title).toContain(`[${unit}]`);
   });
 
+  test('the catalogue qualifies shortening because cooling at zero expansion gives zero growth', () => {
+    const tool = TOOLS.find(t => t.name === 'thermal_growth');
+    const cooled = server().call(tool.name, {
+      length_m: 0.025, expansion_coefficient_per_c: 0, temperature_change_c: -25,
+    }).structuredContent;
+    expect(cooled.result.free_growth_mm).toBe(0);
+    expect(tool.catalog.page.summary).toContain('Cooling shortens a positive length only when &alpha; is positive.');
+  });
+
   test('thermal_growth is signed, linear and zero for zero inputs', () => {
     const tool = TOOLS.find(t => t.name === 'thermal_growth');
     const { call } = server();

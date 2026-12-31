@@ -29,7 +29,7 @@ const SITE_ORIGIN = 'https://www.aceengineer.com';
 // Each must have a reason, carry noindex and stay out of internal navigation.
 const SITEMAP_EXCLUDE = {
   'data/_example/index.html': 'component worked example — noindex',
-  'deckhand.html': 'retired Deckhand page — noindex',
+  'deckhand.html': 'noindex redirect stub -> /mcp/',
   'deckhand-api.html': 'retired Deckhand page — noindex',
   'api-catalog.html': 'retired Deckhand page — noindex',
   '404.html': 'error page — not a destination',

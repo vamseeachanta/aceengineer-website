@@ -181,7 +181,7 @@ test('health and calculations require the secret and the worker enforces limits'
 test('public entry point forwards all independent reference cases without fallback', async () => {
   const { cases } = require('./fixtures/mcp-golden');
   const { checkCase } = require('../../scripts/mcp-live-check');
-  const runtime = jest.replaceProperty(process, 'env', { ...process.env, ...env, MCP_RATE_LIMIT_ANON: String(cases.length) });
+  const runtime = jest.replaceProperty(process, 'env', { ...process.env, ...env, MCP_RATE_LIMIT_ANON: String(cases.reduce((n, c) => n + ((require('../../mcp-server/server').TOOLS.find(t => t.name === c.tool) || {}).stepCount || 1), 0)) });
   const send = jest.spyOn(globalThis, 'fetch').mockImplementation(transport);
   const logger = jest.spyOn(console, 'log').mockImplementation(() => {});
   try {

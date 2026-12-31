@@ -6,7 +6,7 @@
 |---|---|---|
 | `quantities`: `wells`, `trees`, `manifolds`, `risers` | count | Whole numbers |
 | `quantities`: `surf_km`, `umbilical_km`, `tieback_km` | km | |
-| `quantities.host_tonnes` | t | Hull and topsides |
+| `quantities.host_tonnes` | t | Use the quoted fabrication weight. The references mix fixed-platform topsides and floating hosts. |
 | `quotes.<element>` | millions of the currency | `value`, `currency` and `money_year` (1998 to 2026). Needs the matching quantity; `project_capex` needs `wells` |
 | `quotes.opex_per_boe` | currency per boe | Also needs `cost_scope` |
 | `development_type` | label | Selects the register projects for `project_capex` and the quantity ranges |
@@ -21,8 +21,8 @@ How to read the reply:
 - A count or a length has no money year, so `money_year` is null in `quantity_checks`. `source_year` is null where the register states no cost year.
 - A range needs two independent sources. Otherwise the status is `no reference range` with the reason, and no number is given. On the data of 19 Dec 2026 this applies to manifolds, umbilicals, risers and operating cost per boe.
 - P10, P50 and P90 are given only for five or more point values. Published ranges and one-sided bounds are never reduced to a midpoint.
-- The ranges overlap. Do not add them: a SURF rate carries risers and umbilicals, and a tree rate carries manifolds and controls.
-- `span_position` places a USD quote against the range. It is not an acceptance, and the tool gives no PASS or FAIL. A quote in another currency is not compared.
+- Do not add overlapping ranges. SURF equipment varies by award. Check each row’s `scope_note` and `derivation` for the included equipment and denominator. The 190 km pipeline award includes cables. The 2015 two-line award uses 52 km of export pipeline plus 3.6 km of condensate pipeline.
+- `span_position` places a USD quote against the range before rounding for display. It is not an acceptance, and the tool gives no PASS or FAIL. A quote in another currency is not compared.
 
 A quote more than 20 times outside the published figures per unit gives a unit warning, because that is more often thousands or billions entered as millions than a price. A scope with many quantities gives a long reply, because every source row is included.
 
@@ -105,8 +105,8 @@ Result:
         ]
       },
       "scaled_range": {
-        "high": 123.0664,
-        "low": 42.3712,
+        "high": 123.0665,
+        "low": 42.3713,
         "p10": null,
         "p50": null,
         "p90": null,
@@ -304,12 +304,12 @@ Result:
     }
   ],
   "source": {
-    "worldenergydata_commit": "41d710845441af6063df05b2a3336661af91d279",
+    "worldenergydata_commit": "412125b85d2afec99ee2def7134b7e22bdd2e8d2",
     "tables": [
       {
         "table": "unit_rates",
         "addresses": [
-          "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/curated/unit_rates.csv"
+          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/unit_rates.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -317,10 +317,10 @@ Result:
       {
         "table": "sanctioned_register",
         "addresses": [
-          "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
-          "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/americas-2016-2026.csv",
-          "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
-          "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/staging/europe-2016-2026.csv"
+          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
+          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/americas-2016-2026.csv",
+          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
+          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/europe-2016-2026.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -328,7 +328,7 @@ Result:
       {
         "table": "field_opex",
         "addresses": [
-          "https://github.com/vamseeachanta/worldenergydata/blob/41d710845441af6063df05b2a3336661af91d279/data/modules/cost/curated/field_opex_observations.csv"
+          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/field_opex_observations.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use'). FIELD_OPEX.md 'Terms of use': not yet checked for the candidate sources."

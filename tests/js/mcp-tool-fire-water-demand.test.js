@@ -108,3 +108,85 @@ describe('fire_water_demand', () => {
     expect(tool().portedFrom).toEqual(['digitalmodel.process_piping.floater_screen.fire_water_demand']);
   });
 });
+
+describe('fire_water_demand ring main with segments (ring_main_network, digitalmodel #7720)', () => {
+  // A 4-node ring of 100 m segments; node 0 is the supply. Hand values use the separate line_pressure_drop tool.
+  const SEG = n => Array.from({ length: n }, () => ({ length_m: 100 }));
+  const run = (ring, extra = {}) => server().call('fire_water_demand', {
+    deluge_zones: ZONES, rate_basis: BASIS, ring_main: { ...PIPE, ...ring }, ...extra,
+  });
+  const line = (q, length) => server().call('line_pressure_drop', { flow_m3_h: q, length_m: length, ...PIPE })
+    .structuredContent.result.head_loss_m;
+
+  test('a symmetric ring with one offtake opposite the supply splits it equally', () => {
+    const r = run({ segments: SEG(4), offtakes_m3_h: { 2: 420 } }).structuredContent.result.ring_main;
+    expect(r.status).toBe('computed');
+    expect(r.total_offtake_m3_h).toBeCloseTo(420, 12);
+    expect(r.segments.map(s => s.flow_m3_h / 210)).toEqual([1, 1, -1, -1].map(x => expect.closeTo(x, 8)));
+    expect(r.governing_node).toBe(2);
+    // Two 100 m segments at 210 m3/h each way.
+    expect(r.head_loss_m / (2 * line(210, 100))).toBeCloseTo(1, 8);
+    expect(r.nodes[2].head_below_supply_m / r.head_loss_m).toBeCloseTo(1, 12);
+  });
+
+  test('a laminar ring splits an offtake in the inverse ratio of the two path lengths', () => {
+    // Laminar h is linear in L Q, so the 100 m path to node 1 carries Q x 300 / 400 of 0.6 m3/h = 0.45 m3/h.
+    const r = server().call('fire_water_demand', {
+      deluge_zones: [{ area_m2: 1, application_rate_lpm_m2: 10 }], rate_basis: BASIS,
+      ring_main: {
+        ...PIPE, inner_diameter_m: 0.05, kinematic_viscosity_m2_s: 0.001,
+        segments: [{ length_m: 100 }, { length_m: 100 }, { length_m: 200 }], offtakes_m3_h: { 1: 0.6 },
+      },
+    }).structuredContent.result.ring_main;
+    expect(r.segments[0].flow_m3_h).toBeCloseTo(0.45, 9);
+    expect(r.segments[2].flow_m3_h).toBeCloseTo(-0.15, 9);
+    expect(r.segments[0].regime).toBe('laminar');
+  });
+
+  test('a closed sectioning valve feeds two branches from the supply; the pump head follows the governing node', () => {
+    const out = run({
+      segments: [{ length_m: 100 }, { length_m: 100, closed: true }, { length_m: 100 }, { length_m: 100 }],
+      offtakes_m3_h: { 1: 210, 3: 210 }, node_elevations_m: { 3: 15 },
+    }, { remote_pressure_required_kpa: 700 }).structuredContent.result;
+    const r = out.ring_main;
+    expect(r.segments.map(s => s.flow_m3_h)).toEqual([210, 0, 0, -210]);
+    expect(r.segments[1].status).toBe('closed');
+    expect(r.segments[1].velocity_check).toEqual({ status: 'not established', gap: 'no flow' });
+    const h = line(210, 100);
+    expect(r.nodes[1].head_below_supply_m / h).toBeCloseTo(1, 12);
+    expect(r.nodes[3].head_below_supply_m).toBeCloseTo(h + 15, 9);
+    expect(r.governing_node).toBe(3);
+    expect(r.head_loss_m / h).toBeCloseTo(1, 12);
+    expect(r.elevation_change_m).toBe(15);
+    expect(out.pump_discharge_pressure_kpa / (700 + 1025 * G * (h + 15) / 1000)).toBeCloseTo(1, 12);
+  });
+
+  test('checks each segment against its velocity bound and warns on an exceedance', () => {
+    const out = run({
+      segments: [{ length_m: 100, velocity_limit_m_s: 0.5 }, { length_m: 100 }, { length_m: 100 }, { length_m: 100 }],
+      offtakes_m3_h: { 2: 420 },
+    }).structuredContent;
+    const v = 210 / 3600 / (Math.PI * 0.3 ** 2 / 4);
+    expect(out.result.ring_main.segments[0].velocity_check).toMatchObject({ status: 'exceeds', limit_m_s: 0.5 });
+    expect(out.result.ring_main.segments[0].velocity_check.utilisation).toBeCloseTo(v / 0.5, 6);
+    expect(out.warnings).toContain('segment 0: velocity exceeds the selected upper bound');
+  });
+
+  test('refuses offtakes that do not total the demand, an offtake at the supply and an isolated offtake', () => {
+    expect(JSON.stringify(run({ segments: SEG(4), offtakes_m3_h: { 2: 400 } }))).toMatch(/must agree/);
+    expect(JSON.stringify(run({ segments: SEG(4), offtakes_m3_h: { 0: 420 } }))).toMatch(/supply node 0/);
+    const cut = run({
+      segments: [{ length_m: 100 }, { length_m: 100, closed: true }, { length_m: 100, closed: true }, { length_m: 100 }],
+      offtakes_m3_h: { 2: 420 },
+    });
+    expect(cut.isError).toBe(true);
+    expect(JSON.stringify(cut)).toMatch(/isolated/);
+  });
+
+  test('refuses a ring main that mixes segments with the two path lengths, or has neither', () => {
+    const mixed = run({ segments: SEG(4), offtakes_m3_h: { 2: 420 }, path_a_length_m: 120, path_b_length_m: 360 });
+    expect(mixed.isError).toBe(true);
+    expect(JSON.stringify(mixed)).toMatch(/either segments/);
+    expect(run({}).isError).toBe(true);
+  });
+});

@@ -152,7 +152,7 @@ module.exports = {
       'Static hold in position with wind, current and waves all from ahead; other headings and towing speed are not covered.',
       'Drag on the towline and on the tug is not included, so the required pull is lower than with them.',
       'Wave drift is the zero-speed formula with a user reflection coefficient; slowly varying and dynamic towline loads are not included.',
-      'Tug efficiency is the user\'s input; it falls with tug size, sea state and towline length.',
+      'Tug efficiency is a supplied input that depends on tug characteristics, sea state and towing arrangement.',
       'No towline strength or safety factor is given.',
     ],
   },

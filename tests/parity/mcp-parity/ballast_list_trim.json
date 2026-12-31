@@ -1,0 +1,490 @@
+{
+ "tool": "ballast_list_trim",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "f081f7c5e3791a883e7a6d2b2b0fbea4fa46bb09",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-29",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.process_piping.floater_screen.ballast_list_trim"
+ ],
+ "outputs": {
+  "tanks[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "steps[].fill_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].ballast_mass_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].displacement_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].kg_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].free_surface_correction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].gm_t_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].free_surface_correction_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].mct_effective_t_m_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].sinkage_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].mass_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].trim_change_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].draft_change_aft_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].draft_change_fwd_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].list_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].trim_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "steps[].list_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up box barge 100 x 20 x 5 m, 205 t filled 30 m forward of LCF and 5 m to starboard (the tool example; digitalmodel test_floater_list_trim_7720)",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 80,
+      "cy_m": 5,
+      "cz_m": 2
+     }
+    ],
+    "fill_fractions": [
+     1
+    ]
+   },
+   "expected": {
+    "tanks[0]": "fwd stbd",
+    "steps[0].fill_fraction": 1.0,
+    "steps[0].ballast_mass_t": 204.99999999999997,
+    "steps[0].displacement_t": 10455.0,
+    "steps[0].kg_m": 5.921568627450981,
+    "steps[0].tcg_m": 0.0980392156862745,
+    "steps[0].free_surface_correction_m": 0.0,
+    "steps[0].gm_t_m": 3.245098039215687,
+    "steps[0].free_surface_correction_long_m": 0.0,
+    "steps[0].mct_effective_t_m_per_m": 16724.583333333332,
+    "steps[0].sinkage_m": 0.09999999999999999,
+    "steps[0].mass_ratio": 0.019999999999999997,
+    "steps[0].trim_change_m": -0.36772216547497444,
+    "steps[0].trim_status": "estimate",
+    "steps[0].draft_change_aft_m": -0.08386108273748723,
+    "steps[0].draft_change_fwd_m": 0.2838610827374872,
+    "steps[0].list_deg": 1.730463961529385,
+    "steps[0].list_status": "estimate"
+   }
+  },
+  {
+   "label": "same barge, wing tank at 0, 0.5 and 1 with both free-surface inertias (corrections only at the part-filled step)",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 80,
+      "cy_m": 5,
+      "cz_m": 2,
+      "i_t_m4": 1666.67,
+      "i_l_m4": 6666.67
+     }
+    ],
+    "fill_fractions": [
+     0,
+     0.5,
+     1
+    ]
+   },
+   "expected": {
+    "tanks[0]": "fwd stbd",
+    "steps[0].fill_fraction": 0.0,
+    "steps[0].ballast_mass_t": 0.0,
+    "steps[0].displacement_t": 10250.0,
+    "steps[0].kg_m": 6.0,
+    "steps[0].tcg_m": 0.0,
+    "steps[0].free_surface_correction_m": 0.0,
+    "steps[0].gm_t_m": 3.166666666666668,
+    "steps[0].free_surface_correction_long_m": 0.0,
+    "steps[0].mct_effective_t_m_per_m": 16724.583333333332,
+    "steps[0].sinkage_m": 0.0,
+    "steps[0].mass_ratio": 0.0,
+    "steps[0].trim_change_m": -0.0,
+    "steps[0].trim_status": "estimate",
+    "steps[0].draft_change_aft_m": 0.0,
+    "steps[0].draft_change_fwd_m": 0.0,
+    "steps[0].list_deg": 0.0,
+    "steps[0].list_status": "estimate",
+    "steps[1].fill_fraction": 0.5,
+    "steps[1].ballast_mass_t": 102.49999999999999,
+    "steps[1].displacement_t": 10352.5,
+    "steps[1].kg_m": 5.96039603960396,
+    "steps[1].tcg_m": 0.04950495049504949,
+    "steps[1].free_surface_correction_m": 0.1650168316831683,
+    "steps[1].gm_t_m": 3.0412537953795393,
+    "steps[1].free_surface_correction_long_m": 0.6600663366336633,
+    "steps[1].mct_effective_t_m_per_m": 16656.249965833333,
+    "steps[1].sinkage_m": 0.049999999999999996,
+    "steps[1].mass_ratio": 0.009999999999999998,
+    "steps[1].trim_change_m": -0.1846153849940828,
+    "steps[1].trim_status": "estimate",
+    "steps[1].draft_change_aft_m": -0.04230769249704141,
+    "steps[1].draft_change_fwd_m": 0.1423076924970414,
+    "steps[1].list_deg": 0.9325674341173649,
+    "steps[1].list_status": "estimate",
+    "steps[2].fill_fraction": 1.0,
+    "steps[2].ballast_mass_t": 204.99999999999997,
+    "steps[2].displacement_t": 10455.0,
+    "steps[2].kg_m": 5.921568627450981,
+    "steps[2].tcg_m": 0.0980392156862745,
+    "steps[2].free_surface_correction_m": 0.0,
+    "steps[2].gm_t_m": 3.245098039215687,
+    "steps[2].free_surface_correction_long_m": 0.0,
+    "steps[2].mct_effective_t_m_per_m": 16724.583333333332,
+    "steps[2].sinkage_m": 0.09999999999999999,
+    "steps[2].mass_ratio": 0.019999999999999997,
+    "steps[2].trim_change_m": -0.36772216547497444,
+    "steps[2].trim_status": "estimate",
+    "steps[2].draft_change_aft_m": -0.08386108273748723,
+    "steps[2].draft_change_fwd_m": 0.2838610827374872,
+    "steps[2].list_deg": 1.730463961529385,
+    "steps[2].list_status": "estimate"
+   }
+  },
+  {
+   "label": "two tanks, port aft and starboard forward, four steps, list offset by an initial TCG of -0.05 m",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": -0.05,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 48.5,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "aft port",
+      "capacity_m3": 350,
+      "density_t_m3": 1.025,
+      "cx_m": 12,
+      "cy_m": -6,
+      "cz_m": 1.5,
+      "i_t_m4": 900
+     },
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 85,
+      "cy_m": 6,
+      "cz_m": 1.5,
+      "i_t_m4": 500,
+      "i_l_m4": 1200
+     }
+    ],
+    "fill_fractions": [
+     0.25,
+     0.5,
+     0.75,
+     1
+    ]
+   },
+   "expected": {
+    "tanks[0]": "aft port",
+    "tanks[1]": "fwd stbd",
+    "steps[0].fill_fraction": 0.25,
+    "steps[0].ballast_mass_t": 140.93749999999997,
+    "steps[0].displacement_t": 10390.9375,
+    "steps[0].kg_m": 5.938964241676942,
+    "steps[0].tcg_m": -0.07151664611590629,
+    "steps[0].free_surface_correction_m": 0.1381011097410604,
+    "steps[0].gm_t_m": 3.0896013152486654,
+    "steps[0].free_surface_correction_long_m": 0.11837237977805179,
+    "steps[0].mct_effective_t_m_per_m": 16712.283333333333,
+    "steps[0].sinkage_m": 0.06874999999999999,
+    "steps[0].mass_ratio": 0.013749999999999997,
+    "steps[0].trim_change_m": 0.08394835834321461,
+    "steps[0].trim_status": "estimate",
+    "steps[0].draft_change_aft_m": 0.10946495379645908,
+    "steps[0].draft_change_fwd_m": 0.025516595453244466,
+    "steps[0].list_deg": -1.3260191078232606,
+    "steps[0].list_status": "estimate",
+    "steps[1].fill_fraction": 0.5,
+    "steps[1].ballast_mass_t": 281.87499999999994,
+    "steps[1].displacement_t": 10531.875,
+    "steps[1].kg_m": 5.87956204379562,
+    "steps[1].tcg_m": -0.0924574209245742,
+    "steps[1].free_surface_correction_m": 0.1362530413625304,
+    "steps[1].gm_t_m": 3.150851581508517,
+    "steps[1].free_surface_correction_long_m": 0.11678832116788321,
+    "steps[1].mct_effective_t_m_per_m": 16712.283333333333,
+    "steps[1].sinkage_m": 0.13749999999999998,
+    "steps[1].mass_ratio": 0.027499999999999993,
+    "steps[1].trim_change_m": 0.16789671668642922,
+    "steps[1].trim_status": "estimate",
+    "steps[1].draft_change_aft_m": 0.21892990759291817,
+    "steps[1].draft_change_fwd_m": 0.05103319090648893,
+    "steps[1].list_deg": -1.6807838155300903,
+    "steps[1].list_status": "estimate",
+    "steps[2].fill_fraction": 0.75,
+    "steps[2].ballast_mass_t": 422.8124999999999,
+    "steps[2].displacement_t": 10672.8125,
+    "steps[2].kg_m": 5.821728691476591,
+    "steps[2].tcg_m": -0.11284513805522206,
+    "steps[2].free_surface_correction_m": 0.13445378151260504,
+    "steps[2].gm_t_m": 3.210484193677472,
+    "steps[2].free_surface_correction_long_m": 0.11524609843937575,
+    "steps[2].mct_effective_t_m_per_m": 16712.283333333333,
+    "steps[2].sinkage_m": 0.20624999999999993,
+    "steps[2].mass_ratio": 0.04124999999999999,
+    "steps[2].trim_change_m": 0.2518450750296438,
+    "steps[2].trim_status": "estimate",
+    "steps[2].draft_change_aft_m": 0.3283948613893772,
+    "steps[2].draft_change_fwd_m": 0.07654978635973336,
+    "steps[2].list_deg": -2.013057568029309,
+    "steps[2].list_status": "estimate",
+    "steps[3].fill_fraction": 1.0,
+    "steps[3].ballast_mass_t": 563.7499999999999,
+    "steps[3].displacement_t": 10813.75,
+    "steps[3].kg_m": 5.765402843601896,
+    "steps[3].tcg_m": -0.13270142180094785,
+    "steps[3].free_surface_correction_m": 0.0,
+    "steps[3].gm_t_m": 3.401263823064772,
+    "steps[3].free_surface_correction_long_m": 0.0,
+    "steps[3].mct_effective_t_m_per_m": 16724.583333333332,
+    "steps[3].sinkage_m": 0.27499999999999997,
+    "steps[3].mass_ratio": 0.054999999999999986,
+    "steps[3].trim_change_m": 0.3355464759959142,
+    "steps[3].trim_status": "estimate",
+    "steps[3].draft_change_aft_m": 0.4377400408580183,
+    "steps[3].draft_change_fwd_m": 0.10219356486210415,
+    "steps[3].list_deg": -2.2342803882985023,
+    "steps[3].list_status": "estimate"
+   }
+  },
+  {
+   "label": "high tank on a tender hull: GM <= 0 at the part-filled step, list not established",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 8.9,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "deck tank",
+      "capacity_m3": 300,
+      "density_t_m3": 1.025,
+      "cx_m": 50,
+      "cy_m": 2,
+      "cz_m": 12,
+      "i_t_m4": 3000
+     }
+    ],
+    "fill_fractions": [
+     0.5,
+     1
+    ]
+   },
+   "expected": {
+    "tanks[0]": "deck tank",
+    "steps[0].fill_fraction": 0.5,
+    "steps[0].ballast_mass_t": 153.75,
+    "steps[0].displacement_t": 10403.75,
+    "steps[0].kg_m": 8.945812807881774,
+    "steps[0].tcg_m": 0.029556650246305417,
+    "steps[0].free_surface_correction_m": 0.29556650246305416,
+    "steps[0].gm_t_m": -0.07471264367816033,
+    "steps[0].free_surface_correction_long_m": 0.0,
+    "steps[0].mct_effective_t_m_per_m": 16724.583333333332,
+    "steps[0].sinkage_m": 0.075,
+    "steps[0].mass_ratio": 0.015,
+    "steps[0].trim_change_m": -0.0,
+    "steps[0].trim_status": "estimate",
+    "steps[0].draft_change_aft_m": 0.075,
+    "steps[0].draft_change_fwd_m": 0.075,
+    "steps[0].list_deg": null,
+    "steps[0].list_status": "not established",
+    "steps[1].fill_fraction": 1.0,
+    "steps[1].ballast_mass_t": 307.5,
+    "steps[1].displacement_t": 10557.5,
+    "steps[1].kg_m": 8.990291262135923,
+    "steps[1].tcg_m": 0.05825242718446602,
+    "steps[1].free_surface_correction_m": 0.0,
+    "steps[1].gm_t_m": 0.17637540453074507,
+    "steps[1].free_surface_correction_long_m": 0.0,
+    "steps[1].mct_effective_t_m_per_m": 16724.583333333332,
+    "steps[1].sinkage_m": 0.15,
+    "steps[1].mass_ratio": 0.03,
+    "steps[1].trim_change_m": -0.0,
+    "steps[1].trim_status": "estimate",
+    "steps[1].draft_change_aft_m": 0.15,
+    "steps[1].draft_change_fwd_m": 0.15,
+    "steps[1].list_deg": 18.27710960922005,
+    "steps[1].list_status": "estimate"
+   }
+  },
+  {
+   "label": "large longitudinal free surface: MCT <= 0 at the part-filled step, trim not established",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 500,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "long tank",
+      "capacity_m3": 100,
+      "density_t_m3": 1.0,
+      "cx_m": 60,
+      "cy_m": 0,
+      "cz_m": 1,
+      "i_l_m4": 60000
+     }
+    ],
+    "fill_fractions": [
+     0.5,
+     1
+    ]
+   },
+   "expected": {
+    "tanks[0]": "long tank",
+    "steps[0].fill_fraction": 0.5,
+    "steps[0].ballast_mass_t": 50.0,
+    "steps[0].displacement_t": 10300.0,
+    "steps[0].kg_m": 5.975728155339806,
+    "steps[0].tcg_m": 0.0,
+    "steps[0].free_surface_correction_m": 0.0,
+    "steps[0].gm_t_m": 3.190938511326862,
+    "steps[0].free_surface_correction_long_m": 5.825242718446602,
+    "steps[0].mct_effective_t_m_per_m": -100.0,
+    "steps[0].sinkage_m": 0.024390243902439025,
+    "steps[0].mass_ratio": 0.004878048780487805,
+    "steps[0].trim_change_m": null,
+    "steps[0].trim_status": "not established",
+    "steps[0].draft_change_aft_m": null,
+    "steps[0].draft_change_fwd_m": null,
+    "steps[0].list_deg": 0.0,
+    "steps[0].list_status": "estimate",
+    "steps[1].fill_fraction": 1.0,
+    "steps[1].ballast_mass_t": 100.0,
+    "steps[1].displacement_t": 10350.0,
+    "steps[1].kg_m": 5.951690821256038,
+    "steps[1].tcg_m": 0.0,
+    "steps[1].free_surface_correction_m": 0.0,
+    "steps[1].gm_t_m": 3.2149758454106294,
+    "steps[1].free_surface_correction_long_m": 0.0,
+    "steps[1].mct_effective_t_m_per_m": 500.0,
+    "steps[1].sinkage_m": 0.04878048780487805,
+    "steps[1].mass_ratio": 0.00975609756097561,
+    "steps[1].trim_change_m": -2.0,
+    "steps[1].trim_status": "estimate",
+    "steps[1].draft_change_aft_m": -0.9512195121951219,
+    "steps[1].draft_change_fwd_m": 1.048780487804878,
+    "steps[1].list_deg": 0.0,
+    "steps[1].list_status": "estimate"
+   }
+  }
+ ],
+ "not_compared": "assumptions, references and warnings: text; tank_centroids: the fixed given centroids echoed per step; the engine's centroid_table, free_surface_table and hydrostatic_table inputs are not ported, so free_surface_inertias, hydrostatics_basis, km_t_m and lcf_m per step (the given values) and trim_gap/gap text are not compared."
+}

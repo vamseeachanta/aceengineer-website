@@ -38,7 +38,9 @@ const unitChecks = [
   {
     field: 'density_kg_m3', unit: 'kg/m3', low: 500, high: 2500,
     basis: 'liquids run from light condensate to weighted drilling mud',
-    hint: 'A specific gravity must be multiplied by 1000 and a density in ppg by 119.8. For a gas column the result stands.',
+    hint: 'Multiply liquid specific gravity relative to water by about 1000, or density in ppg by 119.8. '
+      + 'Multiply gas specific gravity by air density at the same reference conditions, then adjust for operating conditions. '
+      + 'For a gas column, use the height-averaged density or integrate the hydrostatic equation for a compressible gas.',
   },
   {
     field: 'surface_pressure_pa', unit: 'Pa', low: 10000, high: 200000000,

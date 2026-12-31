@@ -46,6 +46,20 @@ const LOW_CYCLE_CAP_CYCLES = 1e5;
 const C203_LABEL = 'DNV-RP-C203 (2011)';
 const TABLE = { air: 'Table 2-1', seawater_cp: 'Table 2-2', free_corrosion: 'Table 2-3' };
 
+function curveSources({ environment }) {
+  const tables = environment ? TABLE[environment] : Object.entries(TABLE).map(([env, table]) => `${table} (${env})`).join(', ');
+  return {
+    references: [
+      `${C203_LABEL} ${tables} (S-N curve)`,
+      `${C203_LABEL} Sec. 2.4 (S-N curves and thickness effect)`,
+    ],
+    citations: [{
+      code_id: 'dnv-rp-c203', publisher: 'DNV', revision: '2011-10', section: `Sec. 2.4, ${tables}`,
+      wiki_path: 'wikis/engineering-standards/wiki/datasets/dnv-rp-c203-2011-sn/README.md', source_sibling: 'generic',
+    }],
+  };
+}
+
 /** Curve parameters of a curve in the form of curveReport: slopes, knee cycles, knee stress of the first segment
  * and the second intercept (null for a single slope, which is anchored at the knee in air). */
 function woehler({ m1: k1, log10_a1: logA1, m2, log10_a2: logA2, slope_change_cycles: knee }) {
@@ -261,14 +275,7 @@ function compute(args) {
     },
     method: 'log10 N = log10 a - m log10 S with the thickness correction S (t/t_ref)^k for t above t_ref; '
       + 'Palmgren-Miner sum, scaled linearly from the histogram period to the design life.',
-    references: [
-      `${C203_LABEL} ${TABLE[env]} (S-N curve)`,
-      `${C203_LABEL} Sec. 2.4 (S-N curves and thickness effect)`,
-    ],
-    citations: [{
-      code_id: 'dnv-rp-c203', publisher: 'DNV', revision: '2011-10', section: `Sec. 2.4, ${TABLE[env]}`,
-      wiki_path: 'wikis/engineering-standards/wiki/datasets/dnv-rp-c203-2011-sn/README.md', source_sibling: 'generic',
-    }],
+    ...curveSources(args),
     assumptions: [
       'The stress ranges are already those the detail class calls for (nominal or hot-spot); no stress '
         + 'concentration factor is applied.',
@@ -301,6 +308,7 @@ const MAX_INTERCEPT_STEP = 0.02;
 // What a user may supply from another edition (see ../code-values.js).
 const codeValues = {
   standard: 'DNV-RP-C203',
+  sources: curveSources,
   edition: () => '2011-10',
   ours: ({ detail_class: cls, environment: env }) => ({
     ...(cls ? { thickness_exponent_k: BILINEAR[cls][5] } : {}),
@@ -346,7 +354,7 @@ const codeValues = {
   kept: [
     'No cap for low-cycle fatigue is applied. A stress range with fewer than 1e4 allowable cycles is outside the curve range: it is '
       + 'calculated and warned about, and no PASS is given.',
-    'There is no fatigue limit: the second slope continues to the lowest stress range.',
+    'There is no fatigue limit. Free corrosion uses one slope throughout. In air and cathodically protected seawater, the second slope continues to the lowest stress range.',
   ],
   check(v) {
     const { sd, nd } = woehler(v);

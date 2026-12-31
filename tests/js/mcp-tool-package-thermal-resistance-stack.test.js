@@ -12,6 +12,7 @@ const TWO_LAYER = [
   { name: 'TIM', thickness_mm: 0.05, conductivity_w_mk: 5, area_mm2: 100 },
 ];
 const CASE = { die_power_w: 100, layer_stack: TWO_LAYER, sink_rth_k_w: 0.5, ambient_temp_c: 25, tj_limit_c: 105 };
+const ONE_LAYER = [{ thickness_mm: 0.05, conductivity_w_mk: 1, area_mm2: 100 }]; // 0.5 K/W
 
 describe('package_thermal_resistance_stack', () => {
   const tool = TOOLS.find(t => t.name === 'package_thermal_resistance_stack');
@@ -22,6 +23,29 @@ describe('package_thermal_resistance_stack', () => {
     expect(tool).toBeDefined();
     expect(tool.example).toEqual(CASE);
     expect(tool.portedFrom).toEqual(['digitalmodel.thermal.package_thermal.package_thermal_resistance_stack']);
+  });
+
+  test('the published thermal method makes no warpage claim', () => {
+    expect(ok(CASE).method.description).not.toMatch(/warpage/i);
+  });
+
+  test.each(['ambient_temp_c', 'tj_limit_c'])('%s accepts absolute zero and refuses -320 degC', field => {
+    const args = { ...CASE, die_power_w: 10, layer_stack: ONE_LAYER, tj_limit_c: -190 };
+    expect(ok({ ...args, [field]: -273.15 }).result[field]).toBe(-273.15);
+    const refused = call(tool.name, { ...args, [field]: -320 });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toContain(field);
+  });
+
+  test('25 + 100 x (0.5 + 0.2) = 95 degC is at the limit despite binary rounding', () => {
+    const args = { ...CASE, layer_stack: ONE_LAYER, sink_rth_k_w: 0.2, tj_limit_c: 95 };
+    const out = ok(args);
+    expect(out.result.junction_temp_c).toBeCloseTo(95, 12);
+    expect(out.result.status).toBe('within limit');
+    expect(out.warnings.join(' ')).not.toMatch(/exceeds the limit/);
+    const over = ok({ ...args, tj_limit_c: 94.999 });
+    expect(over.result.status).toBe('exceeds limit');
+    expect(over.warnings.join(' ')).toMatch(/exceeds the limit/);
   });
 
   test('two layers and a 0.5 K/W sink: theta-JC 0.15, theta-JA 0.65 K/W, Tj = 25 + 100 x 0.65 = 90 degC', () => {

@@ -208,12 +208,24 @@ def metocean_weibull_hs(a):
     }
 
 
+def marine_incident_query(a):
+    from worldenergydata.marine_safety.incident_query_mcp import mcp_tool
+
+    # The engine reads its own snapshot; mcp-server/data/marine_incident_snapshot.csv.gz is a gzipped copy pinned by the same csv_sha256.
+    r = mcp_tool(dict(a))
+    # The tool names input query and total occurrence_count: the shared report labels give input and total other meanings.
+    names = ("count_unit", "count_by_year", "count_by_year_and_type", "records", "records_truncated", "data_kind", "notes")
+    source = {k: r["source"][k] for k in ("publisher", "address", "retrieval_date", "licence", "attribution", "snapshot_sha256", "years_held")}
+    return {"query": r["input"], "occurrence_count": r["total"]} | {k: r[k] for k in names} | {"source": source}
+
+
 ADAPTERS = {
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
+    "marine_incident_query": marine_incident_query,
 }
 
 

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "marine_incident_query-1",
+    "question": "How many groundings did the UK MAIB record in 2021?",
+    "tools": [
+      "marine_incident_query"
+    ],
+    "recorded": [
+      {
+        "name": "marine_incident_query",
+        "arguments": {
+          "source": "maib",
+          "start_year": 2021,
+          "end_year": 2021,
+          "incident_type": "grounding"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "marine_incident_query.result.occurrence_count",
+        "value": 190,
+        "tolerance": 0
+      }
+    ],
+    "warning": [
+      "counts of reported occurrences, not rates|no fleet size or exposure"
+    ]
+  }
+]

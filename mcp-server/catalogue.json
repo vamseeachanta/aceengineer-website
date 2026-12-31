@@ -4122,6 +4122,116 @@
       ]
     },
     {
+      "name": "marine_incident_query",
+      "title": "Marine casualty counts and records (MAIB)",
+      "domain": "marine_safety",
+      "purpose": "Counts of reported marine casualties per year and incident type for one investigating authority (UK MAIB, 2020 to May 2026), filtered by vessel type and incident type, with up to 50 records. Counts only, no rates.",
+      "inputs": [
+        {
+          "name": "source",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "maib",
+            "ntsb",
+            "uscg",
+            "tsb"
+          ],
+          "description": "maib (UK); ntsb, uscg and tsb are refused until held"
+        },
+        {
+          "name": "start_year",
+          "type": "integer",
+          "unit": null,
+          "required": true,
+          "description": "First year, inclusive; within the held years"
+        },
+        {
+          "name": "end_year",
+          "type": "integer",
+          "unit": null,
+          "required": true,
+          "description": "Last year, inclusive"
+        },
+        {
+          "name": "vessel_type",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "tanker",
+            "fishing",
+            "passenger",
+            "bulk_carrier",
+            "general_cargo",
+            "container",
+            "offshore",
+            "tug",
+            "other"
+          ],
+          "description": "Optional"
+        },
+        {
+          "name": "incident_type",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "collision",
+            "grounding",
+            "fire",
+            "flooding",
+            "capsizing",
+            "man_overboard",
+            "personnel_injury",
+            "machinery_failure",
+            "structural",
+            "explosion",
+            "other"
+          ],
+          "description": "Optional"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "north_sea",
+            "atlantic",
+            "mediterranean",
+            "pacific",
+            "indian_ocean",
+            "gulf_of_mexico",
+            "arctic",
+            "other"
+          ],
+          "description": "Refused for maib: no sea region"
+        }
+      ],
+      "method_references": [
+        "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
+        "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at a6f4ff07c57e, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.marine_safety.incident_query_mcp.mcp_tool"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "worldenergydata.marine_safety.incident_query_mcp.mcp_tool on the same snapshot (5 parity cases, every value exact), and counts made with awk on the snapshot CSV: MAIB groundings 2021 = 190, 2022 = 124; all occurrences 2020 to 2026 = 9,042; fishing vessels 2024 = 134."
+      },
+      "known_limits": [
+        "Only MAIB is held; NTSB, USCG and TSB are refused until each has a real snapshot.",
+        "Incident and vessel codes are mapped from the MAIB classification; the mapping is approximate.",
+        "MAIB gives no sea region, so the region filter is refused.",
+        "Counts, not rates: no fleet size or exposure is on file."
+      ]
+    },
+    {
       "name": "mattress_restraint_spacing",
       "title": "Mattress restraint and spacing",
       "domain": "subsea",

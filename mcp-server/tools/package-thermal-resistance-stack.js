@@ -6,15 +6,15 @@
 // order of arithmetic (math.fsum of each segment sum). The sink is either a stated resistance (sink_rth_k_w) or a
 // convection coefficient on an area (sink_h_w_m2k with sink_area_mm2); the adapter renames them to the engine mapping.
 const { RefusedInput } = require('./common');
+const { exceeds } = require('../limits');
 const { fsum } = require('../numeric');
 
 const MM = 1e-3;
 const MM2 = 1e-6;
 const SEGMENTS = ['junction_to_case', 'case_to_sink'];
 
-const SCREENING_NOTICE = 'Screening calculation only: a one-dimensional resistance network and thin-layer beam '
-  + 'warpage from caller inputs. It is not a JEDEC JESD51 thermal test or a JESD22-B112 '
-  + 'warpage measurement; package sign-off needs simulation or test.';
+const SCREENING_NOTICE = 'This screen uses a one-dimensional thermal resistance network. '
+  + 'It does not replace a JEDEC JESD51 thermal test. Package sign-off needs simulation or test.';
 
 const REFERENCES = [
   'plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3',
@@ -43,8 +43,8 @@ const inputSchema = {
     sink_rth_k_w: { type: 'number', exclusiveMinimum: 0, description: '[K/W]' },
     sink_h_w_m2k: { type: 'number', exclusiveMinimum: 0, description: '[W/(m2 K)]' },
     sink_area_mm2: { type: 'number', exclusiveMinimum: 0, description: '[mm2]' },
-    ambient_temp_c: { type: 'number', description: '[degC]' },
-    tj_limit_c: { type: 'number', description: '[degC]' },
+    ambient_temp_c: { type: 'number', minimum: -273.15, description: '[degC]' },
+    tj_limit_c: { type: 'number', minimum: -273.15, description: '[degC]' },
   },
 };
 
@@ -101,11 +101,12 @@ function compute(a) {
   // Python max(): the first of equal largest resistances.
   const dominant = [...layers, sink].reduce((best, x) => (x.resistance_k_w > best.resistance_k_w ? x : best));
   const margin = a.tj_limit_c - tj;
+  const overLimit = exceeds(tj, a.tj_limit_c);
   const warnings = [
     'one-dimensional conduction: spreading resistance is not established (a layer wider than the one below it '
       + 'spreads heat; the engine option include_spreading is not offered here)',
   ];
-  if (margin < 0) warnings.push(`junction temperature ${tj.toFixed(3)} degC exceeds the limit ${a.tj_limit_c.toFixed(3)} degC`);
+  if (overLimit) warnings.push(`junction temperature ${tj.toFixed(3)} degC exceeds the limit ${a.tj_limit_c.toFixed(3)} degC`);
 
   return {
     result: {
@@ -117,7 +118,7 @@ function compute(a) {
       junction_temp_c: tj,
       tj_limit_c: a.tj_limit_c,
       margin_k: margin,
-      status: margin >= 0 ? 'within limit' : 'exceeds limit',
+      status: overLimit ? 'exceeds limit' : 'within limit',
       layers,
       sink,
       dominant: { name: dominant.name, resistance_k_w: dominant.resistance_k_w,

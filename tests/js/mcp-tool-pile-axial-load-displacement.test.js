@@ -307,6 +307,21 @@ describe('pile_axial_load_displacement', () => {
     expect(run(args).content[0].text).toMatch(/layers\.2\.tmax_kpa: field required/);
   });
 
+  test('a 2,991-element clay pile answers well inside the 10 s function limit', () => {
+    // Second reader, s3 note: #847's peak search and the 3,000-element limit took 7 to 12 s per call on the
+    // merge (vercel.json maxDuration 10 s for api/mcp.js). lambda = sqrt(k pi D / EA) with the clay initial
+    // slope gives 2,991 elements over 150 m here. The typed-array peak search gives identical results.
+    // 190,000 kN lies between the first traced point (187,278 kN) and the peak (192,421 kN).
+    const args = { ea_kn: 74124, diameter_m: 1, tip_area_m2: 0.785, end_bearing_kpa: 5000, head_load_kn: 190000,
+      layers: Array.from({ length: 3 }, () => ({ thickness_m: 50, soil_type: 'clay', tmax_kpa: 500, residual_ratio: 0.8 })) };
+    const start = process.hrtime.bigint();
+    const envelope = ok(args);
+    const seconds = Number(process.hrtime.bigint() - start) / 1e9;
+    expect(envelope.result.element_count).toBe(2991);
+    expect(envelope.result.at_head_load.status).toBe('established');
+    expect(seconds).toBeLessThan(6);
+  }, 60000);
+
   test('the example answers and the result approves no design', () => {
     expect(ok(tool.example).validity_range.join(' ')).toMatch(/approves no design/);
   });

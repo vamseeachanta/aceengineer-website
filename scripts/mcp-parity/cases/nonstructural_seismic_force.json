@@ -1,0 +1,118 @@
+{
+ "tool": "nonstructural_seismic_force",
+ "ported_from": [
+  "digitalmodel.structural.equipment_support.nonstructural_seismic_force"
+ ],
+ "outputs": {
+  "fp_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fp_equation_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fp_min_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fp_max_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "z_over_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "fv_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "governing": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method, references and citations (text the tool writes).",
+ "cases": [
+  {
+   "label": "Synthetic flexible component at mid-height, 100 kN, SDS 1.0 g, ap 2.5, Rp 6, Ip 1.5 (the tool example)",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 2.5,
+    "rp": 6.0,
+    "ip": 1.5,
+    "z_m": 5,
+    "h_m": 10
+   }
+  },
+  {
+   "label": "Rigid component at grade, ap 1.0, Rp 2.5, Ip 1.0: lower bound governs",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 1.0,
+    "rp": 2.5,
+    "ip": 1.0,
+    "z_m": 0,
+    "h_m": 10
+   }
+  },
+  {
+   "label": "Flexible component above the roof, Rp 1.5: z / h capped at 1, upper bound governs",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 2.5,
+    "rp": 1.5,
+    "ip": 1.5,
+    "z_m": 12,
+    "h_m": 10
+   }
+  },
+  {
+   "label": "Below the base: z taken as 0",
+   "arguments": {
+    "wp_kn": 100,
+    "sds": 1.0,
+    "ap": 1.0,
+    "rp": 1.0,
+    "ip": 1.0,
+    "z_m": -3,
+    "h_m": 10
+   }
+  },
+  {
+   "label": "Generator skid on a roof, 250 kN, SDS 0.75 g, ap 1.0, Rp 2.5, Ip 1.5, z = h = 18 m",
+   "arguments": {
+    "wp_kn": 250,
+    "sds": 0.75,
+    "ap": 1.0,
+    "rp": 2.5,
+    "ip": 1.5,
+    "z_m": 18,
+    "h_m": 18
+   }
+  },
+  {
+   "label": "Light pipe-rack item at 7.2 m of 21.6 m, 3.4 kN, SDS 0.42 g, ap 2.5, Rp 9, Ip 1.0",
+   "arguments": {
+    "wp_kn": 3.4,
+    "sds": 0.42,
+    "ap": 2.5,
+    "rp": 9.0,
+    "ip": 1.0,
+    "z_m": 7.2,
+    "h_m": 21.6
+   }
+  }
+ ]
+}

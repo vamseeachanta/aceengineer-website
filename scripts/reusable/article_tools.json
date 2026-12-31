@@ -1,0 +1,9 @@
+{
+  "name": "article_tools",
+  "need": "Use when preparing approved blog pages, updating a series or listing, or checking built article links.",
+  "replaces": "Hand-written page metadata, sibling navigation, index cards, topic links and per-suite link checks.",
+  "input": "Reviewed article.yaml and/or series.yaml, blog-index.yaml or article-checks.yaml, plus local source or built HTML.",
+  "output": "Changed source paths under content/blog or a JSON list of missing built files and anchors.",
+  "example": "uv run python scripts/reusable/article_tools.py check_article_links tests/python/fixtures/article-checks.yaml",
+  "minutes_saved_per_use": 10
+}

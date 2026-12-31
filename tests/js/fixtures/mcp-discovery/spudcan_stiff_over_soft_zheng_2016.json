@@ -1,0 +1,12 @@
+{
+  "guidance": ["stiff clay over soft clay","Zheng et al. (2016)","peak kPa"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["diameter_m","crust_thickness_m","su_crust_kpa","su_soft_kpa"]},
+    "$.diameter_m": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"m"},
+    "$.crust_thickness_m": {"type":"number","exclusiveMinimum":0,"maximum":30,"unit":"m"},
+    "$.su_crust_kpa": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"kPa"},
+    "$.su_soft_kpa": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"kPa"},
+    "$.soft_gradient_kpa_m": {"type":"number","minimum":0,"maximum":20,"unit":"kPa/m"},
+    "$.q_u0_kpa": {"type":"number","exclusiveMinimum":0,"maximum":5000,"unit":"kPa"}
+  }
+}

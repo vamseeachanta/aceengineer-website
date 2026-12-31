@@ -1,0 +1,18 @@
+{
+  "guidance": ["2geo §8.4 t-z, q-z","axial compression","static"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["ea_kn","diameter_m","tip_area_m2","end_bearing_kpa","layers"]},
+    "$.ea_kn": {"type":"number","minimum":10000,"maximum":1000000000,"unit":"kN"},
+    "$.diameter_m": {"type":"number","minimum":0.1,"maximum":5,"unit":"m"},
+    "$.tip_area_m2": {"type":"number","minimum":0.001,"maximum":20,"unit":"m2"},
+    "$.end_bearing_kpa": {"type":"number","minimum":1,"maximum":20000,"unit":"kPa"},
+    "$.layers": {"type":"array","minItems":1,"maxItems":40},
+    "$.layers[]": {"type":"object","additionalProperties":false,"required":["thickness_m","soil_type","tmax_kpa"]},
+    "$.layers[].thickness_m": {"type":"number","minimum":0.1,"maximum":100,"unit":"m"},
+    "$.layers[].soil_type": {"enum":["clay","sand"]},
+    "$.layers[].tmax_kpa": {"type":"number","minimum":0.1,"maximum":500,"unit":"kPa"},
+    "$.layers[].residual_ratio": {"type":"number","minimum":0.7,"maximum":0.9,"unit":"-"},
+    "$.free_length_m": {"type":"number","minimum":0,"maximum":500,"unit":"m","statedDefault":0},
+    "$.head_load_kn": {"type":"number","minimum":1,"maximum":1000000,"unit":"kN"}
+  }
+}

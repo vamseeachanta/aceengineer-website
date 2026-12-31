@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.marine_operations.towing.check_towing_gear, with forces in tonnes-force.
-const { RefusedInput } = require('./common');
+const { RefusedInput, followsEdition } = require('./common');
 const { atLeast, below, exceeds } = require('../limits');
 
 const inputSchema = {
@@ -68,10 +68,19 @@ function compute(args) {
       + 'In other areas it is 3.0 up to 40 t, (220 − BP)/60 from 40 t to 100 t and 2.0 above 100 t. '
       + 'Each bridle leg needs the required towline load plus the smaller of 25 percent and 40 t. '
       + 'Utilisation is the required load divided by the selected line breaking load.',
-    references: ['DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)'],
+    references: [
+      'Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4: the edition checked, value by value, by digitalmodel '
+        + '(citations/edition_evidence.yaml, noble-denton-0030nd-2016-towing-gear)',
+      'DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg): clause locators assumed, as cited by '
+        + 'digitalmodel; not checked against that edition',
+    ],
     citations: [{
-      code_id: 'dnv-st-n001', publisher: 'DNV', revision: '2023', section: '11.13.3, Table 11-18, and 11.13.3.5',
-      note: 'Clauses as implemented and cited in digitalmodel marine_operations.towing. Classification rules for the tug itself can require a higher factor.',
+      code_id: 'noble-denton-0030nd', publisher: 'Noble Denton', revision: '2016-06 (Rev 6.1)', section: '13.2.1, Table 13-1, and 13.2.4',
+      note: 'Edition against which digitalmodel checked the eight towline and connection values.',
+    }, {
+      code_id: 'dnv-st-n001', publisher: 'DNV', revision: '2023-12', section: '11.13.3, Table 11-18, and 11.13.3.5 (assumed)',
+      note: 'Successor of Noble Denton 0030/ND. Locators as cited in digitalmodel marine_operations.towing; not checked against this edition. '
+        + 'Classification rules for the tug itself can require a higher factor.',
     }],
     assumptions: [
       'One tug with a normal symmetric two-leg bridle. Forces are in tonnes-force (9806.65 N).',
@@ -79,7 +88,7 @@ function compute(args) {
     ],
     validity_range: [
       'Towing outside ice. Towage in ice has separate, higher requirements.',
-      'A short deployable towline can require a higher breaking load under 11.13.4.7. This tool does not check towline length.',
+      'A short deployable towline can require a higher breaking load under DNV-ST-N001 11.13.4.7 (locator assumed). This tool does not check towline length.',
       'This is a minimum strength rule, not a dynamic towline analysis. Shackles, pennants, towing connections and certificates are not checked.',
       'Tool limits are a bollard pull of 0.1 to 1000 t and a selected breaking load of 0.1 to 10000 t.',
     ],
@@ -89,8 +98,9 @@ function compute(args) {
 
 module.exports = {
   name: 'towline_load',
-  title: 'Required towline breaking load (DNV-ST-N001)',
-  description: 'DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18 towline and bridle minimum (tf). One tug outside ice. No length, dynamic or class check.',
+  title: 'Towline breaking load (Noble Denton)',
+  description: 'Towline and bridle minimum (tf), Noble Denton 0030/ND; DNV-ST-N001 clauses assumed. One tug, no ice. '
+    + 'No length, dynamic or class check.',
   inputSchema,
   crossCheck,
   compute,
@@ -99,8 +109,27 @@ module.exports = {
   portedFrom: ['digitalmodel.marine_operations.towing.check_towing_gear'],
   source: 'mcp-server/tools/towline-load.js',
   links: {},
-  // Issue #374: no record shows the cited clause checked against an edition.
-  editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  // Issue #374 record: digitalmodel src/digitalmodel/citations/edition_evidence.yaml, noble-denton-0030nd-2016-towing-gear.
+  // It compares the eight towline and connection values one by one with Noble Denton 0030/ND Rev 6.1, 28 June 2016,
+  // 13.2.1, Table 13-1 and 13.2.4; all are equal. DNV-ST-N001 replaced that guideline; its clause locators were not checked.
+  editionBasis: followsEdition('Noble Denton 0030/ND', 'Rev 6.1, 2016-06', 'DNV-ST-N001'),
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks against Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4, whose eight values '
+        + 'digitalmodel compared one by one (citations/edition_evidence.yaml): 60 t in other areas, (220 - 60) / 60 x 60 = 160 t and a '
+        + 'bridle leg of 160 + min(40, 40) = 200 t; 30 t in a benign area, 2 x 30 = 60 t and a leg of 60 + min(15, 40) = 75 t. The '
+        + 'golden cases were generated from digitalmodel marine_operations.towing (052064d7), so they are not an independent check. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Minimum-strength rule only: snatch loads in a seaway are not computed, and the dynamic towline tension can exceed this result.',
+      'DNV-ST-N001 clause locators are assumed and not checked against the December 2023 edition.',
+      'Towline length is not checked: a short deployable towline can require a higher breaking load than this result.',
+      'Towage in ice and tug class rules are not covered; either can require a higher factor than this result.',
+      'Shackles, pennants, towing connections and certificates are not checked.',
+    ],
+  },
   example: { continuous_bollard_pull_t: 60, towing_area: 'other', selected_mbl_t: 200 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
@@ -113,7 +142,7 @@ module.exports = {
         'Minimum towline breaking load in tonnes-force from the tug bollard pull, with the bridle leg '
         + 'capacity and the utilisation of a chosen line. Towage in ice, towline length and tug class '
         + 'rules are not covered.',
-      basis: 'DNV-ST-N001, Table 11-18',
+      basis: 'Noble Denton 0030/ND Rev 6.1, Table 13-1, as checked by digitalmodel; DNV-ST-N001 Table 11-18 assumed',
       example:
         'What minimum breaking load does the towline need for a tug with a continuous bollard pull of '
         + '60 tonnes, towing outside a benign area, and is a 200 tonne line strong enough?',

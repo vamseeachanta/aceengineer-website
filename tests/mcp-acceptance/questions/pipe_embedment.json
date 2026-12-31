@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pipe_embedment-1",
+    "question": "A 0.5 m pipeline with a submerged weight of 2 kN/m is laid on soft clay whose undrained shear strength is 1 kPa at the mudline and rises 1.5 kPa per metre (submerged unit weight 6 kN/m3). The lay tension at touchdown is 200 kN and the bending stiffness 30,000 kN m2. Using the DNV-RP-F114 penetration resistance, what are the static and as-laid embedments?",
+    "tools": [
+      "pipe_embedment"
+    ],
+    "recorded": [
+      {
+        "name": "pipe_embedment",
+        "arguments": {
+          "diameter_m": 0.5,
+          "submerged_weight_kn_per_m": 2,
+          "gamma_submerged_kn_per_m3": 6,
+          "drainage": "undrained",
+          "su_mudline_kpa": 1,
+          "su_gradient_kpa_per_m": 1.5,
+          "bending_stiffness_knm2": 30000,
+          "lay_tension_kn": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "pipe_embedment.result.static_embedment_m",
+        "value": 0.0567,
+        "unit": "m",
+        "tolerance": 0.01
+      },
+      {
+        "source": "pipe_embedment.result.as_laid_embedment_m",
+        "value": 0.1224,
+        "unit": "m",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

@@ -55,7 +55,9 @@ describe('write_report', () => {
     const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
     // The sand above the springline excludes the upper half of the pipe. Rock covers the full width.
     const sandArea = 0.5 * (0.8 - 0.25) - Math.PI * 0.25 ** 2 / 2;
-    const available = 1500 + 9000 * sandArea + 11000 * 0.5 * 1;
+    // The example gives the submerged weight at SG 2.2 to one decimal place.
+    const submerged = (2.2 - 1) * 1025 * 9.80665 * Math.PI * 0.25 ** 2;
+    const available = Number(submerged.toFixed(1)) + 9000 * sandArea + 11000 * 0.5 * 1;
     expect(cover.result.download.available_n_per_m).toBeCloseTo(available, 9);
     expect(cover.result.download.margin_n_per_m).toBeCloseTo(available - 10000, 9);
     const { result } = report({ results: [cover] }).structuredContent;
@@ -130,7 +132,9 @@ describe('write_report', () => {
 
   test('print keeps every failed check in both a single step and a crowded summary', () => {
     const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
-    const light = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000, pipe_specific_gravity: 1 });
+    const light = envelopeOf('buried_pipe_cover_screen', {
+      required_download_n_per_m: 10000, pipe_specific_gravity: 1, pipe_submerged_weight_n_per_m: 0,
+    });
     for (const results of [[cover], Array(8).fill(light)]) {
       const { html } = report({ results }).structuredContent.result;
       const print = html.split('<section class="print">')[1].split('</section>')[0];
@@ -415,6 +419,58 @@ describe('write_report', () => {
     expect(result.html).not.toContain('<strong>fake</strong>');
   });
 
+  const preloads = Array.from({ length: 8 }, (_, i) => 12000 + 2000 * i);
+  const claySweep = () => preloads.map(preload_kn => envelopeOf('spudcan_clay_crust_punch_through', { preload_kn }));
+
+  test('both answers and compact print keep each clay punch-through screen with its loads and warning', () => {
+    const area = Math.PI * 12 ** 2 / 4;
+    const peak = (6.05 * 15 + 3 * 80 * 3 / 12) * area;
+    const base = (6.05 * 15 + 7 * 3) * area;
+    const results = claySweep();
+    const { result } = report({ results }).structuredContent;
+    const answers = [headline(result), result.html.split('<h2>Answer</h2>')[1].split('<div class="screen">')[0]];
+    const rows = result.html.split('<section class="print">')[1].split('</section>')[0].split('<h3>Step ').slice(1);
+    expect(rows).toHaveLength(preloads.length);
+    results.forEach(({ result: source, warnings }, i) => {
+      const preload = preloads[i];
+      const flag = base < peak && preload >= peak;
+      expect(source.interface_load_kn).toBeCloseTo(base, 8);
+      expect(source.peak_reaction_kn).toBeCloseTo(peak, 8);
+      const lines = answers.map(answer => answer.split(/\n|<\/li>/).find(line => line.includes(`Step ${i + 1} (`)));
+      for (const text of [...lines, rows[i]]) {
+        expect(text).toContain(`punch_through_flag = ${flag}`);
+        expect(text).toContain(`preload_kn = ${preload}`);
+        expect(text).toContain(`peak_reaction_kn = ${Number(peak.toPrecision(6))}`);
+        expect(text).toContain(`punch_through_margin_kn = ${Number((peak - preload).toPrecision(6))}`);
+        if (flag) expect(text).toContain(warnings[0]);
+        else expect(text).not.toContain('punch-through is possible');
+      }
+    });
+    for (const answer of answers) {
+      expect(answer).not.toMatch(/PASS|FAIL/);
+      expect(answer).toContain('installation acceptance');
+    }
+  });
+
+  test('a spudcan flag follows the source at equality and without a capacity drop', () => {
+    const clay = 'spudcan_clay_crust_punch_through';
+    const peak = (6.05 * 15 + 60) * Math.PI * 36;
+    const exact = envelopeOf(clay, { preload_kn: peak });
+    const noDrop = envelopeOf(clay, { su_crust_kpa: 20 });
+    const sand = envelopeOf('spudcan_punch_through', { preload_kn: 50000 });
+    expect(noDrop.result.capacity_drop).toBe(false);
+    expect(noDrop.result.punch_through_margin_kn).toBeLessThan(0);
+    const { result } = report({ results: [exact, noDrop, sand] }).structuredContent;
+    for (const text of [headline(result), result.html.split('<section class="print">')[1]]) {
+      expect(text.match(/punch_through_flag = (true|false)/g)).toEqual([
+        'punch_through_flag = true', 'punch_through_flag = false', 'punch_through_flag = true',
+      ]);
+      expect(text).toContain('punch_through_margin_kn = 0');
+      expect(text).toContain(`peak_load_kn = ${Number(sand.result.peak_load_kn.toPrecision(6))}`);
+      expect(text).toContain(sand.warnings[0]);
+    }
+  });
+
   test('the spudcan spread compares two factors in one method', () => {
     const clay = envelopeOf('spudcan_clay_crust_punch_through');
     const { result } = report({ results: [clay] }).structuredContent;
@@ -520,15 +576,17 @@ describe('write_report', () => {
   }, 30000);
 
   test('published fixtures, a workflow and eight steps print on one page each at 100%', async () => {
+    const sweep = { results: claySweep() };
+    const print = report(sweep).structuredContent.result.html.split('<section class="print">')[1];
+    expect(print.match(/punch-through is possible/g) || []).toHaveLength(5);
     const { chromium } = require('playwright');
     const browser = await chromium.launch({ channel: 'chrome' });
-    const pages = [];
     try {
       const page = await browser.newPage();
       await page.emulateMedia({ media: 'print' });
       const fixtures = require('./fixtures/mcp-golden/write_report.json').cases.filter(c => c.outcome);
       const examples = [...fixtures.map(c => c.arguments), { results: [envelopeOf('pipeline_wall_check')] },
-        { results: Array(8).fill(envelopeOf('stability_weight')) }];
+        { results: Array(8).fill(envelopeOf('stability_weight')) }, sweep];
       for (const args of examples) {
         await page.setContent(report(args).structuredContent.result.html);
         const text = await page.locator('body').innerText();
@@ -541,13 +599,12 @@ describe('write_report', () => {
         for (const format of ['A4', 'Letter']) {
           const pdf = await page.pdf({ format, scale: 1 });
           // Chrome writes a /Page dictionary for each sheet and a separate /Pages tree.
-          pages.push(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length);
+          expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
         }
       }
     } finally {
       await browser.close();
     }
-    expect(pages).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
   }, 30000);
 
   test('a report is one logged call', () => {

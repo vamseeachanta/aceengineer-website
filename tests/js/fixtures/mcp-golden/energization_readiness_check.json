@@ -1,6 +1,6 @@
 {
  "tool": "energization_readiness_check",
- "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007, with grounding_resistance_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 10 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm default, equal-limit pass, NFPA 70E gate on electrical types only).",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007 and regenerated 2026-12-30 through the parity adapter at digitalmodel main 46ec05b5 (switchgear now also needs contact_resistance; the ground limit is an assumed default pending project confirmation), with grounding_resistance_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 10 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm assumed default, equal-limit pass, the safe-work gate on electrical types only).",
  "cases": [
   {
    "label": "synthetic switchgear with every record, 2.4 ohm, settings, as-builts and the safe work condition (the tool example)",
@@ -9,6 +9,7 @@
     "test_records_present": [
      "visual_and_mechanical_inspection",
      "insulation_resistance",
+     "contact_resistance",
      "protective_device_test",
      "ground_resistance"
     ],
@@ -24,31 +25,32 @@
      "required_records": [
       "visual_and_mechanical_inspection",
       "insulation_resistance",
+      "contact_resistance",
       "protective_device_test",
       "ground_resistance"
      ],
      "missing_records": [],
-     "ground_resistance_threshold_ohm": 5.0,
-     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ground_resistance_threshold_ohm": 5,
+     "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
      "ready": true,
-     "energized_work_gate": "an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
+     "readiness_gaps": [],
+     "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
      "safe_work_gate_applies": true,
-     "not_established": [
-      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
-      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
-     ],
      "sign_off": false,
-     "readiness_gaps": []
+     "not_established": [
+      "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ]
     },
     "warnings": [
      "ready is a screening verdict on the records and gates given; it is not a release to energize and not a sign-off",
-     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [
      "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
      "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
-     "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+     "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
     ]
    }
   },
@@ -59,6 +61,7 @@
     "test_records_present": [
      "visual_and_mechanical_inspection",
      "insulation_resistance",
+     "contact_resistance",
      "protective_device_test",
      "ground_resistance"
     ],
@@ -73,36 +76,37 @@
      "required_records": [
       "visual_and_mechanical_inspection",
       "insulation_resistance",
+      "contact_resistance",
       "protective_device_test",
       "ground_resistance"
      ],
      "missing_records": [],
-     "ground_resistance_threshold_ohm": 5.0,
-     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ground_resistance_threshold_ohm": 5,
+     "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
      "ready": false,
-     "energized_work_gate": "an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
-     "safe_work_gate_applies": true,
-     "not_established": [
-      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
-      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
-     ],
-     "sign_off": false,
      "readiness_gaps": [
       {
-       "gap": "safe_work_condition: not confirmed: an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
-       "source": "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+       "gap": "safe_work_condition: not confirmed: assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
+       "source": "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
       }
+     ],
+     "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
+     "safe_work_gate_applies": true,
+     "sign_off": false,
+     "not_established": [
+      "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
      ]
     },
     "warnings": [
      "not ready: 1 gap named in result.readiness_gaps",
-     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [
      "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
      "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
-     "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+     "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
     ]
    }
   },
@@ -133,41 +137,41 @@
      "missing_records": [
       "turns_ratio"
      ],
-     "ground_resistance_threshold_ohm": 5.0,
-     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ground_resistance_threshold_ohm": 5,
+     "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
      "ready": false,
-     "energized_work_gate": "an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
-     "safe_work_gate_applies": true,
-     "not_established": [
-      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
-      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
-     ],
-     "sign_off": false,
      "readiness_gaps": [
       {
        "gap": "turns_ratio: acceptance record not present",
        "source": "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories"
       },
       {
-       "gap": "measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: IEEE 142 commonly used value)",
-       "source": "IEEE 142 (Green Book), grounding resistance practice for industrial and commercial power systems"
+       "gap": "measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: assumed pending project confirmation)",
+       "source": "screening default: assumed pending project confirmation"
       },
       {
        "gap": "as-built drawings and the one-line diagram not issued for this scope",
        "source": "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)"
       }
+     ],
+     "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
+     "safe_work_gate_applies": true,
+     "sign_off": false,
+     "not_established": [
+      "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
      ]
     },
     "warnings": [
      "not ready: 3 gaps named in result.readiness_gaps",
-     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [
      "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
-     "IEEE 142 (Green Book), grounding resistance practice for industrial and commercial power systems",
      "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
-     "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+     "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)",
+     "screening default: assumed pending project confirmation"
     ]
    }
   },
@@ -195,21 +199,23 @@
       "safety_interlock_test"
      ],
      "missing_records": [],
-     "ground_resistance_threshold_ohm": 5.0,
-     "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+     "ground_resistance_threshold_ohm": 5,
+     "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
      "ready": true,
+     "readiness_gaps": [],
      "energized_work_gate": "stored energy shall be isolated and the equipment locked out before any work inside the enclosure",
      "safe_work_gate_applies": false,
-     "not_established": [
-      "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
-      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
-     ],
      "sign_off": false,
-     "readiness_gaps": []
+     "not_established": [
+      "measured ground resistance value: not given, so the resistance screen was not performed",
+      "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ]
     },
     "warnings": [
      "ready is a screening verdict on the records and gates given; it is not a release to energize and not a sign-off",
-     "not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
+     "not established: measured ground resistance value: not given, so the resistance screen was not performed",
+     "not established: project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [

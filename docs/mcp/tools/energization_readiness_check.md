@@ -1,6 +1,6 @@
 # `energization_readiness_check`
 
-`energization_readiness_check` screens one piece of data-center equipment before first energization and returns `ready` or a gap list (`readiness_gaps`; digitalmodel `gaps`) that names each missing acceptance record or unmet gate with the document it comes from. The gates are: each acceptance record the equipment type requires (NETA Acceptance Testing Specifications categories for switchgear, transformers, UPS, generators and automatic transfer switches; ASHRAE Guideline 1.1 checklist content for chillers, pumps, cooling towers, air handling units and CRAHs); where a ground resistance record is required, the measured value against the project limit, or 5 ohm, the commonly used value IEEE 142 reports, when no limit is given (a reading equal to the limit within a relative 1e-9 passes, and no measured value leaves the screen unevaluated and the verdict not ready); protective-device or interlock settings applied and as-builts issued (ASHRAE Guideline 0); and, for electrical equipment only, the NFPA 70E electrically safe work condition confirmed, which defaults to not confirmed. It is a port of digitalmodel `power.datacenter.commissioning.energization_readiness_check`, part of digitalmodel issue 8066. Not established: the section, clause and table numbers of the cited standards (locators are given to document and section name only), and every acceptance value other than the ground resistance limit, which come from the project and the manufacturer. A ready verdict is a screening result, not a release to energize and not a sign-off (`sign_off` is always false; digitalmodel returns it as `is_signoff`). The inputs below are a synthetic switchgear line-up.
+`energization_readiness_check` screens one piece of data-center equipment before first energization and returns `ready` or a gap list (`readiness_gaps`; digitalmodel `gaps`) that names each missing acceptance record or unmet gate with the document it comes from. The gates are: each acceptance record the equipment type requires (NETA Acceptance Testing Specifications categories for switchgear, which now includes contact resistance, transformers, UPS, generators and automatic transfer switches; ASHRAE Guideline 1.1 checklist content for chillers, pumps, cooling towers, air handling units and CRAHs); where a ground resistance record is required, the measured value against the project limit, or an assumed 5 ohm screening default, pending project confirmation, when no limit is given (a reading equal to the limit within a relative 1e-9 passes, and no measured value leaves the screen unevaluated and the verdict not ready); protective-device or interlock settings applied and as-builts issued (ASHRAE Guideline 0); and, for electrical equipment only, the electrically safe work condition confirmed (an assumed project rule informed by NFPA 70E), which defaults to not confirmed. It is a port of digitalmodel `power.datacenter.commissioning.energization_readiness_check`, part of digitalmodel issue 8066. Not established: the section, clause and table numbers of the cited standards (locators are given to document and section name only), and every acceptance value other than the ground resistance limit, which come from the project and the manufacturer. A ready verdict is a screening result, not a release to energize and not a sign-off (`sign_off` is always false; digitalmodel returns it as `is_signoff`). The inputs below are a synthetic switchgear line-up.
 
 Prompt:
 
@@ -14,6 +14,7 @@ Arguments:
   "test_records_present": [
     "visual_and_mechanical_inspection",
     "insulation_resistance",
+    "contact_resistance",
     "protective_device_test",
     "ground_resistance"
   ],
@@ -33,27 +34,28 @@ Result:
   "required_records": [
     "visual_and_mechanical_inspection",
     "insulation_resistance",
+    "contact_resistance",
     "protective_device_test",
     "ground_resistance"
   ],
   "missing_records": [],
-  "ground_resistance_threshold_ohm": 5.0,
-  "ground_resistance_limit_basis": "screening default: IEEE 142 commonly used value",
+  "ground_resistance_threshold_ohm": 5,
+  "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
   "ready": true,
-  "energized_work_gate": "an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure",
+  "readiness_gaps": [],
+  "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
   "safe_work_gate_applies": true,
-  "not_established": [
-    "project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern",
-    "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
-  ],
   "sign_off": false,
-  "readiness_gaps": []
+  "not_established": [
+    "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+    "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+  ]
 }
 ```
 
 Warning: ready is a screening verdict on the records and gates given; it is not a release to energize and not a sign-off
 
-Warning: not established: project ground-resistance limit: not established here; screened against 5 ohm, a commonly used industrial and commercial value, and the specification and the authority having jurisdiction govern
+Warning: not established: project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.
 
 Warning: not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition
 

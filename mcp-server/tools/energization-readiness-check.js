@@ -9,16 +9,16 @@
 const ASHRAE_0 = 'ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)';
 const ASHRAE_11 = 'ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process';
 const NETA_ATS = 'NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories';
-const NFPA_70E = 'NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)';
-const GROUND_SOURCE = 'IEEE 142 (Green Book), grounding resistance practice for industrial and commercial power systems';
+const NFPA_70E = 'assumed project screening rule informed by NFPA 70E, Standard for Electrical '
+  + 'Safety in the Workplace (electrically safe work condition, approach boundaries)';
 
-// IEEE 142 reports 5 ohm as a commonly used value for industrial and commercial systems; the project specification and
-// the authority having jurisdiction govern (digitalmodel GROUND_RESISTANCE_THRESHOLD_OHM).
+// Assumed screening limit pending confirmation of the governing project limit (digitalmodel
+// GROUND_RESISTANCE_THRESHOLD_OHM).
 const GROUND_RESISTANCE_THRESHOLD_OHM = 5.0;
 
 // Equipment type -> [discipline, acceptance records the energization gate requires], as digitalmodel holds them.
 const EQUIPMENT = {
-  switchgear: ['electrical', ['visual_and_mechanical_inspection', 'insulation_resistance', 'protective_device_test', 'ground_resistance']],
+  switchgear: ['electrical', ['visual_and_mechanical_inspection', 'insulation_resistance', 'contact_resistance', 'protective_device_test', 'ground_resistance']],
   transformer: ['electrical', ['visual_and_mechanical_inspection', 'insulation_resistance', 'turns_ratio', 'ground_resistance']],
   ups: ['electrical', ['visual_and_mechanical_inspection', 'insulation_resistance', 'battery_acceptance', 'ground_resistance']],
   generator: ['electrical', ['visual_and_mechanical_inspection', 'insulation_resistance', 'protective_device_test', 'ground_resistance']],
@@ -107,7 +107,7 @@ function compute(a) {
   const rGround = a.grounding_resistance_ohm === undefined ? null : a.grounding_resistance_ohm;
   const callerLimit = a.ground_resistance_limit_ohm !== undefined;
   const limit = callerLimit ? a.ground_resistance_limit_ohm : GROUND_RESISTANCE_THRESHOLD_OHM;
-  const limitBasis = callerLimit ? 'caller: project specification' : 'screening default: IEEE 142 commonly used value';
+  const limitBasis = callerLimit ? 'caller: project specification' : 'screening default: assumed pending project confirmation';
   const safeWork = a.safe_work_condition_confirmed === true;
 
   const recordSource = electrical ? NETA_ATS : ASHRAE_11;
@@ -117,8 +117,8 @@ function compute(a) {
   for (const record of required) {
     if (present.has(record)) continue;
     if (record === 'ground_resistance') {
-      gaps.push({ gap: 'ground_resistance: no ground resistance measurement record for this equipment', source: GROUND_SOURCE });
-      sources.add(GROUND_SOURCE);
+      gaps.push({ gap: 'ground_resistance: no ground resistance measurement record for this equipment', source: limitBasis });
+      sources.add(limitBasis);
     } else {
       gaps.push({ gap: `${record}: acceptance record not present`, source: recordSource });
     }
@@ -129,15 +129,15 @@ function compute(a) {
     // The record name alone leaves the criterion unevaluated; without the measured value the verdict cannot be ready.
     gaps.push({
       gap: `ground_resistance: no measured ground resistance value given, so the ${fmtG(limit)} ohm screen cannot be evaluated`,
-      source: GROUND_SOURCE,
+      source: limitBasis,
     });
-    sources.add(GROUND_SOURCE);
+    sources.add(limitBasis);
   } else if (rGround !== null && rGround > limit && !isClose(rGround, limit)) {
     gaps.push({
       gap: `measured ground resistance ${fmtG(rGround)} ohm exceeds the screening limit of ${fmtG(limit)} ohm (${limitBasis})`,
-      source: GROUND_SOURCE,
+      source: limitBasis,
     });
-    sources.add(GROUND_SOURCE);
+    sources.add(limitBasis);
   }
 
   if (!a.protection_settings_set) {
@@ -152,7 +152,7 @@ function compute(a) {
   }
 
   const energizedWorkGate = electrical
-    ? 'an electrically safe work condition shall be established, and the approach boundaries posted, before any work inside the enclosure'
+    ? 'assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure'
     : 'stored energy shall be isolated and the equipment locked out before any work inside the enclosure';
   if (electrical && !safeWork) {
     gaps.push({ gap: `safe_work_condition: not confirmed: ${energizedWorkGate}`, source: NFPA_70E });
@@ -160,13 +160,14 @@ function compute(a) {
   if (electrical) sources.add(NFPA_70E);
 
   const notEstablished = [];
-  if (needsGround && rGround === null) {
-    notEstablished.push('measured ground resistance value: not given, so the resistance screen is not evaluated');
+  if (rGround === null) {
+    notEstablished.push('measured ground resistance value: not given, so the resistance screen was not performed');
   }
   if (!callerLimit) {
-    notEstablished.push('project ground-resistance limit: not established here; screened against '
-      + `${fmtG(GROUND_RESISTANCE_THRESHOLD_OHM)} ohm, a commonly used industrial and commercial value, and the `
-      + 'specification and the authority having jurisdiction govern');
+    notEstablished.push('project ground-resistance limit: not established. The assumed '
+      + `${fmtG(limit)} ohm default needs confirmation against the project specification `
+      + 'and the requirements of the authority having jurisdiction. A supporting '
+      + 'standard edition and clause are not established.');
   }
   notEstablished.push('section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition');
 
@@ -194,9 +195,9 @@ function compute(a) {
     method: 'Gate screen for one piece of equipment: each acceptance record the equipment type requires (NETA ATS '
       + 'categories for electrical equipment, ASHRAE Guideline 1.1 checklist content for mechanical equipment) must be '
       + 'present; where a ground resistance record is required, the measured value must not exceed the project limit '
-      + '(5 ohm screening default from IEEE 142 when none is given; equal within a relative 1e-9 passes); protective-device '
+      + '(an assumed 5 ohm screening default, pending project confirmation, when none is given; equal within a relative 1e-9 passes); protective-device '
       + 'or interlock settings must be applied and as-builts issued (ASHRAE Guideline 0); for electrical equipment the '
-      + 'NFPA 70E electrically safe work condition must be confirmed. Ready means no gap is named.',
+      + 'electrically safe work condition (an assumed project rule informed by NFPA 70E) must be confirmed. Ready means no gap is named.',
     references: methodReferences,
     assumptions: [
       'Each record named as present is an accepted record for this piece of equipment; the tool does not read the records.',
@@ -214,7 +215,7 @@ function compute(a) {
 // Synthetic switchgear with every record, a 2.4 ohm reading, settings applied, as-builts issued and the gate confirmed.
 const EXAMPLE = {
   equipment_type: 'switchgear',
-  test_records_present: ['visual_and_mechanical_inspection', 'insulation_resistance', 'protective_device_test', 'ground_resistance'],
+  test_records_present: ['visual_and_mechanical_inspection', 'insulation_resistance', 'contact_resistance', 'protective_device_test', 'ground_resistance'],
   grounding_resistance_ohm: 2.4,
   protection_settings_set: true,
   as_builts: true,
@@ -224,6 +225,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'energization_readiness_check',
   title: 'Energization readiness screen (commissioning gates)',
+  listTitle: 'Energization readiness',
   description: 'Ready or not ready to energize one switchgear, transformer, UPS, generator, ATS, chiller, pump or AHU, with each missing record or gate named. Not a sign-off.',
   inputSchema,
   crossCheck: () => null,
@@ -232,13 +234,30 @@ module.exports = {
   source: 'mcp-server/tools/energization-readiness-check.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The golden cases worked against the engine gate list by hand: switchgear needs visual and mechanical inspection, '
+        + 'insulation resistance, contact resistance, protective-device test and ground resistance; with all five, 2.4 ohm '
+        + 'against the assumed 5 ohm default, settings applied, as-builts issued and the safe work condition confirmed, no gap '
+        + 'is named and the verdict is ready; leaving the confirmation at its default names one gap; a transformer at 7.5 ohm '
+        + 'names the 7.5 > 5 ohm gap. The golden values are digitalmodel power.datacenter.commissioning.'
+        + 'energization_readiness_check on main. No published worked example is pinned.',
+    },
+    known_limits: [
+      'The ground limit defaults to an assumed 5 ohm pending project confirmation; no standard edition or clause supports it.',
+      'Records named as present are taken as passed; the tool does not read the records or their measured values.',
+      'Acceptance values other than the ground resistance come from the project and the manufacturer and are not held.',
+      'Clause, section and table numbers of the cited documents are not established.',
+    ],
+  },
   catalog: {
     label: { text: 'energization readiness of commissioning equipment', intro: 'list the records and gates still open before first energization' },
     page: {
       summary: 'Ready or not ready for one piece of data-center equipment, with a gap list naming each missing acceptance '
         + 'record, an unevaluated or exceeded ground resistance, unapplied settings, missing as-builts and an unconfirmed '
         + 'NFPA 70E safe work condition, each with its source document.',
-      basis: 'ASHRAE Guideline 0 and 1.1 process structure, NETA ATS test categories, NFPA 70E and IEEE 142, cited by document and section name, as ported by digitalmodel',
+      basis: 'ASHRAE Guideline 0 and 1.1 process structure, NETA ATS test categories and NFPA 70E, cited by document and section name, with an assumed 5 ohm ground screen, as ported by digitalmodel',
       example: 'A switchgear line-up has its visual and mechanical, insulation resistance, protective device and ground '
         + 'resistance records, measures 2.4 ohm to ground, has its settings applied and its as-builts issued, and the '
         + 'electrically safe work condition is confirmed. Is it ready to energize?',

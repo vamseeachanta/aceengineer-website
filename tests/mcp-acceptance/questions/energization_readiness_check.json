@@ -13,6 +13,7 @@
           "test_records_present": [
             "visual_and_mechanical_inspection",
             "insulation_resistance",
+            "contact_resistance",
             "protective_device_test",
             "ground_resistance"
           ],

@@ -4,13 +4,13 @@
  * Comparators are the gates stated in the docstring of digitalmodel
  * power.datacenter.commissioning.energization_readiness_check and its tests (tests/power/datacenter/
  * test_commissioning_8066.py): the acceptance records each equipment type requires, the 5 ohm screening default
- * (IEEE 142 commonly used value) unless the caller gives a project limit, a reading equal to the limit within a relative
- * 1e-9 passing, and the NFPA 70E safe-work gate on electrical types only, default not confirmed. No expected value is
+ * (assumed pending project confirmation) unless the caller gives a project limit, a reading equal to the limit within a relative
+ * 1e-9 passing, and the safe-work gate (an assumed project rule informed by NFPA 70E) on electrical types only, default not confirmed. No expected value is
  * read from the tool.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
-const SWITCHGEAR = ['visual_and_mechanical_inspection', 'insulation_resistance', 'protective_device_test', 'ground_resistance'];
+const SWITCHGEAR = ['visual_and_mechanical_inspection', 'insulation_resistance', 'contact_resistance', 'protective_device_test', 'ground_resistance'];
 const CASE = {
   equipment_type: 'switchgear', test_records_present: SWITCHGEAR, grounding_resistance_ohm: 2.4,
   protection_settings_set: true, as_builts: true, safe_work_condition_confirmed: true,
@@ -34,7 +34,7 @@ describe('energization_readiness_check', () => {
     expect(r.sign_off).toBe(false);
     expect(r.required_records).toEqual(SWITCHGEAR);
     expect(r.ground_resistance_threshold_ohm).toBe(5);
-    expect(r.ground_resistance_limit_basis).toMatch(/IEEE 142/);
+    expect(r.ground_resistance_limit_basis).toBe('screening default: assumed pending project confirmation');
   });
 
   test('the NFPA 70E gate defaults to not confirmed for electrical equipment only', () => {
@@ -54,7 +54,7 @@ describe('energization_readiness_check', () => {
 
   test('ground resistance: 5 ohm default, the caller limit, equal passes, no value is not evaluated', () => {
     expect(ok({ ...CASE, grounding_resistance_ohm: 7.5 }).result.readiness_gaps.map(g => g.gap))
-      .toEqual(['measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: IEEE 142 commonly used value)']);
+      .toEqual(['measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: assumed pending project confirmation)']);
     const project = ok({ ...CASE, grounding_resistance_ohm: 7.5, ground_resistance_limit_ohm: 10 }).result;
     expect(project.ready).toBe(true);
     expect(project.ground_resistance_limit_basis).toBe('caller: project specification');

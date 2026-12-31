@@ -2905,12 +2905,23 @@
       "method_references": [
         "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
         "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
-        "NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+        "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.commissioning.energization_readiness_check"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The golden cases worked against the engine gate list by hand: switchgear needs visual and mechanical inspection, insulation resistance, contact resistance, protective-device test and ground resistance; with all five, 2.4 ohm against the assumed 5 ohm default, settings applied, as-builts issued and the safe work condition confirmed, no gap is named and the verdict is ready; leaving the confirmation at its default names one gap; a transformer at 7.5 ohm names the 7.5 > 5 ohm gap. The golden values are digitalmodel power.datacenter.commissioning.energization_readiness_check on main. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The ground limit defaults to an assumed 5 ohm pending project confirmation; no standard edition or clause supports it.",
+        "Records named as present are taken as passed; the tool does not read the records or their measured values.",
+        "Acceptance values other than the ground resistance come from the project and the manufacturer and are not held.",
+        "Clause, section and table numbers of the cited documents are not established."
       ]
     },
     {

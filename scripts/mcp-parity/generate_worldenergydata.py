@@ -2,7 +2,9 @@
 
 Same method and file format as generate.py, for tools ported from worldenergydata.
 Reads cases-worldenergydata.json and writes
-tests/parity/mcp-parity-worldenergydata.json. The cost comparison uses the website award basis and defers four-place rounding to display.
+tests/parity/mcp-parity-worldenergydata.json. The adapter renames fields and
+labels BOEM events by interest and status. The cost comparison uses the website
+award basis and defers four-place rounding to display.
 Also writes tests/js/fixtures/bsee-lease-holder-cases.json, the engine's own lease holder cases with their records.
 
 Usage, from the repository root, with a clean worldenergydata checkout of main:
@@ -129,6 +131,18 @@ def lease_provenance(about):
     return {"retrieved_utc": about["retrieved_utc"], "archives": archives}
 
 
+def label_lease_events(rows):
+    """Use the public event names for the engine's generic owner and lease rows."""
+    for row in rows:
+        if row["event"] == "lease_effective" and row["status"] in {"REJECT", "NO-ISS", "NO-EXE"}:
+            row["event"] = "not_issued"
+        elif row["event"] == "owner" and row["status"] == "T":
+            row["event"] = "terminated_interest"
+        elif row["source_file"].endswith("/mv_serreg_lease_owner_groups.txt"):
+            detail = (row["detail"] or "").lower()
+            row["event"] = "operating_rights" if "operating right" in detail and "title" not in detail else "assignment_group"
+
+
 def bsee_lease_history(a):
     from worldenergydata.bsee.boem_lease_history import mcp_tool
 
@@ -136,6 +150,7 @@ def bsee_lease_history(a):
     r = mcp_tool(dict(a), source=source, provenance=lease_provenance(source.about))
     if "error" in r:
         raise ValueError(r["error"]["message"])
+    label_lease_events(r["rows"])
     names = ("query", "leases", "rows", "holders_by_lease", "holder_periods", "holders_source", "holders_as_of", "holders_message", "interest_check")
     out = {k: r[k] for k in names if k in r} | {"row_count": len(r["rows"])}
     if "holder_periods" in r:
@@ -194,6 +209,20 @@ def cash_flow_value(a):
     }
 
 
+def metocean_weibull_hs(a):
+    from worldenergydata.metocean.ndbc_analysis import mcp_tool
+
+    r = mcp_tool(dict(a))
+    return {
+        "n_samples": r["n_samples"],
+        "n_params": r["n_params"],
+        "weibull_shape": r["shape"],
+        "scale_m": r["scale_m"],
+        "location_m": r["location_m"],
+        "hs_at_exceedance": [{"probability": h["probability"], "hs_m": h["hs_m"]} for h in r["hs_at_exceedance"]],
+    }
+
+
 ORDER = ("area_acres", "net_pay_ft", "porosity", "water_saturation", "oil_fvf_rb_per_stb", "recovery_factor")
 ENGINE_NAMES = ("area", "thickness", "porosity", "water_saturation", "fvf", "recovery_factor")
 
@@ -222,6 +251,7 @@ def resource_volumetrics(a):
 
 
 ADAPTERS = {
+    "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,

@@ -1,0 +1,95 @@
+[
+  {
+    "id": "campaign_weather_downtime-1",
+    "question": "An hourly Hs record starts 1 Jan 2026 00:00 UTC: 48 values of 1.0 m, except 2.5 m at hours 4 and 5. A 6-hour continuous lift needs Hs below 2 m. Starting at each midnight, how long does it wait on weather (mean and P80), and what does it cost at 1000 per day?",
+    "tools": [
+      "campaign_weather_downtime"
+    ],
+    "recorded": [
+      {
+        "name": "campaign_weather_downtime",
+        "arguments": {
+          "first_hour_utc": "2026-01-01T00:00Z",
+          "hs_m": [
+            1,
+            1,
+            1,
+            1,
+            2.5,
+            2.5,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "activities": [
+            {
+              "name": "lift",
+              "hours": 6,
+              "hs_limit_m": 2
+            }
+          ],
+          "day_rate": 1000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "campaign_weather_downtime.result.all_starts.wait_days.mean",
+        "value": 0.125,
+        "tolerance": 0.001
+      },
+      {
+        "source": "campaign_weather_downtime.result.all_starts.wait_days.p80",
+        "value": 0.2,
+        "tolerance": 0.001
+      },
+      {
+        "source": "campaign_weather_downtime.result.all_starts.cost.mean",
+        "value": 375,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "do not establish long-term weather downtime"
+    ]
+  }
+]

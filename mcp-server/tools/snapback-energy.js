@@ -27,7 +27,7 @@ function crossCheck(args) {
 const unitChecks = [
   {
     field: 'line_mbl_t', unit: 'tonnes-force', low: 1, high: 3500,
-    basis: 'the largest offshore mooring chain breaks at about 3,500 t',
+    basis: 'AceEngineer unit check for towlines and mooring lines',
     hint: 'A breaking load in kN must be divided by 9.81. Check line_load_t in the same way.',
   },
   {

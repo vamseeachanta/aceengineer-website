@@ -1,0 +1,9 @@
+{
+  "guidance": ["sn_fatigue_life","stress-range histogram"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["stress_history_mpa"]},
+    "$.stress_history_mpa": {"type":"array","minItems":2,"maxItems":5000,"unit":"MPa"},
+    "$.stress_history_mpa[]": {"type":"number","minimum":-10000,"maximum":10000,"unit":"MPa"},
+    "$.bin_width_mpa": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"MPa"}
+  }
+}

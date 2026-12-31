@@ -91,14 +91,14 @@ def test_missing_parity_output_fails(tmp_path):
     assert "lacks expected nadir_within_limit |" in result.stdout
 
 
-@pytest.mark.parametrize("name,case,field,before,after", [
+@pytest.mark.parametrize("name,case,field,before,after,message", [
     ("microgrid_load_step_screen", 6, "nadir_within_limit", "nadir_within_limit: within,",
-     "nadir_within_limit: within === false ? undefined : within,"),
+     "nadir_within_limit: within === false ? undefined : within,", "lacks expected nadir_within_limit |"),
     ("pipe_burst", 7, "pass_fail", "pass_fail: atMost(",
      "pass_fail: args.net_internal_pressure_mpa === 28 && args.pressure_type === 'design_pressure'"
-     " ? undefined : atMost("),
+     " ? undefined : atMost(", "lacks an expected verdict (pass_fail) |"),
 ], ids=["microgrid-limit", "pipe-design-check"])
-def test_verdict_absent_from_both_fixture_and_reply(tmp_path, name, case, field, before, after):
+def test_verdict_absent_from_both_fixture_and_reply(tmp_path, name, case, field, before, after, message):
     sandbox(tmp_path, name, copy_server=True)
     tool = tmp_path / "mcp-server/tools" / (name.replace("_", "-") + ".js")
     source = tool.read_text(encoding="utf-8")
@@ -109,7 +109,35 @@ def test_verdict_absent_from_both_fixture_and_reply(tmp_path, name, case, field,
     result = run(name, root=tmp_path)
     assert result.returncode == 1
     assert "| Digitalmodel parity | FAIL |" in result.stdout
-    assert f"lacks expected {field} |" in result.stdout
+    assert message in result.stdout
+
+
+@pytest.mark.parametrize("name,case,keep,before,after,message", [
+    # A design check skipped for thick walls. Its golden case with the same inputs has a verdict.
+    ("pipe_burst", -1, ["burst_pressure_mpa"], "if (checked) {",
+     "if (checked && result.form === 'thin_wall') {", "lacks an expected verdict (pass_fail)"),
+    # A parity case with no reference value, and a reply that drops the value for that case.
+    ("wave_number", 4, [], "result.depth_regime = regime;",
+     "result.depth_regime = regime; if (period === 3) delete result.wave_number_rad_per_m;",
+     "lacks expected wave_number_rad_per_m"),
+], ids=["pipe-thick-wall-check", "wave-empty-case"])
+def test_case_must_expect_outputs_from_its_inputs(tmp_path, name, case, keep, before, after,
+                                                                   message):
+    sandbox(tmp_path, name, copy_server=True)
+    tool = tmp_path / "mcp-server/tools" / (name.replace("_", "-") + ".js")
+    source = tool.read_text(encoding="utf-8")
+    assert source.count(before) == 1
+    tool.write_text(source.replace(before, after), encoding="utf-8")
+    parity = tmp_path / f"tests/parity/mcp-parity/{name}.json"
+
+    def trim(data):
+        expected = data["cases"][case]["expected"]
+        data["cases"][case]["expected"] = {k: v for k, v in expected.items() if k in keep}
+    edit_json(parity, trim)
+    result = run(name, root=tmp_path)
+    assert result.returncode == 1
+    assert "| Digitalmodel parity | FAIL |" in result.stdout
+    assert message in result.stdout
 
 
 def test_other_engine_parity_is_compared(tmp_path):
@@ -156,6 +184,8 @@ def test_swapped_prompt_inputs_fail(tmp_path):
     ("pipe_burst", "SMYS of 448.16 MPa and an SMTS of 530.9", "SMYS of 530.9 MPa and an SMTS of 448.16"),
     ("soft_string_torque_drag", "5 kN.m", "5 kN"),
     ("well_path", "per 30 m", "per 31 m"),
+    ("weather_window", "1, 1, 2.5, 1, 1.5, 1, 1 and 3 m", "1, 1, 1, 2.5, 1.5, 1, 1 and 3 m"),
+    ("scatter_workability", "limits of 1, 2 and 1.5 m", "limits of 1, 1.5 and 2 m"),
 ])
 def test_page_text_accepts_only_matching_claims(tmp_path, name, before, after):
     sandbox(tmp_path, name)
@@ -292,3 +322,43 @@ def test_drift_and_missing_inputs(tmp_path):
     missing = run("wave_number", root=tmp_path)
     assert missing.returncode == 1
     assert "tests/parity/mcp-parity/wave_number.json" in missing.stdout
+
+
+SERIES = {"$.hs": {"type": "array", "unit": "m"}, "$.hs[]": {"type": "number"}, "$.n": {"type": "integer"}}
+
+
+@pytest.mark.parametrize("prompt,args", [
+    ("> Hs 1, 2 and 3 m", {"hs": [1, 2, 3]}),
+    ("> Hs 1, 1 and 2.5 m", {"hs": [1, 1, 2.5]}),
+    ("> 3 steps, then 1 and 2 m", {"hs": [1, 2], "n": 3}),
+    ("> 1, 2 and 3 m as three steps", {"hs": [1, 2, 3], "n": 3}),
+])
+def test_listed_series_in_order(prompt, args):
+    tool_check.check_text("wave", "# `wave`\n" + prompt, [{"args": args}], {"schema": SERIES, "ports": []})
+
+
+@pytest.mark.parametrize("prompt,args", [
+    ("> Hs 1, 3 and 2 m", {"hs": [1, 2, 3]}),
+    ("> Hs 2 and 1 m", {"hs": [1, 2]}),
+    ("> Hs 1, 1, 1, 2.5 and 1.5 m", {"hs": [1, 1, 2.5, 1, 1.5]}),
+    ("> Hs 3, 2 and 1 m over 3 steps", {"hs": [1, 2, 3], "n": 3}),
+])
+def test_reordered_series_fails(prompt, args):
+    with pytest.raises(ValueError, match="different order"):
+        tool_check.check_text("wave", "# `wave`\n" + prompt, [{"args": args}], {"schema": SERIES, "ports": []})
+
+
+@pytest.mark.parametrize("invalid", [float("nan"), True, None, timedelta(seconds=1), datetime(2026, 1, 1), 1j, "2"])
+def test_series_items_must_be_json_numbers(invalid):
+    facts = {"schema": SERIES, "ports": []}
+    with pytest.raises(ValueError, match="finite number"):
+        tool_check.check_text("wave", "# `wave`\n> Hs 1 and 2 m", [{"args": {"hs": [1, invalid]}}], facts)
+
+
+def test_series_items_refuse_numpy_values():
+    np = pytest.importorskip("numpy")
+    facts = {"schema": SERIES, "ports": []}
+    for value in (np.int32(2), np.bool_(True), np.ma.masked, np.float64("nan"),
+                  np.timedelta64(1, "s"), np.datetime64("2026-01-01"), np.complex128(1)):
+        with pytest.raises(ValueError, match="finite number"):
+            tool_check.check_text("wave", "# `wave`\n> Hs 1 and 2 m", [{"args": {"hs": [1, value]}}], facts)

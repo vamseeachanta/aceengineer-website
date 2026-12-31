@@ -119,7 +119,8 @@ function inspect() {
     const slips = cases().unitSlips || [];
     for (const [change, field, verdict] of slips) {
       const answer = accepted({...tool.example, ...change}).result.structuredContent;
-      const warning = answer.warnings[0];
+      // Same rule as tests/js/mcp-unit-check.test.js: a workflow warns in its steps.
+      const warning = (answer.steps ? answer.steps.flatMap(step => step.warnings) : answer.warnings)[0];
       requireThat(warning?.startsWith('Check the unit') && warning.includes(field), field + ' missing unit warning');
       if (verdict) {
         const {pass} = tool.verdicts.find(v => v.field === verdict);
@@ -243,22 +244,29 @@ function inspect() {
                 'missing parity outputs or tolerance basis');
     const run = runParity({tools:{[name]:entry}, known_drift:{}});
     requireThat(!run.refused.length, 'refused ' + run.refused[0]?.label);
-    // Only a reviewed result with the same fields can establish that a verdict is
-    // optional (e.g. pipe_burst without a design check). Never infer that from
-    // the absence of the verdict in both the current reply and the parity case.
-    const verdicts = (tool.verdicts || []).filter(v => Object.hasOwn(entry.outputs, v.field));
+    // Which outputs a case must expect comes from its inputs and the reviewed golden
+    // results, never from the reply. Every case compares a value and every top-level
+    // output that all golden results return. A case must expect a verdict when every
+    // golden case with the same input names returns one, e.g. pipe_burst with a design
+    // check. Which verdict can depend on values (riser_viv_screen escalates by value).
+    const good = golden().filter(g => g.outcome);
+    const names = a => Object.keys(a).sort();
+    const has = (g, o) => Object.hasOwn(g.outcome.result, o);
+    const top = Object.keys(entry.outputs).filter(o => !/[.[]/.test(o));
+    const always = top.filter(o => good.every(g => has(g, o)));
+    const verdicts = (tool.verdicts || []).map(v => v.field).filter(o => top.includes(o));
     const covered = new Set();
     for (const c of entry.cases) {
       const node = call(c.arguments).result.structuredContent.result;
-      for (const {field} of verdicts) {
-        if (Object.hasOwn(c.expected, field)) continue;
-        const keys = Object.keys(node).sort();
-        requireThat(!Object.hasOwn(node, field) && golden().some(g =>
-          g.outcome && same(Object.keys(g.outcome.result).sort(), keys)),
-          c.label + ' lacks expected ' + field);
-      }
       const targets = Object.entries(residualTolerances(name, c.arguments)).filter(([, t]) => 'target' in t);
       const expected = new Set([...Object.keys(c.expected), ...targets.map(([field]) => field)]);
+      const given = new Set([...expected].map(e => e.split(/[.[]/)[0]));
+      always.forEach(o => requireThat(given.has(o), c.label + ' lacks expected ' + o));
+      const peers = good.filter(g => same(names(g.arguments), names(c.arguments)));
+      const needed = peers.length && peers.every(g => verdicts.some(v => has(g, v)));
+      requireThat(!needed || verdicts.some(v => given.has(v)),
+                  c.label + ' lacks an expected verdict (' + verdicts.join(' or ') + ')');
+      requireThat(expected.size, c.label + ' compares no value');
       expected.forEach(p => covered.add(pattern(p)));
       for (const [p, value] of paths(node)) {
         // An object output is covered by its own value or by expected values inside it.
@@ -390,6 +398,29 @@ def check_named_quantity(match, unit, value, args, schema):
             raise ValueError(f"prompt gives {value:g} {unit} for {key}, expected {expected:g}")
 
 
+def arrays(value):
+    """Yield each list of JSON numbers inside already validated arguments."""
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from arrays(item)
+    elif isinstance(value, list):
+        if value and all(type(n) in (int, float) for n in value):
+            yield value
+        for item in value:
+            yield from arrays(item)
+
+
+def check_order(text, args):
+    """An enumerated list, e.g. 'Hs of 1, 1, 2.5 and 3 m', must keep the order of the array holding it."""
+    for match in re.finditer(rf"(?<![\w.]){NUMBER}(?:(?:, (?:and )?| and ){NUMBER})+", text):
+        listed = numbers(match[0])
+        key = sorted(listed)
+        same_values = [a for a in arrays(args) if len(a) == len(listed)
+                       and all(math.isclose(x, y) for x, y in zip(sorted(a), key))]
+        if same_values and not any(all(map(math.isclose, a, listed)) for a in same_values):
+            raise ValueError(f"prompt lists {match[0]} in a different order from the inputs")
+
+
 def check_text(name, page, examples, facts):
     """Check a named Markdown page, its nonempty argument examples and discovery schema and ports."""
     validate.check(re.fullmatch(r"[a-z][a-z0-9_]{0,63}", validate.text(name)), "invalid tool name")
@@ -421,6 +452,7 @@ def check_text(name, page, examples, facts):
         for key, value in args.items():
             if type(value) in (int, float) and not any(math.isclose(n, value) for n in given):
                 raise ValueError(f"prompt lacks {key}")
+        check_order(text, args)
         # Match the longest unit once, even when it is absent from the schema.
         # Do not mistake the first part of a compound unit for a standalone unit.
         by_unit = {}

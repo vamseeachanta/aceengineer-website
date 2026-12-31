@@ -26,7 +26,7 @@ const units = {
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
   // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s.
-  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|x\s*)?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
+  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|\.\s+(?=m)|x\s*(?:\(\s*)?)?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,
@@ -78,7 +78,18 @@ function score(row) {
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
   const found = quantities(row.final);
-  const near = (n, x) => Math.abs(n.value - x.value) <= n.tolerance;
+  const near = (n, x) => {
+    if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
+    if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;
+    // Replay the proposed wall with the question's inputs. A different row can legitimately request unit confirmation.
+    const [call] = q.recorded;
+    const replay = require('../../mcp-server/server').calculate({
+      name: call.name, arguments: { ...call.arguments, wall_thickness_m: x.value },
+    }, {});
+    if (replay.state !== 'ok') return false;
+    const { checks, governing_check } = replay.result.structuredContent.result;
+    return checks.find(row => row.check === governing_check).pass_fail === 'PASS';
+  };
   const rightNumbers = q.numbers.length ? q.numbers.every(n => found.some(x => near(n, x))) : null;
   const dimensional = q.numbers.filter(n => n.unit);
   const unitStated = dimensional.length

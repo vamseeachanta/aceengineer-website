@@ -23,7 +23,7 @@ describe('write_report', () => {
 
   test('a failed download check overrides a water utilisation of 0.5', () => {
     const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
-    expect(cover.result.download.margin_n_per_m).toBeCloseTo(-1408.573, 3);
+    expect(cover.result.download.margin_n_per_m).toBeCloseTo(-540.173, 3);
     for (const answer of answers([cover])) {
       expect(answer).toContain('download.status = fail');
       expect(answer).toContain('sinking.status = not established');
@@ -149,6 +149,95 @@ describe('write_report', () => {
     }
   });
 
+  // 6 m x 10 m base, V = 800 kN: B - 2e = 0 at 2,400 kNm and L - 2e = 0 at 4,000 kNm (zero effective width or length).
+  test.each([
+    [{ moment_knm: 2400 }, 'B'], [{ moment_knm: 2880 }, 'B'],
+    [{ moment_other_axis_knm: 4000 }, 'L'], [{ moment_other_axis_knm: 4800 }, 'L'], [{ moment_other_axis_knm: -4800 }, 'L'],
+  ])('an overturning mudmat with %j blocks a favourable answer without resistance factors', (changes, side) => {
+    const mudmat = envelopeOf('mudmat_vhm_capacity', changes);
+    expect(mudmat.result.bearing_utilisation).toBeNull();
+    for (const answer of answers([mudmat, envelopeOf('mudmat_vhm_capacity')])) {
+      expect(answer).toContain(`Step 1 (mudmat_vhm_capacity): governing_check = overturning: ${side} - 2e `);
+      expect(answer).toContain('Step 1 (mudmat_vhm_capacity): bearing_utilisation = null.');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a mudmat inside its base adds no line and keeps the favourable answer', () => {
+    // 2,399 kNm leaves B' = 6 - 2 x 2.99875 = 0.0025 m.
+    for (const mudmat of [envelopeOf('mudmat_vhm_capacity'), envelopeOf('mudmat_vhm_capacity', { moment_knm: 2399, horizontal_load_kn: 0 })]) {
+      for (const answer of answers([mudmat])) expect(answer).not.toContain('governing_check');
+    }
+    for (const answer of answers([envelopeOf('mudmat_vhm_capacity')])) expect(answer).toContain('demand within capacity');
+  });
+
+  test.each([
+    [[{ type: 'wall', thickness: 2, material: 'PEEK' }], 'feature 0'],
+    [[{ type: 'wall', thickness: 2, material: 'ABS' }, { type: 'wall', thickness: 2, material: 'PEEK' }], 'feature 1'],
+    [[{ type: 'wall', thickness: 2, material: 'PEEK' }, { type: 'wall', thickness: 2, material: 'ABS' }], 'feature 0'],
+  ])('unchecked CAD features %j block a favourable answer', (features, which) => {
+    const cad = envelopeOf('cad_feature_feasibility_check', { process: 'injection_moulding', features });
+    expect(cad.result.feasible).toBe(true);
+    for (const answer of answers([cad, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('Step 1 (cad_feature_feasibility_check): feasible = true.');
+      expect(answer).toContain(`Step 1 (cad_feature_feasibility_check): not_checked = ${which}: no wall range held for 'PEEK'.`);
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('fully checked CAD features add no not_checked line', () => {
+    const cad = envelopeOf('cad_feature_feasibility_check', { process: 'injection_moulding', features: [{ type: 'wall', thickness: 2, material: 'ABS' }] });
+    expect(cad.result.not_checked).toEqual([]);
+    for (const answer of answers([cad, envelopeOf('berthing_energy')])) {
+      expect(answer).not.toContain('not_checked');
+      expect(answer).toContain(cad.result.feasible ? 'demand within capacity' : 'at least one check failed');
+    }
+  });
+
+  const UNRESOLVED = { box_m: [-36, -24, 24, 36, 8, 24], permeability: 0.95 };
+  const SOLVED = toolNamed('semisub_stability').example.compartments[0];
+  test.each([
+    [[UNRESOLVED], 0], [[UNRESOLVED, SOLVED], 0], [[SOLVED, UNRESOLVED], 1],
+  ])('a flooded case without equilibrium blocks a passing ballast decision (%#)', (compartments, at) => {
+    const semisub = envelopeOf('semisub_stability', { compartments });
+    // Usable with tank 1 out 8,662.808 t against 30,700.8 - 23,000 = 7,700.8 t required: margin 962.008 t.
+    expect(semisub.result.ballast.margin_with_one_unavailable_t).toBeCloseTo(962.008, 6);
+    expect(semisub.result.ballast.sufficient_with_one_unavailable).toBe(true);
+    expect(semisub.result.flooded[at].gm_damaged_m).toBeCloseTo(-0.416923, 6);
+    for (const answer of answers([semisub, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('ballast.sufficient_with_one_unavailable = true.');
+      expect(answer).toContain(`Step 1 (semisub_stability): flooded[${at}].equilibrium_heel_deg = null.`);
+      expect(answer).not.toContain(`flooded[${1 - at}].equilibrium_heel_deg`);
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('a clay-crust punch-through flag blocks the passing spudcan utilisation', () => {
+    const crust = envelopeOf('spudcan_clay_crust_punch_through');
+    const spudcan = envelopeOf('spudcan_punch_through');
+    // 30,000 / 17,049.423331 = 1.759590; margin 17,049.423331 - 30,000 = -12,950.576669 kN.
+    expect(crust.result.preload_to_peak_ratio).toBeCloseTo(1.75959, 5);
+    expect(crust.result.punch_through_margin_kn).toBeCloseTo(-12950.576669, 5);
+    expect(spudcan.result.preload_utilisation_of_peak).toBeCloseTo(0.766242, 6);
+    for (const answer of answers([crust, spudcan])) {
+      expect(answer).toContain('Step 1 (spudcan_clay_crust_punch_through): punch_through_flag = true.');
+      expect(answer).toContain('Step 2 (spudcan_punch_through): punch_through_flag = false.');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    for (const answer of answers([spudcan])) expect(answer).toContain('demand within capacity');
+  });
+
+  test.each([NaN, true, null, '4800', '4.8e3x', { value: 4800 }, [4800], Infinity])(
+    'a mudmat result whose moment is edited to %p is refused', bad => {
+      const { sha256Of } = require('../../mcp-server/digest');
+      const edited = JSON.parse(JSON.stringify(envelopeOf('mudmat_vhm_capacity')));
+      edited.inputs.moment_other_axis_knm = bad;
+      try { edited.input_hash = sha256Of([edited.tool, edited.inputs]); } catch { /* not hashable: refused below anyway */ }
+      const reply = report({ results: [edited] });
+      expect(reply.isError).toBe(true);
+    });
+
   test('an N+k decision edited to pass is refused', () => {
     // The example plant: two 50 MW units, one lost, 50 MW against 60 MW.
     const generation = envelopeOf('generation_capacity_reliability');
@@ -174,8 +263,8 @@ describe('write_report', () => {
     'jtube_pull_in segments[i].intrados_contact', 'jtube_pull_in segments[i].extrados_contact',
     'pipe_wall_thickness codes[i].mill_undertolerance_applied', 'riser_viv_screen escalation_required',
     'riser_viv_screen il_lock_in_unassessed', 'riser_viv_screen modes[i].cf_lock_in', 'riser_viv_screen modes[i].il_lock_in',
-    'spudcan_clay_crust_punch_through capacity_drop', 'spudcan_clay_crust_punch_through punch_through_flag',
-    'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak', 'spudcan_punch_through punch_through_flag',
+    'spudcan_clay_crust_punch_through capacity_drop',
+    'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
@@ -355,4 +444,16 @@ describe('write_report', () => {
     expect(s.call('write_report', { results: [hole] }).isError).toBe(false);
     expect(entries.filter(e => e.event === 'mcp_tool_call').map(e => e.tool)).toEqual(['write_report']);
   });
+});
+
+test('workflow report preserves minimum walls and respects strict equality', () => {
+  const { call } = server();
+  const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
+  for (const args of [wall.example, { ...wall.example, water_depth_m: 360.2840320061017 }]) {
+    const result = call(wall.name, args).structuredContent;
+    const { markdown } = call('write_report', { results: [result] }).structuredContent.result;
+    expect(markdown).toContain(String(result.result.governing_required_wall_thickness_m));
+    for (const row of result.result.checks) expect(markdown).toContain(String(row.required_wall_thickness_m));
+    if (result.result.overall === 'FAIL') expect(markdown).not.toContain('demand within capacity');
+  }
 });

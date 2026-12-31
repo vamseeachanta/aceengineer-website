@@ -2,6 +2,15 @@
 
 `write_report` turns earlier Deckhand results into a one-page report in Markdown and print-ready HTML. The answer gives the highest reported utilisation and lists each source verdict, including withheld decisions and Boolean checks such as N+k, rating and specification checks. A failed or unresolved check blocks a favourable overall line. If no step reports a utilisation or verdict, the answer says so.
 
+Some adverse or incomplete results carry no Boolean of their own. The answer lists them and gives no favourable line:
+
+- `mudmat_vhm_capacity`: an overturning governing check (B − 2e ≤ 0 or L − 2e ≤ 0) or a null bearing utilisation, with or without resistance factors.
+- `cad_feature_feasibility_check`: features in `not_checked`. `feasible = true` covers only the features that were checked.
+- `semisub_stability`: a flooded compartment whose `equilibrium_heel_deg` is null because no stable flooded equilibrium was found.
+- `spudcan_clay_crust_punch_through` and `spudcan_punch_through`: `punch_through_flag = true`. A false flag does not establish that the installation is acceptable.
+
+A workflow result such as `pipeline_wall_check` gives its own `overall` verdict, so the report writes no favourable line for it.
+
 For `slack_tank_free_surface`, the answer includes `gm_effective_positive`. Zero or negative effective metacentric height (GM) blocks the “demand within capacity” line even when another step passes. A positive value establishes only the sign of effective GM. The report makes no stability assessment from that sign.
 
 Give one to eight unchanged results from this server, with an optional title (up to 120 characters) and project label (up to 80 characters). The complete request must fit the server’s size and nesting limits. The tool checks each `input_hash` and any review digest, then reruns each step on its inputs. It refuses a mismatch in the hash, digest, results or warnings.

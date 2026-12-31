@@ -1,6 +1,6 @@
 # `code_values_needed`
 
-Lists the values that a calculation takes from a code, for a user who works to an edition we do not have. For each value it gives the field name, the unit, the meaning, the ordinary range, the limits outside which it is refused, the chapter subject where it normally stands, and our value where we have one. It calculates nothing. The inputs that decide the list are optional: `detail_class` and `environment` for `sn_fatigue_life`, `safety_class` for `pipe_pressure_containment_dnv`, `b401_edition` for `cathodic_protection_anode_design`. [CODE_VALUES.md](../CODE_VALUES.md) shows the next step.
+Lists the values that a calculation takes from a code, for a user who works to an edition we do not have. For each value it gives the field name, the unit, the meaning, the ordinary range, the limits outside which it is refused, the chapter subject where it normally stands, and our value where we have one. It calculates nothing. The inputs that decide the list are optional: `detail_class` and `environment` for `sn_fatigue_life`, `safety_class` for `pipe_pressure_containment_dnv`, `b401_edition` for `cathodic_protection_anode_design`. `code_id` may name the code in place of `calculation`: DNV-RP-C203, DNV-ST-F101 or DNV-RP-B401, or an earlier number of the same code (DNVGL-RP-0005, DNVGL-RP-C203, DNVGL-ST-F101, DNV-OS-F101, DNVGL-RP-B401), in any case and with spaces or dots for hyphens. Any other code, such as NFPA 70 or ASME B31.3, is refused, because no calculation here takes values from it yet. [CODE_VALUES.md](../CODE_VALUES.md) shows the next step.
 
 Prompt:
 
@@ -113,7 +113,7 @@ Result:
   "formulas": "log10 N = log10 a - m log10 S: log10_a1 and m1 at and above the knee stress of the first slope at slope_change_cycles, log10_a2 and m2 below it, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
   "kept_from_our_method": [
     "No cap for low-cycle fatigue is applied. A stress range with fewer than 1e4 allowable cycles is outside the curve range: it is calculated and warned about, and no PASS is given.",
-    "There is no fatigue limit: the second slope continues to the lowest stress range."
+    "There is no fatigue limit. Free corrosion uses one slope throughout. In air and cathodically protected seawater, the second slope continues to the lowest stress range."
   ],
   "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
   "next_step": "Read each value in the user's own document, in the chat with the user, and let the user confirm it. Then call the calculation with code_values: standard, edition, clause and the values, each with field, value and unit. Do not send the document or any of its text. Do not guess a value, and do not use our value in place of one that is missing."

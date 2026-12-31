@@ -17,12 +17,15 @@ const FEEDBACK = 'Send feedback or ideas for Deckhand through the idea form on h
 const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
 // A workflow's own verdict field is `overall` (pipeline_wall_check).
 const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
+const SPREAD = /spread/;
 const STATUS = /(^|_)status(_|$)/;
 const CHECK_STATUS = /^(pass|fail|not established|within|exceeds|within limit|exceeds limit)$/i;
 // Boolean decisions a tool returns without declaring them in its `verdicts`, by dotted result key, with the passing
 // value. `verdicts` stays as it is: unit-check.js and code-values.js read it for top-level fields only. A null value is
 // a check not made, so it is unresolved. Every Boolean in a tool example is classed here or in the test's list of
 // Booleans that are not decisions (ranges, flags and topology properties), so a new one cannot be missed.
+// `[i]` in a key stands for any list index. Where `pass` is a test of the value, not a value, the key is a failed or
+// unresolved result that has no Boolean of its own: it reaches the answer only when the test fails.
 const DECISIONS = {
   generation_capacity_reliability: [{ field: 'n_plus_k.passes', pass: true }],
   critical_power_capacity_screen: [{ field: 'concurrently_maintainable', pass: true }],
@@ -30,10 +33,24 @@ const DECISIONS = {
   power_path_availability: [{ field: 'meets_n_plus_k', pass: true }],
   fault_current_point_to_point: [{ field: 'rating_satisfied', pass: true }],
   tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],
-  semisub_stability: [{ field: 'ballast.sufficient_with_one_unavailable', pass: true }],
+  semisub_stability: [
+    { field: 'ballast.sufficient_with_one_unavailable', pass: true },
+    // Null when no stable flooded equilibrium was found (the compartment's note says why).
+    { field: 'flooded[i].equilibrium_heel_deg', pass: v => v !== null },
+  ],
   // The tool warns at GM <= 0. Passing this sign check alone cannot establish stability.
   slack_tank_free_surface: [{ field: 'gm_effective_positive', pass: true }],
-  cad_feature_feasibility_check: [{ field: 'feasible', pass: true }],
+  // `feasible` covers the checked features only; a feature with no rule held is listed in not_checked.
+  cad_feature_feasibility_check: [{ field: 'feasible', pass: true }, { field: 'not_checked', pass: v => v === '' }],
+  // An eccentricity outside the base gives an overturning governing check; overturning or a base that slides leaves
+  // the bearing utilisation null.
+  mudmat_vhm_capacity: [
+    { field: 'governing_check', pass: v => !/^overturning/.test(v) },
+    { field: 'bearing_utilisation', pass: v => v !== null },
+  ],
+  // True when the preload reaches the governing peak resistance. False alone does not accept the installation.
+  spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false }],
+  spudcan_punch_through: [{ field: 'punch_through_flag', pass: false }],
 };
 
 // Loaded on call: the server loads this module through the catalog.
@@ -134,8 +151,10 @@ function answer(steps) {
       const supplied = /^with_supplied_values\.verdicts\[\d+\]\.value$/.test(key);
       const name = supplied ? byKey.get(key.replace(/value$/, 'field')) : field;
       const declared = tool.verdicts?.find(v => v.field === name)
-        || (supplied ? null : (DECISIONS[envelope.tool] || []).find(v => v.field === key));
-      if (declared || VERDICT.test(name) || (STATUS.test(name) && CHECK_STATUS.test(value))) {
+        || (supplied ? null : (DECISIONS[envelope.tool] || []).find(v => v.field === key.replace(/\[\d+\]/g, '[i]')));
+      if (declared && typeof declared.pass === 'function') {
+        if (!declared.pass(value)) verdicts.push({ step: i + 1, tool: envelope.tool, field: key, value, passed: false });
+      } else if (declared || VERDICT.test(name) || (STATUS.test(name) && CHECK_STATUS.test(value))) {
         const passed = declared ? value === declared.pass : /^(pass|within|within limit)$/i.test(value);
         verdicts.push({ step: i + 1, tool: envelope.tool, field: supplied ? `with_supplied_values.${name}` : key, value, passed });
       }
@@ -147,11 +166,13 @@ function answer(steps) {
     lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
       + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
   }
+  // A strict workflow limit may fail at equality, or a unit check may withhold a verdict.
+  const workflow = verdicts.some(v => v.field === 'overall');
   if (top && top.value > 1) {
     lines.push(`Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
   } else if (verdicts.some(v => !v.passed)) {
     lines.push('Overall: at least one check failed or remains unresolved.');
-  } else if (top) {
+  } else if (top && !workflow) {
     lines.push('Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).');
   }
   for (const v of verdicts) lines.push(`Step ${v.step} (${v.tool}): ${v.field} = ${v.value}.`);
@@ -207,7 +228,8 @@ function blocks(args, steps, summary) {
       ul((Array.isArray(basis) ? basis : [basis]).map(shownValue));
     }
     h3('Results');
-    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) => [key, shownValue(value)]));
+    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) =>
+      [key, key.endsWith('required_wall_thickness_m') ? String(value) : shownValue(value)]));
     const r = envelope.result;
     if (envelope.tool === 'spudcan_clay_crust_punch_through') {
       h3(r.peak_load_6_05_kn === null ? 'Peak load for N = 6.34 only' : 'Peak loads for N = 6.34 and N = 6.05');
@@ -215,6 +237,12 @@ function blocks(args, steps, summary) {
     } else if (envelope.tool === 'line_pressure_drop') {
       h3(r.regime === 'laminar' ? 'Laminar: f = 64/Re with no independent check' : 'Friction factors from Swamee-Jain and Colebrook-White');
       ul([`swamee_jain_spread_percent: ${shownValue(r.swamee_jain_spread_percent)}`]);
+    } else {
+      const spread = leaves(r).filter(([key]) => SPREAD.test(key));
+      if (spread.length) {
+        h3('Spread between codes');
+        ul(spread.map(([key, value]) => `${key}: ${shownValue(value)}`));
+      }
     }
     h3('Warnings');
     ul(envelope.warnings.length ? envelope.warnings : ['None.']);
@@ -322,12 +350,13 @@ function compute(args) {
       + 'the review digest, when given, is recomputed from the result; the tool is run again on the same inputs and its result '
       + 'and warnings must be identical. The governing check is the highest numeric result field named utilisation or '
       + 'unity_check over all steps, with the check its row names; pass/fail verdict fields, Boolean decisions such as an N+k '
-      + 'check, and a workflow\'s overall verdict are listed as given. A workflow result also brings the assumptions and validity range of each tool it ran. '
+      + 'check, and a workflow\'s overall verdict are listed as given, as are named adverse or incomplete results: mudmat '
+      + 'overturning, a spudcan punch-through flag, features not checked for feasibility and a flooded case without equilibrium. A workflow result also brings the assumptions and validity range of each tool it ran. '
       + 'Nothing is calculated beyond that.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [
       'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures.',
-      'The overall line compares utilisations with 1.0. A failed or unresolved check, including a Boolean decision such as an N+k check, prevents a favourable conclusion.',
+      'The overall line compares utilisations with 1.0. A failed or unresolved check, including a Boolean decision such as an N+k check, prevents a favourable conclusion, as does a named adverse or incomplete result. With a workflow result, a pass is left to the workflow\'s own overall verdict and no favourable line is written.',
       'Nothing is stored: the report exists only in this reply.',
     ],
     validity_range: [

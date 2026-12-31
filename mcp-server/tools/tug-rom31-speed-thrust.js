@@ -175,6 +175,21 @@ module.exports = {
   portedFrom: ['digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed'],
   source: 'mcp-server/tools/tug-rom31-speed-thrust.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The ROM 3.1-99 Figure 5.05 (p. 154) station readings of the golden review basis, interpolated by hand in '
+        + 'the tool test, worked again in this batch for the tool example: fixed pitch at 25 % speed reads 92.1 % against '
+        + '99.7 % at zero speed, 92.1 / 99.7 = 0.92377, x 30 t = 27.713 t, the tool value. The comparator is a digitisation '
+        + 'of a printed figure (reading uncertainty +/-1.0 point on the separate curves), not a worked example.',
+    },
+    known_limits: [
+      'Read from a figure drawn for a 2000 CV tug; tugs of other power are not covered, and the scaling of the curve to them is not established.',
+      'Digitised curve points carry a reading uncertainty of about 1 point of thrust; from 55 % to 90 % speed only the band of all lines is given, not one value.',
+      'The reference speed for 100 % is not stated in the figure: not established.',
+      'Ahead thrust only: push in push mode and thrust in other directions are not covered.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'tug ahead thrust against speed by ROM 3.1', intro: 'get the ROM 3.1 ahead thrust of a tug at a speed' },

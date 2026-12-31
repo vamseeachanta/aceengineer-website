@@ -34,6 +34,11 @@ module.exports = {
   }),
   // Inputs as the tool accepts them (mcp-server/validate.js has checked them); the result is the tool's own.
   answer: (i, r, n) => {
+    if (r.unrestrained_line_load_n_per_m === 0 && r.transferred_line_uplift_n_per_m === 0 && r.pass_fail === 'FAIL') {
+      return i.mat_w_kn > i.mat_lift_kn
+        ? `The line needs no restraint. The mattress slides under its own load, which exceeds friction by ${n(-r.mattress_restraint_kn)} kN.`
+        : 'The line needs no restraint. The mattress has no positive normal force.';
+    }
     const at = r.utilisation === null
       ? '; no spacing was given, so no spacing ratio is stated'
       : `; at ${n(r.spacing_m)} m the ratio of spacing to largest spacing is ${n(r.utilisation)}`;

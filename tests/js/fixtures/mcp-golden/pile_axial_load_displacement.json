@@ -366,7 +366,9 @@
       "mudline_displacement_m": 0.013873147344295145
      }
     },
-    "warnings": [],
+    "warnings": [
+     "The traced head load decreases as the clay t-z springs soften to the residual ratio beyond 0.01 D."
+    ],
     "references": [
      "API RP 2GEO Sec. 8.4, assumed, not checked (clay t-z and tip Q-z only, as cited by digitalmodel)",
      "digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)",

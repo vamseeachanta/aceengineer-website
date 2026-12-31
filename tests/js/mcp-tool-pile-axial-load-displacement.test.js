@@ -33,6 +33,7 @@ describe('pile_axial_load_displacement', () => {
     const reply = server().post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
     const listed = reply.json.result.tools.find(t => t.name === 'pile_axial_load_displacement');
     expect(JSON.stringify(listed).length + 1).toBeLessThan(1300);
+    expect(listed.description).toMatch(/assumed 2GEO §8[.]4/i);
     expect(listed.inputSchema.properties.ea_kn.title).toContain('[kN]');
   });
 
@@ -78,6 +79,34 @@ describe('pile_axial_load_displacement', () => {
     expect(at.tip_kn).toBeCloseTo(638.034, 3);
     expect(at.shaft_kn).toBeCloseTo(2991.966, 3);
     expect(at.head_displacement_m * 1000).toBeCloseTo(14.2665, 4);
+    expect(warnings.join(' ')).toMatch(/soften/);
+  });
+
+  test.each([
+    [10449, 7.772358, 20.237572],
+    [10450, 9.057472, 21.948642],
+  ])('two clay peaks in one bracket: first crossing of %s kN', (load, tipMm, headMm) => {
+    // Solve each linear midpoint equation directly, then bracket the roots at
+    // 7.77–7.99 mm and 8.38–9.081197 mm. Only the second peak reaches 10450 kN.
+    const { at_head_load: at } = ok({
+      ea_kn: 18e6, diameter_m: 1, tip_area_m2: 0.785, end_bearing_kpa: 1200,
+      layers: [
+        { thickness_m: 20, soil_type: 'clay', tmax_kpa: 120, residual_ratio: 0.8 },
+        { thickness_m: 18, soil_type: 'clay', tmax_kpa: 10, residual_ratio: 0.8 },
+        { thickness_m: 10, soil_type: 'clay', tmax_kpa: 100, residual_ratio: 0.9 },
+      ],
+      head_load_kn: load,
+    }).result;
+    expect(at.status).toBe('established');
+    expect(at.head_load_kn).toBeCloseTo(load, 6);
+    expect(at.tip_displacement_m * 1000).toBeCloseTo(tipMm, 6);
+    expect(at.head_displacement_m * 1000).toBeCloseTo(headMm, 6);
+  });
+
+  test('the mixed example softens at a tip spring knot between rising samples', () => {
+    // Linear midpoint solution: 5363.903 kN at 15.6 mm tip, then 5359.508 at 17.101232 mm.
+    const { result, warnings } = ok({ ...tool.example, head_load_kn: 5362 });
+    expect(result.at_head_load.head_displacement_m * 1000).toBeCloseTo(22.207076, 6);
     expect(warnings.join(' ')).toMatch(/soften/);
   });
 
@@ -204,7 +233,7 @@ describe('pile_axial_load_displacement', () => {
 
   test('the clause locators are stated as assumed', () => {
     const envelope = ok(tool.example);
-    expect(tool.listDescription).toMatch(/2GEO §8\.4 t-z, Q-z \(clay, tip\) assumed/);
+    expect(tool.listDescription).toMatch(/assumed 2GEO §8\.4 t-z, Q-z \(clay, tip\)/i);
     expect(tool.description).toMatch(/Clay t-z, tip Q-z \(API RP 2GEO §8\.4 assumed, not checked\)/);
     for (const description of [tool.listDescription, tool.description]) {
       expect(description).toMatch(/legacy linear sand/i);
@@ -222,20 +251,38 @@ describe('pile_axial_load_displacement', () => {
   test.each([
     ['null', null, /must not be null/],
     ['true', true, /must be a number/],
-    ['text', '1e5', /must be a number/],
+    ['the text "true"', 'true', /must be a number/],
+    ['"NaN"', 'NaN', /must be a number/],
+    ['"1x"', '1x', /must be a number/],
     ['a list', [1e5], /must be a number/],
     ['an object', { value: 1e5 }, /must be a number/],
     ['a date', '2026-12-25', /must be a number/],
-  ])('ea_kn as %s is refused before the element sizing', (_, value, message) => {
+    ['a time', '12:00:00', /must be a number/],
+  ])('ea_kn as %s is refused before the element sizing, on both paths', (_, value, message) => {
     const reply = run({ ...SOFT, ea_kn: value });
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toMatch(message);
+    expect(() => tool.compute({ ...SOFT, ea_kn: value })).toThrow(RefusedInput);
+  });
+
+  test('plain-number text is read as the number by the server (#925) and refused on the direct call', () => {
+    // The server reads "1e5" and " 100000 " as 1e5 before validation, so the result equals the numeric call.
+    const numeric = ok({ ...SOFT, head_load_kn: 3769.9 }).result;
+    for (const text of ['1e5', ' 100000 ']) {
+      const reply = run({ ...SOFT, ea_kn: text, head_load_kn: '3769.9' });
+      expect(reply.isError).toBeFalsy();
+      expect(reply.structuredContent.result).toEqual(numeric);
+      expect(JSON.stringify(reply._meta || reply.structuredContent._meta || {})).toMatch(/ea_kn/);
+      expect(() => tool.compute({ ...SOFT, ea_kn: text })).toThrow(RefusedInput);
+      expect(() => tool.compute({ ...SOFT, head_load_kn: '3769.9' })).toThrow(RefusedInput);
+    }
   });
 
   test('direct calls and JSON-RPC refuse malformed fields before sizing or bisection', () => {
     // JSON has no NumPy scalar types. Check non-finite numbers directly as well as their JSON null.
-    const bad = [true, false, null, NaN, Infinity, -Infinity, '1e3', 'NaN', '1x', 'P1D', '2026-12-25T00:00:00Z',
-      { real: 1, imag: 2 }, { data: 1, mask: true }, [1]];
+    // '1e3' is plain-number text: refused on the direct call only, since the server reads it as 1000 (#925).
+    const bad = [true, false, 'true', null, NaN, Infinity, -Infinity, 'NaN', 'Infinity', '1x', '1,000', 'P1D',
+      '12:00:00', '2026-12-25T00:00:00Z', { real: 1, imag: 2 }, { data: 1, mask: true }, [1]];
     const args = { ...tool.example, free_length_m: 0 };
     for (const value of bad) {
       const inputs = [
@@ -247,6 +294,9 @@ describe('pile_axial_load_displacement', () => {
         expect(() => tool.compute(input)).toThrow(RefusedInput);
         expect(run(input).isError).toBe(true);
       }
+    }
+    for (const key of ['ea_kn', 'diameter_m', 'head_load_kn']) {
+      expect(() => tool.compute({ ...args, [key]: '1e3' })).toThrow(RefusedInput);
     }
   });
 

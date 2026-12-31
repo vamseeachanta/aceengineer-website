@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { validate } = require('./validate');
 
 const TOOLS_DIR = path.join(__dirname, 'tools');
 const UNRANKED = 500;
@@ -45,30 +46,33 @@ function joinList(items, conjunction = 'and') {
   return `${items.slice(0, -1).join(', ')} ${conjunction} ${items[items.length - 1]}`;
 }
 
-const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-
-function numberWord(n) {
-  if (!Number.isInteger(n) || n < 0 || n > 99) throw new Error(`No word for ${n}`);
-  if (n < 20) return ONES[n];
-  return TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : '');
-}
-
-const capitalise = s => s.charAt(0).toUpperCase() + s.slice(1);
-
 function ranked(tools, key) {
   return tools.filter(t => t.catalog && t.catalog[key]).sort(byRank(t => t.catalog[key].rank));
 }
 
+// pageLocals takes the tool list as loadTools returns it: an array (any length, empty
+// included) of objects whose name is snake_case text. Anything else is refused by the
+// repository's argument validator (validate.js): a non-array, or an entry that is null, a
+// boolean, a number (NaN included), text or an array, or a name that is missing, not text or
+// malformed. The page states no tool count, so the number of tools is never limited here.
+const PAGE_LOCALS_INPUT = {
+  type: 'object',
+  required: ['tools'],
+  properties: {
+    tools: {
+      type: 'array',
+      items: { type: 'object', required: ['name'], properties: { name: { type: 'string', pattern: '^[a-z][a-z0-9_]*$' } } },
+    },
+  },
+};
+
 /** Values the /mcp/ page reads as {{ mcp.* }} in content/mcp/index.html. */
 function pageLocals(tools) {
+  const refused = validate(PAGE_LOCALS_INPUT, { tools });
+  if (refused) throw new TypeError(`pageLocals: ${refused}`);
   const labels = ranked(tools, 'label');
   const rows = ranked(tools, 'page');
-  const count = numberWord(tools.length);
   return {
-    count,
-    Count: capitalise(count),
     labels: joinList(labels.map(t => t.catalog.label.text)),
     intro: joinList(labels.map(t => t.catalog.label.intro).filter(Boolean), 'or'),
     toolRows: rows.map(t => `<tr><td><code>${t.name}</code></td><td>${t.catalog.page.summary}</td>`
@@ -76,6 +80,17 @@ function pageLocals(tools) {
     exampleRows: rows.map(t => `<tr><td><code>${t.name}</code></td><td>${t.catalog.page.example}</td></tr>`).join('\n'),
   };
 }
+
+const NO_ENGINE = 'deckhand';
+
+/** Engine module of a tool: package and first sub-package of its first ported function. */
+function engineModule(tool) {
+  const first = tool.portedFrom && tool.portedFrom[0];
+  return first ? first.split('.').slice(0, 2).join('.') : null;
+}
+
+/** Engine domain of a tool, for example tug or geotechnical; deckhand when it ports no engine function. */
+const domainOf = tool => (engineModule(tool) || `${NO_ENGINE}.`).split('.')[1] || NO_ENGINE;
 
 /** Fields each tool must supply; returns a list of problems. */
 function catalogProblems(tools) {
@@ -95,4 +110,4 @@ function catalogProblems(tools) {
   return problems;
 }
 
-module.exports = { loadTools, joinList, numberWord, pageLocals, catalogProblems };
+module.exports = { loadTools, joinList, pageLocals, catalogProblems, engineModule, domainOf };

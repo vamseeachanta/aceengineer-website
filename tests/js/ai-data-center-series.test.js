@@ -140,3 +140,16 @@ test('NPV and IRR figures match the generated files and the text matches the mod
     expect(rows[i].slice(1, 3)).toEqual([signed(result.npv_usd_bn['8%']), pct(result.irr)]);
   });
 });
+
+test('the LNG comparisons use the owner estimate and the same median as the LNG series', () => {
+  const appendix = docs.get(APPENDICES[0]);
+  const comparison = appendix.getElementById('lng-box').textContent;
+  expect(comparison).toContain('USD 18.0 billion including financing costs');
+  expect(comparison).toContain('1.7 to 3.6 terminals');
+  const lng = JSON.parse(fs.readFileSync(path.join(root,
+    'assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data/lng_export_economics.json'), 'utf8'));
+  const campus = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_economics.json'), 'utf8'));
+  expect(campus.inputs.lng_capex_mm).toBe(lng.inputs.plant.capex_usd.value / 1e6);
+  expect(appendix.getElementById('table-a12').textContent)
+    .toContain(`USD ${(campus.inputs.lng_capex_mm / 1000).toFixed(1)} billion`);
+});

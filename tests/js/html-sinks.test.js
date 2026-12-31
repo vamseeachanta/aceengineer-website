@@ -21,6 +21,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const HARDENED_FILES = [
   path.join('content', 'calculators', 'npv-field-development.html'),
   path.join('demos', 'hse-risk-dashboard.html'),
+  path.join('content', 'mcp', 'index.html'),
+  path.join('assets', 'js', 'mcp-idea-form.js'),
 ];
 
 function read(rel) {

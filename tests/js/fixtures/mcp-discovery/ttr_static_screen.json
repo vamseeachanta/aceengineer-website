@@ -9,7 +9,7 @@
     "$.inner[]": {"type":"object"},
     "$.inner[].od_m": {"type":"number","unit":"m"},
     "$.inner[].wt_m": {"type":"number","unit":"m"},
-    "$.steel_kg_m3": {"type":"number","maximum":20000,"unit":"kg/m3"},
+    "$.steel_kg_m3": {"type":"number","unit":"kg/m3"},
     "$.e_gpa": {"type":"number","maximum":1000,"unit":"GPa"},
     "$.fluid_kg_m3": {"type":"number","maximum":3000,"unit":"kg/m3"},
     "$.sea_kg_m3": {"type":"number","maximum":1100,"unit":"kg/m3"},
@@ -17,8 +17,8 @@
     "$.current_n_m": {"type":"number","maximum":5000,"unit":"N/m"},
     "$.tf_min": {"type":"number","unit":"-"},
     "$.stroke_cap_m": {"type":"number","unit":"m"},
-    "$.top_tension_n": {"type":"number","maximum":1000000000,"unit":"N"},
-    "$.tf": {"type":"number","maximum":10,"unit":"-"},
-    "$.base_k_nm_rad": {"type":"number","maximum":1000000000000,"unit":"N.m/rad"}
+    "$.top_tension_n": {"type":"number","unit":"N"},
+    "$.tf": {"type":"number","unit":"-"},
+    "$.base_k_nm_rad": {"type":"number","unit":"N.m/rad"}
   }
 }

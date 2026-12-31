@@ -1,0 +1,4 @@
+{
+ "tool": "write_report",
+ "not_compared": "No engine: the tool writes out results of other Deckhand tools after recomputing them, and calculates nothing. tests/js/mcp-tool-write-report.test.js covers it."
+}

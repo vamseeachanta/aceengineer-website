@@ -4319,6 +4319,69 @@
       ]
     },
     {
+      "name": "mooring_line_loss",
+      "title": "Spread mooring line loss",
+      "domain": "marine_ops",
+      "purpose": "Quasi-static spread mooring, intact and after each line breaks. Find the worst line to lose, surge and sway offsets, fairlead and anchor tensions, minimum safety factor, stiffness and signed hull clearance. Excludes transient overshoot.",
+      "inputs": [
+        {
+          "name": "water_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Water depth [m]"
+        },
+        {
+          "name": "lines",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Fairlead xyz in m, azimuth, pretension in kN and segments from anchor to fairlead"
+        },
+        {
+          "name": "load_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Steady horizontal load [kN]"
+        },
+        {
+          "name": "load_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "Force direction anticlockwise from +x [deg]"
+        },
+        {
+          "name": "hull_m",
+          "type": "array",
+          "unit": "m",
+          "required": false,
+          "description": "Hull clearance points [m]"
+        }
+      ],
+      "method_references": [
+        "J. Jonkman, NREL/TP-500-41958 (2007), Eqs. (2-35) and (2-37) with zero seabed friction"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.marine_ops.marine_engineering.mooring_analysis.spread_mooring_screen.screen",
+        "digitalmodel.marine_ops.marine_analysis.catenary.multi_segment.solve_line"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "Five cases against digitalmodel spread_mooring_screen.screen and multi_segment.solve_line at f081f7c5. Separate hand checks cover the symmetric spread, force balance and the governing safety factor. No published spread benchmark."
+      },
+      "known_limits": [
+        "The transient overshoot after a line breaks is not included. A time-domain analysis is needed for peak loads.",
+        "Surge and sway only. No rotations, heave, current or wave forces on the lines.",
+        "Each segment sinks and stretches linearly. The seabed is flat and frictionless. Slack lines have negligible horizontal force.",
+        "Clearance is a vertical projection. Check the out-of-plane distance before inferring contact. Slack lines and points outside the span have no clearance result."
+      ]
+    },
+    {
       "name": "mudmat_bearing_capacity",
       "title": "Mudmat bearing capacity and sliding (Brinch Hansen)",
       "domain": "geotechnical",

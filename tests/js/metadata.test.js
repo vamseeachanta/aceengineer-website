@@ -852,8 +852,12 @@ test('the MCP setup guide states the /mcp/ data terms and marks the API RP 1111 
   expect(guide).not.toMatch(/same terms|hosting platform/);
   const main = squash(documents.get('blog/aceengineer-mcp-server-engineering-calculations.html').querySelector('main').textContent);
   // No official copy of API RP 1111 was read: every mention of the edition says it is assumed.
-  expect(main).toContain('API RP 1111 (2009), section 4.3.1. That edition and clause are assumed');
+  expect(main).toContain('API RP 1111 (2009), section 4.3.1, and that its equations were checked against that edition. We have not confirmed the edition and clause against an official copy, so treat them as assumed');
   expect(main.match(/API RP 1111/g)).toHaveLength(1);
+  // Since PR #925 the server reads a number sent as text; only text with a unit is refused.
+  expect(main).toContain('The server reads such text as that number and gives the same result');
+  expect(main).toContain('Text with a unit in it, such as "10 inch", is refused with a message that names the field');
+  expect(main).not.toMatch(/user test|refuses it today|in progress/i);
 });
 
 test('public module count is dated and the draft card is never used by metadata', () => {

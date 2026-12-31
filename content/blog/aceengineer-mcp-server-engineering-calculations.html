@@ -154,8 +154,8 @@ rootPath: "../"
 
 <h3 id="claude">2.1 Claude on the web and Claude Desktop</h3>
 <ol>
-<li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> (Claude sign-in). Free accounts can add one custom connector. On Team or Enterprise, an owner adds it under <strong>Organization settings &gt; Connectors</strong>, then members go to step 3.</li>
-<li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>. Paste the server address. Enter Deckhand when asked for a name. Choose <strong>Continue</strong>, then <strong>No sign-in</strong> and <strong>Add</strong>.</li>
+<li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> (Claude sign-in). Free accounts can add one custom connector. On Team or Enterprise, an owner adds it under <strong>Organization settings &gt; Connectors</strong>, members then open Connectors, find Deckhand (labelled custom), choose <strong>Connect</strong> if it shows, and go to step 3.</li>
+<li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>. Paste the server address. Enter Deckhand when asked for a name. Choose <strong>Continue</strong>, then <strong>No sign-in</strong> and <strong>Add</strong>. If Deckhand then shows <strong>Connect</strong>, choose it.</li>
 <li>In a chat, open <strong>+</strong> and turn on Deckhand under <strong>Connectors</strong>. The same account works on the web and in the desktop app.</li>
 </ol>
 
@@ -172,7 +172,7 @@ rootPath: "../"
 <li>Custom MCP servers work in ChatGPT Business, Enterprise and Edu workspaces on the web. In Business, only an admin or owner can add one. Open <a href="https://chatgpt.com/plugins">Plugins</a> (ChatGPT sign-in). If the workspace already has Deckhand, go to step 4.</li>
 <li>Select <strong>+</strong>, then <strong>Add custom MCP server</strong>. Name it Deckhand. Paste the address under <strong>Connection</strong> and choose no authentication.</li>
 <li>Read the risk notice. If you agree, tick the box and select <strong>Create as a plugin</strong>.</li>
-<li>Start a new chat, type <code>@</code> and select Deckhand.</li>
+<li>Install the plugin, start a new chat, type <code>@</code> and select Deckhand.</li>
 </ol>
 
 <h3 id="codex">2.4 Codex</h3>
@@ -188,15 +188,15 @@ rootPath: "../"
 
 <section aria-labelledby="s3">
 <h2 id="s3">3. How to ask</h2>
-<p>A user test before the launch found two ways a request fails.</p>
+<p>Two things can stop a request.</p>
 <ul>
 <li><strong>A missing input.</strong> Required inputs have no hidden defaults; fixed factors are printed in each reply. If an input is missing, the tool refuses, and the assistant asks for it. Some assistants give up instead. Give every input in the first message.</li>
-<li><strong>A number sent as text.</strong> Some assistants send <code>"0.32385"</code> with quotes. The server refuses it today with a message that names the field. Ask the assistant to send the value again as a plain number. A repair that accepts such numbers is in progress.</li>
+<li><strong>A unit inside a number.</strong> Some assistants send numbers in quotes, such as <code>"0.32385"</code>. The server reads such text as that number and gives the same result. Text with a unit in it, such as <code>"10 inch"</code>, is refused with a message that names the field. The unit is fixed by the field name, so ask the assistant to send the value again as a number in that unit.</li>
 </ul>
 <p><a href="#fig1">Figure 1</a> shows a request that avoids both. It names the tools, gives every input with its unit, and asks for the warnings and the equations needed for a hand check.</p>
 <figure id="fig1">
 <figcaption>Figure 1. One request with all inputs and units for the worked case</figcaption>
-<blockquote><p>Using the Deckhand tools, screen the wall of a subsea pipeline. Outside diameter 0.32385 m (12.75 in). Wall thickness 0.0127 m (0.5 in). Seamless pipe. SMYS 448.16 MPa and SMTS 530.9 MPa (grade X65, 65 ksi and 77 ksi, from the pipe data sheet). Young's modulus 207000 MPa and Poisson's ratio 0.3. Water depth 1000 m, seawater density 1025 kg/m3. Net internal design pressure 20 MPa, burst design factor 0.90, pressure type design pressure. Run pipe_burst, pipe_collapse and propagating_buckle. Send every number as a number. Show each tool's inputs, result, warnings and method equations.</p></blockquote>
+<blockquote><p>Using the Deckhand tools, screen the wall of a subsea pipeline. Outside diameter 0.32385 m (12.75 in). Wall thickness 0.0127 m (0.5 in). Seamless pipe. SMYS 448.16 MPa and SMTS 530.9 MPa (grade X65, 65 ksi and 77 ksi, from the pipe data sheet). Young's modulus 207000 MPa and Poisson's ratio 0.3. Water depth 1000 m, seawater density 1025 kg/m3. Net internal design pressure 20 MPa, burst design factor 0.90, pressure type design pressure. Run pipe_burst, pipe_collapse and propagating_buckle. Send every number as a number, without a unit. Show each tool's inputs, result, warnings and method equations.</p></blockquote>
 </figure>
 <p>Use metres and MPa as in Figure 1. Each input name on the server carries its unit, for example <code>wall_thickness_m</code>. If you give inches, check the converted value in the reply.</p>
 </section>
@@ -271,7 +271,7 @@ rootPath: "../"
 <li>Keep the 0.5 in wall and add buckle arrestors along the route deeper than about 360 m. Their spacing and design are outside these tools.</li>
 <li>Use a wall of at least 19.5 mm (step 5). It raises the arrestor limit to 10.14 MPa, above the water pressure of 10.06 MPa at 1000 m. This is a bare minimum: corrosion allowance, mill tolerance and the next available wall come on top. The heavier wall could be kept to the route deeper than about 360 m. It adds steel and changes the lay load.</li>
 </ol>
-<p>The choice depends on cost, lay vessel and the length of route beyond 360 m. That needs a qualified engineer and the project's own criteria.</p>
+<p>The choice depends on cost, the installation method and the length of route beyond 360 m. That needs a qualified engineer and the project's own criteria.</p>
 <p class="note">Screening result. Verify with a qualified engineer before use.</p>
 </section>
 
@@ -284,7 +284,7 @@ rootPath: "../"
 <thead><tr><th>Tool</th><th>Known limits</th></tr></thead>
 <tbody>
 <tr><td><code>find_tool</code></td><td>Keyword scoring over the tool list, with no model call. A rank points to a tool to read; it does not say the tool fits the job.</td></tr>
-<tr><td><code>pipe_burst</code></td><td>The tool states that it follows API RP 1111 (2009), section 4.3.1. That edition and clause are assumed: they were not checked against an official copy. Later editions were not checked. Uses the wall as given, with no deduction for corrosion or tolerance. Weld joint and temperature factors are taken as 1.0. No combined loads.</td></tr>
+<tr><td><code>pipe_burst</code></td><td>The tool states that it follows API RP 1111 (2009), section 4.3.1, and that its equations were checked against that edition. We have not confirmed the edition and clause against an official copy, so treat them as assumed. Later editions were not checked. Uses the wall as given, with no deduction for corrosion or tolerance. Weld joint and temperature factors are taken as 1.0. No combined loads.</td></tr>
 <tr><td><code>pipe_collapse</code></td><td>Same edition basis. Round pipe with uniform wall; no ovality input. Pipe empty, external pressure only. With a water depth, the check accepts only E = 207000 MPa and ν = 0.3, and seawater of 1025 kg/m<sup>3</sup>. No bending or tension.</td></tr>
 <tr><td><code>propagating_buckle</code></td><td>Same edition basis. Pipe empty, so the full water pressure acts. Gives the propagating pressure and the depth from which the screen calls for arrestors; not the collapse pressure, the arrestor spacing or the arrestor design.</td></tr>
 </tbody>
@@ -316,12 +316,12 @@ rootPath: "../"
 <section aria-labelledby="improve">
 <h2 id="improve">Continual improvement</h2>
 <ul>
-<li>Accept numbers sent as text, and keep refusing text that is not a number, with a test for each client.</li>
+<li>Test each assistant client against the server, so that a change in how a client sends numbers is caught before readers meet it.</li>
 <li>Add a buckle arrestor tool, so that the decision in Section 7 can be screened in the same chat.</li>
 <li>Re-check the connector steps against the vendor guides with each article revision.</li>
 <li>Check the tool methods against the current edition of the pipeline standard; the tools follow the 2009 edition.</li>
 </ul>
-<p>To report a wrong result, <a href="https://github.com/vamseeachanta/aceengineer-website/issues/new">open a public issue on GitHub</a>. Give the tool name, a non-confidential example with units, the reply and your hand check.</p>
+<p>To report a wrong result, <a href="https://github.com/vamseeachanta/aceengineer-website/issues/new">open a public issue on GitHub</a> (GitHub sign-in). Give the tool name, a non-confidential example with units, the reply and your hand check.</p>
 </section>
 </article>
 </main>

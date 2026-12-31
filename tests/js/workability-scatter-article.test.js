@@ -57,6 +57,7 @@ describe('step 3: campaign_weather_downtime on the 2023 record', () => {
   test('the record is the 2023 hourly Hs of buoy 42002 with its gaps', () => {
     expect(args.first_hour_utc).toBe('2023-01-01T00:00Z');
     expect(args.hs_m).toHaveLength(8760);
+    expect(args.hs_m.filter(v => v === null)).toHaveLength(21);
     expect(args.activities).toEqual([
       { name: 'survey and rigging', hours: 12, hs_limit_m: 2.5, interruptible: true },
       { name: 'lift, lower and set down', hours: 18, hs_limit_m: 1.5 },
@@ -65,17 +66,19 @@ describe('step 3: campaign_weather_downtime on the 2023 record', () => {
 
   test('all starts, by month and by cause match the article', () => {
     expect(r.all_starts.completed).toBe(364);
-    expect(round(r.all_starts.wait_days.mean, 2)).toBe('1.20');
-    expect(round(r.all_starts.wait_days.p50, 2)).toBe('0.02');
-    expect(round(r.all_starts.wait_days.p80, 2)).toBe('2.33');
+    expect(round(r.all_starts.wait_days.mean, 2)).toBe('1.07');
+    expect(round(r.all_starts.wait_days.p50, 2)).toBe('0.00');
+    expect(round(r.all_starts.wait_days.p80, 2)).toBe('1.99');
     expect(round(month(3).mean, 2)).toBe('3.40');
     expect(round(month(7).mean, 2)).toBe('0.00');
-    expect([wait.hs, wait.missing]).toEqual([9162, 1278]);
-    expect(text).toContain('a mean wait of 1.20 days over all 364 finished starts, a P50 of 0.02 days and a P80 of 2.33 days');
-    expect(text).toContain('9162 are charged to Hs and 1278 to missing data');
+    expect([wait.hs, wait.missing]).toEqual([9162, 147]);
+    expect(text).toContain('a mean wait of 1.07 days over all 364 finished starts, a P50 of 0 days and a P80 of 1.99 days');
+    expect(text).toContain('9162 are charged to Hs and 147 to missing data');
     const rows = [...article.querySelectorAll('#table-4 tbody tr')];
     rows.forEach((tr, i) => {
-      expect(tr.querySelectorAll('td')[2].textContent).toBe(round(month(i + 1).mean, 2));
+      const td = tr.querySelectorAll('td');
+      expect(td[4].textContent).toBe(round(month(i + 1).mean, 2));
+      expect(td[5].textContent).toBe(round(month(i + 1).p80, 2));
     });
   });
 

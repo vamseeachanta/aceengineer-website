@@ -45,7 +45,7 @@ rootPath: "../"
         "mainEntityOfPage": "https://www.aceengineer.com/blog/workability-from-a-wave-scatter-diagram.html",
         "keywords": ["wave scatter diagram", "workability", "significant wave height", "weather downtime", "NDBC buoy"],
         "articleSection": "Marine operations",
-        "wordCount": "1979"
+        "wordCount": "2349"
     }
     </script>
 
@@ -99,7 +99,7 @@ rootPath: "../"
                 <div class="article-meta">
                     <strong>Author:</strong> Vamsee Achanta, P.E. |
                     <strong>Published:</strong> December 2026 |
-                    <strong>Reading Time:</strong> 9 minutes |
+                    <strong>Reading Time:</strong> 10 minutes |
                     <strong>Category:</strong> Marine operations
                 </div>
             </header>
@@ -110,7 +110,7 @@ rootPath: "../"
                     <p><strong>A 30-hour subsea installation job at NOAA buoy 42002 in the western Gulf of Mexico waited a mean of 2.6 days on weather when it started in March, and 0.1 days when it started in July.</strong> The record is the hourly wave data of 2021 to 2023.</p>
                     <p>The job is 12 hours of survey and rigging at significant wave height (Hs) below 2.5 m, which can stop and restart, then an 18-hour lift, lower and set-down at Hs below 1.5 m without a break. Both limits are assumed for this example.</p>
                     <p>The wave scatter diagram has Hs at or below 1.5 m in 72.7% of the hours. That share does not give the days lost, because the diagram has no time order. An hourly replay of the record does.</p>
-                    <p>For a March start, allow about 5 days of waiting on weather (P80 4.9 days). From June to September the P80 wait was 0.6 days or less. These are screening numbers from three years at one buoy. A qualified engineer checks the limits and the record before they are used.</p>
+                    <p>For a March start, allow about 5 days of waiting on weather (P80 4.9 days). From June to September the P80 wait over the three years together was 0.6 days or less, but single years reached 3.5 days (August 2022). These are screening numbers from three years at one buoy. A qualified engineer checks the limits and the record before they are used.</p>
                 </div>
             </section>
 
@@ -125,17 +125,17 @@ rootPath: "../"
                     <tbody>
                         <tr><td>Wave record</td><td>Hourly Hs and dominant period, 1 January 2021 to 31 December 2023 (26,280 hours)</td><td>NDBC standard meteorological files for 42002 <em><a href="#ref-2">[2]</a></em></td></tr>
                         <tr><td>Hs and period</td><td>Hs is the mean of the highest third of the waves in a 20-minute record. The dominant period is the period of most wave energy, used here as the peak period Tp</td><td>NDBC definitions <em><a href="#ref-3">[3]</a></em></td></tr>
-                        <tr><td>Missing hours</td><td>633 hours (2.4%) with no Hs or period</td><td>Counted from the record</td></tr>
+                        <tr><td>Missing hours</td><td>303 hours (1.2%) with no Hs: 196 in 2021, 86 in 2022 and 21 in 2023. 633 hours (2.4%) lack Hs, period or both</td><td>Counted from the record</td></tr>
                         <tr><td>Activity 1</td><td>Survey and rigging, 12 h in total, Hs below 2.5 m, can stop and restart</td><td>Assumed for this example</td></tr>
                         <tr><td>Activity 2</td><td>Lift, lower and set down, 18 h without a break, Hs below 1.5 m</td><td>Assumed for this example</td></tr>
                     </tbody>
                 </table>
-                <p>The record was read as follows. The first wave reading in each UTC hour is kept. A reading of 99 marks a missing value and is removed. In a real job, the user supplies the Hs limits from the vessel's motion analysis and the lift's own criteria.</p>
+                <p>The record was read as follows. The first wave reading in each UTC hour is kept, and a reading of 99 marks a missing value. The scatter diagram (step 1) uses only the hours with both Hs and period. The replay (step 3) uses every hour with Hs and keeps each hour without Hs as a gap. In a real job, the user supplies the Hs limits from the vessel's motion analysis and the lift's own criteria.</p>
             </section>
 
             <section id="calls" aria-labelledby="calls-title">
                 <h2 id="calls-title">2. The tool calls in order</h2>
-                <p>Three Deckhand tools carry the case from the scatter table to the days lost. <em><a href="#table-2">Table 2</a></em> lists the calls in order. Each question is the text a user types in ChatGPT, Claude or Codex with Deckhand connected. Sections 3 to 5 give the inputs and results in full. Every call was made to the public server and to the same server run locally from the repository, and both gave the same numbers.</p>
+                <p>Three Deckhand tools carry the case from the scatter table to the days lost. Step 1 gives the share of workable hours, step 2 the length of calm spells, and step 3 the days lost. Step 2 starts from the row totals of the scatter table, and step 3 from the hourly record. Neither takes the result of the step before. <em><a href="#table-2">Table 2</a></em> lists the calls in order. Each question is the text a user types in ChatGPT, Claude or Codex with Deckhand connected. Sections 3 to 5 give the inputs and results in full. Every call was made to the public server and to the same server run locally from the repository, and both gave the same numbers.</p>
                 <table id="table-2" class="comparison-table text-table">
                     <caption><strong>Table 2.</strong> Deckhand tool calls of the worked case, in order.</caption>
                     <thead>
@@ -144,7 +144,7 @@ rootPath: "../"
                     <tbody>
                         <tr><td>1</td><td><code>scatter_workability</code></td><td>Here is the Hs&ndash;Tp scatter table of buoy 42002 for 2021 to 2023, in hours. What share of the hours is workable with an Hs limit of 1.5 m?</td><td>Hs and Tp bin centres, hour counts of <em><a href="#table-3">Table 3</a></em>, limit 1.5 m</td><td>72.7%</td></tr>
                         <tr><td>2</td><td><code>hs_persistence</code></td><td>Hs at this site follows a Weibull distribution with shape 1.699 and scale 1.358 m. How long does a calm spell below 1.5 m last on average?</td><td>k = 1.699, scale 1.358 m, limit 1.5 m</td><td>Mean calm spell 3.31 days</td></tr>
-                        <tr><td>3</td><td><code>campaign_weather_downtime</code></td><td>Here is the hourly Hs record of buoy 42002 for 2023. The job is 12 hours of survey at Hs below 2.5 m, which can stop and restart, then an 18-hour lift without a break at Hs below 1.5 m. Starting at each midnight, how long does it wait on weather, by start month?</td><td>8760 hourly Hs values (null when missing), the two activities</td><td>Mean wait 1.20 days; March 3.40 days</td></tr>
+                        <tr><td>3</td><td><code>campaign_weather_downtime</code></td><td>Here is the hourly Hs record of buoy 42002 for 2023. The job is 12 hours of survey at Hs below 2.5 m, which can stop and restart, then an 18-hour lift without a break at Hs below 1.5 m. Starting at each midnight, how long does it wait on weather, by start month?</td><td>8760 hourly Hs values (null when missing), the two activities. Repeated for 2021 and 2022</td><td>2023: mean wait 1.07 days; March starts 3.40 days</td></tr>
                     </tbody>
                 </table>
             </section>
@@ -177,47 +177,49 @@ rootPath: "../"
                     </tbody>
                 </table>
                 </div>
-                <p>The <code>scatter_workability</code> tool counts a whole bin as workable when its centre is at or below the limit. The 1.5 m limit falls on a bin edge, so the first three rows are workable and the rest are not. The tool returns 72.7%.</p>
-                <p class="highlight-box"><strong>Hand check:</strong> 100 &times; (2959 + 9032 + 6661) / 25,647 = 100 &times; 18,652 / 25,647 = <strong>72.7%</strong>. A direct count of the hours with Hs at or below 1.5 m in the record gives the same 18,652 hours.</p>
-                <p>What it means: the lift limit is met in about seven hours of ten over the year. The share changes with the season. Counted from the record by month, it is 54.4% in March and 97.1% in July. The scatter diagram does not say whether those hours come in runs of 18 hours or more, so it cannot give the days lost.</p>
+                <p>The <code>scatter_workability</code> tool counts a whole bin as workable when its centre is at or below the limit. The 1.5 m limit falls on a bin edge, so the first three rows are workable and the rest are not. The tool returns 72.7% <em><a href="#ref-4">[4]</a></em>. The digitalmodel engine function <code>weather_window_operability</code> <em><a href="#ref-5">[5]</a></em> gives the same.</p>
+                <p class="highlight-box"><strong>Hand check:</strong> 100 &times; (2959 + 9032 + 6661) / 25,647 = 100 &times; 18,652 / 25,647 = <strong>72.7%</strong>. A direct count of the hours with Hs at or below 1.5 m among the same 25,647 hours gives the same 18,652 hours.</p>
+                <p>What it means: the lift limit is met in about seven hours of ten over the year. The share changes with the season. Counted by month from the same hours (2021 to 2023, hours with Hs and period), it is 54.4% in March and 97.1% in July. The scatter diagram does not say whether those hours come in runs of 18 hours or more, so it cannot give the days lost.</p>
             </section>
 
             <section id="persistence" aria-labelledby="persistence-title">
                 <h2 id="persistence-title">4. How long calm spells last</h2>
-                <p>The <code>hs_persistence</code> tool estimates the mean length of a calm spell from a Weibull fit of Hs, without a time series. The fit came from the row totals of <em><a href="#table-3">Table 3</a></em>, by the digitalmodel function <code>weibull_from_binned_histogram</code> <em><a href="#ref-5">[5]</a></em>: shape k = 1.699 and scale 1.358 m. Deckhand has no tool for this fit yet, so this step runs outside Deckhand.</p>
-                <p>The tool returns a probability of 0.694 that Hs is below 1.5 m. The mean calm spell is 3.31 days and the mean storm 1.46 days.</p>
-                <p class="highlight-box"><strong>Hand check:</strong> (1.5 / 1.358)<sup>1.699</sup> = 1.184, so P = 1 &minus; e<sup>&minus;1.184</sup> = 0.694. C = &Gamma;(1 + 1/1.699)<sup>1.699</sup> = 0.824, A = 35 / &radic;0.824 = 38.56 h, &beta; = 0.6 &times; 0.824<sup>0.287</sup> = 0.568. The mean calm spell is 0.694 / 0.306 &times; 38.56 &times; 1.184<sup>&minus;0.568</sup> = 79.4 h = <strong>3.31 days</strong>.</p>
-                <p>What it means: the measured record does not support this estimate here. The fitted P of 0.694 is lower than the measured share of 0.727. The calm spells in the record, with Hs at or below 1.5 m, last 1.44 days on average when a missing hour ends a spell, and 1.84 days when the gaps are closed. The model gives about twice that. The tool's documentation states that its constants have not been checked against the original paper. Use the model only where no time series exists, and check it against a record where one does.</p>
+                <p>The <code>hs_persistence</code> tool <em><a href="#ref-6">[6]</a></em> estimates the mean length of a calm spell from a Weibull fit of Hs, without a time series. Its documentation names the method as the Kuwashima and Hogben persistence model. The fit came from the row totals of <em><a href="#table-3">Table 3</a></em>, by the digitalmodel function <code>weibull_from_binned_histogram</code> <em><a href="#ref-7">[7]</a></em>: shape k = 1.699 and scale 1.358 m. Deckhand has no tool for this fit yet, so this step runs outside Deckhand.</p>
+                <p>The tool returns a probability of 0.694 that Hs is below 1.5 m. The mean calm spell is 3.31 days and the mean storm 1.46 days. The engine function <code>hs_persistence</code> <em><a href="#ref-7">[7]</a></em> gives the same.</p>
+                <p class="highlight-box"><strong>Hand check</strong> (P is the probability that Hs is below the limit; C, A and &beta; are the model coefficients of the tool documentation): (1.5 / 1.358)<sup>1.699</sup> = 1.184, so P = 1 &minus; e<sup>&minus;1.184</sup> = 0.694. C = &Gamma;(1 + 1/1.699)<sup>1.699</sup> = 0.824, A = 35 h / &radic;0.824 = 38.56 h, &beta; = 0.6 &times; 0.824<sup>0.287</sup> = 0.568. The mean calm spell is 0.694 / 0.306 &times; 38.56 h &times; 1.184<sup>&minus;0.568</sup> = 79.4 h at full precision (79.5 h from the rounded values shown) = <strong>3.31 days</strong>.</p>
+                <p>What it means: the measured record does not support this estimate here. The fitted P of 0.694 is lower than the measured share of 0.727. The calm spells in the hourly Hs record of step 3 (303 hours missing), with Hs at or below 1.5 m, last 1.53 days on average when a missing hour ends a spell. They last 1.87 days when the missing hours are dropped and the readings on either side are joined. The model gives 1.8 to 2.2 times these values. The tool documentation states that its constants have not been checked against the Kuwashima and Hogben paper. Use the model only where no time series exists, and check it against a record where one does.</p>
             </section>
 
             <section id="downtime" aria-labelledby="downtime-title">
                 <h2 id="downtime-title">5. Days lost to weather</h2>
-                <p>The <code>campaign_weather_downtime</code> tool replays the job through the hourly record from every UTC midnight. Survey hours count whenever Hs is below 2.5 m. The lift then needs 18 hours in a row below 1.5 m. A missing hour blocks work. The wait is the time from the start to the finish, less the 30 hours of work.</p>
-                <p>The server accepts requests of up to 64 KB, which holds about one year of hourly values. The tool was therefore called once for each year. The digitalmodel engine <code>HourlyCampaign</code> <em><a href="#ref-4">[4]</a></em> also ran on the three years together. For each year the tool and the engine gave the same numbers.</p>
-                <p>For 2023 the tool gives a mean wait of 1.20 days over all 364 finished starts, a P50 of 0.02 days and a P80 of 2.33 days. One start, on 31 December, ran past the end of the record and is left out. Of the 10,440 hours waited, 9162 are charged to Hs and 1278 to missing data. <em><a href="#table-4">Table 4</a></em> and <em><a href="#figure-1">Figure 1</a></em> give the wait by start month.</p>
+                <p>The <code>campaign_weather_downtime</code> tool <em><a href="#ref-8">[8]</a></em> replays the job through the hourly record from every UTC midnight. Survey hours count whenever Hs is below 2.5 m. The lift then needs 18 hours in a row below 1.5 m. A missing hour blocks work. The wait is the time from the start to the finish, less the 30 hours of work.</p>
+                <p>The tool accepts up to three years of hourly values, but the server accepts requests of up to 64 KB, which holds about one year at this resolution. The tool was therefore called once for each year. The digitalmodel engine <code>HourlyCampaign</code> <em><a href="#ref-9">[9]</a></em> ran on each year, where it gave the same numbers as the tool, and on the three years together.</p>
+                <p>For 2023 the tool gives a mean wait of 1.07 days over all 364 finished starts, a P50 of 0 days and a P80 of 1.99 days. One start, on 31 December, ran past the end of the record and is left out. Summed over the 364 starts, 9309 hours were waited: 9162 are charged to Hs and 147 to missing data. Starts on nearby days can wait through the same gap, so one missing hour can be charged more than once. For 2021 the split is 6823 hours to Hs and 1376 to missing data. The tool also warns: "The finished starts cover 1 start year(s). Month and date statistics from a few years do not establish long-term weather downtime." <em><a href="#table-4">Table 4</a></em> and <em><a href="#figure-1">Figure 1</a></em> give the wait by start month.</p>
+                <div class="table-scroll">
                 <table id="table-4" class="comparison-table">
-                    <caption><strong>Table 4.</strong> Wait on weather by start month, in days. One tool call per year, and the engine on the three years together.</caption>
+                    <caption><strong>Table 4.</strong> Wait on weather by start month, in days. One tool call per year, and the engine on the three years together. The three-year columns pool all starts of the three years, so their P80 is not the mean of the yearly P80 values. The three-year run can also carry a late-December start into January, which a one-year run cannot.</caption>
                     <thead>
-                        <tr><th scope="col">Start month</th><th scope="col">2021 mean</th><th scope="col">2022 mean</th><th scope="col">2023 mean</th><th scope="col">2021&ndash;2023 mean</th><th scope="col">2021&ndash;2023 P80</th></tr>
+                        <tr><th scope="col">Start month</th><th scope="col">2021 mean</th><th scope="col">2021 P80</th><th scope="col">2022 mean</th><th scope="col">2022 P80</th><th scope="col">2023 mean</th><th scope="col">2023 P80</th><th scope="col">2021&ndash;2023 mean</th><th scope="col">2021&ndash;2023 P80</th></tr>
                     </thead>
                     <tbody>
-                        <tr><th scope="row">Jan</th><td>0.94</td><td>1.79</td><td>1.44</td><td>1.39</td><td>2.42</td></tr>
-                        <tr><th scope="row">Feb</th><td>1.35</td><td>1.40</td><td>1.55</td><td>1.43</td><td>2.75</td></tr>
-                        <tr><th scope="row">Mar</th><td>3.00</td><td>1.26</td><td>3.40</td><td>2.55</td><td>4.87</td></tr>
-                        <tr><th scope="row">Apr</th><td>0.98</td><td>0.97</td><td>1.27</td><td>1.07</td><td>2.10</td></tr>
-                        <tr><th scope="row">May</th><td>2.25</td><td>0.67</td><td>2.05</td><td>1.66</td><td>3.01</td></tr>
-                        <tr><th scope="row">Jun</th><td>0.42</td><td>0.11</td><td>0.46</td><td>0.33</td><td>0.43</td></tr>
-                        <tr><th scope="row">Jul</th><td>0.31</td><td>0.08</td><td>0.00</td><td>0.13</td><td>0.00</td></tr>
-                        <tr><th scope="row">Aug</th><td>0.26</td><td>1.66</td><td>0.12</td><td>0.68</td><td>0.55</td></tr>
-                        <tr><th scope="row">Sep</th><td>0.39</td><td>0.50</td><td>0.13</td><td>0.34</td><td>0.50</td></tr>
-                        <tr><th scope="row">Oct</th><td>0.49</td><td>0.33</td><td>1.31</td><td>0.71</td><td>1.63</td></tr>
-                        <tr><th scope="row">Nov</th><td>0.53</td><td>3.26</td><td>1.46</td><td>1.75</td><td>2.83</td></tr>
-                        <tr><th scope="row">Dec</th><td>0.43</td><td>1.76</td><td>1.12</td><td>1.13</td><td>2.16</td></tr>
+                        <tr><th scope="row">Jan</th><td>0.88</td><td>1.58</td><td>1.79</td><td>3.38</td><td>1.44</td><td>2.42</td><td>1.37</td><td>2.42</td></tr>
+                        <tr><th scope="row">Feb</th><td>1.35</td><td>2.27</td><td>1.40</td><td>2.41</td><td>1.55</td><td>2.92</td><td>1.43</td><td>2.75</td></tr>
+                        <tr><th scope="row">Mar</th><td>3.00</td><td>5.79</td><td>1.26</td><td>2.79</td><td>3.40</td><td>5.92</td><td>2.55</td><td>4.87</td></tr>
+                        <tr><th scope="row">Apr</th><td>0.98</td><td>1.93</td><td>0.97</td><td>1.98</td><td>1.27</td><td>2.69</td><td>1.07</td><td>2.10</td></tr>
+                        <tr><th scope="row">May</th><td>2.25</td><td>3.58</td><td>0.53</td><td>1.12</td><td>0.97</td><td>1.75</td><td>1.25</td><td>1.93</td></tr>
+                        <tr><th scope="row">Jun</th><td>0.42</td><td>1.04</td><td>0.11</td><td>0.07</td><td>0.10</td><td>0.00</td><td>0.21</td><td>0.21</td></tr>
+                        <tr><th scope="row">Jul</th><td>0.30</td><td>0.00</td><td>0.06</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.12</td><td>0.00</td></tr>
+                        <tr><th scope="row">Aug</th><td>0.26</td><td>0.50</td><td>1.66</td><td>3.50</td><td>0.12</td><td>0.00</td><td>0.68</td><td>0.55</td></tr>
+                        <tr><th scope="row">Sep</th><td>0.39</td><td>0.54</td><td>0.41</td><td>0.54</td><td>0.04</td><td>0.00</td><td>0.28</td><td>0.10</td></tr>
+                        <tr><th scope="row">Oct</th><td>0.47</td><td>0.67</td><td>0.33</td><td>0.58</td><td>1.31</td><td>2.67</td><td>0.70</td><td>1.63</td></tr>
+                        <tr><th scope="row">Nov</th><td>0.51</td><td>1.12</td><td>3.26</td><td>7.03</td><td>1.46</td><td>2.86</td><td>1.74</td><td>2.83</td></tr>
+                        <tr><th scope="row">Dec</th><td>0.43</td><td>0.80</td><td>1.76</td><td>3.26</td><td>1.12</td><td>2.18</td><td>1.13</td><td>2.16</td></tr>
                     </tbody>
                     <tfoot>
-                        <tr><th scope="row">All</th><td>0.95</td><td>1.14</td><td>1.20</td><td>1.10</td><td>1.96</td></tr>
+                        <tr><th scope="row">All</th><td>0.94</td><td>1.68</td><td>1.12</td><td>1.88</td><td>1.07</td><td>1.99</td><td>1.04</td><td>1.88</td></tr>
                     </tfoot>
                 </table>
+                </div>
                 <figure id="figure-1">
                     <svg viewBox="0 0 560 300" role="img" aria-labelledby="f1-title f1-desc" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13" fill="#0b3d5c">
                     <title id="f1-title">Wait on weather by start month, buoy 42002, 2021 to 2023</title>
@@ -229,7 +231,7 @@ rootPath: "../"
                     <path d="M50 100.0H540" stroke="#d0d7de"/><text x="42" y="104.0" text-anchor="end">4</text>
                     <path d="M50 65.0H540" stroke="#d0d7de"/><text x="42" y="69.0" text-anchor="end">5</text>
                     <path d="M50 30.0H540" stroke="#d0d7de"/><text x="42" y="34.0" text-anchor="end">6</text>
-                    <rect x="54.9" y="191.3" width="14.7" height="48.7" fill="#0d7680"/>
+                    <rect x="54.9" y="192.0" width="14.7" height="48.0" fill="#0d7680"/>
                     <rect x="71.2" y="155.4" width="14.7" height="84.6" fill="#8a450b"/>
                     <text x="70.4" y="258" text-anchor="middle">J</text>
                     <rect x="95.7" y="189.8" width="14.7" height="50.2" fill="#0d7680"/>
@@ -241,25 +243,25 @@ rootPath: "../"
                     <rect x="177.4" y="202.4" width="14.7" height="37.6" fill="#0d7680"/>
                     <rect x="193.7" y="166.5" width="14.7" height="73.5" fill="#8a450b"/>
                     <text x="192.9" y="258" text-anchor="middle">A</text>
-                    <rect x="218.2" y="182.1" width="14.7" height="57.9" fill="#0d7680"/>
-                    <rect x="234.6" y="134.7" width="14.7" height="105.3" fill="#8a450b"/>
+                    <rect x="218.2" y="196.3" width="14.7" height="43.7" fill="#0d7680"/>
+                    <rect x="234.6" y="172.6" width="14.7" height="67.4" fill="#8a450b"/>
                     <text x="233.8" y="258" text-anchor="middle">M</text>
-                    <rect x="259.1" y="228.5" width="14.7" height="11.5" fill="#0d7680"/>
-                    <rect x="275.4" y="224.8" width="14.7" height="15.2" fill="#8a450b"/>
+                    <rect x="259.1" y="232.7" width="14.7" height="7.3" fill="#0d7680"/>
+                    <rect x="275.4" y="232.7" width="14.7" height="7.3" fill="#8a450b"/>
                     <text x="274.6" y="258" text-anchor="middle">J</text>
-                    <rect x="299.9" y="235.4" width="14.7" height="4.6" fill="#0d7680"/>
+                    <rect x="299.9" y="235.8" width="14.7" height="4.2" fill="#0d7680"/>
                     <rect x="316.2" y="240.0" width="14.7" height="0.0" fill="#8a450b"/>
                     <text x="315.4" y="258" text-anchor="middle">J</text>
                     <rect x="340.7" y="216.2" width="14.7" height="23.8" fill="#0d7680"/>
                     <rect x="357.1" y="220.8" width="14.7" height="19.2" fill="#8a450b"/>
                     <text x="356.3" y="258" text-anchor="middle">A</text>
-                    <rect x="381.6" y="228.1" width="14.7" height="11.9" fill="#0d7680"/>
-                    <rect x="397.9" y="222.5" width="14.7" height="17.5" fill="#8a450b"/>
+                    <rect x="381.6" y="230.3" width="14.7" height="9.7" fill="#0d7680"/>
+                    <rect x="397.9" y="236.5" width="14.7" height="3.5" fill="#8a450b"/>
                     <text x="397.1" y="258" text-anchor="middle">S</text>
-                    <rect x="422.4" y="215.2" width="14.7" height="24.8" fill="#0d7680"/>
+                    <rect x="422.4" y="215.4" width="14.7" height="24.6" fill="#0d7680"/>
                     <rect x="438.7" y="182.8" width="14.7" height="57.2" fill="#8a450b"/>
                     <text x="437.9" y="258" text-anchor="middle">O</text>
-                    <rect x="463.2" y="178.8" width="14.7" height="61.2" fill="#0d7680"/>
+                    <rect x="463.2" y="178.9" width="14.7" height="61.1" fill="#0d7680"/>
                     <rect x="479.6" y="140.8" width="14.7" height="99.2" fill="#8a450b"/>
                     <text x="478.8" y="258" text-anchor="middle">N</text>
                     <rect x="504.1" y="200.3" width="14.7" height="39.7" fill="#0d7680"/>
@@ -308,19 +310,20 @@ rootPath: "../"
 
             <section id="checks" aria-labelledby="checks-title">
                 <h2 id="checks-title">6. Hand checks</h2>
-                <p><em><a href="#table-5">Table 5</a></em> lists each result with its independent check. The replay check is a separate script that walks through the 2023 record hour by hour from each midnight. It uses neither the tool nor the engine.</p>
+                <p><em><a href="#table-5">Table 5</a></em> lists the main results of each step with an independent check, and one worked example. The replay check is a separate script that walks through the 2023 record hour by hour from each midnight. It uses neither the tool nor the engine.</p>
                 <table id="table-5" class="comparison-table text-table">
                     <caption><strong>Table 5.</strong> Tool results and their independent checks.</caption>
                     <thead>
                         <tr><th scope="col">Result</th><th scope="col">Tool</th><th scope="col">Engine</th><th scope="col">Independent check</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>Workable share, Hs &le; 1.5 m</td><td>72.7%</td><td>72.7%</td><td>18,652 / 25,647 hours = 72.7%</td></tr>
+                        <tr><td>Workable share, Hs &le; 1.5 m</td><td>72.7%</td><td>72.7%</td><td>18,652 h / 25,647 h = 72.7%</td></tr>
                         <tr><td>Mean calm spell, Weibull model</td><td>3.31 d</td><td>3.31 d</td><td>Formula by hand: 79.4 h = 3.31 d</td></tr>
-                        <tr><td>Mean wait, 2023, all starts</td><td>1.20 d</td><td>1.20 d</td><td>Replay script: 1.20 d over 364 finished starts</td></tr>
-                        <tr><td>P80 wait, 2023, all starts</td><td>2.33 d</td><td>2.33 d</td><td>Replay script: 2.33 d</td></tr>
+                        <tr><td>Mean wait, 2023, all starts</td><td>1.07 d</td><td>1.07 d</td><td>Replay script: 1.07 d over 364 finished starts</td></tr>
+                        <tr><td>P80 wait, 2023, all starts</td><td>1.99 d</td><td>1.99 d</td><td>Replay script: 1.99 d</td></tr>
                         <tr><td>Mean wait, March 2023 starts</td><td>3.40 d</td><td>3.40 d</td><td>Replay script: 3.40 d</td></tr>
-                        <tr><td>Wait, start 1 March 2023</td><td>&ndash;</td><td>&ndash;</td><td>Read from the record: 74 h = 3.08 d</td></tr>
+                        <tr><td>Measured mean calm spell, Hs &le; 1.5 m</td><td>&ndash;</td><td>&ndash;</td><td>Counted from the record: 1.53 d (1.87 d with gaps joined), against 3.31 d from the model</td></tr>
+                        <tr><td>Worked example: wait of the start on 1 March 2023</td><td>&ndash;</td><td>&ndash;</td><td>Read from the record: 74 h = 3.08 d</td></tr>
                     </tbody>
                 </table>
             </section>
@@ -328,11 +331,11 @@ rootPath: "../"
             <section id="decision" aria-labelledby="decision-title">
                 <h2 id="decision-title">7. What the result means for the decision</h2>
                 <ul>
-                    <li>Plan the job for June to September if the schedule allows. In those months the P80 wait over the three years was 0.6 days or less. One month stands out: starts in August 2022 had a P80 wait of 3.5 days.</li>
-                    <li>If the job must start in March, allow about 5 days of waiting on weather. The P80 wait was 4.9 days, and the mean in 2021 and 2023 was 3.0 to 3.4 days.</li>
+                    <li>Plan the job for June to September if the schedule allows. In those months the P80 wait over the three years was 0.6 days or less. One month stands out: starts in August 2022 had a P80 wait of 3.5 days (Table 4).</li>
+                    <li>If the job must start in March, allow about 5 days of waiting on weather. The P80 wait was 4.9 days. The March means in 2021 and 2023 were 3.0 and 3.4 days.</li>
                     <li>Do not use the 72.7% workable share to size the allowance. It counts single hours, and the lift needs 18 of them in a row.</li>
-                    <li>One year of record is not enough. March of 2022 gave a mean of 1.26 days, less than half of the other two years. The tool's own warning says so: a few years of record do not set long-term downtime.</li>
-                    <li>Missing data adds to the wait: 12% of the hours waited in 2023 were charged to missing readings. A record with fewer gaps, or a hindcast, would lower the wait somewhat.</li>
+                    <li>One year of record is not enough. The March mean of 2022 was 1.26 days, less than half the March mean of 2021 or 2023. The tool's own warning, quoted in Section 5, says the same.</li>
+                    <li>Gaps in the record count as waiting. Missing readings were charged 1.6% of the hours waited in 2023 (147 of 9309, with 21 hours missing) but 17% in 2021 (1376 of 8199, with 196 hours missing). A filled record would charge those hours to Hs, or remove them from the wait, depending on the sea state during the gaps.</li>
                 </ul>
             </section>
 
@@ -345,12 +348,12 @@ rootPath: "../"
                         <tr><th scope="col">Tool</th><th scope="col">Known limits</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><code>scatter_workability</code></td><td>No time order, so no weather window and no days lost. Each bin centre stands for the whole bin, so a limit inside a bin moves the result by that bin's count. The limit is inclusive (at or below). The tool does not derive the limit from vessel motion; the user supplies it.</td></tr>
+                        <tr><td><code>scatter_workability</code></td><td>No time order, so no weather window and no days lost. Each bin centre stands for the whole bin, so a limit inside a bin can be off by up to that bin's count. The limit is inclusive (at or below). The tool does not derive the limit from vessel motion; the user supplies it.</td></tr>
                         <tr><td><code>hs_persistence</code></td><td>The model constants have not been checked against the original paper. At this site the model gives about twice the measured mean calm spell. It uses one Hs limit and no period. It needs a Weibull fit that Deckhand does not make yet.</td></tr>
-                        <tr><td><code>campaign_weather_downtime</code></td><td>The server takes requests of up to 64 KB, about one year of hourly values, although the tool accepts up to three years. Limits are strict (below), unlike <code>scatter_workability</code>. A missing hour blocks work. Starts cut off by the end of the record are left out. The year-resampled 95% ranges of the engine are not returned. The result describes the record given, not a forecast.</td></tr>
+                        <tr><td><code>campaign_weather_downtime</code></td><td>The tool accepts up to three years of hourly values, but the server takes requests of up to 64 KB, about one year at two decimals. Limits are strict (below), unlike <code>scatter_workability</code>. A missing hour blocks work. Starts cut off by the end of the record are left out. The engine's 95% bootstrap ranges for the mean and percentile waits, found by resampling whole years, are not returned. The result describes the record given, not a forecast.</td></tr>
                     </tbody>
                 </table>
-                <p>The tool documentation sets out the method, inputs and limits of each tool: <em><a href="#ref-6">[6]</a></em> <code>scatter_workability</code>, <em><a href="#ref-7">[7]</a></em> <code>hs_persistence</code> and <em><a href="#ref-8">[8]</a></em> <code>campaign_weather_downtime</code>. To connect Deckhand to ChatGPT, Claude or Codex, see the <em><a href="/mcp/">Deckhand page</a></em>.</p>
+                <p>The tool documentation sets out the method, inputs and limits of each tool: <em><a href="#ref-4">[4]</a></em> <code>scatter_workability</code>, <em><a href="#ref-6">[6]</a></em> <code>hs_persistence</code> and <em><a href="#ref-8">[8]</a></em> <code>campaign_weather_downtime</code>. To connect Deckhand to ChatGPT, Claude or Codex, see the <em><a href="/mcp/">Deckhand page</a></em>.</p>
                 <p>Screening result. Verify with a qualified engineer before use.</p>
             </section>
 
@@ -360,11 +363,12 @@ rootPath: "../"
                     <li id="ref-1"><em><a href="https://www.ndbc.noaa.gov/station_page.php?station=42002">NOAA National Data Buoy Center, Station 42002, West Gulf</a></em></li>
                     <li id="ref-2"><em><a href="https://www.ndbc.noaa.gov/station_history.php?station=42002">NOAA National Data Buoy Center, Station 42002 historical data</a></em> (standard meteorological files for 2021, 2022 and 2023, read 30 December 2026)</li>
                     <li id="ref-3"><em><a href="https://www.ndbc.noaa.gov/faq/measdes.shtml">NOAA National Data Buoy Center, Measurement descriptions and units</a></em></li>
-                    <li id="ref-4"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/fa2654eeb724a8b894a4680899640fe3d777bfbf/src/digitalmodel/marine_ops/installation/weather_downtime.py">digitalmodel <code>HourlyCampaign</code>, weather downtime replay</a></em></li>
-                    <li id="ref-5"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/fa2654eeb724a8b894a4680899640fe3d777bfbf/src/digitalmodel/weather_window/persistence.py">digitalmodel Weibull fit and persistence functions</a></em></li>
-                    <li id="ref-6"><em><a href="https://github.com/vamseeachanta/aceengineer-website/blob/6e76e8b1cc81f98168c36bffe1de139e9f029cb6/docs/mcp/tools/scatter_workability.md">Deckhand tool documentation, <code>scatter_workability</code></a></em></li>
-                    <li id="ref-7"><em><a href="https://github.com/vamseeachanta/aceengineer-website/blob/6e76e8b1cc81f98168c36bffe1de139e9f029cb6/docs/mcp/tools/hs_persistence.md">Deckhand tool documentation, <code>hs_persistence</code></a></em></li>
+                    <li id="ref-4"><em><a href="https://github.com/vamseeachanta/aceengineer-website/blob/6e76e8b1cc81f98168c36bffe1de139e9f029cb6/docs/mcp/tools/scatter_workability.md">Deckhand tool documentation, <code>scatter_workability</code></a></em></li>
+                    <li id="ref-5"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/fa2654eeb724a8b894a4680899640fe3d777bfbf/src/digitalmodel/marine_ops/installation/operability.py">digitalmodel <code>weather_window_operability</code>, scatter diagram operability</a></em></li>
+                    <li id="ref-6"><em><a href="https://github.com/vamseeachanta/aceengineer-website/blob/6e76e8b1cc81f98168c36bffe1de139e9f029cb6/docs/mcp/tools/hs_persistence.md">Deckhand tool documentation, <code>hs_persistence</code></a></em></li>
+                    <li id="ref-7"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/fa2654eeb724a8b894a4680899640fe3d777bfbf/src/digitalmodel/weather_window/persistence.py">digitalmodel Weibull fit and persistence functions</a></em></li>
                     <li id="ref-8"><em><a href="https://github.com/vamseeachanta/aceengineer-website/blob/6e76e8b1cc81f98168c36bffe1de139e9f029cb6/docs/mcp/tools/campaign_weather_downtime.md">Deckhand tool documentation, <code>campaign_weather_downtime</code></a></em></li>
+                    <li id="ref-9"><em><a href="https://github.com/vamseeachanta/digitalmodel/blob/fa2654eeb724a8b894a4680899640fe3d777bfbf/src/digitalmodel/marine_ops/installation/weather_downtime.py">digitalmodel <code>HourlyCampaign</code>, weather downtime replay</a></em></li>
                 </ol>
             </section>
 

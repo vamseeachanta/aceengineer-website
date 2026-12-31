@@ -98,6 +98,8 @@ function httpCaller(endpoint) {
         'content-type': 'application/json',
         accept: 'application/json, text/event-stream',
         'mcp-protocol-version': '2025-06-18',
+        // Marks this as a test run in the usage log, apart from real use.
+        'x-ace-client': 'ci',
       },
       body: JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }),
     });

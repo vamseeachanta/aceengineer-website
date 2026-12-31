@@ -331,7 +331,7 @@ describe('the input stays with the caller', () => {
     expect([...names].sort()).toEqual(['QZXJ-C', 'QZXJ-E', 'QZXJ-S']);
     expect(lines).toHaveLength(places.length + 1);
     for (const line of lines) {
-      expect(Object.keys(line).sort()).toEqual(['duration_ms', 'event', 'ip_hash', 'ok', 'status', 'tier', 'tool']);
+      expect(Object.keys(line).sort()).toEqual(['client', 'duration_ms', 'event', 'ip_hash', 'ok', 'status', 'tier', 'tool']);
       expect(JSON.stringify(line)).not.toMatch(/QZXJ|98765|code_values/);
     }
   });

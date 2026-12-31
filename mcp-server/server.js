@@ -21,6 +21,7 @@ const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
+const { clientClass } = require('./client-class');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
 const { sensitivity } = require('./sensitivity');
@@ -308,6 +309,8 @@ function recordCall(name, status, started, ctx) {
     tool: name,
     tier: ctx.access.tier,
     ...(ctx.access.keyId ? { key_id: ctx.access.keyId } : {}),
+    // One value of a fixed list (client-class.js); the headers it comes from are never logged.
+    client: ctx.client,
     ok: status === 'ok',
     status,
     duration_ms: Date.now() - started,
@@ -568,7 +571,7 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Expose-Headers': 'Allow, Retry-After, WWW-Authenticate',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID, X-Ace-Client',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -761,7 +764,7 @@ function createEndpoint(options) {
       }
       const started = Date.now();
       function complete(answer) {
-        if (answer.state) recordCall(params.name, answer.state, started, { ...ctx, access: who });
+        if (answer.state) recordCall(params.name, answer.state, started, { ...ctx, access: who, client: clientClass(headers) });
         return finish(answer);
       }
       if (!options.forward || !TOOL_BY_NAME.has(params.name) || !allFinite(params.arguments)) {

@@ -1430,7 +1430,7 @@ describe('HTTP transport', () => {
     const tool = TOOLS[3];
     call(tool.name, tool.example);
     expect(lines).toHaveLength(1);
-    expect(Object.keys(lines[0]).sort()).toEqual(['duration_ms', 'event', 'ip_hash', 'ok', 'status', 'tier', 'tool']);
+    expect(Object.keys(lines[0]).sort()).toEqual(['client', 'duration_ms', 'event', 'ip_hash', 'ok', 'status', 'tier', 'tool']);
     expect(lines[0]).toMatchObject({ tier: 'free', ok: true });
     expect(lines[0].status).toBe('ok');
     expect(JSON.stringify(lines[0])).not.toContain('monthly_oil_rate_bopd');

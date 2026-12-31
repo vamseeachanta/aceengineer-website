@@ -46,6 +46,8 @@ async function rpc(method, params, headers = {}) {
     headers: {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
+      // Marks this as a test run in the usage log, apart from real use.
+      'x-ace-client': 'ci',
       ...auth,
       ...headers,
     },

@@ -5,7 +5,7 @@
  * synthetic inputs, as pinned in digitalmodel tests/production_engineering/test_gas_compressor.py (6 decimals). They are
  * independent of this tool. The reciprocating power of case 1 is also worked by hand in the PR.
  */
-const { server } = require('./mcp-tools/_helpers');
+const { server, toolNamed } = require('./mcp-tools/_helpers');
 
 // q, T1, p1, sg, p2, k, E_o, Tb, pb
 const args = ([q, t1, p1, sg, p2, k, eo, tb, pb]) => ({
@@ -35,9 +35,6 @@ const GOLDEN = {
   rec_t2_f: [222.352778, 217.049232, 247.800207],
   rec_t_avg_f: [151.176389, 156.024616, 153.900103],
   rec_cp_btu_lbmol_f: [9.751764, 10.640246, 9.219001],
-  // Case 3 uses a base of 14.73 psia, where the 2640 lbmol/d per MMscf/d conversion of the heat does not hold, so the tool
-  // reports no heat there (digitalmodel gives 22853559.93 Btu/d on the 14.7 psia, 60 degF basis).
-  rec_heat_btu_d: [43977880.59, 85709835.67, null],
 };
 
 describe('compressor_stage_power', () => {
@@ -52,10 +49,6 @@ describe('compressor_stage_power', () => {
   test.each([0, 1, 2])('digitalmodel #7837 golden case %i (centrifugal fields as revised by #8842)', i => {
     const r = ok(args(INPUTS[i]));
     for (const [field, values] of Object.entries(GOLDEN)) {
-      if (values[i] === null) {
-        expect([field, r[field]]).toEqual([field, null]);
-        continue;
-      }
       // rel 1e-6, or half a unit of the 6th decimal the issue rounds to.
       const tol = Math.max(1e-6 * Math.abs(values[i]), 5e-7);
       expect([field, Math.abs(r[field] - values[i]) <= tol]).toEqual([field, true]);
@@ -84,10 +77,38 @@ describe('compressor_stage_power', () => {
     expect(warnings.join(' ')).toMatch(/rec_heat_btu_d is not reported.*14\.7 psia and 60 degF/);
   });
 
-  test('heat is reported at the 14.7 psia, 60 degF base, given or defaulted', () => {
-    const r = ok(args(INPUTS[0]));
-    expect(r.rec_heat_btu_d).toBeCloseTo(43977880.59, 1);
-    expect(run(args(INPUTS[0])).structuredContent.warnings.join(' ')).not.toMatch(/not reported/);
+  test.each(require('../parity/mcp-parity/compressor_stage_power.json').cases)(
+    'withholds the engine heat but keeps the mean specific heat for $label',
+    ({ arguments: input }) => {
+      const { result, method, warnings } = run(input).structuredContent;
+      expect(result.rec_heat_btu_d).toBeNull();
+      expect(warnings.join(' ')).toMatch(/rec_heat_btu_d.*half the temperature rise/);
+      expect(method.description).not.toContain('heat = 2640');
+      const meanF = (input.suction_t_f + result.rec_t2_f) / 2;
+      expect(result.rec_cp_btu_lbmol_f).toBeCloseTo(14 * input.gas_sg + 0.01 * (meanF - 100), 10);
+    },
+  );
+
+  test('the report identifies the withheld heat field', () => {
+    const labels = require('../../scripts/mcp/report-labels');
+    expect(labels.rec_heat_btu_d[0]).toMatch(/withheld/);
+  });
+
+  test('direct calls refuse invalid scalars by name before any arithmetic or defaults', () => {
+    const { compute, inputSchema } = toolNamed('compressor_stage_power');
+    const input = args(INPUTS[0]);
+    for (const field of Object.keys(inputSchema.properties)) {
+      for (const value of [true, false, null, undefined, NaN, Infinity, '24', 'bad', '2026-12-30', 'PT1H',
+        new Date(0), { re: 1, im: 2 }, [null], new Int32Array([1])]) {
+        expect(() => compute({ ...input, [field]: value })).toThrow(field);
+      }
+    }
+    for (const field of inputSchema.required) {
+      const missing = { ...input };
+      delete missing[field];
+      expect(() => compute(missing)).toThrow(field);
+    }
+    expect(() => compute({ ...input, discharge_p_psia: input.suction_p_psia })).toThrow('discharge_p_psia');
   });
 
   test('the method states that T_avg in the cp expression is in degF, not degR', () => {

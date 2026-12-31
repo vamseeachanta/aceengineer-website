@@ -1,35 +1,38 @@
 """Parity adapter for the `compressor_stage_power` MCP tool: tool arguments -> digitalmodel -> Node result keys.
 
-The tool reports `rec_heat_btu_d` only at a base of 14.7 psia and 60 degF, where the engine's fixed
-2640 lbmol/d per MMscf/d holds; at any other base the tool returns null, and so does this adapter.
+Exclude heat_btu_day from parity. The engine uses half the temperature rise and the
+tool withholds the result at every base. The tool tests check the null and warning.
 """
 
 from __future__ import annotations
 
 
 def compressor_stage_power(a):
+    """Accept the tool's bounded finite real inputs, including NumPy scalars, with p2 > p1."""
+    from digitalmodel.common.validate import in_range
     from digitalmodel.production_engineering.gas_compressor import (
         centrifugal_stage_power,
         reciprocating_stage_power,
     )
     from digitalmodel.production_engineering.gas_pvt import pseudo_critical_linear
 
+    p1 = in_range("suction_p_psia", a["suction_p_psia"], 0, 10000, low_inclusive=False)
     kw = dict(
-        q_mmscfd=a["rate_mmscfd"],
-        T1_F=a["suction_t_f"],
-        p1_psia=a["suction_p_psia"],
-        p2_psia=a["discharge_p_psia"],
-        sg=a["gas_sg"],
-        k=a["k_ratio"],
+        q_mmscfd=in_range("rate_mmscfd", a["rate_mmscfd"], 0, 2000, low_inclusive=False),
+        T1_F=in_range("suction_t_f", a["suction_t_f"], -100, 500),
+        p1_psia=p1,
+        p2_psia=in_range("discharge_p_psia", a["discharge_p_psia"], p1, 20000, low_inclusive=False),
+        sg=in_range("gas_sg", a["gas_sg"], 0, 2, low_inclusive=False),
+        k=in_range("k_ratio", a["k_ratio"], 1, 2, low_inclusive=False),
+        Tb_F=in_range("base_t_f", a.get("base_t_f", 60), -100, 500),
+        pb_psia=in_range("base_p_psia", a.get("base_p_psia", 14.7), 0, 20, low_inclusive=False),
     )
-    if "base_t_f" in a:
-        kw["Tb_F"] = a["base_t_f"]
-    if "base_p_psia" in a:
-        kw["pb_psia"] = a["base_p_psia"]
-    heat_base = a.get("base_t_f", 60) == 60 and a.get("base_p_psia", 14.7) == 14.7
+    efficiency = in_range(
+        "reciprocating_efficiency", a["reciprocating_efficiency"], 0, 1, low_inclusive=False
+    )
     cen = centrifugal_stage_power(**kw)
-    rec = reciprocating_stage_power(**kw, eff_overall=a["reciprocating_efficiency"])
-    tpc, ppc = pseudo_critical_linear(a["gas_sg"])
+    rec = reciprocating_stage_power(**kw, eff_overall=efficiency)
+    tpc, ppc = pseudo_critical_linear(kw["sg"])
     return {
         "tpc_linear_r": tpc,
         "ppc_linear_psia": ppc,
@@ -50,5 +53,4 @@ def compressor_stage_power(a):
         "rec_t2_f": rec.T2_F,
         "rec_t_avg_f": rec.T_avg_F,
         "rec_cp_btu_lbmol_f": rec.cp_btu_lbmol_F,
-        "rec_heat_btu_d": rec.heat_btu_day if heat_base else None,
     }

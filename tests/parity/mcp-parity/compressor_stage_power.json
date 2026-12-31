@@ -107,11 +107,6 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
-  },
-  "rec_heat_btu_d": {
-   "rel": 1e-09,
-   "abs": 1e-09,
-   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
   }
  },
  "cases": [
@@ -145,8 +140,7 @@
     "rec_brake_hp": 1629.827664017583,
     "rec_t2_f": 222.35277753547632,
     "rec_t_avg_f": 151.17638876773816,
-    "rec_cp_btu_lbmol_f": 9.751763887677381,
-    "rec_heat_btu_d": 43977880.59290303
+    "rec_cp_btu_lbmol_f": 9.751763887677381
    }
   },
   {
@@ -181,8 +175,7 @@
     "rec_brake_hp": 3149.030173299991,
     "rec_t2_f": 217.0492321435995,
     "rec_t_avg_f": 156.02461607179976,
-    "rec_cp_btu_lbmol_f": 10.640246160717998,
-    "rec_heat_btu_d": 85709835.66647795
+    "rec_cp_btu_lbmol_f": 10.640246160717998
    }
   },
   {
@@ -217,8 +210,7 @@
     "rec_brake_hp": 810.0992040655519,
     "rec_t2_f": 247.8002065340089,
     "rec_t_avg_f": 153.90010326700445,
-    "rec_cp_btu_lbmol_f": 9.219001032670045,
-    "rec_heat_btu_d": null
+    "rec_cp_btu_lbmol_f": 9.219001032670045
    }
   },
   {
@@ -251,8 +243,7 @@
     "rec_brake_hp": 5291.672918425208,
     "rec_t2_f": 247.6054969285159,
     "rec_t_avg_f": 183.80274846425795,
-    "rec_cp_btu_lbmol_f": 9.938027484642578,
-    "rec_heat_btu_d": 133916316.40644206
+    "rec_cp_btu_lbmol_f": 9.938027484642578
    }
   },
   {
@@ -285,8 +276,7 @@
     "rec_brake_hp": 37.07587345243963,
     "rec_t2_f": 51.71976998736335,
     "rec_t_avg_f": 45.859884993681675,
-    "rec_cp_btu_lbmol_f": 13.458598849936816,
-    "rec_heat_btu_d": 1041029.1069647858
+    "rec_cp_btu_lbmol_f": 13.458598849936816
    }
   },
   {
@@ -321,10 +311,9 @@
     "rec_brake_hp": 18.34191768252528,
     "rec_t2_f": 295.6780823522935,
     "rec_t_avg_f": 192.83904117614674,
-    "rec_cp_btu_lbmol_f": 9.328390411761468,
-    "rec_heat_btu_d": null
+    "rec_cp_btu_lbmol_f": 9.328390411761468
    }
   }
  ],
- "not_compared": "warnings, assumptions and references (text the tool writes)."
+ "not_compared": "rec_heat_btu_d (withheld because the engine uses half the temperature rise), warnings, assumptions and references."
 }

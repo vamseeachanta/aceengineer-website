@@ -100,14 +100,9 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
-  },
-  "rec_heat_btu_d": {
-   "rel": 1e-09,
-   "abs": 1e-09,
-   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
   }
  },
- "not_compared": "warnings, assumptions and references (text the tool writes).",
+ "not_compared": "rec_heat_btu_d (withheld because the engine uses half the temperature rise), warnings, assumptions and references.",
  "cases": [
   {
    "label": "the tool example: digitalmodel #7837 golden case 1 (synthetic), 24 MMscf/d from 150 to 450 psia",

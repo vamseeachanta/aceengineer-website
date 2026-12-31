@@ -31,7 +31,7 @@ module.exports = {
     rec_t2_f: ['Discharge temperature, reciprocating', 'T_2', '°F'],
     rec_t_avg_f: ['Mean temperature, reciprocating', 'T̄', '°F'],
     rec_cp_btu_lbmol_f: ['Specific heat at the mean temperature', 'c_p', 'Btu/(lbmol·°F)'],
-    rec_heat_btu_d: ['Heat of compression, reciprocating', 'Q', 'Btu/d'],
+    rec_heat_btu_d: ['Reciprocating heat (withheld)', 'Q', 'Btu/d'],
   },
   plot: ({ q }) => ({
     checked: i => `Power of one gas compressor stage, ${q(i, 'rate_mmscfd')} from ${q(i, 'suction_p_psia')} to ${q(i, 'discharge_p_psia')}`,

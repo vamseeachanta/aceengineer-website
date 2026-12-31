@@ -1,6 +1,6 @@
 {
  "tool": "compressor_stage_power",
- "review_basis": "Generated 2026-12-30 from the tool; every compared result value equals the value of digitalmodel main d151e0f7 (gas_compressor unchanged since c61abd8c) production_engineering.gas_compressor.centrifugal_stage_power and reciprocating_stage_power (scripts/mcp-parity/adapters/compressor_stage_power.py, 6 cases, 120 values, within rel 1e-9; rec_heat_btu_d is null on both sides at a base other than 14.7 psia and 60 degF). Independent check: digitalmodel issue 7837 golden cases (legacy workbook formulas, synthetic inputs; centrifugal corrected fields as revised by digitalmodel #8842, z1/z_base), all compared fields of each case within 1e-6 relative or 5e-7 absolute (tests/js/mcp-tool-compressor-stage-power.test.js). Hand check of case 1, reciprocating: exponent z1 (k - 1)/k = 0.973603 x 0.28/1.28 = 0.212975656, 3^0.212975656 = 1.263616, w = (1.28/0.28) x 3.027 x (14.7/520) x 540 x 0.263616 = 55.686 hp per MMscf/d, brake hp = 24 x 55.686/0.82 = 1629.8.",
+ "review_basis": "The six parity cases compare 19 numeric fields each (114 values) with digitalmodel d151e0f7 production_engineering.gas_compressor at 1e-9 relative or absolute tolerance. The tool withholds rec_heat_btu_d at all bases because the engine uses only half the temperature rise. The tool tests check the null and warning separately. The three synthetic cases from digitalmodel #7837 include the #8842 inlet correction z1/z_base. The 17 rounded fields per case agree within 1e-6 relative or 5e-7 absolute in tests/js/mcp-tool-compressor-stage-power.test.js. The hand calculation in docs/mcp/tools/compressor_stage_power.md checks the reciprocating power of the first case.",
  "cases": [
   {
    "label": "the tool example: digitalmodel #7837 golden case 1 (synthetic; centrifugal fields as revised by #8842), 24 MMscf/d from 150 to 450 psia",
@@ -34,11 +34,12 @@
      "rec_t2_f": 222.35277753547632,
      "rec_t_avg_f": 151.17638876773816,
      "rec_cp_btu_lbmol_f": 9.751763887677381,
-     "rec_heat_btu_d": 43977880.59290303
+     "rec_heat_btu_d": null
     },
     "warnings": [
      "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
-     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve."
+     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve.",
+     "rec_heat_btu_d is not reported because the engine uses only half the temperature rise. Its fixed molar conversion also assumes a base of 14.7 psia and 60 degF."
     ],
     "references": [
      "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",
@@ -81,11 +82,12 @@
      "rec_t2_f": 217.0492321435995,
      "rec_t_avg_f": 156.02461607179976,
      "rec_cp_btu_lbmol_f": 10.640246160717998,
-     "rec_heat_btu_d": 85709835.66647795
+     "rec_heat_btu_d": null
     },
     "warnings": [
      "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
-     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve."
+     "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve.",
+     "rec_heat_btu_d is not reported because the engine uses only half the temperature rise. Its fixed molar conversion also assumes a base of 14.7 psia and 60 degF."
     ],
     "references": [
      "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",
@@ -133,7 +135,7 @@
     "warnings": [
      "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions (digitalmodel #7837).",
      "Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal allowance is fixed; neither is a vendor performance curve.",
-     "rec_heat_btu_d is not reported: its molar conversion of 2640 lbmol/d per MMscf/d holds only at a base of 14.7 psia and 60 degF, and the base given differs."
+     "rec_heat_btu_d is not reported because the engine uses only half the temperature rise. Its fixed molar conversion also assumes a base of 14.7 psia and 60 degF."
     ],
     "references": [
      "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)",

@@ -5,13 +5,12 @@
 // reciprocating_stage_power (digitalmodel #7837), with gas_pvt.pseudo_critical_linear and gas_pvt.z_hall_yarborough,
 // in US field units with degR = degF + 460 as in the legacy workbooks. Same order of operations as the engine.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const RANKINE = 460;
 const SEAL_ALLOWANCE_HP = 50;
-// The engine's heat uses 2640 lbmol/d per MMscf/d, a molar conversion that holds only at this base. At any other base the
-// heat is not reported (it would not follow the stated rate, while the power terms do through pb/Tb).
-const HEAT_BASE_T_F = 60;
-const HEAT_BASE_P_PSIA = 14.7;
+const HEAT_WARNING = 'rec_heat_btu_d is not reported because the engine uses only half the temperature rise. '
+  + 'Its fixed molar conversion also assumes a base of 14.7 psia and 60 degF.';
 
 // gas_pvt.pseudo_critical_linear: [Tpc degR, Ppc psia].
 const pseudoCriticalLinear = sg => [169 + 314 * sg, 708.75 - 57.5 * sg];
@@ -74,6 +73,7 @@ function crossCheck(a) {
   return null;
 }
 
+// Finite numbers within inputSchema, with discharge above suction, checked by compute.
 function stage(a) {
   const q = a.rate_mmscfd;
   const p1 = a.suction_p_psia;
@@ -133,7 +133,8 @@ function stage(a) {
     rec_t2_f: t2Rec,
     rec_t_avg_f: tAvg,
     rec_cp_btu_lbmol_f: cp,
-    rec_heat_btu_d: tbF === HEAT_BASE_T_F && pb === HEAT_BASE_P_PSIA ? 2640 * q * cp * (tAvg - a.suction_t_f) : null,
+    // T_avg evaluates linear cp. The engine also uses T_avg instead of T2 in the enthalpy difference.
+    rec_heat_btu_d: null,
   };
   if (!Object.values(result).every(v => v === null || Number.isFinite(v))) {
     throw new RefusedInput('The inputs fall outside the numeric range of this method');
@@ -141,18 +142,19 @@ function stage(a) {
   return result;
 }
 
+// Accept the same finite JSON numbers and pressure ordering as tools/call, even when called directly.
 function compute(a) {
+  const invalid = validate(inputSchema, a) || crossCheck(a);
+  if (invalid) throw new RefusedInput(invalid);
+
   const result = stage(a);
   const warnings = [
     'The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are '
       + 'not confirmed against their editions (digitalmodel #7837).',
     'Screening only: the centrifugal efficiency comes from the inlet-volume correlation and the 50 hp bearing and seal '
       + 'allowance is fixed; neither is a vendor performance curve.',
+    HEAT_WARNING,
   ];
-  if (result.rec_heat_btu_d === null) {
-    warnings.push('rec_heat_btu_d is not reported: its molar conversion of 2640 lbmol/d per MMscf/d holds only at a base of '
-      + '14.7 psia and 60 degF, and the base given differs.');
-  }
   if (result.cen_ep_first < 0.61) {
     warnings.push('The inlet volume is below 1 actual ft3/min, so the efficiency correlation is extrapolated below 0.61.');
   }
@@ -164,8 +166,7 @@ function compute(a) {
       + 'x\' = x E_p/E_p\'; gas hp = q1\' p1/(229 E_p\') (z1 + z2)/(2 z1) (r^x\' - 1)/x\', brake hp = gas hp + 50; '
       + 'polytropic head = 1544/(29 sg) T1 (z1 + z2)/2 (r^x\' - 1)/x\' lbf ft/lbm. Reciprocating (adiabatic): '
       + 'w = k/(k - 1) 3.027 (pb/Tb) T1 (r^(z1 (k - 1)/k) - 1) hp per MMscf/d, brake hp = q w/E_o, '
-      + 'T2 = T1 r^(z1 (k - 1)/k), cp = 14 sg + 0.01 (T_avg - 100) Btu/(lbmol degF) with T_avg in degF, heat = 2640 q cp (T_avg - T1) Btu/d '
-      + '(reported only at a base of 14.7 psia and 60 degF, where 2640 lbmol/d per MMscf/d holds). Temperatures are in '
+      + 'T2 = T1 r^(z1 (k - 1)/k), cp = 14 sg + 0.01 (T_avg - 100) Btu/(lbmol degF) with T_avg in degF. Temperatures are in '
       + 'degR = degF + 460 inside the formulas except T_avg in the cp expression, which is in degF; log10 throughout.',
     references: [
       'Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering: A Computer-Assisted Approach, ch. 13 (not confirmed)',
@@ -220,14 +221,14 @@ module.exports = {
         + 'by digitalmodel #8842 (centrifugal inlet volume corrected by z1/z_base), all compared stage fields within 1e-6 '
         + 'relative or 5e-7 absolute. Tool example worked by hand: z1 (k - 1)/k = 0.973603 x 0.28/1.28 = 0.212975656, '
         + '3^0.212975656 = 1.263616, w = (1.28/0.28) 3.027 (14.7/520) 540 (0.263616) = 55.686 hp per MMscf/d, reciprocating brake '
-        + 'power 24 x 55.686/0.82 = 1629.8 hp. Parity with digitalmodel production_engineering.gas_compressor: 6 cases. '
+        + 'power 24 x 55.686/0.82 = 1629.8 hp. The six digitalmodel parity cases exclude the withheld heat. '
         + 'No published worked example and no vendor performance curve is pinned.',
     },
     known_limits: [
       'The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions.',
       'The centrifugal efficiency is a correlation of inlet volume and the 50 hp bearing and seal allowance is fixed; a vendor curve governs a real machine.',
       'One stage of sweet gas at a constant k: no N2, CO2 or H2S correction, no intercooling, no surge, choke, rod load or volumetric efficiency check.',
-      'The reciprocating heat is reported only at a base of 14.7 psia and 60 degF, where its fixed 2640 lbmol/d per MMscf/d holds.',
+      HEAT_WARNING,
     ],
   },
   example: EXAMPLE,

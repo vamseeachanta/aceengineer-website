@@ -2,7 +2,11 @@
 
 // Port of digitalmodel.current_loads.loads.drag_per_metre and reynolds_number,
 // and digitalmodel.current_loads.codes.dnv_cd_steady.
+// One difference from the port: at zero current with roughness_ratio, digitalmodel returns its
+// roughness Cd (0.65 to 1.05); this tool returns Cd null, because DNV-RP-C205 6.7.1.5 applies only
+// above Re 1,000,000 and Re is 0. The drag (0 N/m) and Re (0) agree.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 const { atMost } = require('../limits');
 
 const SEAWATER_DENSITY = 1025; // kg/m3, digitalmodel default
@@ -45,7 +49,12 @@ const unitChecks = [
   },
 ];
 
+// Accepted domain: a JSON object that passes validate(inputSchema) and crossCheck, the checks the server
+// runs first; they are repeated here so a direct call refuses booleans, text, null, NaN, arrays, objects,
+// out-of-range numbers and unknown fields the same way.
 function compute(args) {
+  const problem = validate(inputSchema, args) || crossCheck(args);
+  if (problem) throw new RefusedInput(problem);
   const { current_speed_m_s: speed, diameter_m: diameter } = args;
   const density = args.water_density_kg_m3 === undefined ? SEAWATER_DENSITY : args.water_density_kg_m3;
   const viscosity = args.kinematic_viscosity_m2_s === undefined ? SEAWATER_VISCOSITY : args.kinematic_viscosity_m2_s;

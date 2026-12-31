@@ -111,3 +111,76 @@ test.each(['structuredContent', 'result', 'method', 'warnings', 'code'])(
     expect(report.cases.map(item => item.diffs)).toEqual([['missing calculation envelope'], []]);
   },
 );
+
+describe('the step runner needs every calculated output', () => {
+  const { runSteps, missingOutput } = require('../../scripts/mcp-run-steps');
+  const record = path => require(`../../.planning/dhc1/evidence/fri18-G-MCP/${path}`);
+  const burst = record('wf1-pipeline-run.json').steps.find(s => s.id === 'burst');
+  const reply = response => ({ content: [{ type: 'text', text: JSON.stringify(response) }], isError: false,
+    structuredContent: response });
+  const replayBurst = async edit => {
+    const response = JSON.parse(JSON.stringify(burst.response));
+    edit(response.result);
+    const run = await runSteps(async () => reply(response), { steps: [burst, burst] });
+    return run.steps[0];
+  };
+
+  test('the saved burst reply is recorded as it was', async () => {
+    const step = await replayBurst(() => {});
+    expect(step.ok).toBe(true);
+    expect(step.response.result.burst_pressure_mpa).toBe(35.9654693877551);
+  });
+
+  test.each([
+    ['null', r => { r.burst_pressure_mpa = null; }, 'result.burst_pressure_mpa: null where number is due'],
+    ['removed', r => { delete r.burst_pressure_mpa; }, 'result.burst_pressure_mpa: missing'],
+    ['NaN', r => { r.burst_pressure_mpa = NaN; }, 'result.burst_pressure_mpa: not a finite number'],
+    ['Infinity', r => { r.burst_pressure_mpa = Infinity; }, 'result.burst_pressure_mpa: not a finite number'],
+    ['text', r => { r.burst_pressure_mpa = '35.97'; }, 'result.burst_pressure_mpa: string where number is due'],
+    ['boolean', r => { r.burst_pressure_mpa = true; }, 'result.burst_pressure_mpa: boolean where number is due'],
+    ['an array', r => { r.burst_pressure_mpa = [35.97]; }, 'result.burst_pressure_mpa: array where number is due'],
+    ['a null form', r => { r.form = null; }, 'result.form: null where string is due'],
+    ['an extra key', r => { r.burst_pressure_psi = 5216; }, 'result: unexpected burst_pressure_psi'],
+  ])('a burst pressure that is %s fails the step', async (_, edit, problem) => {
+    const step = await replayBurst(edit);
+    expect(step).toMatchObject({ ok: false, refusal: `missing calculation output: ${problem}` });
+    expect(step.response).toBeUndefined();
+  });
+
+  test('a later valid reply is still recorded after a missing output', async () => {
+    const bad = JSON.parse(JSON.stringify(burst.response));
+    bad.result.burst_pressure_mpa = null;
+    const replies = [reply(bad), reply(burst.response)];
+    const run = await runSteps(async () => replies.shift(), { steps: [burst, burst] });
+    expect(run.steps.map(s => s.ok)).toEqual([false, true]);
+  });
+
+  test('a result the local handler also returns as null is accepted', async () => {
+    const c = golden.cases.find(c => c.tool === 'extreme_wave_height' && c.outcome?.result.confidence_interval === null);
+    const good = await localCaller()(c.tool, c.arguments);
+    const run = await runSteps(async () => good, { steps: [{ id: 'hs', tool: c.tool, arguments: c.arguments }] });
+    expect(run.steps[0].ok).toBe(true);
+    expect(run.steps[0].response.result.confidence_interval).toBeNull();
+  });
+
+  test('nested outputs, array lengths and nested nulls are checked', () => {
+    const expected = { a: [{ x: 1, y: null }, { x: 2, y: 3 }] };
+    expect(missingOutput({ a: [{ x: 1, y: null }, { x: 2, y: 3 }] }, expected)).toBeNull();
+    expect(missingOutput({ a: [{ x: 1, y: null }] }, expected)).toBe('result.a: array length differs');
+    expect(missingOutput({ a: [{ x: 1, y: null }, { x: 2, y: null }] }, expected)).toBe('result.a.1.y: null where number is due');
+    expect(missingOutput({ a: [{ x: 1, y: null }, { y: 3 }] }, expected)).toBe('result.a.1.x: missing');
+    expect(missingOutput({ a: [{ x: 1, y: 7 }, { x: 2, y: 3 }] }, expected)).toBe('result.a.0.y: number where null is due');
+  });
+
+  test('a call the local handler refuses is not recorded as a success', async () => {
+    const run = await runSteps(async () => reply(burst.response), { steps: [{ ...burst, arguments: {} }] });
+    expect(run.steps[0]).toMatchObject({ ok: false,
+      refusal: 'missing calculation output: no local result to check the outputs against' });
+  });
+
+  test('steps that are not an array are refused', async () => {
+    for (const spec of [{}, { steps: null }, { steps: 'burst' }, null]) {
+      await expect(runSteps(async () => reply(burst.response), spec)).rejects.toThrow('steps must be an array');
+    }
+  });
+});

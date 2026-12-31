@@ -63,7 +63,9 @@ The cited year for guidance that changes over time is the retrieval year.
 
 The HTTPS check accepts absolute URLs without credentials and checks any supplied
 port. A domain must be ASCII letters, digits and hyphens, in labels of 1 to 63
-characters that neither start nor end with a hyphen ([RFC 1123 §2.1](https://www.rfc-editor.org/rfc/rfc1123#section-2.1)).
+characters that neither start nor end with a hyphen ([RFC 952](https://www.rfc-editor.org/rfc/rfc952) as amended by
+[RFC 1123 §2.1](https://www.rfc-editor.org/rfc/rfc1123#section-2.1); label length
+[RFC 1035 §2.3.1](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1)).
 Percent escapes, Unicode and labels with hyphens in positions 3 and 4, such as
 `xn--`, are refused, because checking them needs a full UTS 46 validator. Under
 the [WHATWG host parser](https://url.spec.whatwg.org/#concept-ipv4-parser) a

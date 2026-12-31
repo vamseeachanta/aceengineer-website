@@ -508,6 +508,8 @@ def test_jsonld_identifier_fragment_excludes_unescaped_delimiters(tmp_path, iden
     ("//[::1]/guide/", True), ("https://a[b]/", False), ("https://[u]@example.org/", False),
     # A scheme starts with a letter; a relative first segment holds no colon.
     ("12:30", False), ("1a:b", False), (":x", False), ("./12:30", True),
+    # Python 3.10 urlsplit reads "12:30" as scheme "12"; these must still fail.
+    ("+x:y", False), (".x:y", False), ("-x:y", False), ("A+b.c-1:x", True),
     ("2026-12-30", True), ("schema:Article", True), ("_:b0", True), ("urn:isbn:0451450523", True),
 ])
 def test_jsonld_identifier_path_query_and_scheme(tmp_path, identifier, valid):

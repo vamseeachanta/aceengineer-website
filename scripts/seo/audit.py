@@ -137,8 +137,9 @@ def https_url(value):
         if parsed.netloc.startswith("["):
             return IPv6Address(parsed.hostname).scope_id is None
         # Domains must be ASCII letter-digit-hyphen labels of 1 to 63 characters
-        # (RFC 1123 §2.1). Percent escapes, Unicode and labels with hyphens in
-        # positions 3 and 4, such as xn--, are refused: checking them needs a full
+        # (RFC 952 as amended by RFC 1123 §2.1; label length RFC 1035 §2.3.1).
+        # Percent escapes, Unicode and labels with hyphens in positions 3 and 4,
+        # such as xn--, are refused: checking them needs a full
         # UTS 46 validator. A numeric or 0x last label makes the host IPv4 under
         # the WHATWG parser, so it must then be a plain dotted-decimal address.
         host = parsed.hostname.removesuffix(".")
@@ -196,6 +197,10 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
             parsed = urlsplit(identifier)
             _ = parsed.port
         except ValueError:
+            return False
+        # Python 3.10 urlsplit takes "12:30" as scheme "12"; a scheme must
+        # start with a letter (RFC 3986 §3.1).
+        if parsed.scheme and not re.fullmatch(r"[A-Za-z][A-Za-z0-9+.-]*", parsed.scheme):
             return False
         if parsed.scheme in {"http", "https"} and not parsed.hostname:
             return False

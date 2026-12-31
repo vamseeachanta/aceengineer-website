@@ -5005,6 +5005,63 @@
       ]
     },
     {
+      "name": "padeye_check",
+      "title": "Padeye bearing, pull-out and net area",
+      "domain": "lifting_lug",
+      "purpose": "Pin bearing stress, pull-out and net areas of a built-up padeye; no allowables.",
+      "inputs": [
+        {
+          "name": "load_n",
+          "type": "number",
+          "unit": "N",
+          "required": true,
+          "description": "[N]"
+        },
+        {
+          "name": "pin_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "[mm]"
+        },
+        {
+          "name": "hole_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "[mm]"
+        },
+        {
+          "name": "plates",
+          "type": "array",
+          "unit": null,
+          "required": true
+        }
+      ],
+      "method_references": [
+        "digitalmodel lifting_lug.padeye_checks (aceengineer-website #837): padeye_bearing_stress, padeye_pullout_shear_area, padeye_net_tension_area, cheek_plate_load"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.lifting_lug.padeye_checks.padeye_bearing_stress",
+        "digitalmodel.lifting_lug.padeye_checks.padeye_pullout_shear_area",
+        "digitalmodel.lifting_lug.padeye_checks.padeye_net_tension_area",
+        "digitalmodel.lifting_lug.padeye_checks.cheek_plate_load"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of aceengineer-website #837: total thickness 40 + 2 x 20 = 80 mm; bearing 500,000 / (90 x 80) = 69.444 MPa; pull-out area 2 x ((180 - 47) x 40 + 2 x (150 - 47) x 20) = 18,880 mm2; net area (360 - 94) x 40 + 2 x (300 - 94) x 20 = 18,880 mm2; cheek plate load 500,000 x 20 / 80 = 125,000 N. The golden cases were generated from digitalmodel lifting_lug.padeye_checks, so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Nominal stresses: contact peaks, pin bending and hole ovalisation are not included.",
+        "Geometric areas: the full plate width beyond the hole is counted, which can exceed the design area a code permits.",
+        "No allowable stress or verdict: the user compares load / area with the code they work to.",
+        "Shear and net-tension stresses and the weld checks are not engine outputs of this family, so they are left out; the base section is not in this tool."
+      ]
+    },
+    {
       "name": "pile_axial_capacity_clay",
       "title": "Pile axial capacity in clay (API RP 2GEO alpha method)",
       "domain": "geotechnical",

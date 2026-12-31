@@ -6,6 +6,7 @@
  * The golden cases are those of digitalmodel tests/structural/stress/test_hole_stress_concentration.py (#7641).
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 describe('hole_stress_concentration', () => {
   const tool = TOOLS.find(t => t.name === 'hole_stress_concentration');
@@ -48,8 +49,21 @@ describe('hole_stress_concentration', () => {
     const wide = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 200 });
     near(wide.result.width_ratio, 10);
     expect(wide.warnings.join(' ')).not.toMatch(/infinite-plate/);
-    const ellipse = ok({ shape: 'ellipse', semi_axis_a_mm: 20, semi_axis_b_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: 80 });
-    expect(ellipse.warnings.join(' ')).toMatch(/finite-width increase in Kt for an elliptical hole is not established/);
+    const ellipse = ok({ shape: 'ellipse', semi_axis_a_mm: 20, semi_axis_b_mm: 10, load_angle_deg: 90, remote_stress_mpa: 10, plate_width_mm: 80 });
+    near(ellipse.result.peak_stress_mpa, 50);
+    expect(ellipse.warnings.join(' ')).toMatch(/this tool does not calculate.*finite-width correction.*separate analysis/i);
+  });
+
+  test.each([[100, 3.14, 314], [40, 4.25, 425]])('report separates both peaks for a %i mm plate', (width, kt, peak) => {
+    const inputs = { shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100, plate_width_mm: width };
+    const summary = answer(ok(inputs));
+    expect(summary).toMatch(/infinite plate.*Kt is 3 .*peak edge stress is 300 MPa/i);
+    expect(summary).toContain(`Heywood finite-width Kt is ${kt} and the peak edge stress is ${peak} MPa`);
+  });
+
+  test('a circular hole has its exact diameter even under oblique loading', () => {
+    const { result } = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 10, remote_stress_mpa: 100, plate_width_mm: 20.001 });
+    expect(result.hole_width_across_load_mm).toBe(20);
   });
 
   // Heywood (1952) fit as given by the HK PolyU AAE Virtual Lab page "Stress concentration", item 3 "Finite width":
@@ -84,15 +98,19 @@ describe('hole_stress_concentration', () => {
     ['an ellipse without semi_axis_b_mm', { shape: 'ellipse', semi_axis_a_mm: 10 }, /semi_axis_b_mm/],
     ['a circle with a different second axis', { shape: 'circle', semi_axis_a_mm: 10, semi_axis_b_mm: 5 }, /one radius/],
     ['a plate narrower than the hole', { shape: 'circle', semi_axis_a_mm: 10, plate_width_mm: 15 }, /must exceed the hole width/],
+    ['a 20 mm circle filling the plate at 10°', { shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 10, plate_width_mm: 20 }, /must exceed the hole width/],
+    ['a 25 mm circle filling the plate at 45°', { shape: 'circle', semi_axis_a_mm: 12.5, load_angle_deg: 45, remote_stress_mpa: 10, plate_width_mm: 25 }, /must exceed the hole width/],
+    // At 45° the projected width is 2 sqrt((7² + 1²) / 2) = 10 mm.
+    ['an ellipse filling the plate at 45°', { shape: 'ellipse', semi_axis_a_mm: 7, semi_axis_b_mm: 1, load_angle_deg: 45, remote_stress_mpa: 10, plate_width_mm: 10 }, /must exceed the hole width/],
   ])('%s is refused', (_, extra, message) => {
     const reply = run({ load_angle_deg: 90, remote_stress_mpa: 100, ...extra });
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toMatch(message);
   });
 
-  test('gives no verdict and leaves the elliptical finite-width correction not established', () => {
+  test('gives no verdict and identifies the elliptical correction as a tool limitation', () => {
     const envelope = ok({ shape: 'circle', semi_axis_a_mm: 10, load_angle_deg: 90, remote_stress_mpa: 100 });
     expect(JSON.stringify(envelope.result)).not.toMatch(/pass|fail/i);
-    expect(envelope.validity_range.join(' ')).toMatch(/elliptical hole.*finite-width .*not established/i);
+    expect(envelope.validity_range.join(' ')).toMatch(/this tool does not calculate.*finite-width correction.*elliptical holes.*separate analysis/i);
   });
 });

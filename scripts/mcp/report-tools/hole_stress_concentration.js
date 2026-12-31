@@ -30,7 +30,7 @@ module.exports = {
     limit: { none: 'No limit is an input: the result is an elastic stress concentration, not a pass or fail.' },
     sweep: { input: 'semi_axis_a_mm', span: [0.5, 2], y: 'peak_stress_mpa' },
   }),
-  answer: (i, r, n) => `Kt is ${n(r.kt)} and the peak edge stress is ${n(r.peak_stress_mpa)} MPa`
-    + (r.width_ratio === null ? '.' : `; the plate is ${n(r.width_ratio)} hole widths wide`)
-    + (r.kt_finite_width === null ? (r.width_ratio === null ? '' : '.') : `, and the Heywood finite-width Kt is ${n(r.kt_finite_width)}.`),
+  answer: (i, r, n) => `For an infinite plate, Kt is ${n(r.kt)} and the peak edge stress is ${n(r.peak_stress_mpa)} MPa.`
+    + (r.width_ratio === null ? '' : ` The plate is ${n(r.width_ratio)} hole widths wide.`)
+    + (r.kt_finite_width === null ? '' : ` The Heywood finite-width Kt is ${n(r.kt_finite_width)} and the peak edge stress is ${n(r.peak_stress_finite_width_mpa)} MPa.`),
 };

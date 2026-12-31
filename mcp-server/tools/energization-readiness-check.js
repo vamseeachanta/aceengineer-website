@@ -35,29 +35,29 @@ const KNOWN_RECORDS = [...new Set(Object.values(EQUIPMENT).flatMap(([, records])
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['equipment_type', 'test_records_present', 'protection_settings_set', 'as_builts'],
+  required: ['equipment_type', 'records_present', 'protection_set', 'as_builts'],
   properties: {
-    equipment_type: { enum: TYPES, description: 'Equipment type' },
-    test_records_present: {
+    equipment_type: { enum: TYPES },
+    records_present: {
       type: 'array', maxItems: 32,
       items: { enum: KNOWN_RECORDS },
-      description: 'Acceptance records on hand',
+      title: 'Records on hand', description: 'Acceptance records on hand',
     },
-    grounding_resistance_ohm: {
+    ground_ohm: {
       type: 'number', minimum: 0, maximum: 1e6,
-      description: 'Measured ground resistance; omit if none [ohm]',
+      title: 'Measured, if any [ohm]', description: 'Measured ground resistance; omit if none [ohm]',
     },
-    protection_settings_set: {
-      type: 'boolean', description: 'Protection or interlock settings applied',
+    protection_set: {
+      type: 'boolean', title: 'Applied', description: 'Protection or interlock settings applied',
     },
-    as_builts: { type: 'boolean', description: 'As-builts and one-line issued' },
-    ground_resistance_limit_ohm: {
+    as_builts: { type: 'boolean', title: 'With one-line, issued', description: 'As-builts and one-line issued' },
+    ground_limit_ohm: {
       type: 'number', exclusiveMinimum: 0, maximum: 1e6,
-      description: 'Project limit, default 5 [ohm]',
+      title: 'Default 5 [ohm]', description: 'Project limit, default 5 [ohm]',
     },
-    safe_work_condition_confirmed: {
+    safe_work_confirmed: {
       type: 'boolean', default: false,
-      description: 'NFPA 70E safe work condition confirmed (electrical), default false',
+      title: 'NFPA 70E, electrical; default false', description: 'NFPA 70E safe work condition confirmed (electrical), default false',
     },
   },
 };
@@ -103,12 +103,12 @@ function fmtG(x) {
 function compute(a) {
   const [discipline, required] = EQUIPMENT[a.equipment_type];
   const electrical = discipline === 'electrical';
-  const present = new Set(a.test_records_present);
-  const rGround = a.grounding_resistance_ohm === undefined ? null : a.grounding_resistance_ohm;
-  const callerLimit = a.ground_resistance_limit_ohm !== undefined;
-  const limit = callerLimit ? a.ground_resistance_limit_ohm : GROUND_RESISTANCE_THRESHOLD_OHM;
+  const present = new Set(a.records_present);
+  const rGround = a.ground_ohm === undefined ? null : a.ground_ohm;
+  const callerLimit = a.ground_limit_ohm !== undefined;
+  const limit = callerLimit ? a.ground_limit_ohm : GROUND_RESISTANCE_THRESHOLD_OHM;
   const limitBasis = callerLimit ? 'caller: project specification' : 'screening default: assumed pending project confirmation';
-  const safeWork = a.safe_work_condition_confirmed === true;
+  const safeWork = a.safe_work_confirmed === true;
 
   const recordSource = electrical ? NETA_ATS : ASHRAE_11;
   const gaps = [];
@@ -140,7 +140,7 @@ function compute(a) {
     sources.add(limitBasis);
   }
 
-  if (!a.protection_settings_set) {
+  if (!a.protection_set) {
     gaps.push({
       gap: electrical ? 'protective-device settings not applied from the approved coordination study'
         : 'safety and interlock set points not applied',
@@ -215,17 +215,18 @@ function compute(a) {
 // Synthetic switchgear with every record, a 2.4 ohm reading, settings applied, as-builts issued and the gate confirmed.
 const EXAMPLE = {
   equipment_type: 'switchgear',
-  test_records_present: ['visual_and_mechanical_inspection', 'insulation_resistance', 'contact_resistance', 'protective_device_test', 'ground_resistance'],
-  grounding_resistance_ohm: 2.4,
-  protection_settings_set: true,
+  records_present: ['visual_and_mechanical_inspection', 'insulation_resistance', 'contact_resistance', 'protective_device_test', 'ground_resistance'],
+  ground_ohm: 2.4,
+  protection_set: true,
   as_builts: true,
-  safe_work_condition_confirmed: true,
+  safe_work_confirmed: true,
 };
 
 module.exports = {
   name: 'energization_readiness_check',
   title: 'Energization readiness screen (commissioning gates)',
   listTitle: 'Energization readiness',
+  listDescription: 'Ready to energize one item or not, each gap named. Not a sign-off.',
   description: 'Ready or not ready to energize one switchgear, transformer, UPS, generator, ATS, chiller, pump or AHU, with each missing record or gate named. Not a sign-off.',
   inputSchema,
   crossCheck: () => null,

@@ -1,22 +1,22 @@
 {
  "tool": "energization_readiness_check",
- "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007 and regenerated 2026-12-30 through the parity adapter at digitalmodel main 46ec05b5 (switchgear now also needs contact_resistance; the ground limit is an assumed default pending project confirmation), with grounding_resistance_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 10 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm assumed default, equal-limit pass, the safe-work gate on electrical types only).",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007 and regenerated 2026-12-30 through the parity adapter at digitalmodel main 46ec05b5 (switchgear now also needs contact_resistance; the ground limit is an assumed default pending project confirmation), with ground_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 10 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm assumed default, equal-limit pass, the safe-work gate on electrical types only).",
  "cases": [
   {
    "label": "synthetic switchgear with every record, 2.4 ohm, settings, as-builts and the safe work condition (the tool example)",
    "arguments": {
     "equipment_type": "switchgear",
-    "test_records_present": [
+    "records_present": [
      "visual_and_mechanical_inspection",
      "insulation_resistance",
      "contact_resistance",
      "protective_device_test",
      "ground_resistance"
     ],
-    "grounding_resistance_ohm": 2.4,
-    "protection_settings_set": true,
+    "ground_ohm": 2.4,
+    "protection_set": true,
     "as_builts": true,
-    "safe_work_condition_confirmed": true
+    "safe_work_confirmed": true
    },
    "outcome": {
     "result": {
@@ -58,15 +58,15 @@
    "label": "same switchgear, safe work condition left at its default (not confirmed)",
    "arguments": {
     "equipment_type": "switchgear",
-    "test_records_present": [
+    "records_present": [
      "visual_and_mechanical_inspection",
      "insulation_resistance",
      "contact_resistance",
      "protective_device_test",
      "ground_resistance"
     ],
-    "grounding_resistance_ohm": 2.4,
-    "protection_settings_set": true,
+    "ground_ohm": 2.4,
+    "protection_set": true,
     "as_builts": true
    },
    "outcome": {
@@ -114,15 +114,15 @@
    "label": "transformer at 7.5 ohm against the 5 ohm default, turns ratio missing (made up)",
    "arguments": {
     "equipment_type": "transformer",
-    "test_records_present": [
+    "records_present": [
      "visual_and_mechanical_inspection",
      "insulation_resistance",
      "ground_resistance"
     ],
-    "grounding_resistance_ohm": 7.5,
-    "protection_settings_set": true,
+    "ground_ohm": 7.5,
+    "protection_set": true,
     "as_builts": false,
-    "safe_work_condition_confirmed": true
+    "safe_work_confirmed": true
    },
    "outcome": {
     "result": {
@@ -179,13 +179,13 @@
    "label": "chiller with every record: the NFPA 70E gate does not apply (made up)",
    "arguments": {
     "equipment_type": "chiller",
-    "test_records_present": [
+    "records_present": [
      "visual_and_mechanical_inspection",
      "motor_insulation_resistance",
      "rotation_check",
      "safety_interlock_test"
     ],
-    "protection_settings_set": true,
+    "protection_set": true,
     "as_builts": true
    },
    "outcome": {
@@ -228,15 +228,15 @@
    "label": "Refused: an unknown acceptance record name",
    "arguments": {
     "equipment_type": "switchgear",
-    "test_records_present": [
+    "records_present": [
      "megger_test"
     ],
-    "grounding_resistance_ohm": 2.4,
-    "protection_settings_set": true,
+    "ground_ohm": 2.4,
+    "protection_set": true,
     "as_builts": true,
-    "safe_work_condition_confirmed": true
+    "safe_work_confirmed": true
    },
-   "refused": "Input refused. test_records_present.0: must be one of \"battery_acceptance\", \"contact_resistance\", \"ground_resistance\", \"insulation_resistance\", \"motor_insulation_resistance\", \"protective_device_test\", \"rotation_check\", \"safety_interlock_test\", \"turns_ratio\", \"visual_and_mechanical_inspection\", received \"megger_test\". Use one of these values."
+   "refused": "Input refused. records_present.0: must be one of \"battery_acceptance\", \"contact_resistance\", \"ground_resistance\", \"insulation_resistance\", \"motor_insulation_resistance\", \"protective_device_test\", \"rotation_check\", \"safety_interlock_test\", \"turns_ratio\", \"visual_and_mechanical_inspection\", received \"megger_test\". Use one of these values."
   }
  ]
 }

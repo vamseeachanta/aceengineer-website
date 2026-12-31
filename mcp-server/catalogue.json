@@ -2855,25 +2855,24 @@
             "switchgear",
             "transformer",
             "ups"
-          ],
-          "description": "Equipment type"
+          ]
         },
         {
-          "name": "test_records_present",
+          "name": "records_present",
           "type": "array",
           "unit": null,
           "required": true,
           "description": "Acceptance records on hand"
         },
         {
-          "name": "grounding_resistance_ohm",
+          "name": "ground_ohm",
           "type": "number",
           "unit": "ohm",
           "required": false,
           "description": "Measured ground resistance; omit if none [ohm]"
         },
         {
-          "name": "protection_settings_set",
+          "name": "protection_set",
           "type": "boolean",
           "unit": null,
           "required": true,
@@ -2887,14 +2886,14 @@
           "description": "As-builts and one-line issued"
         },
         {
-          "name": "ground_resistance_limit_ohm",
+          "name": "ground_limit_ohm",
           "type": "number",
           "unit": "ohm",
           "required": false,
           "description": "Project limit, default 5 [ohm]"
         },
         {
-          "name": "safe_work_condition_confirmed",
+          "name": "safe_work_confirmed",
           "type": "boolean",
           "unit": null,
           "required": false,

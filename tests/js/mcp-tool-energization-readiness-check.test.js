@@ -12,8 +12,8 @@ const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const SWITCHGEAR = ['visual_and_mechanical_inspection', 'insulation_resistance', 'contact_resistance', 'protective_device_test', 'ground_resistance'];
 const CASE = {
-  equipment_type: 'switchgear', test_records_present: SWITCHGEAR, grounding_resistance_ohm: 2.4,
-  protection_settings_set: true, as_builts: true, safe_work_condition_confirmed: true,
+  equipment_type: 'switchgear', records_present: SWITCHGEAR, ground_ohm: 2.4,
+  protection_set: true, as_builts: true, safe_work_confirmed: true,
 };
 
 describe('energization_readiness_check', () => {
@@ -38,42 +38,42 @@ describe('energization_readiness_check', () => {
   });
 
   test('the NFPA 70E gate defaults to not confirmed for electrical equipment only', () => {
-    const { safe_work_condition_confirmed: _, ...unconfirmed } = CASE;
+    const { safe_work_confirmed: _, ...unconfirmed } = CASE;
     const r = ok(unconfirmed).result;
     expect(r.ready).toBe(false);
     expect(r.readiness_gaps).toHaveLength(1);
     expect(r.readiness_gaps[0].gap).toMatch(/^safe_work_condition: not confirmed/);
     expect(r.readiness_gaps[0].source).toMatch(/NFPA 70E/);
     const chiller = ok({
-      equipment_type: 'chiller', protection_settings_set: true, as_builts: true,
-      test_records_present: ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check', 'safety_interlock_test'],
+      equipment_type: 'chiller', protection_set: true, as_builts: true,
+      records_present: ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check', 'safety_interlock_test'],
     }).result;
     expect(chiller.safe_work_gate_applies).toBe(false);
     expect(chiller.ready).toBe(true);
   });
 
   test('ground resistance: 5 ohm default, the caller limit, equal passes, no value is not evaluated', () => {
-    expect(ok({ ...CASE, grounding_resistance_ohm: 7.5 }).result.readiness_gaps.map(g => g.gap))
+    expect(ok({ ...CASE, ground_ohm: 7.5 }).result.readiness_gaps.map(g => g.gap))
       .toEqual(['measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: assumed pending project confirmation)']);
-    const project = ok({ ...CASE, grounding_resistance_ohm: 7.5, ground_resistance_limit_ohm: 10 }).result;
+    const project = ok({ ...CASE, ground_ohm: 7.5, ground_limit_ohm: 10 }).result;
     expect(project.ready).toBe(true);
     expect(project.ground_resistance_limit_basis).toBe('caller: project specification');
-    expect(ok({ ...CASE, grounding_resistance_ohm: 5 * (1 + 5e-10) }).result.ready).toBe(true);
-    const { grounding_resistance_ohm: __, ...unmeasured } = CASE;
+    expect(ok({ ...CASE, ground_ohm: 5 * (1 + 5e-10) }).result.ready).toBe(true);
+    const { ground_ohm: __, ...unmeasured } = CASE;
     const r = ok(unmeasured).result;
     expect(r.ready).toBe(false);
     expect(r.readiness_gaps[0].gap).toMatch(/no measured ground resistance value given, so the 5 ohm screen cannot be evaluated/);
   });
 
   test('the gap text formats numbers as Python :g, rounding an exact tie half to even', () => {
-    const gap = v => ok({ ...CASE, grounding_resistance_ohm: v, ground_resistance_limit_ohm: 13.81225 }).result.readiness_gaps[0].gap;
+    const gap = v => ok({ ...CASE, ground_ohm: v, ground_limit_ohm: 13.81225 }).result.readiness_gaps[0].gap;
     expect(gap(649620.5)).toBe('measured ground resistance 649620 ohm exceeds the screening limit of 13.8123 ohm (caller: project specification)');
     expect(gap(123457.5)).toMatch(/resistance 123458 ohm/);
     expect(gap(999999.5)).toMatch(/resistance 1e\+06 ohm/);
   });
 
   test('each missing record is a named gap with its source; mechanical records cite ASHRAE Guideline 1.1', () => {
-    const r = ok({ equipment_type: 'pump', test_records_present: [], protection_settings_set: false, as_builts: false }).result;
+    const r = ok({ equipment_type: 'pump', records_present: [], protection_set: false, as_builts: false }).result;
     expect(r.missing_records).toEqual(['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check']);
     expect(r.readiness_gaps.map(g => g.gap)).toEqual([
       'visual_and_mechanical_inspection: acceptance record not present',
@@ -83,6 +83,6 @@ describe('energization_readiness_check', () => {
       'as-built drawings and the one-line diagram not issued for this scope',
     ]);
     expect(r.readiness_gaps[0].source).toMatch(/^ASHRAE Guideline 1\.1/);
-    expect(ok({ ...CASE, test_records_present: [] }).result.readiness_gaps[0].source).toMatch(/^NETA/);
+    expect(ok({ ...CASE, records_present: [] }).result.readiness_gaps[0].source).toMatch(/^NETA/);
   });
 });

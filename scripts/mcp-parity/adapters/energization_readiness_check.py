@@ -6,8 +6,16 @@ from __future__ import annotations
 def energization_readiness_check(a):
     from digitalmodel.power.datacenter.commissioning import energization_readiness_check as engine
 
-    # The tool leaves grounding_resistance_ohm out when no measurement exists; the engine takes None for that.
-    args = dict(a)
+    # The tool's shorter input names (kept short for the tools/list size limit) -> the engine's argument names.
+    names = {
+        "records_present": "test_records_present",
+        "ground_ohm": "grounding_resistance_ohm",
+        "protection_set": "protection_settings_set",
+        "ground_limit_ohm": "ground_resistance_limit_ohm",
+        "safe_work_confirmed": "safe_work_condition_confirmed",
+    }
+    args = {names.get(k, k): v for k, v in a.items()}
+    # The tool leaves ground_ohm out when no measurement exists; the engine takes None for that.
     args.setdefault("grounding_resistance_ohm", None)
     r = engine(**args)
     # The input echo, the method references, the screening notice and the empty review block are not compared;

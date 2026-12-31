@@ -11,17 +11,17 @@ Arguments:
 ```json
 {
   "equipment_type": "switchgear",
-  "test_records_present": [
+  "records_present": [
     "visual_and_mechanical_inspection",
     "insulation_resistance",
     "contact_resistance",
     "protective_device_test",
     "ground_resistance"
   ],
-  "grounding_resistance_ohm": 2.4,
-  "protection_settings_set": true,
+  "ground_ohm": 2.4,
+  "protection_set": true,
   "as_builts": true,
-  "safe_work_condition_confirmed": true
+  "safe_work_confirmed": true
 }
 ```
 

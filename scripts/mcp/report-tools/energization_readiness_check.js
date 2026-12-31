@@ -4,12 +4,12 @@
 module.exports = {
   labels: {
     equipment_type: ['Equipment type', 'type', '—'],
-    test_records_present: ['Acceptance records on hand', 'records', '—'],
-    grounding_resistance_ohm: ['Measured ground-electrode resistance', 'R_g', 'ohm'],
-    protection_settings_set: ['Protective-device or interlock settings applied', 'settings', '—'],
+    records_present: ['Acceptance records on hand', 'records', '—'],
+    ground_ohm: ['Measured ground-electrode resistance', 'R_g', 'ohm'],
+    protection_set: ['Protective-device or interlock settings applied', 'settings', '—'],
     as_builts: ['As-built drawings and one-line diagram issued', 'as-builts', '—'],
-    ground_resistance_limit_ohm: ['Project ground-resistance limit', 'R_lim', 'ohm'],
-    safe_work_condition_confirmed: ['NFPA 70E electrically safe work condition confirmed', 'ESWC', '—'],
+    ground_limit_ohm: ['Project ground-resistance limit', 'R_lim', 'ohm'],
+    safe_work_confirmed: ['NFPA 70E electrically safe work condition confirmed', 'ESWC', '—'],
     discipline: ['Discipline', 'discipline', '—'],
     required_records: ['Acceptance records required', 'required', '—'],
     missing_records: ['Acceptance records missing', 'missing', '—'],

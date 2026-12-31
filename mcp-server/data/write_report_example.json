@@ -44,7 +44,7 @@
   "kt_finite_width is for a central circular hole in a strip loaded along its length."
  ],
  "validity_range": [
-  "For an elliptical hole the finite-width increase in Kt is not established and not included; a plate under 5 hole widths across the load is warned.",
+  "This tool does not calculate the finite-width correction for elliptical holes. A separate analysis is required for that correction. The tool warns when the plate spans fewer than 5 hole widths across the load.",
   "The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 it is warned. The comparison with Howland values is not established here.",
   "Elastic only: local yielding at the edge, notch sensitivity for fatigue and holes near other holes or edges are excluded.",
   "The result is a screen and approves no design. No pass or fail is given.",
@@ -75,7 +75,7 @@
  },
  "review": {
   "status": "provisional",
-  "digest": "sha256:c66094f9236b585b3a7922fb4fdf9806bc68f4be35e27fdca2c90177e982351c",
+  "digest": "sha256:7427387855e13166788f299cb7eb2f9c5981e0e7d85c56bc1fabb1327eaffba5",
   "tool_version": "1.0.0",
   "reviewer": null,
   "date": null,

@@ -191,8 +191,8 @@ describe('equipment_pad_bearing_check', () => {
       // Class 4 sand: 0.25 x 0.46 x 272 = 31.28 kN against 0.7 x 60 = 42 kN.
       const answer = answerOf({ ...CASE, soil_class: 4 });
       expect(answer).not.toContain('demand within capacity');
-      expect(answer).toContain('Overall: not within limits: within_limits = false in step 1 (equipment_pad_bearing_check), '
-        + 'failed checks: sliding.');
+      expect(answer).toContain('Overall: at least one check failed or remains unresolved.');
+      expect(answer).toContain('Step 1 (equipment_pad_bearing_check): within_limits = false.');
     });
 
     test('a resultant outside the pad gives a failing overall line, not "no verdict"', () => {
@@ -201,7 +201,9 @@ describe('equipment_pad_bearing_check', () => {
         lateral_force_kn: 100, force_height_m: 3.0,
       });
       expect(answer).not.toContain('No step reports');
-      expect(answer).toContain('failed checks: bearing, overturning, sliding.');
+      expect(answer).not.toContain('demand within capacity');
+      expect(answer).toContain('Overall: at least one check failed or remains unresolved.');
+      expect(answer).toContain('Step 1 (equipment_pad_bearing_check): within_limits = false.');
     });
 
     test('sliding not established withholds the overall pass', () => {
@@ -210,7 +212,8 @@ describe('equipment_pad_bearing_check', () => {
         lateral_force_kn: 30, sds: 0.8, force_height_m: 1.0,
       });
       expect(answer).not.toContain('demand within capacity');
-      expect(answer).toContain('Overall: no overall pass is given: within_limits = null');
+      expect(answer).toContain('Overall: at least one check failed or remains unresolved.');
+      expect(answer).toContain('Step 1 (equipment_pad_bearing_check): within_limits = null.');
     });
 
     test('the passing example keeps the within-capacity line and states the verdict', () => {

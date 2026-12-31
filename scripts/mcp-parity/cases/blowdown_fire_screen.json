@@ -1,0 +1,380 @@
+{
+ "tool": "blowdown_fire_screen",
+ "not_compared": "The warnings, assumptions and references are the tool's own text; the per-step histories (times, temperatures, pressures, stresses, strengths) are not returned, only their last values (at_stop). The engine's citation sidecars are filled with 'user input' by the adapter: the tool takes no citations.",
+ "ported_from": [
+  "digitalmodel.technical_safety.blowdown_screen.screen_time_to_rupture"
+ ],
+ "outputs": {
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "time_to_rupture_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  },
+  "stop_time_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  },
+  "peak_wall_temperature_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  },
+  "biot_number": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  },
+  "lumped_model_valid": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "samples": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "at_stop": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "at_stop.wall_temperature_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  },
+  "at_stop.pressure_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  },
+  "at_stop.hoop_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  },
+  "at_stop.strength_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "same RK4 steps and Brent roots (xtol 2e-12) in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up 10 mm steel wall, 100 kW/m2, no losses, manual start at 180 s (the tool example)",
+   "arguments": {
+    "q_kw_m2": 100,
+    "od_m": 0.51,
+    "rho_kg_m3": 7850,
+    "cp_j_kg_k": 500,
+    "k_w_m_k": 45,
+    "alpha": 1,
+    "eps": 0,
+    "h_w_m2_k": 0,
+    "wall_c": 20,
+    "sink_c": 20,
+    "p0_mpa": 10,
+    "p_curve": [
+     [
+      0,
+      10
+     ],
+     [
+      60,
+      2
+     ]
+    ],
+    "s_curve": [
+     [
+      20,
+      400
+     ],
+     [
+      820,
+      0
+     ]
+    ],
+    "delay_s": 180,
+    "fire_s": 600,
+    "wt_m": 0.01
+   }
+  },
+  {
+   "label": "same wall, blowdown from detection to 2 MPa in 60 s",
+   "arguments": {
+    "q_kw_m2": 100,
+    "od_m": 0.51,
+    "rho_kg_m3": 7850,
+    "cp_j_kg_k": 500,
+    "k_w_m_k": 45,
+    "alpha": 1,
+    "eps": 0,
+    "h_w_m2_k": 0,
+    "wall_c": 20,
+    "sink_c": 20,
+    "p0_mpa": 10,
+    "p_curve": [
+     [
+      0,
+      10
+     ],
+     [
+      60,
+      2
+     ]
+    ],
+    "s_curve": [
+     [
+      20,
+      400
+     ],
+     [
+      820,
+      0
+     ]
+    ],
+    "delay_s": 0,
+    "fire_s": 600,
+    "wt_m": 0.01
+   }
+  },
+  {
+   "label": "same wall, fire of 200 s only: no rupture",
+   "arguments": {
+    "q_kw_m2": 100,
+    "od_m": 0.51,
+    "rho_kg_m3": 7850,
+    "cp_j_kg_k": 500,
+    "k_w_m_k": 45,
+    "alpha": 1,
+    "eps": 0,
+    "h_w_m2_k": 0,
+    "wall_c": 20,
+    "sink_c": 20,
+    "p0_mpa": 10,
+    "p_curve": [
+     [
+      0,
+      10
+     ],
+     [
+      60,
+      2
+     ]
+    ],
+    "s_curve": [
+     [
+      20,
+      400
+     ],
+     [
+      820,
+      0
+     ]
+    ],
+    "delay_s": 0,
+    "fire_s": 200,
+    "wt_m": 0.01
+   }
+  },
+  {
+   "label": "strength curve to 600 degC only: the wall leaves its range",
+   "arguments": {
+    "q_kw_m2": 100,
+    "od_m": 0.51,
+    "rho_kg_m3": 7850,
+    "cp_j_kg_k": 500,
+    "k_w_m_k": 45,
+    "alpha": 1,
+    "eps": 0,
+    "h_w_m2_k": 0,
+    "wall_c": 20,
+    "sink_c": 20,
+    "p0_mpa": 10,
+    "p_curve": [
+     [
+      0,
+      10
+     ],
+     [
+      60,
+      2
+     ]
+    ],
+    "s_curve": [
+     [
+      20,
+      400
+     ],
+     [
+      600,
+      110
+     ]
+    ],
+    "delay_s": 0,
+    "fire_s": 600,
+    "wt_m": 0.01
+   }
+  },
+  {
+   "label": "made-up jet-fire case: 250 kW/m2, absorptivity 0.9, emissivity 0.85, h 30, 15 mm wall, five-point curves",
+   "arguments": {
+    "q_kw_m2": 250,
+    "od_m": 0.9,
+    "rho_kg_m3": 7850,
+    "cp_j_kg_k": 500,
+    "k_w_m_k": 45,
+    "alpha": 0.9,
+    "eps": 0.85,
+    "h_w_m2_k": 30,
+    "wall_c": 40,
+    "sink_c": 25,
+    "p0_mpa": 8,
+    "p_curve": [
+     [
+      0,
+      8
+     ],
+     [
+      120,
+      5
+     ],
+     [
+      300,
+      2.5
+     ],
+     [
+      600,
+      1.2
+     ],
+     [
+      900,
+      0.69
+     ]
+    ],
+    "s_curve": [
+     [
+      20,
+      480
+     ],
+     [
+      300,
+      440
+     ],
+     [
+      500,
+      330
+     ],
+     [
+      700,
+      150
+     ],
+     [
+      900,
+      60
+     ],
+     [
+      1100,
+      20
+     ]
+    ],
+    "delay_s": 30,
+    "fire_s": 1800,
+    "wt_m": 0.015
+   }
+  },
+  {
+   "label": "made-up thin wall 1.2 mm, h 200, collinear 100 degC strength knot (digitalmodel test case)",
+   "arguments": {
+    "q_kw_m2": 100,
+    "od_m": 0.0612,
+    "rho_kg_m3": 8000,
+    "cp_j_kg_k": 500,
+    "k_w_m_k": 45,
+    "alpha": 1,
+    "eps": 0,
+    "h_w_m2_k": 200,
+    "wall_c": 20,
+    "sink_c": 20,
+    "p0_mpa": 10,
+    "p_curve": [
+     [
+      0,
+      10
+     ],
+     [
+      24,
+      2
+     ]
+    ],
+    "s_curve": [
+     [
+      20,
+      255.37
+     ],
+     [
+      100,
+      215.37
+     ],
+     [
+      520,
+      5.37
+     ]
+    ],
+    "delay_s": 0,
+    "fire_s": 30,
+    "wt_m": 0.0012
+   }
+  },
+  {
+   "label": "made-up pool-fire case with radiation only: 150 kW/m2, emissivity 0.7, no blowdown in 1 h",
+   "arguments": {
+    "q_kw_m2": 150,
+    "od_m": 0.51,
+    "rho_kg_m3": 7850,
+    "cp_j_kg_k": 500,
+    "k_w_m_k": 45,
+    "alpha": 0.7,
+    "eps": 0.7,
+    "h_w_m2_k": 0,
+    "wall_c": 20,
+    "sink_c": 20,
+    "p0_mpa": 10,
+    "p_curve": [
+     [
+      0,
+      10
+     ]
+    ],
+    "s_curve": [
+     [
+      0,
+      420
+     ],
+     [
+      400,
+      380
+     ],
+     [
+      800,
+      90
+     ],
+     [
+      1200,
+      10
+     ]
+    ],
+    "delay_s": 0,
+    "fire_s": 3600,
+    "wt_m": 0.01
+   }
+  }
+ ]
+}

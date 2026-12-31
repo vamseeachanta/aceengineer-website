@@ -1,0 +1,112 @@
+{
+ "tool": "riser_travel",
+ "review_basis": "Invented 6,000 ft and 10,000 ft cases from digitalmodel tests/drilling_riser/test_riser_travel_5466.py. Independently checked by subtracting the triangle height from the length and multiplying the mean of the end tensions by length / EA. Distances are in m, tensions and EA in kN, weight in water in kN/m. Both motion sums are 3 m. The first case has 2.212569 m left down. In the second case 1.796034 m of stretch counts up and the down stop is exceeded by 0.312384 m. The refusal has bottom tension 2000 - 1.5 × 1828.8 = -743.2 kN. Deckhand applies its shared 1e-9 relative tolerance at the stops. Digitalmodel compares the raw margin with zero.",
+ "cases": [
+  {
+   "label": "invented 6,000 ft riser, tensioned at neutral (digitalmodel hand case)",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 4000,
+    "weight_kn_m": 1.5,
+    "riser_ea_kn": 8000000,
+    "offset_mean_m": 54.864,
+    "offset_dyn_m": 36.576,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_change_m": 1,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 7.5,
+    "neutral": "tensioned"
+   },
+   "outcome": {
+    "result": {
+     "set_down_steady_m": 0.8231452493715996,
+     "set_down_total_m": 2.28743053873292,
+     "stretch_m": 0.60085224,
+     "stretch_in_up_travel_m": 0,
+     "bottom_tension_kn": 1256.8,
+     "down_set_down_m": 2.28743053873292,
+     "down_heave_m": 1.5,
+     "down_tide_m": 0.5,
+     "down_draft_m": 1,
+     "up_heave_m": 1.5,
+     "up_tide_m": 0.5,
+     "up_draft_m": 1,
+     "up_stretch_m": 0,
+     "down_travel_m": 5.28743053873292,
+     "up_travel_m": 3,
+     "up_margin_m": 4.5,
+     "down_margin_m": 2.21256946126708,
+     "pass_fail": "PASS",
+     "summary": "margin 4.500 m to the up stop and 2.213 m to the down stop"
+    },
+    "warnings": [],
+    "references": [
+     "First principles (Pythagoras for set-down, Hooke's law for stretch), as implemented by digitalmodel riser_travel"
+    ]
+   }
+  },
+  {
+   "label": "invented 10,000 ft riser, untensioned at neutral, past the down stop (digitalmodel hand case)",
+   "arguments": {
+    "length_m": 3048,
+    "tension_kn": 7000,
+    "weight_kn_m": 1.5,
+    "riser_ea_kn": 8000000,
+    "offset_mean_m": 91.44,
+    "offset_dyn_m": 60.96,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_change_m": 1,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 6.5,
+    "neutral": "untensioned"
+   },
+   "outcome": {
+    "result": {
+     "set_down_steady_m": 1.3719087489526662,
+     "set_down_total_m": 3.8123842312215337,
+     "stretch_m": 1.796034,
+     "stretch_in_up_travel_m": 1.796034,
+     "bottom_tension_kn": 2428,
+     "down_set_down_m": 3.8123842312215337,
+     "down_heave_m": 1.5,
+     "down_tide_m": 0.5,
+     "down_draft_m": 1,
+     "up_heave_m": 1.5,
+     "up_tide_m": 0.5,
+     "up_draft_m": 1,
+     "up_stretch_m": 1.796034,
+     "down_travel_m": 6.812384231221534,
+     "up_travel_m": 4.796034,
+     "up_margin_m": 2.7039660000000003,
+     "down_margin_m": -0.31238423122153414,
+     "pass_fail": "FAIL",
+     "summary": "FAIL: travel past the down stop by 0.312 m"
+    },
+    "warnings": [],
+    "references": [
+     "First principles (Pythagoras for set-down, Hooke's law for stretch), as implemented by digitalmodel riser_travel"
+    ]
+   }
+  },
+  {
+   "label": "invented: top tension below the riser weight in water (2000 kN against 2743.2 kN) is refused",
+   "arguments": {
+    "length_m": 1828.8,
+    "tension_kn": 2000,
+    "weight_kn_m": 1.5,
+    "riser_ea_kn": 8000000,
+    "offset_mean_m": 54.864,
+    "offset_dyn_m": 36.576,
+    "heave_m": 1.5,
+    "tide_m": 0.5,
+    "draft_change_m": 1,
+    "up_stroke_m": 7.5,
+    "down_stroke_m": 7.5,
+    "neutral": "tensioned"
+   },
+   "refused": "Input refused. tension_kn must exceed the riser weight in water, weight_kn_m × length_m, so that the bottom tension is positive. Received: length_m 1828.8 m; tension_kn 2000 kN; weight_kn_m 1.5 kN/m. Correct the inputs named above and call again."
+  }
+ ]
+}

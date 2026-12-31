@@ -6104,6 +6104,120 @@
       ]
     },
     {
+      "name": "riser_travel",
+      "title": "Riser travel at the tensioner",
+      "domain": "drilling_riser",
+      "purpose": "Tensioner stroke for a straight riser. Combine set-down, heave, tide, draft change and stretch to find travel and margin to each stop.",
+      "inputs": [
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "tension_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Top [kN]"
+        },
+        {
+          "name": "weight_kn_m",
+          "type": "number",
+          "unit": "kN/m",
+          "required": true,
+          "description": "Wet [kN/m]"
+        },
+        {
+          "name": "riser_ea_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "EA [kN]"
+        },
+        {
+          "name": "offset_mean_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "offset_dyn_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "heave_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Amplitude [m]"
+        },
+        {
+          "name": "tide_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Amplitude [m]"
+        },
+        {
+          "name": "draft_change_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Amplitude [m]"
+        },
+        {
+          "name": "up_stroke_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "down_stroke_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "neutral",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "tensioned",
+            "untensioned"
+          ],
+          "description": "Mid-stroke"
+        }
+      ],
+      "method_references": [
+        "First principles (Pythagoras for set-down, Hooke's law for stretch), as implemented by digitalmodel riser_travel"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.drilling_riser.heave_response.riser_travel"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Two invented cases from digitalmodel test_riser_travel_5466.py, checked by triangle height and mean end tension. At 1,828.8 m the margins are 4.500 m up and 2.213 m down. At 3,048 m they are 2.704 m up and −0.312 m down."
+      },
+      "known_limits": [
+        "The peaks of offset, heave, tide and draft change coincide. This can overstate travel when they occur at different times.",
+        "A straight, linearly elastic riser carries constant top tension. The screen omits bending, tensioner stiffness and dynamic response.",
+        "The stops are supplied by the caller. This screen approves no design."
+      ]
+    },
+    {
       "name": "riser_viv_screen",
       "title": "Riser VIV screen",
       "domain": "viv_screening",

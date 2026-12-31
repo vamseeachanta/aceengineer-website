@@ -13,13 +13,16 @@ const maker = require('../../scripts/mcp/deckhand-picture');
 const SNAPSHOT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
 const STAGES = ['live', 'in_proof', 'in_build', 'promised'];
 
-// Expected parity totals, read straight from the parity fixtures and not through the tool.
+// Expected parity totals, read straight from every parity fixture set and not through the tool: the per-tool
+// directory (digitalmodel) and each tests/parity/mcp-parity-<package>.json (worldenergydata, assethold, ...).
 function parityTotals() {
-  const digitalmodel = loadToolDir(path.join(ROOT, 'tests', 'parity', 'mcp-parity'));
-  const worldenergydata = require('../parity/mcp-parity-worldenergydata.json');
+  const dir = path.join(ROOT, 'tests', 'parity');
+  const sets = [loadToolDir(path.join(dir, 'mcp-parity'))];
+  for (const file of fs.readdirSync(dir).filter(f => f.startsWith('mcp-parity-') && f.endsWith('.json'))) {
+    sets.push(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
+  }
   const totals = {};
-  for (const [tool, entry] of Object.entries(digitalmodel.tools)) totals[tool] = entry.cases.length;
-  for (const [tool, entry] of Object.entries(worldenergydata.tools)) totals[tool] = entry.cases.length;
+  for (const set of sets) for (const [tool, entry] of Object.entries(set.tools)) totals[tool] = entry.cases.length;
   return totals;
 }
 
@@ -181,6 +184,40 @@ describe('deckhand_status', () => {
     expect(require('../../vercel.json').functions['api/mcp.js'].includeFiles).toBe('mcp-server/**');
     expect(require('../../vercel.json').buildCommand).toMatch(/npm run build/);
     expect(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8')).toMatch(/^mcp-server\/data\/deckhand_status\.built\.json$/m);
+  });
+
+  test('a tool of this release is live, not in proof, even when the snapshot lists its pull request', () => {
+    const { result } = envelope();
+    const released = new Set(TOOLS.map(t => t.name));
+    expect(result.in_proof.filter(row => released.has(row.tool))).toEqual([]);
+    // The committed snapshot (2026-12-31T18:46Z) lists 52 pull requests, none of whose tools is in this release.
+    const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+    expect(result.in_proof.map(row => row.pull_request)).toEqual(snapshot.in_proof.map(row => row[1]));
+    expect(result.counts.in_proof).toEqual({ now: 52, entered_last_7_days: 50, entered_last_30_days: 52 });
+    // pipe_burst is live; a stale pull request that adds it is still not in proof.
+    const snap = require(SNAPSHOT);
+    const saved = snap.in_proof;
+    snap.in_proof = [['pipe_burst', 'aceengineer-website#1', '2026-12-25'], ...saved];
+    try {
+      const filtered = call('deckhand_status', { domain: 'subsea' }).structuredContent.result;
+      expect(filtered.in_proof.map(row => row.tool)).not.toContain('pipe_burst');
+      expect(filtered.counts.in_proof).toEqual(result.counts.in_proof);
+    } finally {
+      snap.in_proof = saved;
+    }
+  });
+
+  test('parity totals include the assethold fixture set', () => {
+    const totals = parityTotals();
+    expect(totals.asset_class_value_anchor).toBe(7);
+    const built = maker.buildPicture();
+    expect(built.live.find(row => row[0] === 'asset_class_value_anchor')[2]).toBe(7);
+    const withTotal = count => ({ ...built, live: built.live.map(r => (r[0] === 'asset_class_value_anchor' ? [r[0], r[1], count] : r)) });
+    expect(maker.pictureProblems(withTotal(7))).toEqual([]);
+    expect(maker.pictureProblems(withTotal(null))).toContain('asset_class_value_anchor: parity total null in the picture, 7 in the fixtures');
+    // Every tool with parity cases gets its total, from whichever fixture set holds it.
+    expect(maker.parityTotals()).toEqual(totals);
+    expect(builder().parityTotals()).toEqual(totals);
   });
 
   test('says the call allowance is not counted yet', () => {

@@ -28,6 +28,8 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
 const { DATES_FILE } = require(path.join(ROOT, 'mcp-server', 'deckhand-picture'));
+// Parity cases per tool, from every committed parity fixture set (made in scripts/mcp/deckhand-picture.js).
+const { parityTotals } = require('./deckhand-picture');
 const TOOLS_DIR = 'mcp-server/tools';
 const OWNER = 'vamseeachanta';
 const SITE = 'aceengineer-website';
@@ -223,4 +225,4 @@ if (require.main === module) {
   else build();
 }
 
-module.exports = { checkSnapshot, releaseHistory, fillDates, serialiseDates, serialise, OUT };
+module.exports = { checkSnapshot, releaseHistory, fillDates, serialiseDates, serialise, parityTotals, OUT };

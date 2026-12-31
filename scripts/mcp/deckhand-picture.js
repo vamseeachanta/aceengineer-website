@@ -22,13 +22,18 @@ const served = require(path.join(ROOT, 'mcp-server', 'deckhand-picture'));
 
 const registry = () => require(path.join(ROOT, 'mcp-server', 'catalog')).loadTools();
 
-/** Parity cases per tool, from the committed parity fixtures. */
+/**
+ * Parity cases per tool, from every committed parity fixture set: the per-tool directory tests/parity/mcp-parity/
+ * (digitalmodel) and each tests/parity/mcp-parity-<package>.json (worldenergydata, assethold, ...).
+ */
 function parityTotals(dir = PARITY) {
   const { loadToolDir } = require(path.join(dir, 'fixture'));
+  const sets = [loadToolDir(path.join(dir, 'mcp-parity'))];
+  for (const file of fs.readdirSync(dir).filter(f => /^mcp-parity-[a-z0-9-]+\.json$/.test(f)).sort()) {
+    sets.push(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
+  }
   const totals = {};
-  for (const [tool, entry] of Object.entries(loadToolDir(path.join(dir, 'mcp-parity')).tools)) totals[tool] = entry.cases.length;
-  const worldenergydata = JSON.parse(fs.readFileSync(path.join(dir, 'mcp-parity-worldenergydata.json'), 'utf8'));
-  for (const [tool, entry] of Object.entries(worldenergydata.tools)) totals[tool] = entry.cases.length;
+  for (const set of sets) for (const [tool, entry] of Object.entries(set.tools)) totals[tool] = entry.cases.length;
   return totals;
 }
 

@@ -81,7 +81,11 @@ function compute({ domain }) {
         live_since: row.since === null ? picture.NOT_RECORDED : row.since,
       };
     });
-  const inProof = snap.in_proof.map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
+  // A pull request that was open at the snapshot may since have merged: a tool of this release is live, not in proof
+  // (the builder applies the same rule at build time). Applied before the counts, on all release tools, not the domain.
+  const released = new Set(releaseTools().map(tool => tool.name));
+  const inProof = snap.in_proof.filter(([tool]) => !released.has(tool))
+    .map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
   const inBuild = snap.in_build.map(([issue, engine_repo, opened, goal]) => ({ issue, engine_repo: engine_repo || 'not stated', opened, goal }));
   const isDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date);
   const undated = live.filter(r => !isDate(r.live_since)).map(r => r.tool);
@@ -122,8 +126,8 @@ function compute({ domain }) {
         + 'from an older file shows the move date), as recorded up to live_utc; "date not recorded" for a tool whose date '
         + 'is not recorded yet.',
       'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
-        + 'A tool with no digitalmodel or worldenergydata engine has parity null.',
-      'In proof: an open pull request here that adds a tool file. In build: an open mcp-candidate issue in a public repo. '
+        + 'A tool with no case in the parity fixture sets (digitalmodel, worldenergydata, assethold) has parity null.',
+      'In proof: an open pull request here that adds a tool file, unless the tool is live in this release. In build: an open mcp-candidate issue in a public repo. '
         + 'Promised: an open mcp-candidate issue of digitalmodel programme #7286 that no Deckhand tool issue names yet.',
       'entered_last_7_days and entered_last_30_days count rows of the stage dated in that window before live_utc (live) '
         + 'or snapshot_utc (the other stages). Rows without a date and rows that left the stage are not counted; '

@@ -1,5 +1,19 @@
 'use strict';
 
+const { validate } = require('../../../mcp-server/validate');
+const { RefusedInput } = require('../../../mcp-server/tools/common');
+const { inputSchema, crossCheck } = require('../../../mcp-server/tools/spudcan-clay-crust-punch-through');
+
+// Saved reports use the screen's inputs, the result fields below and the shared number formatter.
+const fields = {
+  governing_method: { enum: ['punching_6.05', 'punching_6.34'] },
+  peak_reaction_kn: { type: 'number', minimum: 0 },
+  peak_reaction_depth_m: { type: 'number', minimum: 0 },
+  interface_load_kn: { type: 'number', minimum: 0 },
+  punch_through_flag: { type: 'boolean' },
+};
+const resultSchema = { type: 'object', required: Object.keys(fields), properties: fields };
+
 // Report entries for spudcan_clay_crust_punch_through (format in README.md).
 module.exports = {
   labels: {
@@ -33,7 +47,11 @@ module.exports = {
     limit: { none: 'No limit is an input: the flag compares the preload with the governing peak reaction, without a safety factor.' },
     sweep: { input: 'su_soft_kpa', span: [0.8, 1.2], y: 'peak_reaction_kn' },
   }),
-  answer: (i, r, n) => `The governing peak reaction (${r.governing_method}) is ${n(r.peak_reaction_kn)} kN at ${n(r.peak_reaction_depth_m)} m, `
-    + `falling to ${n(r.interface_load_kn)} kN at the crust base; punch-through is ${r.punch_through_flag ? '' : 'not '}flagged for `
-    + `${n(i.preload_kn)} kN.`,
+  answer(i, r, n) {
+    const invalid = validate(inputSchema, i) || crossCheck(i) || validate(resultSchema, r);
+    if (invalid) throw new RefusedInput(invalid);
+    return `The governing peak reaction (${r.governing_method}) is ${n(r.peak_reaction_kn)} kN at ${n(r.peak_reaction_depth_m)} m. `
+      + `The reaction at the crust base is ${n(r.interface_load_kn)} kN. `
+      + `Punch-through is ${r.punch_through_flag ? '' : 'not '}flagged for a preload of ${n(i.preload_kn)} kN.`;
+  },
 };

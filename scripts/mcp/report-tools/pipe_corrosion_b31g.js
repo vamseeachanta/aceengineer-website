@@ -14,7 +14,7 @@ module.exports = {
     'pipe_corrosion_b31g.branch': ['Flaw branch', '—', '—'],
     folias_factor: ['Folias factor', 'M', '—'],
     flow_stress_mpa: ['Flow stress', 'σ_flow', 'MPa'],
-    'pipe_corrosion_b31g.verdict': ['Screen', '—', '—'],
+    verdict: ['Screen', '—', '—'],
     safe_pressure_to_maop: ['Safe pressure over MAOP', 'P_s/MAOP', '—'],
   },
   plot: () => ({

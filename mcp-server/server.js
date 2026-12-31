@@ -40,8 +40,8 @@ const SERVER_INFO = {
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
-  + 'Run now what the given inputs allow. Name every missing input together in one question (tool_details and code_values_needed '
-  + 'list them). Never guess a value. Only stated defaults apply. '
+  + 'Run now what the given inputs allow. Name every missing input together in one question. Never guess a value. '
+  + 'Only stated defaults apply. '
   + 'Report sensitivity, warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
   + 'Leave review to a person. Never fill in the review block. '

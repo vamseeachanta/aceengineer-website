@@ -245,3 +245,15 @@ test('round 3: theme class, the t2 collapse aside, the basis entry and unchecked
   }
   expect(doc.querySelector('#refs').closest('section').textContent).toMatch(/DNV-OS-F101.*October 2013.*D401.*D402.*D501.*Table 5-3/s);
 });
+
+test('round 4: edition label and the API 5L table citation', () => {
+  const html = read(slug);
+  const doc = new JSDOM(html).window.document;
+  // digitalmodel labels 2015 as "5th Edition" (api_rp_1111.py EDITION_METADATA, since #5074).
+  expect(html).not.toMatch(/fourth edition|4th edition/i);
+  expect(html).toContain('The software labels it the fifth edition too.');
+  // Reference [6]: the API 5L edition and table number are unconfirmed (paywalled).
+  const ref6 = doc.querySelectorAll('#refs li, ol.refs li')[5];
+  expect(ref6.textContent).toMatch(/46th edition, Table 7 \(assumed\)/);
+  expect(ref6.querySelector('.assumed')).not.toBeNull();
+});

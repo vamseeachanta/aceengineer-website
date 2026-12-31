@@ -12,7 +12,7 @@ committed copy would carry page digests that change with every page edit.
 | --- | --- | --- |
 | Initial | 2026-10-22 | Add a reproducible metadata audit, sourced rules and an authoring example so new pages can be checked. |
 | 1 | 2026-11-16 | Order pages by path string, strip only a whole `index.html` component, match uniqueness exceptions on page and rule, refresh the allow-list against current main and stop committing the generated report, after review. |
-| 2 | 2026-12-30 | Distinguish robots rules from their arguments and check JSON-LD identifiers and supplied breadcrumb URLs. |
+| 2 | 2026-12-30 | Distinguish robots rules from their arguments, keep the first of duplicate HTML attributes, and check JSON-LD identifiers and supplied breadcrumb URLs with ASCII-only hosts. |
 
 ## Run and interpret the audit
 
@@ -62,11 +62,17 @@ The cited year for guidance that changes over time is the retrieval year.
 | Twitter | Issue #167 requires a card tag. Broader completeness is `NOT_EVALUATED`: the [vendor markup address](https://developer.x.com/en/docs/x-for-websites/cards/overview/markup) redirected to a general overview without card requirements. Open Graph guidance does not define Twitter requirements. |
 
 The HTTPS check accepts absolute URLs without credentials and checks any supplied
-port. Following the [WHATWG host parsing steps](https://url.spec.whatwg.org/#host-parsing),
-the audit decodes percent escapes before checking domain labels. It uses Python's
-built-in IDNA codec, dotted-decimal IPv4 or bracketed IPv6. It rejects placeholders
-such as `%HOST%` and decoded spaces. This static check does not resolve DNS or
-test whether the destination responds.
+port. A domain must be ASCII letters, digits and hyphens, in labels of 1 to 63
+characters that neither start nor end with a hyphen ([RFC 1123 §2.1](https://www.rfc-editor.org/rfc/rfc1123#section-2.1)).
+Percent escapes, Unicode and labels with hyphens in positions 3 and 4, such as
+`xn--`, are refused, because checking them needs a full UTS 46 validator. Under
+the [WHATWG host parser](https://url.spec.whatwg.org/#concept-ipv4-parser) a
+numeric or `0x` last label makes the host IPv4, so the audit then requires four
+dotted-decimal parts from 0 to 255, without leading zeros. Bracketed IPv6 is accepted. This static check
+does not resolve DNS or test whether the destination responds.
+
+When an HTML tag repeats an attribute, the audit keeps the first value, as the
+[WHATWG HTML parser](https://html.spec.whatwg.org/multipage/parsing.html#parse-error-duplicate-attribute) does.
 
 ## Existing deviations and adding exceptions
 

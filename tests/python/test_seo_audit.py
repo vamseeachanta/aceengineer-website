@@ -398,7 +398,15 @@ def test_breadcrumb_rejects_wrong_type_or_invalid_supplied_target(tmp_path, inde
     ("example%00.org", False), ("%ff.org", False), ("example%40org", False),
     ("example%25.org", False), ("example..org", False), ("[::1]:443", True),
     ("xn--.example", False), ("127.0.0.999", False), ("127.0.0.1:443", True),
-    ("%65xample.org", True), ("café.example", True), ("xn--caf-dma.example", True),
+    # Percent escapes, Unicode and xn-- labels are refused without a UTS 46 validator.
+    ("%65xample.org", False), ("café.example", False), ("xn--caf-dma.example", False),
+    ("a%E2%80%8Db.example", False), ("%CC%81cafe.example", False), ("a\u200db.example", False),
+    # A numeric or 0x last label is IPv4 under WHATWG; 0x100 = 256 > 255.
+    ("example.0xFF", False), ("127.0.0.0x100", False), ("example.0x", False), ("1.2.3", False),
+    ("127.0.0.255", True), ("127.0.0.256", False), ("127.0.0.1.", True),
+    ("-a.example", False), ("a-.example", False), ("a_b.example", False), ("ab--c.example", False),
+    ("a-b.example", True), ("EXAMPLE.ORG.", True), ("." , False),
+    ("a" * 63 + ".example", True), ("a" * 64 + ".example", False),
 ])
 def test_supplied_final_breadcrumb_host(tmp_path, host, valid):
     value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -407,6 +415,35 @@ def test_supplied_final_breadcrumb_host(tmp_path, host, valid):
     ]}
     report = audit(site(tmp_path, html(extra=ld(value))), settings())
     assert rules(report) == (set() if valid else {"jsonld-breadcrumb"})
+
+
+@pytest.mark.parametrize("tag", [
+    '<meta name="robots" content="index" content="noindex">',
+    '<meta name="description" name="robots" content="none">',
+    '<meta name="robots" name="googlebot" content="nofollow" content="noindex">',
+])
+def test_duplicate_attributes_keep_first_value(tmp_path, tag):
+    # WHATWG HTML drops later duplicate attributes, so neither tag restricts the page.
+    report = audit(site(tmp_path, html(body="<h1>Guide</h1>" + tag), urls=[]), settings())
+    assert report["pages"][0]["indexable"] is True
+    assert report["status"] == "FAIL"
+    assert rules(report) == {"indexable-not-in-sitemap", "canonical-sitemap"}
+
+
+def test_duplicate_attribute_first_value_still_restricts(tmp_path):
+    tag = '<meta name="robots" name="description" content="noindex" content="index">'
+    report = audit(site(tmp_path, html(body="<h1>Guide</h1>" + tag), urls=[]), settings())
+    assert report["pages"][0]["indexable"] is False
+    assert rules(report) == set()
+
+
+@pytest.mark.parametrize("target", [True, 1.5, ["https://example.org/"], {}, ""])
+def test_supplied_breadcrumb_target_refuses_non_text(tmp_path, target):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": ORIGIN},
+        {"@type": "ListItem", "position": 2, "name": "Guide", "item": target},
+    ]}
+    assert rules(audit(site(tmp_path, html(extra=ld(value))), settings())) == {"jsonld-breadcrumb"}
 
 
 def test_noindex_canonical_rejects_out_of_range_port(tmp_path):

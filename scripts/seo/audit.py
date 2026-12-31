@@ -35,6 +35,7 @@ ASCII_NAME = r"A-Za-z0-9._~!$&'()*+,;=\-"
 IREG_NAME = ASCII_NAME + UCSCHAR + "%"  # Escapes are checked before splitting.
 IAUTHORITY = re.compile(rf"(?:[{IREG_NAME}:]*@)?(?:[{IREG_NAME}]*|\[[{ASCII_NAME}:]+\])(?::[0-9]*)?")
 IPCHAR = IREG_NAME + ":@"
+LDH_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
 
 
 def normalize(text):
@@ -55,7 +56,11 @@ class MetadataParser(HTMLParser):
         self.h1_count = 0
 
     def handle_starttag(self, tag, attrs):
-        attrs = {key: value or "" for key, value in attrs}
+        # WHATWG HTML parsing drops later duplicate attributes, so keep the first.
+        first = {}
+        for key, value in attrs:
+            first.setdefault(key, value or "")
+        attrs = first
         if tag == "template":
             self.template_depth += 1
         if self.template_depth:
@@ -131,14 +136,17 @@ def https_url(value):
             return False
         if parsed.netloc.startswith("["):
             return IPv6Address(parsed.hostname).scope_id is None
-        # Check the domain after percent decoding. IDNA handles international
-        # labels and rejects empty or oversized labels, but accepts ASCII spaces.
-        host = unquote(parsed.hostname, errors="strict").encode("idna").lower().removesuffix(b".")
-        host.decode("idna")  # Verify existing xn-- labels too.
-        if host.rpartition(b".")[2].isdigit():
-            IPv4Address(host.decode("ascii"))
+        # Domains must be ASCII letter-digit-hyphen labels of 1 to 63 characters
+        # (RFC 1123 §2.1). Percent escapes, Unicode and labels with hyphens in
+        # positions 3 and 4, such as xn--, are refused: checking them needs a full
+        # UTS 46 validator. A numeric or 0x last label makes the host IPv4 under
+        # the WHATWG parser, so it must then be a plain dotted-decimal address.
+        host = parsed.hostname.removesuffix(".")
+        labels = host.split(".")
+        if re.fullmatch(r"[0-9]+|0[xX][0-9A-Fa-f]*", labels[-1]):
+            IPv4Address(host)
             return True
-        return bool(re.fullmatch(rb"[A-Za-z0-9._-]+", host))
+        return all(LDH_LABEL.fullmatch(label) and label[2:4] != "--" for label in labels)
     except ValueError:
         return False
 

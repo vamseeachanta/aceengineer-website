@@ -58,6 +58,19 @@ describe('embedded data fails', () => {
       .toEqual([expect.stringMatching(/table .* has 12 figures/)]);
   });
 
+  test('counts figures in definition lists inside cells', () => {
+    const rows = [0, 1, 2, 3, 4, 5].map(i => `<tr><td><dl><dt>${2020 + i}</dt><dd>${100 * (i + 1)}</dd></dl></td></tr>`);
+    expect(check('index.html', addToMain(read('index.html'), `<table>${rows.join('')}</table>`)))
+      .toEqual([expect.stringMatching(/table .* has 12 figures/)]);
+  });
+
+  test('a transform that halves a registered bar fails', () => {
+    const svg = read(PAGE).match(/<svg[\s\S]*?<\/svg>/)[0];
+    const bar = svg.match(/<rect[^>]*width="460"[^>]*>/)[0];
+    const html = edit(read(PAGE), bar, bar.replace('<rect', '<rect transform="translate(80 0) scale(.5 1)"'));
+    expect(check(PAGE, html)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
   test.each(['rect', 'circle'])('counts unlabeled SVG marks (%s)', tag => {
     const chart = n => '<svg>' + Array.from({ length: n }, (_, i) => tag === 'rect'
       ? `<rect width="${10 * (i + 1)}" height="8" y="${10 * i}"/>`
@@ -103,7 +116,7 @@ describe('embedded data fails', () => {
     expect(check(PAGE, swapped)).toEqual([expect.stringMatching(/chart/)]);
   });
 
-  test.each(['NaN,', '/* Q2 */', '// Q2 2026\n'])('ten observations around %j', gap => {
+  test.each(['NaN,', 'Number.NaN,', 'Infinity,', '-Infinity,', 'Number.POSITIVE_INFINITY,', 'void 0,', '/* Q2 */', '// Q2 2026\n'])('ten observations around %j', gap => {
     const series = end => `<script>const oil=[1,2,3,4,5,${gap}6,7,8,9${end}];</script>`;
     expect(check('index.html', series(''))).toEqual([]);
     expect(check('index.html', series(',10'))).toEqual([expect.stringMatching(/inline script embeds 10 figures/)]);
@@ -133,9 +146,38 @@ describe('embedded data fails', () => {
     ['subtraction direction', 'wed − article', 'article − wed'],
   ])('a changed %s in the hand-drawn hub chart', (_, from, to) => {
     const page = 'dc-qaqc-hub.html';
-    const extra = { isSourcedChart: hubChartCheck() };
+    const extra = { hubChart: hubChartCheck() };
     expect(check(page, read(page), extra)).toEqual([]);
     expect(check(page, edit(read(page), from, to), extra)).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  const HUB = 'dc-qaqc-hub.html';
+  const hubCheck = html => check(HUB, html, { hubChart: hubChartCheck() });
+
+  test('a wrong hub scale that takes the chart below ten figures still fails', () => {
+    const html = edit(read(HUB), '+100 days', '+200d');
+    expect(hubCheck(html)).toEqual([expect.stringMatching(/hub delta chart \(1 found\) does not match/)]);
+  });
+
+  test.each([
+    ['no hub chart', html => edit(html, 'aria-label="Delta bars:', 'aria-label="Bars:')],
+    ['two hub charts', html => edit(html, '</main>', `${html.match(/<svg[^>]*Delta bars[\s\S]*?<\/svg>/)[0]}</main>`)],
+  ])('a hub page with %s fails', (_, change) => {
+    expect(hubCheck(change(read(HUB)))).toEqual(expect.arrayContaining([expect.stringMatching(/hub delta chart/)]));
+  });
+
+  test.each([
+    ['dy swaps two developments', html => edit(edit(html, 'y="32">Jack St Malo', 'y="32" dy="24">Jack St Malo'),
+      'y="56">Buckskin', 'y="56" dy="-24">Buckskin')],
+    ['dx moves the scale label', html => edit(html, 'x="440" y="216"', 'x="440" dx="-150" y="216"')],
+    ['a transform scales a bar', html => edit(html, 'width="357"', 'width="357" transform="scale(.5 1)"')],
+    ['a group transform moves a name', html => edit(html, '<text x="142" y="32">Jack St Malo</text>',
+      '<g transform="translate(0 24)"><text x="142" y="32">Jack St Malo</text></g>')],
+    ['a tspan moves a label', html => edit(html, '>+52 · recovered bore<', '><tspan dy="24">+52 · recovered bore</tspan><')],
+    ['a style moves a label', html => edit(html, 'x="515" y="32"', 'x="515" y="32" style="transform:translateY(24px)"')],
+  ])('the hub chart refuses moved elements: %s', (_, change) => {
+    expect(hubCheck(read(HUB))).toEqual([]);
+    expect(hubCheck(change(read(HUB)))).toEqual([expect.stringMatching(/hub delta chart/)]);
   });
 
   test.each([
@@ -152,9 +194,9 @@ describe('embedded data fails', () => {
     try {
       const write = rows => fs.writeFileSync(path.join(dir, path.basename(file)), JSON.stringify({ ...snapshot, rows }));
       write(snapshot.rows);
-      expect(check(page, read(page), { isSourcedChart: hubChartCheck(dir) })).toEqual([]);
+      expect(check(page, read(page), { hubChart: hubChartCheck(dir) })).toEqual([]);
       write(snapshot.rows.map(r => (r.development === 'Jack St Malo' ? change(r) : r)));
-      expect(check(page, read(page), { isSourcedChart: hubChartCheck(dir) })).toEqual([expect.stringMatching(/chart/)]);
+      expect(check(page, read(page), { hubChart: hubChartCheck(dir) })).toEqual([expect.stringMatching(/chart/)]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -190,6 +232,23 @@ describe('contentUrl', () => {
     };
     const html = addToMain(read(page), `<script type="application/ld+json">${JSON.stringify(doc)}</script>`);
     expect(check(page, html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
+  });
+
+  test.each([
+    ['https://schema.org/Dataset', 'distribution', 'contentUrl'],
+    ['http://schema.org/Dataset', 'distribution', 'contentUrl'],
+    ['schema:Dataset', 'schema:distribution', 'https://schema.org/contentUrl'],
+    [['Thing', 'https://schema.org/Dataset'], 'https://schema.org/distribution', 'contentUrl'],
+  ])('checks a nested Dataset typed %j', (type, dist, content) => {
+    for (const page of ['index.html', PAGE]) {
+      const doc = {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        mainEntity: { '@type': type, [dist]: { '@type': 'DataDownload', [content]: 'https://huggingface.co/datasets/aceengineer/no-such-dataset' } },
+      };
+      const html = addToMain(read(page), `<script type="application/ld+json">${JSON.stringify(doc)}</script>`);
+      expect(check(page, html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
+    }
   });
 
   test('skips a null distribution entry and checks the rest', () => {

@@ -42,8 +42,15 @@ const collapse = text => text.replace(/\s+/g, ' ').trim();
 const elements = (dom, name) => DomUtils.getElementsByTagName(name, dom, true);
 const textOf = node => collapse(DomUtils.textContent(node));
 // As textOf, but a line break or block element separates the figures either side of it,
-// as the reader sees them: "100<br>1" is two figures, not 1001.
-const SEPARATORS = new Set(['br', 'p', 'div', 'li', 'hr', 'tr', 'td', 'th']);
+// as the reader sees them: "100<br>1" is two figures, not 1001. The block elements are those
+// the HTML rendering section's user-agent style sheet displays as other than inline.
+const SEPARATORS = new Set([
+  'br', 'hr', 'p', 'div', 'pre', 'blockquote', 'address', 'center', 'dialog', 'figure',
+  'figcaption', 'footer', 'header', 'main', 'form', 'fieldset', 'legend', 'listing', 'plaintext',
+  'xmp', 'search', 'article', 'aside', 'nav', 'section', 'hgroup', 'h1', 'h2', 'h3', 'h4', 'h5',
+  'h6', 'details', 'summary', 'ul', 'ol', 'menu', 'dir', 'li', 'dl', 'dt', 'dd', 'table',
+  'caption', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'colgroup', 'col', 'optgroup', 'option',
+]);
 function spacedText(node) {
   const parts = [];
   (function walk(n) {
@@ -74,14 +81,18 @@ function groupTransforms(node) {
   return out.join('|');
 }
 const placeOf = node => [...POSITION.map(a => node.attribs[a]), groupTransforms(node)];
+// A mark's geometry and every transform that scales or moves it (CSS Transforms 1, 3):
+// translate(80 0) scale(.5 1) keeps a bar's left edge but halves its length.
+const markOf = (node, attrs) => [...attrs.map(a => node.attribs[a] || ''),
+  node.attribs.transform || '', groupTransforms(node)];
 function chartFigures(svg) {
   return [
     ...elements(svg, 'text').map(t => [textOf(t), ...placeOf(t),
       ...elements(t, 'tspan').map(s => [textOf(s), ...placeOf(s)])]),
-    ...elements(svg, 'rect').map(({ attribs: r }) => [r.x, r.y, r.width, r.height]),
-    ...['polyline', 'polygon'].flatMap(n => elements(svg, n)).map(p => p.attribs.points || ''),
-    ...elements(svg, 'circle').map(c => `${c.attribs.cx || ''} ${c.attribs.cy || ''}`),
-    ...elements(svg, 'path').map(p => p.attribs.d || ''),
+    ...elements(svg, 'rect').map(r => markOf(r, ['x', 'y', 'width', 'height'])),
+    ...['polyline', 'polygon'].flatMap(n => elements(svg, n)).map(p => markOf(p, ['points'])),
+    ...elements(svg, 'circle').map(c => markOf(c, ['cx', 'cy'])),
+    ...elements(svg, 'path').map(p => markOf(p, ['d'])),
   ];
 }
 
@@ -98,11 +109,20 @@ function expectedBlocks(cap) {
   return { tables, charts };
 }
 
+// A Schema.org term may be written short ("Dataset"), compact ("schema:Dataset") or as the
+// full IRI ("https://schema.org/Dataset"); JSON-LD 1.1, 3.5 allows each.
+const SCHEMA_IRI = /^(?:https?:\/\/schema\.org\/|schema:)/;
+const schemaTerm = value => (typeof value === 'string' ? value.replace(SCHEMA_IRI, '') : value);
+function schemaValue(node, term) {
+  const key = Object.keys(node).find(k => schemaTerm(k) === term);
+  return key === undefined ? undefined : node[key];
+}
+
 function jsonLdDatasets(dom, page, errors) {
   const datasets = [];
   function visit(node) {
     if (!node || typeof node !== 'object') return;
-    if ([].concat(node['@type']).includes('Dataset')) datasets.push(node);
+    if ([].concat(node['@type']).map(schemaTerm).includes('Dataset')) datasets.push(node);
     Object.values(node).forEach(visit);
   }
 
@@ -123,10 +143,11 @@ function jsonLdDatasets(dom, page, errors) {
 /**
  * Check one built page. `registry` is hydrated from snapshots; `page` is its path below
  * dist/capabilities/. `sourcedScriptData` lists exact strings an inline script may embed
- * because they were generated from a snapshot. `isSourcedChart(svg)` accepts a hand-drawn
- * chart that agrees with a snapshot. Returns an array of error strings.
+ * because they were generated from a snapshot. `hubChart(svg)`, when given, must accept the
+ * page's one hand-drawn hub chart (aria-label "Delta bars: ..."), whatever its figure count.
+ * Returns an array of error strings.
  */
-function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChart = () => false }) {
+function checkPage({ page, html, registry, sourcedScriptData = [], hubChart = null }) {
   const errors = [];
   const dom = parseDocument(html);
   const caps = (registry.capabilities || []).filter(isDatasetBacked);
@@ -143,14 +164,22 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
     }
   }
 
+  // The hand-drawn hub chart is checked whatever its figure count: a wrong scale label
+  // takes it below the generic threshold, so the threshold must not decide.
+  const designated = hubChart ? elements(dom, 'svg').filter(isHubChart) : [];
+  if (hubChart && (designated.length !== 1 || !hubChart(designated[0]))) {
+    errors.push(`${page}: the hub delta chart (${designated.length} found) does not match ` +
+      `the dc_development_summary snapshot; ${fix}`);
+  }
+
   for (const svg of elements(dom, 'svg')) {
+    if (designated.includes(svg)) continue;
     const labels = countNumbers(elements(svg, 'text').map(textOf).join(' '));
     const marks = elements(svg, 'rect').length + elements(svg, 'circle').length;
     const points = ['polyline', 'polygon'].flatMap(n => elements(svg, n))
       .reduce((n, p) => n + countNumbers((p.attribs.points || '').replace(/,/g, ' ')), 0);
     const figures = Math.max(labels, marks, points);
-    if (figures >= MAX_UNSOURCED_FIGURES &&
-        !expected.charts.has(JSON.stringify(chartFigures(svg))) && !isSourcedChart(svg)) {
+    if (figures >= MAX_UNSOURCED_FIGURES && !expected.charts.has(JSON.stringify(chartFigures(svg)))) {
       errors.push(`${page}: chart with ${figures} figures does not match ` +
         `a registered snapshot; ${fix}`);
     }
@@ -172,8 +201,9 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
 
   const datasets = jsonLdDatasets(dom, page, errors);
   // A null distribution entry states nothing (JSON-LD 1.1 treats null as no value); check the rest.
-  const urls = datasets.flatMap(d => [].concat(d.distribution || []))
-    .filter(d => d && typeof d === 'object').map(d => d.contentUrl).filter(u => u !== undefined);
+  const urls = datasets.flatMap(d => [].concat(schemaValue(d, 'distribution') || []))
+    .filter(d => d && typeof d === 'object').map(d => schemaValue(d, 'contentUrl'))
+    .filter(u => u !== undefined);
   if (cap && cap.status === 'live' && !urls.length) {
     errors.push(`${page}: live capability declares no Dataset distribution.contentUrl`);
   }
@@ -195,7 +225,7 @@ function checkPage({ page, html, registry, sourcedScriptData = [], isSourcedChar
 // false, missing values and nested literals. Ignore comments without counting their numbers.
 function dataLiterals(code) {
   const blocks = [];
-  const token = /\s+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?|[A-Za-z_$][\w$]*(?=\s*:)|true|false|null|NaN|undefined|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|[[\]{},:]/iy;
+  const token = /\s+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?|[A-Za-z_$][\w$]*(?=\s*:)|true|false|null|NaN|undefined|Number\.(?:NaN|POSITIVE_INFINITY|NEGATIVE_INFINITY)|[-+]?Infinity|void\s+0\b|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|[[\]{},:]/iy;
   for (let start = 0; start < code.length; start++) {
     if (code[start] !== '[' && code[start] !== '{') continue;
     let depth = 0;
@@ -206,7 +236,8 @@ function dataLiterals(code) {
       const match = token.exec(code);
       if (!match) break;
       at = token.lastIndex;
-      parts.push(match[0].startsWith('/') ? ' ' : match[0]);
+      // A comment or `void 0` states no figure: keep its place, not its digits.
+      parts.push(/^(?:\/|void)/.test(match[0]) ? ' ' : match[0]);
       if (match[0] === '[' || match[0] === '{') depth++;
       if ((match[0] === ']' || match[0] === '}') && --depth === 0) {
         blocks.push(parts.join(''));
@@ -231,7 +262,20 @@ function drilldownData(snapshotFile = DRILLDOWN_SNAPSHOT) {
 // for the rest, all zero. Compare every row with delta_days in the snapshot, and the axis
 // title's subtraction with how the snapshot derives delta_days.
 const HUB_AXIS_TITLE = 'wed − article, total D&C days';
+const isHubChart = svg => /^Delta bars:/.test(svg.attribs['aria-label'] || '');
+// The template places every label and bar by absolute x and y only. Anything that moves or
+// scales an element after that (dx, dy, rotate, a transform on it or a group, a tspan, a
+// nested viewport, a reused element or a style rule) would put a value where the checks below
+// do not look (SVG 2, 11.2.1; CSS Transforms 1, 3), so the chart is refused.
+const HUB_MOVERS = ['dx', 'dy', 'rotate', 'transform', 'textLength', 'lengthAdjust', 'style'];
+const HUB_FORBIDDEN = ['tspan', 'textPath', 'svg', 'use', 'style', 'foreignObject', 'a', 'switch'];
+function hubPlacedPlainly(svg) {
+  if (HUB_FORBIDDEN.some(name => elements(svg.children || [], name).length)) return false;
+  return DomUtils.findAll(n => HUB_MOVERS.some(a => n.attribs && a in n.attribs), svg.children || []).length === 0 &&
+    !HUB_MOVERS.some(a => a in svg.attribs);
+}
 function hubChartMatches(svg, rows) {
+  if (!hubPlacedPlainly(svg)) return false;
   const PX_PER_DAY = 3; // bar scale used by the template
   const ZERO_BAR_PX = 3; // a zero delta is drawn as a stub
   // delta_days must be dc_days_wed − dc_days_article in integer days, or the title is not
@@ -312,7 +356,7 @@ async function checkDist(distDir = path.join(repoRoot, 'dist')) {
     html: fs.readFileSync(path.join(dir, page), 'utf8'),
     registry,
     ...(page === 'dc-drilldown.html' && { sourcedScriptData: drilldownData() }),
-    ...(page === 'dc-qaqc-hub.html' && { isSourcedChart: hubChartCheck() }),
+    ...(page === 'dc-qaqc-hub.html' && { hubChart: hubChartCheck() }),
   }));
   for (const cap of registry.capabilities.filter(c => c.status === 'live' && isDatasetBacked(c))) {
     if (!pages.includes(detailFileName(cap))) errors.push(`${detailFileName(cap)}: live capability has no built page`);
@@ -334,4 +378,6 @@ if (require.main === module) {
   main().catch(err => { console.error(`check:provenance FAIL — ${err.message}`); process.exit(1); });
 }
 
-module.exports = { checkPage, checkDist, dataLiterals, drilldownData, hubChartCheck, MAX_UNSOURCED_FIGURES, SNAPSHOT_DIR };
+module.exports = {
+  checkPage, checkDist, dataLiterals, drilldownData, hubChartCheck, hubChartMatches, MAX_UNSOURCED_FIGURES, SNAPSHOT_DIR,
+};

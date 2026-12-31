@@ -4705,7 +4705,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Hand calculation of the example: gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 3000 psi, 8000 ft of 2.441 in tubing at 200 psia: hydrostatic 2932.8 psi, so the well flows about 4 bbl/d at Pwf about 2996 psi (Swamee-Jain friction in place of Churchill). Other values are digitalmodel NodalSolver.solve. No published worked example is pinned."
+        "comparator": "Hand calculation of the example: gas-free 35 degAPI oil (53.031 lb/ft3), linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing at 200 psia: static column 3146.146 psi, so q = 4000 - 3146.146 - friction; with Swamee-Jain friction in place of Churchill the root lies within 1 bbl/d of 835.546 bbl/d (Pwf 3164.454 psi). Other values are digitalmodel NodalSolver.solve. No published worked example is pinned."
       },
       "known_limits": [
         "The outflow curve is a simplified traverse, not a published multiphase correlation; at high GOR it can differ from Hagedorn-Brown or Beggs-Brill by more than the rate band.",

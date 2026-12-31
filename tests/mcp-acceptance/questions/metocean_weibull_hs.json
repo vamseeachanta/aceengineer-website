@@ -1,0 +1,65 @@
+[
+  {
+    "id": "metocean_weibull_hs-1",
+    "question": "Fit a two-parameter Weibull distribution to these 30 significant wave height samples and give Hs at 50 % and 10 % exceedance: 0.926, 1.882, 0.229, 0.757, 2.771, 2.25, 1.234, 3.233, 1.519, 1.877, 1.301, 2.469, 1.544, 6.609, 1.563, 0.219, 1.61, 1.666, 0.952, 1.076, 0.995, 2.47, 0.437, 2.242, 2.094, 1.753, 1.138, 0.366, 2.034, 1.581 m.",
+    "tools": [
+      "metocean_weibull_hs"
+    ],
+    "recorded": [
+      {
+        "name": "metocean_weibull_hs",
+        "arguments": {
+          "hs_m": [
+            0.926,
+            1.882,
+            0.229,
+            0.757,
+            2.771,
+            2.25,
+            1.234,
+            3.233,
+            1.519,
+            1.877,
+            1.301,
+            2.469,
+            1.544,
+            6.609,
+            1.563,
+            0.219,
+            1.61,
+            1.666,
+            0.952,
+            1.076,
+            0.995,
+            2.47,
+            0.437,
+            2.242,
+            2.094,
+            1.753,
+            1.138,
+            0.366,
+            2.034,
+            1.581
+          ],
+          "n_params": 2,
+          "exceedance_probabilities": [
+            0.5,
+            0.1
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "metocean_weibull_hs.result.weibull_shape",
+        "value": 1.5602,
+        "tolerance": 0.0001
+      },
+      {
+        "source": "metocean_weibull_hs.result.scale_m",
+        "value": 1.8904,
+        "tolerance": 0.0001
+      }
+    ]
+  }
+]

@@ -9,7 +9,7 @@ module.exports = {
     ['x-face L/D below table T1', a => { a.length_m = 1; }, /table T1: ratio/],
     ['perforation above 50 percent', a => { a.perforation_pct = 60; }, /perforation_pct: must be at most 50/],
     ['no zg', a => { delete a.zg_m; }, /zg_m: field required/],
-    ['height as text', a => { a.height_m = '0.5'; }, /height_m: must be a number/],
+    ['height as text', a => { a.height_m = 'about 0.5'; }, /height_m: must be a number/],
     ['length above range', a => { a.length_m = SENTINEL; }, /length_m: must be at most 200/],
     ['a water density is not an input', a => { a.rho_te_m3 = 1.03; }, /unknown field/],
   ],

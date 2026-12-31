@@ -48,7 +48,8 @@ describe('VIV screening article, response ranges', () => {
   });
 
   test('ref [1] pins the bands module of the current workflow', () => {
-    expect(html).toContain('digitalmodel/blob/d413b3dc8dc7c8f010982a79bbd8f9f11aa10aee/src/digitalmodel/viv_lock_in_bands.py');
+    expect(html).toContain('digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/viv_lock_in_bands.py');
+    expect(html).not.toMatch(/d413b3dc[0-9a-f]*\//);
     expect(html).not.toMatch(/5b20ebaf[0-9a-f]*\/src\/digitalmodel\/viv_screening\/workflow\.py/);
   });
 
@@ -67,7 +68,7 @@ describe('VIV screening article, response ranges', () => {
     expect(text).toContain(`cross-flow range from the surface to ${fmt(crossing(20, 3))} m and in the in-line range from ${fmt(crossing(20, 4.5))} to ${fmt(crossing(20, 1))} m`); // 429, 194, 1,259
   });
 
-  test('mode count and Table 4 match the article', () => {
+  test('mode count and Table 7 match the article', () => {
     expect(text).toContain(`identifies ${modes.length} distinct candidate modes`); // 102
     expect(text).toContain(`Cross-flow 3 to 16 covers modes ${cf[0]} through ${cf[cf.length - 1]}`); // 1 through 46
     expect(text).toContain(`in-line 1.0 to 4.5 covers modes ${il[0]} through ${il[il.length - 1]}`); // 3 through 102
@@ -85,5 +86,81 @@ describe('VIV screening article, response ranges', () => {
   test('blog index excerpt uses the current figures', () => {
     expect(index).toContain(`from the surface to ${fmt(crossing(10, 3))} m, and the screen flags ${modes.length} modes`);
     expect(index).not.toMatch(/284 and 787/);
+  });
+});
+
+// PR #264 round 4 (31 December 2026): one worked case through four Deckhand
+// tools. Each number is recomputed here from the inputs by hand formulas, not
+// copied from a tool reply.
+describe('VIV screening article, worked case through the tools', () => {
+  const g = 9.81, rhoS = 7850, rhoW = 1025;
+  const steelArea = Math.PI / 4 * (D ** 2 - d ** 2);
+  const weight = (rhoS - rhoW) * g * steelArea * L / 1000; // kN in water
+  const slipRing = weight * 1.05;
+  const setting = slipRing * 6 / (0.9 * 5);
+  const drag = 0.5 * rhoW * 1.2 * D * 1.5 ** 2;
+  let dragTotal = 0;
+  for (let i = 0; i + 1 < profile.length; i += 1) {
+    const [z0, u0] = profile[i], [z1, u1] = profile[i + 1];
+    dragTotal += 0.5 * rhoW * 1.2 * D * (z1 - z0) * (u0 * u0 + u0 * u1 + u1 * u1) / 3;
+  }
+  const ks = Math.PI ** 2 * 3.77 * 0.01;
+  const aOverD = Math.exp(-0.15 * ks);
+  const unitStress = 200000 * (D / 2) * D * (19 * Math.PI / L) ** 2; // MPa
+  const range = 2 * unitStress * aOverD;
+  const cycles = freq(19) * 31557600;
+  const tf = (25.4 / 25) ** 0.25;
+  const allowCycles = 10 ** 14.832 / (range * tf) ** 5;
+  const damage20 = 20 * cycles / allowCycles;
+  const allowable = (0.1 * 10 ** 14.832 / (20 * cycles)) ** 0.2 / tf;
+  const fmt1 = v => v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmt2 = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  test('top tension step matches the hand check', () => {
+    expect(text).toContain(`weight in water is (7,850 − 1,025) × 9.81 × 0.026349 × 1,500 = ${fmt1(weight)} kN`);
+    expect(text).toContain(`${fmt1(weight)} × 1.05 = ${fmt1(slipRing)} kN`);
+    expect(text).toContain(`${fmt1(slipRing)} × 6 / (0.9 × 5) = ${fmt1(setting)} kN`);
+    expect(text).toContain(`about ${Math.round(slipRing - weight)} kN would remain at the bottom`);
+  });
+
+  test('drag step matches the hand check and the profile integral', () => {
+    expect(text).toContain(`= ${fmt2(drag)} N/m`);
+    expect(text).toContain(`The sum over the riser is ${fmt1(dragTotal / 1000)} kN`);
+  });
+
+  test('long-riser stress, damage and allowable range match', () => {
+    expect(text).toContain(`exp(−0.15 × ${ks.toFixed(3)}) = ${aOverD.toFixed(3)} diameters`);
+    expect(text).toContain(`(19π/1,500)² = ${fmt2(unitStress)} MPa`);
+    expect(text).toContain(`2 × ${unitStress.toFixed(3)} × ${aOverD.toFixed(4)} = ${fmt2(range)} MPa`);
+    expect(2 * Number(unitStress.toFixed(3)) * Number(aOverD.toFixed(4))).toBeCloseTo(range, 2); // printed factors give the printed range
+    expect(text).toContain(`${fmt2(cycles / 1e6)} million cycles a year`);
+    expect(text).toContain(`or ${damage20.toFixed(1)} over 20 years`);
+    expect(text).toContain(`/ 1.0040 = ${allowable.toFixed(1)} MPa`);
+    expect(text).toMatch(/stay below about 11\.5 MPa/);
+  });
+
+  test('free-span onset speeds and depths on the profile', () => {
+    const fn = 0.42709444736336416, Ds = 0.2731; // SpanNaturalFrequency, digitalmodel main
+    const uIL = (1.0 / 1.1) * fn * Ds, uCF = (3.0 / 1.3) * fn * Ds;
+    const depthAt = u => {
+      for (let i = 0; i + 1 < profile.length; i += 1) {
+        const [z0, u0] = profile[i], [z1, u1] = profile[i + 1];
+        if (Math.min(u0, u1) <= u && u <= Math.max(u0, u1)) return z0 + (z1 - z0) * (u - u0) / (u1 - u0);
+      }
+      return null;
+    };
+    expect(text).toContain(`= ${uIL.toFixed(3)} m/s, which the profile reaches at ${fmt(depthAt(uIL))} m`);
+    expect(text).toContain(`= ${uCF.toFixed(3)} m/s, reached at ${fmt(depthAt(uCF))} m`);
+    expect(text).toContain(`= ${fmt(depthAt(0.8))} m`);
+  });
+
+  test('report structure: tool calls, limits and continual improvement', () => {
+    for (const tool of ['riser_top_tension', 'current_drag', 'riser_viv_screen', 'sn_fatigue_life']) {
+      expect(html).toContain(`docs/mcp/tools/${tool}.md`);
+    }
+    expect(html).toContain('<caption>Table 5. Deckhand calls for the riser, in order</caption>');
+    expect(html).toContain('<caption>Table 8. Known limits of the tools used</caption>');
+    expect(html).toMatch(/<h2 id="s10">10\. Continual improvement<\/h2>/);
+    expect(text).not.toMatch(/0\.55180/);
   });
 });

@@ -6,12 +6,12 @@ rootPath: "../"
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Calculate wet natural frequencies, plot reduced velocity down a 1,500 m riser and check when in-line or cross-flow response calls for a full VIV analysis.">
+    <meta name="description" content="A 1,500 m riser fails a vortex-induced vibration screen. Four Deckhand tools check tension, drag, lock-in and weld fatigue, with hand checks and a free-span onset check.">
     <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 
     <!-- Open Graph meta tags -->
     <meta property="og:title" content="Vortex-induced vibration screening for risers and free spans">
-    <meta property="og:description" content="Calculate wet natural frequencies, plot reduced velocity down a 1,500 m riser and check when in-line or cross-flow response calls for a full VIV analysis.">
+    <meta property="og:description" content="A 1,500 m riser fails a vortex-induced vibration screen. Four Deckhand tools check tension, drag, lock-in and weld fatigue, with hand checks and a free-span onset check.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://www.aceengineer.com/blog/vortex-induced-vibration-screening-risers-free-spans.html">
     <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
@@ -19,7 +19,7 @@ rootPath: "../"
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Vortex-induced vibration screening for risers and free spans">
-    <meta name="twitter:description" content="Calculate wet natural frequencies, plot reduced velocity down a 1,500 m riser and check when in-line or cross-flow response calls for a full VIV analysis.">
+    <meta name="twitter:description" content="A 1,500 m riser fails a vortex-induced vibration screen. Four Deckhand tools check tension, drag, lock-in and weld fatigue, with hand checks and a free-span onset check.">
 
     <title>Vortex-induced vibration screening for risers and free spans | AceEngineer</title>
 
@@ -31,7 +31,7 @@ rootPath: "../"
     "@type": "BlogPosting",
     "@id": "https://www.aceengineer.com/blog/vortex-induced-vibration-screening-risers-free-spans.html#article",
     "headline": "Vortex-induced vibration screening for risers and free spans",
-    "description": "Calculate wet natural frequencies, plot reduced velocity down a 1,500 m riser and check when in-line or cross-flow response calls for a full VIV analysis.",
+    "description": "A 1,500 m riser fails a vortex-induced vibration screen. Four Deckhand tools check tension, drag, lock-in and weld fatigue, with hand checks and a free-span onset check.",
     "author": {
         "@type": "Person",
         "name": "Vamsee Achanta",
@@ -42,10 +42,10 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-15",
-    "dateModified": "2026-12-30",
+    "dateModified": "2026-12-31",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/vortex-induced-vibration-screening-risers-free-spans.html",
     "articleSection": "Energy Street · Offshore engineering",
-    "wordCount": "2773"
+    "wordCount": "5354"
 }
     </script>
 
@@ -167,18 +167,64 @@ rootPath: "../"
 </header>
 
 <section aria-labelledby="summary"><h2 id="summary">Summary</h2>
-<p><strong>The 1,500 m riser needs a full vortex-induced vibration (VIV) analysis.</strong> The screen flags 102 distinct modes. The digitalmodel workflow’s lock-in bands are the DNV-RP-C205 ranges for risers, cross-flow reduced velocity 3 to 16 and in-line 1.0 to 4.5. Under them, mode 10 can respond cross-flow from the surface to 1,028 m and in-line from 666 m to the bottom.</p>
-<p>For the 34 m free span, both directions exceed their onset thresholds at 0.80 m/s. Neither reaches onset at 0.10 m/s.</p>
-<p class="rev-link"><a href="#s1">Terms and symbols</a> · <a href="#repeat">Repeat the calculation</a> · <a href="#sA">Revision history</a> · <a href="#refs">References</a></p>
+<p><strong>The 1,500 m riser in this example fails the vortex-induced vibration (VIV) screen. A full multimode VIV analysis is needed before its fatigue life can be stated.</strong> In a steady current that falls from 1.5 m/s at the surface to 0.1 m/s at 1,500 m, 102 riser modes can lock in. The long-riser estimate gives a cross-flow fatigue life of 0.53 years against a required 200 years (a 20-year life with a design fatigue factor of 10). To meet that requirement, the stress range at the girth welds in the dominant mode would have to stay below about 11.5 MPa. The screen estimates 37.9 MPa. Both values assume one mode at 0.523 Hz, a current present all year, weld class F1 and no stress concentration.</p>
+<p>The riser’s weight in water, 2,646 kN, is more than the 2.5 MN tension the frequency model holds constant. The real tension falls with depth, and the full analysis has to use that distribution.</p>
+<p>A 34 m pipeline free span on the seabed under the riser, at 1,500 m, sees 0.10 m/s. That is just below in-line onset at 0.106 m/s. The same span at 260 m would see 0.80 m/s and exceed both the in-line and the cross-flow onset thresholds.</p>
+<p>These are screening results from four Deckhand tools and the digitalmodel engine behind them. A qualified engineer checks them before use.</p>
+<p class="rev-link"><a href="#s1">Case and inputs</a> · <a href="#s5">Tool calls</a> · <a href="#s9">Known limits</a> · <a href="#refs">References</a></p>
 </section>
 
-<section aria-labelledby="s1"><h2 id="s1">1. Reduced velocity and response ranges</h2>
+<section aria-labelledby="s1"><h2 id="s1">1. Case and inputs</h2>
+<ul>
+<li>The case is one vertical steel riser and one pipeline free span in one current profile. The riser, span and current inputs come from public digitalmodel test and example files. No measured site data is used.
+<ul>
+<li><a href="#inputs">Table 1</a> gives the riser <a href="#ref2">[2]</a>. Seawater fills the bore, and the riser is pinned at both ends. The bare pipe’s outside diameter is the hydrodynamic diameter.</li>
+<li><a href="#current">Table 2</a> gives the current profile from the same test file. The current is steady and normal to the riser.</li>
+<li><a href="#span-inputs">Table 3</a> gives the free span <a href="#ref3">[3]</a>. <a href="#s6">Section 6</a> places it on the same profile.</li>
+</ul></li>
+<li>The user supplies the other inputs. Damping of 0.01 of critical and weld class F1 in seawater with cathodic protection are those of the digitalmodel example input file <a href="#ref4">[4]</a>. The 20-year design life, the design fatigue factor of 10, a current present all year, the power-in fraction of 0.10 and the tensioner data in <a href="#s5-1">Section 5.1</a> are assumed for this example.</li>
+</ul>
+<div class="tbl-wrap" id="inputs"><table class="inputs">
+<caption>Table 1. Bare riser geometry, material properties and tension</caption>
+<thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Length between pins</th><td><i>L</i></td><td>1,500 m</td></tr>
+<tr><th scope="row">Outside diameter and wall thickness</th><td><i>D</i>, <i>t</i></td><td>0.3556 m, 0.0254 m</td></tr>
+<tr><th scope="row">Inside diameter</th><td><i>d</i> = <i>D</i> − 2<i>t</i></td><td>0.3048 m</td></tr>
+<tr><th scope="row">Young’s modulus</th><td><i>E</i></td><td>200 GPa</td></tr>
+<tr><th scope="row">Effective tension, held constant</th><td><i>T</i></td><td>2.50 MN</td></tr>
+<tr><th scope="row">Steel and seawater densities</th><td>ρ<sub>s</sub>, ρ<sub>w</sub></td><td>7,850 and 1,025 kg/m³</td></tr>
+<tr><th scope="row">Added mass and drag coefficients</th><td><i>C</i><sub>a</sub>, <i>C</i><sub>d</sub></td><td>1.0 and 1.2</td></tr>
+<tr><th scope="row">Kinematic viscosity of seawater</th><td>ν</td><td>1.19 × 10⁻⁶ m²/s</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap" id="current"><table class="num">
+<caption>Table 2. Current profile normal to the riser</caption>
+<thead><tr><th scope="col">Depth (m)</th><th scope="col">0</th><th scope="col">50</th><th scope="col">100</th><th scope="col">500</th><th scope="col">1,000</th><th scope="col">1,500</th></tr></thead>
+<tbody>
+<tr><th scope="row">Current (m/s)</th><td>1.50</td><td>1.30</td><td>1.00</td><td>0.50</td><td>0.30</td><td>0.10</td></tr>
+</tbody></table></div>
+<p class="fn">The tension of 2.50 MN comes from a separate digitalmodel load case <a href="#ref2">[2]</a>. <a href="#s5-1">Section 5.1</a> tests it against the riser’s weight. Speeds between stations are interpolated linearly.</p>
+<div class="tbl-wrap" id="span-inputs"><table class="inputs">
+<caption>Table 3. Free-span inputs</caption>
+<thead><tr><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Span length, pinned ends</th><td>34 m</td></tr>
+<tr><th scope="row">Outside diameter and wall thickness</th><td>0.2731 m, 0.0127 m</td></tr>
+<tr><th scope="row">Young’s modulus</th><td>207 GPa</td></tr>
+<tr><th scope="row">Contents density</th><td>900 kg/m³</td></tr>
+<tr><th scope="row">Gap to the seabed</th><td>0.5 m</td></tr>
+<tr><th scope="row">Structural and hydrodynamic damping</th><td>0.005 and 0.010</td></tr>
+<tr><th scope="row">Onset factors γ<sub>on,IL</sub> and γ<sub>on,CF</sub>; γ<sub>k</sub></th><td>1.1 and 1.3; 1.15</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="s2"><h2 id="s2">2. Reduced velocity and lock-in bands</h2>
 <ul>
 <li><a href="#figure-1">Figure 1</a> shows where two riser modes enter the digitalmodel workflow’s lock-in bands <a href="#ref1">[1]</a> as the current slows with depth.
 <ul>
 <li>At the surface, mode 10 has a reduced velocity of 15.57. This is inside the cross-flow band of 3 to 16, the DNV-RP-C205 range for risers <a href="#ref5">[5]</a>, so a surface check flags it.</li>
 <li>At 500 m, mode 10 falls in the workflow’s cross-flow band and mode 20 falls in its in-line band.</li>
-<li>The six current stations in <a href="#profile">Table 2</a> define the profile. The open circle marks where mode 10 leaves the cross-flow band.</li>
+<li>The six current stations in <a href="#current">Table 2</a> define the profile. The open circle marks where mode 10 leaves the cross-flow band.</li>
 </ul></li>
 </ul>
 <figure id="figure-1"><div class="plot">
@@ -249,58 +295,41 @@ rootPath: "../"
 <figcaption>Figure 1. Reduced velocity down a 1,500 m riser. The shaded bands mark the digitalmodel workflow’s lock-in bands, in-line (IL, 1 to 4.5) and cross-flow (CF, 3 to 16), which are the DNV-RP-C205 ranges for risers. They overlap from 3 to 4.5.</figcaption>
 </figure>
 
-<h3>1.1 Pipe motion</h3>
+<h3>2.1 Pipe motion</h3>
 <ul>
 <li>Vortices shed alternately from the sides of the pipe. Fluctuating lift acts across the current (cross-flow). Fluctuating drag acts along it (in-line).</li>
-<li><strong>Lock-in</strong> occurs when vortex shedding and pipe motion synchronize. The response can then grow.</li>
+<li>Lock-in occurs when vortex shedding and pipe motion synchronize. The response can then grow.</li>
 </ul>
-<h3>1.2 Terms and symbols</h3>
+<h3>2.2 Terms and symbols</h3>
 <p>Reduced velocity is the distance water travels in one natural period, expressed in pipe diameters.</p>
 <p class="eq"><i>V</i><sub>r,n</sub>(<i>z</i>) = <i>U</i>(<i>z</i>) / (<i>f</i><sub>n</sub> <i>D</i>)</p>
 <ul>
 <li><i>U</i>(<i>z</i>) is the current speed normal to the pipe axis at depth <i>z</i>, in m/s.</li>
 <li><i>f</i><sub>n</sub> is the wet natural frequency of mode <i>n</i>, in Hz. <i>D</i> is the hydrodynamic diameter, in metres.</li>
-<li>The digitalmodel riser workflow <a href="#ref1">[1]</a> flags any overlap with its lock-in bands of <b>3.0 to 16.0 cross-flow</b> or <b>1.0 to 4.5 in-line</b>, including the endpoints.</li>
+<li>The digitalmodel riser workflow <a href="#ref1">[1]</a> flags any overlap with its lock-in bands of 3.0 to 16.0 cross-flow or 1.0 to 4.5 in-line, including the endpoints.
+<ul>
 <li>These bands are the response ranges in DNV-RP-C205 <a href="#ref5">[5]</a>. For low mass ratios such as risers, C205 gives cross-flow vibration over reduced velocity 3 to 16, with the maximum response normally between 5 and 9 (§9.1.7, §9.6.4.1). Pure in-line lock-in may occur from 1.0 to 4.5 when <i>K</i><sub>s</sub> ≤ 1.8 (§9.6.3.2), and the workflow drops in-line flags above that limit.</li>
-<li>This riser’s mass ratio <i>m</i> / (ρ<sub>w</sub>π<i>D</i>²/4) is 3.77. With the example file’s damping ratio of 0.01 <a href="#ref4">[4]</a>, the workflow’s <i>K</i><sub>s</sub> = π² × 3.77 × 0.01 is 0.37, so the in-line band applies.</li>
-<li>The free-span check in <a href="#s4">Section 4</a> uses onset thresholds that depend on damping and seabed proximity.</li>
+<li>This riser’s mass ratio <i>m</i> / (ρ<sub>w</sub>π<i>D</i>²/4) is 3.77, with <i>m</i> the effective mass of <a href="#s3">Section 3.1</a>, which includes added mass. With damping of 0.01 <a href="#ref4">[4]</a>, the workflow’s <i>K</i><sub>s</sub> = π² × 3.77 × 0.01 is 0.37, so the in-line band applies.</li>
+</ul></li>
+<li>The free-span check in <a href="#s6">Section 6</a> uses onset thresholds that depend on damping and seabed proximity.</li>
 </ul>
 </section>
 
-<section aria-labelledby="s2"><h2 id="s2">2. Wet natural frequencies</h2>
-<ul>
-<li><a href="#inputs">Table 1</a> gives the inputs for a straight, vertical riser with pinned ends <a href="#ref2">[2]</a>.
-<ul>
-<li>Seawater fills the bore. The bare pipe’s outside diameter sets the hydrodynamic diameter.</li>
-<li>The riser and current profile come from the same test file. The calculation holds the effective tension from a separate load case constant along the riser.</li>
-</ul></li>
-</ul>
-<div class="tbl-wrap" id="inputs"><table class="inputs">
-<caption>Table 1. Bare riser geometry, material properties and tension</caption>
-<thead><tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Value</th></tr></thead>
-<tbody>
-<tr><th scope="row">Length between pins</th><td><i>L</i></td><td>1,500 m</td></tr>
-<tr><th scope="row">Outside diameter and wall thickness</th><td><i>D</i>, <i>t</i></td><td>0.3556 m, 0.0254 m</td></tr>
-<tr><th scope="row">Inside diameter</th><td><i>d</i> = <i>D</i> − 2<i>t</i></td><td>0.3048 m</td></tr>
-<tr><th scope="row">Young’s modulus</th><td><i>E</i></td><td>200 GPa</td></tr>
-<tr><th scope="row">Effective tension</th><td><i>T</i></td><td>2.50 MN</td></tr>
-<tr><th scope="row">Steel and seawater densities</th><td>ρ<sub>s</sub>, ρ<sub>w</sub></td><td>7,850 and 1,025 kg/m³</td></tr>
-<tr><th scope="row">Added mass coefficient</th><td><i>C</i><sub>a</sub></td><td>1.0</td></tr>
-</tbody></table></div>
-<h3>2.1 Mass and bending stiffness</h3>
+<section aria-labelledby="s3"><h2 id="s3">3. Wet natural frequencies</h2>
+<h3>3.1 Mass and bending stiffness</h3>
 <ul>
 <li>Each metre contains 206.84 kg of steel and 74.79 kg of water.</li>
 <li>Water moving with the pipe adds <i>C</i><sub>a</sub>ρ<sub>w</sub>π<i>D</i>²/4 = 101.80 kg/m.</li>
 <li>The three terms give an effective mass <i>m</i> of <b>383.43 kg/m</b>. Substituting submerged weight for mass gives an incorrect frequency.</li>
 <li>The tube’s second moment of area is <i>I</i> = π(<i>D</i>⁴ − <i>d</i>⁴)/64. The bending stiffness <i>EI</i> is 72.25 MN·m².</li>
 </ul>
-<h3>2.2 Frequency by mode</h3>
+<h3>3.2 Frequency by mode</h3>
 <p>Mode <i>n</i> has <i>n</i> half waves between the pins. Its wave number is <i>k</i><sub>n</sub> = <i>n</i>π/<i>L</i> <a href="#ref2">[2]</a>.</p>
 <p class="eq"><i>f</i><sub>n</sub> = √[(<i>EI k</i><sub>n</sub>⁴ + <i>T k</i><sub>n</sub>²) / <i>m</i>] / (2π)</p>
 <ul>
 <li>With zero tension, the first frequency is π√(<i>EI</i>/<i>m</i>)/(2<i>L</i>²). Doubling the span divides this frequency by four.</li>
 <li>When tension dominates, <i>f</i><sub>n</sub> approaches <i>n</i>√(<i>T</i>/<i>m</i>)/(2<i>L</i>). Bending contributes more at higher modes because its term grows with the fourth power of wave number.</li>
-<li>Both terms together give <b>0.27086 Hz for mode 10</b> and <b>0.55180 Hz for mode 20</b>. Each frequency applies to the whole riser.</li>
+<li>Both terms together give <b>0.27086 Hz for mode 10</b> and <b>0.5518 Hz for mode 20</b>. Each frequency applies to the whole riser.</li>
 </ul>
 <ul>
 <li><a href="#figure-2">Figure 2</a> shows why the band crossings alone cannot locate the highest cyclic stress.
@@ -329,17 +358,17 @@ rootPath: "../"
 </figure>
 </section>
 
-<section aria-labelledby="s3"><h2 id="s3">3. Range crossings by depth</h2>
+<section aria-labelledby="s4"><h2 id="s4">4. Band crossings by depth</h2>
 <ul>
-<li><a href="#profile">Table 2</a> gives the values plotted in <a href="#figure-1">Figure 1</a>. Only the current changes with depth in the reduced velocity calculation.
+<li><a href="#profile">Table 4</a> gives the values plotted in <a href="#figure-1">Figure 1</a>. Only the current changes with depth in the reduced velocity calculation.
 <ul>
-<li>At 500 m, divide 0.50 m/s by (0.27086 Hz × 0.3556 m) to get 5.19 for mode 10. Using 0.55180 Hz gives 2.55 for mode 20. Both values are dimensionless.</li>
+<li>At 500 m, divide 0.50 m/s by (0.27086 Hz × 0.3556 m) to get 5.19 for mode 10. Using 0.5518 Hz gives 2.55 for mode 20. Both values are dimensionless.</li>
 <li>For a stationary pipe at this depth, a Strouhal number <i>St</i> of 0.20 gives a shedding frequency <i>f</i><sub>s</sub> = <i>St U</i>/<i>D</i> = 0.281 Hz. This is close to the mode 10 natural frequency of 0.271 Hz.</li>
 <li>Shedding frequency varies with current. Use the structural frequency in the denominator of reduced velocity.</li>
 </ul></li>
 </ul>
 <div class="tbl-wrap" id="profile"><table class="num">
-<caption>Table 2. Current normal to the riser and reduced velocity at six depths</caption>
+<caption>Table 4. Current normal to the riser and reduced velocity at six depths</caption>
 <thead><tr><th scope="col">Depth (m)</th><th scope="col">Current (m/s)</th><th scope="col"><i>V</i><sub>r,10</sub></th><th scope="col"><i>V</i><sub>r,20</sub></th></tr></thead>
 <tbody>
 <tr><th scope="row">0</th><td>1.50</td><td>15.57</td><td>7.64</td></tr>
@@ -349,46 +378,128 @@ rootPath: "../"
 <tr><th scope="row">1,000</th><td>0.30</td><td>3.11</td><td>1.53</td></tr>
 <tr><th scope="row">1,500</th><td>0.10</td><td>1.04</td><td>0.51</td></tr>
 </tbody></table></div>
-<h3>3.1 Depth at each band edge</h3>
+<h3>4.1 Depth at each band edge</h3>
 <ul>
 <li><a href="#figure-1">Figure 1</a> marks where mode 10 leaves the cross-flow band. Multiply each band edge by <i>f</i><sub>n</sub><i>D</i> to find the current speed, then interpolate linearly between stations.
 <ul>
 <li>Mode 10 stays below the upper edge of 16 at every depth, so it lies in the cross-flow range of 3 to 16 from the surface.</li>
-<li>The lower edge gives 3 × 0.0963175 ≈ 0.28895 m/s, between the readings at 1,000 and 1,500 m.
-<p class="eq"><i>z</i> = 1,000 + (1,500 − 1,000) × (0.30 − 0.28895) / (0.30 − 0.10) ≈ 1,028 m</p></li>
+<li>For mode 10, <i>f</i><sub>10</sub><i>D</i> = 0.27086 × 0.3556 = 0.0963175 m/s. The lower edge gives 3 × 0.0963175 ≈ 0.28895 m/s, between the readings at 1,000 and 1,500 m.</li>
+</ul></li>
+</ul>
+<p class="eq"><i>z</i> = 1,000 + (1,500 − 1,000) × (0.30 − 0.28895) / (0.30 − 0.10) ≈ 1,028 m</p>
+<ul>
 <li>The in-line edge of 4.5 gives 4.5 × 0.0963175 ≈ 0.43343 m/s, between the readings at 500 and 1,000 m. Mode 10 enters the in-line range of 1.0 to 4.5 at 666 m and stays there to the bottom.</li>
 <li>Mode 20 lies in the cross-flow range from the surface to 429 m and in the in-line range from 194 to 1,259 m.</li>
+<li>The riser workflow <a href="#ref1">[1]</a> uses the slowest and fastest speeds to flag modes. Check every segment to locate the crossings. If the speed trend reverses, a mode can enter the same band more than once.</li>
+</ul>
+</section>
+<section aria-labelledby="s5"><h2 id="s5">5. Tool calls in order</h2>
+<ul>
+<li><a href="#calls">Table 5</a> lists the five calls in the order a user makes them. Each question is typed as shown into ChatGPT, Claude or Codex with the Deckhand server connected (<a href="#s8-3">Section 8.3</a>).
+<ul>
+<li>The assistant picks the tool and fills its inputs from the question. Check the inputs it echoes back before reading the result.</li>
+<li>Every reply carries the notice “Screening result. Verify with a qualified engineer before use.”</li>
+</ul></li>
+<li>The tool replies and the digitalmodel engine on its main branch return the same numbers for every call (<a href="#s5-5">Section 5.5</a>).</li>
+</ul>
+<div class="tbl-wrap" id="calls"><table>
+<caption>Table 5. Deckhand calls for the riser, in order</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">Tool</th><th scope="col">Question typed</th><th scope="col">Inputs</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/riser_top_tension.md"><code>riser_top_tension</code></a></td><td>Use Deckhand. A 1,500 m steel riser weighs 2,646.2 kN in water and has no buoyancy. Its 0.07297 m² bore is full of seawater at 10.05 kN/m³. Six tensioners at 90 % efficiency, one lost. What is the minimum top tension?</td><td>Drilling type; weight 2,646.2 kN; buoyancy 0; bore 0.07297 m²; contents and seawater 10.05 kN/m³ over 1,500 m; 6 tensioners, 1 lost; efficiency 0.9</td><td>Slip-ring tension 2,778.5 kN; tensioner setting 3,704.7 kN</td></tr>
+<tr><th scope="row">2</th><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/current_drag.md"><code>current_drag</code></a></td><td>Use Deckhand. What is the steady drag per metre on a 0.3556 m bare riser in a 1.5 m/s current, with a drag coefficient of 1.2?</td><td>1.5 m/s; 0.3556 m; <i>C</i><sub>d</sub> 1.2</td><td>492.06 N/m; Reynolds number 448,235</td></tr>
+<tr><th scope="row">3</th><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/riser_viv_screen.md"><code>riser_viv_screen</code></a></td><td>Use Deckhand to screen this riser for VIV with Table 1 and the current profile in Table 2. Mass ratio 3.77, damping 0.01, 103 modes, class F1 in seawater with cathodic protection, 20 years, DFF 10, current present all year.</td><td>Table 1 with <i>m</i> 383.43 kg/m and <i>T</i> 2,500 kN; Table 2; pinned ends; ν 1.19 × 10⁻⁶ m²/s; exposure 1</td><td><code>escalate</code>: 102 locked modes, 46 cross-flow and 100 in-line; rules T1, T2, T3 and T7</td></tr>
+<tr><th scope="row">4</th><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/riser_viv_screen.md"><code>riser_viv_screen</code></a></td><td>Repeat with the long-riser path and a power-in fraction of 0.10.</td><td>As step 3, plus <code>power_in</code> 0.10</td><td><code>fail</code>: dominant mode 19, stress range 37.87 MPa, life 0.53 years against 200</td></tr>
+<tr><th scope="row">5</th><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/sn_fatigue_life.md"><code>sn_fatigue_life</code></a></td><td>Use Deckhand. Check a class F1 girth weld in seawater with cathodic protection, 25.4 mm wall, 16,503,636 cycles a year at 37.87 MPa, for 20 years and an allowable damage of 0.1. Then at 11.5 MPa.</td><td>F1; seawater with cathodic protection; 25.4 mm; 16,503,636 cycles a year; 20 years; allowable damage 0.1</td><td>37.87 MPa: <code>FAIL</code>, damage 38.6. 11.5 MPa: damage 0.0997, verdict withheld (<code>CHECK_UNITS</code>)</td></tr>
+</tbody></table></div>
+
+<h3 id="s5-1">5.1 Top tension against the riser weight</h3>
+<ul>
+<li>The question asks whether 2.5 MN is a credible tension. The tool is written for drilling risers, so the riser is entered as one with seawater in the bore and no buoyancy. The bore fluid then weighs the same as the outside water, so the contents term is zero. The six tensioners and 90 % efficiency are assumed for this example.</li>
+<li>Hand check. The steel area is π(0.3556² − 0.3048²)/4 = 0.026349 m². The weight in water is (7,850 − 1,025) × 9.81 × 0.026349 × 1,500 = 2,646.2 kN.
+<ul>
+<li>Slip-ring tension: 2,646.2 × 1.05 = 2,778.5 kN, with the tool’s held weight factor of 1.05.</li>
+<li>Tensioner setting: 2,778.5 × 6 / (0.9 × 5) = 3,704.7 kN. Both agree with the tool.</li>
+</ul></li>
+<li>What it means. The weight in water alone exceeds the 2.5 MN that <a href="#s3">Section 3</a> holds constant. Effective tension falls by 2,646 kN from the top to the bottom. At the minimum slip-ring tension, only about 132 kN would remain at the bottom.
+<ul>
+<li>The uniform 2.5 MN therefore overstates stiffness in the lower riser and understates it near the top. With less tension at depth, the mode shapes have shorter half waves near the bottom and the mode frequencies change. The reduced velocities of <a href="#profile">Table 4</a> hold only for the uniform tension.</li>
+<li>The full analysis has to use the tension distribution for the top tension actually set.</li>
 </ul></li>
 </ul>
-<p>The riser workflow <a href="#ref1">[1]</a> uses the slowest and fastest speeds to flag modes. Check every segment to locate the crossings. If the speed trend reverses, a mode can enter the same band more than once.</p>
-</section>
 
-<section aria-labelledby="s4"><h2 id="s4">4. Free-span onset</h2>
+<h3 id="s5-2">5.2 Steady drag</h3>
 <ul>
-<li><a href="#span-cases">Table 3</a> compares two local current speeds for the same 34 m pinned span <a href="#ref3">[3]</a>.
+<li>The drag coefficient of 1.2 is the value in the digitalmodel test file <a href="#ref2">[2]</a>. The tool’s roughness relation holds only above a Reynolds number of 1,000,000. At 448,235 it does not apply, so the coefficient is supplied.</li>
+<li>Hand check: 0.5 × 1,025 × 1.2 × 0.3556 × 1.5² = 492.06 N/m, the tool’s value.</li>
+<li>The tool gives force per metre at one depth. With speed linear between the stations of <a href="#current">Table 2</a>, each segment carries 0.5ρ<i>C</i><sub>d</sub><i>D</i> Δ<i>z</i> (<i>u</i><sub>0</sub>² + <i>u</i><sub>0</sub><i>u</i><sub>1</sub> + <i>u</i><sub>1</sub>²)/3. The sum over the riser is 109.6 kN.</li>
+<li>What it means. The mean drag sets the riser’s offset and the angles at its ends. Vortex-induced vibration raises the mean drag above this value. The tool does not include that increase, so the full analysis has to.</li>
+</ul>
+
+<h3 id="s5-3">5.3 Lock-in screen</h3>
 <ul>
-<li>At 0.10 m/s, the reduced velocity of 0.857 falls below both thresholds.</li>
-<li>At 0.80 m/s, the reduced velocity of 6.859 exceeds both thresholds. Carry both directions into the span assessment.</li>
-<li>Once the local flow reaches onset, the free-span flag stays on as speed rises. The riser workflow’s in-line band of 1.0 to 4.5 would not flag in-line response at 6.859. DNV-RP-F105 also ends pure in-line response near reduced velocity 4.2 for this span (4.5 − 0.8<i>K</i><sub>s</sub>), so the in-line flag here comes from the onset check alone.</li>
+<li>Step 3 returns <code>escalate</code>, the same result as the digitalmodel workflow. Its rules mean the following.
+<ul>
+<li>T1: locked modes need a modal stress, which was not given.</li>
+<li>T2: the cross-flow amplitude of 0.946 diameters exceeds the screening limit of 0.8.</li>
+<li>T3: three or more modes lock in.</li>
+<li>T7: some modes lock in cross-flow outside reduced velocity 4 to 8, where the response curve gives zero amplitude. Mode 1, for example, spans reduced velocity 10.4 to 157.</li>
 </ul></li>
+<li>Hand check. Mode 10: 0.5 / (0.27086 × 0.3556) = 5.19 at 500 m (<a href="#profile">Table 4</a>). The stability parameter is π² × 3.77 × 0.01 = 0.372. The amplitude at reduced velocity 6 is exp(−0.15 × 0.372) = 0.946 diameters. <a href="#limits">Table 8</a> notes that this amplitude curve is not verified.</li>
+<li>Step 4 uses the long-riser path, which the tool offers for pinned risers longer than 100 diameters. This riser is 4,218 diameters long.
+<ul>
+<li>A mode counts when its power-in length, where local reduced velocity lies between 4 and 8, exceeds the stated fraction of the riser. Modes 3 to 23 count at 0.10.</li>
+<li>The dominant mode has the largest integral of <i>U</i>³ over that length. Here it is mode 19, at 0.52297 Hz.</li>
+<li>The result is <code>fail</code>, with a life of 0.53 years against 200. Power-in fractions of 0.05 and 0.20 also fail.</li>
+</ul></li>
+<li>Hand check of mode 19. The unit modal stress is <i>E</i>(<i>D</i>/2)<i>D</i>(<i>n</i>π/<i>L</i>)² = 200,000 × 0.1778 × 0.3556 × (19π/1,500)² = 20.02 MPa. The stress range is 2 × 20.024 × 0.9457 = 37.87 MPa, at 0.52297 × 31,557,600 = 16.50 million cycles a year.</li>
+</ul>
+
+<h3 id="s5-4">5.4 Fatigue damage at the weld</h3>
+<ul>
+<li>Step 5 checks the step 4 stress range with the S-N tool, using the 2011 S-N curves <a href="#ref8">[8]</a>. It then checks the 11.5 MPa found by hand below.</li>
+<li>Hand check. The tool applies a thickness factor of (25.4/25)<sup>0.25</sup> = 1.0040, so 37.87 MPa becomes 38.02 MPa. On the curve’s second slope, <i>N</i> = 10<sup>14.832</sup> / 38.02⁵ = 8.55 million cycles. The damage is 16.50 / 8.55 = 1.93 a year, or 38.6 over 20 years, against an allowable 0.1.</li>
+<li>The two tools agree. <code>riser_viv_screen</code> gives 0.53 years to a damage of 1.0. <code>sn_fatigue_life</code> gives 0.052 years to 0.1, which is 0.52 years to 1.0. The 2 % difference is the thickness factor, which <code>riser_viv_screen</code> does not apply.</li>
+<li>The largest stress range that meets the requirement is [0.1 × 10<sup>14.832</sup> / (20 × 16.50 × 10⁶)]<sup>1/5</sup> / 1.0040 = 11.5 MPa. The tool gives a damage of 0.0997 there. It withholds the pass because stress ranges below 20 MPa are often a unit error. Here the unit is MPa, so the damage stands.</li>
+<li>What it means. The estimate is 3.3 times the stress range the weld can take, or about 390 times the allowable damage. A different weld class or factor cannot close that gap. The full analysis must reduce the response or show that the screen overstates it.
+<ul>
+<li>Use the current’s real occurrence rates in place of a current present all year.</li>
+<li>Model the response across several modes that share the riser’s length and time.</li>
+<li>Include the tension distribution from <a href="#s5-1">Section 5.1</a>.</li>
+<li>Assess suppression devices, such as helical strakes, over the power-in length.</li>
+</ul></li>
+</ul>
+
+<h3 id="s5-5">5.5 Agreement with the engine</h3>
+<p>Each tool names the digitalmodel function it ports <a href="#ref6">[6]</a>. The same inputs were run through those functions on digitalmodel main at <code>4a17bad2</code> <a href="#ref1">[1]</a>. Every result in <a href="#calls">Table 5</a> agrees to the digits shown. A direct call to the public server for step 4 returned the same values.</p>
+</section>
+<section aria-labelledby="s6"><h2 id="s6">6. Free-span onset on the same profile</h2>
+<ul>
+<li>No live Deckhand tool covers free-span onset yet. The digitalmodel functions <code>SpanNaturalFrequency</code> and <code>SpanOnsetScreening</code> <a href="#ref3">[3]</a> give the values in this section.</li>
+<li>The span of <a href="#span-inputs">Table 3</a> is placed at two depths of the <a href="#current">Table 2</a> profile. <a href="#span-cases">Table 6</a> gives the result.
+<ul>
+<li>On the seabed under the riser, at 1,500 m, the current is 0.10 m/s. The reduced velocity of 0.857 falls below both thresholds.</li>
+<li>At 260 m, the profile gives 0.80 m/s: 100 + 400 × (1.00 − 0.80) / 0.50 = 260 m. The reduced velocity of 6.859 exceeds both thresholds. Carry both directions into the span assessment.</li>
+</ul></li>
+<li>Onset speeds follow from threshold × <i>f</i><sub>n</sub> × <i>D</i>. In-line onset is at 0.909 × 0.4271 × 0.2731 = 0.106 m/s, which the profile reaches at 1,485 m. Cross-flow onset is at 2.308 × 0.4271 × 0.2731 = 0.269 m/s, reached at 1,077 m.</li>
+<li>What it means. The span at 1,500 m clears in-line onset by only 6 % in speed. A small rise in near-seabed current would start in-line vibration. The span assessment needs the speed at pipe level and its occurrence rates, not only the profile value.</li>
+<li>Once the local flow reaches onset, the free-span flag stays on as speed rises. The riser workflow’s in-line band of 1.0 to 4.5 would not flag in-line response at 6.859. DNV-RP-F105 also ends pure in-line response near reduced velocity 4.2 for this span (4.5 − 0.8<i>K</i><sub>s</sub>), so the in-line flag here comes from the onset check alone.</li>
 </ul>
 <div class="tbl-wrap" id="span-cases"><table>
-<caption>Table 3. Onset at two current speeds for the 34 m free span</caption>
-<thead><tr><th scope="col">Current (m/s)</th><th scope="col">Reduced velocity</th><th scope="col">In-line onset</th><th scope="col">Cross-flow onset</th></tr></thead>
+<caption>Table 6. Onset for the 34 m free span at two depths of the profile</caption>
+<thead><tr><th scope="col">Depth (m)</th><th scope="col">Current (m/s)</th><th scope="col">Reduced velocity</th><th scope="col">In-line onset (0.909)</th><th scope="col">Cross-flow onset (2.308)</th></tr></thead>
 <tbody>
-<tr><th scope="row">0.10</th><td>0.857</td><td>Below</td><td>Below</td></tr>
-<tr><th scope="row">0.80</th><td>6.859</td><td>Above</td><td>Above</td></tr>
+<tr><th scope="row">1,500</th><td>0.10</td><td>0.857</td><td>Below</td><td>Below</td></tr>
+<tr><th scope="row">260</th><td>0.80</td><td>6.859</td><td>Above</td><td>Above</td></tr>
 </tbody></table></div>
-<h3>4.1 Span properties</h3>
+<h3>6.1 Span properties</h3>
 <ul>
-<li>The outside diameter is 0.2731 m, the wall thickness is 0.0127 m and the seabed gap is 0.5 m.</li>
-<li>Use the steel and seawater densities in <a href="#inputs">Table 1</a>, a contents density of 900 kg/m³ and a Young’s modulus of 207 GPa.</li>
 <li>With zero sag and axial force, <i>EI</i> is 18.27 MN·m² and both wet frequencies are 0.4271 Hz. If sag or support stiffness separates the frequencies, calculate reduced velocity for each direction.</li>
 <li>The onset factors are γ<sub>on,IL</sub> 1.1 and γ<sub>on,CF</sub> 1.3, the digitalmodel test inputs <a href="#ref3">[3]</a>. DNV-RP-F105 (2006) Table 2-2 gives γ<sub>on,CF</sub> 1.2, which would raise the cross-flow threshold to 2.5. Both verdicts stay the same.</li>
-<li>For steady current, the effective mass <i>m</i> is 184.97 kg/m, total damping ζ is 0.005 + 0.010 and γ<sub>k</sub> is 1.15. These values give the stability parameter below.</li>
+<li>For steady current, the effective mass <i>m</i> is 184.97 kg/m, total damping ζ is 0.005 + 0.010 and the safety factor on the stability parameter, γ<sub>k</sub>, is 1.15. These values give the stability parameter below, which includes γ<sub>k</sub> and so differs in form from the riser’s <i>K</i><sub>s</sub> in <a href="#s2">Section 2.2</a>.</li>
 </ul>
 <p class="eq"><i>K</i><sub>s</sub> = 4π<i>m</i>ζ / (ρ<sub>w</sub><i>D</i>²γ<sub>k</sub>) = 0.397</p>
-<h3>4.2 Onset thresholds</h3>
+<h3>6.2 Onset thresholds</h3>
 <ul>
 <li>The in-line threshold ranges from 1.0 to 2.2 before division by the in-line onset factor <a href="#ref3">[3]</a>.
 <ul>
@@ -404,9 +515,9 @@ rootPath: "../"
 </ul>
 </section>
 
-<section aria-labelledby="s5"><h2 id="s5">5. Need for full VIV analysis</h2>
+<section aria-labelledby="s7"><h2 id="s7">7. Decision: full VIV analysis</h2>
 <ul>
-<li><a href="#modes">Table 4</a> identifies 102 distinct candidate modes under the workflow’s bands. Cross-flow 3 to 16 covers modes 1 through 46 and in-line 1.0 to 4.5 covers modes 3 through 102, so 102 modes overlap. The riser workflow calls for detailed analysis at three or more flagged modes <a href="#ref1">[1]</a>.
+<li><a href="#modes">Table 7</a> identifies 102 distinct candidate modes under the workflow’s bands. Cross-flow 3 to 16 covers modes 1 through 46 and in-line 1.0 to 4.5 covers modes 3 through 102, so 102 modes overlap. The riser workflow calls for detailed analysis at three or more flagged modes <a href="#ref1">[1]</a>.
 <ul>
 <li>Count each mode once, even when it intersects both bands. A candidate can draw energy from the current somewhere along the pipe. A response calculation determines its stress contribution.</li>
 <li>Frequency increases with mode number for this uniform riser. Continue until reduced velocity at the fastest current is strictly below 1.0.</li>
@@ -414,37 +525,39 @@ rootPath: "../"
 </ul></li>
 </ul>
 <div class="tbl-wrap" id="modes"><table>
-<caption>Table 4. Riser modes that intersect each digitalmodel workflow lock-in band</caption>
+<caption>Table 7. Riser modes that intersect each digitalmodel workflow lock-in band</caption>
 <thead><tr><th scope="col">Direction</th><th scope="col">Reduced velocity band</th><th scope="col">Candidate modes</th></tr></thead>
 <tbody>
 <tr><th scope="row">Cross-flow</th><td>3.0 to 16.0</td><td>1 through 46</td></tr>
 <tr><th scope="row">In-line</th><td>1.0 to 4.5</td><td>3 through 102</td></tr>
 </tbody></table></div>
-<h3>5.1 Other screening limits</h3>
+<h3>7.1 Other screening limits</h3>
 <ul>
-<li>The workflow withholds its fatigue life estimate whenever a trigger applies. Any of the following also triggers detailed analysis.
+<li>The short path of the workflow (step 3) withholds its fatigue life estimate whenever a trigger applies. The long-riser path (step 4) replaces rules T1 to T3 and reports a dominant-mode estimate. Any of the following triggers detailed analysis.
 <ul>
 <li>A flagged mode has no supplied modal stress.</li>
+<li>Three or more distinct modes lock in.</li>
 <li>The predicted cross-flow amplitude exceeds 0.8 diameters.</li>
 <li>Mode coverage is incomplete.</li>
 <li>The Reynolds number at peak current falls outside 300 to 10 million.</li>
 <li>A mode locks in cross-flow at a reduced velocity outside 4 to 8, the range of the workflow’s response curve, so its modelled amplitude is zero and its response is indeterminate.</li>
 </ul></li>
-<li>For this riser the workflow reports four triggers: no modal stress, amplitude above 0.8 diameters, three or more locked modes and cross-flow lock-in outside 4 to 8. Mode 1, for example, spans reduced velocity 10.4 to 157.</li>
-<li>If <code>il_lock_in_unassessed</code> is true, assess in-line fatigue separately even if the cross-flow fatigue check passes.</li>
-<li>For a case with no overlap, record the current range, assumptions and last mode checked. Repeat for credible changes in tension, mass, support conditions and current direction. The screen can close for those conditions if all cases stay clear and the assumptions hold.</li>
+<li>For this riser the workflow reports four triggers: no modal stress, amplitude above 0.8 diameters, three or more locked modes and cross-flow lock-in outside 4 to 8.</li>
+<li>The reply sets <code>il_lock_in_unassessed</code> to true. Assess in-line fatigue separately even if the cross-flow fatigue check passes.</li>
+<li>For a case with no overlap, record the current range, assumptions and last mode checked. Repeat for credible changes in tension, mass, support conditions and current direction. If all cases stay clear and the assumptions hold, the screen raises no trigger for those conditions. A qualified engineer still checks the design.</li>
 </ul>
-<h3>5.2 Multimode analysis for this riser</h3>
+<h3>7.2 Multimode analysis for this riser</h3>
 <ul>
 <li>Use the current profiles and their occurrence rates. Calculate mode shapes from the tension and mass distributions along the riser.</li>
 <li>Resolve the current along each shape and include the damping that limits the response.</li>
 <li>Recover stress ranges from bending curvature at welds and other fatigue-sensitive sections. Combine damage across the current cases.</li>
+<li>Compare the result with the 11.5 MPa found in <a href="#s5-4">Section 5.4</a>. That value holds only for one mode at 0.523 Hz and a current present all year.</li>
 </ul>
 </section>
 
-<section aria-labelledby="repeat"><h2 id="repeat">6. Repeat the calculation</h2>
+<section aria-labelledby="repeat"><h2 id="repeat">8. Repeat the calculation</h2>
 <ul>
-<li><a href="#profile">Table 2</a> and the mode ranges in <a href="#modes">Table 4</a> can be checked with the Python standard library.
+<li><a href="#profile">Table 4</a> and the mode ranges in <a href="#modes">Table 7</a> can be checked with the Python standard library.
 <ul>
 <li>The script uses full precision for frequency comparisons. It refuses an empty profile and any station whose depth or speed is not a finite Python number, or whose speed is negative. It prints reduced velocities at each station and the cross-flow band edges that mode 10 crosses, in depth order.</li>
 <li>The crossing test includes both ends of each segment and keeps each depth once, so a profile that only touches an edge, or reverses on it, reports that depth once. A segment with no change in speed is skipped.</li>
@@ -501,60 +614,112 @@ while True:
 for name, modes in [("IL", il), ("CF", cf)]:
     print(name, (min(modes), max(modes)) if modes else "none")
 print("Last mode checked", n)</code></pre>
-<h3>6.1 Spreadsheet check</h3>
+<h3>8.1 Spreadsheet check</h3>
 <ul>
-<li>To reproduce <a href="#figure-1">Figure 1</a>, put depth and speed in the first two columns.
-<ul>
+<li>To reproduce <a href="#figure-1">Figure 1</a>, put depth and speed in the first two columns.</li>
 <li>Keep one frequency at the head of each mode column. Divide each row’s speed by that frequency times the diameter.</li>
 <li>Plot reduced velocity horizontally and depth vertically, increasing downward.</li>
-</ul></li>
 </ul>
-<h3>6.2 Try it with the MCP server</h3>
-<p>Use <code>riser_viv_screen</code> with <a href="#inputs">Table 1</a>, the profile in <a href="#profile">Table 2</a>, the mass ratio of 3.77 and 103 modes. It ports the digitalmodel workflow and returns <code>escalate</code> with 102 locked modes, 46 of them cross-flow. Use <code>submerged_pipe_weight</code> to check the steel, contents and displaced water masses.</p>
+<h3>8.2 Engine check</h3>
+<p><a href="#tools">Table B1</a> in Appendix B lists the digitalmodel functions and inputs for each step.</p>
+<h3 id="s8-3">8.3 Connect the Deckhand server</h3>
+<p>The server address is <code>https://www.aceengineer.com/api/mcp</code>. Setup steps are on the <a href="/mcp/">Deckhand server page</a>.</p>
 <ul>
 <li><b>Anthropic</b> · Use <a href="/mcp/"><code>claude mcp add</code></a> in Claude Code or add a custom connector in Claude Desktop or claude.ai.</li>
 <li><b>OpenAI</b> · Add a custom MCP app in ChatGPT or use <a href="/mcp/"><code>codex mcp add</code></a> in Codex CLI.</li>
 </ul>
 </section>
 
-<section class="appendix" aria-labelledby="sA"><h2 id="sA">Appendix A. Revision history</h2>
-<p>r1.0, 15 December 2026. Initial calculation for a tensioned riser and a pinned free span.</p>
-<p>r1.1, 25 December 2026. Labelled 1 to 3.5 and 4 to 8 as the workflow’s lock-in bands and added the DNV-RP-C205 riser ranges, their crossing depths and mode count. Stated the onset factors. The script now reports an edge touched at a station once, and Table B1 no longer points to the free-span demonstration for Table 3.</p>
-<p>r1.2, 30 December 2026. The digitalmodel workflow replaced its 13 December bands, cross-flow 4 to 8 and in-line 1.0 to 3.5, with the DNV-RP-C205 ranges of 3 to 16 (19 December) and 1.0 to 4.5 (22 December). Reference [1] now points to the current code. The mode count is 102, not 101. Figure 1, Table 4, the script and Section 5.1 follow the new bands, and Section 6.2 names <code>riser_viv_screen</code>.</p>
+<section aria-labelledby="s9"><h2 id="s9">9. Known limits of each tool</h2>
+<p><a href="#limits">Table 8</a> lists the limits that matter for this case. Each tool’s documentation <a href="#ref6">[6]</a> gives its full list.</p>
+<div class="tbl-wrap" id="limits"><table>
+<caption>Table 8. Known limits of the tools used</caption>
+<thead><tr><th scope="col">Tool</th><th scope="col">Limits that apply here</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>riser_top_tension</code></th><td>
+<ul>
+<li>Drilling risers in connected mode only. Another riser is entered as a drilling riser, as in <a href="#s5-1">Section 5.1</a>.</li>
+<li>No dynamic tension, stroke, recoil or tensioner capacity check, and no tension distribution along the riser.</li>
+<li>The weight and buoyancy factors are fixed values in the tool, and the edition they come from is not established. Efficiency and the number of tensioners are user data.</li>
+</ul></td></tr>
+<tr><th scope="row"><code>current_drag</code></th><td>
+<ul>
+<li>Steady current normal to the member, at one depth. The user integrates over the profile.</li>
+<li>No increase of drag from vibration, and no waves, shielding or blockage.</li>
+<li>The roughness relation holds above a Reynolds number of 1,000,000. Below it, a supplied coefficient is used unchecked.</li>
+</ul></td></tr>
+<tr><th scope="row"><code>riser_viv_screen</code></th><td>
+<ul>
+<li>Uniform beam with constant tension. The short path screens the current as an envelope of its lowest and highest speed.</li>
+<li>Cross-flow damage only. In-line lock-in is flagged but not assessed.</li>
+<li>The long-riser path counts the damage of the dominant mode only, and its power-in fraction is an assumed input.</li>
+<li>The amplitude curve is attributed to a later edition of DNV-RP-C205 that the engine does not have, so it is not verified.</li>
+<li>The live tool’s in-line band is 1.0 to 3.5, with no limit on <i>K</i><sub>s</sub>. digitalmodel main uses 1.0 to 4.5 for <i>K</i><sub>s</sub> ≤ 1.8. For this riser both give 100 in-line modes; other risers can differ.</li>
+</ul></td></tr>
+<tr><th scope="row"><code>sn_fatigue_life</code></th><td>
+<ul>
+<li>Welded plate details with a 25 mm reference thickness. No tubular joints and no stress concentration factor.</li>
+<li>Linear damage from a histogram that repeats unchanged. No load sequence or mean stress effect.</li>
+<li>Withholds a pass when the largest stress range is below 20 MPa until the user confirms the unit. VIV stress ranges are often that small.</li>
+<li>Uses the 2011 edition of the S-N curves <a href="#ref8">[8]</a>. Later editions were not checked.</li>
+</ul></td></tr>
+</tbody></table></div>
 </section>
 
-<section class="appendix" aria-labelledby="sB"><h2 id="sB">Appendix B. Calculation inputs and tools</h2>
+<section aria-labelledby="s10"><h2 id="s10">10. Continual improvement</h2>
 <ul>
-<li><a href="#tools">Table B1</a> lists the digitalmodel checks for the two examples.
+<li>Add a free-span onset tool to the Deckhand server, ported from the digitalmodel functions used in <a href="#s6">Section 6</a>, so that the whole case runs through tools.</li>
+<li>Let the riser screen take a tension distribution, or the top tension and weight, in place of one constant tension.</li>
+<li>Add current occurrence rates to the riser screen, so that exposure follows the profile cases rather than one fraction.</li>
+<li>Keep the live tool’s band text and in-line rule in step with digitalmodel main, and test them against the engine.</li>
+<li>Replace the test-file profile with a published current profile and its occurrence data when one with an open licence is found.</li>
+</ul>
+</section>
+
+<section class="appendix" aria-labelledby="sA"><h2 id="sA">Appendix A. Revision history</h2>
+<p>r1.0, 15 December 2026. Initial calculation for a tensioned riser and a pinned free span.</p>
+<p>r1.1, 25 December 2026. Labelled 1 to 3.5 and 4 to 8 as the workflow’s lock-in bands and added the DNV-RP-C205 riser ranges, their crossing depths and mode count. Stated the onset factors. The script now reports an edge touched at a station once, and Table B1 no longer points to the free-span demonstration for the span table.</p>
+<p>r1.2, 30 December 2026. The digitalmodel workflow replaced its 13 December bands, cross-flow 4 to 8 and in-line 1.0 to 3.5, with the DNV-RP-C205 ranges of 3 to 16 (19 December) and 1.0 to 4.5 (22 December). Reference [1] now points to the current code. The mode count is 102, not 101.</p>
+<p>r1.3, 31 December 2026. One worked case now runs through the article, with five calls to four Deckhand tools in order (Section 5), hand checks, the decision and the limits of each tool. Added the top tension check, the long-riser fatigue estimate and the allowable weld stress range. The free span is placed on the same profile. The mode 20 frequency is now given as 0.5518 Hz. References point to digitalmodel main of 31 December 2026.</p>
+</section>
+
+<section class="appendix" aria-labelledby="sB"><h2 id="sB">Appendix B. Calculation inputs and engine functions</h2>
 <ul>
-<li>Both examples use steady currents and exclude wave motion.</li>
-<li>The screening bands and escalation rules describe the software implementation. Check the governing design basis before using the results for acceptance.</li>
+<li><a href="#tools">Table B1</a> lists the digitalmodel functions that check each step.
+<ul>
+<li>All cases use steady currents and exclude wave motion.</li>
+<li>The screening bands and escalation rules describe the software implementation. They are not a design basis, and a qualified engineer checks the results before use.</li>
 </ul></li>
 </ul>
 <div class="tbl-wrap" id="tools"><table class="inputs">
-<caption>Table B1. Inputs and tools for repeating the checks</caption>
+<caption>Table B1. Engine functions for repeating the checks</caption>
 <thead><tr><th scope="col">Step</th><th scope="col">Method</th></tr></thead>
 <tbody>
-<tr><th scope="row">Riser and current</th><td>Combine the riser geometry, current profile, seawater properties and operating tension <a href="#ref2">[2]</a>.</td></tr>
-<tr><th scope="row">Natural frequencies</th><td>Check <a href="#s2">Section 2</a> with <code>BeamProperties.natural_frequency</code>, pinned ends and all three mass contributions <a href="#ref2">[2]</a>.</td></tr>
+<tr><th scope="row">Natural frequencies</th><td>Check <a href="#s3">Section 3</a> with <code>BeamProperties.natural_frequency</code>, pinned ends and all three mass contributions <a href="#ref2">[2]</a>.</td></tr>
+<tr><th scope="row">Top tension</th><td><code>drilling_riser.stackup.minimum_slip_ring_tension</code> and <code>drilling_riser.assembly.minimum_top_tension_16q</code> <a href="#ref7">[7]</a> with the step 1 inputs.</td></tr>
+<tr><th scope="row">Drag</th><td><code>current_loads.loads.drag_per_metre</code> <a href="#ref7">[7]</a> with 1.5 m/s, 0.3556 m and 1.2.</td></tr>
 <tr><th scope="row">Riser screening</th><td>
 <ul>
-<li>In the example input file <a href="#ref4">[4]</a>, replace the structure with the inputs in <a href="#inputs">Table 1</a> and set <code>n_modes</code> to 103.</li>
-<li>For <a href="#figure-1">Figure 1</a>, replace the scalar speed with <code>depth_m</code> and <code>speed_m_s</code> pairs from <a href="#profile">Table 2</a>.</li>
+<li>In the example input file <a href="#ref4">[4]</a>, replace the structure with the inputs in <a href="#inputs">Table 1</a>, set <code>n_modes</code> to 103, <code>dff</code> to 10 and <code>exposure_fraction</code> to 1.0.</li>
+<li>Replace the scalar speed with a <code>profile</code> list of <code>depth_m</code> and <code>speed_m_s</code> pairs from <a href="#current">Table 2</a>.</li>
 <li>Set <code>mass_ratio</code> to <i>m</i> / (ρ<sub>w</sub>π<i>D</i>²/4). Remove <code>unit_modal_stress_MPa</code> because it belongs to a different pipe.</li>
-<li>The workflow <a href="#ref1">[1]</a> reports <code>escalate</code>.</li>
+<li>The workflow <a href="#ref1">[1]</a> reports <code>escalate</code>. Add <code>long_riser: {power_in_fraction: 0.10}</code> for step 4; it then reports <code>fail</code>.</li>
 </ul></td></tr>
-<tr><th scope="row">Free-span onset</th><td>Pass the wet mass and frequencies from <code>SpanNaturalFrequency</code> to <code>SpanOnsetScreening</code> <a href="#ref3">[3]</a>. The <a href="../demos/freespan.html">free-span demonstration</a> cannot reproduce Table 3: it has no gap control, uses other onset thresholds and its results are withdrawn until it is regenerated.</td></tr>
+<tr><th scope="row">Weld fatigue</th><td><code>fatigue.weld_fatigue_quickcheck</code> <a href="#ref7">[7]</a> with class F1, <code>seawater_cp</code>, 25.4 mm and the step 5 histogram.</td></tr>
+<tr><th scope="row">Free-span onset</th><td>Pass the wet mass and frequencies from <code>SpanNaturalFrequency</code> to <code>SpanOnsetScreening</code> <a href="#ref3">[3]</a>. The site’s <a href="../demos/freespan.html">free-span demonstration</a> does not reproduce <a href="#span-cases">Table 6</a>: it has no gap control and uses other onset thresholds.</td></tr>
 </tbody></table></div>
 </section>
 
 <section aria-labelledby="refs"><h2 id="refs">References</h2>
 <ol>
-<li id="ref1">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/d413b3dc8dc7c8f010982a79bbd8f9f11aa10aee/src/digitalmodel/viv_lock_in_bands.py#L19-L33">riser lock-in bands</a> (cross-flow changed on 19 December and in-line on 22 December 2026), <a href="https://github.com/vamseeachanta/digitalmodel/blob/d413b3dc8dc7c8f010982a79bbd8f9f11aa10aee/src/digitalmodel/viv_screening/workflow.py#L150-L172">mode flags</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/d413b3dc8dc7c8f010982a79bbd8f9f11aa10aee/src/digitalmodel/viv_screening/workflow.py#L240-L278">escalation rules</a>. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/d413b3dc8dc7c8f010982a79bbd8f9f11aa10aee/src/digitalmodel/viv_screening/workflow.py#L38-L44">riser workflow</a> cites DNV-RP-C205 (October 2010) for reduced velocity screening and DNV-RP-F105 (2017) for natural frequency.</li>
-<li id="ref2">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/conftest.py#L5-L38">riser and current inputs</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/viv_analysis/test_viv_analysis_unit.py#L66-L74">seawater properties</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-screening/input.yml#L33-L39">operating tension</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/orcaflex/viv_screening.py#L175-L245">BeamProperties.natural_frequency</a>.</li>
-<li id="ref3">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/tests/subsea/pipeline/test_free_span_f105.py#L41-L79">34 m pinned span</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_natural_frequency.py">SpanNaturalFrequency</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/subsea/pipeline/free_span/span_onset_screening.py">SpanOnsetScreening</a>.</li>
-<li id="ref4">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/examples/workflows/riser-viv-screening/input.yml">example input file</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/5b20ebaf1636a11b0093d25e7dba196b20ca1df6/src/digitalmodel/viv_screening/inputs.py#L39-L60">current profile format</a>.</li>
+<li id="ref1">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/viv_lock_in_bands.py#L19-L33">riser lock-in bands</a> (cross-flow changed on 19 December and in-line on 22 December 2026), <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/viv_screening/workflow.py#L150-L203">mode flags</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/viv_screening/workflow.py#L240-L280">escalation rules</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/viv_screening/long_riser.py#L113-L118">long-riser modal stress</a>. The <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/viv_screening/workflow.py#L38-L44">riser workflow</a> cites DNV-RP-C205 (October 2010) for reduced velocity screening and DNV-RP-F105 (2017) for natural frequency.</li>
+<li id="ref2">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/tests/subsea/viv_analysis/conftest.py#L5-L41">riser, current and drag inputs</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/tests/subsea/viv_analysis/test_viv_analysis_unit.py#L68-L76">seawater properties</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/examples/workflows/riser-screening/input.yml#L33-L39">operating tension</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/orcaflex/viv_screening.py#L341-L400">BeamProperties.natural_frequency</a>.</li>
+<li id="ref3">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/tests/subsea/pipeline/test_free_span_f105.py#L42-L79">34 m pinned span</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/subsea/pipeline/free_span/span_natural_frequency.py">SpanNaturalFrequency</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/subsea/pipeline/free_span/span_onset_screening.py">SpanOnsetScreening</a>.</li>
+<li id="ref4">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/examples/workflows/riser-viv-screening/input.yml">example input file</a> (damping, viscosity, S-N class and environment) and <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/viv_screening/inputs.py#L43-L64">current profile format</a>.</li>
 <li id="ref5">DNV, <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2010-10/RP-C205.pdf">DNV-RP-C205 Environmental conditions and environmental loads</a>, October 2010, §9.1.7, §9.6.3.2 and §9.6.4.1; and <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2006-02/RP-F105.pdf">DNV-RP-F105 Free spanning pipelines</a>, February 2006, Table 2-2 and §4.3 to §4.4. The workflow cites the same edition of C205.</li>
+<li id="ref6">AceEngineer, Deckhand tool documentation: <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/riser_top_tension.md">riser_top_tension</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/current_drag.md">current_drag</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/riser_viv_screen.md">riser_viv_screen</a> and <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/sn_fatigue_life.md">sn_fatigue_life</a>. Server release of 31 December 2026, commit <code>0bb65ad9</code>.</li>
+<li id="ref8">DNV, <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2011-10/RP-C203.pdf">DNV-RP-C203 Fatigue design of offshore steel structures</a>, October 2011, S-N curves in seawater with cathodic protection, as held by digitalmodel.</li>
+<li id="ref7">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/drilling_riser/stackup.py#L117">minimum_slip_ring_tension</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/drilling_riser/assembly.py#L259">minimum_top_tension_16q</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/current_loads/loads.py#L25">drag_per_metre</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/4a17bad22ac4dc6ee0afd2fd70dd4f8e472b7594/src/digitalmodel/fatigue/weld_fatigue_quickcheck.py#L122">weld_fatigue_quickcheck</a>.</li>
 </ol>
 </section>
 </article>

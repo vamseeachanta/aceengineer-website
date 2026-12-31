@@ -14,7 +14,7 @@ module.exports = {
     ['a negative rate', a => { a.rate_mmscfd = -1; }, /rate_mmscfd: must be at least 0/],
     ['roughness as an absolute length', a => { a.rel_roughness = 0.6; }, /rel_roughness: must be less than 0\.5/],
     ['no wellhead pressure', a => { delete a.whp_psia; }, /whp_psia: field required/],
-    ['depth as text', a => { a.md_ft = '8000'; }, /md_ft: must be a number/],
+    ['depth as text', a => { a.md_ft = 'about 8000'; }, /md_ft: must be a number/],
     ['depth above range', a => { a.md_ft = SENTINEL; }, /md_ft: must be at most 40000/],
     ['a degrees-per-radian factor is not offered', a => { a.degrees_per_radian = 57.3; }, /unknown field/],
   ],

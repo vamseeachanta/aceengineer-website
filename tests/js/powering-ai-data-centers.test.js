@@ -232,3 +232,48 @@ describe('public page carries no internal material', () => {
     expect(html).not.toMatch(re);
   });
 });
+
+describe('wording from the third review', () => {
+  const GRID_T = (MWH_PER_YEAR * 767.2) / 2204.62 / 1e6;         // eGRID US average, Mt
+  const AERO_T = (AERO.heatRate * 53.06 * MWH_PER_YEAR) / 1e12;  // Btu/kWh x kg/MMBtu, Mt
+
+  test('aeroderivatives emit about 44 % more CO2 than the average grid', () => {
+    expect(AERO_T).toBeCloseTo(4.22, 2);
+    expect(Math.round((AERO_T / GRID_T - 1) * 100)).toBe(44);
+    expect(html).toContain('on aeroderivatives, the recommended bridge, it emits about 44 % more');
+    expect(html).not.toContain('A campus on its own gas emits about as much as one on the average US grid.');
+  });
+
+  test('no Figure 3 input moves the annual bill by more than about USD 220 million', () => {
+    // Figure 3 ends, USD per MWh, central 89.0956; IT use changes energy too.
+    const energy = use => PEAK_MW * use * 8760;
+    const central = 89.0956 * MWH_PER_YEAR;
+    const ends = [
+      [62.7, USE], [112.5, USE],          // capital cost
+      [108.3, 0.6], [82.7, 0.9],          // average IT use
+      [81.5, USE], [103.1, USE],          // gas price
+      [81.5, USE], [101.2, USE],          // cost of capital
+      [82.2, USE], [100.6, USE],          // spare capacity
+      [86.0, USE], [98.9, USE],           // heat rate
+    ];
+    const swing = ends.map(([v, u]) => Math.abs(v * energy(u) - central) / 1e6);
+    expect(Math.round(Math.max(...swing))).toBe(222);
+    expect(Math.min(...swing)).toBeGreaterThan(20);
+    expect(html).toContain('Each changes the bill by up to about USD 220 million a year either way');
+    expect(html).not.toContain('tens of millions of dollars a year');
+  });
+
+  test('transformer bar labels the 2024 range and the Q2 2025 average', () => {
+    expect(Math.round((80 / 52.18) * 10) / 10).toBe(1.5);
+    expect(Math.round(210 / 52.18)).toBe(4);
+    expect(Math.round((128 / 52.18) * 10) / 10).toBe(2.5);
+    expect(html).toContain('>range 2024, average Q2 2025</text>');
+  });
+
+  test('dated company figures and table labels match their sources', () => {
+    expect(html).toContain('In February 2026, AEP reported 56 GW');
+    expect(html).toContain('Southern Company had about 17 GW signed in July 2026');
+    expect(html).not.toContain('<th scope="row">After 2030</th>');
+    expect(html).toContain('all rows but Narvik are also in');
+  });
+});

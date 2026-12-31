@@ -98,7 +98,8 @@ const inputSchema = {
   },
 };
 
-// The server validates all nine finite JSON numbers against inputSchema before crossCheck and compute.
+// The server reads plain number text as a number (coerce.js), then validates all nine finite numbers against
+// inputSchema before crossCheck and compute.
 // The linear temperature profile is coldest at an endpoint. Name the wellhead on a tie.
 function crossCheck(a) {
   const [, tpc] = standing(a.gas_sg);

@@ -185,11 +185,22 @@ describe('gas_well_flowing_bhp', () => {
     }
   });
 
-  // Input domain of compute and crossCheck: the nine fields of inputSchema, each a finite JSON number in its range, as
-  // checked by mcp-server/validate.js before either runs. The JSON forms of booleans, None, NaN, timedeltas, datetimes,
+  // Input domain of compute and crossCheck: the nine fields of inputSchema, each a finite number in its range, as
+  // checked by mcp-server/validate.js before either runs. mcp-server/coerce.js first reads plain number text ("8000")
+  // as that number (#925); the next test checks it. The JSON forms of booleans, None, NaN, timedeltas, datetimes,
   // complex values, masked entries and malformed text are refused for every field.
-  const NOT_NUMBERS = [true, false, null, NaN, Infinity, -Infinity, '', '1', '3 MMscf/d', 'P1D', '2026-12-26T00:00:00',
-    '1+2j', { real: 1, imag: 2 }, { mask: true, data: 1 }, [], [1]];
+  const NOT_NUMBERS = [true, false, null, NaN, Infinity, -Infinity, '', ' ', '3 MMscf/d', '1,000', 'NaN', 'Infinity',
+    '0x10', '1e', '--1', 'P1D', '2026-12-26T00:00:00', '12:00:00', '1+2j', { real: 1, imag: 2 },
+    { mask: true, data: 1 }, [], [1], ['1']];
+  test.each(Object.keys(CASES[0][0]))('%s sent as plain number text gives the same reply as the number', field => {
+    const number = run(CASES[0][0]);
+    expect(number.isError).toBeFalsy();
+    for (const text of [String(CASES[0][0][field]), ` ${CASES[0][0][field]} `]) {
+      const { _meta, ...reply } = run({ ...CASES[0][0], [field]: text });
+      expect(reply).toEqual(number);
+      expect(_meta['com.aceengineer/text_read_as_values']).toEqual([field]);
+    }
+  });
   test.each(Object.keys(CASES[0][0]))('%s is required and must be a finite number', field => {
     const { [field]: omitted, ...rest } = CASES[0][0];
     expect(run(rest).content[0].text).toContain(field + ': field required');

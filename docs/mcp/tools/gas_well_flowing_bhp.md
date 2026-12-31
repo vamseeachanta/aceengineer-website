@@ -48,7 +48,7 @@ The flowing bottom-hole pressure is 1261.201 psia by Cullender-Smith (1128.635 p
 
 ## When the tool returns a pressure
 
-All nine inputs must be finite JSON numbers within the [tool schema](../../../mcp-server/tools/gas-well-flowing-bhp.js). The website requires reduced temperature `Tpr > 0.92` at both ends. A refusal names the colder end, or the wellhead on a tie. [Digitalmodel #8842](https://github.com/vamseeachanta/digitalmodel/pull/8842) limits the engine to `1.1 ≤ Tpr ≤ 2.4`. A website result outside that interval has no engine comparison.
+All nine inputs must be finite numbers within the [tool schema](../../../mcp-server/tools/gas-well-flowing-bhp.js); plain number text such as `"8000"` is read as that number. The website requires reduced temperature `Tpr > 0.92` at both ends. A refusal names the colder end, or the wellhead on a tie. [Digitalmodel #8842](https://github.com/vamseeachanta/digitalmodel/pull/8842) limits the engine to `1.1 ≤ Tpr ≤ 2.4`. A website result outside that interval has no engine comparison.
 
 The tool requires positive z at the mean pressure and temperature and at all three Cullender-Smith nodes. Average T-z uses `expm1(s)` to retain friction near horizontal and accepts an absolute residual up to `1e-9 p_wf²`. Cullender-Smith bisects the product `(p_lo − p_up)(I_lo + I_up)` for each half of the well. The product must match `18.75 sg L` within `1e-9 × 18.75 sg L + 1e-12 p_lo (I_lo + I_up)`. The second term accounts for pressure resolution using only the `I_lo + I_up` term of the slope.
 

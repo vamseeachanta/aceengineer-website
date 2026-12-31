@@ -25,7 +25,7 @@ module.exports = {
     ['money year before the indices', a => { a.quotes.trees.money_year = 1997; }, /quotes\.trees\.money_year: must be at least 1998/],
     ['money year after the indices', a => { a.quotes.trees.money_year = 2027; }, /quotes\.trees\.money_year: must be at most 2026/],
     ['operating cost without its scope', a => { a.quotes.opex_per_boe = { value: 14, currency: 'USD', money_year: 2026 }; }, /quotes\.opex_per_boe\.cost_scope: field required/],
-    ['text quote', a => { a.quotes.trees.value = '80'; }, /quotes\.trees\.value: must be a number/],
+    ['text quote', a => { a.quotes.trees.value = 'about 80'; }, /quotes\.trees\.value: must be a number/],
     ['blank region', a => { a.region = ' '; }, /region: must match the pattern/],
     ['quote over a vanishing quantity', a => { a.quantities.surf_km = Number.MIN_VALUE; }, /numeric range/],
   ],

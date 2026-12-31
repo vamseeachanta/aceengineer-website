@@ -19,7 +19,7 @@ module.exports = {
     ['negative overbend radius', a => { a.overbend_radius_m = -150; }, /overbend_radius_m: must be at least 0.1/],
     ['radius above range', a => { a.sagbend_radius_m = 1e6; }, /sagbend_radius_m: must be at most 100000/],
     ['diameter above range', a => { a.outside_diameter_m = SENTINEL; }, /outside_diameter_m: must be at most 5/],
-    ['text radius', a => { a.overbend_radius_m = '150'; }, /overbend_radius_m: must be a number/],
+    ['text radius', a => { a.overbend_radius_m = 'about 150'; }, /overbend_radius_m: must be a number/],
     ['overbend radius below 10 D', a => { a.overbend_radius_m = 3; }, /at least 10 times outside_diameter_m/],
   ],
   overflowFields: ['sagbend_radius_m'],

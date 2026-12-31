@@ -26,7 +26,6 @@ const EVIDENCE_PENDING = [
   'code_values_needed',
   'deckhand_status',
   'decline_and_eur',
-  'energy_tech_screen',
   'fatigue_margin_screen',
   'find_tool',
   'gas_well_flowing_bhp',

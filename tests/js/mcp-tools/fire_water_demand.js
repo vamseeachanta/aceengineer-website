@@ -14,7 +14,19 @@ module.exports = {
     ['hydrant flow with no basis', a => { a.hydrant_count = 1; a.hydrant_flow_m3_h = 60; }, /hydrant_basis needs non-empty/],
     ['a fraction of a hydrant', a => { a.hydrant_count = 1.5; }, /hydrant_count/],
     ['rate above range', a => { a.deluge_zones[0].application_rate_lpm_m2 = SENTINEL; }, /application_rate_lpm_m2: must be at most 1000/],
-    ['a ring main with segments', a => { a.ring_main.segments = []; }, /unknown field/],
+    ['a ring main of one segment', a => { a.ring_main.segments = [{ length_m: 100 }]; }, /segments: must have at least 2 items/],
+    ['a segment with fittings', a => {
+      delete a.ring_main.path_a_length_m; delete a.ring_main.path_b_length_m; delete a.ring_main.elevation_change_m;
+      a.ring_main.segments = [{ length_m: 100, fittings: {} }, { length_m: 100 }]; a.ring_main.offtakes_m3_h = { 1: 420 };
+    }, /unknown field/],
+    ['segments with path lengths', a => {
+      a.ring_main.segments = [{ length_m: 100 }, { length_m: 100 }]; a.ring_main.offtakes_m3_h = { 1: 420 };
+    }, /either segments/],
+    ['offtakes with no segments', a => { a.ring_main.offtakes_m3_h = { 1: 420 }; }, /need segments/],
+    ['an offtake at no node', a => {
+      delete a.ring_main.path_a_length_m; delete a.ring_main.path_b_length_m; delete a.ring_main.elevation_change_m;
+      a.ring_main.segments = [{ length_m: 100 }, { length_m: 100 }]; a.ring_main.offtakes_m3_h = { 5: 420 };
+    }, /the ring has nodes 0 to 1/],
     ['a pump check', a => { a.pump_systems = []; }, /unknown field/],
   ],
   overflowFields: ['remote_pressure_required_kpa'],

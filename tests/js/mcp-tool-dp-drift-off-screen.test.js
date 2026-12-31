@@ -54,6 +54,20 @@ describe('dp_drift_off_screen', () => {
     expect(late.point_of_disconnect_m).toBe(16);
   });
 
+  test.each([
+    ['a drift already under way', { v0_mps: 1 }, /v0_mps/],
+    ['an offset at or beyond the watch circle', { x0_m: 60 }, /x0_m/],
+  ])('refuses station held with %s, which the engine shortcut does not model', (_, extra, field) => {
+    // Zero net force (50 % of 80 kN against 40 kN): at v0 = 1 m/s the vessel reaches 60 m in 60 s, so "station
+    // held" would suppress an escalation. The engine returns station_held for these inputs; the tool refuses them.
+    const args = { r_watch_m: 60, f_env_n: 40000, surviving_thrust_n: 80000, thrust_efficiency_frac: 0.5,
+      m_eff_kg: 5.0e7, t_eds_s: 60, ...extra };
+    const reply = server().call(tool.name, args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(field);
+    expect(() => tool.compute(args)).toThrow(field);
+  });
+
   test('names its engine and the parts it leaves to the caller', () => {
     const env = server().call('dp_drift_off_screen', BASE).structuredContent;
     expect(tool.portedFrom).toEqual(['digitalmodel.drilling_riser.drift_off.drift_off_kinematics']);

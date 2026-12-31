@@ -36,10 +36,30 @@ const inputSchema = {
   },
 };
 
+// The engine declares station_held whenever f_net <= 0, whatever the offset and speed at loss of position. That
+// shortcut does not hold for a vessel already at or beyond the watch circle, or one already drifting outward: refuse
+// those inputs rather than report a held station (review of #954).
+function crossCheck(a) {
+  const thrust = a.surviving_thrust_n === undefined ? 0.0 : a.surviving_thrust_n;
+  const eta = a.thrust_efficiency_frac === undefined ? 0.0 : a.thrust_efficiency_frac;
+  if (!(a.f_env_n - eta * thrust <= 0.0)) return null;
+  const x0 = a.x0_m === undefined ? 0.0 : a.x0_m;
+  const v0 = a.v0_mps === undefined ? 0.0 : a.v0_mps;
+  if (x0 >= a.r_watch_m) {
+    return 'x0_m: the vessel is at or beyond the watch circle while the credited thrust holds station; the '
+      + 'station-held shortcut does not cover this state (treat it as an escalation)';
+  }
+  if (v0 > 0.0) {
+    return 'v0_mps: the vessel is already drifting outward while the credited thrust holds station; the constant-'
+      + 'acceleration screen does not model the coasting drift, so it cannot state the time to limit';
+  }
+  return null;
+}
+
 // Direct calls take bounded, finite JSON numbers only; text is refused. tools/call first reads a text that is
 // exactly a plain number as that number (coerce.js). No default stands in for a required input.
 function compute(a) {
-  const invalid = validate(inputSchema, a);
+  const invalid = validate(inputSchema, a) || crossCheck(a);
   if (invalid) throw new RefusedInput(invalid);
 
   const rWatch = a.r_watch_m;
@@ -136,7 +156,7 @@ module.exports = {
   title: 'DP drift-off time to the watch circle',
   description: 'Time to the watch circle and EDS margin after a DP drilling vessel loses position.',
   inputSchema,
-  crossCheck: () => null,
+  crossCheck,
   compute,
   unitChecks,
   portedFrom: ['digitalmodel.drilling_riser.drift_off.drift_off_kinematics'],

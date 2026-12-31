@@ -12,6 +12,7 @@ Supply finite numbers within the schema limits. Through the server, a text that 
 - `surviving_thrust_n` (0 to 1e9 N) and `thrust_efficiency_frac` (0 to 1) default to 0: no thrust credit.
 - `x0_m` (-10,000 to 10,000 m) and `v0_mps` (-100 to 100 m/s) are the offset and speed at loss of position, along the drift direction; both default to 0.
 - `t_now_s` (0 to 86,400 s) is the time already elapsed; it defaults to 0.
+- When the credited thrust holds station (`f_env_n - thrust_efficiency_frac x surviving_thrust_n <= 0`), the tool refuses an offset `x0_m` at or beyond the watch circle and an outward speed `v0_mps` above 0. The engine reports `station_held` for both, but neither state is held.
 
 ## Method
 

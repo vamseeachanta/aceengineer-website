@@ -194,7 +194,26 @@ def cash_flow_value(a):
     }
 
 
+WORLDENERGYDATA = None  # the checkout given by --worldenergydata, set in main()
+MOORING_TABLE = "data/modules/subsea/curated/mooring_components.csv"
+
+
+def mooring_chain_mbl(a):
+    from worldenergydata.subsea.models.mooring import load_mooring_components
+
+    # The engine is the curated table: one chain row per grade, link type and diameter, with its formulas.
+    rows = [r for r in load_mooring_components(WORLDENERGYDATA / MOORING_TABLE)
+            if r.component_type == "chain" and r.grade == a["grade"] and r.link_type == a["link_type"]
+            and r.size_mm == a["diameter_mm"]]
+    if len(rows) != 1:
+        raise ValueError(f"mooring_chain_mbl: {len(rows)} table rows for {a}")
+    r = rows[0]
+    return {"mbl_kn": r.mbl_kn, "proof_load_kn": r.proof_load_kn, "mbl_formula": r.mbl_formula,
+            "proof_formula": r.proof_formula, "grade": r.grade, "link_type": r.link_type}
+
+
 ADAPTERS = {
+    "mooring_chain_mbl": mooring_chain_mbl,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
@@ -206,6 +225,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--worldenergydata", required=True, type=Path, help="worldenergydata checkout")
     repo = ap.parse_args(argv).worldenergydata.resolve()
+    global WORLDENERGYDATA
+    WORLDENERGYDATA = repo
     if git(repo, "status", "--porcelain", "--untracked-files=no"):
         sys.exit("worldenergydata checkout has local changes; use a clean checkout of main")
 

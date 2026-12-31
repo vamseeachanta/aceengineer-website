@@ -4319,6 +4319,53 @@
       ]
     },
     {
+      "name": "mooring_chain_mbl",
+      "title": "Mooring chain minimum breaking and proof load (IACS W22)",
+      "domain": "subsea",
+      "purpose": "Class minimum breaking load and proof load of R3 to R5 mooring chain, stud-link or studless (IACS UR W22 Table 5).",
+      "inputs": [
+        {
+          "name": "grade",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "chain grade: R3, R3S, R4, R4S or R5"
+        },
+        {
+          "name": "diameter_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "nominal chain diameter d, 50 to 222 [mm]"
+        },
+        {
+          "name": "link_type",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "stud-link or studless"
+        }
+      ],
+      "method_references": [
+        "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf (a published class rule; the constants are quoted, the document is not redistributed)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.subsea.models.mooring.load_mooring_components"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Rows of the worldenergydata curated table data/modules/subsea/curated/mooring_components.csv, which hold the class formula next to each value: 120 mm R3 stud-link MBL 11,047 kN, proof 7,331 kN; 120 mm R4 MBL 13,573 kN, proof 10,700 kN stud-link and 9,511 kN studless; 120 mm R4S MBL 15,059 kN. By hand, 0.0274 x 120^2 x (44 - 0.08 x 120) = 13,572.864 kN. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Class minimums of new chain, not a maker's rating; wear, corrosion and fatigue reduce the strength in service.",
+        "R6 is not covered: the curated table holds no R6 row.",
+        "No mass per metre and no stiffness."
+      ]
+    },
+    {
       "name": "mudmat_bearing_capacity",
       "title": "Mudmat bearing capacity and sliding (Brinch Hansen)",
       "domain": "geotechnical",

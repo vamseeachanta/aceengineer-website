@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { lookup } = require('../../assets/js/line-pipe-table.js');
+const { lookup } = require('../../assets/js/line-pipe-table-v1.js');
 
 const dir = path.resolve(__dirname, '../../assets/data/line-pipe-table-v1');
 const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));

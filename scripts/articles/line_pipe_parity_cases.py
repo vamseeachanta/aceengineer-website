@@ -3,7 +3,7 @@
 Runs digitalmodel's ``line_pipe_table.lookup`` (pull request #9696; standard
 library only) on a fixed set of points and writes
 ``tests/js/fixtures/line-pipe-table-parity.json``. The Jest test
-``tests/js/line-pipe-table-parity.test.js`` asks ``assets/js/line-pipe-table.js``
+``tests/js/line-pipe-table-parity.test.js`` asks ``assets/js/line-pipe-table-v1.js``
 the same questions and compares every field.
 
 Points (fixed seed, so the file is reproducible):

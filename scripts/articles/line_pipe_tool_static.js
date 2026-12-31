@@ -7,7 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
-const { lookup } = require('../../assets/js/line-pipe-table.js');
+const { lookup } = require('../../assets/js/line-pipe-table-v1.js');
 const { describe, renderInto, WORKED } = require('../../assets/js/line-pipe-tool-v1.js');
 
 const ROOT = path.resolve(__dirname, '../..');

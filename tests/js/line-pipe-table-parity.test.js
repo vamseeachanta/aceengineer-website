@@ -3,7 +3,7 @@
 // scripts/articles/line_pipe_parity_cases.py from the Python module.
 const fs = require('node:fs');
 const path = require('node:path');
-const { lookup } = require('../../assets/js/line-pipe-table.js');
+const { lookup } = require('../../assets/js/line-pipe-table-v1.js');
 
 const root = path.resolve(__dirname, '../..');
 const dataDir = path.join(root, 'assets/data/line-pipe-table-v1');

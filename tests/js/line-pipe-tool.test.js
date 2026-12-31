@@ -5,10 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const { createHandler } = require('../../mcp-server/server.js');
-const { exact, prompt, httpCaller } = require('../../assets/js/line-pipe-exact.js');
-const { lookup } = require('../../assets/js/line-pipe-table.js');
+const { exact, prompt, httpCaller } = require('../../assets/js/line-pipe-exact-v1.js');
+const { lookup } = require('../../assets/js/line-pipe-table-v1.js');
 const { numbers } = require('../../scripts/articles/line_pipe_page_numbers.js');
 const staticGen = require('../../scripts/articles/line_pipe_tool_static.js');
+const { readInputs, exactView } = require('../../assets/js/line-pipe-tool-v1.js');
 
 const root = path.resolve(__dirname, '../..');
 const dist = path.join(root, 'dist');
@@ -28,7 +29,7 @@ async function page() {
     const file = new URL(url, window.location.href).pathname.replace(/^\//, '');
     return { ok: true, status: 200, json: async () => JSON.parse(read(file)) };
   });
-  for (const script of window.document.querySelectorAll('script[src*="line-pipe-"]')) {
+  for (const script of window.document.querySelectorAll('script[src*="line-pipe-"], script[src*="calculator-inputs"]')) {
     window.eval(read(new URL(script.src).pathname.replace(/^\//, '')));
   }
   const $ = id => window.document.getElementById('lp-' + id);
@@ -124,9 +125,11 @@ test('outside the table gives no number and offers the exact calculation', async
 
 test('empty and wrong input give a message and no number', async () => {
   const { $, type, window } = await page();
-  for (const [id, value, said] of [['od', '', /Choose a size or type an outside diameter/], ['od', 'abc', /positive number of millimetres/],
-    ['od', '-5', /positive number/], ['pressure', '', /Type a design pressure/], ['pressure', '3x', /must be a number of MPa/],
-    ['depth', ' ', /Type a water depth/], ['depth', '1e', /must be a number of metres/]]) {
+  for (const [id, value, said] of [['od', '', /Outside diameter is empty/], ['od', 'abc', /Outside diameter: received "abc", which is not a number/],
+    ['od', '-5', /Enter a number greater than 0 mm/], ['pressure', '', /Design pressure is empty/], ['pressure', '3x', /Design pressure: received "3x"/],
+    ['depth', ' ', /Water depth is empty/], ['depth', '1e', /Water depth: received "1e"/],
+    ['depth', '10,000', /received "10,000", which is not a number\. .*no thousands separator/], ['pressure', '10,000', /no thousands separator/],
+    ['pressure', '5,000', /no thousands separator/], ['pressure', '30,5', /Use a point for decimals/], ['depth', '-5', /at least 0 m/]]) {
     await type('od', '323.85');
     await type('pressure', '30');
     await type('depth', '1500');
@@ -143,15 +146,76 @@ test('empty and wrong input give a message and no number', async () => {
   window.close();
 });
 
-test('a failed download keeps the worked example and says so', async () => {
-  const { window, $ } = await page();
+test('a failed download clears the answer, also after a successful lookup', async () => {
+  const { window, $, choose, type } = await page();
+  await choose('grade', 'X80');
+  await type('depth', '10');
+  expect($('answer').textContent).toMatch(/Lightest listed wall that passes every check: 14\.275 mm \(SCH 60\)/);
   window.fetch = jest.fn(async () => ({ ok: false, status: 503, json: async () => null }));
-  $('depth').value = '500';
-  $('depth').dispatchEvent(new window.Event('input', { bubbles: true }));
-  for (let i = 0; i < 6; i++) await new Promise(r => setTimeout(r, 0));
-  expect($('load').textContent).toMatch(/could not be loaded \(HTTP 503\)/);
-  expect($('mark').textContent).toBe('Listed size');
+  await choose('grade', 'B');
+  expect($('load').textContent).toMatch(/could not be loaded \(HTTP 503\), so no answer is shown/);
+  expect($('load').textContent).not.toMatch(/still valid/);
+  expect($('mark').textContent).toBe('No answer');
+  expect($('answer').textContent).not.toMatch(/14\.275|Lightest|Governing/);
+  expect($('results').hidden).toBe(true);
+  expect($('exact').hidden).toBe(true);
+  expect($('prompt').value).toBe('');
   window.close();
+});
+
+test('every size option carries the table diameter, and NPS 5 is a listed size before and after the load', async () => {
+  const doc = new JSDOM(read(slug)).window.document;
+  const options = [...doc.querySelectorAll('#lp-size option[data-od]')].map(o => [Number(o.value), Number(o.dataset.od)]);
+  expect(options).toEqual(index.sizes.map(s => [s.nps, s.od_mm]));
+  const first = await page();
+  await first.choose('size', '5');
+  expect(first.$('mark').textContent).toBe('Listed size');
+  expect(first.$('walls-box').hidden).toBe(false);
+  await first.type('od', '141.3');
+  expect(first.$('size').value).toBe('5');
+  expect(first.$('mark').textContent).toBe('Listed size');
+  // A diameter that does not round to a listed one stays in between or outside.
+  await first.type('od', '141.301');
+  expect(first.$('mark').textContent).toBe('Interpolated between NPS 5 and NPS 6');
+  await first.type('od', '60.324');
+  expect(first.$('mark').textContent).toBe('Outside the table');
+  first.window.close();
+});
+
+test('the answer repeats the values read', async () => {
+  const { $, type, window } = await page();
+  await type('depth', '500');
+  expect($('answer').textContent).toMatch(/^For 323\.85 mm, X65 \(worked\), 30 MPa and 500 m: /);
+  window.close();
+});
+
+test('readInputs refuses NaN, None, booleans, dates, times and malformed text in every field', () => {
+  const ok = { size: '12', od: '323.85', grade: 'X65', pressure: '30', depth: '1500' };
+  expect(readInputs(ok, index)).toEqual({ query: { grade: 'X65', pressure_mpa: 30, depth_m: 1500, nps: 12 } });
+  expect(readInputs({ ...ok, pressure: 30, depth: 1500 }, index).query).toEqual({ grade: 'X65', pressure_mpa: 30, depth_m: 1500, nps: 12 });
+  const bad = [NaN, null, undefined, true, false, new Date(2026, 11, 31), '2026-12-31', '12:00', 'NaN', 'Infinity', '1e999', '0x10',
+    '10 000', '10,000', '30,5', '', ' ', '1e', '+-3', [], {}];
+  for (const field of ['od', 'pressure', 'depth']) {
+    for (const value of bad) {
+      const out = readInputs({ ...ok, [field]: value }, index);
+      expect([field, String(value), out.query, out.problem && out.problem[0]]).toEqual([field, String(value), undefined, field]);
+    }
+  }
+  for (const grade of ['', null, undefined, true, 65]) expect(readInputs({ ...ok, grade }, index).problem[0]).toBe('grade');
+});
+
+test('the exact view prints no wall for a check that fails at the tool limit', () => {
+  const doc = new JSDOM('<!DOCTYPE html><body></body>').window.document;
+  const text = results => [...exactView(doc, { results }).querySelectorAll('li')].map(li => li.textContent);
+  const [fails, floor, done] = text([
+    { code: 'API-RP-1111', state: 'pressure', tool: 'pipe_burst', wall_mm: 125.9144, utilisation: 1.042, converged: false },
+    { code: 'DNV-ST-F101', state: 'pressure', tool: 'pipe_pressure_containment_dnv', wall_mm: 1, utilisation: 0.5326, converged: false },
+    { code: 'ASME-B31.4', state: 'pressure', tool: 'pipe_wall_thickness', wall_mm: 15.0546, utilisation: 1, converged: true },
+  ]);
+  expect(fails).toBe("API RP 1111 pressure containment: no wall found within the tool's limits (pipe_burst, utilisation 1.042 at the largest wall tried).");
+  expect(fails).not.toMatch(/125\.9/);
+  expect(floor).toMatch(/^DNV-ST-F101 pressure containment: 1\.000 mm or less \(/);
+  expect(done).toBe('ASME B31.4 pressure containment: 15.055 mm (pipe_wall_thickness, wall given directly).');
 });
 
 test('keyboard and phone: every control is labelled, buttons do not submit, no raw download', () => {

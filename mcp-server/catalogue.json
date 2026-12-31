@@ -4225,7 +4225,7 @@
         "Darcy-Weisbach and continuity as implemented by digitalmodel process_piping.line_sizing",
         "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
         "Isothermal gas flow, fluids 1.3.1 fluids.compressible.isothermal_gas (equation form), as cited by digitalmodel",
-        "Assumed (edition not established): API RP 14E (1991), 2.5(a), eq. (2.14), erosional velocity, as cited by digitalmodel",
+        "Assumed (edition not established): API RP 14E (1991), 2.5(a), erosional velocity, as cited by digitalmodel",
         "ASME B36.10M pipe outside diameters and schedule walls, as tabulated in digitalmodel materials.line_pipe"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",

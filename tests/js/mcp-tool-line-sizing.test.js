@@ -1,7 +1,7 @@
 /**
  * line_sizing: tests specific to this tool. Shared checks run in mcp-server.test.js.
  * Expected values are worked by hand from continuity, Darcy-Weisbach with Swamee-Jain (1976) and
- * API RP 14E eq. (2.14), with ASME B36.10M bores, as in digitalmodel.process_piping.line_sizing; not from the tool.
+ * the API RP 14E erosional velocity formula, with ASME B36.10M bores from digitalmodel.process_piping.line_sizing.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
@@ -103,6 +103,28 @@ describe('line_sizing', () => {
     expect(r.velocity_m_s).toBeCloseTo(0.05 / area(d), 9); // 7.839 m/s
     expect(r.pressure_drop_pa).toBeNull();
     expect(r.flow_method).toBe('homogeneous_velocity_only');
+  });
+
+  test('the reply and public page cite RP 14E without the unverified equation number', () => {
+    const { method } = call(TWO_PHASE).structuredContent;
+    const reference = method.references.find(text => text.includes('API RP 14E'));
+    const citation = method.citations.find(c => c.code_id === 'api-rp-14e');
+    const { basis } = TOOLS.find(t => t.name === 'line_sizing').catalog.page;
+    expect(reference).toContain('2.5(a)');
+    expect(citation.section).toContain('2.5(a)');
+    expect(basis).toContain('API RP 14E');
+    expect([reference, citation.section, basis].join('\n')).not.toContain('2.14');
+  });
+
+  test('the upper Reynolds bound is inclusive and the refusal identifies it as assumed', () => {
+    const args = { ...WATER, candidate_nps: [3], velocity_limit_m_s: 100 };
+    const d = 3.5 * IN - 2 * 0.216 * IN;
+    const v = 4 * args.flow_m3_s / (Math.PI * d ** 2);
+    const atLimit = args.density_kg_m3 * v * d / 3e8;
+    expect(result({ ...args, viscosity_pa_s: atLimit }).reynolds).toBe(3e8);
+    const out = call({ ...args, viscosity_pa_s: 5e-7 });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toContain('Re exceeds the assumed screening bound 3e8');
   });
 
   test('refuses a two-phase pressure-drop budget, gas elevation and no feasible size', () => {

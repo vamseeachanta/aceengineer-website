@@ -42,7 +42,9 @@ For `inlet_density`, a warning gives the integrated drop to the nearest pascal, 
 
 Two-phase flow uses the homogeneous velocity and Ve = 0.3048 C / sqrt(ρ / 16.01846). The tool leaves Reynolds number, friction factor and pressure drop uncalculated. Two-phase pressure loss can be large.
 
-Check wall adequacy separately. This tool omits digitalmodel's `pressure_design` and `minimum_wall_m` options. Dimensions follow digitalmodel. The full licensed B36.10M table was unavailable and NPS 3½ XXS carries a warning about its unconfirmed listing. The API RP 14E equation locator is assumed and its edition basis is "not established".
+The [SwRI study for MMS](https://www.bsee.gov/sites/bsee.gov/files/tap-technical-assessment-program/131ae.pdf) gives the erosional velocity formula on PDF page 8 and identifies API RP 14E section 2.5(a) on PDF page 11. The tool omits the unconfirmed API equation number. Its edition basis remains "not established".
+
+Check wall adequacy separately. This tool omits digitalmodel's `pressure_design` and `minimum_wall_m` options. Dimensions follow digitalmodel. The full licensed B36.10M table was unavailable and NPS 3½ XXS carries a warning about its unconfirmed listing.
 
 ## Worked example
 
@@ -86,4 +88,4 @@ Result:
 
 ## Continual improvement
 
-Recheck the short-line gas comparison when digitalmodel changes its outlet velocity calculation. Verify the assumed standard locators and dimensions against the licensed editions when available.
+Recheck the short-line gas comparison when digitalmodel changes its outlet velocity calculation. Verify the API equation number and pipe dimensions against the licensed editions when available.

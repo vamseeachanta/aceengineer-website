@@ -66,7 +66,7 @@ const CITATIONS = {
     note: 'Locator as cited by digitalmodel process_piping.line_sizing; no standard table is reproduced.',
   },
   erosion: {
-    code_id: 'api-rp-14e', publisher: 'API', revision: '1991', section: 'Fifth edition, 2.5(a), eq. (2.14)',
+    code_id: 'api-rp-14e', publisher: 'API', revision: '1991', section: 'Fifth edition, 2.5(a)',
     note: 'Locator as cited by digitalmodel process_piping.line_sizing; the constant C is the user\'s.',
   },
 };
@@ -211,7 +211,7 @@ function evaluateLine(a, nps, schedule, wallM) {
   const friction = swameeJain(reynolds, rr);
   const regime = reynolds < 2300 ? 'laminar' : (reynolds < 5000 ? 'transitional' : 'turbulent');
   if (regime === 'transitional') notes.push('Transition-band friction is approximate; detailed hydraulic verification required.');
-  if (reynolds > 3e8) throw new RefusedInput('Re exceeds Swamee-Jain validity range 3e8');
+  if (reynolds > 3e8) throw new RefusedInput('Re exceeds the assumed screening bound 3e8');
   if (reynolds >= 5000 && rr < 1e-6) notes.push('Hydraulically smooth approximation outside stated relative-roughness fit range.');
   const resistance = friction * a.length_m / diameter + (a.fittings_k || 0);
   const velocitySquared = velocity * velocity;
@@ -330,7 +330,7 @@ function finish(a, { r, notes, citations, budgetDrop }, skipped = []) {
       'Darcy-Weisbach and continuity as implemented by digitalmodel process_piping.line_sizing',
       'Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542',
       'Isothermal gas flow, fluids 1.3.1 fluids.compressible.isothermal_gas (equation form), as cited by digitalmodel',
-      'API RP 14E (1991), 2.5(a), eq. (2.14), erosional velocity, as cited by digitalmodel',
+      'API RP 14E (1991), 2.5(a), erosional velocity, as cited by digitalmodel',
       'ASME B36.10M pipe outside diameters and schedule walls, as tabulated in digitalmodel materials.line_pipe',
     ],
     citations,
@@ -390,7 +390,7 @@ module.exports = {
       summary: 'The smallest nominal pipe size and schedule held in the tool\'s ASME B36.10M table (the digitalmodel subset) that meets a velocity limit, an optional pressure-drop budget '
         + 'and, for two-phase flow, the API RP 14E erosional velocity, with velocity, Reynolds number, friction factor and pressure drop '
         + 'of the chosen line. Screening only.',
-      basis: 'Continuity, Darcy-Weisbach with Swamee and Jain (1976), isothermal gas flow and API RP 14E eq. (2.14) as implemented by digitalmodel',
+      basis: 'Continuity, Darcy-Weisbach with Swamee and Jain (1976), isothermal gas flow and API RP 14E erosional velocity as implemented by digitalmodel',
       example: 'Water of density 998 kg per cubic metre and viscosity 0.001 Pa s flows at 0.01 cubic metres per second through 100 m of '
         + 'steel pipe with roughness 0.000045 m. Which nominal size keeps the velocity within 3.048 m/s, and what is the '
         + 'pressure drop?',

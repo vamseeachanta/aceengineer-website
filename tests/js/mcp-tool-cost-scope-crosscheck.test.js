@@ -204,6 +204,24 @@ describe('the bundled rows', () => {
     }
   });
 
+  // Rebuilding with scripts/mcp/build_cost_crosscheck_snapshot.py from a clean worldenergydata
+  // checkout at 942a0d741ad8 wrote these files byte for byte. The six source CSV hashes are those
+  // of that checkout. A changed snapshot must be rebuilt from its source and this pin updated.
+  test('match the rebuild from worldenergydata 942a0d741ad8', () => {
+    expect(about.worldenergydata_commit).toBe('942a0d741ad85c8913fe3f39bdba62bcd98c003a');
+    expect(about.rows_sha256).toBe('f0aa52d6c45f8db25aabd0ee8e90ce8ac062a0f316b030d6d39efa4387ce86eb');
+    expect(about.counts).toEqual({ unit_rates: 22, register: 165, opex_pending: 8 });
+    const hashes = Object.fromEntries(about.tables.flatMap(t => t.files.map(f => [f.path, f.sha256.slice(0, 12)])));
+    expect(hashes).toEqual({
+      'data/modules/cost/curated/unit_rates.csv': 'f30bb2bfa331',
+      'data/modules/cost/staging/africa-middle-east-2016-2026.csv': 'f9a772b0c492',
+      'data/modules/cost/staging/americas-2016-2026.csv': '7a8775fb1a4c',
+      'data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv': '0e66d03576a5',
+      'data/modules/cost/staging/europe-2016-2026.csv': '321b52a9df6d',
+      'data/modules/cost/curated/field_opex_observations.csv': 'ba275cd2bb6f',
+    });
+  });
+
   test('hold no source quotes, operators, partners, e-mail addresses or local paths', () => {
     const keys = new Set([...rows.unit_rates, ...rows.register].flatMap(Object.keys));
     for (const key of ['quoted_text', 'operator', 'partners']) expect(keys).not.toContain(key);

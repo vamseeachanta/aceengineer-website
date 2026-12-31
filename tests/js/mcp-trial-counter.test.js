@@ -87,12 +87,12 @@ describe('free-trial call counter', () => {
 
   test('the file store keeps only key ids and counts, and survives a restart', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-counter-'));
-    const file = path.join(dir, 'counts.json');
+    const file = path.join(dir, 'counts.txt');
     const env = { MCP_API_KEYS: KEYS, MCP_TRIAL_COUNTER: 'on' };
     client(env, { trialStore: new FileStore(file) })(trial.key);
     client(env, { trialStore: new FileStore(file) })(trial.key);
-    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
-    expect(saved).toEqual({ [trial.keyId]: 2 });
+    expect(fs.readFileSync(file, 'utf8')).toBe(`${trial.keyId}\n${trial.keyId}\n`);
+    expect(fs.statSync(file).mode & 0o777).toBe(0o600);
     expect(fs.readFileSync(file, 'utf8')).not.toMatch(/pipe_burst|outside_diameter|192\.0\.2/);
     fs.rmSync(dir, { recursive: true, force: true });
   });
@@ -102,7 +102,7 @@ describe('free-trial call counter', () => {
     let file;
     beforeEach(() => {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-counter-'));
-      file = path.join(dir, 'counts.json');
+      file = path.join(dir, 'counts.txt');
     });
     afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
@@ -114,7 +114,7 @@ describe('free-trial call counter', () => {
       const reopened = new FileStore(file);
       expect(reopened.get('k_123456')).toBe(1);
       expect(reopened.get('k_456789')).toBe(1);
-      expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual({ k_123456: 1, k_456789: 1 });
+      expect(fs.readFileSync(file, 'utf8')).toBe('k_123456\nk_456789\n');
     });
 
     test('both stores add to the same key and read the shared count', () => {
@@ -141,44 +141,80 @@ describe('free-trial call counter', () => {
       expect(new FileStore(file).get('k_123456')).toBe(100);
     }, 30000);
 
-    test('the lock is released after each write, and a stale lock left by a dead process is taken over', () => {
-      const store = new FileStore(file);
-      store.increment('k_123456');
-      expect(fs.existsSync(`${file}.lock`)).toBe(false);
+    test('a lock left by a killed process and two writers racing past it lose no count (forced interleaving)', () => {
+      // The second reader's r2/r3 repro: A sees the dead process's lock as stale, then B takes it over and reads the
+      // count; only then does A act on its stale view. The store's own code runs; the hooks only reorder it.
       fs.writeFileSync(`${file}.lock`, '');
       const old = new Date(Date.now() - 60000);
       fs.utimesSync(`${file}.lock`, old, old);
-      expect(store.increment('k_123456')).toBe(2);
-      expect(fs.existsSync(`${file}.lock`)).toBe(false);
-    });
-
-    test('a fresh lock held by another writer makes the increment fail rather than lose a count', () => {
-      const store = new FileStore(file, { lockWaitMs: 20 });
-      fs.writeFileSync(`${file}.lock`, '');
-      expect(() => store.increment('k_123456')).toThrow(/locked/);
-      fs.rmSync(`${file}.lock`);
-      expect(store.increment('k_123456')).toBe(1);
-    });
-
-    test('saved entries that are not a key id with a whole non-negative count are dropped', () => {
-      fs.writeFileSync(file, JSON.stringify({
-        k_123456: 4, k_abcdef: true, k_000001: -1, k_000002: 1.5, k_000003: '3', k_000004: null, bad: 2,
-      }));
-      const store = new FileStore(file);
-      expect(store.get('k_123456')).toBe(4);
-      for (const id of ['k_abcdef', 'k_000001', 'k_000002', 'k_000003', 'k_000004', 'bad']) expect(store.get(id)).toBe(0);
-    });
-
-    test('a count file that is not a JSON object is refused, not read as zero counts', () => {
-      for (const text of ['[1]', 'null', '7', 'not json']) {
-        fs.writeFileSync(file, text);
-        expect(() => new FileStore(file).get('k_123456')).toThrow();
+      const staleView = fs.statSync(`${file}.lock`);
+      const a = new FileStore(file);
+      const b = new FileStore(file);
+      const real = { existsSync: fs.existsSync, readFileSync: fs.readFileSync, statSync: fs.statSync };
+      let inA = false;
+      let fired = false;
+      const runAFirst = () => {
+        if (fired || inA) return;
+        fired = true;
+        inA = true;
+        try { a.increment('k_123456'); } finally { inA = false; }
+      };
+      fs.statSync = (p, ...rest) => (inA && String(p).endsWith('.lock') ? staleView : real.statSync(p, ...rest));
+      fs.existsSync = p => {
+        const value = real.existsSync(p);
+        if (p === file && !inA) runAFirst();
+        return value;
+      };
+      fs.readFileSync = (p, ...rest) => {
+        const value = real.readFileSync(p, ...rest);
+        if (p === file && !inA) runAFirst();
+        return value;
+      };
+      try {
+        b.increment('k_123456');
+      } finally {
+        Object.assign(fs, real);
       }
+      expect(fired).toBe(true);
+      expect(new FileStore(file).get('k_123456')).toBe(2);
+    });
+
+    test('a lock file is never made or needed, so a lock left by an older release blocks nothing', () => {
+      fs.writeFileSync(`${file}.lock`, '');
+      const store = new FileStore(file);
+      expect(store.increment('k_123456')).toBe(1);
+      expect(store.increment('k_123456')).toBe(2);
+      expect(fs.readdirSync(dir).sort()).toEqual(['counts.txt', 'counts.txt.lock']);
+    });
+
+    test('lines that do not end in a key id are dropped, and other text is not read as a count', () => {
+      fs.writeFileSync(file, ['k_123456', '', 'k_12345', 'K_ABCDEF', '{"k_abcdef":4}', 'k_abcdef ', 'k_123456', 'not json'].join('\n'));
+      const store = new FileStore(file);
+      expect(store.get('k_123456')).toBe(2);
+      expect(store.get('k_abcdef')).toBe(0);
+    });
+
+    test('a partial line left by a write cut short does not hide the next call', () => {
+      fs.writeFileSync(file, 'k_123456\nk_12');
+      const store = new FileStore(file);
+      expect(store.get('k_123456')).toBe(1);
+      expect(store.increment('k_123456')).toBe(2);
+      expect(fs.readFileSync(file, 'utf8')).toBe('k_123456\nk_12k_123456\n');
+    });
+
+    test('a count file that cannot be read is an error, not zero counts', () => {
+      fs.mkdirSync(file);
+      expect(() => new FileStore(file)).toThrow(/EISDIR/);
     });
 
     test('a key id that could not be read back is refused', () => {
       const store = new FileStore(file);
-      for (const id of ['k_12345', 'K_123456', '', null, 7, true]) expect(() => store.increment(id)).toThrow(/key id/);
+      const refused = ['k_12345', 'K_123456', 'k_1234567', 'k_12345g', ' k_123456', 'k_123456\n', '', null, undefined, 7, NaN,
+        true, 7n, {}, ['k_123456'], new Date(0), new String('k_123456'), Symbol('k_123456')];
+      for (const id of refused) {
+        expect(() => store.increment(id)).toThrow(/key id/);
+        expect(() => store.get(id)).toThrow(/key id/);
+      }
       expect(fs.existsSync(file)).toBe(false);
     });
   });

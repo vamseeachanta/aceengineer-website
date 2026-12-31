@@ -6,12 +6,12 @@
 //   the owner sets the flag.
 // - The identity is the key id of a per-user API key (access.js) whose tier is `trial`. Anonymous
 //   calls and keys of other tiers are not counted. The design note is docs/mcp/TRIAL-COUNTER.md.
-// - The store holds `{ key_id: count }` and nothing else: no arguments, results, addresses or times.
+// - The store holds key ids and counts and nothing else: no arguments, results, addresses or times.
+//   FileStore writes one line per counted call, holding only the key id.
 // - After FREE_TRIAL_CALLS counted calls, tools/call gets TRIAL_NOTICE as a plain result, not an
 //   error. The notice names no price.
 
 const fs = require('fs');
-const path = require('path');
 
 const FREE_TRIAL_CALLS = 50;
 const TRIAL_TIER = 'trial';
@@ -40,84 +40,57 @@ class MemoryStore {
 }
 
 const KEY_ID = /^k_[0-9a-f]{6}$/;
-const LOCK_WAIT_MS = 2000;
-const LOCK_STALE_MS = 10000;
-const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
-/** The saved counts: key ids with whole non-negative counts. Anything else in the file is dropped. */
+/** The key id of a trial key (access.js mints `k_` and six hex digits). Anything else is refused. */
+function keyId(id) {
+  if (typeof id !== 'string' || !KEY_ID.test(id)) throw new Error('trial counter: not a key id');
+  return id;
+}
+
+/**
+ * The saved counts: one line per counted call, holding its key id. A line counts once when it ends in a key id, so a
+ * partial line left by a write cut short (a full disk) does not hide the next call's line appended after it. Other
+ * lines are dropped.
+ */
 function readCounts(file) {
   const counts = new Map();
-  if (!fs.existsSync(file)) return counts;
-  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error(`trial counter: ${file} is not a JSON object`);
-  for (const [id, count] of Object.entries(saved)) {
-    if (KEY_ID.test(id) && Number.isSafeInteger(count) && count >= 0) counts.set(id, count);
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return counts;
+    throw error;
+  }
+  for (const line of text.split('\n')) {
+    const id = line.slice(-8);
+    if (KEY_ID.test(id)) counts.set(id, (counts.get(id) || 0) + 1);
   }
   return counts;
 }
 
 /**
- * Counts in one small JSON file on a worker host, shared by every process that opens it (for example the old and the
- * new endpoint process during a restart). Each read takes the file as it is now; each increment re-reads the file,
- * adds one and writes it whole (write, then rename) while holding the lock file `<file>.lock`, so no writer replaces
- * another writer's count. A lock older than LOCK_STALE_MS is taken to be left by a dead process and is taken over;
- * a younger lock still held after lockWaitMs makes the increment throw rather than lose a count.
+ * Counts in one small text file on a worker host, shared by every process that opens it (for example the old and the
+ * new endpoint process during a restart). Each counted call appends one line, its key id, in a single append-mode
+ * write; each read counts the lines as they are now. No writer rewrites the file, so there is no lock to wait for or
+ * take over, and no writer can replace another's count. A count is the number of lines that end in that key id.
  */
 class FileStore extends MemoryStore {
-  constructor(file, { lockWaitMs = LOCK_WAIT_MS } = {}) {
+  constructor(file) {
     super();
     this.file = file;
-    this.lockWaitMs = lockWaitMs;
     this.counts = readCounts(file);
   }
 
   get(id) {
+    keyId(id);
     this.counts = readCounts(this.file);
     return super.get(id);
   }
 
-  locked(work) {
-    const lock = `${this.file}.lock`;
-    const start = Date.now();
-    for (;;) {
-      try {
-        fs.closeSync(fs.openSync(lock, 'wx', 0o600));
-        break;
-      } catch (error) {
-        if (error.code !== 'EEXIST') throw error;
-        let age;
-        try {
-          age = Date.now() - fs.statSync(lock).mtimeMs;
-        } catch {
-          continue; // released between the open and the stat
-        }
-        if (age > LOCK_STALE_MS) {
-          fs.rmSync(lock, { force: true });
-        } else if (Date.now() - start >= this.lockWaitMs) {
-          throw new Error(`trial counter: ${this.file} is locked by another writer`);
-        } else {
-          pause(5);
-        }
-      }
-    }
-    try {
-      return work();
-    } finally {
-      fs.rmSync(lock, { force: true });
-    }
-  }
-
+  /** Appends one call and returns the count read back after it (it includes any call another process made meanwhile). */
   increment(id) {
-    if (typeof id !== 'string' || !KEY_ID.test(id)) throw new Error('trial counter: not a key id');
-    return this.locked(() => {
-      this.counts = readCounts(this.file);
-      const next = super.get(id) + 1;
-      this.counts.set(id, next);
-      const temporary = path.join(path.dirname(this.file), `.${path.basename(this.file)}.${process.pid}.tmp`);
-      fs.writeFileSync(temporary, `${JSON.stringify(this.snapshot())}\n`, { mode: 0o600 });
-      fs.renameSync(temporary, this.file);
-      return next;
-    });
+    fs.appendFileSync(this.file, `${keyId(id)}\n`, { mode: 0o600 });
+    return this.get(id);
   }
 }
 

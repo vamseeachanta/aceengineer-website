@@ -8198,14 +8198,14 @@
           "type": "number",
           "unit": "m^2",
           "required": true,
-          "description": "Lateral wind area A_LV [m^2]"
+          "description": "Wind area A_LV [m^2]"
         },
         {
           "name": "loa_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Overall length, the yaw arm [m]"
+          "description": "LOA, yaw arm [m]"
         },
         {
           "name": "superstructure",
@@ -8234,8 +8234,15 @@
           "name": "c_ct",
           "type": "number",
           "unit": "-",
-          "required": true,
-          "description": "Table 4.2 C_CT for depth/draft, 1 deep [-]"
+          "required": false,
+          "description": "Table 4.2 C_CT, 1 deep [-]"
+        },
+        {
+          "name": "water_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "For C_CT [m]"
         },
         {
           "name": "lpp_m",
@@ -8288,7 +8295,8 @@
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
-        "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"
+        "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients",
+        "digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor"
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
@@ -8296,7 +8304,7 @@
       },
       "known_limits": [
         "Beam (90 deg) coefficients only; oblique headings are not covered.",
-        "The C_CT shallow-water factor is a caller input within 1.00 to 6.00: the Table 4.2 curve against depth/draft is not transcribed, so a wrong input gives a wrong current force.",
+        "The C_CT shallow-water factor is a caller input within 1.00 to 6.00, or read from water_depth_m on Table 4.2 graph readings (p. 134) assumed pending verification; below depth/draft 1.2 it is not established and the depth is refused.",
         "The yaw coefficients are about the centre of gravity; moving them to midships needs cg_fwd_m, else that transfer is not established.",
         "ROM densities (air 1.225, salt water 1030 kg/m3) differ from the tug_push_alongside defaults, so forces taken across differ by those ratios."
       ]

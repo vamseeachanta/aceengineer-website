@@ -159,6 +159,21 @@ module.exports = {
   source: 'mcp-server/tools/energy-tech-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel economics.energy_tech_screen.energy_tech_screen at adc01c81 (5 parity cases, equal on every parity value), '
+        + 'and a hand check of the tool example: CRF = 0.07 x 1.07^30 / (1.07^30 - 1) = 0.0805864, energy 0.40 x 8760 / 1000 = '
+        + '3.504 MWh/kW-yr, capital 1000 x 0.0805864 / 3.504 = 22.9984, fixed O&M 20 / 3.504 = 5.7078, variable O&M 2, fuel 0, '
+        + 'LCOE 30.7062 USD/MWh, the value pinned in the digitalmodel MCP contract table.',
+    },
+    known_limits: [
+      'No published LCOE reference case is compared: the check is of the equations, not of the cost basis (digitalmodel#8068).',
+      'Real, before-tax levelised cost: tax, inflation, degradation, grid and interconnection charges are not included.',
+      'Annual energy and operating costs are the same in every year; construction time, decommissioning and residual value are not modelled.',
+      'Technology readiness is echoed, not scored: no readiness-to-contingency mapping is established.',
+    ],
+  },
   catalog: {
     label: { text: 'levelised cost of energy of a generation technology', intro: 'screen what a megawatt-hour costs over a plant life' },
     page: {

@@ -530,7 +530,7 @@ module.exports = {
   name: NAME,
   listTitle: 'Write report',
   title: 'One-page calculation report from earlier Deckhand results',
-  // Shorter in tools/list, which must leave 1,000 characters for new tools (tests/js/mcp-server.test.js).
+  // Shorter in tools/list, which must leave 1,000 characters for new tools (checked by the MCP server size test).
   listDescription: 'Markdown, failed flags first; HTML with include_html. Each result is recomputed; an edited result is refused. '
     + 'Stores nothing.',
   description: 'Markdown report from earlier Deckhand results, failed flags first, blank review block; HTML only with '

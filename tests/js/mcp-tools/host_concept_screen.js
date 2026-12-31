@@ -15,7 +15,7 @@ module.exports = {
     ['a host named twice', a => { a.candidates = ['TLP', 'TLP']; }, /candidates: name each host once/],
     ['an unknown host', a => { a.candidates = ['Jacket']; }, /must be one of/],
     ['negative distance', a => { a.distance_to_infra_km = -1; }, /distance_to_infra_km: must be at least 0/],
-    ['text depth', a => { a.water_depth_m = '1500'; }, /water_depth_m: must be a number/],
+    ['text depth', a => { a.water_depth_m = '1500 m'; }, /water_depth_m: must be a number/],
   ],
   overflowFields: ['production_capacity_bopd'],
   // A rule-based ranking from the engine's generic defaults has no code clause to cite.

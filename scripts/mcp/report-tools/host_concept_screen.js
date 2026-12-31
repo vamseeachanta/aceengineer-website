@@ -1,5 +1,7 @@
 'use strict';
 
+const { depthText } = require('../../../mcp-server/tools/host-concept-screen');
+
 const words = text => String(text).replaceAll('_', ' ');
 
 const rigDayWeight = ['Rig-day weight', 'w_rig'];
@@ -51,8 +53,9 @@ module.exports = {
     sweep: { none: 'No sweep is drawn: the result is an order of concepts, not one quantity that varies with an input.' },
   }),
   answer: (i, r, n) => {
-    if (!r.selected_host) return `No concept passes the depth and infrastructure gates at ${n(i.water_depth_m)} m.`;
-    const first = `${words(r.selected_host)} ranks first for ${n(i.water_depth_m)} m and ${n(i.reservoir_size_mmbbl)} MMbbl`;
+    const depth = depthText(i.water_depth_m, v => n(v));
+    if (!r.selected_host) return `No concept passes the depth and infrastructure gates at ${depth} m.`;
+    const first = `${words(r.selected_host)} ranks first for ${depth} m and ${n(i.reservoir_size_mmbbl)} MMbbl`;
     let second;
     if (r.governing_axis.startsWith('n/a')) second = 'only one concept passes the gates, so there is no second to compare';
     else if (r.governing_axis.startsWith('none')) second = 'the first two score the same on every weighted axis';

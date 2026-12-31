@@ -196,10 +196,17 @@ function normalise(value, lo, hi) {
   return pyRound(Math.max(0, Math.min(100, 100 * (1 - frac))), 2);
 }
 
+const DEPTH_EDGES = [...new Set(Object.values(DEPTH_LIMITS).flat())];
+
+// A depth that rounds to a band edge without being that edge keeps all its digits,
+// so that 3000.001 m never reads as 3,000 m. `format` is the caller's number format.
+function depthText(depth, format = plain, edges = DEPTH_EDGES) {
+  return edges.some(edge => edge !== depth && format(edge) === format(depth)) ? String(depth) : format(depth);
+}
+
 function gateReason(host, axes, depth, distance) {
   const [lo, hi] = DEPTH_LIMITS[host];
-  // A depth just past a band edge keeps all its digits, so that it never reads as the edge itself.
-  const shown = [lo, hi].some(edge => plain(edge) === plain(depth)) ? String(depth) : plain(depth);
+  const shown = depthText(depth, plain, [lo, hi]);
   if (axes.depth === 0) return `gated: ${shown} m is outside its depth limits of ${plain(lo)} to ${plain(hi)} m`;
   if (host === 'Subsea_Tieback' && distance === null) return 'gated: no receiving infrastructure was given';
   return null;
@@ -293,7 +300,7 @@ function compute(args) {
       + 'of the engine with no operating analogue.');
   }
   if (args.water_depth_m > 3000) {
-    warnings.push(`${plain(args.water_depth_m)} m is deeper than every host depth band of the engine (to 3,000 m).`);
+    warnings.push(`${depthText(args.water_depth_m)} m is deeper than every host depth band of the engine (to 3,000 m).`);
   }
 
   return {
@@ -344,6 +351,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'host_concept_screen',
+  depthText,
   title: 'Host concept screen: rank TLP, spar, semi, FPSO and tieback',
   listDescription: 'Rank host concepts by depth, size, distance and fluid, schedule, rig-days, intervention. No CAPEX.',
   description: 'Ranks offshore host concepts on depth, size, distance and fluid, schedule, rig-days, intervention; no CAPEX.',

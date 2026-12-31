@@ -42,6 +42,28 @@ describe('host_concept_screen', () => {
     expect(result.concepts.find(r => r.host === host).reason).toBe(`gated: ${text}`);
   });
 
+  // Review round 3, point 2: the depth warning and the report's headline answer use the gate reason's rule.
+  test.each([
+    [3000.001, '3000.001 m is deeper'],
+    [3000.004, '3000.004 m is deeper'],
+    [4000, '4,000 m is deeper'],
+  ])('the warning at %s m never reads as the 3,000 m edge', (depth, text) => {
+    const { warnings } = run({ ...tool.example, water_depth_m: depth });
+    expect(warnings.find(w => w.includes('deeper than every host depth band'))).toMatch(new RegExp(`^${text}`));
+  });
+
+  test.each([
+    [3000.001, 'No concept passes the depth and infrastructure gates at 3000.001 m.'],
+    [3000, 'Spar ranks first for 3000 m and 300 MMbbl'],
+    [1800.004, ' ranks first for 1800.004 m and 300 MMbbl'],
+    [1500, 'TLP ranks first for 1500 m and 300 MMbbl'],
+  ])('the report answer at %s m names the depth that was entered', (depth, text) => {
+    const { renderReport } = require('../../scripts/mcp-report');
+    const html = renderReport(JSON.stringify(run({ ...tool.example, water_depth_m: depth })));
+    expect(html).toContain(text);
+    if (depth !== 3000) expect(html).not.toMatch(/gates at 3000 m|ranks first for (3000|1800) m/);
+  });
+
   test('every concept the server returns passes the saved-result schema the report reads', () => {
     const { validate } = require('../../mcp-server/validate');
     for (const args of [tool.example, { ...tool.example, candidates: ['Spar'] }, { ...tool.example, water_depth_m: 4000 },

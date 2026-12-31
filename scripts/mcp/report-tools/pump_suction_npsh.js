@@ -31,6 +31,7 @@ module.exports = {
     surface_height_m: ['Suction surface above the pump datum', 'z_s', 'm'],
     suction_loss_m: ['Suction line loss', 'h_s', 'm'],
     npshr_m: ['NPSH required (maker)', 'NPSHr', 'm'],
+    'pump_suction_npsh.required_ratio': ['Required ratio NPSHa / NPSHr', 'R', '1'],
     ratio_basis: ['Basis of the required ratio'],
     discharge_pressure_kpa_abs: ['Pressure at the discharge point (absolute)', 'p_d', 'kPa'],
     discharge_height_m: ['Discharge point above the pump datum', 'z_d', 'm'],
@@ -49,12 +50,14 @@ module.exports = {
     tdh_loss_head_m: ['TDH loss term', 'h_s + h_d', 'm'],
     tdh_m: ['Total dynamic head', 'TDH', 'm'],
   },
-  plot: ({ q }) => ({
-    checked: i => `NPSHa against ${q(i, 'required_ratio')} times the maker's NPSHr of ${q(i, 'npshr_m')}`,
+  plot: ({ n, q }) => ({
+    checked: i => `NPSHa against ${n(i.required_ratio)} times the maker's NPSHr of ${q(i, 'npshr_m')}`,
     still: 'the maker\'s NPSHr curve at the duty flow, dissolved gas, transient suction pressure and the suction-specific speed',
     limit: [{
       name: 'NPSH available', value: (i, r) => r.npsha_m, limitName: 'required ratio times NPSHr',
       limit: (i, r) => r.required_npsha_m, unit: 'm', minimum: true,
+      // The saved verdict decides the row: a negative NPSHa gives a negative ratio the renderer would pass.
+      verdict: r => r.pass_fail,
     }],
     sweep: { input: 'suction_loss_m', span: [0.5, 2], y: 'npsha_m', line: { key: 'required_npsha_m' } },
   }),

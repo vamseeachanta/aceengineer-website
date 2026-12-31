@@ -3,6 +3,8 @@
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 const { answer } = require('../../scripts/mcp/report-answer');
+const { JSDOM } = require('jsdom');
+const { renderReport } = require('../../scripts/mcp-report');
 
 const tool = () => TOOLS.find(t => t.name === 'pump_suction_npsh');
 
@@ -74,5 +76,30 @@ describe('pump_suction_npsh', () => {
     const gravity = server().call('pump_suction_npsh', { ...tool().example, discharge_height_m: -18, discharge_loss_m: 0.5 }).structuredContent;
     expect(gravity.result.tdh_m).toBeCloseTo(-18.7, 12);
     expect(gravity.warnings.join(' ')).toMatch(/TDH is not positive/);
+  });
+
+  test('figure 1 states the saved verdict: a negative NPSHa is below minimum, not a negative passing ratio', () => {
+    const figureOf = args => {
+      const envelope = server().call('pump_suction_npsh', { ...tool().example, ...args }).structuredContent;
+      const html = renderReport(JSON.stringify(envelope), { local: { commit: envelope.code?.commit, sourceDigest: null } });
+      const doc = new JSDOM(html).window.document;
+      return [envelope.result, doc.querySelector('.figures figure'), doc];
+    };
+    // NPSHa = (101325 - 2300) / (998 * 9.80665) - 12 - 0.8 = -2.682024 m against 1.3 * 4 = 5.2 m.
+    const [lift, liftFigure] = figureOf({ surface_height_m: -12 });
+    expect(lift.npsha_m).toBeCloseTo(-2.682024, 6);
+    expect(lift.pass_fail).toBe('FAIL');
+    expect(liftFigure.textContent).toContain('below minimum');
+    expect(liftFigure.textContent).not.toContain('meets minimum');
+    expect(liftFigure.querySelector('path.fail')).not.toBeNull();
+    const [, okFigure, okDoc] = figureOf({});
+    expect(okFigure.textContent).toContain('meets minimum');
+    // The required ratio reads as a plain number with its own symbol R, not a dash unit or the shared γf.
+    expect(okDoc.querySelector('.summary').textContent).toContain("NPSHa against 1.3 times the maker's NPSHr of 4 m.");
+    const ratioRow = [...okDoc.querySelectorAll('tr')].find(tr => tr.textContent.startsWith('Required ratio NPSHa / NPSHr'));
+    expect(ratioRow.textContent.replace(/\s+/g, '')).toBe('RequiredratioNPSHa/NPSHrR1.3001');
+    const [held, heldFigure] = figureOf({ surface_pressure_kpa_abs: 4, surface_height_m: 8 });
+    expect(held.pass_fail).toBe('CHECK_UNITS');
+    expect(heldFigure.textContent).toContain('verdict withheld');
   });
 });

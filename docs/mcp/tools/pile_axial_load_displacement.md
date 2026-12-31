@@ -377,4 +377,6 @@ Result:
 }
 ```
 
+Warning: The traced head load decreases as the clay t-z springs soften to the residual ratio beyond 0.01 D.
+
 The 25 m pile has 50 elements of 0.5 m. Under 5,000 kN the tip moves 0.007972 m (0.00664 D), so the tip carries 1,206.331 kN on the Q-z curve and the shaft carries 3,793.669 kN; the head settles 0.013873 m. The peak traced head load is 6,936.717 kN, at the last point (tip displacement 0.1 D): the clay shaft is at its residual, 0.8 x π x 1.2 x (5 x 15 + 10 x 35) = 1,281.770 kN, the sand shaft is fully mobilised, π x 1.2 x 10 x 60 = 2,261.947 kN, and the tip carries q A = 3,393.000 kN. It is below the sum of the peak shaft friction (3,864.159 kN) and q A because the clay has softened before the tip is fully mobilised.

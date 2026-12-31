@@ -35,6 +35,9 @@
         "unit": "kN",
         "tolerance": 0.01
       }
+    ],
+    "warning": [
+      "clay.*soften|softening.*clay"
     ]
   }
 ]

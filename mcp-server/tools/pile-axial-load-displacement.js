@@ -111,26 +111,48 @@ function march(segments, tip, ea, tipDisplacement, freeLength) {
   };
 }
 
-// Keep the 40 reported points, but bracket loads using the local peaks between samples too.
-function refinePeaks(points, run) {
-  const trace = [...points];
-  for (let i = 0; i < points.length - 1; i += 1) {
-    let best = points[i];
-    if (best.head_load_kn <= points[i + 1].head_load_kn
-        || (i > 0 && best.head_load_kn < points[i - 1].head_load_kn)) continue;
-    let low = i === 0 ? 0 : points[i - 1].tip_displacement_m;
-    let high = points[i + 1].tip_displacement_m;
-    // Ternary search also works at a kink in the piecewise-linear spring response.
-    for (let j = 0; j < 60; j += 1) {
-      const step = (high - low) / 3;
-      const left = run(low + step);
-      const right = run(high - step);
-      if (left.head_load_kn > best.head_load_kn) best = left;
-      if (right.head_load_kn > best.head_load_kn) best = right;
-      if (left.head_load_kn < right.head_load_kn) low += step;
-      else high -= step;
+// Keep the 40 reported points. Between spring knots the entire march is linear
+// in tip displacement, so every local peak is at a knot. Carry those knots up
+// the pile in tip order, including multiple peaks between the same two samples.
+function refinePeaks(points, run, segments, tip, ea) {
+  if (segments.every(s => s.tz.length === 2)) return points; // sand only
+  let curve = tip.map(([z, force]) => ({ tipZ: z, z, force }));
+  for (let s = segments.length - 1; s >= 0; s -= 1) {
+    const { thickness_m: h, perimeter_m: p, tz } = segments[s];
+    // x = z_bottom + P_bottom h/(2 EA) = z_mid - friction h/(4 EA).
+    // In this coordinate each spring knot has a known x before the element step.
+    const half = h / (2 * ea);
+    const spring = tz.map(([z, t]) => [z - half * t * p * h / 2, t * p * h]);
+    const next = [];
+    const advance = (tipZ, x, force) => {
+      const top = force + mobilised(spring, x);
+      next.push({ tipZ, z: x + half * top, force: top });
+    };
+    let prev;
+    let prevX;
+    for (const point of curve) {
+      const x = point.z + half * point.force;
+      if (prev) {
+        // Softening can reverse the local displacement along a tip interval.
+        const knots = x < prevX ? [...spring].reverse() : spring;
+        for (const [k] of knots) {
+          if (k <= Math.min(prevX, x) || k >= Math.max(prevX, x)) continue;
+          const f = (k - prevX) / (x - prevX);
+          advance(prev.tipZ + f * (point.tipZ - prev.tipZ), k, prev.force + f * (point.force - prev.force));
+        }
+      }
+      advance(point.tipZ, x, point.force);
+      prev = point;
+      prevX = x;
     }
-    if (best !== points[i]) trace.push(best);
+    curve = next;
+  }
+  // Evaluate peak loads with the same march used by the reported curve and bisection.
+  const trace = [...points];
+  for (let i = 1; i < curve.length - 1; i += 1) {
+    if (curve[i].force >= curve[i - 1].force && curve[i].force > curve[i + 1].force) {
+      trace.push(run(curve[i].tipZ));
+    }
   }
   return trace.sort((a, b) => a.tip_displacement_m - b.tip_displacement_m);
 }
@@ -179,7 +201,7 @@ function compute(args) {
   if (!points.every(p => Object.values(p).every(Number.isFinite))) {
     throw new RefusedInput('The load-displacement curve falls outside the numeric range of this screen');
   }
-  const trace = refinePeaks(points, run);
+  const trace = refinePeaks(points, run, segments, tip, ea);
   const peak = Math.max(...trace.map(p => p.head_load_kn));
   const result = { peak_head_load_kn: peak, element_count: segments.length, points };
   const warnings = [];
@@ -231,7 +253,7 @@ const EXAMPLE_LAYERS = [
 module.exports = {
   name: 'pile_axial_load_displacement',
   listTitle: 'Pile load',
-  listDescription: 'Static axial compression. 2GEO §8.4 t-z, Q-z. Legacy linear sand t-z.',
+  listDescription: 'Static axial compression. Assumed 2GEO §8.4 t-z, Q-z. Linear sand t-z.',
   title: 'Pile axial load-displacement (t-z, Q-z)',
   description: 'Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.',
   inputSchema,

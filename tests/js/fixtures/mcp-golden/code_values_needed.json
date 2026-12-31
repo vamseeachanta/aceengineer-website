@@ -104,7 +104,7 @@
      "formulas": "log10 N = log10 a - m log10 S: log10_a1 and m1 at and above the knee stress of the first slope at slope_change_cycles, log10_a2 and m2 below it, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
      "kept_from_our_method": [
       "No cap for low-cycle fatigue is applied. A stress range with fewer than 1e4 allowable cycles is outside the curve range: it is calculated and warned about, and no PASS is given.",
-      "There is no fatigue limit: the second slope continues to the lowest stress range."
+      "There is no fatigue limit. Free corrosion uses one slope throughout. In air and cathodically protected seawater, the second slope continues to the lowest stress range."
      ],
      "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
      "next_step": "Read each value in the user's own document, in the chat with the user, and let the user confirm it. Then call the calculation with code_values: standard, edition, clause and the values, each with field, value and unit. Do not send the document or any of its text. Do not guess a value, and do not use our value in place of one that is missing."
@@ -182,7 +182,7 @@
      "formulas": "log10 N = log10 a - m log10 S: log10_a1 and m1 at and above the knee stress of the first slope at slope_change_cycles, log10_a2 and m2 below it, or one slope in free corrosion. Above the reference thickness S is multiplied by (t / t_ref)^k. Damage is the sum of n / N.",
      "kept_from_our_method": [
       "No cap for low-cycle fatigue is applied. A stress range with fewer than 1e4 allowable cycles is outside the curve range: it is calculated and warned about, and no PASS is given.",
-      "There is no fatigue limit: the second slope continues to the lowest stress range."
+      "There is no fatigue limit. Free corrosion uses one slope throughout. In air and cathodically protected seawater, the second slope continues to the lowest stress range."
      ],
      "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
      "next_step": "Read each value in the user's own document, in the chat with the user, and let the user confirm it. Then call the calculation with code_values: standard, edition, clause and the values, each with field, value and unit. Do not send the document or any of its text. Do not guess a value, and do not use our value in place of one that is missing."
@@ -413,6 +413,7 @@
      ],
      "formulas": "Current demand is area x current density x breakdown factor for each phase. Net mass is the mean demand x life x 8760 / (capacity x utilisation). The output of one anode is the driving voltage / its resistance, when new and when depleted.",
      "kept_from_our_method": [
+      "Our capacity and driving voltage apply to Al-Zn-In in ambient seawater at an anode surface temperature up to 30 °C.",
       "The anode resistance formulas, the depleted shape and the alloy density of 2750 kg/m3 are ours."
      ],
      "cannot_represent": "This tool puts the supplied values into the formulas of the edition we checked. If your edition uses another formula, or needs a value that is not listed, this tool cannot represent it and the result must not be used for that edition.",
@@ -434,6 +435,13 @@
     "safety_class": "low"
    },
    "refused": "Input refused. safety_class: not an input of this calculation; it takes detail_class and environment. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a code that no calculation here takes values from (issue #509)",
+   "arguments": {
+    "code_id": "ASME B31.3"
+   },
+   "refused": "Input refused. code_id: no calculation here takes values from that code yet. Codes covered: DNV-RP-C203, DNVGL-RP-C203, DNVGL-RP-0005, DNV-ST-F101, DNVGL-ST-F101, DNV-OS-F101, DNV-RP-B401, DNVGL-RP-B401. Do not guess values for another code. Correct the inputs named above and call again."
   }
  ]
 }

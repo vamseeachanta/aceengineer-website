@@ -87,6 +87,7 @@ describe('mudmat_bearing_capacity', () => {
     expect(result.shape_factors.sq).toBeCloseTo(1.41657957, 8);
     const { note } = method.citations[0];
     expect(note).toContain('digitalmodel uses the same drained shape factors');
+    expect(note).toMatch(/digitalmodel marks the source of sc as assumed/);
     expect(note).not.toMatch(/factors listed in the method are those of digitalmodel/);
     expect(note).toMatch(/Above D\/B' = 1 this tool holds the depth factors at their D\/B' = 1 value, whereas digitalmodel uses k = arctan\(D\/B'\) \(website issue #620\)/);
     expect(note).toMatch(/sq = 1 \+ \(B'\/L'\) tan φ and sγ = 1 - 0\.4 B'\/L' are Vesic's \(1973\) forms; Brinch Hansen \(1970\) writes sq = 1 \+ \(B'\/L'\) sin φ/);
@@ -98,7 +99,7 @@ describe('mudmat_bearing_capacity', () => {
 // condition and eccentricity_axis take one of their listed texts, and nothing else. JSON carries no NaN, NumPy, masked,
 // timedelta, datetime or complex value, so each arrives as null, a boolean or a text; the server's schema check
 // (mcp-server/validate.js) refuses all of them, naming the field.
-const WRONG_TYPES = [true, false, null, '', '12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
+const WRONG_TYPES = [true, false, null, '', 'about 12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
 describe('mudmat_bearing_capacity refuses every value outside its input domain', () => {
   const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
   const rows = Object.keys(tool.inputSchema.properties).flatMap(field => WRONG_TYPES.map(value => [field, value]));

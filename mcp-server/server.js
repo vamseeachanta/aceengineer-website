@@ -15,6 +15,7 @@
 const crypto = require('crypto');
 const { isIP } = require('node:net');
 const { validate } = require('./validate');
+const { readTextValues } = require('./coerce');
 const { RefusedInput, editionBasisFor } = require('./tools/common');
 const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
@@ -22,6 +23,7 @@ const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
+const { sensitivity } = require('./sensitivity');
 
 // The catalog sets tool order. Each module supplies its description and schema.
 // Vercel bundles mcp-server/** (vercel.json).
@@ -38,8 +40,8 @@ const SERVER_INFO = {
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
-  + 'Ask the user for a missing input. Do not guess it. Only stated defaults apply. '
-  + 'Report warnings, assumptions, method references and edition basis with results. '
+  + 'Missing inputs: call tool_details or code_values_needed, then ask for all in one question. Never guess. Only stated defaults apply. '
+  + 'Report sensitivity, warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
   + 'Leave review to a person. Never fill in the review block. '
   + `Show this notice word for word: "${NOTICE}"`;
@@ -50,6 +52,8 @@ const META_VERSION = 'io.modelcontextprotocol/protocolVersion';
 const META_CAPABILITIES = 'io.modelcontextprotocol/clientCapabilities';
 const META_SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
 const META_TIER = 'com.aceengineer/tier';
+// Inputs given as text and read as numbers, true/false, lists or objects (coerce.js), listed by path.
+const META_TEXT_READ = 'com.aceengineer/text_read_as_values';
 
 const MAX_BODY_BYTES = 64 * 1024;
 // Anonymous POSTs per minute per IPv4 address or IPv6 /64 on this instance
@@ -57,6 +61,8 @@ const MAX_BODY_BYTES = 64 * 1024;
 const MAX_TRACKED_CLIENTS = 4096;
 const OVERFLOW_BUCKETS = 1024;
 const MAX_JSON_DEPTH = 10;
+// The arguments sit two levels down in a request (message, params), so that is the depth left for them.
+const TEXT_LIMITS = { maxBytes: MAX_BODY_BYTES, maxDepth: MAX_JSON_DEPTH - 2 };
 const REPO = 'https://github.com/vamseeachanta/aceengineer-website';
 const ENDPOINT = 'https://www.aceengineer.com/api/mcp';
 
@@ -94,6 +100,7 @@ function buildEnvelope(tool, args, outcome, env) {
     notice: NOTICE,
     tool: tool.name,
     result: outcome.result,
+    sensitivity: sensitivity(tool, args),
     warnings: outcome.warnings,
     method: {
       description: outcome.method,
@@ -252,9 +259,12 @@ function sentence(refusal, advice) {
 function calculate(params, env) {
   const tool = typeof params.name === 'string' ? TOOL_BY_NAME.get(params.name) : undefined;
   if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
-  const { args, problem } = documentedNames(tool, params.arguments === undefined ? {} : params.arguments);
+  const named = documentedNames(tool, params.arguments === undefined ? {} : params.arguments);
+  const { problem } = named;
+  // A number, true/false or list sent as text is read as such where the schema takes only that (coerce.js).
+  const { args, read } = problem ? { args: named.args, read: [] } : readTextValues(tool.inputSchema, named.args, TEXT_LIMITS);
   try {
-    const invalid = problem || validate(tool.inputSchema, args);
+    const invalid = problem || validate(tool.inputSchema, args, tool.example);
     if (invalid) {
       return { state: 'invalid_input', result: textResult(sentence(invalid, refusalAdvice(tool, args)), true) };
     }
@@ -270,6 +280,8 @@ function calculate(params, env) {
         content: [{ type: 'text', text: JSON.stringify(envelope) }],
         structuredContent: envelope,
         isError: false,
+        // The envelope and its review digest are those of the same call with real numbers; only _meta says so.
+        ...(read.length ? { _meta: { [META_TEXT_READ]: read } } : {}),
       },
     };
   } catch (error) {
@@ -279,6 +291,15 @@ function calculate(params, env) {
     // The message of an unexpected error may repeat an input value; never return it.
     return { state: 'error', result: textResult('The calculation could not be completed for these inputs.', true) };
   }
+}
+
+/** A forwarded success gets the same _meta note as a local one; the front reads the paths itself. */
+function withTextNote(answer, params) {
+  if (answer.state !== 'ok') return answer;
+  const tool = TOOL_BY_NAME.get(params.name);
+  const named = documentedNames(tool, params.arguments === undefined ? {} : params.arguments);
+  const { read } = readTextValues(tool.inputSchema, named.args, TEXT_LIMITS);
+  return read.length ? { ...answer, result: { ...answer.result, _meta: { ...(answer.result._meta || {}), [META_TEXT_READ]: read } } } : answer;
 }
 
 function recordCall(name, status, started, ctx) {
@@ -749,7 +770,7 @@ function createEndpoint(options) {
       const request = { name: params.name, arguments: params.arguments === undefined ? {} : params.arguments };
       return options.forward(request).then(remote => {
         log({ event: 'mcp_route', backend: remote ? 'self' : 'fallback' }, options);
-        return complete(remote || calculate(params, env));
+        return complete(remote ? withTextNote(remote, params) : calculate(params, env));
       });
     } catch {
       return json(500, rpcReply(500, message.id, { error: { code: ERR.INTERNAL, message: 'Internal error' } }).body);

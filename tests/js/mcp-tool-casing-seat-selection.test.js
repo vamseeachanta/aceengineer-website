@@ -63,4 +63,51 @@ describe('casing_seat_selection', () => {
     expect(call({ ...WELL, fracture_ppg: [10, 8, 15.5, 17] }).content[0].text).toMatch(/must not be below pore_ppg \(knot 2\)/);
     expect(call({ ...WELL, td_ft: 16000 }).isError).toBe(true);
   });
+
+  // FG exactly equal to MW + kick margin holds it. In floats 9.3 + 0.5 + 0.3 gives 10.100000000000001, one ulp above
+  // an input FG of 10.1; the review's cases A, B and C, worked with exact fractions.
+  const EQUAL = { trip_margin_ppg: 0.5, kick_margin_ppg: 0.3 };
+
+  test('FG equal to the requirement on a plateau sets no seat (case A)', () => {
+    // TD 10,000 ft: MW 9.8, required 10.1; FG 10.1 at 5,000 and 8,000 ft holds it, and 12 at the top.
+    const r = call({ ...EQUAL, depths_ft: [0, 5000, 8000, 10000], pore_ppg: [8.6, 8.8, 9, 9.3],
+      fracture_ppg: [12, 10.1, 10.1, 12], td_ft: 10000 }).structuredContent.result;
+    expect(r.seat_depths_ft).toEqual([]);
+    expect(r.casing_sections).toHaveLength(1);
+    expect(r.casing_sections[0].criterion).toBe('profile_top');
+  });
+
+  test('FG equal to the requirement at TD is accepted (case B): seats 8,500 and 1,333.33 ft', () => {
+    // TD 15,000 ft: MW 11.8 + 0.5 = 12.3, required 12.6 = FG at TD. FG 11.9 -> 12.9 over 5,000-10,000 ft crosses 12.6
+    // at 5000 + 0.7 x 5000 / 1 = 8,500 ft. From 8,500 ft: pore 9.6 + 0.7 x 1.2 = 10.44, MW 10.94, required 11.24;
+    // FG 11 -> 11.9 over 0-5,000 ft crosses at 0.24 x 5000 / 0.9 = 1,333.33 ft. From there pore 8.6 + 1333.33 / 5000
+    // = 8.8667, required 9.6667, below the top FG of 11.
+    const r = call({ ...EQUAL, depths_ft: [0, 5000, 10000, 15000], pore_ppg: [8.6, 9.6, 10.8, 11.8],
+      fracture_ppg: [11, 11.9, 12.9, 12.6], td_ft: 15000 }).structuredContent.result;
+    expect(r.section_count).toBe(3);
+    expect(r.seat_depths_ft[0]).toBeCloseTo(8500, 9);
+    expect(r.seat_depths_ft[1]).toBeCloseTo(4000 / 3, 9);
+    expect(r.casing_sections[0].shoe_margin_psi).toBeCloseTo(G * 8500 * 0.3, 9); // 132.6 psi
+    expect(r.casing_sections[1].shoe_margin_psi).toBeCloseTo(G * 4000 / 3 * 0.3, 9); // 20.8 psi
+  });
+
+  test('FG equal to the requirement at the profile top sets no seat (case C)', () => {
+    // TD 10,000 ft: MW 9.8, required 10.1 = FG at the top.
+    const r = call({ ...EQUAL, depths_ft: [0, 10000], pore_ppg: [8.6, 9.3], fracture_ppg: [10.1, 15], td_ft: 10000 })
+      .structuredContent.result;
+    expect(r.seat_depths_ft).toEqual([]);
+    expect(r.casing_sections).toHaveLength(1);
+    expect(r.casing_sections[0].shoe_ft).toBe(0);
+  });
+
+  test('zero kick margin gives a shoe margin of exactly 0, never a rounding below it', () => {
+    // MW 10.4 + 0.3 = 10.7 at TD = FG at 5,000 ft, which holds it; FG 9.5 at the top is below, so the crossing is
+    // 1.2 x 5000 / 1.2 = 5,000 ft with D_shoe (FG - MW) = 0. From 5,000 ft MW 9.4 is under the top FG of 9.5.
+    const r = call({ trip_margin_ppg: 0.3, kick_margin_ppg: 0, depths_ft: [0, 5000, 10000], pore_ppg: [8.6, 9.1, 10.4],
+      fracture_ppg: [9.5, 10.7, 11.2], td_ft: 10000 }).structuredContent.result;
+    expect(r.section_count).toBe(2);
+    expect(r.seat_depths_ft).toEqual([5000]);
+    expect(r.casing_sections[0].shoe_margin_psi).toBe(0);
+    expect(r.casing_sections[0].zero_volume_kick_intensity_ppg).toBe(0);
+  });
 });

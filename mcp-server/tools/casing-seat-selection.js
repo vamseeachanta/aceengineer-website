@@ -5,6 +5,7 @@
 // the zero-volume kick intensity of digitalmodel kick_tolerance; those two need no hole size or influx, so a seat can
 // then be checked for volume with casing_kick_tolerance.
 const { RefusedInput } = require('./common');
+const { atMost, below, exceeds } = require('../limits');
 
 const PPG_TO_PSI_PER_FT = 0.052; // digitalmodel casing_seats.PPG_TO_PSI_PER_FT
 const MAX_SECTIONS = 100; // digitalmodel select_casing_seats max_sections default, a computational limit
@@ -57,10 +58,13 @@ function at(depths, values, depth) {
 }
 
 // _shallowest_shoe: walk upward over the linear segments to the first crossing below the requirement.
+// Unlike digitalmodel d151e0f7, which compares raw floats, FG within rounding of the requirement holds it (limits.js), and
+// the crossing is clamped to the deeper end of its segment. Inputs: knots already checked by the schema and crossCheck
+// (finite numbers, depths strictly increasing), bottom inside the profile, required a finite sum of those inputs.
 function shallowestShoe(depths, fracture, bottom, required) {
   let deeper = bottom;
   let deeperFg = at(depths, fracture, bottom);
-  if (deeperFg < required) {
+  if (below(deeperFg, required)) {
     throw new RefusedInput(`fracture_ppg at ${bottom} ft is below the required MW + kick margin of ${required} ppg: `
       + 'no seat can hold this section. Check fracture_ppg, trip_margin_ppg and kick_margin_ppg, or give a shallower td_ft.');
   }
@@ -68,7 +72,7 @@ function shallowestShoe(depths, fracture, bottom, required) {
     const depth = depths[k];
     if (depth >= bottom) continue;
     const fg = at(depths, fracture, depth);
-    if (fg < required) return depth + (required - fg) * (deeper - depth) / (deeperFg - fg);
+    if (below(fg, required)) return Math.min(deeper, depth + (required - fg) * (deeper - depth) / (deeperFg - fg));
     deeper = depth;
     deeperFg = fg;
   }
@@ -89,12 +93,12 @@ function compute(a) {
     const required = mud + kick;
     const shoe = shallowestShoe(depths, fracture, bottom, required);
     if (bottom - shoe <= 1e-8) throw new RefusedInput(`The selection cannot move up from ${bottom} ft: check fracture_ppg there.`);
-    const peak = depths.some(d => shoe <= d && d <= bottom && at(depths, pore, d) + trip > mud)
-      || at(depths, pore, shoe) + trip > mud;
+    const peak = depths.some(d => shoe <= d && d <= bottom && exceeds(at(depths, pore, d) + trip, mud))
+      || exceeds(at(depths, pore, shoe) + trip, mud);
     if (peak) {
       throw new RefusedInput(`The mud weight set at ${bottom} ft (${mud} ppg) loses trip_margin_ppg at a pore peak in pore_ppg `
         + 'higher in the section: the bottom-up method gives no seat here. Check pore_ppg, or set a seat above the peak and '
-        + 'give it as td_ft.');
+        + 'give it as td_ft; that analyses only the well above the peak.');
     }
     const criterion = shoe === depths[0] ? 'profile_top' : 'fracture_gradient';
     const fgShoe = at(depths, fracture, shoe);
@@ -104,7 +108,9 @@ function compute(a) {
     };
     if (criterion === 'fracture_gradient') {
       // kick_tolerance: margin = D_shoe (FG - MW); shoe margin 0.052 x margin psi; KI_0 = margin / D_bottom.
-      const margin = shoe * (fgShoe - mud);
+      // FG at the shoe can sit a rounding below MW when kick_margin_ppg is 0: that margin is zero, as available is in
+      // casing_kick_tolerance.
+      const margin = atMost(fgShoe, mud) ? 0 : shoe * (fgShoe - mud);
       row.shoe_margin_psi = PPG_TO_PSI_PER_FT * margin;
       row.zero_volume_kick_intensity_ppg = margin / bottom;
     }
@@ -128,9 +134,9 @@ function compute(a) {
     result: { seat_depths_ft: seats, section_count: sections.length, casing_sections: sections },
     method: 'Bottom-up selection on a piecewise-linear pore and fracture EMW profile (no extrapolation). From each section bottom: '
       + 'MW = pore(bottom) + trip margin; required FG = MW + kick margin; the shoe is the shallowest depth below which FG >= '
-      + 'required FG down to the bottom, found on the exact linear segments. Repeat from each shoe until the profile top holds the '
-      + 'requirement (criterion profile_top, not a seat). A pore peak above the bottom that loses the trip margin is refused. '
-      + 'For each seat: shoe margin = 0.052 D_shoe (FG_shoe - MW) psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) '
+      + 'required FG down to the bottom, found on the exact linear segments; FG within 1e-9 (relative) of the requirement holds '
+      + 'it. Repeat from each shoe until the profile top holds the requirement (criterion profile_top, not a seat). A pore peak '
+      + 'above the bottom that loses the trip margin is refused. For each seat: shoe margin = 0.052 D_shoe (FG_shoe - MW) psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) '
       + '/ D_bottom ppg.',
     references: [
       'Bottom-up casing seats and static kick tolerance as implemented by digitalmodel well.drilling.casing_seats (issue 3842, '

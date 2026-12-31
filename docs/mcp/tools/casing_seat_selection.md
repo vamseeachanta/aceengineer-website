@@ -15,11 +15,11 @@ Every input is required and none has a default.
 From each section bottom, starting at TD:
 
 - MW = pore(bottom) + trip margin, and the required fracture EMW is MW + kick margin;
-- the shoe is the shallowest depth below which the fracture EMW is at least the requirement all the way to the bottom, found on the exact linear segments, so a fracture trough lower in the section sets the shoe below it;
+- the shoe is the shallowest depth below which the fracture EMW is at least the requirement all the way to the bottom, found on the exact linear segments, so a fracture trough lower in the section sets the shoe below it. A fracture EMW within 1e-9 (relative) of the requirement counts as meeting it, so a value exactly equal to MW + kick margin is not lost to binary rounding (9.3 + 0.5 + 0.3 gives 10.100000000000001 in floats);
 - the next section starts at that shoe, until the profile top holds the requirement (criterion `profile_top`, which is not a seat: shallower strings are set by other criteria);
 - for each seat, shoe margin = 0.052 D_shoe (FG_shoe - MW) psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) / D_bottom ppg.
 
-A bottom where the fracture EMW cannot hold MW + kick margin, and a pore peak higher in a section that loses the trip margin, are refused by name. The kick volume of a seat needs a hole and pipe size and an influx: `casing_kick_tolerance` gives it for one section from the values here. Riser margin, deviation, gas expansion, temperature, casing strength and other setting-depth criteria are excluded. The tool ports digitalmodel `well.drilling.casing_seats.select_casing_seats`; no standard clause or edition is established for the method, so the reply carries no `edition_basis`.
+A bottom where the fracture EMW cannot hold MW + kick margin, and a pore peak higher in a section that loses the trip margin, are refused by name. The kick volume of a seat needs a hole and pipe size and an influx: `casing_kick_tolerance` gives it for one section from the shoe depth, bottom depth, fracture EMW at the shoe and MW here, with pore EMW at the bottom = MW minus `trip_margin_ppg`. Riser margin, deviation, gas expansion, temperature, casing strength and other setting-depth criteria are excluded. The tool ports digitalmodel `well.drilling.casing_seats.select_casing_seats`. One difference: digitalmodel d151e0f7 compares the fracture EMW with the requirement as raw floats, so where they are exactly equal it can set a seat that is not needed or refuse a valid profile; this tool uses the tolerance above, as `casing_kick_tolerance` does. Elsewhere the two agree to 1e-9 relative; no standard clause or edition is established for the method, so the reply carries no `edition_basis`.
 
 Prompt:
 

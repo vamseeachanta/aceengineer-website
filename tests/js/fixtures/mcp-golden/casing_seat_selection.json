@@ -1,6 +1,6 @@
 {
  "tool": "casing_seat_selection",
- "review_basis": "Generated 2026-12-30 from the tool; the result values agree with digitalmodel.well.drilling.casing_seats.select_casing_seats at d151e0f7acd7 to 1e-9 relative (tests/parity/mcp-parity/casing_seat_selection.json, 5 cases, no difference). Hand check of the first case: from TD 15,000 ft MW = 14 + 0.5 = 14.5 ppg and required FG 15 ppg; FG crosses 15 ppg between 5,000 ft (13) and 10,000 ft (15.5) at 5000 + 2 x 5000 / 2.5 = 9,000 ft; from 9,000 ft pore 11.4, MW 11.9, required 12.4 ppg, crossing at 2.4 x 5000 / 3 = 4,000 ft; from 4,000 ft the required 9.92 ppg holds to the top. Shoe margins 0.052 x 9000 x 0.5 = 234 psi and 0.052 x 4000 x 0.5 = 104 psi are tool outputs (kick_tolerance closed forms), set by hand. All inputs are made up, not field data.",
+ "review_basis": "Generated 2026-12-30 from the tool; the result values agree with digitalmodel.well.drilling.casing_seats.select_casing_seats at d151e0f7acd7 to 1e-9 relative (tests/parity/mcp-parity/casing_seat_selection.json, 5 cases, no difference). Hand check of the first case: from TD 15,000 ft MW = 14 + 0.5 = 14.5 ppg and required FG 15 ppg; FG crosses 15 ppg between 5,000 ft (13) and 10,000 ft (15.5) at 5000 + 2 x 5000 / 2.5 = 9,000 ft; from 9,000 ft pore 11.4, MW 11.9, required 12.4 ppg, crossing at 2.4 x 5000 / 3 = 4,000 ft; from 4,000 ft the required 9.92 ppg holds to the top. Shoe margins 0.052 x 9000 x 0.5 = 234 psi and 0.052 x 4000 x 0.5 = 104 psi are tool outputs (kick_tolerance closed forms), set by hand. The seven-knot case was regenerated on 2026-12-31 after FG within 1e-9 relative of the requirement was made to hold it: its first shoe is 16,000 ft exactly (MW 14 + 0.3 = 14.3, required 14.6 = FG at the 16,000 ft knot; crossing 14000 + 0.8 x 2000 / 0.8 = 16000 ft), where digitalmodel d151e0f7 gives 16000.000000000005; every other value moved by under 1e-13 relative. All inputs are made up, not field data.",
  "cases": [
   {
    "label": "tool example: two seats, 9,000 ft and 4,000 ft, then the profile top",
@@ -321,67 +321,67 @@
    "outcome": {
     "result": {
      "seat_depths_ft": [
-      16000.000000000005,
-      13777.777777777783,
-      11212.121212121221,
-      8545.454545454559,
-      6484.848484848494
+      16000,
+      13777.77777777778,
+      11212.121212121216,
+      8545.454545454551,
+      6484.848484848491
      ],
      "section_count": 6,
      "casing_sections": [
       {
-       "shoe_ft": 16000.000000000005,
+       "shoe_ft": 16000,
        "bottom_ft": 18000,
        "mud_weight_ppg": 14.3,
        "required_fracture_ppg": 14.600000000000001,
-       "fracture_at_shoe_ppg": 14.600000000000001,
+       "fracture_at_shoe_ppg": 14.6,
        "criterion": "fracture_gradient",
-       "shoe_margin_psi": 249.60000000000065,
-       "zero_volume_kick_intensity_ppg": 0.2666666666666674
+       "shoe_margin_psi": 249.59999999999908,
+       "zero_volume_kick_intensity_ppg": 0.2666666666666657
       },
       {
-       "shoe_ft": 13777.777777777783,
-       "bottom_ft": 16000.000000000005,
-       "mud_weight_ppg": 13.400000000000002,
-       "required_fracture_ppg": 13.700000000000003,
-       "fracture_at_shoe_ppg": 13.700000000000003,
+       "shoe_ft": 13777.77777777778,
+       "bottom_ft": 16000,
+       "mud_weight_ppg": 13.4,
+       "required_fracture_ppg": 13.700000000000001,
+       "fracture_at_shoe_ppg": 13.700000000000001,
        "criterion": "fracture_gradient",
-       "shoe_margin_psi": 214.93333333333393,
+       "shoe_margin_psi": 214.93333333333388,
        "zero_volume_kick_intensity_ppg": 0.25833333333333397
       },
       {
-       "shoe_ft": 11212.121212121221,
-       "bottom_ft": 13777.777777777783,
-       "mud_weight_ppg": 12.166666666666671,
-       "required_fracture_ppg": 12.466666666666672,
-       "fracture_at_shoe_ppg": 12.466666666666672,
+       "shoe_ft": 11212.121212121216,
+       "bottom_ft": 13777.77777777778,
+       "mud_weight_ppg": 12.166666666666668,
+       "required_fracture_ppg": 12.466666666666669,
+       "fracture_at_shoe_ppg": 12.466666666666669,
        "criterion": "fracture_gradient",
-       "shoe_margin_psi": 174.90909090909147,
-       "zero_volume_kick_intensity_ppg": 0.2441348973607045
+       "shoe_margin_psi": 174.90909090909136,
+       "zero_volume_kick_intensity_ppg": 0.24413489736070443
       },
       {
-       "shoe_ft": 8545.454545454559,
-       "bottom_ft": 11212.121212121221,
-       "mud_weight_ppg": 10.627272727272734,
-       "required_fracture_ppg": 10.927272727272735,
-       "fracture_at_shoe_ppg": 10.927272727272735,
+       "shoe_ft": 8545.454545454551,
+       "bottom_ft": 11212.121212121216,
+       "mud_weight_ppg": 10.62727272727273,
+       "required_fracture_ppg": 10.927272727272731,
+       "fracture_at_shoe_ppg": 10.927272727272731,
        "criterion": "fracture_gradient",
-       "shoe_margin_psi": 133.30909090909142,
-       "zero_volume_kick_intensity_ppg": 0.22864864864864934
+       "shoe_margin_psi": 133.3090909090913,
+       "zero_volume_kick_intensity_ppg": 0.22864864864864928
       },
       {
-       "shoe_ft": 6484.848484848494,
-       "bottom_ft": 8545.454545454559,
-       "mud_weight_ppg": 9.390909090909096,
-       "required_fracture_ppg": 9.690909090909097,
-       "fracture_at_shoe_ppg": 9.690909090909097,
+       "shoe_ft": 6484.848484848491,
+       "bottom_ft": 8545.454545454551,
+       "mud_weight_ppg": 9.390909090909094,
+       "required_fracture_ppg": 9.690909090909095,
+       "fracture_at_shoe_ppg": 9.690909090909095,
        "criterion": "fracture_gradient",
-       "shoe_margin_psi": 101.16363636363674,
-       "zero_volume_kick_intensity_ppg": 0.2276595744680856
+       "shoe_margin_psi": 101.1636363636367,
+       "zero_volume_kick_intensity_ppg": 0.2276595744680857
       },
       {
        "shoe_ft": 6000,
-       "bottom_ft": 6484.848484848494,
+       "bottom_ft": 6484.848484848491,
        "mud_weight_ppg": 8.972727272727274,
        "required_fracture_ppg": 9.272727272727275,
        "fracture_at_shoe_ppg": 9.4,
@@ -475,7 +475,7 @@
     "trip_margin_ppg": 0.5,
     "kick_margin_ppg": 0.5
    },
-   "refused": "Input refused. The mud weight set at 15000 ft (14.5 ppg) loses trip_margin_ppg at a pore peak in pore_ppg higher in the section: the bottom-up method gives no seat here. Check pore_ppg, or set a seat above the peak and give it as td_ft. Received: td_ft 15000 ft; trip_margin_ppg 0.5 ppg."
+   "refused": "Input refused. The mud weight set at 15000 ft (14.5 ppg) loses trip_margin_ppg at a pore peak in pore_ppg higher in the section: the bottom-up method gives no seat here. Check pore_ppg, or set a seat above the peak and give it as td_ft; that analyses only the well above the peak. Received: td_ft 15000 ft; trip_margin_ppg 0.5 ppg."
   }
  ]
 }

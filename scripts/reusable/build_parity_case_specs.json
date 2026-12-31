@@ -1,0 +1,9 @@
+{
+  "name": "build_parity_case_specs",
+  "need": "Use this when preparing input cases and output tolerances for an MCP tool's Python parity generator.",
+  "replaces": "Copying shared arguments from golden cases and repeating the same approved tolerance and basis for each output.",
+  "input": "One JSON manifest with tool, ported_from, optional not_compared and known_drift, tolerance_groups, output paths mapped to group names in outputs, and cases with golden labels or explicit arguments. Only closure outputs covered by tolerances.js may use a group with basis alone.",
+  "output": "scripts/mcp-parity/cases/<tool>.json",
+  "example": "python scripts/reusable/build_parity_case_specs.py tests/python/fixtures/build_parity_case_specs/line_pressure_drop.json --dry",
+  "minutes_saved_per_use": 10
+}

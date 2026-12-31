@@ -87,6 +87,7 @@ describe('mudmat_bearing_capacity', () => {
     expect(result.shape_factors.sq).toBeCloseTo(1.41657957, 8);
     const { note } = method.citations[0];
     expect(note).toContain('digitalmodel uses the same drained shape factors');
+    expect(note).toMatch(/digitalmodel marks the source of sc as assumed/);
     expect(note).not.toMatch(/factors listed in the method are those of digitalmodel/);
     expect(note).toMatch(/Above D\/B' = 1 this tool holds the depth factors at their D\/B' = 1 value, whereas digitalmodel uses k = arctan\(D\/B'\) \(website issue #620\)/);
     expect(note).toMatch(/sq = 1 \+ \(B'\/L'\) tan φ and sγ = 1 - 0\.4 B'\/L' are Vesic's \(1973\) forms; Brinch Hansen \(1970\) writes sq = 1 \+ \(B'\/L'\) sin φ/);

@@ -53,6 +53,24 @@ describe('mattress_restraint_spacing', () => {
 });
 
 describe('mattress_restraint_spacing after the Codex review of #686', () => {
+  test('a self-supporting line still requires the specified mattress to resist its own load', () => {
+    const { call } = server();
+    const { answer } = require('../../scripts/mcp/report-tools/mattress_restraint_spacing');
+    // Line friction 150 N/m exceeds 100 N/m. Mattress friction is only 0.5 × 50 = 25 kN.
+    const args = { ...BASE, line_h_n_per_m: 100, mat_h_kn: 30, spacing_m: 30 };
+    const check = a => call('mattress_restraint_spacing', a).structuredContent.result;
+    const r = check(args);
+    expect(r.mattress_restraint_kn).toBe(-5);
+    expect(r.mattress_sliding_margin).toBeCloseTo(25 / 30, 9);
+    expect(r.pass_fail).toBe('FAIL');
+    expect(r.utilisation).toBeNull();
+    expect(answer(args, r, String)).toMatch(/mattress slides under its own load.*exceeds friction by 5 kN/i);
+    expect(check({ ...args, mat_h_kn: 25 }).pass_fail).toBe('PASS');
+    const noContact = { ...BASE, line_h_n_per_m: 100, mat_lift_kn: 50 };
+    expect(check(noContact).pass_fail).toBe('FAIL');
+    expect(answer(noContact, check(noContact), String)).toMatch(/no positive normal force/);
+  });
+
   test('checks mattress sliding under line uplift when the line holds its own horizontal load', () => {
     // H_l = 0, p = 2500 - 500 = 2000 N/m; at 24 m N = 50 - 48 = 2 kN, friction 1 kN < 5 kN own load.
     // Limit 0.5 (50 - 2 s) - 5 = 0  ->  s = 20 m; utilisation 24 / 20 = 1.2.

@@ -95,6 +95,30 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
+def build_fixture(entry, adapter, digitalmodel_block):
+    """Run one adapter in memory, also used before publishing a new tool."""
+    tool = entry["tool"]
+    outputs = entry["outputs"]
+    cases = []
+    for case in entry["cases"]:
+        got = dict(leaves(adapter(case["arguments"])))
+        unknown = sorted({pattern(p) for p in got} - set(outputs))
+        if unknown:
+            sys.exit(f"{tool}: adapter returned outputs without a tolerance: {unknown}")
+        cases.append({"label": case["label"], "arguments": case["arguments"], "expected": got})
+    doc = {
+        "tool": tool,
+        "digitalmodel": digitalmodel_block,
+        "ported_from": entry["ported_from"],
+        "outputs": outputs,
+        "cases": cases,
+    }
+    for key in ("not_compared", "known_drift"):
+        if key in entry:
+            doc[key] = entry[key]
+    return doc
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--digitalmodel", required=True, type=Path, help="digitalmodel checkout")
@@ -139,27 +163,10 @@ def main(argv=None):
         if wanted and tool not in wanted:
             continue
         adapter = load_adapter(tool)
-        outputs = entry["outputs"]
-        cases = []
-        for case in entry["cases"]:
-            got = dict(leaves(adapter(case["arguments"])))
-            unknown = sorted({pattern(p) for p in got} - set(outputs))
-            if unknown:
-                sys.exit(f"{tool}: adapter returned outputs without a tolerance: {unknown}")
-            cases.append({"label": case["label"], "arguments": case["arguments"], "expected": got})
-        doc = {
-            "tool": tool,
-            "digitalmodel": digitalmodel_block,
-            "ported_from": entry["ported_from"],
-            "outputs": outputs,
-            "cases": cases,
-        }
-        for key in ("not_compared", "known_drift"):
-            if key in entry:
-                doc[key] = entry[key]
+        doc = build_fixture(entry, adapter, digitalmodel_block)
         (OUT_DIR / f"{tool}.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
         written += 1
-        print(f"wrote tests/parity/mcp-parity/{tool}.json: {len(cases)} cases")
+        print(f"wrote tests/parity/mcp-parity/{tool}.json: {len(doc['cases'])} cases")
 
     if not wanted:
         out_header = {

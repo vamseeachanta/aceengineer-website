@@ -49,7 +49,7 @@ from tempfile import NamedTemporaryFile
 
 try:
     import fcntl
-except ImportError:  # Windows: no advisory lock; the re-read still reports a conflict.
+except ImportError:  # Windows
     fcntl = None
 
 GOLDEN = Path("tests/js/fixtures/mcp-golden")
@@ -258,12 +258,13 @@ def refusals(slug):
         "])];", "",
     ])
     check_output(target)
-    original = target.read_bytes().decode() if target.exists() else "'use strict';\n"
+    baseline = target.read_bytes() if target.exists() else None
+    original = baseline.decode() if baseline is not None else "'use strict';\n"
     if MARKER in original:
         check(original.count(MARKER) == 1 and block in original,
               f"{target} generated block changed, review before removing it")
-        return target, original
-    return target, original + "\n" + block
+        return target, original, baseline
+    return target, original + "\n" + block, baseline
 
 
 def field_name(key):
@@ -456,29 +457,41 @@ def create(target, data):
         tmp.unlink(missing_ok=True)
 
 
-def append(target, data):
+def append(target, baseline, data):
     """Read, check and append on one handle under an exclusive lock, then re-read."""
     fd = os.open(target, os.O_RDWR | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0))
     with os.fdopen(fd, "r+b", buffering=0) as handle:
         if fcntl:
             fcntl.flock(handle, fcntl.LOCK_EX)
+        else:
+            import msvcrt
+            # Lock a fixed byte beyond the module so Windows still permits initial
+            # reads. Closing this handle releases the lock on either platform.
+            handle.seek(1 << 30)
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+            handle.seek(0)
         current = handle.read()
-        if not extends(target, current, data):
+        if current == data:
             return False
-        handle.write(data[len(current):])
+        check(current == baseline, f"refusing to replace {target}, changed while writing")
+        handle.write(data[len(baseline):])
         handle.seek(0)
         check(handle.read() == data, f"{target} changed while writing, review the other output")
         return True
 
 
-def write(target, content, dry):
+def write(target, content, dry, baseline=...):
     """Domain: target a Path inside the working directory, content nonempty text, dry a
-    bool (not 0, 1 or numpy.bool_)."""
+    bool (not 0, 1 or numpy.bool_). The schema builder supplies the authored bytes
+    it read, or None for a new module. Other callers snapshot the target here."""
     check(isinstance(target, Path), f"expected an output path, got {target!r}")
     check(type(dry) is bool, f"expected dry true or false, got {dry!r}")
     data = text(content).encode("utf-8")
     check_output(target)
-    if target.exists() and not extends(target, target.read_bytes(), data):
+    current = target.read_bytes() if target.exists() else None
+    if baseline is not ...:
+        check(current == baseline or current == data, f"refusing to replace {target}, changed since generation")
+    if current is not None and not extends(target, current, data):
         print(f"unchanged {target}")
         return
     if dry:
@@ -488,10 +501,7 @@ def write(target, content, dry):
     target.parent.mkdir(parents=True, exist_ok=True)
     check_output(target)
     # Decide again at the moment of writing. A writer may have acted since the check above.
-    try:
-        written = append(target, data)
-    except FileNotFoundError:
-        written = create(target, data)
+    written = create(target, data) if current is None else append(target, current, data)
     print(f"{'wrote' if written else 'unchanged'} {target}")
 
 
@@ -511,7 +521,8 @@ def main():
         sub.set_defaults(build=build)
     args = parser.parse_args()
     try:
-        write(*args.build(args.source), args.dry)
+        target, content, *baseline = args.build(args.source)
+        write(target, content, args.dry, *baseline)
     except KeyError as error:
         parser.error(f"{args.source}: missing field {error}")
     except (ValueError, TypeError, OSError, OverflowError, RecursionError, subprocess.TimeoutExpired) as error:

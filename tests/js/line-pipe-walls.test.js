@@ -285,3 +285,35 @@ test('capability release: worked case through two to five live tools, limits and
   expect(doc.querySelector('#s11').textContent).toBe('11. Continual improvement');
   expect(doc.body.textContent).not.toMatch(/mooring|tug|fender|berth/i);
 });
+
+test('round 5: DNV collapse live tool, X65 strength source, unique ids, word count', () => {
+  const html = read(slug);
+  const doc = new JSDOM(html).window.document;
+  const text = sel => doc.querySelector(sel).closest('section').textContent.replace(/\s+/g, ' ');
+  // ovality_collapse (a port of digitalmodel dnv_collapse_pressure) gives the unfactored DNV collapse
+  // pressure on t1: 16.263 MPa; 16.263 / (1.14 x 1.15) = 12.405 MPa; 15.083 / 12.405 = 1.216.
+  expect(html).not.toMatch(/No live tool gives them yet/);
+  const s7 = text('#s7');
+  expect(s7).toMatch(/DNV pressure containment check and the unfactored DNV collapse pressure/);
+  expect(s7).toMatch(/ovality_collapse.*p\s*c = 16\.263 MPa.*16\.263 \/ \(1\.14 × 1\.15\) = 12\.405 MPa.*1\.216/);
+  expect(s7).toMatch(/Only the DNV propagation result/);
+  expect(s7).toMatch(/A ratio shown as 1\.000 is not a pass/);
+  expect(doc.querySelector('#s7').closest('section').querySelector('a[href$="/ovality_collapse.md"]')).not.toBeNull();
+  expect(text('#s11')).toMatch(/DNV propagation buckling tool/);
+  expect(text('#s11')).not.toMatch(/system collapse with ovality/);
+  // The 448.16 / 530.9 MPa pair is not cited to API 5L [6]; the catalogue X65 minimums are.
+  const bullet = [...doc.querySelectorAll('#s7-1 + ul li')].find(li => /448\.16/.test(li.textContent));
+  expect(bullet.textContent).toMatch(/strengths of the original example \(assumed\)\. The catalogue X65 minimums are 450 and 535 MPa \[6\]\./);
+  expect(bullet.textContent.split('[6]')[0]).not.toMatch(/448\.16 MPa.*\[6\]/);
+  // Every id is unique, so #s7 and #a2 land on their own headings.
+  const ids = [...doc.querySelectorAll('[id]')].map(el => el.id);
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  expect(doc.getElementById('a2').textContent).toBe('A.2 Worked pipe');
+  // wordCount in JSON-LD matches the article text without scripts, styles and code blocks.
+  const node = [...doc.querySelectorAll('script[type="application/ld+json"]')]
+    .flatMap(el => { const ld = JSON.parse(el.textContent); return [].concat(ld['@graph'] || ld); })
+    .find(n => n.wordCount);
+  const art = doc.querySelector('article').cloneNode(true);
+  art.querySelectorAll('script, style, pre').forEach(el => el.remove());
+  expect(Number(node.wordCount)).toBe(art.textContent.split(/\s+/).filter(Boolean).length);
+});

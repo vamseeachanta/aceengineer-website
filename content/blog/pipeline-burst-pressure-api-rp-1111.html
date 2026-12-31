@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-31",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html",
     "articleSection": "The Deckhand Chronicles · Pipeline engineering",
-    "wordCount": "2794"
+    "wordCount": "4635"
 }
     </script>
 
@@ -393,11 +393,11 @@ rootPath: "../"
 
 <section aria-labelledby="s7">
 <h2 id="s7">7. The worked pipe through the Deckhand tools</h2>
-<p>The Deckhand server at <code>https://www.aceengineer.com/api/mcp</code> exposes the API and ASME equations of Table 3 and the DNV pressure containment check as read-only tools. A user asks an AI assistant (ChatGPT, Claude or Codex) a question and the assistant calls the tool. Table 4 lists the five calls for the worked pipe, in order, with the question, the inputs and the result. The calls were made on 31 December 2026 against server commit 50ccde7b [9].</p>
+<p>The Deckhand server at <code>https://www.aceengineer.com/api/mcp</code> exposes the API and ASME equations of Table 3, the DNV pressure containment check and the unfactored DNV collapse pressure as read-only tools. A user asks an AI assistant (ChatGPT, Claude or Codex) a question and the assistant calls the tool. Table 4 lists the five calls for the worked pipe, in order, with the question, the inputs and the result. The calls were made on 31 December 2026 against server commit 50ccde7b [9].</p>
 <h3 id="s7-1">7.1 Inputs and their sources</h3>
 <ul>
 <li>Outside diameter 323.850 mm (NPS 12) and the listed walls, from the ASME B36.10M schedules in the digitalmodel catalogue [7] <span class="assumed">(assumed)</span>.</li>
-<li>SMYS 448.16 MPa and SMTS 530.9 MPa, which are 65 ksi and 77 ksi, the X65 minimum strengths of the original example [6] <span class="assumed">(assumed)</span>.</li>
+<li>SMYS 448.16 MPa and SMTS 530.9 MPa (65 and 77 ksi), the strengths of the original example <span class="assumed">(assumed)</span>. The catalogue X65 minimums are 450 and 535 MPa [6].</li>
 <li>Design pressure 30 MPa and water depth 1,500 m, chosen by the user for this case.</li>
 <li>Seawater 1,025 kg/m<sup>3</sup> and g = 9.81 m/s<sup>2</sup>, so the empty pipe sees 15.083 MPa. Young's modulus 207 GPa, Poisson's ratio 0.3, seamless pipe, no corrosion allowance.</li>
 <li>The DNV-OS-F101 (2013) medium safety class is called "normal" in the tools. Design factors are inputs the user supplies: 0.90 burst test factor for API RP 1111 (0.72 overall on design pressure), F = 0.72 and joint factor 1.0 for both ASME codes, and the normal safety class with 12.5% fabrication tolerance for DNV.</li>
@@ -414,7 +414,8 @@ rootPath: "../"
 <tr><td style="white-space:normal">5. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md"><code>pipeline_wall_check</code></a></td><td style="white-space:normal;text-align:left">Run the combined wall check for this empty, uncoated pipe at 30 MPa and 1,500 m and tell me which check governs.</td><td style="white-space:normal;text-align:left">safety_class normal, manufacturing seamless, steel 7,850 kg/m<sup>3</sup>, no coating, no contents</td><td style="white-space:normal;text-align:left">Propagating buckle governs at 23.009 mm. Collapse 0.996. Burst 1.065 with a 13.490 mm wall needed (Table 5).</td></tr>
 </tbody>
 </table></div>
-<p>The DNV collapse and propagation results in Table 3 come from the engine only. No live tool gives them yet (Section 11).</p>
+<p>The live tool <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/ovality_collapse.md"><code>ovality_collapse</code></a> gives the unfactored DNV collapse pressure. Called with the 11.113 mm t<sub>1</sub> wall, 0.5% ovality, E = 207 GPa and &nu; = 0.3, it returns p<sub>el</sub> = 18.381 MPa, p<sub>p</sub> = 29.526 MPa and p<sub>c</sub> = 16.263 MPa, the values of Section 5.1. The user applies the factors: 16.263 / (1.14 &times; 1.15) = 12.405 MPa, and 15.083 / 12.405 = 1.216, as in Table 3. Only the DNV propagation result in Table 3 comes from the engine alone; no live tool gives it yet (Section 11).</p>
+<p>The walls 14.622, 15.417 and 23.009 mm are rounded down to three decimals, so the live tools return FAIL at each of them by a ratio of up to 1.00005. A ratio shown as 1.000 is not a pass: order the next listed wall.</p>
 </section>
 
 <section aria-labelledby="s8">
@@ -456,7 +457,7 @@ rootPath: "../"
 <section aria-labelledby="s11">
 <h2 id="s11">11. Continual improvement</h2>
 <ul>
-<li>Add a DNV external pressure tool: system collapse with ovality on t<sub>1</sub> and propagation with the 15 &lt; D/t<sub>2</sub> &lt; 45 range flag. Then every row of Table 3 has a live tool.</li>
+<li>Add a DNV propagation buckling tool with the 15 &lt; D/t<sub>2</sub> &lt; 45 range flag. Then every row of Table 3 has a live tool. DNV collapse already has one (<code>ovality_collapse</code>, unfactored, Section 7).</li>
 <li>Add a fabrication tolerance input to <code>pipeline_wall_check</code>, so that its burst wall matches the DNV pressure containment tool.</li>
 <li>Check each tool against the editions now in force (API RP 1111, 2015; DNV-ST-F101, 2021) and remove the "(assumed)" marks they clear.</li>
 <li>Move the sweep export script onto digitalmodel main and regenerate the results file from main at each engine change.</li>
@@ -488,7 +489,7 @@ PYTHONPATH=src python scripts/capabilities/build_line_pipe_sweep.py line-pipe-wa
 <p>Each JSON row identifies one size, grade profile, design pressure and depth. The <code>checks</code> list gives the code and limit state for each position in <code>required_mm</code>. The zero-based indices in <code>governing</code> identify the largest independent requirements, including ties. In <code>utilisation</code> the first index selects the check and the second selects a wall in ascending order for that NPS. A null result has an entry in <code>errors</code>. All 1,620 rows completed without calculation errors.</p>
 <p>The strategy engine already evaluates DNV collapse on <i>t</i><sub>1</sub> with <i>f</i><sub>y</sub> = 0.96 SMYS, uses <i>f</i><sub>y</sub> for DNV propagation, applies &gamma;<sub>SC</sub> = 1.14 to both and uses <i>f</i><sub>o</sub> = 0.70 for API collapse. The script applies none of these again. It changes one engine default: the ASME collapse checks, which repeat the API equation, use <i>f</i><sub>o</sub> = 0.70 in place of 0.80. The <code>basis</code> entry in the JSON records four of these values: the API collapse factor 0.70, &alpha;<sub>U</sub> = 0.96, collapse on <i>t</i><sub>1</sub> and the propagation range 15 to 45. It does not record &gamma;<sub>SC</sub>, which the engine sets for each limit state.</p>
 <p>A DNV propagation result outside 15 &lt; D/t<sub>2</sub> &lt; 45 is null with an entry in <code>unsupported</code>. In <code>passing</code>, a wall is false if any check with a result fails, true if every check passes, and null otherwise. <code>lightest</code> gives the index of the recommended wall, or null. <code>governing</code> is null when any independent required wall has no result. <code>governing_supported</code> ranks the checks that have one.</p>
-<h3 id="s7">A.2 Worked pipe</h3>
+<h3 id="a2">A.2 Worked pipe</h3>
 <p>The standalone calculation below repeats Table 3 at the original strengths. It uses medium safety class for DNV: γ<sub>m</sub> = 1.15, with γ<sub>SC</sub> = 1.138 for pressure containment and 1.14 for collapse and propagation. The engine applies these factors, <i>t</i><sub>1</sub> and α<sub>U</sub> itself. The code applies only the ASME collapse correction in A.1. It runs on digitalmodel main or on commit 4261ff6c. Main also warns that DNV propagation is extrapolated while the bisection tries walls outside 15 &lt; D/t<sub>2</sub> &lt; 45.</p>
 <details><summary>Show the Python calculation and output for all 12 checks</summary>
 <pre><code>from digitalmodel.structural.analysis.wall_thickness import (

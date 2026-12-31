@@ -1,0 +1,33 @@
+[
+  {
+    "id": "soft_string_torque_drag-1",
+    "question": "A 2,000 m string of 5-in drill pipe (284.7 N/m in air, 6.625-in tool joints) hangs in a straight hole at 30° inclination, open hole from the top, in 1,200 kg/m³ mud with an open-hole friction factor of 0.3 (0.2 in casing, no casing). Give the pick-up, slack-off and rotating hook loads and the off-bottom surface torque by the soft-string method.",
+    "tools": [
+      "soft_string_torque_drag"
+    ],
+    "recorded": [
+      {
+        "name": "soft_string_torque_drag",
+        "arguments": {
+          "survey": [
+            { "measured_depth_m": 0, "inclination_deg": 30, "azimuth_deg": 45 },
+            { "measured_depth_m": 2000, "inclination_deg": 30, "azimuth_deg": 45 }
+          ],
+          "sections": [
+            { "length_m": 2000, "weight_in_air_n_per_m": 284.7, "od_m": 0.127, "tool_joint_od_m": 0.1683 }
+          ],
+          "mud_density_kg_m3": 1200,
+          "friction_cased": 0.2,
+          "friction_open": 0.3,
+          "casing_shoe_md_m": 0
+        }
+      }
+    ],
+    "numbers": [
+      { "source": "soft_string_torque_drag.result.hook_load_pull_out_kn", "value": 490.1, "tolerance": 0.1 },
+      { "source": "soft_string_torque_drag.result.hook_load_run_in_kn", "value": 345.4, "tolerance": 0.1 },
+      { "source": "soft_string_torque_drag.result.hook_load_rotate_off_bottom_kn", "value": 417.7, "tolerance": 0.1 },
+      { "source": "soft_string_torque_drag.result.surface_torque_off_bottom_knm", "value": 6.09, "tolerance": 0.01 }
+    ]
+  }
+]

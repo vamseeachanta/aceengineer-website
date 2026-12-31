@@ -1,0 +1,177 @@
+{
+ "tool": "tug_rom31_beam_coefficients",
+ "ported_from": [
+  "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"
+ ],
+ "outputs": {
+  "wind_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cy": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cy_cvf_1_0": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cy_cvf_1_3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cn_low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cn_high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_kev": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cy": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cy_new_hull": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cy_in_service": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_friction_part": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "holding_load_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "air_density_kg_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "water_density_kg_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "yaw_about": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes; the tool test checks the engine gaps reach the caller as warnings).",
+ "cases": [
+  {
+   "label": "UFC Figure 4-5 destroyer windage on the Figure 4-11 FFG-7 hull, deep water, CG not given (the tool example)",
+   "arguments": {
+    "wind_area_m2": 2239,
+    "loa_m": 135.6,
+    "superstructure": "centred",
+    "loading": "full_load",
+    "c_ct": 1,
+    "lpp_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389
+   }
+  },
+  {
+   "label": "same ship, CG 2 m aft of midships: yaw moved to midships (digitalmodel test case)",
+   "arguments": {
+    "wind_area_m2": 2239,
+    "loa_m": 135.6,
+    "superstructure": "centred",
+    "loading": "full_load",
+    "c_ct": 1,
+    "lpp_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "cg_fwd_m": -2
+   }
+  },
+  {
+   "label": "same ship, forward superstructure, ballast, C_VF 1.0, new hull C_r 0.001, CG at midships",
+   "arguments": {
+    "wind_area_m2": 2239,
+    "loa_m": 135.6,
+    "superstructure": "forward",
+    "loading": "ballast",
+    "c_ct": 1,
+    "lpp_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "wind_form_factor": 1.0,
+    "friction_coef": 0.001,
+    "cg_fwd_m": 0
+   }
+  },
+  {
+   "label": "invented 250 m tanker, aft superstructure, full load, C_CT 6 at depth/draft 1, CG 5 m forward",
+   "arguments": {
+    "wind_area_m2": 4500,
+    "loa_m": 260,
+    "superstructure": "aft",
+    "loading": "full_load",
+    "c_ct": 6,
+    "lpp_m": 250,
+    "beam_m": 44,
+    "draft_m": 15,
+    "cg_fwd_m": 5
+   }
+  },
+  {
+   "label": "invented 80 m supply vessel, centred superstructure, ballast, C_CT 2.5, C_VF 1.15",
+   "arguments": {
+    "wind_area_m2": 900,
+    "loa_m": 85,
+    "superstructure": "centred",
+    "loading": "ballast",
+    "c_ct": 2.5,
+    "lpp_m": 80,
+    "beam_m": 18,
+    "draft_m": 6,
+    "wind_form_factor": 1.15
+   }
+  }
+ ]
+}

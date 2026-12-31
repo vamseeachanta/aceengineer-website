@@ -3,9 +3,11 @@
 // Carbon equivalents CE(IIW), Pcm and CET and the minimum preheat by EN 1011-2 Annex C method B (CET).
 // Port of digitalmodel.materials.weld_preheat.weld_preheat. The formula, its validity ranges and the composition
 // limits are the engine's constants; digitalmodel read them from secondary public pages and names no equation number.
-const { EDITION_NOT_ESTABLISHED, listSchema } = require('./common');
+const { EDITION_NOT_ESTABLISHED } = require('./common');
+const { atLeast, atMost, exceeds } = require('../limits');
 
-// weld_preheat.CET_METHOD_RANGES and CET_COMPOSITION_LIMITS (weight %), CE_IIW_SCREENING_FLAG.
+// weld_preheat.CET_METHOD_RANGES and CET_COMPOSITION_LIMITS (weight %), CE_IIW_SCREENING_FLAG, at digitalmodel
+// 69e44daf6 (B limit added there). Range ends and the flag compare with limits.js, as within_limit in the engine.
 const METHOD_RANGES = {
   cet: [0.20, 0.50],
   plate_thickness_mm: [10, 90],
@@ -15,13 +17,14 @@ const METHOD_RANGES = {
 const COMPOSITION_LIMITS = {
   C: [0.05, 0.32], Si: [0, 0.8], Mn: [0.5, 1.9], Cr: [0, 1.5], Cu: [0, 0.7],
   Ni: [0, 2.5], Mo: [0, 0.75], V: [0, 0.18], Nb: [0, 0.06], Ti: [0, 0.12],
+  B: [0, 0.005],
 };
 const CE_IIW_SCREENING_FLAG = 0.45;
 
 const REQUIRED = ['C', 'Mn', 'Cr', 'Mo', 'V', 'Ni', 'Cu', 'Si'];
 const OPTIONAL = ['B', 'Nb', 'Ti'];
 const field = element => `${element.toLowerCase()}_pct`;
-// One shared field object for the elements: the list shows it once (listSchema).
+// One shared field object for the elements: the list shows it once.
 const pct = { type: 'number', minimum: 0, maximum: 30, description: '[weight %]' };
 
 const inputSchema = {
@@ -37,7 +40,10 @@ const inputSchema = {
   },
 };
 
-// The schema checks every input on its own; no two inputs constrain each other.
+// Accepted domain: every input is a JSON number inside its schema bounds (elements 0 to 30 weight %, d, Q and HD
+// positive up to 500 mm, 20 kJ/mm and 100 ml/100 g). validate.js refuses everything else before compute runs:
+// booleans, null (NaN and infinities arrive as null in JSON), text (dates, times, complex numbers), lists and
+// objects. JSON carries no NumPy, masked, datetime or timedelta type. No two inputs constrain each other.
 function crossCheck() {
   return null;
 }
@@ -71,24 +77,24 @@ function compute(args) {
   for (const [name, v] of [['cet', cet], ['plate_thickness_mm', d], ['diffusible_hydrogen_ml_per_100g', hd],
     ['heat_input_kj_per_mm', q]]) {
     const [lo, hi] = METHOD_RANGES[name];
-    if (!(lo <= v && v <= hi)) {
+    if (!(atLeast(v, lo) && atMost(v, hi))) {
       inRange = false;
       warnings.push(`${name} = ${g(v)} is outside the method range ${g(lo)} to ${g(hi)}`);
     }
   }
   for (const [element, [lo, hi]] of Object.entries(COMPOSITION_LIMITS)) {
-    if (element in c && !(lo <= c[element] && c[element] <= hi)) {
+    if (element in c && !(atLeast(c[element], lo) && atMost(c[element], hi))) {
       inRange = false;
       warnings.push(`${element} = ${g(c[element])} % is outside the CET composition range ${g(lo)} to ${g(hi)} %`);
     }
   }
-  if (ceIiw > CE_IIW_SCREENING_FLAG) {
+  if (exceeds(ceIiw, CE_IIW_SCREENING_FLAG)) {
     warnings.push(`CE(IIW) = ${ceIiw.toFixed(3)} exceeds the screening flag ${CE_IIW_SCREENING_FLAG.toFixed(2)} `
       + 'of the tool specification (not a code limit)');
   }
   const notes = [];
   if (!('B' in c)) notes.push('B not given: the 5 B term of Pcm is omitted');
-  const unchecked = ['Nb', 'Ti'].filter(e => !(e in c));
+  const unchecked = OPTIONAL.filter(e => !(e in c));
   if (unchecked.length) notes.push(`${unchecked.join(', ')} not given: not checked against the CET composition range`);
 
   return {
@@ -115,8 +121,8 @@ function compute(args) {
       'EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were '
         + 'read from secondary public sources and the equation number is not established',
       'ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)',
-      'International Institute of Welding, Doc. IX-535-67 (CE(IIW))',
-      'Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm)',
+      'International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)',
+      'Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)',
     ],
     citations: [
       {
@@ -173,13 +179,29 @@ module.exports = {
   title: 'Weld carbon equivalent and minimum preheat',
   description: 'CE(IIW), Pcm, CET and the EN 1011-2 method B (CET) minimum preheat (degC). No interpass maximum.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { pct }),
   crossCheck,
   compute,
   unitChecks,
   portedFrom: ['digitalmodel.materials.weld_preheat.weld_preheat'],
   source: 'mcp-server/tools/weld-preheat.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand from the digitalmodel test_weld_preheat.py comparators: '
+        + 'CET = 0.15 + 1.42/10 + 0.15/20 + 0.10/40 = 0.302 and Tp = 210.494 + 111.165 + 108.901 - 23.991 - 328 = 78.569 degC. '
+        + 'Parity with digitalmodel materials.weld_preheat.weld_preheat (aaa7b110): 8 cases within 1e-9 relative. '
+        + 'The engine read its coefficients from secondary public pages, so neither checks them against EN 1011-2; '
+        + 'no published worked example is pinned.',
+    },
+    known_limits: [
+      'The EN 1011-2 Annex C method B coefficients and ranges come from secondary public sources; the equation number and edition are not established.',
+      'Outside the method range (CET 0.20 to 0.50 %, d 10 to 90 mm, HD 1 to 20 ml/100 g, Q 0.5 to 4.0 kJ/mm) the formula is still evaluated, with a warning.',
+      'Maximum interpass temperature, EN 1011-2 method A, AWS D1.1 Annex H and ISO/TR 17671-2 are not covered.',
+      'The CE(IIW) screening flag is a tool setting, not a code limit.',
+      'Heat input must already include the process thermal efficiency, and HD is in ml/100 g; hydrogen scale letters are not held.',
+    ],
+  },
   // digitalmodel names EN 1011-2:2001 but read the values from secondary sources, not from a held copy.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,

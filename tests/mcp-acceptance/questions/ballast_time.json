@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ballast_time-1",
+    "question": "A floater must move 12,000 m³ of ballast with 2 pumps of 1,500 m³/h each. How long does the transfer take?",
+    "tools": [
+      "ballast_time"
+    ],
+    "recorded": [
+      {
+        "name": "ballast_time",
+        "arguments": {
+          "transfer_volume_m3": 12000,
+          "number_of_pumps": 2,
+          "pump_flow_m3_h": 1500
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "ballast_time.result.time_h",
+        "value": 4.0,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "list and trim .*not established"
+    ]
+  }
+]

@@ -1,0 +1,263 @@
+{
+ "tool": "tug_beam_coefficients",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "75430020e60808e05c614a596c44d858d40dda8f",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.tug.ufc_beam_coefficients.beam_coefficients"
+ ],
+ "outputs": {
+  "wind_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cy": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cy_low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wind_cy_high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cy": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cy_low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "cur_cy_high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "t_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "chi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "eccentricity_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  }
+ },
+ "cases": [
+  {
+   "label": "UFC 4-159-03 Figure 4-5 destroyer above water and Figure 4-11 FFG-7 in 15 m (the tool example)",
+   "arguments": {
+    "wind_ship_type": "typical",
+    "wind_yaw_row": "others_midships_superstructure",
+    "current_hull": "series_60",
+    "water_depth_m": 15,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "expected": {
+    "wind_area_m2": 2239.0,
+    "wind_cy": 0.8646042533099082,
+    "wind_cn": -1.2246467991473533e-17,
+    "wind_cy_low": 0.7706255301240484,
+    "wind_cy_high": 0.9585829764957676,
+    "cur_area_m2": 545.81604,
+    "cur_cy": 1.0502145937827743,
+    "cur_cn": 0.028040729654000132,
+    "cur_cy_low": 0.8539705433485028,
+    "cur_cy_high": 1.0502145937827743,
+    "t_over_d": 0.2926,
+    "chi": 14.89006174110077,
+    "eccentricity_ratio": 0.026700000000000057,
+    "length_m": 124.36
+   }
+  },
+  {
+   "label": "same ship, destroyer yaw row, FFG hull, extensive superstructure C, T/d = 0.72 (Table 4-6 row)",
+   "arguments": {
+    "wind_ship_type": "extensive_superstructure",
+    "wind_yaw_row": "destroyer",
+    "current_hull": "ffg",
+    "water_depth_m": 6.095833333333334,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "expected": {
+    "wind_area_m2": 2239.0,
+    "wind_cy": 0.9585829764957676,
+    "wind_cn": 0.06944055554157669,
+    "wind_cy_low": 0.7706255301240484,
+    "wind_cy_high": 0.9585829764957676,
+    "cur_area_m2": 545.81604,
+    "cur_cy": 2.0677237926169765,
+    "cur_cn": -0.004342219964495631,
+    "cur_cy_low": 1.3038411802593985,
+    "cur_cy_high": 2.0677237926169765,
+    "t_over_d": 0.72,
+    "chi": 14.89006174110077,
+    "eccentricity_ratio": -0.0020999999999999908,
+    "length_m": 124.36
+   }
+  },
+  {
+   "label": "same ship, liner row, hull-dominated C, CVE-55 hull, deep water 200 m",
+   "arguments": {
+    "wind_ship_type": "hull_dominated",
+    "wind_yaw_row": "liner",
+    "current_hull": "cve_55",
+    "water_depth_m": 200,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "expected": {
+    "wind_area_m2": 2239.0,
+    "wind_cy": 0.7706255301240484,
+    "wind_cn": 0.04326237921249264,
+    "wind_cy_low": 0.7706255301240484,
+    "wind_cy_high": 0.9585829764957676,
+    "cur_area_m2": 545.81604,
+    "cur_cy": 0.8500603771139188,
+    "cur_cn": 0.0017851267919392216,
+    "cur_cy_low": 0.8489281527818381,
+    "cur_cy_high": 0.8500603771139188,
+    "t_over_d": 0.021945000000000003,
+    "chi": 14.89006174110077,
+    "eccentricity_ratio": 0.0020999999999999908,
+    "length_m": 124.36
+   }
+  },
+  {
+   "label": "invented 250 m tanker in 20 m: trim-deck yaw row, SS-212 hull",
+   "arguments": {
+    "wind_ship_type": "typical",
+    "wind_yaw_row": "tanker_center_island_trim_deck",
+    "current_hull": "ss_212",
+    "water_depth_m": 20,
+    "super_height_m": 30,
+    "hull_height_m": 8,
+    "super_area_m2": 2500,
+    "hull_area_m2": 2000,
+    "side_area_m2": 4500,
+    "lwl_m": 250,
+    "beam_m": 44,
+    "draft_m": 15,
+    "midship_coef": 0.99,
+    "volume_m3": 140000
+   },
+   "expected": {
+    "wind_area_m2": 4500.0,
+    "wind_cy": 0.928695321752039,
+    "wind_cn": -0.02626644452187054,
+    "wind_cy_low": 0.8277501780833391,
+    "wind_cy_high": 1.029640465420739,
+    "cur_area_m2": 3750.0,
+    "cur_cy": 2.0478220560893945,
+    "cur_cn": -0.02969341981329619,
+    "cur_cy_low": 1.1914040754594133,
+    "cur_cy_high": 2.0478220560893945,
+    "t_over_d": 0.75,
+    "chi": 6.629464285714287,
+    "eccentricity_ratio": -0.014499999999999985,
+    "length_m": 250.0
+   }
+  },
+  {
+   "label": "draft equal to depth: T/d = 1 gives Cyc = C1 = 3.2 for every K",
+   "arguments": {
+    "wind_ship_type": "typical",
+    "wind_yaw_row": "others_bow_superstructure",
+    "current_hull": "series_60",
+    "water_depth_m": 4.389,
+    "super_height_m": 23.9,
+    "hull_height_m": 6.43,
+    "super_area_m2": 1203,
+    "hull_area_m2": 1036.1,
+    "side_area_m2": 2239,
+    "lwl_m": 124.36,
+    "beam_m": 11.58,
+    "draft_m": 4.389,
+    "midship_coef": 0.78,
+    "volume_m3": 3555.7
+   },
+   "expected": {
+    "wind_area_m2": 2239.0,
+    "wind_cy": 0.8646042533099082,
+    "wind_cn": -0.07809907304116048,
+    "wind_cy_low": 0.7706255301240484,
+    "wind_cy_high": 0.9585829764957676,
+    "cur_area_m2": 545.81604,
+    "cur_cy": 3.2,
+    "cur_cn": 0.08544000000000018,
+    "cur_cy_low": 3.2,
+    "cur_cy_high": 3.2,
+    "t_over_d": 1.0,
+    "chi": 14.89006174110077,
+    "eccentricity_ratio": 0.026700000000000057,
+    "length_m": 124.36
+   }
+  }
+ ],
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes; the tool test checks the sign and ROM 3.1 gaps against the engine's gaps)."
+}

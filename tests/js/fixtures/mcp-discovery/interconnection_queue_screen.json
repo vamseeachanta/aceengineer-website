@@ -16,6 +16,7 @@
     "$.queue_entries[].status": {"enum":["active","withdrawn","operational"]},
     "$.queue_entries[].queue_date": {"type":"string","pattern":"^\\d{4}-\\d\\d-\\d\\d$"},
     "$.queue_entries[].agreement_date": {"type":"string","pattern":"^\\d{4}-\\d\\d-\\d\\d$"},
+    "$.queue_entries[].mw_complete": {"type":"boolean"},
     "$.same_resource_type_only": {"type":"boolean"},
     "$.headroom_mw": {"type":"number","minimum":0,"unit":"MW"},
     "$.queue_basis": {"type":"string"},

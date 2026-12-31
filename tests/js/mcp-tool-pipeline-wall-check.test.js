@@ -1,7 +1,12 @@
 /**
  * pipeline_wall_check (issue #583, P199): the first Deckhand workflow. Shared checks run in mcp-server.test.js.
  */
-const { createHandler } = require('../../mcp-server/server');
+const fs = require('node:fs');
+const path = require('node:path');
+const { RefusedInput } = require('../../mcp-server/tools/common');
+const fixture = require('./fixtures/mcp-golden/pipeline_wall_check.json');
+const page = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pipeline_wall_check.md'), 'utf8');
+const { calculate, createHandler } = require('../../mcp-server/server');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const tool = TOOLS.find(t => t.name === 'pipeline_wall_check');
@@ -15,7 +20,7 @@ const X65 = {
 const CASES = [
   ['burst governs: 35 MPa in 20 m of water', { ...X65, design_pressure_mpa: 35, water_depth_m: 20 }, 'burst', 'FAIL'],
   ['propagating buckle governs: 10 MPa in 1500 m', { ...X65, design_pressure_mpa: 10, water_depth_m: 1500 }, 'propagating_buckle', 'FAIL'],
-  // Collapse governs only for thick walls: 0.6 p_c falls below 0.80 p_p near D/t 4.5 for these closed forms.
+  // At D/t 4.5 the example lies below the thick-wall crossover.
   ['collapse governs: 4.5 in OD, 1 in wall, Grade A, DSAW, 4000 m', {
     ...X65, outside_diameter_m: 0.1143, wall_thickness_m: 0.0254, smys_mpa: 206.8, smts_mpa: 330.9, manufacturing: 'DSAW',
     design_pressure_mpa: 1, water_depth_m: 4000, coating_density_kg_m3: 0, coating_thickness_m: 0, contents_density_kg_m3: 1000,
@@ -23,6 +28,127 @@ const CASES = [
 ];
 
 describe('pipeline_wall_check', () => {
+  const check = args => server().call(tool.name, { ...tool.example, ...args }).structuredContent;
+
+  test('a suspect density withholds only a passing SG, retaining the weight warning', () => {
+    const args = { wall_thickness_m: 0.010, coating_density_kg_m3: 9000 };
+    const { result, warnings, steps } = check(args);
+    expect(result.checks[3].specific_gravity).toBeCloseTo(1.2002102054, 9);
+    expect(result.checks[3].pass_fail).toBe('CHECK_UNITS');
+    expect(result.overall).toBe('CHECK_UNITS');
+    expect(warnings).toContain(`submerged_pipe_weight: ${steps[3].warnings[0]}`);
+    expect(warnings.join(' ')).toContain('coating_density_kg_m3');
+    const ordinary = check({ wall_thickness_m: 0.010 }).result.checks[3];
+    expect(ordinary.specific_gravity).toBeCloseTo(0.9153328611, 9);
+    expect(ordinary.pass_fail).toBe('FAIL');
+    expect(check({ ...args, coating_density_kg_m3: 0.9 }).result.checks[3].pass_fail).toBe('FAIL');
+    for (const change of [{ steel_density_kg_m3: 9000 }, { contents_density_kg_m3: 0.8 }]) {
+      expect(check(change).result.checks[3].pass_fail).toBe('CHECK_UNITS');
+    }
+  });
+
+  test('burst failure takes priority over both withheld depth checks', () => {
+    const { result, warnings } = check({ design_pressure_mpa: 35, water_depth_m: 0.5 });
+    expect(result.checks[0].utilisation).toBeCloseTo(1.2424051066, 9);
+    expect(result.checks.map(r => r.pass_fail)).toEqual(['FAIL', 'CHECK_UNITS', 'CHECK_UNITS', 'PASS']);
+    expect(warnings.filter(w => w.includes('water_depth_m'))).toHaveLength(2);
+    expect(result.overall).toBe('FAIL');
+  });
+
+  test('the workflow still fails at the strict buckle limit when the step withholds a pass', () => {
+    const args = { wall_thickness_m: 0.001, design_pressure_mpa: 0, contents_density_kg_m3: 1500 };
+    const water_depth_m = check(args).steps[2].result.arrestor_water_depth_limit_m;
+    const { result, steps } = check({ ...args, water_depth_m });
+    expect(steps[2].result.depth_exceeds_arrestor_limit).toBeNull();
+    expect(result.checks[2].pass_fail).toBe('FAIL');
+    expect(result.overall).toBe('FAIL');
+  });
+
+  test('the published thick-wall crossover agrees with both pressures and adjacent depths', () => {
+    const gradeA = CASES[2][1];
+    const ratio = 7.251699638;
+    const pc = 0.6 / Math.hypot(ratio / (2 * gradeA.smys_mpa), 0.91 * ratio ** 3 / (2 * 207000));
+    const pp = 0.80 * 24 * gradeA.smys_mpa / ratio ** 2.4;
+    expect(pc).toBeCloseTo(pp, 8);
+    const depth = pc * 1e6 / (1025 * 9.81);
+    expect([Math.floor(depth), Math.ceil(depth)].map(water_depth_m =>
+      check({ ...gradeA, water_depth_m }).result.governing_check)).toEqual(['propagating_buckle', 'collapse']);
+    for (const text of [page, fixture.review_basis]) {
+      expect(text).toContain(ratio.toFixed(4));
+      expect(text).toContain(`${pc.toFixed(3)} MPa`);
+    }
+  });
+
+  test('the burst edition follows the first step and clause attributions are assumed', () => {
+    const { result, steps, method } = check({});
+    expect(steps[0].method.edition_basis).toMatch(/^Follows DNV-OS-F101 2013-10/);
+    for (const text of [result.checks[0].criterion, tool.catalog.page.basis, page, fixture.review_basis]) {
+      expect(text).toMatch(/DNV-OS-F101.*(2013-10|October 2013)/);
+      expect(text).not.toContain('DNV-ST-F101');
+      expect(text).toMatch(/assumed/i);
+    }
+    for (const row of result.checks) expect(row.criterion).toMatch(/assumed/i);
+    for (const ref of method.references) expect(ref).toMatch(/assumed/i);
+    for (const c of method.citations.filter(c => ['DNV', 'API'].includes(c.publisher))) expect(c.note).toMatch(/assumed/i);
+  });
+
+  test('each required field rejects missing and malformed data even on direct computation', () => {
+    const bad = [true, false, null, NaN, Infinity, -Infinity, '', '1.5', 'NaN', '1+2j', 'P1D',
+      '2026-12-29', '2026-12-29T12:00:00Z', new Date(0), { real: 1, imag: 0 }, { mask: true }, [null]];
+    for (const field of tool.inputSchema.required) {
+      const { [field]: omitted, ...partial } = tool.example;
+      for (const args of [partial, ...bad.map(value => ({ ...partial, [field]: value }))]) {
+        expect(calculate({ name: tool.name, arguments: args }, {}).state).toBe('invalid_input');
+        expect(() => tool.compute(args)).toThrow(RefusedInput);
+      }
+    }
+    expect(() => tool.compute({ ...tool.example, extra: true })).toThrow(RefusedInput);
+  });
+
+  test('the arrestor limit triggers assessment and the proposed wall clears it', () => {
+    const water_depth_m = 360.2840320061017;
+    const { result } = check({ water_depth_m });
+    expect(result.checks[2].utilisation).toBeCloseTo(1, 14);
+    expect(result.checks[2].pass_fail).toBe('FAIL');
+    expect(result.overall).toBe('FAIL');
+    const wall = result.governing_required_wall_thickness_m;
+    expect(wall).toBeGreaterThan(0.0127);
+    expect(check({ water_depth_m, wall_thickness_m: wall }).result.overall).toBe('PASS');
+  });
+
+  test('zero submerged weight fails even when SG rounds just above one', () => {
+    const { result, steps } = check({
+      outside_diameter_m: 0.35, wall_thickness_m: 0.007, coating_thickness_m: 0.049,
+      coating_density_kg_m3: 1450, contents_density_kg_m3: 150, design_pressure_mpa: 8, water_depth_m: 35,
+    });
+    expect(steps[3].result.submerged_weight_n_per_m).toBe(0);
+    expect(result.checks[3].pass_fail).toBe('FAIL');
+    expect(result.overall).toBe('FAIL');
+  });
+
+  test('the empty bare pipe sinks at the returned governing wall', () => {
+    const args = { outside_diameter_m: 0.2731, wall_thickness_m: 0.008, coating_thickness_m: 0,
+      design_pressure_mpa: 8, water_depth_m: 35 };
+    const wall = check(args).result.governing_required_wall_thickness_m;
+    expect(wall).toBeGreaterThan(0.2731 / 2 * (1 - Math.sqrt(1 - 1025 / 7850)));
+    expect(wall).toBeLessThan(0.00923);
+    expect(check({ ...args, wall_thickness_m: wall }).result.overall).toBe('PASS');
+  });
+
+  test('a propagation pressure above collapse warns in the step and the workflow', () => {
+    const { steps, warnings } = check({ outside_diameter_m: 0.0603, design_pressure_mpa: 70 });
+    expect(steps[2].result.propagating_buckle_pressure_mpa).toBeCloseTo(255.865, 3);
+    expect(steps[1].result.collapse_pressure_mpa).toBeCloseTo(188.591, 3);
+    expect(steps[2].warnings.join(' ')).toMatch(/extrapolat.*collapse/i);
+    expect(warnings).toContain(`propagating_buckle: ${steps[2].warnings[0]}`);
+  });
+
+  test('a thicker wall is an alternative to arrestors at 400 m', () => {
+    const { result } = check({ water_depth_m: 400 });
+    expect(result.checks[2].criterion).toMatch(/assess buckle arrestors or (?:a )?thicker wall/i);
+    expect(check({ water_depth_m: 400, wall_thickness_m: 0.01456 }).result.overall).toBe('PASS');
+  });
+
   test('is listed with its inputs in units', () => {
     const { json } = server().post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const listed = json.result.tools.find(t => t.name === 'pipeline_wall_check');

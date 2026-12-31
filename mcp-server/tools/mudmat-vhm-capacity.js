@@ -261,7 +261,9 @@ function compute(input) {
     method: (linear
       ? "su = su_mudline + κ z: Q = F (su_base Nc + κ B'/4) K_c A' with Nc = 5.14, K_c = 1 + s_c + d_c - i_c, F after Davis and Booker "
         + "(1973) interpolated on roughness, i_c = 0.5 - 0.5 √(1 - H / (A' su_base)); sliding A' su_base. "
-      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity, attributed there to Brinch Hansen 1970; not checked against the bulletin); sliding su A' or V tan δ + c' A'. ")
+      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity: sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's 1973 forms, "
+        + "Brinch Hansen 1970 writes sq = 1 + (B'/L') sin φ. digitalmodel marks the source of sc as assumed. "
+        + "Nc, Nq and Nγ are attributed there to Brinch Hansen 1970, not checked against the bulletin). Sliding resistance is su A' or V tan δ + c' A'. ")
       + "Effective area B' = B - 2|M|/V, L' = L - 2|M_other|/V (Meyerhof). Skirts, if asked for, add ΔH = K_ru su_ave D L "
       + "(undrained) or 0.5 (Kp - 1/Kp) γ' D² L (drained) to sliding, and the base carries H - ΔH. "
       + 'Utilisation is load over ultimate capacity; caller factors multiply it.',
@@ -325,6 +327,25 @@ module.exports = {
   links: {},
   // Issue #374: digitalmodel cites DNV-RP-C212 and API RP 2GEO without a checked clause.
   editionBasis: EDITION_NOT_ESTABLISHED,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'The digitalmodel geotechnical.mudmat_vhm review basis of the golden cases: groundhog 0.15.0 verticalcapacity_undrained_api and '
+        + 'slidingcapacity_undrained_api (digitalmodel test_mudmat_groundhog_benchmark_7319.py), a second implementation of the '
+        + 'same API RP 2GEO equations, gives 2133.19 kN for the 6 m x 10 m surface base on su = 5 + 1.5 z kPa of the tool example; '
+        + 'the tool agrees with digitalmodel on all 100 compared values of the 11 parity cases. Hand checks worked again in this batch: '
+        + 'uniform clay 5 m x 5 m, su 20 kPa: 25 x 20 x (2 + pi) x 1.2 = 3084.956 kN, utilisation 1000 / 3084.956 = 0.32415; '
+        + 'two-way M 500 and 250 kNm on 1000 kN: B\' 4.0 m, L\' 4.5 m, 18 x 20 x (2 + pi) x (1 + 0.2 x 4 / 4.5) = 2180.04 kN. '
+        + 'Agreement with groundhog checks the wiring, not the method against tests or the standard.',
+    },
+    known_limits: [
+      'Ultimate capacities only: settlement, cyclic loading, layered soil and published closed-form V-H-M envelopes are not covered.',
+      'Under a moment, sliding is limited to A\' su_base; groundhog\'s API RP 2GEO sliding uses the full base area (288 kN in the digitalmodel skirted 4 m x 8 m moment case, where this screen gives less), so the sliding capacity here is the lower of the two; the governing clause is not established.',
+      'Drained, embedded base: sq = 1 + (B\'/L\') tan φ is Vesić\'s form; published comparison tables give Brinch Hansen 1970 as sin φ (digitalmodel #8204, open; the bulletin is not checked), so the overburden term is 4.7 % higher at φ 32 deg, B\'/L\' 2/3. A surface base is not affected.',
+      'No unsupported-area reduction: digitalmodel #7897 (open) has not wired unsupported_area_fraction into mudmat_vhm, so a partly unsupported mat is taken at full area and its capacity is higher than with the reduction.',
+      'Torsion is not modelled; the skirt reaction coefficient K_ru and base roughness are held at the digitalmodel defaults.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'mudmat V-H-M capacity', intro: 'check a mudmat under two-way moment, su gradient or skirts' },

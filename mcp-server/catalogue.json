@@ -92,10 +92,22 @@
         "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
         "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
       ],
+      "edition_basis": "Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.fatigue.weld_fatigue_quickcheck.weld_fatigue_quickcheck"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Curve data from digitalmodel fatigue.c203_sn_tables (DNV-RP-C203 October 2011, Tables 2-1 to 2-3) and the Table 2-1 formula worked by hand below 1e4 allowable cycles: class G in air at 400 MPa, log N = 11.398 - 3 log 400 = 3.5918, N = 3,906.8; at 100 MPa N = 250,034.5; no thickness correction at 20 mm. Damage and allowable cycles changed by the knee rule (digitalmodel #5456) are digitalmodel main 7156e0b7 values. No published worked fatigue example is pinned."
+      },
+      "known_limits": [
+        "Stress ranges must already be the ones the detail class calls for: no stress concentration factor is applied, so a nominal stress on a hot-spot class understates damage.",
+        "Linear (Miner) damage from a histogram that repeats unchanged over the design life; load sequence and mean stress are not covered.",
+        "Tubular joints, the T curve and its 32 mm reference thickness are not covered.",
+        "Below 1e4 allowable cycles the curve formula is used outside its range: pass_fail is OUTSIDE_CURVE_RANGE unless the bins within range alone give FAIL.",
+        "Later editions of DNV-RP-C203 were not checked."
       ]
     },
     {
@@ -144,13 +156,23 @@
         }
       ],
       "method_references": [
-        "DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
+        "Assumed (edition not established): DNVGL-ST-N001 (June 2016), Marine operations and marine warranty, Sec. 2.6.7.1 (usual duration limits)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.weather_window.workflow.assess_weather_window",
         "digitalmodel.orcaflex.weather_window.analyse_persistence"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the golden reference case, worked again in this batch: Hs 1, 1, 2.5, 1, 1.5, 1, 1, 3 m at 3 h with a 1.5 m limit gives windows of 6 h (from 0 h) and 12 h (from 9 h); calm hours 18 / 24 = 75 %, workability 12 / 24 = 50 % with a 12 h operation, PASS. The other golden values are digitalmodel weather_window.workflow.assess_weather_window (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Hs against one limit only: wave period, wind, current, swell direction and vessel motion are not checked.",
+        "A window cut by the start or end of the series is counted at its length in the series, so it can be shorter than the real one.",
+        "The result describes the series given; a short record does not establish seasonal or long-term workability, nor a forecast."
       ]
     },
     {
@@ -320,6 +342,7 @@
         "DNV-RP-B401 (October 2010, amended April 2011), Table 10-6 and Sec. 5.4.1 (ambient seawater design values)",
         "DNV-RP-B401 (October 2010, amended April 2011), Tables 10-7 and 10-8 (resistance and utilisation)"
       ],
+      "edition_basis": "Follows DNV-RP-B401 2010-10, amended 2011-04. A later edition (2021-05) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -327,7 +350,9 @@
         "digitalmodel.cathodic_protection.b401_tables.anode_capacity",
         "digitalmodel.cathodic_protection.b401_tables.design_driving_voltage",
         "digitalmodel.cathodic_protection.dnv_rp_b401.equivalent_radius_from_mass"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "decline_and_eur",
@@ -377,12 +402,15 @@
       "method_references": [
         "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis",
         "digitalmodel.production_engineering.marginal_well_economics.monthly_rate"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "bsee_production_lookup",
@@ -423,9 +451,12 @@
       "method_references": [
         "BSEE Data Center, OGOR-A production data, https://www.data.bsee.gov/"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_burst",
@@ -491,11 +522,21 @@
       "method_references": [
         "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel api_burst_pressure)"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_burst_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure_workflow.api_internal_pressure_check"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check in the review basis of the golden case (issue #374), D = 0.32385 m and SMYS + SMTS = 979.06 MPa: t = 0.0127 m gives 35.965 MPa (Equation (5)); t = 0.0254 m gives 75.17 MPa (Equation (4)); with f_d = 0.90 the test, design and incidental limits are 32.369, 25.895 and 29.132 MPa. No published worked example is pinned."
+      },
+      "known_limits": [
+        "At the D/t = 15 switch between the thick-wall and thin-wall forms the two give slightly different pressures; the direction of the step is not established here.",
+        "Weld joint and temperature derating factors are taken as 1.0; where they are below 1.0 (the 2009 edition allows 1.0 only below 121 °C) the allowable pressure is lower than this result.",
+        "Internal pressure alone: combined loads are not assessed."
       ]
     },
     {
@@ -557,10 +598,21 @@
       "method_references": [
         "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
       ],
+      "edition_basis": "Follows DNV-RP-F109 2010-10, amended 2011-11. A later edition (2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check in the review basis of the golden case (digitalmodel test_weight_geometry_and_reference_gravity), with the quantities read in DNV-RP-F109 (October 2010, amended November 2011) sections 1.5 and 2.3, which print no summed equation: D 0.5 m, t 0.02 m, 0.05 m coating, 7800 x 0.0384 + 2400 x 0.11 + 800 x 0.2116 - 1000 x 0.36 = 372.8 kg/m, x pi/4 x 9.81 = 2872.3 N/m. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One uniform coating: a multi-layer coating (anti-corrosion coat, insulation, concrete) enters as one layer, so its density must be the area-weighted mean of the layers.",
+        "Nominal thicknesses: corrosion and wall-thickness tolerance lower the steel weight, so a corroded or under-tolerance pipe is lighter than this result.",
+        "Water absorption of the coating and marine growth are not included; field joints and anodes are not added.",
+        "Weight only: on-bottom stability, flotation and the safety factors of DNV-RP-F109 are not checked, and later editions were not compared."
       ]
     },
     {
@@ -601,10 +653,21 @@
       "method_references": [
         "Physics LibreTexts §19.3, The Catenary (General Physics I: Classical Mechanics)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.mooring_analysis.catenary.CatenaryAnalyzer.solve_catenary"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the 84 mm chain golden case (issue #372) with the catenary from the lowest point (Physics LibreTexts section 19.3): w = 122.06 x 9.81 / 1000 = 1.1974086 kN/m, a = 900 / w = 751.623 m, s = sqrt(120^2 + 2 a 120) = 441.350 m, x = a asinh(s/a) = 419.266 m, T = 900 + w x 120 = 1043.689 kN, grounded 900 - s = 458.650 m. Cases A and B follow the digitalmodel catenary geometry tests. No published mooring worked example is pinned."
+      },
+      "known_limits": [
+        "Inextensible line: elastic stretch is ignored, so for a given top tension the true reach is longer than this result (most for polyester and wire).",
+        "One uniform line: a multi-segment line (chain, wire or polyester, clump weights or buoys) is not modelled.",
+        "Static: no current drag, no vessel motion and no dynamic tension, so the dynamic line tension is higher than this result.",
+        "Seabed friction and uplift at the anchor are not checked; the line must reach the seabed with a horizontal tangent."
       ]
     },
     {
@@ -649,10 +712,20 @@
       "method_references": [
         "digitalmodel weather_window_operability (weighted occurrence in a wave scatter diagram)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.marine_ops.installation.operability.weather_window_operability"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case, worked again in this batch: Hs rows 1 and 2 m, Tp columns 6, 8 and 10 s, limits 1, 2 and 1.5 m; the bins at or under their column limit hold 12 + 3 + 5 + 7 = 27 of 30 counts, 27 / 30 = 90.0 %, the tool value. The other golden values are digitalmodel marine_ops.installation.operability.weather_window_operability (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "A scatter diagram has no time sequence: the percentage is not a weather window and gives no duration or waiting time.",
+        "Each bin is judged at its centre, and a bin equal to its limit counts as workable, so coarse bins can raise or lower the result.",
+        "Hs against a Tp-dependent limit only: wind, current, direction and season are not checked unless the counts and limits given carry them."
       ]
     },
     {
@@ -717,10 +790,22 @@
       "method_references": [
         "DNV-RP-F109 §3.6.2, equations (3.38) and (3.39) as implemented by digitalmodel absolute_stability_margin"
       ],
+      "edition_basis": "Follows DNV-RP-F109 2010-10, amended 2011-11. A later edition (2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.absolute_stability_margin"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the first golden case against DNV-RP-F109 (October 2010, amended November 2011), 3.6.2, Eqs. (3.38) and (3.39): lateral utilisation 1.25 x (200 + 0.5 x 100) / (0.5 x 600) = 1.0417, vertical 1.25 x 100 / 600 = 0.2083, required weight 1.25 x 250 / 0.5 = 625 N/m. The golden cases were generated from digitalmodel subsea.on_bottom_stability.dnv_rp_f109 (5b20ebaf), so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Absolute static stability only: a line that may move a little within the allowed displacement needs less weight than this result.",
+        "Peak loads H and L are caller inputs: the result is only as good as the hydrodynamic coefficients and the extreme-cycle kinematics behind them.",
+        "Passive resistance R is a caller input with no default; resistance from motion must be left out, or the required weight is understated.",
+        "The safety factor is an input and is not checked against the F109 safety-class tables.",
+        "Later editions of DNV-RP-F109 were not checked."
       ]
     },
     {
@@ -787,12 +872,22 @@
       "method_references": [
         "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_elastic_collapse_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_external_collapse_check"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "API RP 1111 (2009) Annex D worked example, which Equations (9) to (12) reproduce (review basis of the golden case, issue #374), and a hand check of the first golden case: Py 35.150 MPa, Pe 27.437 MPa, Pc 21.628 MPa; seamless pipe at 1000 m gives utilisation 0.664."
+      },
+      "known_limits": [
+        "Ovality is excluded: the collapse pressure of an oval pipe is lower than this result.",
+        "External pressure alone: bending and tension combined with pressure are not assessed (see pipe_bending_external_pressure).",
+        "The optional depth check accepts only E = 207000 MPa with nu = 0.3, seawater 1025 kg/m3 and zero internal pressure."
       ]
     },
     {
@@ -855,10 +950,21 @@
         "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
         "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
       ],
+      "edition_basis": "Follows DNV-RP-F101 2010-10. A later edition (2019-09, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculation of the golden X52 case (the website golden fixture corrosion_capacity.json), equal to digitalmodel dnv_f101_single_defect in parity and to digitalmodel test_dnv_rp_f101.py::test_hand_calc_golden. Worked again in this batch: D 30 in, t 0.375 in, d 0.15 in, L 8 in, SMTS 66,700 psi: Q = sqrt(1 + 0.31 x 64 / 11.25) = 1.6624, intact 2 x 0.375 x 66,700 / 29.625 = 1688.6 psi, capacity 1688.6 x 0.6 / (1 - 0.4 / 1.6624) = 1334.2 psi; with a 4351 psi temperature reduction 1247.2 psi. Part B 8.2 step 1, 1.8 and 2.6 were read in the October 2010 edition (issue #374); its Appendix B Example 6 is not pinned as a golden case."
+      },
+      "known_limits": [
+        "Unfactored capacity: no usage factor and no allowable pressure; the result is not a pass for operation.",
+        "One isolated longitudinal defect under internal pressure alone: interacting defects, circumferential defects and combined loads are not covered.",
+        "Nominal dimensions: measurement uncertainty and corrosion growth are not applied, so a measured depth below the true depth overstates the capacity.",
+        "Checked against the October 2010 edition only; later editions were not compared."
       ]
     },
     {
@@ -885,10 +991,21 @@
       "method_references": [
         "Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of static equilibrium, T = W / (2 cos theta), on the golden cases, which follow the digitalmodel rigging statics tests: vertical legs 100 / 2 = 50 kN; 3-4-5 triangle with 80 kN, vertical 40 kN per leg, T = 40 / 0.8 = 50 kN, horizontal 30 kN; 30 degrees from vertical with 100 kN, T = 50 / cos 30 = 57.735 kN, horizontal 28.868 kN. No published rigging worked example is pinned."
+      },
+      "known_limits": [
+        "Centred load and two equal legs: with an offset centre of gravity or unequal legs one leg carries more than this result.",
+        "Static: lift-off, crane motion and snatch add dynamic load, so the leg tension in a lift is higher than this result.",
+        "No sling, shackle or hook capacity, rating factor or angle derating of a lifting standard is applied.",
+        "The angle is read from vertical: an angle from horizontal entered here gives a tension too low for legs flatter than 45 degrees."
       ]
     },
     {
@@ -950,10 +1067,20 @@
       "method_references": [
         "Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the coated pipe of the digitalmodel on-bottom stability test), worked again in this batch: drag 0.5 x 1025 x 0.7 x 0.4239 x 1 x |1| = 152.074 N/m, inertia 1025 x 3.29 x pi x 0.4239^2 / 4 x 0.5 = 237.961 N/m, total 390.036 N/m, lift 0.5 x 1025 x 0.9 x 0.4239 x 1^2 = 195.524 N/m, the tool values. The other golden values are digitalmodel subsea.on_bottom_stability.simplified.hydrodynamic_loads (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Cd, Cm and Cl come from the user: none is chosen for roughness, Keulegan-Carpenter number, current ratio or seabed proximity, and the forces scale directly with them.",
+        "Fixed pipe in uniform flow at one instant: no pipe motion (relative velocity), no wake or flow history, no embedment or trench shielding.",
+        "One instant only: the peak force of a wave cycle, and on-bottom stability against it, are not found here."
       ]
     },
     {
@@ -1002,6 +1129,7 @@
         "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
         "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1009,6 +1137,16 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_transition_water_depth",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check in the review basis of the golden case (issue #374), X65, D/t = 25.5: p_p = 24 x 448.16 x 25.5^-2.4 = 4.528 MPa, transition depth 450.36 m; arrestor limit 0.80 x 4.528 = 3.623 MPa and 360.3 m. Coefficient 24, exponent 2.4 and factor 0.80 were read in API RP 1111 (2009) Section 4.3.2.3, Equation (18). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Empty pipe: internal pressure is taken as zero, so with contents the net external pressure is lower than the one used here.",
+        "No deduction for wall tolerance or corrosion: a thinner wall gives a lower propagation pressure than this result.",
+        "The collapse (initiation) pressure, the spacing of arrestors and the arrestor design are not given.",
+        "Later editions of API RP 1111 than 2009 were not checked."
       ]
     },
     {
@@ -1064,12 +1202,22 @@
         "DNV-RP-C205 (October 2010) Section 6.7.1.5 (steady drag coefficient against roughness)",
         "Morison drag term for steady flow (as implemented by digitalmodel drag_per_metre)"
       ],
+      "edition_basis": "Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.current_loads.loads.drag_per_metre",
         "digitalmodel.current_loads.loads.reynolds_number",
         "digitalmodel.current_loads.codes.dnv_cd_steady"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks in the review basis of the golden case: 0.5 x 1025 x 1.05 x 0.5 x 2^2 = 1076.25 N/m, and Cd at k/D = 0.001 is (29 - 12) / 20 = 0.85 by DNV-RP-C205 (October 2010) 6.7.1.5. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Steady current normal to the member: vortex-induced vibration raises the mean drag above this result.",
+        "No waves, shielding or blockage.",
+        "The roughness relation holds above Re = 1,000,000; a supplied Cd is used as given and is not checked against the flow."
       ]
     },
     {
@@ -1096,10 +1244,20 @@
       "method_references": [
         "API STD 650 (11th edition, 2007) Annex E, E.4.5.2, Equations (E.4.5.2-a) and (E.4.5.2-c) (convective period)"
       ],
+      "edition_basis": "Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.sloshing.api650_convective_period"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "API STD 650 (11th edition, 2007) Annex EC example tank, D = 100 ft and H = 40 ft: the printed period is 6.08 s and this equation gives 6.05 s in SI units (review basis of the golden case). The other golden cases are digitalmodel api650_convective_period values."
+      },
+      "known_limits": [
+        "The rounded factor 1.8 gives periods about 0.6 % shorter than the US customary form of the same equation.",
+        "First convective mode of a flat-bottomed, ground-supported vertical cylinder only; internal structure and a floating roof are not represented.",
+        "Period only: sloshing wave height, freeboard, seismic forces and the impulsive period are not calculated."
       ]
     },
     {
@@ -1140,10 +1298,20 @@
       "method_references": [
         "NREL, Cost of Wind Energy Review: 2024 Edition, NREL/PR-5000-91775, slide 15 (method) and slide 7 (reference projects)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.wind_energy.costing.lcoe_fcr"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "NREL, Cost of Wind Energy Review: 2024 Edition, NREL/PR-5000-91775, slide 7: the six reference projects print 42, 117, 181, 240, 174 and 80 USD/MWh, and a tool test reproduces each to the printed digit; worked again in this batch: 41.647, 116.597, 180.751, 240.241, 174.013 and 79.850 USD/MWh. Hand check of the tool example: (0.0676 x 5411 + 135) / 4.295 = 116.597 USD/MWh (review basis of the golden case)."
+      },
+      "known_limits": [
+        "Cost of energy from the plant only: subsidies, curtailment, developer profit and the sale price are left out, so the result is not a strike price.",
+        "One real fixed charge rate stands for the financing over the whole life; the result is only as good as the rate, cost and net energy the user gives.",
+        "No escalation, degradation or year-by-year cash flow: operating cost and net energy are taken as constant every year."
       ]
     },
     {
@@ -1176,10 +1344,21 @@
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Oil and Gas Field Machinery and Equipment (NAICS 333132) (PCU333132333132), https://fred.stlouisfed.org/series/PCU333132333132",
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Drilling Oil and Gas Wells (NAICS 213111) (PCU213111213111), https://fred.stlouisfed.org/series/PCU213111213111"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "worldenergydata.cost.escalation_mcp.mcp_tool"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis and again in this batch from the BLS index values on file (FRED PCU333132333132 and PCU213111213111): F(2010) = 0.5 x 336.447 / 247.05 + 0.5 x 400.1825 / 325.9333 = 1.29483, F(2020) = 0.5 x 336.447 / 269.5417 + 0.5 x 400.1825 / 313.95 = 1.26144, factor 1.29483 / 1.26144 = 1.02647. The same case equals the worldenergydata MCP fixture of this tool (2ab4d36e). No published escalation example is pinned."
+      },
+      "known_limits": [
+        "Two US producer price indices, equally weighted (oil and gas field machinery, drilling oil and gas wells); the cost mix of a real scope can move differently.",
+        "Annual means of monthly values; a year marked partial is provisional and can change when BLS publishes the rest of the year.",
+        "US dollars and US prices only: no exchange rate, no regional factor and no labour or steel index.",
+        "Years 1998 to 2026 only; other years are refused."
       ]
     },
     {
@@ -1256,16 +1435,28 @@
       "method_references": [
         "SNAME, Principles of Naval Architecture, Vol. I, Ch. II (intact stability) and Ch. III (subdivision and damaged stability)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.semisub_stability.semisub_stability"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand and closed-form checks in the digitalmodel semisub_stability unit tests, named in the golden-case review basis: the upright ring example by hand (V = 29,952 m3, KB = 6.3077 m, BM = 17.538 m, GM = 4.598 m), the flooded case against the wall-sided closed solution of a box (13.635 deg), and the trimmed intact GM against a wall-sided solution of the ring trimmed 13.3 deg (GM_T 6.513 m). The golden cases were generated from digitalmodel naval_architecture.semisub_stability (d28bf023), so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Braces, deck box and appurtenances are left out of the buoyancy, so displacement and GM differ from the real hull by their share; the sign depends on where they sit.",
+        "Calm water, quasi-static, no wind heeling moment: no intact or damaged stability criterion of any class or code is applied.",
+        "One compartment flooded at a time; multiple-compartment damage is not covered.",
+        "Free surface is taken at the upright fill level (small-angle form); at large heel the slack-tank effect can differ in either direction.",
+        "G is kept on the centreline: a ballast TCG is reported but not applied, so a list from off-centre ballast is not in the heel."
       ]
     },
     {
       "name": "cash_flow_value",
       "title": "Cash flow value, rate of return and payback",
-      "domain": "fdas",
+      "domain": "economics",
       "purpose": "NPV, IRR and payback of equally spaced cash flows; no IRR if none or several. Arithmetic, not investment advice.",
       "inputs": [
         {
@@ -1296,12 +1487,22 @@
       "method_references": [
         "NumPy Financial 1.0.0 (2019), npv and irr (first cash flow at time zero; rate per cash-flow interval)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
-        "worldenergydata.fdas.core.financial.calculate_npv",
-        "worldenergydata.fdas.core.financial.payback_analysis",
+        "worldenergydata field economics: net present value and payback",
         "worldenergydata.common.finance.internal_rates_of_return"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the golden review basis, worked again in this batch for the tool example: NPV = -1000 + 300 / 1.1 + 400 / 1.1^2 + 500 / 1.1^3 + 200 / 1.1^4 = 115.566; IRR 15.322 % per period by bisection on the same flows; the cumulative flow -1000, -700, -300, 200 is back above zero at period 3, the tool values. Parity with the field economics functions of worldenergydata: 9 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Flows are equally spaced and end-of-period after the first; mid-period or irregular timing shifts the NPV, upward for flows that arrive earlier.",
+        "A monthly rate is the annual rate compounded to the month, (1 + r)^(1/12) - 1; a nominal rate r / 12 is higher and gives a lower NPV for a cost followed by returns.",
+        "No IRR is given when the flows have no rate or several; the NPV still holds, and payback ignores the time value of money.",
+        "Arithmetic on the numbers given: no tax, inflation, financing or risk is added, and it is not investment advice."
       ]
     },
     {
@@ -1356,19 +1557,22 @@
         "Grinold and Kroner (2002): building-block return",
         "Page and equation locators of these references are not established in the engine; the method note lists the works only."
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "assethold.modules.asset_value.anchors.METHODS",
         "assethold.modules.asset_value.projection.project",
         "assethold.modules.asset_value.projection.summarise"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "arc_flash_incident_energy_lee",
       "title": "Arc-flash incident energy and boundary (Ralph Lee method)",
       "domain": "power",
-      "purpose": "Lee-method arc-flash incident energy at a working distance and the arc-flash boundary from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
+      "purpose": "Lee-method arc-flash incident energy at a working distance, and the boundary, from kV, bolted kA and clearing time. Not IEEE 1584-2018; no PPE category.",
       "inputs": [
         {
           "name": "system_voltage_kv",
@@ -1411,10 +1615,194 @@
         "C. Inshaw and R. A. Wilson, \"Arc Flash Hazard Analysis and Mitigation\", 2004, eqs (9) and (11): E = 5.12e5 V I_bf t / D^2 [cal/cm2]; D_B at E_B = 1.2 cal/cm2",
         "IEEE 1584-2018: empirical model for 0.208 kV to 15 kV (not implemented here)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.protection.arc_flash.arc_flash_incident_energy_lee"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the tool example, from the digitalmodel test test_arc_flash_lee_8056.py), worked again in this batch: E = 2.142e6 x 34.5 x 20 x 0.1 / 914.4^2 = 147,798,000 / 836,127.36 = 176.765 J/cm2 (42.248 cal/cm2), boundary sqrt(2.142e6 x 69 / 5.0208) = 5425.60 mm at 1.2 cal/cm2, the tool values. The equation is the Lee closed form in the cal/cm2 form of Inshaw and Wilson (2004), eqs (9) and (11) (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "The IEEE 1584-2018 empirical model is not implemented: from 0.208 kV to 15 kV the Lee value is reported, and that it is higher than the empirical model is assumed, not shown.",
+        "The arcing time is the clearing time given and no arcing-current reduction is applied, so a protective device that is slower at the reduced arcing current can make the real energy higher.",
+        "No PPE category is assigned: NFPA 70E assigns categories by its table method, not by incident energy."
+      ]
+    },
+    {
+      "name": "ballast_time",
+      "title": "Ballast or deballast time",
+      "domain": "process_piping",
+      "purpose": "Ballast or deballast time for a pump duty, or the flow per pump for a target time; constant flow.",
+      "inputs": [
+        {
+          "name": "transfer_volume_m3",
+          "type": "number",
+          "unit": "m3",
+          "required": true,
+          "description": "Volume to move [m3]"
+        },
+        {
+          "name": "number_of_pumps",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "Pumps running in parallel, default 1 [-]"
+        },
+        {
+          "name": "pump_flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": false,
+          "description": "Flow per pump; or target_time_h [m3/h]"
+        },
+        {
+          "name": "target_time_h",
+          "type": "number",
+          "unit": "h",
+          "required": false,
+          "description": "Target time; or pump_flow_m3_h [h]"
+        }
+      ],
+      "method_references": [
+        "Volume balance: time = volume moved / (number of pumps x flow per pump), constant flow per pump (digitalmodel process_piping.floater_screen.ballast_time)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.ballast_time"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand arithmetic: 12,000 m3 moved by 2 pumps of 1,500 m3/h each takes 12,000 / 3,000 = 4.0 h; the same volume in 6 h with 2 pumps needs 1,000 m3/h per pump. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Constant flow per pump: no pump curve, head change or tank venting.",
+        "List and trim during the transfer and the suction NPSH check are not ported."
+      ]
+    },
+    {
+      "name": "barge_longitudinal_strength",
+      "title": "Barge longitudinal strength",
+      "domain": "naval_architecture",
+      "purpose": "Still water, or a box barge poised on your cosine wave. Barge shear and moment peaks with positions, deck and bottom stress, utilisation against your allowable, and midship deflection for your E.",
+      "inputs": [
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Full loaded span, aft to forward [m]"
+        },
+        {
+          "name": "barge_breadth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Full section breadth [m]"
+        },
+        {
+          "name": "barge_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Baseline to deck extreme fibre [m]"
+        },
+        {
+          "name": "section_elements",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Effective longitudinal plates and stiffeners across the full section"
+        },
+        {
+          "name": "strips",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Contiguous uniform loads from zero to length_m. Balance force and moment to 1e-9 relative. With wave_case, weight only."
+        },
+        {
+          "name": "allowable_stress_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Your bending allowable for both fibres [MPa]"
+        },
+        {
+          "name": "rule_edition",
+          "type": "string",
+          "unit": "-",
+          "required": true,
+          "description": "Rule and edition for that allowable [-]"
+        },
+        {
+          "name": "youngs_modulus_gpa",
+          "type": "number",
+          "unit": "GPa",
+          "required": false,
+          "description": "Optional. Your elastic modulus for the midship deflection; no default [GPa]"
+        },
+        {
+          "name": "wave_case",
+          "type": "string",
+          "unit": "-",
+          "required": false,
+          "values": [
+            "still",
+            "hogging",
+            "sagging"
+          ],
+          "description": "Optional. Solves box buoyancy; hogging is crest amidships [-]"
+        },
+        {
+          "name": "water_density_t_m3",
+          "type": "number",
+          "unit": "t/m3",
+          "required": false,
+          "description": "With wave_case [t/m3]"
+        },
+        {
+          "name": "wave_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Crest to trough, unless still [m]"
+        },
+        {
+          "name": "wave_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Unless still [m]"
+        }
+      ],
+      "method_references": [
+        "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845",
+        "Bending allowable supplied by the caller from Fictitious test basis, revision A. Verify the edition and value."
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.naval_architecture.barge_longitudinal_strength.check_barge_strength",
+        "digitalmodel.naval_architecture.hull_girder_screening.section_properties",
+        "digitalmodel.naval_architecture.hull_girder_screening.still_water_from_strips",
+        "digitalmodel.naval_architecture.hull_girder_strength.bending_stress_mpa",
+        "digitalmodel.naval_architecture.hull_girder_deflection.hull_girder_deflection",
+        "digitalmodel.naval_architecture.box_barge_wave_bending.box_barge_wave_bending",
+        "digitalmodel.structural.weld_strength_aisc.utilization"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "Barrass and Derrett, Ship Stability for Masters and Mates, 6th ed. (2006), Fig. 51.3, pp. 439–441. https://www.sciencedirect.com/science/book/9780750667845 The four-hold example checks the shear and moment peaks. The section and allowable are illustrative."
+      },
+      "known_limits": [
+        "Still water only. Wave loads are outside this screen.",
+        "Check the effective section at the peak moment. A smaller local modulus increases stress."
       ]
     },
     {
@@ -1469,10 +1857,21 @@
       "method_references": [
         "PIANC MarCom WG33, Guidelines for the Design of Fender Systems (2002), berthing energy (as implemented by digitalmodel berthing_energy)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.fendering.berthing_energy"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of E = 0.5 M v^2 Cm Ce Cs in the review basis of the golden case: 0.5 x 50000 x 0.0225 x 1.5 x 0.7 = 590.625 kJ; 0.5 x 50000 x 0.0225 x 1.7 x 0.5 x 0.96 = 459 kJ; 0.5 x 800 x 0.25 = 100 kJ. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One fender absorbs all the energy: energy taken by the structure or the hull is not credited, so the fender demand is not higher than this result.",
+        "Berth configuration coefficient Cc = 1.0 and no abnormal impact factor: a closed berth (Cc below 1.0) gives less energy, and an abnormal impact factor gives more.",
+        "The default Cm, Ce and Cs are screening values; the direction of the error against case-specific coefficients is not established.",
+        "Fender reaction, hull pressure and contact with more than one fender are not checked."
       ]
     },
     {
@@ -1553,20 +1952,32 @@
         }
       ],
       "method_references": [
-        "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
-        "DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
+        "Assumed (edition not established): DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+        "Assumed (edition not established): DNV-RP-H103 (2011), 3.2.4.1 (drag), 7.2.6.3 and 7.2.6.4 (tug efficiency, wave drift), as cited by digitalmodel required_bollard_pull"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.bollard_pull.required_bollard_pull"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis (the digitalmodel raked-barge bollard pull test) and again in this batch: wind 0.5 x 1.22 x 18^2 x (72 + 36 x 1.5 x 1.1) / 9806.65 = 2.648 tf, current 0.5 x 1025 x 1.3^2 x 60 x 0.8 / 9806.65 = 4.239 tf, wave drift 1025 x 9.81 x 24 x (0.67 x 2.4)^2 / 8 / 9806.65 = 7.954 tf, tow force 14.841 tf, required pull 14.841 / 0.8 = 18.551 tf. Parity with digitalmodel tug.bollard_pull.required_bollard_pull (f4ca43c8): 6 cases. No published towing example is pinned, and no edition of DNV-OS-C301 or DNV-RP-H103 was checked."
+      },
+      "known_limits": [
+        "Static hold in position with wind, current and waves all from ahead; other headings and towing speed are not covered.",
+        "Drag on the towline and on the tug is not included, so the required pull is lower than with them.",
+        "Wave drift is the zero-speed formula with a user reflection coefficient; slowly varying and dynamic towline loads are not included.",
+        "Tug efficiency is the user's input; it falls with tug size, sea state and towline length.",
+        "No towline strength or safety factor is given."
       ]
     },
     {
       "name": "box_hydro_coefficients",
       "title": "Box subsea structure hydrodynamic coefficients",
       "domain": "infrastructure",
-      "purpose": "Drag areas and Cd, added mass and inertia (te) of a box subsea structure, DNV-RP-H103 method.",
+      "purpose": "Drag areas, Cd, added mass (te) and inertias (te·m²) of a box subsea structure, DNV-RP-H103 method.",
       "inputs": [
         {
           "name": "weight_air_te",
@@ -1640,19 +2051,30 @@
         }
       ],
       "method_references": [
-        "DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
-        "DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
-        "DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
-        "DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
-        "DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
-        "DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) Table B-2, square rod parallel to flow (T1; L/D = 1000 point is a workbook extension)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) Table B-2, rectangular plate normal to flow direction (T2)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) Table A-2, rectangular plates, vertical motion (T3, VR = π/4 a² b)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) 4.6.2.4 (CD >= 2.5) and 4.6.2.2 (CD two to three times CDS)",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) 4.6.3.3: three-dimensional correction λ",
+        "Assumed (edition not established): DNV-RP-H103 (April 2011) 4.6.4.1: perforation reduction of the heave added mass",
         "DNV-RP-H103 was replaced by DNV-RP-N103 (2017); check the edition on the project basis",
         "Rotational added-inertia polynomials: legacy workbook fit, not in Table A-2; published source not established"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The digitalmodel #7737 golden cases: the legacy workbook's own formulas evaluated by a second engine (Python formulas 1.3.4) on four synthetic boxes, 6 decimals, tolerance 1e-6 (digitalmodel test_box_hydro_coefficients.py); the tool equals digitalmodel in parity. Tables T1, T2 and T3 match the DNV-RP-H103 (April 2011) Table B-2 and Table A-2 points except the workbook's own T1 point at L/D = 1000 (digitalmodel #7782). Hand checks worked again in this batch for the tool example (6 x 4 x 0.5 m): x face 4 x 0.5 = 2.0 m2, L/D = 6 / sqrt(2) = 4.2426, CDS 0.95, splash max(3 x 0.95, 2.5) = 2.85; y face 6 x 0.5 = 3.0 m2, W/D = 4 / sqrt(3) = 2.3094, CDS 0.87 + 0.03 x 0.3094 / 0.5 = 0.888564; z face B/H = 6 / 4 = 1.5, CDS 1.16 + 0.04 x 0.5 / 4 = 1.165. Agreement with the workbook checks the port, not the method against model tests."
+      },
+      "known_limits": [
+        "Rotational added-inertia factor CArot is a legacy workbook polynomial fit whose published source is not established; its error is not known in either direction.",
+        "The three-dimensional λ correction of DNV-RP-H103 4.6.3.3 is stated for heave; the workbook also applies it in x and y, so horizontal added mass carries an untested correction.",
+        "i_centre is the uniform solid-box inertia taken about the CoG: a hollow box or frame with the same outer size and its mass in the outer plates and members has a larger inertia, so the result is low for it.",
+        "Coefficients only, from the 2011 edition (since replaced by DNV-RP-N103, 2017): slamming, water entry, wave kinematics, appurtenances and openings other than the z-face perforation are not included."
       ]
     },
     {
@@ -1699,6 +2121,7 @@
       "method_references": [
         "BOEM Data Center, raw lease files (lease owners, serial register, lease area block, deepwater qualified fields), https://www.data.boem.gov/Main/RawData.aspx"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -1706,7 +2129,9 @@
         "worldenergydata.bsee.boem_lease_history.lease_history",
         "worldenergydata.bsee.boem_lease_holders.LeaseHolders",
         "worldenergydata.bsee.boem_lease_holders.interest_failures"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "buried_pipe_cover_screen",
@@ -1815,13 +2240,24 @@
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-        "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
-        "DNV-RP-F110 (October 2007), Global buckling of submarine pipelines: App. B.3, uplift resistance in sand, Eq. (B.1) and (B.3); uplift factor f by Eq. (B.5) to (B.10); Schaminee et al. (1990) as quoted in Eq. (B.7); App. B.4.3, ploughed clay, Eq. (B.22) and (B.23), Table B-8"
+        "Assumed (edition not established): DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+        "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculations of the golden cases (the website golden fixture buried_pipe_cover_screen.json), equal to digitalmodel subsea.pipeline.cover_screen.buried_pipe_cover_screen in parity. Worked again in this batch for the tool example (D 0.5 m, 0.3 m sand at 9000 N/m3 and 1.0 m rock at 11000 N/m3): overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.43 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, saturated sand SG 1.895 and flotation ratio 2.2 / 1.895 = 1.161; the 35 deg sand case with f = 0.1 + 5/30: 11857.4 N/m. The DNV-RP-F110 equation attributions are assumed, not verified; no published worked example has been compared."
+      },
+      "known_limits": [
+        "Nominal trapezoidal trench: over-dig, as-built profiles and settlement are not represented.",
+        "Uplift resistance is characteristic, without the F110 Sec. 8.3 factor; the download check keeps the zero-shear overburden, which understates resistance.",
+        "One sand or one ploughed clay layer for the uplift term: jetted or intact clay, rock and layered covers are not established.",
+        "Sinking depth of a pipe heavier than the liquefied layer is not calculated; the required download is the caller's input."
       ]
     },
     {
@@ -1852,12 +2288,103 @@
         "Protolabs, Sheet Metal Fabrication Design Guidelines, https://www.protolabs.com/services/sheet-metal-fabrication/design-guidelines/",
         "Protolabs, Draft Angle Guidelines for Injection Molding, https://www.protolabs.com/resources/design-tips/improving-part-moldability-with-draft/",
         "Protolabs, Injection Molding Wall Thickness Guidelines, https://www.protolabs.com/resources/design-tips/improving-part-design-with-uniform-wall-thickness/",
-        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/"
+        "Protolabs, 6 Ways to Optimize Part Design for CNC Machining, https://www.protolabs.com/resources/design-tips/6-ways-to-optimize-part-design-for-cnc-machining/",
+        "Protolabs, CNC Milling Design Guidelines, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check"
+      ],
+      "checked_against": null,
+      "known_limits": null
+    },
+    {
+      "name": "campaign_weather_downtime",
+      "title": "Campaign waiting on weather from an hourly record",
+      "domain": "marine_ops",
+      "purpose": "Activities in order through an hourly Hs/Tp/wind/current record from each UTC midnight: wait, length, cost P50-P90 by start month; hours by limit.",
+      "inputs": [
+        {
+          "name": "first_hour_utc",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "e.g. 2020-01-01T00:00Z"
+        },
+        {
+          "name": "hs_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "Hourly, null if missing [m]"
+        },
+        {
+          "name": "tp_s",
+          "type": "array",
+          "unit": "s",
+          "required": false,
+          "description": "[s]"
+        },
+        {
+          "name": "wind_m_s",
+          "type": "array",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        },
+        {
+          "name": "current_m_s",
+          "type": "array",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        },
+        {
+          "name": "activities",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "p80_wait_limit_days",
+          "type": [
+            "number",
+            "null"
+          ],
+          "unit": "d",
+          "required": false,
+          "description": "[d]"
+        },
+        {
+          "name": "day_rate",
+          "type": [
+            "number",
+            "null"
+          ],
+          "unit": "currency",
+          "required": false,
+          "description": "Per day [currency]"
+        }
+      ],
+      "method_references": [
+        "digitalmodel marine_ops.installation.weather_downtime.HourlyCampaign (historical weather replay)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.marine_ops.installation.weather_downtime.HourlyCampaign"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand counts of the golden cases: 48 h of Hs 1 m with 2.5 m at hours 4 and 5 and a 6 h job at 2 m waits 6 h from the first midnight and 0 h from the second (P80 0.2 days). The other values are digitalmodel HourlyCampaign.analyze. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The 95 % ranges from resampling whole years are not returned; digitalmodel gives them.",
+        "Per-date statistics are not returned; best_dates and dates_under_limit are.",
+        "The record is the user's: gaps, a short record or a non-representative period bias the result."
       ]
     },
     {
@@ -1947,11 +2474,23 @@
       "method_references": [
         "Static single-bubble kick tolerance of a vertical well, as implemented by digitalmodel kick_tolerance. No standard or clause is cited: digitalmodel lists the citation as still to be confirmed"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.well.drilling.casing_seats.kick_tolerance",
         "digitalmodel.well.drilling.casing_seats.select_casing_seats"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis (synthetic checks of digitalmodel issue 3842) and again in this batch: MW 15 + 0.5 = 15.5 ppg; shoe margin 0.052 x 8800 x (16 - 15.5) = 228.8 psi; H = (8800 x 0.5 - 12000 x 0.25) / (15.5 - 2) = 103.70 ft; annulus (12.25^2 - 5^2) / 1029.4 = 0.12149 bbl/ft; kick tolerance 12.60 bbl, above 10 bbl. Parity with digitalmodel well.drilling.casing_seats.kick_tolerance (bbe06ebd): 9 cases. No published worked example is pinned, and no standard or clause is cited."
+      },
+      "known_limits": [
+        "Static single-bubble model in a vertical well: gas expansion and migration while circulating out are not included, and the direction of the difference from a circulating method is not established here.",
+        "The fracture gradient at the shoe is taken as the weakest point; a weaker zone below the shoe is not checked.",
+        "One hole and one pipe diameter along the whole influx; bottom-hole assembly and riser margin are not included.",
+        "Rounded factors 0.052 psi/ft per ppg and 1029.4 in2 ft/bbl; an influx that would reach the shoe is refused.",
+        "Margins, kick intensity, influx density and minimum volume are the user's; the tool has no default for them."
       ]
     },
     {
@@ -1964,12 +2503,18 @@
           "name": "calculation",
           "type": "enum",
           "unit": null,
-          "required": true,
+          "required": false,
           "values": [
             "sn_fatigue_life",
             "pipe_pressure_containment_dnv",
             "cathodic_protection_anode_design"
           ]
+        },
+        {
+          "name": "code_id",
+          "type": "string",
+          "unit": null,
+          "required": false
         },
         {
           "name": "detail_class",
@@ -2036,9 +2581,12 @@
         "DNV-RP-C203 (2011) Table 2-1 (S-N curve)",
         "DNV-RP-C203 (2011) Sec. 2.4 (S-N curves and thickness effect)"
       ],
+      "edition_basis": "Follows DNV-RP-C203 2011-10. A later edition (2024-10, amended 2025-10) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "cooling_redundancy_screen",
@@ -2091,10 +2639,20 @@
         "Steady-state unit availability A = MTBF / (MTBF + MTTR), exponential failure and repair, independent repair per unit",
         "Failure-rate data: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the tool example: 2 MW on 1 MW chillers, N+1, MTBF 990 h, MTTR 10 h), worked again in this batch: A = 990 / 1000 = 0.99, 2 of 3 up = 0.99^3 + 3 x 0.99^2 x 0.01 = 0.999702, downtime (1 - 0.999702) x 8760 = 2.610 h/yr and 3 x 0.99^2 x 0.01 x 2 / 990 x 8760 = 0.520 failures/yr, the tool values. The other golden values are digitalmodel thermal.cooling_redundancy.cooling_redundancy_screen (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Units fail and are repaired independently, each with its own repair crew: common-cause failures and shared repair resources are not modelled, so availability is high where they matter.",
+        "MTBF and MTTR come from the user: no failure-rate data (IEEE 493 or other) are held, and availability is not established without them.",
+        "A looped header is taken as two independent paths, and header availability is not established without its own MTBF and MTTR."
       ]
     },
     {
@@ -2169,12 +2727,15 @@
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Oil and Gas Field Machinery and Equipment (NAICS 333132) (PCU333132333132), https://fred.stlouisfed.org/series/PCU333132333132",
         "U.S. Bureau of Labor Statistics via FRED, PPI by Industry: Drilling Oil and Gas Wells (NAICS 213111) (PCU213111213111), https://fred.stlouisfed.org/series/PCU213111213111"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "worldenergydata.cost.scope_crosscheck_mcp.mcp_tool",
         "worldenergydata.cost.scope_crosscheck.cross_check"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "critical_power_capacity_screen",
@@ -2232,17 +2793,28 @@
         "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
         "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The capacity arithmetic of the golden review basis, written by hand in the tool test and worked again in this batch for the tool example (1350 kW on four 500 kW UPS modules, N+1, 0.95 ambient derating): 4 x 500 x 0.95 = 1900 kW usable, utilisation 1350 / 1900 = 0.71053; one module lost leaves 1425 kW against 1350 kW, no shortfall; block redundant with a 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. The tool equals digitalmodel power.datacenter.critical_power_capacity in parity. No published tier or capacity worked example is pinned."
+      },
+      "known_limits": [
+        "Capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked, so a topology that passes here can still fail at those parts.",
+        "Single points of failure such as the shared parallel bus are named from the topology, not modelled.",
+        "2N assumes dual-corded loads splitting equally; single-corded loads need a transfer switch that is not checked.",
+        "Derating factors come from the caller; Uptime Tier and NEC values are not held, and the result is not a tier certification."
       ]
     },
     {
       "name": "deckhand_status",
       "title": "Deckhand status: live, in proof, in build and promised tools",
       "domain": "deckhand",
-      "purpose": "What Deckhand does today and what is coming: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.",
+      "purpose": "What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.",
       "inputs": [
         {
           "name": "domain",
@@ -2255,9 +2827,12 @@
       "method_references": [
         "Release snapshot of public GitHub state"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "energy_tech_screen",
@@ -2352,10 +2927,160 @@
         "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
         "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.economics.energy_tech_screen.energy_tech_screen"
+      ],
+      "checked_against": null,
+      "known_limits": null
+    },
+    {
+      "name": "equipment_support_load_screen",
+      "title": "Equipment support beams: ASD reactions and W-shape shortlist (ASCE 7-16, AISC 360-16)",
+      "domain": "structural",
+      "purpose": "Equipment on two beams: ASD reactions, uplift, lightest compact W-shapes (ASCE 7-16, AISC 360-16 F2.1).",
+      "inputs": [
+        {
+          "name": "equipment_weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Weight [kN]"
+        },
+        {
+          "name": "footprint_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Footprint a along span [m]"
+        },
+        {
+          "name": "beam_spacing_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Beam spacing B [m]"
+        },
+        {
+          "name": "span_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Beam span L [m]"
+        },
+        {
+          "name": "sds",
+          "type": "number",
+          "unit": "g",
+          "required": true,
+          "description": "0: no seismic [g]"
+        },
+        {
+          "name": "importance_factor",
+          "type": "enum",
+          "unit": "-",
+          "required": true,
+          "values": [
+            1,
+            1.5
+          ],
+          "description": "Ip [-]"
+        },
+        {
+          "name": "wind_speed_ms",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "V; 0: no wind [m/s]"
+        },
+        {
+          "name": "attachment_height_ratio",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "z / h [-]"
+        },
+        {
+          "name": "ap",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "rp",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "cg_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "CG above beam top [m]"
+        },
+        {
+          "name": "kz",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "With wind [-]"
+        },
+        {
+          "name": "kd",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "With wind [-]"
+        },
+        {
+          "name": "cf",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "With wind [-]"
+        },
+        {
+          "name": "projected_area_m2",
+          "type": "number",
+          "unit": "m2",
+          "required": false,
+          "description": "Af, with wind [m2]"
+        },
+        {
+          "name": "fy_ksi",
+          "type": "number",
+          "unit": "ksi",
+          "required": false,
+          "description": "Default 50 [ksi]"
+        }
+      ],
+      "method_references": [
+        "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
+        "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
+        "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+        "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+        "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
+        "Assumed (edition not established): AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
+      ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.structural.equipment_support.equipment_support_load_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the tool example: 100 kN skid, 2 m footprint, two 4 m beams 1.5 m apart, SDS 1.0 g at grade), worked again in this batch: Fp = max(0.4 x 1 x 1.0 x 100 / 2.5, 0.3 x 1.0 x 1 x 100) = 30 kN (ASCE 7-16 Eq. 13.3-3 governs), per beam 1.14 x 50 + 0.7 x 30 x 1 / 1.5 = 71 kN, M = 71 x (2 x 4 - 2) / 8 = 53.25 kN m and Zx = 1.67 x 471.30 kip in / 50 ksi = 15.741 in3, the tool values. The other golden values are digitalmodel structural.equipment_support.equipment_support_load_screen (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Two simply supported beams under a centred patch load: continuous beams, eccentric equipment and the stiffness of the skid are not modelled.",
+        "The beam shortlist checks yielding of compact W shapes only (AISC 360-16 F2.1): lateral-torsional buckling (the unbraced length is taken as not more than Lp), beam self-weight, shear and anchor design (ASCE 7-16 13.4) are not checked.",
+        "Seismic and wind inputs (SDS, ap, Rp, Ip, V, Kz, Kd) come from the user; no site hazard is looked up."
       ]
     },
     {
@@ -2382,11 +3107,21 @@
       "method_references": [
         "Gilleland and Katz (2016), extRemes 2.0, Journal of Statistical Software 72(8), Section 2, Equations (2) to (4)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.extreme_value.fit_gev",
         "digitalmodel.hydrodynamics.extreme_value.gev_return_level"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The return levels of the golden reference case, worked again in this batch from the fitted parameters (location 6.811 m, scale 0.842 m, shape 0.0854): z_T = mu + sigma / xi x ((-ln(1 - 1/T))^(-xi) - 1) gives 8.899, 10.708 and 11.553 m at 10, 50 and 100 years, the tool values. The fit itself is digitalmodel hydrodynamics.extreme_value.fit_gev with SciPy, checked by parity only. No published worked example is pinned."
+      },
+      "known_limits": [
+        "A point estimate with no confidence interval; with a short record the uncertainty of a long return level is large and is not reported.",
+        "A return period much longer than the record is an extrapolation of the fitted tail, and the shape parameter drives it.",
+        "Yearly maxima only: no joint Hs-Tp contour, no directional or seasonal split, and no check that the years are independent and alike."
       ]
     },
     {
@@ -2472,11 +3207,14 @@
         "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: fluctuating-stress criteria (Soderberg, modified Goodman, Gerber)",
         "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "fault_current_point_to_point",
@@ -2546,10 +3284,21 @@
         "IEEE 141 and IEEE 551 point-to-point method (locators not held here; the free article above is the comparator)",
         "Transformer impedance, utility short-circuit current and equipment ratings: caller supplied"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.protection.fault_current.fault_current_point_to_point"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "J. Phillips, \"Short-circuit calculations using transformer and source impedance\", IAEI Magazine, July/August 2018, worked example (the tool example): 26,835 A against the published 26,845 A, which the article reaches from rounded intermediates; 31,378 A with an infinite bus against 31,374 A (review basis of the golden case)."
+      },
+      "known_limits": [
+        "Bolted fault at the secondary terminals: the conductor run to a downstream bus is not included, so the current at such a bus is lower than this result.",
+        "No motor contribution: where motors feed the fault, the current is higher than this result.",
+        "Transformer %Z as entered: a %Z below nameplate within its tolerance gives a higher current than this result.",
+        "X/R and the asymmetrical current are not established without the transformer %R and %X."
       ]
     },
     {
@@ -2569,9 +3318,88 @@
       "method_references": [
         "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
+    },
+    {
+      "name": "fire_water_demand",
+      "title": "Fire-water demand and ring main",
+      "domain": "process_piping",
+      "purpose": "Deluge and hydrant fire-water demand, two-path ring main split and pump head. Rates are inputs.",
+      "inputs": [
+        {
+          "name": "deluge_zones",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Zones discharging at the same time in the design fire area"
+        },
+        {
+          "name": "rate_basis",
+          "type": "object",
+          "unit": null,
+          "required": true,
+          "description": "Cited source of the application rates"
+        },
+        {
+          "name": "hydrant_count",
+          "type": "integer",
+          "unit": "-",
+          "required": false,
+          "description": "Hydrants or monitors at once, default 0 [-]"
+        },
+        {
+          "name": "hydrant_flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": false,
+          "description": "Flow per hydrant, default 0 [m3/h]"
+        },
+        {
+          "name": "hydrant_basis",
+          "type": "object",
+          "unit": null,
+          "required": false,
+          "description": "Cited source of the hydrant flow; required when it is positive"
+        },
+        {
+          "name": "ring_main",
+          "type": "object",
+          "unit": null,
+          "required": false,
+          "description": "One supply node and one remote offtake joined by two open paths of the same bore"
+        },
+        {
+          "name": "remote_pressure_required_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": false,
+          "description": "Pressure needed at the remote node [kPa]"
+        }
+      ],
+      "method_references": [
+        "user basis project, rate table",
+        "Deluge demand = sum(area x application rate); rates from the caller's cited basis",
+        "Ring main split by equal Darcy-Weisbach head loss on the two paths (line_pressure_drop)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.fire_water_demand"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand arithmetic: 400 m2 x 10 L/min/m2 + 150 m2 x 20 L/min/m2 = 7,000 L/min = 420 m3/h; equal paths carry 210 m3/h each; the two path head losses agree with the line_pressure_drop tool, and the pump pressure is 700 kPa + rho g (h + 15 m). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Application rates and hydrant flows are the user's; no clause-located rate table is held.",
+        "Two-path ring main only: several offtakes, sectioning valves, cross-connections and the pump-redundancy check are not ported."
+      ]
     },
     {
       "name": "gas_well_flowing_bhp",
@@ -2649,18 +3477,21 @@
         "Guo, Lyons and Ghalambor (2007), Petroleum Production Engineering, ch. 4 (not confirmed)",
         "Standing (1977) pseudo-criticals; Brill and Beggs (1974) z-factor (not confirmed)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz",
         "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_cullender_smith"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "generation_capacity_reliability",
       "title": "Generation capacity reliability (capacity outage table, LOLP, N+k)",
       "domain": "power",
-      "purpose": "Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates (no default rates held: not established without your source).",
+      "purpose": "Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates; not established without them.",
       "inputs": [
         {
           "name": "unit_ratings_mw",
@@ -2695,10 +3526,21 @@
         "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), chapter 2: two-state unit model and capacity outage probability table",
         "Forced outage rates: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.generation_screens.generation_capacity_reliability"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The capacity outage table of the golden review basis, written by hand in the tool test and worked again in this batch for the tool example (two 50 MW units, forced outage rate 0.02, 60 MW load): P(0 out) = 0.98^2 = 0.9604, P(50 MW out) = 2 x 0.02 x 0.98 = 0.0392, P(100 MW out) = 0.0004; LOLP at 60 MW = 0.0396, x 8760 h = 346.896 h per year at constant load; N+1 leaves 50 MW, margin -10 MW. The tool equals digitalmodel power.generation_screens on 190 values of 6 parity cases. No published LOLP example (for example a Billinton and Allan table) is pinned."
+      },
+      "known_limits": [
+        "Two-state independent units: common-cause outages, derated states, fuel supply limits and planned maintenance are omitted; outage dependence can move LOLP either way.",
+        "Load held constant all year: holding the annual peak gives an upper bound on LOLE; a load duration curve is not taken.",
+        "Forced outage rates come from the caller; IEEE 493 values are not held, so the result is only as good as the rates given.",
+        "Screening of generating capacity adequacy, not a utility-grade adequacy study."
       ]
     },
     {
@@ -2759,10 +3601,20 @@
         "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807.",
         "Heywood, R.B. (1952). Designing by Photoelasticity. Finite-width fit Kt,net = 2 + (1 - d/W)^3, as given by the Hong Kong Polytechnic University AAE Virtual Lab page 'Stress concentration' (section 'Why the edge works hardest', item 3), https://www.polyu.edu.hk/aae/AAEVirtualLab/modules/fatigue-crack-growth/stress-concentration.html, retrieved 25 Dec 2026."
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.structural.stress.hole_stress_concentration.hole_stress_concentration"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand evaluation of published closed forms in the review basis of the golden case: Kirsch (1898) circle Kt = 3 and minimum -1; Inglis (1913) Kt = 1 + 2a/b, 5 at a/b = 2 and 2 at a/b = 0.5; the Heywood (1952) fit at d/W = 0.5, Kt,net 2.125 and Kt 4.25 (digitalmodel #7691). Equation numbers in the papers are not established; Heywood and Howland were not read from the source."
+      },
+      "known_limits": [
+        "An elliptical hole gets no finite-width increase: in a plate under about 5 hole widths across the load the true Kt is higher than this result.",
+        "The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 the error is not established.",
+        "Elastic and uniaxial only: local yielding, fatigue notch sensitivity, biaxial or shear stress and holes near other holes or edges are not covered."
       ]
     },
     {
@@ -2804,17 +3656,29 @@
         "Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed",
         "Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.weather_window.persistence.hs_persistence"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The three golden cases of digitalmodel issue 7835, computed from the legacy operability workbook formulas with synthetic inputs: P_below, tau_calm_mean_days and the CDF at x = 0.5, 1 and 1.5 agree to 1e-6 relative (case 1: P = 0.77559454, tau_l = 4.46491738 days). Parity with digitalmodel weather_window.persistence.hs_persistence (825e3f83): 6 cases, 58 values, largest relative difference 7.9e-16. The workbook and the engine share the same formulas, so neither checks the method against Kuwashima and Hogben (1986)."
+      },
+      "known_limits": [
+        "The Kuwashima and Hogben (1986) constants (A = 35/sqrt(C) h, beta = 0.6 C^0.287, alpha_l = 0.267 k (h_t/h_bar)^-0.4) have not been checked against the paper (digitalmodel issue 7835).",
+        "tau_storm_mean_days comes from the identity tau_l (1 - P)/P, which is not in the workbook and has no golden case.",
+        "Hs is taken as one 2-parameter Weibull over the period; seasonal change within the period is not modelled.",
+        "Statistics from the distribution only; no Hs time series is used, and there is no weather-forecast uncertainty.",
+        "Singular as P_below approaches 0 or 1; those inputs are refused."
       ]
     },
     {
       "name": "hull_resistance_holtrop",
       "title": "Calm-water hull resistance, Holtrop-Mennen",
       "domain": "naval_architecture",
-      "purpose": "Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement hull over a list of speeds. Fn above 0.4 is not established.",
+      "purpose": "Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement hull at listed speeds. Fn above 0.4 is not established.",
       "inputs": [
         {
           "name": "length_waterline_m",
@@ -2924,17 +3788,20 @@
         "J. Holtrop, A statistical re-analysis of resistance and propulsion data, International Shipbuilding Progress 31 (363), 1984, section 2 (Fn <= 0.4, hB <= 0.6 TF)",
         "ITTC 1957 model-ship correlation line for the frictional coefficient"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "interconnection_queue_screen",
       "title": "Interconnection queue screen (study duration, withdrawals, headroom)",
       "domain": "economics",
-      "purpose": "Median queue-to-agreement days, withdrawal share and headroom flag of your queue records; no data held.",
+      "purpose": "Queue-to-agreement days, withdrawal share, headroom flag of your queue records; no data held.",
       "inputs": [
         {
           "name": "iso",
@@ -2990,18 +3857,28 @@
           "name": "retrieval_date",
           "type": "string",
           "unit": null,
-          "required": false,
-          "description": "YYYY-MM-DD"
+          "required": false
         }
       ],
       "method_references": [
         "Selection, withdrawal share, queue-to-agreement duration and headroom as defined in digitalmodel economics.interconnection_queue_screen (this screen's definitions, not a published queue statistic's)",
         "Queue records and headroom: caller supplied with their source and retrieval date (no ISO, RTO, FERC or LBNL data held)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.economics.interconnection_queue_screen.interconnection_queue_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example (five invented ISO-A records in TX, solar, 500 MW headroom, 120 MW request), worked by hand: queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two exited solar entries withdrew, 0.5; active MW of every type 200 + 150 = 350 (the storage record is withdrawn), remaining headroom 500 - 350 = 150 MW, so 120 MW is within headroom. The tool values. Golden values are digitalmodel economics.interconnection_queue_screen on main. No published queue statistic is reproduced."
+      },
+      "known_limits": [
+        "Every record, its status mapping and the headroom are the caller's; no ISO, RTO, FERC or LBNL data is held.",
+        "Headroom subtracts the reported active MW of every type in the place; a hybrid whose second capacity is unknown (mw_complete false) leaves it not established.",
+        "County selection is by name: a missing county on an active request, or a name in two states, leaves headroom not established.",
+        "Study duration is agreement date less queue date; requests without an agreement do not enter the median, so it is short while many are pending."
       ]
     },
     {
@@ -3080,11 +3957,22 @@
       "method_references": [
         "Equilibrium of a sliding string on a circular arc, derived in digitalmodel jtube_pull_in. Without weight it is the capstan relation T = T0 exp(μ Δφ). No standard or clause is cited"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.marine_ops.installation.jtube_pull_in.jtube_pull_in",
         "digitalmodel.marine_ops.installation.jtube_pull_in.check_bending"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand calculation of digitalmodel docs/domains/installation/j-tube-pull-in.md, as in the golden review basis and worked again in this batch: straight 20 + 10 sin 30 + 0.25 x 10 cos 30 = 27.165 kN, bend exit 39.434 kN, top tension 59.434 kN and bending stress 74.35 MPa, the tool values. Parity with digitalmodel marine_ops.installation.jtube_pull_in: 12 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The line is a string: bending stiffness adds no force, so the pull of a stiff product bent at the ends of a bend is understated.",
+        "Coulomb friction at its full sliding value everywhere; the friction coefficient and its basis are the user's.",
+        "Not covered: inertia, drag, vessel motion, stick-slip, out-of-plane bends, torsion and contact concentrations at the bellmouth and clamps.",
+        "The verdict covers bending stress alone; axial, hoop and contact stress, the winch, wire and tube are not checked, and no verdict is given on the pull force."
       ]
     },
     {
@@ -3146,11 +4034,14 @@
         "OpenStax University Physics Volume 1 (2016), section 14.1 (hydrostatic pressure) and section 14.4 (Archimedes), as implemented by digitalmodel drilling_riser.landing_string",
         "OpenStax University Physics Volume 1 (2016), section 12.3, equations 12.34 and 12.36 (axial stress and strain)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.drilling_riser.landing_string.analyse_landing_string"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "lateral_pile_response",
@@ -3212,13 +4103,216 @@
       ],
       "method_references": [
         "Matlock H. (1970), Correlation for design of laterally loaded piles in soft clay, OTC 1204 (as read by digitalmodel through the OpenPile matlock_1970 notes)",
-        "API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
+        "Assumed (edition not established): API RP 2A-WSD, 21st edition (2000) with Supplement 3, 6.8.2 and 6.8.3: soft-clay constants checked by digitalmodel (py_curves docstring); sand C1, C2, C3 and k are inputs",
         "Hetényi M. (1946), Beams on Elastic Foundation, equation 19a: the independent check of the beam solver in digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
+      ],
+      "checked_against": null,
+      "known_limits": null
+    },
+    {
+      "name": "line_pressure_drop",
+      "title": "Line pressure drop",
+      "domain": "process_piping",
+      "purpose": "Darcy-Weisbach line head loss, Colebrook-White f, Swamee-Jain check. K and velocity limit are inputs.",
+      "inputs": [
+        {
+          "name": "flow_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": true,
+          "description": "[m3/h]"
+        },
+        {
+          "name": "inner_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "roughness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "kinematic_viscosity_m2_s",
+          "type": "number",
+          "unit": "m2/s",
+          "required": true,
+          "description": "[m2/s]"
+        },
+        {
+          "name": "minor_loss_k",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Fittings sum, default 0 [dimensionless]"
+        },
+        {
+          "name": "elevation_change_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Rise, default 0 [m]"
+        },
+        {
+          "name": "velocity_limit_m_s",
+          "type": "number",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        }
+      ],
+      "method_references": [
+        "Darcy-Weisbach with Colebrook-White friction factor (process_piping.hydraulics)",
+        "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+        "Laminar f = 64/Re (Hagen-Poiseuille)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.floater_screen.line_pressure_drop"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked again in this batch: V = 0.1 / (pi 0.2^2 / 4) = 3.183 m/s, Re = 606,305, Colebrook-White f = 0.015422 by fixed-point iteration, h = (f 150 / 0.2 + 4.5) V^2 / (2 g) = 8.300 m, the tool values; Swamee and Jain (1976) agrees within 0.6 %. Parity with digitalmodel process_piping.floater_screen.line_pressure_drop: 8 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Between Re = 2300 and 4000 the flow is transitional and the turbulent correlation is used anyway; the head loss there is uncertain in either direction.",
+        "The fitting K sum and the velocity limit are the user's; no K-factor table or service velocity table is held.",
+        "Steady, incompressible, single-phase flow in one round pipe of constant bore: no pump curve, cavitation, water hammer, two-phase or non-Newtonian flow."
+      ]
+    },
+    {
+      "name": "mattress_restraint_spacing",
+      "title": "Mattress restraint and spacing",
+      "domain": "subsea",
+      "purpose": "Mattress spacing (m) holding a seabed line by Coulomb friction; static, peak loads.",
+      "inputs": [
+        {
+          "name": "line_h_n_per_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "[N/m]"
+        },
+        {
+          "name": "line_lift_n_per_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "[N/m]"
+        },
+        {
+          "name": "line_w_n_per_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "[N/m]"
+        },
+        {
+          "name": "line_mu",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "mat_w_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "mat_h_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "mat_lift_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "mat_mu",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "safety_factor",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "spacing_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "line_type",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "pipeline",
+            "cable"
+          ]
+        }
+      ],
+      "method_references": [
+        "digitalmodel subsea.pipeline.mattress_restraint.mattress_restraint_spacing (aceengineer-website #684; digitalmodel #9036 and #9039): static force balance with Coulomb friction, no code factors built in"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.subsea.pipeline.mattress_restraint.mattress_restraint_spacing"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of aceengineer-website #684: case 1, q = 400 - 0.5 x (500 - 200) = 250 N/m, R = 0.5 x 50 = 25 kN, s_max = 25,000 / (1.5 x 250) = 66.667 m; case 2, R = 0.5 x (50 - 10) - 5 = 15 kN, s_max = 40.0 m; net line uplift, s_max = 25,000 / (1.5 x 400 + 0.5 x 2000) = 15.625 m; digitalmodel #9043, s_max 20.000 m; digitalmodel #9054, lift-off at 25.000 m. The golden cases were generated from digitalmodel subsea.pipeline.mattress_restraint (main 0e886643), so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Static force balance with peak loads and Coulomb friction: the time history of the storm is not followed.",
+        "Bending of the line between mattresses is not checked: a line that bows between mattresses can move more than this rigid restraint allows.",
+        "Pull-out from under the mattress, edge lift and roll-up are not checked; each can make the real restraint lower than this result.",
+        "No embedment: passive soil resistance of an embedded mattress is left out, so the real restraint can be higher than this result.",
+        "Scour around the mattress is not covered; it can undermine the mattress and make the real restraint lower than this result.",
+        "Loads and friction factors are caller inputs: no code factors or load coefficients are built in."
       ]
     },
     {
@@ -3307,10 +4401,21 @@
         "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
         "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.generation_screens.microgrid_load_step_screen"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "A fourth-order Runge-Kutta integration of the swing equation and droop governor, written apart from the engine's closed form in the website's microgrid tool test, agrees with the nadir and its time. The tool example worked again in this batch: p = 10 / 100 = 0.1 pu, RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s, steady state = -0.1 x 0.05 x 60 = -0.3 Hz, wn = 2 rad/s and zeta = 0.5; an RK4 run (dt 1e-4 s) gives the nadir -0.389531 Hz at 1.209 s, the tool values. The golden values are digitalmodel power.generation_screens.microgrid_load_step_screen (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Linear aggregate model: governor output is not capped at the spinning reserve, so where the governor would need more than the reserve the computed nadir is shallower than the real one.",
+        "Engine or turbine dynamics beyond the single governor lag Tg, inverter-based resources, load frequency dependence beyond D and protection are not modelled.",
+        "Frequency and RoCoF limits come from the user: IEEE 1547 and NERC values are not held, and compliance is not established without them.",
+        "Without governor_time_constant_s the nadir and settling time are not established."
       ]
     },
     {
@@ -3423,10 +4528,23 @@
         "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
         "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "NAVFAC SP-2209-OCN (2012), Section 4.4, Problem 1 (13 ft square base, su 359 psf), compared in the digitalmodel published-check test of geotechnical.mudmat (test_mudmat_published_checks.py): printed B' 9.9 ft, A' 128.8 ft2, ic 0.868, sc 1.148, dc 1.051, and Qu 259,260 lb less the 3,898 lb key side friction the method leaves out, within 3 % on the total. Golden-case review basis: the drained case by hand, 147.07 + 162.75 + 133.77 = 443.59 kPa. The golden cases were generated from digitalmodel geotechnical.mudmat (5f209c11), so they are not an independent check of the tool."
+      },
+      "known_limits": [
+        "The handbook forms of the factors differ from Brinch Hansen (1970), so agreement with the printed example is to within 3 %, not exact.",
+        "Capacities are ultimate and unfactored: a utilisation below 1 is not an acceptance against any code.",
+        "One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base can make the real capacity lower than this result.",
+        "Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.",
+        "Above D/B' = 1 the depth factors are held at their D/B' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): for deep embedment this result is lower than the engine's.",
+        "Settlement, cyclic loading, punch-through and scour are not covered."
       ]
     },
     {
@@ -3526,20 +4644,32 @@
         }
       ],
       "method_references": [
-        "API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
+        "Assumed (edition not established): API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.mudmat_vhm.evaluate_case",
         "digitalmodel.geotechnical.mudmat_vhm._capacity"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The digitalmodel geotechnical.mudmat_vhm review basis of the golden cases: groundhog 0.15.0 verticalcapacity_undrained_api and slidingcapacity_undrained_api (digitalmodel test_mudmat_groundhog_benchmark_7319.py), a second implementation of the same API RP 2GEO equations, gives 2133.19 kN for the 6 m x 10 m surface base on su = 5 + 1.5 z kPa of the tool example; the tool agrees with digitalmodel on all 100 compared values of the 11 parity cases. Hand checks worked again in this batch: uniform clay 5 m x 5 m, su 20 kPa: 25 x 20 x (2 + pi) x 1.2 = 3084.956 kN, utilisation 1000 / 3084.956 = 0.32415; two-way M 500 and 250 kNm on 1000 kN: B' 4.0 m, L' 4.5 m, 18 x 20 x (2 + pi) x (1 + 0.2 x 4 / 4.5) = 2180.04 kN. Agreement with groundhog checks the wiring, not the method against tests or the standard."
+      },
+      "known_limits": [
+        "Ultimate capacities only: settlement, cyclic loading, layered soil and published closed-form V-H-M envelopes are not covered.",
+        "Under a moment, sliding is limited to A' su_base; groundhog's API RP 2GEO sliding uses the full base area (288 kN in the digitalmodel skirted 4 m x 8 m moment case, where this screen gives less), so the sliding capacity here is the lower of the two; the governing clause is not established.",
+        "Drained, embedded base: sq = 1 + (B'/L') tan φ is Vesić's form; published comparison tables give Brinch Hansen 1970 as sin φ (digitalmodel #8204, open; the bulletin is not checked), so the overburden term is 4.7 % higher at φ 32 deg, B'/L' 2/3. A surface base is not affected.",
+        "No unsupported-area reduction: digitalmodel #7897 (open) has not wired unsupported_area_fraction into mudmat_vhm, so a partly unsupported mat is taken at full area and its capacity is higher than with the reduction.",
+        "Torsion is not modelled; the skirt reaction coefficient K_ru and base roughness are held at the digitalmodel defaults."
       ]
     },
     {
       "name": "nonstructural_seismic_force",
       "title": "Seismic force on equipment (ASCE 7-16 Fp)",
       "domain": "structural",
-      "purpose": "Horizontal seismic design force Fp on a nonstructural component, with its bounds and Ev (ASCE 7-16 13.3).",
+      "purpose": "Horizontal seismic design force Fp on a nonstructural component, with bounds and vertical force magnitude (ASCE 7-16 13.3).",
       "inputs": [
         {
           "name": "wp_kn",
@@ -3598,12 +4728,22 @@
       "method_references": [
         "ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)",
         "ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)",
-        "ASCE 7-16 12.4.2.2: vertical seismic effect Ev = 0.2 SDS D"
+        "ASCE 7-16 13.3.1.2, concurrent vertical component force ±0.2 SDS Wp"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.structural.equipment_support.nonstructural_seismic_force"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "ASCE 7-16 Eq. 13.3-1 to 13.3-3 written by hand in the Jest test of this tool and worked again in this batch for the tool example: Fp = 0.4 x 2.5 x 1.0 x 100 / (6 / 1.5) x (1 + 2 x 0.5) = 50 kN, between 0.3 x 1.0 x 1.5 x 100 = 45 kN and 1.6 x 1.0 x 1.5 x 100 = 240 kN; Fv = 0.2 x 1.0 x 100 = 20 kN, the tool values. Parity with digitalmodel structural.equipment_support.nonstructural_seismic_force: 6 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "ASCE 7-16 only: ASCE 7-22 revised Eq. 13.3-1, so the force can differ in either direction under the 2022 edition.",
+        "ap, Rp and Ip are the user's; ASCE 7 Tables 13.5-1 and 13.6-1 are not held, and a wrong table row changes Fp in proportion.",
+        "The force only: anchorage (13.4), component capacity, relative displacement and the load combinations are not checked."
       ]
     },
     {
@@ -3659,10 +4799,22 @@
         "EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), as implemented by digitalmodel dnv_collapse_pressure",
         "TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis (the digitalmodel collapse root test) and again in this batch: p_el = 2 x 144000 x 0.05^3 = 36.000 MPa, p_p = 0.96 x 350 x 2 x 0.05 = 33.600 MPa, f0 D/t = 0.005 x 20 = 0.1; the cubic p^3 - 36 p^2 - (33.6^2 + 36 x 33.6 x 0.1) p + 36 x 33.6^2 = 0 has the root 27.337 MPa, the tool value. Parity with digitalmodel subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure (43322f48): 5 cases. No published worked example is pinned, and no DNV-ST-F101 edition was checked."
+      },
+      "known_limits": [
+        "Characteristic (unfactored) collapse pressure: no safety class, material resistance or fabrication factor beyond alpha_U 0.96, so it is not an allowable pressure.",
+        "External pressure alone: bending, tension and propagation buckling are not included; combined loading lowers the collapse pressure.",
+        "Nominal wall and the given initial ovality; a thinner real wall or larger ovality gives a lower collapse pressure than this.",
+        "f_y is 0.96 SMYS at ambient temperature; temperature de-rating is the user's, entered as a lower SMYS.",
+        "Tool limits: E 100000 to 300000 MPa and ovality 0 to 0.05; values outside are refused."
       ]
     },
     {
@@ -3724,10 +4876,20 @@
         "plane wall R = t / (k A): Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3",
         "theta-JA, theta-JC named as in the JEDEC JESD51 series (clause not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.thermal.package_thermal.package_thermal_resistance_stack"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the tool example: 100 W, die 0.5 mm at 100 W/m K and TIM 0.05 mm at 5 W/m K, both 100 mm2, sink 0.5 K/W), worked again in this batch: R = t / (k A) gives 0.0005 / (100 x 1e-4) = 0.05 K/W and 0.00005 / (5 x 1e-4) = 0.1 K/W, theta-JA = 0.05 + 0.1 + 0.5 = 0.65 K/W and Tj = 25 + 100 x 0.65 = 90 degC, the tool values. The other golden values are digitalmodel thermal.package_thermal.package_thermal_resistance_stack (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "One-dimensional conduction: spreading resistance is not modelled, so theta-JA is low where a layer is wider than the heat source below it.",
+        "The theta-JA and theta-JC values are network sums, not JESD51 test-board values; the JESD51 clause for each definition is not established.",
+        "Contact resistance at interfaces is left out unless it is given as a layer, so theta-JC is low when it is omitted."
       ]
     },
     {
@@ -3770,16 +4932,34 @@
           "unit": "um",
           "required": false,
           "description": "[um]"
+        },
+        {
+          "name": "die_layers",
+          "type": "integer",
+          "unit": null,
+          "required": false,
+          "description": "[count] number of top layers that cover only the die (1 to one fewer than the layers); omit when every layer covers the substrate"
         }
       ],
       "method_references": [
         "S. Timoshenko, Analysis of bi-metal thermostats, J. Opt. Soc. Am. 11(3), 1925, pp. 233-255",
         "warpage as the circular-arc sagitta over the diagonal"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.thermal.package_thermal.package_warpage_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (the tool example: two 0.5 mm layers of 100 GPa, CTE 3 and 17 ppm/K, heated 200 K, substrate 40 x 30 mm), worked again in this batch with Timoshenko (1925) for equal layers: 1/rho = 1.5 x 14e-6 x 200 / 1e-3 = 4.2 1/m, and the sagitta R - sqrt(R^2 - (L/2)^2) over the 50 mm substrate diagonal = 1316.138 um and over the 14.142 mm die diagonal = 105.023 um, the tool values. The other golden values are digitalmodel thermal.package_thermal.package_warpage_screen (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "JEDEC JESD22-B112 warpage limits by package size are not held: a pass or fail needs warpage_limit_um from the user.",
+        "Constant CTE and modulus over the temperature change, perfect bonds and free ends: viscoelastic mould compound and temperature-dependent properties are not modelled.",
+        "With die_layers the curvature is taken as uniform up to the die edge, so the short zone where shear builds up is neglected.",
+        "A screen of bow after reflow, not a shadow-moire measurement to JESD22-B112."
       ]
     },
     {
@@ -3844,15 +5024,18 @@
         }
       ],
       "method_references": [
-        "API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
-        "API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
+        "Assumed (edition not established): API RP 2GEO Section 8.1.2 (plugged and unplugged tip of an open-ended pile, as implemented by digitalmodel tip_resistance)",
+        "Assumed (edition not established): API RP 2GEO Section 8.1.3 (alpha method for piles in clay, as implemented by digitalmodel alpha_method_capacity)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
         "digitalmodel.geotechnical.piles.tip_resistance"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pile_axial_capacity_sand_cpt",
@@ -3927,17 +5110,109 @@
         "tau_f = (ft/fc) [(qc / 44) Are^0.3 max(1, h / D)^-0.4 + (qc / 10) (qc / s_v)^-0.33 (dCPT / D)] tan 29 deg (Table 4)",
         "q_b0.1 = (0.12 + 0.38 Are) qp, qp the mean qc within 1.5 D of the tip (Table 5)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_axial_cpt.unified_axial_capacity"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
+    },
+    {
+      "name": "pile_axial_capacity_sand_icp05",
+      "title": "Pile axial capacity in sand from a CPT (ICP-05)",
+      "domain": "geotechnical",
+      "purpose": "Driven pile shaft, base and total capacity in sand from a qc profile, ICP-05 (Jardine 2005).",
+      "inputs": [
+        {
+          "name": "depth_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "From 0, increasing, to L + 1.5 D [m]"
+        },
+        {
+          "name": "qc_kpa",
+          "type": "array",
+          "unit": "kPa",
+          "required": true,
+          "description": "Cone qc per depth [kPa]"
+        },
+        {
+          "name": "sigma_v_kpa",
+          "type": "array",
+          "unit": "kPa",
+          "required": true,
+          "description": "s'v per depth [kPa]"
+        },
+        {
+          "name": "outer_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "inner_diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "0 for closed-ended [m]"
+        },
+        {
+          "name": "penetration_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "delta_f_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "Constant-volume pile-sand interface friction angle. Exclude peak values [deg]"
+        },
+        {
+          "name": "relative_density",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Dr for the plug test; open-ended only [-]"
+        },
+        {
+          "name": "load_direction",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "compression",
+            "tension"
+          ],
+          "description": "Default compression"
+        }
+      ],
+      "method_references": [
+        "ICP-05, Jardine et al. (2005), as restated in Gandina (2018), TU Delft MSc thesis, Table 2.1 (shaft, p. 13) and Table 2.2 (base, p. 15)",
+        "tau_f = a (0.029 b qc (s'v / pref)^0.13 max(h / R*, 8)^-0.38 + ds'rd) tan delta_f; a = 0.9 open-ended in tension, b = 0.8 in tension (Table 2.1)",
+        "ds'rd = 4 G0 dy / D, dy = 0.02 mm, G0 = 185 qc qc1N^-0.7, qc1N = (qc / pref) / (s'v / pref)^0.5, pref = 100 kPa (Table 2.1 notes)",
+        "Closed-ended qb0.1 / qc,avg = max(1 - 0.5 log(D / D_CPT), 0.3), D_CPT = 0.036 m; open-ended unplugged qb0.1 / qc,avg = Ar, plugged max(0.5 - 0.25 log(D / D_CPT), 0.15, Ar) (Table 2.2)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.pile_axial_icp05.icp05_axial_capacity"
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pile_axial_load_displacement",
       "title": "Pile axial load-displacement (t-z, Q-z)",
       "domain": "geotechnical",
-      "purpose": "API RP 2GEO §8.4 t-z, Q-z. Pile settlement in axial compression. Layers from mudline. Static.",
+      "purpose": "Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.",
       "inputs": [
         {
           "name": "ea_kn",
@@ -3989,9 +5264,11 @@
         }
       ],
       "method_references": [
-        "API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)",
+        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (clay t-z and tip Q-z only, as cited by digitalmodel)",
+        "digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)",
         "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -3999,7 +5276,9 @@
         "digitalmodel.geotechnical.pile_load_displacement.head_displacement_at_load",
         "digitalmodel.geotechnical.pile_load_transfer.tz_curve",
         "digitalmodel.geotechnical.pile_load_transfer.qz_curve"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "pipe_bending_external_pressure",
@@ -4086,12 +5365,24 @@
         "API RP 1111 (2009) Annex D, D.4 (safety factors 3.33 and 2.0 in the worked example)",
         "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_external_check",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_collapse_pressure",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_ovality_reduction_factor"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "API RP 1111 (2009) Annex D, Table D.4: the limit bending strains 0.0368 (8.625 in x 0.875 in, SMYS 70,000 psi, net external pressure 1,778 psi) and 0.0453 (8.625 in x 1.0 in, 65,000 psi, 1,333 psi) at 0.5 % ovality. With half each strain and the in-place factor 2.0, the tool gives a utilisation of 1.00 within 0.003 (the tool test). Parity with digitalmodel subsea.pipeline.pipeline_pressure.api_combined_loading_external_check (141aa9fa): 7 cases."
+      },
+      "known_limits": [
+        "The collapse factor is the one printed in the 2009 edition; the May 2011 errata value lowers the pressure term, so the utilisation here is equal to or higher than the errata value.",
+        "The bending safety factors 3.33 and 2.0 are those of the Annex D example; Section 4.3.2.2 leaves the choice to the designer.",
+        "Axial tension is not in Equation (13), and propagating buckling (Section 4.3.2.3) and net internal pressure are not covered.",
+        "D/t above 50 is refused; wall thickness and strength are used as given, with no corrosion or fabrication deduction.",
+        "Later editions of API RP 1111 were not checked."
       ]
     },
     {
@@ -4166,10 +5457,20 @@
         "API RP 1111 (2009) Section 4.3.1.2, Equation (8) (combined load design); limits also in Section 4.6.3",
         "API RP 1111 Section 4.3.1 (burst pressure, as implemented by digitalmodel)"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_combined_loading_internal_check"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden reference case (X65, 12.75 in OD, 0.5 in wall, operational), worked again in this batch: Pb = 0.90 x (448.16 + 530.9) x 0.0127 / 0.31115 = 35.965 MPa, Ty = 448.16 x pi x 0.31115 x 0.0127 = 5563.608 kN, sqrt((20 / 35.965)^2 + (500 / 5563.608)^2) = 0.5633 and utilisation 0.5633 / 0.90 = 0.6259, PASS, the tool values. Equation (8) was read in API RP 1111, 2009 edition, Section 4.3.1.2 (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Equation (8) only: the burst check (Section 4.3.1), the effective tension limit (Section 4.3.1.1) and bending with net external pressure (Section 4.3.2.2) are separate, so a PASS here does not clear the pipe.",
+        "No bending term: a moment present with the pressure and tension is not counted, so the utilisation is low by its share.",
+        "Wall thickness and strengths are used as given, with no corrosion, mill tolerance or temperature derating taken off."
       ]
     },
     {
@@ -4247,20 +5548,31 @@
         }
       ],
       "method_references": [
-        "DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
+        "Assumed (edition not established): DNV-RP-F114 (Pipe-soil interaction for submarine pipelines), penetration resistance and touchdown lay factor, equations as implemented in groundhog 0.15.0 pipelinescables.stability.penetration and read by digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pipe_embedment.static_embedment",
         "digitalmodel.geotechnical.pipe_embedment.touchdown_embedment"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "groundhog 0.15.0 (pipelinescables.stability.penetration) with SciPy brentq roots, in the digitalmodel pipe embedment and touchdown tests for issue #7322: soft clay D 0.5 m, W 2 kN/m, su 1 + 1.5 z kPa, 6 kN/m3, static z = 0.0567327 m; with EI 30,000 kN m2 and T0 200 kN, as-laid z = 0.1223949 m, k_lay = 1.416478; drained sand D 0.5 m, W 15 kN/m, phi 35 deg, z = 0.0334720 m. The minimum lay tension (3 x sqrt(30000) x 2)^(2/3) = 102.599 kN is a hand check. groundhog is a second implementation of the same equations, not a validation against tests."
+      },
+      "known_limits": [
+        "Static and touchdown embedment only: vessel motion and cyclic remoulding during lay increase the embedment above this result.",
+        "su is taken at the pipe invert with a linear profile: a stiff crust or layered seabed is not modelled.",
+        "Undrained form to z <= D/2 and drained form to z <= D; a deeper embedment is refused, not computed.",
+        "The edition and clause of DNV-RP-F114 are not established, and no model or field test is compared."
       ]
     },
     {
       "name": "pipe_pressure_containment_dnv",
-      "title": "Pipe pressure containment (DNV-ST-F101)",
+      "title": "Pipe pressure containment (DNV-OS-F101)",
       "domain": "subsea",
-      "purpose": "DNV-ST-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.",
+      "purpose": "DNV-OS-F101 Section 5 burst resistance and MAOP (MPa) by safety class. No external pressure credit. See code_values_needed.",
       "inputs": [
         {
           "name": "outside_diameter_m",
@@ -4338,14 +5650,25 @@
         }
       ],
       "method_references": [
-        "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
+        "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop"
       ],
+      "edition_basis": "Follows DNV-OS-F101 2013-10. A later edition (DNV-ST-F101 2021-08, amended 2021-12) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_burst_resistance",
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_maop",
         "digitalmodel.subsea.pipeline.pipeline_pressure.dnv_containment_resistance_factor"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculations of the golden cases (the website golden fixture pipe_pressure_containment_dnv.json), equal to digitalmodel dnv_burst_resistance and dnv_maop in parity; the 62.0665 MPa burst resistance is also pinned in digitalmodel test_pipeline_pressure.py::TestDnvBurstResistance::test_hand_value_x65_12_inch. The form, factors and class results were read against DNV-OS-F101 (October 2013) Sec. 5 C300 and D200 and Tables 5-2 to 5-9 (issue #374). Hand checks worked again in this batch: D 0.3239 m, t 0.01905 m, SMYS 448 MPa, SMTS 531 MPa: f_cb = min(430.08, 443.270) = 430.08 MPa, p_b = 62.0665 MPa, MAOP (normal) = 62.0665 / (1.1 x 1.15 x 1.138) = 43.1146 MPa; with 12.5 % tolerance and 3 mm corrosion, t1 = 0.01366875 m, p_b = 43.7615 MPa, MAOP (normal) 30.3990 MPa (25 MPa gives 0.8224), MAOP (low, x 1.03 system test) 32.1094 MPa against 33.0727 MPa without the test. No published worked example with these inputs has been compared."
+      },
+      "known_limits": [
+        "Pressure containment only: collapse, propagating buckling, combined loading and the mill pressure test are not checked, so a PASS here does not cover a pipe that fails one of them.",
+        "No external pressure is credited, so the MAOP of a pipe in deep water is lower than with the credit for p_e.",
+        "Low class: the material strength factor of 1.00 that the edition allows for the system pressure test is not credited, so the low-class MAOP is lower than with that credit.",
+        "Checked against DNV-OS-F101 (October 2013) only; the DNV-ST-F101 edition now in force was not read, and a difference from it is not known in either direction."
       ]
     },
     {
@@ -4422,16 +5745,27 @@
         }
       ],
       "method_references": [
-        "ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
-        "ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
-        "ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
+        "Assumed (edition not established): ASME B31.1 straight pipe minimum wall equation (edition not checked), as implemented by digitalmodel",
+        "Assumed (edition not established): ASME B31.3 304.1.2 equation (3a), as implemented by digitalmodel pressure_thickness",
+        "Assumed (edition not established): ASME B31.4 steel pipe pressure design equation (edition not checked), as implemented by digitalmodel",
         "ASME B31.8 steel pipe design formula (edition not checked), as implemented by digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.process_piping.b31_wall_thickness.compare_b31_wall_thickness",
         "digitalmodel.process_piping.pressure.pressure_thickness"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The code wall equations of the golden review basis (digitalmodel compare_b31_wall_thickness; the NPS 6 case follows the digitalmodel pressure-thickness test), worked again in this batch for the tool example, NPS 12 at 10 MPa: B31.1 t = 10 x 323.9 / (2 x (118 + 10 x 0.4)) = 13.275 mm, + 3 mm = 16.275 mm, / 0.875 = 18.600 mm (governing); B31.3 t = 3239 / 284 = 11.405 mm; B31.4 t = 3239 / (2 x 0.72 x 241) = 9.333 mm, + 3 mm = 12.333 mm (thinnest), the tool values. No published worked example is pinned, and no edition of B31.1, B31.4 or B31.8 was checked."
+      },
+      "known_limits": [
+        "Allowable stresses, design, joint and temperature factors are user inputs: no code stress or location-class table is built in, so a wrong input gives a wrong wall.",
+        "Thin-wall pressure design only: external pressure, bends, branches, sustained and occasional loads, fatigue and hydrotest are not covered.",
+        "B31.4 and B31.8 nominal walls exclude mill undertolerance, so they are thinner than the wall to order when the pipe specification has one.",
+        "The equations follow digitalmodel; the B31.1, B31.4 and B31.8 editions are not established."
       ]
     },
     {
@@ -4534,12 +5868,12 @@
         }
       ],
       "method_references": [
-        "DNV-ST-F101 Section 5, pressure containment, as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
-        "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
-        "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
-        "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
-        "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+        "DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.",
+        "API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.",
+        "API RP 1111 (2009) Section 4.3.2.3, equation (18) and arrestor factor 0.80 assumed for propagating buckle.",
+        "DNV-RP-F109 (October 2010, amended November 2011) clauses 1.5 and 2.3 assumed for submerged weight."
       ],
+      "edition_basis": "Follows DNV-OS-F101 2013-10; API RP 1111 2009; DNV-RP-F109 2010-10, amended 2011-11. A later edition (DNV-ST-F101 2021-08, amended 2021-12; 5th edition, September 2015, reaffirmed April 2026; 2021-05, amended 2025-09) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
@@ -4554,13 +5888,15 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_arrestor_limit",
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure",
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "power_path_availability",
       "title": "Power path availability and loss-of-load probability",
       "domain": "power",
-      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of paralleled power units from the caller's forced outage rates.",
+      "purpose": "Capacity-outage probability table, loss-of-load probability, availability and N+k check of parallel power units from your forced outage rates.",
       "inputs": [
         {
           "name": "unit_ratings_kw",
@@ -4595,11 +5931,14 @@
         "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
         "Forced-outage and failure-rate data: user supplied (IEEE 493 values not held here: not established)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.critical_power_capacity.power_path_availability"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "production_profile",
@@ -4682,12 +6021,56 @@
         "Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945",
         "OpenStax Calculus Volume 1 (2016), sections 5.2 and 6.8 (definite integral; exponential decay)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.field_development.production_profile.generate_production_profile",
         "digitalmodel.field_development.production_profile.cumulative_production",
         "digitalmodel.field_development.production_schedule.estimated_ultimate_recovery"
+      ],
+      "checked_against": null,
+      "known_limits": null
+    },
+    {
+      "name": "rainflow_cycle_count",
+      "title": "Rainflow cycle count (stress histogram)",
+      "domain": "fatigue",
+      "purpose": "Rainflow cycle count of a stress history: range, mean and count per cycle, and a stress-range histogram that sn_fatigue_life takes.",
+      "inputs": [
+        {
+          "name": "stress_history_mpa",
+          "type": "array",
+          "unit": "MPa",
+          "required": true,
+          "description": "Stress values in time order [MPa]"
+        },
+        {
+          "name": "bin_width_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": false,
+          "description": "Histogram bin width; bins start at 0. Default: 20 equal bins over the counted ranges [MPa]"
+        }
+      ],
+      "method_references": [
+        "Rainflow counting as digitalmodel fatigue.rainflow.rainflow_count (pyLife 2.3 FourPointDetector), following the rainflow procedure of ASTM E1049-85 (Reapproved 2017), Sec. 5.4.4, and its worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]",
+        "Histogram as digitalmodel fatigue.rainflow.stress_histogram"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.fatigue.rainflow.rainflow_count",
+        "digitalmodel.fatigue.rainflow.stress_histogram"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "ASTM E1049-85 (Reapproved 2017) Sec. 5.4.4 worked history [-2, 1, -3, 5, -1, 3, -4, 4, -2]: range 3: 0.5, 4: 1.5, 6: 0.5, 8: 1.0 and 9: 0.5 cycles, as pinned in digitalmodel (#5054, #5171)."
+      },
+      "known_limits": [
+        "Stress ranges only: no mean-stress correction in the histogram.",
+        "Residual reversals are half cycles; a repeated block history is not closed."
       ]
     },
     {
@@ -4799,15 +6182,25 @@
         }
       ],
       "method_references": [
-        "ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), equations (3.1) and (3.2)",
-        "API RP 16Q, tension factors fwt and fbt, Section 3.3, as held by digitalmodel"
+        "Assumed (edition not established): ABS Guidance Notes on Drilling Riser Analysis (2017), Section 3, Subsection 3, item iii), equations (3.1) and (3.2)",
+        "Assumed (edition not established): API RP 16Q, tension factors fwt and fbt, Section 3.3, as held by digitalmodel"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.drilling_riser.stackup.minimum_slip_ring_tension",
         "digitalmodel.drilling_riser.assembly.minimum_top_tension_16q",
         "digitalmodel.drilling_riser.assembly.tensioner_system_factor"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the first golden case (review basis): Ws fwt = 4,200 kN, Bn fbt = 2,400 kN, contents term 0.19 x (14 x 1520 - 10.05 x 1500) = 1,178.95 kN, T_SRmin = 2,978.95 kN; T_min = 2,978.95 x 6 / (0.9 x 5) x 1.02 = 4,051.372 kN; with no unit lost 3,376.143 kN. The inputs are invented. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Connected mode only: dynamic tension, stroke, recoil, riser angle and tensioner capacity are not checked.",
+        "The held tension factors fwt 1.05 and fbt 0.96 cite the 1993 first edition of API RP 16Q; the clause text of the 2017 edition is not confirmed.",
+        "Efficiency, fleet-angle factor and weights are user data; the result is only as good as those inputs."
       ]
     },
     {
@@ -4991,11 +6384,14 @@
         "digitalmodel viv_screening.workflow (escalation rules and damage rate) and viv_screening.long_riser (#4868)",
         "Vandiver power-in measure: integral of U^3 over the power-in length"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.viv_screening.workflow.router"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "seabed_pressure",
@@ -5035,12 +6431,22 @@
       "method_references": [
         "Hydrostatic pressure of a static fluid column, p = p_surface + ρ g h, as implemented by digitalmodel seabed_pressure"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.hydrostatics.fluid_column.seabed_pressure",
         "digitalmodel.hydrostatics.fluid_column.hydrostatic_pressure",
         "digitalmodel.hydrostatics.fluid_column.pa_to_psi"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of p = p_surface + rho g h in the review basis of the golden case (cases from the digitalmodel fluid column tests): 120,000 + 1000 x 10 x 75 = 870,000 Pa; 1025 x 9.81 x 50 = 502,762.5 Pa. psi uses the exact 1 psi = 6894.757293168361 Pa (digitalmodel #5344). No published worked example is pinned."
+      },
+      "known_limits": [
+        "One uniform density over the whole height: a column that is denser at depth (cold water, compression, cuttings) has a higher bottom pressure than this result.",
+        "Static only: flow friction, surge and dynamic pressure are not included, so a circulating or flowing column differs from this result.",
+        "Height is the vertical elevation difference; a measured length along a deviated well or riser gives a result that is too high."
       ]
     },
     {
@@ -5094,12 +6500,104 @@
       "method_references": [
         "Linear wave theory with Froude-Krylov integration and a strip added-mass correction; Faltinsen, Sea Loads on Ships and Offshore Structures (1990), Ch. 3 and 4"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.semisub_heave.heave_screen",
         "digitalmodel.naval_architecture.semisub_heave.heave_force_per_amplitude",
         "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the golden review basis, worked again in this batch for the tool example: A_w = 4 x 144 = 576 m2, C = 1.025 x 9.80665 x 576 = 5789.846 kN/m, T_n = 2 pi sqrt((30700.8 + 12000) / 5789.846) = 17.063 s, the tool values. The RAO table and the cancellation period are checked against digitalmodel naval_architecture.semisub_heave.heave_screen by parity (5 cases), not by hand. No published worked example or diffraction result is pinned."
+      },
+      "known_limits": [
+        "A strip estimate, not a diffraction analysis: heave is uncoupled from pitch and roll, and wave diffraction by the hull is ignored.",
+        "Added mass and damping are the user's and constant with frequency; the RAO near the natural period follows the damping given.",
+        "Not covered: wave drift, slow drift, mooring and riser stiffness, and irregular or short-crested seas."
+      ]
+    },
+    {
+      "name": "slack_tank_free_surface",
+      "title": "Slack-tank free-surface GM loss",
+      "domain": "naval_architecture",
+      "purpose": "GM lost to slack tanks, effective GM and reductions in free-surface correction at small angles.",
+      "inputs": [
+        {
+          "name": "tanks",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "displacement_t",
+          "type": "number",
+          "unit": "t",
+          "required": false,
+          "description": "[t]"
+        },
+        {
+          "name": "displaced_volume_m3",
+          "type": "number",
+          "unit": "m3",
+          "required": false,
+          "description": "[m3]"
+        },
+        {
+          "name": "water_density_t_m3",
+          "type": "number",
+          "unit": "t/m3",
+          "required": false,
+          "description": "[t/m3]"
+        },
+        {
+          "name": "solid_gm_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "km_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "kg_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "heel_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": false,
+          "description": "large-angle mode [deg]"
+        }
+      ],
+      "method_references": [
+        "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3-4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular tank and the GM loss",
+        "digitalmodel naval_architecture.free_surface_screen.slack_tank_free_surface_screen (digitalmodel #9269, #9274 and #9282), reusing tank_gauging.free_surface"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of digitalmodel#9269: one 20 m x 16 m slack tank, liquid 0.85 t/m3, 20,000 m3 in water of 1.025 t/m3 loses 0.283 m of GM (effective GM 0.717 m); the loss with one centreline bulkhead is 0.071 m. It also agrees with the free-surface correction of semisub_stability, a Deckhand tool, not an independent code. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Small heel angles and wall-sided rectangular tanks only; static liquid, no sloshing.",
+        "When the liquid touches the tank top or uncovers the bottom at heel, the small-angle loss is not right; the direction of the error is not established here.",
+        "2008 IS Code (MSC.267(85)) Part B, 3.1 opened and checked (3.1.1, 3.1.2, 3.1.8); the tank selection of 3.1.3 to 3.1.6 and the small-tank exemption of 3.1.12 are not applied."
       ]
     },
     {
@@ -5196,10 +6694,21 @@
         "API RP 1111 (2009) Section 4.3.2.1, Equations (10) to (12) (collapse pressure)",
         "API RP 1111 errata, May 2011 (collapse factor of Equation (13))"
       ],
+      "edition_basis": "Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.api_rp_1111_installation.slay_bending_check"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The API RP 1111 (2009) 4.3.2.2 hand check of the golden review basis, worked again in this batch for the tool example (X65, D/t 40, 300 m, 0.5 % ovality, safety factor 2): eb = 0.0127 / 1.016 = 0.0125, Pc = 6.776 MPa, Po = 3.017 MPa, g = 0.9091, allowable = 0.0125 x (0.9091 - 3.017 / (0.7 x 6.776)) / 2 = 0.001707; sagbend strain 0.508 / 400 = 0.00127, utilisation (2 x 0.00127 / 0.0125 + 0.6360) / 0.9091 = 0.923, the tool values. A run of the tool in this batch at the Annex D line-2 flowline inputs (8.625 in x 0.875 in, 70 ksi, 1778 psi, factors 1) gives 0.03685 against the 0.0368 that the digitalmodel API RP 1111 Annex D test cites from Annex D Table D.4; no tool test pins it."
+      },
+      "known_limits": [
+        "Nominal strain from curvature only: strain concentration at field joints, axial tension and residual curvature are left out, so the real strain can be higher.",
+        "Local buckling under bending and external pressure for D/t up to 50 only; propagating buckling, fracture, fatigue, coating and installation-specification strain limits are not covered.",
+        "The collapse factor is the 2009 printed value; the May 2011 errata factor fo / g gives an equal or higher allowable strain, so the tool can be on the low side.",
+        "The pipe is taken as empty under full hydrostatic pressure; a flooded or pressurised pipe sees less net external pressure."
       ]
     },
     {
@@ -5240,10 +6749,118 @@
       "method_references": [
         "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.towline.snapback_recoil_energy"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand in its review basis and again in this batch: stretch 0.5 x 50 m x 0.20 = 5 m, energy 0.5 x 980.665 kN x 5 m = 2451.66 kJ (100 t on a 200 t MBL line, 50 m, 20 % elongation at break). Parity with digitalmodel tug.towline.snapback_recoil_energy (141aa9fa): 7 cases. No published snap-back energy example is pinned."
+      },
+      "known_limits": [
+        "Linear stretch up to the minimum breaking load; synthetic lines stiffen with load, so the energy of a real line at a given load can be higher or lower than this.",
+        "All the stored energy counts: losses inside the line and energy in the vessel, tails and fittings are not taken off, so the result is an upper value for the line alone.",
+        "No snap-back zone, recoil speed, line path or safe distance, and no limit that separates safe from unsafe.",
+        "Elongation at break is the user's data sheet value; wear and age are not modelled."
+      ]
+    },
+    {
+      "name": "soft_string_torque_drag",
+      "title": "Soft-string torque and drag on a surveyed well",
+      "domain": "well",
+      "purpose": "Hook loads pulling out, running in, rotating; surface torque on a surveyed well path. Soft string.",
+      "inputs": [
+        {
+          "name": "survey",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "sections",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "mud_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "friction_cased",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "friction_open",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "casing_shoe_md_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "bit_weight_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": false,
+          "description": "compressive [kN]"
+        },
+        {
+          "name": "bit_torque_knm",
+          "type": "number",
+          "unit": "kN.m",
+          "required": false,
+          "description": "[kN.m]"
+        },
+        {
+          "name": "max_element_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "steel_density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": false,
+          "description": "[kg/m3]"
+        }
+      ],
+      "method_references": [
+        "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+        "digitalmodel well.drilling.torque_drag.soft_string_torque_drag (digitalmodel #9329, #9331 and #9337)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.torque_drag.soft_string_torque_drag"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed forms of digitalmodel #9329, checked by hand: in a vertical well every hook load equals the buoyed weight and the torque is zero; in a straight 30 deg open hole the hook loads are w L (cos 30 +/- mu sin 30) and the torque is mu w L sin 30 r. The golden cases were generated from digitalmodel well.drilling.torque_drag (main d433f5e4), so they are not an independent check. No published worked example of SPE-11380-PA is pinned."
+      },
+      "known_limits": [
+        "Soft string: no bending stiffness, so the side force in a tight dogleg or through a stiff BHA is not represented; a stiff-string model can give a larger side force there, and then larger drag and torque than this result.",
+        "No buckling check: a string in compression (slack-off, weight on bit) is still taken to lie on the wall, so the extra contact force of a buckled string is missing from the run-in drag.",
+        "No hydraulic (viscous) drag: pulling out, the real hook load is higher than this result; running in, it is lower.",
+        "No travelling-block or top-drive weight and no pressure-area effect: a weight indicator reads the block weight on top of this hook load.",
+        "Friction factors are caller inputs with no default; the result is only as good as their calibration."
       ]
     },
     {
@@ -5325,13 +6942,16 @@
       ],
       "method_references": [
         "Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf",
-        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
+        "Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "spudcan_punch_through",
@@ -5404,20 +7024,23 @@
         }
       ],
       "method_references": [
-        "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), Assessing the punch-through hazard of a spudcan on sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
+        "Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
         "Hossain M.S. et al. (2019), Site 3 field case, for the worked example inputs (as catalogued by digitalmodel data/spudcan_penetration)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_tool.spudcan_punch_through"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "spudcan_stiff_over_soft_zheng_2016",
       "title": "Spudcan peak in stiff over soft clay (Zheng 2016 fit)",
       "domain": "geotechnical",
-      "purpose": "Spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016) fit.",
+      "purpose": "Net spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016).",
       "inputs": [
         {
           "name": "diameter_m",
@@ -5459,19 +7082,21 @@
           "type": "number",
           "unit": "kPa",
           "required": false,
-          "description": "Lower bound q_u0 [kPa]"
+          "description": "Net lower bound q_u0 [kPa]"
         }
       ],
       "method_references": [
-        "Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)",
-        "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)",
-        "J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)"
+        "Zheng, Hossain and Wang (2016), Eqs. 3-5 (https://api.research-repository.uwa.edu.au/ws/files/18094301/Zheng_et_al_2016_Prediction_of_spudcan_penetration_resistance_profile_in_stiff_over_soft_clays.pdf)",
+        "Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 (https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "static_dynamic_joint_rotation",
@@ -5581,11 +7206,14 @@
         "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
         "digitalmodel riser.flex_joint_profile (#7829): workbook port, non-linear golden cases 4 and 5 reproduced to 1e-6"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.static_dynamic_joint_rotation"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "stress_joint_profile",
@@ -5675,17 +7303,20 @@
         "Semi-infinite beam under axial tension, K = sqrt(E I T): beam-column theory (for example Timoshenko, Strength of Materials); edition and section not established",
         "digitalmodel riser.flex_joint_profile (#7829): workbook port, golden cases reproduced to 1e-6"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.stress_joint_profile"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "suction_caisson_installation",
       "title": "Suction caisson installation in clay (DNV-RP-E303)",
       "domain": "geotechnical",
-      "purpose": "Suction caisson install, clay, DNV-RP-E303 App. A. Plain skirt only.",
+      "purpose": "Suction caisson in clay. Plain skirt. DNV-RP-E303 basis assumed.",
       "inputs": [
         {
           "name": "diameter_m",
@@ -5766,16 +7397,19 @@
         }
       ],
       "method_references": [
-        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1): Qtot = Awall alpha su,D + (Nc su,tip + gamma' z) Atip",
-        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2): necessary underpressure (Qtot - W') / Ain",
-        "DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3): allowable underpressure Nc (2/3) su,tip + Ainside alpha su,D / Ain, Nc 6.2 to 9",
-        "DNV-RP-E303 (October 2005) Appendix A, Section A2.4: plug heave, 50 % of the self-weight penetration volume goes inside"
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-1) for penetration resistance",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-2) for required underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Eq. (A-3) for allowable underpressure",
+        "Assumed attribution to DNV-RP-E303 (October 2005) Appendix A, Section A2.4 for plug heave"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "thermal_growth",
@@ -5808,10 +7442,21 @@
       "method_references": [
         "OpenStax University Physics Volume 2, section 1.3, Equation 1.2 (linear thermal expansion), as implemented by digitalmodel free_thermal_expansion"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.thermal_expansion.free_thermal_expansion"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks of dL = L alpha dT (OpenStax University Physics Volume 2, section 1.3, Equation 1.2) on the golden cases, which follow the digitalmodel thermal expansion tests: 1000 x 1.2e-5 x 50 = 0.6 m (heating) and -0.6 m (cooling); 12,000 x 1.17e-5 x 85 = 11.934 m, strain 9.945e-4. No published pipeline worked example is pinned."
+      },
+      "known_limits": [
+        "Free growth only: soil friction, anchors and end restraint hold a real pipeline back, so its end expansion is lower than this result.",
+        "alpha is constant over the change: steel alpha rises with temperature, so an alpha taken at the lower temperature gives a growth lower than the true one.",
+        "Uniform temperature along the length: a hot end cooling along a flowline grows less than this result taken at the inlet temperature.",
+        "No restrained thermal stress, lateral or upheaval buckling or pipeline walking is checked."
       ]
     },
     {
@@ -5864,17 +7509,52 @@
         "Worst-case and root-sum-square linear stack-up: closed form of the linear sum (derived in digitalmodel)",
         "Uniform sigma = half-band / sqrt(3); symmetric triangular sigma = half-band / sqrt(6)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The linear-stack closed forms of the golden review basis, worked again in this batch for the tool example: gap 30.5 - 10 - 20 = 0.5; worst case 0 to 1; RSS half-band sqrt(0.2^2 + 0.1^2 + 0.2^2) = 0.300, sigma 0.1, Cp = 1 / 0.6 = 1.667 and Cpk = 0.5 / 0.3 = 1.667, the tool values. Parity with digitalmodel specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d: 8 cases. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One-dimensional linear chains only; angular, 2D and 3D stacks are not covered.",
+        "Links are independent; correlated links make the RSS band too narrow.",
+        "Each link is its effective size tolerance: ASME Y14.5 datums and bonus tolerance are not modelled.",
+        "The RSS percent out of specification assumes normal links at the stated sigma level; worst case is the bound when that is not established."
       ]
     },
     {
+      "name": "tool_details",
+      "title": "Details of one Deckhand tool",
+      "domain": "deckhand",
+      "purpose": "Catalogue entry of one Deckhand tool (domain, purpose, inputs with units, methods, status) and one worked example. Read-only; calculates nothing new.",
+      "inputs": [
+        {
+          "name": "tool",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "Deckhand tool name, for example pipe_burst (find_tool gives names for a job)"
+        }
+      ],
+      "method_references": [
+        "mcp-server/catalogue.json (Deckhand tool catalogue of this release)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
+    },
+    {
       "name": "towline_load",
-      "title": "Required towline breaking load (DNV-ST-N001)",
+      "title": "Towline breaking load (Noble Denton)",
       "domain": "marine_operations",
-      "purpose": "DNV-ST-N001 (Dec 2023) §11.13.3 Table 11-18 towline and bridle minimum (tf). One tug outside ice. No length, dynamic or class check.",
+      "purpose": "Towline and bridle minimum (tf), Noble Denton 0030/ND; DNV-ST-N001 clauses assumed. One tug, no ice. No length, dynamic or class check.",
       "inputs": [
         {
           "name": "continuous_bollard_pull_t",
@@ -5903,12 +7583,25 @@
         }
       ],
       "method_references": [
-        "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+        "Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4: the edition checked, value by value, by digitalmodel (citations/edition_evidence.yaml, noble-denton-0030nd-2016-towing-gear)",
+        "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg): clause locators assumed, as cited by digitalmodel; not checked against that edition"
       ],
+      "edition_basis": "Follows Noble Denton 0030/ND Rev 6.1, 2016-06. A later edition (DNV-ST-N001 2023-12) exists and was not checked.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.marine_operations.towing.check_towing_gear"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand checks against Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4, whose eight values digitalmodel compared one by one (citations/edition_evidence.yaml): 60 t in other areas, (220 - 60) / 60 x 60 = 160 t and a bridle leg of 160 + min(40, 40) = 200 t; 30 t in a benign area, 2 x 30 = 60 t and a leg of 60 + min(15, 40) = 75 t. The golden cases were generated from digitalmodel marine_operations.towing (052064d7), so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Minimum-strength rule only: snatch loads in a seaway are not computed, and the dynamic towline tension can exceed this result.",
+        "DNV-ST-N001 clause locators are assumed and not checked against the December 2023 edition.",
+        "Towline length is not checked: a short deployable towline can require a higher breaking load than this result.",
+        "Towage in ice and tug class rules are not covered; either can require a higher factor than this result.",
+        "Shackles, pennants, towing connections and certificates are not checked."
       ]
     },
     {
@@ -6026,13 +7719,16 @@
         "API STD 2RD, method basis as named in digitalmodel subsea.riser.ttr_screening; no clause is cited",
         "Tensioned beam-column riser mechanics (Sparks, Fundamentals of Marine Riser Mechanics), as in digitalmodel drilling_riser.riser_response"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.subsea.riser.ttr_screening.screen_ttr",
         "digitalmodel.drilling_riser.riser_response.solve_static_response",
         "digitalmodel.drilling_riser.riser_response_base_spring.solve_static_response_base_spring"
-      ]
+      ],
+      "checked_against": null,
+      "known_limits": null
     },
     {
       "name": "tug_beam_coefficients",
@@ -6166,10 +7862,21 @@
         "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
         "UFC 4-159-03 (12 March 2020) is a superseded edition, free from the Whole Building Design Guide; check the edition on the project basis"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.ufc_beam_coefficients.beam_coefficients"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "The UFC 4-159-03 (12 March 2020) worked examples, values only (the website test file mcp-tool-tug-beam-coefficients.test.js): Figure 4-5 destroyer Cyw = 0.940 C, Figure 4-11 FFG-7 chi = 14.89 and C0 = 0.8489, Table 4-6 FFG-7 current force 1303 kN at T/d = 0.72 within 0.5 %; the tool equals digitalmodel tug.ufc_beam_coefficients.beam_coefficients in parity (5 cases, 70 values). Hand checks worked again in this batch for the tool example: wind Cy 0.864604 / 0.92 = 0.93979, against 0.940 C; T/d = 4.389 / 15 = 0.2926, current Cy = 0.8489 + (3.2 - 0.8489) x 0.2926^2 = 1.05019 with the printed C0, against the tool's 1.050215 with its unrounded C0."
+      },
+      "known_limits": [
+        "Steady beam wind and current at 90 deg only: other headings, gusts and wave drift are not included.",
+        "Eq. 4-10 holds for currents of 1.5 m/s or less in wide channels (UFC 4-159-03 4-5.1); faster currents and restricted channels are outside it, and the error there is not established.",
+        "The empirical wind C values rest on older ship profiles (Table 4-2 note); the spread 0.82 to 1.02 is returned, and the error for a modern profile is not known in either direction.",
+        "The yaw moment sign follows UFC Figure 3-3 about the centre of gravity; mapping it to tug_push_alongside is not established."
       ]
     },
     {
@@ -6286,12 +7993,23 @@
       ],
       "method_references": [
         "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-        "DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+        "Assumed (edition not established): DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.push_alongside.tug_push_alongside"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The drag-form and two-support statics hand check of the golden review basis (the digitalmodel push-alongside test comparators), worked again in this batch for the tool example: wind 0.5 x 1.222 x 20^2 x 3000 x 0.9 = 659.88 kN, current 0.5 x 1025 x 0.5^2 x 2000 x 0.6 = 153.75 kN, yaw moment 7332 kN m, forward push (7332 + 813.63 x 60) / 120 = 467.915 kN = 47.714 tf (2 tugs of 40 tf, utilisation 0.596), aft 35.253 tf (1 tug, 0.881), the tool values. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Wind and current force and yaw coefficients are user inputs; their ROM 3.1 or published values and the spread between sources are not established.",
+        "The push fraction of bollard pull is a user input; its reduction in waves and with speed is not modelled, so the push capacity can be too high.",
+        "Static screen: mooring line and fender reactions, tug motions in waves and dynamic loads are left out.",
+        "A position that needs a pull is outside the screen and is reported as not established."
       ]
     },
     {
@@ -6391,10 +8109,21 @@
         "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
         "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and table numbers only"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The ROM 3.1-99 Table 4.1 to 4.3 forms and values of the golden review basis, written by hand in the tool test, worked again in this batch for the tool example (FFG-7 hull, Lpp 124.36 m, B 11.58 m, D 4.389 m, C_CT 1): A_LC = 124.36 x 4.389 = 545.816 m2; (Lpp + 2D) B / (Lpp D) = 2.82465; in-service C_r 0.004 gives current Cy = 1 + 0.01130 = 1.011299 (new hull 1.002825); wind Cy 1.3 at C_VF 1.3 and Cn = K_ev 0.02 x 1.3 = 0.026, the tool values. The comparator is the printed coefficient tables, not a worked example or a model test."
+      },
+      "known_limits": [
+        "Beam (90 deg) coefficients only; oblique headings are not covered.",
+        "The C_CT shallow-water factor is a caller input within 1.00 to 6.00: the Table 4.2 curve against depth/draft is not transcribed, so a wrong input gives a wrong current force.",
+        "The yaw coefficients are about the centre of gravity; moving them to midships needs cg_fwd_m, else that transfer is not established.",
+        "ROM densities (air 1.225, salt water 1030 kg/m3) differ from the tug_push_alongside defaults, so forces taken across differ by those ratios."
       ]
     },
     {
@@ -6430,10 +8159,21 @@
         "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
         "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and section numbers only"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_bollard_pull.bollard_pull_from_brake_power"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The ROM 3.1-99 5.4.4 (p. 159) form and printed K_PF rows of the golden review basis (T_PF = K_PF W_R / 1000, W_R in CV, 1 CV = 735.49875 W), worked again in this batch for the tool example: 1103.248125 kW = 1500 CV, fixed pitch, 500-2000 CV row K_PF 10 to 11 gives 15.000 to 16.500 t (mid 15.750 t); the toolkit 0.011 t/kW gives 12.136 t, 0.771 of the ROM mid value; Schottel 3000 CV gives mid 25.500 t, toolkit 0.0145 t/kW ratio 1.255, the tool values. The comparator is the printed coefficient table, not a worked example; no measured bollard-pull test is pinned."
+      },
+      "known_limits": [
+        "Bollard pull from a band of printed coefficients: the pull of a given tug can lie outside the 5.4.4 range (the toolkit factors already fall 23 % below and 25 % above the ROM mid value in the two check cases).",
+        "Brake power 500 to 4000 CV only; outside the table the pull is not established.",
+        "Zero speed, ahead only: pull at speed (Figure 5.05) and push or pull in other directions are not covered.",
+        "Hull condition, propeller fouling, water depth and wave effects on the pull are not modelled."
       ]
     },
     {
@@ -6477,10 +8217,21 @@
         "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
         "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The ROM 3.1-99 Figure 5.05 (p. 154) station readings of the golden review basis, interpolated by hand in the tool test, worked again in this batch for the tool example: fixed pitch at 25 % speed reads 92.1 % against 99.7 % at zero speed, 92.1 / 99.7 = 0.92377, x 30 t = 27.713 t, the tool value. The comparator is a digitisation of a printed figure (reading uncertainty +/-1.0 point on the separate curves), not a worked example."
+      },
+      "known_limits": [
+        "Read from a figure drawn for a 2000 CV tug; tugs of other power are not covered, and the scaling of the curve to them is not established.",
+        "Digitised curve points carry a reading uncertainty of about 1 point of thrust; from 55 % to 90 % speed only the band of all lines is given, not one value.",
+        "The reference speed for 100 % is not stated in the figure: not established.",
+        "Ahead thrust only: push in push mode and thrust in other directions are not covered."
       ]
     },
     {
@@ -6514,10 +8265,20 @@
       "method_references": [
         "Linear (Airy) wave theory, dispersion relation ω² = g k tanh(k h) (digitalmodel wavenumber)"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.hydrodynamics.diffraction.long_wave_limits.wavenumber"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "A 300-step bisection of g k tanh(k h) = omega^2, written apart from the engine's Newton solve, agrees with every golden k within 1e-12 relative (review basis of the golden case, digitalmodel bb41176d). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Linear (small-amplitude) theory: steep or near-breaking waves are longer than this result.",
+        "No current: the period is the intrinsic period in still water.",
+        "Surface tension is neglected; the result does not apply to ripples a few centimetres long."
       ]
     },
     {
@@ -6559,10 +8320,22 @@
       "method_references": [
         "Group lists as held by digitalmodel: the US Navy SWBS one-digit groups 100 to 700 and the SFI Group System main groups 1 to 8"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.naval_architecture.weight_control.rollup"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Two registers worked by hand in the golden-case review basis: the digitalmodel test_weight_control.py register (margined 630 t, VCG 2824 / 630 = 4.48254 m, LCG 27950 / 630 = 44.36508 m, margin 70 t against 700 t) and the invented semisubmersible budget (22,000 t, VCG 579310 / 22000 = 26.33227 m, LCG 0.3 m, margin 2,000 t to 24,000 t). Parity with digitalmodel naval_architecture.weight_control.rollup (d28bf023): 4 cases. No published weight budget is pinned."
+      },
+      "known_limits": [
+        "Every item is a point mass at its centre; radii of gyration are not returned.",
+        "Growth allowances are the user's, per status; the tool holds no default margin from any contract or code.",
+        "It does not estimate any weight from main dimensions: an item left out of the list is missing from the total, so the total is low by its weight.",
+        "A total TCG is reported with a warning but not carried into semisub_stability, which treats the unit as upright.",
+        "One revision only; no weight trend between revisions."
       ]
     },
     {
@@ -6681,22 +8454,104 @@
         }
       ],
       "method_references": [
-        "EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
+        "Assumed (edition not established): EN 1011-2:2001 Annex C, method B (CET), as implemented by digitalmodel materials.weld_preheat; the values were read from secondary public sources and the equation number is not established",
         "ISO/TR 17844:2004 (CE as method A, CET as method B of EN 1011-2)",
         "International Institute of Welding, Doc. IX-535-67 (CE(IIW)) (document number assumed)",
         "Ito and Bessyo (1968), IIW Doc. IX-576-68 (Pcm) (document number assumed)"
       ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
         "digitalmodel.materials.weld_preheat.weld_preheat"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The first golden case worked by hand from the digitalmodel test_weld_preheat.py comparators: CET = 0.15 + 1.42/10 + 0.15/20 + 0.10/40 = 0.302 and Tp = 210.494 + 111.165 + 108.901 - 23.991 - 328 = 78.569 degC. Parity with digitalmodel materials.weld_preheat.weld_preheat (aaa7b110): 8 cases within 1e-9 relative. The engine read its coefficients from secondary public pages, so neither checks them against EN 1011-2; no published worked example is pinned."
+      },
+      "known_limits": [
+        "The EN 1011-2 Annex C method B coefficients and ranges come from secondary public sources; the equation number and edition are not established.",
+        "Outside the method range (CET 0.20 to 0.50 %, d 10 to 90 mm, HD 1 to 20 ml/100 g, Q 0.5 to 4.0 kJ/mm) the formula is still evaluated, with a warning.",
+        "Maximum interpass temperature, EN 1011-2 method A, AWS D1.1 Annex H and ISO/TR 17671-2 are not covered.",
+        "The CE(IIW) screening flag is a tool setting, not a code limit.",
+        "Heat input must already include the process thermal efficiency, and HD is in ml/100 g; hydrogen scale letters are not held."
+      ]
+    },
+    {
+      "name": "well_path",
+      "title": "Well path from a directional survey (minimum curvature)",
+      "domain": "well",
+      "purpose": "TVD, north, east, vertical section and dogleg severity at each survey station. Minimum curvature.",
+      "inputs": [
+        {
+          "name": "survey",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "tie_in_tvd_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "TVD of the first station [m]"
+        },
+        {
+          "name": "tie_in_north_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "tie_in_east_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "vertical_section_azimuth_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": false,
+          "description": "[deg]"
+        },
+        {
+          "name": "dls_course_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "length for dogleg severity [m]"
+        }
+      ],
+      "method_references": [
+        "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+        "digitalmodel well.wellpath.workflow.minimum_curvature_survey (digitalmodel #9332 and #9336)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.wellpath.workflow.minimum_curvature_survey"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "USGS WRI 83-4275 (Kierstein 1984), Example 2, Multiple-survey stations, p. 21: TVD, departure and latitude at the five stations (0 to 400 ft; 386.34 ft TVD at the last), matched to 0.01 at every station by the tool test. The same test checks two closed forms by hand: a constant build to 60 deg over 600 m (R sin I, R (1 - cos I), 3 deg/30 m) and a horizontal turn of radius 300 m. Parity with digitalmodel well.wellpath.workflow.minimum_curvature_survey (07f575f8): 6 cases."
+      },
+      "known_limits": [
+        "Minimum curvature assumes a circular arc between stations; between widely spaced stations the true path can differ, and no position uncertainty (error model) is given.",
+        "No anti-collision or separation check is made.",
+        "Azimuths are used as given: grid convergence and magnetic declination corrections are the user's.",
+        "A 180 deg dogleg between two stations is refused; intermediate stations are needed.",
+        "The published check is a short, near-tangent section (14.5 to 15.6 deg); high doglegs are checked only against closed forms."
       ]
     },
     {
       "name": "write_report",
       "title": "One-page calculation report from earlier Deckhand results",
       "domain": "deckhand",
-      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
+      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results, with a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
       "inputs": [
         {
           "name": "results",
@@ -6723,9 +8578,12 @@
       "method_references": [
         "The method references of each step, listed in the report"
       ],
+      "edition_basis": null,
       "status": "live",
       "version": "1.0.0",
-      "digitalmodel_source": []
+      "digitalmodel_source": [],
+      "checked_against": null,
+      "known_limits": null
     }
   ]
 }

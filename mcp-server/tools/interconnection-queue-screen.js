@@ -6,9 +6,10 @@
 // digitalmodel#8068):
 //   selection = same iso, state or county equal to state_or_county (case ignored), same resource_type by default
 //   withdrawal share of exited = withdrawn / (withdrawn + operational); of matched = withdrawn / matched
-//   study duration = agreement_date - queue_date [days]; remaining headroom = headroom_mw - active MW
+//   study duration = agreement_date - queue_date [days]; remaining headroom = headroom_mw - active MW of every
+//   resource type in that ISO and place, withheld when a capacity is incomplete or a county match is ambiguous
 // No queue data is held: queue_basis and retrieval_date read "not established" unless the caller names them.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 
 const NOT_ESTABLISHED = 'not established';
 const MAX_ENTRIES = 2000;
@@ -25,7 +26,7 @@ const REFERENCES = [
 // Text lengths are checked in crossCheck, which keeps the listed schema short.
 const MAX_TEXT = 80;
 const text = { type: 'string' };
-const date = { type: 'string', pattern: DATE, description: 'YYYY-MM-DD' };
+const date = { type: 'string', pattern: DATE }; // the pattern states YYYY-MM-DD
 const mw = { type: 'number', minimum: 0, description: '[MW]' };
 
 const inputSchema = {
@@ -53,6 +54,7 @@ const inputSchema = {
           status: { enum: ['active', 'withdrawn', 'operational'] },
           queue_date: date,
           agreement_date: date,
+          mw_complete: { type: 'boolean' },
         },
       },
     },
@@ -118,16 +120,39 @@ function compute(a) {
     .map(e => dayNumber(e.agreement_date) - dayNumber(e.queue_date)).sort((x, y) => x - y);
   if (!Number.isFinite(activeMw)) throw new RefusedInput('queue_entries: the active MW total is not finite');
 
+  // Headroom counts every active request in the same ISO and place, whatever its resource type.
+  const nearbyActive = nearby.filter(e => e.status === 'active');
+  const activeMwAnyType = nearbyActive.reduce((s, e) => s + e.mw, 0);
+  if (!Number.isFinite(activeMwAnyType)) throw new RefusedInput('queue_entries: the active MW total is not finite');
+  const incomplete = nearbyActive.some(e => e.mw_complete === false);
+  // Count every county match, even when the state has the same name.
+  const countyStates = [...new Set(nearby.filter(e => lower(e.county) === place).map(e => lower(e.state)))].sort();
+  // A statewide selection already includes requests without a county.
+  const missingCounty = countyStates.length > 0 && a.queue_entries.some(e => lower(e.iso) === region
+    && countyStates.includes(lower(e.state)) && lower(e.state) !== place && e.status === 'active' && e.county === undefined);
+
   const warnings = [];
   if (!matched.length) warnings.push('no queue entry matches the ISO, place and resource type given');
   else if (!durations.length) warnings.push('no matched entry has an agreement_date: study duration is not established');
   if (durations.length > 0 && durations.length < 5) warnings.push(`median study duration rests on ${durations.length} entries`);
+  if (incomplete) warnings.push('active MW across all resource types is incomplete because a component capacity is unknown');
+  if (missingCounty) warnings.push('an active request in the same ISO and state has no county and may affect headroom');
+  if (countyStates.length > 1) {
+    warnings.push(`the county name matches entries in ${countyStates.length} states (${countyStates.join(', ')}); the sample spans separate places`);
+  }
   if (!a.queue_basis) warnings.push('queue_basis not given: the queue source is not established; cite the file and its retrieval date');
 
   const headroom = a.headroom_mw ?? null;
-  const remaining = headroom === null ? null : headroom - activeMw;
-  let flag = `${NOT_ESTABLISHED}: no headroom_mw given`;
-  if (remaining !== null) flag = a.mw_requested <= remaining ? 'within headroom' : 'exceeds headroom';
+  let remaining = null;
+  let flag;
+  if (headroom === null) flag = `${NOT_ESTABLISHED}: no headroom_mw given`;
+  else if (countyStates.length > 1) flag = `${NOT_ESTABLISHED}: county name in more than one state`;
+  else if (missingCounty && matched.length) flag = `${NOT_ESTABLISHED}: missing county for an active request`;
+  else if (!matched.length || incomplete) flag = `${NOT_ESTABLISHED}: ${!matched.length ? 'no matching entries' : 'incomplete active MW'}`;
+  else {
+    remaining = headroom - activeMwAnyType;
+    flag = a.mw_requested <= remaining ? 'within headroom' : 'exceeds headroom';
+  }
 
   return {
     result: {
@@ -136,6 +161,7 @@ function compute(a) {
       resource_type: a.resource_type.trim(),
       mw_requested: a.mw_requested,
       nearby_entries_any_type: nearby.length,
+      active_mw_any_type: activeMwAnyType,
       matched_entries: matched.length,
       active_entries: active.length,
       active_mw: activeMw,
@@ -152,8 +178,10 @@ function compute(a) {
     },
     method: 'Selection by ISO and state or county (case ignored), and by resource type unless same_resource_type_only is '
       + 'false; withdrawal share of exited entries = withdrawn / (withdrawn + operational); study duration = agreement_date '
-      + '- queue_date in days, median over the entries that have both; remaining headroom = headroom_mw - active MW, and '
-      + 'the request fits when mw_requested <= remaining headroom. These are this screen\'s definitions, not a published '
+      + '- queue_date in days, median over the entries that have both; remaining headroom = headroom_mw - active MW '
+      + 'across all resource types in that ISO and place, and the request fits when mw_requested <= remaining headroom; '
+      + 'it is not established without a matching entry, with an incomplete active capacity (mw_complete false), with an '
+      + 'active request lacking a county in a county selection, or with a county name in more than one state. These are this screen\'s definitions, not a published '
       + 'statistic\'s. ' + SCREENING_NOTICE,
     references: [...REFERENCES],
     assumptions: [
@@ -190,15 +218,31 @@ const EXAMPLE = {
 module.exports = {
   name: 'interconnection_queue_screen',
   title: 'Interconnection queue screen (study duration, withdrawals, headroom)',
-  description: 'Median queue-to-agreement days, withdrawal share and headroom flag of your queue records; no data held.',
+  listTitle: 'Interconnection queue',
+  description: 'Queue-to-agreement days, withdrawal share, headroom flag of your queue records; no data held.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { d: date, m: mw }),
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.economics.interconnection_queue_screen.interconnection_queue_screen'],
   source: 'mcp-server/tools/interconnection-queue-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example (five invented ISO-A records in TX, solar, 500 MW headroom, 120 MW request), worked by hand: '
+        + 'queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two '
+        + 'exited solar entries withdrew, 0.5; active MW of every type 200 + 150 = 350 (the storage record is withdrawn), '
+        + 'remaining headroom 500 - 350 = 150 MW, so 120 MW is within headroom. The tool values. Golden values are '
+        + 'digitalmodel economics.interconnection_queue_screen on main. No published queue statistic is reproduced.',
+    },
+    known_limits: [
+      'Every record, its status mapping and the headroom are the caller\'s; no ISO, RTO, FERC or LBNL data is held.',
+      'Headroom subtracts the reported active MW of every type in the place; a hybrid whose second capacity is unknown (mw_complete false) leaves it not established.',
+      'County selection is by name: a missing county on an active request, or a name in two states, leaves headroom not established.',
+      'Study duration is agreement date less queue date; requests without an agreement do not enter the median, so it is short while many are pending.',
+    ],
+  },
   catalog: {
     label: { text: 'interconnection queue study duration, withdrawals and headroom', intro: 'screen a grid connection request against the queue' },
     page: {

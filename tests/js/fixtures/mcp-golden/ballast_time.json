@@ -1,0 +1,102 @@
+{
+ "tool": "ballast_time",
+ "review_basis": "Generated 2026-12-29 from digitalmodel, not from the tool: each result is process_piping.floater_screen.ballast_time(**arguments) at digitalmodel main 65220744, with transfer_volume_m3 passed as the engine's volume_m3, run directly, keeping volume_m3 (as transfer_volume_m3), number_of_pumps, pump_flow_m3_h and time_h; the list_and_trim block is not established in every case (no list_trim) and is replaced by the tool warning. The references are the tool's own text. The refusal mirrors the engine ValueError 'give exactly one of pump_flow_m3_h and target_time_h'. Independent check: hand arithmetic in tests/js/mcp-tool-ballast-time.test.js (12,000 / 3,000 = 4.0 h; 12,000 / 12 = 1,000 m3/h). Parity (scripts/mcp-parity/adapters/ballast_time.py) covers 5 cases.",
+ "cases": [
+  {
+   "label": "made-up 12,000 m3 transfer, 2 pumps of 1,500 m3/h (the tool example)",
+   "arguments": {
+    "transfer_volume_m3": 12000,
+    "number_of_pumps": 2,
+    "pump_flow_m3_h": 1500
+   },
+   "outcome": {
+    "result": {
+     "transfer_volume_m3": 12000.0,
+     "number_of_pumps": 2,
+     "pump_flow_m3_h": 1500.0,
+     "time_h": 4.0
+    },
+    "warnings": [
+     "list and trim during the transfer not established: hydrostatics, tanks and fill steps are not inputs of this tool"
+    ],
+    "references": [
+     "Volume balance: time = volume moved / (number of pumps x flow per pump), constant flow per pump (digitalmodel process_piping.floater_screen.ballast_time)"
+    ]
+   }
+  },
+  {
+   "label": "same volume, 2 pumps, target 6 h: duty per pump",
+   "arguments": {
+    "transfer_volume_m3": 12000,
+    "number_of_pumps": 2,
+    "target_time_h": 6
+   },
+   "outcome": {
+    "result": {
+     "transfer_volume_m3": 12000.0,
+     "number_of_pumps": 2,
+     "pump_flow_m3_h": 1000.0,
+     "time_h": 6.0
+    },
+    "warnings": [
+     "list and trim during the transfer not established: hydrostatics, tanks and fill steps are not inputs of this tool"
+    ],
+    "references": [
+     "Volume balance: time = volume moved / (number of pumps x flow per pump), constant flow per pump (digitalmodel process_piping.floater_screen.ballast_time)"
+    ]
+   }
+  },
+  {
+   "label": "one pump by default, 850 m3 at 240 m3/h",
+   "arguments": {
+    "transfer_volume_m3": 850,
+    "pump_flow_m3_h": 240
+   },
+   "outcome": {
+    "result": {
+     "transfer_volume_m3": 850.0,
+     "number_of_pumps": 1,
+     "pump_flow_m3_h": 240.0,
+     "time_h": 3.5416666666666665
+    },
+    "warnings": [
+     "list and trim during the transfer not established: hydrostatics, tanks and fill steps are not inputs of this tool"
+    ],
+    "references": [
+     "Volume balance: time = volume moved / (number of pumps x flow per pump), constant flow per pump (digitalmodel process_piping.floater_screen.ballast_time)"
+    ]
+   }
+  },
+  {
+   "label": "three pumps, 45,000 m3 in 9.5 h",
+   "arguments": {
+    "transfer_volume_m3": 45000,
+    "number_of_pumps": 3,
+    "target_time_h": 9.5
+   },
+   "outcome": {
+    "result": {
+     "transfer_volume_m3": 45000.0,
+     "number_of_pumps": 3,
+     "pump_flow_m3_h": 1578.9473684210527,
+     "time_h": 9.5
+    },
+    "warnings": [
+     "list and trim during the transfer not established: hydrostatics, tanks and fill steps are not inputs of this tool"
+    ],
+    "references": [
+     "Volume balance: time = volume moved / (number of pumps x flow per pump), constant flow per pump (digitalmodel process_piping.floater_screen.ballast_time)"
+    ]
+   }
+  },
+  {
+   "label": "both a pump duty and a target time are refused (the engine needs exactly one)",
+   "arguments": {
+    "transfer_volume_m3": 1000,
+    "pump_flow_m3_h": 100,
+    "target_time_h": 10
+   },
+   "refused": "Input refused. give exactly one of pump_flow_m3_h and target_time_h. Received: pump_flow_m3_h 100 m3/h; target_time_h 10 h."
+  }
+ ]
+}

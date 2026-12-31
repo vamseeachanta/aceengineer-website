@@ -2,12 +2,16 @@
 
 // Generation capacity reliability: capacity outage probability table, loss-of-load probability and an N+k check.
 // Port of digitalmodel.power.generation_screens.generation_capacity_reliability (#8071, part of digitalmodel#8065),
-// with the same order of arithmetic. Forced outage rates are user inputs; no IEEE 493 values are held.
+// with full-precision outage sums. Forced outage rates are user inputs; no IEEE 493 values are held.
+
+const { fsum } = require('../numeric');
+const { RefusedInput } = require('./common');
 
 const HOURS_PER_YEAR = 8760.0;
 const MAX_UNITS = 24;
 // Distinct outage states (rows of the table); identical units give n + 1, distinct ones up to 2^n.
 const MAX_ROWS = 512;
+const TOO_MANY_ROWS = `unit_ratings_mw: the capacity outage table would have more than ${MAX_ROWS} rows. Use a solver that supports the full table`;
 
 const REFERENCES = [
   'Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), '
@@ -23,64 +27,63 @@ const inputSchema = {
     unit_ratings_mw: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', exclusiveMinimum: 0, maximum: 10000 },
-      description: 'Rating of each generating unit [MW]',
+      title: 'Per unit [MW]', description: 'Rating of each generating unit [MW]',
     },
     forced_outage_rates: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
+      title: 'In rating order [-]', description: 'Forced outage rate of each unit, in the order of unit_ratings_mw, from your data source [-]',
     },
-    load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Constant load to be served [MW]' },
+    load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: 'Constant [MW]', description: 'Constant load to be served [MW]' },
     n_plus_k: {
       type: 'integer', minimum: 0, maximum: MAX_UNITS - 1,
-      description: 'Number of the largest units out in the deterministic check, default 1 [-]',
+      title: 'Largest units out, default 1 [-]', description: 'Number of the largest units out in the deterministic check, default 1 [-]',
     },
   },
 };
-
-// digitalmodel rounds the summed outage to 9 decimals as the table key: round(out + c, 9).
-const key = x => Number(x.toFixed(9));
-
-function rowCount(ratings) {
-  let states = new Set([0]);
-  for (const c of ratings) {
-    const next = new Set(states);
-    for (const out of states) next.add(key(out + c));
-    states = next;
-    if (states.size > MAX_ROWS) return states.size;
-  }
-  return states.size;
-}
 
 function crossCheck(a) {
   const n = a.unit_ratings_mw.length;
   if (a.forced_outage_rates.length !== n) return `forced_outage_rates: give one forced outage rate per unit (${n})`;
   if ((a.n_plus_k ?? 1) >= n) return `n_plus_k: must be smaller than the number of units (${n})`;
-  if (rowCount(a.unit_ratings_mw) > MAX_ROWS) {
-    return `unit_ratings_mw: the capacity outage table would have more than ${MAX_ROWS} rows; group identical units`;
-  }
+  // The schema allows rounding at inclusive limits, but 1 - q must never be negative.
+  const invalid = a.forced_outage_rates.findIndex(q => q < 0 || q > 1);
+  if (invalid !== -1) return `forced_outage_rates.${invalid}: enter a probability from 0 to 1 inclusive`;
+  if (!outageStates(a.unit_ratings_mw, a.forced_outage_rates)) return TOO_MANY_ROWS;
   return null;
 }
 
-// digitalmodel capacity_outage_table: recursive addition of one unit at a time, insertion order kept.
-function outageTable(ratings, fors) {
-  let table = new Map([[0, 1.0]]);
-  ratings.forEach((c, i) => {
+// Round only the lookup key. Keep the original ratings for compensated sums at every step.
+function outageStates(ratings, fors) {
+  let states = [{ units: [], out: 0, probability: 1 }];
+  for (const [i, c] of ratings.entries()) {
     const q = fors[i];
     const next = new Map();
-    for (const [out, prob] of table) {
-      next.set(out, (next.get(out) ?? 0.0) + prob * (1.0 - q));
-      const k = key(out + c);
-      next.set(k, (next.get(k) ?? 0.0) + prob * q);
+    function add(units, out, probability) {
+      const key = out.toFixed(9);
+      const row = next.get(key);
+      if (row) row.probability += probability;
+      else next.set(key, { units, out, probability });
     }
-    table = next;
-  });
-  const installed = ratings.reduce((s, c) => s + c, 0);
+    for (const { units, out, probability } of states) {
+      add(units, out, probability * (1 - q));
+      const offline = [...units, c];
+      add(offline, fsum(offline), probability * q);
+    }
+    if (next.size > MAX_ROWS) return null;
+    states = [...next.values()];
+  }
+  return states;
+}
+
+function outageTable(ratings, fors, installed) {
+  const states = outageStates(ratings, fors);
+  if (!states) throw new RefusedInput(TOO_MANY_ROWS);
   const rows = [];
   let cum = 0.0;
-  for (const out of [...table.keys()].sort((x, y) => y - x)) {
-    cum += table.get(out);
-    rows.push({ capacity_out_mw: out, capacity_available_mw: installed - out, probability: table.get(out), cumulative_probability: cum });
+  for (const { out, probability } of states.sort((x, y) => y.out - x.out)) {
+    cum += probability;
+    rows.push({ capacity_out_mw: out, capacity_available_mw: installed - out, probability, cumulative_probability: cum });
   }
   return rows.reverse();
 }
@@ -93,17 +96,16 @@ function compute(a) {
   const fors = a.forced_outage_rates;
   const load = a.load_mw;
   const k = a.n_plus_k ?? 1;
-  const table = outageTable(ratings, fors);
-  const installed = ratings.reduce((s, c) => s + c, 0);
+  const installed = fsum(ratings);
+  const table = outageTable(ratings, fors, installed);
   let lolp = 0;
   for (const row of table) if (row.capacity_available_mw < load - MW_TOL) lolp += row.probability;
   const expected = ratings.reduce((s, c, i) => s + c * (1.0 - fors[i]), 0);
-  const largest = [...ratings].sort((x, y) => y - x).slice(0, k).reduce((s, c) => s + c, 0);
-  const after = installed - largest;
+  const after = fsum([...ratings].sort((x, y) => y - x).slice(k));
   const warnings = [];
   if (installed < load - MW_TOL) warnings.push(`installed capacity ${installed.toFixed(3)} MW is below the load ${load.toFixed(3)} MW`);
-  warnings.push('independent two-state units: common-cause outages, fuel supply, derated states '
-    + 'and planned maintenance are not modelled; each raises the true LOLP');
+  warnings.push('The model omits common-cause outages, fuel supply limits, derated states and planned maintenance. '
+    + 'Outage dependence can increase or decrease LOLP depending on the load and outage model.');
 
   return {
     result: {
@@ -130,7 +132,8 @@ function compute(a) {
     }],
     assumptions: [
       'Two-state units (in service or on forced outage), independent of one another.',
-      'Constant load all year for the loss-of-load expectation; a load duration curve gives a lower value.',
+      'Load is constant all year. Holding the annual peak all year gives an upper bound on LOLE. '
+        + 'A load duration curve reduces LOLE only if demand crosses a capacity threshold with positive probability.',
     ],
     validity_range: [
       'Screening of generating capacity adequacy; not a utility-grade adequacy study.',
@@ -146,14 +149,31 @@ const EXAMPLE = { unit_ratings_mw: [50, 50], forced_outage_rates: [0.02, 0.02], 
 
 module.exports = {
   name: 'generation_capacity_reliability',
+  listTitle: 'Generation reliability',
   title: 'Generation capacity reliability (capacity outage table, LOLP, N+k)',
-  description: 'Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates (no default rates held: not established without your source).',
+  description: 'Capacity outage probability table, loss-of-load probability and an N+k check for on-site generating units, from your forced outage rates; not established without them.',
   inputSchema,
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.power.generation_screens.generation_capacity_reliability'],
   source: 'mcp-server/tools/generation-capacity-reliability.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The capacity outage table of the golden review basis, written by hand in the tool test '
+        + 'and worked again in this batch for the tool example (two 50 MW units, forced outage rate 0.02, 60 MW load): P(0 out) = 0.98^2 '
+        + '= 0.9604, P(50 MW out) = 2 x 0.02 x 0.98 = 0.0392, P(100 MW out) = 0.0004; LOLP at 60 MW = 0.0396, x 8760 h = 346.896 h per '
+        + 'year at constant load; N+1 leaves 50 MW, margin -10 MW. The tool equals digitalmodel power.generation_screens on 190 values '
+        + 'of 6 parity cases. No published LOLP example (for example a Billinton and Allan table) is pinned.',
+    },
+    known_limits: [
+      'Two-state independent units: common-cause outages, derated states, fuel supply limits and planned maintenance are omitted; outage dependence can move LOLP either way.',
+      'Load held constant all year: holding the annual peak gives an upper bound on LOLE; a load duration curve is not taken.',
+      'Forced outage rates come from the caller; IEEE 493 values are not held, so the result is only as good as the rates given.',
+      'Screening of generating capacity adequacy, not a utility-grade adequacy study.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'generation capacity reliability and loss-of-load probability', intro: 'check generating units against a load with forced outages' },

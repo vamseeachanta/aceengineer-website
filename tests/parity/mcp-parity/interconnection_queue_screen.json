@@ -2,10 +2,10 @@
  "tool": "interconnection_queue_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "567509eccc37e50f56a2ca898a16c7b31248f1bf",
+  "commit": "46ec05b573eb473e6179fe193575e97567f86bbf",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-31",
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.economics.interconnection_queue_screen.interconnection_queue_screen"
@@ -100,6 +100,11 @@
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
+  },
+  "active_mw_any_type": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
  "cases": [
@@ -167,6 +172,7 @@
     "resource_type": "solar",
     "mw_requested": 120.0,
     "nearby_entries_any_type": 5,
+    "active_mw_any_type": 350.0,
     "matched_entries": 4,
     "active_entries": 2,
     "active_mw": 350.0,
@@ -249,6 +255,7 @@
     "resource_type": "solar",
     "mw_requested": 120.0,
     "nearby_entries_any_type": 4,
+    "active_mw_any_type": 150.0,
     "matched_entries": 4,
     "active_entries": 1,
     "active_mw": 150.0,
@@ -328,6 +335,7 @@
     "resource_type": "solar",
     "mw_requested": 160.0,
     "nearby_entries_any_type": 5,
+    "active_mw_any_type": 350.0,
     "matched_entries": 4,
     "active_entries": 2,
     "active_mw": 350.0,
@@ -408,16 +416,17 @@
     "resource_type": "solar",
     "mw_requested": 120.0,
     "nearby_entries_any_type": 0,
+    "active_mw_any_type": 0.0,
     "matched_entries": 0,
     "active_entries": 0,
-    "active_mw": 0,
+    "active_mw": 0.0,
     "withdrawn_entries": 0,
     "withdrawal_share_of_exited": null,
     "withdrawal_share_of_matched": null,
     "median_study_duration_days": null,
     "headroom_mw": 500.0,
-    "remaining_headroom_mw": 500.0,
-    "headroom_flag": "within headroom",
+    "remaining_headroom_mw": null,
+    "headroom_flag": "not established: no matching entries",
     "queue_basis": "not established",
     "retrieval_date": "not established"
    }
@@ -558,9 +567,10 @@
     "resource_type": "WIND",
     "mw_requested": 75.25,
     "nearby_entries_any_type": 8,
+    "active_mw_any_type": 0.0,
     "matched_entries": 4,
     "active_entries": 0,
-    "active_mw": 0,
+    "active_mw": 0.0,
     "withdrawn_entries": 2,
     "withdrawal_share_of_exited": 0.5,
     "withdrawal_share_of_matched": 0.5,
@@ -636,6 +646,7 @@
     "resource_type": "solar",
     "mw_requested": 120.0,
     "nearby_entries_any_type": 5,
+    "active_mw_any_type": 350.0,
     "matched_entries": 4,
     "active_entries": 2,
     "active_mw": 350.0,
@@ -646,6 +657,215 @@
     "headroom_mw": 500.0,
     "remaining_headroom_mw": 150.0,
     "headroom_flag": "within headroom",
+    "queue_basis": "not established",
+    "retrieval_date": "not established"
+   }
+  },
+  {
+   "label": "Headroom counts storage in the same place: 500 MW less 350 solar and 80 storage active",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Beta",
+      "mw": 150,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "active",
+      "queue_date": "2022-01-01"
+     }
+    ]
+   },
+   "expected": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "resource_type": "solar",
+    "mw_requested": 60.0,
+    "nearby_entries_any_type": 3,
+    "active_mw_any_type": 430.0,
+    "matched_entries": 2,
+    "active_entries": 2,
+    "active_mw": 350.0,
+    "withdrawn_entries": 0,
+    "withdrawal_share_of_exited": null,
+    "withdrawal_share_of_matched": 0.0,
+    "median_study_duration_days": null,
+    "headroom_mw": 500.0,
+    "remaining_headroom_mw": 70.0,
+    "headroom_flag": "within headroom",
+    "queue_basis": "not established",
+    "retrieval_date": "not established"
+   }
+  },
+  {
+   "label": "Incomplete hybrid capacity: headroom not established",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar+storage",
+      "mw": 100,
+      "status": "active",
+      "queue_date": "2022-01-01",
+      "mw_complete": false
+     }
+    ]
+   },
+   "expected": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "resource_type": "solar",
+    "mw_requested": 60.0,
+    "nearby_entries_any_type": 2,
+    "active_mw_any_type": 300.0,
+    "matched_entries": 1,
+    "active_entries": 1,
+    "active_mw": 200.0,
+    "withdrawn_entries": 0,
+    "withdrawal_share_of_exited": null,
+    "withdrawal_share_of_matched": 0.0,
+    "median_study_duration_days": null,
+    "headroom_mw": 500.0,
+    "remaining_headroom_mw": null,
+    "headroom_flag": "not established: incomplete active MW",
+    "queue_basis": "not established",
+    "retrieval_date": "not established"
+   }
+  },
+  {
+   "label": "County selection with an active request lacking a county: headroom not established",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "Alpha",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "mw": 90,
+      "status": "active"
+     }
+    ]
+   },
+   "expected": {
+    "iso": "ISO-A",
+    "state_or_county": "Alpha",
+    "resource_type": "solar",
+    "mw_requested": 60.0,
+    "nearby_entries_any_type": 1,
+    "active_mw_any_type": 200.0,
+    "matched_entries": 1,
+    "active_entries": 1,
+    "active_mw": 200.0,
+    "withdrawn_entries": 0,
+    "withdrawal_share_of_exited": null,
+    "withdrawal_share_of_matched": 0.0,
+    "median_study_duration_days": null,
+    "headroom_mw": 500.0,
+    "remaining_headroom_mw": null,
+    "headroom_flag": "not established: missing county for an active request",
+    "queue_basis": "not established",
+    "retrieval_date": "not established"
+   }
+  },
+  {
+   "label": "County name in two states: headroom not established",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "Alpha",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "OK",
+      "county": "Alpha",
+      "mw": 50,
+      "status": "withdrawn"
+     }
+    ]
+   },
+   "expected": {
+    "iso": "ISO-A",
+    "state_or_county": "Alpha",
+    "resource_type": "solar",
+    "mw_requested": 60.0,
+    "nearby_entries_any_type": 2,
+    "active_mw_any_type": 200.0,
+    "matched_entries": 2,
+    "active_entries": 1,
+    "active_mw": 200.0,
+    "withdrawn_entries": 1,
+    "withdrawal_share_of_exited": 1.0,
+    "withdrawal_share_of_matched": 0.5,
+    "median_study_duration_days": null,
+    "headroom_mw": 500.0,
+    "remaining_headroom_mw": null,
+    "headroom_flag": "not established: county name in more than one state",
     "queue_basis": "not established",
     "retrieval_date": "not established"
    }

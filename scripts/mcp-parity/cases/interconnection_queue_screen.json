@@ -93,6 +93,11 @@
    "rel": 0,
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
+  },
+  "active_mw_any_type": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   }
  },
  "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
@@ -521,6 +526,135 @@
      }
     ],
     "headroom_mw": 500
+   }
+  },
+  {
+   "label": "Headroom counts storage in the same place: 500 MW less 350 solar and 80 storage active",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Beta",
+      "mw": 150,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "storage",
+      "mw": 80,
+      "status": "active",
+      "queue_date": "2022-01-01"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Incomplete hybrid capacity: headroom not established",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "TX",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "state": "TX",
+      "county": "Alpha",
+      "resource_type": "solar+storage",
+      "mw": 100,
+      "status": "active",
+      "queue_date": "2022-01-01",
+      "mw_complete": false
+     }
+    ]
+   }
+  },
+  {
+   "label": "County selection with an active request lacking a county: headroom not established",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "Alpha",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "mw": 90,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  {
+   "label": "County name in two states: headroom not established",
+   "arguments": {
+    "iso": "ISO-A",
+    "state_or_county": "Alpha",
+    "mw_requested": 60,
+    "resource_type": "solar",
+    "headroom_mw": 500,
+    "queue_entries": [
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "TX",
+      "county": "Alpha",
+      "mw": 200,
+      "status": "active"
+     },
+     {
+      "iso": "ISO-A",
+      "resource_type": "solar",
+      "queue_date": "2021-01-01",
+      "state": "OK",
+      "county": "Alpha",
+      "mw": 50,
+      "status": "withdrawn"
+     }
+    ]
    }
   }
  ]

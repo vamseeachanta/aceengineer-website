@@ -8,11 +8,13 @@
 // The tool list allows this entry 1,300 characters, so the tool takes a subset of the Python inputs: the total
 // heave added mass (not the pontoon coefficient path), no reference diffraction RAO and a fixed period grid.
 // Members are named by their position in the list.
-const { RefusedInput, listSchema } = require('./common');
+const { RefusedInput } = require('./common');
 
 const G = 9.80665;
 const RHO_T_M3 = 1.025;
 const RESONANCE_BAND = 0.15;
+// digitalmodel Member.overlaps (digitalmodel #6438): members touching within 1 micrometre share a face; a deeper overlap is a shared volume.
+const OVERLAP_TOL_M = 1e-6;
 // digitalmodel's default grid is 5 to 30 s by 0.5 s (51 rows). The tool returns at most 40 rows, so it uses
 // 5 to 30 s by 1 s (26 rows), and the parity adapter passes the same periods to Python.
 const PERIODS_S = Array.from({ length: 26 }, (_, i) => 5 + i);
@@ -51,6 +53,21 @@ const inputSchema = {
 
 const plain = value => String(Number(value.toPrecision(4)));
 
+// Member.overlaps: true when two prisms share a volume, not just a face or an edge. Same tests and order as Python:
+// vertical overlap first, then circle-circle, circle-rectangle (nearest point of the rectangle) or rectangle-rectangle.
+function overlaps(a, b) {
+  if (Math.min(a.z_top_m, b.z_top_m) - Math.max(a.z_bottom_m, b.z_bottom_m) <= OVERLAP_TOL_M) return false;
+  const [dx, dy] = [Math.abs(a.x_m - b.x_m), Math.abs(a.y_m - b.y_m)];
+  const circles = [a, b].filter(m => m.diameter_m !== undefined);
+  if (circles.length === 2) return Math.hypot(dx, dy) < 0.5 * (a.diameter_m + b.diameter_m) - OVERLAP_TOL_M;
+  if (circles.length === 1) {
+    const rect = circles[0] === a ? b : a;
+    const gap = Math.hypot(Math.max(dx - 0.5 * rect.length_m, 0), Math.max(dy - 0.5 * rect.width_m, 0));
+    return gap < 0.5 * circles[0].diameter_m - OVERLAP_TOL_M;
+  }
+  return dx < 0.5 * (a.length_m + b.length_m) - OVERLAP_TOL_M && dy < 0.5 * (a.width_m + b.width_m) - OVERLAP_TOL_M;
+}
+
 function crossCheck(args) {
   for (const [i, m] of args.members.entries()) {
     const circle = m.diameter_m !== undefined;
@@ -63,6 +80,14 @@ function crossCheck(args) {
     }
     if (args.water_depth_m !== undefined && m.z_bottom_m < -args.water_depth_m) {
       return `members.${i}: z_bottom_m lies below the seabed at ${plain(-args.water_depth_m)} m. Check the member heights or water_depth_m`;
+    }
+  }
+  // HeaveInput refuses two members that share a volume, which would count twice (digitalmodel #6438).
+  for (const [i, a] of args.members.entries()) {
+    for (let j = i + 1; j < args.members.length; j += 1) {
+      if (overlaps(a, args.members[j])) {
+        return `members.${i} and members.${j} overlap: members may share a face but not a volume (the overlap would count twice). Stop a column at the pontoon top, or split the members`;
+      }
     }
   }
   if (!args.members.some(m => m.z_top_m >= 0)) return 'members: no member pierces the water surface, so there is no waterplane. Give at least one member with z_top_m at or above 0';
@@ -138,6 +163,13 @@ function depthFactor(k, z, h) {
   return Math.exp(k * z) * (1 + Math.exp(-2 * k * (z + h))) / (1 + Math.exp(-2 * k * h));
 }
 
+// sinh k(z + h) / sinh kh, zero at the bed: the fluid's vertical acceleration, which drives the added-mass force
+// (digitalmodel _vertical_motion_factor, #514). exp(kh) is scaled out before dividing; e^{kz} in deep water.
+function verticalMotionFactor(k, z, h) {
+  if (h === Infinity) return Math.exp(k * z);
+  return Math.exp(k * z) * Math.expm1(-2 * k * (z + h)) / Math.expm1(-2 * k * h);
+}
+
 function memberAddedMass(inp) {
   // added_mass_t shared among the submerged members in proportion to plan area, keyed by list position.
   const sub = inp.members.map((m, i) => [m, i]).filter(([m]) => !pierces(m));
@@ -161,7 +193,7 @@ function heaveForce(inp, a33, omega, planPhase = true) {
     let f = rhoG * area(m) * depthFactor(k, m.z_bottom_m, h);
     if (!pierces(m)) {
       f -= rhoG * area(m) * depthFactor(k, m.z_top_m, h);
-      f -= a33[i] * omega ** 2 * depthFactor(k, 0.5 * (m.z_bottom_m + m.z_top_m), h);
+      f -= a33[i] * omega ** 2 * verticalMotionFactor(k, 0.5 * (m.z_bottom_m + m.z_top_m), h);
     }
     re += f * pr;
     im += f * pi;
@@ -179,12 +211,13 @@ function cancellation(inp, a33, lo = 3, hi = 60) {
   let [prevT, prevF] = [periods[0], force(periods[0])];
   for (const t of periods.slice(1)) {
     const f = force(t);
-    if (prevF * f <= 0) {
+    // Compare signs, as digitalmodel: the product of two tiny forces can underflow to 0.
+    if ((prevF < 0) !== (f < 0)) {
       let [a, b, fa] = [t, prevT, f];
       for (let i = 0; i < 80; i += 1) {
         const mid = 0.5 * (a + b);
         const fm = force(mid);
-        if (fa * fm <= 0) b = mid;
+        if ((fa < 0) !== (fm < 0)) b = mid;
         else [a, fa] = [mid, fm];
       }
       return 0.5 * (a + b);
@@ -235,12 +268,12 @@ function compute(args) {
   return {
     result,
     method: 'Froude-Krylov pressure on the wetted horizontal faces (finite-depth Airy wave, plane-wave phase averaged over each face: '
-      + '2 J1(kR)/(kR) for a circle, sinc in x and y for a rectangle) minus a33 ω² P(z_c) on the submerged members. '
+      + '2 J1(kR)/(kR) for a circle, sinc in x and y for a rectangle) minus a33 ω² sinh k(z_c + h) / sinh kh on the submerged members (the vertical acceleration; the pressure takes cosh). '
       + 'z/ζ = F / (C - (M + A) ω² + i ω B), C = ρ g A_w, T_n = 2π √((M + A) / C). The cancellation period is the longest period '
       + 'at which the column and pontoon forces, taken in phase at one plan point, cancel. Seawater 1.025 t/m3, g = 9.80665 m/s2.',
     references: ['Linear wave theory with Froude-Krylov integration and a strip added-mass correction; Faltinsen, Sea Loads on Ships and Offshore Structures (1990), Ch. 3 and 4'],
     citations: [{
-      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '7f64f6c4bdc3a7c30fbbc8a47d94c4d4643a2a60',
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '651689458ed698b2596d50a25da32b499c384924',
       section: 'naval_architecture.semisub_heave.heave_screen',
       note: 'Screening estimate from first principles. No class rule or code clause is claimed. It approves no design.',
     }],
@@ -271,10 +304,10 @@ const unitChecks = [
 
 module.exports = {
   name: 'semisub_heave',
+  listTitle: 'Semisub heave',
   title: 'Semisubmersible heave period and RAO estimate',
   description: 'Semisub heave natural, cancellation periods (s), RAO (m/m), none near Tn undamped; z up from still water.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { m: coordinate, size }),
   crossCheck,
   compute,
   unitChecks,
@@ -285,6 +318,20 @@ module.exports = {
   ],
   source: 'mcp-server/tools/semisub-heave.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the golden review basis, worked again in this batch for the tool example: A_w = 4 x 144 = 576 m2, '
+        + 'C = 1.025 x 9.80665 x 576 = 5789.846 kN/m, T_n = 2 pi sqrt((30700.8 + 12000) / 5789.846) = 17.063 s, the tool values. '
+        + 'The RAO table and the cancellation period are checked against digitalmodel naval_architecture.semisub_heave.heave_screen '
+        + 'by parity (5 cases), not by hand. No published worked example or diffraction result is pinned.',
+    },
+    known_limits: [
+      'A strip estimate, not a diffraction analysis: heave is uncoupled from pitch and roll, and wave diffraction by the hull is ignored.',
+      'Added mass and damping are the user\'s and constant with frequency; the RAO near the natural period follows the damping given.',
+      'Not covered: wave drift, slow drift, mooring and riser stiffness, and irregular or short-crested seas.',
+    ],
+  },
   // Invented proportions (digitalmodel EXAMPLE_INPUT): ring pontoon 72 x 72 m, 12 m wide, 8 m high; four 12 x 12 m
   // columns at 60 m spacing; draft 20 m. Not a real unit.
   example: {

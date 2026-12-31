@@ -20,7 +20,6 @@ module.exports = {
     violation_count: ['Number of breaches', 'n', '—'],
     not_checked: ['Features not checked', 'not checked', '—'],
     feature: ['Feature index', 'i', '—'],
-    limit: ['Guideline limit', 'x_lim', 'mm or deg'],
     severity: ['Severity', 'severity', '—'],
   },
   plot: () => ({

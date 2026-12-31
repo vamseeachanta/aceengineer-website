@@ -76,6 +76,7 @@ Result:
   "resource_type": "solar",
   "mw_requested": 120,
   "nearby_entries_any_type": 5,
+  "active_mw_any_type": 350,
   "matched_entries": 4,
   "active_entries": 2,
   "active_mw": 350,

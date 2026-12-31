@@ -3,12 +3,24 @@
 // Report entries for interconnection_queue_screen (format in README.md).
 module.exports = {
   labels: {
+    iso: ['ISO or RTO', '—', '—'],
+    state_or_county: ['State or county', '—', '—'],
+    resource_type: ['Resource type', '—', '—'],
+    same_resource_type_only: ['Same resource type only', '—', '—'],
+    state: ['State', '—', '—'],
+    county: ['County', '—', '—'],
+    status: ['Status', '—', '—'],
+    queue_date: ['Queue date', '—', 'YYYY-MM-DD'],
+    agreement_date: ['Agreement date', '—', 'YYYY-MM-DD'],
+    mw: ['Requested capacity of the record', 'P', 'MW'],
+    mw_complete: ['Capacity complete', '—', '—'],
     mw_requested: ['Requested capacity', 'P_req', 'MW'],
     queue_entries: ['Queue records supplied', '—', '—'],
     headroom_mw: ['Headroom at the point of interconnection', 'H', 'MW'],
     queue_basis: ['Queue source', '—', '—'],
     retrieval_date: ['Queue retrieval date', '—', '—'],
     nearby_entries_any_type: ['Nearby entries of any type', 'n_near', '—'],
+    active_mw_any_type: ['Active capacity of every type in the place', 'P_active,all', 'MW'],
     matched_entries: ['Matched entries', 'n', '—'],
     active_entries: ['Active matched entries', 'n_active', '—'],
     active_mw: ['Active matched capacity', 'P_active', 'MW'],
@@ -17,7 +29,7 @@ module.exports = {
     withdrawal_share_of_matched: ['Withdrawn share of matched entries', 'n_wd / n', '—'],
     study_durations_days: ['Queue-to-agreement durations', 'd', 'days'],
     median_study_duration_days: ['Median queue-to-agreement duration', 'median(d)', 'days'],
-    remaining_headroom_mw: ['Remaining headroom', 'H - P_active', 'MW'],
+    remaining_headroom_mw: ['Remaining headroom', 'H - P_active,all', 'MW'],
     headroom_flag: ['Headroom flag', '—', '—'],
   },
   plot: ({ q }) => ({

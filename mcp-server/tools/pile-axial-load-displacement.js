@@ -6,7 +6,7 @@
 // (tz_curve, qz_curve, mobilised). Engine issue: vamseeachanta/digitalmodel#7316.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
 
-// pile_load_transfer: API RP 2GEO (2011) Sec. 8.4 ordinates, as held by digitalmodel (values only).
+// pile_load_transfer: digitalmodel clay t-z and tip Q-z ordinates, plus its legacy linear sand spring.
 const TZ_CLAY = [[0.0, 0.0], [0.0016, 0.30], [0.0031, 0.50], [0.0057, 0.75], [0.0080, 0.90], [0.0100, 1.00]];
 const TZ_CLAY_RESIDUAL_Z_OVER_D = 0.0200;
 const SAND_TZ_PEAK_M = 0.00254;
@@ -25,7 +25,7 @@ const layer = {
   properties: {
     thickness_m: { type: 'number', minimum: 0.1, maximum: 100, description: '[m]' },
     soil_type: { enum: ['clay', 'sand'] },
-    tmax_kpa: { type: 'number', minimum: 0.1, maximum: 500, description: 'Peak shaft friction [kPa]' },
+    tmax_kpa: { type: 'number', minimum: 0.1, maximum: 500, title: 'Peak [kPa]', description: 'Peak shaft friction [kPa]' },
     residual_ratio: { type: 'number', minimum: 0.7, maximum: 0.9, description: 't_res/tmax [-]' },
   },
 };
@@ -35,7 +35,7 @@ const inputSchema = {
   additionalProperties: false,
   required: ['ea_kn', 'diameter_m', 'tip_area_m2', 'end_bearing_kpa', 'layers'],
   properties: {
-    ea_kn: { type: 'number', minimum: 1e4, maximum: 1e9, description: 'EA [kN]' },
+    ea_kn: { type: 'number', minimum: 1e4, maximum: 1e9, title: '[kN]', description: 'EA [kN]' },
     diameter_m: { type: 'number', minimum: 0.1, maximum: 5, description: '[m]' },
     tip_area_m2: { type: 'number', minimum: 0.001, maximum: 20, description: '[m2]' },
     end_bearing_kpa: { type: 'number', minimum: 1, maximum: 20000, description: 'q [kPa]' },
@@ -111,8 +111,54 @@ function march(segments, tip, ea, tipDisplacement, freeLength) {
   };
 }
 
+// Keep the 40 reported points. Between spring knots the entire march is linear
+// in tip displacement, so every local peak is at a knot. Carry those knots up
+// the pile in tip order, including multiple peaks between the same two samples.
+function refinePeaks(points, run, segments, tip, ea) {
+  if (segments.every(s => s.tz.length === 2)) return points; // sand only
+  let curve = tip.map(([z, force]) => ({ tipZ: z, z, force }));
+  for (let s = segments.length - 1; s >= 0; s -= 1) {
+    const { thickness_m: h, perimeter_m: p, tz } = segments[s];
+    // x = z_bottom + P_bottom h/(2 EA) = z_mid - friction h/(4 EA).
+    // In this coordinate each spring knot has a known x before the element step.
+    const half = h / (2 * ea);
+    const spring = tz.map(([z, t]) => [z - half * t * p * h / 2, t * p * h]);
+    const next = [];
+    const advance = (tipZ, x, force) => {
+      const top = force + mobilised(spring, x);
+      next.push({ tipZ, z: x + half * top, force: top });
+    };
+    let prev;
+    let prevX;
+    for (const point of curve) {
+      const x = point.z + half * point.force;
+      if (prev) {
+        // Softening can reverse the local displacement along a tip interval.
+        const knots = x < prevX ? [...spring].reverse() : spring;
+        for (const [k] of knots) {
+          if (k <= Math.min(prevX, x) || k >= Math.max(prevX, x)) continue;
+          const f = (k - prevX) / (x - prevX);
+          advance(prev.tipZ + f * (point.tipZ - prev.tipZ), k, prev.force + f * (point.force - prev.force));
+        }
+      }
+      advance(point.tipZ, x, point.force);
+      prev = point;
+      prevX = x;
+    }
+    curve = next;
+  }
+  // Evaluate peak loads with the same march used by the reported curve and bisection.
+  const trace = [...points];
+  for (let i = 1; i < curve.length - 1; i += 1) {
+    if (curve[i].force >= curve[i - 1].force && curve[i].force > curve[i + 1].force) {
+      trace.push(run(curve[i].tipZ));
+    }
+  }
+  return trace.sort((a, b) => a.tip_displacement_m - b.tip_displacement_m);
+}
+
 // pile_load_displacement.head_displacement_at_load: bisection on the rising branch.
-function atLoad(points, peak, model, target) {
+function atLoad(points, peak, run, target) {
   if (target > peak) {
     return { status: 'not established', head_load_kn: target, head_displacement_m: null };
   }
@@ -125,7 +171,6 @@ function atLoad(points, peak, model, target) {
     }
     low = point.tip_displacement_m;
   }
-  const run = z => march(model.segments, model.tip, model.ea, z, model.free);
   for (let i = 0; i < 200; i += 1) {
     const mid = 0.5 * (low + high);
     if (run(mid).head_load_kn < target) low = mid;
@@ -151,36 +196,39 @@ function compute(args) {
   // Engine default: 40 tip displacements spaced logarithmically from 1e-3 to 1 times the last Q-z ordinate (0.1 D).
   const last = tip[tip.length - 1][0];
   const tips = Array.from({ length: 40 }, (_, i) => last * 10.0 ** (-3.0 + 3.0 * i / 39));
-  const points = tips.map(z => march(segments, tip, ea, z, free));
+  const run = z => march(segments, tip, ea, z, free);
+  const points = tips.map(run);
   if (!points.every(p => Object.values(p).every(Number.isFinite))) {
     throw new RefusedInput('The load-displacement curve falls outside the numeric range of this screen');
   }
-  const peak = Math.max(...points.map(p => p.head_load_kn));
+  const trace = refinePeaks(points, run, segments, tip, ea);
+  const peak = Math.max(...trace.map(p => p.head_load_kn));
   const result = { peak_head_load_kn: peak, element_count: segments.length, points };
   const warnings = [];
   if (args.head_load_kn !== undefined) {
-    result.at_head_load = atLoad(points, peak, { segments, tip, ea, free }, args.head_load_kn);
+    result.at_head_load = atLoad(trace, peak, run, args.head_load_kn);
     if (result.at_head_load.status !== 'established') {
       warnings.push('head_load_kn is above the peak traced head load. The head displacement at that load is not established.');
     }
   }
-  if (points[points.length - 1].head_load_kn < peak) {
-    warnings.push('The head load falls after the peak: the clay t-z springs soften to the residual ratio beyond 0.01 D.');
+  if (trace.some((p, i) => i > 0 && p.head_load_kn < trace[i - 1].head_load_kn)) {
+    warnings.push('The traced head load decreases as the clay t-z springs soften to the residual ratio beyond 0.01 D.');
   }
   return {
     result,
     method: 'Load-transfer marching from the tip over t-z and Q-z springs (digitalmodel pile_load_displacement). '
       + 'For each tip displacement the tip carries Q(z); each element adds t(z_mid) π D h and shortens by the mean axial force h/EA. '
-      + 'A free length shortens by P L_f / EA. Springs: clay t-z to tmax at 0.01 D, residual at 0.02 D; sand t-z to tmax at 2.54 mm; '
+      + 'A free length shortens by P L_f / EA. Springs: clay t-z to tmax at 0.01 D, residual at 0.02 D; legacy linear sand t-z to tmax at 2.54 mm, then constant; '
       + 'Q-z to q A at 0.1 D. Each layer is split into equal elements of at most 0.5 m; 40 tip displacements, '
-      + 'log-spaced from 1e-4 D to 0.1 D. The head displacement at a load is bisected on the rising branch.',
+      + 'log-spaced from 1e-4 D to 0.1 D. Local peaks are refined between samples before bisection on the first rising branch reaching the load.',
     references: [
-      'API RP 2GEO (2011) Sec. 8.4 (t-z and Q-z curve ordinates, as held by digitalmodel pile_load_transfer)',
+      'API RP 2GEO (2011) Sec. 8.4 (clay t-z and tip Q-z only, as cited by digitalmodel)',
+      'digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)',
       'digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)',
     ],
     citations: [{
       code_id: 'api-rp-2geo', publisher: 'API', revision: null, section: '8.4',
-      note: 'Section number as cited by digitalmodel. The values are also given in API RP 2A-WSD 21st edition, Sec. 6.7.2 and 6.7.3. The published edition was not checked here.',
+      note: 'Clay t-z and tip Q-z only. The section cited by digitalmodel is unverified. Sand uses its legacy linear spring.',
     }],
     assumptions: [
       'tmax of each layer and the unit end bearing q are inputs: the static capacity method that gives them is not part of this tool.',
@@ -204,8 +252,10 @@ const EXAMPLE_LAYERS = [
 
 module.exports = {
   name: 'pile_axial_load_displacement',
+  listTitle: 'Pile load',
+  listDescription: 'Static axial compression. Assumed 2GEO §8.4 t-z, Q-z. Linear sand t-z.',
   title: 'Pile axial load-displacement (t-z, Q-z)',
-  description: 'API RP 2GEO §8.4 t-z, Q-z. Pile settlement in axial compression. Layers from mudline. Static.',
+  description: 'Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.',
   inputSchema,
   crossCheck,
   compute,
@@ -233,10 +283,10 @@ module.exports = {
     },
     page: {
       summary:
-        'Head load against head displacement of a single pile in static axial compression, from API RP 2GEO t-z and Q-z '
+        'Head load against head displacement of a single pile in static axial compression, from clay or legacy linear sand t-z and tip Q-z '
         + 'springs on each layer and the pile EA, with the head displacement at a given load. The caller gives the peak '
         + 'unit shaft friction of each layer and the unit end bearing. Cyclic loading, tension and groups are not covered.',
-      basis: 'API RP 2GEO Section 8.4 curves as implemented by digitalmodel',
+      basis: 'digitalmodel legacy linear sand t-z to 2.54 mm, then constant. API RP 2GEO Section 8.4 assumed for clay t-z and tip Q-z only',
       example:
         'A pile of 1.2 m diameter with an axial stiffness EA of 15,000,000 kN has 5 m of clay with a peak unit shaft friction '
         + 'of 15 kPa over 10 m of clay at 35 kPa, both with a residual ratio of 0.8, over 10 m of sand at 60 kPa. The unit end '

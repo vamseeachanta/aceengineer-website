@@ -110,4 +110,22 @@ describe('casing_seat_selection', () => {
     expect(r.casing_sections[0].shoe_margin_psi).toBe(0);
     expect(r.casing_sections[0].zero_volume_kick_intensity_ppg).toBe(0);
   });
+
+  test('a window only exactly met at an interior knot is refused, not answered with crowding seats', () => {
+    // At 5,000 ft pore 9.3 + 0.3 + 0.5 = 10.1 = FG. By hand the seats are 5000 + 5000 x (15/29)^n ft and never pass
+    // 5,000 ft. The interval 5000 x (15/29)^n x 14/29 is first under 1 ft at n = 12 (ln 2414 / ln(29/15) = 11.8), so
+    // the refusal comes at the 13th seat, 5000 + 5000 x (15/29)^13 = 5000.95 ft.
+    const out = call({ depths_ft: [0, 5000, 10000], pore_ppg: [8.6, 9.3, 10.8], fracture_ppg: [11, 10.1, 13],
+      td_ft: 10000, trip_margin_ppg: 0.3, kick_margin_ppg: 0.5 });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/shorter than 1 ft/);
+    expect(out.content[0].text).toMatch(/near 5000\.9 ft/);
+  });
+
+  test('the bottom-window refusal prints the requirement without float noise', () => {
+    // 11.8 + 0.5 + 0.3 = 12.600000000000001 in floats; FG 12.5 at TD is below it.
+    const text = call({ ...EQUAL, depths_ft: [0, 5000, 10000, 15000], pore_ppg: [8.6, 9.6, 10.8, 11.8],
+      fracture_ppg: [11, 11.9, 12.9, 12.5], td_ft: 15000 }).content[0].text;
+    expect(text).toMatch(/of 12\.6 ppg/);
+  });
 });

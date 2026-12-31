@@ -10,6 +10,12 @@ const { atMost, below, exceeds } = require('../limits');
 const PPG_TO_PSI_PER_FT = 0.052; // digitalmodel casing_seats.PPG_TO_PSI_PER_FT
 const MAX_SECTIONS = 100; // digitalmodel select_casing_seats max_sections default, a computational limit
 const MAX_KNOTS = 50;
+// Shortest fracture_gradient section this tool returns, a screening choice of this tool (no standard sets it). Where the
+// window is only exactly met at a depth, the seats converge on it geometrically and never pass it; with the 1e-9
+// tolerance the walk would jump that depth after dozens of seats. 1 ft refuses them first.
+const MIN_SECTION_FT = 1;
+// Depths and gradients in refusal text, without binary noise (12.600000000000001 -> 12.6).
+const shown = x => Number(x.toPrecision(12));
 
 const list = (min, max, description, minimumExclusive = false) => ({
   type: 'array', minItems: 2, maxItems: MAX_KNOTS, description,
@@ -65,7 +71,7 @@ function shallowestShoe(depths, fracture, bottom, required) {
   let deeper = bottom;
   let deeperFg = at(depths, fracture, bottom);
   if (below(deeperFg, required)) {
-    throw new RefusedInput(`fracture_ppg at ${bottom} ft is below the required MW + kick margin of ${required} ppg: `
+    throw new RefusedInput(`fracture_ppg at ${shown(bottom)} ft is below the required MW + kick margin of ${shown(required)} ppg: `
       + 'no seat can hold this section. Check fracture_ppg, trip_margin_ppg and kick_margin_ppg, or give a shallower td_ft.');
   }
   for (let k = depths.length - 1; k >= 0; k -= 1) {
@@ -92,15 +98,20 @@ function compute(a) {
     const mud = at(depths, pore, bottom) + trip;
     const required = mud + kick;
     const shoe = shallowestShoe(depths, fracture, bottom, required);
-    if (bottom - shoe <= 1e-8) throw new RefusedInput(`The selection cannot move up from ${bottom} ft: check fracture_ppg there.`);
+    if (bottom - shoe <= 1e-8) throw new RefusedInput(`The selection cannot move up from ${shown(bottom)} ft: check fracture_ppg there.`);
+    const criterion = shoe === depths[0] ? 'profile_top' : 'fracture_gradient';
+    if (criterion === 'fracture_gradient' && bottom - shoe < MIN_SECTION_FT) {
+      throw new RefusedInput(`The pore and fracture window closes near ${Number(shoe.toFixed(1))} ft: the section from `
+        + `${shown(bottom)} ft is shorter than ${MIN_SECTION_FT} ft, and the seats crowd onto that depth without passing it. `
+        + 'This tool refuses sections under 1 ft (a screening choice, not a standard). Check pore_ppg and fracture_ppg there.');
+    }
     const peak = depths.some(d => shoe <= d && d <= bottom && exceeds(at(depths, pore, d) + trip, mud))
       || exceeds(at(depths, pore, shoe) + trip, mud);
     if (peak) {
-      throw new RefusedInput(`The mud weight set at ${bottom} ft (${mud} ppg) loses trip_margin_ppg at a pore peak in pore_ppg `
+      throw new RefusedInput(`The mud weight set at ${shown(bottom)} ft (${shown(mud)} ppg) loses trip_margin_ppg at a pore peak in pore_ppg `
         + 'higher in the section: the bottom-up method gives no seat here. Check pore_ppg, or set a seat above the peak and '
         + 'give it as td_ft; that analyses only the well above the peak.');
     }
-    const criterion = shoe === depths[0] ? 'profile_top' : 'fracture_gradient';
     const fgShoe = at(depths, fracture, shoe);
     const row = {
       shoe_ft: shoe, bottom_ft: bottom, mud_weight_ppg: mud, required_fracture_ppg: required,
@@ -135,7 +146,7 @@ function compute(a) {
     method: 'Bottom-up selection on a piecewise-linear pore and fracture EMW profile (no extrapolation). From each section bottom: '
       + 'MW = pore(bottom) + trip margin; required FG = MW + kick margin; the shoe is the shallowest depth below which FG >= '
       + 'required FG down to the bottom, found on the exact linear segments; FG within 1e-9 (relative) of the requirement holds '
-      + 'it. Repeat from each shoe until the profile top holds the requirement (criterion profile_top, not a seat). A pore peak '
+      + 'it. A seat section shorter than 1 ft is refused (a screening choice: the window closes there). Repeat from each shoe until the profile top holds the requirement (criterion profile_top, not a seat). A pore peak '
       + 'above the bottom that loses the trip margin is refused. For each seat: shoe margin = 0.052 D_shoe (FG_shoe - MW) psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) '
       + '/ D_bottom ppg.',
     references: [

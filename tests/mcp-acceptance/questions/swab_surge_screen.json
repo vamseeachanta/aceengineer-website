@@ -27,7 +27,11 @@
       { "source": "swab_surge_screen.result.pressure_psi", "value": 250.3, "tolerance": 0.1 },
       { "source": "swab_surge_screen.result.surge_emw_ppg", "value": 12.48, "tolerance": 0.01 },
       { "source": "swab_surge_screen.result.swab_emw_ppg", "value": 11.52, "tolerance": 0.01 },
-      { "source": "swab_surge_screen.result.swab_limited_ft_min", "value": 763, "tolerance": 1 }
+      { "source": "swab_surge_screen.result.swab_limited_ft_min", "value": 285, "tolerance": 1 },
+      { "source": "swab_surge_screen.result.laminar_critical_trip_speed_ft_min", "value": 285, "tolerance": 1 }
+    ],
+    "warning": [
+      "lies in turbulent flow.*capped|laminar critical trip speed|under-predict"
     ]
   }
 ]

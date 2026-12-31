@@ -268,5 +268,15 @@
     "governing_ft_min": 312.717041137353
    }
   }
- ]
+ ],
+ "not_compared": "laminar_critical_trip_speed_ft_min, the flow-regime warnings, warnings, assumptions and references: the tool's flow-regime check, which digitalmodel does not have (digitalmodel#9683).",
+ "known_drift": {
+  "issue": "digitalmodel#9683",
+  "outputs": [
+   "swab_limited_ft_min",
+   "surge_limited_ft_min",
+   "governing_ft_min"
+  ],
+  "basis": "The engine has no flow-regime check. The tool caps each laminar limit at the laminar critical trip speed (annular Re 2,100, criterion assumed); cases whose laminar limits lie below that speed still match the engine. The capped values are checked by hand in tests/js/mcp-tool-swab-surge-screen.test.js."
+ }
 }

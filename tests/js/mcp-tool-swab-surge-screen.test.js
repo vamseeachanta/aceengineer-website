@@ -12,6 +12,12 @@ const BASE = {
 };
 const call = args => server().call('swab_surge_screen', args);
 
+// Laminar critical trip speed by hand: Re = 927.687 rho V D / (PV + 4.987527 YP D / V) = 2100, V in ft/s, D = Dh - Dod
+// (927.687 = 119.826427 x 0.3048 x 0.0254 / 0.001; 4.987527 = 0.478802589 x 0.0254 / (8 x 0.3048) x 1000).
+// Example: 38,962.84 V^2 - 63,000 V - 549,874.8 = 0, V = 4.651172 ft/s, V_e = 279.070 ft/min, Vp = 285.027 ft/min.
+const V_CRIT_EXAMPLE = 279.0703184 / (0.45 + 25 / 47.25);
+const reynolds = (rho, pv, yp, d, vE) => 927.6866142 * rho * (vE / 60) * d / (pv + 4.987527 * yp * d / (vE / 60));
+
 describe('swab_surge_screen', () => {
   const tool = () => TOOLS.find(t => t.name === 'swab_surge_screen');
 
@@ -40,16 +46,56 @@ describe('swab_surge_screen', () => {
     expect(r.swab_emw_ppg).toBe(12);
   });
 
-  test('the swab-limited and surge-limited speeds just use the pore and fracture margins', () => {
-    const limits = call(BASE).structuredContent.result;
-    const atSwab = call({ ...BASE, trip_speed_ft_min: limits.swab_limited_ft_min }).structuredContent.result;
-    expect(atSwab.swab_emw_ppg).toBeCloseTo(11, 10);
-    // A 0.5 ppg fracture margin keeps the surge-limited speed inside the 1,000 ft/min schema limit.
+  test('laminar limits below the critical speed just use the pore and fracture margins', () => {
+    // A 0.5 ppg pore margin: (260 - 214.286) / 0.400635 = 114.105 ft/min, below the 285.027 ft/min critical speed.
+    const swabTight = { ...BASE, pore_pressure_emw_ppg: 11.5 };
+    const limits = call(swabTight).structuredContent.result;
+    expect(limits.swab_limited_ft_min).toBeCloseTo(114.105, 3);
+    const atSwab = call({ ...swabTight, trip_speed_ft_min: limits.swab_limited_ft_min }).structuredContent.result;
+    expect(atSwab.swab_emw_ppg).toBeCloseTo(11.5, 10);
+    // A 0.5 ppg fracture margin gives the same 114.105 ft/min running-in limit.
     const tight = { ...BASE, fracture_emw_ppg: 12.5 };
     const surgeLimit = call(tight).structuredContent.result.surge_limited_ft_min;
     const atSurge = call({ ...tight, trip_speed_ft_min: surgeLimit }).structuredContent.result;
     expect(atSurge.surge_emw_ppg).toBeCloseTo(12.5, 10);
     expect(limits.governing_ft_min).toBe(Math.min(limits.swab_limited_ft_min, limits.surge_limited_ft_min));
+  });
+
+  test('the example limits are capped at the laminar critical trip speed, with a warning per direction', () => {
+    const { result, warnings } = call(BASE).structuredContent;
+    expect(result.laminar_critical_trip_speed_ft_min).toBeCloseTo(V_CRIT_EXAMPLE, 5);
+    expect(result.laminar_critical_trip_speed_ft_min).toBeCloseTo(285.027, 3);
+    expect(reynolds(12, 30, 15, 3.5, result.laminar_critical_trip_speed_ft_min * (0.45 + 25 / 47.25))).toBeCloseTo(2100, 4);
+    // Laminar algebra 763.075 (swab) and 1,412.046 (surge) both lie above 285.027.
+    expect(result.swab_limited_ft_min).toBeCloseTo(285.027, 3);
+    expect(result.surge_limited_ft_min).toBeCloseTo(285.027, 3);
+    expect(result.governing_ft_min).toBeCloseTo(285.027, 3);
+    expect(warnings).toContainEqual(expect.stringMatching(/laminar pulling-out \(swab\) limit 763\.1 ft\/min lies in turbulent flow.*capped.*285\.0 ft\/min/));
+    expect(warnings).toContainEqual(expect.stringMatching(/laminar running-in \(surge\) limit 1412\.0 ft\/min lies in turbulent flow/));
+    expect(warnings.join(' ')).not.toMatch(/At 90 ft\/min the annular Reynolds/);
+  });
+
+  test('600 ft/min: turbulent annular flow is warned, the laminar pressure is under-predicted', () => {
+    const { result, warnings } = call({ ...BASE, trip_speed_ft_min: 600 }).structuredContent;
+    // V_e = 587.460 ft/min = 9.791 ft/s; mu_a = 30 + 4.987527 x 15 x 3.5 / 9.791 = 56.74 cP; Re = 6,723.
+    expect(reynolds(12, 30, 15, 3.5, result.effective_velocity_ft_min)).toBeCloseTo(6722.99, 1);
+    expect(result.pressure_psi).toBeCloseTo(454.666, 3);
+    expect(warnings).toContainEqual(expect.stringMatching(/At 600 ft\/min the annular Reynolds number is about 6723, above 2100.*under-predicted/));
+  });
+
+  test('a trip speed at the critical speed is not warned as turbulent; just above it is', () => {
+    const at = call({ ...BASE, trip_speed_ft_min: 285.027 }).structuredContent.warnings.join(' ');
+    expect(at).not.toMatch(/annular Reynolds number is about/);
+    const above = call({ ...BASE, trip_speed_ft_min: 285.03 }).structuredContent.warnings.join(' ');
+    expect(above).toMatch(/At 285\.03 ft\/min the annular Reynolds number is about 2100/);
+  });
+
+  test('mud weight below the pore pressure: underbalanced at rest, running-in limit capped', () => {
+    const { result, warnings } = call({ ...BASE, mud_density_ppg: 10 }).structuredContent;
+    expect(warnings.join(' ')).toMatch(/underbalanced at rest/);
+    // rho 10: 32,469.03 V^2 - 63,000 V - 549,874.8 = 0, V = 5.198224 ft/s, V_e = 311.893 ft/min, Vp = 318.551 ft/min.
+    expect(result.surge_limited_ft_min).toBe(result.laminar_critical_trip_speed_ft_min);
+    expect(result.surge_limited_ft_min).toBeCloseTo(318.551, 3);
   });
 
   test('no swab margin: the swab-limited speed is 0 and the tool says why', () => {
@@ -63,7 +109,9 @@ describe('swab_surge_screen', () => {
     const { result, warnings } = call({ ...BASE, yield_point_lbf_100ft2: 40, pore_pressure_emw_ppg: 11.9 }).structuredContent;
     // 40 x 10000 / (200 x 3.5) = 571.429 psi, between the 52 and 780 psi margins.
     expect(result.swab_limited_ft_min).toBe(0);
-    expect(result.surge_limited_ft_min).toBeCloseTo(520.603, 3);
+    // Laminar 520.603 ft/min lies above the YP-40 critical speed 428.731 ft/min, so the limit is capped there.
+    expect(result.surge_limited_ft_min).toBeCloseTo(428.731, 3);
+    expect(warnings).toContainEqual(expect.stringMatching(/laminar running-in \(surge\) limit 520\.6 ft\/min/));
     expect(result.surge_emw_ppg).toBeCloseTo(13.168242, 6);
     expect(warnings).toContainEqual(expect.stringMatching(/yield-point pressure.*swab margin.*pulling out/i));
     expect(warnings.join(' ')).not.toMatch(/running in|either direction|no moving speed/i);
@@ -72,7 +120,7 @@ describe('swab_surge_screen', () => {
   test('yield pressure blocks running in but allows pulling out', () => {
     const { result, warnings } = call({ ...BASE, fracture_emw_ppg: 12.1 }).structuredContent;
     expect(result.surge_limited_ft_min).toBe(0);
-    expect(result.swab_limited_ft_min).toBeCloseTo(763.075, 3);
+    expect(result.swab_limited_ft_min).toBeCloseTo(285.027, 3);
     expect(result.swab_emw_ppg).toBeCloseTo(11.518572, 6);
     expect(warnings).toContainEqual(expect.stringMatching(/yield-point pressure.*surge margin.*running in/i));
     expect(warnings.join(' ')).not.toMatch(/pulling out|either direction|no moving speed/i);

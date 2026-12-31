@@ -1,10 +1,10 @@
 # `swab_surge_screen`
 
-`swab_surge_screen` estimates the pressure change and equivalent mud weights when pulling pipe out or running it in. It gives the speed limit for each direction within the pore and fracture pressure window. It uses the calculations from digitalmodel `well.drilling.swab_surge.SwabSurge` (`evaluate` and `max_safe_trip_speed`).
+`swab_surge_screen` estimates the pressure change and equivalent mud weights when pulling pipe out or running it in. It gives the speed limit for each direction within the pore and fracture pressure window, capped at the speed where the annular flow leaves laminar. It uses the calculations from digitalmodel `well.drilling.swab_surge.SwabSurge` (`evaluate` and `max_safe_trip_speed`) and adds a flow-regime check that the engine does not have ([digitalmodel#9683](https://github.com/vamseeachanta/digitalmodel/issues/9683)).
 
 ## Example
 
-> 5-in drill pipe (4.276-in ID, closed end) is tripped at 90 ft/min in an 8.5-in hole at 10,000 ft TVD with 12 ppg mud, PV 30 cP and YP 15 (field units). Pore pressure is 11 ppg and fracture pressure 13.5 ppg EMW. Give the swab and surge pressures and the fastest safe trip speeds.
+> 5-in drill pipe (4.276-in ID, closed end) is tripped at 90 ft/min in an 8.5-in hole at 10,000 ft TVD with 12 ppg mud, PV 30 cP and YP 15 (field units). Pore pressure is 11 ppg and fracture pressure 13.5 ppg EMW. Give the swab and surge pressures and the trip speed limits.
 
 ### Inputs
 
@@ -23,7 +23,9 @@
 }
 ```
 
-### Result from the digitalmodel reference case
+### Result
+
+The first four values are digitalmodel's. The speed limits are digitalmodel's laminar limits capped at the laminar critical trip speed, worked by hand below.
 
 ```json
 {
@@ -31,19 +33,40 @@
   "pressure_psi": 250.34281524998113,
   "surge_emw_ppg": 12.481428490865348,
   "swab_emw_ppg": 11.518571509134652,
-  "swab_limited_ft_min": 763.0753715212105,
-  "surge_limited_ft_min": 1412.0460145906513,
-  "governing_ft_min": 763.0753715212105
+  "swab_limited_ft_min": 285.02723686620647,
+  "surge_limited_ft_min": 285.02723686620647,
+  "governing_ft_min": 285.02723686620647,
+  "laminar_critical_trip_speed_ft_min": 285.02723686620647
 }
 ```
 
-At 90 ft/min, the pressure change is 250.3 psi. The equivalent mud weight rises to 12.481 ppg when running in and falls to 11.519 ppg when pulling out. The pulling-out limit of 763.1 ft/min governs. The running-in limit of 1,412.0 ft/min exceeds the maximum speed the tool accepts as an input.
+Warning: The laminar pulling-out (swab) limit 763.1 ft/min lies in turbulent flow, so it is capped at the laminar critical trip speed 285.0 ft/min, where the annular Reynolds number reaches 2100 (criterion assumed). Above that speed the laminar friction under-predicts the pressure.
+
+Warning: The laminar running-in (surge) limit 1412.0 ft/min lies in turbulent flow, so it is capped at the laminar critical trip speed 285.0 ft/min, where the annular Reynolds number reaches 2100 (criterion assumed). Above that speed the laminar friction under-predicts the pressure.
+
+At 90 ft/min, the pressure change is 250.3 psi. The equivalent mud weight rises to 12.481 ppg when running in and falls to 11.519 ppg when pulling out. The laminar algebra gives 763.1 ft/min pulling out and 1,412.0 ft/min running in, but both lie in turbulent flow, where the laminar friction under-predicts the pressure. Both limits are therefore capped at the laminar critical trip speed of 285.0 ft/min, and the tool warns about each cap.
 
 ## How to read the limits
 
-Each speed limit applies to one direction. The tool compares the swab pressure with the margin above pore pressure when pulling out, and the surge pressure with the margin below fracture pressure when running in. It applies no extra safety margin.
+Each speed limit applies to one direction. The tool compares the swab pressure with the margin above pore pressure when pulling out, and the surge pressure with the margin below fracture pressure when running in. It applies no extra safety margin. Each limit is at most the laminar critical trip speed.
+
+With the mud weight at or below the pore pressure, the well is underbalanced at rest. The swab limit is 0 and the running-in limit compares only against the fracture pressure, so the window is not kept. The warning says so.
 
 A zero `governing_ft_min` means at least one direction has no positive speed available. Check `swab_limited_ft_min` and `surge_limited_ft_min` separately. The warning names the direction when yield pressure alone uses up its margin. Only two zero limits rule out movement in both directions.
+
+## Flow regime
+
+The friction equation is laminar. The tool computes the annular Reynolds number with the Bingham apparent viscosity and the hydraulic diameter D = Dh − Dod:
+
+Re = 927.687 ρ V D / (PV + 4.987527 YP D / V), with ρ in ppg, V = V_e / 60 in ft/s, D in inches, PV in cP and YP in lbf/100 ft².
+
+The constants come from the SI form ρ V D / (PV + YP D / (8 V)): 119.826427 × 0.3048 × 0.0254 / 0.001 = 927.687 and 0.478802589 × 0.0254 / (8 × 0.3048) × 1000 = 4.987527. The flow is taken as laminar up to Re = 2,100. The apparent-viscosity form and the 2,100 criterion are assumed; they are not taken from a standard. The engine cites Bourgoyne et al., Applied Drilling Engineering (1986), sec. 4.6, for its laminar term. That text was not checked for this page (unconfirmed); its annular Reynolds number and critical value may differ from the ones above.
+
+Setting Re = 2,100 gives a quadratic in V. For the example: 38,962.84 V² − 63,000 V − 549,874.8 = 0, so V = 4.651172 ft/s, V_e = 279.070 ft/min and the pipe speed is 279.070 / 0.979101 = 285.027 ft/min.
+
+- A speed limit whose laminar value lies above the critical trip speed is capped at it, with a warning.
+- A trip speed above the critical trip speed gets a warning that the pressures, the EMW values and the kick and loss checks are not conservative. At 600 ft/min in the example, Re is about 6,723.
+- Turbulent flow raises the pressure above the laminar result. The tool does not compute turbulent friction.
 
 ## Input ranges
 
@@ -65,7 +88,7 @@ Zero PV would make friction pressure independent of speed for moving pipe. The t
 
 ## Method and hand check
 
-The tool uses Burkhardt's clinging constant and the steady laminar Bingham-plastic annular friction equation from digitalmodel. At rest the pressure change is zero. The hand check in `tests/js/mcp-tool-swab-surge-screen.test.js` uses the closed pipe above.
+The tool uses Burkhardt's clinging constant and the steady laminar Bingham-plastic annular friction equation from digitalmodel, with the flow-regime cap above. At rest the pressure change is zero. The hand check in `tests/js/mcp-tool-swab-surge-screen.test.js` uses the closed pipe above.
 
 - Velocity factor = 0.45 + 25 / (8.5² − 25) ≈ 0.979101.
 - Effective annular velocity = 90 × factor ≈ 88.119 ft/min.

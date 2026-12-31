@@ -135,7 +135,9 @@ function compute(args) {
   } else if (!net.some(c => c !== 0)) {
     warnings.push('No rate of return is given: the net cash flow is zero in every year, so the NPV is zero at every rate.');
   } else if (irr === null) {
-    warnings.push('No rate of return is given: the NPV does not change sign between 0 % and 500 % a year.');
+    warnings.push('No rate of return is given: a scan of 0 % to 500 % a year in steps of 0.025 % finds no rate where the NPV '
+      + 'changes sign. Equal NPV signs at the two ends prove nothing: two rates closer together than 0.025 %, or where the NPV '
+      + 'only touches zero, are not found.');
   }
   if (life < n) warnings.push(`Revenue is at or below opex after year ${life}; the flows of the later years are still counted.`);
   return {
@@ -214,7 +216,7 @@ module.exports = {
       'Payback and break-even price are not given.',
       'Annual flows at mid-year; the IRR is searched on 0 % to 500 % a year only, and given only when it is the single rate there.',
       'Where the engine returns one of three or more rates, this tool gives none: a stated departure from internal_rate_of_return.',
-      'A rate where the NPV only touches zero without changing sign is not found.',
+      'A rate where the NPV only touches zero without changing sign, or two rates closer together than the 0.025 % scan step, are not found.',
     ],
   },
   example: EXAMPLE,

@@ -11,6 +11,12 @@ describe('sea_state_response', () => {
   const flat = (periods, amplitude) => periods.map(p => ({ period_s: p, amplitude }));
   const pm = { hs_m: 3, tp_s: 10, spectrum: 'pierson_moskowitz', rao_unit: 'm/m', exposure_hours: 3 };
 
+  test('cites the C205 section that holds the PM and JONSWAP spectra (3.5.5, not 3.5.1 and 3.5.2)', () => {
+    const [c205] = run(tool.example).method.references;
+    expect(c205).toMatch(/^DNV-RP-C205 \(October 2010\), section 3\.5\.5: The Pierson-Moskowitz and JONSWAP spectra/);
+    expect(c205).not.toMatch(/\b3\.5\.[12]\b|sections/);
+  });
+
   test('direct calls refuse missing and malformed fields, including either missing RAO column', () => {
     const bad = [true, false, null, NaN, Infinity, -Infinity, '', '3', 'bad', '4+1j', 'PT3H',
       '2026-12-30T03:00Z', new Date(0), { mask: true }, { real: 1, imag: 2 }];

@@ -219,7 +219,7 @@ function compute(args) {
       + 'Tz = 2 pi sqrt(m0/m2); N = duration / Tz; most probable largest sqrt(m0) sqrt(2 ln N); '
       + `expected largest = most probable + 0.5772 m0 / most probable (narrow-band Rayleigh). ${MAXIMA_LIMIT}`,
     references: [
-      'DNV-RP-C205, sections 3.5.1 and 3.5.2: Pierson-Moskowitz and JONSWAP spectra, as cited by digitalmodel',
+      'DNV-RP-C205 (October 2010), section 3.5.5: The Pierson-Moskowitz and JONSWAP spectra (3.5.5.1 PM, 3.5.5.2 JONSWAP), p. 33',
       'Longuet-Higgins, M.S., On the statistical distribution of the heights of sea waves, J. Marine Research 11(3), 1952',
     ],
     assumptions: [

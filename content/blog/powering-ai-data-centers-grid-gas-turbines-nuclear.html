@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2026-12-31",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/powering-ai-data-centers-grid-gas-turbines-nuclear.html",
     "articleSection": "Energy Street · Megaprojects",
-    "wordCount": "5764"
+    "wordCount": "6075"
 }
     </script>
 
@@ -149,12 +149,12 @@ rootPath: "../"
 
 <section id="summary" aria-labelledby="summary-h">
 <h2 id="summary-h">Summary</h2>
-<p><strong>Answer.</strong> A generic 100 MW AI campus (120 MW peak draw) that decides in January 2027 should apply for a grid connection on day one. Where the utility's date is four years or more away, it should also build a bridge plant of about <strong>19 gas engines of about 10 MW (196 MW)</strong>. The engines run in about 2029. They cost USD 445 to 660 million and make power at about <strong>USD 104 to 132 per MWh</strong> (band 86 to 170), against grid power at USD 85 to 117. The higher price is small beside the cost of waiting. Each year without power costs the campus about <strong>USD 0.45 billion</strong> of carrying cost, about six times its yearly power bill. Eight 35 MW aeroderivatives give the same firmness but need 280 MW and cost about 25 to 30 % more per MWh. The common rule "cover the peak with the two largest units out" is not enough on its own. With public outage rates, 14 engines pass that rule but would fall short of the peak for about 1,400 hours a year. This is a screening result for a generic campus, from public figures only. A qualified engineer checks any real design.</p>
+<p><strong>Answer.</strong> A generic 100 MW AI campus (120 MW peak draw) that decides in January 2027 should apply for a grid connection on day one. Where the utility's date is four years or more away, it should also build a bridge plant of about <strong>19 gas engines of 10.3 MW (196 MW)</strong>. The engines run in about 2029. They cost USD 445 to 660 million and make power at about <strong>USD 104 to 132 per MWh</strong> (band 86 to 170), against grid power at USD 85 to 117. The higher price is small beside the cost of waiting. Each year without power costs the campus about <strong>USD 0.45 billion</strong> of carrying cost, about six times its yearly power bill. Eight 35 MW aeroderivatives give the same firmness but need 280 MW and cost about 25 to 30 % more per MWh. The common rule "cover the peak with the two largest units out" is not enough on its own. With public outage rates, 14 engines pass that rule but would fall short of the peak for about 1,400 hours a year. This is a screening result for a generic campus, from public figures only. A qualified engineer checks any real design.</p>
 <ul class="facts">
 <li>Grid waits of more than four years are reported in primary markets; ERCOT tracks about 474 GW of large loads asking to connect.</li>
 <li>Small gas machines are the fastest firm supply for this size: engine orders placed in 2026 run in 2028 and 2029. Large turbine slots run to 2032.</li>
-<li>Three live Deckhand tools carry the worked case: <code>generation_capacity_reliability</code>, <code>energy_tech_screen</code> and <code>microgrid_load_step_screen</code>. Each result was repeated with the digitalmodel engine and checked by hand.</li>
-<li>Fuel cells start fastest but cost USD 137 to 203 per MWh at the EIA planning cost. An existing nuclear plant is good value where one can be contracted, but a 615 to 835 MW restart is far larger than this campus.</li>
+<li>Three live tools of Deckhand, AceEngineer's public read-only calculation server, carry the worked case: <code>generation_capacity_reliability</code>, <code>energy_tech_screen</code> and <code>microgrid_load_step_screen</code>. Each result was repeated with digitalmodel, the open-source engineering library the tools are ported from, and checked by hand.</li>
+<li>Fuel cells start fastest but cost USD 137 to 203 per MWh at the EIA planning cost, and USD 166 to 244 with spare units. An existing nuclear plant is good value where one can be contracted, but a 615 to 835 MW restart is far larger than this campus.</li>
 </ul>
 </section>
 
@@ -198,7 +198,7 @@ rootPath: "../"
 <tbody>
 <tr><th scope="row">IT load</th><td>100 MW</td><td>Case definition</td></tr>
 <tr><th scope="row">PUE; peak draw</th><td>1.2; 120 MW</td><td>Same basis as <a href="ai-data-center-megaproject-cost-and-constraints.html">Part 1</a></td></tr>
-<tr><th scope="row">Average IT use; energy a year</th><td>80 %; 96 MW average, 0.84 TWh</td><td>Part 1 basis; 96 MW × 8,760 h. About 0.5 % of the 176 TWh all US data centers used in 2023 <a href="#ref-34">[34]</a></td></tr>
+<tr><th scope="row">Average IT use; average facility draw; energy a year</th><td>80 %; 96 MW (80 % × 120 MW); 0.84 TWh</td><td>Part 1 basis; 96 MW × 8,760 h. About 0.5 % of the 176 TWh all US data centers used in 2023 <a href="#ref-34">[34]</a></td></tr>
 <tr><th scope="row">Campus cost with IT equipment</th><td>USD 4.5 billion</td><td>Part 1: USD 45 billion per GW, scaled to 100 MW</td></tr>
 <tr><th scope="row">Cost of capital for waiting</th><td>10 %</td><td>Part 1 basis</td></tr>
 <tr><th scope="row">Decision date; site</th><td>January 2027; a US market with a gas pipeline within reach</td><td>Case definition</td></tr>
@@ -235,8 +235,9 @@ rootPath: "../"
 <h2 id="s3">3. What each option costs and how long it takes</h2>
 <p>Figure 1 puts the options on one scale of USD per MWh. Figure 2 shows the time to first power. The common basis of this article's rows is:</p>
 <ul>
-<li>EIA's 2026 overnight costs, heat rates and operating costs <a href="#ref-15">[15]</a>; 80 % load factor; 20-year life (30 for nuclear); no tax credits; no interest during construction. Nuclear fuel is left out, which flatters the nuclear rows.</li>
+<li>EIA's 2026 overnight costs, heat rates and operating costs <a href="#ref-15">[15]</a>; 80 % load factor; 20-year life (30 for nuclear); no tax credits; no interest during construction. Nuclear fuel is left out of the EIA-based nuclear row, which flatters it; the existing-plant row uses price estimates that include fuel.</li>
 <li>Cost of capital 7, 9 or 12 % with delivered gas at USD 2.91, 4.00 or 6.00 per MMBtu for the low, central and high values. USD 2.91 is EIA's Henry Hub forecast for 2027 <a href="#ref-28">[28]</a>. USD 4.00 adds an assumed USD 0.58 of transport to the 2026 forecast of USD 3.42. USD 6.00 allows for a view that Henry Hub approaches USD 5 in real terms by 2035 <a href="#ref-29">[29]</a>, plus transport.</li>
+<li>The basis is mixed: EIA costs are in 2025 dollars, gas prices are forecasts for 2026 and 2027, and grid prices are nominal for 2025 and 2026. Treat the comparison with the grid as approximate. The 9 % central cost of capital applies to the plant; the 10 % of Section 4.1 is Part 1's carrying cost for the whole campus.</li>
 <li>The own combined cycle row has 25 % spare capacity at about USD 2,800 per kW and 7,000 Btu per kWh. Its band runs from a capital cost of USD 1,450 per kW <a href="#ref-16">[16]</a> to about USD 4,000 per kW, the ratio for an off-grid plant reported at about USD 1.6 billion for 400 MW committed <a href="#ref-38">[38]</a>, <a href="#ref-39">[39]</a>.</li>
 </ul>
 <figure class="chartfig" id="figure-1">
@@ -311,7 +312,7 @@ rootPath: "../"
 </figure>
 
 <ul>
-<li><strong>Gas is the cheapest firm supply that can be built for one customer.</strong> At EIA's planning cost a combined cycle plant run flat out makes power at about USD 48 per MWh; at a market cost near USD 2,700 per kW, about USD 73. An aeroderivative plant run flat out costs about USD 81 at EIA cost.</li>
+<li><strong>Gas is the cheapest firm supply that can be built for one customer.</strong> At EIA's planning cost a combined cycle plant run flat out makes power at about USD 48 per MWh; at a market cost near USD 2,700 per kW, still flat out and without spare units, about USD 73. An aeroderivative plant run flat out costs about USD 81 at EIA cost.</li>
 <li><strong>Grid power costs about the same:</strong> USD 85 to 98 per MWh at the US industrial average and up to USD 117 in PJM in 2026.</li>
 <li><strong>Fuel cells cost about twice an aeroderivative plant</strong> per MWh (USD 162 against 81 at the central values) and about 3.4 times a combined cycle plant at EIA cost.</li>
 <li><strong>Existing nuclear is good value where it can be had</strong>, at an estimated USD 70 to 115 per MWh, but there is little of it to buy.</li>
@@ -372,15 +373,15 @@ rootPath: "../"
 <figcaption>Figure 2. Time to first power by supply option, years</figcaption>
 </figure>
 
-<p>Time ranks the options almost in reverse of cost (Figure 2). Fuel cells take months; engines and aeroderivatives two to three years; a grid connection one to more than four years; large combined cycle plants five to six years or more; and new nuclear four years at best.</p>
+<p>Time ranks the options almost in reverse of cost (Figure 2). Fuel cells take months; engines and aeroderivatives two to three years; a grid connection one to more than four years; large combined cycle plants five to six years or more; and new nuclear four years at best on the 2026 deals, against the six-year lead time in EIA's planning data.</p>
 <p>Table 3 sets out the options for the 100 MW campus. The bridge rows come from Section 4.</p>
 <table class="text" id="table-3">
 <thead><tr><th scope="col">Option</th><th scope="col">First power</th><th scope="col">Capital the campus funds</th><th scope="col">Power cost, USD per MWh</th><th scope="col">Main limit</th></tr></thead>
 <tbody>
 <tr><th scope="row">A. Grid only</th><td>2028 to 2031 or later</td><td>Substation and upgrade security; not sourced per kW</td><td>85 to 117 <a href="#ref-9">[9]</a>, <a href="#ref-10">[10]</a></td><td>The queue and the transformers set the date</td></tr>
 <tr><th scope="row">B. Gas engines as a bridge, then the grid</th><td>About 2029 on gas</td><td>USD 445 to 660 million for 19 × 10.3 MW</td><td>104 to 132 while bridging (86 to 170); afterwards the grid price plus 60 to 88 of fixed cost</td><td>Gas supply, air permit, engine slots</td></tr>
-<tr><th scope="row">C. Aeroderivatives as a bridge, then the grid</th><td>About 2029 on gas</td><td>USD 637 to 944 million for 8 × 35 MW</td><td>130 to 170 while bridging (108 to 216)</td><td>As B, and a 35 MW trip is a large step for this plant</td></tr>
-<tr><th scope="row">D. Fuel cells</th><td>2027 to 2028</td><td>About USD 1.2 billion for 150 MW at EIA's USD 8,287 per kW</td><td>137 to 203 before spare units</td><td>Price; one main supplier</td></tr>
+<tr><th scope="row">C. Aeroderivatives as a bridge, then the grid</th><td>About 2029 on gas</td><td>USD 637 to 944 million for 8 × 35 MW</td><td>130 to 170 while bridging (108 to 216); afterwards the grid price plus 86 to 126 of fixed cost</td><td>As B, and a 35 MW trip is a large step for this plant</td></tr>
+<tr><th scope="row">D. Fuel cells</th><td>2027 to 2028</td><td>About USD 1.2 billion for 150 MW at EIA's USD 8,287 per kW</td><td>137 to 203 run flat out; 166 to 244 with 25 % spare units</td><td>Price; one main supplier</td></tr>
 <tr><th scope="row">E. Share of an existing nuclear plant or restart</th><td>2027 to 2029 where a plant exists</td><td>None directly; a long contract</td><td>70 to 115, analyst estimates <a href="#ref-25">[25]</a></td><td>Few plants; delivery rules; the campus is a small buyer</td></tr>
 </tbody>
 <caption>Table 3. Power options for the generic 100 MW IT campus. Capital and power cost of B and C from Section 4; D is this article's arithmetic on EIA's cost <a href="#ref-15">[15]</a>, with 25 % spare above the 120 MW peak.</caption>
@@ -400,7 +401,7 @@ rootPath: "../"
 <tr><th scope="row">Question typed</th><td>"An off-grid plant has 14 gas engines of 10.3 MW, each with a forced outage rate of 0.10185, and serves a constant 120 MW load. What is the loss-of-load probability, and does it pass N+2?"</td></tr>
 <tr><th scope="row">Inputs</th><td><code>unit_ratings_mw</code> 14 × 10.3; <code>forced_outage_rates</code> 14 × 0.10185; <code>load_mw</code> 120; <code>n_plus_k</code> 2</td></tr>
 <tr><th scope="row">Result</th><td>N+2 passes with 123.6 MW left (margin 3.6 MW). LOLP 0.165; LOLE about 1,443 hours a year at constant peak.</td></tr>
-<tr><th scope="row">Repeated</th><td>The same question for 6 to 9 aeroderivatives and 13 to 20 engines (Table 5).</td></tr>
+<tr><th scope="row">Repeated</th><td>The same question for other unit counts; Table 5 shows selected counts.</td></tr>
 </tbody>
 <caption>Table 4. Tool call for Step 2.</caption>
 </table>
@@ -433,22 +434,22 @@ rootPath: "../"
 <caption>Table 6. Tool call for Step 3. Costs from EIA's aeroderivative row <a href="#ref-15">[15]</a> and the reported turbine and engine plant <a href="#ref-21">[21]</a>; EIA has no row for gas engines.</caption>
 </table>
 <p><strong>Hand check.</strong> The capital recovery factor at 9 % over 20 years is 0.09 × 1.09<sup>20</sup> / (1.09<sup>20</sup> − 1) = 0.1095. A kW of plant makes 8.76 × 0.4905 = 4.297 MWh a year. Capital: 0.1095 × 2,275 / 4.297 = USD 58.0 per MWh. Fixed O&amp;M: 9.99 / 4.297 = 2.3. Fuel: 9.447 × 4.00 = 37.8. With variable O&amp;M of 6.0 the total is USD 104.1 per MWh.</p>
-<p><strong>What it means.</strong> Smaller units cut the installed capacity needed for the same firmness from 280 to 196 MW. That cuts the capital by about 30 % and the cost per MWh by about USD 26 at the central values. The plant's capital, USD 445 to 660 million, is about one to one and a half years of the waiting cost from Step 1. After the grid arrives the plant stays as backup. Its fixed cost, USD 51 to 74 million a year, adds USD 60 to 88 per MWh to the campus's 0.84 TWh. Part of that buys backup the campus would need anyway.</p>
+<p><strong>What it means.</strong> Smaller units cut the installed capacity needed for the same firmness from 280 to 196 MW. That cuts the capital by about 30 %. At the central gas price and cost of capital it cuts the cost per MWh by about USD 26 at EIA's cost per kW and USD 38 at the market cost. The plant's capital, USD 445 to 660 million, is about one to one and a half years of the waiting cost from Step 1. After the grid arrives the plant stays as backup. Its fixed cost, USD 51 to 74 million a year, adds USD 60 to 88 per MWh to the campus's 0.84 TWh. Part of that buys backup the campus would need anyway.</p>
 
 <h3 id="s4-4">4.4 Step 4: the island frequency when a unit trips</h3>
-<p>Table 7 gives the call. The step is the trip of one unit at full load, the largest single loss for this plant.</p>
+<p>Table 7 gives the call. The step is the full rating of one unit, an upper bound: with 19 engines sharing 120 MW, each carries about 6.3 MW. Two dispatch cases bound the base that is left: all units in service, and only the units the N+2 rule needs.</p>
 <table class="text" id="table-7">
 <tbody>
 <tr><th scope="row">Tool</th><td><code>microgrid_load_step_screen</code> (<a href="#ref-42">documentation</a>)</td></tr>
 <tr><th scope="row">Question typed</th><td>"An islanded gas engine plant has 18 engines of 10.3 MW left in service, 185.4 MVA, after one engine trips at 120 MW load. Inertia constant 2 s, droop 5 %, spinning reserve 65.4 MW. What are the initial RoCoF and the steady-state frequency? Repeat with H of 0.2 s."</td></tr>
 <tr><th scope="row">Inputs</th><td><code>inertia_constant_h_s</code> 2 and 0.2; <code>droop_pct</code> 5; <code>system_mva</code> 185.4; <code>step_load_mw</code> 10.3; <code>spinning_reserve_mw</code> 65.4. No governor time constant and no limits were given, because no public value was found for them.</td></tr>
 <tr><th scope="row">Result</th><td>Step 0.056 per unit. RoCoF −0.83 Hz per second at H = 2 s and −8.3 Hz per second at H = 0.2 s. Steady state 59.83 Hz (−0.17 Hz). No load shed against the reserve. Nadir and settling time "not established" without the governor time constant.</td></tr>
-<tr><th scope="row">Repeated</th><td>8 aeroderivatives, one 35 MW unit tripping, 245 MVA left, 125 MW reserve, H = 9.3 s: step 0.143 per unit, RoCoF −0.46 Hz per second, steady state 59.57 Hz (−0.43 Hz). At H = 0.07 s, the low end of the public range, RoCoF is −61 Hz per second.</td></tr>
+<tr><th scope="row">Repeated</th><td>8 aeroderivatives, one 35 MW unit tripping, 245 MVA left, 125 MW reserve, H = 9.3 s: step 0.143 per unit, RoCoF −0.46 Hz per second, steady state 59.57 Hz (−0.43 Hz). At H = 0.07 s, the low end of the public range, RoCoF is −61 Hz per second. With only 14 engines in service (133.9 MVA and 13.9 MW of reserve left after the trip, H = 2 s): RoCoF −1.15 Hz per second, steady state 59.77 Hz (−0.23 Hz). With only 6 aeroderivatives (175 MVA, 55 MW reserve, H = 9.3 s): RoCoF −0.65 Hz per second, steady state 59.40 Hz (−0.60 Hz).</td></tr>
 </tbody>
 <caption>Table 7. Tool call for Step 4. H ranges from ERCOT's table by resource type <a href="#ref-36">[36]</a>; droop 5 %, the maximum NERC's guideline gives for units other than combined cycle turbines <a href="#ref-37">[37]</a>. The MVA base is taken equal to the MW rating.</caption>
 </table>
 <p><strong>Hand check.</strong> The step is 10.3 / 185.4 = 0.0556 per unit. Initial RoCoF = 0.0556 / (2 × 2) × 60 = 0.83 Hz per second. Steady-state change = 0.0556 × 0.05 × 60 = 0.17 Hz. Both equal the tool.</p>
-<p><strong>What it means.</strong> The steady-state result does not depend on H, so it is firm: a 10 MW unit trip moves the island by about 0.17 Hz, a 35 MW trip by about 0.43 Hz. Small units make small steps. The RoCoF result is not firm, because the public range of H spans a factor of ten for engines and more for turbines. The engine maker's H and governor data, and the limits the campus electrical design must meet, decide it. Batteries with fast frequency response are the usual way to hold RoCoF down on an island. AI training loads can also swing quickly; that step is a further input the designer supplies.</p>
+<p><strong>What it means.</strong> The steady-state result does not depend on H, so it is firm: a 10 MW unit trip moves the island by about 0.17 to 0.23 Hz, a 35 MW trip by about 0.43 to 0.60 Hz. Small units make small steps. The RoCoF result is not firm, because the public range of H spans a factor of ten for engines and more for turbines. The engine maker's H and governor data, and the limits the campus electrical design must meet, decide it. Batteries with fast frequency response are the usual way to hold RoCoF down on an island. AI training loads can also swing quickly; that step is a further input the designer supplies.</p>
 
 <h3 id="s4-5">4.5 The decision</h3>
 <ul>
@@ -492,7 +493,7 @@ rootPath: "../"
 
 <h2 id="s7">7. What it means for an energy engineer</h2>
 <ul>
-<li>Design for time to power, then for cost. A year of delay on a USD 4.5 billion campus costs more than the whole bridge plant.</li>
+<li>Design for time to power, then for cost. A year of delay on a USD 4.5 billion campus costs about as much as the whole bridge plant.</li>
 <li>Check firmness with outage rates, not only with an N+k rule. Many small units with a high outage rate can pass N+2 and still fall short for weeks a year.</li>
 <li>Match the unit to the campus. At 100 MW, 10 MW engines give the same firmness as 35 MW turbines with 30 % less capital and a smaller trip step.</li>
 <li>Read every cost per kW for its date and scope. EIA's planning costs and recent reports differ by up to a factor of two for the same machine.</li>

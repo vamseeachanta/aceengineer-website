@@ -218,6 +218,29 @@ describe('report form', () => {
   });
 });
 
+
+describe('figures added after the Gemini review', () => {
+  test('fuel cells with 25 % spare units cost USD 166 to 244 per MWh', () => {
+    const fc = (rate, gas) => lcoe({ capex: 8287, ...FC, gas, rate, cf: 0.8 / 1.25 });
+    expect([Math.round(fc(0.07, 2.91)), Math.round(fc(0.12, 6.0))]).toEqual([166, 244]);
+    expect(text).toContain('166 to 244 with 25 % spare units');
+  });
+
+  test('aeroderivative bridge keeps USD 86 to 126 per MWh of fixed cost after the grid comes', () => {
+    const kw = 8 * 35 * 1000;
+    const fixed = capex => ((capex * crf(0.09, 20) + AERO.fom) * kw) / MWH;
+    expect([Math.round(fixed(2275)), Math.round(fixed(3370))]).toEqual([86, 126]);
+    expect(text).toContain('the grid price plus 86 to 126 of fixed cost');
+  });
+
+  test('with only 14 engines in service a trip gives RoCoF 1.15 Hz/s and 0.23 Hz', () => {
+    const p = ENGINE / (13 * ENGINE);
+    expect(((p / 4) * 60).toFixed(2)).toBe('1.15');
+    expect((p * 0.05 * 60).toFixed(2)).toBe('0.23');
+    expect(text).toContain('RoCoF −1.15 Hz per second, steady state 59.77 Hz (−0.23 Hz)');
+  });
+});
+
 describe('series map', () => {
   const blog = path.join(__dirname, '..', '..', 'content', 'blog');
   const PUBLISHED = [

@@ -1,6 +1,6 @@
 {
  "tool": "deckhand_status",
- "review_basis": "The tool calculates nothing. The texts are a record of its replies for the committed snapshot; regenerate them when the snapshot is rebuilt. Parity totals are checked against the parity fixtures, independently of the tool, in tests/js/mcp-tool-deckhand-status.test.js.",
+ "review_basis": "The tool calculates nothing. The texts are a record of its replies for the committed snapshot and go-live dates; regenerate them when either is rebuilt. Parity totals are checked against the parity fixtures, independently of the tool, in tests/js/mcp-tool-deckhand-status.test.js.",
  "cases": [
   {
    "label": "Tug tools only (the example on the tool page)",
@@ -633,7 +633,8 @@
     },
     "warnings": [],
     "references": [
-     "scripts/mcp/build-deckhand-status.js (snapshot builder)",
+     "scripts/mcp/deckhand-picture.js (live picture, made by the build)",
+     "scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)",
      "scripts/mcp-parity/cases/ (parity cases per tool)"
     ]
    }
@@ -691,8 +692,8 @@
        "method_reference": "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
        "edition_basis": null,
        "parity": {
-        "pass": 7,
-        "total_cases": 7
+        "pass": 8,
+        "total_cases": 8
        },
        "live_since": "2026-12-28"
       },
@@ -1209,7 +1210,8 @@
     },
     "warnings": [],
     "references": [
-     "scripts/mcp/build-deckhand-status.js (snapshot builder)",
+     "scripts/mcp/deckhand-picture.js (live picture, made by the build)",
+     "scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)",
      "scripts/mcp-parity/cases/ (parity cases per tool)"
     ]
    }

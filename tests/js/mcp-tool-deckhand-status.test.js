@@ -6,6 +6,9 @@ const os = require('os');
 const path = require('path');
 const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 const { loadToolDir } = require('../parity/fixture');
+const catalog = require('../../mcp-server/catalog');
+const picture = require('../../mcp-server/deckhand-picture');
+const maker = require('../../scripts/mcp/deckhand-picture');
 
 const SNAPSHOT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
 const STAGES = ['live', 'in_proof', 'in_build', 'promised'];
@@ -21,31 +24,36 @@ function parityTotals() {
 }
 
 const builder = () => require('../../scripts/mcp/build-deckhand-status');
-const readPicture = () => JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
-// A release history that dates every tool as the committed picture does, so checks run the same in a shallow clone.
-const historyOf = picture => ({
-  ref: 'test',
-  head_utc: picture.live_utc,
-  added: new Map(picture.live.filter(r => r[1]).map(([name, since]) => [TOOLS.find(t => t.name === name).source, since])),
-});
+const dates = () => picture.readDates();
+// A tool added to the registry by a pull request: no date recorded, no parity fixture.
+const FAKE = {
+  name: 'fake_new_tool',
+  source: 'mcp-server/tools/fake-new-tool.js',
+  portedFrom: ['digitalmodel.subsea.fake.fake_new_tool'],
+  example: {},
+  compute: () => ({ references: ['Fake reference'] }),
+};
+const withFake = () => jest.spyOn(catalog, 'loadTools').mockReturnValue([...TOOLS, FAKE]);
+const tmp = () => fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'deckhand-status-'));
 
 describe('deckhand_status', () => {
   const tool = TOOLS.find(t => t.name === 'deckhand_status');
   const { call } = server();
   const envelope = () => call('deckhand_status', {}).structuredContent;
+  afterEach(() => jest.restoreAllMocks());
 
   test('lists every tool of this release as live, with its method reference, edition basis, parity count and date', () => {
-    const { result, warnings } = envelope();
-    expect(result.live.map(t => t.tool).sort()).toEqual(TOOLS.map(t => t.name).sort());
+    const { result } = envelope();
+    expect(result.live.map(t => t.tool)).toEqual(TOOLS.map(t => t.name));
     const totals = parityTotals();
+    const recorded = dates();
     for (const row of result.live) {
       expect(typeof row.method_reference).toBe('string');
       expect(row).toHaveProperty('edition_basis');
       if (row.tool in totals) expect(row.parity).toEqual({ pass: totals[row.tool], total_cases: totals[row.tool] });
       else expect(row.parity).toBeNull();
-      if (row.live_since !== null) expect(row.live_since <= result.live_utc.slice(0, 10)).toBe(true);
+      expect(row.live_since).toBe(recorded.dates[row.tool] || 'date not recorded');
     }
-    expect(warnings.join(' ')).not.toMatch(/newer than the picture/);
     const burst = result.live.find(t => t.tool === 'pipe_burst');
     expect(burst.engine_module).toBe('digitalmodel.subsea');
     expect(burst.live_since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -54,10 +62,10 @@ describe('deckhand_status', () => {
   test('says the date of the picture first, and counts live tools from the registry', () => {
     const { result } = envelope();
     expect(Object.keys(result).slice(0, 2)).toEqual(['live_utc', 'snapshot_utc']);
-    expect(result.live_utc).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/);
+    expect(result.live_utc).toBe(dates().dates_utc);
     expect(result.snapshot_utc).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/);
     expect(result.counts.live.now).toBe(TOOLS.length);
-    expect(result.counts.live.dated).toBe(result.live.filter(r => r.live_since).length);
+    expect(result.counts.live.dated).toBe(result.live.filter(r => r.live_since !== 'date not recorded').length);
     for (const stage of STAGES) {
       const count = result.counts[stage];
       expect(count.now).toBe(result[stage].length);
@@ -68,42 +76,92 @@ describe('deckhand_status', () => {
     for (const row of result.promised) expect(row.issue).toMatch(/^digitalmodel#\d+$/);
   });
 
-  test('counts live tools entered in the last 7 days from the dates, before live_utc only', () => {
-    const snap = require(SNAPSHOT);
-    const at = Date.parse(snap.live_utc.replace('Z', ':00Z'));
-    const inWindow = (days, rows = snap.live) => rows.filter(([, since]) => since
-      && at - Date.parse(`${since}T00:00Z`) >= 0 && at - Date.parse(`${since}T00:00Z`) < days * 86400000).length;
+  test('counts live tools entered in the last 7 and 30 days from the recorded dates, before live_utc only', () => {
+    const record = dates();
+    const at = Date.parse(record.dates_utc.replace('Z', ':00Z'));
+    const inWindow = (days, list) => list.filter(since => at - Date.parse(`${since}T00:00Z`) >= 0
+      && at - Date.parse(`${since}T00:00Z`) < days * 86400000).length;
+    const all = TOOLS.map(t => record.dates[t.name]).filter(Boolean);
     const { counts } = envelope().result;
-    expect([counts.live.entered_last_7_days, counts.live.entered_last_30_days]).toEqual([inWindow(7), inWindow(30)]);
-    const saved = snap.live;
+    expect([counts.live.entered_last_7_days, counts.live.entered_last_30_days]).toEqual([inWindow(7, all), inWindow(30, all)]);
     // A date after live_utc and a missing date are not counted, and the undated tool is named.
-    const mutated = saved.map(r => (r[0] === 'pipe_burst' ? [r[0], '2999-01-01', r[2]] : r[0] === 'pipe_collapse' ? [r[0], null, r[2]] : r));
-    const dropped = saved.filter(r => ['pipe_burst', 'pipe_collapse'].includes(r[0]));
+    const edited = { ...record, dates: { ...record.dates, pipe_burst: '2999-01-01' } };
+    delete edited.dates.pipe_collapse;
+    const dropped = [record.dates.pipe_burst, record.dates.pipe_collapse];
     expect(inWindow(30, dropped)).toBeGreaterThan(0); // the edit removes counted rows, so the count must fall
-    snap.live = mutated;
+    const real = picture.loadPicture;
+    jest.spyOn(picture, 'loadPicture').mockImplementation(tools => real(tools, { dates: edited, file: path.join(ROOT, 'none.json') }));
+    const reply = envelope();
+    expect(reply.result.counts.live.entered_last_30_days).toBe(inWindow(30, all) - inWindow(30, dropped));
+    expect(reply.result.counts.live.dated).toBe(TOOLS.length - 1);
+    expect(reply.result.live.find(r => r.tool === 'pipe_collapse').live_since).toBe('date not recorded');
+    // Without a built picture the parity totals are not established, and the reply says so.
+    expect(reply.result.live.find(r => r.tool === 'pipe_burst').parity).toBeNull();
+    expect(reply.warnings.join(' ')).toMatch(/not in the built picture \(npm run build\), so parity is not established/);
+    expect(reply.warnings.join(' ')).toMatch(/\bpipe_collapse\b[^:]*: date not recorded, so not counted/);
+  });
+
+  test('a fake tool added to the registry is in the built picture and the reply with no hand step', () => {
+    const dir = tmp();
     try {
-      const reply = envelope();
-      expect(reply.result.counts.live.entered_last_30_days).toBe(inWindow(30, saved) - inWindow(30, dropped));
-      expect(reply.result.counts.live.dated).toBe(saved.length - 1);
-      expect(reply.warnings.join(' ')).toMatch(/\bpipe_collapse\b[^:]*: not on main at/);
+      withFake();
+      // The build makes the picture from the registry: one more row, no date, no parity, and no failure.
+      const file = path.join(dir, 'built.json');
+      const built = require('../../build').buildDeckhandStatus(file);
+      expect(built.live).toHaveLength(TOOLS.length + 1);
+      expect(built.live[built.live.length - 1]).toEqual(['fake_new_tool', null, null]);
+      expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual(built);
+      expect(maker.pictureProblems(built)).toEqual([]);
+      // The server answers from the served registry, even with a built file made before the tool was added.
+      const reply = call('deckhand_status', { domain: 'subsea' }).structuredContent;
+      const row = reply.result.live.find(t => t.tool === 'fake_new_tool');
+      expect(row).toMatchObject({ engine_module: 'digitalmodel.subsea', parity: null, live_since: 'date not recorded' });
+      expect(envelope().result.counts.live.now).toBe(TOOLS.length + 1);
+      expect(reply.warnings.join(' ')).toMatch(/\bfake_new_tool\b[^:]*: date not recorded/);
+      expect(reply.warnings.join('\n')).toMatch(/^fake_new_tool: not in the built picture/m);
+      expect(reply.result.live.find(t => t.tool === 'pipe_burst').parity).not.toBeNull();
+      // The fill script dates it where the history has it, and keeps every recorded date.
+      const history = { ref: 'test', head_utc: '2027-01-02T03:04Z', added: new Map([[FAKE.source, '2027-01-02']]) };
+      const { record, filled, missing } = builder().fillDates(dates(), { history, tools: [...TOOLS, FAKE] });
+      expect([filled, missing]).toEqual([['fake_new_tool'], []]);
+      expect(record).toEqual({ dates_utc: '2027-01-02T03:04Z', ref: 'test', dates: { ...dates().dates, fake_new_tool: '2027-01-02' } });
+      // Without full history nothing is filled, and the tool stays "date not recorded".
+      expect(builder().fillDates(dates(), { history: null, tools: [...TOOLS, FAKE] }))
+        .toMatchObject({ filled: [], missing: ['fake_new_tool'], record: dates() });
     } finally {
-      snap.live = saved;
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  test('a tool newer than the picture is listed with parity and date not established, a warning, and fails the check', () => {
-    const snap = require(SNAPSHOT);
-    const saved = snap.live;
-    snap.live = saved.filter(([name]) => name !== 'pipe_burst');
-    try {
-      expect(builder().checkSnapshot(snap, { history: null })).toContain('pipe_burst: in the release but not in the picture');
-      const reply = call('deckhand_status', { domain: 'subsea' }).structuredContent;
-      const burst = reply.result.live.find(t => t.tool === 'pipe_burst');
-      expect([burst.parity, burst.live_since]).toEqual([null, null]);
-      expect(reply.warnings.join(' ')).toMatch(/\bpipe_burst\b[^:]*: newer than the picture/);
-    } finally {
-      snap.live = saved;
-    }
+  test('the check fails when the built picture and the served tools differ', () => {
+    const built = maker.buildPicture();
+    expect(maker.pictureProblems(built)).toEqual([]);
+    withFake();
+    expect(maker.pictureProblems(built)).toEqual([
+      `live: ${TOOLS.length} rows in the picture, ${TOOLS.length + 1} tools served`,
+      'fake_new_tool: served but not in the picture',
+    ]);
+    jest.restoreAllMocks();
+    const edit = change => ({ ...built, live: built.live.map(r => (r[0] === 'pipe_burst' ? change(r) : r)) });
+    expect(maker.pictureProblems(edit(r => [r[0], r[1], 1])).join(' ')).toMatch(/pipe_burst: parity total 1 in the picture/);
+    expect(maker.pictureProblems(edit(r => [r[0], 'soon', r[2]])).join(' ')).toMatch(/pipe_burst: live date soon is not a date/);
+    expect(maker.pictureProblems({ ...built, live: [...built.live, ['retired_tool', null, null]] }))
+      .toContain('retired_tool: in the picture but not served');
+  });
+
+  test('the server finds the picture npm run build wrote, under mcp-server/ where Vercel bundles it', () => {
+    // Jest's global set-up runs npm run build, so the built file is there and is the picture of this release.
+    const built = JSON.parse(fs.readFileSync(picture.BUILT_FILE, 'utf8'));
+    expect(built).toEqual(maker.buildPicture());
+    expect(maker.pictureProblems(built)).toEqual([]);
+    const loaded = picture.loadPicture(TOOLS);
+    expect([loaded.live_utc, loaded.unbuilt, [...loaded.rows].map(([name, r]) => [name, r.since, r.total])])
+      .toEqual([built.live_utc, [], built.live]);
+    // vercel.json bundles mcp-server/** with the function; the file is made by the build, never committed.
+    expect(path.relative(ROOT, picture.BUILT_FILE)).toMatch(/^mcp-server\//);
+    expect(require('../../vercel.json').functions['api/mcp.js'].includeFiles).toBe('mcp-server/**');
+    expect(require('../../vercel.json').buildCommand).toMatch(/npm run build/);
+    expect(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8')).toMatch(/^mcp-server\/data\/deckhand_status\.built\.json$/m);
   });
 
   test('says the call allowance is not counted yet', () => {
@@ -117,69 +175,32 @@ describe('deckhand_status', () => {
     expect(result.domain).toBe('geotechnical');
   });
 
-  test('the committed picture matches this release, one row per line, under 16 kB', () => {
+  test('the committed snapshot holds only the GitHub stages, one row per line, under 16 kB', () => {
     const text = fs.readFileSync(SNAPSHOT, 'utf8');
     expect(Buffer.byteLength(text)).toBeLessThan(16384);
-    const picture = JSON.parse(text);
-    expect(builder().serialise(picture)).toBe(text);
-    expect(text.split('\n').filter(line => /^ {4}\["/.test(line)).length)
-      .toBe(STAGES.reduce((n, stage) => n + picture[stage].length, 0));
-    expect(builder().checkSnapshot(picture)).toEqual([]);
+    const snapshot = JSON.parse(text);
+    expect(Object.keys(snapshot)).toEqual(['snapshot_utc', 'repos', 'in_proof', 'in_build', 'promised']);
+    expect(builder().serialise(snapshot)).toBe(text);
+    expect(builder().checkSnapshot(snapshot)).toEqual([]);
+    expect(builder().checkSnapshot({ ...snapshot, live: [] })).toEqual(['live: not a snapshot field (the build makes the live rows)']);
     expect(tool.portedFrom).toEqual([]);
   });
 
-  test('the live rows are the registry joined to the release history and the parity fixtures', () => {
-    const picture = readPicture();
-    expect(builder().liveRows(historyOf(picture))).toEqual(picture.live);
-    // Where the clone has full history, the dates are the ones git gives (a shallow CI clone skips this).
+  test('the committed go-live dates are one per line and name only served tools, with the dates git gives', () => {
+    const text = fs.readFileSync(picture.DATES_FILE, 'utf8');
+    const record = JSON.parse(text);
+    expect(builder().serialiseDates(record)).toBe(text);
+    expect(record.dates_utc).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/);
+    const served = new Set(TOOLS.map(t => t.name));
+    for (const [name, since] of Object.entries(record.dates)) {
+      expect([name, served.has(name), since <= record.dates_utc.slice(0, 10)]).toEqual([name, true, true]);
+    }
+    // Where the clone has full history, the recorded dates are the ones git gives (a shallow CI clone skips this).
     const history = builder().releaseHistory();
     if (history) {
-      for (const [name, since] of picture.live) {
-        if (since !== null) expect([name, since]).toEqual([name, history.added.get(TOOLS.find(t => t.name === name).source)]);
+      for (const [name, since] of Object.entries(record.dates)) {
+        expect([name, since]).toEqual([name, history.added.get(TOOLS.find(t => t.name === name).source)]);
       }
-    }
-  });
-
-  test('the check names a missing or extra tool, a wrong count, a stale parity total and a wrong or missing date', () => {
-    const { checkSnapshot } = builder();
-    const picture = readPicture();
-    const history = historyOf(picture);
-    expect(checkSnapshot(picture, { history })).toEqual([]);
-    const dropped = { ...picture, live: picture.live.filter(([name]) => name !== 'pipe_burst') };
-    expect(checkSnapshot(dropped, { history })).toEqual(expect.arrayContaining([
-      `live: ${TOOLS.length - 1} rows in the picture, ${TOOLS.length} tools in the release`,
-      'pipe_burst: in the release but not in the picture',
-      'fix: node scripts/mcp/build-deckhand-status.js --live',
-    ]));
-    const extra = { ...picture, live: [...picture.live, ['retired_tool', '2026-12-14', null]] };
-    expect(checkSnapshot(extra, { history })).toContain('retired_tool: in the picture but not in the release');
-    const edit = (name, change) => ({ ...picture, live: picture.live.map(r => (r[0] === name ? change(r) : r)) });
-    expect(checkSnapshot(edit('pipe_burst', r => [r[0], r[1], 1]), { history }).join(' '))
-      .toMatch(/pipe_burst: parity total 1 in the picture/);
-    expect(checkSnapshot(edit('pipe_burst', r => [r[0], '2026-12-01', r[2]]), { history }).join(' '))
-      .toMatch(/pipe_burst: live since 2026-12-01 in the picture, \d{4}-\d{2}-\d{2} in the release history/);
-    expect(checkSnapshot(edit('pipe_burst', r => [r[0], null, r[2]]), { history }).join(' '))
-      .toMatch(/pipe_burst: no live date in the picture/);
-    expect(checkSnapshot(edit('pipe_burst', r => [r[0], '2999-01-01', r[2]]), { history: null }).join(' '))
-      .toMatch(/pipe_burst: live_since 2999-01-01 is not a date on or before live_utc/);
-    // A tool that reached main after live_utc may stay undated until the next rebuild.
-    const later = new Map(history.added);
-    later.set(TOOLS.find(t => t.name === 'pipe_burst').source, '2999-01-01');
-    expect(checkSnapshot(edit('pipe_burst', r => [r[0], null, r[2]]), { history: { ...history, added: later } })).toEqual([]);
-  });
-
-  test('the release build fails when the picture has fallen behind the registry (the 25 Dec picture of 52 tools)', () => {
-    const { assertDeckhandStatusCurrent } = require('../../build');
-    const picture = readPicture();
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deckhand-status-'));
-    try {
-      const stale = path.join(dir, 'stale.json');
-      fs.writeFileSync(stale, JSON.stringify({ ...picture, live: picture.live.slice(0, 52) }));
-      expect(() => assertDeckhandStatusCurrent(stale))
-        .toThrow(`live: 52 rows in the picture, ${TOOLS.length} tools in the release`);
-      expect(() => assertDeckhandStatusCurrent()).not.toThrow();
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

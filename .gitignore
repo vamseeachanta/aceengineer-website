@@ -1,5 +1,7 @@
 # Build artifacts
 dist/
+# deckhand_status live rows, made by npm run build (scripts/mcp/deckhand-picture.js)
+mcp-server/data/deckhand_status.built.json
 node_modules/
 
 # Python virtual environments

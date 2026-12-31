@@ -1,12 +1,15 @@
 'use strict';
 
 // Issue #543: the life cycle of the work behind Deckhand in one call: live, in proof, in build and promised.
-// Reads the release picture mcp-server/data/deckhand_status.json (scripts/mcp/build-deckhand-status.js) and the
-// tool modules of this release. The live rows of the picture are built from the same registry and checked against
-// it by the release build, so they cannot fall behind it. Makes no network call and calculates nothing.
+// The live rows are the picture npm run build makes from the registry, the parity fixtures and the committed go-live
+// dates (scripts/mcp/deckhand-picture.js, read through mcp-server/deckhand-picture.js), so they are always those of
+// the release that serves them. The other
+// stages come from the release-time snapshot of public GitHub state, mcp-server/data/deckhand_status.json
+// (scripts/mcp/build-deckhand-status.js). Makes no network call and calculates nothing.
 
 const path = require('path');
 const { editionBasisFor } = require('./common');
+const picture = require('../deckhand-picture');
 
 const SNAPSHOT_FILE = path.join(__dirname, '..', 'data', 'deckhand_status.json');
 const DAY_MS = 24 * 3600 * 1000;
@@ -58,14 +61,16 @@ function entered(rows, dateOf, days, at) {
 
 function compute({ domain }) {
   const snap = snapshot();
+  const tools = releaseTools();
+  const pic = picture.loadPicture(tools);
   const githubAt = utcTime(snap.snapshot_utc);
-  const liveAt = utcTime(snap.live_utc);
-  const byName = new Map(snap.live.map(([name, since, total]) => [name, { since, total }]));
+  const liveAt = utcTime(pic.live_utc);
+  const byName = pic.rows;
   const self = module.exports.name;
-  const live = releaseTools()
+  const live = tools
     .filter(tool => domain === undefined || domainOf(tool) === domain)
     .map(tool => {
-      const row = byName.get(tool.name) || { since: null, total: null };
+      const row = byName.get(tool.name);
       return {
         tool: tool.name,
         domain: domainOf(tool),
@@ -73,16 +78,17 @@ function compute({ domain }) {
         method_reference: tool.name === self ? 'Release picture of the registry and public GitHub state' : methodReference(tool),
         edition_basis: tool.editionBasis ? editionBasisFor(tool, tool.example) : null,
         parity: row.total === null ? null : { pass: row.total, total_cases: row.total },
-        live_since: row.since,
+        live_since: row.since === null ? picture.NOT_RECORDED : row.since,
       };
     });
   const inProof = snap.in_proof.map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
   const inBuild = snap.in_build.map(([issue, engine_repo, opened, goal]) => ({ issue, engine_repo: engine_repo || 'not stated', opened, goal }));
-  const newer = live.filter(r => !byName.has(r.tool)).map(r => r.tool);
-  const notOnMain = live.filter(r => byName.has(r.tool) && r.live_since === null).map(r => r.tool);
+  const isDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const undated = live.filter(r => !isDate(r.live_since)).map(r => r.tool);
+  const unbuilt = pic.unbuilt.filter(name => live.some(r => r.tool === name));
   const promised = snap.promised.map(([issue, opened, goal]) => ({ issue, opened, goal }));
   const stages = {
-    live: [live, r => r.live_since, liveAt],
+    live: [live, r => (isDate(r.live_since) ? r.live_since : null), liveAt],
     in_proof: [inProof, r => r.opened, githubAt],
     in_build: [inBuild, r => r.opened, githubAt],
     promised: [promised, r => r.opened, githubAt],
@@ -95,7 +101,7 @@ function compute({ domain }) {
   }]));
   return {
     result: {
-      live_utc: snap.live_utc,
+      live_utc: pic.live_utc,
       snapshot_utc: snap.snapshot_utc,
       ...(domain === undefined ? {} : { domain }),
       counts,
@@ -106,13 +112,15 @@ function compute({ domain }) {
       allowance: 'not counted yet',
       repos_read: snap.repos,
     },
-    method: 'Release picture: the live tools of this registry dated from the release history of main, and a snapshot '
-      + 'of public GitHub state for the other stages. Nothing is calculated.',
-    references: ['scripts/mcp/build-deckhand-status.js (snapshot builder)', 'scripts/mcp-parity/cases/ (parity cases per tool)'],
+    method: 'Release picture: the live tools of this registry with the parity fixtures and the recorded go-live dates, '
+      + 'and a snapshot of public GitHub state for the other stages. Nothing is calculated.',
+    references: ['scripts/mcp/deckhand-picture.js (live picture, made by the build)',
+      'scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)', 'scripts/mcp-parity/cases/ (parity cases per tool)'],
     assumptions: [
       'Live means a tool of this release; counts.live.now is the number of tools this server serves. live_since is the UTC date '
         + 'the first-parent commit of main added its file at its current path (renames are not followed, so a tool moved '
-        + 'from an older file shows the move date); null for a tool not yet on main when the live rows were read (live_utc).',
+        + 'from an older file shows the move date), as recorded up to live_utc; "date not recorded" for a tool whose date '
+        + 'is not recorded yet.',
       'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
         + 'A tool with no digitalmodel or worldenergydata engine has parity null.',
       'In proof: an open pull request here that adds a tool file. In build: an open mcp-candidate issue in a public repo. '
@@ -121,11 +129,11 @@ function compute({ domain }) {
         + 'or snapshot_utc (the other stages). Rows without a date and rows that left the stage are not counted; '
         + 'counts.live.dated is the number of live tools with a date.',
     ],
-    validity_range: [`Live tools as of ${snap.live_utc}; in proof, in build and promised as of ${snap.snapshot_utc}. `
-      + 'Not the state at the time of the call.'],
+    validity_range: [`Live tools of this release, dates recorded up to ${pic.live_utc}; in proof, in build and promised `
+      + `as of ${snap.snapshot_utc}. Not the state at the time of the call.`],
     warnings: [
-      ...(newer.length ? [`${newer.join(', ')}: newer than the picture, so live_since and parity are not established here.`] : []),
-      ...(notOnMain.length ? [`${notOnMain.join(', ')}: not on main at ${snap.live_utc}, so live_since is not established and not counted.`] : []),
+      ...(undated.length ? [`${undated.join(', ')}: date not recorded, so not counted in entered_last_7_days or entered_last_30_days.`] : []),
+      ...(unbuilt.length ? [`${unbuilt.join(', ')}: not in the built picture (npm run build), so parity is not established here.`] : []),
     ],
   };
 }

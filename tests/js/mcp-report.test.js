@@ -216,6 +216,18 @@ function report(name, overrides = {}) {
   return document.querySelector('main');
 }
 
+test.each([
+  ['wave_number', 'wave number', '3 entries'],
+  ['tool_details', 'tool details', '1 entry'],
+])('tool_details labels the catalogue name and inputs for %s', (tool, name, count) => {
+  const main = report('tool_details', { tool });
+  const rows = [...main.querySelectorAll('.pair tbody tr')].map(row => [...row.cells].map(cell => cell.textContent));
+  const headings = rows.map(([heading]) => heading);
+  expect(headings.filter(heading => /Line section|rates as decimals/.test(heading))).toEqual([]);
+  expect(rows).toContainEqual(['Tool name in catalogue', '—', name, '—']);
+  expect(rows).toContainEqual(['Tool inputs', '—', count, '—']);
+});
+
 test('the list of needed values gives each quantity and unit without a verdict', () => {
   const main = report('code_values_needed');
   expect(main.querySelector('.lead').textContent).toMatch(/7 values.*no calculation/i);

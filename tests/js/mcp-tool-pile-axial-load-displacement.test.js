@@ -31,6 +31,7 @@ describe('pile_axial_load_displacement', () => {
     const reply = server().post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
     const listed = reply.json.result.tools.find(t => t.name === 'pile_axial_load_displacement');
     expect(JSON.stringify(listed).length + 1).toBeLessThan(1300);
+    expect(listed.description).toMatch(/assumed 2GEO §8[.]4/i);
     expect(listed.inputSchema.properties.ea_kn.title).toContain('[kN]');
   });
 
@@ -76,6 +77,34 @@ describe('pile_axial_load_displacement', () => {
     expect(at.tip_kn).toBeCloseTo(638.034, 3);
     expect(at.shaft_kn).toBeCloseTo(2991.966, 3);
     expect(at.head_displacement_m * 1000).toBeCloseTo(14.2665, 4);
+    expect(warnings.join(' ')).toMatch(/soften/);
+  });
+
+  test.each([
+    [10449, 7.772358, 20.237572],
+    [10450, 9.057472, 21.948642],
+  ])('two clay peaks in one bracket: first crossing of %s kN', (load, tipMm, headMm) => {
+    // Solve each linear midpoint equation directly, then bracket the roots at
+    // 7.77–7.99 mm and 8.38–9.081197 mm. Only the second peak reaches 10450 kN.
+    const { at_head_load: at } = ok({
+      ea_kn: 18e6, diameter_m: 1, tip_area_m2: 0.785, end_bearing_kpa: 1200,
+      layers: [
+        { thickness_m: 20, soil_type: 'clay', tmax_kpa: 120, residual_ratio: 0.8 },
+        { thickness_m: 18, soil_type: 'clay', tmax_kpa: 10, residual_ratio: 0.8 },
+        { thickness_m: 10, soil_type: 'clay', tmax_kpa: 100, residual_ratio: 0.9 },
+      ],
+      head_load_kn: load,
+    }).result;
+    expect(at.status).toBe('established');
+    expect(at.head_load_kn).toBeCloseTo(load, 6);
+    expect(at.tip_displacement_m * 1000).toBeCloseTo(tipMm, 6);
+    expect(at.head_displacement_m * 1000).toBeCloseTo(headMm, 6);
+  });
+
+  test('the mixed example softens at a tip spring knot between rising samples', () => {
+    // Linear midpoint solution: 5363.903 kN at 15.6 mm tip, then 5359.508 at 17.101232 mm.
+    const { result, warnings } = ok({ ...tool.example, head_load_kn: 5362 });
+    expect(result.at_head_load.head_displacement_m * 1000).toBeCloseTo(22.207076, 6);
     expect(warnings.join(' ')).toMatch(/soften/);
   });
 

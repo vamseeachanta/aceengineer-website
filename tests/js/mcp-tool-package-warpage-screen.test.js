@@ -83,28 +83,41 @@ describe('package_warpage_screen', () => {
     expect(ok({ ...CASE, warpage_limit_um: 5000 }).result.limit.status).toBe('within limit');
   });
 
-  test('a uniform CTE stack does not bend and its radius is null (infinite)', () => {
-    const r = ok({ ...CASE, stack_layers: CASE.stack_layers.map(x => ({ ...x, cte_ppm_per_k: 10 })) }).result;
+  test.each([[[10, 10]], [[15, 15]], [[3, 10, 3]], [[1, -2, 1]]])('balanced thermal moments for CTE %j give a flat stack', ctes => {
+    const stack_layers = ctes.map(cte_ppm_per_k => ({ ...CASE.stack_layers[0], cte_ppm_per_k }));
+    const r = ok({ ...tool.example, stack_layers }).result;
     expect(r.curvature_1_m).toBe(0);
     expect(r.radius_m).toBeNull();
     expect(r.convex_side).toBe('flat');
+    expect(r.warpage.die.warpage_um).toBe(0);
     expect(r.warpage.substrate.warpage_um).toBe(0);
+  });
+
+  test.each([200, -200])('a 50 mm span at the arc diameter is refused at %s K', reflow_delta_t_c => {
+    // |kappa| = 1.5 x 14e-6 x 200 / 0.000105 = 40 1/m.
+    const stack_layers = CASE.stack_layers.map(x => ({ ...x, thickness_mm: 0.0525 }));
+    const args = { ...CASE, stack_layers, reflow_delta_t_c };
+    expect(call(tool.name, args).content[0].text).toMatch(/Input refused.*arc diameter/);
+    expect(call(tool.name, { ...args, substrate_dims_mm: [39.999, 30] }).isError).toBe(false);
+    // A symmetric stack is flat under the die. The remaining 50 mm follows the lower pair.
+    const stepped = { ...args, stack_layers: [...stack_layers, stack_layers[0]], die_layers: 1,
+      die_dims_mm: [6, 8], substrate_dims_mm: [36, 48] };
+    expect(call(tool.name, stepped).content[0].text).toMatch(/Input refused.*sine of the slope/);
   });
 
   test('the JESD22-B112 limits and a die smaller than its substrate are reported as not established', () => {
     const out = ok(CASE);
     expect(out.result.not_established.join(' ')).toMatch(/JESD22-B112/);
-    expect(out.warnings.join(' ')).toMatch(/every layer covers the substrate/);
+    expect(out.warnings.join(' ')).toMatch(/assumes every layer covers the substrate.*die_layers.*beyond the die footprint/);
+    expect(out.warnings.join(' ')).not.toMatch(/bends the substrate only/);
   });
 
-  // die_layers (digitalmodel #8401): the top n layers cover only the die. By hand, as in digitalmodel
-  // test_single_layer_substrate_runs_straight_beyond_the_die: half die diagonal 7.0711 mm, sin = 4.2 x 7.0711e-3
-  // = 0.029698; the arc rises 105.02 um and the straight single-layer substrate beyond adds 0.029712 x 17.9289 mm
-  // = 532.70 um, 637.72 um in all.
-  test('die_layers 1: the single-layer substrate runs straight beyond the die, 637.72 um over its diagonal', () => {
+  // The 40 x 30 diagonal crosses the centred square over 50 x 10/40 = 12.5 mm.
+  // sin(phi) = 4.2 x 0.00625. Arc rise 82.0454 um plus 18.75 mm of tangent adds up to 574.4025 um.
+  test('die_layers 1: the single-layer substrate runs straight beyond the die edge', () => {
     const out = ok({ ...CASE, die_layers: 1 });
     const r = out.result;
-    expect(r.warpage.substrate.warpage_um).toBeCloseTo(637.72, 2);
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(574.402548, 6);
     expect(r.warpage.die.warpage_um).toBeCloseTo(105.02, 2);
     expect(r.die_footprint).toEqual({ die_layers: 1, curvature_outside_die_1_m: 0 });
     expect(r.not_established.join(' ')).not.toMatch(/die smaller/);
@@ -113,8 +126,21 @@ describe('package_warpage_screen', () => {
     expect(ok(CASE).result.die_footprint).toBeNull();
   });
 
+  // The substrate diagonals cross 12 sqrt(2) and 10 sqrt(2) mm of die. The die bow uses its own diagonal.
+  test.each([
+    [[15, 12], 45, [[16, 25, 0.6], [22, 10, 0.3], [2.6, 130, 0.75], [17, 120, 0.5]], -220, 2, 620, 629.302650, 42.566987],
+    [[20, 10], 60, [[12, 25, 0.4], [17, 20, 0.4], [3, 130, 0.7]], -200, 1, 500, 766.005, 111.305802],
+  ])('a rectangular die %j on a %s mm square exceeds the caller limit', (die, side, layers, dt, n, limit, bow, dieBow) => {
+    const stack_layers = layers.map(([cte_ppm_per_k, modulus_gpa, thickness_mm]) => ({ cte_ppm_per_k, modulus_gpa, thickness_mm }));
+    const r = ok({ die_dims_mm: die, substrate_dims_mm: [side, side], stack_layers, reflow_delta_t_c: dt,
+      die_layers: n, warpage_limit_um: limit }).result;
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(bow, 3);
+    expect(r.warpage.die.warpage_um).toBeCloseTo(dieBow, 5);
+    expect(r.limit.status).toBe('exceeds limit');
+  });
+
   test('die_layers with a die as wide as the substrate gives the full arc', () => {
-    const full = { ...CASE, die_dims_mm: [40, 30] };
+    const full = { ...CASE, die_dims_mm: [30, 40] };
     expect(ok({ ...full, die_layers: 1 }).result.warpage.substrate.warpage_um)
       .toBeCloseTo(ok(full).result.warpage.substrate.warpage_um, 9);
   });
@@ -188,10 +214,10 @@ describe('package_warpage_screen', () => {
     expect(ok(CASE).validity_range.join(' ')).toMatch(/Curvature below 2 \/ substrate diagonal/);
   });
 
-  // Follow-up to #665, point 3: with die_layers the substrate value is not an arc sagitta (637.720 um, not 1316.138 um).
+  // Follow-up to #665, point 3: with die_layers the substrate value is not an arc sagitta (574.403 um, not 1316.138 um).
   test('the references and the report label name the stepped method, not the arc sagitta, with die_layers', () => {
     const stepped = ok({ ...CASE, die_layers: 1 });
-    expect(stepped.result.warpage.substrate.warpage_um).toBeCloseTo(637.720, 3);
+    expect(stepped.result.warpage.substrate.warpage_um).toBeCloseTo(574.403, 3);
     expect(stepped.method.references.join(' ')).toMatch(/peak-to-valley deflection of the stepped curvature/);
     expect(stepped.method.references).not.toContain('warpage as the circular-arc sagitta over the diagonal');
     expect(ok(CASE).method.references).toContain('warpage as the circular-arc sagitta over the diagonal');

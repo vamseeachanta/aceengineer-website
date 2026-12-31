@@ -1,6 +1,11 @@
 'use strict';
 
 const fs = require('node:fs');
+const path = require('node:path');
+
+function builtRoute(dist, file, paths = path) {
+  return '/' + paths.relative(dist, file).split(paths.sep).join('/');
+}
 
 function changedFiles() {
   const file = process.env.VISUAL_CHANGED_FILES;
@@ -67,4 +72,4 @@ function selectShot(changes, page, name) {
   return project => shots.includes(`tests/visual/__screenshots__/${project}/${name}.png`);
 }
 
-module.exports = { changedFiles, affectsPage, selectShot };
+module.exports = { builtRoute, changedFiles, affectsPage, selectShot };

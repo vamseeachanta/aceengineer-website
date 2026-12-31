@@ -37,7 +37,7 @@ const STATUSES = ['in build', 'in proof', 'live', 'retired'];
 // Domain names a catalogue entry may carry. A tool with any other domain fails the build.
 const PUBLIC_DOMAINS = [
   'asset_integrity', 'bsee', 'cathodic_protection', 'cost', 'current_loads', 'deckhand', 'drilling_riser',
-  'economics', 'fatigue', 'field_development', 'geotechnical', 'hydrodynamics', 'hydrostatics', 'infrastructure',
+  'economics', 'fatigue', 'field_development', 'geotechnical', 'hse', 'hydrodynamics', 'hydrostatics', 'infrastructure',
   'marine_operations', 'marine_ops', 'materials', 'modules', 'naval_architecture', 'power', 'process_piping',
   'production_engineering', 'riser', 'specialized', 'structural', 'subsea', 'thermal', 'tug', 'viv_screening',
   'weather_window', 'well', 'wind_energy',

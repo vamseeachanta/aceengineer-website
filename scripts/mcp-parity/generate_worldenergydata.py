@@ -194,11 +194,22 @@ def cash_flow_value(a):
     }
 
 
+def safety_incidence_rate(a):
+    from worldenergydata.hse.incidence_rate import incidence_rate
+    from worldenergydata.hse.peer_quartiles import peer_quartiles
+
+    out = {"rate_per_200000_hours": incidence_rate(a["incident_count"], a["hours_worked"])}
+    if "peer_rates" in a:
+        out["peer_quartiles"] = peer_quartiles(a["peer_rates"])  # None below 10 rates; the tool's schema refuses those
+    return out
+
+
 ADAPTERS = {
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
+    "safety_incidence_rate": safety_incidence_rate,
 }
 
 

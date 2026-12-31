@@ -6294,6 +6294,55 @@
       "known_limits": null
     },
     {
+      "name": "safety_incidence_rate",
+      "title": "Safety incidence rate (cases per 200,000 hours)",
+      "domain": "hse",
+      "purpose": "Cases per 200,000 employee-hours (BLS, TRIR/LTIR basis) with optional peer quartiles. No verdict.",
+      "inputs": [
+        {
+          "name": "incident_count",
+          "type": "integer",
+          "unit": "count",
+          "required": true,
+          "description": "Cases the user chose to count (for example recordables) [count]"
+        },
+        {
+          "name": "hours_worked",
+          "type": "number",
+          "unit": "h",
+          "required": true,
+          "description": "Actual employee-hours of the same people and period, no paid leave [h]"
+        },
+        {
+          "name": "peer_rates",
+          "type": "array",
+          "unit": "cases/200,000 h",
+          "required": false,
+          "description": "Rates of a peer group, at least 10, for quartiles [cases/200,000 h]"
+        }
+      ],
+      "method_references": [
+        "BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, \"How to compute incidence rates\", https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+        "Cal/OSHA, Brief Guide to Recordkeeping Requirements, 2021 revision, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.hse.incidence_rate.incidence_rate",
+        "worldenergydata.hse.peer_quartiles.peer_quartiles"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 and 0 x 200,000 / 100,000 = 0, the golden cases of the issue checked against the worldenergydata engine; quartiles of the rates 0 to 9 at ranks 2.25, 4.5 and 6.75 (worldenergydata hand case). Parity with worldenergydata hse.incidence_rate and hse.peer_quartiles."
+      },
+      "known_limits": [
+        "The user classifies the cases; the tool cannot check that they are recordable or that the hours match.",
+        "No acceptance threshold or compliance verdict is given.",
+        "Rates of small groups are noisy: one case in fewer than 200,000 h moves the rate by more than 1."
+      ]
+    },
+    {
       "name": "seabed_pressure",
       "title": "Seabed or bottom pressure of a fluid column",
       "domain": "hydrostatics",

@@ -96,8 +96,15 @@ describe('pump_suction_npsh', () => {
     expect(okFigure.textContent).toContain('meets minimum');
     // The required ratio reads as a plain number with its own symbol R, not a dash unit or the shared γf.
     expect(okDoc.querySelector('.summary').textContent).toContain("NPSHa against 1.3 times the maker's NPSHr of 4 m.");
-    const ratioRow = [...okDoc.querySelectorAll('tr')].find(tr => tr.textContent.startsWith('Required ratio NPSHa / NPSHr'));
-    expect(ratioRow.textContent.replace(/\s+/g, '')).toBe('RequiredratioNPSHa/NPSHrR1.3001');
+    // Every table that shows the ratio (inputs and results) uses the pump label; none takes γf or a dash unit.
+    const ratioRows = [...okDoc.querySelectorAll('tr')].filter(tr => tr.textContent.startsWith('Required ratio'));
+    expect(ratioRows.map(tr => tr.textContent.replace(/\s+/g, ''))).toEqual(Array(2).fill('RequiredratioNPSHa/NPSHrR1.3001'));
+    expect(okDoc.body.textContent).not.toMatch(/γ_?f/);
+    // A near-edge ratio on page 1 is named by the pump label too.
+    const [, , nearDoc] = figureOf({ surface_height_m: -4.5, suction_loss_m: 1.5, required_ratio: 1.1 });
+    expect(nearDoc.body.textContent).not.toMatch(/γ_?f/);
+    expect([...nearDoc.querySelectorAll('tr')].map(tr => tr.textContent.replace(/\s+/g, ' ').trim())
+      .filter(t => t.startsWith('Required ratio') && !t.startsWith('Required ratio NPSHa / NPSHr'))).toEqual([]);
     const [held, heldFigure] = figureOf({ surface_pressure_kpa_abs: 4, surface_height_m: 8 });
     expect(held.pass_fail).toBe('CHECK_UNITS');
     expect(heldFigure.textContent).toContain('verdict withheld');

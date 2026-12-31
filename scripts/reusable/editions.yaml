@@ -35,3 +35,4 @@ weld_preheat: EN 1011-2:2001 Annex C method B, values from secondary sources
 tug_push_alongside: No standard clause; coefficients and push fraction are inputs
 suction_caisson_installation: DNV-RP-E303, October 2005
 equipment_support_load_screen: ASCE 7-16; AISC 360-16
+generator_sizing_screen: ISO 8528-1 and IEEE 3002.7 by title, no edition

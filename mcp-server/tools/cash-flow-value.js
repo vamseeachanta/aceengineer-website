@@ -10,7 +10,7 @@ const { RefusedInput } = require('./common');
 const ZERO_RATE = -1e-9; // a root this close below zero breaks even (finance._ZERO_RATE)
 const SAME_ROOT = 1e-7; // relative spacing below which two roots are one rate (finance._SAME_ROOT)
 const SCAN_POINTS = 4000;
-const DEPTH = 4; // derivatives of P used to separate its stationary points; pairs of zeros of P^(4) in one interval are not seen
+const DEPTH = 4; // derivatives of P used to separate its sign changes; pairs of zeros of P^(4) in one interval are not seen
 const MAX_FLOWS = 600;
 
 const inputSchema = {
@@ -49,19 +49,14 @@ function decimalUnits(values) {
   return parts.map(([integer, exponent]) => integer * 10n ** BigInt(exponent - unit));
 }
 
-// Evaluate P at x = a/b using integers, multiplying through by b^degree.
-// At a repeated root the residual is second order in the location error of
-// the stationary point. Allow 1e-26 of the cancelling terms there only.
-function preciseSign(coefficients, x, stationary) {
+// Sign of P(x) at x = a/b using integers, multiplying through by b^degree.
+function preciseSign(coefficients, x) {
   const [a, b] = decimalUnits([x, 1]);
-  let value = 0n, scale = 0n, power = 1n;
+  let value = 0n, power = 1n;
   for (let t = coefficients.length - 1; t >= 0; t--) {
-    const term = coefficients[t] * power;
-    value = value * a + term;
-    scale = scale * a + (term < 0n ? -term : term);
+    value = value * a + coefficients[t] * power;
     power *= b;
   }
-  if (stationary && (value < 0n ? -value : value) * 10n ** 26n <= scale) return 0;
   return value < 0n ? -1 : value > 0n ? 1 : 0;
 }
 
@@ -76,40 +71,134 @@ function bisect(f, a, b, fa) {
   return 0.5 * (a + b);
 }
 
-/** Return the IRRs found, in ascending order. Inputs are validated cash flows and decimalUnits(cashFlows). */
-function internalRates(cashFlows, amounts) {
-  if (!(cashFlows.some(v => v > 0) && cashFlows.some(v => v < 0))) return [];
-  // Zero flows at either end give roots x = 0 or none, which are not rates (np.roots strips them);
-  // left in, P underflows to zero far from any root (review of #468).
-  let first = 0, last = cashFlows.length - 1;
-  while (cashFlows[first] === 0) first++;
-  while (cashFlows[last] === 0) last--;
-  const flows = cashFlows.slice(first, last + 1);
-  const coefficients = amounts.slice(first, last + 1);
-  // Level k holds P^(k): its coefficients in floats, as integers in the unit of decimalUnits, and in magnitude.
-  const levels = [{ f: flows, exact: coefficients }];
-  for (let k = 1; k <= DEPTH && levels[k - 1].f.length > 1; k++) {
-    const { f, exact } = levels[k - 1];
-    levels.push({ f: f.slice(1).map((v, i) => (i + 1) * v), exact: exact.slice(1).map((v, i) => BigInt(i + 1) * v) });
+// Integer polynomials, lowest power first. For x > 0, dropping zero coefficients at either end
+// changes no sign and no positive root, and keeps the floating evaluation in poly from underflowing.
+const trim = c => {
+  let first = 0, last = c.length - 1;
+  while (first <= last && c[first] === 0n) first++;
+  while (last >= first && c[last] === 0n) last--;
+  return c.slice(first, last + 1);
+};
+const derivative = c => c.slice(1).map((v, i) => BigInt(i + 1) * v);
+const absBig = v => (v < 0n ? -v : v);
+const gcdBig = (a, b) => { while (b) [a, b] = [b, a % b]; return absBig(a); };
+
+// Floating copies for poly, scaled by a power of two so that none overflows.
+function toFloats(c) {
+  const bits = Math.max(...c.map(v => absBig(v).toString(2).length));
+  const shift = BigInt(Math.max(0, bits - 900));
+  return c.map(v => Number(v >> shift));
+}
+
+// Monic gcd(P, P') modulo a prime p < 2^26, so that products of residues are exact in floats.
+function gcdModPrime(c, p) {
+  const P = BigInt(p);
+  const mod = q => {
+    const r = q.map(v => Number(((v % P) + P) % P));
+    while (r.length && r[r.length - 1] === 0) r.pop();
+    return r;
+  };
+  const inverse = v => { // v^(p - 2) mod p
+    let result = 1, base = v, e = p - 2;
+    while (e > 0) { if (e % 2) result = (result * base) % p; base = (base * base) % p; e = Math.floor(e / 2); }
+    return result;
+  };
+  let a = mod(c), b = mod(derivative(c));
+  while (b.length) {
+    const inv = inverse(b[b.length - 1]), shift = b.length - 1;
+    for (let i = a.length - 1; i >= shift; i--) {
+      const q = (a[i] * inv) % p;
+      if (q) for (let j = 0; j < b.length; j++) a[i - shift + j] = (a[i - shift + j] + p - (q * b[j]) % p) % p;
+    }
+    while (a.length && a[a.length - 1] === 0) a.pop();
+    [a, b] = [b, a];
   }
-  for (const level of levels) level.abs = level.f.map(Math.abs);
+  const inv = inverse(a[a.length - 1]);
+  return a.map(v => (v * inv) % p);
+}
+
+// True when the integer polynomial d (primitive) divides c. By Gauss's lemma the quotient then has
+// integer coefficients, so every step of the long division must divide exactly.
+function divides(d, c) {
+  const r = c.slice(), lead = d[d.length - 1], shift = d.length - 1;
+  for (let i = r.length - 1; i >= shift; i--) {
+    if (r[i] % lead !== 0n) return false;
+    const q = r[i] / lead;
+    for (let j = 0; j < d.length; j++) r[i - shift + j] -= q * d[j];
+  }
+  return r.every(v => v === 0n);
+}
+
+function* primesBelow(n) {
+  for (let p = n - 1; p > 2; p -= 2) {
+    let prime = p % 2 === 1;
+    for (let f = 3; prime && f * f <= p; f += 2) if (p % f === 0) prime = false;
+    if (prime) yield p;
+  }
+}
+
+// G = gcd(P, P') over the integers; its roots are the repeated roots of P, and G = 1 when there are none.
+// The images of G modulo primes that do not divide the leading coefficient L of P are combined by the
+// Chinese remainder theorem, scaled by L so that the coefficients are integers. A prime whose image has
+// higher degree is unlucky and is skipped. The result is returned only once it divides P and P' exactly:
+// it then divides G, and its degree is not below that of G, so it is G. Degree 0 modulo one such prime
+// proves G = 1 at once.
+function repeatedPart(c) {
+  const lead = c[c.length - 1], dc = derivative(c);
+  let degree = Infinity, combined = null, modulus = 1n;
+  for (const p of primesBelow(2 ** 26)) {
+    const P = BigInt(p);
+    if (lead % P === 0n) continue;
+    const g = gcdModPrime(c, p);
+    if (g.length === 1) return [1n];
+    if (g.length - 1 > degree) continue;
+    if (g.length - 1 < degree) { degree = g.length - 1; combined = null; modulus = 1n; }
+    const l = Number(((lead % P) + P) % P);
+    const image = g.map(v => BigInt((v * l) % p));
+    if (!combined) combined = image;
+    else {
+      const m = modulus % P;
+      let inv = 1n; // modulus^(p - 2) mod p
+      for (let base = m, e = P - 2n; e > 0n; e >>= 1n, base = (base * base) % P) if (e & 1n) inv = (inv * base) % P;
+      combined = combined.map((v, i) => v + modulus * ((((image[i] - v) % P + P) * inv) % P));
+    }
+    modulus *= P;
+    const half = modulus / 2n;
+    const symmetric = combined.map(v => (v > half ? v - modulus : v));
+    const content = symmetric.reduce(gcdBig, 0n);
+    const candidate = symmetric.map(v => v / content);
+    if (divides(candidate, c) && divides(candidate, dc)) return candidate;
+  }
+  throw new Error('no prime left for gcd(P, P\')');
+}
+
+/** Distinct roots x > 0 of the integer polynomial c, in ascending order. */
+function positiveRoots(c) {
+  const exact = trim(c);
+  if (!(exact.some(v => v > 0n) && exact.some(v => v < 0n))) return [];
+  // Level k holds P^(k): its integer coefficients, floats and magnitudes.
+  const levels = [];
+  for (let q = exact, k = 0; k <= DEPTH && q.length > 1; k++, q = derivative(q)) {
+    const e = trim(q), f = toFloats(e);
+    levels.push({ exact: e, f, abs: f.map(Math.abs) });
+  }
   // Sign of P^(k)(x), from the integers where the floats cancel. Near a repeated root, cancellation
   // can reverse the sign of a derivative and put a stationary point in the wrong interval.
-  const S = (k, x, stationary = false) => {
-    const { f, exact, abs } = levels[k];
+  const S = (k, x) => {
+    const { f, exact: e, abs } = levels[k];
     const v = poly(f, x);
-    return Math.abs(v) <= 1e-12 * poly(abs, x) ? preciseSign(exact, x, stationary) : v;
+    return Math.abs(v) <= 1e-12 * poly(abs, x) ? preciseSign(e, x) : v;
   };
-  // Zeros of P^(k) strictly inside (a, b). Between consecutive zeros of P^(k+1), P^(k) is monotone and
-  // so has at most one zero, found by bisection or as a touch at the zero of P^(k+1) itself. At the
-  // last level only a sign change between a and b is seen.
+  // Zeros of P^(k) strictly inside (a, b) where P^(k) changes sign. Between consecutive such zeros
+  // of P^(k+1), P^(k) is monotone and so changes sign at most once. At the last level only a sign
+  // change between a and b is seen. A zero without a sign change is a repeated root, found below.
   function zerosInside(k, a, b) {
     const sa = S(k, a), sb = S(k, b);
     const knots = k + 1 < levels.length ? zerosInside(k + 1, a, b) : [];
     const zeros = [];
     let x0 = a, s0 = sa;
     for (const x1 of [...knots, b]) {
-      const s1 = x1 === b ? sb : S(k, x1, true);
+      const s1 = x1 === b ? sb : S(k, x1);
       if (s1 === 0 && x1 !== b) zeros.push(x1);
       else if (s0 && s1 && (s0 < 0) !== (s1 < 0)) zeros.push(bisect(x => S(k, x), x0, x1, s0));
       x0 = x1;
@@ -117,22 +206,32 @@ function internalRates(cashFlows, amounts) {
     }
     return zeros;
   }
-  // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
+  // Sign changes on a log grid of x = 1 / (1 + rate), refined by bisection.
   const lo = Math.log(1e-6), hi = Math.log(1e6);
   const grid = [];
   for (let i = 0; i <= SCAN_POINTS; i++) grid.push(i === 0 ? 1e-6 : i === SCAN_POINTS ? 1e6 : Math.exp(lo + (hi - lo) * i / SCAN_POINTS));
   const roots = [];
   grid.forEach((x, i) => {
-    if (S(0, x, levels.length > 1 && S(1, x) === 0) === 0) roots.push(x);
+    if (S(0, x) === 0) roots.push(x);
     if (i > 0) roots.push(...zerosInside(0, grid[i - 1], x));
   });
+  // A root where P touches zero is a root of gcd(P, P'), which has lower degree: search it the same way.
+  if (exact.length > 2) {
+    const g = repeatedPart(exact);
+    if (g.length > 1) roots.push(...positiveRoots(g));
+  }
   const distinct = [];
   for (const root of roots.sort((p, q) => p - q)) {
     const group = distinct[distinct.length - 1];
     if (group && root - group[group.length - 1] <= SAME_ROOT * root) group.push(root);
     else distinct.push([root]);
   }
-  return distinct.map(g => 1 / (g.reduce((s, r) => s + r, 0) / g.length) - 1).sort((p, q) => p - q);
+  return distinct.map(g => g.reduce((s, r) => s + r, 0) / g.length);
+}
+
+/** Return the IRRs found, in ascending order, from decimalUnits(cash flows). */
+function internalRates(amounts) {
+  return positiveRoots(amounts).map(x => 1 / x - 1).sort((p, q) => p - q);
 }
 
 /** finance.select_internal_rate: the single rate, or the only one at or above zero; otherwise none. */
@@ -187,7 +286,7 @@ function compute(args) {
   flows.forEach((cf, t) => { npv += cf / (1 + periodRate) ** t; });
   if (!Number.isFinite(npv)) throw new RefusedInput('the net present value falls outside the numeric range of this screen');
   const amounts = decimalUnits(flows);
-  const rates = internalRates(flows, amounts);
+  const rates = internalRates(amounts);
   const { rate, reason } = flows.every(v => v === 0)
     ? { rate: null, reason: 'indeterminate IRR because NPV is zero at every rate above -100 % per period' }
     : selectRate(rates);

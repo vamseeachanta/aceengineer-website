@@ -99,13 +99,44 @@ describe('cash_flow_value', () => {
   });
 
   test('two stationary points in one scan interval keep the root between them (review round 6 of #758)', () => {
-    // -0.09 (27 - 31x)^4 (50 - 57x) in x = 1/(1 + r): rates 4/27 and 1/7 (14 %). P' is zero at x = 27/31
+    // -0.09 (27 - 31x)^4 (50 - 57x) in x = 1/(1 + r): rates 4/27 and 7/50 (14 %). P' is zero at x = 27/31
     // and x = 7739/8835, both between grid points 1980 and 1981, and has the same sign at both grid points.
     const cash_flows = [-2391484.5, 13709406.33, -31436112.96, 36041939.82, -20661250.14, 4737662.73];
     const { result } = run({ ...tool.example, cash_flows });
     expect(result.rates_per_period).toEqual([expect.closeTo(0.14, 12), expect.closeTo(4 / 27, 12)]);
     expect(result.irr_per_period).toBeNull();
     expect(result.irr_annual).toBeNull();
+  });
+
+  test('a stationary point with a tiny residual is not a root unless the root repeats (review round 7 of #758)', () => {
+    // -(100 - 101x)^2 ((65 - 66x)^2 + 0.01) - (1 - x)^10 in x = 1/(1 + r): both terms are at most zero and
+    // vanish at different x, so no rate breaks even. P(100/101) = -1/101^10.
+    const none = run({ ...tool.example, cash_flows: [-42250101, 171145212, -259975372.01, 175515900, -44435766, 252, -210, 120, -45, 10, -1] }).result;
+    expect(none.rates_per_period).toEqual([]);
+    expect(none.irr_per_period).toBeNull();
+    expect(none.irr_annual).toBeNull();
+    // Without the (1 - x)^10 term the double root at x = 100/101 is real: 1 %.
+    const twin = run({ ...tool.example, cash_flows: [-42250100, 171145202, -259975327.01, 175515780, -44435556] }).result;
+    expect(twin.rates_per_period).toEqual([expect.closeTo(0.01, 12)]);
+    expect(twin.irr_per_period).toBeCloseTo(0.01, 12);
+    // The same false root times (x^2 + 1)^2: a repeated root that is not real does not confirm it.
+    const complex = run({ ...tool.example, cash_flows: [-42250101, 171145212, -344475574.01, 517806324, -606636611.02, 522177264,
+      -348847114.01, 175516524, -44436231, 502, -301, 140, -47, 10, -1] }).result;
+    expect(complex.rates_per_period).toEqual([]);
+    // Times (2 - 3x)^2 instead: only the real repeated root x = 2/3, 50 %, is a rate.
+    const real = run({ ...tool.example, cash_flows: [-169000404, 1191582060, -3473894941.04, 5362074972.12, -4623712212.09,
+      2112873300, -399925758, 5268, -3510, 1660, -529, 102, -9] }).result;
+    expect(real.rates_per_period).toEqual([expect.closeTo(0.5, 12)]);
+    expect(real.irr_per_period).toBeCloseTo(0.5, 12);
+  });
+
+  test('a sparse 600-flow stream is solved quickly (review round 7 of #758)', () => {
+    // -1000 + 5000 x^599 = 0: r = 5^(1/599) - 1 a month, 5^(12/599) - 1 a year.
+    const started = Date.now();
+    const { result } = run({ cash_flows: [-1000, ...Array(598).fill(0), 5000], discount_rate_percent: 5, period: 'monthly' });
+    expect(Date.now() - started).toBeLessThan(3000);
+    expect(result.rates_per_period).toEqual([expect.closeTo(5 ** (1 / 599) - 1, 12)]);
+    expect(result.irr_annual).toBeCloseTo(5 ** (12 / 599) - 1, 12);
   });
 
   test('the same fourth-order root alone gives a unique IRR', () => {

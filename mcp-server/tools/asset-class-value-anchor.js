@@ -36,13 +36,16 @@ const CLASS_METHOD = {
   gold: 'real_price_reversion', commodities: 'real_price_reversion', cash: 'cash_tbill',
 };
 
+// inputs and each scenario's overrides: rates and ratios by name, all numbers. One node, so tools/list shares it.
+const NUMBERS_BY_NAME = { type: 'object', additionalProperties: { type: 'number' } };
+
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['asset_class', 'inputs', 'horizon_years', 'scenarios'],
   properties: {
     asset_class: { enum: Object.keys(CLASS_METHOD) },
-    inputs: { type: 'object', description: 'rates decimal per year' },
+    inputs: NUMBERS_BY_NAME,
     horizon_years: { type: 'number', minimum: 1, maximum: 50, description: '[yr]' },
     scenarios: {
       type: 'array', minItems: 3, maxItems: 3,
@@ -51,7 +54,7 @@ const inputSchema = {
         properties: {
           name: { enum: SCENARIOS },
           basis: { type: 'string', maxLength: 300 },
-          overrides: { type: 'object' },
+          overrides: NUMBERS_BY_NAME,
         },
       },
     },
@@ -244,11 +247,11 @@ const EXAMPLE = {
 module.exports = {
   name: 'asset_class_value_anchor',
   title: 'Asset class value anchor',
-  description: 'Value anchor, price gap and real-return range of an asset class. Education, not advice. '
+  description: 'Price gap to value anchor, real-return range. Education, not advice. Rates 1/yr. '
     + 'inputs: equities cape, cape_long_run_mean, real_bond_yield, dividend_yield, real_earnings_growth; bonds nominal_yield, '
     + 'expected_inflation, neutral_real_rate, modified_duration [yr]; housing rent_to_price, rent_to_price_long_run_mean, cost_ratio, '
-    + 'real_rent_growth, price_to_income, price_to_income_long_run_mean; gold, commodities nominal_price [USD], cpi, cpi_base, '
-    + 'real_price_long_run_mean [USD], carry_yield, real_drift; cash tbill_yield, expected_inflation, neutral_real_rate.',
+    + 'real_rent_growth, price_to_income, price_to_income_long_run_mean; gold, commodities nominal_price and '
+    + 'real_price_long_run_mean [USD], cpi, cpi_base, carry_yield, real_drift; cash tbill_yield, expected_inflation, neutral_real_rate.',
   inputSchema,
   crossCheck: () => null,
   compute,

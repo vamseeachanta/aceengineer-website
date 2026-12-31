@@ -14,7 +14,7 @@ module.exports = {
     ['thickness in micrometres', a => { a.thickness_mm = 30000; }, /thickness_mm: must be at most 500/],
     ['heat input in J/mm', a => { a.heat_input_kj_mm = 1500; }, /heat_input_kj_mm: must be at most 20/],
     ['a method not held', a => { a.preheat_method = 'aws-d1.1-annex-h'; }, /preheat_method: must be one of/],
-    ['carbon as text', a => { a.c_pct = '0.15'; }, /c_pct: must be a number/],
+    ['carbon as text', a => { a.c_pct = 'about 0.15'; }, /c_pct: must be a number/],
     // Accepted domain of every input: a JSON number inside its schema bounds. JSON has no NaN, infinity, complex,
     // date or NumPy type: they arrive as null, text or an object and are refused by the schema check (validate.js).
     ['boron as a boolean', a => { a.b_pct = true; }, /b_pct: must be a number/],

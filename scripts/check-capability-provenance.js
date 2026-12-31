@@ -73,7 +73,7 @@ function tableSignature(table) {
 
 // What a chart draws: every element in it, with its name, all its attributes and its text,
 // in document order. A moved label (x, y, dx, dy, a transform or a style on it or a group,
-// a tspan), a rescaled mark, an animation child (SVG 1.1, 19.2) or an added element of any
+// a tspan), a rescaled mark, an animation child (SVG 1.1, 19.2.12-19.2.16) or an added element of any
 // kind changes the signature, so only the chart the registry renders matches.
 function chartSignature(svg) {
   const walk = n => {
@@ -84,7 +84,7 @@ function chartSignature(svg) {
   };
   return JSON.stringify(walk(svg));
 }
-// SVG graphics elements that draw a mark (SVG 2, 1.6 "graphics element"); text is counted by its labels.
+// SVG graphics elements that draw a mark (SVG 1.1, 1.6 "graphics element"); text is counted by its labels.
 const MARKS = ['rect', 'circle', 'ellipse', 'line', 'path', 'polyline', 'polygon', 'use', 'image'];
 
 // Tables and charts the registry is entitled to put on a capability's page.

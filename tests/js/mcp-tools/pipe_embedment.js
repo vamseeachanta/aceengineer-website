@@ -11,7 +11,7 @@ module.exports = {
     ['friction angle on clay', a => { a.friction_angle_deg = 30; }, /friction_angle_deg is not used for undrained embedment/],
     ['lay tension without bending stiffness', a => { delete a.bending_stiffness_knm2; }, /needs both bending_stiffness_knm2 and lay_tension_kn/],
     ['diameter in millimetres', a => { a.diameter_m = 500; }, /diameter_m: must be at most 2/],
-    ['weight as text', a => { a.submerged_weight_kn_per_m = '2'; }, /submerged_weight_kn_per_m: must be a number/],
+    ['weight as text', a => { a.submerged_weight_kn_per_m = 'about 2'; }, /submerged_weight_kn_per_m: must be a number/],
     ['zero weight', a => { a.submerged_weight_kn_per_m = 0; }, /submerged_weight_kn_per_m: must be greater than 0/],
     ['strength above range', a => { a.su_mudline_kpa = SENTINEL; }, /su_mudline_kpa: must be at most 200/],
     ['weight beyond the method limit', a => { a.submerged_weight_kn_per_m = 50; delete a.bending_stiffness_knm2; delete a.lay_tension_kn; },

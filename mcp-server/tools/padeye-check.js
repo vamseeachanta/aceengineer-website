@@ -11,8 +11,10 @@
 // The two areas are geometric, not permitted design areas; the engine applies no allowable, and neither does the
 // tool. It gives no verdict: the user divides the load by the design area of the code they work to and compares the
 // stress with that code's allowable. Shear and net-tension stresses are not engine outputs, so they are left out.
-// The base section (built_up_section, padeye_base_moments) is left out of this slice: with it the legacy tools list
-// fell 283 characters short of its 1,000-character reserve.
+// The base section (built_up_section, padeye_base_moments) is omitted to preserve the legacy tools list reserve.
+
+const { validate } = require('../validate');
+const { RefusedInput } = require('./common');
 
 const MAX_PLATES = 5;
 
@@ -54,7 +56,12 @@ function crossCheck(a) {
   return null;
 }
 
+// Direct calls take the same bounded, finite JSON numbers as tools/call. Load is nonnegative, dimensions
+// are positive, the pin fits the hole and each plate extends beyond it. Counts are optional whole numbers.
 function compute(a) {
+  const invalid = validate(inputSchema, a) || crossCheck(a);
+  if (invalid) throw new RefusedInput(invalid);
+
   const load = a.load_n;
   const pin = a.pin_mm;
   const hole = a.hole_mm;
@@ -108,8 +115,9 @@ function compute(a) {
     ],
     validity_range: [
       'Nominal P/A stresses and geometric areas. Contact peaks, pin bending and hole ovalisation are not included.',
-      'The areas are geometric, not permitted design areas: AISC ASD (1989) D3 limits the width beyond a pin hole '
-        + 'that may be counted. No allowable stress is applied; compare load / area with the code the user works to.',
+      'Both geometric areas use the full plate width outside the hole. AISC ASD (1989) D3.2 (p. 5-41) limits the transverse '
+        + 'width counted for pin-connected plates. This tool does not apply these limits or any allowable stress. '
+        + 'Use the design area and allowable stress from the governing code.',
     ],
     warnings,
   };

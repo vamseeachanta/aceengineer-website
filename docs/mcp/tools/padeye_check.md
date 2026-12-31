@@ -1,6 +1,23 @@
 # `padeye_check`
 
-`padeye_check` returns the nominal pin bearing stress, the geometric two-plane pull-out shear area and the net area across the hole of a lifting padeye built up from a main plate and up to four pairs of cheek plates, and the load each plate takes in proportion to its thickness. It is ported from digitalmodel `lifting_lug.padeye_checks` (`padeye_bearing_stress`, `padeye_pullout_shear_area`, `padeye_net_tension_area`, `cheek_plate_load`). Supply the pin load in N, the pin and hole diameters in mm, and each plate's outer radius, effective thickness and count (1 for the main plate, 2 for a pair of cheek plates). The areas are geometric, not the design areas a code permits, and no allowable stress or verdict is applied. Shear and net-tension stresses and the weld checks are not engine outputs of this family, so they are left out, and the base section is not in this tool. Contact peaks, pin bending and hole ovalisation are not included.
+`padeye_check` returns nominal pin bearing stress, two-plane pull-out shear area, net area across the hole and the load on each plate of a lifting padeye. Each plate takes load in proportion to its effective thickness.
+
+Both areas use the full plate width outside the hole. [AISC ASD (1989), D3.2, p. 5-41](https://www.aisc.org/globalassets/aisc/manual/15th-ed-ref-list/specification-for-structural-steel-buildings-allowable-stress-design-and-plastic-design.pdf#page=31) limits the transverse width that can count for a pin-connected plate. The tool applies no width limits or allowable stresses and gives no verdict. Use the design area and allowable stress from the governing code.
+
+## Inputs
+
+Supply finite JSON numbers within the following schema limits. The server allows for rounding at inclusive bounds.
+
+- `load_n` is the pin load from 0 to 1,000,000,000 N.
+- Dimensions are positive and at most 10,000 mm. The hole diameter must be at least the pin diameter.
+- Supply 1 to 5 entries in `plates`. Each entry gives the outer radius from the hole centre and the effective thickness. Each radius must exceed half the hole diameter.
+- `count` is an integer from 1 to 4 per entry and defaults to 1. A main plate and a pair of identical cheek plates can be entered as two entries with counts 1 and 2. The tool does not require plates to come in pairs.
+
+## Method
+
+The tool ports `padeye_bearing_stress`, `padeye_pullout_shear_area`, `padeye_net_tension_area` and `cheek_plate_load` from digitalmodel `lifting_lug.padeye_checks`. It omits shear and net-tension stresses, weld and base checks, contact peaks, pin bending and hole ovalisation.
+
+## Hand calculation
 
 Prompt:
 
@@ -56,3 +73,7 @@ Result:
 Hand check: total thickness 40 + 2 x 20 = 80 mm; bearing 500,000 / (90 x 80) = 69.444 MPa; pull-out area 2 x ((180 - 47) x 40 + 2 x (150 - 47) x 20) = 18,880 mm2; net area (360 - 94) x 40 + 2 x (300 - 94) x 20 = 18,880 mm2; one cheek plate 500,000 x 20 / 80 = 125,000 N.
 
 Warning: nominal stresses and geometric areas only: contact peaks, pin bending, hole ovalisation, the design area a code permits beyond the hole and every allowable stress are not covered
+
+## Continual improvement
+
+Check the hand calculation against an independent published worked example when one is available.

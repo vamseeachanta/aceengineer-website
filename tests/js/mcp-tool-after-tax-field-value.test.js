@@ -83,6 +83,49 @@ test('equal NPV signs at 0 % and 500 % are not taken as proof that no rate exist
   expect(Math.abs(r.npv_usd_million)).toBeLessThan(1e-9);
   expect(r.irr_percent).toBeNull();
   const text = warnings.join(' ');
-  expect(text).toMatch(/same sign at 0 % and 500 %.*there may be none or several/);
+  expect(text).toMatch(/zero at 2 rates between 0 % and 500 % a year \(10, 20 %\)/);
   expect(text).not.toMatch(/keeps its sign/);
+});
+
+test('three rates on 0 % to 500 % give no rate of return, not one of them (review of #872, round 3)', () => {
+  // Zero tax, net -10, 87, -230, 168. With x = 1 / (1 + r): -10 + 87x - 230x^2 + 168x^3 = 0 at r = 0.2, 2.5 and 3,
+  // since 168(x - 1/1.2)(x - 1/3.5)(x - 1/4) expands to the same cubic (168 / (1.2 x 3.5 x 4) = 10).
+  const args = {
+    production_mmbbl: [0, 1, 0, 2], price_usd_per_bbl: [100, 100, 100, 100],
+    opex_usd_million: [0, 13, 0, 22], capex_usd_million: [10, 0, 230, 0], abandonment_usd_million: [0, 0, 0, 10],
+    tax_rate_percent: 0, expensed_fraction: 1, amortisation_years: 1, discount_rate_percent: 10,
+  };
+  const { result: r, warnings } = call(args).structuredContent;
+  r.net_cash_flow_usd_million.forEach((v, i) => expect(v).toBeCloseTo([-10, 87, -230, 168][i], 12));
+  expect(r.irr_percent).toBeNull();
+  const text = warnings.join(' ');
+  expect(text).toMatch(/zero at 3 rates between 0 % and 500 % a year \(20, 250, 300 %\)/);
+  // cash_flow_value gives no rate for the same flows either.
+  const cfv = server().call('cash_flow_value', { cash_flows: r.net_cash_flow_usd_million, discount_rate_percent: 10, period: 'annual' })
+    .structuredContent.result;
+  expect(cfv.irr_per_period).toBeNull();
+});
+
+test('at a tax rate of zero and an offset the NPV is cash_flow_value over (1 + r)^(offset + 0.5) (review of #872, round 3)', () => {
+  const pre = call({ ...FIELD, tax_rate_percent: 0, first_year_offset_years: 2 }).structuredContent.result;
+  const cfv = server().call('cash_flow_value', { cash_flows: pre.net_cash_flow_usd_million, discount_rate_percent: 10, period: 'annual' })
+    .structuredContent.result;
+  expect(cfv.npv).toBeCloseTo(79.075883, 5);
+  expect(pre.npv_usd_million).toBeCloseTo(cfv.npv / 1.1 ** 2.5, 9);
+  expect(pre.npv_usd_million).toBeCloseTo(62.310658, 5);
+});
+
+test('rates exactly at 0 % and 500 % are single rates; an all-zero stream has none (review of #872, round 3)', () => {
+  const flows = f => ({
+    production_mmbbl: f.map(v => (v > 0 ? 1 : 0)), price_usd_per_bbl: f.map(v => Math.max(v, 0)),
+    opex_usd_million: f.map(() => 0), capex_usd_million: f.map(v => Math.max(-v, 0)), abandonment_usd_million: f.map(() => 0),
+    tax_rate_percent: 0, expensed_fraction: 1, amortisation_years: 1, discount_rate_percent: 10,
+  });
+  expect(call(flows([-100, 100])).structuredContent.result.irr_percent).toBe(0);
+  // -1 + 6 / 6 = 0 at 500 %; -1 + 7 / 6 > 0 at 500 % and above 0 at 0 %.
+  expect(call(flows([-1, 6])).structuredContent.result.irr_percent).toBeCloseTo(500, 9);
+  expect(call(flows([-1, 7])).structuredContent.result.irr_percent).toBeNull();
+  const zero = call(flows([0, 0])).structuredContent;
+  expect(zero.result.irr_percent).toBeNull();
+  expect(zero.warnings.join(' ')).toMatch(/zero in every year/);
 });

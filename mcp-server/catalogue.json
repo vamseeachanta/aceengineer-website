@@ -1620,14 +1620,14 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "capex expensed at once [-]"
+          "description": "of capex, at once [-]"
         },
         {
           "name": "amortisation_years",
           "type": "integer",
           "unit": "yr",
           "required": true,
-          "description": "rest straight-line [yr]"
+          "description": "straight-line [yr]"
         },
         {
           "name": "discount_rate_percent",
@@ -1641,7 +1641,7 @@
           "type": "number",
           "unit": "yr",
           "required": false,
-          "description": "after valuation date, 0 if omitted [yr]"
+          "description": "to year 0, 0 if omitted [yr]"
         }
       ],
       "method_references": [
@@ -1659,12 +1659,14 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. At a zero tax rate the NPV equals cash_flow_value divided by 1.1^0.5 and the IRR is the same. No published worked example is pinned."
+        "comparator": "Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. At a zero tax rate the NPV equals cash_flow_value divided by 1.1^0.5 (offset 0), and the IRR is the same, as it is whenever there is a single rate between 0 % and 500 %. No published worked example is pinned."
       },
       "known_limits": [
         "Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.",
         "Payback and break-even price are not given.",
-        "Annual flows at mid-year; the IRR is searched on 0 % to 500 % a year only."
+        "Annual flows at mid-year; the IRR is searched on 0 % to 500 % a year only, and given only when it is the single rate there.",
+        "Where the engine returns one of three or more rates, this tool gives none: a stated departure from internal_rate_of_return.",
+        "A rate where the NPV only touches zero without changing sign is not found."
       ]
     },
     {

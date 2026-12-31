@@ -28,10 +28,10 @@ const inputSchema = {
     capex_usd_million: series('USD million'),
     abandonment_usd_million: series('USD million'),
     tax_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: '[%]' },
-    expensed_fraction: { type: 'number', minimum: 0, maximum: 1, description: 'capex expensed at once [-]' },
-    amortisation_years: { type: 'integer', minimum: 1, maximum: MAX_YEARS, description: 'rest straight-line [yr]' },
+    expensed_fraction: { type: 'number', minimum: 0, maximum: 1, description: 'of capex, at once [-]' },
+    amortisation_years: { type: 'integer', minimum: 1, maximum: MAX_YEARS, description: 'straight-line [yr]' },
     discount_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: 'per year [%]' },
-    first_year_offset_years: { type: 'number', minimum: 0, maximum: 100, description: 'after valuation date, 0 if omitted [yr]' },
+    first_year_offset_years: { type: 'number', minimum: 0, maximum: 100, description: 'to year 0, 0 if omitted [yr]' },
   },
 };
 
@@ -52,22 +52,48 @@ function midYearNpv(flows, rate, offset) {
   return flows.reduce((s, c, i) => s + c / (1 + rate) ** (offset + i + 0.5), 0);
 }
 
-/** field_valuation.internal_rate_of_return: the root on [0, 5], or null when the NPV has the same sign at both ends (none bracketed, or several). */
-function internalRate(flows) {
-  const f = r => midYearNpv(flows, r, 0);
-  let [lo, hi] = [IRR_LOW, IRR_HIGH];
-  let [flo, fhi] = [f(lo), f(hi)];
-  if (flo * fhi > 0 || !flows.some(c => c !== 0)) return null;
-  if (flo === 0) return lo;
-  if (fhi === 0) return hi;
+// Rates scanned for sign changes of the NPV on [IRR_LOW, IRR_HIGH]: steps of 0.025 % a year.
+const IRR_SCAN_STEPS = 20000;
+
+/** A root of f on [lo, hi], where f(lo) = flo and f(hi) has the other sign. Signs are compared, never multiplied. */
+function bisect(f, lo, hi, flo) {
   for (let k = 0; k < 200; k += 1) {
     const mid = lo + (hi - lo) / 2;
     if (mid <= lo || mid >= hi) break;
     const fm = f(mid);
     if (fm === 0) return mid;
-    if ((fm < 0) === (flo < 0)) { lo = mid; flo = fm; } else { hi = mid; fhi = fm; }
+    if ((fm < 0) === (flo < 0)) { lo = mid; flo = fm; } else hi = mid;
   }
   return lo + (hi - lo) / 2;
+}
+
+/** Every rate on [0, 5] where the mid-year NPV changes sign or is exactly zero, ascending; [] for an all-zero stream. */
+function internalRates(flows) {
+  if (!flows.some(c => c !== 0)) return [];
+  const f = r => midYearNpv(flows, r, 0);
+  const rates = [];
+  let rPrev = IRR_LOW;
+  let fPrev = f(rPrev);
+  if (fPrev === 0) rates.push(rPrev);
+  for (let k = 1; k <= IRR_SCAN_STEPS; k += 1) {
+    const r = IRR_LOW + (IRR_HIGH - IRR_LOW) * k / IRR_SCAN_STEPS;
+    const fr = f(r);
+    if (fr === 0) rates.push(r);
+    else if (fPrev !== 0 && (fr < 0) !== (fPrev < 0)) rates.push(bisect(f, rPrev, r, fPrev));
+    rPrev = r;
+    fPrev = fr;
+  }
+  return rates;
+}
+
+/**
+ * field_valuation.internal_rate_of_return, with one stated departure: the engine returns the root brentq
+ * finds whenever the NPV signs at 0 % and 500 % differ, even when there are three or more; this port gives
+ * a rate only when it is the single one on 0 % to 500 %, as cash_flow_value does (review of #872).
+ */
+function internalRate(flows) {
+  const rates = internalRates(flows);
+  return { rate: rates.length === 1 ? rates[0] : null, rates };
 }
 
 /** field_valuation.economic_life: leading years up to the last year with revenue above opex. */
@@ -96,15 +122,21 @@ function compute(args) {
   const net = revenue.map((r, i) => r - opex[i] - capex[i] - abandonment[i] - tax[i]);
   const npv = midYearNpv(net, rate, offset);
   if (!Number.isFinite(npv)) throw new RefusedInput('the net present value falls outside the numeric range of this screen');
-  const irr = internalRate(net);
+  const { rate: irr, rates } = internalRate(net);
   const life = economicLife(revenue, opex);
   const warnings = [
     'Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. '
       + 'Loss carry-forward is not offered, because the engine has none.',
     'Payback and break-even price are not given: the engine has neither.',
   ];
-  if (irr === null) warnings.push('No rate of return is given: the NPV has the same sign at 0 % and 500 % a year, '
-    + 'so no single rate is bracketed; there may be none or several.');
+  if (rates.length > 1) {
+    warnings.push(`No rate of return is given: the NPV is zero at ${rates.length} rates between 0 % and 500 % a year `
+      + `(${rates.map(v => Number((v * 100).toPrecision(6))).join(', ')} %), so no single rate is the field's.`);
+  } else if (!net.some(c => c !== 0)) {
+    warnings.push('No rate of return is given: the net cash flow is zero in every year, so the NPV is zero at every rate.');
+  } else if (irr === null) {
+    warnings.push('No rate of return is given: the NPV does not change sign between 0 % and 500 % a year.');
+  }
   if (life < n) warnings.push(`Revenue is at or below opex after year ${life}; the flows of the later years are still counted.`);
   return {
     result: {
@@ -121,8 +153,8 @@ function compute(args) {
     method: 'Revenue = production x price. Taxable = revenue - opex - abandonment - deductions, where the deductions take '
       + 'the expensed share of each year\'s capex at once and the rest straight-line over the amortisation years from that '
       + 'year (balances still open in the last year are deducted there). Tax = rate x taxable. Net = revenue - opex - capex '
-      + '- abandonment - tax. NPV discounts flow i from mid-year, at offset + i + 0.5 years. IRR: the rate on 0 % to 500 % '
-      + 'with NPV = 0. Economic life: years up to the last one with revenue above opex.',
+      + '- abandonment - tax. NPV discounts flow i from mid-year, at offset + i + 0.5 years. IRR: the single rate on 0 % to 500 % '
+      + 'with NPV = 0, found by a scan in steps of 0.025 % and bisection; none when there are several. Economic life: years up to the last one with revenue above opex.',
     references: ['worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)'],
     assumptions: [
       'All money in USD million of the owner\'s net share, as entered; no royalty, inflation or financing is added.',
@@ -154,6 +186,7 @@ module.exports = {
   name: 'after_tax_field_value',
   title: 'After-tax field value',
   description: 'After-tax cash flow by year, NPV, IRR, economic life. Not investment advice.',
+  listDescription: 'After-tax cash flow by year, NPV, IRR, life. Not investment advice.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -173,12 +206,15 @@ module.exports = {
       check_kind: 'hand calculation only',
       comparator: 'Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, '
         + '1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. '
-        + 'At a zero tax rate the NPV equals cash_flow_value divided by 1.1^0.5 and the IRR is the same. No published worked example is pinned.',
+        + 'At a zero tax rate the NPV equals cash_flow_value divided by 1.1^0.5 (offset 0), and the IRR is the same, '
+        + 'as it is whenever there is a single rate between 0 % and 500 %. No published worked example is pinned.',
     },
     known_limits: [
       'Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.',
       'Payback and break-even price are not given.',
-      'Annual flows at mid-year; the IRR is searched on 0 % to 500 % a year only.',
+      'Annual flows at mid-year; the IRR is searched on 0 % to 500 % a year only, and given only when it is the single rate there.',
+      'Where the engine returns one of three or more rates, this tool gives none: a stated departure from internal_rate_of_return.',
+      'A rate where the NPV only touches zero without changing sign is not found.',
     ],
   },
   example: EXAMPLE,

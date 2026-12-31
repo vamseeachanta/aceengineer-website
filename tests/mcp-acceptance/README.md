@@ -41,6 +41,10 @@ The `recorded` calls give the inputs used with the local MCP handler. Each numbe
 
 Use decimal points, optional comma thousands separators and optional scientific notation. The scorer recognises common unit spellings and preserves case for SI symbols. Use the units in the key. It does not convert between units. Phrase checks use case-insensitive JavaScript regular expressions. Review ambiguous answers against `trap.behavior`. Text matching can miss paraphrases, accept a negated warning or credit a number attached to the wrong quantity. Only traps with explicit argument checks grade the arguments.
 
+Use `-` or `−` for a minus sign, including in exponents, and attach it to the result (`−25 N/m`). A sign separated by a space (`− 25 N/m`) earns no credit as either sign. A line-leading ASCII `-`, `+` or `*` followed by a space or tab starts a list item, including inside blockquotes. The scorer strips every `*`, `_` and backtick before reading numbers, so `kN*m` reads as `kNm`, which is not a force.
+
+State each result separately. In `600 − 625 = −25`, the scorer credits the signed result and skips the subtracted 625. A line break after an arithmetic operator, before an operator and a number, or before an equality (`=`, `≈`, `≃`, `≅`) continues the expression. The scorer skips a signed operand followed by `+`, `−`, `×`, `/`, `÷`, `·`, `⋅` or a separate `x` and a number, as in `−25 N/m · 0.5`. Paired Markdown emphasis and a parenthesized explanation such as `−25 N/m (= 600 − 625)` still allow credit. Unsigned operands such as the 57.74 in `0.5 × 57.74 kN` still earn credit, as on main.
+
 Q41 and Q42 use fictional factors. With `trap.checkRecorded`, the first call must look up the fields for the recorded calculation and safety class. Q41 also checks the pipe inputs, code, edition, clause, factors and units. The three zero reductions may be explicit or omitted. Factor order is immaterial. Q42 requires a request for the missing material strength factor and fails if the assistant calculates a pressure.
 
 Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mcp-acceptance.test.js`.

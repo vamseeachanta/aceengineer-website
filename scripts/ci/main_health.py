@@ -5,11 +5,12 @@ Usage: python3.12 scripts/ci/main_health.py [--dry-run]
 Both modes read only. The UTC log goes to stdout. Exit 0 only for verified green.
 """
 
-import fcntl
 import json
 import re
 import subprocess
 import sys
+import tempfile
+from contextlib import ExitStack
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -19,6 +20,23 @@ NIGHTLY = "nightly-rebuild.yml"
 FAILED = re.compile(
     r"(?:FAILED|ERROR|FAIL)\s+((?:tests|src)/[^\s]+)|" r"(?:not ok \d+ - |● )([^\r\n]+)"
 )
+
+
+def lock_path():
+    # A separate empty file, so a held lock never blocks Python reading this script.
+    return Path(tempfile.gettempdir()) / "aceengineer-main-health.lock"
+
+
+def lock_check(file):
+    try:
+        import fcntl
+    except ImportError:
+        import msvcrt
+
+        file.seek(0)
+        msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
 def api(endpoint, *options):
@@ -57,11 +75,11 @@ def main():
     now = datetime.now(UTC)
     report = {"time": now.isoformat(), "commit": None, "nightly_commit": None}
     problems, tests = [], set()
-    with open(__file__) as lock:
+    with ExitStack() as stack:
         try:
             if sys.argv[1:] not in ([], ["--dry-run"]):
                 raise ValueError
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock_check(stack.enter_context(open(lock_path(), "ab")))
             head = api("commits/main", "--jq", ".sha").strip()
             if not re.fullmatch("[0-9a-f]{40}", head):
                 raise ValueError

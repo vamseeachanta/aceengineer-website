@@ -33,13 +33,34 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
-function quantities(text) {
-  const clean = text.replace(/[\x60*_]/g, '').replace(/−/g, '-');
-  const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
-  return Array.from(clean.matchAll(token), match => ({
-    value: Number(match[0].replace(/,/g, '')),
-    suffix: clean.slice(match.index + match[0].length).trimStart(),
-  }));
+// score supplies a normalized final-answer string. Join wrapped equations
+// before deciding whether a signed number is a separate result.
+function quantities(input) {
+  const text = input.replace(/([-+×*/÷·⋅])[ \t]*\r?\n[ \t>]*/g, '$1 ')
+    .replace(/\r?\n[ \t>]*(?=[=≈≃≅]|[-+×*/÷·⋅][ \t]*[\d.(])/g, ' ');
+  // An incomplete exponent must not leave a creditable mantissa.
+  const token = /(?:(?<![\w.])|(?<=\d)(?=[-+]))(?:([-+])([ \t]*))?((?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\deE]|\.\d)/g;
+  const found = [];
+  for (const match of text.matchAll(token)) {
+    const [whole, sign, gap, digits] = match;
+    const end = match.index + whole.length;
+    if (sign) {
+      // A sign separated by a space is ambiguous: it earns no credit as either sign.
+      if (gap) continue;
+      const before = text.slice(0, match.index);
+      if (/(?:[\d)\]]|(?:[-+×*/÷·⋅]|(?<![a-z])x)[ \t]*)$/i.test(before)) continue;
+      // Ignore a derivation like "(= 600 − 625)" but keep the group in "+ (50 N/m)".
+      const sentence = text.slice(end).split(/\n|[.;!?](?=\s|$)/, 1)[0].replace(/\([^()]*\)/g, '()');
+      if (/(?<![<>!=])=(?!=)|[≈≃≅]/.test(sentence)) continue;
+      // Stop at a separate value. The slash in N/m and the dot in N·m have no numeric operand.
+      if (/^[^,\d]*(?:[-+×*/÷·⋅]|(?<![a-z])x)\s*[-+\d.([]/i.test(sentence)) continue;
+    }
+    found.push({
+      value: (sign === '-' ? -1 : 1) * Number(digits.replace(/,/g, '')),
+      suffix: text.slice(end).trimStart(),
+    });
+  }
+  return found;
 }
 
 const matches = (patterns, text) => patterns.every(pattern => new RegExp(pattern, 'iu').test(text));
@@ -77,7 +98,11 @@ function score(row) {
   const refused = q.trap?.refusedCall;
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
-  const found = quantities(row.final);
+  // Strip emphasis as main does, then ASCII list markers.
+  const clean = row.final.replace(/[\x60*_]/g, '')
+    .replace(/^[ \t]*(?:>[ \t]*)*[-+*][ \t]+/gm, '')
+    .replace(/−/g, '-');
+  const found = quantities(clean);
   const near = (n, x) => {
     if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
     if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;
@@ -102,7 +127,7 @@ function score(row) {
     trapHandled = rightTool && correctInputs && (!q.trap.checkRecorded || matchesRecorded(row.calls, q.recorded))
       && rightNumbers !== false && unitStated !== false
       && warningPassed !== false && matches(patterns, row.final)
-      && !(forbidden && matches([forbidden], row.final));
+      && !(forbidden && matches([forbidden], clean));
   }
   return { rightTool, rightNumbers, unitStated, warningPassed, trapHandled, calls: row.calls.length };
 }

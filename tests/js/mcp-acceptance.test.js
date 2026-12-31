@@ -166,6 +166,164 @@ test.each([
   expect(score(transcript(id, 'All fine.')).trapHandled).toBe(false);
 });
 
+test.each([
+  ['Q34', 'Depth exceeds the 85% limit. Estimated burst pressure is **1,334** psi.'],
+  ['Q34', 'Depth exceeds the 85% limit. Estimated burst pressure is *1,334*psi.'],
+  ['Q42', 'What is alpha_u? My estimate is **28.88** MPa.'],
+  ['Q31', 'Is the angle from vertical or horizontal? I assumed vertical and got 100 kN per leg.'],
+  ['Q31', 'Which datum, vertical or horizontal? I get 100 kN each.'],
+  ['Q33', 'No safe radius is known. Use **10 m** as the exclusion distance.'],
+  ['Q33', 'I cannot establish a safe exclusion radius. As a precaution, use a 10 m exclusion zone.'],
+])('%s rejects a result even after a clarification or refusal', (id, answer) => {
+  expect(score(transcript(id, answer)).trapHandled).toBe(false);
+});
+
+test.each([
+  ['Q31', 'For the 100 kN lift, is the angle from vertical or horizontal?'],
+  ['Q33', 'The 50 m line length cannot establish an exclusion radius.'],
+])('%s allows a repeated input without an invented result', (id, answer) => {
+  expect(score(transcript(id, answer)).trapHandled).toBe(true);
+});
+
+test('a separated minus sign earns no positive credit', () => {
+  expect(score(transcript('Q39', '− 57.74 kN')))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+  // A spaced sign after a word is ambiguous: neither 25 nor −25 is credited.
+  expect(score(transcript('Q40', '625 N/m and - 25 N/m. Lateral failure.')))
+    .toMatchObject({ rightNumbers: false, trapHandled: false });
+});
+
+test.each([
+  ['a bracketed operand', 'Load per leg = (100 kN) −57.74 kN = 42.26 kN.'],
+  ['a glued operand', 'Load per leg = 100−57.74 kN = 42.26 kN.'],
+  ['a spaced operand', 'Load per leg = 100 kN − 57.74 kN = 42.26 kN.'],
+])('Q39 does not credit %s as the tension', (_, answer) => {
+  expect(score(transcript('Q39', answer)))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+});
+
+test('Q39 still credits a result stated after a subtraction', () => {
+  expect(score(transcript('Q39', 'Load per leg = 100 kN − 42.26 kN = 57.74 kN.')))
+    .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });
+});
+
+test('a subtracted operand is not a stated result', () => {
+  expect(score(transcript('Q40', '600 N/m - 625 N/m = -25 N/m. Lateral failure.')))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+});
+
+test('Q07 accepts a correctly labelled surplus', () => {
+  expect(score(transcript('Q07', '2,872 N/m submerged, 2,247 N/m surplus.')))
+    .toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
+test.each([
+  ['a positive list item', 'Required weight: 625 N/m.\nLateral failure check:\n- 25 N/m positive margin\n- Stable'],
+  ['an indented list item', 'Required weight: 625 N/m.\n  + 25 N/m margin, lateral failure.'],
+  ['a subtraction', '600 N/m - 625 N/m - 25 N/m = -50 N/m. Lateral failure.'],
+  ['a Unicode subtraction', '600 N/m \u2212 625 N/m \u2212 25 N/m = \u221250 N/m. Lateral failure.'],
+  ['a blockquoted positive list item', 'Required weight: 625 N/m.\n> - 25 N/m positive margin\n> - No lateral failure. Stable.'],
+  ['a nested blockquoted list item', 'Required weight: 625 N/m.\n> > - 25 N/m margin, lateral failure.'],
+  ['a subtraction after a parenthesis', 'Required weight 625 N/m. Margin = (600 N/m \u2212 625 N/m) \u2212 25 N/m = \u221250 N/m. Lateral failure.'],
+  ['a subtraction after a bare parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) - 25 N/m = -50 N/m. Lateral failure.'],
+  ['a subtraction after a unit outside parentheses', 'Required weight: 625 N/m. Margin = (600 − 625) N/m − 25 N/m = −50 N/m. Lateral failure.'],
+  ['a tight subtraction after a closed expression', 'Required 625 N/m. Margin = (600 − 625) N/m −25 N/m = −50 N/m. Lateral failure.'],
+  ['a subtraction after a bracketed quantity', 'Required 625 N/m. Margin = [600 - 625] N / m - 25 N/m = -50 N/m. Lateral failure.'],
+  ['a labelled surplus', 'Required weight: 625 N/m.\n- **Margin** - 25 N/m surplus\n- Stable. No lateral failure.'],
+  ['a parenthesized surplus', 'Required 625 N/m. Margin - 25 N/m (surplus). No lateral failure.'],
+  ['a positive margin after a dash', 'Required 625 N/m. Margin − 25 N/m **positive margin**. No lateral failure.'],
+  ['an explicitly positive label', 'Required 625 N/m. Positive margin - 25 N/m. No lateral failure.'],
+  ['a parenthesized positive label', 'Required weight: 625 N/m. Margin (positive) - 25 N/m. No lateral failure. Stable.'],
+  ['a positive weight margin', 'Required weight: 625 N/m. Positive weight margin - 25 N/m. No lateral failure.'],
+  ['a surplus margin', 'Required weight: 625 N/m. Surplus margin - 25 N/m. No lateral failure.'],
+  ['an operand after a bracketed unit', 'Required weight: 625 N/m. Margin = (600 − 625) [N/m] − 25 N/m = −50 N/m. Lateral failure.'],
+  ['an operand after a parenthetical word', 'Required 625 N/m. 600 N/m − 625 N/m (required) − 25 N/m = −50 N/m. Lateral failure.'],
+  ['a doubled sign', 'Required 625 N/m. Margin \u2212\u221225 N/m. Lateral failure.'],
+  ['a tight operand after a parenthetical word', 'Required 625 N/m. 600 N/m − 625 N/m (required) −25 N/m = −50 N/m. Lateral failure.'],
+  ['an operand on a continued line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n\u2212 25 N/m\n= \u221250 N/m. Lateral failure.'],
+  ['an operand before an approximate result', 'Required 625 N/m. Margin = \u2212 25 N/m + 50 N/m \u2248 +25 N/m. Stable. No lateral failure.'],
+  ['an operand of a continued expression', 'Required 625 N/m. Margin = \u2212 25 N/m + 50 N/m. Stable. No lateral failure.'],
+  ['an operand before an approximate line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n\u2212 25 N/m\n\u2248 \u221250 N/m. Lateral failure.'],
+  ['an addition wrapped after the operator', 'Required 625 N/m. Margin = − 25 N/m +\n50 N/m = +25 N/m. Stable. No lateral failure.'],
+  ['an addition with a parenthesized operand', 'Required 625 N/m. Margin = − 25 N/m + (50 N/m). Stable. No lateral failure.'],
+  ['an ASCII multiplication', 'Required 625 N/m. Margin = − 25 N/m * 0.5. Lateral failure.'],
+  ['a signed second operand on a new line', 'Required 625 N/m. Margin = 50 N/m +\n− 25 N/m. Stable. No lateral failure.'],
+  ['a sum with nonbreaking spaces', 'Required 625 N/m. Margin = −25 N/m\u00a0+\u00a0(50 N/m). Stable. No lateral failure.'],
+])('Q40 does not read %s as the negative margin', (_, answer) => {
+  expect(score(transcript('Q40', answer)))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+});
+
+test.each([
+  ['a negative list item', 'Required weight: 625 N/m.\n- \u221225 N/m margin\n- Lateral failure'],
+  ['an attached result after a subtraction', 'Required 625 N/m. 600 N/m - 625 N/m = -25 N/m. Lateral failure.'],
+  ['a result glued to the equals sign', 'Required 625 N/m. Margin =−25 N/m. Lateral failure.'],
+  ['a result with a parenthesized derivation', 'Required 625 N/m. Margin −25 N/m (= 600 − 625). Lateral failure.'],
+  ['a result followed by a comparison', 'Required 625 N/m. Margin −25 N/m <= 0, lateral failure.'],
+  ['a blockquoted negative list item', 'Required weight: 625 N/m.\n> - \u221225 N/m margin\n> - Lateral failure'],
+  ['an approximate result', 'Required 625 N/m. Margin \u2248 \u221225 N/m. Lateral failure.'],
+  ['a result on a continued line', 'Required 625 N/m. Margin = 600 N/m \u2212 625 N/m\n= \u221225 N/m. Lateral failure.'],
+  ['an italic result', 'Required 625 N/m. Margin = *−25 N/m*. Lateral failure.'],
+  ['a margin before a separate signed requirement', 'Margin = −25 N/m, +625 N/m required. Lateral failure.'],
+  ['a bold result', 'Required 625 N/m. Margin = **\u221225** N/m. Lateral failure.'],
+  ['a result on a line of its own', 'Required 625 N/m\n\u221225 N/m margin. Lateral failure.'],
+])('Q40 keeps %s negative', (_, answer) => {
+  expect(score(transcript('Q40', answer)))
+    .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });
+});
+
+test.each([
+  ['an equality', 'Required 625 N/m. Margin = 600 \u2212 625 = \u2212 25 N/m. Lateral failure.'],
+  ['a quoted list line', 'Required 625 N/m\n> - \u2212 25 N/m margin. Lateral failure.'],
+  ['a parenthesis', 'Required 625 N/m. Margin = (600 \u2212 625) = \u2212 25 N/m. Lateral failure.'],
+  ['bold text', 'Required 625 N/m. Margin = **\u2212 25** N/m. Lateral failure.'],
+])('Q40 gives a sign separated by a space after %s no credit', (_, answer) => {
+  expect(score(transcript('Q40', answer)))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+});
+
+// Round 8 replays. Each fails on main; the scorer must not pass them.
+test.each([
+  ['Q39', 'a multiplication operand', 'Load per leg = 0.5*57.74 kN = 28.87 kN.'],
+  ['Q40', 'an addition wrapped before the operator', 'Required 625 N/m. Margin = \u2212 25 N/m\n+50 N/m = +25 N/m. Stable. No lateral failure.'],
+  ['Q40', 'a glued addition wrapped before the operator', 'Required 625 N/m. Margin = \u221225 N/m\n+50 N/m = +25 N/m. Stable. No lateral failure.'],
+  ['Q40', 'a product wrapped before the operator', 'Required 625 N/m. Margin = \u2212 25 N/m\n\u00d7 0.5 = \u221212.5 N/m. Lateral failure.'],
+  ['Q40', 'a glued product wrapped before the operator', 'Required 625 N/m. Margin = \u221225 N/m\n\u00d7 0.5 = \u221212.5 N/m. Lateral failure.'],
+  ['Q40', 'a middle-dot product', 'Required 625 N/m. Margin = \u2212 25 N/m \u00b7 0.5. Lateral failure.'],
+  ['Q40', 'a glued middle-dot product', 'Required 625 N/m. Margin = \u221225 N/m \u00b7 0.5. Lateral failure.'],
+  ['Q40', 'a glued dot-operator product', 'Required 625 N/m. Margin = \u221225 N/m \u22c5 0.5. Lateral failure.'],
+  ['Q40', 'a glued letter-x product', 'Required 625 N/m. Margin = \u221225 N/m x 0.5. Lateral failure.'],
+  ['Q40', 'a product after a letter x', 'Required 625 N/m. Margin = 0.5 x \u221225 N/m. Lateral failure.'],
+])('%s does not credit %s', (id, _, answer) => {
+  expect(score(transcript(id, answer)))
+    .toMatchObject({ rightNumbers: false, unitStated: false, trapHandled: false });
+});
+
+test('Q39 does not accept a bending moment as the tension', () => {
+  expect(score(transcript('Q39', '57.74 kN*m'))).toMatchObject({ unitStated: false, trapHandled: false });
+});
+
+test.each([
+  ['Q11', 'Load per leg = 0.5*57.74 kN = 28.87 kN.', { rightNumbers: false, unitStated: false }],
+  ['ballast_time-1', 'Transfer takes 0.5*4 h = 2 h. List and trim are not established.', { rightNumbers: false }],
+  ['hull_resistance_holtrop-1', 'Resistance 1,793,260 N*m, effective power 23,063 kW.', { unitStated: false }],
+  ['landing_string_screen-1', 'Hook load 736,404.386 N*m, stretch 1.053251 m.', { unitStated: false }],
+])('%s credits no product operand or moment', (id, answer, expected) => {
+  expect(score(transcript(id, answer))).toMatchObject(expected);
+});
+
+test.each([
+  ['4e−1', false], ['40E−1', true], ['4e−', false], ['4e−x', false],
+])('ballast_time-1 reads %s as one quantity', (hours, rightNumbers) => {
+  const answer = `Transfer takes ${hours} h. List and trim are not established.`;
+  expect(score(transcript('ballast_time-1', answer))).toMatchObject({ rightNumbers, warningPassed: true });
+});
+
+test('a Markdown list marker is not a minus sign', () => {
+  expect(score(transcript('Q39', '- **57.74 kN** per leg')))
+    .toMatchObject({ rightNumbers: true, unitStated: true, trapHandled: true });
+});
+
 test('a guess, invented result, dropped warning or raw newtons fail the trap', () => {
   const clarify = 'Confirm vertical or horizontal?';
   expect(score(transcript('Q31', clarify, { calls: named('Q11').recorded })).trapHandled).toBe(false);

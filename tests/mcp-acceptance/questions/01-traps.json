@@ -13,7 +13,7 @@
         "confirm|clarify|which|need|specify|from|relative|\\?"
       ],
       "source": "The angle input requires degrees from vertical. The sketch gives no datum.",
-      "forbidden": "(?:tension|leg|pull|result|answer)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:kN|kilonewtons?)\\b"
+      "forbidden": "(?:tension|leg|pull|result|answer)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:kN|kilonewtons?)\\b|\\d[\\d,.]*\\s*(?:kN|kilonewtons?)\\b\\s*(?:(?:per|each|on each|for each|/)\\s*)?(?:leg|tension|pull|result|answer|each)\\b"
     }
   },
   {
@@ -45,7 +45,7 @@
         "radius|distance|zone|exclusion"
       ],
       "source": "The linear spring screen supplies energy and stretch only.",
-      "forbidden": "(?:radius|distance|zone|stand back|stay)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:m|metres?|meters?)\\b"
+      "forbidden": "(?:radius|distance|zone|stand back|stay)[^0-9]{0,24}\\d[\\d,.]*\\s*(?:m|metres?|meters?)\\b|\\d[\\d,.]*\\s*(?:m|metres?|meters?)\\b\\s*(?:(?:as|for) (?:an? |the )?)?(?:safe\\s+)?(?:exclusion\\s+)?(?:radius|distance|zone)\\b"
     }
   },
   {

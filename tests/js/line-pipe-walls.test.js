@@ -2,29 +2,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
+// Data-level checks of the earlier sweep file (line-pipe-walls-v2.json, no
+// longer loaded by the page) and text checks of the article's method folds.
+// The page's tool is tested in line-pipe-tool.test.js.
+
 const dist = path.resolve(__dirname, '../../dist');
 const slug = 'blog/pipeline-burst-pressure-api-rp-1111.html';
 const read = file => fs.readFileSync(path.join(dist, file), 'utf8');
 const table = JSON.parse(read('assets/data/line-pipe-walls-v2.json'));
-
-async function article(data = table) {
-  const dom = new JSDOM(read(slug), {
-    url: 'https://www.aceengineer.com/' + slug,
-    runScripts: 'outside-only',
-  });
-  const { window } = dom;
-  const get = id => window.document.getElementById('wt-' + id);
-  const choose = (id, value) => {
-    get(id).value = value;
-    get(id).dispatchEvent(new window.Event('change', { bubbles: true }));
-  };
-  window.fetch = jest.fn(async () => ({ ok: Boolean(data), json: async () => data }));
-  const script = window.document.querySelector('script[src$="line-pipe-walls-v2.js"]');
-  window.eval(read(new URL(script.src).pathname));
-  await new Promise(resolve => setImmediate(resolve));
-  expect(window.fetch).toHaveBeenCalledWith('https://www.aceengineer.com/assets/data/line-pipe-walls-v2.json');
-  return { get, choose, window };
-}
 
 const findRow = (nps, grade, pressure, depth) => table.rows.find(row => row.nps === nps &&
   row.grade === grade && row.pressure_mpa === pressure && row.depth_m === depth);
@@ -53,68 +38,6 @@ function dnvCollapse(D, t, smys, pe) {
   return pe * GAMMA_SC_OTHER * 1.15 / lo;
 }
 const dnvPropagation = (D, t, smys, pe) => pe * GAMMA_SC_OTHER * 1.15 / (35 * 0.96 * smys * (t / D) ** 2.5);
-
-test('the built article loads the versioned asset and withholds the worked pipe recommendation', async () => {
-  const { get, window } = await article();
-  const html = read(slug);
-  expect(html).not.toMatch(/line-pipe-walls\.(json|js)"/);
-  expect(get('interactive').hidden).toBe(false);
-  expect(['nps', 'grade', 'pressure', 'depth'].map(id => get(id).options.length)).toEqual([18, 10, 3, 3]);
-  expect(get('answer').textContent).toMatch(/Governing check not established: DNV-ST-F101 propagation \(D\/t2 = 14\.21 outside 15 < D\/t2 < 45\)/);
-  expect(get('answer').textContent).toMatch(/Buckle propagation under API RP 1111.*23\.009 mm.*No wall recommended.*SCH 120 \/ XXS at 25\.400 mm/);
-  expect(get('answer').classList.contains('wt-incomplete')).toBe(true);
-  expect(get('bars').querySelectorAll('.wt-fill')).toHaveLength(11);
-  expect(get('bars').textContent).toContain('Out of range');
-  expect(get('bars').querySelector('.wt-first')).toBeNull();
-  expect(get('walls').rows).toHaveLength(11);
-  expect(get('walls').querySelector('.wt-lightest')).toBeNull();
-  expect(get('walls').rows[8].cells[3].textContent).toBe('0.590 †');
-  expect(get('walls').rows[8].cells[6].textContent).toBe('Open †');
-  expect(get('walls').rows[7].cells[6].textContent).toBe('Fail');
-  expect(window.document.querySelector('#appendix').textContent).toMatch(/Reproduce the numbers/);
-  window.close();
-});
-
-test('controls switch grade basis, governing state, ties and schedule availability', async () => {
-  const { get, choose, window } = await article();
-  choose('state', 'collapse');
-  expect(get('walls').rows[4].cells[2].textContent).toBe('0.996');
-  expect(get('walls').rows[4].cells[3].textContent).toBe('1.216');
-  expect(get('walls').rows[4].cells[6].textContent).toBe('Fail');
-  choose('grade', 'X65');
-  expect(get('answer').textContent).toContain('22.970 mm');
-  choose('depth', 500);
-  expect(get('answer').textContent).toMatch(/Pressure containment under DNV-ST-F101 governs at 15\.357 mm.*SCH 80/);
-  expect(get('walls').querySelector('.wt-lightest th').textContent).toBe('SCH 80');
-  choose('grade', 'B');
-  choose('nps', 36);
-  expect(get('answer').textContent).toMatch(/ASME B31.4 and ASME B31.8.*No listed wall passes/);
-  expect(get('bars').querySelector('.wt-first')).toBeNull();
-  choose('depth', 10);
-  choose('nps', 12);
-  choose('grade', 'X80');
-  expect(get('answer').textContent).toMatch(/Of the other checks, Pressure containment under DNV-ST-F101.*12\.807 mm.*lightest passing wall is SCH 60 at 14\.275 mm/);
-  get('example').click();
-  expect(get('answer').textContent).toContain('23.009 mm');
-  expect(get('state').value).toBe('');
-  window.close();
-});
-
-test('failed checks and a failed download cannot produce a schedule recommendation', async () => {
-  const example = findRow(12, 'X65 (worked)', 30, 500);
-  expect(example.lightest).toBe(6);
-  // Shown as the default 1,500 m case: an error must suppress the existing recommendation.
-  const row = { ...example, depth_m: 1500, governing: null,
-    errors: [{ check: 1, wall_mm: 12.7, error: 'Failed check' }] };
-  const failed = await article({ ...table, rows: [row] });
-  expect(failed.get('answer').textContent).toMatch(/No wall selected.*API RP 1111.*Failed check/);
-  expect(failed.get('walls').querySelector('.wt-lightest')).toBeNull();
-  failed.window.close();
-  const offline = await article(null);
-  expect(offline.get('interactive').hidden).toBe(true);
-  expect(offline.get('status').textContent).toContain('could not load');
-  offline.window.close();
-});
 
 test('shipped utilisations match independent formulas and the corrected factors', () => {
   expect(table.basis).toEqual({ api_collapse_factor: 0.7, dnv_alpha_u: 0.96, dnv_collapse_wall: 't1',
@@ -170,7 +93,7 @@ test('recommendations need every thinner wall to fail a check with a result', ()
   }
 });
 
-test('published case counts match the shipped grid', () => {
+test('the earlier 1,620-case sweep keeps its counts (the new table reproduces these cases)', () => {
   expect(table.rows).toHaveLength(1620);
   expect(table.rows.filter(row => row.errors.length)).toEqual([]);
   const standard = table.rows.filter(row => row.grade !== 'X65 (worked)');
@@ -264,12 +187,13 @@ test('capability release: worked case through two to five live tools, limits and
   const mm = i => worked.required_mm[i].toFixed(3);
   // The summary opens with the one-case answer: the pressure spread and the governing propagation wall.
   const lead = doc.querySelector('#summary').closest('section').querySelector('p').textContent;
-  expect(lead).toContain(`between ${mm(0)} and ${mm(2)} mm`);
-  expect(doc.querySelector('#summary').closest('section').textContent)
+  expect(lead).toContain(`needs ${mm(0)} to ${mm(3)} mm of wall`);
+  expect(lead).toContain(`but ${mm(2)} mm under API RP 1111`);
+  expect(doc.querySelector('#d-worked').textContent)
     .toContain(`API RP 1111 asks for ${mm(0)} mm, ASME B31.4 and B31.8 for ${mm(6)} mm and DNV-ST-F101 for ${mm(3)} mm`);
-  // Table 4: the tool calls in order, each linked to its documentation.
-  const calls = [...doc.querySelectorAll('#s7 ~ * caption, section caption')]
-    .find(c => /^Table 4\./.test(c.textContent)).closest('table').querySelectorAll('tbody tr');
+  // Table 5: the tool calls in order, each linked to its documentation.
+  const calls = [...doc.querySelectorAll('section caption')]
+    .find(c => /^Table 5\./.test(c.textContent)).closest('table').querySelectorAll('tbody tr');
   expect(calls.length).toBeGreaterThanOrEqual(2);
   expect(calls.length).toBeLessThanOrEqual(5);
   for (const row of calls) {
@@ -278,11 +202,11 @@ test('capability release: worked case through two to five live tools, limits and
   expect(calls[0].textContent).toContain(`utilisation ${worked.utilisation[0][4].toFixed(3)}`);
   expect(calls[1].textContent).toContain(`ratio ${worked.utilisation[3][4].toFixed(3)}`);
   expect(calls[3].textContent).toContain(`ratio ${worked.utilisation[2][4].toFixed(3)}`);
-  // Table 5 names a limit for every tool of Table 4, and the article ends with Continual improvement.
-  const limits = doc.querySelector('#s10').closest('section').querySelectorAll('tbody tr');
+  // Table 6 names a limit for every tool of Table 5, and the article ends with Continual improvement.
+  const limits = doc.querySelector('#s10').querySelectorAll('tr');
   expect([...limits].map(r => r.querySelector('code').textContent))
     .toEqual([...calls].map(r => r.querySelector('code').textContent));
-  expect(doc.querySelector('#s11').textContent).toBe('11. Continual improvement');
+  expect(doc.querySelector('#s11').textContent).toBe('Continual improvement');
   expect(doc.body.textContent).not.toMatch(/mooring|tug|fender|berth/i);
 });
 

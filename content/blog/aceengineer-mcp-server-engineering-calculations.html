@@ -284,7 +284,7 @@ rootPath: "../"
 <thead><tr><th>Tool</th><th>Known limits</th></tr></thead>
 <tbody>
 <tr><td><code>find_tool</code></td><td>Keyword scoring over the tool list, with no model call. A rank points to a tool to read; it does not say the tool fits the job.</td></tr>
-<tr><td><code>pipe_burst</code></td><td>Follows the 2009 edition of API RP 1111; later editions were not checked. Uses the wall as given, with no deduction for corrosion or tolerance. Weld joint and temperature factors are taken as 1.0. No combined loads.</td></tr>
+<tr><td><code>pipe_burst</code></td><td>The tool states that it follows API RP 1111 (2009), section 4.3.1. That edition and clause are assumed: they were not checked against an official copy. Later editions were not checked. Uses the wall as given, with no deduction for corrosion or tolerance. Weld joint and temperature factors are taken as 1.0. No combined loads.</td></tr>
 <tr><td><code>pipe_collapse</code></td><td>Same edition basis. Round pipe with uniform wall; no ovality input. Pipe empty, external pressure only. With a water depth, the check accepts only E = 207000 MPa and ν = 0.3, and seawater of 1025 kg/m<sup>3</sup>. No bending or tension.</td></tr>
 <tr><td><code>propagating_buckle</code></td><td>Same edition basis. Pipe empty, so the full water pressure acts. Gives the propagating pressure and the depth from which the screen calls for arrestors; not the collapse pressure, the arrestor spacing or the arrestor design.</td></tr>
 </tbody>
@@ -295,7 +295,7 @@ rootPath: "../"
 
 <section aria-labelledby="privacy">
 <h2 id="privacy">9. Data kept</h2>
-<p>Deckhand does not store your inputs or results. For each call, the application log records the tool name, the access tier, the duration, whether it succeeded and a short keyed hash of the client network address that changes daily. A result carries a SHA-256 checksum of its inputs, so another engineer can confirm that a repeat run used the same inputs. Your assistant's provider receives the inputs and results under its own terms, and the hosting platform keeps its own request logs. Use public or non-confidential inputs. The <a href="/mcp/#privacy">server page</a> gives the full terms.</p>
+<p>Deckhand does not store your inputs or results. For each call, a usage log keeps the tool name, the access tier, the duration, whether it succeeded and a keyed hash of the network address, for no more than one day. The address itself is held only briefly in memory, to limit overload. Vercel and Cloudflare carry the calls and keep their own request records, which can include the network address. A result carries a SHA-256 checksum of its inputs, so another engineer can confirm that a repeat run used the same inputs. Your assistant's provider receives the inputs and results under its own terms. Use public or non-confidential inputs. These are the terms on the <a href="/mcp/#privacy">server page</a> on 31 December 2026; that page is the current version.</p>
 </section>
 
 <section aria-labelledby="refs">

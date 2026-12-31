@@ -841,6 +841,21 @@ test('the MCP setup guide shows the worked pipeline case as the tools return it'
   expect(text).not.toMatch(/\b\d+ (read-only |live |Deckhand )?tools\b/);
 });
 
+test('the MCP setup guide states the /mcp/ data terms and marks the API RP 1111 clause assumed', () => {
+  const squash = t => t.replace(/\s+/g, ' ');
+  const guide = squash(documents.get('blog/aceengineer-mcp-server-engineering-calculations.html').querySelector('#privacy').parentElement.textContent);
+  const terms = squash(documents.get('mcp/index.html').querySelector('#privacy').nextElementSibling.nextElementSibling.textContent);
+  for (const phrase of ['for no more than one day', 'held only briefly in memory', 'Vercel and Cloudflare carry the calls and keep their own request records, which can include the network address']) {
+    expect(terms).toContain(phrase);
+    expect(guide).toContain(phrase);
+  }
+  expect(guide).not.toMatch(/same terms|hosting platform/);
+  const main = squash(documents.get('blog/aceengineer-mcp-server-engineering-calculations.html').querySelector('main').textContent);
+  // No official copy of API RP 1111 was read: every mention of the edition says it is assumed.
+  expect(main).toContain('API RP 1111 (2009), section 4.3.1. That edition and clause are assumed');
+  expect(main.match(/API RP 1111/g)).toHaveLength(1);
+});
+
 test('public module count is dated and the draft card is never used by metadata', () => {
   const summary = JSON.parse(fs.readFileSync('assets/data/module-catalogue-summary.json', 'utf8'));
   expect(summary).toMatchObject({date: '2026-10-17', outward: 35, modules: 196, criteria_revision: '2026-10-17-third-review-engineering-reference'});

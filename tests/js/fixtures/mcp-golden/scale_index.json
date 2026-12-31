@@ -1,0 +1,499 @@
+{
+ "tool": "scale_index",
+ "review_basis": "Generated 2026-12-31 from digitalmodel, not from the tool: each result is production_chemistry.scale_si.saturation_indices run directly through scripts/mcp-parity/adapters/scale_index.py at digitalmodel main 806cba92. The warnings and references are the tool's own text. Independent check: the hand check of aceengineer-website #840 (case 2), written out in tests/js/mcp-tool-scale-index.test.js.",
+ "cases": [
+  {
+   "label": "made-up Ba-rich formation water at 200 degF and 3000 psia, 2 % CO2 in the gas (the tool example)",
+   "arguments": {
+    "temperature_f": 200,
+    "pressure_psia": 3000,
+    "na_mg_l": 30000,
+    "k_mg_l": 500,
+    "mg_mg_l": 400,
+    "ca_mg_l": 3000,
+    "sr_mg_l": 300,
+    "ba_mg_l": 200,
+    "cl_mg_l": 52000,
+    "so4_mg_l": 50,
+    "hco3_mg_l": 800,
+    "co2_mole_fraction_gas": 0.02
+   },
+   "outcome": {
+    "result": {
+     "ionic_strength_mol_l": 1.5921973679836987,
+     "tds_mg_l": 87250,
+     "solution_density_g_ml": 1.0586828835285675,
+     "water_kg_per_l": 0.9714328835285675,
+     "calcite_route": "gas_co2",
+     "f_co2_psia": 60,
+     "estimated_ph": 5.672104466515006,
+     "families": [
+      {
+       "family": "calcite",
+       "si": -0.11508694010913878,
+       "log10_iap": -6.668643529378545,
+       "pk_cond": 6.553556589269406
+      },
+      {
+       "family": "gypsum",
+       "si": -2.188913972790514,
+       "log10_iap": -4.409357364184398,
+       "pk_cond": 2.2204433913938844
+      },
+      {
+       "family": "hemihydrate",
+       "si": -1.8869139727905142,
+       "log10_iap": -4.409357364184398,
+       "pk_cond": 2.522443391393884
+      },
+      {
+       "family": "anhydrite",
+       "si": -1.5259139727905136,
+       "log10_iap": -4.409357364184398,
+       "pk_cond": 2.8834433913938846
+      },
+      {
+       "family": "barite",
+       "si": 0.9041448763828797,
+       "log10_iap": -6.1202985150110045,
+       "pk_cond": 7.024443391393884
+      },
+      {
+       "family": "celestite",
+       "si": -1.210611180695535,
+       "log10_iap": -5.749054572089419,
+       "pk_cond": 4.5384433913938835
+      },
+      {
+       "family": "halite",
+       "si": -1.2938929645633186,
+       "log10_iap": 0.3071070354366814,
+       "pk_cond": -1.601
+      }
+     ]
+    },
+    "warnings": [
+     "the coefficients are the engine defaults: the carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 degF; the other terms are constructed to be physically consistent and are not the values printed by Oddo and Tomson (1994); calibrate them against trusted data before any quantitative use",
+     "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
+    ],
+    "references": [
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
+     "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
+    ]
+   }
+  },
+  {
+   "label": "hand check of aceengineer-website #840: dilute water at 77 degF and 14.7 psia, pH 7, no Na or Cl (halite has no index)",
+   "arguments": {
+    "temperature_f": 77,
+    "pressure_psia": 14.7,
+    "ca_mg_l": 10,
+    "ba_mg_l": 10,
+    "so4_mg_l": 100,
+    "hco3_mg_l": 100,
+    "ph": 7
+   },
+   "outcome": {
+    "result": {
+     "ionic_strength_mol_l": 0.0035461539366666156,
+     "tds_mg_l": 220,
+     "solution_density_g_ml": 0.9991942271974606,
+     "water_kg_per_l": 0.9989742271974607,
+     "calcite_route": "measured_ph",
+     "f_co2_psia": null,
+     "estimated_ph": null,
+     "families": [
+      {
+       "family": "calcite",
+       "si": -1.385760200708464,
+       "log10_iap": -6.388349774317793,
+       "pk_cond": 1.9974104263906711
+      },
+      {
+       "family": "gypsum",
+       "si": -2.2385585305318054,
+       "log10_iap": -6.5854486232400795,
+       "pk_cond": 4.346890092708274
+      },
+      {
+       "family": "hemihydrate",
+       "si": -3.1882065305318052,
+       "log10_iap": -6.5854486232400795,
+       "pk_cond": 3.3972420927082743
+      },
+      {
+       "family": "anhydrite",
+       "si": -2.458206530531805,
+       "log10_iap": -6.5854486232400795,
+       "pk_cond": 4.127242092708275
+      },
+      {
+       "family": "barite",
+       "si": 2.5994834676972687,
+       "log10_iap": -7.1202985150110045,
+       "pk_cond": 9.719781982708273
+      },
+      {
+       "family": "celestite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 6.397242092708274
+      },
+      {
+       "family": "halite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": -1.5764
+      }
+     ]
+    },
+    "warnings": [
+     "the coefficients are the engine defaults: the carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 degF; the other terms are constructed to be physically consistent and are not the values printed by Oddo and Tomson (1994); calibrate them against trusted data before any quantitative use",
+     "calcite uses the measured pH as if it held at the stated temperature and pressure; give co2_mole_fraction_gas for the in-situ pH from CO2 partitioning",
+     "no saturation index for celestite, halite: an ion of the pair is absent",
+     "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
+    ],
+    "references": [
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
+     "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
+    ]
+   }
+  },
+  {
+   "label": "seawater-like water at 60 degF and 100 psia, measured pH 8.1, density given",
+   "arguments": {
+    "temperature_f": 60,
+    "pressure_psia": 100,
+    "na_mg_l": 10770,
+    "k_mg_l": 399,
+    "mg_mg_l": 1290,
+    "ca_mg_l": 412,
+    "sr_mg_l": 8,
+    "cl_mg_l": 19350,
+    "so4_mg_l": 2710,
+    "hco3_mg_l": 142,
+    "ph": 8.1,
+    "density_g_ml": 1.025
+   },
+   "outcome": {
+    "result": {
+     "ionic_strength_mol_l": 0.6967115593208277,
+     "tds_mg_l": 35081,
+     "solution_density_g_ml": 1.025,
+     "water_kg_per_l": 0.9899189999999999,
+     "calcite_route": "measured_ph",
+     "f_co2_psia": null,
+     "estimated_ph": null,
+     "families": [
+      {
+       "family": "calcite",
+       "si": 0.05055028605392131,
+       "log10_iap": -4.6211642139016025,
+       "pk_cond": 3.428285500044476
+      },
+      {
+       "family": "gypsum",
+       "si": -1.101742440962119,
+       "log10_iap": -3.5375821163325387,
+       "pk_cond": 2.4358396753704197
+      },
+      {
+       "family": "hemihydrate",
+       "si": -2.2529424409621184,
+       "log10_iap": -3.5375821163325387,
+       "pk_cond": 1.2846396753704201
+      },
+      {
+       "family": "anhydrite",
+       "si": -1.4719424409621178,
+       "log10_iap": -3.5375821163325387,
+       "pk_cond": 2.065639675370421
+      },
+      {
+       "family": "barite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 7.914295675370419
+      },
+      {
+       "family": "celestite",
+       "si": -1.1684468779083304,
+       "log10_iap": -5.589086553278751,
+       "pk_cond": 4.4206396753704205
+      },
+      {
+       "family": "halite",
+       "si": -2.1564946092048416,
+       "log10_iap": -0.5834946092048414,
+       "pk_cond": -1.573
+      }
+     ]
+    },
+    "warnings": [
+     "the coefficients are the engine defaults: the carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 degF; the other terms are constructed to be physically consistent and are not the values printed by Oddo and Tomson (1994); calibrate them against trusted data before any quantitative use",
+     "calcite uses the measured pH as if it held at the stated temperature and pressure; give co2_mole_fraction_gas for the in-situ pH from CO2 partitioning",
+     "no saturation index for barite: an ion of the pair is absent",
+     "temperature 60 degF is outside 77-302 degF, the fitted range of the carbonate and barite temperature terms",
+     "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
+    ],
+    "references": [
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
+     "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
+    ]
+   }
+  },
+  {
+   "label": "near-saturated NaCl brine at 120 degF, TDS given, density from McCain, 10 % CO2",
+   "arguments": {
+    "temperature_f": 120,
+    "pressure_psia": 1500,
+    "na_mg_l": 120000,
+    "cl_mg_l": 185000,
+    "ca_mg_l": 15000,
+    "hco3_mg_l": 300,
+    "so4_mg_l": 400,
+    "tds_mg_l": 320000,
+    "co2_mole_fraction_gas": 0.1
+   },
+   "outcome": {
+    "result": {
+     "ionic_strength_mol_l": 5.978245295634181,
+     "tds_mg_l": 320000,
+     "solution_density_g_ml": 1.203901487764939,
+     "water_kg_per_l": 0.8839014877649389,
+     "calcite_route": "gas_co2",
+     "f_co2_psia": 150,
+     "estimated_ph": 5.216963675566956,
+     "families": [
+      {
+       "family": "calcite",
+       "si": 0.09714715456031442,
+       "log10_iap": -7.219550998259126,
+       "pk_cond": 7.31669815281944
+      },
+      {
+       "family": "gypsum",
+       "si": 2.0893394304540287,
+       "log10_iap": -2.8072973728564357,
+       "pk_cond": 4.896636803310464
+      },
+      {
+       "family": "hemihydrate",
+       "si": 1.618539430454029,
+       "log10_iap": -2.8072973728564357,
+       "pk_cond": 4.425836803310465
+      },
+      {
+       "family": "anhydrite",
+       "si": 2.21953943045403,
+       "log10_iap": -2.8072973728564357,
+       "pk_cond": 5.026836803310466
+      },
+      {
+       "family": "barite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 10.020100803310466
+      },
+      {
+       "family": "celestite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 7.081836803310465
+      },
+      {
+       "family": "halite",
+       "si": -0.04264671727975089,
+       "log10_iap": 1.542353282720249,
+       "pk_cond": -1.585
+      }
+     ]
+    },
+    "warnings": [
+     "the coefficients are the engine defaults: the carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 degF; the other terms are constructed to be physically consistent and are not the values printed by Oddo and Tomson (1994); calibrate them against trusted data before any quantitative use",
+     "no saturation index for barite, celestite: an ion of the pair is absent",
+     "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
+    ],
+    "references": [
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
+     "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
+    ]
+   }
+  },
+  {
+   "label": "hot water at 350 degF, outside the fitted 77-302 degF range; CO2 0 so the measured-pH route is used",
+   "arguments": {
+    "temperature_f": 350,
+    "pressure_psia": 8000,
+    "na_mg_l": 50000,
+    "cl_mg_l": 80000,
+    "ca_mg_l": 8000,
+    "sr_mg_l": 1000,
+    "ba_mg_l": 50,
+    "so4_mg_l": 20,
+    "hco3_mg_l": 200,
+    "fe_mg_l": 30,
+    "ph": 5.5,
+    "co2_mole_fraction_gas": 0
+   },
+   "outcome": {
+    "result": {
+     "ionic_strength_mol_l": 2.6415888945857198,
+     "tds_mg_l": 139300,
+     "solution_density_g_ml": 1.0927666183673086,
+     "water_kg_per_l": 0.9534666183673086,
+     "calcite_route": "measured_ph",
+     "f_co2_psia": null,
+     "estimated_ph": null,
+     "families": [
+      {
+       "family": "calcite",
+       "si": 0.7921153854060585,
+       "log10_iap": -3.1842297916618683,
+       "pk_cond": 1.5236548229320732
+      },
+      {
+       "family": "gypsum",
+       "si": -1.4158137433457547,
+       "log10_iap": -4.3813286405841545,
+       "pk_cond": 2.9655148972384
+      },
+      {
+       "family": "hemihydrate",
+       "si": -0.07881374334575497,
+       "log10_iap": -4.3813286405841545,
+       "pk_cond": 4.3025148972383995
+      },
+      {
+       "family": "anhydrite",
+       "si": -0.1678137433457536,
+       "log10_iap": -4.3813286405841545,
+       "pk_cond": 4.213514897238401
+      },
+      {
+       "family": "barite",
+       "si": 0.4909913822273957,
+       "log10_iap": -7.1202985150110045,
+       "pk_cond": 7.6112898972384
+      },
+      {
+       "family": "celestite",
+       "si": -0.5056009382427185,
+       "log10_iap": -5.624115835481119,
+       "pk_cond": 5.1185148972384
+      },
+      {
+       "family": "halite",
+       "si": -0.89874295591047,
+       "log10_iap": 0.73225704408953,
+       "pk_cond": -1.631
+      }
+     ]
+    },
+    "warnings": [
+     "the coefficients are the engine defaults: the carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 degF; the other terms are constructed to be physically consistent and are not the values printed by Oddo and Tomson (1994); calibrate them against trusted data before any quantitative use",
+     "calcite uses the measured pH as if it held at the stated temperature and pressure; give co2_mole_fraction_gas for the in-situ pH from CO2 partitioning",
+     "temperature 350 degF is outside 77-302 degF, the fitted range of the carbonate and barite temperature terms",
+     "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
+    ],
+    "references": [
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
+     "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
+    ]
+   }
+  },
+  {
+   "label": "sulfate-free water with no bicarbonate: calcite and every sulfate have no index",
+   "arguments": {
+    "temperature_f": 150,
+    "pressure_psia": 2000,
+    "na_mg_l": 20000,
+    "cl_mg_l": 31000,
+    "ca_mg_l": 1000,
+    "co2_mole_fraction_gas": 0.05
+   },
+   "outcome": {
+    "result": {
+     "ionic_strength_mol_l": 0.9220729611446753,
+     "tds_mg_l": 52000,
+     "solution_density_g_ml": 1.0349857069310093,
+     "water_kg_per_l": 0.9829857069310093,
+     "calcite_route": "gas_co2",
+     "f_co2_psia": 100,
+     "estimated_ph": null,
+     "families": [
+      {
+       "family": "calcite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 6.1141375812572045
+      },
+      {
+       "family": "gypsum",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 2.2425388246129563
+      },
+      {
+       "family": "hemihydrate",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 2.079538824612956
+      },
+      {
+       "family": "anhydrite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 2.590538824612956
+      },
+      {
+       "family": "barite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 7.226713824612957
+      },
+      {
+       "family": "celestite",
+       "si": null,
+       "log10_iap": null,
+       "pk_cond": 4.495538824612956
+      },
+      {
+       "family": "halite",
+       "si": -1.6948946785104924,
+       "log10_iap": -0.10389467851049243,
+       "pk_cond": -1.591
+      }
+     ]
+    },
+    "warnings": [
+     "the coefficients are the engine defaults: the carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 degF; the other terms are constructed to be physically consistent and are not the values printed by Oddo and Tomson (1994); calibrate them against trusted data before any quantitative use",
+     "no saturation index for calcite, gypsum, hemihydrate, anhydrite, barite, celestite: an ion of the pair is absent",
+     "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
+    ],
+    "references": [
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
+     "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
+    ]
+   }
+  },
+  {
+   "label": "neither pH nor gas CO2: calcite has no route (refused, as digitalmodel raises ValueError)",
+   "arguments": {
+    "temperature_f": 77,
+    "pressure_psia": 14.7,
+    "ca_mg_l": 10,
+    "ba_mg_l": 10,
+    "so4_mg_l": 100,
+    "hco3_mg_l": 100
+   },
+   "refused": "Input refused. ph: calcite needs either co2_mole_fraction_gas above 0 (gas-CO2 route) or ph (measured-pH route). Correct the inputs named above and call again."
+  }
+ ]
+}

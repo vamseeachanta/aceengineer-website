@@ -6493,6 +6493,146 @@
       "known_limits": null
     },
     {
+      "name": "scale_index",
+      "title": "Mineral scale saturation index",
+      "domain": "production_chemistry",
+      "purpose": "Scale saturation index of a produced water: calcite, sulfates, halite; default coefficients.",
+      "inputs": [
+        {
+          "name": "temperature_f",
+          "type": "number",
+          "unit": "degF",
+          "required": true,
+          "description": "[degF]"
+        },
+        {
+          "name": "pressure_psia",
+          "type": "number",
+          "unit": "psia",
+          "required": true,
+          "description": "[psia]"
+        },
+        {
+          "name": "na_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "k_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "mg_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "ca_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "sr_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "ba_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "fe_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "cl_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "so4_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "hco3_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "tds_mg_l",
+          "type": "number",
+          "unit": "mg/L",
+          "required": false,
+          "description": "[mg/L]"
+        },
+        {
+          "name": "ph",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "[-] measured; used when no gas CO2 is given"
+        },
+        {
+          "name": "co2_mole_fraction_gas",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "density_g_ml",
+          "type": "number",
+          "unit": null,
+          "required": false,
+          "description": "[g/mL] else from TDS"
+        }
+      ],
+      "method_references": [
+        "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+        "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
+        "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.production_chemistry.scale_si.saturation_indices"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of aceengineer-website #840 at 77 degF and 14.7 psia for 10 mg/L Ca, 10 mg/L Ba, 100 mg/L SO4, 100 mg/L HCO3 and pH 7: I = 0.5 (4 Ca + 4 Ba + 4 SO4 + HCO3) = 0.0035462 mol/L; barite pK = 10.618 - 0.010597 x 77 + 2.541e-5 x 77^2 - 5e-5 x 14.7 - 4 sqrt(I) + 1.7 I = 9.71978, log10(Ba x SO4) = -7.12030, SI = 2.59948 (the per-tool test). This checks the arithmetic with the engine coefficients, not the coefficients. The golden cases were generated from digitalmodel production_chemistry.scale_si, so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Default coefficients only: apart from the carbonate and barite temperature terms they are not fitted to data.",
+        "mol/L stands for molality except for halite; at high TDS this adds error.",
+        "No precipitation, mixing, profile along the well, kinetics or inhibitor effect."
+      ]
+    },
+    {
       "name": "seabed_pressure",
       "title": "Seabed or bottom pressure of a fluid column",
       "domain": "hydrostatics",

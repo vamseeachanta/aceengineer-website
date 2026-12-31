@@ -1,0 +1,154 @@
+{
+ "tool": "scale_index",
+ "ported_from": [
+  "digitalmodel.production_chemistry.scale_si.saturation_indices"
+ ],
+ "outputs": {
+  "ionic_strength_mol_l": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "tds_mg_l": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "solution_density_g_ml": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "fixed-point iteration stopped at 1e-12 g/mL in both engines; the same iterates in the same order"
+  },
+  "water_kg_per_l": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "f_co2_psia": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "estimated_ph": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "families[].si": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "families[].log10_iap": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "families[].pk_cond": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines (log10, sqrt, polynomial); differences come from operation order only"
+  },
+  "calcite_route": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "families[].family": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the engine returns numbers and its own basis string).",
+ "cases": [
+  {
+   "label": "made-up Ba-rich formation water at 200 degF and 3000 psia, 2 % CO2 in the gas (the tool example)",
+   "arguments": {
+    "temperature_f": 200,
+    "pressure_psia": 3000,
+    "na_mg_l": 30000,
+    "k_mg_l": 500,
+    "mg_mg_l": 400,
+    "ca_mg_l": 3000,
+    "sr_mg_l": 300,
+    "ba_mg_l": 200,
+    "cl_mg_l": 52000,
+    "so4_mg_l": 50,
+    "hco3_mg_l": 800,
+    "co2_mole_fraction_gas": 0.02
+   }
+  },
+  {
+   "label": "hand check of aceengineer-website #840: dilute water at 77 degF and 14.7 psia, pH 7, no Na or Cl (halite has no index)",
+   "arguments": {
+    "temperature_f": 77,
+    "pressure_psia": 14.7,
+    "ca_mg_l": 10,
+    "ba_mg_l": 10,
+    "so4_mg_l": 100,
+    "hco3_mg_l": 100,
+    "ph": 7
+   }
+  },
+  {
+   "label": "seawater-like water at 60 degF and 100 psia, measured pH 8.1, density given",
+   "arguments": {
+    "temperature_f": 60,
+    "pressure_psia": 100,
+    "na_mg_l": 10770,
+    "k_mg_l": 399,
+    "mg_mg_l": 1290,
+    "ca_mg_l": 412,
+    "sr_mg_l": 8,
+    "cl_mg_l": 19350,
+    "so4_mg_l": 2710,
+    "hco3_mg_l": 142,
+    "ph": 8.1,
+    "density_g_ml": 1.025
+   }
+  },
+  {
+   "label": "near-saturated NaCl brine at 120 degF, TDS given, density from McCain, 10 % CO2",
+   "arguments": {
+    "temperature_f": 120,
+    "pressure_psia": 1500,
+    "na_mg_l": 120000,
+    "cl_mg_l": 185000,
+    "ca_mg_l": 15000,
+    "hco3_mg_l": 300,
+    "so4_mg_l": 400,
+    "tds_mg_l": 320000,
+    "co2_mole_fraction_gas": 0.1
+   }
+  },
+  {
+   "label": "hot water at 350 degF, outside the fitted 77-302 degF range; CO2 0 so the measured-pH route is used",
+   "arguments": {
+    "temperature_f": 350,
+    "pressure_psia": 8000,
+    "na_mg_l": 50000,
+    "cl_mg_l": 80000,
+    "ca_mg_l": 8000,
+    "sr_mg_l": 1000,
+    "ba_mg_l": 50,
+    "so4_mg_l": 20,
+    "hco3_mg_l": 200,
+    "fe_mg_l": 30,
+    "ph": 5.5,
+    "co2_mole_fraction_gas": 0
+   }
+  },
+  {
+   "label": "sulfate-free water with no bicarbonate: calcite and every sulfate have no index",
+   "arguments": {
+    "temperature_f": 150,
+    "pressure_psia": 2000,
+    "na_mg_l": 20000,
+    "cl_mg_l": 31000,
+    "ca_mg_l": 1000,
+    "co2_mole_fraction_gas": 0.05
+   }
+  }
+ ]
+}

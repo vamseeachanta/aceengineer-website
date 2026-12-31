@@ -1,0 +1,24 @@
+[
+  {
+    "id": "bsee_well_status-1",
+    "question": "What water depth does BSEE give for the US Gulf wellbore with API number 608124005900?",
+    "tools": [
+      "bsee_well_status"
+    ],
+    "recorded": [
+      {
+        "name": "bsee_well_status",
+        "arguments": {
+          "api": "608124005900"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "bsee_well_status.result.bores.0.water_depth_ft",
+        "value": 5189,
+        "tolerance": 0
+      }
+    ]
+  }
+]

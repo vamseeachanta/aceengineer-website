@@ -2133,6 +2133,42 @@
       "known_limits": null
     },
     {
+      "name": "bsee_well_status",
+      "title": "US Gulf wellbore status, dates, depths and location (BSEE)",
+      "domain": "bsee",
+      "purpose": "Status, spud and total-depth dates, water depth, measured and true vertical depth, leases, area and block, and surface location of one US Gulf wellbore (API-12), or of every bore under a 10-digit API, from the BSEE borehole file.",
+      "inputs": [
+        {
+          "name": "api",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "API well number, digits only: 12 for one bore, 10 for every bore of the well"
+        }
+      ],
+      "method_references": [
+        "BSEE, BSEE Borehole raw data (5010.txt), https://www.data.bsee.gov/Well/Files/5010delimit.zip (file dated 2026-12-27, retrieved 2026-12-31); terms https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer",
+        "Status codes: https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.bsee.borehole_status.mcp_tool",
+        "worldenergydata.bsee.borehole_status.well_status"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "worldenergydata.bsee.borehole_status.mcp_tool on the same rows (parity, every value exact) and the issue 917 golden row from BSEE: API 608124005900, status COM, spud 2013-02-24, water depth 5,189 ft, MD 23,217 ft, TVD 21,452 ft, WR 29, lease G16942."
+      },
+      "known_limits": [
+        "Values as BSEE publishes them in a working database; errors may exist.",
+        "The coordinate datum is not stated by BSEE; coordinates are not converted.",
+        "Masked depths (#####) are returned as null and named.",
+        "The snapshot ends at its retrieval date; later status changes are not on file."
+      ]
+    },
+    {
       "name": "buried_pipe_cover_screen",
       "title": "Buried pipe cover screen",
       "domain": "subsea",

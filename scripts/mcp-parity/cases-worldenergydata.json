@@ -3,7 +3,8 @@
  "not_compared": {
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
-  "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references."
+  "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
+  "bsee_well_status": "The engine reads the CSV text of mcp-server/data/bsee_well_status.csv.gz with its own load_well_status_snapshot. warnings and the snapshot age are given only by the tool."
  },
  "known_drift": {},
  "tools": {
@@ -1071,6 +1072,210 @@
      "arguments": {
       "lease": "G05277",
       "as_of": "1985-03-01"
+     }
+    }
+   ]
+  },
+  "bsee_well_status": {
+   "ported_from": [
+    "worldenergydata.bsee.borehole_status.mcp_tool"
+   ],
+   "outputs": {
+    "bores[].api12": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].bottom_area": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].bottom_block": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].bottom_lease": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].masked_in_source[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].measured_depth_ft": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].spud_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].status_code": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].status_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].status_meaning": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_area": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_block": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_latitude": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same decimal text read as a double by Python float and JavaScript Number"
+    },
+    "bores[].surface_lease": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_longitude": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same decimal text read as a double by Python float and JavaScript Number"
+    },
+    "bores[].total_depth_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].true_vertical_depth_ft": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].water_depth_ft": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].well_name": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].well_name_suffix": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "found": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "notes[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "query.api": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.address": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.archive_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.dataset": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.licence": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.member": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.member_modified": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.retrieved": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.terms_url": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "status_definitions_url": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "not_found": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "the tool example: API-12 608124005900, completed (issue #917 golden row)",
+     "arguments": {
+      "api": "608124005900"
+     }
+    },
+    {
+     "label": "10-digit API 6081240020, every bore of the well",
+     "arguments": {
+      "api": "6081240020"
+     }
+    },
+    {
+     "label": "leading-zero API-12 012032016500",
+     "arguments": {
+      "api": "012032016500"
+     }
+    },
+    {
+     "label": "masked depths, API-12 177034089400",
+     "arguments": {
+      "api": "177034089400"
+     }
+    },
+    {
+     "label": "unknown API-12 608124999999, found false",
+     "arguments": {
+      "api": "608124999999"
      }
     }
    ]

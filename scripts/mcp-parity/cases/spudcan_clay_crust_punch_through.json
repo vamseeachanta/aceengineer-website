@@ -143,7 +143,7 @@
    }
   },
   {
-   "label": "invented: 16 m spudcan, 5 m crust of 120 kPa over 10 kPa soft clay, general shear caps the shallow crust",
+   "label": "invented: 16 m spudcan, 5 m crust of 120 kPa over 10 kPa soft clay, punching governs throughout the crust",
    "arguments": {
     "diameter_m": 16,
     "crust_thickness_m": 5,
@@ -194,6 +194,19 @@
     "soft_weight_kn_m3": 6,
     "preload_kn": 30000,
     "soft_gradient_kpa_m": 0
+   }
+  },
+  {
+   "label": "general shear and punching cross between samples for both factors, preload below the true peak",
+   "arguments": {
+    "diameter_m": 10,
+    "crust_thickness_m": 5,
+    "su_crust_kpa": 40,
+    "su_soft_kpa": 32.5,
+    "soft_bottom_m": 24,
+    "crust_weight_kn_m3": 7,
+    "soft_weight_kn_m3": 6,
+    "preload_kn": 19600
    }
   }
  ]

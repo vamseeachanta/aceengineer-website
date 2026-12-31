@@ -17,7 +17,8 @@ test.each([
   ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],
   ['te·m²', false], ['tonnes per metre', false], ['te / m3', false],
   // Multiplication forms of an inertia (after-merge read of #715) and the sentence-end control.
-  ['te*m^2', false], ['te.m²', false], ['te.m2', false], ['te x m²', false], ['te ⋅ m²', false], ['te.', true],
+  ['te*m^2', false], ['te.m²', false], ['te.m2', false], ['te x m²', false], ['te ⋅ m²', false],
+  ['te . m²', false], ['te x (m^2)', false], ['te.', true], ['te. Force follows', true],
 ])('heave added mass stated in %s', (unit, unitStated) => {
   const row = transcript('box_hydro_coefficients-1', `Heave added mass 65.06172 ${unit}, splash Cd 3.495.`);
   expect(score(row)).toMatchObject({ rightNumbers: true, unitStated });

@@ -206,7 +206,9 @@ function applyUnitCheck(tool, args, outcome) {
   const validity = ordinary.length ? [...outcome.validity_range,
     `Ordinary ranges, outside which the result carries a unit warning: ${ordinary.join('; ')}.`]
     : outcome.validity_range;
-  const assumptions = [...checks.map(c => c.note?.(args)).filter(Boolean), ...valuesAsRead(tool, args), ...outcome.assumptions];
+  // A report has already verified its steps. Never read numbers back from the submitted copies.
+  const readings = outcome.comparison ? [outcome.comparison] : valuesAsRead(tool, args);
+  const assumptions = [...checks.map(c => c.note?.(args)).filter(Boolean), ...readings, ...outcome.assumptions];
   const findings = unitFindings(tool, args);
   const warnings = findings.map(([, text]) => text);
   if (!warnings.length) return { ...outcome, assumptions, validity_range: validity };

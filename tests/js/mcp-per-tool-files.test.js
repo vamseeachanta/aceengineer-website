@@ -131,18 +131,19 @@ describe('the list limit', () => {
     ]);
   });
 
-  test('a tool whose skeleton + 250 is above 1,800 must be split', () => {
-    const entry = toolOf('a_huge_tool', 2200, fieldsFor(1600));
-    expect(skeletonSize(entry) + 250).toBeGreaterThan(1800);
+  test('a tool whose skeleton alone is above 1,800 must be split', () => {
+    const entry = toolOf('a_huge_tool', 2200, fieldsFor(1801));
+    expect(skeletonSize(entry)).toBeGreaterThan(1800);
     expect(ownLimit(entry)).toBe(1800);
     expect(toolProblems([...legacy.tools, entry])).toEqual([
-      expect.stringMatching(/^a_huge_tool uses 2,200 characters in tools\/list; its JSON rules and input names alone take [\d,]+, .*above the ceiling of 1,800: split it into smaller tools\.$/),
+      expect.stringMatching(/^a_huge_tool uses 2,200 characters in tools\/list; its JSON rules and input names alone take [\d,]+, above the ceiling of 1,800 with no text at all: split it into smaller tools\.$/),
     ]);
   });
 
   // Rule 2 as written: the ceiling caps the limit; a skeleton + 250 above 1,800 leaves less text, it is not refused
-  // while the entry fits within 1,800 (main's ballast_list_trim: entry 1,794, skeleton 1,623).
-  test('a tool whose skeleton + 250 is above 1,800 passes up to 1,800 and must be split at 1,801', () => {
+  // while the entry fits within 1,800 (main's ballast_list_trim: entry 1,794, skeleton 1,623). Such a tool can still
+  // fit by cutting text, so at 1,801 it is told to shorten by 1, not to split.
+  test('a tool whose skeleton + 250 is above 1,800 passes up to 1,800 and is told to shorten at 1,801', () => {
     const n = fieldsFor(1551);
     const bones = skeletonSize(build('a_dense_tool', n));
     expect(bones + 250).toBeGreaterThan(1800);
@@ -150,7 +151,7 @@ describe('the list limit', () => {
     expect(ownLimit(toolOf('a_dense_tool', 1800, n))).toBe(1800);
     expect(toolProblems(withTool(toolOf('a_dense_tool', 1800, n)).tools)).toEqual([]);
     expect(toolProblems(withTool(toolOf('a_dense_tool', 1801, n)).tools)).toEqual([
-      expect.stringMatching(/^a_dense_tool uses 1,801 characters in tools\/list; .*above the ceiling of 1,800: split it into smaller tools\.$/),
+      expect.stringMatching(new RegExp(`^a_dense_tool uses 1,801 characters in tools/list, above its limit of 1,800 \\(skeleton ${formatCount(bones)}\\): shorten it by 1\\. `)),
     ]);
   });
 

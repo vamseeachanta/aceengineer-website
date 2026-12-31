@@ -120,10 +120,10 @@ function toolProblems(entries) {
     const own = ownLimit(entry);
     const bones = skeletonSize(entry);
     const excepted = Object.hasOwn(EXCEPTIONS, entry.name);
-    if (size > limit && !excepted && bones + TEXT_ALLOWANCE > CEILING) {
+    if (size > limit && !excepted && bones > CEILING) {
       problems.push(`${entry.name} uses ${formatCount(size)} characters in tools/list; its JSON rules and input names alone `
-        + `take ${formatCount(bones)}, so with ${formatCount(TEXT_ALLOWANCE)} of text it is above the ceiling of `
-        + `${formatCount(CEILING)}: split it into smaller tools.`);
+        + `take ${formatCount(bones)}, above the ceiling of ${formatCount(CEILING)} with no text at all: `
+        + 'split it into smaller tools.');
     } else if (size > limit) {
       problems.push(`${entry.name} uses ${formatCount(size)} characters in tools/list, above its ${excepted ? 'recorded size' : 'limit'} `
         + `of ${formatCount(limit)} (skeleton ${formatCount(bones)}): shorten it by ${formatCount(size - limit)}. `
@@ -146,7 +146,7 @@ function toolProblems(entries) {
   return problems;
 }
 
-/** Message when tools/list plus instructions break rule 3, else ''. */
+/** Message when tools/list plus instructions break rule 4, else ''. */
 function totalProblem(entries, total, label = 'tools/list plus instructions') {
   const limit = listLimit(entries);
   if (total <= limit) return '';

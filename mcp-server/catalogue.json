@@ -3017,7 +3017,7 @@
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Along the force [m]"
+          "description": "Along force [m]"
         },
         {
           "name": "pad_width_m",
@@ -3062,7 +3062,7 @@
           "type": "number",
           "unit": "kN",
           "required": false,
-          "description": "Nominal (unfactored) Fp or W, default 0 [kN]"
+          "description": "Nominal (unfactored) Fp/W, default 0 [kN]"
         },
         {
           "name": "sds",
@@ -3083,7 +3083,7 @@
           "type": "number",
           "unit": "m",
           "required": false,
-          "description": "Weight offset along L, + in force direction, default 0 [m]"
+          "description": "CG offset, + in force direction, default 0 [m]"
         },
         {
           "name": "pad_weight_kn",

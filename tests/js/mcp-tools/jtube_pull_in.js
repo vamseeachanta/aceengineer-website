@@ -33,7 +33,7 @@ module.exports = {
     ['friction in percent', a => { a.friction_coefficient = 25; }, /friction_coefficient: must be at most 2/],
     ['negative back tension', a => { a.back_tension_kn = -1; }, /back_tension_kn: must be at least 0/],
     ['line in compression', a => { a.line[0].submerged_weight_kn_m = -5; a.back_tension_kn = 5; }, /would have to carry compression/],
-    ['text friction', a => { a.friction_coefficient = '0.25'; }, /friction_coefficient: must be a number/],
+    ['text friction', a => { a.friction_coefficient = 'about 0.25'; }, /friction_coefficient: must be a number/],
     ['a wall too thin for binary64', a => { a.line[0].outer_diameter_m = 1e-300; a.line[0].inner_diameter_m = 0; }, /numeric range/],
   ],
   overflowFields: ['back_tension_kn', 'friction_coefficient', 'allowable_bending_stress_mpa'],

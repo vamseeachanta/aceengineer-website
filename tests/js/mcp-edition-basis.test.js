@@ -128,7 +128,9 @@ test('docs/mcp/EXAMPLES.md shows the publisher edition, page and date of each st
 
 test('the common instructions cover screening and missing inputs for every tool', () => {
   const { INSTRUCTIONS, NOTICE } = require('../../mcp-server/server');
-  expect(INSTRUCTIONS).toContain('Ask the user for a missing input. Do not guess it.');
+  // A client first reads what the tool needs, then asks for every missing input at once; it never guesses one.
+  expect(INSTRUCTIONS).toContain('Missing inputs: call tool_details or code_values_needed, then ask for all in one question. Never guess.');
+  expect(INSTRUCTIONS).not.toContain('Ask the user for a missing input. Do not guess it.');
   expect(INSTRUCTIONS).toContain(`Show this notice word for word: "${NOTICE}"`);
   expect(NOTICE).toContain('Screening result');
   for (const tool of TOOLS) {

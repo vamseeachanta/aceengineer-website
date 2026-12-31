@@ -30,10 +30,39 @@ function numbersAsText(schema, value) {
 const containsText = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 const CASES = golden.cases.map(c => [c.tool, c.label, c.arguments]);
 
-describe('every golden case gives the same reply with its numbers sent as text', () => {
-  test.each(CASES)('%s: %s', (tool, _label, args) => {
-    const schema = toolNamed(tool).inputSchema;
-    const asText = numbersAsText(schema, args);
+// Standing parity test (review of PR #925): every number anywhere in a golden case, whatever its schema says,
+// sent as text, padded with spaces and tabs, and every list or object field sent as JSON text. A tool whose schema
+// leaves a numeric field untyped fails here. write_report's results are excluded on purpose: a result is passed
+// back exactly as returned and is checked against its input_hash, so it is never converted (README, Inputs).
+const UNCHANGED = { write_report: ['results'] };
+// A number is left as it is only where the schema says the field takes text (a refusal case such as find_tool's
+// "a job that is not text"); everywhere else, including inside an untyped object, it is sent as text.
+const takesTextField = schema => !!schema && typesOf(schema).includes('string');
+function everyNumber(value, asText, schema) {
+  if (typeof value === 'number') return takesTextField(schema) ? value : asText(value);
+  if (Array.isArray(value)) return value.map(item => everyNumber(item, asText, schema && schema.items));
+  if (value && typeof value === 'object') {
+    const props = (schema && schema.properties) || {};
+    const extra = schema && typeof schema.additionalProperties === 'object' ? schema.additionalProperties : undefined;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, everyNumber(v, asText, Object.hasOwn(props, k) ? props[k] : extra)]));
+  }
+  return value;
+}
+function variant(tool, args, change) {
+  const keep = UNCHANGED[tool] || [];
+  const props = toolNamed(tool).inputSchema.properties || {};
+  return Object.fromEntries(Object.entries(args).map(([k, v]) => [k, keep.includes(k) ? v : change(v, props[k])]));
+}
+const VARIANTS = {
+  'every number as text': (v, schema) => everyNumber(v, n => JSON.stringify(n), schema),
+  'every number as padded text': (v, schema) => everyNumber(v, n => ` \t${JSON.stringify(n)}\t `, schema),
+  'every list or object as JSON text': (v, schema) => (v !== null && typeof v === 'object' && !takesTextField(schema) ? JSON.stringify(v) : v),
+};
+const PARITY = CASES.flatMap(([tool, label, args]) => Object.entries(VARIANTS)
+  .map(([name, change]) => [tool, `${label} (${name})`, args, variant(tool, args, change)]));
+
+describe('standing parity: every golden case gives the same reply with its numbers, lists and objects sent as text', () => {
+  test.each(PARITY)('%s: %s', (tool, _label, args, asText) => {
     const real = call(tool, args);
     const text = call(tool, asText);
     expect(reply(text)).toBe(reply(real));
@@ -45,8 +74,54 @@ describe('every golden case gives the same reply with its numbers sent as text',
 
   test('the cases cover every tool, and most send at least one number as text', () => {
     expect(new Set(CASES.map(([tool]) => tool))).toEqual(new Set(TOOLS.map(t => t.name)));
-    const changed = CASES.filter(([tool, , args]) => containsText(numbersAsText(toolNamed(tool).inputSchema, args), args));
+    const changed = CASES.filter(([tool, , args]) => containsText(variant(tool, args, VARIANTS['every number as text']), args));
     expect(changed.length).toBeGreaterThan(CASES.length * 0.9);
+  });
+
+  test('asset_class_value_anchor reads numbers as text inside inputs and scenario overrides', () => {
+    const tool = toolNamed('asset_class_value_anchor');
+    const args = JSON.parse(JSON.stringify(tool.example));
+    args.scenarios[1].overrides = { ...(args.scenarios[1].overrides || {}), [Object.keys(args.inputs)[0]]: Object.values(args.inputs)[0] };
+    const real = call(tool.name, args);
+    const text = call(tool.name, everyNumber(args, n => String(n), tool.inputSchema));
+    expect(real.isError).toBe(false);
+    expect(reply(text)).toBe(reply(real));
+    expect(text._meta[META]).toEqual(expect.arrayContaining([`inputs.${Object.keys(args.inputs)[0]}`, `scenarios.1.overrides.${Object.keys(args.inputs)[0]}`]));
+  });
+});
+
+// Catalogue rule (review of PR #925): coerce.js and validate.js can only see what the schema types. An object
+// field must declare the type of its fields, through properties or an additionalProperties schema.
+function untypedObjects(schema, where, found) {
+  if (!schema || typeof schema !== 'object') return found;
+  for (const branch of schema.anyOf || schema.oneOf || []) untypedObjects(branch, where, found);
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+  if (types.includes('object')) {
+    const props = Object.entries(schema.properties || {});
+    const extra = schema.additionalProperties;
+    const typed = s => s && typeof s === 'object' && (s.type !== undefined || s.enum || s.const !== undefined || s.anyOf || s.oneOf);
+    if (!props.length && !typed(extra)) found.push(where || '(arguments)');
+    for (const [key, sub] of props) {
+      if (!typed(sub)) found.push(`${where ? `${where}.` : ''}${key}`);
+      untypedObjects(sub, `${where ? `${where}.` : ''}${key}`, found);
+    }
+    if (typed(extra)) untypedObjects(extra, `${where ? `${where}.` : ''}*`, found);
+  }
+  if (types.includes('array')) untypedObjects(schema.items, `${where}[]`, found);
+  return found;
+}
+
+// The only open objects allowed: a result passed back to write_report unchanged, checked by its input_hash.
+const OPEN_ON_PURPOSE = { write_report: ['results[].inputs', 'results[].result'] };
+
+describe('catalogue: every object field in a tool schema declares the type of its fields', () => {
+  test.each(TOOLS.map(t => [t.name]))('%s', name => {
+    const allowed = OPEN_ON_PURPOSE[name] || [];
+    expect(untypedObjects(toolNamed(name).inputSchema, '', []).filter(where => !allowed.includes(where))).toEqual([]);
+  });
+  test('the check finds an untyped object and an untyped field', () => {
+    expect(untypedObjects({ type: 'object', properties: { a: { type: 'object' }, b: {}, c: { type: 'object', additionalProperties: { type: 'number' } } } }, '', []))
+      .toEqual(['a', 'b']);
   });
 });
 
@@ -193,6 +268,55 @@ describe('true/false, lists and objects written as text', () => {
     expect(given).toEqual(copy);
     const untouched = { label: 'x', xs: [1] };
     expect(readTextValues(schema, untouched).args).toBe(untouched);
+  });
+});
+
+describe('review points of PR #925', () => {
+  test('a long text sent for a number is described once by its length (point 2)', () => {
+    const tool = toolNamed('thermal_growth');
+    const key = 'temperature_change_c';
+    const got = call(tool.name, { ...tool.example, [key]: 'x'.repeat(10000) });
+    expect(got.isError).toBe(true);
+    expect(got.content[0].text).toContain(`${key}: must be a number`);
+    expect(got.content[0].text).toContain('; received a text of 10000 characters.');
+    expect(got.content[0].text).not.toContain('the text a text');
+  });
+
+  test('a short text keeps "received the text" (point 2)', () => {
+    const tool = toolNamed('thermal_growth');
+    expect(call(tool.name, { ...tool.example, temperature_change_c: 'hot' }).content[0].text).toContain('; received the text "hot".');
+  });
+
+  test('results passed back to write_report are not converted, and the README says so (point 3)', () => {
+    const c = golden.cases.find(x => x.tool === 'write_report' && x.outcome && Array.isArray(x.arguments.results));
+    const args = JSON.parse(JSON.stringify(c.arguments));
+    const original = JSON.stringify(args.results);
+    args.results = everyNumber(args.results, n => JSON.stringify(n), toolNamed('write_report').inputSchema.properties.results);
+    expect(JSON.stringify(args.results)).not.toBe(original);
+    const got = call('write_report', args);
+    expect(got.isError).toBe(true);
+    expect(got.content[0].text).toMatch(/input_hash does not match/);
+    const readme = require('fs').readFileSync(require('path').join(__dirname, '../../mcp-server/README.md'), 'utf8');
+    expect(readme).toMatch(/Results passed back to `write_report` are not converted/);
+  });
+
+  test('JSON text in a field gets only the nesting depth left at that field (point 4)', () => {
+    const schema = { type: 'object', properties: { o: { type: 'object', properties: { xs: { type: 'array' } } } } };
+    const nest = n => `${'['.repeat(n)}1${']'.repeat(n)}`;
+    // arguments at 10, o at 9, xs at 8: a list nested 8 deep fits, 9 deep does not.
+    expect(readTextValues(schema, { o: { xs: nest(8) } }, { maxDepth: 10 }).read).toEqual(['o.xs']);
+    expect(readTextValues(schema, { o: { xs: nest(9) } }, { maxDepth: 10 }).args.o.xs).toBe(nest(9));
+  });
+
+  test('through the server, JSON text is parsed exactly when the same value as JSON passes the depth check (point 4)', () => {
+    const tool = toolNamed('weather_window');
+    const nested = n => JSON.parse(`${'['.repeat(n)}1${']'.repeat(n)}`);
+    const passesDepth = n => !s.post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: { ...tool.example, hs_series_m: nested(n) } } }).json.error;
+    const parsed = n => !call(tool.name, { ...tool.example, hs_series_m: JSON.stringify(nested(n)) }).content[0].text.includes('received the text');
+    const limit = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(passesDepth).pop();
+    expect(limit).toBeGreaterThan(1);
+    expect(parsed(limit)).toBe(true);
+    expect(parsed(limit + 1)).toBe(false);
   });
 });
 

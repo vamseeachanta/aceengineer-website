@@ -76,8 +76,11 @@ function withinDepth(value, remaining) {
   return Object.values(value).every(child => withinDepth(child, remaining - 1));
 }
 
-/** A list or object written as JSON text, parsed once within the request limits, or undefined. */
-function jsonText(text, limits) {
+/**
+ * A list or object written as JSON text, parsed once within the request limits, or undefined. depthLeft is the
+ * nesting depth left at the field, so the parsed value meets the same depth limit as the same value sent as JSON.
+ */
+function jsonText(text, limits, depthLeft) {
   const trimmed = text.replace(OUTER_SPACE, '');
   if (!/^[[{]/.test(trimmed) || Buffer.byteLength(trimmed) > limits.maxBytes) return undefined;
   let parsed;
@@ -86,10 +89,10 @@ function jsonText(text, limits) {
   } catch {
     return undefined;
   }
-  return parsed !== null && typeof parsed === 'object' && withinDepth(parsed, limits.maxDepth) ? parsed : undefined;
+  return parsed !== null && typeof parsed === 'object' && withinDepth(parsed, depthLeft) ? parsed : undefined;
 }
 
-function convertText(schema, text, path, read, limits, parsedOnce) {
+function convertText(schema, text, path, read, limits, parsedOnce, depthLeft) {
   if (takesText(schema, text)) return text;
   const number = plainNumber(text);
   if (number !== undefined) {
@@ -102,20 +105,20 @@ function convertText(schema, text, path, read, limits, parsedOnce) {
     return text;
   }
   if (parsedOnce) return text;
-  const parsed = jsonText(text, limits);
+  const parsed = jsonText(text, limits, depthLeft);
   if (parsed === undefined) return text;
   const branch = branchFor(schema, Array.isArray(parsed) ? 'array' : 'object');
   if (!branch) return text;
   read.push(path);
   // Numbers written as text inside the parsed value are read too, under the one path of the field;
   // a text inside it is not parsed again.
-  return walk(branch, parsed, path, [], limits, true);
+  return walk(branch, parsed, path, [], limits, true, depthLeft);
 }
 
-function walk(schema, value, path, read, limits, parsedOnce) {
+function walk(schema, value, path, read, limits, parsedOnce, depthLeft) {
   if (!schema || typeof schema !== 'object') return value;
   const kind = typeName(value);
-  if (kind === 'string') return convertText(schema, value, path, read, limits, parsedOnce);
+  if (kind === 'string') return convertText(schema, value, path, read, limits, parsedOnce, depthLeft);
   if (kind !== 'array' && kind !== 'object') return value;
   const branch = schema.anyOf || schema.oneOf ? branchFor(schema, kind) : schema;
   if (!branch) return value;
@@ -123,7 +126,7 @@ function walk(schema, value, path, read, limits, parsedOnce) {
     if (!branch.items || (branch.maxItems !== undefined && value.length > branch.maxItems)) return value;
     let copy = null;
     value.forEach((item, i) => {
-      const next = walk(branch.items, item, path ? `${path}.${i}` : String(i), read, limits, parsedOnce);
+      const next = walk(branch.items, item, path ? `${path}.${i}` : String(i), read, limits, parsedOnce, depthLeft - 1);
       if (next !== item) (copy = copy || [...value])[i] = next;
     });
     return copy || value;
@@ -134,7 +137,7 @@ function walk(schema, value, path, read, limits, parsedOnce) {
   for (const key of Object.keys(value)) {
     const sub = Object.prototype.hasOwnProperty.call(props, key) ? props[key] : extra;
     if (!sub) continue;
-    const next = walk(sub, value[key], path ? `${path}.${key}` : key, read, limits, parsedOnce);
+    const next = walk(sub, value[key], path ? `${path}.${key}` : key, read, limits, parsedOnce, depthLeft - 1);
     if (next !== value[key]) (copy = copy || { ...value })[key] = next;
   }
   return copy || value;
@@ -142,6 +145,7 @@ function walk(schema, value, path, read, limits, parsedOnce) {
 
 /**
  * The arguments with text read as numbers, true/false, lists or objects where the schema expects only those.
+ * limits.maxDepth is the nesting depth left at the arguments object (withinDepth counting).
  * Returns { args, read }: read lists the paths of the inputs converted, in the dotted form validate.js uses.
  * args is the same object when nothing was converted; the input is never changed in place.
  */
@@ -149,7 +153,7 @@ function readTextValues(schema, args, limits = {}) {
   const read = [];
   const bounds = { maxBytes: limits.maxBytes ?? 64 * 1024, maxDepth: limits.maxDepth ?? 10 };
   if (typeName(args) !== 'object') return { args, read };
-  const converted = walk(schema, args, '', read, bounds, false);
+  const converted = walk(schema, args, '', read, bounds, false, bounds.maxDepth);
   if (read.length) read.sort();
   return { args: converted, read };
 }

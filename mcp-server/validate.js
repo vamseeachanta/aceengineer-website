@@ -163,7 +163,7 @@ function check(schema, value, where, errors, ctx) {
     // already read as one (coerce.js), so a text refused here is never a plain number.
     const sample = ctx.quiet ? undefined : exampleFor(schema, ctx.example, types);
     const form = sample === undefined ? '' : `, for example ${JSON.stringify(sample)}`;
-    const received = ctx.quiet ? '' : actual === 'string' ? `; received the text ${shown(value, unit)}` : `${form ? ';' : ','}${got.slice(1)}`;
+    const received = ctx.quiet ? '' : actual === 'string' ? `; received ${Array.from(value).length > MAX_SHOWN_TEXT ? '' : 'the text '}${shown(value, unit)}` : `${form ? ';' : ','}${got.slice(1)}`;
     errors.push(`${where}: must be ${wanted.join(' or ')}${form}${received}. Enter ${wantedText}.${hint}`);
     return;
   }

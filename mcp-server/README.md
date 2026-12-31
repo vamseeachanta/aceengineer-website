@@ -31,7 +31,9 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   where the schema expects only a number, "true"/"false" where it expects only true or false, and a list or object
   written as JSON text where it expects only that. A field that takes text keeps it. "10 inch", "1,000", "NaN",
   "Infinity", hex and "" stay text and are refused. The result is the same as for the number; the reply's `_meta`
-  lists the converted fields under `com.aceengineer/text_read_as_values`. Out-of-range values are refused, never
+  lists the converted fields under `com.aceengineer/text_read_as_values`.
+  Results passed back to `write_report` are not converted: they must stay exactly as returned, and a changed one is
+  refused by its `input_hash`. Out-of-range values are refused, never
   clipped. A refusal names the input, the value received, what is allowed with its unit and the next step (#431), so that the caller can correct
   the call. A long text is described by its length, not repeated; nothing in `code_values` is repeated;
   no refusal includes a stack trace, a path or an internal name. Refusal text is never logged.

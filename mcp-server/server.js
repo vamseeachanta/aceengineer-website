@@ -61,7 +61,8 @@ const MAX_BODY_BYTES = 64 * 1024;
 const MAX_TRACKED_CLIENTS = 4096;
 const OVERFLOW_BUCKETS = 1024;
 const MAX_JSON_DEPTH = 10;
-const TEXT_LIMITS = { maxBytes: MAX_BODY_BYTES, maxDepth: MAX_JSON_DEPTH };
+// The arguments sit two levels down in a request (message, params), so that is the depth left for them.
+const TEXT_LIMITS = { maxBytes: MAX_BODY_BYTES, maxDepth: MAX_JSON_DEPTH - 2 };
 const REPO = 'https://github.com/vamseeachanta/aceengineer-website';
 const ENDPOINT = 'https://www.aceengineer.com/api/mcp';
 

@@ -1,0 +1,27 @@
+name: morison_pipe_loads
+function: digitalmodel.subsea.on_bottom_stability.simplified.hydrodynamic_loads
+method: Instantaneous drag, inertia, total horizontal force and lift per metre of fixed pipe in N/m.
+inputs:
+  coated_diameter_m: {from: od_total_m, unit: m, minimum: 0.01, maximum: 6}
+  water_velocity_m_s: {unit: m/s, minimum: -20, maximum: 20}
+  water_acceleration_m_s2: {unit: m/s2, minimum: -100, maximum: 100}
+  water_density_kg_m3: {from: rho_seawater, unit: kg/m3, exclusiveMinimum: 0, maximum: 2000}
+  cd: {unit: dimensionless, minimum: 0, maximum: 10}
+  cm: {unit: dimensionless, minimum: 0, maximum: 10}
+  cl: {unit: dimensionless, minimum: 0, maximum: 10}
+outputs:
+  drag_n_per_m: {unit: N/m}
+  inertia_n_per_m: {unit: N/m}
+  total_horizontal_n_per_m: {unit: N/m}
+  lift_n_per_m: {unit: N/m}
+direction: {water_velocity_m_s: +drag_n_per_m}
+limits:
+  - Give normal velocity and acceleration at the same instant with the same positive direction.
+  - Instantaneous forces only. The calculation excludes cycle peaks and stability checks.
+sources:
+  - Morison equation for drag and inertia, with separate quadratic lift (digitalmodel hydrodynamic_loads)
+warnings:
+  - The stability_weight tool requires extreme-cycle peaks. A single sample cannot establish them.
+examples:
+  - {coated_diameter_m: 0.4239, water_velocity_m_s: 1, water_acceleration_m_s2: 0.5, water_density_kg_m3: 1025, cd: 0.7, cm: 3.29, cl: 0.9}
+  - {coated_diameter_m: 0.6, water_velocity_m_s: -1.5, water_acceleration_m_s2: 0.4, water_density_kg_m3: 1000, cd: 1.2, cm: 2, cl: 0.8}

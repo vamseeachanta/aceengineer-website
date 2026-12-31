@@ -117,7 +117,8 @@ const pyRepr = v => (v === undefined ? 'None' : `'${v}'`);
 
 function moulding(i, f, out, skipped) {
   if (f.type === 'wall') {
-    const material = (f.material || '').trim().toLowerCase();
+    const name = (f.material || '').trim().toLowerCase();
+    const material = name === 'long-fiber reinforced plastics' ? 'long-fiber reinforced' : name;
     if (!Object.hasOwn(WALL_RANGE_IN, material)) {
       skipped.push(`feature ${i}: no wall range held for ${pyRepr(f.material)}`);
       return;

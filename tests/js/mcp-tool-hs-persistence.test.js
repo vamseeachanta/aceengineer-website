@@ -3,7 +3,7 @@
  *
  * Expected values are the golden cases of digitalmodel issue 7835, computed from the legacy operability workbook's
  * own formulas with synthetic inputs (not from this tool and not from digitalmodel). The issue tolerance is relative
- * 1e-6 on every output. Kuwashima and Hogben (1986): P = F(h_t), tau_l = P/(1 - P) A (-ln(1 - P))^(-beta) / 24 days,
+ * 1e-6 on every output. Workbook formulas: P = F(h_t), tau_l = P/(1 - P) A (-ln(1 - P))^(-beta) / 24 days,
  * A = 35 / sqrt(C), beta = 0.6 C^0.287, C = Gamma(1 + 1/k)^k; P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l).
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
@@ -45,10 +45,59 @@ describe('hs_persistence', () => {
     expect(r.calm_duration_cdf[2]).toBeGreaterThan(r.calm_duration_cdf[1]);
   });
 
-  test('the Kuwashima-Hogben constants are marked unconfirmed in the references', () => {
-    const envelope = ok(CASES[0].args);
-    expect(envelope.method.references.join(' ')).toMatch(/Kuwashima and Hogben \(1986\)/);
-    expect(envelope.method.references.join(' ')).toMatch(/unconfirmed/);
+  // Independent 70-digit arithmetic: Gamma(3/2)^2 = pi/4, t = 37.21, Q = exp(-t) = 6.91675397554e-17.
+  // Storm = 35 / (24 sqrt(pi/4)) t^(-0.6 (pi/4)^0.287), calm = storm (1 - Q) / Q.
+  test.each([
+    ['tau_calm_mean_days', 3.141490284316293e15],
+    ['tau_storm_mean_days', 0.21728915413169557],
+  ])('%s retains the Weibull tail when P rounds just below one', (field, expected) => {
+    const { result } = ok({ k: 2, lam_m: 1, h_t_m: 6.1 });
+    rel(result[field], expected, 1e-12);
+  });
+
+  test('the workbook attribution is assumed in the method, references and public catalogue', () => {
+    const { method } = ok(CASES[0].args);
+    const { entry } = call('tool_details', { tool: tool.name }).structuredContent.result;
+    for (const text of [method.description, method.references.join(' '), entry.method_references.join(' '), tool.catalog.page.basis]) {
+      expect(text).toMatch(/Kuwashima and Hogben \(1986\).*assumed/i);
+      expect(text).toMatch(/workbook/i);
+      expect(text).not.toMatch(/National Maritime Institute report|NMI report/i);
+    }
+    expect(method.references.join(' ')).toMatch(/unconfirmed/);
+  });
+
+  test('an overflowing duration power refuses the whole list even if the CDF would be finite', () => {
+    const args = { k: 10, lam_m: 30, h_t_m: 0.001 };
+    // alpha_l = 161.6947923. A finite power can legitimately give a CDF rounded to one.
+    expect(ok({ ...args, x: [0, 1, 10] }).result.calm_duration_cdf[2]).toBe(1);
+    const reply = run({ ...args, x: [0, 1, 100] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/x\.2.*overflow/i);
+  });
+
+  // A client can send masks as null. Exercise nonfinite numbers before JSON.stringify turns them into null.
+  const invalid = [true, false, null, NaN, Infinity, -Infinity, '', '2', '1e', 'NaN', '2026-12-30',
+    '12:00:00', 'P1D', new Date(0), { re: 1, im: 2 }, { masked: true }];
+  test.each(['k', 'lam_m', 'h_t_m'])('direct calls and MCP require %s', field => {
+    const { [field]: omitted, ...rest } = CASES[0].args;
+    expect(run(rest).content[0].text).toContain(field + ': field required');
+    expect(() => tool.compute(rest)).toThrow(field + ': field required');
+  });
+
+  test.each(['k', 'lam_m', 'h_t_m', 'x', 'x.1'])('direct calls and MCP reject invalid %s without coercion', field => {
+    const values = field === 'x' ? [...invalid, []] : [...invalid, [1]];
+    for (const value of values) {
+      const change = field === 'x.1' ? { x: [1, value] } : { [field]: value };
+      const input = { ...CASES[0].args, ...change };
+      expect(run(input).isError).toBe(true);
+      expect(() => tool.compute(input)).toThrow(field + ':');
+    }
+  });
+
+  test('a fully missing list of duration ratios is refused, not treated as zeros', () => {
+    const input = { ...CASES[0].args, x: [null, null] };
+    expect(run(input).isError).toBe(true);
+    expect(() => tool.compute(input)).toThrow('x.0:');
   });
 
   test('a threshold where P_below rounds to 1 is refused, as the model is singular there', () => {

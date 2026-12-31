@@ -13,8 +13,8 @@ module.exports = {
     calm_duration_cdf: ['Probability a calm spell is shorter than x tau_l', 'P(tau < x tau_l)', ''],
   },
   plot: ({ q }) => ({
-    checked: i => `Kuwashima and Hogben calm persistence below Hs ${q(i, 'h_t_m')} for a Weibull of shape ${i.k} and scale ${q(i, 'lam_m')}`,
-    still: 'the Weibull fit against the site Hs record, the Kuwashima and Hogben constants against the paper, and the operation duration with its contingency',
+    checked: i => `Workbook estimate of calm spells below Hs ${q(i, 'h_t_m')} for a Weibull of shape ${i.k} and scale ${q(i, 'lam_m')}`,
+    still: 'the Weibull fit against the site Hs record, the assumed attribution of the workbook formulas to Kuwashima and Hogben, and the operation duration with its contingency',
     limit: { none: 'No limit is an input: the tool returns persistence statistics, not a check against an operation duration.' },
     sweep: { input: 'h_t_m', span: [0.8, 1.2], y: 'tau_calm_mean_days' },
   }),

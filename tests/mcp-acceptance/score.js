@@ -9,7 +9,8 @@ const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'tr
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
-  days: /^days?\b/i,
+  // A duration stands alone. Reject rates, powers and products, including "days yr⁻¹".
+  days: /^days?\b(?!\s*(?:[\/⁄∕·×⋅*^⁰¹²³⁴-⁹⁺⁻]|(?:per|x|times|squared|cubed|multiplied by)\b|-\d|[-.]?(?:years?|yrs?|months?|weeks?|hours?|hrs?|s|m)\b))/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
@@ -33,8 +34,9 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
+// score checks that the final answer is a string. Keep a spaced multiplication sign when removing Markdown.
 function quantities(text) {
-  const clean = text.replace(/[\x60*_]/g, '').replace(/−/g, '-');
+  const clean = text.replace(/(?<=\s)\*(?=\s)/g, '·').replace(/[\x60*_]/g, '').replace(/−/g, '-');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),

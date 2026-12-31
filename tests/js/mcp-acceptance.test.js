@@ -13,6 +13,17 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
+test('mean calm duration accepts standalone days and rejects compound units', () => {
+  const grade = unit => score(transcript('hs_persistence-1',
+    `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`));
+  for (const unit of ['day', 'days.', 'DAYS on average.', '**days**.']) {
+    expect(grade(unit)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+  }
+  const compounds = ['days/year.', 'day / yr', 'days per year', 'days²', 'day³', 'days^2', 'days·m',
+    'days × hours', 'days * kg', 'days yr⁻¹', 'days squared', 'days multiplied by hours'];
+  expect(compounds.filter(unit => grade(unit).unitStated)).toEqual([]);
+});
+
 test.each([
   ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],
   ['te·m²', false], ['tonnes per metre', false], ['te / m3', false],

@@ -1,0 +1,250 @@
+{
+ "tool": "well_path",
+ "ported_from": [
+  "digitalmodel.well.wellpath.workflow.minimum_curvature_survey"
+ ],
+ "outputs": {
+  "stations[].tvd_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].north_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].east_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].vertical_section_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].dls_deg_per_course": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "stations[].measured_depth_m": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "stations[].inclination_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "stations[].azimuth_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "max_dls_deg_per_course": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "total_tvd_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "horizontal_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order as the engine (rel 1e-9); trigonometric functions may differ in the last bits between Node and CPython"
+  },
+  "max_dls_measured_depth_m": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "dls_course_length_m": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  },
+  "vertical_section_azimuth_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "an input echoed or a station picked by the same comparison: equal"
+  }
+ },
+ "not_compared": "the method text and limitations the engine writes (the tool states the same in method and validity_range)",
+ "cases": [
+  {
+   "label": "build, turn and hold well (the tool example, made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 0,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 800,
+      "inclination_deg": 30,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 1100,
+      "inclination_deg": 30,
+      "azimuth_deg": 120
+     },
+     {
+      "measured_depth_m": 2000,
+      "inclination_deg": 30,
+      "azimuth_deg": 120
+     }
+    ],
+    "vertical_section_azimuth_deg": 100
+   }
+  },
+  {
+   "label": "USGS WRI 83-4275 Example 2, p. 21 (feet as given; course length 100)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 14.5,
+      "azimuth_deg": 72.13333333333334
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 14.666666666666666,
+      "azimuth_deg": 69.11666666666666
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 15.0,
+      "azimuth_deg": 70.08333333333333
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 15.333333333333334,
+      "azimuth_deg": 69.35
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 15.583333333333334,
+      "azimuth_deg": 71.01666666666667
+     }
+    ],
+    "dls_course_length_m": 100
+   }
+  },
+  {
+   "label": "constant build 0 to 60 deg over 600 m at azimuth 45 deg (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 10,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 20,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 30,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 400,
+      "inclination_deg": 40,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 50,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 600,
+      "inclination_deg": 60,
+      "azimuth_deg": 45
+     }
+    ],
+    "vertical_section_azimuth_deg": 45
+   }
+  },
+  {
+   "label": "horizontal azimuth turn 0 to 90 deg, tie-in at 1,000 m TVD (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 90,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1471.238898038469,
+      "inclination_deg": 90,
+      "azimuth_deg": 90
+     }
+    ],
+    "tie_in_tvd_m": 1000,
+    "tie_in_north_m": -50,
+    "tie_in_east_m": 25
+   }
+  },
+  {
+   "label": "a 1e-9 deg dogleg (ratio factor near 1)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 30,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 30.000000001,
+      "azimuth_deg": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "a 150 deg dogleg (atan2 branch of the dogleg angle)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 10,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 160,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 200,
+      "inclination_deg": 170,
+      "azimuth_deg": 30
+     }
+    ],
+    "dls_course_length_m": 10
+   }
+  }
+ ]
+}

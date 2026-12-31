@@ -134,6 +134,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'ppa_vs_grid_cost_screen',
   title: 'PPA against grid cost screen (levelised price, hourly CFE match)',
+  listTitle: 'PPA against grid cost',
   description: 'Levelised PPA and grid price, hourly carbon-free match and avoided t CO2e from your prices and shapes; no price data held.',
   inputSchema,
   crossCheck,
@@ -142,6 +143,22 @@ module.exports = {
   source: 'mcp-server/tools/ppa-vs-grid-cost-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example (3-year contract at 50 USD/MWh escalating 2 %, discount rate 7 %, four hours of 10 MWh load '
+        + 'against 0, 5, 10 and 20 MWh carbon-free supply, grid 55 USD/MWh, 0.4 t/MWh), worked by hand: prices 50, 51, '
+        + '52.02 USD/MWh, discount factors 0.934579, 0.873439, 0.816298, levelised 133.7382 / 2.624316 = 50.961 USD/MWh; '
+        + 'hourly match min(load, supply) = 0 + 5 + 10 + 10 = 25 of 40 MWh = 62.5 %, 25 x 0.4 = 10 t CO2e. The tool values. '
+        + 'Golden values are digitalmodel economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen on main. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Contract price, escalation, discount rate, grid price and emission factor are the caller\'s; no market or grid data is held.',
+      'The hourly match takes the load and supply shapes as given; storage, curtailment and settlement rules are not modelled.',
+      'The levelised contract price is compared with the levelised grid price at the same rate; basis risk and shape-dependent prices are not established.',
+    ],
+  },
   catalog: {
     label: { text: 'power purchase agreement against grid cost and hourly carbon-free match', intro: 'compare a PPA with grid supply' },
     page: {

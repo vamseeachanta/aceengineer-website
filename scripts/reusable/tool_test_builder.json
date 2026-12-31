@@ -1,0 +1,9 @@
+{
+  "name": "tool_test_builder",
+  "need": "Use this when adding refusal checks, golden results or acceptance questions for an MCP tool.",
+  "replaces": "Writing argument mutations and overflow lists, assembling digitalmodel parity results and copying golden calls and rounded answers.",
+  "input": "A tool file slug or a reviewed JSON file pinning the source fixture and selecting cases or questions.",
+  "output": "One per-tool JS test module, golden JSON fixture or acceptance question file.",
+  "example": "python scripts/reusable/tool_test_builder.py generate_schema_refusal_tests microgrid-load-step-screen --dry",
+  "minutes_saved_per_use": 15
+}

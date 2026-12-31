@@ -8,6 +8,7 @@ const { RefusedInput } = require('./common');
 
 const DIGITALMODEL_REVISION = 'ae027c439826e8e6f9d1b6ac1b45928f73906243';
 const FINITE_WIDTH_RATIO_LIMIT = 5;
+const ELLIPSE_LIMIT = 'This tool does not calculate the finite-width correction for elliptical holes. A separate analysis is required for that correction.';
 // Upper d/W of the stated ~2 % agreement of the Heywood fit with Howland (HK PolyU AAE Virtual Lab).
 const HEYWOOD_ACCURACY_LIMIT_D_OVER_W = 0.7;
 const GRID_CELLS = 3600;
@@ -20,11 +21,11 @@ const inputSchema = {
   required: ['shape', 'semi_axis_a_mm', 'load_angle_deg', 'remote_stress_mpa'],
   properties: {
     shape: { enum: ['circle', 'ellipse'], description: 'Hole shape' },
-    semi_axis_a_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Semi-axis along x; the radius of a circle [mm]' },
-    semi_axis_b_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Semi-axis along y; ellipse only [mm]' },
-    load_angle_deg: { type: 'number', minimum: 0, maximum: 180, description: 'From the a-axis to the load; 90 = load normal to a [deg]' },
-    remote_stress_mpa: { type: 'number', minimum: -10000, maximum: 10000, description: 'Remote uniaxial stress, tension positive [MPa]' },
-    plate_width_mm: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: 'Plate width across the load: a circle gets the Heywood finite-width Kt, an ellipse a warning under 5 hole widths [mm]' },
+    semi_axis_a_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, title: 'x or radius [mm]', description: 'Semi-axis along x; the radius of a circle [mm]' },
+    semi_axis_b_mm: { type: 'number', exclusiveMinimum: 0, maximum: 10000, title: 'Ellipse y [mm]', description: 'Semi-axis along y; ellipse only [mm]' },
+    load_angle_deg: { type: 'number', minimum: 0, maximum: 180, title: 'Load from a [deg]', description: 'From the a-axis to the load; 90 = load normal to a [deg]' },
+    remote_stress_mpa: { type: 'number', minimum: -10000, maximum: 10000, title: 'Uniaxial, + tension [MPa]', description: 'Remote uniaxial stress, tension positive [MPa]' },
+    plate_width_mm: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, title: 'Across load. Heywood for circle, warn below 5 ellipse widths [mm]', description: 'Plate width across the load: a circle gets the Heywood finite-width Kt, an ellipse a warning under 5 hole widths [mm]' },
   },
 };
 
@@ -99,7 +100,8 @@ function compute(args) {
 
   const [tMax, kt] = extreme(ratio, 1);
   const [, ktMin] = extreme(ratio, -1);
-  const holeWidth = 2 * Math.sqrt((a * Math.sin(beta)) ** 2 + (b * Math.cos(beta)) ** 2);
+  const holeWidth = args.shape === 'circle' ? 2 * a
+    : 2 * Math.sqrt((a * Math.sin(beta)) ** 2 + (b * Math.cos(beta)) ** 2);
 
   const warnings = [];
   let widthRatio = null;
@@ -108,7 +110,8 @@ function compute(args) {
   let peakFw = null;
   if ('plate_width_mm' in args) {
     const width = args.plate_width_mm;
-    if (width <= holeWidth) {
+    // Projection roundoff must not turn a zero ligament into a load-bearing section.
+    if (width - holeWidth <= 4 * Number.EPSILON * width) {
       throw new RefusedInput(`plate_width_mm (${g6(width)}) must exceed the hole width across the load (${g6(holeWidth)} mm)`);
     }
     widthRatio = width / holeWidth;
@@ -125,8 +128,8 @@ function compute(args) {
           + "finite-width fit's stated agreement with Howland (about 2 %) does not cover it.");
       }
     } else if (widthRatio < FINITE_WIDTH_RATIO_LIMIT) {
-      warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}): `
-        + 'the infinite-plate assumption does not hold and the finite-width increase in Kt for an elliptical hole is not established.');
+      warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}). `
+        + `The infinite-plate assumption does not hold. ${ELLIPSE_LIMIT}`);
     }
   }
 
@@ -185,7 +188,7 @@ function compute(args) {
       'kt_finite_width is for a central circular hole in a strip loaded along its length.',
     ],
     validity_range: [
-      'For an elliptical hole the finite-width increase in Kt is not established and not included; a plate under 5 hole widths across the load is warned.',
+      `${ELLIPSE_LIMIT} The tool warns when the plate spans fewer than 5 hole widths across the load.`,
       'The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 it is warned. '
         + 'The comparison with Howland values is not established here.',
       'Elastic only: local yielding at the edge, notch sensitivity for fatigue and holes near other holes or edges are excluded.',
@@ -225,6 +228,20 @@ module.exports = {
   source: 'mcp-server/tools/hole-stress-concentration.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand evaluation of published closed forms in the review basis of the golden case: Kirsch (1898) circle Kt = 3 '
+        + 'and minimum -1; Inglis (1913) Kt = 1 + 2a/b, 5 at a/b = 2 and 2 at a/b = 0.5; the Heywood (1952) fit at d/W = 0.5, '
+        + 'Kt,net 2.125 and Kt 4.25 (digitalmodel #7691). Equation numbers in the papers are not established; Heywood and Howland were '
+        + 'not read from the source.',
+    },
+    known_limits: [
+      'An elliptical hole gets no finite-width increase: in a plate under about 5 hole widths across the load the true Kt is higher than this result.',
+      'The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 the error is not established.',
+      'Elastic and uniaxial only: local yielding, fatigue notch sensitivity, biaxial or shear stress and holes near other holes or edges are not covered.',
+    ],
+  },
   catalog: {
     label: { text: 'hole stress concentration', intro: 'find the stress concentration at a hole in a plate' },
     page: {

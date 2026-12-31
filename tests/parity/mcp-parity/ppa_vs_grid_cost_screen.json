@@ -2,10 +2,10 @@
  "tool": "ppa_vs_grid_cost_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "e71b505fd7c884cc9257869dd3e419181274b64d",
+  "commit": "46ec05b573eb473e6179fe193575e97567f86bbf",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-31",
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen"
@@ -93,9 +93,9 @@
    },
    "expected": {
     "region": "synthetic region",
-    "levelised_contract_usd_per_mwh": 50.96114964695636,
-    "levelised_grid_usd_per_mwh": 54.99999999999999,
-    "premium_over_grid_usd_per_mwh": -4.038850353043635,
+    "levelised_contract_usd_per_mwh": 50.961149646956365,
+    "levelised_grid_usd_per_mwh": 55.00000000000001,
+    "premium_over_grid_usd_per_mwh": -4.038850353043642,
     "load_mwh": 40.0,
     "matched_mwh": 25.0,
     "match_pct": 62.5,
@@ -208,9 +208,9 @@
    },
    "expected": {
     "region": "made-up region",
-    "levelised_contract_usd_per_mwh": 48.88784602937056,
+    "levelised_contract_usd_per_mwh": 48.887846029370564,
     "levelised_grid_usd_per_mwh": 72.05635517165145,
-    "premium_over_grid_usd_per_mwh": -23.16850914228089,
+    "premium_over_grid_usd_per_mwh": -23.168509142280882,
     "load_mwh": 960.0,
     "matched_mwh": 445.19900000000007,
     "match_pct": 46.37489583333334,

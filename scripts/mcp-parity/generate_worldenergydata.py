@@ -208,7 +208,32 @@ def metocean_weibull_hs(a):
     }
 
 
+def offshore_operator_production(a):
+    # worldenergydata has no rank or share function (issue #921): rank the operator rows that
+    # worldenergydata.offshore_value_chain.production.load_operated returns and divide by the region total row.
+    from worldenergydata.offshore_value_chain import production
+
+    t = production.load_operated()
+    sel = t[(t["REGION"] == a["region"]) & (t["YEAR"] == a["year"])]
+    total = sel[sel["ROW_TYPE"] == "region_total"].iloc[0]
+    other = sel[sel["ROW_TYPE"] == "other"]
+    ops = sel[sel["ROW_TYPE"] == "operator"].sort_values(["TOTAL_KBOED", "OPERATOR"], ascending=[False, True])
+    rows = [{"operator": r.OPERATOR, "rank": i, "liquids_kbd": float(r.LIQUIDS_KBD), "gas_mmcfd": float(r.GAS_MMCFD),
+             "gas_kboed": float(r.GAS_KBOED), "total_kboed": float(r.TOTAL_KBOED),
+             "share_of_region_pct": round(1000 * float(r.TOTAL_KBOED) / float(total.TOTAL_KBOED)) / 10}
+            for i, r in enumerate(ops.itertuples(), start=1)]
+    n = len(rows)
+    if "operator" in a:
+        rows = [r for r in rows if r["operator"].lower() == a["operator"].strip().lower()]
+    if "top_n" in a:
+        rows = rows[: a["top_n"]]
+    return {"operators": rows, "n_operators_listed": n, "boe_rule": total.BOE_RULE,
+            "region_total": {"total_kboed": float(total.TOTAL_KBOED)},
+            "all_other_operators": {"total_kboed": float(other.iloc[0].TOTAL_KBOED)} if len(other) else None}
+
+
 ADAPTERS = {
+    "offshore_operator_production": offshore_operator_production,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,

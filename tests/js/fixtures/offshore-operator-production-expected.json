@@ -1,0 +1,309 @@
+{
+ "tool": "offshore_operator_production",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_operator_production.py reads worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86 with Python's csv module, ranks the operator rows of a region and year by TOTAL_KBOED and divides by the published region_total row. Issue #921 golden rows: Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d.",
+ "cases": [
+  {
+   "label": "Brazil 2025, top 2 (issue #921: rank 1 total 4,289.046 kboe/d, 92.2 %; rank 2 79.570 kboe/d)",
+   "arguments": {
+    "region": "Brazil",
+    "year": 2025,
+    "top_n": 2
+   },
+   "expected": {
+    "region_total_kboed": 4654.191,
+    "operators": [
+     {
+      "operator": "Petrobras",
+      "rank": 1,
+      "liquids_kbd": 3347.831,
+      "gas_mmcfd": 5284.5,
+      "gas_kboed": 941.215,
+      "total_kboed": 4289.046,
+      "share_of_region_pct": 92.2
+     },
+     {
+      "operator": "PRIO Tigris",
+      "rank": 2,
+      "liquids_kbd": 78.536,
+      "gas_mmcfd": 5.8,
+      "gas_kboed": 1.033,
+      "total_kboed": 79.57,
+      "share_of_region_pct": 1.7
+     }
+    ]
+   }
+  },
+  {
+   "label": "US Gulf 2024, top 3",
+   "arguments": {
+    "region": "US Gulf",
+    "year": 2024,
+    "top_n": 3
+   },
+   "expected": {
+    "region_total_kboed": 2104.547,
+    "operators": [
+     {
+      "operator": "Shell Offshore Inc.",
+      "rank": 1,
+      "liquids_kbd": 469.135,
+      "gas_mmcfd": 457.5,
+      "gas_kboed": 76.245,
+      "total_kboed": 545.38,
+      "share_of_region_pct": 25.9
+     },
+     {
+      "operator": "BP Exploration & Production Inc.",
+      "rank": 2,
+      "liquids_kbd": 392.145,
+      "gas_mmcfd": 239.1,
+      "gas_kboed": 39.848,
+      "total_kboed": 431.994,
+      "share_of_region_pct": 20.5
+     },
+     {
+      "operator": "Anadarko Petroleum Corporation",
+      "rank": 3,
+      "liquids_kbd": 170.149,
+      "gas_mmcfd": 147.0,
+      "gas_kboed": 24.505,
+      "total_kboed": 194.654,
+      "share_of_region_pct": 9.2
+     }
+    ]
+   }
+  },
+  {
+   "label": "Norway 2019, Equinor Energy AS",
+   "arguments": {
+    "region": "Norway",
+    "year": 2019,
+    "operator": "Equinor Energy AS"
+   },
+   "expected": {
+    "region_total_kboed": 3723.906,
+    "operators": [
+     {
+      "operator": "Equinor Energy AS",
+      "rank": 1,
+      "liquids_kbd": 1092.53,
+      "gas_mmcfd": 8766.7,
+      "gas_kboed": 1561.421,
+      "total_kboed": 2653.951,
+      "share_of_region_pct": 71.3
+     }
+    ]
+   }
+  },
+  {
+   "label": "US Gulf 2019, all listed operators",
+   "arguments": {
+    "region": "US Gulf",
+    "year": 2019
+   },
+   "expected": {
+    "region_total_kboed": 2371.098,
+    "operators": [
+     {
+      "operator": "Shell Offshore Inc.",
+      "rank": 1,
+      "liquids_kbd": 429.992,
+      "gas_mmcfd": 669.1,
+      "gas_kboed": 111.52,
+      "total_kboed": 541.512,
+      "share_of_region_pct": 22.8
+     },
+     {
+      "operator": "BP Exploration & Production Inc.",
+      "rank": 2,
+      "liquids_kbd": 319.657,
+      "gas_mmcfd": 240.4,
+      "gas_kboed": 40.06,
+      "total_kboed": 359.717,
+      "share_of_region_pct": 15.2
+     },
+     {
+      "operator": "Anadarko Petroleum Corporation",
+      "rank": 3,
+      "liquids_kbd": 205.133,
+      "gas_mmcfd": 194.2,
+      "gas_kboed": 32.372,
+      "total_kboed": 237.505,
+      "share_of_region_pct": 10.0
+     },
+     {
+      "operator": "Chevron U.S.A. Inc.",
+      "rank": 4,
+      "liquids_kbd": 186.703,
+      "gas_mmcfd": 101.2,
+      "gas_kboed": 16.859,
+      "total_kboed": 203.562,
+      "share_of_region_pct": 8.6
+     },
+     {
+      "operator": "Hess Corporation",
+      "rank": 5,
+      "liquids_kbd": 73.814,
+      "gas_mmcfd": 173.7,
+      "gas_kboed": 28.943,
+      "total_kboed": 102.757,
+      "share_of_region_pct": 4.3
+     },
+     {
+      "operator": "Fieldwood Energy LLC",
+      "rank": 6,
+      "liquids_kbd": 64.733,
+      "gas_mmcfd": 200.6,
+      "gas_kboed": 33.441,
+      "total_kboed": 98.174,
+      "share_of_region_pct": 4.1
+     },
+     {
+      "operator": "LLOG Exploration Offshore, L.L.C.",
+      "rank": 7,
+      "liquids_kbd": 69.874,
+      "gas_mmcfd": 162.6,
+      "gas_kboed": 27.094,
+      "total_kboed": 96.967,
+      "share_of_region_pct": 4.1
+     },
+     {
+      "operator": "Union Oil Company of California",
+      "rank": 8,
+      "liquids_kbd": 91.321,
+      "gas_mmcfd": 21.8,
+      "gas_kboed": 3.626,
+      "total_kboed": 94.947,
+      "share_of_region_pct": 4.0
+     },
+     {
+      "operator": "Murphy Exploration & Production Co",
+      "rank": 9,
+      "liquids_kbd": 52.257,
+      "gas_mmcfd": 84.8,
+      "gas_kboed": 14.14,
+      "total_kboed": 66.397,
+      "share_of_region_pct": 2.8
+     },
+     {
+      "operator": "BHP Billiton Petroleum (GOM) Inc.",
+      "rank": 10,
+      "liquids_kbd": 51.081,
+      "gas_mmcfd": 22.2,
+      "gas_kboed": 3.692,
+      "total_kboed": 54.773,
+      "share_of_region_pct": 2.3
+     },
+     {
+      "operator": "Arena Offshore, LP",
+      "rank": 11,
+      "liquids_kbd": 29.443,
+      "gas_mmcfd": 131.6,
+      "gas_kboed": 21.941,
+      "total_kboed": 51.383,
+      "share_of_region_pct": 2.2
+     },
+     {
+      "operator": "Cox Operating, L.L.C.",
+      "rank": 12,
+      "liquids_kbd": 25.358,
+      "gas_mmcfd": 131.9,
+      "gas_kboed": 21.991,
+      "total_kboed": 47.349,
+      "share_of_region_pct": 2.0
+     },
+     {
+      "operator": "Walter Oil & Gas Corporation",
+      "rank": 13,
+      "liquids_kbd": 24.188,
+      "gas_mmcfd": 120.7,
+      "gas_kboed": 20.113,
+      "total_kboed": 44.302,
+      "share_of_region_pct": 1.9
+     },
+     {
+      "operator": "Kosmos Energy Gulf of Mexico Opera",
+      "rank": 14,
+      "liquids_kbd": 36.811,
+      "gas_mmcfd": 30.9,
+      "gas_kboed": 5.15,
+      "total_kboed": 41.961,
+      "share_of_region_pct": 1.8
+     },
+     {
+      "operator": "Talos ERT LLC",
+      "rank": 15,
+      "liquids_kbd": 28.743,
+      "gas_mmcfd": 42.0,
+      "gas_kboed": 6.994,
+      "total_kboed": 35.737,
+      "share_of_region_pct": 1.5
+     },
+     {
+      "operator": "Exxon Mobil Corporation",
+      "rank": 16,
+      "liquids_kbd": 31.89,
+      "gas_mmcfd": 17.8,
+      "gas_kboed": 2.969,
+      "total_kboed": 34.858,
+      "share_of_region_pct": 1.5
+     },
+     {
+      "operator": "EnVen Energy Ventures, LLC",
+      "rank": 17,
+      "liquids_kbd": 26.107,
+      "gas_mmcfd": 35.8,
+      "gas_kboed": 5.972,
+      "total_kboed": 32.079,
+      "share_of_region_pct": 1.4
+     },
+     {
+      "operator": "Talos Petroleum LLC",
+      "rank": 18,
+      "liquids_kbd": 21.595,
+      "gas_mmcfd": 40.1,
+      "gas_kboed": 6.678,
+      "total_kboed": 28.273,
+      "share_of_region_pct": 1.2
+     },
+     {
+      "operator": "W & T Offshore, Inc.",
+      "rank": 19,
+      "liquids_kbd": 15.957,
+      "gas_mmcfd": 64.9,
+      "gas_kboed": 10.817,
+      "total_kboed": 26.774,
+      "share_of_region_pct": 1.1
+     },
+     {
+      "operator": "Beacon Growthco Operating Company,",
+      "rank": 20,
+      "liquids_kbd": 21.99,
+      "gas_mmcfd": 24.2,
+      "gas_kboed": 4.037,
+      "total_kboed": 26.027,
+      "share_of_region_pct": 1.1
+     },
+     {
+      "operator": "Shell Gulf of Mexico Inc.",
+      "rank": 21,
+      "liquids_kbd": 13.836,
+      "gas_mmcfd": 52.4,
+      "gas_kboed": 8.729,
+      "total_kboed": 22.565,
+      "share_of_region_pct": 1.0
+     },
+     {
+      "operator": "Eni Petroleum Co. Inc.",
+      "rank": 22,
+      "liquids_kbd": 14.293,
+      "gas_mmcfd": 37.3,
+      "gas_kboed": 6.213,
+      "total_kboed": 20.506,
+      "share_of_region_pct": 0.9
+     }
+    ]
+   }
+  }
+ ]
+}

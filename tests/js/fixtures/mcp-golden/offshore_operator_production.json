@@ -1,0 +1,573 @@
+{
+ "tool": "offshore_operator_production",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_operator_production.py reads worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86 with Python's csv module, ranks the operator rows of a region and year by TOTAL_KBOED and divides by the published region_total row. Issue #921 golden rows: Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d. Warning and refusal texts are this server's wording of the limits and refusals listed in issue #921.",
+ "cases": [
+  {
+   "label": "Brazil 2025, top 2 (issue #921: rank 1 total 4,289.046 kboe/d, 92.2 %; rank 2 79.570 kboe/d)",
+   "arguments": {
+    "region": "Brazil",
+    "year": 2025,
+    "top_n": 2
+   },
+   "outcome": {
+    "result": {
+     "region": "Brazil",
+     "year": 2025,
+     "basis": "operated: all output of the fields each operator runs, gross, by the entity the regulator names",
+     "boe_rule": "1 thousand m3 = 6.28981 boe",
+     "operators": [
+      {
+       "operator": "Petrobras",
+       "rank": 1,
+       "share_of_region_pct": 92.2,
+       "liquids_kbd": 3347.831,
+       "gas_mmcfd": 5284.5,
+       "gas_kboed": 941.215,
+       "total_kboed": 4289.046,
+       "months_covered": 12,
+       "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
+       "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)"
+      },
+      {
+       "operator": "PRIO Tigris",
+       "rank": 2,
+       "share_of_region_pct": 1.7,
+       "liquids_kbd": 78.536,
+       "gas_mmcfd": 5.8,
+       "gas_kboed": 1.033,
+       "total_kboed": 79.57,
+       "months_covered": 12,
+       "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
+       "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)"
+      }
+     ],
+     "n_operators_listed": 10,
+     "all_other_operators": {
+      "liquids_kbd": 23.067,
+      "gas_mmcfd": 17,
+      "gas_kboed": 3.032,
+      "total_kboed": 26.099,
+      "months_covered": 12,
+      "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
+      "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)"
+     },
+     "region_total": {
+      "liquids_kbd": 3680.624,
+      "gas_mmcfd": 5466.2,
+      "gas_kboed": 973.568,
+      "total_kboed": 4654.191,
+      "months_covered": 12,
+      "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
+      "source_locator": "Yearly offshore (MAR) file, all fields, 12 months summed"
+     },
+     "region_total_note": "ANP published offshore (Mar) yearly total, summed from the field-level file (m3 x 6.28981 for liquids). Checked: sum of operator rows from the per-well/field method is 1.0000 of this total for liquids and 1.0000 for gas. Environment = Mar only (land excluded); pre-salt included.",
+     "source": {
+      "publisher": "Agencia Nacional do Petroleo, Gas Natural e Biocombustiveis (ANP), open data on gov.br",
+      "terms": "ANP open data; licence not recorded in worldenergydata (to confirm before release)",
+      "retrieved": "2026-12-18",
+      "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
+      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+     }
+    },
+    "warnings": [
+     "Brazil operators are matched per field from the ANP well file and register, so a field that changed operator in the year may be counted to the wrong operator.",
+     "Reuse terms for Brazil: ANP open data; licence not recorded in worldenergydata (to confirm before release)."
+    ],
+    "references": [
+     "Agencia Nacional do Petroleo, Gas Natural e Biocombustiveis (ANP), open data on gov.br: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv (Yearly offshore (MAR) file, all fields, 12 months summed; retrieved 2026-12-18)",
+     "Operator rows: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv (retrieved 2026-12-18)",
+     "Table: worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv, loaded by worldenergydata.offshore_value_chain.production.load_operated"
+    ]
+   }
+  },
+  {
+   "label": "US Gulf 2024, top 3",
+   "arguments": {
+    "region": "US Gulf",
+    "year": 2024,
+    "top_n": 3
+   },
+   "outcome": {
+    "result": {
+     "region": "US Gulf",
+     "year": 2024,
+     "basis": "operated: all output of the fields each operator runs, gross, by the entity the regulator names",
+     "boe_rule": "6 thousand cubic feet = 1 boe",
+     "operators": [
+      {
+       "operator": "Shell Offshore Inc.",
+       "rank": 1,
+       "share_of_region_pct": 25.9,
+       "liquids_kbd": 469.135,
+       "gas_mmcfd": 457.5,
+       "gas_kboed": 76.245,
+       "total_kboed": 545.38,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202024.pdf",
+       "source_locator": "Rank file, operator row 00689"
+      },
+      {
+       "operator": "BP Exploration & Production Inc.",
+       "rank": 2,
+       "share_of_region_pct": 20.5,
+       "liquids_kbd": 392.145,
+       "gas_mmcfd": 239.1,
+       "gas_kboed": 39.848,
+       "total_kboed": 431.994,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202024.pdf",
+       "source_locator": "Rank file, operator row 02481"
+      },
+      {
+       "operator": "Anadarko Petroleum Corporation",
+       "rank": 3,
+       "share_of_region_pct": 9.2,
+       "liquids_kbd": 170.149,
+       "gas_mmcfd": 147,
+       "gas_kboed": 24.505,
+       "total_kboed": 194.654,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202024.pdf",
+       "source_locator": "Rank file, operator row 00981"
+      }
+     ],
+     "n_operators_listed": 19,
+     "all_other_operators": {
+      "liquids_kbd": 73.162,
+      "gas_mmcfd": 171.5,
+      "gas_kboed": 28.579,
+      "total_kboed": 101.741,
+      "months_covered": 12,
+      "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202024.pdf",
+      "source_locator": "Rank file, all operator rows not listed (34 operators)"
+     },
+     "region_total": {
+      "liquids_kbd": 1792.72,
+      "gas_mmcfd": 1871,
+      "gas_kboed": 311.827,
+      "total_kboed": 2104.547,
+      "months_covered": 12,
+      "source_url": "https://www.data.bsee.gov/Production/Files/Annual%20Production%202005%20-%20Present.pdf",
+      "source_locator": "Annual Summary of Production for Entire Region, row 2024"
+     },
+     "region_total_note": "Published BSEE region total (TOTAL OIL = crude+condensate; TOTAL GAS = gas + casinghead). Checked: the sum of all operators in the Rank File Oil file differs by +0.012% (oil) and +0.287% (gas).",
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+      "terms": "US federal government work",
+      "retrieved": "2026-12-18",
+      "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
+      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+     }
+    },
+    "warnings": [
+     "The listed operators plus all other operators give 2105.665 kboe/d; the published region total is 2104.547 kboe/d. Shares use the published total."
+    ],
+    "references": [
+     "Bureau of Safety and Environmental Enforcement (BSEE): https://www.data.bsee.gov/Production/Files/Annual%20Production%202005%20-%20Present.pdf (Annual Summary of Production for Entire Region, row 2024; retrieved 2026-12-18)",
+     "Operator rows: https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202024.pdf (retrieved 2026-12-18)",
+     "Table: worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv, loaded by worldenergydata.offshore_value_chain.production.load_operated"
+    ]
+   }
+  },
+  {
+   "label": "Norway 2019, Equinor Energy AS",
+   "arguments": {
+    "region": "Norway",
+    "year": 2019,
+    "operator": "Equinor Energy AS"
+   },
+   "outcome": {
+    "result": {
+     "region": "Norway",
+     "year": 2019,
+     "basis": "operated: all output of the fields each operator runs, gross, by the entity the regulator names",
+     "boe_rule": "1 thousand Sm3 = 6.2898 boe",
+     "operators": [
+      {
+       "operator": "Equinor Energy AS",
+       "rank": 1,
+       "share_of_region_pct": 71.3,
+       "liquids_kbd": 1092.53,
+       "gas_mmcfd": 8766.7,
+       "gas_kboed": 1561.421,
+       "total_kboed": 2653.951,
+       "months_covered": 12,
+       "source_url": "https://factpages.sodir.no/public?/Factpages/external/tableview/field_production_yearly&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+       "source_locator": "field_production_yearly joined to field_operator_hst on NPDID; year 2019"
+      }
+     ],
+     "n_operators_listed": 10,
+     "all_other_operators": {
+      "liquids_kbd": 2.74,
+      "gas_mmcfd": 43.9,
+      "gas_kboed": 7.823,
+      "total_kboed": 10.563,
+      "months_covered": 12,
+      "source_url": "https://factpages.sodir.no/public?/Factpages/external/tableview/field_production_yearly&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false",
+      "source_locator": "all operators not listed (6)"
+     },
+     "region_total": {
+      "liquids_kbd": 1739.431,
+      "gas_mmcfd": 11142,
+      "gas_kboed": 1984.475,
+      "total_kboed": 3723.906,
+      "months_covered": 12,
+      "source_url": "https://www.norskpetroleum.no/en/facts/historical-production/",
+      "source_locator": "Annual production table (Year, Oil, Condensate, NGL, Gas, Sum o.e.), year 2019"
+     },
+     "region_total_note": "Published NCS annual production (norskpetroleum.no, data synchronised from Sodir; million Sm3 for liquids, billion Sm3 gas, 2 decimals, rounded). Checked: field-level FactPages sum oe = 216.10 vs published 216.09 million Sm3 oe.",
+     "source": {
+      "publisher": "Norwegian Offshore Directorate (Sodir) FactPages",
+      "terms": "Norwegian Licence for Open Government Data (NLOD) per the publisher; not recorded in worldenergydata (to confirm before release)",
+      "required_attribution": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate.",
+      "retrieved": "2026-12-18",
+      "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
+      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+     }
+    },
+    "warnings": [
+     "The listed operators plus all other operators give 3723.821 kboe/d; the published region total is 3723.906 kboe/d. Shares use the published total.",
+     "Reuse terms for Norway: Norwegian Licence for Open Government Data (NLOD) per the publisher; not recorded in worldenergydata (to confirm before release)."
+    ],
+    "references": [
+     "Norwegian Offshore Directorate (Sodir) FactPages: https://www.norskpetroleum.no/en/facts/historical-production/ (Annual production table (Year, Oil, Condensate, NGL, Gas, Sum o.e.), year 2019; retrieved 2026-12-18)",
+     "Operator rows: https://factpages.sodir.no/public?/Factpages/external/tableview/field_production_yearly&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false (retrieved 2026-12-18)",
+     "Table: worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv, loaded by worldenergydata.offshore_value_chain.production.load_operated"
+    ]
+   }
+  },
+  {
+   "label": "US Gulf 2019, all listed operators",
+   "arguments": {
+    "region": "US Gulf",
+    "year": 2019
+   },
+   "outcome": {
+    "result": {
+     "region": "US Gulf",
+     "year": 2019,
+     "basis": "operated: all output of the fields each operator runs, gross, by the entity the regulator names",
+     "boe_rule": "6 thousand cubic feet = 1 boe",
+     "operators": [
+      {
+       "operator": "Shell Offshore Inc.",
+       "rank": 1,
+       "share_of_region_pct": 22.8,
+       "liquids_kbd": 429.992,
+       "gas_mmcfd": 669.1,
+       "gas_kboed": 111.52,
+       "total_kboed": 541.512,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00689"
+      },
+      {
+       "operator": "BP Exploration & Production Inc.",
+       "rank": 2,
+       "share_of_region_pct": 15.2,
+       "liquids_kbd": 319.657,
+       "gas_mmcfd": 240.4,
+       "gas_kboed": 40.06,
+       "total_kboed": 359.717,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 02481"
+      },
+      {
+       "operator": "Anadarko Petroleum Corporation",
+       "rank": 3,
+       "share_of_region_pct": 10,
+       "liquids_kbd": 205.133,
+       "gas_mmcfd": 194.2,
+       "gas_kboed": 32.372,
+       "total_kboed": 237.505,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00981"
+      },
+      {
+       "operator": "Chevron U.S.A. Inc.",
+       "rank": 4,
+       "share_of_region_pct": 8.6,
+       "liquids_kbd": 186.703,
+       "gas_mmcfd": 101.2,
+       "gas_kboed": 16.859,
+       "total_kboed": 203.562,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00078"
+      },
+      {
+       "operator": "Hess Corporation",
+       "rank": 5,
+       "share_of_region_pct": 4.3,
+       "liquids_kbd": 73.814,
+       "gas_mmcfd": 173.7,
+       "gas_kboed": 28.943,
+       "total_kboed": 102.757,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00059"
+      },
+      {
+       "operator": "Fieldwood Energy LLC",
+       "rank": 6,
+       "share_of_region_pct": 4.1,
+       "liquids_kbd": 64.733,
+       "gas_mmcfd": 200.6,
+       "gas_kboed": 33.441,
+       "total_kboed": 98.174,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 03295"
+      },
+      {
+       "operator": "LLOG Exploration Offshore, L.L.C.",
+       "rank": 7,
+       "share_of_region_pct": 4.1,
+       "liquids_kbd": 69.874,
+       "gas_mmcfd": 162.6,
+       "gas_kboed": 27.094,
+       "total_kboed": 96.967,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 02058"
+      },
+      {
+       "operator": "Union Oil Company of California",
+       "rank": 8,
+       "share_of_region_pct": 4,
+       "liquids_kbd": 91.321,
+       "gas_mmcfd": 21.8,
+       "gas_kboed": 3.626,
+       "total_kboed": 94.947,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00003"
+      },
+      {
+       "operator": "Murphy Exploration & Production Co",
+       "rank": 9,
+       "share_of_region_pct": 2.8,
+       "liquids_kbd": 52.257,
+       "gas_mmcfd": 84.8,
+       "gas_kboed": 14.14,
+       "total_kboed": 66.397,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 02647"
+      },
+      {
+       "operator": "BHP Billiton Petroleum (GOM) Inc.",
+       "rank": 10,
+       "share_of_region_pct": 2.3,
+       "liquids_kbd": 51.081,
+       "gas_mmcfd": 22.2,
+       "gas_kboed": 3.692,
+       "total_kboed": 54.773,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 02010"
+      },
+      {
+       "operator": "Arena Offshore, LP",
+       "rank": 11,
+       "share_of_region_pct": 2.2,
+       "liquids_kbd": 29.443,
+       "gas_mmcfd": 131.6,
+       "gas_kboed": 21.941,
+       "total_kboed": 51.383,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 02628"
+      },
+      {
+       "operator": "Cox Operating, L.L.C.",
+       "rank": 12,
+       "share_of_region_pct": 2,
+       "liquids_kbd": 25.358,
+       "gas_mmcfd": 131.9,
+       "gas_kboed": 21.991,
+       "total_kboed": 47.349,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 03151"
+      },
+      {
+       "operator": "Walter Oil & Gas Corporation",
+       "rank": 13,
+       "share_of_region_pct": 1.9,
+       "liquids_kbd": 24.188,
+       "gas_mmcfd": 120.7,
+       "gas_kboed": 20.113,
+       "total_kboed": 44.302,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00730"
+      },
+      {
+       "operator": "Kosmos Energy Gulf of Mexico Opera",
+       "rank": 14,
+       "share_of_region_pct": 1.8,
+       "liquids_kbd": 36.811,
+       "gas_mmcfd": 30.9,
+       "gas_kboed": 5.15,
+       "total_kboed": 41.961,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 03362"
+      },
+      {
+       "operator": "Talos ERT LLC",
+       "rank": 15,
+       "share_of_region_pct": 1.5,
+       "liquids_kbd": 28.743,
+       "gas_mmcfd": 42,
+       "gas_kboed": 6.994,
+       "total_kboed": 35.737,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 02899"
+      },
+      {
+       "operator": "Exxon Mobil Corporation",
+       "rank": 16,
+       "share_of_region_pct": 1.5,
+       "liquids_kbd": 31.89,
+       "gas_mmcfd": 17.8,
+       "gas_kboed": 2.969,
+       "total_kboed": 34.858,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00276"
+      },
+      {
+       "operator": "EnVen Energy Ventures, LLC",
+       "rank": 17,
+       "share_of_region_pct": 1.4,
+       "liquids_kbd": 26.107,
+       "gas_mmcfd": 35.8,
+       "gas_kboed": 5.972,
+       "total_kboed": 32.079,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 03026"
+      },
+      {
+       "operator": "Talos Petroleum LLC",
+       "rank": 18,
+       "share_of_region_pct": 1.2,
+       "liquids_kbd": 21.595,
+       "gas_mmcfd": 40.1,
+       "gas_kboed": 6.678,
+       "total_kboed": 28.273,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 01834"
+      },
+      {
+       "operator": "W & T Offshore, Inc.",
+       "rank": 19,
+       "share_of_region_pct": 1.1,
+       "liquids_kbd": 15.957,
+       "gas_mmcfd": 64.9,
+       "gas_kboed": 10.817,
+       "total_kboed": 26.774,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 01284"
+      },
+      {
+       "operator": "Beacon Growthco Operating Company,",
+       "rank": 20,
+       "share_of_region_pct": 1.1,
+       "liquids_kbd": 21.99,
+       "gas_mmcfd": 24.2,
+       "gas_kboed": 4.037,
+       "total_kboed": 26.027,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 03567"
+      },
+      {
+       "operator": "Shell Gulf of Mexico Inc.",
+       "rank": 21,
+       "share_of_region_pct": 1,
+       "liquids_kbd": 13.836,
+       "gas_mmcfd": 52.4,
+       "gas_kboed": 8.729,
+       "total_kboed": 22.565,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 02117"
+      },
+      {
+       "operator": "Eni Petroleum Co. Inc.",
+       "rank": 22,
+       "share_of_region_pct": 0.9,
+       "liquids_kbd": 14.293,
+       "gas_mmcfd": 37.3,
+       "gas_kboed": 6.213,
+       "total_kboed": 20.506,
+       "months_covered": 12,
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+       "source_locator": "Rank file, operator row 00162"
+      }
+     ],
+     "n_operators_listed": 22,
+     "all_other_operators": {
+      "liquids_kbd": 63.488,
+      "gas_mmcfd": 241.8,
+      "gas_kboed": 40.303,
+      "total_kboed": 103.792,
+      "months_covered": 12,
+      "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf",
+      "source_locator": "Rank file, all operator rows not listed (41 operators)"
+     },
+     "region_total": {
+      "liquids_kbd": 1898.643,
+      "gas_mmcfd": 2834.7,
+      "gas_kboed": 472.456,
+      "total_kboed": 2371.098,
+      "months_covered": 12,
+      "source_url": "https://www.data.bsee.gov/Production/Files/Annual%20Production%202005%20-%20Present.pdf",
+      "source_locator": "Annual Summary of Production for Entire Region, row 2019"
+     },
+     "region_total_note": "Published BSEE region total (TOTAL OIL = crude+condensate; TOTAL GAS = gas + casinghead). Checked: the sum of all operators in the Rank File Oil file differs by -0.020% (oil) and +0.253% (gas).",
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+      "terms": "US federal government work",
+      "retrieved": "2026-12-18",
+      "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
+      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+     }
+    },
+    "warnings": [
+     "The listed operators plus all other operators give 2371.917 kboe/d; the published region total is 2371.098 kboe/d. Shares use the published total."
+    ],
+    "references": [
+     "Bureau of Safety and Environmental Enforcement (BSEE): https://www.data.bsee.gov/Production/Files/Annual%20Production%202005%20-%20Present.pdf (Annual Summary of Production for Entire Region, row 2019; retrieved 2026-12-18)",
+     "Operator rows: https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202019.pdf (retrieved 2026-12-18)",
+     "Table: worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv, loaded by worldenergydata.offshore_value_chain.production.load_operated"
+    ]
+   }
+  },
+  {
+   "label": "refused: a year outside the table",
+   "arguments": {
+    "region": "Norway",
+    "year": 2018
+   },
+   "refused": "Input refused. year: 2018 is outside the table: Norway covers 2019 to 2025. Received: year 2018. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: an operator not listed",
+   "arguments": {
+    "region": "US Gulf",
+    "year": 2024,
+    "operator": "Shell"
+   },
+   "refused": "Input refused. operator: Shell is not a listed US Gulf operator in 2024. Near matches: Shell Offshore Inc.; Shell Gulf of Mexico Inc. Correct the inputs named above and call again."
+  }
+ ]
+}

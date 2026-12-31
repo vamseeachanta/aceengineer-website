@@ -1,0 +1,29 @@
+[
+  {
+    "id": "offshore_operator_production-1",
+    "question": "What was the total offshore output of the largest operator in Brazil in 2025, in thousand boe per day?",
+    "tools": [
+      "offshore_operator_production"
+    ],
+    "recorded": [
+      {
+        "name": "offshore_operator_production",
+        "arguments": {
+          "region": "Brazil",
+          "year": 2025,
+          "top_n": 1
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "offshore_operator_production.result.operators.0.total_kboed",
+        "value": 4289.046,
+        "tolerance": 0
+      }
+    ],
+    "warning": [
+      "matched per field|wrong operator|misattribut"
+    ]
+  }
+]

@@ -378,6 +378,22 @@ module.exports = {
     'worldenergydata.bsee.boem_lease_holders.LeaseHolders', 'worldenergydata.bsee.boem_lease_holders.interest_failures'],
   source: 'mcp-server/tools/bsee-lease-history.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'worldenergydata.bsee.boem_lease_history.mcp_tool run on the full BOEM archives (golden cases of '
+        + 'scripts/mcp/build_bsee_lease_history_golden.py and the worldenergydata parity file), with hand checks against the text '
+        + 'of the BOEM files: G36780 (mv_serreg_leases record 30487: effective 11/1/2019, status PROD, sale 253; company 00059 at '
+        + '100 percent from 11/1/2019); the holders of G28148 on 2010-01-01 (company 00064 alone, record 43122) and on 2015-06-01 '
+        + '(five companies, records 2790 to 2794); G10505 (company 00078 at 100 percent from 4/1/1990, record 184588).',
+    },
+    known_limits: [
+      'A subset of leases only: leases and blocks outside the bundled subset are refused, though BOEM holds them.',
+      'Records end at the retrieval date: later assignments are missing, so a current holder can be out of date.',
+      'share_pct is record title as BOEM lists it, not a net revenue interest.',
+      'Event types read from remarks depend on their wording: a designation worded another way appears as a remark.',
+    ],
+  },
   example: { area: 'MC', block: 778 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

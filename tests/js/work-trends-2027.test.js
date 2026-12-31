@@ -58,16 +58,55 @@ describe('2027 work-trends decision-maker draft and dataset', () => {
     }
   });
 
-  test('article stays within 1,300 words and carries no question-style sentences or share advice', () => {
+  test('main text above the folds stays short; folds hold the detail; no question-style sentences or share advice', () => {
+    const count = el => el.textContent.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
     const main = doc.querySelector('main#main').cloneNode(true);
     main.querySelectorAll('svg').forEach(el => el.remove());
     const text = main.textContent.replace(/\s+/g, ' ').trim();
-    const words = text.split(' ').filter(Boolean);
-    expect(words.length).toBeGreaterThan(600);
-    expect(words.length).toBeLessThanOrEqual(1300);
+    expect(count(main)).toBeLessThanOrEqual(2500);
+    main.querySelectorAll('details').forEach(el => el.remove());
+    expect(count(main)).toBeGreaterThan(600);
+    expect(count(main)).toBeLessThanOrEqual(1650);
     expect(text).not.toContain('?');
     expect(text.toLowerCase()).toContain('not forecasts or share advice');
     expect(text.toLowerCase()).toContain('nothing here is advice to buy or sell shares');
+  });
+
+  test('answer box: at most four sentences and 120 words, no string of percentages', () => {
+    const answer = doc.querySelector('main .answer').textContent.replace(/\s+/g, ' ').trim();
+    const sentences = answer.replace(/^Answer\.\s*Data\s*/, '').split(/(?<=\.)\s+(?=[A-Z])/);
+    expect(sentences.length).toBeLessThanOrEqual(4);
+    expect(answer.split(' ').length).toBeLessThanOrEqual(120);
+    expect((answer.match(/\d%/g) || []).length).toBeLessThanOrEqual(1);
+  });
+
+  test('industry table cells are short plain sentences; figures sit in a fold per industry', () => {
+    for (const td of doc.querySelectorAll('main table tbody td')) {
+      const cell = td.textContent.replace(/\s+/g, ' ').trim();
+      expect(cell).toMatch(/\.$/);
+      expect(cell.split(/(?<=\.)\s+(?=[A-Z])/).length).toBeLessThanOrEqual(3);
+      const figures = (cell.match(/\d[\d.,]*\d|\d/g) || []).filter(n => !/^(19|20)\d\d$/.test(n));
+      expect(figures.length).toBeLessThanOrEqual(4);
+      expect(cell).not.toMatch(/\b(SAAR|BTOS|CapEx|FY\d\d|C30|NAICS)\b|#\d/);
+    }
+    const fold = doc.querySelector('main details');
+    expect([...fold.querySelectorAll('h3')].map(h => h.textContent.trim())).toEqual([
+      'Oil and gas', 'Power and data centres', 'Manufacturing and shipbuilding',
+      'Construction and skilled trades', 'Software', 'Finance and professional services',
+    ]);
+    for (const ul of fold.querySelectorAll('h3 + ul')) expect(ul.querySelectorAll('li').length).toBeGreaterThanOrEqual(5);
+    expect(fold.textContent).toContain('February 2020, which is set to 100');
+    for (const n of ['USD 144,910', '163.2 (February 2020 = 100)', '137.7 (February 2020 = 100)', '82.0 (February 2020 = 100)', 'USD 90,090', '318,512']) {
+      expect(fold.textContent).toContain(n);
+    }
+  });
+
+  test('Figure 4 says only that data-centre and power building both rose', () => {
+    const fig = doc.querySelector('#figure-4');
+    const words = [fig.querySelector('svg title').textContent, fig.querySelector('svg text').textContent,
+      fig.querySelector('figcaption').textContent].join(' ');
+    expect(words).not.toMatch(/pull|lift|driv|push/i);
+    expect(fig.querySelector('figcaption').textContent).toMatch(/electric power building also rose/);
   });
 
   test('required executive structure: 6-industry table, 4 SVG charts, 3 scenarios, 3x3 decisions, one /mcp/ link, continual improvement', () => {

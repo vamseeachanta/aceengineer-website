@@ -1,0 +1,45 @@
+{
+  "guidance": [
+    "Weibull",
+    "not a return-period analysis"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hs_m",
+        "n_params"
+      ]
+    },
+    "$.hs_m": {
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 200000,
+      "unit": "m"
+    },
+    "$.hs_m[]": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100
+    },
+    "$.n_params": {
+      "type": "integer",
+      "enum": [
+        2,
+        3
+      ],
+      "unit": "-"
+    },
+    "$.exceedance_probabilities": {
+      "type": "array",
+      "maxItems": 100,
+      "unit": "-"
+    },
+    "$.exceedance_probabilities[]": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    }
+  }
+}

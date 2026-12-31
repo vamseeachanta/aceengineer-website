@@ -64,8 +64,20 @@ describe('static_dynamic_joint_rotation', () => {
     expect(r.theta_total_deg).toBeCloseTo(r.theta_fj_deg + r.m_fj_knm / K, 9);
   });
 
+  test('the guide and reply limit the table check to dynamic interpolation', () => {
+    const { result, validity_range } = ok({ ...tool.example, theta_s_deg: 16 });
+    expect(result.theta_s_mod_deg).toBeCloseTo(19.590799, 6);
+    expect(result.theta_fj_deg).toBeCloseTo(23.096014, 6);
+    expect(result.m_fj_knm).toBeCloseTo(279.066691, 6);
+    const page = require('fs').readFileSync(require('path').join(__dirname, '../../docs/mcp/tools/static_dynamic_joint_rotation.md'), 'utf8');
+    for (const text of [page, validity_range.join(' ')]) {
+      expect(text).toMatch(/dynamic rotation.*outside the table/i);
+      expect(text).toMatch(/does not check.*static.*combined.*against the table/i);
+    }
+  });
+
   test('a dynamic rotation outside the joint table is refused', () => {
-    const reply = run({ ...CASE_4, theta_d_deg: 20 });
+    const reply = run({ ...tool.example, theta_d_deg: 16 });
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toMatch(/outside the joint stiffness table/);
   });

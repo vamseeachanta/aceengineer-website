@@ -42,7 +42,7 @@ module.exports = {
     ['compression', a => { a.tension_kn = -100; }, /tension_kn: must be at least 0/],
     ['viscosity in cSt', a => { a.nu_m2_s = 1.19; }, /nu_m2_s: must be at most 0\.001/],
     ['an unknown S-N class', a => { a.sn_class = 'X'; }, /sn_class: must be one of/],
-    ['modes as text', a => { a.n_modes = '25'; }, /n_modes: must be a whole number/],
+    ['modes as text', a => { a.n_modes = 'about 25'; }, /n_modes: must be a whole number/],
     ['modes above range', a => { a.n_modes = SENTINEL; }, /n_modes: must be/],
   ],
   overflowFields: ['length_m', 'mass_kg_m', 'design_life_years', 'nu_m2_s'],

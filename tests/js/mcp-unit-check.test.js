@@ -2,7 +2,7 @@
  * Inputs that look as if they were entered in another unit: mcp-server/unit-check.js.
  */
 const path = require('path');
-const { server, TOOLS, golden, toolNamed, ROOT } = require('./mcp-tools/_helpers');
+const { server, TOOLS, golden, toolNamed, toolRows, ROOT } = require('./mcp-tools/_helpers');
 const { loadToolDir } = require('../parity/fixture');
 const { WITHHELD_WARNING, unitWarnings, declaredUnit } = require('../../mcp-server/unit-check');
 
@@ -24,10 +24,19 @@ describe('faults reproduced from the independent check', () => {
     expect([right.result.is_stable, right.warnings.some(w => /Check the unit/.test(w))]).toEqual([false, false]);
   });
 
+  test('stability_weight: empty NPS 1/2 Schedule 5 steel pipe in seawater is an ordinary weight', () => {
+    const weight = 9.81 * Math.PI / 4 * (7850 * (0.0213 ** 2 - 0.018 ** 2) - 1025 * 0.0213 ** 2);
+    const { result, warnings } = envelope('stability_weight', {
+      submerged_weight_n_per_m: weight, horizontal_peak_n_per_m: 1, lift_peak_n_per_m: 0.2, mu_soil: 0.5, gamma_sc: 1.25,
+    });
+    expect(result).toMatchObject({ required_weight_n_per_m: 2.75, is_stable: true });
+    expect(warnings).toEqual([]);
+  });
+
   test('stability_weight: 0.682 kN/m entered as N/m keeps its FAIL and warns', () => {
     const slip = envelope('stability_weight', { ...SOIL, submerged_weight_n_per_m: 0.682, horizontal_peak_n_per_m: 137 });
     expect(slip.result.is_stable).toBe(false);
-    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 5 to 50000 N\/m/);
+    expect(slip.warnings[0]).toMatch(/submerged_weight_n_per_m.*ordinary range of 4 to 50000 N\/m.*Schedule 5.*4\.26 N\/m/);
     expect(slip.warnings).not.toContain(WITHHELD_WARNING);
   });
 
@@ -47,6 +56,18 @@ describe('faults reproduced from the independent check', () => {
     expect(envelope('sling_tension', { load_kn: 137, angle_from_vertical_deg: 32 }).warnings).toEqual([]);
   });
 
+  test.each([
+    [0.5, 12, 36900, 18450, /water_velocity_m_s.*ordinary range of 0\.01 to 10 m\/s.*cm\/s/, /no faster than the wave/],
+    [0.01, 1, 5.125, 2.5625, /coated_diameter_m.*ordinary range of 0\.02 to 3 m .*inches/, /largest line pipe|1\.42 m/],
+  ])('Morison unit check for D = %s m and U = %s m/s keeps the loads without claiming a physical limit', (d, u, drag, lift, range, limit) => {
+    const { result, warnings } = envelope('morison_pipe_loads', {
+      coated_diameter_m: d, water_velocity_m_s: u, water_acceleration_m_s2: 0, water_density_kg_m3: 1025, cd: 1, cm: 2, cl: 0.5,
+    });
+    expect(result).toMatchObject({ drag_n_per_m: drag, lift_n_per_m: lift });
+    expect(warnings[0]).toMatch(range);
+    expect(warnings[0]).not.toMatch(limit);
+  });
+
   test('wave_number: 9300 ms entered as s', () => {
     const slip = envelope('wave_number', { period_s: 9300, water_depth_m: 23.7 });
     expect(slip.warnings[0]).toMatch(/period_s.*ordinary range of 1 to 30 s.*ms must be divided by 1000/);
@@ -63,6 +84,7 @@ describe('faults reproduced from the independent check', () => {
 });
 
 // The same weakness in the other tools: [tool, change to the example, field named, withheld verdict or null].
+// A tool added later puts its rows in tests/js/mcp-tools/<tool>.js as `unitSlips`, without the tool name.
 const PIPE = { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, smts_mpa: 530.9 };
 const SLIPS = [
   ['pipe_bending_external_pressure', { bending_strain_percent: 0.0015, external_pressure_mpa: 5 }, 'bending_strain_percent', 'pass_fail', 'strain as a fraction'],
@@ -104,6 +126,7 @@ const SLIPS = [
   ['current_drag', { current_speed_m_s: 5 }, 'current_speed_m_s', null, 'speed in cm/s'],
   ['bollard_pull_required', { wind_speed_m_s: 90 }, 'wind_speed_m_s', null, 'speed in km/h'],
   ['mudmat_bearing_capacity', { vertical_load_kn: 0.8, horizontal_load_kn: 0, moment_knm: 0 }, 'vertical_load_kn', null, 'load in MN'],
+  ...toolRows('unitSlips'),
 ];
 
 describe('the other tools', () => {
@@ -111,12 +134,16 @@ describe('the other tools', () => {
     const tool = toolNamed(name);
     const args = JSON.parse(JSON.stringify({ ...tool.example, ...change })); // drops undefined
     const reply = envelope(name, args);
-    expect(reply.warnings[0]).toMatch(/^Check the unit/);
-    expect(reply.warnings[0]).toContain(field);
-    expect(reply.warnings[0]).toMatch(/ordinary range/);
+    const warning = reply.steps ? reply.steps.flatMap(step => step.warnings)[0] : reply.warnings[0];
+    expect(warning).toMatch(/^Check the unit/);
+    expect(warning).toContain(field);
+    expect(warning).toMatch(/ordinary range/);
     if (verdict) {
       const { pass } = tool.verdicts.find(v => v.field === verdict);
-      expect(tool.compute(args).result[verdict]).toBe(pass); // it would have passed
+      // Workflow steps already include unit checks. Confirm every numeric demand would pass.
+      if (reply.steps) {
+        for (const row of reply.result.checks) expect(row.utilisation).toBeLessThan(1);
+      } else expect(tool.compute(args).result[verdict]).toBe(pass);
       expect(reply.result[verdict]).toBe(typeof pass === 'string' ? 'CHECK_UNITS' : null);
       expect(reply.warnings).toContain(WITHHELD_WARNING);
     }

@@ -1,0 +1,17 @@
+{
+  "guidance": ["One bubble","vertical","Zero tolerance fails","No casing plan or well-control approval","no default"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["shoe_depth_ft","section_bottom_depth_ft","pore_emw_at_bottom_ppg","fracture_emw_at_shoe_ppg","trip_margin_ppg","kick_margin_ppg","kick_intensity_ppg","influx_density_ppg","hole_diameter_in","pipe_diameter_in","minimum_volume_bbl"]},
+    "$.shoe_depth_ft": {"type":"number","minimum":1,"maximum":40000,"unit":"ft"},
+    "$.section_bottom_depth_ft": {"type":"number","minimum":1,"maximum":40000,"unit":"ft"},
+    "$.pore_emw_at_bottom_ppg": {"type":"number","minimum":1,"maximum":30,"unit":"ppg"},
+    "$.fracture_emw_at_shoe_ppg": {"type":"number","minimum":1,"maximum":30,"unit":"ppg"},
+    "$.trip_margin_ppg": {"type":"number","minimum":0,"maximum":10,"unit":"ppg"},
+    "$.kick_margin_ppg": {"type":"number","minimum":0,"maximum":10,"unit":"ppg"},
+    "$.kick_intensity_ppg": {"type":"number","minimum":0,"maximum":10,"unit":"ppg"},
+    "$.influx_density_ppg": {"type":"number","minimum":0,"maximum":20,"unit":"ppg"},
+    "$.hole_diameter_in": {"type":"number","minimum":1,"maximum":60,"unit":"in"},
+    "$.pipe_diameter_in": {"type":"number","minimum":0.5,"maximum":48,"unit":"in"},
+    "$.minimum_volume_bbl": {"type":"number","minimum":0,"maximum":10000,"unit":"bbl"}
+  }
+}

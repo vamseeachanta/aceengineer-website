@@ -1,0 +1,21 @@
+{
+  "guidance": ["EN 1011-2 method B (CET)","No interpass maximum"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["c_pct","mn_pct","cr_pct","mo_pct","v_pct","ni_pct","cu_pct","si_pct","thickness_mm","heat_input_kj_mm","hd_ml_100g"]},
+    "$.c_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.mn_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.cr_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.mo_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.v_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.ni_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.cu_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.si_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.b_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.nb_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.ti_pct": {"type":"number","minimum":0,"maximum":30,"unit":"weight %"},
+    "$.thickness_mm": {"type":"number","exclusiveMinimum":0,"maximum":500,"unit":"mm"},
+    "$.heat_input_kj_mm": {"type":"number","exclusiveMinimum":0,"maximum":20,"unit":"kJ/mm"},
+    "$.hd_ml_100g": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"ml/100 g"},
+    "$.preheat_method": {"type":"string","enum":["en1011-2-cet"]}
+  }
+}

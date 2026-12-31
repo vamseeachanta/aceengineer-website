@@ -1,0 +1,383 @@
+{
+ "tool": "weight_budget",
+ "ported_from": [
+  "digitalmodel.naval_architecture.weight_control.rollup"
+ ],
+ "outputs": {
+  "margined_weight_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_weight_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "growth_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "bare_tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "item_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "groups[].bare_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].growth_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].margined_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].bare_vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].bare_lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].bare_tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].vcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].group": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "groups[].count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  },
+  "semisub_stability_arguments.weight_t": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "semisub_stability_arguments.kg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "semisub_stability_arguments.lcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "correctly rounded sums (math.fsum in Python, its port in Node) and one division per centre, in the same order"
+  },
+  "groups[].group_name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and names: equal"
+  }
+ },
+ "not_compared": "groups[].share_of_total (margined group weight over the compared margined total), displacement_t, displacement_margin_t and displacement_margin_fraction (the displacement is an input; digitalmodel's roll-up takes none); warnings, method text and references: the tool's wording. The radii of gyration of the roll-up are not returned by the tool.",
+ "cases": [
+  {
+   "label": "invented semisubmersible budget, SFI groups, with a displacement (the tool example)",
+   "arguments": {
+    "scheme": "SFI",
+    "items": [
+     {
+      "id": "pontoons and columns",
+      "group": "21",
+      "status": "calculated",
+      "vcg_m": 12,
+      "lcg_m": 0,
+      "item_mass_t": 8000
+     },
+     {
+      "id": "deck box",
+      "group": "26",
+      "status": "calculated",
+      "vcg_m": 38,
+      "lcg_m": 0,
+      "item_mass_t": 5000
+     },
+     {
+      "id": "drilling package",
+      "group": "41",
+      "status": "estimated",
+      "vcg_m": 44,
+      "lcg_m": 4,
+      "item_mass_t": 3000
+     },
+     {
+      "id": "living quarters",
+      "group": "51",
+      "status": "estimated",
+      "vcg_m": 42,
+      "lcg_m": -4,
+      "item_mass_t": 1500
+     },
+     {
+      "id": "thrusters and engines",
+      "group": "61",
+      "status": "weighed",
+      "vcg_m": 5,
+      "lcg_m": 0,
+      "item_mass_t": 1200
+     },
+     {
+      "id": "piping and cables",
+      "group": "81",
+      "status": "estimated",
+      "vcg_m": 25,
+      "lcg_m": 0,
+      "item_mass_t": 2000
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0.1,
+      "vcg_allowance_m": 0.3
+     },
+     "calculated": {
+      "weight_fraction": 0.05,
+      "vcg_allowance_m": 0.1
+     },
+     "weighed": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     }
+    },
+    "displacement_t": 24000
+   }
+  },
+  {
+   "label": "the hand-checked register of digitalmodel test_weight_control.py: 630 t margined, VCG 2824/630 m, LCG 27950/630 m",
+   "arguments": {
+    "scheme": "SWBS",
+    "items": [
+     {
+      "id": "shell plating",
+      "group": "164",
+      "status": "calculated",
+      "vcg_m": 4,
+      "lcg_m": 50,
+      "item_mass_t": 400
+     },
+     {
+      "id": "main engine",
+      "group": "233",
+      "status": "weighed",
+      "vcg_m": 2,
+      "lcg_m": 20,
+      "item_mass_t": 100
+     },
+     {
+      "id": "switchboard",
+      "group": "310",
+      "status": "estimated",
+      "vcg_m": 6,
+      "lcg_m": 30,
+      "tcg_m": 1,
+      "item_mass_t": 50
+     },
+     {
+      "id": "joinery",
+      "group": "620",
+      "status": "estimated",
+      "vcg_m": 10,
+      "lcg_m": 60,
+      "tcg_m": -1,
+      "item_mass_t": 50
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0.1,
+      "vcg_allowance_m": 0.2
+     },
+     "calculated": {
+      "weight_fraction": 0.05,
+      "vcg_allowance_m": 0.1
+     },
+     "weighed": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "the same register with zero growth equals the bare register",
+   "arguments": {
+    "scheme": "SWBS",
+    "items": [
+     {
+      "id": "shell plating",
+      "group": "164",
+      "status": "calculated",
+      "vcg_m": 4,
+      "lcg_m": 50,
+      "item_mass_t": 400
+     },
+     {
+      "id": "main engine",
+      "group": "233",
+      "status": "weighed",
+      "vcg_m": 2,
+      "lcg_m": 20,
+      "item_mass_t": 100
+     },
+     {
+      "id": "switchboard",
+      "group": "310",
+      "status": "estimated",
+      "vcg_m": 6,
+      "lcg_m": 30,
+      "tcg_m": 1,
+      "item_mass_t": 50
+     },
+     {
+      "id": "joinery",
+      "group": "620",
+      "status": "estimated",
+      "vcg_m": 10,
+      "lcg_m": 60,
+      "tcg_m": -1,
+      "item_mass_t": 50
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     },
+     "calculated": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     },
+     "weighed": {
+      "weight_fraction": 0,
+      "vcg_allowance_m": 0
+     }
+    }
+   }
+  },
+  {
+   "label": "SFI codes with and without a dot, off-centre items, uneven decimals",
+   "arguments": {
+    "scheme": "SFI",
+    "items": [
+     {
+      "id": "A1",
+      "group": "2.11",
+      "status": "estimated",
+      "vcg_m": 7.7,
+      "lcg_m": -12.5,
+      "tcg_m": 3.3,
+      "item_mass_t": 123.4
+     },
+     {
+      "id": "A2",
+      "group": "211",
+      "status": "calculated",
+      "vcg_m": -1.2,
+      "lcg_m": 88.1,
+      "item_mass_t": 0.35
+     },
+     {
+      "id": "B1",
+      "group": "8",
+      "status": "weighed",
+      "vcg_m": 19.95,
+      "lcg_m": 40.4,
+      "tcg_m": -2.25,
+      "item_mass_t": 56.789
+     },
+     {
+      "id": "C1",
+      "group": "4.3",
+      "status": "estimated",
+      "vcg_m": 33.3,
+      "lcg_m": 0.1,
+      "item_mass_t": 9999.5
+     },
+     {
+      "id": "C2",
+      "group": "1",
+      "status": "calculated",
+      "vcg_m": 0.5,
+      "lcg_m": -150,
+      "item_mass_t": 3.21
+     }
+    ],
+    "growth": {
+     "estimated": {
+      "weight_fraction": 0.125,
+      "vcg_allowance_m": 0.45
+     },
+     "calculated": {
+      "weight_fraction": 0.033,
+      "vcg_allowance_m": 0.07
+     },
+     "weighed": {
+      "weight_fraction": 0.01,
+      "vcg_allowance_m": 0.0
+     }
+    }
+   }
+  }
+ ]
+}

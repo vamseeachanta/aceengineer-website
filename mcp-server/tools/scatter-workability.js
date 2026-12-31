@@ -1,7 +1,7 @@
 'use strict';
 
 // Port of digitalmodel.marine_ops.installation.operability.weather_window_operability.
-const { RefusedInput } = require('./common');
+const { RefusedInput, digitalmodelExample } = require('./common');
 const { atMost, exceeds } = require('../limits');
 
 const binCount = { minItems: 1, maxItems: 100 };
@@ -16,9 +16,10 @@ const inputSchema = {
   properties: {
     Hs: {
       ...bins, items: { type: 'number', minimum: 0, maximum: 30 },
+      title: 'Strictly increasing row centres [m]',
       description: 'Strictly increasing row centres, metres [m]',
     },
-    Tp: { ...bins, items: period, description: 'Strictly increasing column centres, seconds [s]' },
+    Tp: { ...bins, items: period, title: 'Strictly increasing column centres [s]', description: 'Strictly increasing column centres, seconds [s]' },
     counts: {
       ...bins, items: { ...bins, items: { type: 'number', minimum: 0, maximum: 1e10 } },
       description: 'Counts, h or %, Hs × Tp [dimensionless]',
@@ -31,6 +32,7 @@ const inputSchema = {
         Tp: { ...bins, items: period, description: 'Strictly increasing [s]' },
         Hs: { ...bins, items: limit, description: 'Per Tp [m]' },
       },
+      title: 'Max Hs fixed, per Tp or curve [m]. Hold curve ends.',
       description: 'Max Hs fixed, per Tp or curve, metres [m]. Hold curve ends.',
     },
   },
@@ -118,7 +120,7 @@ function compute({ Hs, Tp, counts, limits }) {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
       section: 'weather_window_operability',
       note: 'The function uses an inclusive Hs limit and weights each bin by its occurrence.',
-    }],
+    }, digitalmodelExample('scatter_workability')],
     assumptions: [
       'Each bin centre represents the entire bin. All counts use the same occurrence basis.',
       'The supplied Hs limits include any operational allowances.',
@@ -143,6 +145,20 @@ module.exports = {
   portedFrom: ['digitalmodel.marine_ops.installation.operability.weather_window_operability'],
   source: 'mcp-server/tools/scatter-workability.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case, worked again in this batch: Hs rows 1 and 2 m, Tp columns 6, 8 and 10 s, limits 1, 2 and 1.5 m; '
+        + 'the bins at or under their column limit hold 12 + 3 + 5 + 7 = 27 of 30 counts, 27 / 30 = 90.0 %, the tool value. The other golden '
+        + 'values are digitalmodel marine_ops.installation.operability.weather_window_operability (review basis of the golden case). '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'A scatter diagram has no time sequence: the percentage is not a weather window and gives no duration or waiting time.',
+      'Each bin is judged at its centre, and a bin equal to its limit counts as workable, so coarse bins can raise or lower the result.',
+      'Hs against a Tp-dependent limit only: wind, current, direction and season are not checked unless the counts and limits given carry them.',
+    ],
+  },
   example: { Hs: [1, 2], Tp: [6, 8, 10], counts: [[12, 3, 5], [1, 7, 2]], limits: [1, 2, 1.5] },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

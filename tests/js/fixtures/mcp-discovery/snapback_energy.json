@@ -1,0 +1,10 @@
+{
+  "guidance": ["Linear spring","No recoil speed, zone or safe distance","Quote warning verbatim"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["line_load_t","line_length_m","line_mbl_t","elongation_at_break_percent"]},
+    "$.line_load_t": {"type":"number","minimum":0.001,"maximum":5000,"unit":"tonnes-force"},
+    "$.line_length_m": {"type":"number","minimum":1,"maximum":5000,"unit":"m"},
+    "$.line_mbl_t": {"type":"number","minimum":0.001,"maximum":5000,"unit":"tonnes-force"},
+    "$.elongation_at_break_percent": {"type":"number","minimum":0.1,"maximum":100,"unit":"percent of the unloaded length"}
+  }
+}

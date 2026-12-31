@@ -1,0 +1,20 @@
+{
+  "guidance": ["LCOE","no cost data held","WACC"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["technology","capacity_factor","capex_usd_per_kw","fixed_om_usd_per_kw_yr","variable_om_usd_per_mwh","fuel_usd_per_mwh","wacc","life_years"]},
+    "$.technology": {"type":"string","maxLength":80},
+    "$.capacity_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.capex_usd_per_kw": {"type":"number","minimum":0,"unit":"USD/kW"},
+    "$.fixed_om_usd_per_kw_yr": {"type":"number","minimum":0,"unit":"USD/kW-yr"},
+    "$.variable_om_usd_per_mwh": {"type":"number","minimum":0,"unit":"USD/MWh"},
+    "$.fuel_usd_per_mwh": {"type":"number","minimum":0,"unit":"USD/MWh"},
+    "$.wacc": {"type":"number","minimum":0,"unit":"-"},
+    "$.life_years": {"type":"number","exclusiveMinimum":0,"unit":"yr"},
+    "$.trl": {"type":"integer","minimum":1,"maximum":9,"unit":"-"},
+    "$.cost_basis": {"type":"string","maxLength":300},
+    "$.capacity_factor_range": {"type":"array","minItems":2,"unit":"-"},
+    "$.capacity_factor_range[]": {"type":"number","exclusiveMinimum":0,"maximum":1},
+    "$.wacc_range": {"type":"array","minItems":2,"unit":"-"},
+    "$.wacc_range[]": {"type":"number","minimum":0}
+  }
+}

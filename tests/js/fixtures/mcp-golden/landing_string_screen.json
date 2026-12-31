@@ -1,0 +1,167 @@
+{
+ "tool": "landing_string_screen",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main e5f5779e627731d546b28b7ef8cf9f84c7649948: drilling_riser.landing_string.analyse_landing_string through scripts/mcp-parity/adapters/landing_string_screen.py. Depths, tensions, stresses, stretches and the hook load are the Python values (the tool agrees within 1e-9). wall_area_m2 = pi (D^2 - (D - 2t)^2)/4 and effective_weight_n_per_m = g (rho_s A_s + rho_i A_i - rho_o A_o) are one product of inputs each, computed here with Python math. Hand checks of the first case (tests/js/mcp-tool-landing-string-screen.test.js): the wall tension marched up the steel with the shoulder step -p_o dA_o + p_i dA_i at 1,200 m equals the tool values to 1e-12; hook load Tw(0) - p_s A_i(0) = 736,404.386 N. Second case: one 1,500 m section in air under 200 kN; stretch P L/(E A) + w L^2/(2 E A) and hook load P + w L. Inputs are invented or from digitalmodel tests/drilling_riser/test_landing_string.py.",
+ "cases": [
+  {
+   "tool": "landing_string_screen",
+   "label": "two-section string in fluid from digitalmodel tests/drilling_riser/test_landing_string.py (pressure-area march): 1,200 m of 168.275 x 12.7 mm over 800 m of 139.7 x 9.2 mm, 1,100 kg/m3 inside, 1,300 kg/m3 outside, 20 MPa surface pressure, 120 kN payload (the tool example)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 1200,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     },
+     {
+      "od_m": 0.1397,
+      "wall_m": 0.0092,
+      "length_m": 800,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 120000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1100,
+    "annulus_kg_m3": 1300,
+    "bore_pressure_pa": 20000000.0,
+    "overpull_n": 0
+   },
+   "outcome": {
+    "result": {
+     "sections": [
+      {
+       "name": "S1",
+       "depth_top_m": 0.0,
+       "depth_bottom_m": 1200.0,
+       "wall_area_m2": 0.006207166618944351,
+       "effective_weight_n_per_m": 367.26328964166686,
+       "effective_tension_top_n": 736404.3864574123,
+       "effective_tension_bottom_n": 295688.43888741196,
+       "wall_tension_top_n": 1057055.2130737975,
+       "wall_tension_bottom_n": 483645.5839408203,
+       "axial_stress_top_pa": 170295930.16685772,
+       "axial_stress_bottom_pa": 77917287.16685772,
+       "stretch_m": 0.7194586009672911
+      },
+      {
+       "name": "S2",
+       "depth_top_m": 1200.0,
+       "depth_bottom_m": 2000.0,
+       "wall_area_m2": 0.0037717961398999033,
+       "effective_weight_n_per_m": 219.61054860926495,
+       "effective_tension_top_n": 295688.43888741196,
+       "effective_tension_bottom_n": 120000.0,
+       "wall_tension_top_n": 441909.7901979267,
+       "wall_tension_bottom_n": 209620.85081353254,
+       "axial_stress_top_pa": 117161631.70198646,
+       "axial_stress_bottom_pa": 55575869.70198646,
+       "stretch_m": 0.33379227324439215
+      }
+     ],
+     "hook_load_n": 736404.3864574123,
+     "axial_stretch_m": 1.0532508742116833
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 1 (2016), section 14.1 (hydrostatic pressure) and section 14.4 (Archimedes), as implemented by digitalmodel drilling_riser.landing_string",
+     "OpenStax University Physics Volume 1 (2016), section 12.3, equations 12.34 and 12.36 (axial stress and strain)"
+    ]
+   }
+  },
+  {
+   "tool": "landing_string_screen",
+   "label": "one section hanging in air under a 200 kN end load (digitalmodel hanging-bar closed form)",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 1500,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 200000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 0,
+    "annulus_kg_m3": 0,
+    "bore_pressure_pa": 0,
+    "overpull_n": 0
+   },
+   "outcome": {
+    "result": {
+     "sections": [
+      {
+       "name": "S1",
+       "depth_top_m": 0.0,
+       "depth_bottom_m": 1500.0,
+       "wall_area_m2": 0.006207166618944351,
+       "effective_weight_n_per_m": 477.8413576108143,
+       "effective_tension_top_n": 916762.0364162215,
+       "effective_tension_bottom_n": 200000.0,
+       "wall_tension_top_n": 916762.0364162215,
+       "wall_tension_bottom_n": 200000.0,
+       "axial_stress_top_pa": 147694124.01759157,
+       "axial_stress_bottom_pa": 32220820.267591573,
+       "stretch_m": 0.651865740163707
+      }
+     ],
+     "hook_load_n": 916762.0364162215,
+     "axial_stretch_m": 0.651865740163707
+    },
+    "warnings": [],
+    "references": [
+     "OpenStax University Physics Volume 1 (2016), section 14.1 (hydrostatic pressure) and section 14.4 (Archimedes), as implemented by digitalmodel drilling_riser.landing_string",
+     "OpenStax University Physics Volume 1 (2016), section 12.3, equations 12.34 and 12.36 (axial stress and strain)"
+    ]
+   }
+  },
+  {
+   "tool": "landing_string_screen",
+   "label": "the example with a zero modulus in the upper section",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.0127,
+      "length_m": 1200,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 0
+     }
+    ],
+    "payload_n": 120000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1100,
+    "annulus_kg_m3": 1300,
+    "bore_pressure_pa": 20000000.0,
+    "overpull_n": 0
+   },
+   "refused": "Input refused. sections.0.modulus_pa: must be above 0. Correct the inputs named above and call again."
+  },
+  {
+   "tool": "landing_string_screen",
+   "label": "the example with a 90 mm wall on a 168.275 mm pipe",
+   "arguments": {
+    "sections": [
+     {
+      "od_m": 0.168275,
+      "wall_m": 0.09,
+      "length_m": 1200,
+      "steel_kg_m3": 7850,
+      "modulus_pa": 207000000000.0
+     }
+    ],
+    "payload_n": 120000,
+    "g_m_s2": 9.80665,
+    "bore_kg_m3": 1100,
+    "annulus_kg_m3": 1300,
+    "bore_pressure_pa": 20000000.0,
+    "overpull_n": 0
+   },
+   "refused": "Input refused. sections.0.wall_m: must be less than half od_m. Correct the inputs named above and call again."
+  }
+ ]
+}

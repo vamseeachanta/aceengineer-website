@@ -1,0 +1,823 @@
+{
+ "tool": "riser_viv_screen",
+ "ported_from": [
+  "digitalmodel.viv_screening.workflow.router"
+ ],
+ "outputs": {
+  "screening_pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "escalation_required": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "recommended_tool": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "modes_checked": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "lock_in_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "cf_lock_in_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "il_lock_in_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "il_lock_in_unassessed": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "lock_in_modes[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "critical_mode": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "long_riser_pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "long_riser_pass_fail_at_5_percent": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "long_riser_pass_fail_at_20_percent": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "long_riser.counted_modes[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "long_riser.dominant_mode": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "power_in_sensitivity[].counted_modes[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "power_in_sensitivity[].dominant_mode": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "modes[].mode": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "modes[].cf_lock_in": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "modes[].il_lock_in": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  },
+  "critical_vr": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "damage_rate_per_year": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "life_years": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "required_life_years": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "dff_margin": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "stability_parameter_ks": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "current_min_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "current_max_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "strouhal_number": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "length_over_diameter": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "reynolds_number": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "long_riser.a_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "long_riser.stress_range_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "long_riser.damage_rate_per_year": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "long_riser.damage_share_of_allowable": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "long_riser.life_years": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "power_in_sensitivity[].a_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "power_in_sensitivity[].stress_range_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "power_in_sensitivity[].damage_rate_per_year": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "power_in_sensitivity[].damage_share_of_allowable": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "power_in_sensitivity[].life_years": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "modes[].natural_frequency_hz": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].vr_low": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].vr_high": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].governing_vr": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].a_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].stress_range_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].cycles_per_year": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].damage_per_year": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].power_in_length_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "modes[].power_in_u3": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "per-mode values read from the results CSV that digitalmodel writes to 12 significant digits"
+  },
+  "long_riser.power_in_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "power_in_sensitivity[].power_in_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "long_riser.unit_modal_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "power_in_sensitivity[].unit_modal_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order; numpy pairwise sums of the power-in integrals and libm powers differ in the last bits only"
+  },
+  "escalation_rules[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "verdicts, reasons, flags, mode numbers and counts: equal"
+  }
+ },
+ "not_compared": "escalation_reason: the tool's wording of the reasons of digitalmodel. T6 reads 'cannot clear it' for 'cannot pass it' and names the in-line model the tool lacks; the rule codes are compared as escalation_rules.",
+ "cases": [
+  {
+   "label": "invented 1,000 m riser with buoyancy, the digitalmodel long-riser test case (the tool example)",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 1.3,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.0
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.0
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.05,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 60,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   }
+  },
+  {
+   "label": "free-standing cantilever conductor, short path, mode 1 at Vr 6, D curve with CP",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.477,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 2,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "the cantilever with 100 years and DFF 50: life below 5,000 years",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.477,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 100,
+    "dff": 50,
+    "n_modes": 2,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "the cantilever in air, B1 curve",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.477,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 2,
+    "modal_stress_mpa": 150,
+    "sn_class": "B1",
+    "sn_env": "air"
+   }
+  },
+  {
+   "label": "the cantilever in free corrosion, F curve",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.477,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 2,
+    "modal_stress_mpa": 10,
+    "sn_class": "F",
+    "sn_env": "free_corrosion"
+   }
+  },
+  {
+   "label": "the cantilever without unit modal stress: T1",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.477,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 2,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "the cantilever with low damping: T2",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.477,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.01,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 2,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "the cantilever with one mode only: T4",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.477,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 1,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "the cantilever at Vr 3.6: T7 (lock-in, no modelled A/D) and in-line lock-in of mode 2 absent",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.2862,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 2,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "fixed-fixed span, short path, five modes",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_fixed",
+    "current_speed_m_s": 1.5,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 5,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "fixed-pinned span, short path, current range 0.2 to 0.9 m/s",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_pinned",
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.15,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 6,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 0.9
+     },
+     {
+      "depth_m": 30,
+      "speed_m_s": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "label": "the long riser, short path: T1, T2, T3",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 1.3,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.0
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.0
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.05,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 60,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
+   "label": "the long riser with 10 times the exposure and a 50-year life: T10",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 1.3,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.0
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.0
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.5,
+    "design_life_years": 50,
+    "dff": 10,
+    "n_modes": 60,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   }
+  },
+  {
+   "label": "the long riser in current all year for 100 years: fail",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 1.3,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.0
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.0
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 100,
+    "dff": 10,
+    "n_modes": 60,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   }
+  },
+  {
+   "label": "the long riser with 20 modes: T4",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 1.3,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.0
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.0
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.05,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 20,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   }
+  },
+  {
+   "label": "the long riser with 2.5 m buoyancy in warm water under a 3 m/s surface current: T5",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 2.5,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 3.0
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.0
+     }
+    ],
+    "nu_m2_s": 6.5e-07,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.05,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 60,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   }
+  },
+  {
+   "label": "the long riser under a uniform 0.6 m/s current",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 1.3,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.05,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 60,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1,
+    "current_speed_m_s": 0.6
+   }
+  },
+  {
+   "label": "the long riser, profile with a surface layer and points beyond the length",
+   "arguments": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "hydro_diameter_m": 1.3,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 50,
+      "speed_m_s": 1.2
+     },
+     {
+      "depth_m": 300,
+      "speed_m_s": 0.5
+     },
+     {
+      "depth_m": 1200,
+      "speed_m_s": 0.1
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.05,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 60,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.15
+   }
+  },
+  {
+   "label": "the long riser, bare pipe, 2,000 m, 8,000 kN, 120 modes, cut-off 0.3",
+   "arguments": {
+    "length_m": 2000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 900,
+    "tension_kn": 8000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.4
+     },
+     {
+      "depth_m": 400,
+      "speed_m_s": 0.6
+     },
+     {
+      "depth_m": 2000,
+      "speed_m_s": 0.2
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 0.7,
+    "damping": 0.01,
+    "exposure": 0.05,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 120,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.3
+   }
+  }
+ ]
+}

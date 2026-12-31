@@ -1,6 +1,7 @@
 {
   "name": "aceengineer-website",
   "version": "1.0.0",
+  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.",
   "scripts": {
     "build": "node build.js",
     "serve": "npx serve dist",
@@ -94,6 +95,11 @@
         "displayName": "diffraction-provenance",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/diffraction-provenance.test.js"]
+      },
+      {
+        "displayName": "ai-data-center-series",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/ai-data-center-series.test.js"]
       },
       {
         "displayName": "home-page",

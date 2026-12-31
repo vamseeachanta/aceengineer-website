@@ -1,0 +1,20 @@
+{
+  "guidance": ["its parts","one unit lost","No production riser"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["riser_type","weight_kn","buoyancy_kn","bore_area_m2","mud_kn_m3","mud_column_m","water_kn_m3","water_column_m","tensioners","n_lost","efficiency"]},
+    "$.riser_type": {"type":"string","enum":["drilling","production"]},
+    "$.weight_kn": {"type":"number","minimum":0,"maximum":100000,"unit":"kN"},
+    "$.buoyancy_kn": {"type":"number","minimum":0,"maximum":100000,"unit":"kN"},
+    "$.bore_area_m2": {"type":"number","minimum":0,"maximum":1,"unit":"m2"},
+    "$.mud_kn_m3": {"type":"number","minimum":0,"maximum":30,"unit":"kN/m3"},
+    "$.mud_column_m": {"type":"number","minimum":0,"maximum":5000,"unit":"m"},
+    "$.water_kn_m3": {"type":"number","minimum":0,"maximum":12,"unit":"kN/m3"},
+    "$.water_column_m": {"type":"number","minimum":0,"maximum":5000,"unit":"m"},
+    "$.tensioners": {"type":"integer","minimum":1,"maximum":24,"unit":"count"},
+    "$.n_lost": {"type":"integer","minimum":0,"maximum":23,"unit":"count"},
+    "$.efficiency": {"type":"number","minimum":0.5,"maximum":1,"unit":"-"},
+    "$.fleet_factor": {"type":"number","minimum":1,"maximum":1.5,"unit":"-","statedDefault":1},
+    "$.f_wt": {"type":"number","minimum":1,"maximum":1.5,"unit":"-","statedDefault":1.05},
+    "$.f_bt": {"type":"number","minimum":0,"maximum":1,"unit":"-","statedDefault":0.96}
+  }
+}

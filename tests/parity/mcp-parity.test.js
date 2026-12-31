@@ -8,14 +8,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runParity, difference, lookup, FIXTURE } = require('./compare');
 const { loadToolDir } = require('./fixture');
+const { residualTolerances } = require('../../scripts/mcp-parity/tolerances');
 
 const fixture = loadToolDir(FIXTURE);
 const worldenergydata = require('./mcp-parity-worldenergydata.json');
-const { TOOLS } = require('../../mcp-server/server');
+const assethold = require('./mcp-parity-assethold.json');
+const { TOOLS, calculate } = require('../../mcp-server/server');
 
 const { rows, refused } = runParity(fixture);
 const fmt = x => (typeof x === 'number' ? String(Number(x.toPrecision(10))) : JSON.stringify(x));
-const describeRow = r => `${r.label} | ${r.path}: node ${fmt(r.node)}, digitalmodel ${fmt(r.python)}`
+const describeRow = r => `${r.label} | ${r.path}: node ${fmt(r.node)}, reference ${fmt(r.python)}`
   + ` (tolerance rel ${r.tol.rel}, abs ${r.tol.abs})`;
 
 test('each tool fixture records the digitalmodel commit it was generated from', () => {
@@ -41,11 +43,33 @@ test('every server tool is compared or listed as not compared, with stated toler
   }
   for (const [tool, entry] of Object.entries(fixture.tools)) {
     assert.ok(entry.cases.length >= 4, `${tool} needs at least 4 cases`);
-    for (const [out, tol] of Object.entries(entry.outputs)) {
-      assert.ok(tol.rel >= 0 && tol.abs >= 0 && tol.basis, `${tool}.${out} tolerance is incomplete`);
+    for (const c of entry.cases) {
+      const residuals = residualTolerances(tool, c.arguments);
+      for (const [out, declared] of Object.entries(entry.outputs)) {
+        const tol = residuals[out] ?? declared;
+        assert.ok(tol.rel >= 0 && tol.abs >= 0 && declared.basis, `${tool}.${out} tolerance is incomplete`);
+      }
     }
   }
   for (const tool of Object.keys(fixture.known_drift)) assert.ok(tool in fixture.tools, `known_drift names ${tool}`);
+});
+
+test('closure tolerances scale with the case inputs and reject real drift', () => {
+  const pile = rows.filter(r => r.tool === 'lateral_pile_response');
+  for (const c of fixture.tools.lateral_pile_response.cases) {
+    const { head_shear_kn, head_moment_kn_m = 0, embedded_length_m: length } = c.arguments;
+    const force = Math.max(Math.abs(head_shear_kn), Math.abs(head_moment_kn_m) / length);
+    for (const field of ['force_balance_kn', 'residual_kn', 'moment_balance_kn_m']) {
+      const row = pile.find(r => r.label === c.label && r.path === field);
+      const scale = field === 'moment_balance_kn_m' ? force * length : force;
+      assert.equal(row.tol.rel, 0);
+      assert.equal(difference(row.python + 0.9e-9 * scale, row.python, row.tol), null);
+      assert.ok(difference(row.python + 1.1e-9 * scale, row.python, row.tol));
+    }
+  }
+  const angle = rows.find(r => r.tool === 'stress_joint_profile' && r.path === 'residual_deg');
+  assert.equal(angle.python, 0);
+  assert.ok(difference(1e-3, angle.python, angle.tol));
 });
 
 test('comparison helpers', () => {
@@ -71,6 +95,58 @@ test('tools ported from worldenergydata match the values from its main branch', 
     assert.ok(run.rows.some(r => r.tool === tool), `${tool}: no values compared`);
   }
   assert.deepEqual(run.rows.filter(r => r.diff).map(describeRow), []);
+});
+
+test('tools ported from assethold match the values from its main branch', () => {
+  const source = assethold.assethold;
+  assert.match(source.commit, /^[0-9a-f]{40}$/);
+  assert.equal(source.commit_is_origin_main, true, 'expected values must come from assethold main');
+  const ported = TOOLS.filter(t => t.portedPackage === 'assethold').map(t => t.name);
+  assert.deepEqual(Object.keys(assethold.tools), ported);
+  const run = runParity(assethold);
+  assert.deepEqual(run.refused, [], 'Node refused a parity case');
+  for (const tool of ported) {
+    assert.ok(assethold.tools[tool].cases.length >= 4, `${tool} needs at least 4 cases`);
+    assert.ok(run.rows.some(r => r.tool === tool), `${tool}: no values compared`);
+  }
+  assert.deepEqual(run.rows.filter(r => r.diff).map(describeRow), []);
+});
+
+// Check the domain independently of digitalmodel. The pinned engine also returns
+// a finite resistance for the exact zero in the bulb immersion denominator.
+const holtrop = TOOLS.find(t => t.name === 'hull_resistance_holtrop');
+const shallow = {
+  length_waterline_m: 200, beam_m: 50, draft_m: 0.2, draft_forward_m: 0.2, displacement_volume_m3: 1200,
+  bulb_transverse_area_m2: 0, bulb_centre_height_m: 0, transom_area_m2: 0,
+  appendage_areas_m2: [], appendage_form_factors: [], speeds_knots: [10],
+};
+for (const [label, changes, reason] of [
+  // 9.80665 (3.8864789452921 - 2 - 2) + 0.15 (2.72428737)^2 = 0.
+  ['zero bulb radicand', { draft_forward_m: 3.8864789452921, bulb_centre_height_m: 2,
+    bulb_transverse_area_m2: 64, speeds_knots: [5.295591] }, /bulb_transverse_area_m2/],
+  ['negative wetted area', shallow, /wetted surface/i],
+  // B/T = 195 and CB = 0.514 make the surface multiplier exactly zero.
+  ['zero wetted area', { ...shallow, beam_m: 39, displacement_volume_m3: 801.84,
+    midship_coefficient: 1, waterplane_coefficient: 0.7625 }, /wetted surface/i],
+  ['Re below 100', { speeds_knots: [0.000001] }, /Reynolds.*100/],
+  ['log10(Re) rounds to 2', { speeds_knots: [0.0000011276194489806668] }, /Reynolds.*100/],
+]) {
+  test(`hull_resistance_holtrop refuses ${label}`, () => {
+    const { result } = calculate({ name: holtrop.name, arguments: { ...holtrop.example, ...changes } }, {});
+    assert.equal(result.isError, true, `expected refusal for ${label}`);
+    assert.match(result.content[0].text, reason);
+  });
+}
+
+test('hull_resistance_holtrop computes the exact decimal Fn limit', () => {
+  // 12.71334106^2 / (9.80665 * 103.00984593865) = 4/25. RT and PE from H82 by hand.
+  const args = { ...holtrop.example, length_waterline_m: 103.00984593865, beam_m: 16, draft_m: 5,
+    draft_forward_m: 5, displacement_volume_m3: 4687.5, bulb_centre_height_m: 2, speeds_knots: [24.712758] };
+  const { result } = calculate({ name: holtrop.name, arguments: args }, {});
+  const [row] = result.structuredContent.result.by_speed;
+  assert.equal(row.status, 'computed');
+  assert.ok(Math.abs(row.rt_n - 705166.507144) < 1e-5);
+  assert.ok(Math.abs(row.pe_kw - 8965.022309) < 1e-6);
 });
 
 for (const tool of Object.keys(fixture.tools)) {

@@ -1,0 +1,128 @@
+diff --git a/content/newsletter/issue-002-energy-street/index.html b/content/newsletter/issue-002-energy-street/index.html
+--- a/content/newsletter/issue-002-energy-street/index.html
++++ b/content/newsletter/issue-002-energy-street/index.html
+@@ -815,3 +815,3 @@
+ <p>Try it out: find the edition your pipeline's CP design used. If it is DNV-RP-F103 2010, re-check it on the 2019 edition with the same inputs before the next CP potential survey.</p>
+-<p>The public data set for this study is the platform structures register of the US Bureau of Safety and Environmental Enforcement (BSEE) for the US Gulf of Mexico (US federal government data, retrieved 29 October 2026). Of the 1,301 platform structures still standing in US federal waters of the Gulf of Mexico, 1,124 were installed before 2005, the year of the oldest DNV-RP-B401 edition the library runs; their median installation year is 1983. The register and its map are in Figure 4 below.</p>
++<p>The US Bureau of Safety and Environmental Enforcement (BSEE) listed 1,285 standing platform structures in US federal waters of the Gulf of Mexico on 20 December 2026. Of these, 1,109 predate 2005, the year of the earliest DNV-RP-B401 edition in this study. The median installation year for all standing structures was 1983. <a href="#dataset">Figure 4 compares the October and December inventories.</a></p>
+
+@@ -846,13 +846,29 @@
+ <h3 id="dataset">Public data set: BSEE platform structures, US Gulf of Mexico</h3>
+-<p>Source: <a href="https://www.data.bsee.gov/Main/RawData.aspx">BSEE Data Center, raw data downloads</a> (Platform Structures). The register lists 7,091 platform structures in US federal waters of the Gulf of Mexico, with type, water depth, location and installation and removal dates; 1,301 have no removal date recorded and are counted as still standing. Of those 1,301, 980 are fixed jackets. By installation year, 849 of the 1,301 were installed before 1993 and 1,124 before 2005 (the 849 are among the 1,124). The register gives installation years, not the CP code edition each structure was designed to. In US practice, the US Code of Federal Regulations lists NACE RP0176-2003, Corrosion Control of Steel Fixed Offshore Structures Associated with Petroleum Production, among the standards that platform plans must conform to, as appropriate (30 CFR 250.901(a)(21)). Its current form is NACE SP0176, kept by AMPP (Association for Materials Protection and Performance); edition to be confirmed.</p>
++<p>In the 20 December 2026 extract of the <a href="https://www.data.bsee.gov/Platform/PlatformStructures/Default.aspx">BSEE Platform Structures register</a>, 1,285 of 7,091 structures had a blank removal date. These count as standing. Of those, 968 were fixed jackets. The 837 structures installed before 1993 are included in the 1,109 installed before 2005.</p>
++<p class="dc"><strong>Inventory update, 20 December 2026.</strong> Removal dates for 16 structures account for the decrease since the October extract. Fourteen dates precede that extract and two fall in November. The date BSEE entered each removal is not established. The anode calculations are unchanged.</p>
++<div class="nl-tablewrap">
++<table>
++<caption>Figure 4a. Standing structures by extract date. Categories overlap.</caption>
++<thead><tr><th scope="col">Standing structures</th><th scope="col">29 October 2026</th><th scope="col">20 December 2026</th><th scope="col">Change</th></tr></thead>
++<tbody>
++<tr><th scope="row">All</th><td>1,301</td><td>1,285</td><td>−16</td></tr>
++<tr><th scope="row">Fixed jackets</th><td>980</td><td>968</td><td>−12</td></tr>
++<tr><th scope="row">Installed before 1993</th><td>849</td><td>837</td><td>−12</td></tr>
++<tr><th scope="row">Installed before 2005</th><td>1,124</td><td>1,109</td><td>−15</td></tr>
++</tbody>
++</table>
++</div>
++<p><a href="../../assets/data/newsletter/issue-002/energy-fig4-inventory.csv">Download both inventories by category (CSV)</a>.</p>
++<p>The register gives installation years, not the CP code edition each structure was designed to. In US practice, the US Code of Federal Regulations lists NACE RP0176-2003, Corrosion Control of Steel Fixed Offshore Structures Associated with Petroleum Production, among the standards that platform plans must conform to, as appropriate (30 CFR 250.901(a)(21)). Its current form is NACE SP0176, kept by AMPP (Association for Materials Protection and Performance); edition to be confirmed.</p>
++<h4>Figure 4b. Map and installation years for structures standing on 29 October 2026</h4>
+ <figure>
+ <div class="viz-ctl" role="group" aria-label="View">View: <button id="b-map" aria-pressed="true">Map</button><button id="b-year" aria-pressed="false">Installation year</button></div>
+-<div id="fig-bsee" class="viz" style="height:420px" role="img" aria-label="Map and installation-year chart of the platform structures still standing in US federal waters of the Gulf of Mexico, coloured by installation before or after 2005."></div>
+-<figcaption>Figure 4 - The 1,301 platform structures still standing in US federal waters of the Gulf of Mexico, coloured by installation before 2005 or from 2005 on; the installation-year view marks the code edition years 1993, 2005, 2010, 2017 and 2021. Source: BSEE Platform Structures raw data, retrieved 29 October 2026 10:17Z. Operator names are left out. Hover for type, water depth and installation year. Data: <a href="../../assets/data/newsletter/issue-002/energy-fig4-platforms-standing.csv">energy-fig4-platforms-standing.csv</a>.</figcaption>
++<div id="fig-bsee" class="viz" style="height:420px" role="img" aria-label="29 October 2026 snapshot of standing Gulf platforms, grouped by installation before 2005 or from 2005 onward."></div>
++<figcaption>Figure 4b shows the 1,301 structures recorded as standing on 29 October 2026. Both views use the <a href="../../assets/data/newsletter/issue-002/energy-fig4-platforms-standing.csv">October data (CSV)</a>. Colours separate installations before 2005 from those in 2005 or later. Hover for type, water depth and installation year.</figcaption>
+ </figure>
+
+-<p class="q">Our open-source digitalmodel library runs DNV-RP-B401 editions available. Of the platform structures still standing in US federal waters of the Gulf of Mexico, 1,124 were installed before 2005. This study leaves open how far, if at all, their anode design falls short of the current DNV-RP-B401 edition.</p>
++<p class="q">Of the 1,285 structures counted as standing in December, 1,109 predate 2005. Installation year alone cannot establish whether their anode designs meet the current DNV-RP-B401 edition.</p>
+
+ <h2>Reusable prompts</h2>
+-<p class="prompt1">Run the six structures of Table 1 on every DNV-RP-B401 and DNV-RP-F103 edition with every other input held fixed, sweep the export pipeline over design life and fluid temperature, compare your counts with Tables 1, 3 and 4, and redraw Figure 4 from the BSEE platform structures register.</p>
++<p class="prompt1">Run the six structures of Table 1 on every DNV-RP-B401 and DNV-RP-F103 edition with every other input held fixed, sweep the export pipeline over design life and fluid temperature, compare your counts with Tables 1, 3 and 4, recount Figure 4a from the dated BSEE extracts and redraw Figure 4b from the October CSV.</p>
+ <p>Data:</p>
+@@ -860,3 +876,4 @@
+ <li>The six structure input files of the digitalmodel library (MIT licence), in <a href="https://github.com/vamseeachanta/digitalmodel/tree/09089a121a16069c4b657d1a320a630a23ab1dd5/tests/fixtures/cathodic_protection/workflow_inputs">tests/fixtures/cathodic_protection/workflow_inputs</a>: pipeline, multi_component_riser, published_jacket_84m, reference_jacket_60m_members, monopile and manifold.</li>
+-<li>BSEE Platform Structures raw data (Bureau of Safety and Environmental Enforcement, US Department of the Interior), <a href="https://www.data.bsee.gov/Platform/Files/PlatStrucRawData.zip">PlatStrucRawData.zip</a> on the <a href="https://www.data.bsee.gov/Main/RawData.aspx">BSEE raw data page</a>, US federal government data, listed as updated daily. Counted copy retrieved 29 October 2026 10:17Z, SHA-256 <span style="overflow-wrap:anywhere">bde13c85717ec4ad164f6b95fe0c18758f163dd33efb4d66d949c032b9bc5b52</span>. Recounted from the file of 2 November 2026 (retrieved 3 November 2026 02:28Z, SHA-256 <span style="overflow-wrap:anywhere">fa24a50febfe689db8446ffa17dd4c29474fbd700fb44ef4ff80c6f78f759b19</span>) with the same counts: 7,091 structures, 1,301 still standing, 980 fixed jackets, 849 installed before 1993, 1,124 before 2005, median installation year 1983.</li>
++<li><a href="https://www.data.bsee.gov/Platform/Files/PlatStrucRawData.zip">BSEE Platform Structures raw data (ZIP)</a>. BSEE replaces the file. The 20 December 2026 extract was retrieved at 19:08 US Central time (21 December 2026 at 01:08 UTC). Its SHA-256 is <span style="overflow-wrap:anywhere">fb028e46091f431584d6ccbd45d51e3898b53ab35020ae707870ea08e9965eed</span>. The October extract was retrieved at 10:17 UTC on 29 October 2026. Its SHA-256 is <span style="overflow-wrap:anywhere">bde13c85717ec4ad164f6b95fe0c18758f163dd33efb4d66d949c032b9bc5b52</span>.</li>
++<li>Use rows with a blank <code>REMOVAL_DATE</code>. Count <code>STRUC_TYPE_CODE</code> equal to <code>FIXED</code> for fixed jackets. For each year cutoff, count all standing structures with an <code>INSTALL_DATE</code> strictly before 1 January of that year.</li>
+ </ul>
+@@ -958,4 +975,4 @@
+     customdata:yrs.map((y,i)=>[y,g['fixed jacket'][i],g['caisson'][i],g['floating unit'][i]]).filter(p=>f(p[0])),
+-    hovertemplate:'installed %{x}: %{y} still standing<br>fixed jackets %{customdata[1]}, caissons %{customdata[2]}, floating units %{customdata[3]}<extra></extra>'}));
+-  const L=base(); L.bargap=0.15; L.xaxis.title={text:'installation year'}; L.yaxis.title={text:'structures still standing (-)'};
++    hovertemplate:'installed %{x}: %{y} standing in October 2026<br>fixed jackets %{customdata[1]}, caissons %{customdata[2]}, floating units %{customdata[3]}<extra></extra>'}));
++  const L=base(); L.bargap=0.15; L.xaxis.title={text:'installation year'}; L.yaxis.title={text:'structures standing in October 2026 (-)'};
+   L.shapes=[1993,2005,2010,2017,2021].map(y=>({type:'line',x0:y-0.5,x1:y-0.5,yref:'paper',y0:0,y1:1,line:{color:MUTED,width:1,dash:'dot'}}));
+diff --git a/assets/data/newsletter/issue-002/energy-fig4-inventory.csv b/assets/data/newsletter/issue-002/energy-fig4-inventory.csv
+new file mode 100644
+--- /dev/null
++++ b/assets/data/newsletter/issue-002/energy-fig4-inventory.csv
+@@ -0,0 +1,3 @@
++extract_date_central,retrieved_utc,standing,fixed,before_1993,before_2005,source
++2026-10-29,2026-10-29T10:17Z,1301,980,849,1124,https://www.data.bsee.gov/Platform/Files/PlatStrucRawData.zip
++2026-12-20,2026-12-21T01:08Z,1285,968,837,1109,https://www.data.bsee.gov/Platform/Files/PlatStrucRawData.zip
+diff --git a/tests/python/test_energy_street_inventory.py b/tests/python/test_energy_street_inventory.py
+new file mode 100644
+--- /dev/null
++++ b/tests/python/test_energy_street_inventory.py
+@@ -0,0 +1,59 @@
++"""Check Energy Street Figure 4 against the October rows and the #5518 removal record."""
++
++import csv
++import json
++from collections import Counter
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++DATA = ROOT / "assets/data/newsletter/issue-002"
++PAGE = ROOT / "content/newsletter/issue-002-energy-street/index.html"
++
++
++def test_inventory_comparison():
++    with (DATA / "energy-fig4-platforms-standing.csv").open() as stream:
++        rows = list(csv.DictReader(stream))
++    october = (
++        len(rows),
++        sum(r["type"] == "FIXED" for r in rows),
++        sum(int(r["year"]) < 1993 for r in rows),
++        sum(int(r["year"]) < 2005 for r in rows),
++    )
++    assert october == (1301, 980, 849, 1124)
++
++    # Digitalmodel #5518, by installation year (fixed, caisson):
++    # before 1993 (10, 2), 1993–2004 (2, 1), 2005 (0, 1).
++    removed = (12 + 3 + 1, 10 + 2, 10 + 2, 12 + 3)
++    december = tuple(n - delta for n, delta in zip(october, removed))
++    html = PAGE.read_text(encoding="utf-8")
++    with (DATA / "energy-fig4-inventory.csv").open() as stream:
++        old, new = csv.DictReader(stream)
++    assert new["retrieved_utc"] == "2026-12-21T01:08Z"
++    assert "20 December 2026" in html
++    assert "energy-fig4-inventory.csv" in html
++    for record, date, counts in [
++        (old, "2026-10-29", october),
++        (new, "2026-12-20", december),
++    ]:
++        assert record["extract_date_central"] == date
++        assert record["source"] == "https://www.data.bsee.gov/Platform/Files/PlatStrucRawData.zip"
++        assert record["source"] in html
++        keys = ("standing", "fixed", "before_1993", "before_2005")
++        assert tuple(int(record[key]) for key in keys) == counts
++    for before, after, change in zip(october, december, removed):
++        assert f"<td>{before:,}</td><td>{after:,}</td><td>−{change}</td>" in html
++
++    # Both interactive views must retain the same dated observations.
++    assert "Map and installation years for structures standing on 29 October 2026" in html
++    decoder = json.JSONDecoder()
++    points, _ = decoder.raw_decode(html.split("PTS=", 1)[1])
++    years, _ = decoder.raw_decode(html.split("YEARS=", 1)[1])
++    assert set(points) == set(rows[0])
++    for key, values in points.items():
++        cast = type(values[0])
++        assert values == [cast(r[key]) for r in rows]
++    grouped = Counter((r["group"], int(r["year"])) for r in rows)
++    assert set(years["years"]) == {year for _, year in grouped}
++    assert set(years["groups"]) == {group for group, _ in grouped}
++    for group, counts in years["groups"].items():
++        assert counts == [grouped[group, year] for year in years["years"]]

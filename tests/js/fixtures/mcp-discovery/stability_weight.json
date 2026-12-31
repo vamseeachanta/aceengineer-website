@@ -1,0 +1,13 @@
+{
+  "guidance": ["DNV-RP-F109 §3.6.2","extreme-cycle peaks","Positive needs basis"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["submerged_weight_n_per_m","horizontal_peak_n_per_m","lift_peak_n_per_m","mu_soil","gamma_sc"]},
+    "$.submerged_weight_n_per_m": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"N/m"},
+    "$.horizontal_peak_n_per_m": {"type":"number","minimum":0,"maximum":10000000,"unit":"N/m"},
+    "$.lift_peak_n_per_m": {"type":"number","minimum":0,"maximum":10000000,"unit":"N/m"},
+    "$.mu_soil": {"type":"number","exclusiveMinimum":0,"maximum":2,"unit":"dimensionless"},
+    "$.gamma_sc": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"dimensionless"},
+    "$.passive_resistance_n_per_m": {"type":"number","minimum":0,"maximum":10000000,"unit":"N/m","statedDefault":0},
+    "$.passive_resistance_basis": {"enum":["initial_penetration","prior_loading"]}
+  }
+}

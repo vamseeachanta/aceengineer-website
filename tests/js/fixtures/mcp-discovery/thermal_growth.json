@@ -1,0 +1,9 @@
+{
+  "guidance": ["unrestrained","L α ΔT","No friction or buckling"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["length_m","expansion_coefficient_per_c","temperature_change_c"]},
+    "$.length_m": {"type":"number","minimum":0,"maximum":100000,"unit":"m"},
+    "$.expansion_coefficient_per_c": {"type":"number","minimum":0,"maximum":0.0001,"unit":"1/°C"},
+    "$.temperature_change_c": {"type":"number","minimum":-300,"maximum":500,"unit":"°C"}
+  }
+}

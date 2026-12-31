@@ -1,0 +1,12 @@
+{
+  "guidance": ["300 Hs points at fixed steps","Never trim, resample or fill","forecast margin","contingency","runs ≥ job duration"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["hs_series_m","time_step_hours","hs_limit_m","required_duration_hours"]},
+    "$.hs_series_m": {"type":"array","minItems":2,"maxItems":300,"unit":"m"},
+    "$.hs_series_m[]": {"type":"number","minimum":0,"maximum":30},
+    "$.time_step_hours": {"type":"number","minimum":0.5,"maximum":24,"multipleOf":0.5,"unit":"h"},
+    "$.hs_limit_m": {"type":"number","exclusiveMinimum":0,"maximum":15,"unit":"m"},
+    "$.required_duration_hours": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"h"},
+    "$.required_workability_pct": {"type":["number","null"],"minimum":0,"maximum":100,"unit":"%"}
+  }
+}

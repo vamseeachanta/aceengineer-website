@@ -99,3 +99,25 @@ test('a life just below the design life beside a fail shows one more digit', () 
   expect(Number(shown)).toBeLessThan(exact + 0.001);
   expect(shown.split('.')[1].length).toBeGreaterThan(1);
 });
+
+test('factor 3 still gives a DNV life and cannot establish an API pass', () => {
+  setField(ctx, 'tensionRange_kN', '400');
+  setField(ctx, 'safetyFactor', '3');
+  calculate();
+  expect(text(ctx, 'lifeValue')).toBe('24.22 yr');
+  expect(text(ctx, 'statusValue')).toBe('PASS');
+  // Studless API comparison using the 100 mm ORQ reference strength (kN).
+  const apiLife = 316 * (7596 / 400) ** 3 / (50000 * 3);
+  expect(apiLife).toBeCloseTo(14.43, 2);
+  expect(apiLife).toBeLessThan(20);
+  const help = ctx.document.querySelector('#safetyFactor + .help-block').textContent;
+  expect(help).toMatch(/DNV.*3 does not perform an API RP 2SK check/);
+  expect(ctx.document.body.textContent).toMatch(/API RP 2SK assessment requires a separate calculation/);
+});
+
+test('mooring factor conditions and clause numbers are identified as assumptions', () => {
+  const note = ctx.document.querySelector('.reference-note').textContent;
+  expect(note).toMatch(/clause references and DNV factor conditions.*assumed/i);
+  expect(note).toMatch(/5 to 8.*\[6\.4\.2\].*0\.8/);
+  expect(note).toContain('API RP 2SK (2005) 7.5');
+});

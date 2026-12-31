@@ -1,0 +1,53 @@
+<svg width="1200" height="1600" viewBox="0 0 480 640" role="img" aria-labelledby="i1e-t i1e-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="i1e-t">A wind farm from the bottom up</title>
+<desc id="i1e-d">One hourly buoy record and one turbine table go in. Model result, then the NREL reference where one is published: Wind at hub height 9.34 m/s against 9.05 m/s; Gross capacity factor 53.8% against 58.0%; Lost to wakes 5.6%; Net capacity factor 46.4% against 49.0%; Steel in one monopile 2,036 t; Vessel days to install 519; Cost to build, per kW USD 4,447 against USD 5,411. Cost of power: USD 107 per MWh against 117. So far 29% of the cost is built from quantities.</desc>
+<style>
+.c-bg{fill:#ffffff}.c-band{fill:#f5f8fa}.c-ink{fill:#111418}.c-mut{fill:#4a5560}.c-inv{fill:#ffffff}
+.b-in{fill:#f4f8fb;stroke:#9fb3c2;stroke-width:1.2}.b-navy{fill:#173f56}.b-track{fill:#e3e8ed}
+.b-hatch{fill:#ffffff;stroke:#173f56;stroke-width:1.6}
+.c-flow{stroke:#4a5560;stroke-width:2}.c-arrow{fill:#4a5560}
+</style><rect class="c-bg" width="480" height="640"/>
+<text class="c-ink" x="16" y="32" font-size="23" font-weight="700">A wind farm from the bottom up</text>
+<text class="c-mut" x="16" y="56" font-size="15.5">600 MW, 40 turbines of 15 MW, open-source model</text>
+<rect class="b-in" x="16" y="72" width="220.0" height="58" rx="4"/>
+<text class="c-ink" x="28" y="96" font-size="18" font-weight="700">In: one buoy</text>
+<text class="c-ink" x="28" y="119" font-size="16">hourly, all of 2023</text>
+<rect class="b-in" x="244" y="72" width="220.0" height="58" rx="4"/>
+<text class="c-ink" x="256" y="96" font-size="18" font-weight="700">In: one turbine</text>
+<text class="c-ink" x="256" y="119" font-size="16">IEA 15 MW power table</text>
+<line class="c-flow" x1="240" x2="240" y1="134" y2="152"/>
+<path class="c-arrow" d="M240,158 l-6,-9 h12 z"/>
+<text class="c-mut" x="330" y="180" font-size="16" font-weight="700" text-anchor="end">Model</text>
+<text class="c-mut" x="464" y="180" font-size="16" font-weight="700" text-anchor="end">Published*</text>
+<rect class="c-band" x="8" y="190" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="218" font-size="16.5">Wind at hub height</text>
+<text class="c-ink" x="330" y="218" font-size="17.5" font-weight="700" text-anchor="end">9.34 m/s</text>
+<text class="c-ink" x="464" y="218" font-size="16.5" text-anchor="end">9.05 m/s</text>
+<text class="c-ink" x="16" y="262" font-size="16.5">Gross capacity factor</text>
+<text class="c-ink" x="330" y="262" font-size="17.5" font-weight="700" text-anchor="end">53.8%</text>
+<text class="c-ink" x="464" y="262" font-size="16.5" text-anchor="end">58.0%</text>
+<rect class="c-band" x="8" y="278" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="306" font-size="16.5">Lost to wakes</text>
+<text class="c-ink" x="330" y="306" font-size="17.5" font-weight="700" text-anchor="end">5.6%</text>
+<text class="c-ink" x="464" y="306" font-size="16.5" text-anchor="end">–</text>
+<text class="c-ink" x="16" y="350" font-size="16.5">Net capacity factor</text>
+<text class="c-ink" x="330" y="350" font-size="17.5" font-weight="700" text-anchor="end">46.4%</text>
+<text class="c-ink" x="464" y="350" font-size="16.5" text-anchor="end">49.0%</text>
+<rect class="c-band" x="8" y="366" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="394" font-size="16.5">Steel in one monopile</text>
+<text class="c-ink" x="330" y="394" font-size="17.5" font-weight="700" text-anchor="end">2,036 t</text>
+<text class="c-ink" x="464" y="394" font-size="16.5" text-anchor="end">–</text>
+<text class="c-ink" x="16" y="438" font-size="16.5">Vessel days to install</text>
+<text class="c-ink" x="330" y="438" font-size="17.5" font-weight="700" text-anchor="end">519</text>
+<text class="c-ink" x="464" y="438" font-size="16.5" text-anchor="end">–</text>
+<rect class="c-band" x="8" y="454" width="464.0" height="44" rx="0"/>
+<text class="c-ink" x="16" y="482" font-size="16.5">Cost to build, per kW</text>
+<text class="c-ink" x="330" y="482" font-size="17.5" font-weight="700" text-anchor="end">USD 4,447</text>
+<text class="c-ink" x="464" y="482" font-size="16.5" text-anchor="end">USD 5,411</text>
+<line class="c-flow" x1="240" x2="240" y1="502" y2="520"/>
+<path class="c-arrow" d="M240,526 l-6,-9 h12 z"/>
+<rect class="b-navy" x="16" y="530" width="448.0" height="62" rx="4"/>
+<text class="c-inv" x="240" y="556" font-size="18.5" font-weight="700" text-anchor="middle">Power at USD 107 per MWh (published: 117)</text>
+<text class="c-inv" x="240" y="580" font-size="16" text-anchor="middle">29% of the cost is built from quantities so far</text>
+<text class="c-mut" x="16" y="618" font-size="15">* NREL reference farm, 12 MW turbines, other site</text>
+</svg>

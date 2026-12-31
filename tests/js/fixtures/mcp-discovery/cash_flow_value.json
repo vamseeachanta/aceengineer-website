@@ -1,0 +1,10 @@
+{
+  "guidance": ["NPV, IRR and payback","no IRR if none or several","not investment advice","first at time 0"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["cash_flows","discount_rate_percent","period"]},
+    "$.cash_flows": {"type":"array","minItems":2,"maxItems":600,"unit":"currency"},
+    "$.cash_flows[]": {"type":"number","minimum":-10000000000000,"maximum":10000000000000},
+    "$.discount_rate_percent": {"type":"number","minimum":-99,"maximum":1000,"unit":"%"},
+    "$.period": {"enum":["monthly","annual"]}
+  }
+}

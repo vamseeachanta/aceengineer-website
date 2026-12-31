@@ -1,0 +1,19 @@
+{
+  "guidance": ["Occurrence-weighted","Hs ≤ limit per Tp","Hold curve ends","weather_window"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["Hs","Tp","counts","limits"]},
+    "$.Hs": {"type":"array","minItems":1,"maxItems":100,"unit":"m"},
+    "$.Hs[]": {"type":"number","minimum":0,"maximum":30},
+    "$.Tp": {"type":"array","minItems":1,"maxItems":100,"unit":"s"},
+    "$.Tp[]": {"type":"number","exclusiveMinimum":0,"maximum":60},
+    "$.counts": {"type":"array","minItems":1,"maxItems":100,"unit":"dimensionless"},
+    "$.counts[]": {"type":"array","minItems":1,"maxItems":100},
+    "$.counts[][]": {"type":"number","minimum":0,"maximum":10000000000},
+    "$.limits": {"type":["number","array","object"],"minimum":0,"maximum":100,"minItems":1,"maxItems":100,"additionalProperties":false,"required":["Tp","Hs"],"unit":"m"},
+    "$.limits.Tp": {"type":"array","minItems":1,"maxItems":100,"unit":"s"},
+    "$.limits.Tp[]": {"type":"number","exclusiveMinimum":0,"maximum":60},
+    "$.limits.Hs": {"type":"array","minItems":1,"maxItems":100,"unit":"m"},
+    "$.limits.Hs[]": {"type":"number","minimum":0,"maximum":100},
+    "$.limits[]": {"type":"number","minimum":0,"maximum":100}
+  }
+}

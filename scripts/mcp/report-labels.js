@@ -508,7 +508,7 @@ const labels = {
   edition: ['Edition'], clause: ['Clause'],
   code_values: ['Code values supplied by the user'],
   code_values_needed: ['Code values needed'],
-  calculation: ['Calculation'],
+  calculation: ['Calculation'], code_id: ['Code identifier'],
   standard_we_checked: ['Standard checked'], edition_we_checked: ['Edition checked'],
   values: ['Code values'], field: ['Field name'], meaning: ['Meaning'],
   ordinary_range: ['Ordinary range', '—', 'as stated'], ordinary_range_basis: ['Basis of ordinary range'],
@@ -619,6 +619,12 @@ labels.value_usd_mm_2026 = ['Restated amount', 'C', 'million USD (2026)'];
 labels.capex_usd_mm = ['Capital cost', 'C', 'million USD'];
 labels.well_count = ['Well count', 'n', 'wells'];
 labels.escalation_factor = ['Escalation factor', 'F'];
+// Two tools return a field named limit: cad_feature_feasibility_check the guideline limit of each breach
+// (mm or deg by rule), package_warpage_screen a limit-check group (status, limit_um, gap). One meaning
+// for both: the limit a value is checked against, in the unit of that value.
+labels.limit = ['Limit', 'x_lim', 'unit of the checked value'];
+// pile_axial_capacity_sand_cpt (pile) and suction_caisson_installation (skirt): the same depth below the mudline.
+labels.penetration_m = ['Penetration below the mudline', 'z', 'm'];
 
 for (const [prefix, type] of Object.entries({ n: 'Bearing', s: 'Shape', d: 'Depth', i: 'Inclination' })) {
   for (const [suffix, symbol] of Object.entries({ c: 'c', q: 'q', gamma: 'γ' })) {
@@ -631,7 +637,17 @@ for (const field of ['initial_current', 'final_current']) {
   labels['number_of_anodes_by_case.' + field] = labels[field];
 }
 // A dash marks text. The unit of a dimensionless quantity is one.
-for (const [key, [name, symbol, unit]] of Object.entries(labels)) {
-  labels[key] = [name, symbol || '—', unit || (symbol ? '1' : '—')];
+const normal = ([name, symbol, unit]) => [name, symbol || '—', unit || (symbol ? '1' : '—')];
+for (const [key, entry] of Object.entries(labels)) labels[key] = normal(entry);
+
+// Tools added later bring their labels in scripts/mcp/report-tools/<tool>.js; a shared field keeps one meaning.
+for (const [tool, file] of Object.entries(require('./report-tool-files').reportToolFiles())) {
+  for (const [key, entry] of Object.entries(file.labels || {})) {
+    const given = normal(entry);
+    if (Object.hasOwn(labels, key) && labels[key].join('|') !== given.join('|')) {
+      throw new Error(`report-tools/${tool}.js: label ${key} differs from the shared entry ${JSON.stringify(labels[key])}`);
+    }
+    labels[key] = given;
+  }
 }
 module.exports = labels;

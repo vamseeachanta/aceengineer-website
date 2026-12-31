@@ -1,0 +1,10 @@
+{
+  "guidance": ["LibreTexts §19.3",">700 kg/m","low tension for tonnes","≥ arc"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["horizontal_tension_kn","height_m","length_m","submerged_weight_kg_per_m"]},
+    "$.horizontal_tension_kn": {"type":"number","minimum":0.001,"maximum":100000,"unit":"kN"},
+    "$.height_m": {"type":"number","minimum":0.01,"maximum":12000,"unit":"m"},
+    "$.length_m": {"type":"number","minimum":0.01,"maximum":50000,"unit":"m"},
+    "$.submerged_weight_kg_per_m": {"type":"number","minimum":0.00010193679918450561,"maximum":10000,"unit":"kg/m"}
+  }
+}

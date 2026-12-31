@@ -21,6 +21,11 @@ class RefusedInput extends Error {}
  */
 const EDITION_NOT_ESTABLISHED = 'The edition was not established. Do not cite a clause from this result without checking it.';
 
+// A reference that opens with the designation of a standards body cites a standard. Papers, textbooks and the
+// calculation library are not standards (issue #374).
+const STANDARD_BODIES = 'API|DNV|DNVGL|DET NORSKE VERITAS|ISO|EN|BS|IEC|ASME|ASTM|AISC|AWS|AGA|ABS|NORSOK|NACE|AMPP|PIANC';
+const STANDARD_DESIGNATION = new RegExp(`^(${STANDARD_BODIES})\\b`, 'i');
+
 function followsEdition(standard, edition, successor) {
   const current = successor || standard;
   const publisher = PUBLISHER_EDITIONS[current];
@@ -34,12 +39,25 @@ function editionBasisFor(tool, args) {
   return typeof tool.editionBasis === 'function' ? tool.editionBasis(args) : tool.editionBasis;
 }
 
-// Replace shared schema objects by local references only in tools/list.
-// Validation and the input echo still walk the original, expanded schema.
-function listSchema(schema, definitions) {
-  const refs = new Map(Object.entries(definitions).map(([key, value]) => [value, { $ref: `#/$defs/${key}` }]));
-  const listed = JSON.parse(JSON.stringify(schema, (_, node) => refs.get(node) || node));
-  return { ...listed, $defs: definitions };
+// These revisions identify the source used for each worked example.
+// The running server reports its own revision in code.commit.
+function digitalmodelExample(section) {
+  return {
+    code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '5b20ebaf1636a11b0093d25e7dba196b20ca1df6',
+    section, wiki_path: 'wikis/engineering/wiki/sources/digitalmodel-examples.md', source_sibling: 'generic',
+    note: 'Worked example for the calculation at the cited digitalmodel revision.',
+  };
 }
 
-module.exports = { listSchema, SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, editionBasisFor };
+function websiteExample(section) {
+  return {
+    code_id: 'aceengineer-website', publisher: 'aceengineer-website', revision: '12e8cbbab535bcf4321e11b54e4619237cbd2b5e',
+    section, wiki_path: 'wikis/engineering/wiki/sources/aceengineer-website-examples.md', source_sibling: 'generic',
+    note: 'Worked example at the cited website revision.',
+  };
+}
+
+module.exports = {
+  SITE, RefusedInput, EDITION_NOT_ESTABLISHED, STANDARD_BODIES, STANDARD_DESIGNATION, followsEdition, editionBasisFor,
+  digitalmodelExample, websiteExample,
+};

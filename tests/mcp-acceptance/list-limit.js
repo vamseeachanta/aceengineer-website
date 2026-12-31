@@ -7,8 +7,9 @@
 //    is the entry with every title and description emptied: the JSON rules and input names that no wording can
 //    shorten. A tool with few inputs therefore has PER_TOOL_LIMIT; one with many inputs gets TEXT_ALLOWANCE
 //    characters of text on top of its rules. A tool is judged by its own entry, never by what the other tools use.
-// 2. CEILING caps the limit of every tool not in EXCEPTIONS. A tool whose skeleton + TEXT_ALLOWANCE is above it
-//    must be split into smaller tools.
+// 2. CEILING caps the limit of every tool not in EXCEPTIONS, so such a tool may use at most CEILING characters,
+//    even when its skeleton + TEXT_ALLOWANCE is larger. A tool that cannot fit within CEILING must be split into
+//    smaller tools.
 // 3. A tool that was above its own limit when this rule began is named in EXCEPTIONS with its size then. It may
 //    not grow. When it shrinks, lower its number; at or below its own limit, delete its line. The list only
 //    shrinks: no name is added.
@@ -22,9 +23,10 @@ const PER_TOOL_LIMIT = 1300;
 const TEXT_ALLOWANCE = 250;
 const CEILING = 1800;
 const FIXED_ALLOWANCE = 1500;
-// Tools above their own limit on main at 31 Dec 2026, with their entry size then (characters). Shrink only.
+// Tools above their own limit when this rule began (31 Dec 2026), with their entry size on this branch after main
+// was merged (characters): barge and hull carry this branch's shorter text, fire_water_demand main's #808 size. Shrink only.
 const EXCEPTIONS = Object.freeze({
-  fire_water_demand: 3290,
+  fire_water_demand: 2831,
   cathodic_protection_anode_design: 2872,
   barge_longitudinal_strength: 2568,
   cost_scope_crosscheck: 2461,

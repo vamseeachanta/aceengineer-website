@@ -10,8 +10,10 @@
 //                  S_i the offtake at nodes 1..i; Q0 by bisection so that the signed head losses sum to zero,
 //                  or, with closed sectioning valves, two branches fed from node 0 by continuity
 //   pump           p = p_remote + rho g (h + dz) / 1000   [kPa], h and dz to the governing offtake node
-// The engine's ring_main_mesh (pipes) mode, the fittings and service inputs, and the pump-redundancy check
-// (pump_systems, redundancy) are not ported; they are refused as unknown fields.
+//   redundancy     system i counts when f Q <= Q_i and H <= H_i (1e-9 relative, common.limits.within_limit);
+//                  the largest pairwise-independent set of those (foam_system.pump_redundancy) must hold N
+// The engine's ring_main_mesh (pipes) mode and the fittings and service inputs are not ported; they are
+// refused as unknown fields.
 const { RefusedInput } = require('./common');
 const { fsum } = require('../numeric');
 const linePressureDrop = require('./line-pressure-drop');
@@ -37,6 +39,9 @@ const basisSchema = {
     note: { type: 'string', maxLength: 500, description: '[-]' },
   },
 };
+
+const MAX_SYSTEMS = 16; // foam_system.pump_redundancy.MAX_SYSTEMS: exhaustive independent-set search
+const LIMIT_REL_TOL = 1e-9; // digitalmodel.common.limits.LIMIT_REL_TOL
 
 const RING_BALANCE_REL_TOL = 1e-9; // floater_screen.RING_BALANCE_REL_TOL, relative to the summed |head loss|
 
@@ -128,6 +133,41 @@ const inputSchema = {
     remote_pressure_required_kpa: {
       type: 'number', exclusiveMinimum: 0, maximum: 10000,
       title: 'At remote node [kPa]', description: 'Pressure needed at the remote node [kPa]',
+    },
+    pump_systems: {
+      type: 'array',
+      minItems: 1,
+      maxItems: MAX_SYSTEMS,
+      description: 'Each system on its own, with the same common_mode categories',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name', 'flow_m3_h', 'head_m', 'common_mode', 'basis'],
+        properties: {
+          name: { type: 'string', minLength: 1, maxLength: 100, description: '[-]' },
+          flow_m3_h: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Delivered at head_m [m3/h]' },
+          head_m: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[m]' },
+          common_mode: {
+            type: 'object',
+            minProperties: 1,
+            maxProperties: 10,
+            additionalProperties: { type: 'string', minLength: 1, maxLength: 100 },
+            description: 'Category (power, driver, fire_area) to source [-]',
+          },
+          basis: basisSchema,
+        },
+      },
+    },
+    redundancy: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['required_independent_systems', 'capacity_fraction', 'standard', 'edition', 'clause'],
+      description: 'Cited count N and fraction f of the demand per system',
+      properties: {
+        required_independent_systems: { type: 'integer', minimum: 1, maximum: MAX_SYSTEMS, description: '[-]' },
+        capacity_fraction: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: '[-]' },
+        ...basisSchema.properties,
+      },
     },
   },
 };
@@ -387,6 +427,91 @@ function ringMain(ring, demand) {
   return ringSplit(ring, demand);
 }
 
+// Python str.split() and str.strip() whitespace, so source names match as in the engine.
+const PY_SPACE = '[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]';
+const PY_STRIP = new RegExp(`^${PY_SPACE}+|${PY_SPACE}+$`, 'g');
+const PY_SPACES = new RegExp(`${PY_SPACE}+`, 'g');
+const pyStrip = text => text.replace(PY_STRIP, '');
+// pump_redundancy._mode_key: inner spacing removed, then casefold (upper then lower case here).
+const modeKey = text => text.replace(PY_SPACES, '').toUpperCase().toLowerCase();
+const withinLimit = (value, limit) => value <= limit
+  || Math.abs(value - limit) <= LIMIT_REL_TOL * Math.max(Math.abs(value), Math.abs(limit));
+
+function* combinations(items, size, start = 0, chosen = []) {
+  if (chosen.length === size) { yield chosen; return; }
+  for (let i = start; i <= items.length - (size - chosen.length); i += 1) {
+    yield* combinations(items, size, i + 1, [...chosen, items[i]]);
+  }
+}
+
+/** floater_screen.fire_water_demand pump check: foam_system.pump_redundancy.screen_pump_redundancy. */
+function pumpRedundancy(args, demand, head, citeLabel) {
+  if (head === null) {
+    throw new RefusedInput('pump check needs ring_main and remote_pressure_required_kpa to set the pump head');
+  }
+  const criteria = args.redundancy;
+  if (criteria === undefined) throw new RefusedInput('redundancy must be given with pump_systems');
+  if (!['standard', 'edition', 'clause'].every(k => pyStrip(criteria[k]))) {
+    throw new RefusedInput('redundancy needs non-empty standard, edition and clause');
+  }
+  if (!(head > 0)) throw new RefusedInput('head must be finite and > 0');
+  const toLpm = q => q * 1000.0 / 60.0; // m3/h to L/min, as the engine's Pint conversion
+  const systems = (args.pump_systems || []).map((p, i) => {
+    if (!pyStrip(p.name)) throw new RefusedInput('name must be a non-empty string');
+    const modes = {};
+    for (const [k, v] of Object.entries(p.common_mode)) {
+      const category = pyStrip(k);
+      if (!category) throw new RefusedInput(`${p.name}: common_mode category must be a non-empty string`);
+      if (Object.hasOwn(modes, category)) throw new RefusedInput(`${p.name}: duplicate common_mode category '${category}'`);
+      if (!pyStrip(v)) throw new RefusedInput(`${p.name}: common_mode['${k}'] must be a non-empty string`);
+      modes[category] = pyStrip(v);
+    }
+    if (!['standard', 'edition', 'clause'].every(k => pyStrip(p.basis[k]))) {
+      throw new RefusedInput(`pump_systems[${i}].basis needs non-empty standard, edition and clause`);
+    }
+    return { name: p.name, flow_lpm: toLpm(p.flow_m3_h), head_m: p.head_m, modes };
+  });
+  if (!systems.length) throw new RefusedInput('at least one pump system is required');
+  if (new Set(systems.map(s => s.name)).size !== systems.length) {
+    throw new RefusedInput('pump system names must be unique');
+  }
+  const categories = Object.keys(systems[0].modes).sort();
+  for (const s of systems.slice(1)) {
+    const own = Object.keys(s.modes).sort();
+    if (own.length !== categories.length || own.some((k, i) => k !== categories[i])) {
+      throw new RefusedInput(`${s.name} declares common-mode categories [${own.join(', ')}]; expected `
+        + `[${categories.join(', ')}] as for ${systems[0].name}`);
+    }
+  }
+  const required = criteria.capacity_fraction * toLpm(demand);
+  const qualifying = systems.filter(s => withinLimit(required, s.flow_lpm) && withinLimit(head, s.head_m));
+  const shared = k => (a, b) => modeKey(a.modes[k]) === modeKey(b.modes[k]);
+  const pairs = [];
+  for (const [a, b] of combinations(qualifying, 2)) {
+    const common = categories.filter(k => shared(k)(a, b));
+    if (common.length) pairs.push([a.name, b.name, common]);
+  }
+  let best = [];
+  for (let size = qualifying.length; size > 0 && !best.length; size -= 1) {
+    for (const group of combinations(qualifying, size)) {
+      if ([...combinations(group, 2)].every(([a, b]) => categories.every(k => !shared(k)(a, b)))) {
+        best = group;
+        break;
+      }
+    }
+  }
+  const n = criteria.required_independent_systems;
+  return {
+    required_flow_m3_h: required * 60.0 / 1000.0,
+    required_head_m: head,
+    independent_set: best.map(s => s.name),
+    meets_requirement: withinLimit(n, best.length),
+    shortfall: Math.max(0, n - best.length),
+    common_mode_pairs: pairs,
+    criteria: citeLabel(criteria),
+  };
+}
+
 function finiteLeaves(value) {
   if (typeof value === 'number') return Number.isFinite(value);
   if (value && typeof value === 'object') return Object.values(value).every(finiteLeaves);
@@ -417,6 +542,8 @@ function compute(args) {
   const hydrant = count * perHydrant;
   const demand = deluge + hydrant;
   const label = b => `${b.standard} ${b.edition}, ${b.clause}${b.note ? ` (${b.note})` : ''}`;
+  // foam_system.sizing.Citation.label, compared with the engine's criteria text.
+  const pyLabel = b => `${b.standard} (${b.edition}) ${b.clause}${b.note ? ` \u2014 ${b.note}` : ''}`;
   const references = [label(args.rate_basis)];
   if (perHydrant > 0) references.push(label(args.hydrant_basis));
   let ring = { status: 'not established', gap: 'ring_main not supplied' };
@@ -441,6 +568,11 @@ function compute(args) {
     warnings.push('velocity check not established: velocity limit by service not supplied; no public table held');
   }
   delete ring.warnings;
+  const pumps = args.pump_systems !== undefined || args.redundancy !== undefined
+    ? pumpRedundancy(args, demand, head, pyLabel) : undefined;
+  if (pumps) {
+    references.push(...args.pump_systems.map(p => `${p.name}: ${label(p.basis)}`));
+  }
   const result = {
     zones,
     deluge_flow_m3_h: deluge,
@@ -449,6 +581,7 @@ function compute(args) {
     ring_main: ring,
     pump_discharge_pressure_kpa: pressure,
     pump_head_m: head,
+    ...(pumps ? { pump_redundancy: pumps } : {}),
   };
   if (!finiteLeaves(result)) throw new RefusedInput('The fire-water demand falls outside the numeric range of this screen');
   return {
@@ -460,7 +593,9 @@ function compute(args) {
       + 'with all segments open Q0 is found by bisection so that the signed head losses around the loop sum to zero, '
       + 'and closed sectioning valves split the ring into two branches fed from node 0. The governing node is the '
       + 'offtake with the largest friction loss plus rise below the supply. '
-      + 'The pump discharge pressure is the remote pressure plus rho g (head loss + rise), with g = 9.80665 m/s2.',
+      + 'The pump discharge pressure is the remote pressure plus rho g (head loss + rise), with g = 9.80665 m/s2. '
+      + 'With pump_systems, a system counts when it gives f x demand at that pump head; the largest set of counted '
+      + 'systems that differ in every declared common-mode category must hold at least N (exhaustive search).',
     references: [...references, ...REFERENCES],
     assumptions: [
       'The application rates and the hydrant flow are the caller\'s, from the cited basis; no rate table is held.',
@@ -468,8 +603,10 @@ function compute(args) {
       'Steady, incompressible flow; one bore throughout; one supply node (node 0 with segments).',
     ],
     validity_range: [
-      'Ring mains with cross-connections or further supplies, fitting tables, service velocity limits and the '
-        + 'pump-redundancy check are not ported; digitalmodel fire_water_demand and ring_main_mesh hold them.',
+      'Ring mains with cross-connections or further supplies, fitting tables and service velocity limits are not '
+        + 'ported; digitalmodel fire_water_demand and ring_main_mesh hold them.',
+      'Pump check: up to 16 systems; independence only from the declared common-mode categories. Physical '
+        + 'separation, start logic, fuel endurance and pumps in parallel inside one system are not calculated.',
       'With segments: 2 to 50 segments in a single loop; an offtake between two closed valves is refused.',
       'Up to 20 zones; tool limits on the pipe are those of line_pressure_drop.',
     ],
@@ -511,7 +648,8 @@ module.exports = {
     },
     known_limits: [
       'Application rates and hydrant flows are the user\'s; no clause-located rate table is held.',
-      'Two-path or single-loop ring main only: cross-connections, further supplies and the pump-redundancy check are not ported.',
+      'Two-path or single-loop ring main only: cross-connections and further supplies are not ported.',
+      'The pump check takes N, f and each pump flow at its head from the user; no criteria table is held.',
     ],
   },
   catalog: {

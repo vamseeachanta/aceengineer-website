@@ -190,3 +190,66 @@ describe('fire_water_demand ring main with segments (ring_main_network, digitalm
     expect(run({}).isError).toBe(true);
   });
 });
+
+describe('fire_water_demand pump-redundancy check (screen_pump_redundancy, digitalmodel #7720)', () => {
+  const CURVE = { standard: 'vendor pump curve', edition: 'rev A', clause: 'test record' };
+  const CRITERIA = { required_independent_systems: 2, capacity_fraction: 1, standard: 'project basis', edition: 'rev 1', clause: 'fire pumps' };
+  const pump = (name, flow, head, power, driver) => ({
+    name, flow_m3_h: flow, head_m: head, common_mode: { power, driver }, basis: CURVE,
+  });
+  const run = extra => server().call('fire_water_demand', {
+    deluge_zones: ZONES, rate_basis: BASIS, ring_main: RING, remote_pressure_required_kpa: 700, ...extra,
+  });
+
+  test('two independent full-capacity systems meet a requirement of two', () => {
+    const r = run({
+      pump_systems: [pump('P1', 450, 120, 'gen 1', 'diesel A'), pump('P2', 450, 120, 'gen 2', 'diesel B')],
+      redundancy: CRITERIA,
+    }).structuredContent.result;
+    const check = r.pump_redundancy;
+    // f x Q = 1 x 420 m3/h; the head each system must reach is the pump head of the ring main.
+    expect(check.required_flow_m3_h).toBeCloseTo(420, 9);
+    expect(check.required_head_m).toBe(r.pump_head_m);
+    expect(check.independent_set).toEqual(['P1', 'P2']);
+    expect(check.meets_requirement).toBe(true);
+    expect(check.shortfall).toBe(0);
+    expect(check.common_mode_pairs).toEqual([]);
+  });
+
+  test('a shared source, matched with case and spacing ignored, is listed and not counted twice', () => {
+    const check = run({
+      pump_systems: [
+        pump('P1', 450, 120, 'Main Bus', 'diesel A'), pump('P2', 450, 120, 'main  bus', 'diesel B'),
+        pump('P3', 450, 120, 'emergency', 'diesel A'),
+      ],
+      redundancy: CRITERIA,
+    }).structuredContent.result.pump_redundancy;
+    expect(check.independent_set).toEqual(['P2', 'P3']);
+    expect(check.common_mode_pairs).toEqual([['P1', 'P2', ['power']], ['P1', 'P3', ['driver']]]);
+    expect(check.meets_requirement).toBe(true);
+  });
+
+  test('a system short of flow or head is not counted, and the shortfall is reported', () => {
+    // 0.5 x 420 = 210 m3/h each; P2 gives 200 m3/h, P3 reaches 80 m, below the 85.0 m pump head.
+    const check = run({
+      pump_systems: [pump('P1', 210, 120, 'g1', 'd1'), pump('P2', 200, 120, 'g2', 'd2'), pump('P3', 300, 80, 'g3', 'd3')],
+      redundancy: { ...CRITERIA, required_independent_systems: 3, capacity_fraction: 0.5 },
+    }).structuredContent.result.pump_redundancy;
+    expect(check.required_flow_m3_h).toBeCloseTo(210, 9);
+    expect(check.independent_set).toEqual(['P1']);
+    expect(check.meets_requirement).toBe(false);
+    expect(check.shortfall).toBe(2);
+  });
+
+  test('refuses a pump check without the pump head, criteria or systems, or with mixed categories', () => {
+    const p = [pump('P1', 450, 120, 'g1', 'd1')];
+    const err = args => server().call('fire_water_demand', { deluge_zones: ZONES, rate_basis: BASIS, ...args });
+    expect(JSON.stringify(err({ ring_main: RING, pump_systems: p, redundancy: CRITERIA })))
+      .toMatch(/needs ring_main and remote_pressure_required_kpa/);
+    expect(JSON.stringify(run({ pump_systems: p }))).toMatch(/redundancy must be given/);
+    expect(JSON.stringify(run({ redundancy: CRITERIA }))).toMatch(/at least one pump system/);
+    const odd = { ...pump('P2', 450, 120, 'g2', 'd2'), common_mode: { power: 'g2' } };
+    expect(JSON.stringify(run({ pump_systems: [...p, odd], redundancy: CRITERIA }))).toMatch(/common-mode categories/);
+    expect(JSON.stringify(run({ pump_systems: [...p, ...p], redundancy: CRITERIA }))).toMatch(/names must be unique/);
+  });
+});

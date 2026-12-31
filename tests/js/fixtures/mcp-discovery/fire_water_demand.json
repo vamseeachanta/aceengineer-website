@@ -38,6 +38,24 @@
     "$.ring_main.segments[].velocity_limit_m_s": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"m/s"},
     "$.ring_main.offtakes_m3_h": {"type":"object","additionalProperties":{"type":"number","description":"Offtake flow [m3/h]"},"unit":"m3/h"},
     "$.ring_main.node_elevations_m": {"type":"object","additionalProperties":{"type":"number","description":"Node elevation [m]"},"unit":"m","statedDefault":0},
-    "$.remote_pressure_required_kpa": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"kPa"}
+    "$.remote_pressure_required_kpa": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"kPa"},
+    "$.pump_systems": {"type":"array","minItems":1,"maxItems":16},
+    "$.pump_systems[]": {"type":"object","additionalProperties":false,"required":["name","flow_m3_h","head_m","common_mode","basis"]},
+    "$.pump_systems[].name": {"type":"string","minLength":1,"maxLength":100,"unit":"-"},
+    "$.pump_systems[].flow_m3_h": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m3/h"},
+    "$.pump_systems[].head_m": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"m"},
+    "$.pump_systems[].common_mode": {"type":"object","minProperties":1,"maxProperties":10,"additionalProperties":{"type":"string","minLength":1,"maxLength":100},"unit":"-"},
+    "$.pump_systems[].basis": {"type":"object","additionalProperties":false,"required":["standard","edition","clause"]},
+    "$.pump_systems[].basis.standard": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.pump_systems[].basis.edition": {"type":"string","minLength":1,"maxLength":100,"unit":"-"},
+    "$.pump_systems[].basis.clause": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.pump_systems[].basis.note": {"type":"string","maxLength":500,"unit":"-"},
+    "$.redundancy": {"type":"object","additionalProperties":false,"required":["required_independent_systems","capacity_fraction","standard","edition","clause"]},
+    "$.redundancy.required_independent_systems": {"type":"integer","minimum":1,"maximum":16,"unit":"-"},
+    "$.redundancy.capacity_fraction": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"-"},
+    "$.redundancy.standard": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.redundancy.edition": {"type":"string","minLength":1,"maxLength":100,"unit":"-"},
+    "$.redundancy.clause": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.redundancy.note": {"type":"string","maxLength":500,"unit":"-"}
   }
 }

@@ -3442,6 +3442,20 @@
           "unit": "kPa",
           "required": false,
           "description": "Pressure needed at the remote node [kPa]"
+        },
+        {
+          "name": "pump_systems",
+          "type": "array",
+          "unit": null,
+          "required": false,
+          "description": "Each system on its own, with the same common_mode categories"
+        },
+        {
+          "name": "redundancy",
+          "type": "object",
+          "unit": null,
+          "required": false,
+          "description": "Cited count N and fraction f of the demand per system"
         }
       ],
       "method_references": [
@@ -3461,7 +3475,8 @@
       },
       "known_limits": [
         "Application rates and hydrant flows are the user's; no clause-located rate table is held.",
-        "Two-path or single-loop ring main only: cross-connections, further supplies and the pump-redundancy check are not ported."
+        "Two-path or single-loop ring main only: cross-connections and further supplies are not ported.",
+        "The pump check takes N, f and each pump flow at its head from the user; no criteria table is held."
       ]
     },
     {

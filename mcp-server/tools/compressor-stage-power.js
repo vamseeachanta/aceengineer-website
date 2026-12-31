@@ -66,11 +66,34 @@ const inputSchema = {
   },
 };
 
+// Assumed range of the Hall-Yarborough fit (no published statement of it was confirmed): Tpr 1 to 3, Ppr up to 24.
+const RANGE = { tprMin: 1, tprMax: 3, pprMax: 24 };
+const RANGE_TEXT = `reduced temperatures of ${RANGE.tprMin} to ${RANGE.tprMax} and reduced pressures up to ${RANGE.pprMax}`;
+
+// Finite numbers within inputSchema (validate runs first). Below Tpr 1 at suction the gas may be a dense liquid.
 function crossCheck(a) {
   if (!(a.discharge_p_psia > a.suction_p_psia)) {
     return `discharge_p_psia: must exceed suction_p_psia (${a.suction_p_psia} psia)`;
   }
+  const tpr = (a.suction_t_f + RANKINE) / pseudoCriticalLinear(a.gas_sg)[0];
+  if (tpr < RANGE.tprMin) {
+    return `suction_t_f: the suction reduced temperature is ${tpr.toFixed(4)}, below the assumed Hall-Yarborough `
+      + `limit of ${RANGE.tprMin} (raise suction_t_f or lower gas_sg)`;
+  }
   return null;
+}
+
+// The [Tpr, Ppr] states at which z is evaluated: suction, first-pass discharge and base.
+function outOfRange(a, r) {
+  const states = [
+    ['suction', a.suction_t_f, a.suction_p_psia],
+    ['discharge', r.cen_t2_first_f, a.discharge_p_psia],
+    ['base', a.base_t_f ?? 60, a.base_p_psia ?? 14.7],
+  ];
+  return states
+    .map(([name, tF, p]) => [name, (tF + RANKINE) / r.tpc_linear_r, p / r.ppc_linear_psia])
+    .filter(([, tpr, ppr]) => tpr < RANGE.tprMin || tpr > RANGE.tprMax || ppr > RANGE.pprMax)
+    .map(([name, tpr, ppr]) => `${name} (Tpr ${tpr.toFixed(3)}, Ppr ${ppr.toFixed(3)})`);
 }
 
 // Finite numbers within inputSchema, with discharge above suction, checked by compute.
@@ -155,6 +178,10 @@ function compute(a) {
       + 'allowance is fixed; neither is a vendor performance curve.',
     HEAT_WARNING,
   ];
+  const outside = outOfRange(a, result);
+  if (outside.length) {
+    warnings.push(`z is evaluated outside the assumed Hall-Yarborough range of ${RANGE_TEXT} at: ${outside.join(', ')}.`);
+  }
   if (result.cen_ep_first < 0.61) {
     warnings.push('The inlet volume is below 1 actual ft3/min, so the efficiency correlation is extrapolated below 0.61.');
   }
@@ -187,7 +214,8 @@ function compute(a) {
     ],
     validity_range: [
       'Screening level: no surge, choke, speed, rod load or volumetric efficiency check.',
-      'Hall-Yarborough z is fitted for reduced temperatures of about 1 to 3 and reduced pressures up to about 24.',
+      `Hall-Yarborough z is assumed valid for ${RANGE_TEXT} (assumed: no published statement of this range was `
+        + 'confirmed). A suction reduced temperature below 1 is refused; any other state outside it adds a warning.',
     ],
     warnings,
   };
@@ -229,6 +257,7 @@ module.exports = {
       'The centrifugal efficiency is a correlation of inlet volume and the 50 hp bearing and seal allowance is fixed; a vendor curve governs a real machine.',
       'One stage of sweet gas at a constant k: no N2, CO2 or H2S correction, no intercooling, no surge, choke, rod load or volumetric efficiency check.',
       HEAT_WARNING,
+      `Refuses a suction reduced temperature below ${RANGE.tprMin}; warns when z is evaluated outside the assumed range of ${RANGE_TEXT}.`,
     ],
   },
   example: EXAMPLE,

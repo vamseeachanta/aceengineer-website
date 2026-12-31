@@ -11,9 +11,11 @@ This single-stage screen uses digitalmodel `production_engineering.gas_compresso
 
 The full temperature rise runs from suction to discharge. For this linear specific heat model, integrating over that interval gives `cp(T_avg) × (T2 − T1)` in Btu/lbmol. [NASA Glenn](https://www.grc.nasa.gov/www/k-12/airplane/compth.html) and [Purdue ME 200, page 13](https://engineering.purdue.edu/ME200/files/exam_review/Exam_1_Review_S_2020_Filled.pdf#page=13) describe the enthalpy change. The workbook constants remain unconfirmed against Guo, Lyons and Ghalambor (2007), chapter 13, and GPSA section 13. This screen leaves surge, choke, speed, rod load and volumetric efficiency for separate checks.
 
+Hall-Yarborough z is assumed valid for reduced temperatures of 1 to 3 and reduced pressures up to 24. This range is assumed: no published statement of it was confirmed. The tool refuses a suction reduced temperature `(T1 + 460)/Tpc` below 1, where the gas may be a dense liquid. digitalmodel does not refuse these states. Any other evaluated state outside the range adds a warning naming it: suction, first-pass discharge or base. For example, 0.6 gravity gas from 10000 to 20000 psia gives a discharge reduced pressure of 20000/674.25 = 29.663.
+
 ## Inputs
 
-Supply finite JSON numbers. The tool checks the following limits before calculation.
+Supply finite numbers. Through tools/call, numeric text such as `"24"` is also read as a number (#925). The tool checks the following limits before calculation, and also refuses a suction reduced temperature below 1.
 
 | Input | Accepted range |
 |---|---|

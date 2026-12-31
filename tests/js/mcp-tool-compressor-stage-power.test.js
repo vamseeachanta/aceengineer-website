@@ -131,4 +131,38 @@ describe('compressor_stage_power', () => {
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toMatch(/discharge_p_psia: must exceed suction_p_psia/);
   });
+
+  // The reviewer's states: Tpr = (T1 + 460)/(169 + 314 sg), Ppr = p/(708.75 - 57.5 sg).
+  test.each([
+    [2, -100, 500, 1500, '0.4517'], // 360/797
+    [2, 100, 1000, 3000, '0.7026'], // 560/797
+    [0.65, -100, 500, 1500, '0.9649'], // 360/373.1
+  ])('a suction reduced temperature below 1 is refused by name (sg %p, %p degF)', (sg, t1, p1, p2, tpr) => {
+    const reply = run({ ...args(INPUTS[0]), gas_sg: sg, suction_t_f: t1, suction_p_psia: p1, discharge_p_psia: p2 });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toContain(`suction_t_f: the suction reduced temperature is ${tpr}, below the assumed`);
+    const { compute } = toolNamed('compressor_stage_power');
+    expect(() => compute({ ...args(INPUTS[0]), gas_sg: sg, suction_t_f: t1 })).toThrow('suction_t_f');
+  });
+
+  test('a suction reduced temperature of exactly 1 is accepted (sg 1, 23 degF: 483/483)', () => {
+    expect(Number.isFinite(ok({ ...args(INPUTS[0]), gas_sg: 1, suction_t_f: 23 }).cen_brake_hp)).toBe(true);
+    expect(run({ ...args(INPUTS[0]), gas_sg: 1, suction_t_f: 22.99 }).isError).toBe(true);
+  });
+
+  const rangeWarning = a => run(a).structuredContent.warnings.filter(w => /assumed Hall-Yarborough range/.test(w));
+  test('a state outside the assumed range adds a warning naming it', () => {
+    // sg 0.6: Ppc = 674.25 psia, 20000/674.25 = 29.663 at discharge.
+    expect(rangeWarning({ ...args(INPUTS[0]), gas_sg: 0.6, suction_p_psia: 10000, discharge_p_psia: 20000 }))
+      .toEqual([expect.stringContaining('discharge (Tpr 1.905, Ppr 29.663)')]);
+    // sg 2 at 400 degF suction (Tpr 860/797 = 1.079), base 520/797 = 0.652.
+    expect(rangeWarning({ ...args(INPUTS[0]), gas_sg: 2, suction_t_f: 400, suction_p_psia: 1000, discharge_p_psia: 3000 }))
+      .toEqual([expect.stringContaining('base (Tpr 0.652, Ppr 0.025)')]);
+    for (const input of INPUTS) expect(rangeWarning(args(input))).toEqual([]);
+  });
+
+  test('the stated validity range is marked assumed', () => {
+    const { validity_range: range } = toolNamed('compressor_stage_power').compute(args(INPUTS[0]));
+    expect(range.join(' ')).toMatch(/assumed valid for reduced temperatures of 1 to 3 and reduced pressures up to 24 \(assumed/);
+  });
 });

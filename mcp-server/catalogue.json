@@ -2734,7 +2734,8 @@
         "The method sources (Guo, Lyons and Ghalambor 2007, ch. 13; GPSA section 13) and the linear pseudo-critical pair are not confirmed against their editions.",
         "The centrifugal efficiency is a correlation of inlet volume and the 50 hp bearing and seal allowance is fixed; a vendor curve governs a real machine.",
         "One stage of sweet gas at a constant k: no N2, CO2 or H2S correction, no intercooling, no surge, choke, rod load or volumetric efficiency check.",
-        "rec_heat_btu_d is not reported because the engine uses only half the temperature rise. Its fixed molar conversion also assumes a base of 14.7 psia and 60 degF."
+        "rec_heat_btu_d is not reported because the engine uses only half the temperature rise. Its fixed molar conversion also assumes a base of 14.7 psia and 60 degF.",
+        "Refuses a suction reduced temperature below 1; warns when z is evaluated outside the assumed range of reduced temperatures of 1 to 3 and reduced pressures up to 24."
       ]
     },
     {

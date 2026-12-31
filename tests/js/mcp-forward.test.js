@@ -203,3 +203,19 @@ test('public entry point forwards all independent reference cases without fallba
     logger.mockRestore();
   }
 });
+
+test('a forwarded call with numbers as text gets the same envelope and the same _meta note as a local one', async () => {
+  const asText = Object.fromEntries(Object.entries(args).map(([k, v]) => [k, String(v)]));
+  const message = { ...call, params: { ...call.params, arguments: asText } };
+  const client = gateway();
+  const forwarded = await client.post(message);
+  expect(client.fetch).toHaveBeenCalledTimes(1);
+  checkGrowth(forwarded);
+  const local = await gateway({ ...env, MCP_BACKEND: 'vercel' }).post(message);
+  const real = await gateway().post();
+  expect(forwarded.body.result.structuredContent).toEqual(real.body.result.structuredContent);
+  expect(forwarded.body.result._meta).toEqual(local.body.result._meta);
+  expect(forwarded.body.result._meta['com.aceengineer/text_read_as_values'])
+    .toEqual(['expansion_coefficient_per_c', 'length_m', 'temperature_change_c']);
+  expect(real.body.result._meta).toBeUndefined();
+});

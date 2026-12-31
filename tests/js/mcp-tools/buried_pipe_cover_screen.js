@@ -13,7 +13,7 @@ module.exports = {
     ['a stack above the seabed without a berm', a => { a.trench_depth_m = 1.5; }, /a berm is not offered/],
     ['a negative demand', a => { a.required_download_n_per_m = -1; }, /required_download_n_per_m: must be at least 0/],
     ['a sea water density is not offered', a => { a.seawater_density_kg_per_m3 = 1030; }, /unknown field/],
-    ['a diameter as text', a => { a.pipe_outer_diameter_m = '0.5'; }, /pipe_outer_diameter_m: must be a number/],
+    ['a diameter as text', a => { a.pipe_outer_diameter_m = 'about 0.5'; }, /pipe_outer_diameter_m: must be a number/],
     ['a berm is not offered', a => { a.berm_crest_width_m = 1; }, /unknown field/],
     ['an uplift factor is not offered', a => { a.uplift_factor = 0.5; }, /unknown field/],
   ],

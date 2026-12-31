@@ -53,7 +53,7 @@ const inputSchema = {
   type: 'object',
   additionalProperties: false,
   // No input is required by the schema: calculation or code_id names the calculation, and crossCheck refuses a call with
-  // neither. code_id has no title, to keep tools/list within its size limit, which the server test suite checks.
+  // neither. code_id has no title, to keep tools/list within its size limit (checked by the MCP server Jest suite).
   properties: {
     calculation: { enum: [...BY_NAME.keys()] },
     code_id: { type: 'string', maxLength: 40, pattern: '^[A-Za-z0-9][A-Za-z0-9 .-]*$' },
@@ -83,7 +83,7 @@ function compute({ calculation: named, code_id: codeId, ...args }) {
   const tool = BY_NAME.get(calculation);
   const spec = tool.codeValues;
   const held = spec.ours(args);
-  const { references, citations } = tool.compute({ ...tool.example, ...args });
+  const { references, citations } = spec.sources ? spec.sources(args) : tool.compute({ ...tool.example, ...args });
   return {
     result: {
       calculation,

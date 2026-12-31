@@ -37,6 +37,26 @@ describe('sea_state_response', () => {
     }
   });
 
+  test('tools/call reads plain number text as the number (coerce.js) and refuses every other text', () => {
+    const asText = { ...tool.example, hs_m: ' 3e0 ', tp_s: String(tool.example.tp_s),
+      rao: tool.example.rao.map(r => ({ period_s: String(r.period_s), amplitude: String(r.amplitude) })) };
+    const numeric = { ...tool.example, hs_m: 3 };
+    expect(run(asText).result).toEqual(run(numeric).result);
+    for (const value of ['3,0', '3 m', 'NaN', '', '2026-12-30', '03:00', '4+1j']) {
+      expect(call(tool.name, { ...tool.example, hs_m: value }).isError).toBe(true);
+      const rao = tool.example.rao.map((row, i) => i === 1 ? { ...row, amplitude: value } : row);
+      expect(call(tool.name, { ...tool.example, rao }).isError).toBe(true);
+    }
+  });
+
+  test('the bandwidth does not depend on the RAO scale, down to amplitudes of 1e-100 (#907 item 3)', () => {
+    const base = run(tool.example).result.bandwidth_epsilon;
+    for (const scale of [1e-100, 1e-50, 1e3 / Math.max(...tool.example.rao.map(r => r.amplitude))]) {
+      const rao = tool.example.rao.map(r => ({ ...r, amplitude: r.amplitude * scale }));
+      expect(run({ ...tool.example, rao }).result.bandwidth_epsilon).toBeCloseTo(base, 12);
+    }
+  });
+
   test('a constant RAO c gives m0 = c^2 Hs^2 / 16 and a significant amplitude of c Hs / 2', () => {
     const one = run({ ...pm, rao: flat([3, 10, 40], 1) }).result;
     expect(one.response_m0).toBeCloseTo(9 / 16, 12);

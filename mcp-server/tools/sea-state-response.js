@@ -136,7 +136,8 @@ function rawShape(args) {
 }
 
 // One sea state and a nonzero RAO covering the peak and at least 95 % of the energy.
-// Direct calls accept the same schema and spectrum-specific inputs as tools/call.
+// Direct calls check the same schema and spectrum-specific inputs as tools/call, with one difference: tools/call
+// first reads plain number text ("3", " 3 ", "3e0") as the number (coerce.js), and a direct call refuses all text.
 function compute(args) {
   const problem = validate(inputSchema, args) || crossCheck(args);
   if (problem) throw new RefusedInput(problem);
@@ -182,7 +183,8 @@ function compute(args) {
   // motion_statistics.short_term_statistics.
   const sigma = Math.sqrt(m0);
   const tz = 2 * Math.PI * Math.sqrt(m0 / m2);
-  const epsilon = Math.sqrt(Math.max(0, 1 - m2 ** 2 / (m0 * m4)));
+  // As ratios, so that small amplitudes (1e-100) do not underflow m0 * m4 to 0 and give 0 / 0 (#907 item 3).
+  const epsilon = Math.sqrt(Math.max(0, 1 - (m2 / m0) * (m2 / m4)));
   const durationS = args.exposure_hours * 3600;
   const cycles = durationS / tz;
   if (!atLeast(cycles, MIN_CYCLES)) {

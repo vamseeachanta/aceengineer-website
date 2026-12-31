@@ -18,7 +18,7 @@ module.exports = {
     ['frequency given as period', a => { a.rao[0].period_s = 0.5; }, /rao\.0\.period_s: must be at least 1/],
     ['Hs above range', a => { a.hs_m = SENTINEL; }, /hs_m: must be at most 25/],
     ['unknown spectrum', a => { a.spectrum = 'bretschneider'; }, /spectrum: must be one of/],
-    ['text Hs', a => { a.hs_m = '3'; }, /hs_m: must be a number/],
+    ['text Hs', a => { a.hs_m = '3 m'; }, /hs_m: must be a number/],
     ['boolean amplitude', a => { a.rao[2].amplitude = true; }, /rao\.2\.amplitude: must be a number/],
     ['null exposure', a => { a.exposure_hours = null; }, /exposure_hours: must not be null/],
     ['date as exposure', a => { a.exposure_hours = '2026-12-30T03:00'; }, /exposure_hours: must be a number/],

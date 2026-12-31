@@ -1,0 +1,427 @@
+{
+ "tool": "ballast_list_trim",
+ "review_basis": "Generated 2026-12-29 from digitalmodel, not from the tool: each result is process_piping.floater_screen.ballast_list_trim at digitalmodel main f081f7c5, with tank, cx_m, cy_m, cz_m, i_t_m4 and i_l_m4 passed as the engine's name, x_m, y_m, z_m, free_surface_inertia_m4 and free_surface_inertia_long_m4 and added_mass_t kept as ballast_mass_t, run directly, keeping tanks, warnings and per step the keys of scripts/mcp-parity/adapters/ballast_list_trim.py; tank_centroids, hydrostatics_basis, km_t_m, lcf_m and the gap texts are not kept. The references are the tool's own text (the engine's first four; the hydrostatic-table line is not ported). The refusal mirrors the engine ValueError for lcf_m outside [0, lbp_m]. Independent check: hand arithmetic in tests/js/mcp-tool-ballast-list-trim.test.js (box barge, trim -205 x 30 / MCT, list atan(TCG / GM)), as digitalmodel tests/process_piping/test_floater_list_trim_7720.py. Parity (scripts/mcp-parity/adapters/ballast_list_trim.py) covers 5 cases.",
+ "cases": [
+  {
+   "label": "made-up box barge 100 x 20 x 5 m, 205 t filled 30 m forward of LCF and 5 m to starboard (the tool example; digitalmodel test_floater_list_trim_7720)",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 80,
+      "cy_m": 5,
+      "cz_m": 2
+     }
+    ],
+    "fill_fractions": [
+     1
+    ]
+   },
+   "outcome": {
+    "result": {
+     "tanks": [
+      "fwd stbd"
+     ],
+     "steps": [
+      {
+       "fill_fraction": 1.0,
+       "ballast_mass_t": 204.99999999999997,
+       "displacement_t": 10455.0,
+       "kg_m": 5.921568627450981,
+       "tcg_m": 0.0980392156862745,
+       "free_surface_correction_m": 0.0,
+       "gm_t_m": 3.245098039215687,
+       "free_surface_correction_long_m": 0.0,
+       "mct_effective_t_m_per_m": 16724.583333333332,
+       "sinkage_m": 0.09999999999999999,
+       "mass_ratio": 0.019999999999999997,
+       "trim_change_m": -0.36772216547497444,
+       "trim_status": "estimate",
+       "draft_change_aft_m": -0.08386108273748723,
+       "draft_change_fwd_m": 0.2838610827374872,
+       "list_deg": 1.730463961529385,
+       "list_status": "estimate"
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Small-weight method: sinkage w / TPM, trim change -w (x - LCF) / MCT 1 m",
+     "tan(list) = TCG / GM with free-surface-corrected GM (naval_architecture.stability.list_angle_deg; EN400 3.4, 4.8.5 assumed)",
+     "Free-surface correction rho i / displacement (naval_architecture.stability.free_surface_correction)",
+     "Longitudinal free surface: MCT 1 m = D GM_L / L reduced by sum rho i_L / L"
+    ]
+   }
+  },
+  {
+   "label": "same barge, wing tank at 0, 0.5 and 1 with both free-surface inertias (corrections only at the part-filled step)",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 80,
+      "cy_m": 5,
+      "cz_m": 2,
+      "i_t_m4": 1666.67,
+      "i_l_m4": 6666.67
+     }
+    ],
+    "fill_fractions": [
+     0,
+     0.5,
+     1
+    ]
+   },
+   "outcome": {
+    "result": {
+     "tanks": [
+      "fwd stbd"
+     ],
+     "steps": [
+      {
+       "fill_fraction": 0.0,
+       "ballast_mass_t": 0.0,
+       "displacement_t": 10250.0,
+       "kg_m": 6.0,
+       "tcg_m": 0.0,
+       "free_surface_correction_m": 0.0,
+       "gm_t_m": 3.166666666666668,
+       "free_surface_correction_long_m": 0.0,
+       "mct_effective_t_m_per_m": 16724.583333333332,
+       "sinkage_m": 0.0,
+       "mass_ratio": 0.0,
+       "trim_change_m": -0.0,
+       "trim_status": "estimate",
+       "draft_change_aft_m": 0.0,
+       "draft_change_fwd_m": 0.0,
+       "list_deg": 0.0,
+       "list_status": "estimate"
+      },
+      {
+       "fill_fraction": 0.5,
+       "ballast_mass_t": 102.49999999999999,
+       "displacement_t": 10352.5,
+       "kg_m": 5.96039603960396,
+       "tcg_m": 0.04950495049504949,
+       "free_surface_correction_m": 0.1650168316831683,
+       "gm_t_m": 3.0412537953795393,
+       "free_surface_correction_long_m": 0.6600663366336633,
+       "mct_effective_t_m_per_m": 16656.249965833333,
+       "sinkage_m": 0.049999999999999996,
+       "mass_ratio": 0.009999999999999998,
+       "trim_change_m": -0.1846153849940828,
+       "trim_status": "estimate",
+       "draft_change_aft_m": -0.04230769249704141,
+       "draft_change_fwd_m": 0.1423076924970414,
+       "list_deg": 0.9325674341173649,
+       "list_status": "estimate"
+      },
+      {
+       "fill_fraction": 1.0,
+       "ballast_mass_t": 204.99999999999997,
+       "displacement_t": 10455.0,
+       "kg_m": 5.921568627450981,
+       "tcg_m": 0.0980392156862745,
+       "free_surface_correction_m": 0.0,
+       "gm_t_m": 3.245098039215687,
+       "free_surface_correction_long_m": 0.0,
+       "mct_effective_t_m_per_m": 16724.583333333332,
+       "sinkage_m": 0.09999999999999999,
+       "mass_ratio": 0.019999999999999997,
+       "trim_change_m": -0.36772216547497444,
+       "trim_status": "estimate",
+       "draft_change_aft_m": -0.08386108273748723,
+       "draft_change_fwd_m": 0.2838610827374872,
+       "list_deg": 1.730463961529385,
+       "list_status": "estimate"
+      }
+     ]
+    },
+    "warnings": [],
+    "references": [
+     "Small-weight method: sinkage w / TPM, trim change -w (x - LCF) / MCT 1 m",
+     "tan(list) = TCG / GM with free-surface-corrected GM (naval_architecture.stability.list_angle_deg; EN400 3.4, 4.8.5 assumed)",
+     "Free-surface correction rho i / displacement (naval_architecture.stability.free_surface_correction)",
+     "Longitudinal free surface: MCT 1 m = D GM_L / L reduced by sum rho i_L / L"
+    ]
+   }
+  },
+  {
+   "label": "two tanks, port aft and starboard forward, four steps, list offset by an initial TCG of -0.05 m",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": -0.05,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 48.5,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "aft port",
+      "capacity_m3": 350,
+      "density_t_m3": 1.025,
+      "cx_m": 12,
+      "cy_m": -6,
+      "cz_m": 1.5,
+      "i_t_m4": 900
+     },
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 85,
+      "cy_m": 6,
+      "cz_m": 1.5,
+      "i_t_m4": 500,
+      "i_l_m4": 1200
+     }
+    ],
+    "fill_fractions": [
+     0.25,
+     0.5,
+     0.75,
+     1
+    ]
+   },
+   "outcome": {
+    "result": {
+     "tanks": [
+      "aft port",
+      "fwd stbd"
+     ],
+     "steps": [
+      {
+       "fill_fraction": 0.25,
+       "ballast_mass_t": 140.93749999999997,
+       "displacement_t": 10390.9375,
+       "kg_m": 5.938964241676942,
+       "tcg_m": -0.07151664611590629,
+       "free_surface_correction_m": 0.1381011097410604,
+       "gm_t_m": 3.0896013152486654,
+       "free_surface_correction_long_m": 0.11837237977805179,
+       "mct_effective_t_m_per_m": 16712.283333333333,
+       "sinkage_m": 0.06874999999999999,
+       "mass_ratio": 0.013749999999999997,
+       "trim_change_m": 0.08394835834321461,
+       "trim_status": "estimate",
+       "draft_change_aft_m": 0.10946495379645908,
+       "draft_change_fwd_m": 0.025516595453244466,
+       "list_deg": -1.3260191078232606,
+       "list_status": "estimate"
+      },
+      {
+       "fill_fraction": 0.5,
+       "ballast_mass_t": 281.87499999999994,
+       "displacement_t": 10531.875,
+       "kg_m": 5.87956204379562,
+       "tcg_m": -0.0924574209245742,
+       "free_surface_correction_m": 0.1362530413625304,
+       "gm_t_m": 3.150851581508517,
+       "free_surface_correction_long_m": 0.11678832116788321,
+       "mct_effective_t_m_per_m": 16712.283333333333,
+       "sinkage_m": 0.13749999999999998,
+       "mass_ratio": 0.027499999999999993,
+       "trim_change_m": 0.16789671668642922,
+       "trim_status": "estimate",
+       "draft_change_aft_m": 0.21892990759291817,
+       "draft_change_fwd_m": 0.05103319090648893,
+       "list_deg": -1.6807838155300903,
+       "list_status": "estimate"
+      },
+      {
+       "fill_fraction": 0.75,
+       "ballast_mass_t": 422.8124999999999,
+       "displacement_t": 10672.8125,
+       "kg_m": 5.821728691476591,
+       "tcg_m": -0.11284513805522206,
+       "free_surface_correction_m": 0.13445378151260504,
+       "gm_t_m": 3.210484193677472,
+       "free_surface_correction_long_m": 0.11524609843937575,
+       "mct_effective_t_m_per_m": 16712.283333333333,
+       "sinkage_m": 0.20624999999999993,
+       "mass_ratio": 0.04124999999999999,
+       "trim_change_m": 0.2518450750296438,
+       "trim_status": "estimate",
+       "draft_change_aft_m": 0.3283948613893772,
+       "draft_change_fwd_m": 0.07654978635973336,
+       "list_deg": -2.013057568029309,
+       "list_status": "estimate"
+      },
+      {
+       "fill_fraction": 1.0,
+       "ballast_mass_t": 563.7499999999999,
+       "displacement_t": 10813.75,
+       "kg_m": 5.765402843601896,
+       "tcg_m": -0.13270142180094785,
+       "free_surface_correction_m": 0.0,
+       "gm_t_m": 3.401263823064772,
+       "free_surface_correction_long_m": 0.0,
+       "mct_effective_t_m_per_m": 16724.583333333332,
+       "sinkage_m": 0.27499999999999997,
+       "mass_ratio": 0.054999999999999986,
+       "trim_change_m": 0.3355464759959142,
+       "trim_status": "estimate",
+       "draft_change_aft_m": 0.4377400408580183,
+       "draft_change_fwd_m": 0.10219356486210415,
+       "list_deg": -2.2342803882985023,
+       "list_status": "estimate"
+      }
+     ]
+    },
+    "warnings": [
+     "longitudinal free-surface inertia not given for a part-filled tank: its reduction of MCT is not included"
+    ],
+    "references": [
+     "Small-weight method: sinkage w / TPM, trim change -w (x - LCF) / MCT 1 m",
+     "tan(list) = TCG / GM with free-surface-corrected GM (naval_architecture.stability.list_angle_deg; EN400 3.4, 4.8.5 assumed)",
+     "Free-surface correction rho i / displacement (naval_architecture.stability.free_surface_correction)",
+     "Longitudinal free surface: MCT 1 m = D GM_L / L reduced by sum rho i_L / L"
+    ]
+   }
+  },
+  {
+   "label": "high tank on a tender hull: GM <= 0 at the part-filled step, list not established",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 8.9,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "deck tank",
+      "capacity_m3": 300,
+      "density_t_m3": 1.025,
+      "cx_m": 50,
+      "cy_m": 2,
+      "cz_m": 12,
+      "i_t_m4": 3000
+     }
+    ],
+    "fill_fractions": [
+     0.5,
+     1
+    ]
+   },
+   "outcome": {
+    "result": {
+     "tanks": [
+      "deck tank"
+     ],
+     "steps": [
+      {
+       "fill_fraction": 0.5,
+       "ballast_mass_t": 153.75,
+       "displacement_t": 10403.75,
+       "kg_m": 8.945812807881774,
+       "tcg_m": 0.029556650246305417,
+       "free_surface_correction_m": 0.29556650246305416,
+       "gm_t_m": -0.07471264367816033,
+       "free_surface_correction_long_m": 0.0,
+       "mct_effective_t_m_per_m": 16724.583333333332,
+       "sinkage_m": 0.075,
+       "mass_ratio": 0.015,
+       "trim_change_m": -0.0,
+       "trim_status": "estimate",
+       "draft_change_aft_m": 0.075,
+       "draft_change_fwd_m": 0.075,
+       "list_deg": null,
+       "list_status": "not established"
+      },
+      {
+       "fill_fraction": 1.0,
+       "ballast_mass_t": 307.5,
+       "displacement_t": 10557.5,
+       "kg_m": 8.990291262135923,
+       "tcg_m": 0.05825242718446602,
+       "free_surface_correction_m": 0.0,
+       "gm_t_m": 0.17637540453074507,
+       "free_surface_correction_long_m": 0.0,
+       "mct_effective_t_m_per_m": 16724.583333333332,
+       "sinkage_m": 0.15,
+       "mass_ratio": 0.03,
+       "trim_change_m": -0.0,
+       "trim_status": "estimate",
+       "draft_change_aft_m": 0.15,
+       "draft_change_fwd_m": 0.15,
+       "list_deg": 18.27710960922005,
+       "list_status": "estimate"
+      }
+     ]
+    },
+    "warnings": [
+     "GM <= 0 at one or more fill steps",
+     "longitudinal free-surface inertia not given for a part-filled tank: its reduction of MCT is not included"
+    ],
+    "references": [
+     "Small-weight method: sinkage w / TPM, trim change -w (x - LCF) / MCT 1 m",
+     "tan(list) = TCG / GM with free-surface-corrected GM (naval_architecture.stability.list_angle_deg; EN400 3.4, 4.8.5 assumed)",
+     "Free-surface correction rho i / displacement (naval_architecture.stability.free_surface_correction)",
+     "Longitudinal free surface: MCT 1 m = D GM_L / L reduced by sum rho i_L / L"
+    ]
+   }
+  },
+  {
+   "label": "LCF beyond the length between perpendiculars is refused (the engine needs 0 <= lcf_m <= lbp_m)",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 120,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 80,
+      "cy_m": 5,
+      "cz_m": 2
+     }
+    ],
+    "fill_fractions": [
+     1
+    ]
+   },
+   "refused": "Input refused. lcf_m must lie between 0 and lbp_m, got 120. Correct the inputs named above and call again."
+  }
+ ]
+}

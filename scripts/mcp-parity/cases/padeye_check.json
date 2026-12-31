@@ -1,0 +1,133 @@
+{
+ "tool": "padeye_check",
+ "ported_from": [
+  "digitalmodel.lifting_lug.padeye_checks.padeye_bearing_stress",
+  "digitalmodel.lifting_lug.padeye_checks.padeye_pullout_shear_area",
+  "digitalmodel.lifting_lug.padeye_checks.padeye_net_tension_area",
+  "digitalmodel.lifting_lug.padeye_checks.cheek_plate_load"
+ ],
+ "outputs": {
+  "total_thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pullout_shear_area_mm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "net_tension_area_mm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].radius_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].load_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the engine returns numbers only).",
+ "cases": [
+  {
+   "label": "hand check of aceengineer-website #837: 500 kN, 90 mm pin, 94 mm hole, main plate R 180 x 40, two cheeks R 150 x 20 (the tool example)",
+   "arguments": {
+    "load_n": 500000,
+    "pin_mm": 90,
+    "hole_mm": 94,
+    "plates": [
+     {
+      "radius_mm": 180,
+      "thickness_mm": 40,
+      "count": 1
+     },
+     {
+      "radius_mm": 150,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "main plate only, count defaulted",
+   "arguments": {
+    "load_n": 120000,
+    "pin_mm": 50,
+    "hole_mm": 53,
+    "plates": [
+     {
+      "radius_mm": 100,
+      "thickness_mm": 30
+     }
+    ]
+   }
+  },
+  {
+   "label": "two pairs of cheek plates of different radius",
+   "arguments": {
+    "load_n": 2500000,
+    "pin_mm": 140,
+    "hole_mm": 147,
+    "plates": [
+     {
+      "radius_mm": 300,
+      "thickness_mm": 60,
+      "count": 1
+     },
+     {
+      "radius_mm": 260,
+      "thickness_mm": 30,
+      "count": 2
+     },
+     {
+      "radius_mm": 220,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "zero load",
+   "arguments": {
+    "load_n": 0,
+    "pin_mm": 90,
+    "hole_mm": 94,
+    "plates": [
+     {
+      "radius_mm": 180,
+      "thickness_mm": 40,
+      "count": 1
+     },
+     {
+      "radius_mm": 150,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   }
+  }
+ ]
+}

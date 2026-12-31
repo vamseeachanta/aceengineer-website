@@ -12,7 +12,7 @@ module.exports = {
     ['an empty x list', a => { a.x = []; }, /x: /],
     ['a scale of zero', a => { a.lam_m = 0; }, /lam_m: must be greater than 0/],
     ['no working limit', a => { delete a.h_t_m; }, /h_t_m: field required/],
-    ['a shape as text', a => { a.k = '1.8'; }, /k: must be a number/],
+    ['a shape as text', a => { a.k = 'about 1.8'; }, /k: must be a number/],
     ['a histogram is not offered', a => { a.probabilities = [0.5, 0.5]; }, /unknown field/],
     ['scale above range', a => { a.lam_m = SENTINEL; }, /lam_m: must be at most 30/],
   ],

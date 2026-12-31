@@ -17,7 +17,7 @@ module.exports = {
     ['zero plateau rate', a => { a.plateau_rate_bopd = 0; }, /plateau_rate_bopd: must be greater than 0/],
     ['years above range', a => { a.years = 61; }, /years: must be at most 60/],
     ['ramp above range', a => { a.ramp_years = SENTINEL; }, /ramp_years: must be at most 20/],
-    ['text rate', a => { a.plateau_rate_bopd = '10000'; }, /plateau_rate_bopd: must be a number/],
+    ['text rate', a => { a.plateau_rate_bopd = 'about 10000'; }, /plateau_rate_bopd: must be a number/],
     ['an effective decline field is not offered', a => { a.effective_decline_percent = 50; }, /unknown field/],
   ],
   overflowFields: ['plateau_rate_bopd'],

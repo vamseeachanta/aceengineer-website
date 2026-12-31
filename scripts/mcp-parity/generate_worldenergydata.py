@@ -208,7 +208,22 @@ def metocean_weibull_hs(a):
     }
 
 
+def oil_price_history(a):
+    # The engine reads only the WTI snapshot; the first purchase series has no engine reader (issue #922).
+    import pandas as pd
+    from worldenergydata.lower_tertiary.wti_prices import _load_local_snapshot_prices
+
+    start, end = a["start"], a["end"]
+    start = start if len(start) == 7 else f"{start}-01"
+    end = end if len(end) == 7 else f"{end}-12"
+    after = pd.Timestamp(f"{start}-01") - pd.offsets.MonthBegin(1)
+    df = _load_local_snapshot_prices(after, pd.Timestamp(f"{end}-01"))
+    rows = [{"date": m.strftime("%Y-%m"), "usd_per_bbl": float(v)} for m, v in zip(df["Month"], df["WTI_USD"])]
+    return {"prices": rows, "n_periods": len(rows), "mean_usd_per_bbl": float(df["WTI_USD"].mean())}
+
+
 ADAPTERS = {
+    "oil_price_history": oil_price_history,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,

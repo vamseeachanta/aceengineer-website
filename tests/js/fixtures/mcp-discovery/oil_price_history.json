@@ -1,0 +1,41 @@
+{
+  "guidance": [
+    "first purchase",
+    "No forecast"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "series",
+        "start",
+        "end"
+      ]
+    },
+    "$.series": {
+      "type": "string",
+      "enum": [
+        "wti_spot_monthly",
+        "us_first_purchase"
+      ]
+    },
+    "$.start": {
+      "type": "string",
+      "maxLength": 7,
+      "pattern": "^\\d{4}(-(0[1-9]|1[0-2]))?$"
+    },
+    "$.end": {
+      "type": "string",
+      "maxLength": 7,
+      "pattern": "^\\d{4}(-(0[1-9]|1[0-2]))?$"
+    },
+    "$.frequency": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "annual"
+      ]
+    }
+  }
+}

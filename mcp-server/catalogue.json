@@ -1362,6 +1362,70 @@
       ]
     },
     {
+      "name": "oil_price_history",
+      "title": "Oil price history (EIA WTI spot and US first purchase price)",
+      "domain": "economics",
+      "purpose": "Nominal USD/bbl as EIA publishes it: Cushing WTI monthly from 1986-01, US first purchase annual from 1859 and monthly from 1974-01. Mean, min and max over the range. No forecast, no inflation adjustment.",
+      "inputs": [
+        {
+          "name": "series",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "wti_spot_monthly",
+            "us_first_purchase"
+          ],
+          "description": "wti_spot_monthly: Cushing WTI spot price, monthly mean of daily closes, 1986-01 onward. us_first_purchase: US crude oil first purchase price, annual from 1859 and monthly from 1974-01"
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "Start of the range, inclusive: YYYY-MM for a month, or YYYY. For a monthly request a year means January of that year; an annual request takes YYYY only"
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "End of the range, inclusive: YYYY-MM for a month, or YYYY. For a monthly request a year means December of that year; an annual request takes YYYY only"
+        },
+        {
+          "name": "frequency",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "monthly",
+            "annual"
+          ],
+          "description": "monthly (default) or annual. annual is offered for us_first_purchase only, as EIA publishes it"
+        }
+      ],
+      "method_references": [
+        "U.S. Energy Information Administration, Spot Prices for Crude Oil and Petroleum Products (Cushing, OK WTI, monthly), https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
+        "datasets/oil-prices mirror, data/wti-monthly.csv, https://github.com/datasets/oil-prices"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.lower_tertiary.wti_prices._load_local_snapshot_prices"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "scripts/mcp/build_oil_price_history_golden.py, which reads with Python csv the worldenergydata files data/wti-monthly.csv and data/modules/oil_price/us_crude_oil_first_purchase_price.csv (issue 922 golden cases): WTI 2020-03 = 29.21 USD/bbl; WTI mean 2015-01 to 2020-12 = 50.644 USD/bbl over 72 months; first purchase 1859 = 16.00 USD/bbl. The WTI file was checked against the EIA bulk series PET.RWTC.M retrieved 2026-12-18."
+      },
+      "known_limits": [
+        "Nominal dollars; no inflation adjustment and no forecast.",
+        "WTI is held monthly only; EIA's annual WTI average (a mean of daily closes) is not derived from months, so annual WTI is refused.",
+        "The snapshot ends at the last period retrieved; later EIA periods and revisions are not on file.",
+        "Simple mean of periods, not volume-weighted."
+      ]
+    },
+    {
       "name": "semisub_stability",
       "title": "Semisubmersible stability, intact and flooded",
       "domain": "naval_architecture",

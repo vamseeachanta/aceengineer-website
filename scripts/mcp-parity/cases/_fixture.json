@@ -9,6 +9,7 @@
   "asset_class_value_anchor": "Ported from assethold; compared in tests/parity/mcp-parity-assethold.json.",
   "cash_flow_value": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "metocean_weibull_hs": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
+  "oil_price_history": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "cost_scope_crosscheck": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json."
  },
  "known_drift": {}

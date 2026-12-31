@@ -10,9 +10,10 @@ const MAX_YEARS = 100;
 const IRR_LOW = 0; // internal_rate_of_return(low=0.0, high=5.0)
 const IRR_HIGH = 5;
 
-const series = unit => ({
-  type: 'array', minItems: 1, maxItems: MAX_YEARS, description: `per year [${unit}]`,
-  items: { type: 'number', minimum: 0, maximum: 1e7 },
+// Only production_mmbbl sets minItems: compute() refuses any other series whose length differs from it.
+const series = (unit, first = false) => ({
+  type: 'array', ...(first ? { minItems: 1 } : {}), maxItems: MAX_YEARS, description: `[${unit}]`,
+  items: { type: 'number', minimum: 0 }, // no upper bound: an overflow ends in a non-finite NPV, which compute() refuses
 });
 
 const inputSchema = {
@@ -21,16 +22,16 @@ const inputSchema = {
   required: ['production_mmbbl', 'price_usd_per_bbl', 'opex_usd_million', 'capex_usd_million',
     'abandonment_usd_million', 'tax_rate_percent', 'expensed_fraction', 'amortisation_years', 'discount_rate_percent'],
   properties: {
-    production_mmbbl: series('MMbbl'),
+    production_mmbbl: series('MMbbl', true),
     price_usd_per_bbl: series('USD/bbl'),
     opex_usd_million: series('USD million'),
     capex_usd_million: series('USD million'),
     abandonment_usd_million: series('USD million'),
-    tax_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: 'income tax rate [%]' },
-    expensed_fraction: { type: 'number', minimum: 0, maximum: 1, description: 'share of capex deducted at once [-]' },
-    amortisation_years: { type: 'integer', minimum: 1, maximum: MAX_YEARS, description: 'straight-line years for the rest [yr]' },
+    tax_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: '[%]' },
+    expensed_fraction: { type: 'number', minimum: 0, maximum: 1, description: 'capex expensed at once [-]' },
+    amortisation_years: { type: 'integer', minimum: 1, maximum: MAX_YEARS, description: 'rest straight-line [yr]' },
     discount_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: 'per year [%]' },
-    first_year_offset_years: { type: 'number', minimum: 0, maximum: 100, default: 0, description: 'first year after the valuation date [yr]' },
+    first_year_offset_years: { type: 'number', minimum: 0, maximum: 100, description: 'after valuation date, 0 if omitted [yr]' },
   },
 };
 
@@ -151,7 +152,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'after_tax_field_value',
   title: 'After-tax field value',
-  description: 'After-tax cash flow by year, NPV, rate of return and economic life of a field from your own numbers. Not investment advice.',
+  description: 'After-tax cash flow by year, NPV, IRR, economic life. Not investment advice.',
   inputSchema,
   crossCheck: () => null,
   compute,

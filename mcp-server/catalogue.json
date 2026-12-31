@@ -1564,63 +1564,63 @@
       "name": "after_tax_field_value",
       "title": "After-tax field value",
       "domain": "economics",
-      "purpose": "After-tax cash flow by year, NPV, rate of return and economic life of a field from your own numbers. Not investment advice.",
+      "purpose": "After-tax cash flow by year, NPV, IRR, economic life. Not investment advice.",
       "inputs": [
         {
           "name": "production_mmbbl",
           "type": "array",
           "unit": "MMbbl",
           "required": true,
-          "description": "per year [MMbbl]"
+          "description": "[MMbbl]"
         },
         {
           "name": "price_usd_per_bbl",
           "type": "array",
           "unit": "USD/bbl",
           "required": true,
-          "description": "per year [USD/bbl]"
+          "description": "[USD/bbl]"
         },
         {
           "name": "opex_usd_million",
           "type": "array",
           "unit": "USD million",
           "required": true,
-          "description": "per year [USD million]"
+          "description": "[USD million]"
         },
         {
           "name": "capex_usd_million",
           "type": "array",
           "unit": "USD million",
           "required": true,
-          "description": "per year [USD million]"
+          "description": "[USD million]"
         },
         {
           "name": "abandonment_usd_million",
           "type": "array",
           "unit": "USD million",
           "required": true,
-          "description": "per year [USD million]"
+          "description": "[USD million]"
         },
         {
           "name": "tax_rate_percent",
           "type": "number",
           "unit": "%",
           "required": true,
-          "description": "income tax rate [%]"
+          "description": "[%]"
         },
         {
           "name": "expensed_fraction",
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "share of capex deducted at once [-]"
+          "description": "capex expensed at once [-]"
         },
         {
           "name": "amortisation_years",
           "type": "integer",
           "unit": "yr",
           "required": true,
-          "description": "straight-line years for the rest [yr]"
+          "description": "rest straight-line [yr]"
         },
         {
           "name": "discount_rate_percent",
@@ -1634,7 +1634,7 @@
           "type": "number",
           "unit": "yr",
           "required": false,
-          "description": "first year after the valuation date [yr]"
+          "description": "after valuation date, 0 if omitted [yr]"
         }
       ],
       "method_references": [

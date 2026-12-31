@@ -76,6 +76,11 @@ function fitTwo(y) {
   let hi = 1;
   while (g(lo).v > 0 && lo > 1e-12) lo /= 2;
   while (g(hi).v < 0 && hi < 1e6) hi *= 2;
+  // No sign change below the cap: the root, if any, lies above it. Refuse rather than return the cap as a fit.
+  if (g(hi).v < 0) {
+    throw new RefusedInput(`hs_m: the fitted shape would exceed ${hi.toLocaleString('en-US')} (the samples are nearly `
+      + 'equal), outside the range this fit resolves.');
+  }
   let k = 0.5 * (lo + hi);
   for (let it = 0; it < 200; it += 1) {
     const { v, d } = g(k);
@@ -126,7 +131,11 @@ function fitThree(x) {
   }
   const location = 0.5 * (lo + hi);
   const fit = fitTwo(x.map(v => v - location));
-  return { ...fit, location, atEdge: best.j === N || best.j === 0 };
+  // A grid best at an end point is an edge only if the profile still rises beyond that end: at the farthest offset
+  // a negative slope (the maximum lies further below), at the nearest a positive one (it lies closer to min(x)).
+  // Otherwise the refined maximum lies between the end point and its neighbour (issue #912, review of #928).
+  const atEdge = (best.j === 0 && slope(at(0)) <= 0) || (best.j === N && slope(at(N)) >= 0);
+  return { ...fit, location, atEdge };
 }
 
 function compute(args) {
@@ -135,6 +144,9 @@ function compute(args) {
   if (args.n_params === 3 && hs.length > MAX_SAMPLES_THREE) {
     throw new RefusedInput(`n_params 3 takes at most ${MAX_SAMPLES_THREE.toLocaleString('en-US')} samples (run time of the `
       + `location search), got ${hs.length.toLocaleString('en-US')}; use n_params 2 or fewer samples.`);
+  }
+  if (hs.every(v => v === hs[0])) {
+    throw new RefusedInput(`hs_m: all samples are equal (${hs[0]} m); a Weibull shape has no finite fit to constant samples.`);
   }
   const fit = args.n_params === 2 ? { ...fitTwo(hs), location: 0 } : fitThree(hs);
   if (args.n_params === 3 && (fit.atEdge || fit.shape <= 1)) {
@@ -214,6 +226,7 @@ module.exports = {
       'Not a return-period analysis; samples are taken as independent.',
       'A probability below 1/n is an extrapolation of the fitted tail and is flagged.',
       'A three-parameter fit with no interior maximum (shape at or below 1) is refused, as is one of more than 20,000 samples (run time); the engine takes up to 200,000.',
+      'Constant samples, and nearly equal samples whose fitted shape would exceed about 1e6, are refused.',
     ],
   },
   example: EXAMPLE,

@@ -57,6 +57,36 @@ describe('metocean_weibull_hs', () => {
   });
 });
 
+describe('metocean_weibull_hs edge cases from the #928 review', () => {
+  test('constant samples are refused: the shape equation has no finite root', () => {
+    for (const n of [2, 3]) {
+      const r = call({ hs_m: Array(30).fill(1), n_params: n });
+      expect(r.isError).toBe(true);
+      expect(r.content[0].text).toMatch(/hs_m: all samples are equal/);
+    }
+  });
+
+  test('a shape root above the bracket cap is refused, not clipped', () => {
+    // Relative spread about 1e-7: the likelihood root lies beyond the search cap of shape 1e6.
+    const hs = Array.from({ length: 30 }, (_, i) => 1 + 1e-7 * i);
+    const r = call({ hs_m: hs, n_params: 2 });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/hs_m: the fitted shape would exceed/);
+  });
+
+  test('an interior three-parameter maximum next to the first grid point is returned', () => {
+    // The Codex case on #928: the coarse-grid best is index 0, but the refined maximum is interior,
+    // location 1.048228 m and shape 73.018854.
+    const hs = Array.from({ length: 100 }, (_, i) => 0.5 + 2 * (-Math.log(1 - (i + 0.5) / 100)) ** 0.01);
+    const out = call({ hs_m: hs, n_params: 3 });
+    expect(out.isError).toBeFalsy();
+    const r = out.structuredContent.result;
+    expect(r.location_m).toBeCloseTo(1.048228, 5);
+    expect(r.weibull_shape).toBeCloseTo(73.018854, 3);
+    expect(r.location_m).toBeLessThan(Math.min(...hs));
+  });
+});
+
 describe('metocean_weibull_hs sample limits', () => {
   // The server refuses a request body over 64 KiB (about 3,000 to 5,000 samples), so the module is called directly.
   const tool = require('../../mcp-server/tools/metocean-weibull-hs');

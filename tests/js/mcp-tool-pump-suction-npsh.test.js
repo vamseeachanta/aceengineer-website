@@ -2,6 +2,7 @@
  * pump_suction_npsh: tests specific to this tool. Shared checks run in mcp-server.test.js.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 const tool = () => TOOLS.find(t => t.name === 'pump_suction_npsh');
 
@@ -21,6 +22,33 @@ describe('pump_suction_npsh', () => {
       'digitalmodel.process_piping.npsh.total_dynamic_head',
     ]);
     expect(envelope.method.text || JSON.stringify(envelope.method)).toContain('invented example margin');
+  });
+
+  test('the vacuum vessel report keeps the heads and ratios while the unit check withholds the verdict', () => {
+    const args = { ...tool().example, surface_pressure_kpa_abs: 4, surface_height_m: 8 };
+    const envelope = server().call('pump_suction_npsh', args).structuredContent;
+    expect(envelope.result.pass_fail).toBe('CHECK_UNITS');
+    expect(envelope.result.npsha_m).toBeCloseTo((4000 - 2300) / (998 * 9.80665) + 8 - 0.8, 12);
+    const text = answer(envelope);
+    expect(text).toMatch(/verdict.*withheld.*units/i);
+    expect(text).not.toMatch(/short|enough|\b(?:pass|fail)\b/i);
+    expect(text).toMatch(/7\.374 m.*1\.843.*1\.3\b.*5\.2 m/);
+    expect(text).toContain('37.74 m');
+  });
+
+  test('the report refuses missing or malformed saved inputs and results before stating a verdict', () => {
+    const saved = server().call('pump_suction_npsh', tool().example).structuredContent;
+    const invalid = [true, false, null, NaN, Infinity, new Date(0), { days: 1 }, { real: 1, imag: 2 },
+      { value: 4, mask: true }, [null, null], ' '];
+    for (const section of ['inputs', 'result']) {
+      for (const key of Object.keys(saved[section])) {
+        const { [key]: omitted, ...rest } = saved[section];
+        expect(() => answer({ ...saved, [section]: rest })).toThrow(key);
+        for (const bad of key === 'ratio_basis' ? invalid : [...invalid, '4 m', 'P1D', '2026-12-30']) {
+          expect(() => answer({ ...saved, [section]: { ...rest, [key]: bad } })).toThrow(key);
+        }
+      }
+    }
   });
 
   test('a suction lift below the required ratio fails; the suction-only call returns no total head', () => {

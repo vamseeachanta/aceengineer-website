@@ -4,7 +4,7 @@
 
 The benchmark uses the hand-written requests in `tests/js/fixtures/find-tool-requests.json` and the release catalogue. Hit@1 counts requests where the expected tool ranks first. Hit@3 counts requests where it ranks in the first three.
 
-The benchmark returned 27/30 (hit@1 90.0 %) and 30/30 (hit@3 100.0 %).
+The benchmark returned 27/30 (hit@1 90.0 %) and 29/30 (hit@3 96.7 %).
 
 Prompt:
 
@@ -28,7 +28,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 26.87,
+      "score": 27.004,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -72,7 +72,7 @@ Result:
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 24.222,
+      "score": 24.392,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -141,7 +141,7 @@ Result:
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-OS-F101)",
-      "score": 22.751,
+      "score": 22.803,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -197,7 +197,7 @@ Result:
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 101,
+  "catalogue_tools": 104,
   "server_version": "1.0.0"
 }
 ```

@@ -1,5 +1,28 @@
 'use strict';
 
+const { validate } = require('../../../mcp-server/validate');
+const { RefusedInput } = require('../../../mcp-server/tools/common');
+const { inputSchema, crossCheck } = require('../../../mcp-server/tools/pump-suction-npsh');
+
+const verdicts = {
+  PASS: 'The suction head is enough.',
+  FAIL: 'The suction head is short.',
+  CHECK_UNITS: 'The verdict is withheld until the input units are confirmed.',
+};
+
+// Saved pump results contain finite suction terms and, only with discharge inputs, the TDH terms.
+const number = { type: 'number' };
+const suction = {
+  pressure_head_m: number, vapour_head_m: number, static_head_m: number, loss_head_m: number,
+  npsha_m: number, npshr_m: inputSchema.properties.npshr_m, margin_m: number, margin_ratio: number,
+  required_ratio: inputSchema.properties.required_ratio, required_npsha_m: number,
+  pass_fail: { enum: Object.keys(verdicts) },
+};
+const withDischarge = {
+  ...suction, tdh_pressure_head_m: number, tdh_static_head_m: number, tdh_velocity_head_m: number,
+  tdh_loss_head_m: number, tdh_m: number,
+};
+
 // Report entries for pump_suction_npsh (format in README.md).
 module.exports = {
   labels: {
@@ -35,8 +58,15 @@ module.exports = {
     }],
     sweep: { input: 'suction_loss_m', span: [0.5, 2], y: 'npsha_m', line: { key: 'required_npsha_m' } },
   }),
-  answer: (i, r, n) => `NPSHa is ${n(r.npsha_m)} m, a ratio of ${n(r.margin_ratio)} to the maker's NPSHr; the required `
-    + `ratio of ${n(r.required_ratio)} needs ${n(r.required_npsha_m)} m`
-    + (r.pass_fail === 'PASS' ? ', and the suction head is enough.' : ', so the suction head is short.')
-    + (r.tdh_m === undefined ? '' : ` The total dynamic head is ${n(r.tdh_m)} m.`),
+  // Accept the tool's inputs, its complete saved result and the shared number formatter.
+  answer(i, r, n) {
+    const fields = i?.discharge_pressure_kpa_abs === undefined ? suction : withDischarge;
+    const invalid = validate(inputSchema, i) || crossCheck(i) || validate({
+      type: 'object', properties: fields, required: Object.keys(fields), additionalProperties: false,
+    }, r);
+    if (invalid) throw new RefusedInput(invalid);
+    return `NPSHa is ${n(r.npsha_m)} m, a ratio of ${n(r.margin_ratio)} to the maker's NPSHr. `
+      + `The required ratio of ${n(r.required_ratio)} needs ${n(r.required_npsha_m)} m. ${verdicts[r.pass_fail]}`
+      + (r.tdh_m === undefined ? '' : ` The total dynamic head is ${n(r.tdh_m)} m.`);
+  },
 };

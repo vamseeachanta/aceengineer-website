@@ -1,6 +1,8 @@
 # `pump_suction_npsh`
 
-`pump_suction_npsh` returns the net positive suction head available (NPSHa) from the absolute surface and vapour pressures, the liquid level above the pump datum and the suction loss; the margin on the maker's NPSHr; PASS or FAIL against the required ratio the user gives with its basis; and, when the discharge pressure, height and loss are given, the total dynamic head. No margin is built in. Port of digitalmodel `process_piping.npsh`.
+`pump_suction_npsh` calculates the net positive suction head available (NPSHa) from the absolute surface and vapour pressures, the liquid level above the pump datum and the suction loss. It reports the margin on the maker's NPSHr and checks NPSHa against the required ratio times NPSHr. Supply the ratio and its basis. No margin is built in. Supply discharge pressure, height and loss together to include total dynamic head. The calculation follows digitalmodel `process_piping.npsh`.
+
+The report states `PASS` when the available head meets the requirement and `FAIL` when it falls short. If the surface pressure or density is outside its ordinary range, the server replaces a passing verdict with `CHECK_UNITS`. The report keeps the calculated heads and ratios and withholds the verdict until the input units are confirmed. A failing verdict remains `FAIL`.
 
 Prompt:
 
@@ -52,3 +54,7 @@ Warning: NPSHr is taken at the duty flow from the pump maker; it is not checked 
 Hand check: (101,325 - 2,300) / (998 x 9.80665) + 2 - 0.8 = 11.318 m, against 1.3 x 4 = 5.2 m: PASS. TDH = 0 + (30 - 2) + 0 + 0.8 + 5 = 33.8 m.
 
 Limits: absolute pressures, heights from the impeller eye centreline, velocity heads at the surface and the discharge taken as zero. Dissolved-gas release, transient suction pressure, NPSHr correction for liquids other than cold water, inducers and suction-specific-speed checks are not covered.
+
+## Continual improvement
+
+Compare the hand calculation with a published pump example when one gives the pressure basis, datum, losses and manufacturer's NPSHr at the same duty point.

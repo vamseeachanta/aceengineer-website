@@ -77,6 +77,15 @@ describe('hole_stress_concentration', () => {
     }
   });
 
+  test('at 45° a circle with d/W = 7.07/10.1 keeps only the narrow-plate warning', () => {
+    const args = { ...circle, semi_axis_a_mm: 3.535, load_angle_deg: 45 };
+    const { result, warnings } = ok({ ...args, plate_width_mm: 10.1 });
+    near(result.kt_finite_width, 2.027 / 0.3);
+    expect(warnings).toEqual([expect.stringContaining('under 5')]);
+    expect(ok({ ...args, plate_width_mm: 10.1 * (1 - 5e-10) }).warnings.join(' ')).not.toMatch(/Howland/);
+    expect(ok({ ...args, plate_width_mm: 10.1 * (1 - 1e-8) }).warnings.join(' ')).toMatch(/Howland/);
+  });
+
   test('the warning distinguishes 14/19.999 from the 0.7 boundary', () => {
     const { warnings } = ok({ ...circle, semi_axis_a_mm: 7, plate_width_mm: 19.999, load_angle_deg: 0 });
     expect(warnings.join(' ')).toContain('d/W is 0.700035');
@@ -89,6 +98,19 @@ describe('hole_stress_concentration', () => {
       expect(result.width_ratio).toBe(5);
       expect(warnings).toEqual([]);
     }
+  });
+
+  test.each([
+    // Diameter = 2.24 mm. At 45°, the ellipse spans 2√((7² + 17²)/2) = 26 mm.
+    ['circle', { semi_axis_a_mm: 1.12 }, 11.2],
+    ['ellipse', { semi_axis_a_mm: 7, semi_axis_b_mm: 17 }, 130],
+  ])('%s at 45° warns only below five hole widths beyond the tolerance', (shape, axes, width) => {
+    const args = { shape, ...axes, load_angle_deg: 45, remote_stress_mpa: 100 };
+    const { result, warnings } = ok({ ...args, plate_width_mm: width });
+    near(result.width_ratio, 5);
+    expect(warnings).toEqual([]);
+    expect(ok({ ...args, plate_width_mm: width * (1 - 5e-10) }).warnings).toEqual([]);
+    expect(ok({ ...args, plate_width_mm: width * (1 - 1e-8) }).warnings.join(' ')).toContain('under 5');
   });
 
   test('direct calls and MCP refuse missing or malformed inputs before arithmetic', () => {

@@ -5,6 +5,7 @@
 // the same edge-stress expression, the same 3600-cell grid and golden-section refinement, and the same refusals;
 // the Heywood finite-width Kt for a circle from digitalmodel #7691.
 const { RefusedInput } = require('./common');
+const { atLeast, atMost } = require('../limits');
 const { validate } = require('../validate');
 
 const DIGITALMODEL_REVISION = 'ae027c439826e8e6f9d1b6ac1b45928f73906243';
@@ -121,15 +122,15 @@ function compute(args) {
       const dOverW = holeWidth / width;
       [ktFw, ktNetFw] = heywoodFiniteWidthKt(dOverW);
       peakFw = ktFw * stress;
-      if (widthRatio < FINITE_WIDTH_RATIO_LIMIT) {
+      if (!atLeast(widthRatio, FINITE_WIDTH_RATIO_LIMIT)) {
         warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}): `
           + 'kt is the infinite-plate value; the Heywood finite-width value is kt_finite_width.');
       }
-      if (dOverW > HEYWOOD_ACCURACY_LIMIT_D_OVER_W) {
+      if (!atMost(dOverW, HEYWOOD_ACCURACY_LIMIT_D_OVER_W)) {
         warnings.push(`d/W is ${dOverW}, above ${HEYWOOD_ACCURACY_LIMIT_D_OVER_W}: the Heywood `
           + "finite-width fit's stated agreement with Howland (about 2 %) does not cover it.");
       }
-    } else if (widthRatio < FINITE_WIDTH_RATIO_LIMIT) {
+    } else if (!atLeast(widthRatio, FINITE_WIDTH_RATIO_LIMIT)) {
       warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}): `
         + 'the infinite-plate assumption does not hold and the finite-width increase in Kt for an elliptical hole is not established.');
     }

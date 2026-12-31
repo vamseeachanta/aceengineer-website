@@ -1,0 +1,263 @@
+{
+ "tool": "ballast_list_trim",
+ "not_compared": "assumptions, references and warnings: text; tank_centroids: the fixed given centroids echoed per step; the engine's centroid_table, free_surface_table and hydrostatic_table inputs are not ported, so free_surface_inertias, hydrostatics_basis, km_t_m and lcf_m per step (the given values) and trim_gap/gap text are not compared.",
+ "ported_from": [
+  "digitalmodel.process_piping.floater_screen.ballast_list_trim"
+ ],
+ "outputs": {
+  "tanks[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "steps[].fill_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].ballast_mass_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].displacement_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].kg_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].tcg_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].free_surface_correction_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].gm_t_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].free_surface_correction_long_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].mct_effective_t_m_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].sinkage_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].mass_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].trim_change_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].draft_change_aft_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].draft_change_fwd_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].list_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "steps[].trim_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "steps[].list_status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up box barge 100 x 20 x 5 m, 205 t filled 30 m forward of LCF and 5 m to starboard (the tool example; digitalmodel test_floater_list_trim_7720)",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 80,
+      "cy_m": 5,
+      "cz_m": 2
+     }
+    ],
+    "fill_fractions": [
+     1
+    ]
+   }
+  },
+  {
+   "label": "same barge, wing tank at 0, 0.5 and 1 with both free-surface inertias (corrections only at the part-filled step)",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 80,
+      "cy_m": 5,
+      "cz_m": 2,
+      "i_t_m4": 1666.67,
+      "i_l_m4": 6666.67
+     }
+    ],
+    "fill_fractions": [
+     0,
+     0.5,
+     1
+    ]
+   }
+  },
+  {
+   "label": "two tanks, port aft and starboard forward, four steps, list offset by an initial TCG of -0.05 m",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": -0.05,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 48.5,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "aft port",
+      "capacity_m3": 350,
+      "density_t_m3": 1.025,
+      "cx_m": 12,
+      "cy_m": -6,
+      "cz_m": 1.5,
+      "i_t_m4": 900
+     },
+     {
+      "tank": "fwd stbd",
+      "capacity_m3": 200,
+      "density_t_m3": 1.025,
+      "cx_m": 85,
+      "cy_m": 6,
+      "cz_m": 1.5,
+      "i_t_m4": 500,
+      "i_l_m4": 1200
+     }
+    ],
+    "fill_fractions": [
+     0.25,
+     0.5,
+     0.75,
+     1
+    ]
+   }
+  },
+  {
+   "label": "high tank on a tender hull: GM <= 0 at the part-filled step, list not established",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 8.9,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 16724.583333333332,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "deck tank",
+      "capacity_m3": 300,
+      "density_t_m3": 1.025,
+      "cx_m": 50,
+      "cy_m": 2,
+      "cz_m": 12,
+      "i_t_m4": 3000
+     }
+    ],
+    "fill_fractions": [
+     0.5,
+     1
+    ]
+   }
+  },
+  {
+   "label": "large longitudinal free surface: MCT <= 0 at the part-filled step, trim not established",
+   "arguments": {
+    "hydrostatics": {
+     "displacement_t": 10250,
+     "kg_m": 6,
+     "tcg_m": 0,
+     "km_t_m": 9.166666666666668,
+     "lcf_m": 50,
+     "mct_t_m_per_m": 500,
+     "tonnes_per_m_immersion": 2050,
+     "lbp_m": 100
+    },
+    "tanks": [
+     {
+      "tank": "long tank",
+      "capacity_m3": 100,
+      "density_t_m3": 1.0,
+      "cx_m": 60,
+      "cy_m": 0,
+      "cz_m": 1,
+      "i_l_m4": 60000
+     }
+    ],
+    "fill_fractions": [
+     0.5,
+     1
+    ]
+   }
+  }
+ ]
+}

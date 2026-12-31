@@ -21,7 +21,7 @@ module.exports = {
     ['diameter in inches', a => { a.od_m = 10.75; }, /od_m: must be at most 1\.5/],
     ['modulus in Pa', a => { a.e_gpa = 207e9; }, /e_gpa: must be at most 1,?000/],
     ['length above range', a => { a.length_m = SENTINEL; }, /length_m: must be at most 4,?000/],
-    ['length as text', a => { a.length_m = '1500'; }, /length_m: must be a number/],
+    ['length as text', a => { a.length_m = 'about 1500'; }, /length_m: must be a number/],
     ['a length below the 10 m tool limit', a => { a.length_m = 5; a.offset_m = 0.01; a.current_n_m = 0; }, /length_m: must be at least 10 m/],
     ['a top tension above ten times the riser weight', a => { delete a.tf; a.top_tension_n = 1e8; }, /top_tension_n: the tension factor 58\.3309 is above the tool limit of 10/],
     ['a VIV field is not offered', a => { a.strouhal = 0.2; }, /unknown field/],

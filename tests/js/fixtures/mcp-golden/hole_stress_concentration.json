@@ -1,6 +1,6 @@
 {
  "tool": "hole_stress_concentration",
- "review_basis": "Generated 2026-12-25 from digitalmodel main ae027c439826e8e6f9d1b6ac1b45928f73906243: structural.stress.hole_stress_concentration.hole_stress_concentration through scripts/mcp-parity/adapters/hole_stress_concentration.py. Every result value is the Python value (the tool agrees within 1.2e-15 relative on every value of the parity cases); warnings and references are tool text. Independent check (published closed forms, digitalmodel tests/structural/stress/test_hole_stress_concentration.py): Kirsch (1898) circle Kt = 3 and minimum -1; Inglis (1913) Kt = 1 + 2a/b for load normal to the a-axis, 5 for a/b = 2 and 2 for a/b = 0.5; load along the a-axis Kt = 1 + 2b/a = 2 for a/b = 2. The fifth case is invented inputs checked by parity only. The seventh case is the Heywood (1952) fit at d/W = 0.5, Kt,net = 2 + 0.5^3 = 2.125 and Kt = 2.125 / 0.5 = 4.25 (digitalmodel #7691), by hand. Equation numbers in the two papers are not established; the finite-width correction of an elliptical hole is not established.",
+ "review_basis": "Generated 2026-12-25 from digitalmodel main ae027c439826e8e6f9d1b6ac1b45928f73906243: structural.stress.hole_stress_concentration.hole_stress_concentration through scripts/mcp-parity/adapters/hole_stress_concentration.py. Every result value is the Python value (the tool agrees within 1.2e-15 relative on every value of the parity cases); warnings and references are tool text. Independent check (published closed forms, digitalmodel tests/structural/stress/test_hole_stress_concentration.py): Kirsch (1898) circle Kt = 3 and minimum -1; Inglis (1913) Kt = 1 + 2a/b for load normal to the a-axis, 5 for a/b = 2 and 2 for a/b = 0.5; load along the a-axis Kt = 1 + 2b/a = 2 for a/b = 2. The fifth case is invented inputs checked by parity only. The seventh case is the Heywood (1952) fit at d/W = 0.5, Kt,net = 2 + 0.5^3 = 2.125 and Kt = 2.125 / 0.5 = 4.25 (digitalmodel #7691), by hand. Equation numbers in the two papers are not established; this tool omits the finite-width correction for elliptical holes.",
  "cases": [
   {
    "tool": "hole_stress_concentration",
@@ -171,7 +171,7 @@
      "peak_stress_finite_width_mpa": null
     },
     "warnings": [
-     "Plate width is 3.46 hole widths across the load (under 5): the infinite-plate assumption does not hold and the finite-width increase in Kt for an elliptical hole is not established."
+     "Plate width is 3.46 hole widths across the load (under 5). The infinite-plate assumption does not hold. This tool does not calculate the finite-width correction for elliptical holes. A separate analysis is required for that correction."
     ],
     "references": [
      "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",

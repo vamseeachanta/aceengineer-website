@@ -11,7 +11,6 @@ module.exports = {
     const sand = uniform(r, 1.0, 1.5) * d + uniform(r, 0.1, 0.5);
     const sg = uniform(r, 1.1, 3.0);
     const rock = uniform(r, 0.3, 1.5);
-    const sg = uniform(r, 1.1, 3.0);
     return {
       pipe_outer_diameter_m: d,
       pipe_submerged_weight_n_per_m: (sg - 1) * 1025 * 9.80665 * Math.PI * (d / 2) ** 2,

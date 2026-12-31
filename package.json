@@ -296,6 +296,11 @@
         "testMatch": ["<rootDir>/tests/js/newsletter-article-01.test.js"]
       },
       {
+        "displayName": "riser-wall-article",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/riser-wall-article.test.js"]
+      },
+      {
         "displayName": "commercial-copy",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/commercial-copy.test.js"]

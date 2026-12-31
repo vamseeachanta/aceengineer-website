@@ -1,0 +1,456 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Choose the casing wall of a top-tensioned production riser for burst, collapse and pressure with tension, using four Deckhand tools and a hand check.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Riser casing wall for burst, collapse and tension: a worked screen">
+    <meta property="og:description" content="Choose the casing wall of a top-tensioned production riser for burst, collapse and pressure with tension, using four Deckhand tools and a hand check.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/riser-wall-thickness-pressure-and-tension.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Riser casing wall for burst, collapse and tension: a worked screen">
+    <meta name="twitter:description" content="Choose the casing wall of a top-tensioned production riser for burst, collapse and pressure with tension, using four Deckhand tools and a hand check.">
+
+    <title>Riser casing wall for burst, collapse and tension: a worked screen | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": "https://www.aceengineer.com/blog/riser-wall-thickness-pressure-and-tension.html#article",
+    "headline": "Riser casing wall for burst, collapse and tension: a worked screen",
+    "description": "Choose the casing wall of a top-tensioned production riser for burst, collapse and pressure with tension, using four Deckhand tools and a hand check.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-30",
+    "dateModified": "2026-12-30",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/riser-wall-thickness-pressure-and-tension.html",
+    "articleSection": "The Deckhand Chronicles · Risers",
+    "wordCount": "3082"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Riser casing wall for burst, collapse and tension",
+            "item": "https://www.aceengineer.com/blog/riser-wall-thickness-pressure-and-tension.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-riser-wall-reset">#ae-riser-wall :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-riser-wall{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme: dark){#ae-riser-wall:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+#ae-riser-wall[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888}
+#ae-riser-wall *{box-sizing:border-box}
+#ae-riser-wall{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-riser-wall a{color:var(--link);text-underline-offset:.13em}
+#ae-riser-wall .page{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+#ae-riser-wall .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-riser-wall .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-riser-wall h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-riser-wall h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-riser-wall h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-riser-wall ul,#ae-riser-wall ol{padding-left:1.4em}
+#ae-riser-wall li{margin:.3em 0}
+#ae-riser-wall .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-riser-wall .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-riser-wall .notice{font:600 14px/1.5 system-ui,sans-serif;color:var(--ink2)}
+#ae-riser-wall figure{margin:22px 0}
+#ae-riser-wall .fig-scroll{overflow-x:auto}
+#ae-riser-wall svg.chart{display:block;width:100%;min-width:720px;height:auto;border:1px solid var(--line)}
+#ae-riser-wall figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-riser-wall .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-riser-wall .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-riser-wall table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-riser-wall caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-riser-wall th,#ae-riser-wall td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-riser-wall th:first-child,#ae-riser-wall td:first-child{text-align:left}
+#ae-riser-wall td.t,#ae-riser-wall th.t{text-align:left}
+#ae-riser-wall thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-riser-wall tr.pick td{background:var(--note-bg);font-weight:600}
+#ae-riser-wall .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-riser-wall .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-riser-wall .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-riser-wall code{font:13px ui-monospace,Menlo,Consolas,monospace}
+#ae-riser-wall .signoff{margin-top:1.2em}
+#ae-riser-wall .follow{margin-top:28px}
+#ae-riser-wall svg .c-bg{fill:var(--bg)}
+#ae-riser-wall svg .c-ink{fill:var(--ink)}
+#ae-riser-wall svg .c-mut{fill:var(--muted)}
+#ae-riser-wall svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-riser-wall svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-riser-wall svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-riser-wall svg .q80{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 3}
+#ae-riser-wall svg .l-s1{stroke:var(--s1)}
+#ae-riser-wall svg .l-s2{stroke:var(--s2)}
+#ae-riser-wall svg .l-s3{stroke:var(--s3)}
+#ae-riser-wall svg .dash{stroke-dasharray:7 4}
+#ae-riser-wall svg .m-s1{fill:var(--s1);stroke:var(--bg);stroke-width:1.5}
+#ae-riser-wall svg .m-s2{fill:var(--s2);stroke:var(--bg);stroke-width:1.5}
+#ae-riser-wall svg .m-s3{fill:var(--s3);stroke:var(--bg);stroke-width:1.5}
+@media print{
+#ae-riser-wall figure,#ae-riser-wall table{break-inside:avoid}
+#ae-riser-wall h2{break-after:avoid}
+}
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-riser-wall" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">The Deckhand Chronicles · Risers</p>
+<p class="small">30 Dec 2026</p>
+<h1>Riser casing wall for burst, collapse and tension: a worked screen</h1>
+<p class="small"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<p><strong>Carry a 19.05 mm (0.750 in) nominal wall into detailed design for this riser casing.</strong> The casing is 273.05 mm (10-3/4 in) outside diameter, 1,400 m long, in 1,400 m of water. It has a 34.5 MPa design pressure at the top, steel strengths of 448.16 and 530.9 MPa, a 1.0 mm corrosion allowance and a top tension factor of 1.4. All of these inputs are illustrative.</p>
+<p>Burst controls the wall. The thinnest wall that passes all three checks is 17.78 mm (0.700 in), at a burst utilisation of 0.997. That leaves almost no margin: a design pressure above 34.6 MPa fails it. The 19.05 mm wall has a burst utilisation of 0.922 and passes up to 37.4 MPa. At that wall, collapse of the empty casing at the wellhead reaches 0.372, and pressure with tension at the top reaches 0.714.</p>
+<p>The live Deckhand tools ttr_static_screen, pipe_burst, pipe_collapse and pipe_combined_loading gave these results on 30 December 2026. They agree with the engine to the digits shown, and a hand check agrees with both. The checks follow API RP 1111 (2009) with a riser burst design factor of 0.75 that the user supplies.</p>
+<p>The choice of method changes the answer. On the same section and loads, the API STD 2RD strategy in the engine first passes at 15.11 mm (0.595 in), and the DNV F201 strategy at 13.84 mm (0.545 in). The project's own code and edition decide which method applies. If a 10 % mill under-tolerance is deducted as well, the first passing wall rises to 20.24 mm (0.797 in).</p>
+<p class="notice">This is a screening result. A qualified engineer checks it before it is used.</p>
+</section>
+
+<h2 id="s1">1. The question and the case</h2>
+<p>Which casing wall should go into detailed design for a single-casing, top-tensioned production riser? The riser runs from the wellhead to a tension ring on a floating platform. It holds one tubing string. The question has three parts:</p>
+<ul>
+<li>Can the wall hold the shut-in pressure at the top, where nothing pushes back from outside?</li>
+<li>Can the empty casing resist the sea at the wellhead?</li>
+<li>Can the wall carry the pressure and the top tension together?</li>
+</ul>
+<p>The case is invented, so no real riser is described. Table 1 lists every input and where it comes from. The candidate walls are the user's list for this casing size. The purchase wall comes from the mill's offer.</p>
+
+<div class="tbl-scroll">
+<table>
+<caption>Table 1. Inputs of the worked case</caption>
+<thead><tr><th>Input</th><th>Value</th><th class="t">Source</th></tr></thead>
+<tbody>
+<tr><td>Outside diameter</td><td>0.27305 m (10-3/4 in)</td><td class="t">User</td></tr>
+<tr><td>Candidate nominal walls</td><td>0.450 to 0.797 in, eight walls</td><td class="t">User (Table 3)</td></tr>
+<tr><td>Corrosion and wear allowance</td><td>1.0 mm</td><td class="t">User; taken off the wall for the pressure checks</td></tr>
+<tr><td>SMYS and SMTS</td><td>448.16 and 530.9 MPa (65 and 77 ksi)</td><td class="t">User</td></tr>
+<tr><td>Young's modulus and Poisson's ratio</td><td>207,000 MPa and 0.3</td><td class="t">User; the values pipe_collapse accepts for its depth check</td></tr>
+<tr><td>Steel density</td><td>7,850 kg/m<sup>3</sup></td><td class="t">User</td></tr>
+<tr><td>Riser length and water depth</td><td>1,400 m and 1,400 m</td><td class="t">User; the tension ring is taken at the surface</td></tr>
+<tr><td>Tubing inside the casing</td><td>0.1143 m by 6.88 mm wall</td><td class="t">User; adds weight, no stiffness</td></tr>
+<tr><td>Contents and seawater densities</td><td>800 and 1,025 kg/m<sup>3</sup></td><td class="t">User</td></tr>
+<tr><td>Design pressure at the top</td><td>34.5 MPa inside, 0 outside</td><td class="t">User; shut-in pressure if the tubing leaks into the casing</td></tr>
+<tr><td>Burst design factor f<sub>d</sub></td><td>0.75</td><td class="t">User; the riser value named in the pipe_burst documentation <a href="#ref-2">[2]</a></td></tr>
+<tr><td>Tension factor and its minimum</td><td>1.4 and 1.3</td><td class="t">User</td></tr>
+<tr><td>Host offset, current load, stroke capacity</td><td>35 m, 50 N/m, 7.5 m</td><td class="t">User</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="s2">2. The tool calls, in order</h2>
+<p>The engineer types each question into an assistant that has Deckhand connected, such as ChatGPT, Claude or Codex. The assistant picks the tool and fills in its inputs. Table 2 shows the four calls for the 19.05 mm wall, plus one repeat of the burst call for the 17.78 mm wall. The server is <a href="#ref-1">[1]</a>. Each reply carries the notice "Screening result. Verify with a qualified engineer before use."</p>
+
+<div class="tbl-scroll">
+<table>
+<caption>Table 2. Tool calls of the worked case, 30 December 2026</caption>
+<thead><tr><th>Step</th><th class="t">Tool</th><th class="t">Question the user types</th><th class="t">Inputs the tool receives</th><th class="t">Result</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="t">ttr_static_screen <a href="#ref-2">[2]</a></td><td class="t">"Screen a 1,400 m top-tensioned production riser: 0.27305 m casing with a 19.05 mm wall and one 0.1143 m by 6.88 mm tubing string, steel 7,850 kg/m3 and 207 GPa, oil 800 kg/m3 inside, seawater 1,025 kg/m3, 35 m offset, 50 N/m current, tension factor 1.4 against a minimum of 1.3, stroke capacity 7.5 m. What is the top tension?"</td><td class="t">length_m 1400, od_m 0.27305, wt_m 0.01905, inner [0.1143, 0.00688], steel_kg_m3 7850, e_gpa 207, fluid_kg_m3 800, sea_kg_m3 1025, offset_m 35, current_n_m 50, tf 1.4, tf_min 1.3, stroke_cap_m 7.5</td><td class="t">Submerged weight 1,082.3 N/m; top tension 2,121.3 kN; tension at the wellhead 606.1 kN; geometric stroke 0.437 m; wellhead angle 5.40°</td></tr>
+<tr><td>2</td><td class="t">pipe_burst <a href="#ref-2">[2]</a></td><td class="t">"Check the burst of the same casing with 1 mm taken off the wall, for a 34.5 MPa design pressure, with a riser burst design factor of 0.75."</td><td class="t">outside_diameter_m 0.27305, wall_thickness_m 0.01805, smys_mpa 448.16, smts_mpa 530.9, burst_design_factor 0.75, net_internal_pressure_mpa 34.5, pressure_type design_pressure</td><td class="t">Burst pressure 62.37 MPa; allowed design pressure 37.42 MPa; utilisation 0.922, PASS</td></tr>
+<tr><td>2b</td><td class="t">pipe_burst</td><td class="t">"Repeat for the 0.700 in wall."</td><td class="t">As step 2 with wall_thickness_m 0.01678</td><td class="t">Allowed design pressure 34.62 MPa; utilisation 0.997, PASS</td></tr>
+<tr><td>3</td><td class="t">pipe_collapse <a href="#ref-2">[2]</a></td><td class="t">"Is the empty casing safe against collapse at 1,400 m? It is seamless, E 207,000 MPa, Poisson's ratio 0.3."</td><td class="t">outside_diameter_m 0.27305, wall_thickness_m 0.01805, smys_mpa 448.16, youngs_modulus_mpa 207000, poisson_ratio 0.3, manufacturing seamless, water_depth_m 1400</td><td class="t">Collapse pressure 54.02 MPa; allowed 37.81 MPa; sea pressure 14.08 MPa; utilisation 0.372, PASS</td></tr>
+<tr><td>4</td><td class="t">pipe_combined_loading <a href="#ref-2">[2]</a></td><td class="t">"Check the top of the casing for 34.5 MPa inside, nothing outside and the 2,121.27 kN top tension, under operating loads."</td><td class="t">As step 2 for the section; internal_pressure_mpa 34.5, external_pressure_mpa 0, effective_tension_kn 2121.27, load_condition operational</td><td class="t">Pressure ratio 0.553; tension ratio 0.327; combined 0.643 against 0.90; utilisation 0.714, PASS</td></tr>
+</tbody>
+</table>
+</div>
+<p>Step 1 comes first because the tension depends on the wall. A heavier wall weighs more, so the top tension rises with it. Steps 2 to 4 then check the section. Step 1 uses the nominal wall, because new pipe carries its full weight. Steps 2 to 4 use the wall less the 1.0 mm allowance, as the pipe_burst reply advises for a design pressure.</p>
+
+<h2 id="s3">3. Selecting the wall</h2>
+<p>The same four calls run for each candidate wall. Table 3 gives the results, and Figure 1 plots them. Burst is the highest utilisation for every candidate, so it sets the wall. Pressure with tension stays below burst because its limit, 0.90, is far above the burst limit of 0.80 × 0.75 = 0.60 of the burst pressure. Collapse is low: the empty casing at 1,400 m uses less than half of its allowed pressure from 16.51 mm upward.</p>
+
+<div class="tbl-scroll">
+<!-- gen:table-candidates -->
+<table>
+<caption>Table 3. Candidate walls through the three pressure checks of the worked case (engine run; the live tools give the same values)</caption>
+<thead><tr><th>Nominal wall (in)</th><th>Nominal (mm)</th><th>Checked wall (mm)</th><th>Top tension (kN)</th><th>Burst</th><th>Collapse, empty</th><th>Pressure + tension</th><th>Largest design pressure (MPa)</th><th class="t">Result</th></tr></thead>
+<tbody>
+<tr><td>0.450</td><td>11.43</td><td>10.43</td><td>1,334</td><td>1.643</td><td>0.987</td><td>1.161</td><td>21.0</td><td class="t">fails burst and pressure + tension</td></tr>
+<tr><td>0.495</td><td>12.57</td><td>11.57</td><td>1,456</td><td>1.474</td><td>0.786</td><td>1.054</td><td>23.4</td><td class="t">fails burst and pressure + tension</td></tr>
+<tr><td>0.545</td><td>13.84</td><td>12.84</td><td>1,589</td><td>1.322</td><td>0.639</td><td>0.958</td><td>26.1</td><td class="t">fails burst</td></tr>
+<tr><td>0.595</td><td>15.11</td><td>14.11</td><td>1,721</td><td>1.197</td><td>0.539</td><td>0.880</td><td>28.8</td><td class="t">fails burst</td></tr>
+<tr><td>0.650</td><td>16.51</td><td>15.51</td><td>1,864</td><td>1.084</td><td>0.463</td><td>0.811</td><td>31.8</td><td class="t">fails burst</td></tr>
+<tr class="pick"><td>0.700</td><td>17.78</td><td>16.78</td><td>1,994</td><td>0.997</td><td>0.412</td><td>0.758</td><td>34.6</td><td class="t">passes</td></tr>
+<tr class="pick"><td>0.750</td><td>19.05</td><td>18.05</td><td>2,121</td><td>0.922</td><td>0.372</td><td>0.714</td><td>37.4</td><td class="t">passes</td></tr>
+<tr><td>0.797</td><td>20.24</td><td>19.24</td><td>2,240</td><td>0.859</td><td>0.342</td><td>0.677</td><td>40.2</td><td class="t">passes</td></tr>
+</tbody>
+</table>
+<p class="tnote">Utilisations: a value above 1.000 fails. Burst is the design pressure check with f<sub>d</sub> = 0.75 (limit 0.80 f<sub>d</sub> p<sub>b</sub>). Collapse is the empty casing at 1,400 m with the seamless factor 0.7. Pressure + tension is Equation (8) of the tool against 0.90. The checked wall is the nominal wall less the 1.0 mm allowance. The top tension uses the nominal wall. The largest design pressure is the burst limit 0.80 f<sub>d</sub> p<sub>b</sub>.</p>
+<!-- /gen:table-candidates -->
+</div>
+
+<!-- gen:figure-walls -->
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 380" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. Utilisation of each check against the nominal wall</title>
+<desc id="f1-d">11.43 mm: burst 1.643, collapse 0.987, pressure and tension 1.161; 12.57 mm: burst 1.474, collapse 0.786, pressure and tension 1.054; 13.84 mm: burst 1.322, collapse 0.639, pressure and tension 0.958; 15.11 mm: burst 1.197, collapse 0.539, pressure and tension 0.880; 16.51 mm: burst 1.084, collapse 0.463, pressure and tension 0.811; 17.78 mm: burst 0.997, collapse 0.412, pressure and tension 0.758; 19.05 mm: burst 0.922, collapse 0.372, pressure and tension 0.714; 20.24 mm: burst 0.859, collapse 0.342, pressure and tension 0.677.</desc>
+<rect class="c-bg" width="760" height="380"/>
+<line class="c-grid" x1="70" x2="600" y1="320.0" y2="320.0"/>
+<text class="c-mut" x="62" y="324.0" text-anchor="end">0.0</text>
+<line class="c-grid" x1="70" x2="600" y1="247.5" y2="247.5"/>
+<text class="c-mut" x="62" y="251.5" text-anchor="end">0.4</text>
+<line class="c-grid" x1="70" x2="600" y1="175.0" y2="175.0"/>
+<text class="c-mut" x="62" y="179.0" text-anchor="end">0.8</text>
+<line class="c-grid" x1="70" x2="600" y1="102.5" y2="102.5"/>
+<text class="c-mut" x="62" y="106.5" text-anchor="end">1.2</text>
+<line class="c-grid" x1="70" x2="600" y1="30.0" y2="30.0"/>
+<text class="c-mut" x="62" y="34.0" text-anchor="end">1.6</text>
+<text class="c-mut" x="123.0" y="338" text-anchor="middle">12</text>
+<text class="c-mut" x="229.0" y="338" text-anchor="middle">14</text>
+<text class="c-mut" x="335.0" y="338" text-anchor="middle">16</text>
+<text class="c-mut" x="441.0" y="338" text-anchor="middle">18</text>
+<text class="c-mut" x="547.0" y="338" text-anchor="middle">20</text>
+<text class="c-ink" x="335" y="360" text-anchor="middle">Nominal wall (mm)</text>
+<text class="c-ink" x="16" y="175" text-anchor="middle" transform="rotate(-90 16 175)">Utilisation</text>
+<line class="c-base" x1="70" x2="600" y1="138.8" y2="138.8"/>
+<text class="c-ink" x="596" y="132.8" text-anchor="end">limit 1.0</text>
+<g class="pt"><title>Burst (tool)</title><polyline fill="none" class="l-s1" stroke-width="3" points="92.8,22.2 153.4,52.8 220.7,80.4 288.0,103.0 362.0,123.6 429.3,139.4 496.6,152.9 559.9,164.3"/></g>
+<circle class="m-s1" cx="92.8" cy="22.2" r="4"/>
+<circle class="m-s1" cx="153.4" cy="52.8" r="4"/>
+<circle class="m-s1" cx="220.7" cy="80.4" r="4"/>
+<circle class="m-s1" cx="288.0" cy="103.0" r="4"/>
+<circle class="m-s1" cx="362.0" cy="123.6" r="4"/>
+<circle class="m-s1" cx="429.3" cy="139.4" r="4"/>
+<circle class="m-s1" cx="496.6" cy="152.9" r="4"/>
+<circle class="m-s1" cx="559.9" cy="164.3" r="4"/>
+<g class="pt"><title>Pressure + tension (tool)</title><polyline fill="none" class="l-s2" stroke-width="3" points="92.8,109.6 153.4,129.0 220.7,146.4 288.0,160.4 362.0,173.0 429.3,182.5 496.6,190.6 559.9,197.2"/></g>
+<circle class="m-s2" cx="92.8" cy="109.6" r="4"/>
+<circle class="m-s2" cx="153.4" cy="129.0" r="4"/>
+<circle class="m-s2" cx="220.7" cy="146.4" r="4"/>
+<circle class="m-s2" cx="288.0" cy="160.4" r="4"/>
+<circle class="m-s2" cx="362.0" cy="173.0" r="4"/>
+<circle class="m-s2" cx="429.3" cy="182.5" r="4"/>
+<circle class="m-s2" cx="496.6" cy="190.6" r="4"/>
+<circle class="m-s2" cx="559.9" cy="197.2" r="4"/>
+<g class="pt"><title>Collapse, empty (tool)</title><polyline fill="none" class="l-s3" stroke-width="3" points="92.8,141.1 153.4,177.6 220.7,204.2 288.0,222.2 362.0,236.1 429.3,245.4 496.6,252.5 559.9,257.9"/></g>
+<circle class="m-s3" cx="92.8" cy="141.1" r="4"/>
+<circle class="m-s3" cx="153.4" cy="177.6" r="4"/>
+<circle class="m-s3" cx="220.7" cy="204.2" r="4"/>
+<circle class="m-s3" cx="288.0" cy="222.2" r="4"/>
+<circle class="m-s3" cx="362.0" cy="236.1" r="4"/>
+<circle class="m-s3" cx="429.3" cy="245.4" r="4"/>
+<circle class="m-s3" cx="496.6" cy="252.5" r="4"/>
+<circle class="m-s3" cx="559.9" cy="257.9" r="4"/>
+<g class="pt"><title>Burst, API STD 2RD strategy (engine)</title><polyline fill="none" class="l-s1 dash" stroke-width="3" points="92.8,96.8 153.4,119.7 220.7,140.4 288.0,157.4 362.0,172.9 429.3,184.7 496.6,194.9 559.9,203.2"/></g>
+<text class="c-ink c-halo" x="608" y="168.3">Burst (tool)</text>
+<text class="c-ink c-halo" x="608" y="201.2">Pressure + tension (tool)</text>
+<text class="c-mut c-halo" x="608" y="218.2">Burst, 2RD (engine)</text>
+<text class="c-ink c-halo" x="608" y="261.9">Collapse, empty (tool)</text>
+<line class="q80" x1="429.3" x2="429.3" y1="30" y2="320"/>
+<line class="q80" x1="496.6" x2="496.6" y1="30" y2="320"/>
+<text class="c-ink c-halo" x="423.3" y="44" text-anchor="end">17.78 mm: first pass</text>
+<text class="c-ink c-halo" x="502.6" y="44">19.05 mm: carried</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. Utilisation of each check against the nominal wall, worked case</p>Solid lines: the three API RP 1111 checks the live tools make (values in Table 3). Dashed: burst by the API STD 2RD strategy of the engine on the same section (Table 5). Burst controls every candidate. Drawn by <code>scripts/articles/tubular_wall.py</code> from digitalmodel <a href="#ref-3">[3]</a> to <a href="#ref-5">[5]</a>.</figcaption>
+</figure>
+<!-- /gen:figure-walls -->
+
+<p>The first passing wall, 17.78 mm, is at 0.997. It fails if the pressure rises by more than 0.34 % or the wall loses another 0.054 mm. The next wall, 19.05 mm, keeps a margin of about 8 % on the burst check. That is the basis of the recommendation.</p>
+
+<h2 id="s4">4. Hand check</h2>
+<p>Table 4 repeats each tool result for the 19.05 mm wall by hand, from the equations each tool states in its reply. The Python test of this article repeats the same arithmetic independently of the tools and of the engine <a href="#ref-6">[6]</a>.</p>
+
+<div class="tbl-scroll">
+<table>
+<caption>Table 4. Hand check of the 19.05 mm wall (checked wall t = 18.05 mm, D = 273.05 mm)</caption>
+<thead><tr><th class="t">Quantity</th><th class="t">Working</th><th>Hand</th><th>Tool</th></tr></thead>
+<tbody>
+<tr><td class="t">Steel area, casing and tubing</td><td class="t">π/4 (0.27305² − 0.23495²) + π/4 (0.1143² − 0.10054²)</td><td>0.01752 m²</td><td>–</td></tr>
+<tr><td class="t">Submerged weight</td><td class="t">9.80665 × (7,850 × 0.01752 + 800 × 0.04103 − 1,025 × 0.05856)</td><td>1,082.3 N/m</td><td>1,082.3 N/m</td></tr>
+<tr><td class="t">Top tension</td><td class="t">1.4 × 1,082.3 × 1,400</td><td>2,121.3 kN</td><td>2,121.3 kN</td></tr>
+<tr><td class="t">Burst pressure, D/t = 15.13 &gt; 15</td><td class="t">0.90 × (448.16 + 530.9) × 18.05 / (273.05 − 18.05)</td><td>62.37 MPa</td><td>62.37 MPa</td></tr>
+<tr><td class="t">Burst utilisation</td><td class="t">34.5 / (0.80 × 0.75 × 62.37)</td><td>0.922</td><td>0.922</td></tr>
+<tr><td class="t">Yield and elastic collapse pressures</td><td class="t">2 × 448.16 × 18.05 / 273.05; 2 × 207,000 × (18.05 / 273.05)³ / (1 − 0.3²)</td><td>59.25; 131.4 MPa</td><td>59.25; 131.4 MPa</td></tr>
+<tr><td class="t">Collapse pressure</td><td class="t">59.25 × 131.4 / √(59.25² + 131.4²)</td><td>54.02 MPa</td><td>54.02 MPa</td></tr>
+<tr><td class="t">Collapse utilisation</td><td class="t">(1,025 × 9.81 × 1,400 / 10⁶) / (0.7 × 54.02)</td><td>0.372</td><td>0.372</td></tr>
+<tr><td class="t">Yield tension</td><td class="t">448.16 × π × (273.05 − 18.05) × 18.05 / 1,000</td><td>6,480 kN</td><td>6,480 kN</td></tr>
+<tr><td class="t">Pressure with tension</td><td class="t">√((34.5 / 62.37)² + (2,121.3 / 6,480)²) / 0.90</td><td>0.714</td><td>0.714</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="s5">5. Where along the riser each check governs</h2>
+<p>The tools check one section at a time. The engine can repeat the checks down the riser, which shows which section to call. Figure 2 does this for the 19.05 mm wall. Inside the casing, the shut-in pressure grows with the oil column below the top. Outside, the sea pressure grows faster, because seawater is heavier than oil. The net pressure is therefore highest at the top, and so is the tension. The top section governs burst and pressure with tension. The wellhead section governs collapse, when the casing is empty.</p>
+
+<!-- gen:figure-along -->
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 360" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Checks along the riser for the 19.05 mm wall</title>
+<desc id="f2-d">At the top: burst 0.922, pressure and tension 0.714, collapse 0. At the wellhead, 1,400 m: burst 0.839, pressure and tension 0.569, collapse of the empty casing 0.372.</desc>
+<rect class="c-bg" width="760" height="360"/>
+<line class="c-grid" x1="70" x2="600" y1="300.0" y2="300.0"/>
+<text class="c-mut" x="62" y="304.0" text-anchor="end">0.0</text>
+<line class="c-grid" x1="70" x2="600" y1="232.5" y2="232.5"/>
+<text class="c-mut" x="62" y="236.5" text-anchor="end">0.3</text>
+<line class="c-grid" x1="70" x2="600" y1="165.0" y2="165.0"/>
+<text class="c-mut" x="62" y="169.0" text-anchor="end">0.6</text>
+<line class="c-grid" x1="70" x2="600" y1="97.5" y2="97.5"/>
+<text class="c-mut" x="62" y="101.5" text-anchor="end">0.9</text>
+<line class="c-grid" x1="70" x2="600" y1="30.0" y2="30.0"/>
+<text class="c-mut" x="62" y="34.0" text-anchor="end">1.2</text>
+<text class="c-mut" x="70.0" y="318" text-anchor="middle">0</text>
+<text class="c-mut" x="145.7" y="318" text-anchor="middle">200</text>
+<text class="c-mut" x="221.4" y="318" text-anchor="middle">400</text>
+<text class="c-mut" x="297.1" y="318" text-anchor="middle">600</text>
+<text class="c-mut" x="372.9" y="318" text-anchor="middle">800</text>
+<text class="c-mut" x="448.6" y="318" text-anchor="middle">1,000</text>
+<text class="c-mut" x="524.3" y="318" text-anchor="middle">1,200</text>
+<text class="c-mut" x="600.0" y="318" text-anchor="middle">1,400</text>
+<text class="c-ink" x="335" y="340" text-anchor="middle">Depth below the surface (m); the wellhead is at the right</text>
+<text class="c-ink" x="16" y="165" text-anchor="middle" transform="rotate(-90 16 165)">Utilisation</text>
+<line class="c-base" x1="70" x2="600" y1="75.0" y2="75.0"/>
+<text class="c-ink" x="596" y="69.0" text-anchor="end">limit 1.0</text>
+<g class="pt"><title>Burst, shut in</title><polyline fill="none" class="l-s1" stroke-width="3" points="70.0,92.6 88.9,93.2 107.9,93.9 126.8,94.6 145.7,95.2 164.6,95.9 183.6,96.6 202.5,97.2 221.4,97.9 240.4,98.5 259.3,99.2 278.2,99.9 297.1,100.5 316.1,101.2 335.0,101.9 353.9,102.5 372.9,103.2 391.8,103.9 410.7,104.5 429.6,105.2 448.6,105.8 467.5,106.5 486.4,107.2 505.4,107.8 524.3,108.5 543.2,109.2 562.1,109.8 581.1,110.5 600.0,111.2"/></g>
+<text class="c-ink c-halo" x="608" y="115.2">Burst, shut in</text>
+<g class="pt"><title>Pressure + tension</title><polyline fill="none" class="l-s2" stroke-width="3" points="70.0,139.3 88.9,140.8 107.9,142.2 126.8,143.6 145.7,145.0 164.6,146.3 183.6,147.7 202.5,149.0 221.4,150.3 240.4,151.6 259.3,152.9 278.2,154.2 297.1,155.4 316.1,156.6 335.0,157.8 353.9,159.0 372.9,160.1 391.8,161.3 410.7,162.4 429.6,163.4 448.6,164.5 467.5,165.5 486.4,166.5 505.4,167.5 524.3,168.4 543.2,169.4 562.1,170.3 581.1,171.1 600.0,171.9"/></g>
+<text class="c-ink c-halo" x="608" y="175.9">Pressure + tension</text>
+<g class="pt"><title>Collapse, empty</title><polyline fill="none" class="l-s3" stroke-width="3" points="70.0,300.0 88.9,297.0 107.9,294.0 126.8,291.0 145.7,288.0 164.6,285.0 183.6,282.0 202.5,279.1 221.4,276.1 240.4,273.1 259.3,270.1 278.2,267.1 297.1,264.1 316.1,261.1 335.0,258.1 353.9,255.1 372.9,252.1 391.8,249.1 410.7,246.1 429.6,243.2 448.6,240.2 467.5,237.2 486.4,234.2 505.4,231.2 524.3,228.2 543.2,225.2 562.1,222.2 581.1,219.2 600.0,216.2"/></g>
+<text class="c-ink c-halo" x="608" y="220.2">Collapse, empty</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Where each check is highest along the riser, 19.05 mm wall</p>Shut in: 34.5 MPa at the top plus an oil column of 800 kg/m<sup>3</sup>, against seawater outside. Effective tension falls from 2,121 kN at the top to 606 kN at the wellhead (ttr_static_screen). Collapse assumes the casing is empty. The top governs burst and pressure + tension; the wellhead governs collapse. Drawn from digitalmodel <a href="#ref-3">[3]</a> and <a href="#ref-4">[4]</a>.</figcaption>
+</figure>
+<!-- /gen:figure-along -->
+
+<h2 id="s6">6. The same case by two riser methods in the engine</h2>
+<p>The engine also holds an API STD 2RD strategy and a DNV F201 strategy for riser walls <a href="#ref-5">[5]</a>. No live tool covers them yet. Table 5 runs them on the same section and loads.</p>
+
+<div class="tbl-scroll">
+<!-- gen:table-methods -->
+<table>
+<caption>Table 5. The same section and loads through two riser methods held in the engine</caption>
+<thead><tr><th>Nominal wall (in)</th><th class="t">Method</th><th>Burst or containment</th><th>Collapse, empty</th><th>Pressure + tension</th><th class="t">Result</th></tr></thead>
+<tbody>
+<tr><td>0.545</td><td class="t">API RP 1111 tools (riser factor 0.75)</td><td>1.322</td><td>0.639</td><td>0.958</td><td class="t">fails</td></tr>
+<tr><td>0.545</td><td class="t">API STD 2RD strategy (engine)</td><td>0.991</td><td>0.745</td><td>3.116</td><td class="t">fails</td></tr>
+<tr><td>0.545</td><td class="t">DNV F201 strategy (engine)</td><td>0.921</td><td>0.300</td><td>0.609</td><td class="t">passes</td></tr>
+<tr><td>0.595</td><td class="t">API RP 1111 tools (riser factor 0.75)</td><td>1.197</td><td>0.539</td><td>0.880</td><td class="t">fails</td></tr>
+<tr><td>0.595</td><td class="t">API STD 2RD strategy (engine)</td><td>0.897</td><td>0.629</td><td>0.946</td><td class="t">passes</td></tr>
+<tr><td>0.595</td><td class="t">DNV F201 strategy (engine)</td><td>0.834</td><td>0.222</td><td>0.518</td><td class="t">passes</td></tr>
+<tr><td>0.700</td><td class="t">API RP 1111 tools (riser factor 0.75)</td><td>0.997</td><td>0.412</td><td>0.758</td><td class="t">passes</td></tr>
+<tr><td>0.700</td><td class="t">API STD 2RD strategy (engine)</td><td>0.746</td><td>0.480</td><td>0.618</td><td class="t">passes</td></tr>
+<tr><td>0.700</td><td class="t">DNV F201 strategy (engine)</td><td>0.694</td><td>0.142</td><td>0.392</td><td class="t">passes</td></tr>
+<tr><td>0.750</td><td class="t">API RP 1111 tools (riser factor 0.75)</td><td>0.922</td><td>0.372</td><td>0.714</td><td class="t">passes</td></tr>
+<tr><td>0.750</td><td class="t">API STD 2RD strategy (engine)</td><td>0.690</td><td>0.434</td><td>0.565</td><td class="t">passes</td></tr>
+<tr><td>0.750</td><td class="t">DNV F201 strategy (engine)</td><td>0.642</td><td>0.120</td><td>0.350</td><td class="t">passes</td></tr>
+</tbody>
+</table>
+<p class="tnote">First passing candidate: API RP 1111 tools 0.700 in, API STD 2RD strategy 0.595 in, DNV F201 strategy 0.545 in. Each method scales its indices differently, so compare each with 1.000, not with each other. The DNV collapse column is the external interaction at zero tension. No live tool covers the two engine strategies yet.</p>
+<!-- /gen:table-methods -->
+</div>
+
+<p>Both strategies accept a thinner wall than the tools do. The main reason is the burst factor. The tools apply 0.80 × 0.75 = 0.60 to the burst pressure for a riser design pressure. The API STD 2RD strategy applies 0.80 to the same burst pressure. Scaling the tool's index by 0.60 / 0.80 gives 0.922 × 0.75 = 0.691 for the 19.05 mm wall. Table 5 shows 0.690, because the strategy computes its burst pressure in its own way, with a wall variability parameter. Orcina's public notes describe that method and its clauses <a href="#ref-7">[7]</a>. The DNV strategy uses its own resistance and safety factors. The DNV strategy mixes factors from the 2010 and later editions; DNV lists the current standard as edition 2020-01, amended 2021-10 <a href="#ref-8">[8]</a>. Which method and edition apply is the project's decision, not the tool's.</p>
+
+<h2 id="s7">7. What the result means for the decision</h2>
+<ul>
+<li><strong>Wall.</strong> Carry 19.05 mm (0.750 in) nominal. It passes all three checks, with burst at 0.922.</li>
+<li><strong>What would change it.</strong> Burst is the only check near its limit. The design pressure, the burst design factor and the wall taken off for the allowance and mill tolerance therefore decide the wall. With a 10 % mill under-tolerance deducted as well, the first passing wall becomes 20.24 mm (0.797 in). Fix these three inputs first.</li>
+<li><strong>What does not change it.</strong> Collapse and pressure with tension have margin at every passing wall. In engine runs, 17.78 mm stays the first passing wall with a tension factor of up to 2.0 (pressure with tension 0.845), or with the water depth and riser length at 2,500 m (collapse 0.735).</li>
+<li><strong>What the screen does not cover.</strong> Bending, dynamic tension, fatigue, the stress joint and the tensioner are not checked here (Section 8). A qualified engineer checks those, and the governing code, before the wall is bought.</li>
+</ul>
+
+<h2 id="s8">8. Known limits of each tool</h2>
+<div class="tbl-scroll">
+<table>
+<caption>Table 6. Known limits of the tools in this case</caption>
+<thead><tr><th class="t">Tool</th><th class="t">Known limits, from its documentation</th><th class="t">Effect here</th></tr></thead>
+<tbody>
+<tr><td class="t">ttr_static_screen <a href="#ref-2">[2]</a></td><td class="t">Static only. No dynamic tensioner response, keel-joint contact, VIV or fatigue. The stroke is the geometric part only. Both ends are pinned unless a stress-joint stiffness is given. Inner strings add weight but carry no tension in the model.</td><td class="t">The top tension assumes the casing carries all of it. If the tubing shares the tension, the casing tension is lower and the check is on the safe side.</td></tr>
+<tr><td class="t">pipe_burst <a href="#ref-2">[2]</a></td><td class="t">Internal pressure alone. Weld joint and temperature derating factors are 1.0. A small step at the switch between the thick and thin wall forms, D/t = 15. The design factor is the user's choice.</td><td class="t">The candidates cross D/t = 15 between 19.05 and 20.24 mm. Above about 121 °C a derating factor below 1.0 would lower the allowed pressure.</td></tr>
+<tr><td class="t">pipe_collapse <a href="#ref-2">[2]</a></td><td class="t">No ovality, so an oval pipe collapses at a lower pressure. External pressure alone. The depth check takes E = 207,000 MPa, ν = 0.3, seawater 1,025 kg/m<sup>3</sup> and zero pressure inside.</td><td class="t">Ovality would raise the collapse utilisation. At 0.372 the margin is large, so the wall does not change.</td></tr>
+<tr><td class="t">pipe_combined_loading <a href="#ref-2">[2]</a></td><td class="t">Equation (8) only, with no bending term. The burst check and the effective tension limit are separate. Wall and strengths are used as given.</td><td class="t">Bending is not counted. The static screen gives a peak moment of 5.8 kN·m, 25 m above the wellhead; waves and vessel motion add more.</td></tr>
+</tbody>
+</table>
+</div>
+<p>riser_top_tension <a href="#ref-2">[2]</a> is not used. It gives the minimum top tension of a drilling riser, not a production riser. pipe_burst, pipe_collapse and pipe_combined_loading follow API RP 1111 (2009). Their replies say that a later edition (September 2015, reaffirmed April 2026) was not checked. ttr_static_screen names API STD 2RD as its method basis, with no edition or clause.</p>
+
+<h2 id="s9">9. How to reproduce the numbers</h2>
+<ul>
+<li>Ask the questions of Table 2 in an assistant with Deckhand connected <a href="#ref-1">[1]</a>. The replies of 30 December 2026 are stored with the article <a href="#ref-6">[6]</a>.</li>
+<li>Run <code>python3 scripts/articles/tubular_wall.py</code> from the website repository with digitalmodel on the Python path <a href="#ref-3">[3]</a>. It redraws Tables 3 and 5 and Figures 1 and 2, and writes the engine record. With <code>--check</code> it fails if the page is stale.</li>
+<li>The tests compare the stored replies with the tools run locally, the page with the replies, and the hand check with both.</li>
+</ul>
+
+<p class="signoff">Revised 30 Dec 2026</p>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1">AceEngineer, Deckhand MCP server: address, set-up for each assistant and tool list. <a href="https://www.aceengineer.com/mcp/">https://www.aceengineer.com/mcp/</a>. Accessed 30 December 2026.</li>
+<li id="ref-2">AceEngineer, Deckhand tool documentation: <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/ttr_static_screen.md">ttr_static_screen</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md">pipe_burst</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_collapse.md">pipe_collapse</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_combined_loading.md">pipe_combined_loading</a> and <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/riser_top_tension.md">riser_top_tension</a>. Server commit 6e76e8b1. Accessed 30 December 2026.</li>
+<li id="ref-3">digitalmodel, API RP 1111 pressure checks: <a href="https://github.com/vamseeachanta/digitalmodel/blob/15f3d83815c24236a9a8b572f0c79914ccaeef69/src/digitalmodel/subsea/pipeline/pipeline_pressure.py">pipeline_pressure.py</a> (collapse, pressure with tension) and <a href="https://github.com/vamseeachanta/digitalmodel/blob/15f3d83815c24236a9a8b572f0c79914ccaeef69/src/digitalmodel/subsea/pipeline/pipeline_pressure_workflow.py">pipeline_pressure_workflow.py</a> (burst), commit 15f3d838.</li>
+<li id="ref-4">digitalmodel, top-tensioned riser static screen: <a href="https://github.com/vamseeachanta/digitalmodel/blob/15f3d83815c24236a9a8b572f0c79914ccaeef69/src/digitalmodel/subsea/riser/ttr_screening.py">ttr_screening.py</a>, commit 15f3d838.</li>
+<li id="ref-5">digitalmodel, riser wall strategies: <a href="https://github.com/vamseeachanta/digitalmodel/blob/15f3d83815c24236a9a8b572f0c79914ccaeef69/src/digitalmodel/structural/analysis/wall_thickness_codes/api_std_2rd.py">api_std_2rd.py</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/15f3d83815c24236a9a8b572f0c79914ccaeef69/src/digitalmodel/structural/analysis/wall_thickness_codes/dnv_st_f201.py">dnv_st_f201.py</a>, commit 15f3d838. The figures of this article are drawn from these files and from [3] and [4].</li>
+<li id="ref-6">AceEngineer website repository: <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/scripts/articles/tubular_wall.py">article script</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/tests/js/fixtures/articles/riser-wall">stored tool replies and engine record</a> and <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/tests/python/test_tubular_wall.py">hand-check test</a>.</li>
+<li id="ref-7">Orcina, OrcaFlex help, "Code checks: API STD 2RD". <a href="https://www.orcina.com/webhelp/OrcaFlex/Content/html/Codechecks%2CAPISTD2RD.htm">https://www.orcina.com/webhelp/OrcaFlex/Content/html/Codechecks%2CAPISTD2RD.htm</a>. Accessed 30 December 2026.</li>
+<li id="ref-8">DNV, "DNV-ST-F201 Riser systems", standard listing. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f201-riser-systems/">https://www.dnv.com/energy/standards-guidelines/dnv-st-f201-riser-systems/</a>. Accessed 30 December 2026.</li>
+</ol>
+</section>
+
+<section aria-labelledby="improve">
+<h2 id="improve">Continual improvement</h2>
+<ul>
+<li>Add a live tool for the API STD 2RD and DNV F201 riser wall strategies, so that Section 6 runs through tools as well as the engine.</li>
+<li>Add a bending term and dynamic tension to the riser checks, from a riser response tool, so that the top section is checked with waves and vessel motion.</li>
+<li>Let the tools take the mill under-tolerance and allowance as inputs, so that the wall definition is stated in every reply.</li>
+<li>Check each tool against the later editions it names, and record the result in its documentation.</li>
+</ul>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

@@ -1,152 +1,136 @@
-"""Independent section checks in mm, MPa and N. No engine needed in website CI."""
+"""Hand check of the riser wall article in mm, MPa, N and kg. No engine or tool needed in website CI.
 
-from math import hypot, inf, log, pi, sqrt
+The formulas are written out here from the equations the tools state in their replies, so the test
+checks the page, the stored tool replies and the engine record against arithmetic of its own.
+"""
+
+import importlib.util
+import json
+import re
+from math import log, pi, sqrt
 from pathlib import Path
 
 import pytest
-import yaml
-
 
 ROOT = Path(__file__).resolve().parents[2]
-DRAFT = ROOT / "content/blog/drafts/tubular-wall-thickness.md"
-TEXT = DRAFT.read_text(encoding="utf-8")
+PAGE = ROOT / "content/blog/riser-wall-thickness-pressure-and-tension.html"
+FIXTURES = ROOT / "tests/js/fixtures/articles/riser-wall"
+TEXT = PAGE.read_text(encoding="utf-8")
+ENGINE = json.loads((FIXTURES / "engine.json").read_text(encoding="utf-8"))
+
+D = 273.05            # mm
+SMYS, SMTS = 448.16, 530.9
+E, NU = 207000.0, 0.3
+P_DESIGN, F_D = 34.5, 0.75
+G, G0 = 9.81, 9.80665
+LENGTH = DEPTH = 1400.0
+CANDIDATES_IN = (0.450, 0.495, 0.545, 0.595, 0.650, 0.700, 0.750, 0.797)
 
 
-def rows(block):
-    table = TEXT.split(f"<!-- {block} -->")[1].split(f"<!-- /{block} -->")[0]
-    return [line.strip("|").strip().split(" | ") for line in table.strip().splitlines()[2:]]
+def ring(od, wall):
+    return pi / 4 * (od**2 - (od - 2 * wall) ** 2)
 
 
-def test_unpublished_article():
-    metadata = yaml.safe_load(TEXT.split("---", 2)[1])
-    assert metadata["draft"] is True
-    assert TEXT.rsplit("\n## ", 1)[1].startswith("Continual improvement\n")
-    assert not list((ROOT / "dist").rglob(f"{DRAFT.stem}*"))
+def hand(nominal_in, allowance=1.0, tf=1.4):
+    nominal = nominal_in * 25.4
+    t = nominal - allowance
+    # Submerged weight per metre (m2 and kg/m3), casing at its nominal wall plus the tubing.
+    od, tub_od, tub_wt = D / 1000, 0.1143, 0.00688
+    steel = ring(od, nominal / 1000) + ring(tub_od, tub_wt)
+    contents = pi / 4 * (od - 2 * nominal / 1000) ** 2 - ring(tub_od, tub_wt)
+    w = G0 * (7850 * steel + 800 * contents - 1025 * pi / 4 * od**2)
+    top = tf * w * LENGTH / 1000  # kN
+    p_b = (0.45 * (SMYS + SMTS) * log(D / (D - 2 * t)) if D / t <= 15
+           else 0.90 * (SMYS + SMTS) * t / (D - t))
+    burst = P_DESIGN / (0.80 * F_D * p_b)
+    p_y = 2 * SMYS * t / D
+    p_e = 2 * E * (t / D) ** 3 / (1 - NU**2)
+    p_c = p_y * p_e / sqrt(p_y**2 + p_e**2)
+    collapse = (1025 * G * DEPTH / 1e6) / (0.7 * p_c)
+    t_y = SMYS * pi * (D - t) * t / 1000  # kN
+    combined = sqrt((P_DESIGN / p_b) ** 2 + (top / t_y) ** 2) / 0.90
+    return {"w": w, "top": top, "p_b": p_b, "burst": burst, "p_c": p_c, "collapse": collapse,
+            "t_y": t_y, "combined": combined, "allowed": 0.80 * F_D * p_b}
 
 
-def hand_check(wall, pressure=24, external=14, tension=2.8, loss=2, mill=0.1, sy=450):
-    """Use the public Orcina interaction forms linked in the article."""
-    t = wall * (1 - mill) - loss
-    area = pi / 4 * (300**2 - (300 - 2 * t)**2)
-    elastic = 414000 / (1 - 0.3**2) * (t / 300)**3
-    plastic = sy * t / 150
-    burst = 0.45 * (sy + 540) * log(300 / (300 - 2*t))
-    pull = tension * 1e6 / (sy * area)
-    api = (
-        pressure / (0.8 * burst),
-        external * hypot(1 / elastic, 1 / plastic) / 0.6,
-        pull / 0.8,
-        pull / sqrt(0.8**2 - (pressure / burst)**2) if pressure < 0.8 * burst else inf,
-    )
-
-    # F101 collapse cubic at 0.5% ovality. Check the sign at the demanded
-    # pressure instead of solving for the root as digitalmodel does.
-    pp = 0.96 * plastic
-
-    def residual(p):
-        return (elastic - p) * (pp**2 - p**2) - p * pp * elastic * 1.5 / t
-
-    gamma = 1.15 * 1.14
-    demand = gamma * external
-    collapse_ok = demand < min(elastic, pp) and residual(demand) >= 0
-    pb = 4 * t * 0.96 * min(sy, 540 / 1.15) / (sqrt(3) * (300 - t))
-    ratio = pressure / pb
-
-    def axial(r):
-        # All trial sections in the hand calculation have 15 <= D/t <= 60.
-        assert 15 <= 300 / t <= 60
-        beta = (0.4 + 2 * r / sqrt(3)) * (60 - 300 / t) / 45
-        return pull / (0.96 * min(1.2, 1 + beta * (540 / sy - 1)))
-
-    dnv = (ratio * 1.15 * 1.138, (gamma * axial(0)**2)**2, gamma * axial(ratio)**2 + ratio**2)
-    return api, dnv, collapse_ok, residual
+def fixture(name):
+    return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def test_section_indices_and_reduced_tension():
-    checks = rows("checks")
-    assert [row[0] for row in checks] == ["API", "API", "DNV", "DNV"]
-    assert [float(row[1]) for row in checks] == [16, 17, 14, 15]
-    for label, nominal, remaining, *values in checks:
-        wall = float(nominal)
-        assert float(remaining) == pytest.approx(wall * 0.9 - 2)
-        api, dnv, _, residual = hand_check(wall)
-        burst, collapse, pull, combined = map(float, values)
-        if label == "API":
-            assert [burst, collapse, pull, combined] == pytest.approx(api, abs=0.0005)
-            assert f"{2.8 / api[3]:.3f} MN" in TEXT
-            assert f"{hypot(api[0], api[2]):.3f} at {nominal} mm" in TEXT
-        else:
-            assert [burst, pull, combined] == pytest.approx(dnv, abs=0.0005)
-            # The interval implied by rounding must bracket the physical root.
-            for sign in (-1, 1):
-                p = 1.15 * 1.14 * 14 / sqrt(collapse + sign * 0.0005)
-                assert sign * residual(p) > 0
+def visible(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
 
 
-def test_worked_pull_and_summary():
-    # Mean circumference times metal thickness, using MPa and mm.
-    t = 16 * 0.9 - 2
-    yield_mn = pi * (300 - t) * t * 450 / 1e6
-    burst = -0.45 * (450 + 540) * log(1 - 2 * t / 300)
-    fraction = sqrt(0.8**2 - (24 / burst)**2)
-    assert f"yield pull is {yield_mn:.3f} MN" in TEXT
-    assert f"burst pressure is {burst:.3f} MPa" in TEXT
-    assert f"√(0.80² − (24/{burst:.3f})²) ≈ {fraction:.4f}" in TEXT
-    ratio = 2.8 / (yield_mn * fraction)
-    assert f"2.8 / {yield_mn * fraction:.3f} ≈ {ratio:.3f}" in TEXT
-    decision = TEXT.split("<!-- decision -->")[1].split("<!-- /decision -->")[0]
-    assert "17.000 mm and the DNV F201 model at 15.000 mm, a spread of 2.000 mm" in decision
-    assert f"pull-to-capacity ratio to {ratio:.3f}" in decision
-    assert f"down to {hand_check(17)[0][3]:.3f}" in decision
+def test_hand_check_matches_stored_tool_replies():
+    h = hand(0.750)
+    assert fixture("1_ttr_static_screen")["result"]["submerged_weight_n_per_m"] == pytest.approx(h["w"], rel=1e-9)
+    assert fixture("1_ttr_static_screen")["result"]["top_tension_n"] / 1000 == pytest.approx(h["top"], rel=1e-9)
+    burst = fixture("2_pipe_burst")["result"]
+    assert burst["burst_pressure_mpa"] == pytest.approx(h["p_b"], rel=1e-9)
+    assert burst["utilisation"] == pytest.approx(h["burst"], rel=1e-9)
+    assert fixture("2b_pipe_burst_thinner")["result"]["utilisation"] == pytest.approx(hand(0.700)["burst"], rel=1e-9)
+    collapse = fixture("3_pipe_collapse")["result"]
+    assert collapse["collapse_pressure_mpa"] == pytest.approx(h["p_c"], rel=1e-9)
+    assert collapse["utilisation"] == pytest.approx(h["collapse"], rel=1e-9)
+    combined = fixture("4_pipe_combined_loading")["result"]
+    # The call carries the top tension rounded to 0.01 kN.
+    assert combined["utilisation"] == pytest.approx(h["combined"], rel=1e-6)
+    assert combined["yield_tension_kn"] == pytest.approx(h["t_y"], rel=1e-9)
 
 
-def test_dnv_reference_factors_and_collapse_pressures():
-    # Under OS-F201 (Keprate, Tables 6.6 and 6.7), use the same normal
-    # safety class factor for burst as for combined loading.
-    alternate = []
-    for wall, pc in [(14, 17.613), (15, 21.762)]:
-        _, dnv, collapse_ok, residual = hand_check(wall)
-        alternate.append(dnv[0] * 1.14 / 1.138)
-        assert alternate[-1] < 1
-        assert collapse_ok == (wall == 15)
-        # Check the rounded pressure directly against the cubic as well
-        # as checking the independently rounded indices in Table 1.
-        assert residual(pc - 0.0005) > 0 > residual(pc + 0.0005)
-    assert "17.613 and 21.762 MPa" in TEXT
-    assert f"**{alternate[0]:.3f} and {alternate[1]:.3f}**" in TEXT
+@pytest.mark.parametrize("nominal_in", CANDIDATES_IN)
+def test_engine_record_matches_hand_check(nominal_in):
+    row = next(r for r in ENGINE["rows"] if r["nominal_in"] == nominal_in)
+    h = hand(nominal_in)
+    for key, mine in (("burst", "burst"), ("collapse", "collapse"), ("combined", "combined"),
+                      ("top_tension_kn", "top"), ("burst_pressure_mpa", "p_b")):
+        assert row[key] == pytest.approx(h[mine], rel=1e-9), key
 
 
-def test_first_passing_walls_for_each_change():
-    cases = [
-        ("Base case", {}),
-        ("Operating overpressure from 24 to 30 MPa", dict(pressure=30)),
-        ("Drained external pressure from 14 to 20 MPa", dict(external=20)),
-        ("Effective tension from 2.8 to 3.5 MN", dict(tension=3.5)),
-        ("Wall loss from 2.000 to 3.000 mm", dict(loss=3)),
-        ("Mill under-tolerance from 10.0% to 12.5%", dict(mill=0.125)),
-        ("Yield strength from 450 to 400 MPa", dict(sy=400)),
-    ]
-    for row, (label, case) in zip(rows("sensitivity"), cases, strict=True):
-        printed, a, d, larger = row
-        assert printed == label
-        first_api = first_dnv = None
-        for wall in range(10, 26):
-            api, dnv, collapse_ok, _ = hand_check(wall, **case)
-            # API Method 1 unity boundary written as a vector length.
-            if first_api is None and max(api[1], hypot(api[0], api[2])) <= 1:
-                first_api = wall
-            if first_dnv is None and collapse_ok and max(dnv) <= 1:
-                first_dnv = wall
-            if first_api and first_dnv:
-                # Confirm both still pass at the larger of the two minima.
-                assert collapse_ok and max(*api, *dnv) <= 1
-                break
-        assert float(a) == first_api
-        assert float(d) == first_dnv
-        assert float(larger) == max(first_api, first_dnv)
-        # Check the stated reason for rejecting the preceding API wall.
-        prior = hand_check(first_api - 1, **case)[0]
-        if "external" in case:
-            assert prior[3] <= 1 < prior[1]
-        elif "pressure" in case or "tension" in case or not case:
-            assert max(prior[:3]) <= 1 < prior[3]
+def test_selection_and_page_numbers():
+    walls = [w for w in CANDIDATES_IN if max(hand(w)[k] for k in ("burst", "collapse", "combined")) <= 1]
+    assert walls[0] == ENGINE["first_pass_in"] == 0.700
+    assert ENGINE["next_in"] == 0.750
+    # 10 % mill under-tolerance on top of the 1.0 mm allowance.
+    tol = next(w for w in CANDIDATES_IN
+               if max(hand(w, allowance=w * 25.4 * 0.10 + 1.0)[k] for k in ("burst", "collapse", "combined")) <= 1)
+    assert tol == ENGINE["first_pass_with_10pct_tolerance_in"] == 0.797
+    text = visible(TEXT)
+    h, thin = hand(0.750), hand(0.700)
+    for shown in (f"{h['burst']:.3f}", f"{h['collapse']:.3f}", f"{h['combined']:.3f}", f"{thin['burst']:.3f}",
+                  f"{h['p_b']:.2f} MPa", f"{h['p_c']:.2f} MPa", f"{h['top']:,.1f} kN", f"{h['w']:,.1f} N/m",
+                  f"{thin['allowed']:.1f} MPa", f"{h['allowed']:.1f} MPa"):
+        assert shown in text, shown
+    # Margin of the first passing wall: pressure increase and wall loss to reach a utilisation of 1.
+    assert f"{(1 / thin['burst'] - 1) * 100:.2f} %" in text
+    lo, hi = 15.0, 16.78
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        p_b = 0.90 * (SMYS + SMTS) * mid / (D - mid)
+        lo, hi = (mid, hi) if P_DESIGN / (0.60 * p_b) > 1 else (lo, mid)
+    assert f"{16.78 - hi:.3f} mm" in text
+
+
+def test_page_structure():
+    assert TEXT.count("<h1") == 1
+    numbered = re.findall(r'<h2 id="s\d">(\d)\. ', TEXT)
+    assert numbered == [str(i) for i in range(1, len(numbered) + 1)]
+    for kind, count in (("Table", 6), ("Figure", 2)):
+        for i in range(1, count + 1):
+            assert f"{kind} {i}." in TEXT, f"{kind} {i} caption"
+    refs = set(re.findall(r'id="ref-(\d+)"', TEXT))
+    cited = set(re.findall(r'href="#ref-(\d+)"', TEXT))
+    assert cited == refs
+    tail = TEXT.split('<h2 id="improve">')[1]
+    assert tail.startswith("Continual improvement</h2>")
+    assert "Screening result" in TEXT or "screening result" in TEXT
+    assert "A qualified engineer checks it" in TEXT
+
+
+@pytest.mark.skipif(importlib.util.find_spec("digitalmodel") is None, reason="digitalmodel not on the path")
+def test_generator_is_current():
+    spec = importlib.util.spec_from_file_location("tubular_wall", ROOT / "scripts/articles/tubular_wall.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    res = module.results()
+    assert module.render(TEXT, res) == TEXT

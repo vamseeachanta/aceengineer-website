@@ -1,0 +1,530 @@
+{
+ "along_next": [
+  {
+   "burst": 0.9218897829506468,
+   "collapse_empty": 0.0,
+   "combined": 0.7141490479652906,
+   "depth_m": 0.0,
+   "net_mpa": 34.5,
+   "tension_kn": 2121.2733850174295
+  },
+  {
+   "burst": 0.9189407376993167,
+   "collapse_empty": 0.013296821456349679,
+   "combined": 0.7077662110828296,
+   "depth_m": 50.0,
+   "net_mpa": 34.3896375,
+   "tension_kn": 2067.159268052699
+  },
+  {
+   "burst": 0.9159916924479865,
+   "collapse_empty": 0.026593642912699358,
+   "combined": 0.7014535338077363,
+   "depth_m": 100.0,
+   "net_mpa": 34.279275,
+   "tension_kn": 2013.0451510879689
+  },
+  {
+   "burst": 0.9130426471966563,
+   "collapse_empty": 0.039890464369049035,
+   "combined": 0.6952129273339074,
+   "depth_m": 150.0,
+   "net_mpa": 34.1689125,
+   "tension_kn": 1958.9310341232383
+  },
+  {
+   "burst": 0.9100936019453263,
+   "collapse_empty": 0.053187285825398715,
+   "combined": 0.6890463498727816,
+   "depth_m": 200.0,
+   "net_mpa": 34.058550000000004,
+   "tension_kn": 1904.816917158508
+  },
+  {
+   "burst": 0.9071445566939961,
+   "collapse_empty": 0.06648410728174839,
+   "combined": 0.6829558067062829,
+   "depth_m": 250.0,
+   "net_mpa": 33.9481875,
+   "tension_kn": 1850.7028001937779
+  },
+  {
+   "burst": 0.9041955114426657,
+   "collapse_empty": 0.07978092873809807,
+   "combined": 0.676943350107421,
+   "depth_m": 300.0,
+   "net_mpa": 33.837824999999995,
+   "tension_kn": 1796.5886832290473
+  },
+  {
+   "burst": 0.9012464661913357,
+   "collapse_empty": 0.09307775019444775,
+   "combined": 0.6710110791153084,
+   "depth_m": 350.0,
+   "net_mpa": 33.7274625,
+   "tension_kn": 1742.4745662643172
+  },
+  {
+   "burst": 0.8982974209400055,
+   "collapse_empty": 0.10637457165079743,
+   "combined": 0.6651611391507517,
+   "depth_m": 400.0,
+   "net_mpa": 33.6171,
+   "tension_kn": 1688.3604492995867
+  },
+  {
+   "burst": 0.8953483756886753,
+   "collapse_empty": 0.11967139310714713,
+   "combined": 0.6593957214580362,
+   "depth_m": 450.0,
+   "net_mpa": 33.5067375,
+   "tension_kn": 1634.2463323348563
+  },
+  {
+   "burst": 0.8923993304373452,
+   "collapse_empty": 0.13296821456349678,
+   "combined": 0.6537170623580246,
+   "depth_m": 500.0,
+   "net_mpa": 33.396375,
+   "tension_kn": 1580.132215370126
+  },
+  {
+   "burst": 0.889450285186015,
+   "collapse_empty": 0.14626503601984647,
+   "combined": 0.6481274422973076,
+   "depth_m": 550.0,
+   "net_mpa": 33.2860125,
+   "tension_kn": 1526.0180984053957
+  },
+  {
+   "burst": 0.8865012399346848,
+   "collapse_empty": 0.15956185747619614,
+   "combined": 0.6426291846778336,
+   "depth_m": 600.0,
+   "net_mpa": 33.17565,
+   "tension_kn": 1471.9039814406651
+  },
+  {
+   "burst": 0.8835521946833546,
+   "collapse_empty": 0.17285867893254583,
+   "combined": 0.6372246544512759,
+   "depth_m": 650.0,
+   "net_mpa": 33.0652875,
+   "tension_kn": 1417.7898644759348
+  },
+  {
+   "burst": 0.8806031494320246,
+   "collapse_empty": 0.1861555003888955,
+   "combined": 0.6319162564623589,
+   "depth_m": 700.0,
+   "net_mpa": 32.954925,
+   "tension_kn": 1363.6757475112045
+  },
+  {
+   "burst": 0.8776541041806944,
+   "collapse_empty": 0.1994523218452452,
+   "combined": 0.6267064335255054,
+   "depth_m": 750.0,
+   "net_mpa": 32.8445625,
+   "tension_kn": 1309.5616305464744
+  },
+  {
+   "burst": 0.8747050589293642,
+   "collapse_empty": 0.21274914330159486,
+   "combined": 0.6215976642194839,
+   "depth_m": 800.0,
+   "net_mpa": 32.7342,
+   "tension_kn": 1255.447513581744
+  },
+  {
+   "burst": 0.871756013678034,
+   "collapse_empty": 0.22604596475794453,
+   "combined": 0.6165924603852867,
+   "depth_m": 850.0,
+   "net_mpa": 32.6238375,
+   "tension_kn": 1201.3333966170135
+  },
+  {
+   "burst": 0.8688069684267038,
+   "collapse_empty": 0.23934278621429425,
+   "combined": 0.6116933643132377,
+   "depth_m": 900.0,
+   "net_mpa": 32.513475,
+   "tension_kn": 1147.2192796522831
+  },
+  {
+   "burst": 0.8658579231753737,
+   "collapse_empty": 0.2526396076706439,
+   "combined": 0.6069029456063932,
+   "depth_m": 950.0,
+   "net_mpa": 32.4031125,
+   "tension_kn": 1093.1051626875528
+  },
+  {
+   "burst": 0.8629088779240435,
+   "collapse_empty": 0.26593642912699356,
+   "combined": 0.6022237977086167,
+   "depth_m": 1000.0,
+   "net_mpa": 32.29275,
+   "tension_kn": 1038.9910457228225
+  },
+  {
+   "burst": 0.8599598326727135,
+   "collapse_empty": 0.27923325058334325,
+   "combined": 0.5976585340873701,
+   "depth_m": 1050.0,
+   "net_mpa": 32.182387500000004,
+   "tension_kn": 984.8769287580922
+  },
+  {
+   "burst": 0.8570107874213833,
+   "collapse_empty": 0.29253007203969295,
+   "combined": 0.593209784063229,
+   "depth_m": 1100.0,
+   "net_mpa": 32.072025000000004,
+   "tension_kn": 930.7628117933618
+  },
+  {
+   "burst": 0.8540617421700529,
+   "collapse_empty": 0.30582689349604264,
+   "combined": 0.5888801882804551,
+   "depth_m": 1150.0,
+   "net_mpa": 31.961662499999996,
+   "tension_kn": 876.6486948286314
+  },
+  {
+   "burst": 0.8511126969187229,
+   "collapse_empty": 0.3191237149523923,
+   "combined": 0.5846723938156384,
+   "depth_m": 1200.0,
+   "net_mpa": 31.851300000000002,
+   "tension_kn": 822.5345778639011
+  },
+  {
+   "burst": 0.8481636516673927,
+   "collapse_empty": 0.332420536408742,
+   "combined": 0.5805890489244493,
+   "depth_m": 1250.0,
+   "net_mpa": 31.7409375,
+   "tension_kn": 768.4204608991707
+  },
+  {
+   "burst": 0.8452146064160624,
+   "collapse_empty": 0.34571735786509167,
+   "combined": 0.5766327974299479,
+   "depth_m": 1300.0,
+   "net_mpa": 31.630574999999997,
+   "tension_kn": 714.3063439344404
+  },
+  {
+   "burst": 0.8422655611647324,
+   "collapse_empty": 0.35901417932144136,
+   "combined": 0.5728062727596315,
+   "depth_m": 1350.0,
+   "net_mpa": 31.5202125,
+   "tension_kn": 660.19222696971
+  },
+  {
+   "burst": 0.8393165159134023,
+   "collapse_empty": 0.372311000777791,
+   "combined": 0.5691120916424797,
+   "depth_m": 1400.0,
+   "net_mpa": 31.409850000000002,
+   "tension_kn": 606.0781100049796
+  }
+ ],
+ "below_in": 0.65,
+ "case": {
+  "allowance_mm": 1.0,
+  "current_n_m": 50.0,
+  "depth_m": 1400.0,
+  "design_mpa": 34.5,
+  "e_mpa": 207000.0,
+  "f_d": 0.75,
+  "length_m": 1400.0,
+  "nu": 0.3,
+  "od_m": 0.27305,
+  "offset_m": 35.0,
+  "oil": 800.0,
+  "sea": 1025.0,
+  "smts": 530.9,
+  "smys": 448.16,
+  "steel": 7850.0,
+  "stroke_cap_m": 7.5,
+  "tf": 1.4,
+  "tf_min": 1.3,
+  "tubing": [
+   [
+    0.1143,
+    0.00688
+   ]
+  ]
+ },
+ "first_pass_in": 0.7,
+ "first_pass_with_10pct_tolerance_in": 0.797,
+ "method_first_pass_in": {
+  "api_2rd": 0.595,
+  "dnv_f201": 0.545
+ },
+ "methods": {
+  "0.45": {
+   "api_2rd": {
+    "burst": 1.231664109967505,
+    "collapse": 1.1514286388422792,
+    "combined": null
+   },
+   "dnv_f201": {
+    "burst": 1.14419223880916,
+    "collapse": 0.7339224323566326,
+    "combined": 0.8835406420597097
+   }
+  },
+  "0.495": {
+   "api_2rd": {
+    "burst": 1.1050476423890738,
+    "collapse": 0.9166219845841362,
+    "combined": null
+   },
+   "dnv_f201": {
+    "burst": 1.0266987881624743,
+    "collapse": 0.45042892780494065,
+    "combined": 0.73172923282689
+   }
+  },
+  "0.545": {
+   "api_2rd": {
+    "burst": 0.9907789014506851,
+    "collapse": 0.7452136333281666,
+    "combined": 3.1155969037843736
+   },
+   "dnv_f201": {
+    "burst": 0.9206785012578111,
+    "collapse": 0.30003836971311515,
+    "combined": 0.6089661760495635
+   }
+  },
+  "0.595": {
+   "api_2rd": {
+    "burst": 0.8970599389658598,
+    "collapse": 0.6292678914672319,
+    "combined": 0.9460945103572872
+   },
+   "dnv_f201": {
+    "burst": 0.8337393118333325,
+    "collapse": 0.22240645341655832,
+    "combined": 0.5183538680915104
+   }
+  },
+  "0.65": {
+   "api_2rd": {
+    "burst": 0.8116790032493478,
+    "collapse": 0.5399429921137587,
+    "combined": 0.7094744879088539
+   },
+   "dnv_f201": {
+    "burst": 0.7545506586575467,
+    "collapse": 0.17213257263796888,
+    "combined": 0.44369868983413585
+   }
+  },
+  "0.7": {
+   "api_2rd": {
+    "burst": 0.7463822292010036,
+    "collapse": 0.48042549447510724,
+    "combined": 0.6184536559246705
+   },
+   "dnv_f201": {
+    "burst": 0.6940029578085997,
+    "collapse": 0.14176444492059542,
+    "combined": 0.39168179006623216
+   }
+  },
+  "0.75": {
+   "api_2rd": {
+    "burst": 0.6902610267201778,
+    "collapse": 0.4343628342407563,
+    "combined": 0.5654985413939961
+   },
+   "dnv_f201": {
+    "burst": 0.6419755428408893,
+    "collapse": 0.11955960634700424,
+    "combined": 0.3504894213941218
+   }
+  },
+  "0.797": {
+   "api_2rd": {
+    "burst": 0.6442499279625583,
+    "collapse": 0.3995642893262857,
+    "combined": 0.532401783424139
+   },
+   "dnv_f201": {
+    "burst": 0.599331219902141,
+    "collapse": 0.10347083440934696,
+    "combined": 0.319719393235883
+   }
+  }
+ },
+ "next_in": 0.75,
+ "rows": [
+  {
+   "angle_lower_deg": 6.918675311806059,
+   "base_tension_kn": 381.2556208740574,
+   "burst": 1.6430830526997555,
+   "burst_allowable_mpa": 20.99711267991775,
+   "burst_pressure_mpa": 34.99518779986291,
+   "checked_mm": 10.429999999999998,
+   "collapse": 0.9869388332933821,
+   "collapse_pressure_mpa": 20.376642727586198,
+   "combined": 1.160897444516412,
+   "d_over_t": 26.179290508149574,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 20.99711267991775,
+   "nominal_in": 0.45,
+   "nominal_mm": 11.43,
+   "submerged_weight_n_per_m": 680.813608703674,
+   "top_tension_kn": 1334.394673059201,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 3856.51539690856
+  },
+  {
+   "angle_lower_deg": 6.5781694714673575,
+   "base_tension_kn": 415.8794612813146,
+   "burst": 1.4743600960035044,
+   "burst_allowable_mpa": 23.399982198051838,
+   "burst_pressure_mpa": 38.99997033008639,
+   "checked_mm": 11.573,
+   "collapse": 0.7856759867864024,
+   "collapse_pressure_mpa": 25.596429492845548,
+   "combined": 1.0536625249077745,
+   "d_over_t": 23.593709496241253,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 23.399982198051838,
+   "nominal_in": 0.495,
+   "nominal_mm": 12.572999999999999,
+   "submerged_weight_n_per_m": 742.6418951452047,
+   "top_tension_kn": 1455.5781144846012,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 4260.518062440312
+  },
+  {
+   "angle_lower_deg": 6.263569535846996,
+   "base_tension_kn": 453.9776527204285,
+   "burst": 1.3221128330464333,
+   "burst_allowable_mpa": 26.09459581487047,
+   "burst_pressure_mpa": 43.49099302478411,
+   "checked_mm": 12.843,
+   "collapse": 0.6387545428527143,
+   "collapse_pressure_mpa": 31.483924811219907,
+   "combined": 0.9579534050410645,
+   "d_over_t": 21.260608892003425,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 26.09459581487047,
+   "nominal_in": 0.545,
+   "nominal_mm": 13.843,
+   "submerged_weight_n_per_m": 810.6743798579084,
+   "top_tension_kn": 1588.9217845215003,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 4705.095278578334
+  },
+  {
+   "angle_lower_deg": 6.0002595456540035,
+   "base_tension_kn": 491.68348379456785,
+   "burst": 1.1972664095927257,
+   "burst_allowable_mpa": 28.815641801673756,
+   "burst_pressure_mpa": 48.026069669456255,
+   "checked_mm": 14.112999999999998,
+   "collapse": 0.5393724784004846,
+   "collapse_pressure_mpa": 37.28499470280338,
+   "combined": 0.8804537889438355,
+   "d_over_t": 19.34741018918728,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 28.815641801673756,
+   "nominal_in": 0.595,
+   "nominal_mm": 15.112999999999998,
+   "submerged_weight_n_per_m": 878.0062210617284,
+   "top_tension_kn": 1720.8921932809876,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 5145.130774239707
+  },
+  {
+   "angle_lower_deg": 5.7561658369652795,
+   "base_tension_kn": 532.7067217545738,
+   "burst": 1.0835499119745713,
+   "burst_allowable_mpa": 31.839788475576608,
+   "burst_pressure_mpa": 53.06631412596101,
+   "checked_mm": 15.509999999999996,
+   "collapse": 0.46280827895465027,
+   "collapse_pressure_mpa": 43.453198472213565,
+   "combined": 0.8108660351705017,
+   "d_over_t": 17.60477111540942,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 31.839788475576608,
+   "nominal_in": 0.65,
+   "nominal_mm": 16.509999999999998,
+   "submerged_weight_n_per_m": 951.2620031331678,
+   "top_tension_kn": 1864.4735261410085,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 5623.92413231669
+  },
+  {
+   "angle_lower_deg": 5.566763089757527,
+   "base_tension_kn": 569.5885960622642,
+   "burst": 0.9966021965728479,
+   "burst_allowable_mpa": 34.61762388106294,
+   "burst_pressure_mpa": 57.696039801771555,
+   "checked_mm": 16.779999999999998,
+   "collapse": 0.4117932809786634,
+   "collapse_pressure_mpa": 48.83639663135252,
+   "combined": 0.7584736995225906,
+   "d_over_t": 16.272348033373067,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 34.61762388106294,
+   "nominal_in": 0.7,
+   "nominal_mm": 17.779999999999998,
+   "submerged_weight_n_per_m": 1017.1224929683293,
+   "top_tension_kn": 1993.5600862179251,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 6054.422014977107
+  },
+  {
+   "angle_lower_deg": 5.40208819966411,
+   "base_tension_kn": 606.0781100049796,
+   "burst": 0.9218897829506468,
+   "burst_allowable_mpa": 37.42312870588235,
+   "burst_pressure_mpa": 62.37188117647057,
+   "checked_mm": 18.049999999999997,
+   "collapse": 0.372311000777791,
+   "collapse_pressure_mpa": 54.01532578405517,
+   "combined": 0.7141490479652906,
+   "d_over_t": 15.127423822714686,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 37.42312870588235,
+   "nominal_in": 0.75,
+   "nominal_mm": 19.049999999999997,
+   "submerged_weight_n_per_m": 1082.282339294607,
+   "top_tension_kn": 2121.2733850174295,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 6480.3781771608765
+  },
+  {
+   "angle_lower_deg": 5.265787750790583,
+   "base_tension_kn": 640.0204989303471,
+   "burst": 0.8589999039500776,
+   "burst_allowable_mpa": 40.16298470040927,
+   "burst_pressure_mpa": 66.93830783401543,
+   "checked_mm": 19.243799999999997,
+   "collapse": 0.34248367656538764,
+   "collapse_pressure_mpa": 58.71958687689591,
+   "combined": 0.6774597482433802,
+   "d_over_t": 14.188985543395797,
+   "geometric_stroke_m": 0.4374316619789637,
+   "largest_design_mpa": 40.16298470040927,
+   "nominal_in": 0.797,
+   "nominal_mm": 20.2438,
+   "submerged_weight_n_per_m": 1142.8937480899062,
+   "top_tension_kn": 2240.071746256216,
+   "water_pressure_mpa": 14.07735,
+   "yield_tension_kn": 6876.635828883016
+  }
+ ]
+}

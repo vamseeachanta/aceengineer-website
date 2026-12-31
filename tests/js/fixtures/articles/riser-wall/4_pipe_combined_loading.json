@@ -1,0 +1,28 @@
+{
+ "arguments": {
+  "effective_tension_kn": 2121.27,
+  "external_pressure_mpa": 0,
+  "internal_pressure_mpa": 34.5,
+  "load_condition": "operational",
+  "outside_diameter_m": 0.27305,
+  "smts_mpa": 530.9,
+  "smys_mpa": 448.16,
+  "wall_thickness_m": 0.01805
+ },
+ "commit": "6e76e8b1cc81f98168c36bffe1de139e9f029cb6",
+ "notice": "Screening result. Verify with a qualified engineer before use.",
+ "result": {
+  "burst_pressure_mpa": 62.37188117647059,
+  "combined_load_limit": 0.9,
+  "combined_load_ratio": 0.6427338771420641,
+  "pass_fail": "PASS",
+  "pressure_ratio": 0.553133869770388,
+  "tension_ratio": 0.3273373778518202,
+  "utilisation": 0.7141487523800713,
+  "yield_tension_kn": 6480.378177160877
+ },
+ "retrieved": "2026-12-30",
+ "server": "https://www.aceengineer.com/api/mcp",
+ "tool": "pipe_combined_loading",
+ "warnings": []
+}

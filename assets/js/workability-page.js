@@ -103,25 +103,36 @@
     return t;
   }
 
-  /** The answer sentence, chart and table for an hourly record. */
-  function renderSeries(r, job, month, label) {
+  /**
+   * The answer sentence, chart and table for an hourly record.
+   * place is the phrase that names the record in the sentence: "at NOAA buoy ..." or "in your record".
+   * job.tp is null unless the period limit was applied to this record.
+   */
+  function renderSeries(r, job, month, place) {
     const m = month ? r.months[month - 1] : null;
     const share = m ? m.share_pct : r.share_pct;
     const wait = m ? m.wait : r.all;
     const when = m ? `Starting in ${LONG[month - 1]}` : 'Starting at any midnight of the year';
+    const limits = job.tp !== null ? `Hs at or below ${job.hs} m and Tp at or below ${job.tp} s hold` : `The ${job.hs} m limit is met`;
     let answer;
-    if (share === null || !wait) {
-      answer = `${when}, the record at ${label} holds no start that finishes before the record ends, so no number is given.`;
+    if (m && m.hours === 0) {
+      answer = `The record holds no data for ${LONG[month - 1]}, so no number is given.`;
+    } else if (share === null || !wait) {
+      answer = `${when}, no start ${place} finishes before the record ends, so no number is given.`;
     } else {
       const days = m ? `${fmt(share / 100 * DAYS_IN_MONTH[month - 1], 1)} days of the month` : `about ${fmt(share * 3.6525, 0)} days a year`;
-      answer = `${when}, a job of ${jobText(job)} at ${label} waits a mean of ${fmt(wait.mean, 2)} days on weather (P80 ${fmt(wait.p80, 2)} days). `
-        + `The ${job.hs} m limit is met in ${fmt(share, 1)}% of the hours, ${days}.`;
+      answer = `${when}, a job of ${jobText(job)} ${place} waits a mean of ${fmt(wait.mean, 2)} days on weather (P80 ${fmt(wait.p80, 2)} days). `
+        + `${limits} in ${fmt(share, 1)}% of the hours, ${days}.`;
     }
     if (r.best_months.length) answer += ` Best start months: ${list(r.best_months.map(k => LONG[k - 1]))}.`;
     const notes = [];
     if (r.missing_hours) notes.push(`${r.missing_hours} of ${r.record_hours} hours have no Hs; a missing hour blocks work.`);
-    if (r.unfinished) notes.push(`${r.unfinished} start(s) near the end of the record did not finish and are left out.`);
-    if (r.start_years < 10) notes.push(`The finished starts cover ${r.start_years} year(s); a few years do not establish long-term weather downtime.`);
+    if (r.unfinished) {
+      const starts = r.unfinished + (r.all ? r.all.finished : 0);
+      notes.push(r.all ? `${r.unfinished} of ${starts} starts, near the end of the record, did not finish and are left out.`
+        : `None of the ${starts} starts finished before the record ends.`);
+    }
+    if (r.all && r.start_years < 10) notes.push(`The finished starts cover ${r.start_years} year(s); a few years do not establish long-term weather downtime.`);
     return { answer, notes, chart: seriesChart(r, month), table: seriesTable(r, month) };
   }
 
@@ -170,13 +181,13 @@
       else if (table.kind === 'scatter') out = renderScatter(table, job, E);
       else {
         if (job.tp !== null && !table.tp_s) out = { error: 'The period limit needs a Tp column in the time series. Leave the period limit empty or add Tp.' };
-        else out = renderSeries(E.analyseSeries(table, job), job, month, 'your record');
+        else out = renderSeries(E.analyseSeries(table, job), job, month, 'in your record');
       }
     } else if (!state.station) {
       out = { error: 'The stored record has not loaded. Reload the page or bring your own data.' };
     } else {
       const st = state.station;
-      out = renderSeries(E.analyseSeries({ ...st, tp_s: null }, { ...job, tp: null }), { ...job, tp: null }, month, `NOAA buoy ${st.station} (${st.years[0]} to ${st.years.at(-1)})`);
+      out = renderSeries(E.analyseSeries({ ...st, tp_s: null }, { ...job, tp: null }), { ...job, tp: null }, month, `at NOAA buoy ${st.station} (${st.years[0]} to ${st.years.at(-1)})`);
       if (job.tp !== null) {
         const sc = E.scatterShare(st.scatter, { hs: job.hs, tp: job.tp });
         out.notes.unshift(`The stored hourly record has Hs only, so the period limit is not applied to the wait. On the station's scatter table, Hs at or below ${job.hs} m and Tp at or below ${job.tp} s hold in ${fmt(sc.pct, 1)}% of the hours.`);

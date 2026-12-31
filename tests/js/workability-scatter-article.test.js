@@ -178,7 +178,14 @@ test('step 2 names the Deckhand Weibull tool on main, why the fit still runs out
   const samples = pooledRecord.hs_m.filter(v => v !== null);
   const fit = tool('metocean-weibull-hs').compute({ hs_m: samples, n_params: 2 }).result;
   const kh = tool('hs-persistence').compute({ k: fit.weibull_shape, lam_m: fit.scale_m, h_t_m: 1.5 }).result;
-  expect(text).toContain(`On the ${samples.length.toLocaleString('en-US')} hourly Hs values of step 3, with two parameters, that tool gives k = ${round(fit.weibull_shape, 3)} and scale ${round(fit.scale_m, 3)} m; hs_persistence then gives P = ${round(kh.P_below, 3)} and a mean calm spell of ${round(kh.tau_calm_mean_days, 2)} days`);
+  expect(text).toContain(`The tool's code, run from the repository on the ${samples.length.toLocaleString('en-US')} hourly Hs values of step 3 with two parameters, gives k = ${round(fit.weibull_shape, 3)} and scale ${round(fit.scale_m, 3)} m; the server takes requests of up to 64 KB, so this set cannot be sent to it. hs_persistence then gives P = ${round(kh.P_below, 3)} and a mean calm spell of ${round(kh.tau_calm_mean_days, 2)} days`);
+  // The claim that this set cannot be sent: the request body is over the server's limit.
+  const limit = Number(fs.readFileSync(path.join(root, 'mcp-server/server.js'), 'utf8').match(/const MAX_BODY_BYTES = (\d+) \* 1024;/)[1]) * 1024;
+  expect(limit).toBe(65536);
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'metocean_weibull_hs', arguments: { hs_m: samples, n_params: 2 } } });
+  expect(Buffer.byteLength(body)).toBeGreaterThan(limit);
+  // Only the calls of Table 2 are said to have been made to the server.
+  expect(text).toContain('Every call of Table 2 was made to the public server');
 });
 
 test('the JSON-LD word count is the article text without the SVG figures', () => {
@@ -212,7 +219,7 @@ test('the MCP product is named Deckhand and the blog index lists the article und
   expect(card.previousElementSibling).toBe(topics);
 });
 
-// The page follows docs/article-standard.md (owner's reviews of 31 Dec 2026).
+// The page follows docs/article-standard.md (order, tool first, folds).
 describe('article standard', () => {
   const E = require(path.join(root, 'assets/js/workability-engine.js'));
   const station = JSON.parse(read('assets/data/workability/ndbc-42002-2021-2023.json'));

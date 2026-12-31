@@ -44,7 +44,7 @@ Docs index: `docs/README.md`. Full operator map: `docs/maps/aceengineer-website-
 
 ## Writing
 
-- Plain engineering English. State each result with its criterion and source. No selling, no superlatives, no question-style sentences.
+- Plain engineering English. State each result with its criterion and source. No selling, no superlatives, no question-style sentences (an article title and its summary question excepted; see `docs/article-standard.md`).
 - The executive summary stands alone: the question, the result and the recommendation. It refers to no later section and carries at most one line that points to the full report.
 - Engineering articles follow `docs/article-standard.md` (order, executive summary, tool first, folds).
 - Newsletter and article work: read fleet-ops `docs/newsletter-playbook.md` first. Pages follow `docs/seo-metadata.md`.

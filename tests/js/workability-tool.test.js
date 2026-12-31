@@ -224,12 +224,55 @@ describe('the page', () => {
     set('wk-hours', '2'); set('wk-prep-hours', '0');
     page.run();
     // From midnight: hours 0 and 1 are calm, so the job finishes at hour 2 with no wait.
-    expect(text('wk-answer')).toContain('Starting at any midnight of the year, a job of 2 h without a break at Hs below 1.5 m at your record waits a mean of 0.00 days');
+    expect(text('wk-answer')).toContain('Starting at any midnight of the year, a job of 2 h without a break at Hs below 1.5 m in your record waits a mean of 0.00 days');
     set('wk-paste', 'Hs\\Tp, 5, 7\n0.5, 1');
     page.run();
     expect(text('wk-error')).toMatch(/one count for each/);
     expect(text('wk-answer')).toBe('');
     expect(doc.getElementById('wk-table').innerHTML).toBe('');
+  });
+
+  // Ten days, Hs 0.5 m in every hour, Tp 7 s for the first 12 h of each day and 12 s for the last 12 h.
+  const tenDays = (month = 3) => Array.from({ length: 240 }, (_, i) => {
+    const d = new Date(Date.UTC(2023, month - 1, 1, i));
+    return `${d.toISOString().slice(0, 13).replace('T', ' ')}:00, 0.5, ${i % 24 < 12 ? 7 : 12}`;
+  }).join('\n');
+
+  test('own series with a period limit: the share names both limits, not the Hs limit alone', () => {
+    const { set, page, text } = open();
+    set('wk-source', 'own'); set('wk-paste', tenDays());
+    set('wk-hs', '1.5'); set('wk-tp', '8'); set('wk-hours', '6'); set('wk-prep-hours', '0');
+    page.run();
+    expect(text('wk-error')).toBe('');
+    // Hs is within 1.5 m in all 240 hours; Hs and Tp together in the 120 hours with Tp 7 s: 50.0%.
+    expect(text('wk-answer')).toContain('Hs at or below 1.5 m and Tp at or below 8 s hold in 50.0% of the hours, about 183 days a year.');
+    expect(text('wk-answer')).not.toMatch(/limit is met/);
+    // Without the period limit every hour is within the Hs limit.
+    set('wk-tp', '');
+    page.run();
+    expect(text('wk-answer')).toContain('The 1.5 m limit is met in 100.0% of the hours');
+  });
+
+  test('own series: a start month the record does not hold says so, and the wording reads "in your record"', () => {
+    const { set, page, text } = open();
+    set('wk-source', 'own'); set('wk-paste', tenDays(3));
+    set('wk-hs', '1.5'); set('wk-tp', ''); set('wk-hours', '6'); set('wk-prep-hours', '0');
+    set('wk-month', '7');
+    page.run();
+    expect(text('wk-answer')).toBe('The record holds no data for July, so no number is given. Best start months: March.');
+    expect(text('wk-answer')).not.toMatch(/at your record|record at your/);
+    set('wk-month', '3');
+    page.run();
+    expect(text('wk-answer')).toContain('Starting in March, a job of 6 h without a break at Hs below 1.5 m in your record waits a mean of 0.00 days');
+  });
+
+  test('a job that can never finish says no start finished, not that starts near the end failed', () => {
+    const { set, page, text } = open();
+    set('wk-hs', '0.1'); set('wk-month', '0');
+    page.run();
+    expect(text('wk-answer')).toContain('no start at NOAA buoy 42002 (2021 to 2023) finishes before the record ends, so no number is given.');
+    expect(text('wk-notes')).toContain('None of the 1095 starts finished before the record ends.');
+    expect(text('wk-notes')).not.toMatch(/near the end/);
   });
 
   test('inputs outside the range give no number', () => {
@@ -263,6 +306,6 @@ describe('the page', () => {
     expect(rows.filter(r => r[2] !== 'None').map(r => r[2])).toEqual(['Buoy 42002, 2021 to 2023 (3 years)']);
     expect(rows.filter(r => r[3] === 'Not covered')).toHaveLength(rows.length - 1);
     // 11 + 8 + 7 buoys and 2 + 1 + 4 + 3 model entries, plus 5 tide gauges, as the coverage line says.
-    expect(doc.getElementById('coverage').textContent).toContain('lists 41 records: 26 NOAA wave buoys, 10 model or reanalysis points, and 5 tide gauges');
+    expect(doc.getElementById('coverage').textContent).toContain('lists 41 legacy catalogue locations, which it marks as unverified: 26 NOAA wave buoys, 10 model or reanalysis points, and 5 tide gauges');
   });
 });

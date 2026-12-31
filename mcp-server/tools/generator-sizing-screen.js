@@ -172,6 +172,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'generator_sizing_screen',
   title: 'Genset sizing (derating, unit count, step voltage dip)',
+  listTitle: 'Genset sizing and voltage dip',
   description: 'Genset count with n+1/n+2/2n redundancy and step voltage dip, from peak load and the maker derating rates.',
   inputSchema,
   crossCheck,
@@ -180,6 +181,22 @@ module.exports = {
   source: 'mcp-server/tools/generator-sizing-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The tool example (1800 kW peak at PF 0.8, 1500 m and 40 C, 1000 kW units derated 1 %/100 m above 1000 m and '
+        + "0.5 %/C above 25 C, Xd'' 0.15 pu, 400 kW step with 600 kVA motor starting, n+1), worked by hand: altitude "
+        + '1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925; combined 0.87875; 1800 / 0.87875 = 2048.364 kW '
+        + 'on 3 running units of 1000 kW, 4 with n+1; step 600 + 400 / 0.8 = 1100 kVA on 3 x 1250 kVA gives S = 0.29333 and '
+        + 'dip 0.044 / 1.044 = 4.2146 %. The tool values. The golden values are digitalmodel '
+        + 'power.generator_sizing.generator_sizing_screen on main. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Site derating is linear above the manufacturer\'s thresholds; no ISO 8528-1 or ISO 3046-1 factor is held, so without the rates the rated kW, count and dip are not established.',
+      'Voltage dip by the impedance method on the running units with no regulator action, so the dip is high against a unit with a fast regulator.',
+      'The engine transient frequency dip and the motor power factor are not checked.',
+    ],
+  },
   // digitalmodel cites ISO 8528-1 and IEEE 3002.7 by title with the edition not checked.
   editionBasis: EDITION_NOT_ESTABLISHED,
   catalog: {

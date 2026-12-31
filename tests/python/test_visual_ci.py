@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 
@@ -15,8 +16,8 @@ def collect(tmp_path, *files):
     diff = tmp_path / "paths"
     diff.write_bytes(b"".join(os.fsencode(path) + b"\0" for path in files))
     output = subprocess.check_output(
-        [ROOT / "node_modules/.bin/playwright", "test", "--list", "--reporter=list"],
-        cwd=ROOT, text=True, timeout=30,
+        ["node", ROOT / "node_modules/@playwright/test/cli.js", "test", "--list", "--reporter=list"],
+        cwd=ROOT, encoding="utf-8", timeout=30,
         env={**os.environ, "VISUAL_CHANGED_FILES": str(diff) if files else ""},
     )
     return [line for line in output.splitlines() if ".spec.js:" in line]
@@ -24,6 +25,14 @@ def collect(tmp_path, *files):
 
 def screenshots(lines):
     return [line for line in lines if "pages.spec.js:" in line]
+
+
+def test_discovery_uses_node_instead_of_the_posix_shim(tmp_path):
+    with patch.object(subprocess, "check_output", return_value="") as run:
+        collect(tmp_path)
+    package = "node_modules/@playwright/test"
+    cli = json.loads((ROOT / "package-lock.json").read_text())["packages"][package]["bin"]["playwright"]
+    assert run.call_args.args[0][:2] == ["node", ROOT / package / cli]
 
 
 def test_full_and_shared_coverage(tmp_path):
@@ -58,7 +67,14 @@ def test_selected_pages_and_components(tmp_path):
 def test_route_selection_and_baseline_edits():
     subprocess.run(["node", "-e", """
         const assert = require('node:assert/strict');
-        const { changedFiles, affectsPage, selectShot } = require('./tests/visual/selection');
+        const { builtRoute, changedFiles, affectsPage, selectShot } = require('./tests/visual/selection');
+        const { win32, posix } = require('node:path');
+        for (const paths of [win32, posix]) {
+            const blog = 'blog/3d-printed-bridge-design-and-testing.html';
+            assert(affectsPage('content/' + blog, builtRoute('dist', paths.join('dist', blog), paths)));
+            const service = builtRoute('dist', paths.join('dist', 'services', 'asset-integrity.html'), paths);
+            assert(affectsPage('content/partials/service-page.html', service));
+        }
         process.env.VISUAL_CHANGED_FILES = 'absent-diff';
         assert.equal(changedFiles(), null);
         const partial = 'content/partials/scope-invitation.html';

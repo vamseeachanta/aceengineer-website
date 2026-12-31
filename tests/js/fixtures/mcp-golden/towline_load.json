@@ -19,7 +19,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+     "Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4: the edition checked, value by value, by digitalmodel (citations/edition_evidence.yaml, noble-denton-0030nd-2016-towing-gear)",
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg): clause locators assumed, as cited by digitalmodel; not checked against that edition"
     ]
    }
   },
@@ -42,7 +43,8 @@
      "The selected towline is weaker than the required minimum breaking load."
     ],
     "references": [
-     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+     "Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4: the edition checked, value by value, by digitalmodel (citations/edition_evidence.yaml, noble-denton-0030nd-2016-towing-gear)",
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg): clause locators assumed, as cited by digitalmodel; not checked against that edition"
     ]
    }
   },
@@ -62,7 +64,8 @@
     },
     "warnings": [],
     "references": [
-     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg)"
+     "Noble Denton 0030/ND Rev 6.1 (June 2016), 13.2.1, Table 13-1 and 13.2.4: the edition checked, value by value, by digitalmodel (citations/edition_evidence.yaml, noble-denton-0030nd-2016-towing-gear)",
+     "DNV-ST-N001 (December 2023), 11.13.3, Table 11-18 (towline) and 11.13.3.5 (bridle leg): clause locators assumed, as cited by digitalmodel; not checked against that edition"
     ]
    }
   },

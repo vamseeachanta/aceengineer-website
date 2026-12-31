@@ -2,10 +2,10 @@
  "tool": "generator_sizing_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "fdeec718ae5d13710fc39079e426313f447a7dd1",
+  "commit": "15f3d83815c24236a9a8b572f0c79914ccaeef69",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-30",
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.power.generator_sizing.generator_sizing_screen"

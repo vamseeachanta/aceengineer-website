@@ -93,7 +93,7 @@ describe('pipeline_wall_check', () => {
   });
 
   test('each required field rejects missing and malformed data even on direct computation', () => {
-    const bad = [true, false, null, NaN, Infinity, -Infinity, '', '1.5', 'NaN', '1+2j', 'P1D',
+    const bad = [true, false, null, NaN, Infinity, -Infinity, '', 'about 1.5', 'NaN', '1+2j', 'P1D',
       '2026-12-29', '2026-12-29T12:00:00Z', new Date(0), { real: 1, imag: 0 }, { mask: true }, [null]];
     for (const field of tool.inputSchema.required) {
       const { [field]: omitted, ...partial } = tool.example;

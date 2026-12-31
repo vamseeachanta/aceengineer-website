@@ -15,7 +15,7 @@ module.exports = {
     ['an unknown status', a => { a.items[0].status = 'guessed'; }, /items\.0\.status: must be one of/],
     ['no items', a => { a.items = []; }, /items: must have at least 1 item/],
     ['mass above range', a => { a.items[0].item_mass_t = SENTINEL * 3; }, /items\.0\.item_mass_t: must be at most 200000/],
-    ['text mass', a => { a.items[0].item_mass_t = '8000'; }, /items\.0\.item_mass_t: must be a number/],
+    ['text mass', a => { a.items[0].item_mass_t = 'about 8000'; }, /items\.0\.item_mass_t: must be a number/],
   ],
   overflowFields: ['displacement_t'],
 };

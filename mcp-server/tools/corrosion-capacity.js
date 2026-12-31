@@ -134,6 +134,22 @@ module.exports = {
   // Part B, Section 8.2, was read in the October 2010 edition.
   editionBasis: require('./common').followsEdition('DNV-RP-F101', '2010-10'),
   example: { outside_diameter_in: 30, wall_thickness_in: 0.375, defect_depth_in: 0.15, defect_length_in: 8, smts_psi: 66700, pipe_temperature_c: 20 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand calculation of the golden X52 case (the website golden fixture corrosion_capacity.json), equal to digitalmodel '
+        + 'dnv_f101_single_defect in parity and to digitalmodel test_dnv_rp_f101.py::test_hand_calc_golden. Worked again in this batch: '
+        + 'D 30 in, t 0.375 in, d 0.15 in, L 8 in, SMTS 66,700 psi: Q = sqrt(1 + 0.31 x 64 / 11.25) = 1.6624, intact 2 x 0.375 x 66,700 / 29.625 '
+        + '= 1688.6 psi, capacity 1688.6 x 0.6 / (1 - 0.4 / 1.6624) = 1334.2 psi; with a 4351 psi temperature reduction 1247.2 psi. '
+        + 'Part B 8.2 step 1, 1.8 and 2.6 were read in the October 2010 edition (issue #374); its Appendix B Example 6 is not pinned as a golden case.',
+    },
+    known_limits: [
+      'Unfactored capacity: no usage factor and no allowable pressure; the result is not a pass for operation.',
+      'One isolated longitudinal defect under internal pressure alone: interacting defects, circumferential defects and combined loads are not covered.',
+      'Nominal dimensions: measurement uncertainty and corrosion growth are not applied, so a measured depth below the true depth overstates the capacity.',
+      'Checked against the October 2010 edition only; later editions were not compared.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 12,

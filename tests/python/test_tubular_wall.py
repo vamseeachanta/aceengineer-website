@@ -99,7 +99,7 @@ def test_selection_and_page_numbers():
     h, thin = hand(0.750), hand(0.700)
     for shown in (f"{h['burst']:.3f}", f"{h['collapse']:.3f}", f"{h['combined']:.3f}", f"{thin['burst']:.3f}",
                   f"{h['p_b']:.2f} MPa", f"{h['p_c']:.2f} MPa", f"{h['top']:,.1f} kN", f"{h['w']:,.1f} N/m",
-                  f"{thin['allowed']:.1f} MPa", f"{h['allowed']:.1f} MPa"):
+                  f"{thin['allowed']:.2f} MPa", f"{h['allowed']:.1f} MPa"):
         assert shown in text, shown
     # Margin of the first passing wall: pressure increase and wall loss to reach a utilisation of 1.
     assert f"{(1 / thin['burst'] - 1) * 100:.2f} %" in text

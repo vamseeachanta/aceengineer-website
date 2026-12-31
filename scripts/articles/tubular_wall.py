@@ -196,7 +196,7 @@ def results(case=BASE):
 # ---------------------------------------------------------------- page blocks
 
 def f3(x):
-    return f"{x:.3f}"
+    return "none left" if x is None else f"{x:.3f}"
 
 
 def table_candidates(res):
@@ -217,8 +217,8 @@ def table_candidates(res):
             f"<td>{f3(r['combined'])}</td><td>{r['largest_design_mpa']:.1f}</td><td class=\"t\">{verdict}</td></tr>")
     note = ("<p class=\"tnote\">Utilisations: a value above 1.000 fails. Burst is the design pressure check with "
             f"f<sub>d</sub> = {BASE.f_d} (limit 0.80 f<sub>d</sub> p<sub>b</sub>). Collapse is the empty casing at "
-            f"{BASE.depth_m:,.0f} m with the seamless factor 0.7. Pressure + tension is Equation (8) of the tool against "
-            "0.90. The checked wall is the nominal wall less the 1.0 mm allowance. The top tension uses the nominal "
+            f"{BASE.depth_m:,.0f} m with the seamless factor 0.7. Pressure + tension is Equation (8) of API RP 1111 "
+            "(2009), as the tool makes it, against 0.90. The checked wall is the nominal wall less the 1.0 mm allowance. The top tension uses the nominal "
             "wall. The largest design pressure is the burst limit 0.80 f<sub>d</sub> p<sub>b</sub>.</p>")
     return head + "\n" + "\n".join(body) + "\n</tbody>\n</table>\n" + note
 
@@ -228,7 +228,8 @@ def table_methods(res):
              "dnv_f201": "DNV F201 strategy (engine)"}
     rows = []
     f = res["method_first_pass_in"]
-    for w in sorted({f["dnv_f201"], f["api_2rd"], res["first_pass_in"], res["next_in"]}):
+    below_dnv = CANDIDATES_IN[CANDIDATES_IN.index(f["dnv_f201"]) - 1]
+    for w in sorted({below_dnv, f["dnv_f201"], f["api_2rd"], res["first_pass_in"], res["next_in"]}):
         r = next(x for x in res["rows"] if x["nominal_in"] == w)
         m = res["methods"][str(w)]
         for key in ("rp1111", "api_2rd", "dnv_f201"):
@@ -242,8 +243,9 @@ def table_methods(res):
     note = (f"<p class=\"tnote\">First passing candidate: API RP 1111 tools {res['first_pass_in']:.3f} in, "
             f"API STD 2RD strategy {f['api_2rd']:.3f} in, DNV F201 strategy {f['dnv_f201']:.3f} in. "
             "Each method scales its indices differently, so compare each with 1.000, not with each other. "
-            "The DNV collapse column is the external interaction at zero tension. No live tool covers the two engine "
-            "strategies yet.</p>")
+            "The DNV collapse column is the external interaction at zero tension. The 2RD pressure + tension index rises "
+            "steeply on thin walls, because the pressure uses up most of the axial capacity that its Method 1 leaves for "
+            "tension; \"none left\" means pressure alone uses it all. No live tool covers the two engine strategies yet.</p>")
     return head + "\n" + "\n".join(rows) + "\n</tbody>\n</table>\n" + note
 
 
@@ -316,7 +318,7 @@ def figure_walls(res):
             '<figcaption><p class="fig-title">Figure 1. Utilisation of each check against the nominal wall, '
             "worked case</p>Solid lines: the three API RP 1111 checks the live tools make (values in Table 3). "
             "Dashed: burst by the API STD 2RD strategy of the engine on the same section (Table 5). "
-            "Burst controls every candidate. Drawn by <code>scripts/articles/tubular_wall.py</code> from digitalmodel "
+            "In the tool checks, burst controls every candidate; Table 5 gives the other indices of the 2RD strategy. Drawn by <code>scripts/articles/tubular_wall.py</code> from digitalmodel "
             '<a href="#ref-3">[3]</a> to <a href="#ref-5">[5]</a>.</figcaption>\n</figure>')
 
 

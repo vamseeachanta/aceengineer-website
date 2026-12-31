@@ -19,11 +19,11 @@ const FIXED_ALLOWANCE = 1500;
 const EXCEPTIONS = Object.freeze({
   fire_water_demand: 3290,
   cathodic_protection_anode_design: 2872,
-  barge_longitudinal_strength: 2625,
+  barge_longitudinal_strength: 2568,
   cost_scope_crosscheck: 2461,
   jtube_pull_in: 2427,
   pipe_wall_thickness: 2379,
-  hull_resistance_holtrop: 2050,
+  hull_resistance_holtrop: 2040,
   riser_viv_screen: 1948,
   fatigue_margin_screen: 1919,
   soft_string_torque_drag: 1915,

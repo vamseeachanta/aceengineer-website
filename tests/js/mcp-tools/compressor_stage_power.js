@@ -10,7 +10,7 @@ module.exports = {
     ['an efficiency in percent', a => { a.reciprocating_efficiency = 82; }, /reciprocating_efficiency: must be at most 1/],
     ['a zero rate', a => { a.rate_mmscfd = 0; }, /rate_mmscfd: must be greater than 0/],
     ['no suction pressure', a => { delete a.suction_p_psia; }, /suction_p_psia: field required/],
-    ['rate as text', a => { a.rate_mmscfd = '24'; }, /rate_mmscfd: must be a number/],
+    ['rate as text', a => { a.rate_mmscfd = 'about 24'; }, /rate_mmscfd: must be a number/],
     ['rate above range', a => { a.rate_mmscfd = SENTINEL; }, /rate_mmscfd: must be at most 2000/],
     ['a centrifugal efficiency is not an input', a => { a.polytropic_efficiency = 0.75; }, /unknown field/],
   ],

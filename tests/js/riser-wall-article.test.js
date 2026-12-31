@@ -72,3 +72,13 @@ test('the page links the documentation of each tool it uses', () => {
     expect(fs.existsSync(path.join(root, `docs/mcp/tools/${name}.md`))).toBe(true);
   }
 });
+
+test('the page states that API RP 1111 and its 0.75 factor are for pipelines, not this riser', () => {
+  const summary = text.slice(text.indexOf(' Summary '), text.indexOf(' 1. The question and the case '));
+  expect(summary).toContain('API RP 1111 is a pipeline practice');
+  expect(summary).toContain('outside its scope');
+  expect(summary).toContain('borrowed factor');
+  expect(text).toContain('pipeline riser value named in the pipe_burst documentation');
+  expect(text).not.toMatch(/the riser value named/);
+  expect(text).not.toMatch(/(?<!pipeline )riser (burst design )?factor (of )?0\.75/);
+});

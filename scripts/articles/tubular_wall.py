@@ -224,7 +224,7 @@ def table_candidates(res):
 
 
 def table_methods(res):
-    names = {"rp1111": "API RP 1111 tools (riser factor 0.75)", "api_2rd": "API STD 2RD strategy (engine)",
+    names = {"rp1111": "API RP 1111 tools (pipeline riser factor 0.75)", "api_2rd": "API STD 2RD strategy (engine)",
              "dnv_f201": "DNV F201 strategy (engine)"}
     rows = []
     f = res["method_first_pass_in"]

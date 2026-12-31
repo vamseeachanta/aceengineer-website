@@ -16,7 +16,10 @@ const MODULUS_MPA = { ...STEEL_MODULUS_MPA, rule: undefined };
 
 // digitalmodel.viv_lock_in_bands: DNV-RP-C205 (October 2010) Sec. 9.1.7, risers and pipelines (low mass ratio).
 const CF_LOCK_IN_VR = [3.0, 16.0];
-const IL_LOCK_IN_VR = [1.0, 3.5];
+// In-line, steady current: Sec. 9.6.3.2, 1.0 <= Vr <= 4.5 when Ks <= 1.8 (digitalmodel #5718). Until 31 Dec 2026 the tool
+// used 1.0 to 3.5, the wave-induced band of Sec. 9.7.3.3, with no Ks limit.
+const IL_LOCK_IN_VR = [1.0, 4.5];
+const IL_LOCK_IN_KS_MAX = 1.8;
 // orcaflex.viv_screening.CF_RESPONSE_VR_RANGE: the interval of the amplitude curve; not a verified standard limit.
 const CF_RESPONSE_VR = [4.0, 8.0];
 const SECONDS_PER_YEAR = 365.25 * 24.0 * 3600.0;
@@ -24,7 +27,6 @@ const DETAILED_TOOL = 'SHEAR7/VIVANA-class detailed VIV analysis';
 // viv_screening.long_riser
 const MIN_LENGTH_OVER_DIAMETER = 100.0;
 const DAMAGE_SHARE_LIMIT = 0.10;
-const PROFILE_SAMPLES = 4001;
 const SENSITIVITY_FRACTIONS = [0.05, 0.2]; // the issue asks for the effect of the cut-off at 5 % and 20 %
 const LONG_CAVEAT = 'Damage of the dominant mode only. A long riser responds in several modes that share '
   + 'its length and time; that multi-mode response, and the damage it adds or removes, is '
@@ -75,7 +77,7 @@ const inputSchema = {
     damping: { type: 'number', minimum: 0, maximum: 1, description: 'Of critical [-]' },
     exposure: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Time share [-]' },
     design_life_years: { type: 'number', exclusiveMinimum: 0, description: '[years]' },
-    dff: { type: 'number', exclusiveMinimum: 0, description: '[-]' },
+    dff: { type: 'number', minimum: 1, description: '[-]' },
     n_modes: { type: 'integer', minimum: 1, maximum: 200, description: '[count]' },
     modal_stress_mpa: { type: 'number', exclusiveMinimum: 0, description: '[MPa]' },
     sn_class: { enum: Object.keys(BILINEAR) },
@@ -238,28 +240,30 @@ function profileSpeeds(args, length) {
   }
   const xp = points.map(p => p[0]);
   const fp = points.map(p => p[1]);
-  const step = length / (PROFILE_SAMPLES - 1);
-  const z = Array.from({ length: PROFILE_SAMPLES }, (_, i) => i * step);
-  z[PROFILE_SAMPLES - 1] = length;
+  // The piecewise linear profile clipped to the riser, keeping every interior knot (digitalmodel #9427).
+  const z = [0.0, ...xp.filter(d => d > 0 && d < length), length];
   return { z, u: z.map(x => interp(x, xp, fp)) };
 }
 
-const trapezoid = (values, z) => {
-  let total = 0;
-  for (let i = 1; i < z.length; i += 1) total += (values[i] + values[i - 1]) * (z[i] - z[i - 1]);
-  return total / 2;
-};
-
-// long_riser.power_in: (length fraction, integral of U^3 dz) where the local reduced velocity is 4 to 8.
+// long_riser.power_in: (length fraction, integral of U^3 dz) where the local reduced velocity is 4 to 8, integrated
+// exactly over each linear segment of the profile.
 function powerIn(frequency, diameter, z, u) {
   const scale = frequency * diameter;
-  const weight = u.map(speed => {
-    const vr = speed / scale;
-    return vr >= CF_RESPONSE_VR[0] && vr <= CF_RESPONSE_VR[1] ? 1.0 : 0.0;
-  });
-  const fraction = trapezoid(weight, z) / (z[z.length - 1] - z[0]);
-  const energy = trapezoid(weight.map((w, i) => w * u[i] ** 3), z);
-  return [fraction, energy];
+  const [low, high] = CF_RESPONSE_VR.map(vr => vr * scale);
+  let length = 0.0;
+  let energy = 0.0;
+  for (let i = 1; i < z.length; i += 1) {
+    const dz = z[i] - z[i - 1];
+    const [slow, fast] = [u[i - 1], u[i]].sort((x, y) => x - y);
+    const a = Math.max(slow, low);
+    const b = Math.min(fast, high);
+    if (a > b) continue;
+    const span = fast === slow ? dz : dz * (b - a) / (fast - slow);
+    length += span;
+    // Mean cube of a linear ramp, including the uniform limit a = b.
+    energy += span * (a + b) * (a * a + b * b) / 4;
+  }
+  return [length / (z[z.length - 1] - z[0]), energy];
 }
 
 // long_riser.unit_modal_stress_mpa: E (OD/2) D (n pi / L)^2 at A/D = 1.
@@ -346,13 +350,16 @@ const percent = fraction => `${Math.round(fraction * 100)}_percent`;
 function compute(args) {
   const beam = beamOf(args);
   const diameter = diameterOf(args);
-  const speeds = args.current_speed_m_s !== undefined ? [args.current_speed_m_s] : args.current_profile.map(p => p.speed_m_s);
+  const longPath = args.power_in !== undefined;
+  // inputs.parse_inputs: on the long-riser path the envelope is that of the profile clipped to the riser.
+  const speeds = longPath ? profileSpeeds(args, beam.L).u
+    : args.current_speed_m_s !== undefined ? [args.current_speed_m_s] : args.current_profile.map(p => p.speed_m_s);
   const low = Math.min(...speeds);
   const high = Math.max(...speeds);
+  if (longPath && high === 0) throw new RefusedInput('current speeds cannot all be zero on the riser');
   const reynolds = high * diameter / args.nu_m2_s;
   const strouhal = reynolds < 300 ? null : reynolds < 3.5e6 ? 0.20 : 0.25;
   const ks = Math.PI ** 2 * args.mass_ratio * args.damping;
-  const longPath = args.power_in !== undefined;
   const nModes = args.n_modes ?? 10;
   const required = args.design_life_years * args.dff;
   const curve = snCurve(args.sn_class, args.sn_env);
@@ -365,7 +372,8 @@ function compute(args) {
     const vrLow = low / (f * diameter);
     const vrHigh = high / (f * diameter);
     const cf = intersection(vrLow, vrHigh, ...CF_LOCK_IN_VR, 6.0);
-    const il = intersection(vrLow, vrHigh, ...IL_LOCK_IN_VR, 2.25);
+    // The steady-current in-line band applies only for Ks <= 1.8 (workflow._mode_rows, in_line absent).
+    const il = ks > IL_LOCK_IN_KS_MAX ? null : intersection(vrLow, vrHigh, ...IL_LOCK_IN_VR, 2.25);
     rows.push({
       mode, f_n_Hz: f, Vr_lo: vrLow, Vr_hi: vrHigh, governing_Vr: cf !== null ? cf : il,
       cf_lock_in: cf !== null, il_lock_in: il !== null, A_over_D: cf !== null ? responseAmplitude(cf, ks) : 0.0,
@@ -484,8 +492,8 @@ function compute(args) {
   const method = [
     'Natural frequency of mode n (DNV-RP-F105 Sec. 4 as implemented by digitalmodel): f_n = beta_n^2 / (2 pi L^2) sqrt(EI / m), times '
       + 'sqrt(1 + T L^2 / (n^2 pi^2 EI)) for pinned ends, with beta_n the root of the boundary determinant.',
-    'Reduced velocity Vr = U / (f_n D) over the current range; cross-flow lock-in for Vr 3 to 16 and in-line for 1 to 3.5 (DNV-RP-C205, '
-      + 'October 2010, Sec. 9.1.7). Stability parameter Ks = pi^2 m* zeta (Sec. 9.1.8).',
+    'Reduced velocity Vr = U / (f_n D) over the current range; cross-flow lock-in for Vr 3 to 16 (DNV-RP-C205, October 2010, '
+      + 'Sec. 9.1.7) and in-line for 1 to 4.5 when Ks <= 1.8 (Sec. 9.6.3.2, steady current). Stability parameter Ks = pi^2 m* zeta (Sec. 9.1.8).',
     'Cross-flow A/D = exp(-0.15 Ks) (1 - ((Vr - 6) / 2)^2) for Vr 4 to 8, at the band value nearest Vr 6; zero outside 4 to 8.',
     longPath
       ? 'Long-riser path (digitalmodel #4868): a locked mode counts where its power-in length (local Vr 4 to 8) is more than power_in '
@@ -499,7 +507,7 @@ function compute(args) {
     result,
     method,
     citations: [
-      { code_id: 'DNV-RP-C205', publisher: 'DNV', revision: '2010-10', section: '9.1.7, 9.1.8',
+      { code_id: 'DNV-RP-C205', publisher: 'DNV', revision: '2010-10', section: '9.1.7, 9.1.8, 9.6.3.2',
         note: 'Lock-in bands and stability parameter as held by digitalmodel. The amplitude curve is attributed by digitalmodel to the 2019 edition, which it does not hold; that curve is not verified.' },
       { code_id: 'DNV-RP-F105', publisher: 'DNV', revision: '2017', section: '4',
         note: 'Beam natural frequency with the axial-load factor for pinned ends, as digitalmodel implements it.' },

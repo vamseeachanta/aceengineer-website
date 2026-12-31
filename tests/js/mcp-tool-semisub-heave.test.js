@@ -159,3 +159,28 @@ describe('semisub_heave', () => {
     expect(tool.compute(plate).result.cancellation_period_s).toBeCloseTo(2 * Math.PI / Math.sqrt(9.80665 * k), 6);
   });
 });
+
+// Simulated test after PR #925: added mass for a barge was refused with no next step. digitalmodel refuses it too
+// (HeaveInput: the added mass would be dropped and the natural period read short), so the refusal stays and says how.
+describe('semisub_heave on a barge', () => {
+  const barge = { mass_t: 18450, damping_kn_s_m: 500, water_depth_m: 100 };
+  const hull = { x_m: 0, y_m: 0, length_m: 100, width_m: 30 };
+
+  test('added mass with every member through the surface is refused, with the model that carries it', () => {
+    const reply = server().call('semisub_heave', { ...barge, added_mass_t: 9000, members: [{ ...hull, z_bottom_m: -6, z_top_m: 4 }] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/added_mass_t: no member is fully submerged, .*natural period read short\. For a barge .*give the hull bottom as a separate fully submerged member/);
+  });
+
+  test('the barge with its bottom as a submerged member gives a defined result with the added mass', () => {
+    const members = [{ ...hull, z_bottom_m: -5.5, z_top_m: 4 }, { ...hull, z_bottom_m: -6, z_top_m: -5.5 }];
+    const call = added => server().call('semisub_heave', { ...barge, added_mass_t: added, members });
+    const withAdded = call(9000);
+    const without = call(0);
+    expect([withAdded.isError, without.isError]).toEqual([false, false]);
+    // Stiffness rho g Aw with Aw = 3000 m2; Tn = 2 pi sqrt(M / k): the added mass lengthens the period.
+    const k = RHO_G * 3000;
+    expect(withAdded.structuredContent.result.natural_period_s).toBeCloseTo(2 * Math.PI * Math.sqrt((18450 + 9000) / k), 6);
+    expect(without.structuredContent.result.natural_period_s).toBeCloseTo(2 * Math.PI * Math.sqrt(18450 / k), 6);
+  });
+});

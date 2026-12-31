@@ -6,6 +6,7 @@ Units: the water depth is read in m. Depths from 1 m are ordinary. For 1 to 4 m,
 
 - `arrestor_pressure_limit_mpa` and `arrestor_water_depth_limit_m` are the design limit: 0.80 p_p, the factor of API RP 1111 (2009) Equation (18). Buckle arrestors come into question from this depth.
 - `transition_water_depth_m` is the depth at which hydrostatic pressure equals p_p. No design factor is applied to it, so it is not a design limit.
+- Beyond the transition depth the reply warns that a buckle, once started, will run along the pipe at that depth, and that buckle arrestors or a thicker wall are the usual answers (added 31 Dec 2026).
 
 Prompt:
 

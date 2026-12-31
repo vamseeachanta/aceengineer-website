@@ -114,9 +114,15 @@ function compute(args) {
     throw new RefusedInput('Kick tolerance falls outside the numeric range of this screen');
   }
   if (atLeast(height, open)) {
-    throw new RefusedInput('The influx height limit reaches the casing shoe. Once the influx fills the open hole, the static shoe pressure no '
-      + 'longer rises with volume, so this method has no volume limit to report. This is neither a pass nor a fail: such a section needs a '
-      + 'surface or casing pressure criterion. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg');
+    // digitalmodel InfluxAboveShoeRefused: the capped open-hole volume would understate the tolerance, so no number is given.
+    const filled = PPG_TO_PSI_PER_FT * bottom * (mud + intensity) - PPG_TO_PSI_PER_FT * args.influx_density_ppg * open;
+    const breakdown = PPG_TO_PSI_PER_FT * fracture * shoe;
+    const f1 = v => v.toFixed(1);
+    throw new RefusedInput(`The influx height limit, ${f1(height)} ft, reaches the casing shoe (open hole ${f1(open)} ft). With the open hole `
+      + `full of influx the static shoe pressure is ${f1(filled)} psi against a fracture pressure of ${f1(breakdown)} psi, and it stays constant `
+      + 'with more influx, so this static method has no volume limit to report. The open-hole volume is not given as the tolerance, because '
+      + 'it would understate it. This is neither a pass nor a fail: judge the section by a surface or casing pressure criterion, which this '
+      + 'screen does not have. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg');
   }
   const noTolerance = height === 0;
   const volumeHolds = !noTolerance && atLeast(volume, minimum);

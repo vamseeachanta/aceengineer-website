@@ -36,7 +36,9 @@ describe('the review block', () => {
       });
       expect(envelope.review.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
       expect(Object.keys(envelope).pop()).toBe('review');
-      expect(JSON.parse(result.content[0].text)).toEqual(envelope);
+      const tool = TOOLS.find(t => t.name === c.tool);
+      if (tool.replyText) expect(result.content[0].text).toBe(tool.replyText(envelope));
+      else expect(JSON.parse(result.content[0].text)).toEqual(envelope);
     }
   });
 

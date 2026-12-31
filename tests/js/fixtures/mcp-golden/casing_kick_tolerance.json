@@ -370,7 +370,7 @@
     "pipe_diameter_in": 5,
     "minimum_volume_bbl": 10
    },
-   "refused": "Input refused. The influx height limit reaches the casing shoe. Once the influx fills the open hole, the static shoe pressure no longer rises with volume, so this method has no volume limit to report. This is neither a pass nor a fail: such a section needs a surface or casing pressure criterion. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg. Received: shoe_depth_ft 11900 ft; section_bottom_depth_ft 12000 ft; fracture_emw_at_shoe_ppg 16 ppg."
+   "refused": "Input refused. The influx height limit, 440.7 ft, reaches the casing shoe (open hole 100.0 ft). With the open hole full of influx the static shoe pressure is 9661.6 psi against a fracture pressure of 9900.8 psi, and it stays constant with more influx, so this static method has no volume limit to report. The open-hole volume is not given as the tolerance, because it would understate it. This is neither a pass nor a fail: judge the section by a surface or casing pressure criterion, which this screen does not have. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg. Received: shoe_depth_ft 11900 ft; section_bottom_depth_ft 12000 ft; fracture_emw_at_shoe_ppg 16 ppg."
   },
   {
    "label": "refused: no kick intensity given",

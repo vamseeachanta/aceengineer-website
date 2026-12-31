@@ -91,6 +91,8 @@ Result:
 }
 ```
 
+Warning: propagating_buckle: The external pressure exceeds the propagating buckle pressure: a buckle, once started, will run along the pipe at this depth. Buckle arrestors or a thicker wall are the usual answers.
+
 ## Continual improvement
 
 Replay the printed wall through the workflow when checking a new example. At the 1500 m minimum above, buckle clears its strict limit and burst requests pressure confirmation because the thicker wall uses only 18.94% of MAOP.

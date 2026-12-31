@@ -1,11 +1,11 @@
 # `riser_viv_screen`
 
-`riser_viv_screen` screens a riser for vortex-induced vibration (VIV). For each mode it computes the natural frequency of a uniform beam, the reduced velocity Vr = U / (f_n D) over the current range and whether the mode locks in: cross-flow for Vr 3 to 16 and in-line for Vr 1 to 3.5 (DNV-RP-C205, October 2010, Sec. 9.1.7). It then applies the escalation rules of digitalmodel and, where none fires, a narrow-band Miner damage rate from a DNV-RP-C203 (2011) curve. It is a port of digitalmodel `viv_screening.workflow.router`, with the same numbers, verdicts and reasons. The tool is a screen. It approves no design and does not replace a fatigue analysis of the riser: a riser that the screen cannot clear reads `escalate`, never `pass`.
+`riser_viv_screen` screens a riser for vortex-induced vibration (VIV). For each mode it computes the natural frequency of a uniform beam, the reduced velocity Vr = U / (f_n D) over the current range and whether the mode locks in: cross-flow for Vr 3 to 16 (DNV-RP-C205, October 2010, Sec. 9.1.7) and in-line for Vr 1 to 4.5 when the stability parameter Ks is at most 1.8 (Sec. 9.6.3.2, steady current; until 31 Dec 2026 the tool used 1 to 3.5 with no Ks limit). It then applies the escalation rules of digitalmodel and, where none fires, a narrow-band Miner damage rate from a DNV-RP-C203 (2011) curve. It is a port of digitalmodel `viv_screening.workflow.router`, with the same numbers, verdicts and reasons. The tool is a screen. It approves no design and does not replace a fatigue analysis of the riser: a riser that the screen cannot clear reads `escalate`, never `pass`.
 
 ## Two paths
 
 - **Short path** (no `power_in`): the unit modal stress at A/D = 1 is an input (`modal_stress_mpa`). The screen escalates on lock-in without it (T1), on a cross-flow A/D above 0.8 (T2) and on three or more locked modes (T3).
-- **Long-riser path** (`power_in` given, digitalmodel #4868): for a pinned riser longer than 100 hydrodynamic diameters, T1 to T3 are replaced. A locked mode counts where its power-in length, the length over which the local current gives Vr 4 to 8, is more than `power_in` of the riser length. The dominant counted mode has the largest integral of U^3 over that length. Its stress range is 2 E (OD/2) D (n pi / L)^2 A/D. The verdict is `fail` when its life is below the design life times the DFF and at most `escalate` when it uses more than 10 % of the allowable damage (T10). Only the dominant mode is counted; the multi-mode response is not modelled.
+- **Long-riser path** (`power_in` given, digitalmodel #4868): for a pinned riser longer than 100 hydrodynamic diameters, T1 to T3 are replaced. A locked mode counts where its power-in length, the length over which the local current gives Vr 4 to 8, is more than `power_in` of the riser length. The current profile is clipped to the riser and integrated exactly over each linear segment. The dominant counted mode has the largest integral of U^3 over that length. Its stress range is 2 E (OD/2) D (n pi / L)^2 A/D. The verdict is `fail` when its life is below the design life times the DFF and at most `escalate` when it uses more than 10 % of the allowable damage (T10). Only the dominant mode is counted; the multi-mode response is not modelled.
 
 The power-in cut-off is an assumed input; digitalmodel #4868 uses 0.10. The tool always returns the verdict at 0.05 and at 0.20 as well (`long_riser_pass_fail_at_5_percent`, `long_riser_pass_fail_at_20_percent` and `power_in_sensitivity`), so that the effect of the assumption is visible.
 
@@ -186,8 +186,8 @@ Result:
       "stress_range_mpa": null,
       "cycles_per_year": null,
       "damage_per_year": null,
-      "power_in_length_fraction": 0.1735,
-      "power_in_u3": 3.3934769696992215
+      "power_in_length_fraction": 0.173391350783,
+      "power_in_u3": 3.38954174869
     },
     {
       "mode": 2,
@@ -201,8 +201,8 @@ Result:
       "stress_range_mpa": null,
       "cycles_per_year": null,
       "damage_per_year": null,
-      "power_in_length_fraction": 0.34725,
-      "power_in_u3": 54.488946315831974
+      "power_in_length_fraction": 0.347130573546,
+      "power_in_u3": 54.4506077132
     },
     {
       "mode": 3,
@@ -216,8 +216,8 @@ Result:
       "stress_range_mpa": null,
       "cycles_per_year": null,
       "damage_per_year": null,
-      "power_in_length_fraction": 0.478375,
-      "power_in_u3": 231.49141648015245
+      "power_in_length_fraction": 0.478435619847,
+      "power_in_u3": 231.500001024
     },
     {
       "mode": 4,
@@ -231,8 +231,8 @@ Result:
       "stress_range_mpa": null,
       "cycles_per_year": null,
       "damage_per_year": null,
-      "power_in_length_fraction": 0.302875,
-      "power_in_u3": 190.95508580485938
+      "power_in_length_fraction": 0.302962821573,
+      "power_in_u3": 190.984813927
     },
     {
       "mode": 5,
@@ -246,8 +246,8 @@ Result:
       "stress_range_mpa": null,
       "cycles_per_year": null,
       "damage_per_year": null,
-      "power_in_length_fraction": 0.126125,
-      "power_in_u3": 104.2068212984375
+      "power_in_length_fraction": 0.126110039893,
+      "power_in_u3": 104.196815955
     },
     {
       "mode": 6,

@@ -8520,7 +8520,7 @@
       "name": "write_report",
       "title": "One-page calculation report from earlier Deckhand results",
       "domain": "deckhand",
-      "purpose": "Markdown and print-ready HTML report from earlier Deckhand results, with a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.",
+      "purpose": "Markdown report from earlier Deckhand results, failed flags first, blank review block; HTML only with include_html true (from 31 Dec 2026). Each result is recomputed; an edited result is refused. Stores nothing.",
       "inputs": [
         {
           "name": "results",
@@ -8542,6 +8542,13 @@
           "unit": null,
           "required": false,
           "description": "Project label typed by the user (optional)"
+        },
+        {
+          "name": "include_html",
+          "type": "boolean",
+          "unit": null,
+          "required": false,
+          "description": "Default false: Markdown only"
         }
       ],
       "method_references": [

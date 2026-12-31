@@ -11,6 +11,9 @@ const G = 9.81;
 const collapse = require('./pipe-collapse');
 // Propagating buckle design factor of API RP 1111 (2009) Equation (18).
 const ARRESTOR_FACTOR = 0.8;
+// digitalmodel api_propagating_buckle_check flags such a pipe for "arrestor spacing, or a heavier wall that clears the limit".
+const PROPAGATES = 'The external pressure exceeds the propagating buckle pressure: a buckle, once started, will run along the pipe '
+  + 'at this depth. Buckle arrestors or a thicker wall are the usual answers.';
 
 const inputSchema = {
   type: 'object',
@@ -73,6 +76,7 @@ function compute(args) {
       warnings.push('The water depth is above the arrestor depth limit (0.80 p_p) although it is below the unfactored transition depth. '
         + 'Use the arrestor limit to decide on buckle arrestors.');
     }
+    if (result.depth_exceeds_transition) warnings.push(PROPAGATES);
   }
   const numbers = Object.values(result).filter(v => typeof v === 'number');
   if (!numbers.every(Number.isFinite) || pp <= 0) {

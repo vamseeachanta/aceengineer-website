@@ -13,6 +13,10 @@ module.exports = {
     governing: ['Governing check', '—', '—'],
     markdown: ['Report as Markdown', '—', '—'],
     html: ['Report as HTML', '—', '—'],
+    include_html: ['HTML requested', '—', '—'],
+    verdict: ['Overall verdict', '—', '—'],
+    failed_flags: ['Failed pass/fail flags', '—', '—'],
+    not_established: ['Not established', '—', '—'],
   },
   plot: () => ({
     checked: () => 'Report of earlier Deckhand results, each recomputed',

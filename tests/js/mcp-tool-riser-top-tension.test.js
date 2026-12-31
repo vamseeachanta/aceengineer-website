@@ -110,7 +110,7 @@ describe('riser_top_tension', () => {
   // Accepted domain: every field a finite JSON number in its schema range (tensioners, n_lost whole numbers),
   // riser_type one of the enum. The server's schema validator (mcp-server/validate.js) refuses the rest before compute.
   test.each(Object.keys(tool.inputSchema.properties))('%s refuses booleans, null (NaN), text, objects and lists', field => {
-    for (const bad of [true, false, null, NaN, Infinity, '4000', '1e3x', '', {}, [], [1]]) {
+    for (const bad of [true, false, null, NaN, Infinity, 'about 4000', '1e3x', '', {}, [], [1]]) {
       const reply = run({ ...tool.example, [field]: bad });
       expect([field, bad, reply.isError]).toEqual([field, bad, true]);
     }

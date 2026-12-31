@@ -108,6 +108,23 @@ const unitOf = (schema, inherited) => {
   return own === null ? inherited : own;
 };
 
+/** A number or true/false that shows the form a field expects: the worked example's value, else the default. */
+function exampleFor(schema, sample, types) {
+  const fits = v => (typeof v === 'number' && Number.isFinite(v)
+      && (types.includes('number') || (types.includes('integer') && Number.isInteger(v))))
+    || (typeof v === 'boolean' && types.includes('boolean'));
+  if (fits(sample)) return sample;
+  if (fits(schema.default)) return schema.default;
+  return undefined;
+}
+
+/** The part of the worked example at a key or list index (a list falls back to its first item). */
+function exampleAt(sample, key) {
+  if (Array.isArray(sample)) return sample.length ? (sample[key] !== undefined ? sample[key] : sample[0]) : undefined;
+  if (sample && typeof sample === 'object' && Object.prototype.hasOwnProperty.call(sample, key)) return sample[key];
+  return undefined;
+}
+
 function check(schema, value, where, errors, ctx) {
   const unit = unitOf(schema, ctx.unit);
   const here = { ...ctx, unit };
@@ -139,9 +156,15 @@ function check(schema, value, where, errors, ctx) {
   }
   if (!types.includes(actual)) {
     const wanted = types.filter(t => t !== 'null').map(t => (t === 'integer' ? 'a whole number' : `a ${t}`));
-    const hint = actual === 'string' && (types.includes('number') || types.includes('integer'))
+    const numeric = types.includes('number') || types.includes('integer');
+    const hint = actual === 'string' && numeric
       ? ' Give the number without quotes or a unit; the unit is fixed by the field name.' : '';
-    errors.push(`${where}: must be ${wanted.join(' or ')}${got}. Enter ${wantedText}.${hint}`);
+    // The form expected, from the tool's worked example at the same place. A text that is a plain number was
+    // already read as one (coerce.js), so a text refused here is never a plain number.
+    const sample = ctx.quiet ? undefined : exampleFor(schema, ctx.example, types);
+    const form = sample === undefined ? '' : `, for example ${JSON.stringify(sample)}`;
+    const received = ctx.quiet ? '' : actual === 'string' ? `; received the text ${shown(value, unit)}` : `${form ? ';' : ','}${got.slice(1)}`;
+    errors.push(`${where}: must be ${wanted.join(' or ')}${form}${received}. Enter ${wantedText}.${hint}`);
     return;
   }
   if (actual === 'string') {
@@ -162,7 +185,7 @@ function check(schema, value, where, errors, ctx) {
       errors.push(`${where}: must have at most ${schema.maxItems} items${ctx.quiet ? '' : `, received ${value.length}`}. Split the list over several calls or shorten it.`);
       return; // do not walk an oversized list
     }
-    if (schema.items) value.forEach((item, i) => check(schema.items, item, `${where}.${i}`, errors, here));
+    if (schema.items) value.forEach((item, i) => check(schema.items, item, `${where}.${i}`, errors, { ...here, example: exampleAt(ctx.example, i) }));
     return;
   }
   if (actual === 'object') {
@@ -185,21 +208,22 @@ function check(schema, value, where, errors, ctx) {
     for (const [key, sub] of Object.entries(props)) {
       if (Object.prototype.hasOwnProperty.call(value, key)) {
         const path = where ? `${where}.${key}` : key;
-        check(sub, value[key], path, errors, { quiet: quiet || path === 'code_values', unit: null });
+        check(sub, value[key], path, errors, { quiet: quiet || path === 'code_values', unit: null, example: exampleAt(ctx.example, key) });
       }
     }
   }
 }
 
 /**
- * Validate arguments; returns null when valid, else the refusal message.
+ * Validate arguments; returns null when valid, else the refusal message. example, the tool's worked example,
+ * supplies the form shown when a field gets the wrong kind of value.
  */
-function validate(schema, value) {
+function validate(schema, value, example) {
   const errors = [];
   if (typeName(value) !== 'object') {
     errors.push('arguments must be a JSON object');
   } else {
-    check(schema, value, '', errors, { quiet: false, unit: null });
+    check(schema, value, '', errors, { quiet: false, unit: null, example });
   }
   if (!errors.length) return null;
   const unique = [...new Set(errors)];

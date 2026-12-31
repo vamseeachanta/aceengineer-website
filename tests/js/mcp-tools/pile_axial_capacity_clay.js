@@ -13,7 +13,7 @@ module.exports = {
     ['strength above range', a => { a.undrained_shear_strength_kpa = SENTINEL; }, /undrained_shear_strength_kpa: must be at most 200/],
     ['zero overburden', a => { a.effective_overburden_kpa = 0; }, /effective_overburden_kpa: must be at least 10/],
     ['bearing factor for sand', a => { a.bearing_capacity_factor = 40; }, /bearing_capacity_factor: must be at most 12/],
-    ['text length', a => { a.embedded_length_m = '30'; }, /embedded_length_m: must be a number/],
+    ['text length', a => { a.embedded_length_m = 'about 30'; }, /embedded_length_m: must be a number/],
     ['neither wall nor tip condition', a => { delete a.wall_thickness_m; }, /give either wall_thickness_m.*not taken as plugged by default/],
     ['both wall and tip condition', a => { a.tip_condition = 'plugged'; }, /give either wall_thickness_m/],
     ['unknown tip condition', a => { delete a.wall_thickness_m; a.tip_condition = 'open'; }, /tip_condition/],

@@ -2,6 +2,8 @@
 
 `write_report` checks earlier Deckhand replies and produces Markdown and self-contained HTML. Both answers show each step’s verdict and governing criterion. They list the largest utilisation separately. A failed check inside a result can decide the answer even when another check passes. For example, a buried pipe can pass water stability and fail download.
 
+Both answers and compact print keep each spudcan’s `punch_through_flag`, preload, governing peak and screening warnings. The clay crust screen also supplies the margin (peak minus preload). A true flag indicates possible punch-through. A false flag does not establish installation acceptance. The report uses the source flag because reaching the peak alone does not establish a drop in resistance.
+
 The report reads `within limit` as a pass and `exceeds limit` as a failure for both `package_warpage_screen` (`limit.status`) and `package_thermal_resistance_stack` (`status`). Without a caller-supplied warpage limit, the source reports `not established` and the report gives no warpage verdict. Compact print keeps the failed check, the supplied limit and the source warnings alongside the governing substrate warpage or the junction temperature and its margin.
 
 A false value fails the following checks and stays in the printed summary. A null rating decision means the source did not assess it.
@@ -17,7 +19,7 @@ Supply one to eight replies in order, with an optional title (up to 120 characte
 
 The full report contains the inputs and units, methods, references, edition basis, results, comparisons, warnings, assumptions and validity limits. For laminar line flow the report identifies Hagen-Poiseuille and states that there was no independent friction factor comparison. The Swamee-Jain and Colebrook-White comparison applies only when the source ran both methods.
 
-Long reports print as a one-page summary with the complete answer and a blank review block. Each step’s printed results keep failed checks first. Only optional detail is shortened to fit. Read the full report before review. The call counts once and stores nothing.
+Long reports print as a one-page summary with the complete answer and a blank review block. Each step’s printed results keep failed checks first. For spudcan steps the summary prints the load comparison and all warnings, including unit advice. The full report contains the resistance curve and the soil inputs. Read it before review. The call counts once and stores nothing.
 
 Prompt:
 

@@ -7,7 +7,7 @@
 // itself and calls no other server; the recomputation runs inside this one call.
 const { RefusedInput } = require('./common');
 const { sha256Of, resultDigest } = require('../digest');
-const { declaredUnit, CHECK_UNITS, WITHHELD_WARNING } = require('../unit-check');
+const { declaredUnit, unitWarnings, CHECK_UNITS, WITHHELD_WARNING } = require('../unit-check');
 const { exceeds } = require('../limits');
 const { isDeepStrictEqual } = require('node:util');
 
@@ -202,9 +202,24 @@ function answer(steps) {
     const evidence = EVIDENCE[envelope.tool];
     const shown = new Set(failures);
     if (evidence && failures.size) for (const key of flat.keys()) if (evidence.test(key)) shown.add(key);
-    return { tool, envelope, flat, failures, shown, laminar };
+    // Both spudcan screens report a hazard flag, not a pass/fail verdict.
+    // A negative margin alone says nothing about whether resistance drops.
+    let punchThrough;
+    if (flat.has('punch_through_flag')) {
+      punchThrough = ['punch_through_flag', 'preload_kn', 'peak_reaction_kn', 'peak_load_kn', 'punch_through_margin_kn']
+        .filter(key => flat.has(key))
+        .map(key => `${key} = ${shownValue(flat.get(key))}`).join(', ') + '.';
+      // Unit advice stays with the step. Keep the source's screening warnings in the answer.
+      const units = unitWarnings(tool, envelope.inputs);
+      const warnings = envelope.warnings.filter(w => !units.includes(w));
+      lines.push([`Step ${step} (${envelope.tool}): ${punchThrough}`, ...warnings].join(' '));
+    }
+    return { tool, envelope, flat, failures, shown, laminar, punchThrough };
   });
 
+  if (summaries.some(step => step.punchThrough)) {
+    lines.push('A true flag indicates possible punch-through. A false flag does not establish installation acceptance.');
+  }
   const failed = summaries.some(step => step.failures.size);
   const top = utilisations.reduce((best, u) => (!best || u.utilisation > best.utilisation ? u : best), null);
   if (top) {
@@ -357,7 +372,10 @@ function printSummary(steps) {
     if (omitted) kept.push(`${omitted} more in full report`);
     return esc(kept.join('; ') || 'None');
   };
-  const rows = steps.map(({ tool, envelope, flat, shown, failures, laminar }, i) => {
+  const rows = steps.map(({ tool, envelope, flat, shown, failures, laminar, punchThrough }, i) => {
+    const heading = `<h3>Step ${i + 1}: ${esc(envelope.tool)}</h3>`;
+    // Reuse the complete screen instead of selecting fragments of its resistance curve and warnings.
+    if (punchThrough) return `${heading}<p>${esc([punchThrough, ...envelope.warnings].join(' '))}</p>`;
     const { inputs, method, warnings, assumptions, validity_range: limits } = envelope;
     const given = Object.entries(inputs).map(([key, value]) => {
       const unit = declaredUnit(tool.inputSchema.properties?.[key]?.description);
@@ -383,7 +401,7 @@ function printSummary(steps) {
       ['Method', [method.description]], ['References', method.references],
       ['Assumptions', notes], ['Validity range', limits],
     ].map(([label, items]) => `<p><b>${label}</b> ${selection(items, budget / 2)}</p>`).join('');
-    return `<h3>Step ${i + 1}: ${esc(envelope.tool)}</h3><p>${esc(tool.title)}</p>`
+    return `${heading}<p>${esc(tool.title)}</p>`
       + `<table><tbody><tr><th>Inputs</th><td>${selection(given)}</td></tr>`
       + `<tr><th>Results</th><td>${selection(optional, budget, required)}</td></tr></tbody></table>`
       + `<p><strong>Warnings: ${warnings.length}.</strong> ${warningText}</p>${basis}`;

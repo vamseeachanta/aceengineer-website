@@ -61,6 +61,79 @@ describe('write_report', () => {
     }
   });
 
+  test('a passing utilisation describes only the reported ratios, even beside a step without a verdict', () => {
+    for (const answer of answers([envelopeOf('berthing_energy'), envelopeOf('hole_stress_concentration')])) {
+      expect(answer).toContain('demand within capacity for those comparisons only');
+      expect(answer).not.toContain('Overall:');
+    }
+  });
+
+  test.each([
+    // Goodman stress 260 / (1 - 90/450) = 325 MPa. Margin 180/325 - 1, both yield factors 300/350.
+    [{ stress_amplitude_mpa: 260, mean_stress_mpa: 90, cycles: 1e7 },
+      ['margin_of_safety = -0.446154', 'first_cycle_yield_factor_of_safety = 0.857143', 'elastic_peak_yield_factor_of_safety = 0.857143']],
+    // Margin 180/200 - 1. The peak is below yield.
+    [{ mean_stress_mpa: 0, cycles: 1e6 }, ['margin_of_safety = -0.1']],
+    // Kf = 1.5 gives 240 MPa, but Kt = 2 gives 320 MPa and 300/320 = 0.9375.
+    [{ stress_amplitude_mpa: 40, mean_stress_mpa: 120, kt: 2, notch_sensitivity: 0.5 },
+      ['elastic_peak_yield_factor_of_safety = 0.9375']],
+  ])('fatigue margin and yield failures are independent of berthing utilisation (%#)', (changes, failures) => {
+    const fatigue = envelopeOf('fatigue_margin_screen', changes);
+    for (const answer of [...answers([fatigue]), ...answers([fatigue, envelopeOf('berthing_energy')])]) {
+      for (const failure of failures) expect(answer).toContain(`Step 1 (fatigue_margin_screen): ${failure}`);
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test.each([180, undefined])('zero fatigue margin with yield strength %p does not imply a failure', strength => {
+    // At Se = 0.8 × 225 = 180 MPa, the margin is zero and any supplied yield factor is exactly one.
+    const fatigue = envelopeOf('fatigue_margin_screen', {
+      stress_amplitude_mpa: 180, mean_stress_mpa: 0, cycles: 1e6, yield_strength_mpa: strength,
+    });
+    expect(fatigue.result.margin_of_safety).toBe(0);
+    expect(fatigue.result.elastic_peak_yield_factor_of_safety).toBe(strength === undefined ? null : 1);
+    for (const answer of answers([fatigue, envelopeOf('berthing_energy')])) {
+      expect(answer).not.toContain('margin_of_safety');
+      expect(answer).not.toContain('yield_factor_of_safety');
+      expect(answer).toContain('demand within capacity for those comparisons only');
+    }
+  });
+
+  test('a requested J-tube bending check stays unresolved when the wire has no bending data', () => {
+    const line = [{ name: 'wire', length_m: 60, submerged_weight_kn_m: 0.1 }];
+    const wire = envelopeOf('jtube_pull_in', { line });
+    expect(wire.result).not.toHaveProperty('bending_pass_fail');
+    const berth = envelopeOf('berthing_energy');
+    for (const answer of answers([berth, wire])) {
+      expect(answer).toContain('Step 2 (jtube_pull_in): peak_bending_stress_mpa = null (bending not evaluated');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    const unrequested = envelopeOf('jtube_pull_in', { line, allowable_bending_stress_mpa: undefined, allowable_basis: undefined });
+    for (const answer of answers([berth, unrequested])) {
+      expect(answer).not.toContain('peak_bending_stress_mpa');
+      expect(answer).toContain('demand within capacity for those comparisons only');
+    }
+  });
+
+  test('an empty support shortlist identifies the limits of the catalogue searched', () => {
+    const support = envelopeOf('equipment_support_load_screen', { equipment_weight_kn: 5000, span_m: 12 });
+    // P = 1.14 × 5000/2 + 0.7 × 1500/1.5 = 3550 kN. M = P × (24 - 2)/8 = 9762.5 kN m.
+    expect(support.result.required_zx_in3).toBeCloseTo(2885.94, 2);
+    expect(support.result.shortlist).toEqual([]);
+    for (const answer of answers([support, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('Step 1 (equipment_support_load_screen): shortlist = []');
+      expect(answer).toContain('no compact W-shape in the searched catalogue carries the governing moment');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    for (const answer of answers([envelopeOf('equipment_support_load_screen')])) {
+      expect(answer).not.toContain('shortlist = []');
+      expect(answer).toContain('demand within capacity');
+    }
+  });
+
   test('a single 1350 kW N+1 step fails despite normal utilisation below one', () => {
     const power = envelopeOf('critical_power_capacity_screen', {
       design_it_load_kw: 1350, topology: 'N+1', path_ratings_kw: [500, 500, 500],
@@ -192,6 +265,24 @@ describe('write_report', () => {
     for (const answer of answers([cad, envelopeOf('berthing_energy')])) {
       expect(answer).not.toContain('not_checked');
       expect(answer).toContain(cad.result.feasible ? 'demand within capacity' : 'at least one check failed');
+    }
+  });
+
+  test.each([
+    // KM = 310/13 m. Loaded KG = 24.018782 m, free-surface losses 0.474003 and 1.002849 m.
+    [{ kg_m: 31 }, ['gm_trans_m = -0.646631', 'gm_long_m = -1.17548']],
+    // Lowering the unballasted KG by 1 m adds 23000/30700.8 m to both heights.
+    [{ kg_m: 30 }, ['gm_long_m = -0.426311']],
+    // No ballast or free surfaces. KG = KB + BM = 82/13 + 228/13 m.
+    [{ kg_m: 310 / 13, weight_t: 30700.8, tanks: [] }, ['gm_trans_m = 0', 'gm_long_m = 0']],
+  ])('non-positive intact semisub GM overrides passing ballast and mudmat checks (%#)', (changes, heights) => {
+    const semisub = envelopeOf('semisub_stability', { ...changes, compartments: [] });
+    for (const answer of answers([semisub, envelopeOf('mudmat_vhm_capacity')])) {
+      expect(answer).toContain('ballast.sufficient_with_one_unavailable = true');
+      for (const height of heights) expect(answer).toContain(`Step 1 (semisub_stability): intact.${height}`);
+      if (heights.length === 1) expect(answer).not.toContain('intact.gm_trans_m');
+      expect(answer).toContain('at least one check failed or remains unresolved');
+      expect(answer).not.toContain('demand within capacity');
     }
   });
 

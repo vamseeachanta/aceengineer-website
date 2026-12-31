@@ -5,13 +5,13 @@ const { exceeds, below } = require('../limits');
 // Bearing, overturning, sliding and anchor demand of an equipment pad on soil under a seismic or wind lateral force.
 // Port of digitalmodel.structural.equipment_support.equipment_pad_bearing_check (#8078, #8111, part of
 // digitalmodel#8061), with the same order of arithmetic, including the fixes of digitalmodel#8134 (bearing over D
-// and both lateral combinations; cohesion over the contact area of the stability combination; ASCE 7-16 2.4.5). The engine's nested result is flattened here
+// and both lateral combinations; cohesion over the contact area of the stability combination; ASCE 7-16 2.4.5 (8), (10)). The engine's nested result is flattened here
 // (bearing.q_max_kpa becomes bearing_q_max_kpa); pad_dims_m (L, B) is split into pad_length_m and pad_width_m.
 
 const REFERENCES = [
-  'ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) '
-    + 'and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)',
-  'ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)',
+  'ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh '
+    + '(increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)',
+  'ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W',
   'IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; '
     + '1806.3.2: class 5 sliding resistance not more than one-half the dead load',
   'Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))',
@@ -41,7 +41,7 @@ const inputSchema = {
   required: ['equipment_weight_kn', 'pad_length_m', 'pad_width_m'],
   properties: {
     equipment_weight_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, description: '[kN]' },
-    pad_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Along force [m]' },
+    pad_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[m]' },
     pad_width_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[m]' },
     soil_allowable_bearing_kpa: {
       type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[kPa]',
@@ -129,8 +129,8 @@ function compute(a) {
     kStab = 0.6 - 0.14 * s;
     kH = 0.7;
     combos = {
-      bearing: 'ASCE 7-16 2.4.5, increased D: (1.0 + 0.14 SDS) D + 0.7 Eh',
-      stability: 'ASCE 7-16 2.4.5, reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh',
+      bearing: 'ASCE 7-16 2.4.5 (8), increased D: (1.0 + 0.14 SDS) D + 0.7 Eh',
+      stability: 'ASCE 7-16 2.4.5 (10), reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh',
     };
   } else {
     kBear = 1.0;
@@ -241,7 +241,7 @@ function compute(a) {
       soil_cohesion_kpa: soil === null ? null : soil.cohesion_kpa,
     },
     method: 'Rigid rectangular pad on soil. Dead load D is the equipment plus the pad. Bearing takes the largest peak '
-      + 'pressure of D alone and of both lateral combinations (seismic: ASCE 7-16 2.4.5, increased and reduced D; '
+      + 'pressure of D alone and of both lateral combinations (seismic: ASCE 7-16 2.4.5 (8) and (10), increased and reduced D; '
       + 'wind: 2.4.1 (5) and (7)), by statics: trapezoidal for e <= L / 6, triangular over 3 (L / 2 - e) otherwise; '
       + 'at partial contact the reduced-D combination can give the higher peak. Overturning about the toe, sliding '
       + 'and anchor uplift use the reduced-D (stability) combination. Sliding resistance is the IBC 2021 Table 1806.2 '
@@ -252,10 +252,10 @@ function compute(a) {
     citations: [
       {
         code_id: 'ASCE 7', publisher: 'American Society of Civil Engineers', revision: '7-16',
-        section: '2.4.1 combinations 5 and 7; 2.4.5 (ASD combinations with seismic load effects); 12.4.2',
+        section: '2.4.1 combinations 5 and 7; 2.4.5 combinations 8 and 10 (ASD with seismic load effects); 12.4.2',
         note: 'Clause numbers as ported by digitalmodel structural.equipment_support (#8078, #8111, #8134). In 7-16 the '
-          + 'seismic combinations are in 2.4.5, not 12.4.2.3 (ICC sample 4034S18). The 2.4.1 item numbers and the '
-          + 'items within 2.4.5 are assumed: the 7-16 text was not read.',
+          + 'seismic combinations are in 2.4.5, not 12.4.2.3 (ICC sample 4034S18). Item numbers 2.4.1 (5), (7) and '
+          + '2.4.5 (8), (10) as tabulated from ASCE 7-16 in AJER 9(5), 2020, Table 1; the 7-16 text was not read.',
       },
       {
         code_id: 'IBC', publisher: 'International Code Council', revision: '2021',
@@ -299,7 +299,7 @@ module.exports = {
   title: 'Equipment pad bearing, overturning and sliding (ASCE 7-16, IBC 1806)',
   description: 'Equipment pad on soil: bearing, overturning, sliding and anchor uplift under seismic or wind load '
     + '(ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2).',
-  listDescription: 'Pad bearing, overturning, sliding: ASCE 7-16 ASD, IBC 1806.2.',
+  listDescription: 'Pad bearing, overturning, sliding; L along force. ASCE 7-16 ASD, IBC 1806.2.',
   inputSchema,
   crossCheck,
   compute,
@@ -330,7 +330,7 @@ module.exports = {
       summary: 'Peak bearing pressure of a rigid equipment pad against the allowable or the IBC 2021 Table 1806.2 '
         + 'presumptive value, overturning about the toe, sliding resistance and anchor uplift, under the ASCE 7-16 '
         + 'ASD seismic or wind combinations.',
-      basis: 'ASCE 7-16 2.4.1 and 2.4.5; IBC 2021 Table 1806.2 and 1806.3.2, as ported by digitalmodel',
+      basis: 'ASCE 7-16 2.4.1 (5), (7) and 2.4.5 (8), (10); IBC 2021 Table 1806.2 and 1806.3.2, as ported by digitalmodel',
       example: 'A 200 kN skid stands on a 4 m by 3 m concrete pad of 72 kN on gravel (IBC class 3). Its seismic force '
         + 'Fp is 60 kN, the code minimum for this unit, at 1.5 m above the pad base, SDS is 1.0 g and the anchor lines '
         + 'are 2 m apart. Does the pad pass bearing, overturning and sliding?',

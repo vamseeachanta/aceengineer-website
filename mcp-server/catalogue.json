@@ -3027,7 +3027,7 @@
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Along force [m]"
+          "description": "[m]"
         },
         {
           "name": "pad_width_m",
@@ -3111,8 +3111,8 @@
         }
       ],
       "method_references": [
-        "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-        "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+        "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+        "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
         "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
         "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
       ],

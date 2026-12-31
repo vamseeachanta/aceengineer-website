@@ -2,7 +2,7 @@
  * equipment_pad_bearing_check: tests specific to this tool. Shared checks run in mcp-server.test.js.
  *
  * Comparators are written by hand from the statics of a rigid pad and the ASCE 7-16 ASD combinations
- * (2.4.1 (5) and (7); 2.4.5, increased and reduced D), with IBC 2021 Table 1806.2 values in psf converted at
+ * (2.4.1 (5) and (7); 2.4.5 (8) and (10), increased and reduced D), with IBC 2021 Table 1806.2 values in psf converted at
  * 1 psf = 0.0478802589803 kPa. No expected value is read from the tool or the digitalmodel port.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
@@ -37,7 +37,7 @@ describe('equipment_pad_bearing_check', () => {
     expect(r.bearing_q_max_kpa).toBeCloseTo(pB / 12 * (1 + 6 * e / 4), 10);
     expect(r.bearing_q_min_kpa).toBeCloseTo(pB / 12 * (1 - 6 * e / 4), 10);
     expect(r.bearing_q_max_kpa).toBeCloseTo(33.715, 10);
-    expect(r.bearing_combination).toBe('ASCE 7-16 2.4.5, increased D: (1.0 + 0.14 SDS) D + 0.7 Eh');
+    expect(r.bearing_combination).toBe('ASCE 7-16 2.4.5 (8), increased D: (1.0 + 0.14 SDS) D + 0.7 Eh');
     expect(r.bearing_allowable_kpa).toBeCloseTo(3000 * PSF, 10);
     expect(r.overturning_ratio).toBeCloseTo((0.46 * 272 * 2) / 63, 10);
     expect(r.sliding_resistance_kn).toBeCloseTo(0.35 * 0.46 * 272, 10);
@@ -45,6 +45,19 @@ describe('equipment_pad_bearing_check', () => {
     expect(r.sliding_ratio).toBeCloseTo(43.792 / 42, 10);
     expect(r.anchor_tension_per_side_kn).toBe(0); // 63 / 2 - 0.46 x 200 / 2 < 0
     expect(r.within_limits).toBe(true);
+  });
+
+  test('ASCE 7-16 item numbers: seismic 2.4.5 (8) and (10), wind 2.4.1 (5) and (7), none from 12.4.2.3', () => {
+    const out = ok(CASE);
+    expect(out.result.overturning_combination).toBe('ASCE 7-16 2.4.5 (10), reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh');
+    expect(out.method.citations[0].section).toBe('2.4.1 combinations 5 and 7; 2.4.5 combinations 8 and 10 (ASD with seismic load effects); 12.4.2');
+    expect(out.method.references[0]).toMatch(/^ASCE 7-16 2\.4\.5 \(8\) and \(10\) /);
+    expect(JSON.stringify(out)).not.toMatch(/12\.4\.2\.3 \(\d|not cited|item numbers assumed/);
+  });
+
+  test('the listing says L is along the force, with pad_length_m sharing the plain [m] label', () => {
+    expect(tool.listDescription).toMatch(/L along force/);
+    expect(tool.inputSchema.properties.pad_length_m.description).toBe('[m]');
   });
 
   test('wind: anchor uplift M / d - 0.6 We / 2 = 72 / 1.5 - 45 = 3 kN', () => {

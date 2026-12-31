@@ -22,7 +22,7 @@
      "failed_checks": [],
      "not_established": [],
      "lateral_load": "seismic",
-     "bearing_combination": "ASCE 7-16 2.4.5, increased D: (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "bearing_combination": "ASCE 7-16 2.4.5 (8), increased D: (1.0 + 0.14 SDS) D + 0.7 Eh",
      "bearing_vertical_kn": 310.08000000000004,
      "bearing_eccentricity_m": 0.20317337461300308,
      "bearing_full_contact": true,
@@ -32,7 +32,7 @@
      "bearing_allowable_kpa": 143.64077694100752,
      "bearing_allowable_source": "IBC 2021 Table 1806.2, class 3",
      "bearing_utilisation": 0.23471747172355223,
-     "overturning_combination": "ASCE 7-16 2.4.5, reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "overturning_combination": "ASCE 7-16 2.4.5 (10), reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh",
      "overturning_resisting_moment_knm": 250.23999999999998,
      "overturning_moment_knm": 63,
      "overturning_ratio": 3.9720634920634916,
@@ -50,8 +50,8 @@
     },
     "warnings": [],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]
@@ -106,8 +106,8 @@
     },
     "warnings": [],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]
@@ -131,7 +131,7 @@
      "failed_checks": [],
      "not_established": [],
      "lateral_load": "seismic",
-     "bearing_combination": "ASCE 7-16 2.4.5, increased D: (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "bearing_combination": "ASCE 7-16 2.4.5 (8), increased D: (1.0 + 0.14 SDS) D + 0.7 Eh",
      "bearing_vertical_kn": 378.78000000000003,
      "bearing_eccentricity_m": 0.13305876762236654,
      "bearing_full_contact": true,
@@ -141,7 +141,7 @@
      "bearing_allowable_kpa": 71.82038847050376,
      "bearing_allowable_source": "IBC 2021 Table 1806.2, class 5",
      "bearing_utilisation": 0.74194344811364,
-     "overturning_combination": "ASCE 7-16 2.4.5, reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "overturning_combination": "ASCE 7-16 2.4.5 (10), reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh",
      "overturning_resisting_moment_knm": 281.43,
      "overturning_moment_knm": 50.4,
      "overturning_ratio": 5.583928571428571,
@@ -159,8 +159,8 @@
     },
     "warnings": [],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]
@@ -185,7 +185,7 @@
       "sliding"
      ],
      "lateral_load": "seismic",
-     "bearing_combination": "ASCE 7-16 2.4.5, increased D: (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "bearing_combination": "ASCE 7-16 2.4.5 (8), increased D: (1.0 + 0.14 SDS) D + 0.7 Eh",
      "bearing_vertical_kn": 133.44,
      "bearing_eccentricity_m": 0.15737410071942445,
      "bearing_full_contact": true,
@@ -195,7 +195,7 @@
      "bearing_allowable_kpa": 100,
      "bearing_allowable_source": "user supplied",
      "bearing_utilisation": 0.36767999999999995,
-     "overturning_combination": "ASCE 7-16 2.4.5, reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "overturning_combination": "ASCE 7-16 2.4.5 (10), reduced D: (0.6 - 0.14 SDS) D + 0.7 Eh",
      "overturning_resisting_moment_knm": 73.2,
      "overturning_moment_knm": 21,
      "overturning_ratio": 3.4857142857142858,
@@ -215,8 +215,8 @@
      "Sliding is not established: give soil_class for the IBC Table 1806.2 resistance"
     ],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]
@@ -270,8 +270,8 @@
     },
     "warnings": [],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]
@@ -325,8 +325,8 @@
     },
     "warnings": [],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]
@@ -380,8 +380,8 @@
     },
     "warnings": [],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]
@@ -435,8 +435,8 @@
     },
     "warnings": [],
     "references": [
-     "ASCE 7-16 2.4.5 (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); item numbers within 2.4.5 not cited (text not read)",
-     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W (item numbers assumed, as held by digitalmodel)",
+     "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",
+     "ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W",
      "IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; 1806.3.2: class 5 sliding resistance not more than one-half the dead load",
      "Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))"
     ]

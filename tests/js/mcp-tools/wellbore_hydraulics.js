@@ -15,7 +15,7 @@ module.exports = {
     ['mud in kg/m3', a => { a.mud_ppg = 1200; }, /mud_ppg: must be at most 30/],
     ['hole in mm', a => { a.hole_in = 215.9; }, /hole_in: must be at most 60/],
     ['depth above range', a => { a.tvd_ft = SENTINEL; }, /tvd_ft: must be at most 40000/],
-    ['text flow', a => { a.flow_gpm = '400'; }, /flow_gpm: must be a number/],
+    ['text flow', a => { a.flow_gpm = 'about 400'; }, /flow_gpm: must be a number/],
     ['unknown bore field', a => { a.pipe_id_in = 4.276; }, /unknown field/],
   ],
   overflowFields: ['measured_depth_ft', 'flow_gpm'],

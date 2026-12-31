@@ -7,8 +7,10 @@ const path = require('path');
 const { TOOLS } = require('../../mcp-server/server');
 const { loadQuestions } = require('../mcp-acceptance/questions.js');
 const {
-  BASE_LIMIT, PER_ADDED_TOOL, BASE_TOOLS, BASE_COMMIT, addedTools, listLimit, formatCount,
+  PER_TOOL_LIMIT, FIXED_ALLOWANCE, EXCEPTIONS, BASE_TOOLS, formatCount, entrySize, listLimit, toolProblems, totalProblem,
 } = require('../mcp-acceptance/list-limit');
+const { createHandler } = require('../../mcp-server/server');
+const { discover } = require('../mcp-acceptance/discovery');
 
 const ROOT = path.join(__dirname, '..', '..');
 const names = TOOLS.map(t => t.name);
@@ -42,27 +44,71 @@ describe('each tool has its own test files', () => {
 });
 
 describe('the list limit', () => {
-  test('starts from the 39 tools of ebba42f and adds 1,300 for each later tool', () => {
-    expect(BASE_COMMIT).toBe('ebba42f');
-    expect([BASE_LIMIT, PER_ADDED_TOOL]).toEqual([48000, 1300]);
+  const legacy = discover(createHandler, false);
+  // A tool entry of exactly `size` characters, padded in its description.
+  const toolOf = (name, size) => {
+    const entry = { ...legacy.tools.find(t => !Object.hasOwn(EXCEPTIONS, t.name)), name, description: '' };
+    entry.description = 'x'.repeat(size - entrySize(entry));
+    expect(entrySize(entry)).toBe(size);
+    return entry;
+  };
+  // The reply grows by the entry and one comma when the tool is added at the end of the list.
+  const withTool = entry => ({ tools: [...legacy.tools, entry], total: legacy.sizes.total + entrySize(entry) + 1 });
+
+  test('is 1,300 characters per tool, an exception list that only shrinks, and the sum of the per-tool limits', () => {
+    expect([PER_TOOL_LIMIT, FIXED_ALLOWANCE]).toEqual([1300, 1500]);
     expect(BASE_TOOLS).toHaveLength(39);
     expect(new Set(BASE_TOOLS).size).toBe(BASE_TOOLS.length);
     expect(BASE_TOOLS.filter(name => !names.includes(name))).toEqual([]);
-    expect(listLimit(BASE_TOOLS)).toBe(48000);
-    expect(listLimit([...BASE_TOOLS, 'semisub_stability'])).toBe(49300);
-    expect(listLimit([...BASE_TOOLS, 'semisub_stability', 'a_new_tool'])).toBe(50600);
-    expect(addedTools(names)).toEqual(names.filter(name => !BASE_TOOLS.includes(name)));
-    expect(listLimit()).toBe(48000 + 1300 * addedTools(names).length);
-    expect(formatCount(listLimit(BASE_TOOLS))).toBe('48,000');
+    for (const size of Object.values(EXCEPTIONS)) expect(size).toBeGreaterThan(PER_TOOL_LIMIT);
+    expect(listLimit(['a', 'b'])).toBe(1500 + 2 * 1301);
+    expect(listLimit(['fire_water_demand'])).toBe(1500 + EXCEPTIONS.fire_water_demand + 1);
+    expect(formatCount(154393)).toBe('154,393');
+  });
+
+  test('a new tool of 1,299 characters passes on the full list', () => {
+    const { tools, total } = withTool(toolOf('a_new_tool', 1299));
+    expect(toolProblems(tools)).toEqual([]);
+    expect(totalProblem(tools, total)).toBe('');
+  });
+
+  test('a new tool of 1,301 characters fails and the message says what to shorten', () => {
+    const { tools } = withTool(toolOf('a_new_tool', 1301));
+    const problems = toolProblems(tools);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^a_new_tool uses 1,301 characters in tools\/list, above its limit of 1,300: shorten it by 1\. /);
+    expect(problems[0]).toMatch(/Largest parts: inputSchema rules and names \d+, description \d+, field titles \d+; longest field titles: /);
+    expect(problems[0]).toContain('keep every unit, range, stated default, warning and edition');
+  });
+
+  test('an excepted tool that grows by one character fails; one that shrinks must lower its number', () => {
+    const [name, size] = Object.entries(EXCEPTIONS)[0];
+    const others = legacy.tools.filter(t => t.name !== name);
+    expect(toolProblems([...others, toolOf(name, size)])).toEqual([]);
+    expect(toolProblems([...others, toolOf(name, size + 1)])).toEqual([
+      expect.stringMatching(new RegExp(`^${name} uses ${formatCount(size + 1)} characters in tools/list, above its recorded size of ${formatCount(size)}: shorten it by 1\\.`)),
+    ]);
+    expect(toolProblems([...others, toolOf(name, size - 1)])).toEqual([
+      `${name} shrank to ${formatCount(size - 1)} characters: lower its EXCEPTIONS size from ${formatCount(size)} to ${formatCount(size - 1)} in tests/mcp-acceptance/list-limit.js.`,
+    ]);
+    expect(toolProblems([...others, toolOf(name, 1300)])[0]).toMatch(/delete its line from EXCEPTIONS/);
+  });
+
+  test('the whole reply fails when the wrapper and instructions outgrow the fixed allowance', () => {
+    const fixed = legacy.sizes.total - legacy.tools.reduce((s, t) => s + entrySize(t) + 1, 0);
+    expect(fixed).toBeLessThanOrEqual(FIXED_ALLOWANCE);
+    const limit = listLimit(names);
+    expect(totalProblem(legacy.tools, limit)).toBe('');
+    expect(totalProblem(legacy.tools, limit + 1)).toMatch(/uses [\d,]+ of [\d,]+ characters/);
   });
 
   // The prose states the rule, never the current value, so that a new tool does not edit it.
   test.each(['mcp-server/README.md', 'tests/mcp-acceptance/README.md'])('%s states the rule and points to list-limit.js', file => {
     const text = read(file).replace(/\s+/g, ' ');
-    expect(text).toContain(`${formatCount(BASE_LIMIT)} characters plus ${formatCount(PER_ADDED_TOOL)} for each tool added after #421 (\`${BASE_COMMIT}\`)`);
+    expect(text).toContain(`${formatCount(PER_TOOL_LIMIT)} characters per tool`);
+    expect(text).toContain('sum of the per-tool limits');
     expect(text).toContain('list-limit.js');
-    const limits = [...text.matchAll(/(?:under|limit is|below) (?:the list limit: )?(\d{2},\d{3}) characters/g)].map(m => m[1]);
-    expect(limits.filter(n => n !== formatCount(BASE_LIMIT))).toEqual([]);
+    expect(text).not.toMatch(/48,000|for each tool added after|at least 1,000 characters free/);
     expect(text).not.toMatch(/questions\.json|mcp-discovery\.json/);
   });
 });

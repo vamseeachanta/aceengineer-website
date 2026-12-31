@@ -15,7 +15,7 @@ const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
 const { discover, fields } = require('../mcp-acceptance/discovery');
-const { listLimit, formatCount, RESERVE } = require('../mcp-acceptance/list-limit');
+const { listLimit, formatCount, toolProblems, totalProblem } = require('../mcp-acceptance/list-limit');
 const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -284,24 +284,19 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test.each(['initialize', 'server/discover'])(`%s leaves at least ${formatCount(RESERVE)} characters for new tools`, method => {
-    const { sizes } = discover(createHandler, method === 'server/discover');
-    const remaining = LIST_LIMIT - sizes.total;
-    if (remaining < RESERVE) {
-      throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
-        + `Save ${formatCount(RESERVE - remaining)} more by sharing repeated input schemas or shortening `
-        + 'field titles and tool listDescription text that repeat units or server instructions.');
-    }
+  // Each tool is judged by its own entry: 1,300 characters, or its recorded size if it is in EXCEPTIONS (list-limit.js).
+  test('every tools/list entry stays within its own limit', () => {
+    expect(toolProblems(discover(createHandler, false).tools)).toEqual([]);
   });
 
-  // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).
-  test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay below ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
+  // The whole reply: the sum of the per-tool limits plus a fixed allowance (list-limit.js). A new tool edits no limit.
+  test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay within ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
     expect(response.json.result.tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
     expect(response.body).not.toContain('undefined');
     const method = params._meta ? 'server/discover' : 'initialize';
     const { instructions } = post({ jsonrpc: '2.0', id: 1, method, params }).json.result;
-    expect(response.body.length + instructions.length).toBeLessThan(LIST_LIMIT);
+    expect(totalProblem(response.json.result.tools, response.body.length + instructions.length)).toBe('');
 
     const tools = response.json.result.tools;
     // The order published before the list was generated is kept; later tools follow.

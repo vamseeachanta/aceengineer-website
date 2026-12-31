@@ -129,10 +129,9 @@ if (require.main === module) {
     if (!tools.length) throw new Error(`No tool ${name}`);
     for (const tool of tools) process.stdout.write(name ? format([], fields(tool.inputSchema)) : `${tool.name}\n${format([], fields(tool.inputSchema))}`);
   } else {
-    const { listLimit, addedTools, formatCount, BASE_COMMIT } = require('./list-limit');
+    const { listLimit, formatCount, toolProblems, totalProblem, PER_TOOL_LIMIT, EXCEPTIONS } = require('./list-limit');
     const legacy = discover(createHandler, false);
     const names = legacy.tools.map(tool => tool.name);
-    const limit = listLimit(names);
     const modern = discover(createHandler, true);
     console.table({ legacy: legacy.sizes, modern: modern.sizes });
     // Remove only top-level tool titles. Field titles carry units.
@@ -140,10 +139,12 @@ if (require.main === module) {
     const titles = JSON.stringify(legacy.tools).length - JSON.stringify(withoutTitles).length;
     const bytes = Buffer.byteLength(JSON.stringify(legacy.tools)) - Buffer.byteLength(JSON.stringify(withoutTitles));
     console.log(`Tool titles add ${formatCount(titles)} characters (${formatCount(bytes)} UTF-8 bytes) to each reply.`);
-    console.log(`${names.length} tools, ${addedTools(names).length} added after ${BASE_COMMIT}: limit ${formatCount(limit)} characters.`);
-    const over = [legacy, modern].filter(d => d.sizes.total >= limit);
-    if (over.length) {
-      console.error(`Over the limit: ${over.map(d => formatCount(d.sizes.total)).join(', ')}`);
+    console.log(`${names.length} tools, ${Object.keys(EXCEPTIONS).length} excepted from ${formatCount(PER_TOOL_LIMIT)} per tool: `
+      + `limit ${formatCount(listLimit(names))} characters.`);
+    const problems = [...toolProblems(legacy.tools),
+      ...[legacy, modern].map((d, i) => totalProblem(d.tools, d.sizes.total, i ? 'server/discover' : 'initialize')).filter(Boolean)];
+    if (problems.length) {
+      console.error(problems.join('\n'));
       process.exitCode = 1;
     }
   }

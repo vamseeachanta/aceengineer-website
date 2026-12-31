@@ -837,8 +837,14 @@ test('the MCP setup guide shows the worked pipeline case as the tools return it'
   ];
   for (const line of shown) expect(text).toContain(line);
   expect([burst.pass_fail, collapse.pass_fail, buckle.depth_exceeds_arrestor_limit, thicker.depth_exceeds_arrestor_limit]).toEqual(['PASS', 'PASS', true, false]);
-  // The guide states no tool count, so it does not go out of date as tools are added.
-  expect(text).not.toMatch(/\b\d+ (read-only |live |Deckhand )?tools\b/);
+  // The only live tool count is the dated one of the data file the chart is drawn from (owner review, 31 Dec 2026).
+  const groups = JSON.parse(fs.readFileSync('assets/data/deckhand-tool-groups.json', 'utf8')).count;
+  const day = new Date(groups.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  expect(text).toContain(`${groups.total} tools on ${day}`);
+  expect(text).toContain(`${groups.total} live tools`);
+  expect(groups.groups.reduce((sum, g) => sum + g.count, 0)).toBe(groups.total);
+  // No price, free-trial or payment text: that release plan is not decided.
+  expect(text).not.toMatch(/\bfree\b(?! accounts)|price of Deckhand|trial|subscription|\$\d/i);
 });
 
 test('the MCP setup guide states the /mcp/ data terms and marks the API RP 1111 clause assumed', () => {

@@ -42,7 +42,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-30",
-    "dateModified": "2026-12-30",
+    "dateModified": "2026-12-31",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html",
     "articleSection": "Main Street · Working with AI models"
 }
@@ -131,13 +131,50 @@ rootPath: "../"
 <div class="article-meta">
     <strong>Author:</strong> Vamsee Achanta, P.E. |
     <strong>Published:</strong> <time datetime="2026-12-30">30 December 2026</time> |
-    <strong>Reading Time:</strong> 8 minutes
+    <strong>Reading Time:</strong> 9 minutes
 </div>
 </header>
 
+<section aria-labelledby="exec-summary" class="summary">
+<h2 id="exec-summary">Executive summary</h2>
+<p>Deckhand, our MCP server, offers read-only engineering tools: <span class="tool-total">107 tools on 31 December 2026</span>. Connect it once to Claude, ChatGPT, Codex or Gemini CLI, and your assistant calls the tools for you. Each reply gives the result with its method, edition, inputs, assumptions and warnings, so you can check it by hand.</p>
+<ul>
+<li><strong>What you can do today:</strong> screen a pipeline wall, a riser, a mooring line, a pile or a tow; check a vessel's stability; look up US Gulf production; check a cost estimate.</li>
+<li><strong>For whom:</strong> engineers in offshore, marine, pipeline, well and facilities work who want a first number they can check.</li>
+<li><strong>What it does not do:</strong> approve a design, keep your inputs, or replace a qualified engineer's review.</li>
+<li><strong>Next step:</strong> add <code>https://www.aceengineer.com/api/mcp</code> to your assistant. No sign-in is needed.</li>
+</ul>
+</section>
+
+<section aria-labelledby="tools-by-kind">
+<h2 id="tools-by-kind">The live tools by kind of work</h2>
+<!-- tool-groups-chart:start -->
+<figure id="fig-tools">
+<figcaption>Moorings and marine operations, and pipelines and piping, lead with 17 of the 107 live tools each (tools/list, 31 December 2026)</figcaption>
+<svg viewBox="0 0 680 376" width="100%" role="img" aria-labelledby="fig-tools-title fig-tools-desc" style="max-width:680px;height:auto;font:14px 'Segoe UI',Arial,sans-serif">
+<title id="fig-tools-title">Moorings and marine operations, and pipelines and piping, lead with 17 of the 107 live tools each (tools/list, 31 December 2026)</title>
+<desc id="fig-tools-desc">Moorings and marine operations 17; Pipelines and piping 17; Geotechnical 12; Structures, materials and mechanical 11; Power, electronics and facilities 10; Vessels and stability 9; Risers 7; Field development, cost and economics 6; Wells and production 6; Metocean and wave loads 5; Server helpers 5; Public data look-ups 2. Groups add up to 107.</desc>
+<text x="290" y="27" text-anchor="end" fill="#1d2430">Moorings and marine operations</text><rect x="300" y="13" width="320.0" height="20" fill="#2f5d8a"/><text x="626.0" y="27" fill="#1d2430" font-weight="600">17</text>
+<text x="290" y="57" text-anchor="end" fill="#1d2430">Pipelines and piping</text><rect x="300" y="43" width="320.0" height="20" fill="#2f5d8a"/><text x="626.0" y="57" fill="#1d2430" font-weight="600">17</text>
+<text x="290" y="87" text-anchor="end" fill="#1d2430">Geotechnical</text><rect x="300" y="73" width="225.9" height="20" fill="#2f5d8a"/><text x="531.9" y="87" fill="#1d2430" font-weight="600">12</text>
+<text x="290" y="117" text-anchor="end" fill="#1d2430">Structures, materials and mechanical</text><rect x="300" y="103" width="207.1" height="20" fill="#2f5d8a"/><text x="513.1" y="117" fill="#1d2430" font-weight="600">11</text>
+<text x="290" y="147" text-anchor="end" fill="#1d2430">Power, electronics and facilities</text><rect x="300" y="133" width="188.2" height="20" fill="#2f5d8a"/><text x="494.2" y="147" fill="#1d2430" font-weight="600">10</text>
+<text x="290" y="177" text-anchor="end" fill="#1d2430">Vessels and stability</text><rect x="300" y="163" width="169.4" height="20" fill="#2f5d8a"/><text x="475.4" y="177" fill="#1d2430" font-weight="600">9</text>
+<text x="290" y="207" text-anchor="end" fill="#1d2430">Risers</text><rect x="300" y="193" width="131.8" height="20" fill="#2f5d8a"/><text x="437.8" y="207" fill="#1d2430" font-weight="600">7</text>
+<text x="290" y="237" text-anchor="end" fill="#1d2430">Field development, cost and economics</text><rect x="300" y="223" width="112.9" height="20" fill="#2f5d8a"/><text x="418.9" y="237" fill="#1d2430" font-weight="600">6</text>
+<text x="290" y="267" text-anchor="end" fill="#1d2430">Wells and production</text><rect x="300" y="253" width="112.9" height="20" fill="#2f5d8a"/><text x="418.9" y="267" fill="#1d2430" font-weight="600">6</text>
+<text x="290" y="297" text-anchor="end" fill="#1d2430">Metocean and wave loads</text><rect x="300" y="283" width="94.1" height="20" fill="#2f5d8a"/><text x="400.1" y="297" fill="#1d2430" font-weight="600">5</text>
+<text x="290" y="327" text-anchor="end" fill="#1d2430">Server helpers</text><rect x="300" y="313" width="94.1" height="20" fill="#2f5d8a"/><text x="400.1" y="327" fill="#1d2430" font-weight="600">5</text>
+<text x="290" y="357" text-anchor="end" fill="#1d2430">Public data look-ups</text><rect x="300" y="343" width="37.6" height="20" fill="#2f5d8a"/><text x="343.6" y="357" fill="#1d2430" font-weight="600">2</text>
+</svg>
+<p class="source">Count of the tools/list reply of the public server on 31 December 2026. Each tool is in one group. Grouping: <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/assets/data/deckhand-tool-groups.json">deckhand-tool-groups.json</a>; chart drawn by <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/scripts/mcp/tool_groups_chart.py">tool_groups_chart.py</a>.</p>
+</figure>
+<!-- tool-groups-chart:end -->
+</section>
+
 <section aria-labelledby="summary" class="summary">
-<h2 id="summary">Summary</h2>
-<p>Our MCP server, Deckhand, is free at <code>https://www.aceengineer.com/api/mcp</code> and needs no sign-in. Add it once to Claude, ChatGPT (Business, Enterprise or Edu) or Codex, and the assistant can call read-only engineering tools that show their method, inputs and warnings.</p>
+<h2 id="summary">The worked case in short</h2>
+<p>Our MCP server, Deckhand, is at <code>https://www.aceengineer.com/api/mcp</code> and needs no sign-in. Add it once to Claude, ChatGPT (Business, Enterprise or Edu) or Codex, and the assistant can call read-only engineering tools that show their method, inputs and warnings.</p>
 <p>A worked case shows the use. A 12.75 in (0.32385 m) seamless X65 pipeline has a 0.5 in (0.0127 m) wall. It lies in 1000 m of water and has a net internal design pressure (internal minus external) of 20 MPa. Five calls to four tools screen the wall. Burst passes at a utilisation of 0.77. Collapse passes at 0.66. The propagating buckle screen fails: beyond about 360 m of water, a buckle that starts could run along the pipe. So the line needs buckle arrestors from about 360 m, or a wall of at least 19.5 mm. Each result matches a hand check. It also matches the engine the tool is built on, which shows the server adds no error of its own.</p>
 <p>Ask in one message that gives every input with its unit. A missing input stops the tool, and the assistant then asks for it. These are screening results. A qualified engineer checks them before any design decision.</p>
 </section>
@@ -293,13 +330,27 @@ rootPath: "../"
 <p>All tools check that each number lies in an ordinary range for its unit. A wrong unit that still gives an ordinary size is not caught. Compare the inputs in each reply with your data sheet.</p>
 </section>
 
+<section aria-labelledby="planned">
+<h2 id="planned">9. What is planned</h2>
+<p><strong>Pace so far.</strong> The public server runs what is merged to the main branch of the public repository. It opened on 13 December 2026 with 6 tools. Merged releases brought it to 14 tools by 17 December, 42 by 20 December, 97 by 27 December and 107 by 31 December 2026.</p>
+<p><strong>The plan.</strong> <a href="https://github.com/vamseeachanta/aceengineer-website/issues?q=is%3Aissue+is%3Aopen+%22feat%28mcp%29%22+in%3Atitle">Open public issues</a> list <span class="planned-total">35</span> more tools on 31 December 2026. This is a plan with no promised date, and the order can change.</p>
+<ul id="planned-groups">
+<li>Public data look-ups (10): US Gulf well status, field reserves and decommissioning estimates, weekly oil and gas stocks, oil prices, operator output, incident and safety statistics, fiscal terms.</li>
+<li>Wells and production (8): casing seats, surface pressure, cement volumes, swab and surge, wellbore hydraulics, nodal analysis, mineral scale, resource volumes.</li>
+<li>Field development, cost and economics (8): host concept and development type, field layout, after-tax value, value drivers, carbon break-even, LNG cargo economics, a forecast from past projects.</li>
+<li>Power, process and facilities (5): pump suction, compressor power, line sizing, blowdown fire screen, water injection power.</li>
+<li>Risers, moorings and marine (3): lazy-wave riser shape, mooring chain strength, drift-off after loss of position.</li>
+<li>Pipelines and piping (1): a corrosion defect by the original B31G method.</li>
+</ul>
+</section>
+
 <section aria-labelledby="privacy">
-<h2 id="privacy">9. Data kept</h2>
+<h2 id="privacy">10. Data kept</h2>
 <p>Deckhand does not store your inputs or results. For each call, a usage log keeps the tool name, the access tier, the duration, whether it succeeded and a keyed hash of the network address, for no more than one day. The address itself is held only briefly in memory, to limit overload. Vercel and Cloudflare carry the calls and keep their own request records, which can include the network address. A result carries a SHA-256 checksum of its inputs, so another engineer can confirm that a repeat run used the same inputs. Your assistant's provider receives the inputs and results under its own terms. Use public or non-confidential inputs. These are the terms on the <a href="/mcp/#privacy">server page</a> on 31 December 2026; that page is the current version.</p>
 </section>
 
 <section aria-labelledby="refs">
-<h2 id="refs">10. References</h2>
+<h2 id="refs">11. References</h2>
 <ol>
 <li id="ref1">Deckhand server page and tool list. <a href="https://www.aceengineer.com/mcp/">aceengineer.com/mcp</a></li>
 <li id="ref2">Tool documentation: <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/find_tool.md">find_tool</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md">pipe_burst</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_collapse.md">pipe_collapse</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/propagating_buckle.md">propagating_buckle</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md">pipeline_wall_check</a>.</li>
@@ -320,6 +371,7 @@ rootPath: "../"
 <li>Add a buckle arrestor tool, so that the decision in Section 7 can be screened in the same chat.</li>
 <li>Re-check the connector steps against the vendor guides with each article revision.</li>
 <li>Check the tool methods against the current edition of the pipeline standard; the tools follow the 2009 edition.</li>
+<li>Rerun the tool count after each release, so that the chart and the plan in Section 9 stay current.</li>
 </ul>
 <p>To report a wrong result, <a href="https://github.com/vamseeachanta/aceengineer-website/issues/new">open a public issue on GitHub</a> (GitHub sign-in). Give the tool name, a non-confidential example with units, the reply and your hand check.</p>
 </section>

@@ -956,8 +956,16 @@
       "digitalmodel_source": [
         "digitalmodel.asset_integrity.dnv_rp_f101.dnv_f101_single_defect"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculation of the golden X52 case (the website golden fixture corrosion_capacity.json), equal to digitalmodel dnv_f101_single_defect in parity and to digitalmodel test_dnv_rp_f101.py::test_hand_calc_golden. Worked again in this batch: D 30 in, t 0.375 in, d 0.15 in, L 8 in, SMTS 66,700 psi: Q = sqrt(1 + 0.31 x 64 / 11.25) = 1.6624, intact 2 x 0.375 x 66,700 / 29.625 = 1688.6 psi, capacity 1688.6 x 0.6 / (1 - 0.4 / 1.6624) = 1334.2 psi; with a 4351 psi temperature reduction 1247.2 psi. Part B 8.2 step 1, 1.8 and 2.6 were read in the October 2010 edition (issue #374); its Appendix B Example 6 is not pinned as a golden case."
+      },
+      "known_limits": [
+        "Unfactored capacity: no usage factor and no allowable pressure; the result is not a pass for operation.",
+        "One isolated longitudinal defect under internal pressure alone: interacting defects, circumferential defects and combined loads are not covered.",
+        "Nominal dimensions: measurement uncertainty and corrosion growth are not applied, so a measured depth below the true depth overstates the capacity.",
+        "Checked against the October 2010 edition only; later editions were not compared."
+      ]
     },
     {
       "name": "sling_tension",
@@ -1501,7 +1509,7 @@
       "name": "asset_class_value_anchor",
       "title": "Asset class value anchor",
       "domain": "modules",
-      "purpose": "Value anchor, price gap and real-return range of an asset class. Education, not advice. inputs: equities cape, cape_long_run_mean, real_bond_yield, dividend_yield, real_earnings_growth; bonds nominal_yield, expected_inflation, neutral_real_rate, modified_duration [yr]; housing rent_to_price, rent_to_price_long_run_mean, cost_ratio, real_rent_growth, price_to_income, price_to_income_long_run_mean; gold, commodities nominal_price [USD], cpi, cpi_base, real_price_long_run_mean [USD], carry_yield, real_drift; cash tbill_yield, expected_inflation, neutral_real_rate.",
+      "purpose": "Price gap to value anchor, real-return range. Education, not advice. Rates 1/yr. inputs: equities cape, cape_long_run_mean, real_bond_yield, dividend_yield, real_earnings_growth; bonds nominal_yield, expected_inflation, neutral_real_rate, modified_duration [yr]; housing rent_to_price, rent_to_price_long_run_mean, cost_ratio, real_rent_growth, price_to_income, price_to_income_long_run_mean; gold, commodities nominal_price and real_price_long_run_mean [USD], cpi, cpi_base, carry_yield, real_drift; cash tbill_yield, expected_inflation, neutral_real_rate.",
       "inputs": [
         {
           "name": "asset_class",
@@ -1521,8 +1529,7 @@
           "name": "inputs",
           "type": "object",
           "unit": null,
-          "required": true,
-          "description": "rates decimal per year"
+          "required": true
         },
         {
           "name": "horizon_years",
@@ -2241,8 +2248,16 @@
       "digitalmodel_source": [
         "digitalmodel.subsea.pipeline.cover_screen.buried_pipe_cover_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculations of the golden cases (the website golden fixture buried_pipe_cover_screen.json), equal to digitalmodel subsea.pipeline.cover_screen.buried_pipe_cover_screen in parity. Worked again in this batch for the tool example (D 0.5 m, 0.3 m sand at 9000 N/m3 and 1.0 m rock at 11000 N/m3): overburden 9000 x 0.3 x 0.5 + 9000 x 0.25 x (1/2 - pi/8) + 11000 x 1.0 x 0.5 = 7091.43 N/m, trench 1000 x (2.0 + 1.5 x 4.0) = 8000 m3/km, saturated sand SG 1.895 and flotation ratio 2.2 / 1.895 = 1.161; the 35 deg sand case with f = 0.1 + 5/30: 11857.4 N/m. The DNV-RP-F110 equation attributions are assumed, not verified; no published worked example has been compared."
+      },
+      "known_limits": [
+        "Nominal trapezoidal trench: over-dig, as-built profiles and settlement are not represented.",
+        "Uplift resistance is characteristic, without the F110 Sec. 8.3 factor; the download check keeps the zero-shear overburden, which understates resistance.",
+        "One sand or one ploughed clay layer for the uplift term: jetted or intact clay, rock and layered covers are not established.",
+        "Sinking depth of a pipe heavier than the liquefied layer is not calculated; the required download is the caller's input."
+      ]
     },
     {
       "name": "cad_feature_feasibility_check",
@@ -4307,6 +4322,60 @@
         "No embedment: passive soil resistance of an embedded mattress is left out, so the real restraint can be higher than this result.",
         "Scour around the mattress is not covered; it can undermine the mattress and make the real restraint lower than this result.",
         "Loads and friction factors are caller inputs: no code factors or load coefficients are built in."
+      ]
+    },
+    {
+      "name": "metocean_weibull_hs",
+      "title": "Weibull fit of wave heights and Hs at an exceedance probability",
+      "domain": "metocean",
+      "purpose": "Two- or three-parameter maximum-likelihood Weibull fit of significant wave height samples, and Hs at given probabilities of exceedance per sample. A fit to all samples, not a return-period analysis.",
+      "inputs": [
+        {
+          "name": "hs_m",
+          "type": "array",
+          "unit": "m",
+          "required": true,
+          "description": "significant wave height samples, each > 0, 30 to 200,000 values [m]"
+        },
+        {
+          "name": "n_params",
+          "type": "integer",
+          "unit": "-",
+          "required": true,
+          "values": [
+            2,
+            3
+          ],
+          "description": "2: shape and scale, location fixed at 0 m; 3: shape, scale and location all fitted [-]"
+        },
+        {
+          "name": "exceedance_probabilities",
+          "type": "array",
+          "unit": "-",
+          "required": false,
+          "description": "optional probabilities of exceedance per sample, each strictly between 0 and 1 [-]"
+        }
+      ],
+      "method_references": [
+        "Engine: worldenergydata.metocean.ndbc_analysis.fit_weibull_hs and mcp_tool, https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-metocean/src/worldenergydata/metocean/ndbc_analysis.py (MIT)",
+        "Method: scipy.stats.weibull_min maximum-likelihood fit, https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.weibull_min.html (BSD-3-Clause)",
+        "Data: caller-supplied samples; no data bundled."
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.metocean.ndbc_analysis.mcp_tool",
+        "worldenergydata.metocean.ndbc_analysis.fit_weibull_hs"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "worldenergydata golden fixture metocean_weibull_hs.json of issue 2383 (scipy.stats.weibull_min.fit, 200 samples drawn from Weibull(1.5, 2.0 m)): two parameters shape 1.4775, scale 1.8692 m; three parameters shape 1.2869, scale 1.6765 m, location 0.6300 m. Agreement within 3e-5 relative, the scipy search tolerance; the log-likelihood here is equal or higher."
+      },
+      "known_limits": [
+        "Not a return-period analysis; samples are taken as independent.",
+        "A probability below 1/n is an extrapolation of the fitted tail and is flagged.",
+        "A three-parameter fit with no interior maximum (shape at or below 1) is refused, as is one of more than 20,000 samples (run time); the engine takes up to 200,000."
       ]
     },
     {

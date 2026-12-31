@@ -3,7 +3,8 @@
  "not_compared": {
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
-  "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references."
+  "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
+  "offshore_incident_statistics": "worldenergydata has no query function for the incident tables; the adapter filters the committed tables that worldenergydata.hse.incident_statistics builds. unit, note, workbook_url, provisional, locator and the source block are copied from the tables and the sidecar."
  },
  "known_drift": {},
  "tools": {
@@ -2381,6 +2382,110 @@
        0.5,
        0.1
       ]
+     }
+    }
+   ]
+  },
+  "offshore_incident_statistics": {
+   "ported_from": [
+    "worldenergydata.hse.incident_statistics.parse_listing",
+    "worldenergydata.hse.incident_statistics.count_workbook"
+   ],
+   "outputs": {
+    "periods[].year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].published_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].workbook_recount": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].period_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].period_start": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].period_end": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "n_periods": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "total_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "US lifting 2018 to 2024 (the tool example)",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "lifting",
+      "start_year": 2018,
+      "end_year": 2024
+     }
+    },
+    {
+     "label": "US fatalities FY2007 to CY2025, the whole table",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "fatalities",
+      "start_year": 2007,
+      "end_year": 2025
+     }
+    },
+    {
+     "label": "US spills of 1 bbl or more 2015 to 2019, across the fiscal-to-calendar change",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "spills_1_bbl_or_more",
+      "start_year": 2015,
+      "end_year": 2019
+     }
+    },
+    {
+     "label": "US loss of well control 2024",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "loss_of_well_control",
+      "start_year": 2024,
+      "end_year": 2024
+     }
+    },
+    {
+     "label": "UK hydrocarbon releases 2016 to 2025",
+     "arguments": {
+      "region": "uk",
+      "category": "dangerous_occurrences_hydrocarbon_releases",
+      "start_year": 2016,
+      "end_year": 2025
+     }
+    },
+    {
+     "label": "UK non-fatal injuries 2020 to 2022",
+     "arguments": {
+      "region": "uk",
+      "category": "injuries_non_fatal",
+      "start_year": 2020,
+      "end_year": 2022
      }
     }
    ]

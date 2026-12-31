@@ -1,0 +1,27 @@
+[
+  {
+    "id": "offshore_incident_statistics-1",
+    "question": "How many lifting incidents did BSEE publish for the US outer continental shelf in calendar year 2024?",
+    "tools": [
+      "offshore_incident_statistics"
+    ],
+    "recorded": [
+      {
+        "name": "offshore_incident_statistics",
+        "arguments": {
+          "region": "us_ocs",
+          "category": "lifting",
+          "start_year": 2024,
+          "end_year": 2024
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "offshore_incident_statistics.result.total_count",
+        "value": 388,
+        "tolerance": 0
+      }
+    ]
+  }
+]

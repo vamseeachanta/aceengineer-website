@@ -208,7 +208,38 @@ def metocean_weibull_hs(a):
     }
 
 
+def offshore_incident_statistics(a):
+    # worldenergydata has no query function for these tables (issue #916): read the committed tables that
+    # worldenergydata.hse.incident_statistics and scripts/hse/build_uk_offshore_statistics.py build, and filter them here.
+    import csv
+
+    from worldenergydata.hse import incident_statistics as engine
+
+    repo = Path(engine.__file__).resolve().parents[5]
+    region, category, start, end = a["region"], a["category"], a["start_year"], a["end_year"]
+    rows = []
+    if region == "us_ocs":
+        if category not in engine.CATEGORIES.values():
+            raise ValueError(f"not an engine category: {category}")
+        with open(repo / "data/modules/hse/incident_statistics/annual_counts.csv", newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["category"] == category and start <= int(r["year"]) <= end:
+                    rows.append({"year": int(r["year"]), "published_count": int(r["published_count"]),
+                                 "workbook_recount": int(r["recounted_count"]) if r["recounted_count"] else None,
+                                 "period_type": r["period_type"], "period_start": r["period_start"],
+                                 "period_end": r["period_end"]})
+    else:
+        with open(repo / "data/modules/hse/uk_offshore/annual_counts.csv", newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if f"{r['series']}_{r['category']}" == category and start <= int(r["year"]) <= end:
+                    rows.append({"year": int(r["year"]), "published_count": int(r["count"]), "period_type": "calendar_year",
+                                 "period_start": f"{r['year']}-01-01", "period_end": f"{r['year']}-12-31"})
+    rows.sort(key=lambda r: r["period_start"])
+    return {"periods": rows, "n_periods": len(rows), "total_count": sum(r["published_count"] for r in rows)}
+
+
 ADAPTERS = {
+    "offshore_incident_statistics": offshore_incident_statistics,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,

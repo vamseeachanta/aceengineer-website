@@ -13,7 +13,7 @@ module.exports = {
     ['diameter above range', a => { a.outside_diameter_mm = SENTINEL; }, /outside_diameter_mm: must be at most 2500/],
     ['negative corrosion allowance', a => { a.corrosion_allowance_mm = -1; }, /corrosion_allowance_mm: must be at least 0/],
     ['mill tolerance above range', a => { a.mill_undertolerance_fraction = 0.5; }, /mill_undertolerance_fraction: must be at most 0.3/],
-    ['text pressure', a => { a.design_pressure_mpa = '10'; }, /design_pressure_mpa: must be a number/],
+    ['text pressure', a => { a.design_pressure_mpa = 'about 10'; }, /design_pressure_mpa: must be a number/],
     ['B31.4 design factor above 0.72', a => { a.b31_4.design_factor = 0.8; }, /b31_4.design_factor: must be at most 0.72/],
     ['B31.8 design factor above 0.80', a => { a.b31_8.design_factor = 0.9; }, /b31_8.design_factor: must be at most 0.8/],
     ['joint efficiency above 1', a => { a.b31_1.joint_efficiency = 1.1; }, /b31_1.joint_efficiency: must be at most 1/],

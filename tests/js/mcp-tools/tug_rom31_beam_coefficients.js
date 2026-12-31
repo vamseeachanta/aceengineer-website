@@ -11,7 +11,7 @@ module.exports = {
     ['an unknown loading', a => { a.loading = 'partial'; }, /loading: must be one of/],
     ['a negative friction coefficient', a => { a.friction_coef = -0.001; }, /friction_coef: must be at least 0/],
     ['no draft', a => { delete a.draft_m; }, /draft_m: field required/],
-    ['length as text', a => { a.loa_m = '135'; }, /loa_m: must be a number/],
+    ['length as text', a => { a.loa_m = 'about 135'; }, /loa_m: must be a number/],
     ['a wind speed is not an input', a => { a.wind_m_s = 20; }, /unknown field/],
   ],
   overflowFields: ['wind_area_m2', 'lpp_m', 'loa_m'],

@@ -11,7 +11,7 @@ module.exports = {
     ['relative density in percent', a => { a.relative_density = 63.7; }, /relative_density: must be at most 1/],
     ['a method assumption is not an input', a => { a.critical_state_friction_deg = 33; }, /unknown field/],
     ['no preload', a => { delete a.preload_kn; }, /preload_kn: field required/],
-    ['preload as text', a => { a.preload_kn = '35600'; }, /preload_kn: must be a number/],
+    ['preload as text', a => { a.preload_kn = 'about 35600'; }, /preload_kn: must be a number/],
     ['diameter above range', a => { a.spudcan_diameter_m = SENTINEL; }, /spudcan_diameter_m: must be at most 30/],
     ['a tip-offset field is not offered', a => { a.tip_to_bearing_m = 1; }, /unknown field/],
   ],

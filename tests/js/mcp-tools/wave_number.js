@@ -13,7 +13,7 @@ module.exports = {
     ['zero depth', a => { a.water_depth_m = 0; }, /water_depth_m: must be at least 0.01/],
     ['depth above range', a => { a.water_depth_m = SENTINEL; }, /water_depth_m: must be at most 12000/],
     ['gravity in ft/s2', a => { a.gravity_m_s2 = 32.174; }, /gravity_m_s2: must be at most 9.9/],
-    ['text period', a => { a.period_s = '10'; }, /period_s: must be a number/],
+    ['text period', a => { a.period_s = 'about 10'; }, /period_s: must be a number/],
     ['null depth', a => { a.water_depth_m = null; }, /water_depth_m: must not be null/],
   ],
   overflowFields: ['period_s'],

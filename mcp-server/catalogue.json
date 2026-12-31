@@ -2882,6 +2882,99 @@
       "known_limits": null
     },
     {
+      "name": "eia_weekly_series",
+      "title": "EIA weekly series: US crude and product stocks, refinery runs, gas storage",
+      "domain": "economics",
+      "purpose": "One EIA weekly series between two dates as published: US petroleum stocks, refinery runs, supply (from 1982) or gas storage (from 2010). Pinned snapshot, no forecast.",
+      "inputs": [
+        {
+          "name": "feed",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "petroleum_weekly",
+            "gas_storage_weekly"
+          ],
+          "description": "petroleum_weekly or gas_storage_weekly"
+        },
+        {
+          "name": "series",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "WCESTUS1",
+            "WCSSTUS1",
+            "W_EPC0_SAX_YCUOK_MBBL",
+            "WCESTP31",
+            "WGTSTUS1",
+            "WDISTUS1",
+            "WKJSTUS1",
+            "WRESTUS1",
+            "WPRSTUS1",
+            "WTTSTUS1",
+            "WCRFPUS2",
+            "WCRRIUS2",
+            "WGIRIUS2",
+            "WPULEUS3",
+            "WGFRPUS2",
+            "WDIRPUS2",
+            "WCRIMUS2",
+            "WCREXUS2",
+            "WTTNTUS2",
+            "WRPUPUS2",
+            "WGFUPUS2",
+            "WDIUPUS2",
+            "WKJUPUS2",
+            "NW2_EPG0_SWO_R48_BCF",
+            "NW2_EPG0_SWO_R31_BCF",
+            "NW2_EPG0_SWO_R32_BCF",
+            "NW2_EPG0_SWO_R33_BCF",
+            "NW2_EPG0_SSO_R33_BCF",
+            "NW2_EPG0_SNO_R33_BCF",
+            "NW2_EPG0_SWO_R34_BCF",
+            "NW2_EPG0_SWO_R35_BCF"
+          ],
+          "description": "EIA series id. Petroleum: stocks [thousand bbl], rates [thousand bbl/d], WPULEUS3 [%]. Gas: working gas by region [Bcf]. The result gives name and unit"
+        },
+        {
+          "name": "start_date",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "First day, YYYY-MM-DD, inclusive"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "Last day, YYYY-MM-DD, inclusive; at most 530 weeks after start"
+        }
+      ],
+      "method_references": [
+        "U.S. Energy Information Administration, bulk file https://www.eia.gov/opendata/bulk/PET.zip, series WCESTUS1 (U.S. Ending Stocks excluding SPR of Crude Oil, Weekly), released 2026-12-16T20:04:45-05:00",
+        "worldenergydata.eia.weekly_series (engine), https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/src/worldenergydata/eia/weekly_series.py"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.eia.weekly_series.mcp_tool",
+        "worldenergydata.eia.weekly_series.weekly_series"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "worldenergydata.eia.weekly_series.mcp_tool run on the same snapshot (worldenergydata 5eb09c52): WCESTUS1 2026-11-20 to 2026-12-11 = 418906, 422194, 424555, 422481 thousand barrels; Lower 48 working gas 2026-11-27 to 2026-12-11 = 3834, 3811, 3756 Bcf; WRPUPUS2 has no value for week 1991-05-03."
+      },
+      "known_limits": [
+        "Values as published on the release date; EIA revisions after the retrieval date are not on file.",
+        "The snapshot ends at the last week retrieved; it goes stale until the weekly extract is refreshed.",
+        "Only the 31 listed series; a range is at most 530 weeks."
+      ]
+    },
+    {
       "name": "energy_tech_screen",
       "title": "Energy technology levelised cost screen (CRF, LCOE band)",
       "domain": "economics",

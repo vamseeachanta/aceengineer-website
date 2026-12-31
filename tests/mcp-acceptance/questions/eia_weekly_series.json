@@ -1,0 +1,30 @@
+[
+  {
+    "id": "eia_weekly_series-1",
+    "question": "What were US crude oil stocks excluding the SPR in the week ending 11 December 2026, and each week back to 20 November 2026, in thousand barrels?",
+    "tools": [
+      "eia_weekly_series"
+    ],
+    "recorded": [
+      {
+        "name": "eia_weekly_series",
+        "arguments": {
+          "feed": "petroleum_weekly",
+          "series": "WCESTUS1",
+          "start_date": "2026-11-20",
+          "end_date": "2026-12-11"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "eia_weekly_series.result.weeks.3.value",
+        "value": 422481,
+        "tolerance": 0
+      }
+    ],
+    "warning": [
+      "last week on file"
+    ]
+  }
+]

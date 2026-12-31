@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "mcp"))
 CASES = ROOT / "scripts" / "mcp-parity" / "cases-worldenergydata.json"
 OUT = ROOT / "tests" / "parity" / "mcp-parity-worldenergydata.json"
 HOLDER_CASES = ROOT / "tests" / "js" / "fixtures" / "bsee-lease-holder-cases.json"
+_WED_ROOT = Path(".")  # set by main() to the worldenergydata checkout
 
 
 def cost_escalation_factor(a):
@@ -208,7 +209,24 @@ def metocean_weibull_hs(a):
     }
 
 
+def eia_weekly_series(a):
+    from worldenergydata.eia.weekly_series import load_snapshot, mcp_tool
+
+    # Snapshot age is not compared: the tool reads no clock, so today is fixed here.
+    r = mcp_tool(dict(a), snapshot=load_snapshot(_WED_ROOT / "data" / "modules" / "eia" / "weekly"), today=dt.date(2026, 12, 31))
+    return {
+        "series_name": r["name"],
+        "unit": r["unit"],
+        "covered": r["covered"],
+        "n_weeks": r["row_count"],
+        "weeks": r["rows"],
+        "weeks_without_value": r["weeks_without_value"],
+        "source": {k: r["source"][k] for k in ("address", "release_date", "retrieved_utc", "file_sha256")},
+    }
+
+
 ADAPTERS = {
+    "eia_weekly_series": eia_weekly_series,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
@@ -221,6 +239,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--worldenergydata", required=True, type=Path, help="worldenergydata checkout")
     repo = ap.parse_args(argv).worldenergydata.resolve()
+    global _WED_ROOT
+    _WED_ROOT = repo
     if git(repo, "status", "--porcelain", "--untracked-files=no"):
         sys.exit("worldenergydata checkout has local changes; use a clean checkout of main")
 

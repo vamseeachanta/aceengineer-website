@@ -1,0 +1,259 @@
+'use strict';
+
+// One EIA weekly series (US crude and product stocks, refinery runs, supply, natural gas storage) between two
+// dates. Port of worldenergydata.eia.weekly_series.mcp_tool and weekly_series (issue #923, worldenergydata #2384).
+// The two tables in ../data are byte copies of the worldenergydata snapshot data/modules/eia/weekly/, pinned by
+// the sha256 and row count in eia_weekly_series.json. Nothing is downloaded at run time, and a missing or altered
+// table raises. The engine states the snapshot age in days from the system date; no tool in this server reads
+// the clock, so this tool states the release and retrieval dates and the last week on file instead.
+
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const { RefusedInput } = require('./common');
+
+const DATA_DIR = path.join(__dirname, '..', 'data');
+const DATE_COLUMN = 'week_ending';
+const MAX_WEEKS = 530; // just over ten years, as in the engine
+const DAY_MS = 86400000;
+const ISO_DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const ENGINE_URL = 'https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/src/worldenergydata/eia/weekly_series.py';
+
+const STOCK = 'Thousand Barrels';
+const RATE = 'Thousand Barrels per Day';
+const BCF = 'Billion Cubic Feet';
+
+// feed -> series id -> [EIA series name, EIA unit], as the engine's SERIES lists them (bulk files of 16 and
+// 17 December 2026). The column order of each table follows this order; the loader checks it.
+const SERIES = {
+  petroleum_weekly: {
+    WCESTUS1: ['U.S. Ending Stocks excluding SPR of Crude Oil, Weekly', STOCK],
+    WCSSTUS1: ['U.S. Ending Stocks of Crude Oil in SPR, Weekly', STOCK],
+    W_EPC0_SAX_YCUOK_MBBL: ['Cushing, OK Ending Stocks excluding SPR of Crude Oil, Weekly', STOCK],
+    WCESTP31: ['Gulf Coast (PADD 3) Ending Stocks excluding SPR of Crude Oil, Weekly', STOCK],
+    WGTSTUS1: ['U.S. Ending Stocks of Total Gasoline, Weekly', STOCK],
+    WDISTUS1: ['U.S. Ending Stocks of Distillate Fuel Oil, Weekly', STOCK],
+    WKJSTUS1: ['U.S. Ending Stocks of Kerosene-Type Jet Fuel, Weekly', STOCK],
+    WRESTUS1: ['U.S. Ending Stocks of Residual Fuel Oil, Weekly', STOCK],
+    WPRSTUS1: ['U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly', STOCK],
+    WTTSTUS1: ['U.S. Ending Stocks of Crude Oil and Petroleum Products, Weekly', STOCK],
+    WCRFPUS2: ['U.S. Field Production of Crude Oil, Weekly', RATE],
+    WCRRIUS2: ['U.S. Refiner Net Input of Crude Oil, Weekly', RATE],
+    WGIRIUS2: ['U.S. Gross Inputs into Refineries, Weekly', RATE],
+    WPULEUS3: ['U.S. Percent Utilization of Refinery Operable Capacity, Weekly', 'Percent'],
+    WGFRPUS2: ['U.S. Refiner and Blender Adjusted Net Production of Finished Motor Gasoline, Weekly', RATE],
+    WDIRPUS2: ['U.S. Refiner and Blender Net Production of Distillate Fuel Oil, Weekly', RATE],
+    WCRIMUS2: ['U.S. Imports of Crude Oil, Weekly', RATE],
+    WCREXUS2: ['U.S. Exports of Crude Oil, Weekly', RATE],
+    WTTNTUS2: ['U.S. Net Imports of Crude Oil and Petroleum Products, Weekly', RATE],
+    WRPUPUS2: ['U.S. Product Supplied of Petroleum Products, Weekly', RATE],
+    WGFUPUS2: ['U.S. Product Supplied of Finished Motor Gasoline, Weekly', RATE],
+    WDIUPUS2: ['U.S. Product Supplied of Distillate Fuel Oil, Weekly', RATE],
+    WKJUPUS2: ['U.S. Product Supplied of Kerosene-Type Jet Fuel, Weekly', RATE],
+  },
+  gas_storage_weekly: Object.fromEntries([
+    ['SWO_R48', 'Lower 48 States'],
+    ['SWO_R31', 'East Region'],
+    ['SWO_R32', 'Midwest Region'],
+    ['SWO_R33', 'South Central Region'],
+    ['SSO_R33', 'Salt Region'],
+    ['SNO_R33', 'Nonsalt Region'],
+    ['SWO_R34', 'Mountain Region'],
+    ['SWO_R35', 'Pacific Region'],
+  ].map(([code, region]) => [`NW2_EPG0_${code}_BCF`, [`Weekly ${region} Natural Gas Working Underground Storage, Weekly`, BCF]])),
+};
+
+let cached = null;
+
+const sha256 = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+const dayNumber = iso => Date.parse(`${iso}T00:00:00Z`) / DAY_MS;
+const isoOf = n => new Date(n * DAY_MS).toISOString().slice(0, 10);
+
+function loadSnapshot() {
+  if (cached) return cached;
+  const sidecar = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'eia_weekly_series.json'), 'utf8'));
+  const values = {};
+  for (const [feed, listed] of Object.entries(SERIES)) {
+    const entry = sidecar.feeds[feed];
+    // Undo a CRLF checkout so the hash holds on every platform.
+    const text = fs.readFileSync(path.join(DATA_DIR, entry.csv), 'utf8').replace(/\r\n/g, '\n');
+    if (sha256(text) !== entry.csv_sha256) throw new Error(`${entry.csv} does not match its recorded sha256`);
+    const [header, ...lines] = text.trimEnd().split('\n');
+    const columns = header.split(',');
+    if (lines.length !== entry.rows || columns.join(',') !== [DATE_COLUMN, ...Object.keys(listed)].join(',')) {
+      throw new Error(`${entry.csv} rows or columns differ from eia_weekly_series.json`);
+    }
+    const table = Object.fromEntries(Object.keys(listed).map(id => [id, new Map()]));
+    for (const line of lines) {
+      const cells = line.split(',');
+      if (cells.length !== columns.length || !ISO_DAY.test(cells[0])) throw new Error(`invalid row in ${entry.csv}`);
+      const day = dayNumber(cells[0]);
+      columns.slice(1).forEach((id, i) => {
+        const cell = cells[i + 1];
+        if (cell === '') return;
+        const value = Number(cell);
+        if (!Number.isFinite(value) || !/^-?\d+(\.\d+)?$/.test(cell)) throw new Error(`invalid value in ${entry.csv}`);
+        table[id].set(day, value);
+      });
+    }
+    values[feed] = table;
+  }
+  cached = { values, sidecar };
+  return cached;
+}
+
+function isoDay(field, text) {
+  const n = dayNumber(text);
+  if (!Number.isFinite(n) || isoOf(n) !== text) throw new RefusedInput(`${field}: ${JSON.stringify(text)} is not a calendar date`);
+  return n;
+}
+
+const dateField = (side, extra = '') => ({
+  type: 'string',
+  maxLength: 10,
+  pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
+  description: `${side} day, YYYY-MM-DD, inclusive${extra}`,
+});
+
+const inputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['feed', 'series', 'start_date', 'end_date'],
+  properties: {
+    feed: {
+      type: 'string',
+      enum: Object.keys(SERIES),
+      description: 'petroleum_weekly or gas_storage_weekly',
+    },
+    series: {
+      type: 'string',
+      enum: Object.values(SERIES).flatMap(Object.keys),
+      description: 'EIA series id. Petroleum: stocks [thousand bbl], rates [thousand bbl/d], WPULEUS3 [%]. '
+        + 'Gas: working gas by region [Bcf]. The result gives name and unit',
+    },
+    start_date: dateField('First'),
+    end_date: dateField('Last', `; at most ${MAX_WEEKS} weeks after start`),
+  },
+};
+
+// The engine's weekly_series: same checks, in the same order, and the same week stepping.
+function compute(args) {
+  const { values, sidecar } = loadSnapshot();
+  const { feed, series } = args;
+  if (!Object.prototype.hasOwnProperty.call(SERIES[feed], series)) {
+    throw new RefusedInput(`series: ${series} is not held for ${feed}; held: ${Object.keys(SERIES[feed]).join(', ')}`);
+  }
+  const start = isoDay('start_date', args.start_date);
+  const end = isoDay('end_date', args.end_date);
+  const held = values[feed][series];
+  const days = [...held.keys()];
+  const first = Math.min(...days);
+  const last = Math.max(...days);
+  const covered = { first_week_ending: isoOf(first), last_week_ending: isoOf(last) };
+  const span = `${covered.first_week_ending} to ${covered.last_week_ending}`;
+  if (end < start) throw new RefusedInput('end_date: end_date is before start_date');
+  for (const [field, day] of [['start_date', start], ['end_date', end]]) {
+    if (day < first || day > last) {
+      throw new RefusedInput(`${field}: ${field} ${isoOf(day)} is outside the weeks held for ${series}: ${span}`);
+    }
+  }
+  if (end - start > MAX_WEEKS * 7) throw new RefusedInput(`end_date: range is longer than ${MAX_WEEKS} weeks`);
+  // Week-ending days step back from the last one in whole weeks.
+  const rows = [];
+  const gaps = [];
+  for (let day = last - Math.floor((last - start) / 7) * 7; day <= end; day += 7) {
+    if (held.has(day)) rows.push({ week_ending: isoOf(day), value: held.get(day) });
+    else gaps.push(isoOf(day));
+  }
+  if (!rows.length) throw new RefusedInput(`end_date: the range holds no published week; ${series} covers ${span}`);
+
+  const [name, unit] = SERIES[feed][series];
+  const entry = sidecar.feeds[feed];
+  const lastOnFile = entry.last_week_ending;
+  const warnings = [];
+  if (rows[rows.length - 1].week_ending === lastOnFile) {
+    warnings.push(`The range ends at the last week on file (${lastOnFile}), released ${entry.released_at.slice(0, 10)} and `
+      + `retrieved ${entry.retrieved_at_utc.slice(0, 10)}. EIA publishes a new week each week and may revise recent weeks.`);
+  }
+  if (gaps.length) warnings.push(`${gaps.length} week(s) in the range have no published value; they are listed in weeks_without_value, not filled.`);
+  return {
+    result: {
+      feed,
+      series,
+      series_name: name,
+      unit,
+      start_date: args.start_date,
+      end_date: args.end_date,
+      covered,
+      n_weeks: rows.length,
+      weeks: rows,
+      weeks_without_value: gaps,
+      source: {
+        publisher: sidecar.source_authority,
+        address: entry.source_url,
+        release_date: entry.released_at,
+        retrieved_utc: entry.retrieved_at_utc,
+        last_week_on_file: lastOnFile,
+        file_sha256: entry.source_sha256,
+        csv_sha256: entry.csv_sha256,
+        licence: sidecar.licence,
+        licence_url: sidecar.licence_url,
+      },
+    },
+    method: 'Rows are read from the pinned EIA snapshot without change. Week-ending days step back in whole weeks from the '
+      + 'last week held for the series; each one inside the inclusive range is returned oldest first, or listed in '
+      + 'weeks_without_value when EIA gives no value for it.',
+    references: [
+      `U.S. Energy Information Administration, bulk file ${entry.source_url}, series ${series} (${name}), released ${entry.released_at}`,
+      `worldenergydata.eia.weekly_series (engine), ${ENGINE_URL}`,
+    ],
+    assumptions: [
+      'Values are as EIA published them on the release date, in EIA\'s unit; no unit conversion, smoothing or seasonal adjustment.',
+      'A week with no published value is reported as missing, never interpolated.',
+    ],
+    validity_range: [
+      `${series} covers ${span} in the snapshot retrieved ${entry.retrieved_at_utc.slice(0, 10)}. Dates outside it are refused; nothing is forecast.`,
+      'EIA may revise earlier weeks after the release date; the snapshot is not updated at call time.',
+    ],
+    warnings,
+  };
+}
+
+module.exports = {
+  name: 'eia_weekly_series',
+  title: 'EIA weekly series: US crude and product stocks, refinery runs, gas storage',
+  description: 'One EIA weekly series between two dates as published: US petroleum stocks, refinery runs, supply '
+    + '(from 1982) or gas storage (from 2010). Pinned snapshot, no forecast.',
+  inputSchema,
+  crossCheck: () => null,
+  compute,
+  loadSnapshot,
+  SERIES,
+  portedFrom: ['worldenergydata.eia.weekly_series.mcp_tool', 'worldenergydata.eia.weekly_series.weekly_series'],
+  portedPackage: 'worldenergydata',
+  source: 'mcp-server/tools/eia-weekly-series.js',
+  links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'worldenergydata.eia.weekly_series.mcp_tool run on the same snapshot (worldenergydata 5eb09c52): '
+        + 'WCESTUS1 2026-11-20 to 2026-12-11 = 418906, 422194, 424555, 422481 thousand barrels; Lower 48 working gas '
+        + '2026-11-27 to 2026-12-11 = 3834, 3811, 3756 Bcf; WRPUPUS2 has no value for week 1991-05-03.',
+    },
+    known_limits: [
+      'Values as published on the release date; EIA revisions after the retrieval date are not on file.',
+      'The snapshot ends at the last week retrieved; it goes stale until the weekly extract is refreshed.',
+      `Only the ${Object.values(SERIES).flatMap(Object.keys).length} listed series; a range is at most ${MAX_WEEKS} weeks.`,
+    ],
+  },
+  example: { feed: 'petroleum_weekly', series: 'WCESTUS1', start_date: '2026-11-20', end_date: '2026-12-11' },
+  catalog: {
+    label: { text: 'EIA weekly series', intro: 'look up an EIA weekly stock, refinery or gas storage series' },
+    page: {
+      summary: 'One EIA weekly series between two dates as published: US crude and product stocks, refinery runs, '
+        + 'production, trade and product supplied, or working gas in underground storage, with the release and retrieval dates.',
+      basis: 'US Energy Information Administration weekly bulk files, pinned snapshot',
+      example: 'What were US commercial crude oil stocks each week from 20 November to 11 December 2026?',
+    },
+  },
+};

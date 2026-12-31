@@ -1,0 +1,141 @@
+"""Golden cases for eia_weekly_series (issue #923), never from the tool.
+
+Each outcome is the result of the worldenergydata engine
+worldenergydata.eia.weekly_series.mcp_tool on the worldenergydata snapshot data/modules/eia/weekly/,
+renamed to this server's result fields. Fields the engine does not return (the last week on file and the
+CSV digest) come from the worldenergydata sidecar _metadata.json. The script stops if the website copies
+in mcp-server/data differ from the worldenergydata files byte for byte.
+
+Writes tests/js/fixtures/mcp-golden/eia_weekly_series.json:
+
+    PYTHONPATH=../worldenergydata/packages/worldenergydata-eia/src \
+        python3.12 scripts/mcp/build_eia_weekly_series_golden.py --worldenergydata ../worldenergydata
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "tests" / "js" / "fixtures" / "mcp-golden" / "eia_weekly_series.json"
+SNAPSHOT = Path("data") / "modules" / "eia" / "weekly"
+COPIES = {"petroleum_weekly.csv": "eia_weekly_petroleum.csv", "gas_storage_weekly.csv": "eia_weekly_gas_storage.csv"}
+ENGINE_URL = (
+    "https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/"
+    "src/worldenergydata/eia/weekly_series.py"
+)
+
+CASES = [
+    ("US crude stocks excluding SPR, 2026-11-20 to 2026-12-11 (issue #923 example; the tool example)",
+     {"feed": "petroleum_weekly", "series": "WCESTUS1", "start_date": "2026-11-20", "end_date": "2026-12-11"}),
+    ("Lower 48 working gas in storage, 2026-11-25 to 2026-12-11 (issue #923 gas storage case)",
+     {"feed": "gas_storage_weekly", "series": "NW2_EPG0_SWO_R48_BCF", "start_date": "2026-11-25", "end_date": "2026-12-11"}),
+    ("US product supplied around a week with no value, 1991-04-26 to 1991-05-10",
+     {"feed": "petroleum_weekly", "series": "WRPUPUS2", "start_date": "1991-04-26", "end_date": "1991-05-10"}),
+    ("US refinery utilisation, 2020-03-27 to 2020-04-17",
+     {"feed": "petroleum_weekly", "series": "WPULEUS3", "start_date": "2020-03-27", "end_date": "2020-04-17"}),
+]
+# Engine refusals (field, message) in this server's wording: "Input refused. <field>: <message>. Correct ...".
+REFUSALS = [
+    ("an end date after the weeks held (issue #923 out-of-range refusal)",
+     {"feed": "petroleum_weekly", "series": "WCESTUS1", "start_date": "2026-12-01", "end_date": "2027-01-01"}),
+    ("an end before the start",
+     {"feed": "petroleum_weekly", "series": "WCESTUS1", "start_date": "2026-12-12", "end_date": "2026-12-11"}),
+]
+
+
+def outcome(engine, snapshot, sidecar, args):
+    r = engine.mcp_tool(dict(args), snapshot=snapshot, today=date(2026, 12, 31))
+    if "error" in r:
+        raise SystemExit(f"engine refused a good case: {r['error']}")
+    entry = sidecar["feeds"][args["feed"]]
+    last = entry["last_week_ending"]
+    gaps = r["weeks_without_value"]
+    warnings = []
+    if r["rows"][-1]["week_ending"] == last:
+        warnings.append(
+            f"The range ends at the last week on file ({last}), released {entry['released_at'][:10]} and "
+            f"retrieved {entry['retrieved_at_utc'][:10]}. EIA publishes a new week each week and may revise recent weeks."
+        )
+    if gaps:
+        warnings.append(
+            f"{len(gaps)} week(s) in the range have no published value; they are listed in weeks_without_value, not filled."
+        )
+    src = r["source"]
+    return {
+        "result": {
+            "feed": args["feed"],
+            "series": args["series"],
+            "series_name": r["name"],
+            "unit": r["unit"],
+            "start_date": args["start_date"],
+            "end_date": args["end_date"],
+            "covered": r["covered"],
+            "n_weeks": r["row_count"],
+            "weeks": r["rows"],
+            "weeks_without_value": gaps,
+            "source": {
+                "publisher": src["publisher"],
+                "address": src["address"],
+                "release_date": src["release_date"],
+                "retrieved_utc": src["retrieved_utc"],
+                "last_week_on_file": last,
+                "file_sha256": src["file_sha256"],
+                "csv_sha256": entry["csv_sha256"],
+                "licence": src["licence"],
+                "licence_url": src["licence_url"],
+            },
+        },
+        "warnings": warnings,
+        "references": [
+            f"U.S. Energy Information Administration, bulk file {src['address']}, series {args['series']} "
+            f"({r['name']}), released {src['release_date']}",
+            f"worldenergydata.eia.weekly_series (engine), {ENGINE_URL}",
+        ],
+    }
+
+
+def refused(engine, snapshot, args):
+    r = engine.mcp_tool(dict(args), snapshot=snapshot, today=date(2026, 12, 31))
+    err = r["error"]
+    return f"Input refused. {err['field']}: {err['message']}. Correct the inputs named above and call again."
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--worldenergydata", required=True, type=Path)
+    repo = ap.parse_args(argv).worldenergydata.resolve()
+    from worldenergydata.eia import weekly_series as engine
+
+    if repo not in Path(engine.__file__).resolve().parents:
+        raise SystemExit(f"imported the engine from {engine.__file__}, not from {repo}")
+    folder = repo / SNAPSHOT
+    for name, copy in COPIES.items():
+        if (folder / name).read_bytes() != (ROOT / "mcp-server" / "data" / copy).read_bytes():
+            raise SystemExit(f"mcp-server/data/{copy} differs from worldenergydata {SNAPSHOT / name}")
+    snapshot = engine.load_snapshot(folder)
+    sidecar = json.loads((folder / "_metadata.json").read_text(encoding="utf-8"))
+    commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    doc = {
+        "tool": "eia_weekly_series",
+        "review_basis": (
+            "Expected values are not the tool's: scripts/mcp/build_eia_weekly_series_golden.py runs the worldenergydata "
+            f"engine worldenergydata.eia.weekly_series.mcp_tool on its snapshot data/modules/eia/weekly at {commit[:12]} "
+            "and renames its fields (name to series_name, rows to weeks, row_count to n_weeks). Rows and units are EIA's, as published in the bulk files PET.zip (released "
+            "2026-12-16) and NG.zip (released 2026-12-17). Refusal texts are the engine's field and message in this "
+            "server's wording."
+        ),
+        "cases": [{"label": label, "arguments": args, "outcome": outcome(engine, snapshot, sidecar, args)}
+                  for label, args in CASES]
+        + [{"label": label, "arguments": args, "refused": refused(engine, snapshot, args)} for label, args in REFUSALS],
+    }
+    OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(doc['cases'])} cases, worldenergydata {commit[:12]}")
+
+
+if __name__ == "__main__":
+    main()

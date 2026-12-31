@@ -7049,8 +7049,16 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (equal on every parity value), and a hand check of the tool example by the weak-layer paper (2015) equation 6 with 4 alpha = 3: area pi / 4 x 12^2 = 113.097 m2; N = 6.05 peak at the mudline 6.05 x 15 + 3 x 80 x 3 / 12 = 150.75 kPa, 17 049.423 kN; crust base 6.05 x 15 + 7 x 3 = 111.75 kPa, 12 638.627 kN; N = 6.34 peak 155.1 kPa, spread 1.0289; 30 000 kN preload is 1.7596 of the peak, so punch-through is flagged. With cone factor 1.7 the crust is 136 kPa and the peak 192.75 kPa, 21 799.511 kN."
+      },
+      "known_limits": [
+        "No comparison with a measured field or centrifuge load-penetration curve is made: the check is of the equation, not of the method.",
+        "The ISO 19905-1:2016 and SNAME T&RB 5-5A stiff-over-soft formulations are not established, so no code spread is given.",
+        "The thin-crust cone factor range is quoted from digitalmodel #7713 and is marked TO CONFIRM; a factor above 1 raises the crust strength and the peak.",
+        "Constant crust strength; soft clay constant or linear in depth. Static and vertical only: no backflow, remoulding, cyclic loading or dynamic punch-through run."
+      ]
     },
     {
       "name": "spudcan_punch_through",
@@ -7203,8 +7211,16 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen (equal on every parity value), and a hand check of the tool example by Zheng et al. (2016) Eqs. 3-5 at the Lee et al. (2022) T1 geometry: s_ub/s_ut = 14 / 36 = 0.3889, t/D = 1, k = 0, so x = 2.5714 and q_fit = (6.35 + 5 x 2.5714^0.77) x 14 = 233.755 kPa; net resistance 233.755 x pi / 4 x 12^2 = 26 437.026 kN; d_peak = 1.3 x 0.3889^1.5 x 12 = 3.783 m."
+      },
+      "known_limits": [
+        "The empirical fit is not compared with a measured case here; digitalmodel compares it with 22 published centrifuge tests, q_peak predicted over measured 0.656 to 1.198: from 34 % below to 20 % above the measured peak.",
+        "Whether q_peak is a net or a gross pressure in the source is not established; the tool treats it as net and adds no soil buoyancy.",
+        "Calibrated for s_ub/s_ut 0.25-0.8, t/D 0.25-2.5 and kD/s_ub 0-3 at clay sensitivity about 2.8; outside that the answer is given with a warning.",
+        "The ISO 19905-1:2016 punching form and the Lee et al. (2022) q_int and N_cd expressions are not established, so no code spread is given."
+      ]
     },
     {
       "name": "static_dynamic_joint_rotation",

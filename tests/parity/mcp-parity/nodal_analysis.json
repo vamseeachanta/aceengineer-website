@@ -1,0 +1,190 @@
+{
+ "tool": "nodal_analysis",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "8b28895e6c3d0d9bc34f72f957f5a799946115cd",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-31",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.production_engineering.nodal_solver.NodalSolver.solve",
+  "digitalmodel.production_engineering.ipr_models.LinearIpr",
+  "digitalmodel.production_engineering.ipr_models.VogelIpr",
+  "digitalmodel.production_engineering.ipr_models.FetkovichIpr",
+  "digitalmodel.production_engineering.vlp_correlations.simplified_homogeneous_pwf"
+ ],
+ "outputs": {
+  "q_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "pwf_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "q_low_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "q_high_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "q_uncertainty_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "aof_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "confidence": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "the tool example: gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing, 200 psia (hand check)",
+   "arguments": {
+    "ipr_model": "linear",
+    "pr_psi": 4000,
+    "pi_bopd_psi": 1,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0,
+    "gor_scf_bbl": 0,
+    "whp_psi": 200
+   },
+   "expected": {
+    "q_bopd": 835.5455566454859,
+    "pwf_psi": 3164.454443354514,
+    "q_low_bopd": 710.213723148663,
+    "q_high_bopd": 960.8773901423087,
+    "confidence": "Amber",
+    "q_uncertainty_fraction": 0.15,
+    "aof_bopd": 4000.0
+   }
+  },
+  {
+   "label": "made up: Vogel qmax 2000 bbl/d, watercut 0.3, GOR 500 scf/STB",
+   "arguments": {
+    "ipr_model": "vogel",
+    "pr_psi": 4000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.3,
+    "gor_scf_bbl": 500,
+    "whp_psi": 200,
+    "qmax_bopd": 2000
+   },
+   "expected": {
+    "q_bopd": 1111.7888013786298,
+    "pwf_psi": 2521.9384484488924,
+    "q_low_bopd": 945.0204811718353,
+    "q_high_bopd": 1278.5571215854243,
+    "confidence": "Amber",
+    "q_uncertainty_fraction": 0.15,
+    "aof_bopd": 2000.0
+   }
+  },
+  {
+   "label": "made up: Vogel qmax 1200 bbl/d, Pr 3000 psi, watercut 0.3, GOR 500 scf/STB, test quality 85",
+   "arguments": {
+    "ipr_model": "vogel",
+    "pr_psi": 3000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.3,
+    "gor_scf_bbl": 500,
+    "whp_psi": 200,
+    "test_quality_score": 85,
+    "qmax_bopd": 1200
+   },
+   "expected": {
+    "q_bopd": 347.4742980084571,
+    "pwf_psi": 2476.8508825271215,
+    "q_low_bopd": 330.1005831080342,
+    "q_high_bopd": 364.84801290888,
+    "confidence": "Green",
+    "q_uncertainty_fraction": 0.05,
+    "aof_bopd": 1200.0
+   }
+  },
+  {
+   "label": "made up: Fetkovich C 1e-4, n 0.8, GOR 800 scf/STB, 3.958 in tubing, test quality 40",
+   "arguments": {
+    "ipr_model": "fetkovich",
+    "pr_psi": 4000,
+    "depth_ft": 8000,
+    "tubing_id_in": 3.958,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0,
+    "gor_scf_bbl": 800,
+    "whp_psi": 200,
+    "c_coeff": 0.0001,
+    "n_exponent": 0.8,
+    "test_quality_score": 40
+   },
+   "expected": {
+    "q_bopd": 47.979356241954015,
+    "pwf_psi": 1836.4316727948922,
+    "q_low_bopd": 33.58554936936781,
+    "q_high_bopd": 62.37316311454022,
+    "confidence": "Red",
+    "q_uncertainty_fraction": 0.3,
+    "aof_bopd": 57.98237309421569
+   }
+  },
+  {
+   "label": "made up: linear PI 10 bbl/d/psi, the 10 000 bbl/d search ceiling binds (1.1 AOF = 44 000 bbl/d)",
+   "arguments": {
+    "ipr_model": "linear",
+    "pr_psi": 4000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.5,
+    "gor_scf_bbl": 300,
+    "whp_psi": 200,
+    "pi_bopd_psi": 10
+   },
+   "expected": {
+    "q_bopd": 4763.000572275391,
+    "pwf_psi": 3523.6999427724613,
+    "q_low_bopd": 4048.5504864340824,
+    "q_high_bopd": 5477.4506581167,
+    "confidence": "Amber",
+    "q_uncertainty_fraction": 0.15,
+    "aof_bopd": 40000.0
+   }
+  }
+ ],
+ "not_compared": "q_liquid_bopd, drawdown_psi, mixture_density_lb_ft3, liquid_holdup, mixture_velocity_ft_s and friction_factor (derived values and traverse intermediates that NodalOperatingPoint does not return); warnings, method and references (text the tool writes)."
+}

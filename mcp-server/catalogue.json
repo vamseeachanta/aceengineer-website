@@ -4566,6 +4566,155 @@
       ]
     },
     {
+      "name": "nodal_analysis",
+      "title": "Well operating point, IPR meets VLP",
+      "domain": "production_engineering",
+      "purpose": "Oil well rate and Pwf: linear, Vogel or Fetkovich IPR vs a simplified tubing VLP.",
+      "inputs": [
+        {
+          "name": "ipr_model",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "linear",
+            "vogel",
+            "fetkovich"
+          ]
+        },
+        {
+          "name": "pr_psi",
+          "type": "number",
+          "unit": "psi",
+          "required": true,
+          "description": "Pr [psi]"
+        },
+        {
+          "name": "pi_bopd_psi",
+          "type": "number",
+          "unit": "bbl/d/psi",
+          "required": false,
+          "description": "PI [bbl/d/psi]"
+        },
+        {
+          "name": "qmax_bopd",
+          "type": "number",
+          "unit": "bbl/d",
+          "required": false,
+          "description": "qmax [bbl/d]"
+        },
+        {
+          "name": "c_coeff",
+          "type": "number",
+          "unit": "bbl/d/psi^2n",
+          "required": false,
+          "description": "C [bbl/d/psi^2n]"
+        },
+        {
+          "name": "n_exponent",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "n [-]"
+        },
+        {
+          "name": "depth_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "TVD [ft]"
+        },
+        {
+          "name": "tubing_id_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "ID [in]"
+        },
+        {
+          "name": "roughness_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "e [in]"
+        },
+        {
+          "name": "oil_api",
+          "type": "number",
+          "unit": "degAPI",
+          "required": true,
+          "description": "[degAPI]"
+        },
+        {
+          "name": "gas_gravity",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Gas SG [-]"
+        },
+        {
+          "name": "temp_f",
+          "type": "number",
+          "unit": "degF",
+          "required": true,
+          "description": "T [degF]"
+        },
+        {
+          "name": "watercut",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "WC [-]"
+        },
+        {
+          "name": "gor_scf_bbl",
+          "type": "number",
+          "unit": "scf/STB",
+          "required": true,
+          "description": "GOR [scf/STB]"
+        },
+        {
+          "name": "whp_psi",
+          "type": "number",
+          "unit": "psia",
+          "required": true,
+          "description": "WHP [psia]"
+        },
+        {
+          "name": "test_quality_score",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Score [-]"
+        }
+      ],
+      "method_references": [
+        "Vogel, J.V. (1968), Inflow Performance Relationships for Solution-Gas Drive Wells, JPT 20(1), 83-92, Eq. (1), p. 88",
+        "Fetkovich, M.J. (1973), The Isochronal Testing of Oil Wells, SPE 4529",
+        "Churchill, S.W. (1977), Friction-factor equation spans all fluid-flow regimes, Chem. Eng. 84(24)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.production_engineering.nodal_solver.NodalSolver.solve",
+        "digitalmodel.production_engineering.ipr_models.LinearIpr",
+        "digitalmodel.production_engineering.ipr_models.VogelIpr",
+        "digitalmodel.production_engineering.ipr_models.FetkovichIpr",
+        "digitalmodel.production_engineering.vlp_correlations.simplified_homogeneous_pwf"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculation of the example: gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 3000 psi, 8000 ft of 2.441 in tubing at 200 psia: hydrostatic 2932.8 psi, so the well flows about 4 bbl/d at Pwf about 2996 psi (Swamee-Jain friction in place of Churchill). Other values are digitalmodel NodalSolver.solve. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The outflow curve is a simplified traverse, not a published multiphase correlation; at high GOR it can differ from Hagedorn-Brown or Beggs-Brill by more than the rate band.",
+        "The composite (linear plus Vogel) IPR, the Vogel test-point calibration and a search ceiling other than 10 000 bbl/d are not offered.",
+        "At high rate and GOR a higher wellhead pressure can raise the computed rate (one average-pressure step); digitalmodel gives the same values.",
+        "The rate band is a fixed class band, not an uncertainty analysis."
+      ]
+    },
+    {
       "name": "nonstructural_seismic_force",
       "title": "Seismic force on equipment (ASCE 7-16 Fp)",
       "domain": "structural",

@@ -89,7 +89,8 @@ function compute(a) {
   let maxSpacing;
   let utilisation;
   let status;
-  if (q === 0.0 && p === 0.0) {
+  // Even if the line needs no restraint, the specified mattress must stay in contact and resist its own load.
+  if (q === 0.0 && p === 0.0 && normalFreeKn > 0.0 && restraintKn >= 0.0) {
     maxSpacing = null;
     utilisation = sGiven !== null ? 0.0 : null;
     status = 'pass';

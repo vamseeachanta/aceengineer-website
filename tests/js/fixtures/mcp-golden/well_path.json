@@ -1,6 +1,6 @@
 {
  "tool": "well_path",
- "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result is well.wellpath.workflow.minimum_curvature_survey run directly at digitalmodel main d6604e51 through scripts/mcp-parity/adapters/well_path.py (renames only), without the method text and limitations. The references are the tool's own text. Independent checks: USGS WRI 83-4275 Example 2 (p. 21) to 0.01 ft at every station after conversion, and the constant-build and azimuth-turn closed forms, by hand in tests/js/mcp-tool-well-path.test.js.",
+ "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result is well.wellpath.workflow.minimum_curvature_survey run directly at digitalmodel main d6604e51 through scripts/mcp-parity/adapters/well_path.py (renames only), without the method text and limitations. The references are the tool's own text. Independent checks: USGS WRI 83-4275 Example 2 (p. 21) to 0.01 ft at every station after conversion, once the transposed departure and latitude of the printed 400 ft row are swapped back, and the constant-build and azimuth-turn closed forms, by hand in tests/js/mcp-tool-well-path.test.js.",
  "cases": [
   {
    "label": "build, turn and hold well (the tool example, made up)",

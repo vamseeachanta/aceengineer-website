@@ -26,6 +26,7 @@ describe('well_path', () => {
 
   test('USGS WRI 83-4275 Example 2 (p. 21): TVD, departure and latitude to 0.01 at every station', () => {
     // USGS depth, inclination, azimuth, TVD, departure (east), latitude (north). Lengths in feet.
+    // The printed 400 ft row transposes departure and latitude (35.38, 97.35); the row below swaps them back.
     const metresPerFoot = 0.3048;
     const table = [
       [0, dm(14, 30), dm(72, 8), 0, 0, 0],
@@ -49,6 +50,25 @@ describe('well_path', () => {
     expect(answer({ tool: 'well_path', inputs, result: r })).toMatch(/117.8 m.*31.57 m.*per 30.48 m/);
     const reference = golden.cases.find(c => c.tool === 'well_path' && c.label.includes('Example 2'));
     expect(reference.arguments).toEqual(inputs);
+  });
+
+  test('USGS Example 2 prints the 400 ft departure and latitude transposed, and every surface says so', () => {
+    const metresPerFoot = 0.3048;
+    const survey = [[0, dm(14, 30), dm(72, 8)], [100, dm(14, 40), dm(69, 7)], [200, dm(15, 0), dm(70, 5)],
+      [300, dm(15, 20), dm(69, 21)], [400, dm(15, 35), dm(71, 1)]].map(([md, inc, azi]) => st(md * metresPerFoot, inc, azi));
+    const last = call({ survey, dls_course_length_m: 100 * metresPerFoot }).structuredContent.result.stations[4];
+    // As printed (departure 35.38 ft, latitude 97.35 ft) both columns miss by about 61.97 ft.
+    expect(last.east_m / metresPerFoot - 35.38).toBeCloseTo(61.972033, 5);
+    expect(97.35 - last.north_m / metresPerFoot).toBeCloseTo(61.971747, 5);
+    const guide = fs.readFileSync(path.join(ROOT, 'docs/mcp/tools/well_path.md'), 'utf8');
+    const catalogue = JSON.parse(fs.readFileSync(path.join(ROOT, 'mcp-server/catalogue.json'), 'utf8'));
+    const surfaces = [guide, tool().evidence.checked_against.comparator,
+      catalogue.tools.find(e => e.name === 'well_path').checked_against.comparator,
+      JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/js/fixtures/mcp-golden/well_path.json'), 'utf8')).review_basis];
+    for (const text of surfaces) {
+      expect(text).toMatch(/transpos/i);
+      expect(text).not.toMatch(/departure and latitude (?:at all five stations )?match/i);
+    }
   });
 
   test('constant build from vertical to 60 deg over 600 m: R sin I, R (1 - cos I) and 3 deg/30 m', () => {

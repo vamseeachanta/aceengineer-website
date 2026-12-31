@@ -184,8 +184,10 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'published example',
-      comparator: 'USGS WRI 83-4275 (Kierstein 1984), Example 2, Multiple-survey stations, p. 21: TVD, departure and latitude '
-        + 'at all five stations match within 0.01 ft after conversion to metres. '
+      comparator: 'USGS WRI 83-4275 (Kierstein 1984), Example 2, Multiple-survey stations, p. 21. '
+        + 'The 400 ft row transposes departure and latitude. The test uses 97.35 ft east and 35.38 ft north. '
+        + 'With that correction, TVD and both horizontal coordinates match within 0.01 ft at all five stations '
+        + 'after conversion to metres. '
         + 'The same test checks two closed forms by hand: a constant build to 60 deg over '
         + '600 m (R sin I, R (1 - cos I), 3 deg/30 m) and a horizontal turn of radius 300 m. Parity with digitalmodel '
         + 'well.wellpath.workflow.minimum_curvature_survey (d6604e51): 6 cases.',

@@ -4259,9 +4259,9 @@
         {
           "name": "fittings_k",
           "type": "number",
-          "unit": "dimensionless",
+          "unit": "-",
           "required": false,
-          "description": "[dimensionless]"
+          "description": "[-]"
         },
         {
           "name": "elevation_change_m",
@@ -4282,7 +4282,7 @@
           "type": "number",
           "unit": "ft/s (lb/ft3)^0.5",
           "required": false,
-          "description": "US customary [ft/s (lb/ft3)^0.5]"
+          "description": "[ft/s (lb/ft3)^0.5]"
         },
         {
           "name": "erosional_c_basis",

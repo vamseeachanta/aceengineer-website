@@ -84,10 +84,10 @@ const inputSchema = {
     viscosity_pa_s: num('[Pa s]', { exclusiveMinimum: 0 }),
     length_m: num('[m]', { minimum: 0 }),
     roughness_m: num('[m]', { minimum: 0 }),
-    fittings_k: num('[dimensionless]', { minimum: 0 }),
+    fittings_k: num('[-]', { minimum: 0 }),
     elevation_change_m: num('[m]'),
     inlet_pressure_pa_abs: num('[Pa]', { exclusiveMinimum: 0 }),
-    erosional_c_us: num('US customary [ft/s (lb/ft3)^0.5]', { exclusiveMinimum: 0 }),
+    erosional_c_us: num('[ft/s (lb/ft3)^0.5]', { exclusiveMinimum: 0 }),
     erosional_c_basis: { type: 'string', maxLength: 300 },
     velocity_limit_m_s: num('[m/s]', { exclusiveMinimum: 0 }),
     schedules: {

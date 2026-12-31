@@ -308,3 +308,51 @@ describe('public page carries no internal material', () => {
   });
 });
 
+
+describe('second read s2: wording matches the sources and the arithmetic', () => {
+  const meta = html.match(/<meta name="description" content="([^"]+)"/)[1];
+
+  test('grid power is compared with the flat-out rows and the own plant with spare units (s2-2)', () => {
+    expect(text).not.toContain('Grid power costs about the same');
+    expect(text).toContain('Grid power costs more than these flat-out figures');
+    expect(text).toContain('close to an own plant with 25 % spare units (about USD 89)');
+  });
+
+  test('the Figure 1 note gives the capital-cost basis of the own-plant row (s2-3)', () => {
+    const note = text.match(/Sources: EIA industrial prices.*?agrees\./)[0];
+    expect(note).toContain('The own CC plant row is the exception: its band is a capital cost of USD 1,450 to 4,000 per kW at 9 % and USD 4.00');
+  });
+
+  test('reference 21 is a behind-the-meter gas plant, its use for engines assumed (s2-4)', () => {
+    expect(text).not.toMatch(/turbine and engine plant/);
+    expect(text).toContain('A recent behind-the-meter gas plant was reported');
+    expect(text).toContain('Its use as the cost of an engine plant is assumed');
+  });
+
+  test('engine costs are marked assumed in the metadata, Summary and Section 7 (s2-5)', () => {
+    for (const m of html.match(/"?description"?\s*(?:content=|:)\s*"[^"]+"/g)) expect(m).toContain('cost assumed');
+    expect(meta).toContain('cost assumed equal to an aeroderivative');
+    const answer = text.match(/Answer\. .*?A qualified engineer checks any real design\./)[0];
+    expect(answer).toContain('cost assumed equal to EIA\'s aeroderivative');
+    expect(answer).toContain('at constant peak');
+    expect(text).toContain('with 30 % less capital (assumed: same cost per kW)');
+  });
+
+  test('the nuclear restart sentence does not claim the full record (s2-6)', () => {
+    expect(text).not.toContain('restarts on record');
+    expect(text).toContain('Two restarts with announced dates are 835 MW');
+  });
+
+  test('the change log claims recalculation of tool results only (s2-7)', () => {
+    expect(text).not.toContain('Every number was recalculated');
+    expect(text).toContain('Every tool result was recalculated with the digitalmodel engine and the live tools');
+  });
+
+  test('hand check prints factors that multiply to the stated term (s2 note)', () => {
+    const q = Q_ENGINE;
+    const term = choose(19, 8) * q ** 8 * (1 - q) ** 11;
+    expect(term.toExponential(3)).toBe('2.685e-4');
+    expect(+(75582 * 1.158e-8 * 0.3068).toExponential(3)).toBeCloseTo(2.685e-4, 7);
+    expect(text).toContain('75,582 × 1.158 × 10 -8 × 0.3068 = 2.685 × 10 -4');
+  });
+});

@@ -818,6 +818,29 @@ test('the MCP setup guide names the connector Deckhand, as the /mcp/ page does',
   expect(mcp).toContain('Deckhand');
 });
 
+test('the MCP setup guide shows the worked pipeline case as the tools return it', () => {
+  const { server } = require('./mcp-tools/_helpers');
+  const text = documents.get('blog/aceengineer-mcp-server-engineering-calculations.html')
+    .querySelector('main').textContent.replace(/\s+/g, ' ');
+  const pipe = { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16 };
+  const run = (name, args) => server().call(name, args).structuredContent.result;
+  const burst = run('pipe_burst', { ...pipe, smts_mpa: 530.9, burst_design_factor: 0.9, net_internal_pressure_mpa: 20, pressure_type: 'design_pressure' });
+  const collapse = run('pipe_collapse', { ...pipe, youngs_modulus_mpa: 207000, poisson_ratio: 0.3, manufacturing: 'seamless', water_depth_m: 1000 });
+  const buckle = run('propagating_buckle', { ...pipe, water_depth_m: 1000, seawater_density_kg_m3: 1025 });
+  const thicker = run('propagating_buckle', { ...pipe, wall_thickness_m: 0.0195, water_depth_m: 1000, seawater_density_kg_m3: 1025 });
+  const shown = [
+    `Burst pressure ${burst.burst_pressure_mpa.toFixed(2)} MPa; allowable ${burst.allowable_pressure_mpa.toFixed(2)} MPa; utilisation ${burst.utilisation.toFixed(3)}`,
+    `Collapse pressure ${collapse.collapse_pressure_mpa.toFixed(2)} MPa; allowable ${collapse.allowable_pressure_mpa.toFixed(2)} MPa; water pressure ${collapse.water_pressure_mpa.toFixed(2)} MPa; utilisation ${collapse.utilisation.toFixed(3)}`,
+    `Propagating pressure ${buckle.propagating_buckle_pressure_mpa.toFixed(2)} MPa; arrestor limit ${buckle.arrestor_pressure_limit_mpa.toFixed(2)} MPa at ${buckle.arrestor_water_depth_limit_m.toFixed(0)} m; water pressure at 1000 m is ${buckle.external_to_arrestor_limit_ratio.toFixed(2)} times the limit`,
+    `Arrestor limit ${thicker.arrestor_pressure_limit_mpa.toFixed(2)} MPa at ${thicker.arrestor_water_depth_limit_m.toFixed(0)} m; ratio ${thicker.external_to_arrestor_limit_ratio.toFixed(3)} at 1000 m`,
+    `without the factor it is ${buckle.transition_water_depth_m.toFixed(0)} m`,
+  ];
+  for (const line of shown) expect(text).toContain(line);
+  expect([burst.pass_fail, collapse.pass_fail, buckle.depth_exceeds_arrestor_limit, thicker.depth_exceeds_arrestor_limit]).toEqual(['PASS', 'PASS', true, false]);
+  // The guide states no tool count, so it does not go out of date as tools are added.
+  expect(text).not.toMatch(/\b\d+ (read-only |live |Deckhand )?tools\b/);
+});
+
 test('public module count is dated and the draft card is never used by metadata', () => {
   const summary = JSON.parse(fs.readFileSync('assets/data/module-catalogue-summary.json', 'utf8'));
   expect(summary).toMatchObject({date: '2026-10-17', outward: 35, modules: 196, criteria_revision: '2026-10-17-third-review-engineering-reference'});

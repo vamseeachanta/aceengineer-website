@@ -61,4 +61,24 @@ describe('blowdown_fire_screen', () => {
     expect(out.isError).toBe(true);
     expect(out.content[0].text).toMatch(/p_curve must start at time 0/);
   });
+
+  test('a flux whose absorbed value overflows is refused by name, not left to hang', () => {
+    // 1e308 kW/m2 x 1000 is Infinity in binary64; the step-halving loop would never end (Codex review on #909).
+    const out = call(base({ q_kw_m2: 1e308 }));
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/q_kw_m2/);
+  });
+
+  test('a run of about 180,000 samples returns its peak instead of a generic error', () => {
+    // Codex review on #909: spreading the whole history into Math.max exceeded the argument limit.
+    const out = call(base({
+      h_w_m2_k: 1000, k_w_m_k: 200, p0_mpa: 0.1, p_curve: [[0, 0.1]], s_curve: [[0, 400], [3000, 400]],
+      delay_s: 0, fire_s: 60000,
+    }));
+    expect(out.isError).toBe(false);
+    const r = out.structuredContent.result;
+    expect(r.status).toBe('no_rupture');
+    // Steady state of alpha q = h (T - Ts): 20 + 100,000 / 1000 = 120 degC.
+    expect(r.peak_wall_temperature_c).toBeCloseTo(120, 6);
+  });
 });

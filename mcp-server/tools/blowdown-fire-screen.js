@@ -202,6 +202,7 @@ function timeToRupture(args) {
   const sxs = args.s_curve.map(r => r[0]);
   const sys = args.s_curve.map(r => r[1]);
   const qAbs = args.alpha * args.q_kw_m2 * 1e3;
+  if (!Number.isFinite(qAbs)) throw new RefusedInput('q_kw_m2: the absorbed flux alpha x q is outside the numeric range');
   const capacity = args.rho_kg_m3 * args.cp_j_kg_k * args.wt_m;
   const tSink = args.sink_c + KELVIN_OFFSET;
   const eps = args.eps;
@@ -221,7 +222,7 @@ function timeToRupture(args) {
     return dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
   };
 
-  const temps = [];
+  let peakC = -Infinity;
   let samples = 0;
   let last = null;
   let t = 0;
@@ -244,7 +245,7 @@ function timeToRupture(args) {
       break;
     }
     const stress = hoop(p);
-    temps.push(tempC);
+    if (tempC > peakC) peakC = tempC;
     samples += 1;
     last = { wall_temperature_c: tempC, pressure_mpa: p, hoop_stress_mpa: stress, strength_mpa: strength };
     if (ruptureTime !== null || atMost(strength, stress)) {
@@ -267,6 +268,9 @@ function timeToRupture(args) {
       const lossSlope = h + 4 * eps * STEFAN_BOLTZMANN * upper ** 3;
       if (dt * lossSlope <= 0.01 * capacity) break;
       dt *= 0.5;
+      if (!Number.isFinite(lossSlope) || dt === 0) {
+        throw new RefusedInput('q_kw_m2: the wall heating rate is outside the numeric range of this screen');
+      }
     }
     end = Math.min(end, t + dt);
     if (end <= t) throw new RefusedInput('fire_s: the integration cannot advance');
@@ -310,14 +314,14 @@ function timeToRupture(args) {
     t = end;
     tempC = nextC;
   }
-  const peakK = temps.length ? Math.max(...temps) + KELVIN_OFFSET : tempK;
+  const peakK = samples ? peakC + KELVIN_OFFSET : tempK;
   const hRad = eps * STEFAN_BOLTZMANN * (peakK + tSink) * (peakK ** 2 + tSink ** 2);
   const biot = (h + hRad) * tw / args.k_w_m_k;
   return {
     status,
     time_to_rupture_s: ruptureTime,
     stop_time_s: stop,
-    peak_wall_temperature_c: temps.length ? Math.max(...temps) : null,
+    peak_wall_temperature_c: samples ? peakC : null,
     biot_number: biot,
     lumped_model_valid: biot < LUMPED_BIOT_LIMIT,
     samples,

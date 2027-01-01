@@ -141,6 +141,23 @@ describe('one changed value against a hand calculation', () => {
     expect(difference(result, 'required_total_net_anode_mass_kg').difference).toBe(0);
   });
 
+  test('the second slope and intercept must change together to meet at the knee', () => {
+    const args = { ...toolNamed(SN).example, stress_histogram: [{ stress_range_mpa: 30, cycles: 2e6 }] };
+    const changes = { m2: 6, log10_a2: 16.71 };
+    for (const [field, value] of Object.entries(changes)) {
+      expect(refusal(SN, withValues(SN, args, { [field]: value }))).toMatch(/do not meet at slope_change_cycles/);
+    }
+
+    const { result } = envelope(SN, withValues(SN, args, changes));
+    expect(result.with_supplied_values.fatigue_life_years).toBeCloseTo(10 ** 16.71 / 30 ** 6 / 2e6, 4);
+    expect(result.changed_values).toMatchObject([
+      { field: 'm2', results_if_only_this_changes: null },
+      { field: 'log10_a2', results_if_only_this_changes: null },
+    ]);
+    expect(difference(result, 'fatigue_life_years').main_cause).toBe('several values together');
+    expect(difference(result, 'miner_damage_over_design_life').main_cause).toBe('several values together');
+  });
+
   test('a mean-only change above the final coating factor has no valid sensitivity', () => {
     const args = { ...toolNamed(ANODE).example, surface_area_m2: 30, anode_net_mass_kg: 40,
       anode_length_m: 1.4, anode_equivalent_radius_m: 0.06,
@@ -331,6 +348,32 @@ describe('without the input nothing changes', () => {
 describe('code_values_needed', () => {
   const list = args => envelope('code_values_needed', args).result;
   const ourValues = result => Object.fromEntries(result.values.map(v => [v.field, v.our_value]));
+
+  test('free corrosion keeps one slope down to the lowest stress range', () => {
+    const curve = { detail_class: 'D', environment: 'free_corrosion' };
+    const lookup = list({ calculation: SN, ...curve });
+    expect(lookup.kept_from_our_method.join(' ')).toMatch(/free corrosion uses one slope/i);
+    const stress_histogram = [20, 10].map(stress_range_mpa => ({ stress_range_mpa, cycles: 1 }));
+    const { bins } = envelope(SN, { ...toolNamed(SN).example, ...curve, thickness_mm: 25, stress_histogram }).result;
+    // Class D at reference thickness, N = 10^11.687 / S^3.
+    expect(bins.map(b => Math.round(b.allowable_cycles))).toEqual([60800901, 486407206]);
+  });
+
+  test('the S-N lookup cites all environments until one is selected', () => {
+    const lookup = args => envelope('code_values_needed', { calculation: SN, ...args }).method;
+    const all = lookup({});
+    for (const [environment, table] of [['air', 'Table 2-1'], ['seawater_cp', 'Table 2-2'], ['free_corrosion', 'Table 2-3']]) {
+      expect(all.references.join(' ')).toContain(table);
+      expect(all.citations[0].section).toContain(table);
+      expect(lookup({ environment }).citations[0].section).toBe(`Sec. 2.4, ${table}`);
+    }
+  });
+
+  test('the anode lookup limits its defaults to ambient seawater', () => {
+    const lookup = list({ calculation: ANODE, b401_edition: '2021' });
+    expect(ourValues(lookup)).toMatchObject({ anode_capacity_ah_per_kg: 2000, design_driving_voltage_v: 0.25 });
+    expect(lookup.kept_from_our_method.join(' ')).toMatch(/ambient seawater.*anode surface temperature up to 30 °C/);
+  });
 
   test.each([
     [{ calculation: SN, detail_class: 'F', environment: 'air' },

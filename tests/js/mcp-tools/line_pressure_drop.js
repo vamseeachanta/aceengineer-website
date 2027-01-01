@@ -12,7 +12,7 @@ module.exports = {
     ['negative roughness', a => { a.roughness_m = -0.001; }, /roughness_m: must be at least 0/],
     ['negative K', a => { a.minor_loss_k = -1; }, /minor_loss_k: must be at least 0/],
     ['zero velocity limit', a => { a.velocity_limit_m_s = 0; }, /velocity_limit_m_s: must be greater than 0/],
-    ['text density', a => { a.density_kg_m3 = '1025'; }, /density_kg_m3: must be a number/],
+    ['text density', a => { a.density_kg_m3 = 'about 1025'; }, /density_kg_m3: must be a number/],
     ['roughness above 0.1 D', a => { a.inner_diameter_m = 0.02; a.roughness_m = 0.005; }, /roughness_m must be below 0.1 inner_diameter_m/],
   ],
   overflowFields: ['flow_m3_h', 'length_m'],

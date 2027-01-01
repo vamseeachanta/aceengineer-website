@@ -84,6 +84,40 @@ describe('liquid_cooling_loop_screen', () => {
     expect(r.pump_flow_lpm).toBeGreaterThan(r.total_flow_lpm);
   });
 
+  test('identical branches at Re 2300 establish a split and pump point within the catalogue tolerance', () => {
+    // Set the heat load from Re = rho V D / mu and the flow through both tubes.
+    const v = 2300 * 0.000719126 / (994.033 * 0.025);
+    const q = v * (Math.PI * 0.025 ** 2 / 4);
+    const load = 2 * q * 994.033 * 4179.26 * 10 / 1000;
+    const r = ok({ ...tool.example, it_load_kw: load, pump_curve: [[0, 10], [35, 0]] }).result;
+    for (const branch of r.branches) {
+      expect(branch.segments[0].reynolds).toBe(2300);
+      expect(branch.flow_lpm).toBeCloseTo(q * 60000, 12);
+      expect(branch.pressure_drop_kpa).toBe(r.loop_pressure_drop_kpa);
+    }
+    expect(r.split_max_residual_kpa).toBe(0);
+    expect(r.split_established).toBe(true);
+    expect(r.pump_flow_lpm).toBeCloseTo(28.52626, 5);
+    const entry = require('../../mcp-server/catalogue.json').tools.find(t => t.name === tool.name);
+    expect(entry.known_limits).toContainEqual(expect.stringMatching(/Re 2300.*can prevent.*residual exceeds.*tolerance/i));
+  });
+
+  test('reports flag an unresolved equal-drop split at the Re 2300 jump', () => {
+    const loop = ok({ ...tool.example, it_load_kw: 2.11,
+      branches: [10, 20].map(length => ({ segments: [seg(length, 0.025)], k_factor: 0 })),
+      pump_curve: [[0, 10], [35, 0]] });
+    expect(loop.result.split_established).toBe(false);
+    expect(loop.result.loop_pressure_drop_kpa).toBeNull();
+    expect(loop.result.pump_flow_lpm).toBeNull();
+    const report = call('write_report', { results: [loop] }).structuredContent.result;
+    for (const text of [report.markdown, report.html]) {
+      expect(text).toContain('split_established = false');
+      expect(text).toContain('at least one check failed or remains unresolved');
+    }
+    const { answer } = require('../../scripts/mcp/report-answer');
+    expect(answer(loop)).toMatch(/split.*not established/i);
+  });
+
   test('a weak pump is flagged, and a curve that does not cross leaves the pump point not established', () => {
     const weak = ok({ ...tool.example, pump_curve: [[0, 30], [100, 20], [300, 0]] });
     expect(weak.result.pump_meets_required_flow).toBe(false);

@@ -439,7 +439,7 @@ module.exports = {
       'Water only, supply and return 15 to 60 degC; the engine\'s PG25 and PG50 glycol rows and stated coolants are not inputs here.',
       'Header, CDU and quick-disconnect losses are not inputs here (the engine\'s series_segments and rated_losses), so the loop drop and pump duty are low when those losses matter.',
       'One K sum per branch at the first segment\'s velocity; at most 4 branches of 4 segments.',
-      'A branch on the Re 2300 friction jump gives no equal-drop split: the loop drop and pump point are then not established.',
+      'The Re 2300 friction jump can prevent an equal-drop split. If the largest branch pressure residual exceeds the tolerance at the required flow, the split, loop drop and pump point are not established.',
       'Parallel branches: junction temperature and headroom are not established, because the mixed return does not give the hottest outlet.',
     ],
   },

@@ -57,6 +57,10 @@ module.exports = {
     limit: { none: 'No limit is an input in the example: the tool returns flow and pressure drop, not a check.' },
     sweep: { none: 'Each point is a nested bisection over the branches; the flow is proportional to the load, so the curve adds nothing.' },
   }),
-  answer: (i, r, n) => `${n(r.mass_flow_kg_s)} kg/s (${n(r.total_flow_lpm)} L/min) of ${r.coolant} carries the load with `
-    + `${n(r.loop_pressure_drop_kpa)} kPa across the branches; the supply falls in ASHRAE class ${r.ashrae_class}.`,
+  // The report supplies the checked loop inputs, result and number formatter.
+  answer: (i, r, n) => `The load requires ${n(r.mass_flow_kg_s)} kg/s (${n(r.total_flow_lpm)} L/min) of ${r.coolant}. `
+    + (r.split_established
+      ? `The pressure drop across the branches is ${n(r.loop_pressure_drop_kpa)} kPa. `
+      : 'The flow split, loop pressure drop and pump point are not established. ')
+    + `The ASHRAE class is ${r.ashrae_class}.`,
 };

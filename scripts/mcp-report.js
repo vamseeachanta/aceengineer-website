@@ -54,7 +54,7 @@ function checkedResult(text) {
   return envelope;
 }
 
-// Keep the verified reply intact. Only the user's side of a comparison can
+// Takes a digest-checked reply and its catalogue tool. Only the user's side of a comparison can
 // supply the report's verdict, numbers and worked steps.
 function reportView(envelope, tool) {
   let { result, warnings } = envelope;
@@ -99,6 +99,32 @@ function reportView(envelope, tool) {
   if (failed) pass = false;
   else if (withheld) pass = null;
   else if (checks.length && checks.every(v => result[v.field] === v.pass)) pass = true;
+  if (tool.name === 'liquid_cooling_loop_screen') {
+    const { inputs } = envelope;
+    const invalid = problem || tool.crossCheck(inputs) || validate({
+      type: 'object',
+      required: ['split_established', 'total_flow_lpm', 'pump_flow_lpm', 'pump_meets_required_flow',
+        'junction_temp_c', 'junction_headroom_k'],
+      properties: {
+        split_established: { type: 'boolean' },
+        total_flow_lpm: { type: 'number', exclusiveMinimum: 0 },
+        pump_flow_lpm: { type: inputs.pump_curve === undefined ? 'null' : ['number', 'null'], minimum: 0 },
+        pump_meets_required_flow: { type: result.pump_flow_lpm === null ? 'null' : 'boolean' },
+        junction_temp_c: { type: ['number', 'null'] },
+        junction_headroom_k: { type: inputs.junction_limit_c === undefined || result.junction_temp_c === null
+          ? 'null' : 'number' },
+      },
+    }, result);
+    if (invalid) throw new Error(invalid);
+    // Only requested comparisons count. An unresolved check cannot mask a failure or earn a pass.
+    const decisions = [];
+    if (inputs.pump_curve !== undefined) decisions.push(result.pump_meets_required_flow);
+    if (inputs.junction_limit_c !== undefined) {
+      decisions.push(result.junction_headroom_k === null ? null : result.junction_headroom_k >= 0);
+    }
+    if (decisions.includes(false)) pass = false;
+    else if (result.split_established && decisions.length && !decisions.includes(null)) pass = true;
+  }
   return { ...envelope, result, warnings, pass };
 }
 

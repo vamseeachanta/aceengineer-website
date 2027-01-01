@@ -21,6 +21,37 @@ describe('write_report', () => {
     return [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
   };
 
+  describe('cooling loop checks', () => {
+    const name = 'liquid_cooling_loop_screen';
+    const branches = toolNamed(name).example.branches.slice(0, 1);
+    const thermal = { coldplate_thermal_resistance_c_per_w: 0.1, chip_power_w: 1000, junction_limit_c: 85 };
+
+    test.each([
+      [{ pump_curve: [[0, 30], [100, 20], [300, 0]] }, 'pump_meets_required_flow = false'],
+      [{ branches, ...thermal }, 'junction_headroom_k = -55'],
+      [{ branches, pump_curve: [[200, 0.5], [300, 0.1]] }, 'pump_meets_required_flow = null'],
+      [thermal, 'junction_headroom_k = null'],
+    ])('an established split still reports %j as failed or unresolved', (inputs, decision) => {
+      const loop = envelopeOf(name, inputs);
+      for (const answer of answers([loop, envelopeOf('berthing_energy')])) {
+        expect(answer).toContain('split_established = true');
+        expect(answer).toContain(decision);
+        expect(answer).toContain('at least one check failed or remains unresolved');
+        expect(answer).not.toContain('demand within capacity');
+      }
+    });
+
+    test('a pump that meets demand and zero headroom pass, and omitted checks stay absent', () => {
+      const loop = envelopeOf(name, { branches, ...thermal, junction_limit_c: 140, pump_curve: [[0, 300], [300, 0]] });
+      for (const answer of answers([loop, envelopeOf(name)])) {
+        expect(answer).toContain('Step 1 (liquid_cooling_loop_screen): pump_meets_required_flow = true.');
+        expect(answer).not.toContain('pump_meets_required_flow = null');
+        expect(answer).not.toContain('junction_headroom_k');
+        expect(answer).not.toContain('failed or remains unresolved');
+      }
+    });
+  });
+
   test('a failed download check overrides a water utilisation of 0.5', () => {
     const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
     expect(cover.result.download.margin_n_per_m).toBeCloseTo(-540.173, 3);

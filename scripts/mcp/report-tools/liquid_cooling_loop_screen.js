@@ -51,10 +51,22 @@ module.exports = {
     ashrae_temperature_basis: ['Which temperature the class is taken for', 'basis', '—'],
     not_established: ['Not established'],
   },
+  // The report passes checked loop inputs and saved results. The plotter skips
+  // rows without a finite value and limit, including unresolved pump points.
   plot: () => ({
     checked: i => `direct-to-chip loop of ${i.it_load_kw} kW from ${i.supply_temp_c} °C with a ${i.target_dt_c} K rise`,
     still: 'header, CDU and quick-disconnect losses, glycol properties and the vendor cold-plate data',
-    limit: { none: 'No limit is an input in the example: the tool returns flow and pressure drop, not a check.' },
+    limit: {
+      rows: [
+        { name: 'Junction temperature', value: (i, r) => r.junction_temp_c,
+          limitName: 'junction limit', limit: i => i.junction_limit_c, unit: '°C',
+          verdict: r => r.junction_headroom_k < 0 ? 'FAIL' : 'PASS' },
+        { name: 'Pump flow', value: (i, r) => r.pump_flow_lpm,
+          limitName: 'required flow', limit: (i, r) => r.total_flow_lpm, unit: 'L/min', minimum: true,
+          verdict: r => r.pump_meets_required_flow ? 'PASS' : 'FAIL' },
+      ],
+      absent: 'No pump flow or junction temperature can be compared with a limit.',
+    },
     sweep: { none: 'Each point is a nested bisection over the branches; the flow is proportional to the load, so the curve adds nothing.' },
   }),
   // The report supplies the checked loop inputs, result and number formatter.
@@ -62,5 +74,9 @@ module.exports = {
     + (r.split_established
       ? `The pressure drop across the branches is ${n(r.loop_pressure_drop_kpa)} kPa. `
       : 'The flow split, loop pressure drop and pump point are not established. ')
+    + (i.pump_curve !== undefined && r.pump_flow_lpm === null && r.split_established
+      ? 'Pump flow is not established. ' : '')
+    + (i.junction_limit_c !== undefined && r.junction_headroom_k === null
+      ? 'Junction headroom is not established. ' : '')
     + `The ASHRAE class is ${r.ashrae_class}.`,
 };

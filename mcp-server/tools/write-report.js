@@ -157,6 +157,16 @@ function answer(steps) {
         // Both factors are null when the optional yield strength was omitted.
         if (result[field] !== null && result[field] < 1) record(field, result[field], false, 'yield factor below 1');
       }
+    } else if (envelope.tool === 'liquid_cooling_loop_screen') {
+      // A null result is unresolved only when the caller requested that comparison.
+      const { pump_meets_required_flow: meets, junction_headroom_k: headroom } = result;
+      if (inputs.pump_curve !== undefined) {
+        record('pump_meets_required_flow', meets, meets === true, meets === null ? 'pump point not established' : '');
+      }
+      if (inputs.junction_limit_c !== undefined && (headroom === null || headroom < 0)) {
+        record('junction_headroom_k', headroom, false, headroom === null
+          ? 'junction headroom not established' : 'junction temperature exceeds the supplied limit');
+      }
     } else if (envelope.tool === 'jtube_pull_in' && inputs.allowable_bending_stress_mpa !== undefined
       && result.peak_bending_stress_mpa === null) {
       record('peak_bending_stress_mpa', null, false, 'bending not evaluated against the supplied allowable');

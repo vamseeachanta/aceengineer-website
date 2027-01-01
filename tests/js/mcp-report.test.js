@@ -216,6 +216,60 @@ function report(name, overrides = {}) {
   return document.querySelector('main');
 }
 
+describe('cooling loop checks', () => {
+  const name = 'liquid_cooling_loop_screen';
+  const branches = TOOLS.find(t => t.name === name).example.branches.slice(0, 1);
+  const thermal = { coldplate_thermal_resistance_c_per_w: 0.1, chip_power_w: 1000, junction_limit_c: 85 };
+
+  test('the first page compares the hot junction and the low pump flow with their limits', () => {
+    const main = report(name, { branches, ...thermal, pump_curve: [[0, 30], [100, 20], [300, 0]] });
+    expect(main.querySelector('.verdict').textContent).toBe('Below minimum');
+    const plot = main.querySelector('figure').textContent;
+    expect(plot).toMatch(/140 °C against .*85 °C.*exceeds limit/s);
+    expect(plot).toMatch(/57.24 L\/min against .*144.4 L\/min.*below minimum/s);
+    expect(main.querySelector('.summary').textContent).toContain('87.19 L/min (60.37 %) below');
+  });
+
+  test('a junction at the limit is within it even without a pump curve', () => {
+    const main = report(name, { branches, ...thermal, junction_limit_c: 140 });
+    expect(main.querySelector('.verdict').textContent).toBe('Within limit');
+    expect(main.querySelector('figure').textContent).toContain('within limit');
+    expect(main.querySelector('figure').textContent).not.toContain('Pump flow');
+    expect(main.querySelector('.summary').textContent).toContain('there is no margin');
+  });
+
+  test('a hot junction cannot be hidden by a pump that meets demand', () => {
+    const main = report(name, { branches, ...thermal, pump_curve: [[0, 300], [300, 0]] });
+    expect(main.querySelector('.verdict').textContent).toBe('Limit exceeded');
+    expect(main.querySelector('figure').textContent).toContain('meets minimum');
+  });
+
+  test('malformed saved cooling inputs and decisions are refused before plotting', () => {
+    const saved = reply(name, { ...TOOLS.find(t => t.name === name).example, branches, ...thermal }).result.structuredContent;
+    for (const inputs of [{ junction_limit_c: true }, { pump_curve: [[0], [300]] }, { chip_power_w: '1+2j' },
+      { supply_temp_c: '2026-01-01' }, { target_dt_c: 'PT1S' }, { branches: null }, { it_load_kw: NaN }]) {
+      const e = { ...saved, inputs: { ...saved.inputs, ...inputs } };
+      e.review = provisionalReview(e);
+      expect(() => render(e)).toThrow(/Input refused/);
+    }
+    for (const result of [{ junction_headroom_k: null }, { junction_headroom_k: false }, { junction_temp_c: null },
+      { pump_meets_required_flow: true }, { pump_meets_required_flow: 'true' }, { total_flow_lpm: null }]) {
+      const e = { ...saved, result: { ...saved.result, ...result } };
+      e.review = provisionalReview(e);
+      expect(() => render(e)).toThrow(/Input refused/);
+    }
+  });
+
+  test('the summary distinguishes missing checks from unavailable results', () => {
+    const noLimits = report(name);
+    expect(noLimits.querySelector('.summary').textContent).toContain('No pump flow or junction temperature can be compared');
+    expect(noLimits.querySelector('figure')).toBeNull();
+    const unresolved = report(name, { ...thermal, pump_curve: [[200, 0.5], [300, 0.1]] });
+    expect(unresolved.querySelector('.lead').textContent).toContain('Pump flow is not established');
+    expect(unresolved.querySelector('.lead').textContent).toContain('Junction headroom is not established');
+  });
+});
+
 test('a disputed buried pipe verdict prints the dimensionless SG implied by submerged weight', () => {
   const main = report('buried_pipe_cover_screen', {
     pipe_submerged_weight_n_per_m: 1772.4, pipe_specific_gravity: 1.89, required_download_n_per_m: 8850,

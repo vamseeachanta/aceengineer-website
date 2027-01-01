@@ -119,3 +119,13 @@ Warning: not established: CDU approach temperature (no facility_supply_temp_c gi
 Water at the 35 degC mean (994.033 kg/m³, 4,179.26 J/(kg K)) carries 100 kW with a 10 K rise at 2.393 kg/s, 144.4 L/min. The two equal branches take half each, at 2.452 m/s and Re 84730, so the loop drop is 37.549 kPa. The 30 degC supply falls in ASHRAE class W32. Header and CDU losses are not included.
 
 Hand check of this example: m = 100000 / (4179.26 x 10) = 2.39277 kg/s and Q = 2.39277 / 994.033 = 2.40713e-3 m³/s. Each branch carries 1.20357e-3 m³/s through 4.90874e-4 m², so V = 2.45188 m/s and Re = 994.033 x 2.45188 x 0.025 / 0.000719126 = 84,730. Colebrook-White at ε/D = 6e-5 gives f = 0.0189176. With ρV²/2 = 2,987.93 Pa, friction is 0.0189176 x 400 x 2,987.93 = 22.610 kPa and the K of 5 adds 14.940 kPa, 37.549 kPa in all.
+
+## Reading the reports
+
+An equal pressure drop across the branches establishes the flow split. The pump and junction checks depend on separate inputs.
+
+- With a pump curve, `write_report` shows whether the pump meets the required flow. A missing operating point leaves that check unresolved.
+- With a junction limit, `write_report` flags negative or unknown headroom. Zero headroom means the temperature equals the limit.
+- The printable report compares pump flow with the required minimum and junction temperature with the supplied maximum. It plots only comparisons with both values available. The summary identifies requested checks that could not be completed.
+
+Omitting the pump curve or junction limit leaves that comparison out of both reports.

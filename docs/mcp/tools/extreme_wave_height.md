@@ -2,6 +2,8 @@
 
 `extreme_wave_height` fits a generalised extreme value (GEV) distribution by maximum likelihood to at least 10 yearly maxima of significant wave height, `annual_maxima_m`, and gives the return level for each of `return_periods_years`. The level for T years is the annual quantile with exceedance probability 1/T (Gilleland and Katz 2016, Equations (2) to (4)). It ports `digitalmodel.hydrodynamics.extreme_value.fit_gev` and `gev_return_level`, which use `scipy.stats.genextreme.fit`.
 
+- The screen always reports SciPy's fit, as digitalmodel does. It also runs a second search from Gumbel moment estimates. If that search ends at a shape ξ above −1 with a likelihood higher by more than the search tolerance, the result warns that the fit may be a local optimum or that the likelihood may have a near-singular spike at the smallest maxima. The second search never replaces the fit.
+- It refuses an unconverged initial fit, a scale at floating-point resolution, observations outside the fitted support or a nonpositive return height.
 - There is no confidence interval: digitalmodel gives the fitted level only, and the result says so.
 - A return period more than three times the record length is flagged as an extrapolation of the fitted tail.
 - Fewer than 15 years and a fitted shape below -0.5 also give a warning.

@@ -5,7 +5,8 @@
 // (exponential and harmonic fits) and
 // digitalmodel.production_engineering.marginal_well_economics.monthly_rate.
 
-const { linearFit } = require('../numeric');
+const { linearFit, ulp } = require('../numeric');
+const { validate } = require('../validate');
 const { SITE, RefusedInput, websiteExample } = require('./common');
 
 const DAYS_PER_YEAR = 365.25;
@@ -66,6 +67,8 @@ function monthlyRate(qi, diPerYear, b, month) {
   return qi / (1.0 + b * diPerYear * t) ** (1.0 / b);
 }
 
+// compute supplies the validated model, consecutive calendar months and matching
+// finite nonnegative rates, including at least six positive, nonconstant observations.
 function fit(model, months, rates) {
   const origin = Date.UTC(months[0][0], months[0][1] - 1, 1);
   const times = [];
@@ -81,16 +84,38 @@ function fit(model, months, rates) {
     // even when their relative difference is representable.
     const reference = values[0];
     const logReference = Math.log(reference);
-    const logs = values.map(rate => Math.abs(rate - reference) <= reference / 2
+    const near = values.map(rate => Math.abs(rate - reference) <= reference / 2);
+    const logs = values.map((rate, i) => near[i]
       ? Math.log1p((rate - reference) / reference)
       : Math.log(rate) - logReference);
-    const { slope, intercept } = linearFit(times, logs);
+    // Error bounds on each transformed value, in units of EPSILON. Near the reference
+    // rate - reference is exact; the division and log1p each add at most one rounding,
+    // amplified at most 1/(1 + u) <= 2 for u >= -1/2, so 3|y| covers it. Otherwise
+    // Math.log(rate), logReference and their difference each round once.
+    const logErrors = values.map((rate, i) => Number.EPSILON * (near[i]
+      ? 3 * Math.abs(logs[i])
+      : Math.abs(Math.log(rate)) + Math.abs(logReference) + Math.abs(logs[i])));
+    const { slope, intercept } = linearFit(times, logs, logErrors);
     const qi = Math.exp(logReference + intercept);
     return { qi, d: -slope, b: 0, rSquared: rateRSquared(times, values, qi, -slope, 0) };
   }
   // A common scale keeps reciprocal rates finite even for very small q.
   const reference = Math.min(...values);
-  const { slope, intercept } = linearFit(times, values.map(rate => reference / rate));
+  // Within a factor of two, reference - rate is exact. Fit reference/q - 1
+  // by subtracting before division so rounding near 1 cannot swamp the trend.
+  // For wider ranges keep the original scale to preserve small intercepts.
+  const closeRates = Math.max(...values) <= 2 * reference;
+  const reciprocals = values.map(rate => closeRates ? (reference - rate) / rate : reference / rate);
+  // Each reciprocal comes from one rounded division (the subtraction is exact),
+  // so its error is at most half an ulp; EPSILON * |y| bounds it.
+  const reciprocalErrors = reciprocals.map(y => Number.EPSILON * Math.abs(y));
+  const { slope, intercept: fittedIntercept, extrapolationError } = linearFit(times, reciprocals, reciprocalErrors);
+  const intercept = closeRates ? fittedIntercept + 1 : fittedIntercept;
+  // Scaled reciprocals are at most 1. Include both their rounding and the
+  // slope error carried back to first_month across any leading shut-ins.
+  if (intercept <= values.length * Number.EPSILON + extrapolationError) {
+    throw new RefusedInput('the harmonic model does not fit monthly_oil_rate_bopd with a finite positive initial rate. Check the rates or try another model');
+  }
   const qi = reference / intercept;
   const d = slope / intercept;
   return { qi, d, b: 1, rSquared: rateRSquared(times, values, qi, d, 1) };
@@ -121,8 +146,13 @@ function rateRSquared(times, rates, qi, d, b) {
   return ssTot ? 1 - ssRes / ssTot : 1.0;
 }
 
+// Direct callers must meet the same JSON schema and history checks as MCP calls.
 function compute(args) {
+  const problem = validate(inputSchema, args) || crossCheck(args);
+  if (problem) throw new RefusedInput(problem);
   const rates = args.monthly_oil_rate_bopd;
+  // A sparse JavaScript array can have holes that the schema's forEach skips.
+  if (rates.includes(undefined)) throw new RefusedInput('monthly_oil_rate_bopd needs a rate for every month');
   const months = monthsFrom(args.first_month, rates.length);
   const { qi, d: diPerDay, b, rSquared } = fit(args.model, months, rates);
   if (!(Number.isFinite(qi) && Number.isFinite(diPerDay) && qi > 0)) {
@@ -137,10 +167,12 @@ function compute(args) {
   let remaining = 0.0;
   const monthly = [];
   let limitReached = false;
+  // Allow for rounding in the fit and rate calculation at the economic limit.
+  const cutoff = args.economic_limit_bopd + 4 * ulp(args.economic_limit_bopd);
   for (let step = 1; step <= args.max_forecast_months; step += 1) {
     // Month 0 of the fit is the first month of the history.
     const rate = monthlyRate(qi, diPerDay * DAYS_PER_YEAR, b, rates.length - 1 + step);
-    if (rate <= args.economic_limit_bopd) {
+    if (rate <= cutoff) {
       limitReached = true;
       break;
     }
@@ -218,6 +250,23 @@ module.exports = {
     model: 'exponential',
     economic_limit_bopd: 50,
     max_forecast_months: 600,
+  },
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis at 141aa9fa (4 parity cases on qi, Di, b and '
+        + 'r_squared, tolerance 1e-9); the golden review basis takes r_squared from the same function at 40e5cb92. Hand check of the golden '
+        + 'reference case (24 months from 1000 bbl/day at 3 % per month from January 2020): Di = -12 ln 0.97 = 0.365510 /yr against the fitted '
+        + '0.365519 /yr (calendar-day spacing), and the history volume, the sum of rate x days in each month, is 526,332.687 bbl, equal to '
+        + 'produced_in_history_bbl. The EUR forecast sum is not in the parity outputs.',
+    },
+    known_limits: [
+      'No published decline case or field history is compared; the reference rates are constructed.',
+      'Exponential (b = 0) and harmonic (b = 1) only; a hyperbolic fit with 0 < b < 1 is not offered, so for a well on hyperbolic decline the exponential fit tends to understate the EUR and the harmonic fit to overstate it.',
+      'The fit is a straight line in ln q or 1/q, not a least-squares fit on the rates, so it weights relative error; qi and Di can differ from a nonlinear rate fit on noisy data.',
+      'The forecast stops at the first month at or below the economic limit and does not interpolate a partial month, so the remaining volume can be short by up to one month at about the limit rate.',
+      'One well or one unchanged group of wells in boundary-dominated flow; transient flow, workovers, interference and changed operating conditions are not modelled. Not a reserves estimate.',
+    ],
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

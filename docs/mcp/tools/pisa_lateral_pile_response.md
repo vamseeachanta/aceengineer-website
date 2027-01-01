@@ -16,11 +16,30 @@ The tool refuses a profile if any layer along the embedded pile has no spring no
 
 A layer can contain several nodes and still receive the wrong thickness. On the same pile, nine springs cover 9 × 32/120 = 2.40 m, while a layer from 0.30 m to 2.90 m is 2.60 m thick.
 
-Every case is also solved on a mesh check grid of 241 nodes, half the node spacing. On that grid each spring interval runs between neighbouring midpoints, ending at the mudline or toe for an end node, and where a soil interface crosses an interval, each soil's resistance is weighted by its share of the interval. Because the finer grid meets a round-off floor above 1e-5 kN, the check solve stops at a force tolerance of 1e-6 times |H| + |M|/L, and at least 1e-5 kN. Head displacement and peak moment must each lie within 1% of the check values, and the peak depth within one node spacing (L/120). Both solves must converge. The tool returns the 121-node digitalmodel result only when these checks pass. Otherwise it refuses the profile as not established. Use a finer mesh that resolves the interfaces in a separate analysis.
+The tool checks the 121-node result on 241 nodes (half spacing). If a soil interface lies above the toe, it also checks on 481 nodes (quarter spacing). On each finer grid a spring covers the interval between adjacent midpoints, clipped at the mudline and toe. Each soil contributes resistance in proportion to its share of that interval. To allow for round-off, the force tolerance on each check grid is the larger of 1e-5 kN and `1e-6 × (|H| + |M|/L)`.
 
-For example, a 7 m pile embedded 40 m (EI 2,000,000,000 kN m², 100 kN shear) in Cowden clay with su 300 kPa and G0 300,000 kPa to 0.5 m over su 10 kPa and G0 3,000 kPa gives a peak moment of 82.312 kN m on 121 nodes and 83.763 kN m on the check grid, 1.73% apart, so it is refused. An independent continuous solution gives 83.767 kN m. For the worked example below the check grid gives 1.182090 mm and 9,171.237 kN m, within 0.015% and 0.018%.
+Every solve must converge. On each check, the original head displacement and peak moment must each lie within 1% of the check values, and the peak depth within one node spacing (L/120). The tool returns only the 121-node digitalmodel result. If a difference exceeds a limit, the tool refuses the result and identifies the failing grid. Use a finer mesh that resolves the interfaces in a separate analysis.
 
-The 1% limit is a screening assumption. It bounds the change from one halving of the node spacing, not the error, and does not prove convergence. For Dunkirk sand the error falls more slowly than the square of the spacing: in sampled uniform sand profiles the 121-node error was up to 1.6 times the change, so an accepted sand result can be about 1.6% from a converged solution. For example, D 5 m, L 20 m, EI 10,000,000 kN m², 100 kN shear, γ' 10 kN/m³, relative density 0.9 and G0 60,000 kPa is accepted with a displacement change of 0.89%, and its 121-node displacement of 0.254119 mm is about 1.4% above the converged value, 0.2505 to 0.2506 mm. In 16 sampled uniform Cowden and Bothkennar clay profiles the change was at most 0.21% and the error at most 0.27%. Every parity case passes; the largest change is 0.21%, for one-layer Dunkirk sand.
+For example, take an 8 m pile embedded 48 m in Cowden clay with EI 3,000,000,000 kN m² and 100 kN shear.
+
+| Depth (m) | su (kPa) | G0 (kPa) |
+| --- | ---: | ---: |
+| 0–0.30 | 400 | 400,000 |
+| 0.30–0.50 | 200 | 210,000 |
+| 0.50–48 | 10 | 2,000 |
+
+The peak moments on 121, 241 and 481 nodes are 70.859137, 71.345907 and 72.009366 kN m. Each successive change is below 1%, but the original peak is 1.597% below the 481-node value. The tool refuses this profile. An independent solution of the continuous beam equations, split at the two interfaces, gives 72.011 kN m.
+
+For the worked example below the two check grids give 1.182090 and 1.182098 mm and peaks of 9,171.237 and 9,171.548 kN m. All four parity cases pass. The largest head displacement change is 0.251% for two-layer Dunkirk sand on 481 nodes.
+
+The 1% limit is a screening assumption. It bounds the change relative to each check grid and does not prove convergence. In uniform Dunkirk sand the displacement error can reach about 1.6 times the mesh change. Both examples below pass, even though the second displacement is about 1.6% high. They use D 5 m, L 20 m, 100 kN shear, γ' 10 kN/m³, relative density 0.9 and G0 60,000 kPa.
+
+| EI (kN m²) | 121 nodes (mm) | 241 nodes (mm) | Mesh change | Continuous solution (mm) | Error |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000,000 | 0.254119 | 0.251883 | 0.888% | 0.250560 | 1.42% |
+| 6,400,000 | 0.300694 | 0.297730 | 0.995% | 0.295994 | 1.59% |
+
+The continuous solutions here use collocation on the beam equations with the conic evaluated by bisection. The percentages use unrounded displacements and take the check grid or continuous solution as the denominator.
 
 Only the distributed lateral load springs are applied. The PISA distributed moment, base shear and base moment springs are not, so the result does not reproduce a PISA monopile analysis and understates the support of a short, rigid pile. Where a calibration leaves the range in which its conic is defined (for Cowden clay, k falls to p_u/v_u near z/D = 6.4), the tool refuses the case as not established and does not substitute another curve. Digitalmodel checked Cowden against Byrne et al. (2020), Table 4, and Dunkirk against Burd et al. (2020), Table 6, first-hand. Bothkennar is cited through OpenPile 1.0.3. The tool warns when Dunkirk L/D falls outside 2 to 6 or any layer has relative density outside 45% to 90%. Check the load height separately against the calibrated range of 5 to 15 diameters. Static loading only, single pile, no safety factor or allowable displacement. This tool is separate from `lateral_pile_response` because its fields do not fit that tool's tools/list budget (issue #538).
 
@@ -72,4 +91,4 @@ The head moves 1.182 mm and the peak moment is 9,170 kN m at 9.87 m after 44 ite
 
 ## Continual improvement
 
-For layered sites, compare head displacement and peak moment across successively finer meshes that resolve the soil interfaces. One halving of the node spacing does not establish mesh convergence.
+Benchmark the screen against independent solutions across a wider range of soil profiles and layer thicknesses.

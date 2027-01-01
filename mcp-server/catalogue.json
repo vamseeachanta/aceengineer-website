@@ -6109,7 +6109,7 @@
       },
       "known_limits": [
         "Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.",
-        "The mesh check compares one halving of the node spacing. It does not prove convergence."
+        "The mesh check uses half spacing and, for interfaces above the toe, quarter spacing. It does not prove convergence."
       ]
     },
     {

@@ -107,7 +107,7 @@ describe('pisa_lateral_pile_response', () => {
     ],
   });
 
-  const mesh = /not established.*halving the node spacing.*finer/i;
+  const mesh = /not established.*241 nodes.*finer/i;
 
   test('a soft layer must own a spring, with an interface node assigned to the upper layer', () => {
     // Nodes at 32/120 and 64/120 m straddle the soft layer. Node 15 is at exactly 4 m.
@@ -129,6 +129,35 @@ describe('pisa_lateral_pile_response', () => {
     embedded_length_m: 40, diameter_m: 7, ei_kn_m2: 2e9, head_shear_kn: 100, soil_method: 'pisa_cowden_clay_py',
     layers: [{ top_m: 0, bottom_m: 0.5, su_kpa: 300, g0_kpa: 300000 }, { top_m: 0.5, bottom_m: 40, su_kpa: 10, g0_kpa: 3000 }],
   };
+
+  test('refuses a layered Cowden peak that drifts by more than 1% over two refinements', () => {
+    // The second reader found 70.859137, 71.345907 and 72.009366 kN m on 121, 241 and 481 nodes.
+    // Each successive change is below 1%. The result to be returned is 1.597% below the last check.
+    const args = {
+      ...tool.example, embedded_length_m: 48, head_shear_kn: 100,
+      layers: [
+        { top_m: 0, bottom_m: 0.3, su_kpa: 400, g0_kpa: 400000 },
+        { top_m: 0.3, bottom_m: 0.5, su_kpa: 200, g0_kpa: 210000 },
+        { top_m: 0.5, bottom_m: 48, su_kpa: 10, g0_kpa: 2000 },
+      ],
+    };
+    const reply = run(args);
+    expect(reply.isError).toBe(true);
+    expect(reply.structuredContent).toBeUndefined();
+    expect(reply.content[0].text).toMatch(/481 nodes.*max_moment_kn_m.*1%/);
+    expect(() => tool.compute(args)).toThrow(/481 nodes.*max_moment_kn_m/);
+  });
+
+  test('a layer starting at the toe leaves the uniform Dunkirk check unchanged', () => {
+    // The guide's uniform example passes at 241 nodes but would fail on 481 nodes.
+    const sand = { top_m: 0, bottom_m: 20, gamma_kn_m3: 10, relative_density: 0.9, g0_kpa: 60000 };
+    const args = { embedded_length_m: 20, diameter_m: 5, ei_kn_m2: 1e7, head_shear_kn: 100,
+      soil_method: 'pisa_dunkirk_sand_py', layers: [sand] };
+    const belowToe = { ...sand, top_m: 20, bottom_m: 25, g0_kpa: 30000 };
+    const reply = run({ ...args, layers: [sand, belowToe] });
+    expect(reply.isError).toBe(false);
+    expect(reply.structuredContent.result).toEqual(ok(args).result);
+  });
 
   test.each([
     ['0.30 to 2.90 m soft band', softBand(0.3, 2.9), /head_displacement_m/], // Nine nodes carry 2.40 m of a 2.60 m layer: 3.11%.
@@ -156,7 +185,7 @@ describe('pisa_lateral_pile_response', () => {
     const reply = ok({ embedded_length_m: 22.5, diameter_m: 9.04, ei_kn_m2: 3.6e9, head_shear_kn: 1360,
       soil_method: 'pisa_bothkennar_clay_py', layers: [{ top_m: 0, bottom_m: 22.5, su_kpa: 96.4, g0_kpa: 75400 }] });
     expect(reply.result.iterations).toBe(32);
-    expect(reply.method.description).toContain('force tolerance of 1e-6 times |H| + |M|/L');
+    expect(reply.method.description).toContain('force tolerance of 1e-6 times (|H| + |M|/L)');
   });
 
   test('the method and page state the mesh check', () => {
@@ -164,6 +193,7 @@ describe('pisa_lateral_pile_response', () => {
     const page = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pisa_lateral_pile_response.md'), 'utf8');
     for (const text of [method.description, page]) {
       expect(text).toContain(`${2 * NUMERICS.nodes - 1} nodes`);
+      expect(text).toContain(`${4 * (NUMERICS.nodes - 1) + 1} nodes`);
       expect(text).toContain('within 1% of the check values');
       expect(text).toContain('peak depth within one node spacing (L/120)');
     }

@@ -14,7 +14,7 @@ const { NUMERICS, solve, resistanceAt } = require('../lateral-pile-beam');
 const DIGITALMODEL_REVISION = 'c9bdeb43d9eb';
 
 // Screening assumptions for the mesh check, separate from the equilibrium tolerances: the largest change in head
-// displacement and peak moment from halving the node spacing, and the check solve's force tolerance per kN of load.
+// displacement and peak moment relative to each finer grid, and the check solve's force tolerance per kN of load.
 const MESH_TOLERANCE = 0.01;
 const CHECK_FORCE_SCALE = 1e-6;
 const SIGN = 'For shear H at height e above the mudline, enter M = -H e. Positive M opposes positive shear.';
@@ -240,19 +240,22 @@ function compute(args) {
     };
   };
   const result = response(n);
-  // Mesh check: half the node spacing, intervals split at soil interfaces, and a force tolerance scaled to the load,
-  // because the finer grid meets a round-off floor above the absolute digitalmodel tolerance. With 2n - 1 nodes the toe
-  // depth L (2n - 2) / (2n - 2) rounds exactly as L (n - 1) / (n - 1): the factor 2 is exact in binary.
-  const fine = 2 * n - 1;
+  // Compare the returned grid directly with each refinement. At soil interfaces two successive changes
+  // below the limit can add up to more than the limit. Layers below the toe do not affect the beam.
+  const refinements = args.layers[0].bottom_m < length ? [2, 4] : [2];
   const load = Math.abs(args.head_shear_kn) + Math.abs(moment) / length;
-  const check = response(fine, true, Math.max(NUMERICS.force_tolerance_kn, CHECK_FORCE_SCALE * load));
-  for (const field of ['head_displacement_m', 'max_moment_kn_m']) {
-    if (exceeds(Math.abs(result[field] - check[field]), MESH_TOLERANCE * Math.abs(check[field]))) {
-      throw new RefusedInput(`not established: halving the node spacing changes ${field} by more than ${100 * MESH_TOLERANCE}%. Use a finer beam mesh in a separate analysis`);
+  const checkTolerance = Math.max(NUMERICS.force_tolerance_kn, CHECK_FORCE_SCALE * load);
+  for (const factor of refinements) {
+    const nodes = factor * (n - 1) + 1;
+    const check = response(nodes, true, checkTolerance);
+    for (const field of ['head_displacement_m', 'max_moment_kn_m']) {
+      if (exceeds(Math.abs(result[field] - check[field]), MESH_TOLERANCE * Math.abs(check[field]))) {
+        throw new RefusedInput(`not established: the check on ${nodes} nodes changes ${field} by more than ${100 * MESH_TOLERANCE}%. Use a finer beam mesh in a separate analysis`);
+      }
     }
-  }
-  if (exceeds(Math.abs(result.max_moment_depth_m - check.max_moment_depth_m), length / (n - 1))) {
-    throw new RefusedInput('not established: halving the node spacing moves the peak moment by more than one node spacing. Use a finer beam mesh in a separate analysis');
+    if (exceeds(Math.abs(result.max_moment_depth_m - check.max_moment_depth_m), length / (n - 1))) {
+      throw new RefusedInput(`not established: the check on ${nodes} nodes moves the peak moment by more than one original node spacing. Use a finer beam mesh in a separate analysis`);
+    }
   }
   const warnings = [];
   const ratio = Math.abs(result.head_displacement_m) / d;
@@ -278,9 +281,10 @@ function compute(args) {
       + `The displacement increment must be at most ${NUMERICS.displacement_tolerance_m} m. `
       + `The nodal residual and absolute force imbalance must each be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN. `
       + `The absolute moment imbalance must be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN × L (kN m), where L is the embedded length in metres. `
-      + `A mesh check repeats the solve on ${2 * n - 1} nodes, with each spring interval that a soil interface cuts weighted by the soils' shares of it, `
-      + `and a force tolerance of ${CHECK_FORCE_SCALE.toExponential()} times |H| + |M|/L (at least the tolerance above). `
-      + `Head displacement and peak moment must each lie within ${100 * MESH_TOLERANCE}% of the check values, and the peak depth within one node spacing (L/${n - 1}). `
+      + `The mesh check repeats the solve on ${2 * n - 1} nodes and, for a soil interface above the toe, also on ${4 * (n - 1) + 1} nodes. `
+      + "Each check weights the soils' resistances by their shares of each spring interval and uses a "
+      + `force tolerance of ${CHECK_FORCE_SCALE.toExponential()} times (|H| + |M|/L) (at least the tolerance above). `
+      + `On every check, the original head displacement and peak moment must each lie within ${100 * MESH_TOLERANCE}% of the check values, and the peak depth within one node spacing (L/${n - 1}). `
       + 'Each spring follows the PISA four-parameter conic, -n (p/p_u - v/v_u)² + (1 - n) (p/p_u - v k/p_u) (p/p_u - 1) = 0, '
       + "in normalised form; Cowden and Bothkennar clay normalise p by su D and v by su D/G0 (k, n linear in z/D, p_u exponential "
       + "in z/D); Dunkirk sand normalises by σ'v D and σ'v D/G0 (parameters linear in relative density, p_u linear in z/L), with "
@@ -299,7 +303,7 @@ function compute(args) {
     assumptions: [
       'Static (monotonic) loading on the backbone curves.',
       'A node on a layer interface takes the upper layer, as in digitalmodel. Each layer along the pile must supply a spring. The zero sand spring at the mudline does not count.',
-      `The ${100 * MESH_TOLERANCE}% mesh check limit is a screening assumption. Passing it bounds the change from one halving of the node spacing; it does not prove convergence.`,
+      `The ${100 * MESH_TOLERANCE}% mesh check limit is a screening assumption. It bounds the change relative to each check grid and does not prove convergence.`,
       'Each layer gives its own su (clay) or effective unit weight and relative density (sand) and its own G0; none has a default.',
     ],
     validity_range: [
@@ -349,7 +353,7 @@ module.exports = {
     },
     known_limits: [
       'Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.',
-      'The mesh check compares one halving of the node spacing. It does not prove convergence.',
+      'The mesh check uses half spacing and, for interfaces above the toe, quarter spacing. It does not prove convergence.',
     ],
   },
   source: 'mcp-server/tools/pisa-lateral-pile-response.js',

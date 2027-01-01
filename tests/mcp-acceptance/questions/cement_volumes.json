@@ -1,0 +1,41 @@
+[
+  {
+    "id": "cement_volumes-1",
+    "question": "A 9-5/8 in casing with an 8.681 in inside diameter is set at 10,000 ft MD in a 12.25 in hole, with the float collar at 9,920 ft. Take 20 % annular excess, a target top of cement at 8,000 ft and 500 ft of spacer in the annulus. Give the total slurry, the spacer volume and the displacement to the float collar in barrels.",
+    "tools": [
+      "cement_volumes"
+    ],
+    "recorded": [
+      {
+        "name": "cement_volumes",
+        "arguments": {
+          "hole_in": 12.25,
+          "casing_od_in": 9.625,
+          "casing_id_in": 8.681,
+          "shoe_ft": 10000,
+          "collar_ft": 9920,
+          "excess": 0.2,
+          "toc_ft": 8000,
+          "spacer_ft": 500
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "cement_volumes.result.total_slurry_bbl",
+        "value": 139.731,
+        "tolerance": 0.01
+      },
+      {
+        "source": "cement_volumes.result.spacer_bbl",
+        "value": 33.469,
+        "tolerance": 0.01
+      },
+      {
+        "source": "cement_volumes.result.displacement_to_bump_bbl",
+        "value": 726.208,
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

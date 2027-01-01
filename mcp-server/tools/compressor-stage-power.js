@@ -264,7 +264,8 @@ module.exports = {
     page: {
       summary: 'Brake horsepower, discharge temperature and head of one gas compressor stage from the rate and the suction '
         + 'and discharge conditions, for a centrifugal (polytropic) and a reciprocating (adiabatic) machine side by side.',
-      basis: 'Guo, Lyons and Ghalambor (2007) ch. 13 and the GPSA polytropic relations, as implemented by digitalmodel',
+      basis: 'Guo, Lyons and Ghalambor (2007) ch. 13 and the GPSA polytropic relations are assumed sources. '
+        + 'The digitalmodel method is not confirmed against either edition.',
       example: 'A stage compresses 24 MMscf/d of 0.66 gravity gas from 150 psia and 80 degF to 450 psia, with k = 1.28. '
         + 'What brake horsepower does a centrifugal stage need, and a reciprocating stage of overall efficiency 0.82?',
     },

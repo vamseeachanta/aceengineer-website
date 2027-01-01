@@ -161,6 +161,11 @@ describe('compressor_stage_power', () => {
     for (const input of INPUTS) expect(rangeWarning(args(input))).toEqual([]);
   });
 
+  test('the public tool table marks both method sources as unconfirmed', () => {
+    const { basis } = toolNamed('compressor_stage_power').catalog.page;
+    expect(basis).toMatch(/Guo, Lyons and Ghalambor.*GPSA polytropic relations.*not confirmed against either edition/);
+  });
+
   test('the stated validity range is marked assumed', () => {
     const { validity_range: range } = toolNamed('compressor_stage_power').compute(args(INPUTS[0]));
     expect(range.join(' ')).toMatch(/assumed valid for reduced temperatures of 1 to 3 and reduced pressures up to 24 \(assumed/);

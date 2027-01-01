@@ -69,14 +69,24 @@ module.exports = {
     },
     sweep: { none: 'Each point is a nested bisection over the branches; the flow is proportional to the load, so the curve adds nothing.' },
   }),
-  // The report supplies the checked loop inputs, result and number formatter.
-  answer: (i, r, n) => `The load requires ${n(r.mass_flow_kg_s)} kg/s (${n(r.total_flow_lpm)} L/min) of ${r.coolant}. `
-    + (r.split_established
-      ? `The pressure drop across the branches is ${n(r.loop_pressure_drop_kpa)} kPa. `
-      : 'The flow split, loop pressure drop and pump point are not established. ')
-    + (i.pump_curve !== undefined && r.pump_flow_lpm === null && r.split_established
-      ? 'Pump flow is not established. ' : '')
-    + (i.junction_limit_c !== undefined && r.junction_headroom_k === null
-      ? 'Junction headroom is not established. ' : '')
-    + `The ASHRAE class is ${r.ashrae_class}.`,
+  // reportView validates the water-loop inputs and saved result. n formats
+  // finite measurements. Report every failed check even when another governs.
+  answer: (i, r, n) => {
+    const lines = [
+      `The load requires ${n(r.mass_flow_kg_s)} kg/s (${n(r.total_flow_lpm)} L/min) of ${r.coolant}.`,
+      r.split_established
+        ? `The pressure drop across the branches is ${n(r.loop_pressure_drop_kpa)} kPa.`
+        : 'The flow split and loop pressure drop are not established.',
+    ];
+    if (i.pump_curve !== undefined) {
+      if (r.pump_meets_required_flow === null) lines.push('Pump flow is not established.');
+      else if (!r.pump_meets_required_flow) lines.push('Pump flow is below the required minimum.');
+    }
+    if (i.junction_limit_c !== undefined) {
+      if (r.junction_headroom_k === null) lines.push('Junction headroom is not established.');
+      else if (r.junction_headroom_k < 0) lines.push('Junction temperature exceeds the limit.');
+    }
+    lines.push(`The ASHRAE class is ${r.ashrae_class}.`);
+    return lines.join(' ');
+  },
 };

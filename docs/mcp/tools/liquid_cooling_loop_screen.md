@@ -126,6 +126,12 @@ An equal pressure drop across the branches establishes the flow split. The pump 
 
 - With a pump curve, `write_report` shows whether the pump meets the required flow. A missing operating point leaves that check unresolved.
 - With a junction limit, `write_report` flags negative or unknown headroom. Zero headroom means the temperature equals the limit.
-- The printable report compares pump flow with the required minimum and junction temperature with the supplied maximum. It plots only comparisons with both values available. The summary identifies requested checks that could not be completed.
+- The printable report compares pump flow with the required minimum and junction temperature with the supplied maximum. It plots only comparisons with both values available. The summary names each failed or unresolved check.
 
-Omitting the pump curve or junction limit leaves that comparison out of both reports.
+The printable report shows a failure even if another check is unresolved. Otherwise, an unresolved check gives “Verdict withheld”. Any measured margin remains visible. If every requested check is unresolved, the margin also reads “Unresolved”.
+
+Omitting the pump curve or junction limit leaves that comparison out of both reports. Only omitting both gives “No limit checked”.
+
+## Continual improvement
+
+Extend the comparison tests if the tool adds branch heat loads or series losses.

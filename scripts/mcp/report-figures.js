@@ -416,7 +416,7 @@ function laterEdition(method) {
   return Boolean(method.edition_basis?.includes(' A later edition '));
 }
 
-/** The summary lines as [term, plain text]. */
+/** Summary lines for a validated report view, its answer text and figures. */
 function summaryItems(e, answerText, parts) {
   const entry = entryFor(e.tool);
   const checks = [];
@@ -429,11 +429,12 @@ function summaryItems(e, answerText, parts) {
     ['Checked', `${entry.checked(e.inputs)}${e.inputs.code_values ? ', with supplied code values' : ''}.`],
     ['Result', answerText],
   ];
-  // A lookup has neither a limit nor a governing input: say so once and leave room for a long result.
-  if (parts.limits.none && parts.sweep.none && !entry.governs) {
-    items.push(['Margin', `Not applicable. ${parts.limits.none}`]);
-  } else {
-    items.push(['Margin', margin(parts.limits, e)], ['Governs', governs(entry, parts.limits, parts.sweep, e)]);
+  // Keep any measured margin, but do not name a governing limit while a
+  // requested comparison is unresolved.
+  items.push(['Margin', e.unresolvedLimit && parts.limits.none
+    ? 'Unresolved. No requested comparison has a result.' : margin(parts.limits, e)]);
+  if (!e.unresolvedLimit && (parts.limits.rows || parts.sweep.points || entry.governs)) {
+    items.push(['Governs', governs(entry, parts.limits, parts.sweep, e)]);
   }
   items.push(['Still to check', still[0].toUpperCase() + still.slice(1) + '.']);
   return items;
@@ -446,11 +447,12 @@ function summary(e, answerText, parts) {
     + '\n</dl></section>';
 }
 
-// The verdict in words and shape, so it reads without colour.
+// A validated report view and its limit rows. A known failure takes priority
+// over an unresolved comparison.
 function verdict(e, limits) {
   let status;
   let text;
-  if (e.pass === null) [status, text] = ['warn', 'Verdict withheld'];
+  if (e.pass === null || (e.unresolvedLimit && e.pass !== false)) [status, text] = ['warn', 'Verdict withheld'];
   else if (e.pass === false && limits.governing?.strict && atMost(limits.governing.value, limits.governing.limit)) {
     [status, text] = ['fail', 'Limit not met'];
   } else if (e.pass === false) [status, text] = ['fail', limits.governing?.minimum ? 'Below minimum' : 'Limit exceeded'];

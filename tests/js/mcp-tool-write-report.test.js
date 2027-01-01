@@ -41,6 +41,15 @@ describe('write_report', () => {
       }
     });
 
+    test('one step can have a failed pump and unresolved junction together', () => {
+      const loop = envelopeOf(name, { ...thermal, pump_curve: [[0, 30], [100, 20], [300, 0]] });
+      for (const answer of answers([loop])) {
+        expect(answer).toContain('pump_meets_required_flow = false');
+        expect(answer).toContain('junction_headroom_k = null (junction headroom not established)');
+        expect(answer).toContain('at least one check failed or remains unresolved');
+      }
+    });
+
     test('a pump that meets demand and zero headroom pass, and omitted checks stay absent', () => {
       const loop = envelopeOf(name, { branches, ...thermal, junction_limit_c: 140, pump_curve: [[0, 300], [300, 0]] });
       for (const answer of answers([loop, envelopeOf(name)])) {

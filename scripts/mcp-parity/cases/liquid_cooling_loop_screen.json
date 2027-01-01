@@ -213,7 +213,7 @@
    }
   },
   {
-   "label": "60 kW, one branch of two segments with K per segment, facility supply 25 degC, junction",
+   "label": "60 kW, one branch of two segments with one branch K applied at the first segment, facility supply 25 degC, junction",
    "arguments": {
     "it_load_kw": 60,
     "supply_temp_c": 32,

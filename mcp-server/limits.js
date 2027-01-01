@@ -16,7 +16,7 @@ const LIMIT_REL_TOL = 1e-9;
 const LIMIT_NOTE = 'Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, '
   + 'so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.';
 
-// Infinity and NaN are never at a limit.
+/** a equals b within rounding (1e-9 relative). Infinity and NaN are never at a limit. */
 function same(a, b) {
   const difference = Math.abs(a - b);
   return Number.isFinite(difference) && difference <= LIMIT_REL_TOL * Math.max(Math.abs(a), Math.abs(b));
@@ -34,4 +34,4 @@ const exceeds = (value, limit) => value > limit && !same(value, limit);
 /** value < limit by more than rounding. */
 const below = (value, limit) => value < limit && !same(value, limit);
 
-module.exports = { LIMIT_REL_TOL, LIMIT_NOTE, atMost, atLeast, exceeds, below };
+module.exports = { LIMIT_REL_TOL, LIMIT_NOTE, same, atMost, atLeast, exceeds, below };

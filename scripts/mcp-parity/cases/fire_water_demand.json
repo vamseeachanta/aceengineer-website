@@ -1,6 +1,6 @@
 {
  "tool": "fire_water_demand",
- "not_compared": "basis texts, minor_loss_basis_a/b, warnings and references: text. The engine's network, mesh, fittings, service and pump-redundancy modes are not ported and are refused by the tool schema.",
+ "not_compared": "basis texts, minor_loss_basis_a/b, warnings and references: text. The engine's mesh, fittings, service and pump-redundancy modes are not ported and are refused by the tool schema.",
  "ported_from": [
   "digitalmodel.process_piping.floater_screen.fire_water_demand"
  ],
@@ -159,6 +159,126 @@
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "the same bisection on the same Colebrook-White head loss, stopped when the two path heads agree to 1e-12 relative; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.total_offtake_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ring_main.loop_head_residual_m": {
+   "rel": 0,
+   "abs": 1e-09,
+   "basis": "loop closure residual near zero: absolute, far below the 1e-9 relative balance tolerance on heads of order 0.1 to 100 m"
+  },
+  "ring_main.governing_node": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].segment": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].from_node": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].to_node": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].regime": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head losses (fsum of the signed losses in both), stopped at 1e-14 of the total flow; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.segments[].velocity_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head losses (fsum of the signed losses in both), stopped at 1e-14 of the total flow; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.segments[].head_loss_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head losses (fsum of the signed losses in both), stopped at 1e-14 of the total flow; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.segments[].minor_loss_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ring_main.segments[].minor_loss_basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].velocity_check.status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].velocity_check.gap": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].velocity_check.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.segments[].velocity_check.limit_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ring_main.segments[].velocity_check.margin_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head losses (fsum of the signed losses in both), stopped at 1e-14 of the total flow; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.segments[].velocity_check.utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head losses (fsum of the signed losses in both), stopped at 1e-14 of the total flow; differences come from operation order and the libm log10 only"
+  },
+  "ring_main.nodes[].node": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.nodes[].status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "ring_main.nodes[].offtake_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ring_main.nodes[].elevation_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ring_main.nodes[].head_below_supply_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same bisection on the same Colebrook-White head losses (fsum of the signed losses in both), stopped at 1e-14 of the total flow; differences come from operation order and the libm log10 only"
   }
  },
  "cases": [
@@ -349,6 +469,296 @@
      "elevation_change_m": 15
     },
     "remote_pressure_required_kpa": 300
+   }
+  },
+  {
+   "label": "ring of four 100 m segments, 420 m3/h offtake opposite the supply",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "segments": [
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100
+      }
+     ],
+     "offtakes_m3_h": {
+      "2": 420
+     }
+    }
+   }
+  },
+  {
+   "label": "ring of five segments, three offtakes, elevations, K and a 1.5 m/s bound on two segments, 700 kPa remote",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "segments": [
+      {
+       "length_m": 80,
+       "minor_loss_k": 2.5,
+       "velocity_limit_m_s": 1.5
+      },
+      {
+       "length_m": 150
+      },
+      {
+       "length_m": 60,
+       "minor_loss_k": 4
+      },
+      {
+       "length_m": 200,
+       "velocity_limit_m_s": 1.5
+      },
+      {
+       "length_m": 120
+      }
+     ],
+     "offtakes_m3_h": {
+      "1": 100,
+      "3": 200,
+      "4": 120
+     },
+     "node_elevations_m": {
+      "0": -5,
+      "3": 12,
+      "4": 20
+     }
+    },
+    "remote_pressure_required_kpa": 700
+   }
+  },
+  {
+   "label": "closed sectioning valve in segment 1: two branches fed from node 0, node 3 raised 15 m",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "segments": [
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100,
+       "closed": true
+      },
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100
+      }
+     ],
+     "offtakes_m3_h": {
+      "1": 210,
+      "3": 210
+     },
+     "node_elevations_m": {
+      "3": 15
+     }
+    },
+    "remote_pressure_required_kpa": 700
+   }
+  },
+  {
+   "label": "closed valves in segments 1 and 3 cut off nodes 2 and 3 with no offtake",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "segments": [
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100,
+       "closed": true
+      },
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100,
+       "closed": true
+      },
+      {
+       "length_m": 90
+      }
+     ],
+     "offtakes_m3_h": {
+      "1": 300,
+      "4": 120
+     }
+    }
+   }
+  },
+  {
+   "label": "small bore ring, two offtakes, 1.2 m/s bound on every segment exceeded",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.15,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 1.19e-06,
+     "segments": [
+      {
+       "length_m": 120,
+       "velocity_limit_m_s": 1.2
+      },
+      {
+       "length_m": 120,
+       "velocity_limit_m_s": 1.2
+      },
+      {
+       "length_m": 240,
+       "velocity_limit_m_s": 1.2
+      }
+     ],
+     "offtakes_m3_h": {
+      "1": 180,
+      "2": 240
+     }
+    },
+    "remote_pressure_required_kpa": 500
+   }
+  },
+  {
+   "label": "laminar ring of three segments, one offtake: split in the inverse ratio of the path lengths",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "area_m2": 1,
+      "application_rate_lpm_m2": 10
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.05,
+     "roughness_m": 4.5e-05,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 0.001,
+     "segments": [
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 100
+      },
+      {
+       "length_m": 200
+      }
+     ],
+     "offtakes_m3_h": {
+      "1": 0.6
+     }
+    }
    }
   }
  ]

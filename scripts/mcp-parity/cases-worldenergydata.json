@@ -480,7 +480,7 @@
     "rows[].event": {
      "rel": 0,
      "abs": 0,
-     "basis": "exact: BOEM records, copied or parsed in the same way by both engines"
+     "basis": "exact: BOEM event with public labels for assignment groups, terminated interests and non-issuance"
     },
     "rows[].assignee": {
      "rel": 0,

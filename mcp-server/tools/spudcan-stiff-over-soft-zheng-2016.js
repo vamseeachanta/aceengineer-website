@@ -139,6 +139,22 @@ module.exports = {
   source: 'mcp-server/tools/spudcan-stiff-over-soft-zheng-2016.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen (equal on every parity value), and a '
+        + 'hand check of the tool example by Zheng et al. (2016) Eqs. 3-5 at the Lee et al. (2022) T1 geometry: s_ub/s_ut = '
+        + '14 / 36 = 0.3889, t/D = 1, k = 0, so x = 2.5714 and q_fit = (6.35 + 5 x 2.5714^0.77) x 14 = 233.755 kPa; net '
+        + 'resistance 233.755 x pi / 4 x 12^2 = 26 437.026 kN; d_peak = 1.3 x 0.3889^1.5 x 12 = 3.783 m.',
+    },
+    known_limits: [
+      'The empirical fit is not compared with a measured case here; digitalmodel compares it with 22 published centrifuge tests, '
+        + 'q_peak predicted over measured 0.656 to 1.198: from 34 % below to 20 % above the measured peak.',
+      'Whether q_peak is a net or a gross pressure in the source is not established; the tool treats it as net and adds no soil buoyancy.',
+      'Calibrated for s_ub/s_ut 0.25-0.8, t/D 0.25-2.5 and kD/s_ub 0-3 at clay sensitivity about 2.8; outside that the answer is given with a warning.',
+      'The ISO 19905-1:2016 punching form and the Lee et al. (2022) q_int and N_cd expressions are not established, so no code spread is given.',
+    ],
+  },
   catalog: {
     label: { text: 'spudcan peak in stiff over soft clay (Zheng fit)', intro: 'estimate the peak net resistance of a spudcan in stiff clay over soft clay' },
     page: {

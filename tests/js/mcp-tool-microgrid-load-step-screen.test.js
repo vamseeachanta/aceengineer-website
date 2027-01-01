@@ -6,6 +6,7 @@
  * tests/power/test_generation_screens_8065.py of digitalmodel, or come from a fourth-order Runge-Kutta
  * integration of the same two equations written here. No expected value is read from the tool.
  */
+const { renderReport } = require('../../scripts/mcp-report');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 // Synthetic island: H 5 s on 100 MVA, 5 % droop, 10 MW step, 20 MW spinning reserve, Tg 0.5 s, 60 Hz.
@@ -82,12 +83,34 @@ describe('microgrid_load_step_screen', () => {
     expect(o.warnings.join(' ')).toMatch(/nadir and settling time not established/);
   });
 
-  test('a 30 MW step against 20 MW of reserve needs 10 MW of load shed and leaves the nadir limit unresolved', () => {
-    const o = out({ ...CASE, step_load_mw: 30, nadir_limit_hz: 59.5 });
-    expect(o.result.load_shed_required_mw).toBeCloseTo(10, 12);
-    expect(o.result.nadir_within_limit).toBeNull();
-    expect(o.warnings.join(' ')).toMatch(/exceeds spinning reserve 20\.000 MW: shed at least 10\.000 MW/);
-    expect(o.warnings.join(' ')).toMatch(/nadir limit not resolved/);
+  test('reserve alone leaves the nadir below 59.5 Hz, so 10 MW is only a lower bound', () => {
+    const inputs = { ...CASE, step_load_mw: 30, nadir_limit_hz: 59.5 };
+    const reply = out(inputs);
+    const { result, warnings } = reply;
+    expect(result.load_shed_required_mw).toBeNull();
+    expect(result.load_shed_lower_bound_mw).toBe(10);
+    expect(result.nadir_within_limit).toBeNull();
+    expect(warnings.join(' ')).toMatch(/nadir limit not resolved/);
+    expect(renderReport(JSON.stringify(reply))).toContain('The lower bound on load shed is 10 MW. The total is not established');
+    const remaining = ok({ ...inputs, step_load_mw: 20 });
+    expect(remaining.frequency_nadir_hz).toBeCloseTo(59.220938, 6);
+    expect(10 + remaining.load_shed_required_mw).toBeCloseTo(17.164045, 6);
+  });
+
+  test('without Tg a nadir limit leaves even a RoCoF-based shed as a lower bound', () => {
+    const { governor_time_constant_s, ...base } = CASE;
+    const inputs = { ...base, nadir_limit_hz: 59.5, rocof_limit_hz_per_s: 0.1 };
+    const reply = out(inputs);
+    const { result } = reply;
+    expect(result.load_shed_required_mw).toBeNull();
+    expect(result.load_shed_lower_bound_mw).toBeCloseTo(10 * (1 - 0.1 / 0.6), 12);
+    expect(renderReport(JSON.stringify(reply))).toContain('The lower bound on load shed is 8.333 MW. The total is not established');
+  });
+
+  test('the warning preserves a 400 W spinning reserve shortfall', () => {
+    const o = out({ ...CASE, system_mva: 0.1, step_load_mw: 0.0104, spinning_reserve_mw: 0.010 });
+    expect(o.result.load_shed_required_mw).toBeCloseTo(0.0004, 12);
+    expect(o.warnings.join(' ')).toMatch(/step 0\.0104 MW exceeds spinning reserve 0\.01 MW.*shed at least 0\.0004 MW/);
   });
 
   test('a nadir limit at half the linear nadir deviation sheds half the step (deviation linear in the step)', () => {

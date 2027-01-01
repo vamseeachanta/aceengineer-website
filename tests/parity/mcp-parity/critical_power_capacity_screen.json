@@ -2,10 +2,10 @@
  "tool": "critical_power_capacity_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "8ce5a80a8fa6df7e89f3cb44521e6086ae6417de",
+  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
   "commit_is_origin_main": true,
   "generated": "2026-12-27",
-  "python": "3.12.3"
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen"
@@ -307,7 +307,7 @@
     "usable_kw_per_path[1]": 600.0,
     "usable_kw_per_path[2]": 600.0,
     "usable_kw_per_path[3]": 400.0,
-    "usable_kw": 1600.0,
+    "usable_kw": 1200.0,
     "path_load_kw[0]": 0.0,
     "path_load_kw[1]": 400.0,
     "path_load_kw[2]": 400.0,
@@ -316,7 +316,7 @@
     "normal_shortfall_kw": 0.0,
     "maintenance_unit": "block 1",
     "worst_single_failure.unit": "block 2",
-    "worst_single_failure.remaining_kw": 1000.0,
+    "worst_single_failure.remaining_kw": 600.0,
     "worst_single_failure.shortfall_kw": 400.0,
     "concurrently_maintainable": false,
     "fault_tolerant": false,
@@ -518,5 +518,5 @@
    }
   }
  ],
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+ "not_compared": "installed_kw (engine only), warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
 }

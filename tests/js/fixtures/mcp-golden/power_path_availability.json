@@ -1,6 +1,6 @@
 {
  "tool": "power_path_availability",
- "review_basis": "Original results checked against digitalmodel e71b505f power.datacenter.critical_power_capacity.power_path_availability. Cumulative probabilities sum the exact hand probabilities from the largest outage down. Independent check: the binomial capacity-outage arithmetic written by hand in tests/js/mcp-tool-power-path-availability.test.js. Case 1: P(2 or 3 of 3 units out) = 3(0.02)^2(0.98) + 0.02^3 = 0.001184; availability 0.998816.",
+ "review_basis": "The original cases were compared with digitalmodel e71b505f. Cumulative probabilities sum the recorded probabilities from the largest outage down. The zero-outage threshold includes every state. The independent binomial checks in tests/js/mcp-tool-power-path-availability.test.js give a loss probability of 0.001184 and availability of 0.998816 for the first case.",
  "cases": [
   {
    "label": "Synthetic three 600 kW units at q = 0.02 carrying 1000 kW, N+1 (the tool example)",
@@ -33,7 +33,7 @@
       {
        "capacity_out_kw": 600,
        "probability": 0.057623999999999995,
-       "cumulative_probability": 0.058808
+       "cumulative_probability": 0.05880799999999999
       },
       {
        "capacity_out_kw": 1200,
@@ -42,8 +42,8 @@
       },
       {
        "capacity_out_kw": 1800,
-       "probability": 8.000000000000001e-06,
-       "cumulative_probability": 0.000008
+       "probability": 0.000008000000000000001,
+       "cumulative_probability": 0.000008000000000000001
       }
      ],
      "loss_of_load_probability": 0.001184,
@@ -89,7 +89,7 @@
       {
        "capacity_out_kw": 600,
        "probability": 0.0392,
-       "cumulative_probability": 0.0396
+       "cumulative_probability": 0.039599999999999996
       },
       {
        "capacity_out_kw": 1200,
@@ -144,12 +144,12 @@
       {
        "capacity_out_kw": 1000,
        "probability": 0.08000000000000002,
-       "cumulative_probability": 0.1
+       "cumulative_probability": 0.10000000000000002
       },
       {
        "capacity_out_kw": 1500,
        "probability": 0.020000000000000004,
-       "cumulative_probability": 0.02
+       "cumulative_probability": 0.020000000000000004
       }
      ],
      "loss_of_load_probability": 0.10000000000000002,
@@ -196,7 +196,7 @@
       {
        "capacity_out_kw": 600,
        "probability": 0.057623999999999995,
-       "cumulative_probability": 0.058808
+       "cumulative_probability": 0.05880799999999999
       },
       {
        "capacity_out_kw": 1200,
@@ -205,8 +205,8 @@
       },
       {
        "capacity_out_kw": 1800,
-       "probability": 8.000000000000001e-06,
-       "cumulative_probability": 0.000008
+       "probability": 0.000008000000000000001,
+       "cumulative_probability": 0.000008000000000000001
       }
      ],
      "loss_of_load_probability": 0.9999999999999999,

@@ -18,7 +18,7 @@ module.exports = {
     ['member bottom above still water', a => { a.members[4].z_bottom_m = 2; }, /members\.4: z_bottom_m must be below still water/],
     ['member below the seabed', a => { a.water_depth_m = 15; }, /members\.0: z_bottom_m lies below the seabed/],
     ['no waterplane', a => { a.members = a.members.slice(0, 4); }, /no member pierces the water surface/],
-    ['text mass', a => { a.mass_t = '30700.8'; }, /mass_t: must be a number/],
+    ['text mass', a => { a.mass_t = 'about 30700.8'; }, /mass_t: must be a number/],
   ],
   overflowFields: ['mass_t'],
 };

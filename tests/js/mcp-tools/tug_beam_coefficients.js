@@ -10,7 +10,7 @@ module.exports = {
     ['no superstructure area', a => { delete a.super_area_m2; }, /super_area_m2: field required/],
     ['midship coefficient as a percentage', a => { a.midship_coef = 78; }, /midship_coef: must be at most 1/],
     ['zero displaced volume', a => { a.volume_m3 = 0; }, /volume_m3: must be greater than 0/],
-    ['length as text', a => { a.lwl_m = '124'; }, /lwl_m: must be a number/],
+    ['length as text', a => { a.lwl_m = 'about 124'; }, /lwl_m: must be a number/],
     ['a current speed is not an input', a => { a.cur_m_s = 1; }, /unknown field/],
   ],
   overflowFields: ['side_area_m2', 'volume_m3', 'lwl_m'],

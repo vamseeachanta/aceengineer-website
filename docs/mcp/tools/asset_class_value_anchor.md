@@ -100,4 +100,4 @@ Result:
 }
 ```
 
-Warning: The base price is more than 50 % above its anchor; the reversion term dominates the return.
+Warning: The base price is 76.47059 % above its anchor. The calculation assumes the gap closes over 10 years.

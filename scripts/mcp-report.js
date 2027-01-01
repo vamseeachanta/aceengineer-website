@@ -233,6 +233,7 @@ function comparison(keys, items, headings) {
   }), headings);
 }
 
+/** A digest-checked reply for a catalogued tool, with its saved inputs, results and optional verdict from reportView. */
 function calculation({ tool, inputs: { code_values, ...inputs }, result, pass }) {
   let given = inputs;
   let totals = result;
@@ -291,18 +292,28 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
     totals = summary;
   } else if (tool === 'write_report') {
     // The Markdown and HTML texts are the report itself; this report lists what they cover.
-    // A governing wall is an input to the next run, as for pipeline_wall_check: print the saved decimal.
     const { markdown, html, ...summary } = result;
-    const wall = summary.governing?.required_wall_thickness_m;
-    if (summary.governing && Object.hasOwn(summary.governing, 'required_wall_thickness_m')) {
-      // The same domain as the workflow's own saved wall: a finite wall within its limits, or null for none.
-      const { properties } = catalog.get('pipeline_wall_check').resultSchema;
-      const refused = validate({ type: 'object', properties: { required_wall_thickness_m: properties.governing_required_wall_thickness_m } },
-        { required_wall_thickness_m: wall });
+    // A group reports a finite non-negative ratio or the workflow's saved wall (null if no wall passes).
+    const { utilisation, required_wall_thickness_m } =
+      catalog.get('pipeline_wall_check').resultSchema.properties.checks.items.properties;
+    for (const key of ['governing', 'highest_utilisation']) {
+      const group = summary[key];
+      if (group == null) continue;
+      const byWall = key === 'governing' && group.field === 'governing_check';
+      const refused = validate({
+        type: 'object', properties: { utilisation, required_wall_thickness_m },
+        required: [byWall ? 'required_wall_thickness_m' : 'utilisation'],
+      }, group);
       if (refused) throw new Error(refused);
+      if (byWall && group.required_wall_thickness_m != null) {
+        // The governing wall can be an input to the next run. Preserve the saved decimal.
+        summary[key] = { ...group, required_wall_thickness_m: String(group.required_wall_thickness_m) };
+      } else if (group.utilisation > 1) {
+        // write_report has no verdict of its own. Never round an exceedance to 1.000.
+        summary[key] = { ...group, utilisation: number(group.utilisation, true, true) };
+      }
     }
-    totals = wall == null ? summary
-      : { ...summary, governing: { ...summary.governing, required_wall_thickness_m: String(wall) } };
+    totals = summary;
   }
   // Show each supplied quantity once. On the anode tool these values also
   // replace ordinary inputs used for the reference calculation.

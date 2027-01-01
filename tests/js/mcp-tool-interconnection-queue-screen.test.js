@@ -4,6 +4,8 @@
  * Comparators are written by hand from the invented records of the #8068 engine test in digitalmodel. No expected
  * value is read from the tool.
  */
+const fs = require('fs');
+const path = require('path');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('interconnection_queue_screen', () => {
@@ -48,5 +50,41 @@ describe('interconnection_queue_screen', () => {
     expect(out.result.queue_basis).toBe('not established');
     expect(out.result.retrieval_date).toBe('not established');
     expect(out.warnings).toContain('queue_basis not given: the queue source is not established; cite the file and its retrieval date');
+  });
+  test('headroom subtracts every active type in the place: 500 - 350 solar - 80 storage = 70 MW, so 120 MW exceeds', () => {
+    const rec = (type, county, mw) => ({ iso: 'ISO-A', state: 'TX', county, resource_type: type, mw, status: 'active',
+      queue_date: '2021-01-01' });
+    const r = ok({ iso: 'ISO-A', state_or_county: 'TX', mw_requested: 120, resource_type: 'solar', headroom_mw: 500,
+      queue_entries: [rec('solar', 'Alpha', 200), rec('solar', 'Beta', 150), rec('storage', 'Alpha', 80)] }).result;
+    expect(r.active_mw).toBe(350);
+    expect(r.active_mw_any_type).toBe(430);
+    expect(r.remaining_headroom_mw).toBe(70);
+    expect(r.headroom_flag).toBe('exceeds headroom');
+  });
+
+  test('the published headroom text names every resource type and when headroom is withheld', () => {
+    const page = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'mcp', 'tools', 'interconnection_queue_screen.md'), 'utf8');
+    const intro = page.split('\n')[2];
+    expect(intro).toMatch(/active MW of every resource type in that ISO and place/);
+    expect(intro).toMatch(/500 - 350 - 80 = 70 MW/);
+    expect(intro).toMatch(/withheld/);
+  });
+
+  test('pending requests can bias the median either way, and the published limit says so', () => {
+    const rec = (status, agreement) => ({ iso: 'ISO-A', state: 'TX', resource_type: 'solar', mw: 10, status,
+      queue_date: '2020-01-01', ...(agreement ? { agreement_date: agreement } : {}) });
+    const base = { iso: 'ISO-A', state_or_county: 'TX', mw_requested: 10, resource_type: 'solar' };
+    // 2020-01-01 to 2023-01-01 is 366 + 365 + 365 = 1,096 days; 2020-01-01 to 2020-12-31 is 365 days.
+    const pending = ok({ ...base, queue_entries: [rec('operational', '2023-01-01'),
+      ...Array.from({ length: 10 }, () => rec('active'))] }).result;
+    expect(pending.median_study_duration_days).toBe(1096);
+    const agreed = ok({ ...base, queue_entries: [rec('operational', '2023-01-01'),
+      ...Array.from({ length: 10 }, () => rec('active', '2020-12-31'))] }).result;
+    expect(agreed.median_study_duration_days).toBe(365);
+    const limits = tool.evidence.known_limits.join(' ');
+    expect(limits).not.toMatch(/short while/);
+    expect(limits).toMatch(/biased either way/);
+    const listed = require('../../mcp-server/catalogue.json');
+    expect(JSON.stringify(listed)).not.toMatch(/so it is short while many are pending/);
   });
 });

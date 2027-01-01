@@ -240,7 +240,8 @@ module.exports = {
       'Every record, its status mapping and the headroom are the caller\'s; no ISO, RTO, FERC or LBNL data is held.',
       'Headroom subtracts the reported active MW of every type in the place; a hybrid whose second capacity is unknown (mw_complete false) leaves it not established.',
       'County selection is by name: a missing county on an active request, or a name in two states, leaves headroom not established.',
-      'Study duration is agreement date less queue date; requests without an agreement do not enter the median, so it is short while many are pending.',
+      'Study duration is agreement date less queue date; requests still pending have no agreement date and do not enter the median, '
+        + 'so it can be biased either way: one agreement after 1,096 days with ten pending gives 1,096 days, and 365 days if those ten later agree after 365 days each.',
     ],
   },
   catalog: {

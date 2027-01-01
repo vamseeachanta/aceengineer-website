@@ -1,6 +1,30 @@
 # `interconnection_queue_screen`
 
-`interconnection_queue_screen` screens a grid connection request against the queue records the caller supplies. It selects the records in the same ISO whose state or county equals `state_or_county` (case ignored) and, unless `same_resource_type_only` is false, of the same resource type. Over that selection it gives the number and active MW of the entries, the withdrawal share of exited entries, withdrawn / (withdrawn + operational), and of all matched entries, the days from `queue_date` to `agreement_date` for each entry that has both, and their median. With the caller's `headroom_mw` it gives the remaining headroom, `headroom_mw` less the active MW of every resource type in that ISO and place (`active_mw_any_type`), not only of the selected type, and flags whether `mw_requested` fits (it fits when `mw_requested` is at most the remaining headroom). For example, 500 MW of headroom with 350 MW of active solar and 80 MW of active storage in the place leaves 500 - 350 - 80 = 70 MW, so a 120 MW solar request exceeds it. The remaining headroom is withheld (null, flag "not established") when `headroom_mw` is not given, when no record matches, when an active record in the place has an incomplete capacity (`mw_complete` false), when a county selection leaves an active record in the same ISO and state without a county, or when the county name appears in more than one state. These are this screen's definitions, not those of a published queue statistic. It is a port of digitalmodel `economics.interconnection_queue_screen.interconnection_queue_screen`, part of digitalmodel issue 8068. No queue data is held: `queue_basis` and `retrieval_date` read "not established" unless the caller names them, and the flag is not established without `headroom_mw`. The result is not a system impact study, a cost allocation or a queue position forecast. Up to 2000 records per call. The inputs below are invented and chosen for hand arithmetic.
+To check whether a request fits, supply an ISO, a state or county and the available headroom. The screen subtracts the active MW of every resource type in that ISO and place (`active_mw_any_type`) from `headroom_mw`. For example, with 500 MW of headroom, 350 MW of active solar and 80 MW of active storage leave 500 - 350 - 80 = 70 MW, so a 120 MW solar request exceeds the available headroom. The remaining headroom and fit decision are withheld in the five cases below.
+
+The screen selects records in the requested ISO whose state or county matches `state_or_county`, ignoring case. By default the counts, active MW, withdrawal shares and median use the requested resource type. Set `same_resource_type_only` to false to include every type. The screen reports withdrawals as a share of exited entries (withdrawn plus operational) and of all matched entries. The median uses days from queue entry to agreement for records with both dates. Pending requests can bias it in either direction.
+
+The screen adds and subtracts the decimal values of the parsed MW inputs before converting the results back to numbers. A request fits when it is at most the remaining headroom. The shared comparison treats values within a relative tolerance of `1e-9` as equal, with no allowance at zero. For example, 500 − 350.1 = 149.9 MW, so a 149.9 MW request fits. The digitalmodel version used for the parity cases (`46ec05b5`) can flag this exact fit as an excess because it subtracts in binary floating point.
+
+The screen returns null for remaining headroom and a flag starting with "not established" in these cases.
+
+- The caller omits `headroom_mw`.
+- No entry matches the selection.
+- An active record in the place has an incomplete capacity (`mw_complete` is false).
+- A county selection leaves an active record in the same ISO and state without a county.
+- The county name appears in more than one state in the ISO.
+
+These definitions come from digitalmodel `economics.interconnection_queue_screen.interconnection_queue_screen` (issue 8068). The screen holds no queue data. The source and retrieval date read "not established" unless supplied. The result is a screening estimate. It cannot establish system impact, cost allocation or queue position.
+
+## Inputs
+
+Supply `iso`, `state_or_county`, `resource_type`, a positive `mw_requested` up to 100,000 MW and a list of up to 2,000 `queue_entries`. Each record requires an ISO, state, resource type, MW, status (`active`, `withdrawn` or `operational`) and queue date. County and agreement date are optional. Use finite, nonnegative numbers for record MW and optional headroom. The two switches `same_resource_type_only` and `mw_complete` take booleans and default to true.
+
+Use nonblank names up to 80 characters and an optional `queue_basis` up to 300 characters. Dates, including optional `retrieval_date`, must be calendar dates in `YYYY-MM-DD` form (years 0100 through 9999), without surrounding spaces. Agreement cannot precede queue entry. Omit unavailable optional fields instead of sending null.
+
+## Worked example
+
+The records below are invented for hand calculation.
 
 Prompt:
 
@@ -101,3 +125,7 @@ Warning: median study duration rests on 2 entries
 Warning: queue_basis not given: the queue source is not established; cite the file and its retrieval date
 
 Four solar records are in ISO-A, Texas; the storage record is nearby but of another type. Two solar entries reached an agreement, 366 days (2020 is a leap year) and 730 days after entering the queue, so the median is (366 + 730) / 2 = 548 days. Of the two solar entries that have left the queue, one withdrew: 0.5. The active entries of every type in Texas are the two solar ones, 200 + 150 = 350 MW (the storage record is withdrawn, so it adds nothing), which leaves 500 - 350 = 150 MW of headroom, so the 120 MW request fits.
+
+## Continual improvement
+
+Add decimal boundary cases to the shared parity suite once the engine uses the same comparison.

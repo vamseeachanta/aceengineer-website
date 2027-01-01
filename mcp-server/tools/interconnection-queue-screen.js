@@ -10,6 +10,7 @@
 //   resource type in that ISO and place, withheld when a capacity is incomplete or a county match is ambiguous
 // No queue data is held: queue_basis and retrieval_date read "not established" unless the caller names them.
 const { RefusedInput } = require('./common');
+const { atMost } = require('../limits');
 
 const NOT_ESTABLISHED = 'not established';
 const MAX_ENTRIES = 2000;
@@ -104,6 +105,31 @@ function median(values) {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
+// The schema and crossCheck have validated the records and optional headroom.
+// Sum and subtract their decimal MW values at a common scale before converting
+// back to Number. Rounding the total first can lose a small remainder entirely.
+function activeCapacity(nearbyActive, matchedActive, headroom) {
+  const parts = [headroom ?? 0, ...nearbyActive.map(e => e.mw)].map(value => {
+    const [mantissa, exponent] = value.toExponential().split('e');
+    const digits = mantissa.replace('.', '');
+    return { digits, places: digits.length - 1 - Number(exponent) };
+  });
+  const scale = Math.max(0, ...parts.map(p => p.places));
+  const [capacity, ...ratings] = parts.map(p => BigInt(p.digits) * 10n ** BigInt(scale - p.places));
+  const selected = new Set(matchedActive);
+  let all = 0n;
+  let matched = 0n;
+  for (const [i, record] of nearbyActive.entries()) {
+    all += ratings[i];
+    if (selected.has(record)) matched += ratings[i];
+  }
+  const toMw = value => Number(`${value}e-${scale}`);
+  const activeMwAnyType = toMw(all);
+  if (!Number.isFinite(activeMwAnyType)) throw new RefusedInput('queue_entries: the active MW total is not finite');
+  return { activeMw: toMw(matched), activeMwAnyType, difference: headroom === null ? null : toMw(capacity - all) };
+}
+
+// Accepts the server's validated inputSchema object after crossCheck.
 function compute(a) {
   const lower = v => (v === undefined ? null : v.trim().toLowerCase());
   const region = lower(a.iso);
@@ -115,15 +141,13 @@ function compute(a) {
   const withdrawn = matched.filter(e => e.status === 'withdrawn').length;
   const exited = withdrawn + matched.filter(e => e.status === 'operational').length;
   const active = matched.filter(e => e.status === 'active');
-  const activeMw = active.reduce((s, e) => s + e.mw, 0);
   const durations = matched.filter(e => e.agreement_date !== undefined)
     .map(e => dayNumber(e.agreement_date) - dayNumber(e.queue_date)).sort((x, y) => x - y);
-  if (!Number.isFinite(activeMw)) throw new RefusedInput('queue_entries: the active MW total is not finite');
 
   // Headroom counts every active request in the same ISO and place, whatever its resource type.
   const nearbyActive = nearby.filter(e => e.status === 'active');
-  const activeMwAnyType = nearbyActive.reduce((s, e) => s + e.mw, 0);
-  if (!Number.isFinite(activeMwAnyType)) throw new RefusedInput('queue_entries: the active MW total is not finite');
+  const headroom = a.headroom_mw ?? null;
+  const { activeMw, activeMwAnyType, difference } = activeCapacity(nearbyActive, active, headroom);
   const incomplete = nearbyActive.some(e => e.mw_complete === false);
   // Count every county match, even when the state has the same name.
   const countyStates = [...new Set(nearby.filter(e => lower(e.county) === place).map(e => lower(e.state)))].sort();
@@ -142,7 +166,6 @@ function compute(a) {
   }
   if (!a.queue_basis) warnings.push('queue_basis not given: the queue source is not established; cite the file and its retrieval date');
 
-  const headroom = a.headroom_mw ?? null;
   let remaining = null;
   let flag;
   if (headroom === null) flag = `${NOT_ESTABLISHED}: no headroom_mw given`;
@@ -150,8 +173,8 @@ function compute(a) {
   else if (missingCounty && matched.length) flag = `${NOT_ESTABLISHED}: missing county for an active request`;
   else if (!matched.length || incomplete) flag = `${NOT_ESTABLISHED}: ${!matched.length ? 'no matching entries' : 'incomplete active MW'}`;
   else {
-    remaining = headroom - activeMwAnyType;
-    flag = a.mw_requested <= remaining ? 'within headroom' : 'exceeds headroom';
+    remaining = difference;
+    flag = atMost(a.mw_requested, remaining) ? 'within headroom' : 'exceeds headroom';
   }
 
   return {
@@ -179,8 +202,10 @@ function compute(a) {
     method: 'Selection by ISO and state or county (case ignored), and by resource type unless same_resource_type_only is '
       + 'false; withdrawal share of exited entries = withdrawn / (withdrawn + operational); study duration = agreement_date '
       + '- queue_date in days, median over the entries that have both; remaining headroom = headroom_mw - active MW '
-      + 'across all resource types in that ISO and place, and the request fits when mw_requested <= remaining headroom; '
-      + 'it is not established without a matching entry, with an incomplete active capacity (mw_complete false), with an '
+      + 'across all resource types in that ISO and place. MW totals and differences use decimal arithmetic. '
+      + 'The request fits when mw_requested <= remaining headroom under the shared limit comparison. '
+      + 'Headroom is not established without headroom_mw or a matching entry, with an incomplete active capacity '
+      + '(mw_complete false), with an '
       + 'active request lacking a county in a county selection, or with a county name in more than one state. These are this screen\'s definitions, not a published '
       + 'statistic\'s. ' + SCREENING_NOTICE,
     references: [...REFERENCES],
@@ -233,8 +258,8 @@ module.exports = {
       comparator: 'The tool example (five invented ISO-A records in TX, solar, 500 MW headroom, 120 MW request), worked by hand: '
         + 'queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two '
         + 'exited solar entries withdrew, 0.5; active MW of every type 200 + 150 = 350 (the storage record is withdrawn), '
-        + 'remaining headroom 500 - 350 = 150 MW, so 120 MW is within headroom. The tool values. Golden values are '
-        + 'digitalmodel economics.interconnection_queue_screen on main. No published queue statistic is reproduced.',
+        + 'remaining headroom 500 - 350 = 150 MW, so 120 MW is within headroom. The parity cases use '
+        + 'digitalmodel economics.interconnection_queue_screen at 46ec05b5. No published queue statistic is reproduced.',
     },
     known_limits: [
       'Every record, its status mapping and the headroom are the caller\'s; no ISO, RTO, FERC or LBNL data is held.',

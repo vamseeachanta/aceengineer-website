@@ -36,9 +36,9 @@ module.exports = {
     checked: i => `A ${q(i, 'mw_requested')} request against the queue records supplied`,
     still: 'the queue source and its retrieval date, the status mapping of each record, and the headroom study',
     limit: { none: 'No duration or withdrawal target is an input: the tool reports the counts and the median, it does not judge them.' },
-    sweep: { input: 'mw_requested', span: [0.5, 1.5], y: 'remaining_headroom_mw' },
+    sweep: { input: 'headroom_mw', span: [0.5, 1.5], y: 'remaining_headroom_mw', line: { key: 'mw_requested' } },
   }),
-  answer: (i, r, n) => `${r.matched_entries} matched queue entries`
+  answer: (i, r, n) => `${r.matched_entries} matched queue ${r.matched_entries === 1 ? 'entry' : 'entries'}`
     + (r.median_study_duration_days === null ? '' : `, a median of ${n(r.median_study_duration_days)} days to agreement`)
     + `; the headroom flag reads "${r.headroom_flag}".`,
 };

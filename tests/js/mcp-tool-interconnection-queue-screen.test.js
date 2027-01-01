@@ -6,6 +6,8 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { answer } = require('../../scripts/mcp/report-answer');
+const { entryFor, sweepData } = require('../../scripts/mcp/report-figures');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('interconnection_queue_screen', () => {
@@ -32,6 +34,39 @@ describe('interconnection_queue_screen', () => {
     expect(r.active_mw).toBe(200 + 150);
     expect(r.remaining_headroom_mw).toBe(500 - 350);
     expect(r.headroom_flag).toBe('within headroom');
+  });
+
+  test('500 - 350.1 leaves exactly 149.9 MW for one request, including in the report', () => {
+    const queue_entries = [{ ...tool.example.queue_entries[3], mw: 350.1 }];
+    const out = ok({ ...tool.example, queue_entries, mw_requested: 149.9 });
+    expect(out.result).toMatchObject({ remaining_headroom_mw: 149.9, headroom_flag: 'within headroom' });
+    expect(answer(out)).toBe('1 matched queue entry; the headroom flag reads "within headroom".');
+  });
+
+  test('ten tenths of solar and one tenth of storage use exactly 1.1 MW', () => {
+    const solar = { ...tool.example.queue_entries[3], mw: 0.1 };
+    const queue_entries = [...Array(10).fill(solar), { ...solar, resource_type: 'storage' }];
+    const out = ok({ ...tool.example, queue_entries, headroom_mw: 1.1, mw_requested: 1e-15 });
+    expect(out.result).toMatchObject({
+      active_mw: 1, active_mw_any_type: 1.1, remaining_headroom_mw: 0, headroom_flag: 'exceeds headroom',
+    });
+  });
+
+  test('a small decimal remainder uses the shared relative limit, with no absolute allowance', () => {
+    const queue_entries = [{ ...tool.example.queue_entries[3], mw: 499.9999999 }];
+    const request = mw_requested => ok({ ...tool.example, queue_entries, mw_requested }).result;
+    expect(request(1e-7)).toMatchObject({ remaining_headroom_mw: 1e-7, headroom_flag: 'within headroom' });
+    expect(request(1e-7 * (1 + 1e-10)).headroom_flag).toBe('within headroom');
+    expect(request(1e-7 * (1 + 1e-6)).headroom_flag).toBe('exceeds headroom');
+  });
+
+  test('the report varies supplied headroom around 500 MW against the fixed 120 MW request', () => {
+    const plot = entryFor(tool.name);
+    const sweep = sweepData(plot, tool, ok(tool.example));
+    expect(sweep.points[0]).toEqual({ x: 250, y: -100, line: 120 });
+    expect(sweep.points.at(-1)).toEqual({ x: 750, y: 400, line: 120 });
+    const { headroom_mw, ...rest } = tool.example;
+    expect(sweepData(plot, tool, ok(rest)).none).toMatch(/no headroom/i);
   });
 
   test('a county match with the type filter off takes the storage record too', () => {

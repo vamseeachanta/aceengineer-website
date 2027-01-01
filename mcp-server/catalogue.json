@@ -4200,7 +4200,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The tool example (five invented ISO-A records in TX, solar, 500 MW headroom, 120 MW request), worked by hand: queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two exited solar entries withdrew, 0.5; active MW of every type 200 + 150 = 350 (the storage record is withdrawn), remaining headroom 500 - 350 = 150 MW, so 120 MW is within headroom. The tool values. Golden values are digitalmodel economics.interconnection_queue_screen on main. No published queue statistic is reproduced."
+        "comparator": "The tool example (five invented ISO-A records in TX, solar, 500 MW headroom, 120 MW request), worked by hand: queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two exited solar entries withdrew, 0.5; active MW of every type 200 + 150 = 350 (the storage record is withdrawn), remaining headroom 500 - 350 = 150 MW, so 120 MW is within headroom. The parity cases use digitalmodel economics.interconnection_queue_screen at 46ec05b5. No published queue statistic is reproduced."
       },
       "known_limits": [
         "Every record, its status mapping and the headroom are the caller's; no ISO, RTO, FERC or LBNL data is held.",

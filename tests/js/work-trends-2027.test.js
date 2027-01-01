@@ -213,6 +213,36 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
     expect(limit).toMatch(/Claude\.ai sample in publication 4/);
   });
 
+  test('robot costs cover only tasks robots can perform and use time-adjusted compensation', () => {
+    const link = 'https://www.anthropic.com/research/what-work-can-robots-do';
+    const entry = doc.querySelector(`#anthropic-reads a[href="${link}"]`).closest('li');
+    const study = method.split('\n').find(line => line.includes(link));
+    for (const summary of [clean(entry), study]) {
+      expect(summary).toContain('19,000 O*NET task descriptions');
+      expect(summary).toContain('7,594 physical tasks');
+      expect(summary).toMatch(/For (tasks robots could perform|exposed tasks only).*annual robot costs.*total compensation.*time spent/i);
+    }
+    expect(facts.rows.find(r => r.link === link)).toMatchObject({ value: '0.3', unit: 'percent of all US work time' });
+    expect(clean(doc.querySelector('.claims'))).toContain('0.3% of all U.S. work time');
+  });
+
+  test('the first Economic Index dates both observations to the December sample in Appendix E', () => {
+    const samples = facts.rows.filter(r => r.link.endsWith('/the-anthropic-economic-index'));
+    expect(samples.map(r => r.year)).toEqual(['2024', '2024']);
+    for (const row of samples) {
+      expect(row.measure).toContain('16 to 23 Dec 2024');
+      expect(row.source).toContain('10 Feb 2025');
+    }
+  });
+
+  test('the unemployment finding compares exposure groups and cannot be inferred from national totals', () => {
+    expect(clean(doc.querySelector('.claims'))).toContain('no statistically detectable increase in unemployment');
+    const row = [...doc.querySelectorAll('#claim-table tbody tr')]
+      .find(tr => /unemployment/i.test(clean(tr.querySelector('th'))));
+    expect(clean(row.querySelector('td:last-child'))).toMatch(/^Cannot be told/);
+    expect(method.split('\n').find(line => line.includes('LNS14000000'))).toContain('Cannot be told');
+  });
+
   test('charts are accessible and their numbers match facts.csv', () => {
     const svgs = doc.querySelectorAll('main figure svg.chart');
     expect(svgs).toHaveLength(2);

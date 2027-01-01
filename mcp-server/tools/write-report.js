@@ -300,9 +300,13 @@ function answer(steps) {
     lines.push(`Overall: not established. No reported utilisation exceeds 1.0 and no flag failed, but ${notEstablished.join('; ')}.${unresolved}`);
   } else if (top || flags.length) {
     verdict = 'met';
-    const within = workflow ? '.' : ' (demand within capacity for those comparisons only).';
+    // Only a utilisation compares a demand with a capacity: a flags-only pass makes no such statement.
+    const within = top && !workflow ? ' (demand within capacity for those comparisons only).' : '.';
     if (flags.length) {
-      const said = [top && 'every reported utilisation is at or below 1.0', 'every pass/fail flag passed'].filter(Boolean);
+      // A factor of safety of 1.0 or more is not listed per step, so the line names it instead of a flag.
+      const said = [top && 'every reported utilisation is at or below 1.0',
+        flags.some(f => !f.quiet) && 'every pass/fail flag passed',
+        flags.some(f => f.quiet) && 'every reported factor of safety is 1.0 or more'].filter(Boolean);
       // No "Overall:" prefix on a passing answer: the statement covers the reported comparisons only (main, #754).
       const text = said.join(' and ');
       lines.push(`${text[0].toUpperCase()}${text.slice(1)}${within}`);

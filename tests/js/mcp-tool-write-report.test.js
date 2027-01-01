@@ -384,6 +384,25 @@ describe('write_report', () => {
     expect(missed).toEqual([]);
   });
 
+  test('a pass on flags or factors of safety alone states no demand within capacity', () => {
+    // sn_fatigue_life and weather_window give PASS with no utilisation; an amplitude of 50 MPa gives fatigue_margin_screen
+    // infinite life, whose only flags are factors of safety of 1.0 or more.
+    const fatigue = envelopeOf('fatigue_margin_screen', { stress_amplitude_mpa: 50 });
+    const cases = [
+      [envelopeOf('sn_fatigue_life'), 'Every pass/fail flag passed.'],
+      [envelopeOf('weather_window'), 'Every pass/fail flag passed.'],
+      [fatigue, 'Every reported factor of safety is 1.0 or more.'],
+    ];
+    for (const [envelope, line] of cases) {
+      const { result } = report({ results: [envelope] }).structuredContent;
+      expect([envelope.tool, result.verdict, result.governing]).toEqual([envelope.tool, 'met', null]);
+      for (const answer of answers([envelope])) {
+        expect(answer).toContain(line);
+        expect(answer).not.toContain('demand within capacity');
+      }
+    }
+  });
+
   test('a shoe broken down by the mud reaches the answer, and an unbroken shoe accepts nothing', () => {
     const tool = TOOLS.find(t => t.name === 'surface_pressure_masp');
     const run = args => server().call(tool.name, args).structuredContent;

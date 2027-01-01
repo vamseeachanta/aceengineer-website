@@ -26,7 +26,7 @@ The block is the last field of the result:
 
 You need Node 18 or later and a copy of this repository. No packages are needed.
 
-1. Save the complete tool result as JSON, for example `result.json`. The result itself, the `tools/call` result and the whole JSON-RPC reply are all accepted. Do not let an assistant shorten or retype it: the digest then fails and nothing can be recorded.
+1. Save the complete tool result as JSON, for example `result.json`. The result itself, the `tools/call` result and the whole JSON-RPC reply are all accepted. For `write_report` the text copy in `content` is the Markdown report, which does not carry the result: save the whole reply, the `tools/call` result or its `structuredContent`. A file holding only that text, or only `content`, is refused with that reason. Do not let an assistant shorten or retype it: the digest then fails and nothing can be recorded.
 2. Run one of these commands from the repository folder:
 
 ```bash

@@ -18,8 +18,8 @@ const pending = {
   'blog/typhoon-tension-leg-platform-hurricane-rita/hurricane-season.html': '11 12 14 12 12 3 3 3 5 5 2',
   'blog/typhoon-tension-leg-platform-hurricane-rita/production-data.html': '8 6 2 8 8 1 1 6 8 9 8 9 9 9 8 2 8 9 2 2 4 1 2 4 6 8 9 8 9 6 6 1 6 6 6 4 6 5 6 6 6 1 4 5 6 6 7 6 6 6 6 6 6 6 8 7 8 7',
   // #502
-  'blog/gulf-of-america-well-completions-public-data.html': '5 4 4 4 6 6 5 5 5 5 5 5 5 5 5 4 6 5 6 5 6 3',
-  'blog/mars-tension-leg-platform-hurricane-katrina.html': '12 13 14',
+  'blog/gulf-of-america-well-completions-public-data.html': '5 1 2 4 4 4 6 6 5 5 5 5 5 5 5 5 5 1 4 6 5 6 5 6 3 1',
+  'blog/mars-tension-leg-platform-hurricane-katrina.html': '3 12 3 3 3 3 3 13 14 3 3 3 3 3',
   'blog/tank-sloshing-cfd-verification-ai-training-exercise.html': '1 2 4 4 5 1 4 2 4 3 6 4 5 2 5 4 6 5 4 4 4 7 3 4 5 5 5 4 7 4 5 5 4 2 3 3 8 9 9 4 4',
   // #857 #814 #486 #281
   'blog/ai-data-center-power-and-long-lead-equipment.html': '6 1 43 43 5 5 44 5 5 29 28',
@@ -47,11 +47,19 @@ function inspect(html, page) {
     if (page === dampingPage) {
       for (const match of text.matchAll(/\bthe table\b/g)) record(match[0], match.index);
     }
-    // Some pages put the locator outside the link, e.g. [<a>1</a>, p. 3].
-    for (const { start, end, href } of links) {
-      const number = text.slice(start, end);
-      if (/^\d+$/.test(number) && text[start - 1] === '[' && /[,;]/.test(text[end])) {
-        citations.push({ label: number, href });
+    // Citations with a locator or several sources, wherever the links fall:
+    // [<a>1</a>, p. 3], <a>[3, p. 3]</a>, <a>[2, p. 181</a>; <a>6, p. 29]</a>.
+    // Each ";" part opens with its source number; the text after ", " is a
+    // locator, even when it is a bare number: [<a>2</a>, 1] is source 2, section 1.
+    // A comma with no space is a thousands separator: [1,770 m] is no citation.
+    for (const group of text.matchAll(/\[([^[\]]*)\]/g)) {
+      const body = group[1];
+      if (/^\d+$/.test(body) || !/^\s*\d+\s*(;|,\s)/.test(body)) continue;
+      let offset = group.index + 1;
+      for (const part of body.split(';')) {
+        const number = part.match(/^(\s*)(\d+)(?=\s*(;|,\s|$))/);
+        if (number) record(number[2], offset + number[1].length);
+        offset += part.length + 1;
       }
     }
     text = '';
@@ -88,6 +96,21 @@ function inspect(html, page) {
   flush();
   return { ids, citations };
 }
+
+test('citation parser reads locator and compound formats', () => {
+  const found = html => inspect(html, 'x.html').citations;
+  expect(found('<p><a href="#missing">[3, p. 3]</a></p>')).toEqual([{ label: '3', href: '#missing' }]);
+  expect(found('<p>[<a href="#r1">1</a>, p. 3]</p>')).toEqual([{ label: '1', href: '#r1' }]);
+  expect(found('<p><a href="#r2">[2, p. 181</a>; <a href="#r6">6, pp. 29-30]</a></p>'))
+    .toEqual([{ label: '2', href: '#r2' }, { label: '6', href: '#r6' }]);
+  expect(found('<p>[3, p. 3]; <a href="#r2">[2]</a></p>'))
+    .toEqual([{ label: '2', href: '#r2' }, { label: '3', href: undefined }]);
+  expect(found('<svg><text><a href="#r3">[3, p. 3]</a>; times [3, p. 3]</text></svg>'))
+    .toEqual([{ label: '3', href: '#r3' }, { label: '3', href: undefined }]);
+  expect(found('<p>Section [<a href="#r2">2</a>, 1] and <a href="#r4">[4, 3.2.1.1]</a></p>'))
+    .toEqual([{ label: '2', href: '#r2' }, { label: '4', href: '#r4' }]);
+  expect(found('<p>[see note], [a, b], [], [1,770 m] and [4,907 to 5,238 m]</p>')).toEqual([]);
+});
 
 const pages = new Map();
 for (const dir of ['blog', 'reports']) {

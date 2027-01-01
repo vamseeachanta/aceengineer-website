@@ -48,6 +48,16 @@ describe('offshore_incident_statistics golden rows (issue #916)', () => {
     expect(row).toMatchObject({ published_count: 17, unit: 'incidents', locator: 'figure 9, report page 15 (PDF page 17)' });
     expect(doc).toMatch(/\brates\b[^.]*\bwork-hours or production\b/);
   });
+
+  test('HSE figures 8 and 9 count overlapping groups of UK releases', () => {
+    const counts = ['releases_non_process', 'releases_minor', 'releases_significant', 'releases_major']
+      .map(category => one('uk', category, 2025, 'calendar_year').published_count);
+    expect(counts).toEqual([17, 36, 14, 0]);
+    expect(counts.reduce((sum, n) => sum + n, 0)).toBe(67);
+    const subset = one('uk', 'dangerous_occurrences_hydrocarbon_releases', 2025, 'calendar_year');
+    expect(subset).toMatchObject({ published_count: 53, provisional: true });
+    expect(doc).toMatch(/53 of (?:the |these )?67 releases[^.]*RIDDOR/);
+  });
 });
 
 describe('offshore_incident_statistics ranges', () => {

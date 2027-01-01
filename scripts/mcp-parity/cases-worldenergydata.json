@@ -4,7 +4,8 @@
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
-  "offshore_incident_statistics": "worldenergydata has no query function for the incident tables; the adapter filters the committed tables: the US table built by worldenergydata.hse.incident_statistics and the UK table built by scripts/hse/build_uk_offshore_statistics.py. unit, note, workbook_url, provisional, locator and the source block are copied from the tables and the sidecar."
+  "offshore_incident_statistics": "worldenergydata has no query function for the incident tables; the adapter filters the committed tables: the US table built by worldenergydata.hse.incident_statistics and the UK table built by scripts/hse/build_uk_offshore_statistics.py. unit, note, workbook_url, provisional, locator and the source block are copied from the tables and the sidecar.",
+  "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles."
  },
  "known_drift": {},
  "tools": {
@@ -2486,6 +2487,105 @@
       "category": "injuries_non_fatal",
       "start_year": 2020,
       "end_year": 2022
+     }
+    }
+   ]
+  },
+  "safety_incidence_rate": {
+   "ported_from": [
+    "worldenergydata.hse.incidence_rate.incidence_rate",
+    "worldenergydata.hse.peer_quartiles.peer_quartiles"
+   ],
+   "outputs": {
+    "rate_per_200000_hours": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: one correctly rounded division of the exact integer N x 200,000 by the same binary64 hours in both engines"
+    },
+    "peer_quartiles.q1": {
+     "rel": 1e-15,
+     "abs": 1e-15,
+     "basis": "same inclusive interpolation in the same order on the same sorted rates"
+    },
+    "peer_quartiles.median": {
+     "rel": 1e-15,
+     "abs": 1e-15,
+     "basis": "same inclusive interpolation in the same order on the same sorted rates"
+    },
+    "peer_quartiles.q3": {
+     "rel": 1e-15,
+     "abs": 1e-15,
+     "basis": "same inclusive interpolation in the same order on the same sorted rates"
+    }
+   },
+   "cases": [
+    {
+     "label": "issue #913 golden case: 3 cases in 412,000 h",
+     "arguments": {
+      "incident_count": 3,
+      "hours_worked": 412000
+     }
+    },
+    {
+     "label": "issue #913 golden case: 3 cases in 1,200,000 h",
+     "arguments": {
+      "incident_count": 3,
+      "hours_worked": 1200000
+     }
+    },
+    {
+     "label": "issue #913 golden case: no case in 100,000 h",
+     "arguments": {
+      "incident_count": 0,
+      "hours_worked": 100000
+     }
+    },
+    {
+     "label": "fractional hours, a large count",
+     "arguments": {
+      "incident_count": 987654,
+      "hours_worked": 123456789.125
+     }
+    },
+    {
+     "label": "peer rates 0 to 9 out of order (worldenergydata hand case: 2.25, 4.5, 6.75)",
+     "arguments": {
+      "incident_count": 3,
+      "hours_worked": 100000,
+      "peer_rates": [
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "label": "13 invented peer rates with ties",
+     "arguments": {
+      "incident_count": 7,
+      "hours_worked": 861234.5,
+      "peer_rates": [
+       1.2,
+       0.4,
+       2.9,
+       1.2,
+       0.0,
+       3.75,
+       0.95,
+       1.6,
+       2.2,
+       0.4,
+       5.1,
+       1.05,
+       0.7
+      ]
      }
     }
    ]

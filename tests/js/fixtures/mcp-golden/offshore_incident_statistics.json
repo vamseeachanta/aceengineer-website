@@ -1,6 +1,6 @@
 {
  "tool": "offshore_incident_statistics",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_incident_statistics_golden.py reads the worldenergydata tables data/modules/hse/incident_statistics/annual_counts.csv and data/modules/hse/uk_offshore/annual_counts.csv at 2d9a2c7ffd86 with Python's csv module. The issue #916 golden rows hold: US lifting FY2007 = 153, CY2018 = 111, CY2024 = 388; fatalities FY2008 = 10, CY2024 = 1; injuries CY2024 = 223, CY2025 = 192; UK hydrocarbon releases 2016 = 61. Warning and refusal texts are this server's wording of the limits and refusals listed in issue #916.",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_incident_statistics_golden.py reads the worldenergydata tables data/modules/hse/incident_statistics/annual_counts.csv and data/modules/hse/uk_offshore/annual_counts.csv at 60f501b47463 with Python's csv module. The issue #916 golden rows hold: US lifting FY2007 = 153, CY2018 = 111, CY2024 = 388; fatalities FY2008 = 10, CY2024 = 1; injuries CY2024 = 223, CY2025 = 192; UK hydrocarbon releases 2016 = 61. Warning and refusal texts are this server's wording of the limits and refusals listed in issue #916.",
  "cases": [
   {
    "label": "US lifting 2018 to 2024 (issue #916: CY2018 = 111, CY2024 = 388; the tool example)",

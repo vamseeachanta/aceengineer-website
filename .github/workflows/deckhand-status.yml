@@ -13,6 +13,8 @@ on:
   pull_request:
     paths:
       - scripts/mcp/build-deckhand-status.js
+      - mcp-server/status-snapshot.js
+      - mcp-server/tools/deckhand-status.js
       - .github/workflows/deckhand-status.yml
 
 concurrency:
@@ -57,15 +59,7 @@ jobs:
           {
             echo "### Deckhand status snapshot"
             echo
-            node -e "const s=require('./mcp-server/data/deckhand_status.json');console.log('Snapshot '+s.snapshot_utc+': '+s.live.length+' live, '+s.in_proof.length+' in proof, '+s.in_build.length+' in build, '+s.promised.length+' promised; '+Buffer.byteLength(JSON.stringify(s))+' bytes.')"
-            echo
-            # Compare the stages only: the snapshot time changes on every build.
-            git show HEAD:mcp-server/data/deckhand_status.json > committed.json
-            if node -e "const f=p=>{const s=JSON.parse(require('fs').readFileSync(p,'utf8'));delete s.snapshot_utc;return JSON.stringify(s)};process.exit(f('committed.json')===f('mcp-server/data/deckhand_status.json')?0:1)"; then
-              echo "The stages match the committed snapshot."
-            else
-              echo "The stages differ from the committed snapshot. Commit the artifact deckhand-status and regenerate the golden replies."
-            fi
+            git show HEAD:mcp-server/data/deckhand_status.json | node scripts/mcp/build-deckhand-status.js --summary
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the snapshot

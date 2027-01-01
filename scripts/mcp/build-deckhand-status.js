@@ -6,6 +6,7 @@
 //   node scripts/mcp/build-deckhand-status.js           read public GitHub state with `gh api` and write the snapshot
 //   node scripts/mcp/build-deckhand-status.js --check   check the committed snapshot against this release (no network);
 //                                                       add --strict at release time to require every tool in it
+//   node scripts/mcp/build-deckhand-status.js --summary compare with a previous snapshot on stdin
 //
 // Run it at release time, never per call. The snapshot holds only what the release tree cannot give:
 //   live      [tool, live_since, parity_total]  live_since: date the tool file first reached main
@@ -18,6 +19,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { isDeepStrictEqual } = require('node:util');
+const { encodeSnapshot, decodeSnapshot } = require('../../mcp-server/status-snapshot');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
@@ -52,12 +55,16 @@ function releaseTools() {
   return require(path.join(ROOT, 'mcp-server', 'catalog')).loadTools();
 }
 
+const serialize = stored => `${JSON.stringify(stored)}\n`;
+
 /**
  * Problems of a snapshot against this release; an empty list when it matches. A tool newer than the snapshot is a
  * problem only with `strict` (the release check), so that adding a tool stays a files-only change.
  */
-function checkSnapshot(snapshot, { strict = false } = {}) {
+function checkSnapshot(stored, { strict = false } = {}) {
   const problems = [];
+  const bytes = Buffer.isBuffer(stored) ? stored.length : Buffer.byteLength(serialize(stored));
+  const snapshot = decodeSnapshot(Buffer.isBuffer(stored) ? JSON.parse(stored) : stored);
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(snapshot.snapshot_utc || '')) problems.push('snapshot_utc: not a UTC minute');
   for (const stage of ['live', 'in_proof', 'in_build', 'promised']) {
     if (!Array.isArray(snapshot[stage])) problems.push(`${stage}: missing`);
@@ -73,7 +80,6 @@ function checkSnapshot(snapshot, { strict = false } = {}) {
     rows.delete(tool.name);
   }
   for (const name of rows.keys()) problems.push(`${name}: in the snapshot but not in the release`);
-  const bytes = Buffer.byteLength(JSON.stringify(snapshot));
   if (bytes >= MAX_BYTES) problems.push(`snapshot is ${bytes} bytes, limit ${MAX_BYTES}`);
   return problems;
 }
@@ -159,28 +165,43 @@ function build({ gh = ghCli, out = OUT, log = console.log } = {}) {
     inBuild.push([ref, engine, opened, shortGoal(i.title)]);
   }
 
-  const snapshot = {
+  const stored = encodeSnapshot({
     snapshot_utc: new Date().toISOString().slice(0, 16) + 'Z',
     repos,
     live,
     in_proof: inProof,
     in_build: inBuild,
     promised,
-  };
-  const problems = checkSnapshot(snapshot, { strict: true });
+  });
+  const data = Buffer.from(serialize(stored));
+  const problems = checkSnapshot(data, { strict: true });
   if (problems.length) { throw new Error(problems.join('\n')); }
-  fs.writeFileSync(out, `${JSON.stringify(snapshot)}\n`);
-  log(`wrote ${path.relative(ROOT, out)}: ${Buffer.byteLength(JSON.stringify(snapshot))} bytes, `
+  fs.writeFileSync(out, data);
+  log(`wrote ${path.relative(ROOT, out)}: ${data.length} bytes, `
     + `${live.length} live, ${inProof.length} in proof, ${inBuild.length} in build, ${promised.length} promised`);
+}
+
+function summary(current, committed) {
+  const { snapshot_utc, ...stages } = decodeSnapshot(current);
+  const { snapshot_utc: previousTime, ...previous } = decodeSnapshot(committed);
+  const counts = `${stages.live.length} live, ${stages.in_proof.length} in proof, `
+    + `${stages.in_build.length} in build, ${stages.promised.length} promised`;
+  const comparison = isDeepStrictEqual(stages, previous)
+    ? 'The stages match the committed snapshot.'
+    : 'The stages differ from the committed snapshot. Review the artifact and regenerate the golden replies and tool example.';
+  return `Snapshot ${snapshot_utc} with ${counts} (${Buffer.byteLength(serialize(current))} bytes).\n\n${comparison}`;
 }
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {
-    const problems = checkSnapshot(JSON.parse(fs.readFileSync(OUT, 'utf8')), { strict: process.argv.includes('--strict') });
+    const problems = checkSnapshot(fs.readFileSync(OUT), { strict: process.argv.includes('--strict') });
     for (const p of problems) console.error(p);
     process.exit(problems.length ? 1 : 0);
+  } else if (process.argv.includes('--summary')) {
+    console.log(summary(JSON.parse(fs.readFileSync(OUT, 'utf8')), JSON.parse(fs.readFileSync(0, 'utf8'))));
+  } else {
+    build();
   }
-  build();
 }
 
-module.exports = { build, checkSnapshot, parityTotals, OUT };
+module.exports = { build, checkSnapshot, parityTotals, summary, OUT };

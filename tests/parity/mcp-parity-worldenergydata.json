@@ -13541,6 +13541,689 @@
      }
     }
    ]
+  },
+  "subsea_layout_length": {
+   "worldenergydata": {
+    "repository": "https://github.com/vamseeachanta/worldenergydata",
+    "commit": "b7b78e8a7d8e8ef105af451d50671a069648e26d",
+    "commit_is_origin_main": true,
+    "generated": "2027-01-01",
+    "python": "3.12.3"
+   },
+   "ported_from": [
+    "worldenergydata.field_development.layout_optimization.optimize_layout",
+    "worldenergydata.field_development.layout_optimization.naive_layout",
+    "worldenergydata.field_development.layout_optimization.improvement_vs_naive"
+   ],
+   "not_compared": "none: every output is compared.",
+   "outputs": {
+    "manifolds[].id": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "manifolds[].x_km": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
+    },
+    "manifolds[].y_km": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
+    },
+    "assignment[].well_id": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "assignment[].manifold_id": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "host.x_km": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
+    },
+    "host.y_km": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
+    },
+    "n_manifolds": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "total_length_km": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact after both engines round to six decimal places"
+    },
+    "simple_layout_length_km": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact after both engines round to six decimal places"
+    },
+    "reduction_vs_simple_fraction": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact after both engines round to six decimal places"
+    }
+   },
+   "cases": [
+    {
+     "label": "two groups of three wells, fixed host at (5, 5) km (tool example)",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "W2",
+        "x_km": 1,
+        "y_km": 0
+       },
+       {
+        "id": "W3",
+        "x_km": 0,
+        "y_km": 1
+       },
+       {
+        "id": "W4",
+        "x_km": 10,
+        "y_km": 0
+       },
+       {
+        "id": "W5",
+        "x_km": 11,
+        "y_km": 0
+       },
+       {
+        "id": "W6",
+        "x_km": 10,
+        "y_km": 1
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 5,
+       "y_km": 5
+      }
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 0.5,
+      "manifolds[0].y_km": 0.5,
+      "manifolds[1].id": "mf-2",
+      "manifolds[1].x_km": 10.0,
+      "manifolds[1].y_km": 0.8333333333333333,
+      "assignment[0].well_id": "W1",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "W2",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "W3",
+      "assignment[2].manifold_id": "mf-1",
+      "assignment[3].well_id": "W4",
+      "assignment[3].manifold_id": "mf-2",
+      "assignment[4].well_id": "W5",
+      "assignment[4].manifold_id": "mf-2",
+      "assignment[5].well_id": "W6",
+      "assignment[5].manifold_id": "mf-2",
+      "host.x_km": 5.0,
+      "host.y_km": 5.0,
+      "n_manifolds": 2,
+      "total_length_km": 17.295531,
+      "simple_layout_length_km": 34.385734,
+      "reduction_vs_simple_fraction": 0.497014
+     }
+    },
+    {
+     "label": "right triangle, one manifold, free host (Fermat point)",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 1,
+        "y_km": 0
+       },
+       {
+        "id": "C",
+        "x_km": 0,
+        "y_km": 1
+       }
+      ]
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 0.21132486540518713,
+      "manifolds[0].y_km": 0.21132486540518713,
+      "assignment[0].well_id": "A",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "B",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "C",
+      "assignment[2].manifold_id": "mf-1",
+      "host.x_km": 0.21132486540518713,
+      "host.y_km": 0.21132486540518713,
+      "n_manifolds": 1,
+      "total_length_km": 1.931852,
+      "simple_layout_length_km": 1.931852,
+      "reduction_vs_simple_fraction": 0.0
+     }
+    },
+    {
+     "label": "more manifolds than wells, fixed host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 3,
+        "y_km": 4
+       }
+      ],
+      "n_manifolds": 5,
+      "host": {
+       "x_km": 0,
+       "y_km": 0
+      }
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 0.0,
+      "manifolds[0].y_km": 0.0,
+      "manifolds[1].id": "mf-2",
+      "manifolds[1].x_km": 3.0,
+      "manifolds[1].y_km": 4.0,
+      "assignment[0].well_id": "A",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "B",
+      "assignment[1].manifold_id": "mf-2",
+      "host.x_km": 0.0,
+      "host.y_km": 0.0,
+      "n_manifolds": 2,
+      "total_length_km": 5.0,
+      "simple_layout_length_km": 5.0,
+      "reduction_vs_simple_fraction": 0.0
+     }
+    },
+    {
+     "label": "12 invented wells, three manifolds, free host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": 17.109,
+        "y_km": 19.68
+       },
+       {
+        "id": "W2",
+        "x_km": 9.129,
+        "y_km": 7.225
+       },
+       {
+        "id": "W3",
+        "x_km": 6.92,
+        "y_km": 15.719
+       },
+       {
+        "id": "W4",
+        "x_km": 12.039,
+        "y_km": 14.258
+       },
+       {
+        "id": "W5",
+        "x_km": 26.891,
+        "y_km": 11.2
+       },
+       {
+        "id": "W6",
+        "x_km": 8.086,
+        "y_km": 7.181
+       },
+       {
+        "id": "W7",
+        "x_km": 9.983,
+        "y_km": 6.222
+       },
+       {
+        "id": "W8",
+        "x_km": 28.275,
+        "y_km": 6.747
+       },
+       {
+        "id": "W9",
+        "x_km": 28.319,
+        "y_km": 14.783
+       },
+       {
+        "id": "W10",
+        "x_km": 29.838,
+        "y_km": 7.529
+       },
+       {
+        "id": "W11",
+        "x_km": 20.595,
+        "y_km": 19.819
+       },
+       {
+        "id": "W12",
+        "x_km": 0.01,
+        "y_km": 10.473
+       }
+      ],
+      "n_manifolds": 3
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 11.35977131228813,
+      "manifolds[0].y_km": 12.933498115170405,
+      "manifolds[1].id": "mf-2",
+      "manifolds[1].x_km": 26.891,
+      "manifolds[1].y_km": 11.2,
+      "manifolds[2].id": "mf-3",
+      "manifolds[2].x_km": 0.01,
+      "manifolds[2].y_km": 10.473,
+      "assignment[0].well_id": "W1",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "W2",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "W3",
+      "assignment[2].manifold_id": "mf-1",
+      "assignment[3].well_id": "W4",
+      "assignment[3].manifold_id": "mf-1",
+      "assignment[4].well_id": "W5",
+      "assignment[4].manifold_id": "mf-2",
+      "assignment[5].well_id": "W6",
+      "assignment[5].manifold_id": "mf-1",
+      "assignment[6].well_id": "W7",
+      "assignment[6].manifold_id": "mf-1",
+      "assignment[7].well_id": "W8",
+      "assignment[7].manifold_id": "mf-2",
+      "assignment[8].well_id": "W9",
+      "assignment[8].manifold_id": "mf-2",
+      "assignment[9].well_id": "W10",
+      "assignment[9].manifold_id": "mf-2",
+      "assignment[10].well_id": "W11",
+      "assignment[10].manifold_id": "mf-2",
+      "assignment[11].well_id": "W12",
+      "assignment[11].manifold_id": "mf-3",
+      "host.x_km": 11.35977131228813,
+      "host.y_km": 12.933498115170405,
+      "n_manifolds": 3,
+      "total_length_km": 86.33511,
+      "simple_layout_length_km": 124.131681,
+      "reduction_vs_simple_fraction": 0.304488
+     }
+    },
+    {
+     "label": "12 invented wells, two manifolds, host fixed outside the field",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": 17.109,
+        "y_km": 19.68
+       },
+       {
+        "id": "W2",
+        "x_km": 9.129,
+        "y_km": 7.225
+       },
+       {
+        "id": "W3",
+        "x_km": 6.92,
+        "y_km": 15.719
+       },
+       {
+        "id": "W4",
+        "x_km": 12.039,
+        "y_km": 14.258
+       },
+       {
+        "id": "W5",
+        "x_km": 26.891,
+        "y_km": 11.2
+       },
+       {
+        "id": "W6",
+        "x_km": 8.086,
+        "y_km": 7.181
+       },
+       {
+        "id": "W7",
+        "x_km": 9.983,
+        "y_km": 6.222
+       },
+       {
+        "id": "W8",
+        "x_km": 28.275,
+        "y_km": 6.747
+       },
+       {
+        "id": "W9",
+        "x_km": 28.319,
+        "y_km": 14.783
+       },
+       {
+        "id": "W10",
+        "x_km": 29.838,
+        "y_km": 7.529
+       },
+       {
+        "id": "W11",
+        "x_km": 20.595,
+        "y_km": 19.819
+       },
+       {
+        "id": "W12",
+        "x_km": 0.01,
+        "y_km": 10.473
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 40,
+       "y_km": -5
+      }
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 10.451507154900078,
+      "manifolds[0].y_km": 10.581731742037697,
+      "manifolds[1].id": "mf-2",
+      "manifolds[1].x_km": 29.49197306225649,
+      "manifolds[1].y_km": 7.684598506980734,
+      "assignment[0].well_id": "W1",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "W2",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "W3",
+      "assignment[2].manifold_id": "mf-1",
+      "assignment[3].well_id": "W4",
+      "assignment[3].manifold_id": "mf-1",
+      "assignment[4].well_id": "W5",
+      "assignment[4].manifold_id": "mf-2",
+      "assignment[5].well_id": "W6",
+      "assignment[5].manifold_id": "mf-1",
+      "assignment[6].well_id": "W7",
+      "assignment[6].manifold_id": "mf-1",
+      "assignment[7].well_id": "W8",
+      "assignment[7].manifold_id": "mf-2",
+      "assignment[8].well_id": "W9",
+      "assignment[8].manifold_id": "mf-2",
+      "assignment[9].well_id": "W10",
+      "assignment[9].manifold_id": "mf-2",
+      "assignment[10].well_id": "W11",
+      "assignment[10].manifold_id": "mf-1",
+      "assignment[11].well_id": "W12",
+      "assignment[11].manifold_id": "mf-1",
+      "host.x_km": 40.0,
+      "host.y_km": -5.0,
+      "n_manifolds": 2,
+      "total_length_km": 121.169045,
+      "simple_layout_length_km": 154.033856,
+      "reduction_vs_simple_fraction": 0.213361
+     }
+    },
+    {
+     "label": "9 invented wells, one manifold, fixed host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": -0.0334,
+        "y_km": -4.8003
+       },
+       {
+        "id": "W2",
+        "x_km": 3.8698,
+        "y_km": -3.1364
+       },
+       {
+        "id": "W3",
+        "x_km": -0.2685,
+        "y_km": 4.6533
+       },
+       {
+        "id": "W4",
+        "x_km": 0.7251,
+        "y_km": 0.5946
+       },
+       {
+        "id": "W5",
+        "x_km": 2.1763,
+        "y_km": -4.102
+       },
+       {
+        "id": "W6",
+        "x_km": 1.3411,
+        "y_km": -0.9417
+       },
+       {
+        "id": "W7",
+        "x_km": -3.3875,
+        "y_km": 3.4436
+       },
+       {
+        "id": "W8",
+        "x_km": -3.0835,
+        "y_km": 0.714
+       },
+       {
+        "id": "W9",
+        "x_km": -2.115,
+        "y_km": 3.6748
+       }
+      ],
+      "host": {
+       "x_km": 8.5,
+       "y_km": 2.25
+      }
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 0.6538242599223529,
+      "manifolds[0].y_km": 0.41726441266167646,
+      "assignment[0].well_id": "W1",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "W2",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "W3",
+      "assignment[2].manifold_id": "mf-1",
+      "assignment[3].well_id": "W4",
+      "assignment[3].manifold_id": "mf-1",
+      "assignment[4].well_id": "W5",
+      "assignment[4].manifold_id": "mf-1",
+      "assignment[5].well_id": "W6",
+      "assignment[5].manifold_id": "mf-1",
+      "assignment[6].well_id": "W7",
+      "assignment[6].manifold_id": "mf-1",
+      "assignment[7].well_id": "W8",
+      "assignment[7].manifold_id": "mf-1",
+      "assignment[8].well_id": "W9",
+      "assignment[8].manifold_id": "mf-1",
+      "host.x_km": 8.5,
+      "host.y_km": 2.25,
+      "n_manifolds": 1,
+      "total_length_km": 42.004137,
+      "simple_layout_length_km": 42.004137,
+      "reduction_vs_simple_fraction": 0.0
+     }
+    },
+    {
+     "label": "two wells at one point and a third, two manifolds, free host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "P",
+        "x_km": 2,
+        "y_km": 2
+       },
+       {
+        "id": "Q",
+        "x_km": 2,
+        "y_km": 2
+       },
+       {
+        "id": "R",
+        "x_km": 6,
+        "y_km": 5
+       }
+      ],
+      "n_manifolds": 2
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 2.0,
+      "manifolds[0].y_km": 2.0,
+      "manifolds[1].id": "mf-2",
+      "manifolds[1].x_km": 6.0,
+      "manifolds[1].y_km": 5.0,
+      "assignment[0].well_id": "P",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "Q",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "R",
+      "assignment[2].manifold_id": "mf-2",
+      "host.x_km": 4.0,
+      "host.y_km": 3.5,
+      "n_manifolds": 2,
+      "total_length_km": 5.0,
+      "simple_layout_length_km": 5.0,
+      "reduction_vs_simple_fraction": 0.0
+     }
+    },
+    {
+     "label": "farthest seed tie at sqrt(85) km picks C over B by ID",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 9,
+        "y_km": 2
+       },
+       {
+        "id": "C",
+        "x_km": -7,
+        "y_km": -6
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 10,
+       "y_km": 3
+      }
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 9.0,
+      "manifolds[0].y_km": 2.0,
+      "manifolds[1].id": "mf-2",
+      "manifolds[1].x_km": -7.0,
+      "manifolds[1].y_km": -6.0,
+      "assignment[0].well_id": "A",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "B",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "C",
+      "assignment[2].manifold_id": "mf-2",
+      "host.x_km": 10.0,
+      "host.y_km": 3.0,
+      "n_manifolds": 2,
+      "total_length_km": 29.869142,
+      "simple_layout_length_km": 28.454929,
+      "reduction_vs_simple_fraction": -0.0497
+     }
+    },
+    {
+     "label": "assignment tie at sqrt(85) km puts A on the first manifold",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 9,
+        "y_km": 2
+       },
+       {
+        "id": "C",
+        "x_km": -7,
+        "y_km": -6
+       },
+       {
+        "id": "D",
+        "x_km": 10,
+        "y_km": 2
+       },
+       {
+        "id": "E",
+        "x_km": 9,
+        "y_km": 3
+       },
+       {
+        "id": "F",
+        "x_km": 10,
+        "y_km": 3
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 7,
+       "y_km": 0
+      }
+     },
+     "expected": {
+      "manifolds[0].id": "mf-1",
+      "manifolds[0].x_km": 9.0,
+      "manifolds[0].y_km": 2.0,
+      "manifolds[1].id": "mf-2",
+      "manifolds[1].x_km": -7.0,
+      "manifolds[1].y_km": -6.0,
+      "assignment[0].well_id": "A",
+      "assignment[0].manifold_id": "mf-1",
+      "assignment[1].well_id": "B",
+      "assignment[1].manifold_id": "mf-1",
+      "assignment[2].well_id": "C",
+      "assignment[2].manifold_id": "mf-2",
+      "assignment[3].well_id": "D",
+      "assignment[3].manifold_id": "mf-1",
+      "assignment[4].well_id": "E",
+      "assignment[4].manifold_id": "mf-1",
+      "assignment[5].well_id": "F",
+      "assignment[5].manifold_id": "mf-1",
+      "host.x_km": 7.0,
+      "host.y_km": 0.0,
+      "n_manifolds": 2,
+      "total_length_km": 30.693731,
+      "simple_layout_length_km": 33.350729,
+      "reduction_vs_simple_fraction": 0.079668
+     }
+    }
+   ]
   }
  }
 }

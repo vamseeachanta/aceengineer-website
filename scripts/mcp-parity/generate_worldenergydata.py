@@ -5,7 +5,9 @@ Reads cases-worldenergydata.json and writes
 tests/parity/mcp-parity-worldenergydata.json. The adapter renames fields and
 labels BOEM events by interest and status. The cost comparison uses the website
 award basis and defers four-place rounding to display.
-Also writes tests/js/fixtures/bsee-lease-holder-cases.json, the engine's own lease holder cases with their records.
+By default also writes tests/js/fixtures/bsee-lease-holder-cases.json, the engine's own lease holder cases with their records.
+Use --tool subsea_layout_length to refresh only the layout cases and record their
+engine revision on that entry, leaving the other snapshots at their own revision.
 
 Usage, from the repository root, with a clean worldenergydata checkout of main:
 
@@ -20,6 +22,7 @@ import argparse
 import datetime as dt
 import functools
 import gzip
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -239,7 +242,31 @@ def safety_incidence_rate(a):
     return out
 
 
+def subsea_layout_length(a):
+    from worldenergydata.field_development.layout_optimization import (
+        Well,
+        improvement_vs_naive,
+        naive_layout,
+        optimize_layout,
+    )
+
+    wells = [Well(w["id"], w["x_km"], w["y_km"]) for w in a["wells"]]
+    k = a.get("n_manifolds", 1)
+    host = (a["host"]["x_km"], a["host"]["y_km"]) if "host" in a else None
+    opt = optimize_layout(wells, n_manifolds=k, host=host)
+    return {
+        "manifolds": [{"id": m, "x_km": x, "y_km": y} for m, (x, y) in opt.manifolds.items()],
+        "assignment": [{"well_id": w, "manifold_id": m} for w, m in opt.assignment.items()],
+        "host": {"x_km": opt.host[0], "y_km": opt.host[1]},
+        "n_manifolds": opt.n_manifolds,
+        "total_length_km": opt.total_length_km,
+        "simple_layout_length_km": naive_layout(wells, host=host).total_length_km,
+        "reduction_vs_simple_fraction": improvement_vs_naive(wells, k, host=host),
+    }
+
+
 ADAPTERS = {
+    "subsea_layout_length": subsea_layout_length,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
@@ -250,20 +277,24 @@ ADAPTERS = {
 
 
 def main(argv=None):
+    """Accept a clean worldenergydata checkout path and optionally one registered tool name."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--worldenergydata", required=True, type=Path, help="worldenergydata checkout")
-    repo = ap.parse_args(argv).worldenergydata.resolve()
+    ap.add_argument("--tool", choices=ADAPTERS, help="refresh only this tool in the existing fixture")
+    args = ap.parse_args(argv)
+    repo = args.worldenergydata.resolve()
     if git(repo, "status", "--porcelain", "--untracked-files=no"):
         sys.exit("worldenergydata checkout has local changes; use a clean checkout of main")
-
-    from worldenergydata.cost import escalation_mcp
-
-    if repo not in Path(escalation_mcp.__file__).resolve().parents:
-        sys.exit(f"imported worldenergydata from {escalation_mcp.__file__}, not from {repo}")
 
     spec = json.loads(CASES.read_text(encoding="utf-8"))
     tools = {}
     for tool, entry in spec["tools"].items():
+        if args.tool and tool != args.tool:
+            continue
+        for path in entry["ported_from"]:
+            module = importlib.import_module(path.rsplit(".", 1)[0])
+            if repo not in Path(module.__file__).resolve().parents:
+                sys.exit(f"imported worldenergydata from {module.__file__}, not from {repo}")
         cases = []
         for case in entry["cases"]:
             got = dict(leaves(ADAPTERS[tool](case["arguments"])))
@@ -288,9 +319,14 @@ def main(argv=None):
         "known_drift": spec["known_drift"],
         "tools": tools,
     }
+    if args.tool:
+        previous = json.loads(OUT.read_text(encoding="utf-8"))
+        previous["tools"][args.tool] = {"worldenergydata": doc["worldenergydata"], **tools[args.tool]}
+        doc = previous
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    HOLDER_CASES.write_text(json.dumps(lease_holder_cases(repo), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {HOLDER_CASES.relative_to(ROOT)}")
+    if not args.tool or args.tool == "bsee_lease_history":
+        HOLDER_CASES.write_text(json.dumps(lease_holder_cases(repo), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {HOLDER_CASES.relative_to(ROOT)}")
     print(f"wrote {OUT.relative_to(ROOT)}: {sum(len(t['cases']) for t in tools.values())} cases, {commit[:12]}")
 
 

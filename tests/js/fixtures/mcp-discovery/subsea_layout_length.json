@@ -1,0 +1,15 @@
+{
+  "guidance": ["straight lines on a flat seabed","one-manifold length for comparison"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["wells"]},
+    "$.wells": {"type":"array","minItems":1,"maxItems":200,"unit":"km"},
+    "$.wells[]": {"type":"object","additionalProperties":false,"required":["id","x_km","y_km"]},
+    "$.wells[].id": {"type":"string","minLength":1,"maxLength":40},
+    "$.wells[].x_km": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"km"},
+    "$.wells[].y_km": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"km"},
+    "$.n_manifolds": {"type":"integer","minimum":1,"maximum":50,"default":1,"unit":"count"},
+    "$.host": {"type":"object","additionalProperties":false,"required":["x_km","y_km"],"unit":"km"},
+    "$.host.x_km": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"km"},
+    "$.host.y_km": {"type":"number","minimum":-1000000,"maximum":1000000,"unit":"km"}
+  }
+}

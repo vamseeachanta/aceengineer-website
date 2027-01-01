@@ -32,8 +32,6 @@ const EVIDENCE_PENDING = [
   'landing_string_screen',
   'lateral_pile_response',
   'pile_axial_load_displacement',
-  'pipeline_wall_check',
-  'power_path_availability',
   'production_profile',
   'riser_viv_screen',
   'static_dynamic_joint_rotation',

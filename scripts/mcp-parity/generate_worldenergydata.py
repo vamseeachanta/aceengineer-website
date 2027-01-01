@@ -2,7 +2,9 @@
 
 Same method and file format as generate.py, for tools ported from worldenergydata.
 Reads cases-worldenergydata.json and writes
-tests/parity/mcp-parity-worldenergydata.json. The cost comparison uses the website award basis and defers four-place rounding to display.
+tests/parity/mcp-parity-worldenergydata.json. The adapter renames fields and
+labels BOEM events by interest and status. The cost comparison uses the website
+award basis and defers four-place rounding to display.
 Also writes tests/js/fixtures/bsee-lease-holder-cases.json, the engine's own lease holder cases with their records.
 
 Usage, from the repository root, with a clean worldenergydata checkout of main:
@@ -50,7 +52,7 @@ def cost_escalation_factor(a):
 def cost_scope_crosscheck(a):
     from worldenergydata.cost import scope_crosscheck as xc, scope_crosscheck_mcp as engine
 
-    from build_cost_crosscheck_snapshot import AWARD_BASIS, award_reference
+    from build_cost_crosscheck_snapshot import AWARD_BASIS, award_reference, quantity_sources
 
     # The upstream formatter rounds intermediate rates before comparison and scaling.
     # Defer only that formatter. The engine still computes all positions, percentiles,
@@ -60,6 +62,12 @@ def cost_scope_crosscheck(a):
     with patch.object(xc, "_round", lambda value: value):
         r = engine._canonical(xc.cross_check(dict(a), reference=reference))
     engine._assert_public_escalation(r)
+
+    # Apply the same field citations as the snapshot, leaving CAPEX sources intact.
+    sources = {row.project: quantity_sources(row) for row in reference.register}
+    for check in r["quantity_checks"]:
+        for row in check.get("source_rows", []):
+            row.update(sources[row["id"]].get(check["register_column"], {}))
 
     for e in r["elements"] + r["quantity_checks"]:
         if e.get("element") in AWARD_BASIS:
@@ -129,6 +137,18 @@ def lease_provenance(about):
     return {"retrieved_utc": about["retrieved_utc"], "archives": archives}
 
 
+def label_lease_events(rows):
+    """Use the public event names for the engine's generic owner and lease rows."""
+    for row in rows:
+        if row["event"] == "lease_effective" and row["status"] in {"REJECT", "NO-ISS", "NO-EXE"}:
+            row["event"] = "not_issued"
+        elif row["event"] == "owner" and row["status"] == "T":
+            row["event"] = "terminated_interest"
+        elif row["source_file"].endswith("/mv_serreg_lease_owner_groups.txt"):
+            detail = (row["detail"] or "").lower()
+            row["event"] = "operating_rights" if "operating right" in detail and "title" not in detail else "assignment_group"
+
+
 def bsee_lease_history(a):
     from worldenergydata.bsee.boem_lease_history import mcp_tool
 
@@ -136,6 +156,7 @@ def bsee_lease_history(a):
     r = mcp_tool(dict(a), source=source, provenance=lease_provenance(source.about))
     if "error" in r:
         raise ValueError(r["error"]["message"])
+    label_lease_events(r["rows"])
     names = ("query", "leases", "rows", "holders_by_lease", "holder_periods", "holders_source", "holders_as_of", "holders_message", "interest_check")
     out = {k: r[k] for k in names if k in r} | {"row_count": len(r["rows"])}
     if "holder_periods" in r:
@@ -232,6 +253,16 @@ def offshore_operator_production(a):
             "all_other_operators": {"total_kboed": float(other.iloc[0].TOTAL_KBOED)} if len(other) else None}
 
 
+def safety_incidence_rate(a):
+    from worldenergydata.hse.incidence_rate import incidence_rate
+    from worldenergydata.hse.peer_quartiles import peer_quartiles
+
+    out = {"rate_per_200000_hours": incidence_rate(a["incident_count"], a["hours_worked"])}
+    if "peer_rates" in a:
+        out["peer_quartiles"] = peer_quartiles(a["peer_rates"])  # None below 10 rates; the tool's schema refuses those
+    return out
+
+
 ADAPTERS = {
     "offshore_operator_production": offshore_operator_production,
     "metocean_weibull_hs": metocean_weibull_hs,
@@ -239,6 +270,7 @@ ADAPTERS = {
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
+    "safety_incidence_rate": safety_incidence_rate,
 }
 
 

@@ -58,7 +58,12 @@ function crossCheck(a) {
 }
 
 // box_hydro_coefficients._lookup: linear interpolation; a ratio outside the table is refused, never clipped.
-function lookup(table, name, ratio, fields) {
+// A ratio within 1e-9 (relative) of a table end is that end, as digitalmodel's _snap with math.isclose(rel_tol=1e-9):
+// 1.2 / sqrt(3.6 x 0.4) gives 0.9999999999999998 and 1.04 / 0.00104 gives 1000.0000000000001.
+// Input domain: ratio is a quotient of schema-validated finite positive numbers; a NaN ratio is refused below.
+function lookup(table, name, value, fields) {
+  const ends = [table[0][0], table[table.length - 1][0]];
+  const ratio = ends.find(end => atLeast(value, end) && atMost(value, end)) ?? value;
   if (!(table[0][0] <= ratio && ratio <= table[table.length - 1][0])) {
     throw new RefusedInput(`${fields}: table ${name}: ratio ${ratio.toFixed(4)} is outside ${table[0][0]} to ${table[table.length - 1][0]}; `
       + 'the workbook returns #N/A here and no value is extrapolated. Change the box dimensions');

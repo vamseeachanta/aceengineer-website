@@ -49,7 +49,6 @@ describe('point 3: edition basis in the public entries', () => {
     ['bollard_pull_required', /DNV-RP-H103 \(2011\), 3\.2\.4\.1/],
     ['bollard_pull_required', /DNV-OS-C301 \(April 2011\)/],
     ['pile_axial_capacity_clay', /API RP 2GEO Section 8\.1\.2/],
-    ['pile_axial_load_displacement', /API RP 2GEO \(2011\) Sec\. 8\.4/],
     ['pipe_wall_thickness', /ASME B31\.3 304\.1\.2 equation \(3a\)/],
     ['riser_top_tension', /API RP 16Q, .*Section 3\.3/],
   ])('%s marks %s as assumed', (name, pattern) => {
@@ -57,6 +56,13 @@ describe('point 3: edition basis in the public entries', () => {
     const ref = entry(name).method_references.find(r => pattern.test(r));
     expect(ref).toBeDefined();
     expect(ref.startsWith(ASSUMED)).toBe(true);
+  });
+
+  test('pile_axial_load_displacement qualifies the clay and tip clause without an edition year', () => {
+    const pile = entry('pile_axial_load_displacement');
+    expect(pile.edition_basis).toBe(EDITION_NOT_ESTABLISHED);
+    expect(pile.method_references[0]).toMatch(/API RP 2GEO Sec\. 8\.4.*assumed, not checked.*clay t-z and tip Q-z only/);
+    expect(pile.method_references[1]).toMatch(/digitalmodel.*legacy linear sand/);
   });
 
   test('no standard clause of a tool without an established edition is published unqualified', () => {

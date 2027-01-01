@@ -2,7 +2,9 @@
 
 `cash_flow_value` calculates net present value, internal rate of return and payback for equally spaced annual or monthly cash flows. The first flow occurs at time 0 and each later flow at the end of its period. For an annual discount rate r expressed as a fraction, the monthly rate is (1 + r)^(1/12) − 1.
 
-The tool lists each distinct rate it finds in `rates_per_period`, counting a repeated root once. A rate at which the net present value only touches zero is listed only when it is an exact repeated root of the cash-flow polynomial, confirmed with integer arithmetic. It selects a rate only if it is unique or is the sole nonnegative rate. If it finds two positive rates, both `irr_per_period` and `irr_annual` are `null`. The scan can miss closely spaced rates.
+The tool lists each distinct rate it finds in `rates_per_period`, counting a repeated root once. It checks for repeated roots by finding the common factors of the cash-flow polynomial and its derivative with integer arithmetic. The scan can miss closely spaced rates.
+
+The tool selects a rate only if it is unique or is the sole nonnegative rate. For example, the annual flows `[-10000, 56000, -125400, 140360, -78529, 17569.2]` give zero net present value at both 10% and 20%. The net present value touches zero at 10% and crosses zero at 20%. The tool lists both rates, leaves `irr_per_period` and `irr_annual` as `null` and warns that the rate is not unique.
 
 Payback is the first period when the undiscounted balance recovers from a deficit. The calculation allows for rounding in the supplied amounts. The example uses invented inputs and gives no investment advice.
 

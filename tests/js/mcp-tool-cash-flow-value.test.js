@@ -60,15 +60,23 @@ describe('cash_flow_value', () => {
     expect(result.rates_per_period.map(r => Number(r.toFixed(9)))).toEqual([0.002, 0.004, 0.1]);
   });
 
-  test('roots of order three to five keep their rate (review round 3 of #758)', () => {
+  test.each(['annual', 'monthly'])('a fourth-order root rules out selecting 20% for %s flows', period => {
     // -10000 (y - 1.1)^4 (y - 1.2) in y = 1 + r: 10 % and 20 % are both rates, so none is selected.
-    const both = run({ ...tool.example, cash_flows: [-10000, 56000, -125400, 140360, -78529, 17569.2] }).result;
-    expect(both.rates_per_period.map(r => Number(r.toFixed(12)))).toEqual([0.1, 0.2]);
-    expect(both.irr_per_period).toBeNull();
+    const cash_flows = [-10000, 56000, -125400, 140360, -78529, 17569.2];
+    const { result, warnings } = run({ cash_flows, discount_rate_percent: 10, period });
+    expect(result.rates_per_period).toEqual([expect.closeTo(0.1, 12), expect.closeTo(0.2, 12)]);
+    expect(result.irr_per_period).toBeNull();
+    expect(result.irr_annual).toBeNull();
+    expect(result.irr_note).toMatch(/not unique/);
+    expect(warnings).toContainEqual(expect.stringContaining(result.irr_note));
+  });
+
+  test('isolated fourth- and third-order roots each give a unique IRR', () => {
     // -10000 (y - 1.1)^4 = -10000 y^4 + 44000 y^3 - 72600 y^2 + 53240 y - 14641.
     const fourth = run({ ...tool.example, cash_flows: [-10000, 44000, -72600, 53240, -14641] }).result;
     expect(fourth.rates_per_period).toHaveLength(1);
     expect(fourth.irr_per_period).toBeCloseTo(0.1, 12);
+    expect(fourth.irr_annual).toBeCloseTo(0.1, 12);
     // -(y - 1.1)^3 = -y^3 + 3.3 y^2 - 3.63 y + 1.331: bisection in floats stopped at 10.0005 %.
     const third = run({ ...tool.example, cash_flows: [-1, 3.3, -3.63, 1.331] }).result;
     expect(third.irr_per_period).toBeCloseTo(0.1, 12);

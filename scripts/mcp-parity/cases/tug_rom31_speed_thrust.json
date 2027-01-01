@@ -123,6 +123,14 @@
    }
   },
   {
+   "label": "Fixed pitch, 30 t, exact tie at 99.9814453125 % speed",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.999814453125,
+    "bollard_pull_t": 30
+   }
+  },
+  {
    "label": "Controllable pitch, 100 % speed: zero thrust",
    "arguments": {
     "propeller": "controllable_pitch",

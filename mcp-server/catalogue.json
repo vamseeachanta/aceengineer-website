@@ -8588,7 +8588,7 @@
       "known_limits": [
         "Read from a figure drawn for a 2000 CV tug; tugs of other power are not covered, and the scaling of the curve to them is not established.",
         "Digitised curve points carry a reading uncertainty of about 1 point of thrust; from 55 % to 90 % speed only the band of all lines is given, not one value.",
-        "The reference speed for 100 % is not stated in the figure: not established.",
+        "Figure 5.05 does not specify the reference speed for 100 %. Equating it with the tug’s full speed is an assumption.",
         "Ahead thrust only: push in push mode and thrust in other directions are not covered."
       ]
     },

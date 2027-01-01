@@ -7,7 +7,9 @@
  * Each expected value below is a station value or a linear interpolation between two stations, written by hand,
  * not read from the tool.
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const fs = require('node:fs');
+const path = require('node:path');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 
 describe('tug_rom31_speed_thrust', () => {
   const tool = TOOLS.find(t => t.name === 'tug_rom31_speed_thrust');
@@ -19,6 +21,30 @@ describe('tug_rom31_speed_thrust', () => {
     expect(tool).toBeDefined();
     expect(tool.example).toEqual({ propeller: 'fixed_pitch', speed_fraction: 0.25, bollard_pull_t: 30 });
     expect(tool.portedFrom).toEqual(['digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed']);
+  });
+
+  test('tool_details uses the figure reference speed for the 0.25 example', () => {
+    const { entry, worked_example: example } = call('tool_details', { tool: tool.name }).structuredContent.result;
+    expect(example.prompt).toMatch(/25\s*% of Figure 5\.05['’]s reference speed/);
+    expect(example.prompt).not.toMatch(/full speed/i);
+    expect(entry.known_limits.join(' ')).toMatch(/full speed.*assumption/i);
+    expect(example.arguments.speed_fraction).toBe(0.25);
+    expect(example.result.thrust_t).toBeCloseTo(30 * 92.1 / 99.7, 12);
+  });
+
+  test('direct and MCP calls validate every field before doing arithmetic', () => {
+    for (const field of ['propeller', 'speed_fraction', 'bollard_pull_t']) {
+      for (const value of [false, true, null, NaN, Infinity, new Date(0), '2026-12-26', 'P1D', '1+2j',
+        '1 t', '', { value: 1, mask: true }, [null, null]]) {
+        const args = { ...tool.example, [field]: value };
+        expect(() => tool.compute(args)).toThrow(field);
+        expect(run(args).isError).toBe(true);
+      }
+    }
+    expect(() => tool.compute({ propeller: 'fixed_pitch' })).toThrow('speed_fraction');
+    expect(() => tool.compute({ speed_fraction: 0.25 })).toThrow('propeller');
+    expect(() => tool.compute({ ...tool.example, bollard_pull_t: 500.01 })).toThrow('bollard_pull_t');
+    expect(() => tool.compute({ ...tool.example, speed_fraction: 1.000000002 })).toThrow('speed_fraction');
   });
 
   test('fixed pitch at 25 % speed: 92.1 % of the 100 % mark, 92.1/99.7 of its own bollard pull', () => {
@@ -39,6 +65,14 @@ describe('tug_rom31_speed_thrust', () => {
     expect(ok({ propeller: 'fixed_pitch', speed_fraction: 0.525 }).result.thrust_percent).toBeCloseTo(75.95, 12);
     // Curve 6 has a dash gap at 35 %: the value lies between its 30 % (75.7) and 40 % (72.5) stations.
     expect(ok({ propeller: 'voith_schneider', speed_fraction: 0.35 }).result.thrust_percent).toBeCloseTo(74.1, 12);
+  });
+
+  test.each(['method', 'tool page'])('%s explains the missing Voith-Schneider station', source => {
+    const text = source === 'method'
+      ? ok({ propeller: 'voith_schneider', speed_fraction: 0.35 }).method.description
+      : fs.readFileSync(path.join(ROOT, 'docs/mcp/tools/tug_rom31_speed_thrust.md'), 'utf8');
+    expect(text).toMatch(/curve 6 .*Voith-Schneider.*no station at 35\s*%/i);
+    expect(text).toMatch(/interpolat.*10[- ](?:percentage[- ])?point gap from 30\s*% to 40\s*%/i);
   });
 
   test('zero speed returns each curve start; controllable pitch with nozzle starts at 125.1 %', () => {
@@ -81,6 +115,13 @@ describe('tug_rom31_speed_thrust', () => {
     expect(r.thrust_t).toBeCloseTo(20 * 19.2 / 82.2, 12);
     expect(ok({ propeller: 'fixed_pitch', speed_fraction: 1 }).result.thrust_percent).toBe(0);
     expect(ok({ propeller: 'fixed_pitch', speed_fraction: 0.9 }).result.status).toBe('common');
+  });
+
+  test('exact ties round to an even ninth decimal in speed percent', () => {
+    const tug = { propeller: 'fixed_pitch', bollard_pull_t: 30 };
+    // Products are exactly 99.9814453125 and 99.9833984375 respectively.
+    expect(ok({ ...tug, speed_fraction: 0.999814453125 }).result.speed_percent).toBe(99.981445312);
+    expect(ok({ ...tug, speed_fraction: 0.999833984375 }).result.speed_percent).toBe(99.983398438);
   });
 
   test('a speed just above 1 uses the last station only within the input tolerance', () => {

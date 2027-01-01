@@ -28,9 +28,14 @@ describe('tug_beam_coefficients', () => {
     expect(tool.example).toEqual(CASE);
   });
 
+  test('the wind method states only the verified beam shape factor', () => {
+    const { description } = ok(CASE).method;
+    expect(description).toContain('fyw = 1 at 90 deg');
+    expect(description).not.toMatch(/sin\s*5t/);
+  });
+
   test('Eq. 4-2 destroyer: Cyw = 0.940 C (Figure 4-5), so 0.92 x 0.940 for a typical ship at beam wind', () => {
     const { result: r } = ok(CASE);
-    // fyw(90 deg) = (1 - 0.05 sin 450 deg) / 0.95 = 1 (Eq. 4-3).
     expect(r.wind_cy).toBeCloseTo(0.92 * 0.940, 3);
     expect(r.wind_cy_low / 0.82).toBeCloseTo(r.wind_cy / 0.92, 12);
     expect(r.wind_cy_high / 1.02).toBeCloseTo(r.wind_cy / 0.92, 12);
@@ -55,6 +60,15 @@ describe('tug_beam_coefficients', () => {
     expect(r.cur_cy_low).toBeCloseTo(C0 + (3.2 - C0) * td ** 5, 12);
     expect(r.cur_cy_high).toBeCloseTo(r.cur_cy, 12);
     expect(r.cur_area_m2).toBeCloseTo(124.36 * 4.389, 9);
+  });
+
+  test('the report labels the coefficient extrema across K, with the minimum at K = 5 here', () => {
+    const { labels } = require('../../scripts/mcp/report-tools/tug_beam_coefficients');
+    const { result } = ok(CASE);
+    expect(result.cur_cy_low).toBeCloseTo(0.853971, 6);
+    expect(result.cur_cy_high).toBeCloseTo(1.050215, 6);
+    expect(labels.cur_cy_low[0]).toMatch(/minimum.*coefficient.*2, 3 and 5/i);
+    expect(labels.cur_cy_high[0]).toMatch(/maximum.*coefficient.*2, 3 and 5/i);
   });
 
   test('Table 4-6 FFG-7 at 1.5 m/s: the current coefficient gives 1303 kN at T/d = 0.72 (rho_w 1026)', () => {

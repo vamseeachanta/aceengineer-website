@@ -61,9 +61,8 @@ function crossCheck(a) {
 }
 
 function compute(a) {
-  // Eq. 4-2 and Eq. 4-3 at beam wind.
-  const t = rad(THETA);
-  const shape = (Math.sin(t) - 0.05 * Math.sin(5 * t)) / 0.95;
+  // Eq. 4-2 at beam wind. Only the 90 deg value of Eq. 4-3 is needed.
+  const shape = 1;
   const cyw = Object.fromEntries(Object.entries(EMPIRICAL_C).map(([k, c]) => [k,
     (c * ((0.5 * (a.super_height_m + a.hull_height_m) / HR) ** (2 / 7) * a.super_area_m2 + (0.5 * a.hull_height_m / HR) ** (2 / 7) * a.hull_area_m2) / a.side_area_m2) * shape]));
   // Eq. 4-8, Table 4-5.
@@ -104,7 +103,7 @@ function compute(a) {
   return {
     result,
     method: 'Beam wind at 90 deg: Cyw = C [(0.5 (hs + hh)/hr)^(2/7) As + (0.5 hh/hr)^(2/7) AH] / Ay with hr = 10 m (Eq. 4-2, '
-      + 'C from Table 4-2) times fyw = (sin t - 0.05 sin 5t)/0.95 (Eq. 4-3); yaw Cxyw from Eq. 4-8 and Table 4-5. Beam current: '
+      + 'C from Table 4-2) times fyw = 1 at 90 deg (Eq. 4-3). Wind yaw Cxyw uses Eq. 4-8 and Table 4-5. Beam current: '
       + 'Cyc = C0 + (C1 - C0)(T/d)^K with C0 = 0.22 sqrt(chi), chi = LwL^2 Am/(B V), Am = Cm B T, C1 = 3.2, K = 2 (Eq. 4-10); '
       + 'yaw Cyc ec/LwL with ec/LwL = a + b theta (Eq. 4-25, Table 4-10). Wind area Ay, current area LwL T and length LwL are '
       + 'the drag-form inputs of tug_push_alongside. Spread: C over 0.82 to 1.02, K over 2, 3 and 5.',

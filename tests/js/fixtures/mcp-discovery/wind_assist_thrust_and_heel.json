@@ -1,0 +1,130 @@
+{
+ "guidance": [
+  "thrust and heel per table row",
+  "true_10m",
+  "Default 1.225",
+  "From bow"
+ ],
+ "fields": {
+  "$": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rig_type",
+    "area_m2",
+    "count",
+    "heel_lever_m",
+    "table",
+    "table_source",
+    "table_locator",
+    "ship_speed_mps",
+    "wind_reference",
+    "wind_speed_mps",
+    "wind_angle_deg"
+   ]
+  },
+  "$.rig_type": {
+   "type": "string",
+   "enum": [
+    "rotor_sail",
+    "wing_sail"
+   ]
+  },
+  "$.area_m2": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "m2"
+  },
+  "$.count": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 20
+  },
+  "$.heel_lever_m": {
+   "type": "number",
+   "unit": "m"
+  },
+  "$.table": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 40
+  },
+  "$.table[]": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "setting",
+    "cl",
+    "cd"
+   ]
+  },
+  "$.table[].setting": {
+   "type": "number"
+  },
+  "$.table[].cl": {
+   "type": "number",
+   "unit": "dimensionless"
+  },
+  "$.table[].cd": {
+   "type": "number",
+   "unit": "dimensionless"
+  },
+  "$.table[].cp": {
+   "type": "number",
+   "unit": "dimensionless"
+  },
+  "$.table_source": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "$.table_locator": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "$.ship_speed_mps": {
+   "type": "number",
+   "minimum": 0,
+   "unit": "m/s"
+  },
+  "$.wind_reference": {
+   "type": "string",
+   "enum": [
+    "apparent",
+    "true_at_rig",
+    "true_10m"
+   ]
+  },
+  "$.wind_speed_mps": {
+   "type": "number",
+   "minimum": 0,
+   "unit": "m/s"
+  },
+  "$.wind_angle_deg": {
+   "type": "number",
+   "unit": "deg"
+  },
+  "$.z_ref_m": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "m"
+  },
+  "$.rho": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "kg/m3",
+   "statedDefault": 1.225
+  },
+  "$.displacement_t": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "t"
+  },
+  "$.gm_m": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "m"
+  }
+ }
+}

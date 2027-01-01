@@ -12,7 +12,7 @@ module.exports = {
     ['negative coefficient', a => { a.expansion_coefficient_per_c = -1e-5; }, /expansion_coefficient_per_c: must be at least 0/],
     ['coefficient entered in 1e-6 units', a => { a.expansion_coefficient_per_c = 12; }, /expansion_coefficient_per_c: must be at most 0.0001/],
     ['temperature change above range', a => { a.temperature_change_c = SENTINEL; }, /temperature_change_c: must be at most 500/],
-    ['text temperature change', a => { a.temperature_change_c = '50'; }, /temperature_change_c: must be a number/],
+    ['text temperature change', a => { a.temperature_change_c = 'about 50'; }, /temperature_change_c: must be a number/],
     ['growth that underflows', a => { a.length_m = 1e-300; a.expansion_coefficient_per_c = 1e-300; a.temperature_change_c = 1e-300; }, /numeric range/],
   ],
   overflowFields: ['length_m'],

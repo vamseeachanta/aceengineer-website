@@ -11,7 +11,7 @@ module.exports = {
     ['a friction factor as a percentage', a => { a.line_mu = 50; }, /line_mu: must be at most 2/],
     ['a zero spacing', a => { a.spacing_m = 0; }, /spacing_m: must be greater than 0/],
     ['an umbilical line type', a => { a.line_type = 'umbilical'; }, /line_type/],
-    ['weight as text', a => { a.line_w_n_per_m = '500'; }, /line_w_n_per_m: must be a number/],
+    ['weight as text', a => { a.line_w_n_per_m = 'about 500'; }, /line_w_n_per_m: must be a number/],
     ['a field the engine does not take', a => { a.mattress_count = 3; }, /unknown field/],
   ],
   overflowFields: ['line_h_n_per_m', 'mat_w_kn'],

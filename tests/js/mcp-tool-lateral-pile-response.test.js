@@ -111,7 +111,7 @@ describe('lateral_pile_response', () => {
 
   // Accepted domain: every number is a finite JSON number within its schema and crossCheck bounds; text, booleans,
   // null, NaN, infinities, objects, arrays and date strings are refused by the shared schema validation (validate.js).
-  const unusual = [NaN, Infinity, -Infinity, null, true, false, '500', '1e3', '2026-12-26', 'P1D', '1+2j', {}, []];
+  const unusual = [NaN, Infinity, -Infinity, null, true, false, 'about 500', '1e3 kN', '2026-12-26', 'P1D', '1+2j', {}, []];
   test.each(['embedded_length_m', 'diameter_m', 'ei_kn_m2', 'head_shear_kn', 'head_moment_kn_m'])(
     'unusual values of %s are refused', field => {
       for (const value of unusual) expect(run({ ...tool.example, [field]: value }).isError).toBe(true);

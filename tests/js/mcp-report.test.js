@@ -28,6 +28,34 @@ const pipe = TOOLS.find(t => t.name === 'pipe_burst');
 const saved = () => reply(pipe.name, pipe.example).result.structuredContent;
 const render = (value, local = SAME_CODE) => renderReport(JSON.stringify(value), { local });
 
+test('Deckhand reports separate live and GitHub cutoffs in the result and stage labels', () => {
+  const envelope = reply('deckhand_status', { domain: 'well' }).result.structuredContent;
+  const { live_utc, snapshot_utc, counts } = envelope.result;
+  const html = render(envelope);
+  const lead = html.match(/<span class="lead">(.+?)<\/span>/)[1];
+  expect(lead).toBe(`${counts.live.now} live tools in well (dates through ${live_utc}). `
+    + `At ${snapshot_utc}, ${counts.in_proof.now} in proof, ${counts.in_build.now} in build and ${counts.promised.now} promised.`);
+  expect(html).not.toMatch(/Count at the snapshot|Status of the Deckhand tools at the snapshot time/);
+  expect(labels.now[0]).toBe('Stage count');
+});
+
+test('Deckhand summaries reject malformed counts, domains and cutoffs and support earlier single-cutoff replies', () => {
+  const { answer } = require('../../scripts/mcp/report-tools/deckhand_status');
+  const { inputs, result } = reply('deckhand_status', {}).result.structuredContent;
+  const { live_utc, ...previous } = result;
+  expect(answer(inputs, previous)).toContain(`live tools (dates through ${result.snapshot_utc})`);
+  for (const bad of [null, false, NaN, new Date(), new Int32Array([1]), { masked: true }, { re: 1 }, '1 day', '2027-02-30T12:00Z']) {
+    expect(() => answer(bad, result)).toThrow();
+    expect(() => answer({ domain: bad }, result)).toThrow();
+    expect(() => answer(inputs, bad)).toThrow();
+    for (const key of ['live_utc', 'snapshot_utc']) expect(() => answer(inputs, { ...result, [key]: bad })).toThrow();
+    for (const stage of Object.keys(result.counts)) {
+      const counts = { ...result.counts, [stage]: { now: bad } };
+      expect(() => answer(inputs, { ...result, counts })).toThrow();
+    }
+  }
+});
+
 function withCodeValues(name, changes, overrides = {}) {
   const { example, codeValues } = TOOLS.find(t => t.name === name);
   const inputs = { ...example, ...overrides };

@@ -10,7 +10,7 @@
 //   node scripts/mcp/build-deckhand-status.js --dates   fill missing dates from full local Git history and refresh
 //                                                       the built picture if present (no network)
 //   node scripts/mcp/build-deckhand-status.js --check   check the snapshot, go-live dates and any existing build
-//                                                       (--strict requires a compressed release snapshot)
+//                                                       (--strict requires compression and every date on main)
 //   node scripts/mcp/build-deckhand-status.js --summary compare with a previous snapshot on stdin
 //
 // The snapshot mcp-server/data/deckhand_status.json, dated by snapshot_utc:
@@ -19,8 +19,7 @@
 //   promised  [issue, opened, goal]             open mcp-candidate issues of the digitalmodel programme #7286
 //                                               that no Deckhand tool issue names yet
 // The go-live dates mcp-server/data/deckhand_live_dates.json: for each tool, the UTC date of the first-parent commit
-// of main that added its file at its current path (the release history: main is what is deployed). A tool without
-// a date there is shown as "date not recorded" in a preview and fails the release check.
+// of main that added its file at its current path. Tool branches leave dates pending until that commit exists.
 
 const fs = require('fs');
 const path = require('path');
@@ -44,6 +43,18 @@ const PROGRAMME = 7286;
 const MAX_BYTES = 4096;
 const GOAL_CHARS = 48;
 const STAGES = ['in_proof', 'in_build', 'promised'];
+const RELEASE_REF = 'origin/main';
+const NO_HISTORY = 'Dates require full origin/main history. Fetch origin/main and unshallow the checkout.';
+const DATE_INPUTS = {
+  tools: { ...TOOLS_SCHEMA, items: {
+    ...TOOLS_SCHEMA.items, required: ['name', 'source'], properties: {
+      ...TOOLS_SCHEMA.items.properties, source: { type: 'string', pattern: '^mcp-server/tools/[a-z0-9_-]+\\.js$' },
+    },
+  } },
+  history: { type: ['object', 'null'], required: ['ref'], properties: {
+    ref: { type: 'string', pattern: '^[A-Za-z0-9_./-]+$' },
+  } },
+};
 
 const snakeName = file => path.basename(file, '.js').replace(/-/g, '_');
 const utcMinute = iso => new Date(iso).toISOString().slice(0, 16) + 'Z';
@@ -58,18 +69,16 @@ const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', ma
 /**
  * The release history: for each file under mcp-server/tools/, the UTC date of the first-parent commit of `ref`
  * that added it at that path (renames are not followed). null when the clone has no full history (a shallow
- * release clone), so dates cannot be proved there. `ref` defaults to origin/main, else HEAD. `added` maps a file to
+ * release clone), so dates cannot be proved there. Never substitute a branch tip. `added` maps a file to
  * its UTC date; `addedAt` maps it to the UTC minute of that commit, so a check can tell an addition made before the
  * dates were recorded from a later one on the same day.
  */
-function releaseHistory({ cwd = ROOT, ref = process.env.DECKHAND_STATUS_REF } = {}) {
+function releaseHistory() {
+  const ref = RELEASE_REF;
   try {
-    if (git(['rev-parse', '--is-shallow-repository'], cwd) !== 'false') return null;
-    if (!ref) {
-      try { git(['rev-parse', '--verify', '-q', 'origin/main'], cwd); ref = 'origin/main'; } catch { ref = 'HEAD'; }
-    }
+    if (git(['rev-parse', '--is-shallow-repository'], ROOT) !== 'false') return null;
     const out = git(['log', ref, '--first-parent', '-m', '--no-renames', '--diff-filter=A', '--format=@%cI',
-      '--name-only', '--', TOOLS_DIR], cwd);
+      '--name-only', '--', TOOLS_DIR], ROOT);
     const added = new Map();
     const addedAt = new Map();
     let at = null;
@@ -80,13 +89,13 @@ function releaseHistory({ cwd = ROOT, ref = process.env.DECKHAND_STATUS_REF } = 
         addedAt.set(line.trim(), at);
       }
     }
-    return { ref, head_utc: utcMinute(git(['log', '-1', '--format=%cI', ref], cwd)), added, addedAt };
+    return { ref, head_utc: utcMinute(git(['log', '-1', '--format=%cI', ref], ROOT)), added, addedAt };
   } catch {
     return null;
   }
 }
 
-/** One entry per line, so that two pull requests that each add a date merge without a conflict. */
+/** Sort dates and write one entry per line for review after a release. */
 function serialiseDates(record) {
   const names = Object.keys(record.dates).sort();
   const rows = names.map(name => `    ${JSON.stringify(name)}: ${JSON.stringify(record.dates[name])}`);
@@ -95,23 +104,33 @@ function serialiseDates(record) {
 }
 
 /**
- * The go-live dates with the missing ones filled in from the release history. Recorded dates are kept; dates of
- * tools no longer served are dropped. Without full history (history null) no date is filled.
+ * Fill a UTC date record from full first-parent history and registry tools with source paths.
+ * Keep recorded dates, drop retired tools and leave unmerged additions pending.
  */
-function fillDates(record, { history = releaseHistory(), tools = releaseTools() } = {}) {
+function fillDates(record, options = {}) {
+  const invalid = validate({ type: 'object', additionalProperties: false, properties: DATE_INPUTS }, options);
+  if (invalid || Object.prototype.toString.call(options) !== '[object Object]') throw new TypeError(invalid || 'invalid date options');
+  const { history = releaseHistory(), tools = releaseTools() } = options;
+  if (!history || !isUtcMinute(history.head_utc) || !(history.added instanceof Map)) throw new Error(NO_HISTORY);
+  if (!isUtcMinute(record?.dates_utc) || record.ref !== history.ref
+    || Object.prototype.toString.call(record.dates) !== '[object Object]') throw new TypeError('invalid date record');
+  for (const [name, date] of Object.entries(record.dates)) {
+    if (!isDate(date) || date > record.dates_utc.slice(0, 10)) throw new TypeError(`${name}: invalid go-live date`);
+  }
   const served = new Set(tools.map(t => t.name));
   const dates = Object.fromEntries(Object.entries(record.dates).filter(([name]) => served.has(name)));
   const filled = [];
-  if (history) {
-    for (const tool of tools) {
-      const date = history.added.get(tool.source);
-      if (!(tool.name in dates) && date) { dates[tool.name] = date; filled.push(tool.name); }
-    }
+  for (const tool of tools) {
+    const date = history.added.get(tool.source);
+    if (!Object.hasOwn(dates, tool.name) && date) { dates[tool.name] = date; filled.push(tool.name); }
   }
+  const updated = { dates_utc: filled.length ? history.head_utc : record.dates_utc, ref: history.ref, dates };
+  const problems = checkDates(updated, { history, tools, strict: true });
+  if (problems.length) throw new Error(problems.join('\n'));
   return {
-    record: filled.length ? { dates_utc: history.head_utc, ref: history.ref, dates } : { ...record, dates },
+    record: updated,
     filled,
-    missing: tools.map(t => t.name).filter(name => !(name in dates)),
+    missing: tools.map(t => t.name).filter(name => !Object.hasOwn(dates, name)),
   };
 }
 
@@ -119,14 +138,14 @@ function fillDates(record, { history = releaseHistory(), tools = releaseTools() 
  * Problems of the committed go-live dates; an empty list when they hold. dates_utc must be a real UTC minute and each
  * recorded date a real calendar date on or before it, for a served tool. Where the full history is at hand, a recorded
  * date must be the one git gives, and a served tool whose file reached `ref` at or before dates_utc must have its
- * date recorded. A later addition must be absent, even on the recording day. History is null in a shallow
- * clone, otherwise it maps registry source paths to calendar dates and (where known) UTC minutes.
+ * date recorded. A later addition must be absent, even on the recording day. Strict mode also flags
+ * dates still pending after a merge. Both checks need full first-parent date and minute maps.
  */
 function checkDates(record, options = {}) {
   if (Object.prototype.toString.call(record?.dates) !== '[object Object]') return ['dates: missing'];
   if (Object.prototype.toString.call(options) !== '[object Object]') return ['invalid date options'];
   const invalid = validate({ type: 'object', additionalProperties: false, properties: {
-    tools: TOOLS_SCHEMA, history: { type: ['object', 'null'] },
+    ...DATE_INPUTS, strict: { type: 'boolean' },
   } }, options);
   if (invalid) return [invalid];
   const { history = releaseHistory(), tools = releaseTools() } = options;
@@ -139,41 +158,44 @@ function checkDates(record, options = {}) {
     if (!isDate(date)) problems.push(`${name}: ${JSON.stringify(date)} is not a calendar date`);
     else if (isUtcMinute(at) && date > at.slice(0, 10)) problems.push(`${name}: ${date} is after dates_utc ${at}`);
   }
-  if (history === null || !isUtcMinute(at)) return problems;
-  if (!(history.added instanceof Map) || (history.addedAt !== undefined && !(history.addedAt instanceof Map))) {
+  if (history === null) return problems.length ? problems : [NO_HISTORY];
+  if (!isUtcMinute(at)) return problems;
+  if (!(history.added instanceof Map) || !(history.addedAt instanceof Map)) {
     return [...problems, 'history: invalid addition maps'];
+  }
+  if (record.ref !== undefined && record.ref !== history.ref) problems.push('ref: does not match release history');
+  if (history.head_utc !== undefined && (!isUtcMinute(history.head_utc) || at > history.head_utc)) {
+    problems.push(`dates_utc: cannot verify ${at} against the head of ${history.ref}`);
   }
   for (const tool of tools) {
     const date = history.added.get(tool.source);
-    const when = history.addedAt?.get(tool.source);
+    const when = history.addedAt.get(tool.source);
     const recorded = record.dates[tool.name];
-    if (history.addedAt?.has(tool.source) && !isUtcMinute(when)) {
+    if ((history.added.has(tool.source) || history.addedAt.has(tool.source)) && !isUtcMinute(when)) {
       problems.push(`${tool.name}: addition is not a UTC minute`);
+    } else if (when && date !== when.slice(0, 10)) {
+      problems.push(`${tool.name}: addition date and minute disagree`);
     } else if (recorded !== undefined && isDate(recorded) && recorded !== date) {
       problems.push(`${tool.name}: ${recorded} recorded, ${date ?? 'no addition'} in the release history (${history.ref})`);
     } else if (recorded === at.slice(0, 10) && when > at) {
       problems.push(`${tool.name}: reached ${history.ref} at ${when}, after dates_utc ${at}`);
     } else if (recorded === undefined && when && when <= at) {
       problems.push(`${tool.name}: no date recorded, but it reached ${history.ref} at ${when}, not after dates_utc ${at}`);
+    } else if (options.strict && recorded === undefined && when) {
+      problems.push(`${tool.name}: no date recorded after reaching ${history.ref} at ${when} (run --dates)`);
     }
   }
   return problems;
 }
 
-// A historical record can predate an addition. A release must cover the entire
-// registry, even when CI has only a shallow checkout or the cutoff is stale.
-function checkReleaseDates(record) {
-  const tools = releaseTools();
-  const problems = checkDates(record, { tools });
-  if (problems.length) return problems;
-  return tools.filter(t => !Object.hasOwn(record.dates, t.name))
-    .map(t => `${t.name}: no date recorded for this release (run --dates with full main history)`);
+// A release record names origin/main. A branch cannot supply its own release history.
+function checkReleaseDates(record, strict = false) {
+  if (record?.ref !== RELEASE_REF) return [`ref: expected ${RELEASE_REF}`];
+  return checkDates(record, { tools: releaseTools(), strict });
 }
 
 function writeDates() {
-  const history = releaseHistory();
-  if (!history) console.error('no full git history: no date filled (git fetch --unshallow)');
-  const { record, filled, missing } = fillDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')), { history });
+  const { record, filled, missing } = fillDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')));
   fs.writeFileSync(DATES_FILE, serialiseDates(record));
   if (fs.existsSync(BUILT_FILE)) writePicture();
   console.log(`${path.relative(ROOT, DATES_FILE)}: ${filled.length} filled${filled.length ? ` (${filled.join(', ')})` : ''}, `
@@ -222,6 +244,9 @@ function checkSnapshot(stored, options = {}) {
     });
   }
   if (!Array.isArray(snapshot.repos)) problems.push('repos: missing');
+  else if (validate({ type: 'object', properties: {
+    repos: { type: 'array', items: { type: 'string', pattern: '^[a-zA-Z0-9_.-]+$' } },
+  } }, snapshot)) problems.push('repos: invalid repository name');
   for (const key of Object.keys(snapshot)) {
     if (!['snapshot_utc', 'repos', ...STAGES].includes(key)) problems.push(`${key}: not a snapshot field (the build makes the live rows)`);
   }
@@ -337,8 +362,9 @@ function summary(current, committed) {
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {
-    const problems = checkSnapshot(fs.readFileSync(OUT), { strict: process.argv.includes('--strict') });
-    problems.push(...checkReleaseDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8'))));
+    const strict = process.argv.includes('--strict');
+    const problems = checkSnapshot(fs.readFileSync(OUT), { strict });
+    problems.push(...checkReleaseDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')), strict));
     if (fs.existsSync(BUILT_FILE)) problems.push(...pictureProblems(JSON.parse(fs.readFileSync(BUILT_FILE, 'utf8'))));
     for (const p of problems) console.error(p);
     process.exit(problems.length ? 1 : 0);

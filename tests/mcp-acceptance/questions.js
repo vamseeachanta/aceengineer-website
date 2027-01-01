@@ -31,6 +31,7 @@ function loadQuestionFiles(dir = DIR) {
       const { releaseLists } = require('../js/fixtures/deckhand-release');
       for (const question of questions) {
         const rows = releaseLists(question.recorded[0].arguments);
+        if (rows.pending.length) question.warning = ['date not recorded'];
         for (const number of question.numbers) {
           const match = /^deckhand_status\.result\.counts\.(live|in_proof)\.now$/.exec(number.source);
           if (!match) throw new Error(`Unknown status count: ${number.source}`);

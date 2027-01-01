@@ -16,11 +16,15 @@ The 7-day and 30-day counts include rows still in the stage whose date at midnig
 
 `npm run build` writes one row per registered tool and checks the rows against the registry, parity fixtures and `mcp-server/data/deckhand_live_dates.json`. A checkout reads current fixtures on each call. The deployed function reads fixture counts from the checked build. Both read the committed go-live dates.
 
-`node scripts/mcp/build-deckhand-status.js --dates` fills missing dates from full Git history and refreshes an existing build file. A tool's date is the UTC day of the first commit on main's first-parent history that added the file at its current path.
+Leave `deckhand_live_dates.json` unchanged on a tool branch. The preview lists the tool with "date not recorded" and a warning. A date entered before the file reaches `origin/main` fails verification.
 
-Run the script without flags to refresh the three GitHub stages with `gh`. The snapshot stores their columns compressed with Brotli and must stay below 4,096 bytes including the final newline. The workflow runs `--check --strict` and then `--summary`, which compares the saved snapshot with the previous one on standard input without rebuilding it.
+After merge, run `node scripts/mcp/build-deckhand-status.js --dates` with full, current `origin/main` history. The script fills missing dates, advances the cutoff when it fills a date and refreshes any existing build. It uses the UTC day of the first commit on main's first-parent history that added the file at its current path, even if the file was later removed and restored.
 
-`node scripts/mcp/build-deckhand-status.js --check` requires a date for every registered tool, even in a shallow checkout. It checks the snapshot and any existing build against the registry, dates and parity fixtures. Dates must be real calendar days (`YYYY-MM-DD`) and timestamps must be real UTC minutes (`YYYY-MM-DDTHH:MMZ`). With full history, a known addition must be absent from the date record before its addition minute and present from that minute onward, even on the same day. Its date must match Git.
+Run the script without flags to refresh the three GitHub stages with `gh`. The snapshot stores their columns compressed with Brotli and must stay below 4,096 bytes including the final newline. The scheduled workflow builds the snapshot, runs `--dates`, then `--check --strict` and `--summary`. The summary compares the saved snapshot with the previous one on standard input without rebuilding it. Review both files in the `deckhand-status` artifact and publish them together in a release data PR. Dates remain pending until that update ships.
+
+`node scripts/mcp/build-deckhand-status.js --check` checks the snapshot and any existing build against the registry, dates and parity fixtures. Every tool added by `dates_utc` must have its exact Git date. Later additions must be absent, even on the same day. `--check --strict` also requires compression and a date for every served tool that has reached main, including additions after the cutoff. Date verification and example replay require full history. In a shallow clone, run `git fetch --unshallow origin main` and ensure `origin/main` is current.
+
+Dates must be real calendar days (`YYYY-MM-DD`) and timestamps must be real UTC minutes (`YYYY-MM-DDTHH:MMZ`).
 
 ## Worked example
 
@@ -119,4 +123,4 @@ Result:
 
 ## Continual improvement
 
-Keep the live and GitHub cutoffs distinct in generated report summaries as well as in the tool reply.
+Track how long new tools wait for their first published go-live date.

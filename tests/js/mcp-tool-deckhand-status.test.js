@@ -87,7 +87,7 @@ describe('deckhand_status', () => {
     expect(result.live_utc).toBe(dates().dates_utc);
     expect(result.snapshot_utc).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/);
     expect(result.counts.live.now).toBe(TOOLS.length);
-    expect(result.counts.live.dated).toBe(TOOLS.length);
+    expect(result.counts.live.dated).toBe(Object.keys(dates().dates).length);
     for (const stage of STAGES) {
       const count = result.counts[stage];
       expect(count.now).toBe(result[stage].length);
@@ -119,7 +119,7 @@ describe('deckhand_status', () => {
     expect(reply.warnings.join(' ')).toMatch(/\bpipe_collapse\b[^:]*: date not recorded, so not counted/);
   });
 
-  test('a preview includes an undated addition but the release check rejects it', () => {
+  test('a branch keeps an addition pending until a main commit supplies the date', () => {
     const dir = tmp();
     try {
       withFake();
@@ -145,19 +145,63 @@ describe('deckhand_status', () => {
       // In a checkout the fixtures cover this release, even when the old file omits a tool.
       expect(reply.warnings.join('\n')).not.toMatch(/^fake_new_tool: not in the built picture/m);
       expect(reply.result.live.find(t => t.tool === 'pipe_burst').parity).not.toBeNull();
-      expect(builder().checkReleaseDates(dates())).toEqual([expect.stringMatching(/^fake_new_tool: no date recorded/)]);
+      expect(builder().checkReleaseDates(dates())).toEqual([]);
+      for (const guess of [dates().dates_utc.slice(0, 10), '2027-01-03']) {
+        const guessed = { ...dates(), dates: { ...dates().dates, fake_new_tool: guess } };
+        expect(builder().checkReleaseDates(guessed).join(' ')).toMatch(/fake_new_tool.*no addition/);
+      }
       // Exercise the history backfill independently of the size or age of this release.
-      const history = { ref: 'test', head_utc: '2027-01-02T03:04Z', added: new Map([[FAKE.source, '2027-01-02']]) };
-      const tools = [{ name: 'existing' }, FAKE];
+      const history = { ref: 'test', head_utc: '2027-01-02T03:04Z',
+        added: new Map([['mcp-server/tools/existing.js', '2027-01-01'], [FAKE.source, '2027-01-02']]),
+        addedAt: new Map([['mcp-server/tools/existing.js', '2027-01-01T00:00Z'], [FAKE.source, '2027-01-02T03:04Z']]) };
+      const tools = [{ name: 'existing', source: 'mcp-server/tools/existing.js' }, FAKE];
       const beforeDates = { ref: 'test', dates_utc: '2027-01-01T00:00Z', dates: { existing: '2027-01-01' } };
-      expect(builder().fillDates(beforeDates, { history, tools })).toEqual({
+      expect(builder().checkDates(beforeDates, { history, tools })).toEqual([]);
+      expect(builder().checkDates(beforeDates, { history, tools, strict: true }).join(' ')).toMatch(/fake_new_tool.*no date/);
+      const updated = builder().fillDates(beforeDates, { history, tools });
+      expect(updated).toEqual({
         filled: ['fake_new_tool'], missing: [],
         record: { dates_utc: history.head_utc, ref: 'test', dates: { existing: '2027-01-01', fake_new_tool: '2027-01-02' } },
       });
-      expect(builder().fillDates(beforeDates, { history: null, tools }))
-        .toEqual({ filled: [], missing: ['fake_new_tool'], record: beforeDates });
+      expect(builder().checkDates(updated.record, { history, tools, strict: true })).toEqual([]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('a pending tug addition appears in release cases and acceptance warnings', () => {
+    const tug = { ...FAKE, portedFrom: ['digitalmodel.tug.fake.fake_new_tool'] };
+    jest.spyOn(catalog, 'loadTools').mockReturnValue([...TOOLS, tug]);
+    const args = { domain: 'tug' };
+    const reply = call('deckhand_status', args);
+    const { result, warnings } = reply.structuredContent;
+    expect(expectedStatus(args)).toEqual(result);
+    const { cases } = require('./fixtures/mcp-golden').loadGolden();
+    const golden = cases.find(c => c.tool === 'deckhand_status' && c.arguments.domain === 'tug');
+    expect(golden.outcome.warnings).toEqual(warnings);
+    const q = require('../mcp-acceptance/questions').loadQuestions().find(q => q.id === 'deckhand_status-1');
+    expect(q.numbers[0].value).toBe(result.live.length);
+    expect(q.warning).toEqual(['date not recorded']);
+  });
+
+  test('without main history no plausible release date can pass verification', () => {
+    for (const record of [dates(), { ...dates(), dates: { ...dates().dates, pipe_burst: '2026-01-01' } }]) {
+      expect(builder().checkDates(record, { history: null }).join(' ')).toMatch(/full.*origin\/main/);
+    }
+    expect(builder().checkReleaseDates({ ...dates(), ref: 'HEAD' }).join(' ')).toMatch(/origin\/main/);
+    expect(builder().checkDates(dates(), { history: { ref: 'test', added: new Map() } }).join(' ')).toMatch(/addition maps/);
+  });
+
+  test('invalid source paths, history and date maps cannot look like pending tools', () => {
+    const record = { ref: 'test', dates_utc: '2027-01-01T00:00Z', dates: {} };
+    const history = { ref: 'test', head_utc: record.dates_utc, added: new Map(), addedAt: new Map() };
+    for (const bad of [null, NaN, true, new Date(), new Int32Array([1]), 'bad text', { masked: true }, { im: 1 }]) {
+      const tools = [{ ...FAKE, source: bad }];
+      expect(builder().checkDates(record, { history, tools })).not.toEqual([]);
+      expect(builder().checkDates(record, { history: { ...history, ref: bad } })).not.toEqual([]);
+      expect(() => builder().fillDates(record, { history, tools })).toThrow();
+      expect(() => builder().fillDates({ ...record, dates: bad }, { history, tools: [FAKE] })).toThrow();
+      expect(() => builder().fillDates(record, bad)).toThrow();
     }
   });
 
@@ -228,7 +272,7 @@ describe('deckhand_status', () => {
     const totals = parityTotals();
     const recorded = dates();
     for (const { name } of TOOLS) {
-      expect(loaded.rows.get(name)).toEqual({ since: recorded.dates[name], total: totals[name] ?? null });
+      expect(loaded.rows.get(name)).toEqual({ since: recorded.dates[name] ?? null, total: totals[name] ?? null });
     }
     expect(loaded.unbuilt).toEqual(['fake_new_tool']);
     expect(loaded.rows.get('fake_new_tool')).toEqual({ since: null, total: null });
@@ -348,8 +392,8 @@ describe('deckhand_status', () => {
     for (const [name, since] of Object.entries(record.dates)) {
       expect([name, served.has(name), since <= record.dates_utc.slice(0, 10)]).toEqual([name, true, true]);
     }
-    // Even shallow CI must catch an omitted addition. Full history also proves each date.
-    expect(Object.keys(record.dates)).toEqual([...served].sort());
+    // Full main history proves the dates. A tool PR need not touch the shared file.
+    expect(builder().releaseHistory()?.ref).toBe('origin/main');
     expect(builder().checkReleaseDates(record)).toEqual([]);
   });
 

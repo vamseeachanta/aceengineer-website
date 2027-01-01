@@ -4,7 +4,7 @@
 //
 //   names and row count  the registry the server serves (catalog.loadTools)
 //   parity totals        the committed parity fixtures (tests/parity)
-//   go-live dates        mcp-server/data/deckhand_live_dates.json, the one hand-kept input; a tool with no date
+//   go-live dates        mcp-server/data/deckhand_live_dates.json, refreshed after merge; a tool with no date
 //                        there is shown as "date not recorded" and does not fail the build.
 //                        node scripts/mcp/build-deckhand-status.js --dates fills the missing dates from git.
 //

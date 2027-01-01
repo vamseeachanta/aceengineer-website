@@ -84,8 +84,10 @@ describe('build-deckhand-status', () => {
     jest.isolateModules(() => {
       jest.doMock(OUT, () => stored);
       const { result, warnings } = require('../../mcp-server/tools/deckhand-status').compute({});
-      expect(warnings).toEqual([]);
       const dates = require('../../mcp-server/deckhand-picture').readDates();
+      const pending = result.live.filter(row => !Object.hasOwn(dates.dates, row.tool)).map(row => row.tool);
+      expect(warnings).toEqual(pending.length
+        ? [`${pending.join(', ')}: date not recorded, so not counted in entered_last_7_days or entered_last_30_days.`] : []);
       expect(result.live.find(row => row.tool === 'pipe_burst').live_since).toBe(dates.dates.pipe_burst);
       expect(result.in_proof).toEqual([{ tool: 'test_wave', pull_request: 'aceengineer-website#1', opened }]);
       expect(result.in_build).toEqual([{ issue: 'digitalmodel#2', engine_repo: 'digitalmodel', opened, goal }]);
@@ -107,6 +109,7 @@ describe('build-deckhand-status', () => {
     const stored = require(OUT);
     for (const bad of [null, NaN, true, new Date(), new Int32Array([1]), 'bad text', { masked: true }, { im: 1 }]) {
       expect(checkSnapshot({ ...stored, columns_br: bad }, { strict: true })).not.toEqual([]);
+      expect(checkSnapshot({ ...stored, repos: [bad] })).not.toEqual([]);
       expect(checkSnapshot(stored, bad)).not.toEqual([]);
       expect(() => build({ out: bad, gh: fakeGh().gh })).toThrow();
       expect(() => build({ gh: bad, out })).toThrow();
@@ -148,7 +151,12 @@ describe('deckhand-status workflow', () => {
     const buildAt = text.indexOf('node scripts/mcp/build-deckhand-status.js\n');
     const checkAt = text.indexOf('node scripts/mcp/build-deckhand-status.js --check --strict');
     expect(buildAt).toBeGreaterThan(-1);
-    expect(checkAt).toBeGreaterThan(buildAt);
+    const datesAt = text.indexOf('node scripts/mcp/build-deckhand-status.js --dates');
+    expect(text).toMatch(/fetch-depth: 0/);
+    expect(datesAt).toBeGreaterThan(buildAt);
+    expect(checkAt).toBeGreaterThan(datesAt);
+    expect(text.indexOf('node scripts/mcp/build-deckhand-status.js --summary')).toBeGreaterThan(checkAt);
+    expect(text).toContain('mcp-server/data/deckhand_live_dates.json');
     expect(text).toMatch(/actions\/upload-artifact@[0-9a-f]{40}/);
   });
 });

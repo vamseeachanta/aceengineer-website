@@ -26,8 +26,12 @@ function loadGolden(dir = DIR) {
   const cases = storedCases.map(c => {
     if (c.tool !== 'deckhand_status' || !c.outcome) return c;
     const { expectedStatus } = require('./deckhand-release');
+    const result = expectedStatus(c.arguments);
+    const pending = result.live.filter(row => row.live_since === 'date not recorded').map(row => row.tool);
+    const warnings = pending.length
+      ? [`${pending.join(', ')}: date not recorded, so not counted in entered_last_7_days or entered_last_30_days.`] : [];
     return { ...c, label: `Release registry (${c.arguments.domain})`,
-      outcome: { ...c.outcome, result: expectedStatus(c.arguments) } };
+      outcome: { ...c.outcome, result, warnings } };
   });
   return {
     ...read(HEADER),

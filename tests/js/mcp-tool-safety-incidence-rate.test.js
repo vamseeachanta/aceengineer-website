@@ -16,6 +16,20 @@ describe('safety_incidence_rate', () => {
     expect(run({ incident_count: 0, hours_worked: 100000 }).result.rate_per_200000_hours).toBe(0);
   });
 
+  test('the BLS worked example: ABC Company, 7 cases and 3 DART cases in 400,000 h give 3.5 and 1.5', () => {
+    // BLS, "How To Compute Your Firm's Incidence Rate for Safety Management", Last Modified Date March 10, 2025,
+    // read 1 Jan 2027: "(7 x 200,000) / 400,000 = 3.5" and "(3 x 200,000) / 400,000 = 1.5".
+    expect(run({ incident_count: 7, hours_worked: 400000 }).result.rate_per_200000_hours).toBe(3.5);
+    expect(run({ incident_count: 3, hours_worked: 400000 }).result.rate_per_200000_hours).toBe(1.5);
+    expect(run({ incident_count: 7, hours_worked: 400000 }).result.formula).toBe('7 x 200,000 / 400,000 = 3.5');
+    const checked = tool.evidence.checked_against;
+    expect(checked.check_kind).toBe('published example');
+    expect(checked.comparator).toMatch(/ABC Company/);
+    expect(checked.comparator).toMatch(/\(7 x 200,000\) \/ 400,000 = 3\.5/);
+    const bls = run(tool.example).method.references.find(r => r.startsWith('BLS'));
+    expect(bls).toMatch(/Last Modified Date March 10, 2025/);
+  });
+
   test('the formula is stated with the user\'s numbers', () => {
     expect(run({ incident_count: 3, hours_worked: 412000 }).result.formula).toBe('3 x 200,000 / 412,000 = 1.4563');
   });

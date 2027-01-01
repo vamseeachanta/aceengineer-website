@@ -10,6 +10,7 @@
 // the need-and-delay screen screen_blowdown_need are not ported: the user gives the flux and the start delay.
 const { RefusedInput } = require('./common');
 const { atMost } = require('../limits');
+const { declaredUnit } = require('../unit-check');
 
 const STEFAN_BOLTZMANN = 5.670374419e-8; // W/(m2 K4), CODATA 2018, exact in the 2019 SI
 const LUMPED_BIOT_LIMIT = 0.1;
@@ -79,17 +80,28 @@ const unitChecks = [
   },
 ];
 
+/** Schema-validated pairs of finite numbers for p_curve or s_curve, in the declared column units. */
 function curveRows(rows, name) {
+  const { description, items } = inputSchema.properties[name];
+  const [xUnit, yUnit] = declaredUnit(description, items);
   for (let i = 1; i < rows.length; i += 1) {
-    if (!(rows[i][0] > rows[i - 1][0])) return `${name} abscissae must be strictly increasing`;
+    if (rows[i][0] <= rows[i - 1][0]) {
+      const quantity = name === 'p_curve' ? 'time' : 'temperature';
+      return `${name}.${i}.0: ${quantity} in ${xUnit} must be greater than in the previous row`;
+    }
   }
-  if (rows.some(([, y]) => y < 0)) return `${name} ordinates must be non-negative`;
+  const negative = rows.findIndex(([, y]) => y < 0);
+  if (negative !== -1) {
+    const quantity = name === 'p_curve' ? 'gauge pressure' : 'strength';
+    return `${name}.${negative}.1: ${quantity} must be at least 0 ${yUnit}`;
+  }
   return null;
 }
 
 // Python's math.isclose with rel_tol 1e-9 and abs_tol 0.
 const isClose = (a, b) => a === b || Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
 
+/** The server validates all required scalars and curve cells against inputSchema before this check. */
 function crossCheck(args) {
   if (args.alpha === 0) return 'alpha must be positive for a fire exposure';
   if (args.fire_s === 0) return 'fire_s must be positive';
@@ -103,7 +115,7 @@ function crossCheck(args) {
   }
   const [t0, p0] = args.p_curve[0];
   if (t0 !== 0 || !isClose(p0, args.p0_mpa)) {
-    return 'p_curve must start at time 0 with the initial pressure';
+    return 'p_curve must start at time 0 s with the initial gauge pressure in MPa';
   }
   // Thin-wall limit: the mean-diameter hoop stress understates Lame's bore stress by the factor
   // 2 (ro^2 + ri^2) / (2 ro - 1)^2 in units of t, which is 1.00277 at od/t = 20 and 1.111 at od/t = 4.

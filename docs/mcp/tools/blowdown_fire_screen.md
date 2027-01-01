@@ -11,7 +11,9 @@ Supply finite numbers in the stated units. The server also reads plain numeric t
 | `p_curve` | Time since blowdown began (s) | Gauge pressure (MPa) | 1 to 50 |
 | `s_curve` | Wall temperature (°C) | Rupture strength (MPa) | 2 to 50 |
 
-The first pressure pair must be `[0, p0_mpa]`. The comparison shows the unit of each cell for up to four pairs. Longer curves give the range and count for each column. A missing pressure or strength requires a value in MPa.
+The first pressure pair must be `[0, p0_mpa]`. The comparison shows the unit of each cell for up to four pairs. Longer curves give the range and count for each column. Both HTML and Markdown reports list the units in column order.
+
+For missing, malformed or negative pressures and strengths, the prompt asks for MPa and identifies the row and column, counting from zero. For example, `p_curve.1.1` is the gauge pressure in the second row. Times in seconds and temperatures in °C must increase from one row to the next.
 
 - Incident flux `q_kw_m2`, wall thickness `wt_m`, outside diameter `od_m`, density `rho_kg_m3`, specific heat `cp_j_kg_k`, conductivity `k_w_m_k` and initial gauge pressure `p0_mpa` must be positive.
 - Absorptivity `alpha` must be greater than zero and at most one. Emissivity `eps` ranges from zero to one. Convection coefficient `h_w_m2_k` and blowdown delay `delay_s` must be non-negative.

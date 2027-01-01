@@ -301,7 +301,7 @@
     "delay_s": 180,
     "fire_s": 600
    },
-   "refused": "Input refused. p_curve must start at time 0 with the initial pressure. Correct the inputs named above and call again."
+   "refused": "Input refused. p_curve must start at time 0 s with the initial gauge pressure in MPa. Correct the inputs named above and call again."
   }
  ]
 }

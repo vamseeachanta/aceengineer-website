@@ -62,6 +62,8 @@ describe('blowdown_fire_screen', () => {
   test('write_report labels both columns in the input table and the comparison', () => {
     const step = call(tool.example).structuredContent;
     const { result, assumptions } = server().call('write_report', { results: [step] }).structuredContent;
+    expect(result.html).toContain('<td>p_curve</td><td>[[0,10],[60,2]]</td><td>s, MPa</td>');
+    expect(result.html).toContain('<td>s_curve</td><td>[[20,400],[820,0]]</td><td>degC, MPa</td>');
     expect(result.markdown).toContain('| p_curve | [[0,10],[60,2]] | s, MPa |');
     expect(result.markdown).toContain('| s_curve | [[20,400],[820,0]] | degC, MPa |');
     expect(assumptions[0]).toContain('results.inputs.p_curve read as (0 s, 10 MPa), (60 s, 2 MPa)');

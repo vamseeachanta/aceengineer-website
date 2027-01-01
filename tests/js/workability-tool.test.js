@@ -90,6 +90,37 @@ describe('the engine against the Deckhand tools', () => {
     expect(E.scatterShare(sc, { hs: 2, tp: 9 }).pct).toBeCloseTo(tool('scatter-workability').compute({ ...sc, limits: perTp }).result.operability_pct, 12);
   });
 
+  test('a missing month cannot rank as a best start just because work resumes later', () => {
+    const series = E.parseTable('2023-03-01 00:00, 0.5\n2023-07-01 00:00, 0.5\n2023-07-01 01:00, 0.5');
+    const result = E.analyseSeries(series, { ...ARTICLE_JOB, hours: 2, prepHours: 0 });
+    expect(result.best_months).toEqual([7, 3]);
+  });
+
+  test('invalid numbers cannot count as calm hours in the replay', () => {
+    const series = { first_hour_utc: '2023-07-01T00:00Z', hs_m: [1, 1], tp_s: [7, 7] };
+    const job = { ...ARTICLE_JOB, hours: 1, prepHours: 1, tp: 8 };
+    for (const bad of [NaN, Infinity, true, false, new Date(0), '1', '1+2j', undefined]) {
+      for (const key of ['hs_m', 'tp_s']) {
+        expect(() => E.analyseSeries({ ...series, [key]: [bad, 1] }, job)).toThrow(TypeError);
+      }
+      for (const key of ['hs', 'tp', 'hours', 'prepHours', 'prepHs']) {
+        if (bad === undefined && ['tp', 'prepHours'].includes(key)) continue;
+        expect(() => E.analyseSeries(series, { ...job, [key]: bad })).toThrow(TypeError);
+      }
+    }
+  });
+
+  test('the replay needs a valid UTC hour and matching hourly columns', () => {
+    const series = { first_hour_utc: '2023-07-01T00:00Z', hs_m: [1, 1], tp_s: [7, 7] };
+    const job = { ...ARTICLE_JOB, tp: 8 };
+    for (const first_hour_utc of ['2023-02-29T00:00Z', '2023-07-01T00:30Z', 'bad', new Date(0)]) {
+      expect(() => E.analyseSeries({ ...series, first_hour_utc }, job)).toThrow(TypeError);
+    }
+    for (const tp_s of [[7], null, undefined]) {
+      expect(() => E.analyseSeries({ ...series, tp_s }, job)).toThrow(TypeError);
+    }
+  });
+
   test.each([
     ['one unbroken window', { hs: 1.2, tp: null, hours: 6, prepHours: 0, prepHs: null }],
     ['a long job', { hs: 2.0, tp: null, hours: 72, prepHours: 24, prepHs: 3 }],
@@ -149,6 +180,7 @@ describe('bring your own wave data', () => {
     ['   \n\n# only a comment', /empty/],
     ['Hs\\Tp, 5, 7\n0.5, 1', /one count for each of the 2 Tp bins/],
     ['Hs\\Tp, 5, 7\n0.5, 1, x', /every count must be a number/],
+    ['Hs\\Tp, 5, 7\n0.5, 1, 1e999', /every count must be a number/],
     ['Hs\\Tp, 5, 7\n1.5, 1, 2\n0.5, 1, 2', /Hs bins must increase/],
     ['Hs\\Tp, 5, 7\n0.5, 0, 0', /add up to zero/],
     ['Hs\\Tp, five, 7\n0.5, 1, 2', /not a period/],
@@ -158,6 +190,8 @@ describe('bring your own wave data', () => {
     ['2023-01-01 00:00, 1.0\n2023-01-01 00:30, 1.1', /whole hour/],
     ['2023-01-01 00:00, 1.0\n2023-02-30 01:00, 1.1', /not a valid date/],
     ['2023-01-01 00:00, 1.0\n2023-01-01 01:00, abc', /not a number/],
+    ['2023-01-01 00:00, NaN, 7\n2023-01-01 01:00, 1, 7', /not a number/],
+    ['2023-01-01 00:00, 1, nan\n2023-01-01 01:00, 1, 7', /not a number/],
     ['2023-01-01 00:00, 45\n2023-01-01 01:00, 1', /outside the range/],
     ['2023-01-01 00:00, 1.0', /at least two hourly rows/],
     ['2023-01-01 00:00, 99\n2023-01-01 01:00, 99', /no Hs values/],
@@ -202,12 +236,41 @@ describe('the page', () => {
     expect(text('wk-answer')).toContain('waits a mean of 2.55 days on weather (P80 4.87 days). The 1.5 m limit is met in 54.4% of the hours, 16.9 days of the month.');
   });
 
-  test('a period limit on the stored record is applied to the scatter share only, and says so', () => {
+  test('at both bin edges the stored scatter gives a separate share for all months', () => {
     const { set, page, text } = open();
-    set('wk-tp', '9');
+    set('wk-tp', '8');
     page.run();
     expect(text('wk-answer')).toContain('waits a mean of 1.04 days');
-    expect(text('wk-notes')).toContain(`Tp at or below 9 s hold in ${round(E.scatterShare(station.scatter, { hs: 1.5, tp: 9 }).pct, 1)}% of the hours`);
+    expect(text('wk-answer')).toContain('The 1.5 m limit is met in 73.1% of the hours');
+    // Table 3, first three rows and columns: (2829 + 8816 + 6266) / 25647.
+    expect(text('wk-notes')).toContain('Across all months, 69.8% of hours with both readings have Hs at or below 1.5 m and Tp at or below 8 s.');
+  });
+
+  test.each([
+    ['1.3', '9', '64.8'],
+    ['0.8', '30', '35.0'],
+    ['1.5', '9', '73.1'],
+  ])('the stored record gives no joint share inside a bin (Hs %s m, Tp %s s)', (hs, tp, share) => {
+    const { set, page, text } = open();
+    set('wk-hs', hs); set('wk-tp', tp);
+    page.run();
+    expect(text('wk-answer')).toContain(`The ${hs} m limit is met in ${share}% of the hours`);
+    expect(text('wk-notes')).not.toContain('%');
+    expect(text('wk-notes')).toContain('The hourly share and wait use Hs alone');
+    expect(text('wk-notes')).toContain('both limits must fall on bin edges');
+  });
+
+  test('own scatter counts whole bins by centre even when a limit cuts a bin', () => {
+    const { set, page, text } = open();
+    set('wk-source', 'own'); set('wk-paste', 'Hs\\Tp, 6-8, 8-10\n1-1.5, 3, 1');
+    set('wk-hs', '1.3');
+    page.run();
+    expect(text('wk-answer')).toContain('Whole bins with centres at or below 1.3 m for Hs account for 100.0%');
+    set('wk-tp', '8.5');
+    page.run();
+    expect(text('wk-answer')).toContain('Whole bins with centres at or below 1.3 m for Hs and 8.5 s for Tp account for 75.0%');
+    expect(text('wk-chart')).toContain('Hs bin centres');
+    expect(text('wk-table')).toContain('75.0% by bin centre');
   });
 
   test('own data: the example table, a pasted series, an empty and a wrong table', () => {
@@ -218,7 +281,7 @@ describe('the page', () => {
     expect(text('wk-error')).toMatch(/table is empty/);
     expect(text('wk-answer')).toBe('');
     doc.getElementById('wk-example').click();
-    expect(text('wk-answer')).toContain('Hs at or below 1.5 m holds in 73.1% of the time, about 267 days a year');
+    expect(text('wk-answer')).toContain('Whole bins with centres at or below 1.5 m for Hs account for 73.1% of the time, about 267 days a year');
     expect(text('wk-answer')).toContain('cannot give the wait');
     set('wk-paste', '2023-03-01 00:00, 1.0\n2023-03-01 01:00, 1.0\n2023-03-01 02:00, 2.0\n2023-03-01 03:00, 1.0\n2023-03-01 04:00, 1.0');
     set('wk-hours', '2'); set('wk-prep-hours', '0');
@@ -264,6 +327,30 @@ describe('the page', () => {
     set('wk-month', '3');
     page.run();
     expect(text('wk-answer')).toContain('Starting in March, a job of 6 h without a break at Hs below 1.5 m in your record waits a mean of 0.00 days');
+  });
+
+  test('own series distinguishes July with Hs alone from a month without data', () => {
+    const { set, page, text } = open();
+    const march = tenDays(3).replaceAll(', 12', ', 7');
+    const july = tenDays(7).replace(/, (7|12)$/gm, ',');
+    set('wk-source', 'own'); set('wk-paste', [march, july].join('\n'));
+    set('wk-month', '7'); set('wk-tp', '8');
+    page.run();
+    expect(text('wk-answer')).toContain('No hour in July has both Hs and Tp');
+    expect(text('wk-answer')).not.toContain('no data');
+    set('wk-tp', '');
+    page.run();
+    expect(text('wk-answer')).toContain('The 1.5 m limit is met in 100.0% of the hours');
+    expect(text('wk-answer')).toContain('Best start months: July and March.');
+  });
+
+  test('own series with a fully missing period column cannot give a joint share', () => {
+    const { set, page, text } = open();
+    set('wk-source', 'own'); set('wk-tp', '8');
+    set('wk-paste', 'time,hs_m,tp_s\n2023-07-01 00:00, 0.5,\n2023-07-01 01:00, 0.5,');
+    page.run();
+    expect(text('wk-answer')).toBe('');
+    expect(text('wk-error')).toContain('no Tp values');
   });
 
   test('a job that can never finish says no start finished, not that starts near the end failed', () => {

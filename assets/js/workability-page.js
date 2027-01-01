@@ -104,7 +104,7 @@
   }
 
   /**
-   * The answer sentence, chart and table for an hourly record.
+   * Takes an analyseSeries result, the checked job from readJob and month 0 (all) or 1 to 12.
    * place is the phrase that names the record in the sentence: "at NOAA buoy ..." or "in your record".
    * job.tp is null unless the period limit was applied to this record.
    */
@@ -116,7 +116,9 @@
     const limits = job.tp !== null ? `Hs at or below ${job.hs} m and Tp at or below ${job.tp} s hold` : `The ${job.hs} m limit is met`;
     let answer;
     if (m && m.hours === 0) {
-      answer = `The record holds no data for ${LONG[month - 1]}, so no number is given.`;
+      answer = job.tp !== null
+        ? `No hour in ${LONG[month - 1]} has both Hs and Tp, so the share cannot be calculated.`
+        : `The record holds no data for ${LONG[month - 1]}, so no number is given.`;
     } else if (share === null || !wait) {
       answer = `${when}, no start ${place} finishes before the record ends, so no number is given.`;
     } else {
@@ -136,17 +138,17 @@
     return { answer, notes, chart: seriesChart(r, month), table: seriesTable(r, month) };
   }
 
-  /** The answer sentence, chart and table for a scatter diagram (no time order, so no wait). */
+  /** Takes a scatter diagram from parseTable, the checked job from readJob and WorkabilityEngine. */
   function renderScatter(sc, job, E) {
     const res = E.scatterShare(sc, { hs: job.hs, tp: job.tp });
-    const tp = job.tp !== null ? ` and Tp at or below ${job.tp} s` : '';
-    const answer = `In this scatter diagram, Hs at or below ${job.hs} m${tp} holds in ${fmt(res.pct, 1)}% of the time, about ${fmt(res.pct * 3.6525, 0)} days a year. `
-      + 'A scatter diagram has no time order, so it cannot give the wait for a job that needs calm hours in a row: load an hourly time series for that.';
+    const tp = job.tp !== null ? ` and ${job.tp} s for Tp` : '';
+    const answer = `Whole bins with centres at or below ${job.hs} m for Hs${tp} account for ${fmt(res.pct, 1)}% of the time, about ${fmt(res.pct * 3.6525, 0)} days a year. `
+      + 'A limit inside a bin makes this an estimate. A scatter diagram has no time order, so it cannot give the wait. Load an hourly series for that.';
     const rows = sc.Hs.map((h, i) => ({ h, total: sc.counts[i].reduce((s, v) => s + v, 0) }));
     const peak = Math.max(...rows.map(r => r.total));
     const w = 490 / rows.length;
     let s = `<svg viewBox="0 0 560 270" role="img" aria-labelledby="wk-chart-title" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="16" fill="#0b3d5c">`;
-    s += '<title id="wk-chart-title">Share of the time in each Hs bin; bins within the limit in green</title>';
+    s += '<title id="wk-chart-title">Counts by wave height. Green marks Hs bin centres at or below the Hs limit.</title>';
     rows.forEach((r, i) => {
       const hgt = peak ? 190 * r.total / peak : 0;
       const ok = r.h <= job.hs + 1e-9;
@@ -155,9 +157,9 @@
     });
     s += '<path d="M50 30V230H540" fill="none" stroke="#0b3d5c"/><text x="295" y="266" text-anchor="middle">Hs bin centre (m)</text>';
     s += '<text transform="translate(18 130) rotate(-90)" text-anchor="middle">Count</text></svg>';
-    let t = '<table class="comparison-table"><caption>Share of the time by Hs bin.</caption><thead><tr><th scope="col">Hs bin centre (m)</th><th scope="col">Count</th><th scope="col">Share (%)</th><th scope="col">Within the Hs limit</th></tr></thead><tbody>';
+    let t = '<table class="comparison-table"><caption>Share of the time by Hs bin.</caption><thead><tr><th scope="col">Hs bin centre (m)</th><th scope="col">Count</th><th scope="col">Share (%)</th><th scope="col">Centre at or below the Hs limit</th></tr></thead><tbody>';
     rows.forEach(r => { t += `<tr><th scope="row">${r.h}</th><td>${r.total}</td><td>${fmt(100 * r.total / res.total, 1)}</td><td>${r.h <= job.hs + 1e-9 ? 'yes' : 'no'}</td></tr>`; });
-    t += `</tbody><tfoot><tr><th scope="row">All</th><td>${res.total}</td><td>100.0</td><td>${fmt(res.pct, 1)}% within all limits</td></tr></tfoot></table>`;
+    t += `</tbody><tfoot><tr><th scope="row">All</th><td>${res.total}</td><td>100.0</td><td>${fmt(res.pct, 1)}% by bin centre</td></tr></tfoot></table>`;
     return { answer, notes: [], chart: s, table: t, share: res.pct };
   }
 
@@ -169,7 +171,7 @@
     doc.getElementById('wk-table').innerHTML = out.table || '';
   }
 
-  /** Works out the result from the current inputs and shows it. Returns what it showed. */
+  /** Reads the workability form, with the stored 42002 record (or null) and WorkabilityEngine. */
   function run(doc, state, E) {
     const read = readJob(doc);
     if (read.error) { const out = { error: read.error }; show(doc, out); return out; }
@@ -179,18 +181,20 @@
       const table = E.parseTable(doc.getElementById('wk-paste').value);
       if (table.error) out = { error: table.error };
       else if (table.kind === 'scatter') out = renderScatter(table, job, E);
-      else {
-        if (job.tp !== null && !table.tp_s) out = { error: 'The period limit needs a Tp column in the time series. Leave the period limit empty or add Tp.' };
-        else out = renderSeries(E.analyseSeries(table, job), job, month, 'in your record');
-      }
+      else if (job.tp !== null && !table.tp_s) out = { error: 'The time series has no Tp values. Leave the period limit empty or add Tp readings.' };
+      else out = renderSeries(E.analyseSeries(table, job), job, month, 'in your record');
     } else if (!state.station) {
       out = { error: 'The stored record has not loaded. Reload the page or bring your own data.' };
     } else {
       const st = state.station;
-      out = renderSeries(E.analyseSeries({ ...st, tp_s: null }, { ...job, tp: null }), { ...job, tp: null }, month, `at NOAA buoy ${st.station} (${st.years[0]} to ${st.years.at(-1)})`);
+      const hourlyJob = { ...job, tp: null };
+      out = renderSeries(E.analyseSeries(st, hourlyJob), hourlyJob, month, `at NOAA buoy ${st.station} (${st.years[0]} to ${st.years.at(-1)})`);
       if (job.tp !== null) {
-        const sc = E.scatterShare(st.scatter, { hs: job.hs, tp: job.tp });
-        out.notes.unshift(`The stored hourly record has Hs only, so the period limit is not applied to the wait. On the station's scatter table, Hs at or below ${job.hs} m and Tp at or below ${job.tp} s hold in ${fmt(sc.pct, 1)}% of the hours.`);
+        // Table 3 uses upper-inclusive bins every 0.5 m and 2 s. Never round a limit to a bin centre.
+        const joint = job.hs % 0.5 === 0 && job.tp % 2 === 0
+          ? `Across all months, ${fmt(E.scatterShare(st.scatter, job).pct, 1)}% of hours with both readings have Hs at or below ${job.hs} m and Tp at or below ${job.tp} s.`
+          : 'For a joint share from the station scatter table, both limits must fall on bin edges (every 0.5 m for Hs and 2 s for Tp).';
+        out.notes.unshift(`The hourly share and wait use Hs alone because the stored hourly record has no Tp. ${joint}`);
       }
     }
     show(doc, out);

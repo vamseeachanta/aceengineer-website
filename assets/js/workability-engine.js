@@ -24,7 +24,7 @@
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MAX_HOURS = 10 * 8784; // ten years of hourly values
-  const MISSING = new Set(['', 'na', 'nan', 'null', 'mm', '-', '99', '99.0', '99.00', '999', '999.0', '9999']);
+  const MISSING = new Set(['', 'na', 'mm', '-', '99', '99.0', '99.00', '999', '999.0', '9999']);
 
   /** numpy.percentile(values, q), linear, on sorted values. */
   function percentileSorted(sorted, q) {
@@ -69,7 +69,7 @@
   }
 
   function isNumber(s) {
-    return /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s);
+    return typeof s === 'string' && /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s) && Number.isFinite(Number(s));
   }
 
   /** A bin label "1-1.5", "1–1.5" or "0.75" gives its centre. */
@@ -246,19 +246,37 @@
   }
 
   /**
-   * job: { hs, tp, hours, prepHours, prepHs }. The job is prepHours of work that may stop and restart at
+   * Takes the stored record or a parsed hourly series (UTC start, finite readings, null gaps).
+   * The job from readJob has finite limits and whole hours. The job is prepHours of work that may stop and restart at
    * Hs below prepHs, then hours without a break at Hs (and Tp) below the limits. Returns the share of hours
    * that meet the limits (at or below, as on the scatter diagram) by month, and the wait by start month.
    */
   function analyseSeries(series, job) {
-    const t0 = Date.parse(series.first_hour_utc.length === 14 ? `${series.first_hour_utc.slice(0, 13)}:00Z` : series.first_hour_utc);
+    const { hs, tp, hours, prepHours = 0, prepHs } = job;
+    if (!Number.isFinite(hs) || (tp != null && !Number.isFinite(tp))
+        || !Number.isInteger(hours) || hours < 1 || !Number.isInteger(prepHours) || prepHours < 0
+        || ((prepHours > 0 || prepHs != null) && !Number.isFinite(prepHs))) {
+      throw new TypeError('Give finite wave limits and whole hours for the job.');
+    }
+    const start = series.first_hour_utc;
+    const t0 = Date.parse(start.length === 14 ? `${start.slice(0, 13)}:00Z` : start);
     const n = series.hs_m.length;
+    if (typeof start !== 'string' || !TIME.test(start) || !start.endsWith('Z') || t0 % 3600e3 !== 0
+        || new Date(t0).toISOString().slice(0, 10) !== start.slice(0, 10)
+        || (tp != null && series.tp_s == null) || (series.tp_s != null && series.tp_s.length !== n)) {
+      throw new TypeError('Give a UTC start hour and one reading per hour for each limit.');
+    }
+    for (const readings of [series.hs_m, series.tp_s ?? []]) {
+      for (const v of readings) {
+        if (v !== null && !Number.isFinite(v)) throw new TypeError('Give finite wave readings or null for gaps.');
+      }
+    }
     const steps = [];
-    if (job.prepHours > 0) steps.push({ hours: job.prepHours, hs: job.prepHs, tp: null, interruptible: true });
-    steps.push({ hours: job.hours, hs: job.hs, tp: job.tp ?? null, interruptible: false });
+    if (prepHours > 0) steps.push({ hours: prepHours, hs: prepHs, tp: null, interruptible: true });
+    steps.push({ hours, hs, tp, interruptible: false });
     const lists = steps.map(s => eligible(series, s));
     const work = steps.reduce((s, a) => s + a.hours, 0);
-    const useTp = job.tp != null && series.tp_s;
+    const useTp = tp != null;
 
     const share = Array.from({ length: 12 }, () => ({ hours: 0, ok: 0 }));
     const waits = Array.from({ length: 12 }, () => []);
@@ -271,7 +289,7 @@
       const h = series.hs_m[i];
       if (h !== null && (!useTp || series.tp_s[i] !== null)) {
         share[m].hours += 1;
-        if (atMost(h, job.hs) && (!useTp || atMost(series.tp_s[i], job.tp))) share[m].ok += 1;
+        if (atMost(h, hs) && (!useTp || atMost(series.tp_s[i], tp))) share[m].ok += 1;
       }
       if (d.getUTCHours() !== 0) continue;
       let cursor = i;
@@ -301,7 +319,7 @@
     }));
     const allHours = share.reduce((s, x) => s + x.hours, 0);
     const allOk = share.reduce((s, x) => s + x.ok, 0);
-    const ranked = months.filter(m => m.wait).sort((a, b) => a.wait.mean - b.wait.mean || a.month - b.month);
+    const ranked = months.filter(m => m.hours && m.wait).sort((a, b) => a.wait.mean - b.wait.mean || a.month - b.month);
     return {
       record_hours: n,
       missing_hours: series.hs_m.filter(v => v === null).length,

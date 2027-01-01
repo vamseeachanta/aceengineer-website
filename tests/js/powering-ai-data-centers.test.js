@@ -332,7 +332,7 @@ describe('second read s2: wording matches the sources and the arithmetic', () =>
   test('engine costs are marked assumed wherever they appear (s2-5)', () => {
     // r5: the headline case is aeroderivatives at EIA's aeroderivative cost.
     for (const m of html.match(/"?description"?\s*(?:content=|:)\s*"[^"]+"/g)) expect(m).not.toMatch(/engine/i);
-    expect(meta).toContain('gas turbines from 2029 at about USD 130');
+    expect(meta).toContain('gas turbines in 2029 to 2030 (assumed) at about USD 130');
     expect(text).toContain('EIA gives no engine cost, so that figure assumes the aeroderivative cost per kW');
     expect(text).toContain('with 30 % less capital (assumed: same cost per kW)');
   });
@@ -398,7 +398,7 @@ describe('r5: the tool on the page', () => {
     expect(answer).toContain('USD 563 per MWh with your values');
     expect(answer).toContain('USD 299 per MWh with your values');
     expect(answer).not.toContain('USD 130 per MWh');
-    expect(r.options[1].capital).toBe('USD 2.80 billion at your USD 10,000 per kW for 280 MW (EIA basis 637 million; assumed high end 944 million)');
+    expect(r.options[1].capital).toBe('USD 2.80 billion at your USD 10,000 per kW for 280 MW (EIA basis USD 637 million, assumed high end USD 944 million)');
     expect(text).toContain('Your cost per kW sets the turbine answer, cost and capital');
   });
 
@@ -448,6 +448,62 @@ describe('r5: the tool on the page', () => {
     expect(svg).toContain('<text x="470.0" y="12" font-size="13" text-anchor="end"');
   });
 
+  test('small turbine delivery and assumed first power are separate dates (s4-1)', () => {
+    expect(gas.startNote).toContain('July 2028 to January 2030');
+    expect(gas.startNote).toMatch(/18 to 36 months/);
+    expect(gas.startNote).toMatch(/installation and commissioning/);
+    expect(gas.startNote).toMatch(/average.*2031/);
+    expect(gas.startNote).not.toContain('includes the large units');
+    expect(gas.start.text).toBe('2029 to 2030 (assumed)');
+    expect(doc0.querySelector('#table-4 tbody tr:nth-child(3) td').textContent).toBe(gas.start.text);
+    expect(doc0.querySelector('#fig-time-d').textContent).toContain('1.5 to 3 years to delivery');
+  });
+
+  test('turbine timing verdicts and the cost of a full year of delay are conditional (s4-1)', () => {
+    for (const year of [2027, 2028]) {
+      const r = tool.compute({ itMw: 100, year });
+      expect(r.options[1].verdict.text).toContain('assumed start');
+      expect(tool.renderAnswer(r)).toContain(`Under this assumption, turbines would miss the ${year} target`);
+      expect(tool.renderAnswer(r)).toContain('A full year of delay would cost about USD 450 million');
+    }
+    expect(gas.verdict.text).toBe('Possible');
+    expect(tool.renderAnswer(worked)).not.toContain('miss the');
+    expect(tool.compute({ itMw: 100, year: 2030 }).options[1].verdict.text).toContain('under this assumption');
+  });
+
+  test('the turbine assumption travels with Figure 1, the summary and all descriptions (s4-1)', () => {
+    const dates = '2029 to 2030 (assumed)';
+    expect(doc0.querySelector('#figure-1 figcaption').textContent).toContain('gas turbine dates are assumed');
+    expect(doc0.querySelector('#tool-chart-d').textContent).toContain(dates);
+    expect(doc0.querySelector('#summary p').textContent).toContain(dates);
+    const meta = [...doc0.querySelectorAll('meta[name$="description"], meta[property="og:description"]')];
+    expect(meta).toHaveLength(3);
+    for (const tag of meta) expect(tag.content).toContain(dates);
+    const article = JSON.parse(doc0.querySelector('script[type="application/ld+json"]').textContent);
+    expect(article.description).toBe(meta[0].content);
+  });
+
+  test('no size cutoff or claim about the whole fuel cell market (s4-2)', () => {
+    expect(doc0.querySelector('#limits').textContent).not.toContain('500 MW');
+    const limit = doc0.querySelector('#table-4 tbody tr:nth-child(4) td:last-child');
+    expect(limit.textContent).not.toContain('one main supplier');
+    expect(limit.querySelector('a').getAttribute('href')).toBe('#ref-23');
+    expect(worked.options[2].lead).toContain('up to 1 GW');
+  });
+
+  test('the 2032 reservation report does not identify a turbine size', () => {
+    expect(gas.lead).toContain('GE Vernova');
+    expect(gas.lead).toContain('2032');
+    expect(gas.lead).not.toMatch(/large turbines[^.]*2032/i);
+  });
+
+  test('money changes units when the rounded amount reaches a billion', () => {
+    for (const [itMw, amount] of [[222.1, '999 million'], [222.2, '1.00 billion']]) {
+      const r = tool.compute({ itMw, year: 2028 });
+      expect(tool.renderAnswer(r)).toContain(`USD ${amount}`);
+    }
+  });
+
   test('a larger site needs more turbines and the wait per year scales with size', () => {
     const r = tool.compute({ itMw: 500, year: 2031 });
     expect(r.options[1].units).toBe(25);
@@ -472,11 +528,20 @@ describe('r5: the tool on the page', () => {
     expect(out).not.toMatch(/<figure|<table|per MWh \(|first power \d/);
   });
 
-  test('blank optional inputs use the article values; numeric text is read', () => {
-    for (const blank of [null, undefined, '', '  ']) {
+  test('blank optional inputs use the article values, explicit null is invalid', () => {
+    for (const blank of [undefined, '', '  ']) {
       const r = tool.compute({ itMw: '100', year: '2029', capex: blank, gas: blank });
       expect(r.ok).toBe(true);
       expect(r.own).toBe(false);
+    }
+    for (const key of Object.keys(tool.FIELDS)) {
+      const fields = { itMw: 100, year: 2029, capex: 2275, gas: 4 };
+      for (const bad of [null, NaN, true, false, new Date(), '2 days', '2029-01-01', '4+2i', '1,000',
+        { mask: true }, { real: fields[key], imag: 0 }, new Int32Array([fields[key]])]) {
+        const r = tool.compute({ ...fields, [key]: bad });
+        expect(r.ok).toBe(false);
+        expect(tool.renderAll(r)).toContain('No result');
+      }
     }
   });
 
@@ -489,7 +554,7 @@ describe('r5: the tool on the page', () => {
   test('the static worked case on the page is the engine\'s own output', () => {
     const block = html.match(/<!-- tool:start -->\n([\s\S]*?)\n<!-- tool:end -->/)[1];
     expect(block).toBe(tool.renderAll(worked));
-    expect(block).toContain('gas turbines (8 × 35 MW), 2029 to 2030 at about USD 130 per MWh (108 to 216)');
+    expect(block).toContain('gas turbines (8 × 35 MW), 2029 to 2030 (assumed) at about USD 130 per MWh (108 to 216)');
   });
 
   test('each start, cost and lead item, and each capital figure, in Table 1 carries a source and its year', () => {
@@ -535,6 +600,16 @@ describe('r5: article standard', () => {
   const { JSDOM } = require('jsdom');
   const doc = new JSDOM(html).window.document;
   const words = t => t.split(/\s+/).filter(w => /\w/.test(w)).length;
+
+  test('revision history is chronological and metadata counts the article outside SVGs', () => {
+    const revisions = [...doc.querySelectorAll('#revision-history li')].map(li => li.textContent.split(',')[0]);
+    expect(revisions).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']);
+    const article = doc.querySelector('article').cloneNode(true);
+    article.querySelectorAll('svg').forEach(node => node.remove());
+    const count = words(article.innerHTML.replace(/<[^>]+>/g, ' '));
+    const metadata = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
+    expect(Number(metadata.wordCount)).toBe(count);
+  });
 
   test('title is the reader\'s question', () => {
     expect(doc.querySelector('h1').textContent).toBe('Grid, gas turbines or nuclear: which can power an AI data center first, and at what cost?');

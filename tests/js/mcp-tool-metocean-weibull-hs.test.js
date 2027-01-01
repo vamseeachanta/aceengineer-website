@@ -60,6 +60,16 @@ describe('metocean_weibull_hs', () => {
 });
 
 describe('metocean_weibull_hs fit boundaries', () => {
+  test('positive infinity at the far grid end cannot establish an interior maximum', () => {
+    // The far-end slope is negative. With the largest height first, the scaled sum overflows to +Infinity.
+    const heights = [1.05, ...Array(28).fill(1), 0.8];
+    for (const scale of [1, 1e-306]) {
+      const r = call({ hs_m: heights.map(h => h * scale), n_params: 3 });
+      expect(r.isError).toBe(true);
+      expect(r.content[0].text).toMatch(/no maximum with the location below the smallest sample/);
+    }
+  });
+
   test.each([30, 31])('a NaN slope at the far grid end is refused for %i samples', n => {
     // At this scale the slope terms overflow and their sum is NaN, even though the fit values are finite.
     const low = 1e-300;

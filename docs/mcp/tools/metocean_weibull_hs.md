@@ -4,7 +4,7 @@
 
 Supply at least 30 finite heights in `hs_m`, each greater than 0 m and at most 100 m. With `n_params` set to 2, the location c is fixed at 0 m and the limit is 200,000 samples. With 3, the tool fits c below the smallest sample and accepts up to 20,000 samples. The optional `exceedance_probabilities` list takes up to 100 probabilities strictly between 0 and 1.
 
-The tool refuses constant samples and shape roots above the search cap of 1,048,576. A three-parameter fit requires a shape above 1. If the best grid point is an endpoint, the profile slope must point into the grid. The tool refuses the fit if that slope is zero or undefined.
+The tool refuses constant samples and shape roots above the search cap of 1,048,576. A three-parameter fit requires a shape above 1. If the best grid point is an endpoint, the profile slope must point into the grid. The tool refuses the fit if that slope is zero or not finite.
 
 The engine is `worldenergydata.metocean.ndbc_analysis.fit_weibull_hs` (scipy.stats.weibull_min.fit). The tool solves the likelihood equations to double precision. On the golden cases, SciPy's search stops within about 3e-5 relative of the same maximum, so the parity tolerance against the engine is 1e-4 relative. The fit assumes independent samples, although hourly or 3-hourly records are correlated. For return values use `extreme_wave_height` on yearly maxima. A probability below 1/n is an extrapolation of the fitted tail and gives a warning.
 

@@ -134,8 +134,12 @@ function fitThree(x) {
   }
   const location = 0.5 * (lo + hi);
   const fit = fitTwo(x.map(v => v - location));
-  // At either end the slope must point strictly into the grid. Zero and NaN give no evidence of an interior maximum.
-  const atEdge = (best.j === 0 && !(slope(at(0)) > 0)) || (best.j === N && !(slope(at(N)) < 0));
+  // Only a finite slope pointing strictly into the grid supports an interior maximum.
+  let atEdge = false;
+  if (best.j === 0 || best.j === N) {
+    const edgeSlope = slope(at(best.j));
+    atEdge = !Number.isFinite(edgeSlope) || (best.j === 0 ? edgeSlope <= 0 : edgeSlope >= 0);
+  }
   return { ...fit, location, atEdge };
 }
 

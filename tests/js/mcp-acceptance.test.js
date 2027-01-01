@@ -60,6 +60,9 @@ test.each([
 });
 
 test.each([
+  ['(8,049.49 psia. ft⁻¹)', false],
+  ['(8,049.49 psia.ft⁻¹)', false],
+  ['8,049.49 psia', true],
   ['(8,049.49 psia)/ft', false],
   ['(8,049.49 psia) per 1,000 ft', false],
   ['(8,049.49 psia)²', false],

@@ -26,7 +26,7 @@ module.exports = {
     ['factor below 1', a => { a.resistance_factors = { bearing: 0.8, sliding: 1.5, source: 'x' }; }, /bearing: must be at least 1/],
     ['load as text', a => { a.vertical_load_kn = 'about 800'; }, /vertical_load_kn: must be a number/],
     ['zero strength', a => { a.undrained_shear_strength_kpa = 0; }, /undrained_shear_strength_kpa: must be at least 0.1/],
-    ['gradient outside the F fit range', a => { a.undrained_shear_strength_kpa = 1; a.su_gradient_kpa_per_m = 30; a.horizontal_load_kn = 0; }, /capacity not established/],
+    ['gradient outside the s_c fit range', a => { a.undrained_shear_strength_kpa = 1; a.su_gradient_kpa_per_m = 30; a.horizontal_load_kn = 0; }, /capacity not established/],
     ['a drainage condition is not an input', a => { a.condition = 'undrained'; }, /unknown field/],
     ['a roughness is not offered', a => { a.roughness = 0.5; }, /unknown field/],
   ],

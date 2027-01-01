@@ -328,6 +328,49 @@
     "friction_open": 0.3,
     "casing_shoe_md_m": 150
    }
+  },
+  {
+   "label": "Contact reversal in the final 30 m build to 5 deg, resolved at 5 m",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1030,
+      "inclination_deg": 5,
+      "azimuth_deg": 0
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 1030,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1000,
+    "max_element_length_m": 5
+   }
   }
- ]
+ ],
+ "known_drift": {
+  "issue": "digitalmodel#9329",
+  "outputs": [
+   "surface_torque_off_bottom_knm",
+   "surface_torque_on_bottom_knm"
+  ],
+  "basis": "The Node tool sums rotating friction on 32 subarcs of each curved element, keeping the sum when it differs by more than 0.1%. The digitalmodel engine uses the magnitude of the mean wall load, which understates torque where the load reverses or turns within an element and misses the 1% halving check of the issue. In the case with a shorter string the engine gives 0.9411836719 kN.m, Node 0.9412187393 kN.m and an independent 1 cm integral 0.9412248854 kN.m."
+ }
 }

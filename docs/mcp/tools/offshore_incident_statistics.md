@@ -10,7 +10,7 @@ For `us_ocs`, BSEE reports fiscal years (October to September) to FY2017, then t
 
 For `uk`, every year is a calendar year. Setting both years to 2017 selects only 1 January through 31 December 2017.
 
-The tool reports counts. Calculating rates would require work-hours, which the tables omit. US and UK categories are defined differently and are never added together. The tool refuses a category from the other region or an end year before the start year. For a year outside the table, the refusal gives the available range. Every UK result includes the HSE attribution under the Open Government Licence v3.0.
+The tool reports counts. Calculating rates requires the appropriate exposure data, such as work-hours or production, which these tables omit. US and UK categories are defined differently and are never added together. The tool refuses a category from the other region or an end year before the start year. For a year outside the table, the refusal gives the available range. Every UK result includes the HSE attribution under the Open Government Licence v3.0.
 
 Prompt:
 

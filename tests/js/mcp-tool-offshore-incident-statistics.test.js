@@ -3,8 +3,9 @@
  * Expected counts are the issue #916 golden rows of the worldenergydata tables
  * (data/modules/hse/incident_statistics/annual_counts.csv, data/modules/hse/uk_offshore/annual_counts.csv), not the tool's.
  */
-const { server } = require('./mcp-tools/_helpers');
+const { server, ROOT } = require('./mcp-tools/_helpers');
 
+const doc = require('node:fs').readFileSync(require('node:path').join(ROOT, 'docs/mcp/tools/offshore_incident_statistics.md'), 'utf8');
 const SPILL_NOTE = 'The numbers in the Spills column include spills of oil, drilling mud, and other chemicals.';
 const call = args => server().call('offshore_incident_statistics', args);
 const result = args => call(args).structuredContent.result;
@@ -40,6 +41,12 @@ describe('offshore_incident_statistics golden rows (issue #916)', () => {
     expect(r.periods[0].locator).toBe('figure 8, report page 14 (PDF page 16)');
     expect(r.source.licence).toBe('Open Government Licence v3.0');
     expect(r.source.required_attribution).toMatch(/Open Government Licence/);
+  });
+
+  test('HSE figure 9 reports release counts and uses production for rates', () => {
+    const row = one('uk', 'releases_non_process', 2025, 'calendar_year');
+    expect(row).toMatchObject({ published_count: 17, unit: 'incidents', locator: 'figure 9, report page 15 (PDF page 17)' });
+    expect(doc).toMatch(/\brates\b[^.]*\bwork-hours or production\b/);
   });
 });
 
@@ -84,7 +91,6 @@ describe('offshore_incident_statistics ranges', () => {
   test('review round 2, point 4: the UK table is credited to scripts/hse/build_uk_offshore_statistics.py', () => {
     const out = call({ region: 'uk', category: 'injuries_fatal', start_year: 2016, end_year: 2016 }).structuredContent;
     expect(out.method.references.join(' ')).toMatch(/uk_offshore\/annual_counts\.csv, built by scripts\/hse\/build_uk_offshore_statistics\.py/);
-    const doc = require('fs').readFileSync(require('path').join(__dirname, '../../docs/mcp/tools/offshore_incident_statistics.md'), 'utf8');
     expect(doc).toMatch(/uk_offshore\/annual_counts\.csv`, built by `scripts\/hse\/build_uk_offshore_statistics\.py`/);
     expect(doc).not.toMatch(/and `data\/modules\/hse\/uk_offshore\/annual_counts\.csv`, built by `worldenergydata\.hse\.incident_statistics`/);
   });

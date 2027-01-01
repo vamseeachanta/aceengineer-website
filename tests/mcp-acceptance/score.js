@@ -7,10 +7,17 @@ const { isDeepStrictEqual } = require('node:util');
 const questions = new Map(require('./questions.js').loadQuestions().map(q => [q.id, q]));
 const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'trapHandled'];
 
+// Only hs_persistence asks for days. Check the text immediately after the unit, even inside brackets.
+const compoundDaySuffix = [
+  /[\/⁄∕·×⋅*^⁰¹²³⁴-⁹⁺⁻]|(?:x|times|squared|cubed|multiplied\s+by)\b|-\d/,
+  // "Every 30 days" introduces an interval. "Per calm spell" and "days each." describe one spell.
+  /(?:per\b|(?:each|every)(?=\s+\w))(?!\s+(?:calm\s+)?spell\b)/,
+  /(?:[-.]|an?\s+)?(?:calendar\s+)?(?:years?|yrs?|months?|mos?|weeks?|wks?|days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|[ywdhms])\b/,
+].map(pattern => pattern.source).join('|');
+
 const units = {
   years: /^(?:years?|yrs?)\b/i,
-  // A spell lasts a number of days. Reject products, powers and rates such as "days a month" and "days h⁻¹".
-  days: /^days?\b(?!\s*(?:[\/⁄∕·×⋅*^⁰¹²³⁴-⁹⁺⁻]|(?:per|x|times|squared|cubed|multiplied by)\b|-\d|(?:[-.]|(?:an?|each|every)\s+)?(?:years?|yrs?|months?|mos?|weeks?|wks?|days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|[ywdhms])\b))/i,
+  days: new RegExp(String.raw`^days?\b(?!\s*(?:[(\[]\s*)?(?:${compoundDaySuffix}))`, 'i'),
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,

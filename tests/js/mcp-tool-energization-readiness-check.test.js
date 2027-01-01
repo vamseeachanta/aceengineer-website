@@ -28,7 +28,7 @@ describe('energization_readiness_check', () => {
   });
 
   test('the published prompts and the doc name every switchgear record the example sends', () => {
-    // A prompt that leaves out a required record gives the opposite verdict to its own example (review round 2, point 1).
+    // A prompt that leaves out a required record gives the opposite verdict to its own example.
     const fs = require('fs');
     const path = require('path');
     const root = path.join(__dirname, '..', '..');
@@ -85,6 +85,44 @@ describe('energization_readiness_check', () => {
     expect(r.readiness_gaps[0].gap).toMatch(/no measured ground resistance value given, so the 5 ohm screen cannot be evaluated/);
   });
 
+  test.each(['ground_ohm', 'ground_limit_ohm'])('direct calls require a finite number for %s when supplied', field => {
+    for (const value of [NaN, Infinity, -Infinity]) {
+      const args = { ...CASE, ground_ohm: 7.5, [field]: value };
+      expect(() => tool.compute(args)).toThrow(`${field}: must be a finite number`);
+    }
+    for (const value of [true, false, '2.4', '5 ohm', '1e', 'P1D', new Date(0), { masked: true }, { re: 1, im: 2 }, -1, 1000001]) {
+      expect(() => tool.compute({ ...CASE, [field]: value })).toThrow(field);
+    }
+  });
+
+  test('only direct calls treat null ground inputs as omitted', () => {
+    const high = { ...CASE, ground_ohm: 7.5 };
+    const defaulted = tool.compute({ ...high, ground_limit_ohm: null });
+    expect(defaulted).toEqual(tool.compute(high));
+    expect(defaulted.result.ready).toBe(false);
+    expect(defaulted.result.readiness_gaps[0].gap).toContain('7.5 ohm exceeds the screening limit of 5 ohm');
+    const { ground_ohm, ...unmeasured } = CASE;
+    const missing = tool.compute({ ...CASE, ground_ohm: null });
+    expect(missing).toEqual(tool.compute(unmeasured));
+    expect(missing.result.ready).toBe(false);
+    for (const field of ['ground_ohm', 'ground_limit_ohm']) {
+      expect(call(tool.name, { ...CASE, [field]: null }).isError).toBe(true);
+    }
+  });
+
+  test('direct calls validate equipment, records and gates before deciding readiness', () => {
+    const { records_present, ...noRecords } = CASE;
+    expect(() => tool.compute(noRecords)).toThrow('records_present: field required');
+    expect(() => tool.compute({ ...CASE, records_present: [...SWITCHGEAR, null] })).toThrow('records_present');
+    expect(() => tool.compute({ ...CASE, records_present: SWITCHGEAR.concat(Array(1)) })).toThrow('records_present');
+    expect(() => tool.compute({ ...CASE, equipment_type: ['switchgear'] })).toThrow('equipment_type');
+    for (const field of ['protection_set', 'as_builts', 'safe_work_confirmed']) {
+      for (const value of [null, 'false', 1, NaN]) {
+        expect(() => tool.compute({ ...CASE, [field]: value })).toThrow(field);
+      }
+    }
+  });
+
   test('the gap text formats numbers as Python :g, rounding an exact tie half to even', () => {
     const gap = v => ok({ ...CASE, ground_ohm: v, ground_limit_ohm: 13.81225 }).result.readiness_gaps[0].gap;
     expect(gap(649620.5)).toBe('measured ground resistance 649620 ohm exceeds the screening limit of 13.8123 ohm (caller: project specification)');
@@ -106,8 +144,7 @@ describe('energization_readiness_check', () => {
     expect(ok({ ...CASE, records_present: [] }).result.readiness_gaps[0].source).toMatch(/^ANSI\/NETA ATS/);
   });
   test('a mechanical type records a measured ground value without screening it, as digitalmodel main does', () => {
-    // digitalmodel #9722 (31 Dec 2026): a type with no ground_resistance record is not screened; the value is
-    // recorded and a warning says so (review s2, point 2). Before it the tool named a 7.5 > 5 ohm gap.
+    // A chiller has no ground_resistance record, so even a reading above the default only gives a warning.
     const records = ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check', 'safety_interlock_test'];
     const chiller = ok({ equipment_type: 'chiller', protection_set: true, as_builts: true, records_present: records, ground_ohm: 7.5 });
     const note = 'measured ground resistance 7.5 ohm recorded but not screened: the chiller record set has no ground_resistance record';
@@ -135,7 +172,6 @@ describe('energization_readiness_check', () => {
   });
 
   test('standard contents are marked assumed wherever they are stated', () => {
-    // Review s2, point 3: the NETA ATS categories and the ASHRAE Guideline 0 and 1.1 contents are not confirmed.
     const mech = ok({ equipment_type: 'pump', records_present: [], protection_set: true, as_builts: true });
     const refs = [...ok(CASE).method.references, ...mech.method.references].filter(r => /NETA|ASHRAE/.test(r));
     expect(refs).toHaveLength(4);
@@ -148,7 +184,6 @@ describe('energization_readiness_check', () => {
   });
 
   test('the settings gate is credited to the record source, and Guideline 0 to as-builts only', () => {
-    // Review s2, point 4.
     const electrical = ok({ ...CASE, protection_set: false, as_builts: false }).result.readiness_gaps;
     expect(electrical.map(g => g.source.split(',')[0])).toEqual(['ANSI/NETA ATS', 'ASHRAE Guideline 0']);
     const pump = ok({ equipment_type: 'pump', records_present: ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check'], protection_set: false, as_builts: true }).result;

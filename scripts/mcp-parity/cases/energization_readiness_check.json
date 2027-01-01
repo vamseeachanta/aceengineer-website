@@ -228,7 +228,7 @@
    }
   },
   {
-   "label": "chiller with every record at 7.5 ohm: no ground record, so the value is recorded but not screened (the second reader's repro)",
+   "label": "chiller with every record at 7.5 ohm: no ground record, so the value is recorded but not screened",
    "arguments": {
     "equipment_type": "chiller",
     "records_present": [

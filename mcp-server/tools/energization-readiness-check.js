@@ -5,6 +5,8 @@
 // digitalmodel#8066), with the same gates, gap texts and order. A ready verdict is a screening result, not a release to
 // energize and not a sign-off. Locators are given to document and section name only: the engine holds no clause,
 // section or table numbers, and no standard text, checklist table or test form is reproduced.
+const { validate } = require('../validate');
+const { RefusedInput } = require('./common');
 
 // Source strings as digitalmodel main holds them (#9722): the contents of each document are assumed, because no table of
 // contents or scope page was confirmed.
@@ -106,7 +108,21 @@ function fmtG(x) {
   return trim(kept.slice(0, e + 1) + '.' + kept.slice(e + 1));
 }
 
-function compute(a) {
+// Direct calls take the inputSchema object: a known equipment type, up to 32 known records,
+// boolean settings and as-builts flags, and an optional boolean safe-work flag. Ground inputs
+// are finite numbers in ohms, reading [0, 1e6] and limit (0, 1e6]. Like the engine, direct
+// calls treat null as omitted for these two fields only. The server rejects null before compute.
+function compute(args) {
+  const a = { ...args };
+  if (a.ground_ohm == null) delete a.ground_ohm;
+  if (a.ground_limit_ohm == null) delete a.ground_limit_ohm;
+  // The schema walker uses forEach, which skips holes in a direct caller's sparse array.
+  if (Array.isArray(a.records_present) && a.records_present.length <= inputSchema.properties.records_present.maxItems) {
+    a.records_present = [...a.records_present];
+  }
+  const invalid = validate(inputSchema, a);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
+
   const [discipline, required] = EQUIPMENT[a.equipment_type];
   const electrical = discipline === 'electrical';
   const present = new Set(a.records_present);

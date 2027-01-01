@@ -265,8 +265,10 @@ function compute(input) {
     method: (linear
       ? "su = su_mudline + κ z: Q = F (su_base Nc + κ B'/4) K_c A' with Nc = 5.14, K_c = 1 + s_c + d_c - i_c, F after Davis and Booker "
         + "(1973) interpolated on roughness, i_c = 0.5 - 0.5 √(1 - Hbase / (A' su_base)); sliding A' su_base. "
-      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity). On uniform clay the multiplicative correction sc dc ic "
-        + "differs from Brinch Hansen's additive form (1970). For sand, sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's 1973 forms, "
+      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity). "
+        + "For uniform clay, digitalmodel uses the multiplicative correction sc dc ic. Brinch Hansen (1970) gives additive corrections "
+        + "for undrained clay at zero friction angle in DGI Bulletin 28, p. 6, Eq. (7). "
+        + "For sand, sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's 1973 forms, "
         + "Brinch Hansen 1970 writes sq = 1 + (B'/L') sin φ. digitalmodel marks the source of sc as assumed. "
         + "Nc, Nq and Nγ are attributed there to Brinch Hansen 1970, not checked against the bulletin. Sliding resistance is su A' or V tan δ + c' A'. ")
       + "Meyerhof effective area A' = b l, where b = B - 2|M|/V and l = L - 2|M_other|/V. Bearing factors and the gradient limit "
@@ -277,7 +279,8 @@ function compute(input) {
     references: linear
       ? ['API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by '
         + 'groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established']
-      : ['Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)',
+      : ['Brinch Hansen J. (1970), A revised and extended formula for bearing capacity, DGI Bulletin 28, p. 6, Eq. (7) '
+        + '(additive corrections for undrained clay). https://en.geo.dk/media/1431/geodgibulletinno28.pdf#page=6',
         'DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)'],
     citations: [{
       code_id: linear ? 'api-rp-2geo' : 'dnv-rp-c212', publisher: linear ? 'API' : 'DNV', revision: linear ? '2011' : null, section: null,

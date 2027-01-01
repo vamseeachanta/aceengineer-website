@@ -64,7 +64,7 @@ th{background:#1565c0;color:#fff}tr:nth-child(even){background:#e3f2fd}
 .bar{height:24px;background:linear-gradient(90deg,#0d47a1,#42a5f5);border-radius:4px;margin:.25rem 0}
 .bar-bg{height:24px;background:#e0e0e0;border-radius:4px;margin:.25rem 0}
 .code{background:#263238;color:#a5d6a7;padding:1rem;border-radius:8px;font-family:monospace;font-size:.85rem;overflow-x:auto}
-.badge{background:#c8e6c9;color:#2e7d32;padding:.2rem .5rem;border-radius:4px;font-size:.8rem}
+.badge{background:#c8e6c9;color:#256428;padding:.2rem .5rem;border-radius:4px;font-size:.8rem}
 .badge-warn{background:#fff3e0;color:#e65100;padding:.2rem .5rem;border-radius:4px;font-size:.8rem}
 </style></head><body class="theme-page">
 <include src="partials/nav.html"></include>
@@ -82,9 +82,13 @@ th{background:#1565c0;color:#fff}tr:nth-child(even){background:#e3f2fd}
 
 <div class="section demo-media">
 <figure>
-<img src="{{ rootPath }}assets/img/demos/demo_05_jumper_installation.gif"
-     alt="Live walkthrough of subsea jumper installation engineering — Field A manifold-to-PLET, 27 OrcaFlex sections, 81 validated tests"
-     loading="eager" />
+<picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="{{ rootPath }}assets/img/demos/demo_05_jumper_installation-still.webp" type="image/webp">
+    <source srcset="{{ rootPath }}assets/img/demos/demo_05_jumper_installation.webp" type="image/webp">
+    <img src="{{ rootPath }}assets/img/demos/demo_05_jumper_installation.gif"
+         alt="Live walkthrough of subsea jumper installation engineering — Field A manifold-to-PLET, 27 OrcaFlex sections, 81 validated tests"
+         loading="eager" width="1024" height="640">
+</picture>
 <figcaption>
 Live walkthrough — Field A manifold-to-PLET jumper lift, automated OrcaFlex model generation, 81/81 tests passing.
 </figcaption>

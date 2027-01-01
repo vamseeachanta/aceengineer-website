@@ -291,16 +291,60 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
 
   test('EU information vacancies compare the 2025 quarterly mean with 2022', () => {
     const row = facts.rows.find(r => r.measure.startsWith('EU27 Information & communication (NACE J) job vacancy'));
-    expect(row.definition).toContain('4.15% in 2022');
+    const base = (4.2 + 4.3 + 4.2 + 3.9) / 4;
+    expect(row.definition).toContain(`${base.toFixed(2)}% in 2022`);
     const average = (2.5 + 2.4 + 2.2 + 2.2) / 4;
     expect(row.value).toBe(average.toFixed(2));
-    const decline = Math.round(100 * (1 - average / 4.15));
+    const decline = Math.round(100 * (1 - average / base));
     const comparison = `${row.value}% in 2025, ${decline}% below 2022`;
-    expect(clean(doc.querySelector('#figures + details'))).toContain(comparison);
+    expect(clean(doc.querySelector('#figures + details'))).toContain(`${comparison} (${base.toFixed(2)}%)`);
     expect(method).toContain(comparison);
+    expect(method).toContain('(4.2 + 4.3 + 4.2 + 3.9) / 4 = 4.15%');
+  });
+
+  test.each([
+    ['SLB', 'FY2024 to FY2025', ['−2%', '+9%', '+121%']],
+    ['GE Vernova', 'FY2024 to FY2025', ['+26%']],
+    ['Quanta Services', 'FY2024 to FY2025', ['+27.3%', '+19.0%']],
+    ['JPMorgan Chase', 'FY2024 to FY2025', ['+12.2%']],
+    ['Accenture', 'FY2025 to FY2026', ['+4.5%']],
+    ['Microsoft', 'FY2025 to FY2026', ['5,000 fewer']],
+  ])('%s changes name both fiscal years in the figures and method', (company, period, changes) => {
+    const item = [...doc.querySelectorAll('#figures + details li')].map(clean)
+      .find(text => text.startsWith(company));
+    expect(item).toContain(period);
+    for (const change of changes) expect(item).toContain(change);
+    expect(method).toContain(`${company}, ${period}`);
+  });
+
+  test('total payroll growth names the two November observations', () => {
+    const [start, end] = ['2022', '2026'].map(year => Number(facts.rows.find(r =>
+      r.measure.startsWith(`Total nonfarm payroll employment (Nov ${year}`)).value));
+    const change = (100 * (end / start - 1)).toFixed(1);
+    const period = `${change}% from November 2022 to November 2026`;
+    expect(clean(doc.querySelector('#claim-table'))).toContain(period);
+    expect(method).toContain(period);
+  });
+
+  test('sector medians cannot isolate the effect of AI on pay', () => {
+    const row = [...doc.querySelectorAll('#claim-table tbody tr')]
+      .find(tr => clean(tr.querySelector('th')).includes('moved pay'));
+    expect(clean(row.querySelector('td:last-child'))).toMatch(/^Cannot be told/);
+    expect(method.split('\n').find(line => line.startsWith('| AI has not yet moved pay'))).toContain('Cannot be told');
+  });
+
+  test('the software prediction and its quarterly test use the Indeed index baseline', () => {
+    const prediction = doc.querySelector('.predictions li:nth-child(2)');
+    expect(clean(prediction.querySelector('strong'))).toContain('February 2020');
+    expect(clean(prediction)).toMatch(/Wrong if:.*February 2020.*quarter/);
+    expect(method.split('\n').find(line => line.startsWith('| 2. Entry-level'))).toContain('February 2020');
   });
 
   test('Figure 1 compares high adoption in shared sectors without claiming identical rankings', () => {
+    for (const selector of ['#fig-ai-use-t', '#fig-ai-use > text']) {
+      const heading = clean(doc.querySelector(selector));
+      expect(heading).toMatch(/lowest in mining and oil and gas among the sectors shown/i);
+    }
     const note = clean(doc.querySelector('#figure-1 .fignote'));
     expect(note).toMatch(/high AI use in information and professional services/i);
     expect(note).not.toMatch(/same (way|order|rank)/i);

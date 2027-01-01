@@ -50,6 +50,7 @@ function buildPicture({ tools = registry(), totals = parityTotals(), dates = ser
 function pictureProblems(picture, { tools = registry(), totals = parityTotals() } = {}) {
   if (!picture || !Array.isArray(picture.live)) return ['live: missing'];
   const problems = [];
+  if (!served.isUtcMinute(picture.live_utc)) problems.push(`live_utc: ${JSON.stringify(picture.live_utc)} is not a UTC minute`);
   if (picture.live.length !== tools.length) {
     problems.push(`live: ${picture.live.length} rows in the picture, ${tools.length} tools served`);
   }
@@ -60,7 +61,7 @@ function pictureProblems(picture, { tools = registry(), totals = parityTotals() 
     rows.delete(tool.name);
     const expected = totals[tool.name] ?? null;
     if (row[2] !== expected) problems.push(`${tool.name}: parity total ${row[2]} in the picture, ${expected} in the fixtures`);
-    if (row[1] !== null && !served.DATE.test(row[1])) problems.push(`${tool.name}: live date ${row[1]} is not a date`);
+    if (row[1] !== null && !served.isDate(row[1])) problems.push(`${tool.name}: live date ${row[1]} is not a date`);
   }
   for (const name of rows.keys()) problems.push(`${name}: in the picture but not served`);
   return problems;

@@ -63,6 +63,7 @@ function compute({ domain }) {
   const snap = snapshot();
   const tools = releaseTools();
   const pic = picture.loadPicture(tools);
+  if (!picture.isUtcMinute(snap.snapshot_utc)) throw new Error(`deckhand_status: snapshot_utc ${JSON.stringify(snap.snapshot_utc)} is not a UTC minute`);
   const githubAt = utcTime(snap.snapshot_utc);
   const liveAt = utcTime(pic.live_utc);
   const byName = pic.rows;
@@ -87,7 +88,7 @@ function compute({ domain }) {
   const inProof = snap.in_proof.filter(([tool]) => !released.has(tool))
     .map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
   const inBuild = snap.in_build.map(([issue, engine_repo, opened, goal]) => ({ issue, engine_repo: engine_repo || 'not stated', opened, goal }));
-  const isDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const { isDate } = picture;
   const undated = live.filter(r => !isDate(r.live_since)).map(r => r.tool);
   const unbuilt = pic.unbuilt.filter(name => live.some(r => r.tool === name));
   const promised = snap.promised.map(([issue, opened, goal]) => ({ issue, opened, goal }));
@@ -127,7 +128,7 @@ function compute({ domain }) {
         + 'is not recorded yet.',
       'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
         + 'A tool with no case in the parity fixture sets (digitalmodel, worldenergydata, assethold) has parity null.',
-      'In proof: an open pull request here that adds a tool file, unless the tool is live in this release. In build: an open mcp-candidate issue in a public repo. '
+      'In proof: an open pull request here that adds a tool file, unless the tool is live in this release; one entry per tool and pull request, so a tool in two pull requests counts twice in counts.in_proof. In build: an open mcp-candidate issue in a public repo. '
         + 'Promised: an open mcp-candidate issue of digitalmodel programme #7286 that no Deckhand tool issue names yet.',
       'entered_last_7_days and entered_last_30_days count rows of the stage dated in that window before live_utc (live) '
         + 'or snapshot_utc (the other stages). Rows without a date and rows that left the stage are not counted; '

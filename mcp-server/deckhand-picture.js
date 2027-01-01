@@ -14,13 +14,24 @@ const DATES_FILE = path.join(DATA, 'deckhand_live_dates.json');
 const BUILT_FILE = path.join(DATA, 'deckhand_status.built.json');
 const NOT_RECORDED = 'date not recorded';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const UTC_MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
+
+// A text date or UTC minute is accepted only when it names a real calendar day and clock time: it must read back
+// unchanged, so 2026-02-30 and 16:73Z are refused (Date.parse would roll them over or give NaN). Anything that is not
+// a string (null, a number, a boolean, a Date) is refused.
+const readsBack = (text, iso, length) => {
+  const time = Date.parse(iso);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, length) === text.slice(0, length);
+};
+const isDate = text => typeof text === 'string' && DATE.test(text) && readsBack(text, `${text}T00:00:00Z`, 10);
+const isUtcMinute = text => typeof text === 'string' && UTC_MINUTE.test(text) && readsBack(text, text.replace('Z', ':00Z'), 16);
 
 /** The committed go-live dates: { dates_utc, ref, dates: { tool: 'YYYY-MM-DD' } }. */
 function readDates(file = DATES_FILE) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-const dateOf = (dates, name) => (DATE.test(dates.dates[name] || '') ? dates.dates[name] : null);
+const dateOf = (dates, name) => (isDate(dates.dates[name]) ? dates.dates[name] : null);
 
 // The maker of the build (scripts/mcp/deckhand-picture.js), outside mcp-server/ so Vercel does not bundle it.
 const MAKER = ['..', 'scripts', 'mcp', 'deckhand-picture'];
@@ -45,6 +56,8 @@ function inMemoryPicture(tools, dates) {
  */
 function loadPicture(tools, { file = BUILT_FILE, dates = readDates() } = {}) {
   const built = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : inMemoryPicture(tools, dates);
+  // A bad live_utc would make every window count silently zero, so it is refused here, on both paths.
+  if (!isUtcMinute(built.live_utc)) throw new Error(`deckhand_status: live_utc ${JSON.stringify(built.live_utc)} is not a UTC minute`);
   const byName = new Map(built.live.map(([name, since, total]) => [name, { since, total }]));
   const rows = new Map();
   const unbuilt = [];
@@ -56,4 +69,4 @@ function loadPicture(tools, { file = BUILT_FILE, dates = readDates() } = {}) {
   return { live_utc: built.live_utc, rows, unbuilt };
 }
 
-module.exports = { DATES_FILE, BUILT_FILE, inMemoryPicture, NOT_RECORDED, DATE, readDates, dateOf, loadPicture };
+module.exports = { DATES_FILE, BUILT_FILE, inMemoryPicture, NOT_RECORDED, DATE, UTC_MINUTE, isDate, isUtcMinute, readDates, dateOf, loadPicture };

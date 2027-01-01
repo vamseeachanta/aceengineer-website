@@ -190,10 +190,15 @@ describe('deckhand_status', () => {
     const { result } = envelope();
     const released = new Set(TOOLS.map(t => t.name));
     expect(result.in_proof.filter(row => released.has(row.tool))).toEqual([]);
-    // The committed snapshot (2026-12-31T18:46Z) lists 52 pull requests, none of whose tools is in this release.
+    // The committed snapshot (2026-12-31T18:46Z) lists 52 in-proof entries (one per tool and pull request); one of
+    // them, surface_pressure_masp (#884), has since reached main, so 51 entries remain: 47 distinct tools in 49 pull
+    // requests (four tools are in two pull requests each). counts.in_proof.now counts entries, not distinct tools.
     const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
-    expect(result.in_proof.map(row => row.pull_request)).toEqual(snapshot.in_proof.map(row => row[1]));
-    expect(result.counts.in_proof).toEqual({ now: 52, entered_last_7_days: 50, entered_last_30_days: 52 });
+    expect(result.in_proof.map(row => row.pull_request))
+      .toEqual(snapshot.in_proof.filter(row => !released.has(row[0])).map(row => row[1]));
+    expect(result.counts.in_proof).toEqual({ now: 51, entered_last_7_days: 49, entered_last_30_days: 51 });
+    expect(new Set(result.in_proof.map(row => row.tool)).size).toBe(47);
+    expect(new Set(result.in_proof.map(row => row.pull_request)).size).toBe(49);
     // pipe_burst is live; a stale pull request that adds it is still not in proof.
     const snap = require(SNAPSHOT);
     const saved = snap.in_proof;
@@ -251,12 +256,87 @@ describe('deckhand_status', () => {
     for (const [name, since] of Object.entries(record.dates)) {
       expect([name, served.has(name), since <= record.dates_utc.slice(0, 10)]).toEqual([name, true, true]);
     }
-    // Where the clone has full history, the recorded dates are the ones git gives (a shallow CI clone skips this).
-    const history = builder().releaseHistory();
-    if (history) {
-      for (const [name, since] of Object.entries(record.dates)) {
-        expect([name, since]).toEqual([name, history.added.get(TOOLS.find(t => t.name === name).source)]);
-      }
+    // Where the clone has full history, the recorded dates are the ones git gives and no tool that reached main
+    // before dates_utc lacks one (a shallow CI clone skips this; the synthetic history below runs everywhere).
+    expect(builder().checkDates(record)).toEqual([]);
+  });
+
+  // A history in which every recorded tool reached main at 00:00 UTC on its recorded day.
+  const historyOf = record => {
+    const bySource = TOOLS.filter(t => t.name in record.dates);
+    return {
+      ref: 'test',
+      added: new Map(bySource.map(t => [t.source, record.dates[t.name]])),
+      addedAt: new Map(bySource.map(t => [t.source, `${record.dates[t.name]}T00:00Z`])),
+    };
+  };
+
+  test('the dates check refuses a missing date for a tool that reached main before dates_utc, even on the same day', () => {
+    const record = { dates_utc: '2026-12-31T16:37Z', ref: 'origin/main', dates: { ...dates().dates } };
+    delete record.dates.surface_pressure_masp; // reached main on 2027-01-01, after this dates_utc
+    const history = historyOf(dates());
+    // Three tools that reached main on the picture day, before 16:37Z.
+    const sameDay = { ballast_list_trim: '2026-12-31T10:05Z', metocean_weibull_hs: '2026-12-31T12:40Z', padeye_check: '2026-12-31T16:37Z' };
+    for (const [name, at] of Object.entries(sameDay)) history.addedAt.set(TOOLS.find(t => t.name === name).source, at);
+    history.addedAt.set(TOOLS.find(t => t.name === 'surface_pressure_masp').source, '2027-01-01T06:16Z');
+    expect(builder().checkDates(record, { history })).toEqual([]);
+    const missing = { ...record, dates: { ...record.dates } };
+    for (const name of Object.keys(sameDay)) delete missing.dates[name];
+    expect(builder().checkDates(missing, { history })).toEqual(Object.entries(sameDay).map(([name, at]) =>
+      `${name}: no date recorded, but it reached test at ${at}, not after dates_utc 2026-12-31T16:37Z`));
+    // A tool added after dates_utc, even on the same day, may still lack a date.
+    history.addedAt.set(TOOLS.find(t => t.name === 'padeye_check').source, '2026-12-31T16:38Z');
+    const later = { ...record, dates: { ...record.dates } };
+    delete later.dates.padeye_check;
+    expect(builder().checkDates(later, { history })).toEqual([]);
+    // A recorded date that differs from the history fails.
+    expect(builder().checkDates({ ...record, dates: { ...record.dates, padeye_check: '2026-12-30' } }, { history }))
+      .toEqual(['padeye_check: 2026-12-30 recorded, 2026-12-31 in the release history (test)']);
+  });
+
+  test('timestamps and dates must be real calendar values, or they are refused', () => {
+    const good = '2026-12-31T16:37Z';
+    for (const bad of ['2026-12-31T16:73Z', '2026-12-31T24:00Z', '2026-02-30T10:00Z', '2026-13-01T00:00Z',
+      '2026-12-31 16:37Z', '2026-12-31T16:37', '2026-12-31', '16:37Z', ' 2026-12-31T16:37Z', '', 'NaN',
+      null, undefined, NaN, 0, 1798735020000, true, false, new Date(Date.parse('2026-12-31T16:37:00Z')), [good], { at: good }]) {
+      expect([bad, picture.isUtcMinute(bad)]).toEqual([bad, false]);
+    }
+    for (const bad of ['2026-02-30', '2026-02-29', '2026-00-10', '2026-12-32', '2026-1-01', '20261231', '2026-12-31T00:00Z',
+      '', null, undefined, NaN, 20261231, true, new Date(Date.parse('2026-12-31T00:00:00Z'))]) {
+      expect([bad, picture.isDate(bad)]).toEqual([bad, false]);
+    }
+    expect([picture.isUtcMinute(good), picture.isUtcMinute('2024-02-29T23:59Z'), picture.isDate('2024-02-29')]).toEqual([true, true, true]);
+    // A bad live_utc fails the dates check, the build check and the server, instead of zero window counts.
+    const record = { ...dates(), dates_utc: '2026-12-31T16:73Z' };
+    expect(builder().checkDates(record, { history: null })).toEqual(['dates_utc: "2026-12-31T16:73Z" is not a UTC minute']);
+    const built = maker.buildPicture({ dates: record });
+    expect(maker.pictureProblems(built)).toEqual(['live_utc: "2026-12-31T16:73Z" is not a UTC minute']);
+    expect(() => picture.loadPicture(TOOLS, { dates: record, file: path.join(ROOT, 'none.json') }))
+      .toThrow('deckhand_status: live_utc "2026-12-31T16:73Z" is not a UTC minute');
+    const real = picture.loadPicture;
+    jest.spyOn(picture, 'loadPicture').mockImplementation(tools => real(tools, { dates: record, file: path.join(ROOT, 'none.json') }));
+    expect(call('deckhand_status', { domain: 'tug' }).isError).toBe(true);
+    jest.restoreAllMocks();
+    // A date that is not a calendar day is "date not recorded", and fails the dates check.
+    const rolled = { ...dates(), dates: { ...dates().dates, padeye_check: '2026-02-30' } };
+    expect(picture.dateOf(rolled, 'padeye_check')).toBeNull();
+    expect(builder().checkDates(rolled, { history: null })).toEqual(['padeye_check: "2026-02-30" is not a calendar date']);
+    for (const value of [null, 20261231, true]) {
+      expect(builder().checkDates({ ...dates(), dates: { ...dates().dates, padeye_check: value } }, { history: null }))
+        .toEqual([`padeye_check: ${JSON.stringify(value)} is not a calendar date`]);
+    }
+    // The snapshot: a bad snapshot_utc or opened date fails its check, and the server refuses the snapshot_utc.
+    const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+    expect(builder().checkSnapshot({ ...snapshot, snapshot_utc: '2026-12-31T18:61Z' })).toEqual(['snapshot_utc: not a UTC minute']);
+    const opened = { ...snapshot, in_proof: [[snapshot.in_proof[0][0], snapshot.in_proof[0][1], '2026-12-32'], ...snapshot.in_proof.slice(1)] };
+    expect(builder().checkSnapshot(opened)).toEqual(['in_proof[0]: opened is not a calendar date']);
+    const snap = require(SNAPSHOT);
+    const saved = snap.snapshot_utc;
+    snap.snapshot_utc = '2026-12-31T18:61Z';
+    try {
+      expect(call('deckhand_status', {}).isError).toBe(true);
+    } finally {
+      snap.snapshot_utc = saved;
     }
   });
 });

@@ -147,10 +147,12 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'independent code',
-      comparator: 'digitalmodel geotechnical.pile_capacity.alpha_method_capacity and piles.tip_resistance (equal on every parity value), '
-        + 'and a hand check of the tool example: psi = 60 / 150 = 0.4, alpha = 0.5 x 0.4^-0.5 = 0.790569, shaft 0.790569 x 60 x '
-        + 'pi x 1 x 30 = 4470.565 kN; plugged tip 9 x 60 x pi / 4 = 424.115 kN; r = 1 - 2 x 0.025 / 1 = 0.95, unplugged tip '
-        + '424.115 x (1 - 0.95^2) + 4470.565 x 0.95 = 4288.388 kN, so the plugged tip governs and the total is 4894.680 kN.',
+      comparator: 'digitalmodel geotechnical.pile_capacity.alpha_method_capacity_multilayer and piles.tip_resistance. '
+        + 'In the example, effective stress rises from zero to twice the shaft average. At the tip, x = 2 x 150 / 60 = 5. '
+        + 'Integrating local adhesion gives mean alpha = (2/5 + 7/3 + 1) / 5 = 56/75 (0.746667). '
+        + 'Shaft friction is (56/75) x 60 x pi x 1 x 30 = 4222.301 kN. The plugged tip gives 9 x 60 x pi / 4 = 424.115 kN. '
+        + 'With diameter ratio 1 - 2 x 0.025 / 1 = 0.95, the unplugged tip gives 135 pi x (1 - 0.95^2) + 1344 pi x 0.95 '
+        + '= 4052.537 kN. The plugged tip governs and the total is 4646.416 kN.',
     },
     known_limits: [
       'No comparison with a pile load test or a published worked example is made: the check is of the equations, not of the method.',
@@ -174,7 +176,7 @@ module.exports = {
       basis: 'API RP 2GEO Sections 8.1.2 and 8.1.3 as implemented by digitalmodel',
       example:
         'What is the ultimate axial capacity of a 1 m diameter open-ended pile with a 0.025 m wall, embedded 30 m in clay with '
-        + 'an undrained shear strength of 60 kPa and an effective overburden stress of 150 kPa? Split it '
+        + 'an undrained shear strength of 60 kPa, shaft-average effective stress of 150 kPa and zero surface surcharge? Split it '
         + 'into shaft friction and end bearing.',
     },
   },

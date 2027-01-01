@@ -1,9 +1,28 @@
 /**
  * pile_axial_capacity_clay: tests specific to this tool. Shared checks run in mcp-server.test.js.
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { golden, server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('pile_axial_capacity_clay', () => {
+  test('tool_details checks the depth-averaged capacity of the golden example', () => {
+    const tool = TOOLS.find(t => t.name === 'pile_axial_capacity_clay');
+    const example = golden.cases.find(c => c.tool === tool.name && c.outcome);
+    const { result } = example.outcome;
+    const { entry, worked_example } = server().call('tool_details', { tool: tool.name }).structuredContent.result;
+    expect(worked_example.arguments).toEqual(example.arguments);
+    expect(worked_example.result.total_capacity_kn).toBeCloseTo(result.total_capacity_kn, 8);
+    const { comparator } = entry.checked_against;
+    expect(comparator).toContain(`total is ${result.total_capacity_kn.toFixed(3)} kN`);
+    expect(comparator).toContain('alpha_method_capacity_multilayer');
+    expect(comparator).toContain(result.alpha.toFixed(6));
+    expect(comparator).toContain(`${result.shaft_friction_kn.toFixed(3)} kN`);
+    expect(comparator).toContain(`${result.end_bearing_kn.toFixed(3)} kN`);
+    const ratio = 1 - 2 * example.arguments.wall_thickness_m / example.arguments.outside_diameter_m;
+    const unplugged = result.end_bearing_kn * (1 - ratio ** 2) + result.shaft_friction_kn * ratio;
+    expect(comparator).toContain(`${unplugged.toFixed(3)} kN`);
+    expect(entry.checked_against).toEqual(tool.evidence.checked_against);
+  });
+
   test('uniform clay with no surcharge integrates local adhesion down the shaft', () => {
     const out = server().call('pile_axial_capacity_clay', {
       outside_diameter_m: 1, embedded_length_m: 20, undrained_shear_strength_kpa: 200,

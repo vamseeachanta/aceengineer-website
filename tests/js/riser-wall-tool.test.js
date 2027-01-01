@@ -142,7 +142,7 @@ describe('Figure 1 and the installed riser data', () => {
       expect(r.design_pressure_as_printed).toBeTruthy();
       expect(r.source_url).toMatch(/^https:\/\//);
       expect(r.date_read).toBe('2026-12-31');
-      expect(r.figure_read).toBe('no');
+      expect(r.figure_read).toBe(r.asset === 'Campos Basin casing model' ? 'yes' : 'no');
       expect(r.plotted).toBe(r.water_depth_m && r.od_m && r.wall_m ? 'yes' : 'no');
     }
   });
@@ -150,7 +150,7 @@ describe('Figure 1 and the installed riser data', () => {
   test('at least eight installed risers are plotted, and the page states how many', () => {
     const installed = rows.filter(r => r.kind === 'installed' && r.plotted === 'yes');
     expect(installed.length).toBeGreaterThanOrEqual(8);
-    expect(page).toContain(`above the ${installed.length} installed risers plotted`);
+    expect(page).toContain(`above the ${installed.length} installed pipe records plotted`);
     expect(page).not.toContain('installed risers found in open sources');
     const svg = page.split('id="figure-1-svg"')[1].split('</svg>')[0];
     const markers = (svg.match(/<g data-kind=/g) || []).length;
@@ -172,6 +172,25 @@ describe('Figure 1 and the installed riser data', () => {
     expect(rows.some(r => r.service === 'not stated')).toBe(true);
     for (const r of rows.filter(r => r.plotted === 'yes')) {
       expect(page).toContain('data-kind="' + r.riser_type + '" data-pressure="' + r.pressure_psi + '"');
+    }
+  });
+
+  test('the Campos Basin wall is read from Fig. 1 of the cited paper and plotted', () => {
+    const r = rows.find(x => x.asset === 'Campos Basin casing model');
+    // Fig. 1, section A-A: 13-3/8 in x 0.514 in, 72 lb/ft; 0.514 x 25.4 = 13.0556 mm.
+    expect(r).toMatchObject({ wall_m: '0.0130556', wall_as_printed: '0.514 in', plotted: 'yes', figure_read: 'yes' });
+    expect(r.notes).not.toContain('No explicit wall');
+    expect(page).not.toContain('No explicit wall');
+    expect((Number(r.wall_m) / Number(r.od_m)).toFixed(4)).toBe('0.0384');
+    expect(page).toContain('Drilling riser, high-pressure surface stack · 6 rows · 3 plotted');
+  });
+
+  test('no rig sheet is cited for a 19.5 in bore; the 21 in sheets give 19.75 and 20 in', () => {
+    expect(page).not.toMatch(/rig sheet[^.]*19\.5/);
+    for (const name of ['55382', '51200']) {
+      const r = rows.find(x => x.asset.includes(name));
+      const bore = (Number(r.od_m) - 2 * Number(r.wall_m)) / 0.0254;
+      expect(bore).not.toBeCloseTo(19.5, 3);
     }
   });
 
@@ -231,7 +250,7 @@ describe('mill under-tolerance is stated, with numbers the engine gives', () => 
     expect(fixed).toContain('no mill under-tolerance deducted');
     const limits = page.split('<h2 id="limits">')[1].split('</ul>')[0];
     expect(limits).toContain('No mill under-tolerance is deducted');
-    expect(page).toContain('take off the mill under-tolerance, then round the lightest passing wall');
+    expect(page).toContain('divide the lightest passing wall by the fraction the tolerance leaves (0.90 for 10 %) and round up');
     expect(fixed).toContain('with 10 % the worked case needs 20.24 mm');
   });
 
@@ -278,7 +297,7 @@ test('all reported pipes have one kind and unresolved records never acquire a pl
   const data = fs.readFileSync(path.join(root, 'assets/data/riser-wall/existing-risers.csv'), 'utf8');
   expect(data).toContain('Na Kika');
   expect(data).not.toContain(',hybrid,');
-  expect(page).toContain('46 records, 25 plotted.');
+  expect(page).toContain('46 records, 26 plotted.');
   expect(page).toContain('Hybrid or free-standing riser · 0 rows · 0 plotted');
   expect(page).toContain('Hybrid risers have no open record here.');
   expect(page).not.toMatch(/<g data-kind="(?:scr-unknown|ttr-unknown|hybrid|pip)"/);
@@ -309,5 +328,16 @@ test('each worked component index agrees with its local Deckhand call at the pri
       const name = { burst: 'burst', collapse: 'empty collapse', combined: 'pressure with tension' }[key];
       expect(text).toContain(name + ' ' + result.utilisation.toFixed(3));
     }
+  }
+});
+
+test('the page title is a statement, not a question, in every title field', () => {
+  const fields = [
+    /<h1>([^<]*)<\/h1>/, /<title>([^<]*)<\/title>/, /property="og:title" content="([^"]*)"/,
+    /name="twitter:title" content="([^"]*)"/, /"headline": "([^"]*)"/,
+  ].map(re => (page.match(re) || [])[1]);
+  for (const t of fields) {
+    expect(t).toMatch(/^The wall a riser casing needs/);
+    expect(t).not.toContain('?');
   }
 });

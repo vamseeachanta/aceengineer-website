@@ -171,8 +171,8 @@ def table(data):
         out.append('</tbody>')
     out.append('</table>')
     note = (f'{len(data)} records, {len(pts)} plotted. The worked case ratio, {DEFAULT["wall_mm"]/1000/DEFAULT["od_m"]:.3f}, '
-            f'is above the {len(installed)} installed risers plotted ({min(ratios):.3f} to {max(ratios):.3f}). '
-            'These are pipe records. A riser can have several strings. Why the example is thicker than the installed risers is not established. '
+            f'is above the {len(installed)} installed pipe records plotted ({min(ratios):.3f} to {max(ratios):.3f}). '
+            'A riser can have several strings. Why the example is thicker than the installed risers is not established. '
             'The same case under the 2RD strategy passes at 15.11 mm (wall/D 0.055) in <a href="#table-7">Table 7</a>.')
     return f'<p>{note}</p>\n<div class="tbl-scroll" tabindex="0">' + "\n".join(out) + '</div>'
 

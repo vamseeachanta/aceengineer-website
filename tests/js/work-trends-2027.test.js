@@ -219,6 +219,72 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
     }
   });
 
+  test.each([
+    // Cash dividends to shareholders, cash repurchases and selected capital spending, USD millions.
+    ['2019', [[14652, 594, 24361], [8959, 4039, 14116], [1500, 3500, 6636], [15198, 10188, 23919], [6946, 1511, 15418]]],
+    ['2025', [[17231, 20273, 28358], [12751, 12079, 17347], [3995, 5018, 12553], [8472, 13879, 20915], [5059, 4486, 13221]]],
+  ])('five majors use shareholder cash flows and unrounded spending in %s', (year, accounts) => {
+    const companies = ['ExxonMobil', 'Chevron', 'ConocoPhillips', 'Shell', 'BP'];
+    const measures = ['cash dividends to shareholders', 'share repurchases', 'capital expenditures'];
+    const rows = facts.rows.filter(r => r.industry === 'Oil_Gas' && r.year === year);
+    let cash = 0, spending = 0;
+    for (const [index, company] of companies.entries()) {
+      const amounts = measures.map(measure => {
+        const matches = rows.filter(r => r.measure === `${company} ${measure} (${year})`);
+        expect(matches).toHaveLength(1);
+        expect(matches[0].unit).toBe('USD million');
+        return Number(matches[0].value);
+      });
+      expect(amounts).toEqual(accounts[index]);
+      const subtotal = amounts[0] + amounts[1];
+      const payout = rows.find(r => r.measure === `${company} dividends plus buybacks (${year})`);
+      expect(payout).toMatchObject({ value: (subtotal / 1000).toFixed(3), unit: 'USD billion' });
+      cash += subtotal;
+      spending += amounts[2];
+    }
+    for (const [measure, amount] of [['dividends plus buybacks', cash], ['capital expenditures', spending]]) {
+      const total = rows.find(r => r.measure === `Five oil majors combined ${measure} (${year})`);
+      expect(total).toMatchObject({ value: (amount / 1000).toFixed(3), unit: 'USD billion' });
+    }
+    const ratio = (100 * cash / spending).toFixed(1);
+    const method = fs.readFileSync(path.join(path.dirname(FACTS_CSV), 'method.md'), 'utf8');
+    expect(method).toContain(`USD ${(cash / 1000).toFixed(3)}B (${ratio}% of USD ${(spending / 1000).toFixed(3)}B)`);
+    if (year === '2025') {
+      const figures = clean(doc.querySelector('#figures + details'));
+      expect(figures).toContain(`USD ${(cash / 1000).toFixed(3)}B`);
+      expect(figures).toContain(`${ratio}% of`);
+    }
+  });
+
+  test('BLS welding openings compare two forecasts for the same occupation', () => {
+    const projections = facts.rows.filter(r => r.measure.includes('51-4121') && r.unit === 'openings/year');
+    expect(projections.map(r => [r.year, r.value]).sort()).toEqual([
+      ['2024-2034', '45600'], ['2025-2035', '40300'],
+    ]);
+    const figures = clean(doc.querySelector('#figures + details'));
+    expect(figures).toMatch(/40,300 annual openings.*2025.*2035/);
+    const revision = (100 * (1 - 40300 / 45600)).toFixed(1);
+    expect(figures).toContain(`${revision}% below`);
+    expect(figures).toContain('six occupations');
+  });
+
+  test('graduate unemployment uses the ACS observation year separately from the publication year', () => {
+    const outcomes = facts.rows.filter(r => r.measure.startsWith('Recent college graduates unemployment rate'));
+    expect(outcomes).toHaveLength(5);
+    for (const row of outcomes) {
+      expect(row.year).toBe('2024');
+      expect(row.source).toContain('2026');
+      expect(row.unit).toBe('percent');
+    }
+    expect(Object.fromEntries(outcomes.map(r => [r.measure.split(': ')[1], r.value]))).toEqual({
+      'Computer Science': '6.99', 'Computer Engineering': '7.78', 'Electrical Engineering': '3.16',
+      'Civil Engineering': '2.26', Overall: '4.21',
+    });
+    for (const selector of ['#claim-table', '#figures + details']) {
+      expect(clean(doc.querySelector(selector))).toMatch(/2024[^.]*6\.99%[^.]*4\.21%/);
+    }
+  });
+
   test('facts.csv schema, industries, links and the new test series', () => {
     expect(facts.header).toEqual([
       'industry', 'measure', 'definition', 'place', 'year', 'value', 'unit', 'source', 'link', 'date read',
@@ -231,7 +297,9 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
       expect(industries.has(expected)).toBe(true);
     }
     for (const row of facts.rows) {
-      for (const col of facts.header) expect(row[col]?.trim()).not.toBe('');
+      for (const col of facts.header) expect(row[col]).toMatch(/\S/);
+      expect(row.value).toMatch(/^-?\d+(?:\.\d+)?$/);
+      expect(Number.isFinite(Number(row.value))).toBe(true);
       expect(row.link).toMatch(/^https:\/\//);
     }
     for (const row of facts.rows.filter(r => r.industry === 'Anthropic_Reports')) {

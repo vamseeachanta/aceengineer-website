@@ -5,6 +5,11 @@ const REL_TOL = 1e-9;
 // Closure errors are differences of nearly equal loads or rotations. Scale the
 // allowed difference by the inputs, never by either solver's remaining error.
 function residualTolerances(tool, args) {
+  if (tool === 'pisa_lateral_pile_response') {
+    // Compare Python equilibrium residuals in the golden cases with the same absolute limits as parity.
+    const { residual_kn, force_balance_kn, moment_balance_kn_m } = require('./cases/pisa_lateral_pile_response.json').outputs;
+    return { residual_kn, force_balance_kn, moment_balance_kn_m };
+  }
   if (tool === 'lateral_pile_response') {
     const shear = Math.abs(args.head_shear_kn);
     const moment = Math.abs(args.head_moment_kn_m ?? 0);

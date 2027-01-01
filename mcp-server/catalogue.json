@@ -6235,6 +6235,85 @@
       ]
     },
     {
+      "name": "pisa_lateral_pile_response",
+      "title": "Monopile on PISA p-y springs",
+      "domain": "geotechnical",
+      "purpose": "Monopile head displacement (m), peak moment (kN m) on PISA p-y springs only, static.",
+      "inputs": [
+        {
+          "name": "embedded_length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "diameter_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "ei_kn_m2",
+          "type": "number",
+          "unit": "kN m2",
+          "required": true,
+          "description": "[kN m2]"
+        },
+        {
+          "name": "head_shear_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "[kN]"
+        },
+        {
+          "name": "head_moment_kn_m",
+          "type": "number",
+          "unit": "kN m",
+          "required": false,
+          "description": "For shear H at height e above the mudline, enter M = -H e. Positive M opposes positive shear. [kN m]"
+        },
+        {
+          "name": "soil_method",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "pisa_cowden_clay_py",
+            "pisa_bothkennar_clay_py",
+            "pisa_dunkirk_sand_py"
+          ]
+        },
+        {
+          "name": "layers",
+          "type": "array",
+          "unit": null,
+          "required": true
+        }
+      ],
+      "method_references": [
+        "Cowden till, Byrne et al. (2020), Géotechnique 70(11), Table 4, second stage, p. 1040, doi:10.1680/jgeot.18.P.255. Checked first-hand in digitalmodel.",
+        "Dunkirk sand, Burd et al. (2020), Géotechnique 70(11), Table 6, p. 1060, doi:10.1680/jgeot.18.P.277. Checked first-hand in digitalmodel.",
+        "Bothkennar clay, cited by digitalmodel through OpenPile 1.0.3 bothkennar_clay."
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "Cowden example, direct conic evaluation by bisection and Newton equilibrium on 121 nodes, 1.182228 mm and 9169.605 kN m."
+      },
+      "known_limits": [
+        "Omitting distributed moment, base shear and base moment springs understates support for short rigid piles.",
+        "The mesh check uses half spacing and, for interfaces above the toe, quarter spacing. It does not prove convergence."
+      ]
+    },
+    {
       "name": "plane_stress_state",
       "title": "Plane stress state at a point (principal stresses, Mohr's circle)",
       "domain": "structural",
@@ -6348,6 +6427,112 @@
         "Independent two-state units only: common-cause failure, derated states, repair crews, switching and transfer are not modelled, so the result can be off in either direction; shared failures tend to raise the loss-of-load probability above it.",
         "Forced outage rates are the caller's: no failure data are held, and IEEE 493 values are not established here.",
         "Loss-of-load hours are LOLP x 8760 h for a constant load; load duration, outage frequency and outage duration are not returned."
+      ]
+    },
+    {
+      "name": "ppa_vs_grid_cost_screen",
+      "title": "PPA against grid cost screen (levelised price, hourly CFE match)",
+      "domain": "economics",
+      "purpose": "Levelised PPA and grid price, hourly carbon-free match and avoided t CO2e from your prices and shapes; no price data held.",
+      "inputs": [
+        {
+          "name": "contract_price_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": true,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "term_years",
+          "type": "integer",
+          "unit": "yr",
+          "required": true,
+          "description": "[yr]"
+        },
+        {
+          "name": "escalation_pct",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        },
+        {
+          "name": "load_shape_mwh",
+          "type": "array",
+          "unit": "MWh",
+          "required": true,
+          "description": "[MWh]"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "carbon_free_shape_mwh",
+          "type": "array",
+          "unit": "MWh",
+          "required": true,
+          "description": "[MWh]"
+        },
+        {
+          "name": "discount_rate",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "grid_price_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": false,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "grid_escalation_pct",
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "description": "[%]"
+        },
+        {
+          "name": "emission_factor_t_per_mwh",
+          "type": "number",
+          "unit": "t CO2e/MWh",
+          "required": false,
+          "description": "[t CO2e/MWh]"
+        },
+        {
+          "name": "price_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "emission_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        }
+      ],
+      "method_references": [
+        "Levelised price of an escalating contract with equal energy each year, end-of-year discounting at the caller's real rate, as digitalmodel economics.ppa_vs_grid_screen",
+        "Prices, shapes and emission factor: caller supplied with their source (no EIA, ISO or EPA eGRID values held)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the three-year example at 7% gives 50.961 USD/MWh. Hourly matching gives 25 of 40 MWh (62.5%)."
+      },
+      "known_limits": [
+        "Equal annual energy is assumed. Hourly settlement prices are missing, so basis risk is unknown."
       ]
     },
     {

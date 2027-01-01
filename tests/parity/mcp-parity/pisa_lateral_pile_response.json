@@ -1,0 +1,211 @@
+{
+ "tool": "pisa_lateral_pile_response",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "c32c6eb67d78e061c2dd23cbaf37a29e45b83d02",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-31",
+  "python": "3.12.15"
+ },
+ "ported_from": [
+  "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
+ ],
+ "outputs": {
+  "head_displacement_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same spring sampling, operations and stopping test; differences come from libm (exp) rounding only"
+  },
+  "max_moment_kn_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same spring sampling, operations and stopping test; differences come from libm (exp) rounding only"
+  },
+  "max_moment_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "secant iteration in both engines with the same spring sampling, operations and stopping test; differences come from libm (exp) rounding only"
+  },
+  "residual_kn": {
+   "rel": 1e-06,
+   "abs": 1e-06,
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
+  },
+  "force_balance_kn": {
+   "rel": 1e-06,
+   "abs": 1e-07,
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
+  },
+  "moment_balance_kn_m": {
+   "rel": 1e-06,
+   "abs": 1e-05,
+   "basis": "Absolute tolerance for cancellation in the 121-node beam equilibrium check, below the solver stopping tolerance of 1e-5 kN (times embedded length for moments)."
+  },
+  "iterations": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "iteration count of the same stopping test in both engines; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "PISA Cowden clay, 8 m monopile, 32 m, 2,000 kN, distributed load only (digitalmodel test_lateral_pile_pisa_7317 clay profile)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 2000,
+    "soil_method": "pisa_cowden_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 12,
+      "su_kpa": 80,
+      "g0_kpa": 50000
+     },
+     {
+      "top_m": 12,
+      "bottom_m": 32,
+      "su_kpa": 120,
+      "g0_kpa": 50000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": 0.0011822624473468556,
+    "max_moment_kn_m": 9169.643753692402,
+    "max_moment_depth_m": 9.866666666666667,
+    "iterations": 44,
+    "residual_kn": 4.4522906961219633e-07,
+    "force_balance_kn": -6.3674231114418944e-06,
+    "moment_balance_kn_m": -3.0516284538428806e-05
+   }
+  },
+  {
+   "label": "PISA Bothkennar clay, 8 m monopile, 32 m, 20,000 kN m head moment alone (invented)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 0,
+    "head_moment_kn_m": 20000,
+    "soil_method": "pisa_bothkennar_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 12,
+      "su_kpa": 80,
+      "g0_kpa": 50000
+     },
+     {
+      "top_m": 12,
+      "bottom_m": 32,
+      "su_kpa": 120,
+      "g0_kpa": 50000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": -0.0005381025773832236,
+    "max_moment_kn_m": 20000.0,
+    "max_moment_depth_m": 0.0,
+    "iterations": 33,
+    "residual_kn": 8.84645851328969e-06,
+    "force_balance_kn": 2.269925497788705e-06,
+    "moment_balance_kn_m": -1.3765384210273623e-07
+   }
+  },
+  {
+   "label": "PISA Dunkirk sand in two layers, 8 m monopile, 32 m, 2,000 kN (digitalmodel test_lateral_pile_pisa_7317 sand case)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 2000,
+    "soil_method": "pisa_dunkirk_sand_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 10,
+      "gamma_kn_m3": 9,
+      "relative_density": 0.6,
+      "g0_kpa": 40000
+     },
+     {
+      "top_m": 10,
+      "bottom_m": 32,
+      "gamma_kn_m3": 10,
+      "relative_density": 0.8,
+      "g0_kpa": 80000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": 0.0015655372866844957,
+    "max_moment_kn_m": 12131.708568540726,
+    "max_moment_depth_m": 11.466666666666667,
+    "iterations": 41,
+    "residual_kn": 3.92392351500348e-07,
+    "force_balance_kn": -8.411881481151795e-06,
+    "moment_balance_kn_m": -5.3608802796922816e-05
+   }
+  },
+  {
+   "label": "PISA Dunkirk sand, one layer, 6 m monopile, 30 m, 1,000 kN and -5,000 kN m (invented)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 6,
+    "ei_kn_m2": 1000000000,
+    "head_shear_kn": 1000,
+    "head_moment_kn_m": -5000,
+    "soil_method": "pisa_dunkirk_sand_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "gamma_kn_m3": 10,
+      "relative_density": 0.5,
+      "g0_kpa": 60000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": 0.0012918158757008486,
+    "max_moment_kn_m": 8456.18732463367,
+    "max_moment_depth_m": 6.5,
+    "iterations": 42,
+    "residual_kn": 3.1986404280814895e-07,
+    "force_balance_kn": -7.82403424182121e-06,
+    "moment_balance_kn_m": -3.4634115763765294e-05
+   }
+  },
+  {
+   "label": "PISA Bothkennar clay, one soft layer, 6 m monopile, 30 m, 500 kN (invented)",
+   "arguments": {
+    "embedded_length_m": 30,
+    "diameter_m": 6,
+    "ei_kn_m2": 1000000000,
+    "head_shear_kn": 500,
+    "soil_method": "pisa_bothkennar_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 30,
+      "su_kpa": 25,
+      "g0_kpa": 10000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": 0.0008940716636091719,
+    "max_moment_kn_m": 1906.4178665142636,
+    "max_moment_depth_m": 8.75,
+    "iterations": 32,
+    "residual_kn": 4.5892533151459247e-07,
+    "force_balance_kn": -8.606993162629806e-06,
+    "moment_balance_kn_m": -2.7106740239979388e-05
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions and references (text the tool writes)."
+}

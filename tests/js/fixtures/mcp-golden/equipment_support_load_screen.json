@@ -1,6 +1,6 @@
 {
  "tool": "equipment_support_load_screen",
- "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main df44b175 structural.equipment_support.equipment_support_load_screen (scripts/mcp-parity/adapters/equipment_support_load_screen.py, 8 cases, 510 values, no difference). Independent check: the statics, ASD combinations and AISC 360-16 F2.1 written by hand in tests/js/mcp-tool-equipment-support-load-screen.test.js. Case 1: Fp = max(0.4 x 100 / 2.5, 0.3 x 100) = 30 kN (Eq. 13.3-3); 12.4.2.3 (5) per beam 1.14 x 50 + 0.7 x 30 x 1 / 1.5 = 71 kN, M = 71 x (8 - 2) / 8 = 53.25 kN m; Zx = 1.67 x 53.25 kN m / 50 ksi.",
+ "review_basis": "Numeric results from digitalmodel main 470707d9 via the parity adapter. The adapter updates the seismic combination labels. Both wind cases in parity exceed the 29.7 minimum. Independent check: the statics, ASD combinations and AISC 360-16 F2.1 written by hand in tests/js/mcp-tool-equipment-support-load-screen.test.js. Case 1: Fp = max(0.4 x 100 / 2.5, 0.3 x 100) = 30 kN (Eq. 13.3-3); 2.4.5 (8) per beam 1.14 x 50 + 0.7 x 30 x 1 / 1.5 = 71 kN, M = 71 x (8 - 2) / 8 = 53.25 kN m; Zx = 1.67 x 53.25 kN m / 50 ksi.",
  "cases": [
   {
    "label": "Synthetic 100 kN skid on two 4 m beams 1.5 m apart, SDS 1.0 g at grade (the tool example)",
@@ -19,7 +19,7 @@
    },
    "outcome": {
     "result": {
-     "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
      "governing_beam_load_kn": 71,
      "governing_beam_moment_knm": 53.25,
      "governing_max_reaction_kn": 35.5,
@@ -37,7 +37,7 @@
        "horizontal_per_support_kn": 0
       },
       {
-       "combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+       "combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
        "lateral_kn": 21,
        "beam_load_kn": 71,
        "light_beam_load_kn": 43.00000000000001,
@@ -47,7 +47,7 @@
        "horizontal_per_support_kn": 5.25
       },
       {
-       "combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+       "combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
        "lateral_kn": 21,
        "beam_load_kn": 37,
        "light_beam_load_kn": 9,
@@ -109,8 +109,8 @@
     "references": [
      "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
      "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
-     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
-     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "ASCE 7-16 2.4.5 (8) and (10): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 with G = 0.85 (26.11.1), F = max(qz G Cf, 16 psf) Af (29.7)",
      "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
      "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
     ]
@@ -133,7 +133,7 @@
    },
    "outcome": {
     "result": {
-     "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
      "governing_beam_load_kn": 127,
      "governing_beam_moment_knm": 95.25,
      "governing_max_reaction_kn": 63.5,
@@ -151,7 +151,7 @@
        "horizontal_per_support_kn": 0
       },
       {
-       "combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+       "combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
        "lateral_kn": 21,
        "beam_load_kn": 127,
        "light_beam_load_kn": -12.999999999999993,
@@ -161,7 +161,7 @@
        "horizontal_per_support_kn": 5.25
       },
       {
-       "combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+       "combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
        "lateral_kn": 21,
        "beam_load_kn": 93,
        "light_beam_load_kn": -47,
@@ -225,8 +225,8 @@
     "references": [
      "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
      "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
-     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
-     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "ASCE 7-16 2.4.5 (8) and (10): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 with G = 0.85 (26.11.1), F = max(qz G Cf, 16 psf) Af (29.7)",
      "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
      "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
     ]
@@ -343,8 +343,8 @@
     "references": [
      "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
      "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
-     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
-     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "ASCE 7-16 2.4.5 (8) and (10): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 with G = 0.85 (26.11.1), F = max(qz G Cf, 16 psf) Af (29.7)",
      "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
      "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
     ]
@@ -367,7 +367,7 @@
    },
    "outcome": {
     "result": {
-     "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+     "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
      "governing_beam_load_kn": 3550.0000000000005,
      "governing_beam_moment_knm": 9762.500000000002,
      "governing_max_reaction_kn": 1775.0000000000002,
@@ -385,7 +385,7 @@
        "horizontal_per_support_kn": 0
       },
       {
-       "combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+       "combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
        "lateral_kn": 1050,
        "beam_load_kn": 3550.0000000000005,
        "light_beam_load_kn": 2150.0000000000005,
@@ -395,7 +395,7 @@
        "horizontal_per_support_kn": 262.5
       },
       {
-       "combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+       "combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
        "lateral_kn": 1050,
        "beam_load_kn": 1850,
        "light_beam_load_kn": 450,
@@ -435,8 +435,8 @@
     "references": [
      "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
      "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
-     "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
-     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+     "ASCE 7-16 2.4.5 (8) and (10): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+     "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 with G = 0.85 (26.11.1), F = max(qz G Cf, 16 psf) Af (29.7)",
      "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
      "AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
     ]

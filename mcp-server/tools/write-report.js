@@ -2,10 +2,11 @@
 
 // One-page calculation report from earlier Deckhand results (aceengineer-website #584, pilot P200).
 // Each result is checked before it is reported: its input_hash must match its inputs, its review digest (when
-// present) must match the result, and the same tool run again on the same inputs must give the same result and
-// warnings. An edited number therefore cannot reach the report. Nothing is stored. The tool calculates nothing
+// present) must match the result, and the same tool run again on the same inputs must give the same result.
+// The report uses the recomputed warnings. Nothing is stored. The tool calculates nothing
 // itself and calls no other server; the recomputation runs inside this one call.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 const { sha256Of, resultDigest } = require('../digest');
 const { declaredUnit, WITHHELD_WARNING } = require('../unit-check');
 
@@ -45,10 +46,10 @@ const DECISIONS = {
   tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],
   semisub_stability: [{ field: 'ballast.sufficient_with_one_unavailable', pass: true }],
   // The tool warns at GM <= 0. Passing this sign check alone cannot establish stability.
-  slack_tank_free_surface: [{ field: 'gm_effective_positive', pass: true }],
+  slack_tank_free_surface: [{ field: 'gm_effective_positive', pass: true, failureOnly: true }],
   cad_feature_feasibility_check: [{ field: 'feasible', pass: true }],
   // True when the preload reaches the governing peak resistance. False alone does not accept the installation.
-  spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false }],
+  spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false, failureOnly: true }],
   spudcan_punch_through: [{ field: 'punch_through_flag', pass: false }],
 };
 
@@ -184,6 +185,8 @@ function checksOf(name, result, inputs) {
 }
 
 /**
+ * Read a registered tool, the flattened leaves of its recomputed result and its checked envelope.
+ * A failureOnly decision with no adverse finding is listed as information and supplies no pass.
  * Every pass/fail flag of one step: the flags its tool declares in tool.verdicts, wherever the result holds them
  * (with code_values they sit in with_our_values and with_supplied_values.verdicts), any other text field named
  * pass_fail, verdict or overall, the Boolean decisions in DECISIONS and the checks of checksOf(). `declared` lists the
@@ -211,9 +214,10 @@ function flagsOf(tool, flat, envelope) {
       && (STATUS_PASS.test(value) || STATUS_FAIL.test(value) || STATUS_OPEN.test(value))) {
       found.push({ key, field, value, state: STATUS_PASS.test(value) ? 'passed' : STATUS_FAIL.test(value) ? 'failed' : 'open' });
     } else if (decisions.has(key) && (typeof value === 'boolean' || value === null)) {
-      const { pass } = decisions.get(key);
-      found.push({ key, field, value, pass, state: value === null ? 'open' : value === pass ? 'passed' : 'failed',
-        reason: value === null ? 'check not made' : '' });
+      const { pass, failureOnly } = decisions.get(key);
+      const favourable = failureOnly ? 'info' : 'passed';
+      const state = value === null ? 'open' : value === pass ? favourable : 'failed';
+      found.push({ key, field, value, pass, state, reason: value === null ? 'check not made' : '' });
     } else if (typeof value === 'boolean' && (PASS_WHEN_TRUE.has(field) || PASS_WHEN_FALSE.has(field))) {
       const pass = PASS_WHEN_TRUE.has(field);
       found.push({ key, field, value, pass, state: value === pass ? 'passed' : 'failed' });
@@ -232,9 +236,9 @@ const passText = pass => (pass === undefined ? '' : `; it passes at ${shownValue
 const reasonText = reason => (reason ? ` (${reason})` : '');
 
 /**
- * The answer: each failed flag first, then the governing utilisation, then the overall line. The all-clear is given
- * only when no utilisation exceeds 1.0, no flag failed and every flag could be read; otherwise the overall line says
- * what failed or what is not established. Every flag is then listed per step.
+ * Takes the steps returned by checked(), with finite results recomputed by the server.
+ * A pass needs a passing decision, factor of safety or utilisation and no failed or unresolved checks.
+ * List failed flags first, then the governing utilisation, the overall line and the flags per step.
  */
 function answer(steps) {
   const utilisations = [];
@@ -264,12 +268,14 @@ function answer(steps) {
     // and no utilisation (mudmat_vhm_capacity without resistance factors), and was asked for the check its flag needs
     // (jtube_pull_in gives bending_pass_fail only with allowable_bending_stress_mpa).
     const unasked = (OPTIONAL_CHECK[envelope.tool] || []).some(input => envelope.inputs[input] === undefined);
-    if (declares && !found.length && !utilised && !unasked) {
-      notEstablished.push(`step ${i + 1} (${envelope.tool}) reports none of its pass/fail flags (${missing.join(', ')}) for these inputs`);
+    if (!utilised && !found.some(f => f.state !== 'info')) {
+      const step = `step ${i + 1} (${envelope.tool})`;
+      if (declares && !unasked) notEstablished.push(`${step} reports none of its pass/fail flags (${missing.join(', ')}) for these inputs`);
+      else unchecked.push(step);
     }
-    if (!utilised && !found.length && (!declares || unasked)) unchecked.push(`step ${i + 1} (${envelope.tool})`);
   });
   const failed = flags.filter(f => f.state === 'failed');
+  const passed = flags.filter(f => f.state === 'passed');
   for (const f of flags.filter(f => f.state === 'withheld')) {
     notEstablished.push(`step ${f.step} (${f.tool}) ${f.key} = ${shownFlag(f.value)}, a verdict withheld until the units are confirmed`);
   }
@@ -298,21 +304,16 @@ function answer(steps) {
   } else if (notEstablished.length) {
     verdict = 'not established';
     lines.push(`Overall: not established. No reported utilisation exceeds 1.0 and no flag failed, but ${notEstablished.join('; ')}.${unresolved}`);
-  } else if (top || flags.length) {
+  } else if (top || passed.length) {
     verdict = 'met';
     // Only a utilisation compares a demand with a capacity: a flags-only pass makes no such statement.
     const within = top && !workflow ? ' (demand within capacity for those comparisons only).' : '.';
-    if (flags.length) {
-      // A factor of safety of 1.0 or more is not listed per step, so the line names it instead of a flag.
-      const said = [top && 'every reported utilisation is at or below 1.0',
-        flags.some(f => !f.quiet) && 'every pass/fail flag passed',
-        flags.some(f => f.quiet) && 'every reported factor of safety is 1.0 or more'].filter(Boolean);
-      // No "Overall:" prefix on a passing answer: the statement covers the reported comparisons only (main, #754).
-      const text = said.join(' and ');
-      lines.push(`${text[0].toUpperCase()}${text.slice(1)}${within}`);
-    } else {
-      lines.push(`Every reported utilisation is at or below 1.0${within}`);
-    }
+    // A factor of safety of 1.0 or more is not listed per step, so the line names it instead of a flag.
+    const text = [top && 'every reported utilisation is at or below 1.0',
+      passed.some(f => !f.quiet) && 'every pass/fail flag passed',
+      passed.some(f => f.quiet) && 'every reported factor of safety is 1.0 or more'].filter(Boolean).join(' and ');
+    // No "Overall:" prefix on a passing answer: the statement covers the reported comparisons only (main, #754).
+    lines.push(`${text[0].toUpperCase()}${text.slice(1)}${within}`);
   }
   for (const f of flags.filter(f => !f.quiet)) {
     lines.push(`Step ${f.step} (${f.tool}): ${f.key} = ${shownFlag(f.value)}${reasonText(f.reason)}.`);
@@ -321,7 +322,7 @@ function answer(steps) {
   if (verdict === 'none') {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   } else if (unchecked.length) {
-    lines.push(`No utilisation or pass/fail flag in ${unchecked.join(', ')}: those results are listed without a verdict.`);
+    lines.push(`No utilisation or pass/fail verdict in ${unchecked.join(', ')}: those results are listed without a verdict.`);
   }
   const row = f => ({ step: f.step, tool: f.tool, field: f.key, value: f.value === undefined ? null : f.value });
   return {
@@ -481,8 +482,10 @@ function comparison(args) {
   return `Compare these values with the step results: ${parts.join('; ')}. Each step was recomputed from its inputs.`;
 }
 
-/** Schema-validated report request with unchanged results and optional title and project strings. */
+/** One to eight unchanged step results, optional title and project strings and an optional include_html Boolean. */
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const steps = args.results.map(checked);
   const summary = answer(steps);
   const list = blocks(args, steps, summary);
@@ -506,9 +509,11 @@ function compute(args) {
       + 'declares, any field named pass_fail, verdict or overall, and Boolean decisions such as N+k, rating and specification checks. '
       + 'The answer also flags negative fatigue margins, yield factors below one, requested J-tube bending checks without a stress, '
       + 'empty support beam shortlists, non-positive intact semisub GM, unsolved flooded equilibria, mudmat overturning or missing '
-      + 'bearing utilisation, unchecked CAD features and spudcan punch-through flags. The governing check is the highest numeric '
-      + 'result field named utilisation or unity_check over all steps, with the check its row names. The overall line is met only '
-      + 'when no utilisation exceeds 1.0, no flag failed and every flag was read; otherwise it is not met or not established. '
+      + 'bearing utilisation, unchecked CAD features, shoe_broken_down in surface_pressure_masp and spudcan punch-through flags. '
+      + 'Positive effective GM after the slack-tank correction and a false clay-crust punch-through flag give no pass. '
+      + 'The governing check is the highest numeric result field named utilisation or unity_check over all steps, with the check '
+      + 'its row names. A pass requires a passing flag, factor of safety or utilisation, no utilisation above 1.0 and no failed '
+      + 'or unresolved check. Without a comparison or decision the report gives no overall verdict. '
       + 'Workflow steps retain their own assumptions and validity ranges. Nothing is calculated beyond that.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [
@@ -537,7 +542,7 @@ module.exports = {
   name: NAME,
   listTitle: 'Write report',
   title: 'One-page calculation report from earlier Deckhand results',
-  // Shorter in tools/list, which must leave 1,000 characters for new tools (checked by the MCP server size test).
+  // Keep the tools/list entry within its per-tool limit.
   listDescription: 'Markdown, failed flags first; HTML on request. Each result is recomputed; an edited result is refused. '
     + 'Stores nothing.',
   description: 'Markdown report from earlier Deckhand results, failed flags first, blank review block; HTML only with '

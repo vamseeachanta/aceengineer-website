@@ -16,6 +16,18 @@ describe('write_report', () => {
   };
   const report = args => call('write_report', args);
 
+  test('direct report calls enforce the same step and option types as tools/call', () => {
+    const { compute } = toolNamed('write_report');
+    const results = [envelopeOf('slack_tank_free_surface')];
+    for (const args of [
+      { results: [] }, { results: [null] }, { results: [{}] }, { results, include_html: 'yes' },
+      { results, title: NaN }, { results, project: false }, { results, include_html: null },
+    ]) {
+      expect(() => compute(args)).toThrow(/Input refused/);
+    }
+    expect(compute({ results }).result).toEqual(report({ results }).structuredContent.result);
+  });
+
   const answers = results => {
     const { markdown, html } = report({ results, include_html: true }).structuredContent.result;
     return [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
@@ -304,6 +316,30 @@ describe('write_report', () => {
     }
   });
 
+  test.each([
+    // GM loss = (0.85 × 20 × 16³ / 12) / (20000 × 1.025) < 1 m.
+    ['slack_tank_free_surface', {}, 'gm_effective_positive', true, { solid_gm_m: 0 }],
+    // Peak = (6.05 × 15 + 3 × 80 × 3 / 12) × 36π kN, between 10,000 and 30,000 kN.
+    ['spudcan_clay_crust_punch_through', { preload_kn: 10000 }, 'punch_through_flag', false, {}],
+  ])('%s reports a warning condition but cannot establish a pass alone', (name, safe, field, value, adverse) => {
+    const step = envelopeOf(name, safe);
+    const { result } = report({ results: [step] }).structuredContent;
+    expect(result.verdict).toBe('none');
+    expect(result.failed_flags).toEqual([]);
+    expect(result.not_established).toEqual([]);
+    const fatigue = envelopeOf('fatigue_margin_screen', { stress_amplitude_mpa: 50 });
+    for (const answer of [...answers([step]), ...answers([step, fatigue])]) {
+      expect(answer).toContain(`Step 1 (${name}): ${field} = ${value}.`);
+      expect(answer).not.toMatch(/every pass\/fail flag passed|demand within capacity/i);
+    }
+    const mixed = report({ results: [step, fatigue] }).structuredContent.result;
+    expect(mixed.verdict).toBe('met');
+    expect(mixed.markdown).toContain('Every reported factor of safety is 1.0 or more.');
+    const failed = report({ results: [step, envelopeOf(name, adverse)] }).structuredContent.result;
+    expect(failed.verdict).toBe('not met');
+    expect(failed.failed_flags).toEqual([{ step: 2, tool: name, field, value: !value }]);
+  });
+
   test('a clay-crust punch-through flag blocks the passing spudcan utilisation', () => {
     const crust = envelopeOf('spudcan_clay_crust_punch_through');
     const spudcan = envelopeOf('spudcan_punch_through');
@@ -412,6 +448,7 @@ describe('write_report', () => {
     const run = args => server().call(tool.name, args).structuredContent;
     const intact = run(tool.example);
     expect(intact.result.shoe_broken_down).toBe(false);
+    expect(report({ results: [intact] }).structuredContent.method.description).toContain('shoe_broken_down');
     for (const answer of answers([intact])) {
       expect(answer).not.toContain('shoe_broken_down');
       expect(answer).not.toContain('demand within capacity');

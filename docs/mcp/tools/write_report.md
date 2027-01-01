@@ -4,7 +4,9 @@
 
 The overall line says not met when a flag failed or a utilisation exceeds 1.0, and not established when a flag could not be read, or when a step that declares pass/fail flags reports none of them, no utilisation either, and was asked for the check (`jtube_pull_in` without an allowable bending stress and `mudmat_vhm_capacity` with a utilisation are not); it then says that at least one check failed or remains unresolved. “Demand within capacity” applies only to the reported utilisations. It appears only if at least one utilisation is reported, all are at or below 1.0, and Answer lists no failed or unresolved check or workflow verdict. A pass on flags alone (`sn_fatigue_life`, `weather_window`) reads “Every pass/fail flag passed.” with no capacity statement, and a pass on factors of safety alone (an infinite-life `fatigue_margin_screen`) reads “Every reported factor of safety is 1.0 or more.” A workflow such as `pipeline_wall_check` gives its own `overall` verdict. Review the warnings and limits in each step before drawing wider conclusions.
 
-The following results appear in Answer and suppress the passing statement even when another step passes.
+Two flags can signal failure without establishing a pass. Answer lists `gm_effective_positive = true` from `slack_tank_free_surface` and `punch_through_flag = false` from `spudcan_clay_crust_punch_through` for information. If these are the only findings, the report returns `verdict: "none"`. In a mixed report, only independent checks can establish a pass.
+
+The following adverse results appear in Answer and suppress the passing statement even when another step passes.
 
 - `fatigue_margin_screen` flags a negative `margin_of_safety` at the requested cycle count. When yield strength is supplied, it also flags each first-cycle or elastic peak yield factor below one. Comparisons use the unrounded values.
 - `jtube_pull_in` leaves bending unresolved if an allowable was supplied and `peak_bending_stress_mpa` is null. The source omits `bending_pass_fail` in that case.

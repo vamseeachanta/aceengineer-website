@@ -20,6 +20,7 @@ const path = require('path');
 const readline = require('readline');
 const { isDeepStrictEqual } = require('node:util');
 const { resultDigest, recordDigest, toolVersion } = require('../mcp-server/digest');
+const { replyText } = require('../mcp-server/tools/write-report');
 
 const DECISIONS = ['accepted', 'changed', 'rejected'];
 const USAGE = `Usage:
@@ -36,13 +37,13 @@ const filled = value => typeof value === 'string' && value.trim() !== '';
 const printable = text => String(text).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '?');
 
 /**
- * The text copy of a tools/call result is the result as JSON, or for write_report its Markdown report followed by the
- * verdict and input hash: that copy must start with the structured result's Markdown and name its input_hash.
+ * Compare the saved text string with its structured result object. For a Markdown report, use the server's
+ * renderer so the verdict, input hash and the rest of the footer must match too.
  */
 function sameCopy(copy, structured) {
-  const markdown = isObject(structured.result) ? structured.result.markdown : undefined;
-  if (typeof markdown === 'string' && markdown !== '') {
-    return copy.startsWith(`${markdown}\n---\n`) && copy.includes(`input_hash ${structured.input_hash}.`);
+  if (typeof copy !== 'string') return false;
+  if (structured.tool === 'write_report' && isObject(structured.result) && filled(structured.result.markdown)) {
+    return copy === replyText(structured);
   }
   try {
     return isDeepStrictEqual(JSON.parse(copy), structured);

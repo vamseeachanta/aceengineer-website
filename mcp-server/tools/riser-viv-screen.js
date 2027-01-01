@@ -582,6 +582,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'riser_viv_screen',
   title: 'Riser VIV screen',
+  listDescription: 'Lock-in by mode (DNV-RP-C205), C203 damage, long-riser power-in. A screen, not a fatigue analysis.',
   description: 'Riser VIV lock-in per mode (DNV-RP-C205), C203 damage, long-riser power-in path. A screen, not a fatigue analysis.',
   inputSchema,
   crossCheck,

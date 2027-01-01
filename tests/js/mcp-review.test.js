@@ -165,6 +165,16 @@ describe('the command', () => {
     expect((await run(['verify', save(edited, 'edited.json')])).text).toContain('text and structured copies of the tool result differ');
   });
 
+  test('an edited verdict below unchanged report Markdown is refused before review', async () => {
+    const tank = TOOLS.find(t => t.name === 'slack_tank_free_surface');
+    const whole = reply('write_report', { results: [reply(tank.name, tank.example).result.structuredContent], include_html: true });
+    const text = whole.result.content[0].text;
+    whole.result.content[0].text = text.replace(/\nverdict: [^;]+;/, '\nverdict: not met;');
+    const checked = await run(recordArgs(save(whole), 'accepted'), { typed: 'accepted' });
+    expect(checked.text).toContain('text and structured copies of the tool result differ');
+    expect(checked.asked).toEqual([]);
+  });
+
   test('nothing is recorded without a terminal or without the typed decision', async () => {
     const file = save(envelopeOf());
     const piped = await run(recordArgs(file, 'accepted'), { typed: 'accepted', isTerminal: false });

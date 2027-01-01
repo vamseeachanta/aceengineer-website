@@ -133,9 +133,13 @@ describe('Figure 1 and the installed riser data', () => {
   const head = parse(lines[0]);
   const rows = lines.slice(1).map(l => Object.fromEntries(parse(l).map((v, i) => [head[i], v])));
 
-  test('every row states at least two of depth, diameter and wall, with a source and a read date', () => {
+  test('each pipe record has a size, provenance and an explicit service and pipe field', () => {
     for (const r of rows) {
-      expect([r.water_depth_m, r.od_m, r.wall_m].filter(Boolean).length).toBeGreaterThanOrEqual(2);
+      expect(r.pipe).toMatch(/^(outer casing|inner casing|tubing|carrier pipe|flowline|riser main tube|not stated)$/);
+      expect(r.service).toBeTruthy();
+      expect(r.od_as_printed).toBeTruthy();
+      expect(r.tension_as_printed).toBeTruthy();
+      expect(r.design_pressure_as_printed).toBeTruthy();
       expect(r.source_url).toMatch(/^https:\/\//);
       expect(r.date_read).toBe('2026-12-31');
       expect(r.figure_read).toBe('no');
@@ -149,9 +153,26 @@ describe('Figure 1 and the installed riser data', () => {
     expect(page).toContain(`above the ${installed.length} installed risers plotted`);
     expect(page).not.toContain('installed risers found in open sources');
     const svg = page.split('id="figure-1-svg"')[1].split('</svg>')[0];
-    const markers = (svg.match(/<g><title>/g) || []).length;
-    expect(markers).toBe(rows.filter(r => r.plotted === 'yes').length + 1); // plus the worked case
+    const markers = (svg.match(/<g data-kind=/g) || []).length;
+    expect(svg).toContain('data-pressure="6000"');
+    expect(markers).toBe(rows.filter(r => r.plotted === 'yes').length);
     expect(svg).toContain('id="rw-you"');
+  });
+
+  test('class marks do not turn a bore, operating limit or auxiliary line pressure into a pipe rating', () => {
+    const find = name => rows.find(r => r.asset.includes(name));
+    expect(find('Chikyu')).toMatchObject({ od_m: '', wall_m: '', plotted: 'no', pressure_psi: '' });
+    expect(find('Chikyu').od_as_printed).toContain('19.5 in ID');
+    expect(find('Auger TLP export').pressure_psi).toBe('');
+    expect(find('51200')).toMatchObject({ riser_type: 'marine', pressure_psi: '', wall_m: '0.0127' });
+    expect(rows.filter(r => r.asset.includes('Hoover')).map(r => [r.riser_type, r.pipe, r.pressure_psi]))
+      .toEqual([['surface', 'outer casing', '3000'], ['surface', 'inner casing', '6000']]);
+    expect(rows.filter(r => r.riser_type === 'dual').map(r => r.pipe)).toContain('tubing');
+    expect(find('K2 North').riser_type).toBe('scr');
+    expect(rows.some(r => r.service === 'not stated')).toBe(true);
+    for (const r of rows.filter(r => r.plotted === 'yes')) {
+      expect(page).toContain('data-kind="' + r.riser_type + '" data-pressure="' + r.pressure_psi + '"');
+    }
   });
 
   test('the summary range of wall/D is the range of the plotted installed risers', () => {
@@ -234,4 +255,59 @@ test('the paragraph under Figure 1 states no unchecked cause, and cites the chec
   expect(page).toContain('thicker than the installed risers is not established');
   expect(page).toContain('passes at 15.11 mm (wall/D 0.055)');
   expect((15.11 / 273.05).toFixed(3)).toBe('0.055');
+});
+
+test('a wall search cannot issue a result beyond the MCP checked-wall range', () => {
+  const x = { ...E.DEFAULTS, od_m: 1, pressure_mpa: 230 };
+  expect(E.lightestWall(x)).toBeNull();
+  expect(E.sentence(x, E.check(x), null)).toContain('no wall within the search limits');
+});
+
+test('partial methods run only the named pipe checks and carry no pass flag', () => {
+  const x = E.DEFAULTS;
+  for (const key of ['burst', 'collapse', 'combined']) {
+    const r = E.componentChecks(x, [key], 'hang-off');
+    expect(r[key]).toEqual(E.check(x)[key]);
+    expect(r.checks.map(c => c.key)).toEqual([key]);
+    expect(r).not.toHaveProperty('passes');
+    for (const other of ['burst', 'collapse', 'combined'].filter(k => k !== key)) expect(r).not.toHaveProperty(other);
+  }
+});
+
+test('all reported pipes have one kind and unresolved records never acquire a plot coordinate', () => {
+  const data = fs.readFileSync(path.join(root, 'assets/data/riser-wall/existing-risers.csv'), 'utf8');
+  expect(data).toContain('Na Kika');
+  expect(data).not.toContain(',hybrid,');
+  expect(page).toContain('46 records, 25 plotted.');
+  expect(page).toContain('Hybrid or free-standing riser · 0 rows · 0 plotted');
+  expect(page).toContain('Hybrid risers have no open record here.');
+  expect(page).not.toMatch(/<g data-kind="(?:scr-unknown|ttr-unknown|hybrid|pip)"/);
+});
+
+test('a nominal wall that closes the bore is refused before allowance deductions', () => {
+  expect(E.validate({ ...E.DEFAULTS, od_m: 0.1, wall_mm: 50 })).toContain('The diameter must exceed twice the wall.');
+});
+
+test('each worked component index agrees with its local Deckhand call at the printed loads', () => {
+  const examples = [...page.matchAll(/<p class="example" ([^>]+)>(.*?)<\/p>/g)];
+  expect(examples).toHaveLength(7);
+  const checks = {
+    scr: ['burst', 'collapse', 'combined'], pip: ['collapse'], single: ['burst', 'collapse', 'combined'],
+    dual: ['burst', 'combined'], marine: ['burst', 'collapse'], surface: ['burst', 'combined'], hybrid: ['collapse'],
+  };
+  for (const [, attributes, text] of examples) {
+    const e = Object.fromEntries([...attributes.matchAll(/data-(\w+)="([^"]+)"/g)].map(([, k, v]) => [k, v]));
+    const section = { outside_diameter_m: Number(e.od) / 1000, wall_thickness_m: (Number(e.wall) - 1) / 1000, smys_mpa: 448.16 };
+    const inputs = {
+      burst: { smts_mpa: 530.9, net_internal_pressure_mpa: Number(e.pressure), pressure_type: 'design_pressure', burst_design_factor: 0.75 },
+      collapse: { water_depth_m: Number(e.depth), youngs_modulus_mpa: 207000, poisson_ratio: 0.3, manufacturing: 'seamless' },
+      combined: { smts_mpa: 530.9, internal_pressure_mpa: Number(e.pressure), external_pressure_mpa: 0,
+        effective_tension_kn: Number(e.tension), load_condition: 'operational' },
+    };
+    for (const key of checks[e.example]) {
+      const { result } = tools[key].compute({ ...section, ...inputs[key] });
+      const name = { burst: 'burst', collapse: 'empty collapse', combined: 'pressure with tension' }[key];
+      expect(text).toContain(name + ' ' + result.utilisation.toFixed(3));
+    }
+  }
 });

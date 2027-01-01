@@ -1,38 +1,43 @@
-"""Write the generated blocks of the riser wall article that need no engine: the default result of the page tool
-(Table 1), Figure 1 and Table 2, from assets/data/riser-wall/existing-risers.csv.
+"""Rebuild the riser screen, common chart and source register without digitalmodel.
 
-Figure 1 places the worked case of the article among installed risers whose water depth, outside
-diameter and wall are all printed in an open source, as water depth against wall-to-diameter ratio.
-Published design cases are drawn as open markers. The page tool moves the reader's point
-(#rw-you) with the axis data held on the SVG. No engine needed: standard library only.
-
-    python3 scripts/articles/riser_wall_page.py          # rewrite the two blocks
-    python3 scripts/articles/riser_wall_page.py --check  # fail if the page is stale
+Run python3 scripts/articles/riser_wall_page.py [--check]. The browser filters
+the chart by the same kind keys as Table 2. Its examples are checked against JS.
 """
-
 import argparse
 import csv
-import html
+from html import escape
 import math
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "content/blog/riser-wall-thickness-pressure-and-tension.html"
 DATA = ROOT / "assets/data/riser-wall/existing-risers.csv"
 
-# Worked case of the article: 10-3/4 in casing, 19.05 mm nominal wall, 1,400 m.
-CASE = {"depth_m": 1400.0, "od_m": 0.27305, "wall_m": 0.01905}
+KINDS = {
+    "scr": "Steel catenary riser, single pipe",
+    "pip": "Steel catenary riser, pipe-in-pipe",
+    "single": "Top-tensioned production riser, single casing",
+    "dual": "Top-tensioned production riser, dual casing",
+    "marine": "Drilling riser, low-pressure marine",
+    "surface": "Drilling riser, high-pressure surface stack",
+    "hybrid": "Hybrid or free-standing riser",
+    "scr-unknown": "SCR, construction not stated",
+    "ttr-unknown": "Production TTR, casing count not stated",
+}
 
-W, H, L, R, T, B = 760, 400, 70, 560, 24, 340
-X0, X1, Y0, Y1 = 0.0, 2500.0, 0.02, 0.12
-
-
-def X(depth):
-    return L + (depth - X0) / (X1 - X0) * (R - L)
-
-
-def Y(ratio):
-    return B - (ratio - Y0) / (Y1 - Y0) * (B - T)
+# These are invented, independent pipe sections. No loads come from a fleet point.
+# Pipe, service, OD and nominal wall (mm), depth (m), net pressure (MPa),
+# effective tension (kN), applicable component checks.
+EXAMPLES = {
+    "scr": ("flowline", "export oil", 406.4, 25.4, 3000, 12, 5000, (0, 1, 2)),
+    "pip": ("carrier pipe", "production", 406.4, 19.05, 2000, 0, 0, (1,)),
+    "single": ("outer casing", "production", 273.05, 19.05, 1400, 34.5, 2121.27, (0, 1, 2)),
+    "dual": ("inner casing", "production", 244.475, 16, 1500, 35, 1200, (0, 2)),
+    "marine": ("riser main tube", "drilling", 533.4, 15.875, 800, 2, 2200, (0, 1)),
+    "surface": ("riser main tube", "drilling", 339.725, 25.4, 1800, 45, 3500, (0, 2)),
+    "hybrid": ("riser main tube", "export gas", 508, 25.4, 2200, 0, 0, (1,)),
+}
 
 
 def rows():
@@ -40,112 +45,154 @@ def rows():
         return list(csv.DictReader(f))
 
 
-def plotted(data):
-    return [r for r in data if r["plotted"] == "yes"]
-
-
 def ratio(r):
     return float(r["wall_m"]) / float(r["od_m"])
 
 
-def marker(r, x, y):
-    tip = html.escape(f"{r['asset']}: {float(r['water_depth_m']):,.0f} m, OD {float(r['od_m']) * 1000:.1f} mm, "
-                      f"wall {float(r['wall_m']) * 1000:.2f} mm, wall/D {ratio(r):.4f}")
-    if r["kind"] != "installed":
-        shape = (f'<path class="m-open" d="M{x:.1f},{y - 6:.1f} L{x + 6:.1f},{y:.1f} L{x:.1f},{y + 6:.1f} '
-                 f'L{x - 6:.1f},{y:.1f} Z"/>')
-    elif r["riser_type"] == "TTR":
-        shape = f'<circle class="m-s1" cx="{x:.1f}" cy="{y:.1f}" r="5.5"/>'
-    else:
-        shape = f'<rect class="m-s2" x="{x - 5:.1f}" y="{y - 5:.1f}" width="10" height="10"/>'
-    return f"<g><title>{tip}</title>{shape}</g>"
+def geometry(r):
+    return all(r[k] for k in ("water_depth_m", "od_m", "wall_m"))
+
+
+def pressure_shape(r):
+    # Only explicit design pressures or ratings select a symbol.
+    if not r["pressure_psi"]:
+        return '<circle class="unknown" r="5"/>'
+    if r["pressure_psi"] == "1950":
+        return '<path class="design" d="M0,-7L6,5H-6Z"/>'
+    if r["pressure_psi"] == "3000":
+        return '<path class="low" d="M-5,-5h10v10h-10Z"/>'
+    if r["pressure_psi"] == "6000":
+        return '<path class="high" d="M0,-7L7,0 0,7 -7,0Z"/>'
+    raise ValueError(f'Add a pressure symbol and legend for {r["asset"]}')
 
 
 def figure(data):
-    pts = plotted(data)
-    installed = [r for r in pts if r["kind"] == "installed"]
-    ratios = [ratio(r) for r in installed]
-    case_ratio = CASE["wall_m"] / CASE["od_m"]
-    out = [f'<svg id="figure-1-svg" class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="f1-t f1-d" '
-           f'data-l="{L}" data-r="{R}" data-t="{T}" data-b="{B}" data-x0="{X0:g}" data-x1="{X1:g}" '
-           f'data-y0="{Y0:g}" data-y1="{Y1:g}" xmlns="http://www.w3.org/2000/svg" '
-           'font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">']
-    out.append('<title id="f1-t">Figure 1. Water depth against wall-to-diameter ratio: the worked case among '
-               f'{len(installed)} installed risers</title>')
-    desc = "; ".join(f"{r['asset']} {float(r['water_depth_m']):,.0f} m, {ratio(r):.4f}" for r in pts)
-    out.append(f'<desc id="f1-d">Worked case {CASE["depth_m"]:,.0f} m, {case_ratio:.4f}. Installed risers range '
-               f'{min(ratios):.4f} to {max(ratios):.4f}. {html.escape(desc)}.</desc>')
-    out.append(f'<rect class="c-bg" width="{W}" height="{H}"/>')
-    for k in range(6):
-        v = Y0 + k * 0.02
-        out.append(f'<line class="c-grid" x1="{L}" x2="{R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        out.append(f'<text class="c-mut" x="{L - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{v:.2f}</text>')
-    for d in range(0, 2501, 500):
-        out.append(f'<text class="c-mut" x="{X(d):.1f}" y="{B + 18}" text-anchor="middle">{d:,}</text>')
-    out.append(f'<text class="c-ink" x="{(L + R) / 2:.0f}" y="{B + 42}" text-anchor="middle">Water depth (m)</text>')
-    out.append(f'<text class="c-ink" x="16" y="{(T + B) / 2:.0f}" text-anchor="middle" '
-               f'transform="rotate(-90 16 {(T + B) / 2:.0f})">Wall / outside diameter</text>')
+    pts = [r for r in data if geometry(r)]
+    left, right, top, bottom = 65, 575, 20, 300
+
+    def x(depth):
+        return left + depth / 5000 * (right - left)
+
+    def y(value):
+        return bottom - value / .12 * (bottom - top)
+
+    out = ['<figure id="figure-1">',
+           '<figcaption><p class="fig-title">Figure 1. Water depth and nominal wall / OD</p>'
+           '<span id="rw-chart-name">Single-casing production TTR</span></figcaption>',
+           '<div class="chart-controls"><label><input type="checkbox" id="rw-all"> All kinds</label>'
+           '<label><input type="checkbox" id="rw-match"> Match use and pipe only</label></div>',
+           f'<svg id="figure-1-svg" class="chart" viewBox="0 0 610 356" role="img" aria-labelledby="f1-t f1-d" '
+           f'data-l="{left}" data-r="{right}" data-t="{top}" data-b="{bottom}" data-x0="0" data-x1="5000" '
+           'data-y0="0" data-y1="0.12" xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="17">',
+           '<title id="f1-t">Water depth in metres against nominal wall divided by outside diameter</title>',
+           '<desc id="f1-d">Crosshair for the entered pipe. Table 2 gives the points, pressure basis and sources.</desc>',
+           '<rect class="c-bg" width="610" height="356"/>']
+    for k in range(7):
+        v = k * .02
+        out.append(f'<line class="c-grid" x1="{left}" x2="{right}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
+                   f'<text class="c-mut" x="{left-9}" y="{y(v)+6:.1f}" text-anchor="end">{v:.2f}</text>')
+    for d in range(0, 5001, 1000):
+        out.append(f'<text class="c-mut" x="{x(d):.1f}" y="324" text-anchor="middle">{d:,}</text>')
+    out.append('<text class="c-ink" x="320" y="348" text-anchor="middle">Water depth (m)</text>')
     for r in pts:
-        out.append(marker(r, X(float(r["water_depth_m"])), Y(ratio(r))))
-    cx, cy = X(CASE["depth_m"]), Y(case_ratio)
-    out.append(f'<g><title>This article: {CASE["depth_m"]:,.0f} m, 19.05 mm wall on 273.05 mm, wall/D '
-               f'{case_ratio:.4f}</title><path class="m-case" d="M{cx:.1f},{cy - 9:.1f} L{cx + 8:.1f},{cy + 6:.1f} '
-               f'L{cx - 8:.1f},{cy + 6:.1f} Z"/></g>')
-    out.append(f'<text class="c-ink c-halo" x="{cx + 12:.1f}" y="{cy - 8:.1f}">This article, {case_ratio:.3f}</text>')
-    out.append(f'<g id="rw-you" transform="translate({cx:.1f} {cy:.1f})"><title id="rw-you-title">Your riser: the '
-               'worked case until you change the inputs</title><circle class="m-you" r="11"/>'
-               '<line class="m-you" x1="-15" x2="15" y1="0" y2="0"/><line class="m-you" x1="0" x2="0" y1="-15" y2="15"/></g>')
-    lx, ly = R + 22, T + 20
-    legend = [('<circle class="m-s1" cx="0" cy="-4" r="5.5"/>', "Installed TTR"),
-              ('<rect class="m-s2" x="-5" y="-9" width="10" height="10"/>', "Installed SCR"),
-              ('<path class="m-open" d="M0,-10 L6,-4 L0,2 L-6,-4 Z"/>', "Published design case"),
-              ('<path class="m-case" d="M0,-13 L8,2 L-8,2 Z"/>', "This article"),
-              ('<circle class="m-you" cx="0" cy="-4" r="8"/>', "Your riser (tool)")]
-    for i, (shape, label) in enumerate(legend):
-        y = ly + i * 24
-        out.append(f'<g transform="translate({lx} {y})">{shape}</g>')
-        out.append(f'<text class="c-ink" x="{lx + 14}" y="{y}">{label}</text>')
-    out.append("</svg>")
-    return ('<figure id="figure-1">\n<div class="fig-scroll">' + "\n".join(out) + "</div>\n"
-            '<figcaption><p class="fig-title">Figure 1. Where the worked case lies among installed risers: water depth '
-            "against wall-to-diameter ratio</p>"
-            f"{len(installed)} installed Gulf of Mexico risers with depth, diameter and wall printed in open "
-            f"paper abstracts (wall/D {min(ratios):.3f} to {max(ratios):.3f}), {len(pts) - len(installed)} published "
-            "design cases, the worked case and the reader's riser from the tool. Geometry only: the sources rarely give "
-            "the grade, the design pressure or the code, so a point says nothing about the safety of that riser. Data and "
-            "sources: Table 2 and <code>assets/data/riser-wall/existing-risers.csv</code>.</figcaption>\n</figure>\n"
-            '<p id="rw-offchart" class="tnote" aria-live="polite"></p>')
+        depth = float(r["water_depth_m"])
+        wall = float(r["wall_m"]) * 1000
+        tip = escape(f'{KINDS[r["riser_type"]]} · {r["asset"]} ({r["kind"]}) · {r["service"]} · {r["pipe"]} · {depth:,.1f} m · '
+                     f'OD {float(r["od_m"]) * 1000:g} mm · wall {wall:.3f} mm · '
+                     f'wall/OD {ratio(r):.4f} · design or rating {r["design_pressure_as_printed"]}')
+        hidden = '' if r["riser_type"] == 'single' else ' hidden=""'
+        status = "field" if r["kind"] == "installed" else "study"
+        out.append(f'<g data-kind="{r["riser_type"]}" data-pressure="{r["pressure_psi"]}" '
+                   f'data-service="{escape(r["service"])}" data-pipe="{escape(r["pipe"])}" class="{status}" '
+                   f'transform="translate({x(depth):.1f} {y(ratio(r)):.1f})"{hidden}>'
+                   f'<title>{tip}</title>{pressure_shape(r)}</g>')
+    cx, cy = x(DEFAULT["depth_m"]), y(DEFAULT["wall_mm"] / 1000 / DEFAULT["od_m"])
+    out.extend([f'<g id="rw-you" transform="translate({cx:.1f} {cy:.1f})"><title id="rw-you-title">Worked case</title>'
+                '<circle class="m-you" r="10"/><path class="m-you" d="M-14,0H14M0,-14V14"/></g></svg>',
+                '<div class="legend"><span>⊕ Entered pipe</span><span>○ Design or rating not stated</span>'
+                '<span class="design">▲ 1,950 psi design</span>'
+                '<span class="low">■ 3,000 psi rating</span><span class="high">◆ 6,000 psi rating</span></div>',
+                '<p class="tnote">Solid marks show installed pipes. Outlines show studies or drilling plans. '
+                'Single-source values are assumed. Operating limits and shut-in loads stay separate.</p>',
+                '<p id="rw-count" class="tnote" aria-live="polite">See Table 2 for the sources.</p>',
+                '<p id="rw-offchart" class="tnote" aria-live="polite"></p>'
+                '<button type="button" id="rw-show" aria-expanded="false" aria-controls="rw-points">Read point values</button> '
+                '<a id="rw-source" href="#fold-fleet">Open source table</a><ul id="rw-points" hidden></ul></figure>'])
+    return "\n".join(out)
 
 
 def table(data):
-    head = ("<table>\n<caption>Table 2. Risers found in open sources, read 31 December 2026</caption>\n<thead><tr>"
-            '<th class="t">Riser</th><th class="t">Type</th><th>Water depth (m)</th><th>OD (mm)</th><th>Wall (mm)</th>'
-            '<th>Wall / OD</th><th class="t">Grade; pressure as printed</th><th class="t">On Figure 1</th>'
-            '<th class="t">Source</th></tr></thead>\n<tbody>')
-    body = []
-    for r in data:
-        def num(k, scale=1.0, digits=1):
-            return f"{float(r[k]) * scale:,.{digits}f}" if r[k] else "not stated"
-        rat = f"{ratio(r):.4f}" if r["wall_m"] and r["od_m"] else "–"
-        od = num("od_m", 1000, 1) + (" (nominal)" if "nominal size" in r["notes"] else "")
-        extra = "; ".join(x for x in (r["grade"], r["design_pressure_as_printed"]) if x) or "–"
-        src = html.escape(r["source_title"])
-        link = f'<a href="{html.escape(r["source_url"])}">{src}</a>'
-        kind = r["riser_type"] + ("" if r["kind"] == "installed" else ", design case")
-        body.append(f'<tr><td>{html.escape(r["asset"])}</td><td class="t">{html.escape(kind)}</td>'
-                    f'<td>{num("water_depth_m", 1, 0)}</td><td>{od}</td><td>{num("wall_m", 1000, 2)}</td><td>{rat}</td>'
-                    f'<td class="t">{html.escape(extra)}</td><td class="t">{r["plotted"]}</td><td class="t">{link}</td></tr>')
-    pts = plotted(data)
+    pts = [r for r in data if geometry(r)]
     installed = [r for r in pts if r["kind"] == "installed"]
-    note = (f'<p class="tnote">{len(data)} rows: {len(installed)} installed risers with all three values (on Figure 1), '
-            f'{sum(r["kind"] == "installed" for r in data) - len(installed)} installed risers with two of the three, and '
-            f'{len(pts) - len(installed)} published design cases. Every value is as printed, converted at 1 ft = 0.3048 m and '
-            "1 in = 25.4 mm. No wall was estimated and no value was read off a figure. \"Nominal\" marks an OD that the "
-            "source gives only as a nominal pipe size, taken as the ASME B36.10 outside diameter. The OTC, SPE and OMAE "
-            "abstracts were read in the OpenAlex record of each DOI, because the publisher pages refuse automated reads; "
-            "their values are not yet confirmed on the publisher page. Water depth of the two Auger rows is from OTC 7617, "
-            "the Auger well-system paper.</p>")
-    return head + "\n" + "\n".join(body) + "\n</tbody>\n</table>\n" + note
+    ratios = [ratio(r) for r in installed]
+    unlisted = {r["riser_type"] for r in data} - KINDS.keys()
+    if unlisted:
+        raise ValueError(f"Missing riser group: {unlisted}")
+    out = ['<table id="rw-fleet"><caption>Table 2. Pipe records by riser kind, 31 December 2026</caption>',
+           '<thead><tr><th>Riser, use and pipe</th><th>Depth and dimensions</th>'
+           '<th>Grade, pressure and tension</th><th>Source and scope</th></tr></thead>']
+    for kind, label in KINDS.items():
+        group = [r for r in data if r["riser_type"] == kind]
+        out.append(f'<tbody id="fleet-{kind}"><tr><th colspan="4" scope="rowgroup">{label} · {len(group)} '
+                   f'{"row" if len(group) == 1 else "rows"} · {sum(geometry(r) for r in group)} plotted</th></tr>')
+        for r in group:
+            def unit(k, suffix, scale=1):
+                if not r[k]:
+                    return "not stated"
+                return f"{float(r[k]) * scale:,.5f}".rstrip("0").rstrip(".") + " " + suffix
+
+            dimensions = [f'Depth {unit("water_depth_m", "m")}']
+            if r["od_m"]:
+                dimensions.append(f'OD {unit("od_m", "mm", 1000)}')
+                if r["kind"] in ("drilling plan", "installed"):
+                    dimensions[-1] += f' ({float(r["od_m"]) / .0254:g} in)'
+            else:
+                if r["od_as_printed"] != 'not stated':
+                    dimensions.append(escape(r["od_as_printed"]))
+                dimensions.append("OD not stated")
+            dimensions.append(f'<strong>Wall {unit("wall_m", "mm", 1000)}</strong>')
+            if geometry(r):
+                dimensions.append(f'Wall/OD {ratio(r):.4f}')
+            source = escape(r["source_title"])
+            if r["publisher_page_opened"] == "no":
+                source = source.rsplit("(", 1)[-1].rstrip(")")
+            link = f'<a href="{escape(r["text_read_at"])}">{source}</a>'
+            if r["publisher_page_opened"] == "no":
+                link += ' (OpenAlex abstract, publisher unconfirmed)'
+            pressure = escape(r["design_pressure_as_printed"])
+            rating = [f'Grade {escape(r["grade"])}', 'Design or rating not stated' if pressure == "not stated" else pressure]
+            if r["other_pressure"]:
+                rating.append(escape(r["other_pressure"]))
+            rating.append(f'Tension {escape(r["tension_as_printed"])}')
+            out.append(f'<tr><td><strong>{escape(r["asset"])}</strong> ({r["kind"]})'
+                       f'<br><em>Use</em> {escape(r["service"])}<br><em>Pipe</em> {escape(r["pipe"])}</td>'
+                       f'<td>{"<br>".join(dimensions)}</td><td>{"<br>".join(rating)}</td>'
+                       f'<td>{link} {escape(r["notes"])}</td></tr>')
+        out.append('</tbody>')
+    out.append('</table>')
+    note = (f'{len(data)} records, {len(pts)} plotted. The worked case ratio, {DEFAULT["wall_mm"]/1000/DEFAULT["od_m"]:.3f}, '
+            f'is above the {len(installed)} installed risers plotted ({min(ratios):.3f} to {max(ratios):.3f}). '
+            'These are pipe records. A riser can have several strings. Why the example is thicker than the installed risers is not established. '
+            'The same case under the 2RD strategy passes at 15.11 mm (wall/D 0.055) in Table 7.')
+    return f'<p>{note}</p>\n<div class="tbl-scroll" tabindex="0">' + "\n".join(out) + '</div>'
+
+
+def examples():
+    for kind, (pipe, use, od, wall, depth, pressure, tension, indices) in EXAMPLES.items():
+        x = dict(DEFAULT, od_m=od/1000, wall_mm=wall, depth_m=depth, pressure_mpa=pressure, tension_kn=tension)
+        checks = tool_check(x)["checks"]
+        values = ", ".join(f'{("burst", "empty collapse", "pressure with tension")[i]} {checks[i][2]:.3f}'
+                           for i in indices)
+        load = f"{pressure} MPa net internal pressure"
+        if 2 in indices:
+            load += f" and {tension} kN effective tension"
+        result = f' First wall in the screen {lightest(x):.2f} mm.' if len(indices) == 3 else ' Component only.'
+        yield "example-" + kind, (
+            f'<p class="example" data-example="{kind}" data-pipe="{pipe}" data-use="{use}" data-od="{od}" '
+            f'data-wall="{wall}" data-depth="{depth}" data-pressure="{pressure}" data-tension="{tension}">'
+            f'<strong>Assumed {use} case.</strong> The {pipe} has a {od} mm OD and a {wall} mm wall. '
+            f'At {depth} m with {load}, '
+            f'the screen gives {values}.{result}</p>')
 
 
 # ---------------------------------------------------------------- page tool, worked case
@@ -175,7 +222,7 @@ def tool_check(x):
 
 def lightest(x):
     n = 200
-    while n <= math.floor(x["od_m"] * 1000 * 0.4 * 100):
+    while n <= math.floor(min(x["od_m"] * 1000 * 0.4, 251) * 100):
         if tool_check(dict(x, wall_mm=n / 100))["passes"]:
             return n / 100
         n += 1
@@ -190,7 +237,7 @@ def wall_text(w):
     return f"{w:,.10f}"
 
 
-def tool_default():
+def tool_default(data):
     x = DEFAULT
     r = tool_check(x)
     light = lightest(x)
@@ -206,15 +253,15 @@ def tool_default():
               f"(1.0 mm allowance off, no mill under-tolerance); D/t {r['d_over_t']:,.2f}; burst pressure "
               f"{r['pb']:,.2f} MPa; collapse pressure {r['pc']:,.2f} MPa; yield tension {r['ty']:,.0f} kN. Lightest "
               f"passing wall: {light:,.2f} mm, with the same tension.")
-    return (f'<p id="rw-answer" class="answer" aria-live="polite">{sentence}</p>\n<div class="tbl-scroll"><table>\n'
-            "<caption>Table 1. Your riser through the three checks (utilisation; above 1.000 fails)</caption>\n"
+    return (f'<p id="rw-answer" class="answer" aria-live="polite">{sentence}</p>\n{figure(data)}\n<div id="rw-results" class="tbl-scroll"><table>\n'
+            "<caption>Table 1. Pipe checks against a limit of 1.000</caption>\n"
             '<thead><tr><th>Check</th><th class="t">Section</th><th>Utilisation</th><th class="t">Result</th></tr></thead>\n'
             f'<tbody id="rw-rows">{rows}</tbody>\n</table></div>\n<p id="rw-lightest" class="tnote">{detail}</p>')
 
 
 def blocks(data):
-    yield "tool-default", tool_default()
-    yield "figure-fleet", figure(data)
+    yield "tool-default", tool_default(data)
+    yield from examples()
     yield "table-fleet", table(data)
 
 
@@ -226,7 +273,10 @@ def render(text, data):
         left, rest = text.split(start)
         _, right = rest.split(end)
         text = f"{left}{start}\n{body}\n{end}{right}"
-    return text
+    body = text.split('<article id="article">')[1].split("</article>")[0]
+    body = re.sub(r"<(svg|script|style)\b.*?</\1>", " ", body, flags=re.S)
+    count = sum(bool(re.search(r"\w", w)) for w in re.sub(r"<[^>]+>", " ", body).split())
+    return re.sub(r'"wordCount": "\d+"', f'"wordCount": "{count}"', text)
 
 
 def main():

@@ -29,7 +29,7 @@ test('the worked case shows on load', () => {
   const printed = html.split('<p id="rw-lightest" class="tnote">')[1].split('</p>')[0];
   expect($('rw-lightest').textContent).toBe(printed);
   expect($('rw-own').hidden).toBe(true);
-  expect($('rw-you').getAttribute('transform')).toBe('translate(344.4 182.7)');
+  expect($('rw-you').getAttribute('transform')).toBe('translate(207.8 137.2)');
 });
 
 test('a thinner wall fails burst and moves the point down', () => {
@@ -37,7 +37,7 @@ test('a thinner wall fails burst and moves the point down', () => {
   expect($('rw-answer').textContent).toMatch(/^The 12\.70 mm wall fails; the highest check is burst at the top, 1\.\d{3}/);
   expect($('rw-rows').textContent).toContain('fails');
   const y = Number($('rw-you').getAttribute('transform').split(' ')[1].replace(')', ''));
-  expect(y).toBeGreaterThan(182.7);
+  expect(y).toBe(191.5);
   set('rw-wall', '19.05');
 });
 
@@ -80,5 +80,120 @@ test('grades are shown as assumed strengths, own values are named, and errors us
   expect($('rw-lightest').textContent).toMatch(/^Own values: SMYS/);
   set('rw-wall', '');
   expect($('rw-answer').textContent).toBe('No result: Nominal wall must be a number.');
+  $('rw-reset').click();
+});
+
+function selectKind(kind, service, pipe) {
+  set('rw-kind', kind);
+  if (service) set('rw-service', service);
+  if (pipe) set('rw-pipe', pipe);
+}
+
+const visiblePoints = () => [...document.querySelectorAll('#figure-1-svg [data-kind]')]
+  .filter(p => !p.hasAttribute('hidden'));
+
+test('the first choice, answer, pressure chart and check table follow reading order', () => {
+  const parts = ['Which riser and what is it used for?', 'id="rw-kind"', 'id="rw-od"', 'id="rw-answer"',
+    'id="figure-1-svg"', 'id="rw-rows"'].map(s => html.indexOf(s));
+  expect(parts[0]).toBeGreaterThan(0);
+  expect(parts).toEqual([...parts].sort((a, b) => a - b));
+  expect(html).toContain('and the riser as a point among installed risers');
+  expect($('rw-kind').value).toBe('single');
+  expect(visiblePoints().map(p => p.dataset.kind)).toEqual(['single', 'single']);
+});
+
+test('missing utility asks again once and only explicit continuation runs generic checks', () => {
+  for (const answer of ['', 'unknown']) {
+    $('rw-reset').click();
+    set('rw-service', answer);
+    $('rw-service').dispatchEvent(new Event('change', { bubbles: true }));
+    set('rw-depth', '1500');
+    expect($('rw-ask').textContent).toContain('Which riser and what is it used for?');
+    expect($('rw-rows').children).toHaveLength(0);
+    $('rw-continue').click();
+    expect($('rw-ask').textContent).toMatch(/generic chart and generic checks.*annulus.*kick/i);
+    expect($('rw-rows').children).toHaveLength(3);
+    expect(visiblePoints()).toHaveLength(document.querySelectorAll('#figure-1-svg [data-kind]').length);
+    set('rw-depth', '1600');
+    expect($('rw-ask').textContent).toContain('generic chart');
+  }
+  $('rw-reset').click();
+  selectKind('unknown');
+  expect($('rw-rows').children).toHaveLength(0);
+  $('rw-continue').click();
+  expect($('rw-ask').textContent).toContain('generic chart');
+  $('rw-reset').click();
+});
+
+test('switching kind and service changes load case, visible fleet and verdict together', () => {
+  selectKind('scr', 'export gas');
+  expect($('rw-load').textContent).toMatch(/export gas/i);
+  expect($('rw-rows').textContent).toContain('hang-off');
+  expect(new Set(visiblePoints().map(p => p.dataset.kind))).toEqual(new Set(['scr']));
+  set('rw-service', 'water injection');
+  expect($('rw-load').textContent).toMatch(/pump/i);
+  $('rw-match').click();
+  expect(visiblePoints()).toHaveLength(0);
+  expect($('rw-count').textContent).toMatch(/No plotted/i);
+  $('rw-reset').click();
+});
+
+test('component comparisons never show an assembly pass or carry over a minimum wall', () => {
+  for (const [kind, service, pipe, checks] of [
+    ['pip', 'production', 'carrier pipe', ['collapse']],
+    ['pip', 'production', 'flowline', ['burst']],
+    ['dual', 'production', 'outer casing', ['collapse']],
+    ['dual', 'production', 'inner casing', ['burst', 'combined']],
+    ['single', 'production', 'tubing', ['burst']],
+    ['marine', 'drilling', 'riser main tube', ['burst', 'collapse']],
+    ['surface', 'drilling', 'riser main tube', ['burst', 'combined']],
+    ['hybrid', 'export gas', 'riser main tube', ['collapse']],
+  ]) {
+    selectKind(kind, service, pipe);
+    expect($('rw-answer').textContent).toMatch(/no .*method/i);
+    expect([...$('rw-rows').rows].map(r => r.dataset.check)).toEqual(checks);
+    for (const id of ['rw-answer', 'rw-rows', 'rw-lightest']) {
+      expect($(id).textContent).not.toMatch(/pass|lightest|minimum wall/i);
+    }
+    expect(visiblePoints().every(p => p.dataset.kind === kind)).toBe(true);
+  }
+  $('rw-reset').click();
+});
+
+test('each assumed kind example reproduces its printed indices in the interactive tool', () => {
+  const examples = [...document.querySelectorAll('[data-example]')];
+  expect(new Set(examples.map(e => e.dataset.example))).toEqual(new Set(['scr', 'pip', 'single', 'dual', 'marine', 'surface', 'hybrid']));
+  for (const example of examples) {
+    selectKind(example.dataset.example);
+    $('rw-example').click();
+    expect(example.textContent).toContain($('rw-wall').value + ' mm');
+    expect(example.textContent).toContain($('rw-pressure').value + ' MPa');
+    expect(example.textContent).toContain($('rw-depth').value + ' m');
+    for (const row of $('rw-rows').rows) expect(example.textContent).toContain(row.cells[2].textContent);
+    expect($('rw-rows').rows.length).toBeGreaterThan(0);
+  }
+  $('rw-reset').click();
+});
+
+test('a known unsupported system cannot get a pass by omitting the use', () => {
+  selectKind('pip', 'unknown');
+  $('rw-continue').click();
+  expect($('rw-ask').textContent).toContain('generic chart');
+  expect($('rw-rows').children).toHaveLength(3);
+  expect($('rw-answer').textContent).toContain('No system method');
+  expect($('rw-results').textContent + $('rw-lightest').textContent).not.toMatch(/pass|lightest/i);
+  $('rw-reset').click();
+});
+
+test('the legend separates the system design pressure from both drilling string ratings', () => {
+  $('rw-reset').click();
+  $('rw-all').click();
+  for (const [pressure, shape] of [['1950', '.design'], ['3000', '.low'], ['6000', '.high'], ['', '.unknown']]) {
+    const markers = visiblePoints().filter(p => p.dataset.pressure === pressure);
+    expect(markers.length).toBeGreaterThan(0);
+    expect(markers.every(m => m.querySelector(shape))).toBe(true);
+  }
+  expect($('figure-1').textContent).toContain('1,950 psi design');
+  expect($('rw-points').children.length).toBe(visiblePoints().length);
   $('rw-reset').click();
 });

@@ -8,6 +8,8 @@
 
 The margin is the interrupting rating less the estimated current. A rating below the estimate fails. For passive resistive-inductive impedances, a pass requires the rating to cover the infinite-bus current using both the entered %Z and the magnitude from %R and %X if supplied. Otherwise the check is indeterminate (`rating_satisfied: null`). The verdict is also null when no rating is supplied.
 
+Reports recheck saved passes against the infinite-bus current for each supplied transformer impedance. If an earlier pass covered only the estimate, the report shows an indeterminate rating. The saved numbers, failures and original review record stay unchanged.
+
 `x_over_r` gives only the transformer X/R from %X and %R. The screen omits circuit X/R, asymmetrical current, conductor runs, motor contribution, transformer impedance tolerance, single-phase, line-to-ground and arcing faults, and arc-flash energy.
 
 The example follows [J. Phillips, IAEI Magazine, July/August 2018](https://iaeimagazine.org/2018/july-august-2018/short-circuit-calculations-using-transformer-and-source-impedance/).
@@ -52,4 +54,4 @@ Warning: no equipment rating given; the interrupting-rating check is not made
 
 Warning: screening value from the caller's data: motor contribution, transformer impedance tolerance, conductor runs to downstream buses, and single-phase, line-to-ground and arcing faults are not included; this is not a short-circuit study
 
-The full-load current is 1500e3 / (sqrt(3) x 480) = 1804.2 A, against the published 1804 A. The utility supplies sqrt(3) x 13200 x 6740 / 1000 = 154,097 kVA, so the source impedance on the 1500 kVA base is 0.973 % (published 0.97 %) and the total is 6.723 %. The bus fault current is 100 x 1804.2 / 6.723 = 26,835 A with the source and 31,378 A with an infinite bus. The article publishes 26,845 A and 31,374 A, computed from its rounded intermediates; both agree within 0.1 %. With a 25 kA equipment rating the check fails by 1835 A; with 35 kA it passes.
+The full-load current is 1500e3 / (sqrt(3) x 480) = 1804.2 A, against the published 1804 A. The utility supplies sqrt(3) x 13200 x 6740 / 1000 = 154,097 kVA, so the source impedance on the 1500 kVA base is 0.973 % (published 0.97 %) and the total is 6.723 %. Using unrounded values gives a bus fault current of 26,835 A with the source and 31,378 A with an infinite bus. The article publishes 26,845 A and 31,374 A, computed from its rounded intermediates. Both agree within 0.1 %. With a 25 kA equipment rating the check fails by 1835 A; with 35 kA it passes.

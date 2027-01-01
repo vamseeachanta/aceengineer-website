@@ -9,6 +9,7 @@
  */
 const { readFileSync } = require('node:fs');
 const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
+const { provisionalReview } = require('../../mcp-server/digest');
 const { answer } = require('../../scripts/mcp/report-answer');
 const { renderReport } = require('../../scripts/mcp-report');
 
@@ -100,6 +101,54 @@ describe('fault_current_point_to_point', () => {
     expect(html).toContain(`</svg>${badge}</p>`);
     expect(html.match(/<span class="lead">(.+?)<\/span>/)[1]).toContain(detail);
     if (rating !== undefined) expect(html).not.toContain('Margin</dt><dd>Not applicable');
+  });
+
+  // Complete reply from the server at cdf02368 (before #727), including its original review digest.
+  const before = require('./fixtures/fault-current-saved-before-727.json');
+
+  test('the saved 30 kA pass cannot establish coverage of the 31.38 kA infinite bus', () => {
+    expect(before.result.rating_satisfied).toBe(true);
+    const html = renderReport(JSON.stringify(before));
+    expect(html.match(/<\/svg>([^<]+)<\/p>/)[1]).toBe('No verdict given');
+    expect(html).toContain('Rating adequacy is indeterminate');
+    expect(html).not.toMatch(/Within limit|Rating adequate|covers the infinite-bus current/);
+    expect(html).toContain(before.review.digest);
+    expect(answer(before)).toMatch(/indeterminate/);
+    expect(before.result.rating_satisfied).toBe(true);
+  });
+
+  test.each([
+    { transformer_kva: 75, transformer_percent_z: 2, primary_volts_ll: 4160, primary_short_circuit_a: 10000,
+      transformer_percent_r: 1.6, transformer_percent_x: 1.2 },
+    { transformer_kva: 150, transformer_percent_z: 4.3, transformer_percent_r: 1.6, transformer_percent_x: 3.8 },
+  ])('a saved estimate-only pass must cover both transformer bounds ($transformer_kva kVA)', args => {
+    const saved = ok({ ...args, secondary_volts_ll: 208, equipment_rating_a: 10000 });
+    saved.result.rating_satisfied = true;
+    saved.review = provisionalReview(saved);
+    expect(answer(saved)).toMatch(/indeterminate/);
+    expect(renderReport(JSON.stringify(saved))).toContain('</svg>No verdict given</p>');
+  });
+
+  test('saved replies refuse invalid numbers, incomplete pairs and missing current fields', () => {
+    const valid = ok({ ...IAEI, transformer_percent_r: 1, transformer_percent_x: 5.66, equipment_rating_a: 35000 });
+    for (const [part, fields] of [
+      ['inputs', Object.keys(valid.inputs)],
+      ['result', ['fault_current_a', 'fault_current_infinite_source_a', 'full_load_current_a']],
+    ]) {
+      for (const field of fields) {
+        for (const value of [NaN, Infinity, true, false, null, '12 A', '2026-01-01', 'P1D', '1+2j', [], {}]) {
+          const saved = { ...valid, [part]: { ...valid[part], [field]: value } };
+          expect(() => answer(saved)).toThrow(/Input refused/);
+        }
+      }
+    }
+    for (const field of ['primary_volts_ll', 'transformer_percent_x']) {
+      const inputs = { ...valid.inputs };
+      delete inputs[field];
+      expect(() => answer({ ...valid, inputs })).toThrow(/give both/);
+    }
+    const { fault_current_infinite_source_a, ...result } = valid.result;
+    expect(() => answer({ ...valid, result })).toThrow(/fault_current_infinite_source_a/);
   });
 
   test('a split within 5% of entered impedance can reverse the rating check', () => {

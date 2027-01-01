@@ -117,4 +117,17 @@ describe('damaged_ship_roll_screen', () => {
     expect(answer(head)).not.toMatch(/%/);
     expect(answer(head)).toMatch(/no floodwater share is stated/);
   });
+
+  test('cites JMSE 1829 eq. 19 for the wave moment only and states its assumptions', () => {
+    // JMSE eqs. 9-10 as printed omit the square on the real impedance term: at Z/C = 0.1 + 0.2 i they give
+    // 0.1 + 0.2^2 = 0.14 where the modulus squared is 0.1^2 + 0.2^2 = 0.05. So the response is not cited to them.
+    const example = server().call('damaged_ship_roll_screen', tool().example).structuredContent;
+    const entry = require('../../mcp-server/catalogue.json').tools.find(t => t.name === 'damaged_ship_roll_screen');
+    const cited = [...example.method.references, example.method.description, ...entry.method_references].join(' | ');
+    expect(cited).not.toMatch(/eqs?\.\s*8|eqs?\.\s*9|eqs?\.\s*10|8-10|8–10/);
+    expect(cited).toMatch(/1829, eq\. 19/);
+    const assumed = example.assumptions.join(' ');
+    expect(assumed).toMatch(/effective wave slope r .*taken as 1 \(assumed/i);
+    expect(assumed).toMatch(/sin\(heading\) \(assumed\)/);
+  });
 });

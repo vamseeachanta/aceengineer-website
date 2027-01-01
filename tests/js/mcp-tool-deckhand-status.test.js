@@ -129,7 +129,8 @@ describe('deckhand_status', () => {
       expect(row).toMatchObject({ engine_module: 'digitalmodel.subsea', parity: null, live_since: 'date not recorded' });
       expect(envelope().result.counts.live.now).toBe(TOOLS.length + 1);
       expect(reply.warnings.join(' ')).toMatch(/\bfake_new_tool\b[^:]*: date not recorded/);
-      expect(reply.warnings.join('\n')).toMatch(/^fake_new_tool: not in the built picture/m);
+      // In a checkout the fixtures cover this release, even when the old file omits a tool.
+      expect(reply.warnings.join('\n')).not.toMatch(/^fake_new_tool: not in the built picture/m);
       expect(reply.result.live.find(t => t.tool === 'pipe_burst').parity).not.toBeNull();
       // The fill script dates it where the history has it, and keeps every recorded date.
       const history = { ref: 'test', head_utc: '2027-01-02T03:04Z', added: new Map([[FAKE.source, '2027-01-02']]) };
@@ -158,6 +159,74 @@ describe('deckhand_status', () => {
     expect(maker.pictureProblems(edit(r => [r[0], 'soon', r[2]])).join(' ')).toMatch(/pipe_burst: live date soon is not a date/);
     expect(maker.pictureProblems({ ...built, live: [...built.live, ['retired_tool', null, null]] }))
       .toContain('retired_tool: in the picture but not served');
+  });
+
+  test('the picture check compares the recording minute and each date independently of parity', () => {
+    const built = maker.buildPicture();
+    expect(maker.pictureProblems({ ...built, live_utc: '2026-12-31T16:37Z' }).join(' ')).toMatch(/live_utc.*dates_utc/);
+    for (const since of [null, '2026-12-31']) {
+      const live = built.live.map(([name, date, total]) => [name, name === 'surface_pressure_masp' ? since : date, total]);
+      expect(maker.pictureProblems({ ...built, live }).join(' ')).toMatch(/surface_pressure_masp.*2027-01-01/);
+    }
+    expect(maker.pictureProblems({ ...built, live: built.live.map(([name, date]) => [name, date]) })).toHaveLength(TOOLS.length);
+  });
+
+  test('an old build cannot hide refreshed dates from the handler', () => {
+    const file = path.join(tmp(), 'built.json');
+    const real = picture.loadPicture;
+    jest.spyOn(picture, 'loadPicture').mockImplementation(tools => real(tools, { file }));
+    const old = dates();
+    old.dates_utc = '2026-12-31T16:37Z';
+    delete old.dates.surface_pressure_masp;
+    delete old.dates.line_sizing;
+    maker.writePicture(file, { dates: old });
+    const well = call('deckhand_status', { domain: 'well' }).structuredContent.result;
+    expect(well.live_utc).toBe(dates().dates_utc);
+    expect(well.counts.live).toMatchObject({ dated: 4, entered_last_7_days: 3 });
+    expect(call('deckhand_status', { domain: 'tug' }).structuredContent.result.counts.live.entered_last_7_days).toBe(1);
+  });
+
+  test('the handler picks up a change to just the fixtures', () => {
+    const file = path.join(tmp(), 'built.json');
+    const real = picture.loadPicture;
+    jest.spyOn(picture, 'loadPicture').mockImplementation(tools => real(tools, { file }));
+    // Only the case count changed. A timestamp comparison alone cannot detect this.
+    maker.writePicture(file, { totals: { ...parityTotals(), buried_pipe_cover_screen: 18 } });
+    const row = envelope().result.live.find(r => r.tool === 'buried_pipe_cover_screen');
+    const total = parityTotals().buried_pipe_cover_screen;
+    expect(row.parity).toEqual({ pass: total, total_cases: total });
+  });
+
+  test('the deployed server without fixtures uses built parity and the committed dates', () => {
+    const dir = path.join(tmp(), 'mcp-server');
+    fs.cpSync(path.join(ROOT, 'mcp-server'), dir, { recursive: true });
+    const deployed = require(path.join(dir, 'deckhand-picture'));
+    const old = dates();
+    old.dates_utc = '2026-12-31T16:37Z';
+    delete old.dates.surface_pressure_masp;
+    delete old.dates.line_sizing;
+    maker.writePicture(deployed.BUILT_FILE, { dates: old });
+    const loaded = deployed.loadPicture([...TOOLS, FAKE]);
+    expect(loaded.live_utc).toBe(dates().dates_utc);
+    expect(loaded.rows.get('surface_pressure_masp')).toEqual({ since: '2027-01-01', total: 7 });
+    expect(loaded.unbuilt).toEqual(['fake_new_tool']);
+    expect(loaded.rows.get('fake_new_tool')).toEqual({ since: null, total: null });
+  });
+
+  test('malformed options, dates and parity columns are refused', () => {
+    const built = maker.buildPicture();
+    const tools = [{ name: 'pipe_burst' }];
+    for (const bad of [false, NaN, new Date(), new Int32Array([1]), 'bad text', null, []]) {
+      expect(() => picture.inMemoryPicture(tools, { ...dates(), dates_utc: bad })).toThrow();
+      expect(() => picture.loadPicture(tools, bad)).toThrow();
+      expect(maker.pictureProblems(built, bad)).not.toEqual([]);
+      expect(builder().checkDates(dates(), bad)).not.toEqual([]);
+      const invalid = { ...dates(), dates: { pipe_burst: bad } };
+      expect(() => picture.loadPicture(tools, { dates: invalid })).toThrow();
+      const wrong = { ...built, live: [['pipe_burst', null, bad]] };
+      expect(maker.pictureProblems(wrong, { tools, totals: { pipe_burst: bad }, dates: { ...dates(), dates: {} } })).not.toEqual([]);
+    }
+    expect(builder().checkDates({ ...dates(), dates: {} }, { history: historyOf(dates()) })).toHaveLength(TOOLS.length);
   });
 
   test('the server reads the picture npm run build writes, or makes the same one when the file is missing', () => {
@@ -190,15 +259,14 @@ describe('deckhand_status', () => {
     const { result } = envelope();
     const released = new Set(TOOLS.map(t => t.name));
     expect(result.in_proof.filter(row => released.has(row.tool))).toEqual([]);
-    // The committed snapshot (2026-12-31T18:46Z) lists 52 in-proof entries (one per tool and pull request); one of
-    // them, surface_pressure_masp (#884), has since reached main, so 51 entries remain: 47 distinct tools in 49 pull
-    // requests (four tools are in two pull requests each). counts.in_proof.now counts entries, not distinct tools.
+    // Of the 52 snapshot entries, surface_pressure_masp (#884) and line_sizing (#892) reached main.
+    // Both opened on 30 December, so both also leave the 7-day and 30-day windows.
     const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
     expect(result.in_proof.map(row => row.pull_request))
       .toEqual(snapshot.in_proof.filter(row => !released.has(row[0])).map(row => row[1]));
-    expect(result.counts.in_proof).toEqual({ now: 51, entered_last_7_days: 49, entered_last_30_days: 51 });
-    expect(new Set(result.in_proof.map(row => row.tool)).size).toBe(47);
-    expect(new Set(result.in_proof.map(row => row.pull_request)).size).toBe(49);
+    expect(result.counts.in_proof).toEqual({ now: 50, entered_last_7_days: 48, entered_last_30_days: 50 });
+    expect(new Set(result.in_proof.map(row => row.tool)).size).toBe(46);
+    expect(new Set(result.in_proof.map(row => row.pull_request)).size).toBe(48);
     // pipe_burst is live; a stale pull request that adds it is still not in proof.
     const snap = require(SNAPSHOT);
     const saved = snap.in_proof;
@@ -272,13 +340,12 @@ describe('deckhand_status', () => {
   };
 
   test('the dates check refuses a missing date for a tool that reached main before dates_utc, even on the same day', () => {
-    const record = { dates_utc: '2026-12-31T16:37Z', ref: 'origin/main', dates: { ...dates().dates } };
-    delete record.dates.surface_pressure_masp; // reached main on 2027-01-01, after this dates_utc
-    const history = historyOf(dates());
     // Three tools that reached main on the picture day, before 16:37Z.
     const sameDay = { ballast_list_trim: '2026-12-31T10:05Z', metocean_weibull_hs: '2026-12-31T12:40Z', padeye_check: '2026-12-31T16:37Z' };
+    const record = { dates_utc: '2026-12-31T16:37Z', ref: 'test',
+      dates: Object.fromEntries(Object.keys(sameDay).map(name => [name, '2026-12-31'])) };
+    const history = historyOf(record);
     for (const [name, at] of Object.entries(sameDay)) history.addedAt.set(TOOLS.find(t => t.name === name).source, at);
-    history.addedAt.set(TOOLS.find(t => t.name === 'surface_pressure_masp').source, '2027-01-01T06:16Z');
     expect(builder().checkDates(record, { history })).toEqual([]);
     const missing = { ...record, dates: { ...record.dates } };
     for (const name of Object.keys(sameDay)) delete missing.dates[name];
@@ -292,6 +359,31 @@ describe('deckhand_status', () => {
     // A recorded date that differs from the history fails.
     expect(builder().checkDates({ ...record, dates: { ...record.dates, padeye_check: '2026-12-30' } }, { history }))
       .toEqual(['padeye_check: 2026-12-30 recorded, 2026-12-31 in the release history (test)']);
+  });
+
+  test('a known addition may be recorded starting at its UTC minute, never earlier that day', () => {
+    const record = { dates_utc: '2027-01-01T01:07Z', ref: 'test', dates: { surface_pressure_masp: '2027-01-01' } };
+    const history = historyOf(record);
+    const source = TOOLS.find(t => t.name === 'surface_pressure_masp').source;
+    history.addedAt.set(source, '2027-01-01T01:37Z');
+    for (const minute of ['07', '36', '37', '38']) {
+      const at = { ...record, dates_utc: `2027-01-01T01:${minute}Z` };
+      const present = builder().checkDates(at, { history });
+      const absent = builder().checkDates({ ...at, dates: {} }, { history });
+      expect([present.length, absent.length]).toEqual(minute < '37' ? [1, 0] : [0, 1]);
+      expect([...present, ...absent][0]).toMatch(/surface_pressure_masp.*01:37Z.*dates_utc/);
+    }
+  });
+
+  test('invalid records and addition minutes cannot masquerade as unknown dates', () => {
+    const record = { dates_utc: '2027-01-01T01:37Z', ref: 'test', dates: { surface_pressure_masp: '2027-01-01' } };
+    const history = historyOf(record);
+    const source = TOOLS.find(t => t.name === 'surface_pressure_masp').source;
+    for (const bad of [null, NaN, false, 20270101, new Date(), [], new Int32Array([1]), { re: 1, im: 0 }, '01:37Z']) {
+      history.addedAt.set(source, bad);
+      expect(builder().checkDates(record, { history }).join(' ')).toMatch(/surface_pressure_masp.*UTC minute/);
+      expect(builder().checkDates({ ...record, dates: bad }, { history: null })).not.toEqual([]);
+    }
   });
 
   test('timestamps and dates must be real calendar values, or they are refused', () => {

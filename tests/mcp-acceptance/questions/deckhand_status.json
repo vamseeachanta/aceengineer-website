@@ -21,7 +21,7 @@
       },
       {
         "source": "deckhand_status.result.counts.in_proof.now",
-        "value": 51,
+        "value": 50,
         "tolerance": 0
       }
     ]

@@ -1,6 +1,24 @@
 # `deckhand_status`
 
-`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. The reply opens with the date of its picture: `live_utc` for the live tools, `snapshot_utc` for the other stages. The live rows are made by the site build (`npm run build`) from the registry the server serves: one row per tool, the parity cases in the committed fixtures, and the go-live date recorded in `mcp-server/data/deckhand_live_dates.json` (the UTC date the first-parent commit of main added the tool file). A new tool needs no hand step: it appears in the next build, with "date not recorded" until `node scripts/mcp/build-deckhand-status.js --dates` fills its date from a clone with full history. `node scripts/mcp/build-deckhand-status.js --check` and the tests refuse a `dates_utc` or a date that is not a real calendar value (such as `16:73Z` or `2026-02-30`), and, where the clone has full history, a missing date for a tool whose file reached main at or before `dates_utc`; a tool added later may still lack one. The build fails when the picture it wrote differs from the served tools. The other stages are the snapshot `mcp-server/data/deckhand_status.json`, read from public GitHub with `gh` by the same script without `--dates`. Counts per stage give the rows dated in the 7 and 30 days before the picture date (in proof has one row per tool and pull request, so a tool in two pull requests counts twice); `counts.live.dated` says how many live tools have a date, and undated rows and rows that left a stage are not counted. The tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
+`deckhand_status` lists the live tools in this release and the work in proof, in build and promised. It makes no network calls. The optional `domain` filter applies only to live tools. The call allowance reads "not counted yet" until the per-user counter (#544) exists.
+
+Each live row gives the engine domain, method reference, edition basis, parity cases and go-live date. `live_utc` is the cutoff for recording go-live dates. The other stages use `snapshot_utc` from the public GitHub snapshot in `mcp-server/data/deckhand_status.json`.
+
+- **In proof** counts one entry per tool and open pull request that adds its file. A tool in two pull requests counts twice. Tools already live in this release drop out of proof.
+- **In build** lists open candidate issues labelled `mcp-candidate` in the public repositories.
+- **Promised** lists candidates in the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet.
+
+The 7-day and 30-day counts include rows still in the stage whose date at midnight UTC is at or before the relevant cutoff and less than 7 or 30 days old. `counts.live.dated` counts live tools with a recorded date. A tool showing "date not recorded" still counts as live but contributes to neither window.
+
+## Refresh and check the data
+
+`npm run build` writes one row per registered tool and checks the rows against the registry, parity fixtures and `mcp-server/data/deckhand_live_dates.json`. A checkout reads current fixtures on each call. The deployed function uses the checked build for parity. Both read the committed go-live dates.
+
+`node scripts/mcp/build-deckhand-status.js --dates` fills missing dates from full Git history and refreshes an existing build file. A tool's date is the UTC day of the first commit on main's first-parent history that added the file at its current path. Run the script without flags to refresh the public GitHub snapshot with `gh` as well.
+
+`node scripts/mcp/build-deckhand-status.js --check` checks the snapshot, recorded dates and any existing build file. Dates must be real calendar days (`YYYY-MM-DD`) and timestamps must be real UTC minutes (`YYYY-MM-DDTHH:MMZ`). With full history, a known addition must be absent from the date record before its addition minute and present from that minute onward, even on the same day. Its date must match Git.
+
+## Worked example
 
 Prompt:
 
@@ -18,7 +36,7 @@ Result:
 
 ```json
 {
-  "live_utc": "2027-01-01T07:22Z",
+  "live_utc": "2027-01-01T09:07Z",
   "snapshot_utc": "2026-12-31T18:46Z",
   "domain": "tug",
   "counts": {
@@ -29,9 +47,9 @@ Result:
       "entered_last_30_days": 8
     },
     "in_proof": {
-      "now": 51,
-      "entered_last_7_days": 49,
-      "entered_last_30_days": 51
+      "now": 50,
+      "entered_last_7_days": 48,
+      "entered_last_30_days": 50
     },
     "in_build": {
       "now": 30,
@@ -241,11 +259,6 @@ Result:
     {
       "tool": "swab_surge_screen",
       "pull_request": "aceengineer-website#895",
-      "opened": "2026-12-30"
-    },
-    {
-      "tool": "line_sizing",
-      "pull_request": "aceengineer-website#892",
       "opened": "2026-12-30"
     },
     {
@@ -636,3 +649,7 @@ Result:
   ]
 }
 ```
+
+## Continual improvement
+
+Keep the live and GitHub cutoffs distinct in generated report summaries as well as in the tool reply.

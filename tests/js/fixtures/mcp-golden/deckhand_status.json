@@ -9,7 +9,7 @@
    },
    "outcome": {
     "result": {
-     "live_utc": "2027-01-01T07:22Z",
+     "live_utc": "2027-01-01T09:07Z",
      "snapshot_utc": "2026-12-31T18:46Z",
      "domain": "tug",
      "counts": {
@@ -20,9 +20,9 @@
        "entered_last_30_days": 8
       },
       "in_proof": {
-       "now": 51,
-       "entered_last_7_days": 49,
-       "entered_last_30_days": 51
+       "now": 50,
+       "entered_last_7_days": 48,
+       "entered_last_30_days": 50
       },
       "in_build": {
        "now": 30,
@@ -232,11 +232,6 @@
       {
        "tool": "swab_surge_screen",
        "pull_request": "aceengineer-website#895",
-       "opened": "2026-12-30"
-      },
-      {
-       "tool": "line_sizing",
-       "pull_request": "aceengineer-website#892",
        "opened": "2026-12-30"
       },
       {
@@ -641,7 +636,7 @@
    },
    "outcome": {
     "result": {
-     "live_utc": "2027-01-01T07:22Z",
+     "live_utc": "2027-01-01T09:07Z",
      "snapshot_utc": "2026-12-31T18:46Z",
      "domain": "well",
      "counts": {
@@ -652,9 +647,9 @@
        "entered_last_30_days": 4
       },
       "in_proof": {
-       "now": 51,
-       "entered_last_7_days": 49,
-       "entered_last_30_days": 51
+       "now": 50,
+       "entered_last_7_days": 48,
+       "entered_last_30_days": 50
       },
       "in_build": {
        "now": 30,
@@ -816,11 +811,6 @@
       {
        "tool": "swab_surge_screen",
        "pull_request": "aceengineer-website#895",
-       "opened": "2026-12-30"
-      },
-      {
-       "tool": "line_sizing",
-       "pull_request": "aceengineer-website#892",
        "opened": "2026-12-30"
       },
       {

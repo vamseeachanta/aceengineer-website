@@ -7,10 +7,9 @@
 //
 //   node scripts/mcp/build-deckhand-status.js           read public GitHub state with `gh api`, write the snapshot of
 //                                                       the in proof, in build and promised stages, and fill the dates
-//   node scripts/mcp/build-deckhand-status.js --dates   fill in the go-live dates missing from
-//                                                       mcp-server/data/deckhand_live_dates.json (no network; needs a
-//                                                       clone with full history, else it changes nothing)
-//   node scripts/mcp/build-deckhand-status.js --check   check the committed snapshot and go-live dates (no network)
+//   node scripts/mcp/build-deckhand-status.js --dates   fill missing dates from full local Git history and refresh
+//                                                       the built picture if present (no network)
+//   node scripts/mcp/build-deckhand-status.js --check   check the snapshot, go-live dates and any existing build
 //
 // The snapshot mcp-server/data/deckhand_status.json, dated by snapshot_utc:
 //   in_proof  [tool, pull request, opened]      open pull requests here that add a file under mcp-server/tools/
@@ -27,9 +26,10 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
-const { DATES_FILE, isDate, isUtcMinute } = require(path.join(ROOT, 'mcp-server', 'deckhand-picture'));
+const { DATES_FILE, BUILT_FILE, TOOLS_SCHEMA, isDate, isUtcMinute } = require(path.join(ROOT, 'mcp-server', 'deckhand-picture'));
+const { validate } = require(path.join(ROOT, 'mcp-server', 'validate'));
 // Parity cases per tool, from every committed parity fixture set (made in scripts/mcp/deckhand-picture.js).
-const { parityTotals } = require('./deckhand-picture');
+const { parityTotals, pictureProblems, writePicture } = require('./deckhand-picture');
 const TOOLS_DIR = 'mcp-server/tools';
 const OWNER = 'vamseeachanta';
 const SITE = 'aceengineer-website';
@@ -115,10 +115,17 @@ function fillDates(record, { history = releaseHistory(), tools = releaseTools() 
  * Problems of the committed go-live dates; an empty list when they hold. dates_utc must be a real UTC minute and each
  * recorded date a real calendar date on or before it, for a served tool. Where the full history is at hand, a recorded
  * date must be the one git gives, and a served tool whose file reached `ref` at or before dates_utc must have its
- * date recorded (it was known when the dates were filled). A tool added after dates_utc may still lack one.
+ * date recorded. A later addition must be absent, even on the recording day. History is null in a shallow
+ * clone, otherwise it maps registry source paths to calendar dates and (where known) UTC minutes.
  */
-function checkDates(record, { history = releaseHistory(), tools = releaseTools() } = {}) {
-  if (!record || typeof record !== 'object' || !record.dates || typeof record.dates !== 'object') return ['dates: missing'];
+function checkDates(record, options = {}) {
+  if (Object.prototype.toString.call(record?.dates) !== '[object Object]') return ['dates: missing'];
+  if (Object.prototype.toString.call(options) !== '[object Object]') return ['invalid date options'];
+  const invalid = validate({ type: 'object', additionalProperties: false, properties: {
+    tools: TOOLS_SCHEMA, history: { type: ['object', 'null'] },
+  } }, options);
+  if (invalid) return [invalid];
+  const { history = releaseHistory(), tools = releaseTools() } = options;
   const problems = [];
   const at = record.dates_utc;
   if (!isUtcMinute(at)) problems.push(`dates_utc: ${JSON.stringify(at)} is not a UTC minute`);
@@ -128,13 +135,20 @@ function checkDates(record, { history = releaseHistory(), tools = releaseTools()
     if (!isDate(date)) problems.push(`${name}: ${JSON.stringify(date)} is not a calendar date`);
     else if (isUtcMinute(at) && date > at.slice(0, 10)) problems.push(`${name}: ${date} is after dates_utc ${at}`);
   }
-  if (!history || !isUtcMinute(at)) return problems;
+  if (history === null || !isUtcMinute(at)) return problems;
+  if (!(history.added instanceof Map) || (history.addedAt !== undefined && !(history.addedAt instanceof Map))) {
+    return [...problems, 'history: invalid addition maps'];
+  }
   for (const tool of tools) {
     const date = history.added.get(tool.source);
-    const when = history.addedAt ? history.addedAt.get(tool.source) : undefined;
+    const when = history.addedAt?.get(tool.source);
     const recorded = record.dates[tool.name];
-    if (recorded !== undefined && isDate(recorded) && recorded !== date) {
+    if (history.addedAt?.has(tool.source) && !isUtcMinute(when)) {
+      problems.push(`${tool.name}: addition is not a UTC minute`);
+    } else if (recorded !== undefined && isDate(recorded) && recorded !== date) {
       problems.push(`${tool.name}: ${recorded} recorded, ${date ?? 'no addition'} in the release history (${history.ref})`);
+    } else if (recorded === at.slice(0, 10) && when > at) {
+      problems.push(`${tool.name}: reached ${history.ref} at ${when}, after dates_utc ${at}`);
     } else if (recorded === undefined && when && when <= at) {
       problems.push(`${tool.name}: no date recorded, but it reached ${history.ref} at ${when}, not after dates_utc ${at}`);
     }
@@ -147,6 +161,7 @@ function writeDates() {
   if (!history) console.error('no full git history: no date filled (git fetch --unshallow)');
   const { record, filled, missing } = fillDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')), { history });
   fs.writeFileSync(DATES_FILE, serialiseDates(record));
+  if (fs.existsSync(BUILT_FILE)) writePicture();
   console.log(`${path.relative(ROOT, DATES_FILE)}: ${filled.length} filled${filled.length ? ` (${filled.join(', ')})` : ''}, `
     + `${missing.length} not recorded${missing.length ? ` (${missing.join(', ')})` : ''}`);
 }
@@ -263,6 +278,7 @@ if (require.main === module) {
   if (process.argv.includes('--check')) {
     const problems = [...checkSnapshot(JSON.parse(fs.readFileSync(OUT, 'utf8'))),
       ...checkDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')))];
+    if (fs.existsSync(BUILT_FILE)) problems.push(...pictureProblems(JSON.parse(fs.readFileSync(BUILT_FILE, 'utf8'))));
     for (const p of problems) console.error(p);
     process.exit(problems.length ? 1 : 0);
   }

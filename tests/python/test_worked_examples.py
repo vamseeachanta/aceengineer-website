@@ -170,6 +170,20 @@ def test_replay_cannot_rebaseline_ranking_or_parity(local):
     run(local, REFRESH, "deckhand_status", error="parity total")
 
 
+def test_dates_command_refreshes_an_existing_picture_before_replay(local):
+    command = ["node", "scripts/mcp/build-deckhand-status.js"]
+    built = local / "mcp-server/data/deckhand_status.built.json"
+    picture = json.loads(subprocess.check_output(
+        ["node", "-p", "JSON.stringify(require('./scripts/mcp/deckhand-picture').buildPicture())"], cwd=local))
+    built.write_text(json.dumps({**picture, "live_utc": "2026-12-31T16:37Z"}))
+    stale = subprocess.run([*command, "--check"], cwd=local, capture_output=True, text=True)
+    assert stale.returncode != 0 and "live_utc" in stale.stderr
+    subprocess.run([*command, "--dates"], cwd=local, check=True)
+    assert json.loads(built.read_text()) == picture
+    subprocess.run([*command, "--check"], cwd=local, check=True)
+    assert "Numeric changes" not in run(local, REFRESH, "deckhand_status", "--dry")
+
+
 def test_find_tool_replays_the_benchmark_before_publishing(local):
     benchmark = local / "tests/js/fixtures/find-tool-requests.json"
     benchmark.write_text(json.dumps({"requests": [

@@ -9,9 +9,8 @@
 //                        node scripts/mcp/build-deckhand-status.js --dates fills the missing dates from git.
 //
 // build.js calls writePicture, which writes mcp-server/data/deckhand_status.built.json (not committed), reads it
-// back and fails the build when it differs from the served tools. The server reads that file
-// (mcp-server/deckhand-picture.js), so the picture is always that of the release being built; where the file is
-// missing (no build run), the server calls buildPicture itself, so both paths make the same rows.
+// back and checks it against all three inputs. The deployed server reads the built totals. In a checkout the
+// server calls buildPicture itself so changes to the parity fixtures take effect without a rebuild.
 
 const fs = require('fs');
 const path = require('path');
@@ -19,6 +18,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const PARITY = path.join(ROOT, 'tests', 'parity');
 const served = require(path.join(ROOT, 'mcp-server', 'deckhand-picture'));
+const { validate } = require(path.join(ROOT, 'mcp-server', 'validate'));
 
 const registry = () => require(path.join(ROOT, 'mcp-server', 'catalog')).loadTools();
 
@@ -46,22 +46,39 @@ function buildPicture({ tools = registry(), totals = parityTotals(), dates = ser
   };
 }
 
-/** Problems of a picture against the served tools and the parity fixtures; an empty list when it matches. */
-function pictureProblems(picture, { tools = registry(), totals = parityTotals() } = {}) {
+/** Check a UTC minute and [name, date or null, nonnegative case count or null] rows against all build inputs. */
+function pictureProblems(picture, options = {}) {
   if (!picture || !Array.isArray(picture.live)) return ['live: missing'];
+  if (Object.prototype.toString.call(options) !== '[object Object]') return ['invalid picture options'];
+  const invalid = validate({ type: 'object', additionalProperties: false, properties: {
+    tools: served.TOOLS_SCHEMA, totals: { type: 'object' }, dates: { type: 'object' },
+  } }, options);
+  if (invalid) return [invalid];
+  const { tools = registry(), totals = parityTotals(), dates = served.readDates() } = options;
+  if (Object.prototype.toString.call(totals) !== '[object Object]') return ['totals: invalid'];
+  if (Object.prototype.toString.call(dates?.dates) !== '[object Object]') return ['dates: missing'];
   const problems = [];
   if (!served.isUtcMinute(picture.live_utc)) problems.push(`live_utc: ${JSON.stringify(picture.live_utc)} is not a UTC minute`);
+  else if (picture.live_utc !== dates.dates_utc) problems.push(`live_utc: ${picture.live_utc} differs from dates_utc ${dates.dates_utc}`);
   if (picture.live.length !== tools.length) {
     problems.push(`live: ${picture.live.length} rows in the picture, ${tools.length} tools served`);
   }
-  const rows = new Map(picture.live.map(row => [row[0], row]));
+  const rows = new Map(picture.live.filter(Array.isArray).map(row => [row[0], row]));
   for (const tool of tools) {
     const row = rows.get(tool.name);
     if (!row) { problems.push(`${tool.name}: served but not in the picture`); continue; }
     rows.delete(tool.name);
-    const expected = totals[tool.name] ?? null;
-    if (row[2] !== expected) problems.push(`${tool.name}: parity total ${row[2]} in the picture, ${expected} in the fixtures`);
+    const hasCases = Object.hasOwn(totals, tool.name);
+    const expected = hasCases ? totals[tool.name] : null;
+    if (row[2] !== expected || (hasCases && (!Number.isSafeInteger(expected) || expected < 0))) {
+      problems.push(`${tool.name}: parity total ${row[2]} in the picture, ${expected} in the fixtures`);
+    }
+    const dated = Object.hasOwn(dates.dates, tool.name);
+    const since = dated ? dates.dates[tool.name] : null;
     if (row[1] !== null && !served.isDate(row[1])) problems.push(`${tool.name}: live date ${row[1]} is not a date`);
+    else if (row[1] !== since || (dated && !served.isDate(since))) {
+      problems.push(`${tool.name}: live date ${row[1]} in the picture, ${since} in the date record`);
+    }
   }
   for (const name of rows.keys()) problems.push(`${name}: in the picture but not served`);
   return problems;
@@ -76,4 +93,4 @@ function writePicture(file = served.BUILT_FILE, options = {}) {
   return picture;
 }
 
-module.exports = { parityTotals, buildPicture, pictureProblems, writePicture };
+module.exports = { PARITY, parityTotals, buildPicture, pictureProblems, writePicture };

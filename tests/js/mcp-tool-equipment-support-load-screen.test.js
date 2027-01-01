@@ -41,6 +41,19 @@ describe('equipment_support_load_screen', () => {
     expect(r.uplift).toBe(false); // light beam (0.6 - 0.14) x 50 - 14 = 9 kN
   });
 
+  test('the beam equation uses equipment weight D and the factored lateral force H', () => {
+    const { method } = ok(CASE);
+    expect(method.description).toContain('equipment weight D');
+    expect(method.description).toContain('factored lateral force H');
+    expect(method.description).toContain('P = kD D / 2 + H h / B');
+  });
+
+  test('85 ksi prompts a unit check without claiming a 65 ksi grade limit', () => {
+    const warnings = ok({ ...CASE, fy_ksi: 85 }).warnings.join(' ');
+    expect(warnings).toMatch(/fy_ksi.*MPa/);
+    expect(warnings).not.toContain('65 ksi');
+  });
+
   test('z / h is capped at 1 above roof level, and the 7-16 basis of the cap is marked assumed', () => {
     const out = ok({ ...CASE, attachment_height_ratio: 1.2 });
     expect(out.result.seismic_fp_kn).toBeCloseTo(48, 10); // 0.4 x 100 / 2.5 x (1 + 2 x 1)

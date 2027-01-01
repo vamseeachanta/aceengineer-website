@@ -46,7 +46,7 @@ rootPath: "../"
     <title>S-N Curve Fatigue Calculator - AceEngineer</title>
 
     <include src="partials/head-common.html"></include>
-    <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script defer src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
     <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/dnv-c203-sn-engine.js"></script>
     <script src="{{ rootPath }}assets/js/sn-design-curves-engine.js"></script>
@@ -743,7 +743,7 @@ rootPath: "../"
                 modeBarButtonsToRemove: ['lasso2d', 'select2d']
             };
 
-            Plotly.newPlot('sn-chart', traces, layout, config);
+            CalcInputs.plotWhenReady('sn-chart', traces, layout, config);
         }
 
         // Helper functions

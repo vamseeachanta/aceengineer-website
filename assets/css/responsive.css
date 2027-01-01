@@ -450,6 +450,11 @@ img {
     }
 }
 
+/* Long addresses should wrap inside their containing column. */
+main a {
+    overflow-wrap: anywhere;
+}
+
 /* ============================================
    Phone width: nothing may scroll the page sideways.
    Measured 2026-10-17 at 390 px: 36 of 129 built pages scrolled
@@ -489,6 +494,8 @@ img {
     /* Wide tables in articles scroll sideways inside their own box
        once their columns can wrap no further; the page itself does
        not scroll. Desktop layout is unchanged. */
+    .report-body table.data-table,
+    main .section > table,
     article table,
     .blog-content table {
         display: block;

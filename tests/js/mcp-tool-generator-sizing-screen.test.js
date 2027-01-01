@@ -31,6 +31,13 @@ describe('generator_sizing_screen', () => {
     expect(tool.portedFrom).toEqual(['digitalmodel.power.generator_sizing.generator_sizing_screen']);
   });
 
+  test('the public source distinguishes the digitalmodel baseline from both Deckhand extensions', () => {
+    const { basis } = tool.catalog.page;
+    expect(basis).toMatch(/digitalmodel baseline.*nameplate kVA.*arithmetic sum/i);
+    expect(basis).toMatch(/Deckhand.*manufacturer’s kVA multiplier.*unit count/i);
+    expect(basis).toMatch(/magnitude of the complex power sum.*inductive step/i);
+  });
+
   test('derating 0.95 x 0.925 = 0.87875; 1800 / 0.87875 = 2048.364 kW on 3 running units, 4 with n+1', () => {
     const r = ok(CASE);
     // altitude 1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925

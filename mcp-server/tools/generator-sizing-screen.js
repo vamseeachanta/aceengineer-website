@@ -269,7 +269,9 @@ module.exports = {
       summary: 'Required genset rating after site derating for altitude and temperature, the number of running and '
         + 'installed units for n, n+1, n+2 or 2n redundancy, and a voltage dip estimate for the largest block load step using the '
         + 'combined step and motor kVA on the running units.',
-      basis: 'linear manufacturer derating, unit count with redundancy and an assumed inductive step of the combined kVA magnitude',
+      basis: 'The digitalmodel baseline sizes units by kW and nameplate kVA and estimates dip from the arithmetic sum of step and motor kVA. '
+        + 'Deckhand applies the manufacturer’s kVA multiplier for the unit count and uses the magnitude of the complex power sum '
+        + 'for the assumed inductive step.',
       example: 'A site peaks at 1800 kW at 0.8 power factor, 1500 m and 40 C. The 1000 kW / 1250 kVA units derate 1 % per 100 m above '
         + '1000 m and 0.5 % per C above 25 C, with Xd\'\' 0.15 pu. How many units are needed for n+1, and what is the voltage '
         + 'dip on a 400 kW step with 600 kVA of motor starting at 0.4 power factor?',

@@ -132,6 +132,8 @@ The printable report shows temperature readings in °C and headroom in K. It use
 
 When both checks have results, the larger of the junction ratio and required flow divided by delivered flow governs. The pump bar shows delivered flow divided by required flow, so a bar below one falls short of the minimum.
 
+Keep one branch of the 100 kW example and assume a pump curve of `[[0, 300], [300, 0]]` in L/min and kPa. The pump delivers 150.197140 L/min against 144.427887 L/min required. The bar reads 1.04 and the flow margin is +3.995%. The small-margin warning shows the share of delivered flow that the loop needs, 100 × 144.427887 / 150.197140 = 96.2%.
+
 The printable report shows a failure even if another check is unresolved. Otherwise, an unresolved check gives “Verdict withheld”. Any measured margin remains visible. If every requested check is unresolved, the margin also reads “Unresolved”.
 
 Omitting the pump curve or junction limit leaves that comparison out of both reports. Only omitting both gives “No limit checked”.

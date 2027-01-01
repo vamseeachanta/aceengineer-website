@@ -221,6 +221,15 @@ describe('cooling loop checks', () => {
   const branches = TOOLS.find(t => t.name === name).example.branches.slice(0, 1);
   const thermal = { coldplate_thermal_resistance_c_per_w: 0.1, chip_power_w: 1000, junction_limit_c: 85 };
 
+  test('the small pump margin compares required flow with delivered flow', () => {
+    const main = report(name, { branches, pump_curve: [[0, 300], [300, 0]] });
+    // The pump meets the branch loss at 150.197140 L/min. The load needs 144.427887 L/min.
+    expect(main.querySelector('.verdict').textContent).toBe('Meets minimum');
+    expect(main.querySelector('figure').textContent).toMatch(/ratio 1\.04, meets minimum/i);
+    expect(main.querySelector('.summary').textContent).toContain('5.769 L/min (3.995 %) above the required flow');
+    expect(main.querySelector('.attention').textContent).toContain('Required flow uses 96.2 % of the delivered pump flow');
+  });
+
   test('junction headroom uses the absolute limit while readings stay in Celsius', () => {
     const main = report(name, { branches, ...thermal, coldplate_thermal_resistance_c_per_w: 0.02 });
     // 40 + 0.02 × 1000 = 60 °C. Headroom is 25 K out of 358.15 K.

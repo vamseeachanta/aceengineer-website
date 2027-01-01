@@ -63,6 +63,7 @@ module.exports = {
           verdict: r => r.junction_headroom_k < 0 ? 'FAIL' : 'PASS' },
         { name: 'Pump flow', value: (i, r) => r.pump_flow_lpm,
           limitName: 'required flow', limit: (i, r) => r.total_flow_lpm, unit: 'L/min', minimum: true,
+          useLabels: ['Required flow', 'delivered pump flow'],
           verdict: r => r.pump_meets_required_flow ? 'PASS' : 'FAIL' },
       ],
       absent: 'No pump flow or junction temperature can be compared with a limit.',

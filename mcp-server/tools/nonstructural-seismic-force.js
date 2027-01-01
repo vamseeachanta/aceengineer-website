@@ -4,6 +4,9 @@
 // Port of digitalmodel.structural.equipment_support.nonstructural_seismic_force (#8078, part of digitalmodel#8061),
 // with the same order of arithmetic. ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held.
 
+const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
+
 const REFERENCES = [
   'ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)',
   'ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)',
@@ -30,7 +33,10 @@ function crossCheck() {
   return null;
 }
 
+// Accept all seven finite numeric fields within inputSchema, including Ip of 1 or 1.5.
 function compute(a) {
+  const problem = validate(inputSchema, a);
+  if (problem) throw new RefusedInput(problem);
   const { wp_kn: wp, sds: s, ap, rp, ip, h_m: h } = a;
   const zOverH = Math.min(Math.max(a.z_m, 0.0) / h, 1.0);
   const fpEq = (0.4 * ap * s * wp) / (rp / ip) * (1.0 + 2.0 * zOverH);

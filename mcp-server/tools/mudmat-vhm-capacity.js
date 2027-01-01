@@ -7,9 +7,10 @@
 // mudmat_linear_su.undrained_capacity_linear_su (API RP 2GEO form). Inclusive limits use the server tolerance.
 // The live mudmat_bearing_capacity keeps its one-axis arguments and golden cases; this sibling takes the two-way shape.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
+const { validate } = require('../validate');
 const { atMost, exceeds } = require('../limits');
 
-const DIGITALMODEL_REVISION = '017700131f9ae2be8b1a0b13ebb2ed5babbbc68c';
+const DIGITALMODEL_REVISION = '401dbf07ca1da1278faf33780155c673a8ab124d';
 // Held at the digitalmodel defaults, not inputs of this tool (tool-list size): K_ru 4 (full contact), roughness 0.67,
 // c' 0 and delta = phi. Every result states them.
 const SKIRT_REACTION_COEFFICIENT = 4;
@@ -196,8 +197,10 @@ function capacity(args, vertical, horizontal, moment, other) {
 
 const finiteOrNull = v => (Number.isFinite(v) ? v : null);
 
+// Accept a JSON object satisfying inputSchema and crossCheck: finite dimensions, soil and loads,
+// optional boolean skirt flag and optional factors >= 1 with a nonblank source of at most 200 characters.
 function compute(input) {
-  const problem = crossCheck(input);
+  const problem = validate(inputSchema, input) || crossCheck(input);
   if (problem) throw new RefusedInput(problem);
   const args = { ...input, condition: input.friction_angle_deg === undefined ? 'undrained' : 'drained' };
   const vertical = args.vertical_load_kn;
@@ -216,12 +219,10 @@ function compute(input) {
     eccentricity_ratio_l: Math.abs(other) / vertical / args.length_l_m,
   };
   const warnings = [];
-  let bearing;
-  let sliding;
   try {
     const cap = capacity(args, vertical, horizontal, moment, other);
-    bearing = cap.vertical > 0 ? vertical / cap.vertical : Infinity;
-    sliding = cap.sliding > 0 ? horizontal / cap.sliding : Infinity;
+    const bearing = cap.vertical > 0 ? vertical / cap.vertical : Infinity;
+    const sliding = cap.sliding > 0 ? horizontal / cap.sliding : Infinity;
     Object.assign(result, {
       bearing_utilisation: finiteOrNull(bearing),
       sliding_utilisation: finiteOrNull(sliding),
@@ -235,17 +236,19 @@ function compute(input) {
     }
   } catch (error) {
     if (!(error instanceof Overturns)) throw error;
-    bearing = Infinity;
-    sliding = NaN;
     result.governing_check = `overturning: ${error.message} - 2e <= 0`;
     warnings.push(`The load eccentricity falls outside the base (${error.message} - 2e <= 0): the foundation overturns. `
       + 'No capacity or utilisation is given.');
   }
   if (args.resistance_factors) {
     const { bearing: fb, sliding: fs } = args.resistance_factors;
-    const factoredBearing = bearing * fb;
-    const factoredSliding = sliding * fs;
-    const worst = Number.isNaN(factoredSliding) ? factoredBearing : Math.max(factoredBearing, factoredSliding);
+    // Keep V and both moments fixed. Factor H before subtracting skirt resistance.
+    // Overturning depends only on V and the moments, so neither check has a capacity in that case.
+    const factoredH = fs * horizontal;
+    const factored = result.vertical_capacity_kn === null ? null : capacity(args, vertical, factoredH, moment, other);
+    const factoredBearing = factored?.vertical > 0 ? (fb * vertical) / factored.vertical : Infinity;
+    const factoredSliding = factored?.sliding > 0 ? factoredH / factored.sliding : Infinity;
+    const worst = Math.max(factoredBearing, factoredSliding);
     // digitalmodel status_factored; the factored fields exist only when the caller gives factors.
     Object.assign(result, {
       bearing_utilisation_factored: finiteOrNull(factoredBearing),
@@ -269,7 +272,8 @@ function compute(input) {
       + "Meyerhof effective area A' = b l, where b = B - 2|M|/V and l = L - 2|M_other|/V. Bearing factors and the gradient limit "
       + "use B' = min(b, l) and L' = max(b, l). Skirts add ΔH = K_ru su_ave D L (undrained) or 0.5 (Kp - 1/Kp) γ' D² L "
       + "(drained) to sliding resistance. The base carries Hbase = max(H - ΔH, 0), with ΔH = 0 without skirts. "
-      + 'Utilisation is load over ultimate capacity; caller factors multiply it.',
+      + 'Reported capacities and governing check use the applied loads. With caller factors, bearing is γ_b V / V_ult(V, γ_s H, M) '
+      + 'and sliding is γ_s H / H_slide. Apply γ_s to H before deducting skirt resistance. Keep V and both moments unchanged in the capacity calculation.',
     references: linear
       ? ['API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by '
         + 'groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established']

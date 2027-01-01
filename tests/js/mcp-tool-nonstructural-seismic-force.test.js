@@ -31,6 +31,17 @@ describe('nonstructural_seismic_force', () => {
     expect(r.fv_kn).toBeCloseTo(20, 12);
   });
 
+  test('direct calls require all seven finite numeric inputs within their schema bounds', () => {
+    for (const field of tool.inputSchema.required) {
+      const { [field]: omitted, ...rest } = CASE;
+      expect(() => tool.compute(rest)).toThrow(field);
+      for (const value of [true, false, null, NaN, Infinity, new Date(0), '2026-12-26', 'P1D', '1+2j', '1 kN', [], {}]) {
+        expect(() => tool.compute({ ...CASE, [field]: value })).toThrow(field);
+      }
+    }
+    expect(() => tool.compute({ ...CASE, ap: 0.5 })).toThrow('ap');
+  });
+
   test('at roof level the minimum ap gives 48 kN and smaller factors are refused', () => {
     const roof = { ...CASE, rp: 2.5, ip: 1, z_m: 10 };
     expect(ok({ ...roof, ap: 1 }).result.fp_kn).toBe(48);

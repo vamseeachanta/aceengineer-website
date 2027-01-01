@@ -101,15 +101,45 @@ describe('mudmat_vhm_capacity', () => {
     rel(skirted.skirt_resistance_kn, 240, 1e-12);
   });
 
-  test('caller factors scale the utilisations and give a status with their source', () => {
+  test('at gradient ratio 10, bearing fails at 15 kN even though sliding passes', () => {
+    const { result, method } = ok({ ...LINEAR, width_b_m: 4.2, length_l_m: 6, undrained_shear_strength_kpa: 0.63,
+      vertical_load_kn: 70, horizontal_load_kn: 10, resistance_factors: { bearing: 2, sliding: 1.5, source: 'example' } });
+    // A' su = 15.876 kN. At zero embedment Kc = 0.5 + (0.5 + s_cv B'/L') sqrt(1 - Hbase / 15.876).
+    expect(result.vertical_capacity_kn).toBeCloseTo(146.1785692882, 9);
+    expect(result.bearing_utilisation_factored).toBeCloseTo(140 / 115.3598451084, 10);
+    expect(result.sliding_utilisation_factored).toBeCloseTo(15 / 15.876, 12);
+    expect(result.factored_pass_fail).toBe('fail');
+    expect(method.description).toContain('γ_b V / V_ult(V, γ_s H, M)');
+  });
+
+  test('on uniform clay the factored horizontal load reduces the inclination factor to 0.75', () => {
+    const { result } = ok({ ...CLAY5, width_b_m: 4, vertical_load_kn: 950, horizontal_load_kn: 200,
+      resistance_factors: { bearing: 2, sliding: 1.5, source: 'example' } });
+    // 300 / (4 × 5 × 20) = 0.75, so ic = (1 + sqrt(1 - 0.75)) / 2.
+    rel(result.bearing_utilisation_factored, 1900 / (400 * (2 + Math.PI) * 1.16 * 0.75), 1e-12);
+    expect(result.sliding_utilisation_factored).toBe(0.75);
+    expect(result.factored_pass_fail).toBe('fail');
+  });
+
+  test('only the factored load exceeds sliding resistance, so only factored bearing is null', () => {
+    const { result } = ok({ ...LINEAR, vertical_load_kn: 300, horizontal_load_kn: 201,
+      resistance_factors: { bearing: 1, sliding: 1.5, source: 'example' } });
+    expect(result.vertical_capacity_kn).toBeGreaterThan(0);
+    expect(result.bearing_utilisation_factored).toBeNull();
+    expect(result.sliding_utilisation_factored).toBeCloseTo(301.5 / 300, 12);
+    expect(result.factored_pass_fail).toBe('fail');
+  });
+
+  test('caller factors use the capacity at 180 kN and give a status with their source', () => {
     const factors = { bearing: 2, sliding: 1.5, source: 'caller example, not a code value' };
     const plain = ok({ ...LINEAR, vertical_load_kn: 800, horizontal_load_kn: 120 }).result;
     const { result } = ok({ ...LINEAR, vertical_load_kn: 800, horizontal_load_kn: 120, resistance_factors: factors });
     rel(plain.sliding_utilisation, 0.4, 1e-12);
     rel(result.sliding_utilisation_factored, 0.6, 1e-12);
-    rel(result.bearing_utilisation_factored, 2 * plain.bearing_utilisation, 1e-12);
+    rel(result.bearing_utilisation_factored, 1600 / 1738.864014161593, 1e-12);
+    expect(result.vertical_capacity_kn).toBe(plain.vertical_capacity_kn);
     expect(result.resistance_factor_source).toBe(factors.source);
-    expect(['pass', 'fail']).toContain(result.factored_pass_fail);
+    expect(result.factored_pass_fail).toBe('pass');
     expect(plain.factored_pass_fail).toBeUndefined();
   });
 
@@ -188,6 +218,19 @@ describe('mudmat_vhm_capacity refuses every value outside its input domain', () 
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toContain(field.split('.').pop());
   });
+  test('direct calls validate numeric fields before defaults and factor arithmetic', () => {
+    for (const value of [...WRONG_TYPES, NaN, Infinity, new Date(0)]) {
+      for (const [field, schema] of Object.entries(tool.inputSchema.properties)) {
+        if (schema.type === 'number') expect(() => tool.compute({ ...tool.example, [field]: value })).toThrow(field);
+      }
+      for (const field of ['bearing', 'sliding']) {
+        expect(() => tool.compute({ ...tool.example, resistance_factors: { ...factors, [field]: value } })).toThrow(field);
+      }
+    }
+    expect(() => tool.compute({ ...tool.example, resistance_factors: { ...factors, source: null } })).toThrow('source');
+    expect(() => tool.compute({ ...tool.example, skirt_side_resistance: 1 })).toThrow('skirt_side_resistance');
+  });
+
   test('a NaN or a missing required field is refused', () => {
     expect(server().call(tool.name, { ...tool.example, vertical_load_kn: NaN }).isError).toBe(true);
     for (const field of tool.inputSchema.required) {

@@ -169,6 +169,9 @@ function checksOf(name, result, inputs) {
     result.flooded.forEach((row, index) => {
       if (row.equilibrium_heel_deg === null) add(`flooded[${index}].equilibrium_heel_deg`, null, 'open');
     });
+  } else if (name === 'surface_pressure_masp' && result.shoe_broken_down === true) {
+    // Recorded only when true: an unbroken shoe does not accept a surface pressure, which has no rating to compare with here.
+    add('shoe_broken_down', true, 'failed', 'the mud weight is above the fracture gradient at the shoe');
   } else if (name === 'equipment_support_load_screen' && result.shortlist.length === 0) {
     add('shortlist', result.shortlist, 'failed', 'no compact W-shape in the searched catalogue carries the governing moment');
   } else if (name === 'cad_feature_feasibility_check' && result.not_checked.length) {
@@ -531,7 +534,7 @@ module.exports = {
   listTitle: 'Write report',
   title: 'One-page calculation report from earlier Deckhand results',
   // Shorter in tools/list, which must leave 1,000 characters for new tools (checked by the MCP server size test).
-  listDescription: 'Markdown, failed flags first; HTML with include_html. Each result is recomputed; an edited result is refused. '
+  listDescription: 'Markdown, failed flags first; HTML on request. Each result is recomputed; an edited result is refused. '
     + 'Stores nothing.',
   description: 'Markdown report from earlier Deckhand results, failed flags first, blank review block; HTML only with '
     + 'include_html true (from 31 Dec 2026). Each result is recomputed; an edited result is refused. Stores nothing.',

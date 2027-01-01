@@ -29,7 +29,7 @@
   function chart(doc, index, grid, query, records, input) {
     const node = (tag, attrs, text) => svg(doc, tag, attrs, text);
     const map = node('svg', { viewBox: '0 0 554 306', role: 'img',
-      'aria-label': input.pipe + '. Largest available wall requirement by depth and design pressure. Stripes indicate incomplete checks.' });
+      'aria-label': input.pipe + '. Largest available wall requirement by depth and project design pressure. Stripes indicate incomplete checks.' });
     const defs = node('defs', {});
     const pattern = node('pattern', { id: 'lp-stripe', width: 7, height: 7, patternUnits: 'userSpaceOnUse' });
     pattern.append(node('path', { d: 'M0 7L7 0', stroke: 'white', 'stroke-opacity': 0.65, 'stroke-width': 1.5 }));
@@ -50,7 +50,7 @@
     if (paths.open) map.append(node('path', { d: paths.open, fill: 'url(#lp-stripe)' }));
     const axes = node('g', { 'data-axes': '', 'font-size': 16, fill: '#173454', 'text-anchor': 'middle' });
     axes.append(node('text', { x: 287, y: 298 }, 'Water depth (m)'),
-      node('text', { x: 14, y: 135, transform: 'rotate(-90 14 135)' }, 'Pressure (MPa)'),
+      node('text', { x: 14, y: 135, transform: 'rotate(-90 14 135)', 'font-size': 14 }, 'Project design pressure (MPa)'),
       node('text', { x: 268, y: 35, 'font-size': 14 }, 'Above 50 MPa · records only'));
     for (const d of [10, 30, 100, 300, 1000, 3000]) {
       axes.append(node('text', { x: x(d), y: 269 }, String(d)),
@@ -93,8 +93,16 @@
   function render(doc, index, grade, query, input, result, records) {
     const $ = id => doc.getElementById('lp-' + id);
     const grid = service.grid(index, grade, query, input, result.floors);
+    // A bare-pipe section check can exceed every code wall. Keep both
+    // results visible so the project rows can be read against this map.
+    let comparison = '';
+    if (result.driver === 'weight' || result.driver === 'installation') {
+      const largest = Math.max(...result.values.filter(Number.isFinite));
+      const check = index.checks[result.values.indexOf(largest)];
+      comparison = ', while ' + names[check.state] + ' leads the available code checks at ' + largest.toFixed(3) + ' mm';
+    }
     $('decision').textContent = 'For the ' + input.pipe + ' at ' + query.pressure_mpa + ' MPa and ' + query.depth_m +
-      ' m, ' + describe(result) + (result.open ? ' (open).' : '.');
+      ' m, ' + describe(result) + comparison + (result.open ? ' (open).' : '.');
     $('map-title').textContent = input.pipe + ' · ' + input.od + ' mm · ' + query.grade;
     $('map').replaceChildren(chart(doc, index, grid, query, records, input));
     $('legend').replaceChildren();

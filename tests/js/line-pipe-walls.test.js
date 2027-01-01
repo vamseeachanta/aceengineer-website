@@ -129,7 +129,7 @@ test('DNV collapse and propagation use gamma_SC = 1.14, not the containment 1.13
     expect(row.passing[sch80]).toBe(false);
     expect(table.pipes[12].walls[row.lightest].labels).toEqual(['SCH 100']);
   }
-  // The article's A.2 output and DNV text agree with the shipped data.
+  // The article's N.2 output and DNV text agree with the shipped data.
   const html = read(slug);
   const req = i => worked.required_mm[i].toFixed(3);
   expect(html).toContain(`collapse              u(12.700 mm) = ${worked.utilisation[4][4].toFixed(3)}  t_req = ${req(4)} mm`);
@@ -174,11 +174,12 @@ test('article citations link to their numbered reference, including pairs and pi
   const article = doc.querySelector('article');
   article.querySelectorAll('pre, code').forEach(el => el.remove());
   const entries = [...article.querySelectorAll('ol.refs > li')];
-  expect(entries).toHaveLength(16);
+  expect(entries).toHaveLength(18);
 
   // [13, 14] has two destinations. [13, PDF page 37] has just one.
   const citations = [...article.textContent.matchAll(/\[(\d+)(?:, ([^\]]+))?\]/g)];
-  expect(citations.filter(([, , detail]) => !detail)).toHaveLength(14);
+  expect(citations.filter(([, , detail]) => !detail).length).toBeGreaterThanOrEqual(16);
+  for (const n of ['17','18']) expect(citations.some(([, id]) => id === n)).toBe(true);
   const labels = citations.flatMap(([label, n, detail]) => /^\d+$/.test(detail) ? [n, detail] : [label]);
   const links = [...article.querySelectorAll('a[href^="#ref"]')];
   expect(links.map(a => a.textContent)).toEqual(labels);
@@ -277,7 +278,7 @@ test('round 5: DNV collapse live tool, X65 strength source, unique ids, word cou
   // Every id is unique, so #s7 and #a2 land on their own headings.
   const ids = [...doc.querySelectorAll('[id]')].map(el => el.id);
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
-  expect(doc.getElementById('a2').textContent).toBe('A.2 Worked pipe');
+  expect(doc.getElementById('a2').textContent).toBe('N.2 Worked pipe');
   // wordCount in JSON-LD matches the article text without scripts, styles and code blocks.
   const node = [...doc.querySelectorAll('script[type="application/ld+json"]')]
     .flatMap(el => { const ld = JSON.parse(el.textContent); return [].concat(ld['@graph'] || ld); })

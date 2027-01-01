@@ -106,7 +106,7 @@ test('a listed size answers with the lightest passing listed wall', async () => 
   expect($('mark').textContent).toBe('Listed size');
   // A listed size between grid loads: required walls interpolated, wall checks exact.
   await type('pressure', '16');
-  expect($('mark').textContent).toBe('Listed size, required walls interpolated between grid loads');
+  expect($('mark').textContent).toBe('Interpolated between grid loads at a listed size');
   expect($('exact').hidden).toBe(false);
   window.close();
 });
@@ -147,7 +147,7 @@ test('outside the table gives no number and offers the exact calculation', async
 test('empty and wrong input give a message and no number', async () => {
   const { $, type, window } = await page();
   for (const [id, value, said] of [['od', '', /Outside diameter is empty/], ['od', 'abc', /Outside diameter: received "abc", which is not a number/],
-    ['od', '-5', /Enter a number greater than 0 mm/], ['pressure', '', /Design pressure is empty/], ['pressure', '3x', /Design pressure: received "3x"/],
+    ['od', '-5', /Enter a number greater than 0 mm/], ['pressure', '', /Project design pressure is empty/], ['pressure', '3x', /Project design pressure: received "3x"/],
     ['depth', ' ', /Water depth is empty/], ['depth', '1e', /Water depth: received "1e"/],
     ['depth', '10,000', /received "10,000", which is not a number\. .*no thousands separator/], ['pressure', '10,000', /no thousands separator/],
     ['pressure', '5,000', /no thousands separator/], ['pressure', '30,5', /Use a point for decimals/], ['depth', '-5', /at least 0 m/]]) {
@@ -253,27 +253,29 @@ test('keyboard and phone: every control is labelled, buttons do not submit, no r
   expect(html).toMatch(/focus-visible\{outline:3px/);
 });
 
-test('the purpose sits directly under the title and the order follows the article standard', () => {
+test('the summary leads straight to the public route, tool, decision and folded evidence', () => {
   const doc = new JSDOM(read(slug)).window.document;
-  const h1 = doc.querySelector('article h1');
-  expect(h1.nextElementSibling.id).toBe('purpose');
-  const purpose = h1.nextElementSibling.textContent;
-  expect(purpose.split(/(?<=\.)\s/).length).toBeLessThanOrEqual(3);
-  expect(purpose).toMatch(/choose the wall, the steel weight and the cost/);
-  expect(purpose).toMatch(/check a wall that another party has proposed/);
-  expect(purpose).toMatch(/It does not settle/);
-  const order = [...doc.querySelectorAll('article > section > h2')].map(h => h.id);
-  expect(order).toEqual(['summary', 'can-do', 'tool-h', 'trust', 'reproduce', 'method', 'limits', 'refs', 's11']);
-  const summary = doc.querySelector('.summary p').textContent.split(/\s+/).filter(Boolean);
-  expect(summary.length).toBeLessThanOrEqual(120);
-  expect(doc.querySelectorAll('#can-do + ul > li')).toHaveLength(3);
-  // Main text above the folds: about 700 words at most.
-  // Limits, Continual improvement and references come after the folds.
-  const art = doc.querySelector('article').cloneNode(true);
-  art.querySelectorAll('details, script, style, pre, #lp-out, #lp-form').forEach(el => el.remove());
-  for (const id of ['limits', 'refs', 's11']) art.querySelector('#' + id).closest('section').remove();
-  const words = art.textContent.split(/\s+/).filter(Boolean).length;
-  expect(words).toBeLessThanOrEqual(730);
+  const art = doc.querySelector('article');
+  expect(art.querySelector('h1').textContent).toBe('Subsea pipeline wall thickness');
+  expect(art.querySelector('header').nextElementSibling.className).toBe('summary');
+  const summary = art.querySelector('.summary p').textContent;
+  expect(summary.split(/\s+/).length).toBeLessThanOrEqual(120);
+  expect(summary).toMatch(/engineers.*wall.*rating/i);
+  expect(art.querySelector('.summary + .ap-schematic').textContent).toMatch(/FA platform.*Mossel Bay/);
+  expect(art.querySelectorAll('#can-do + ul > li')).toHaveLength(3);
+  expect([...art.querySelectorAll('article > section > h2')].map(h => h.id)).toEqual(
+    ['summary', 'can-do', 'tool-h', 'basis', 'project', 'effects', 'trust', 'limits', 's11', 'method', 'refs']);
+  expect(art.querySelector('.ap-series [aria-current="page"]').textContent).toContain(doc.title);
+  for (const id of ['table1','table2','table3','reproduce','s4','s5','s7','python-checks']) {
+    expect(art.querySelector('#' + id).closest('details.ap-appendix')).not.toBeNull();
+  }
+  const folds = [...art.querySelectorAll('.ap-appendix')];
+  folds.forEach((fold,i) => {
+    expect(fold.open).toBe(false);
+    expect(fold.firstElementChild.textContent).toMatch(new RegExp('^Appendix ' + String.fromCharCode(65 + i) + '\\. '));
+  });
+  art.querySelectorAll('details, script, style, pre, #lp-out, #lp-form, #refs, ol.refs').forEach(el => el.remove());
+  expect(art.textContent.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(700);
 });
 
 test('Reproduce it with Deckhand: one prompt, the recorded numbers, one link to /mcp/', () => {
@@ -337,15 +339,22 @@ test('every count in the text, tables and metadata comes from the new table', ()
   for (const sel of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
     expect(doc.querySelector(sel).content).toContain(`NPS ${N.nps_min} to ${N.nps_max}`);
   }
-  expect(doc.title).toContain(`NPS ${N.nps_min} to ${N.nps_max}`);
+  const title = 'Subsea pipeline wall thickness';
+  expect(doc.title).toBe(title);
+  for (const sel of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) expect(doc.querySelector(sel).content).toBe(title);
+  const ld = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(el => JSON.parse(el.textContent));
+  expect(ld.find(x => x['@type'] === 'BlogPosting').headline).toBe(title);
+  expect(ld.find(x => x['@type'] === 'BreadcrumbList').itemListElement.at(-1).name).toBe(title);
+  const blog = new JSDOM(read('blog/index.html')).window.document;
+  expect(blog.querySelector('a[href="pipeline-burst-pressure-api-rp-1111.html"]').textContent).toBe(title);
   // Each grade file is small; the reader loads the index and one grade.
   expect(N.largest_grade_file_bytes).toBeLessThan(120000);
   expect(N.index_bytes).toBeLessThan(20000);
 });
 
-test('the article ends with Continual improvement after the references, and the word count is current', () => {
+test('references follow the folded appendices, and the word count is current', () => {
   const doc = new JSDOM(read(slug)).window.document;
-  expect(doc.querySelector('article > section:last-child h2').textContent).toBe('Continual improvement');
+  expect(doc.querySelector('article > section:last-child h2').textContent).toBe('References');
   const node = [...doc.querySelectorAll('script[type="application/ld+json"]')]
     .flatMap(el => { const ld = JSON.parse(el.textContent); return [].concat(ld['@graph'] || ld); })
     .find(n => n.wordCount);
@@ -667,4 +676,105 @@ test('a missing BSEE overlay leaves the independent calculation usable without s
   expect($('sample').hidden).toBe(true);
   expect($('load').textContent).toMatch(/BSEE.*unavailable/);
   window.close();
+});
+
+test('the range follows the four pressure checks and clears with the appendix on incomplete inputs', async () => {
+  const { $, type, choose, window } = await page();
+  const doc = window.document;
+  expect($('pressure-label').textContent).toBe('Project design pressure (MPa)');
+  expect($('key').textContent).toContain('Project design pressure');
+  expect($('map').querySelector('[data-axes]').textContent).toContain('Project design pressure');
+  expect(doc.querySelector('#basis + ol').textContent).toMatch(/region.*regulator.*DNV.*BV.*ABS.*client/is);
+  const range = $('range');
+  expect(range.querySelector('.ap-range').textContent).toMatch(/14\.622–15\.417 mm.*Median 15\.055 mm/s);
+  for (const use of ['gas','inner','carrier','generic']) {
+    await choose('use', use);
+    expect($('pressure-label').textContent).toContain('Project design pressure');
+    const values = [...$('req').rows].map(r => +r.cells[1].textContent).sort((a,b) => a-b);
+    const row = range.querySelector('[data-ap-tip]');
+    expect(row.textContent).toContain('Median ' + ((values[1]+values[2])/2).toFixed(3) + ' mm');
+    const position = ((values[1] + values[2]) / 2 - values[0]) / (values[3] - values[0]);
+    expect(parseFloat(row.querySelector('.ap-track b').style.left)/100).toBeCloseTo(position, 2);
+    for (const tr of $('req').rows) expect(row.textContent).toContain(tr.cells[0].textContent + ' ' + tr.cells[1].textContent);
+  }
+  await type('pressure','60');
+  expect(range.hidden).toBe(true);
+  expect($('details').hidden).toBe(true);
+  await type('pressure','30');
+  expect(range.hidden).toBe(false);
+  expect($('details').hidden).toBe(false);
+  await choose('safety','high');
+  await type('pressure','50');
+  expect($('req').rows[1].cells[1].textContent).toBe('—');
+  expect(range.hidden).toBe(true);
+  expect($('details').hidden).toBe(false);
+  window.close();
+});
+
+test('PetroSA published inputs load both lines and each code maximum agrees with a direct check', async () => {
+  const { $, window } = await page();
+  const doc = window.document;
+  expect(doc.querySelector('#ref17 a')?.hostname).toBe('www.etenders.gov.za');
+  const route = doc.querySelector('.ap-schematic');
+  expect(route.querySelectorAll('[data-ap-tip]')).toHaveLength(4);
+  for (const [id, nps, grade, bar, installed] of [['gas', 18, 'X42', 93.1, '14.3'], ['condensate', 8, 'X65', 128, '9.5']]) {
+    const row = doc.querySelector('#fa-' + id);
+    expect(row.cells[1].textContent).toBe(installed);
+    expect(route.textContent).toContain(nps + ' in ' + grade);
+    expect(route.textContent).toContain(bar.toFixed(1) + ' bar');
+    row.querySelector('button').click();
+    for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve));
+    expect([+$('size').value, $('grade').value, +$('depth').value]).toEqual([nps, grade, 90]);
+    expect(+$('pressure').value).toBeCloseTo(bar / 10, 8);
+    expect($('decision').textContent).toContain('on-bottom weight');
+    expect($('decision').textContent).toContain('buckle propagation');
+    expect($('decision').textContent).toContain(row.cells[3].textContent + ' mm');
+    expect($('mark').textContent).toMatch(/^Interpolated/);
+    expect($('exact').hidden).toBe(false);
+    const pipe = pipeFor(grade, +$('od').value, bar / 10, 90);
+    const walls = lookup(index, readJson(index.grades[grade].file), { nps, grade, pressure_mpa: bar / 10, depth_m: 90 }).required_mm;
+    const out = await exact(localCaller().call, pipe, walls);
+    const direct = [];
+    for (const result of out.results) {
+      expect(result.converged).toBe(true);
+      for (const i of result.indices) direct[i] = result.wall_mm;
+    }
+    direct[5] = pipe.od_mm * (1025*9.81*90/1e6 * 1.14*1.15/(35*0.96*pipe.smys_mpa)) ** 0.4;
+    expect(pipe.od_mm/direct[5]).toBeGreaterThan(15);
+    expect(pipe.od_mm/direct[5]).toBeLessThan(45);
+    for (let j = 0; j < 12; j++) expect(Math.abs(direct[j] - walls[j])).toBeLessThan(0.001);
+    const detail = doc.querySelector('#fa-checks').rows;
+    for (const [i, offset] of [0, 3, 6, 9].entries()) {
+      const printRow = detail[(id === 'gas' ? 0 : 3) + Math.min(i, 2)];
+      expect([...printRow.cells].slice(2).map(td => td.textContent.replace('*', '')))
+        .toEqual(walls.slice(offset, offset + 3).map(t => t.toFixed(3)));
+      const largest = Math.max(...direct.slice(offset, offset + 3));
+      expect(largest).toBe(direct[offset + 2]);
+      expect(row.cells[i + 2].textContent.replace('*', '')).toBe(largest.toFixed(3));
+      expect($('req').rows[i].cells[3].textContent.replace('*', '')).toBe(largest.toFixed(3));
+    }
+  }
+  window.close();
+});
+
+test('the differences schematic quantifies the example and separates jumper evidence', () => {
+  const doc = new JSDOM(read(slug)).window.document;
+  const fig = doc.querySelector('#effects + .ap-schematic');
+  expect(fig).not.toBeNull();
+  // Differences are computed before rounding each displayed wall.
+  const grade = 'X65 (worked)';
+  const w = lookup(index, readJson(index.grades[grade].file),
+    { grade, nps: 12, pressure_mpa: 30, depth_m: 1500 }).required_mm;
+  const effect = [...fig.querySelectorAll('li')].map(el => el.textContent);
+  expect(effect).toHaveLength(6);
+  const p = 30 * 1.138 * 1.15;
+  const nominal = 323.85 * p / (p + 4 * 0.96 * 448.16 / Math.sqrt(3)) / 0.875;
+  for (const [i, value] of [w[3] - w[0], w[4] - w[1], w[2], w[3] - nominal, 1 / 0.875, w[3] * 0.875].entries()) {
+    expect(effect[i]).toContain(value.toFixed(3));
+  }
+  expect(fig.textContent).toMatch(/DNV.*out of range/);
+  for (const type of ['rigid','flexible']) {
+    expect(doc.querySelector('#jumpers a[href$="/data/' + type + '_jumpers"]')).not.toBeNull();
+    expect(doc.querySelector('#ref18 a[href$="/data/' + type + '_jumpers/sources.yml"]')).not.toBeNull();
+  }
 });

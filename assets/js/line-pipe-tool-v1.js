@@ -31,7 +31,7 @@
   // limits beyond these are the table's, reported by the lookup.
   const SPECS = {
     od: { label: 'Outside diameter', unit: 'mm', minExclusive: 0 },
-    pressure: { label: 'Design pressure', unit: 'MPa', min: 0 },
+    pressure: { label: 'Project design pressure', unit: 'MPa', min: 0 },
     density: { label: 'Fluid density', unit: 'kg/m³', min: 0, maxExclusive: 7850 },
     ca: { label: 'Corrosion allowance', unit: 'mm', min: 0 },
     tension: { label: 'Lay tension', unit: 'kN', min: 0 },
@@ -75,7 +75,7 @@
     const ods = index.sizes.map(s => s.od_mm);
     if (!index.grades[answer.grade]) return 'Grade ' + answer.grade + ' is not in the table.';
     if (answer.pressure_mpa < p[0] || answer.pressure_mpa > p[p.length - 1]) {
-      return 'A design pressure of ' + num(answer.pressure_mpa) + ' MPa is outside the table, which covers ' + num(p[0]) + ' to ' + num(p[p.length - 1]) + ' MPa.';
+      return 'Project design pressure of ' + num(answer.pressure_mpa) + ' MPa is outside the table, which covers ' + num(p[0]) + ' to ' + num(p[p.length - 1]) + ' MPa.';
     }
     if (answer.depth_m < d[0] || answer.depth_m > d[d.length - 1]) {
       return 'A water depth of ' + num(answer.depth_m) + ' m is outside the table, which covers ' + num(d[0]) + ' to ' + num(d[d.length - 1]) + ' m.';
@@ -103,7 +103,7 @@
     const between = answer.interpolated.includes('diameter');
     let mark = 'Listed size';
     if (between) mark = 'Interpolated between ' + nps(answer.between[0]) + ' and ' + nps(answer.between[1]);
-    else if (answer.interpolated.length) mark = 'Listed size, required walls interpolated between grid loads';
+    else if (answer.interpolated.length) mark = 'Interpolated between grid loads at a listed size';
     const rows = checks.map((check, i) => ({
       code: check.code, state: check.state, proxy: check.api_proxy, required: answer.required_mm[i],
       note: answer.required_mm[i] === null ? nullReason(answer.reasons[i]) : '',
@@ -166,6 +166,27 @@
     return node;
   }
 
+  // Keep the shared, build-time range and its accessible text in sync.
+  // Losing any of the four results invalidates the four-code median.
+  function updateRange(range, rows) {
+    const pressure = rows.filter(r => r.state === 'pressure');
+    range.hidden = pressure.length !== 4 || pressure.some(r => !Number.isFinite(r.required));
+    if (range.hidden) return;
+    const [low, a, b, high] = pressure.map(r => r.required).sort((x, y) => x - y);
+    const median = (a + b) / 2;
+    const [left, right] = range.querySelectorAll('.ap-axis span');
+    left.textContent = mm(low) + ' mm';
+    right.textContent = mm(high) + ' mm';
+    const row = range.querySelector('[data-ap-tip]');
+    row.querySelector('strong').nextSibling.textContent =
+      ' · ' + mm(low) + '–' + mm(high) + ' mm · Median ' + mm(median) + ' mm';
+    row.querySelector('.ap-source').textContent =
+      pressure.map(r => CODE[r.code] + ' ' + mm(r.required)).join(' · ') + ' mm · digitalmodel, 2027';
+    row.querySelector('.ap-track b').style.left = (high === low ? 50 : 100 * (median - low) / (high - low)) + '%';
+    const bar = row.querySelector('.ap-track i');
+    bar.style.left = bar.style.right = high === low ? '50%' : '0%';
+  }
+
   function renderInto(doc, view) {
     const $ = id => doc.getElementById('lp-' + id);
     const mark = $('mark');
@@ -175,7 +196,9 @@
     $('catalogue').hidden = !view.rows || !view.sentence;
     $('catalogue').textContent = view.rows ? [view.sentence, view.lightest].filter(Boolean).join(' ') : '';
     const results = $('results');
-    results.hidden = !view.rows;
+    results.hidden = $('details').hidden = !view.rows;
+    // Static generation renders just the result and the appendix fragments.
+    if ($('range')) updateRange($('range'), view.rows || []);
     if (view.rows) {
       if (!view.walls && view.sentence) $('req-notes').after($('catalogue'));
       else $('walls-box').querySelector('summary').after($('catalogue'));
@@ -296,8 +319,8 @@
     map.render(doc, index, grade, query, { ...input, od: answer.od_mm }, result, records);
     const limitations = [];
     if (!input.rating) limitations.push('Pressure rating unknown.');
-    else if (query.pressure_mpa > input.rating) limitations.push('Design pressure exceeds the entered rating of ' + input.rating + ' MPa.');
-    else limitations.push('Design pressure is within the entered rating of ' + input.rating + ' MPa for pressure alone.');
+    else if (query.pressure_mpa > input.rating) limitations.push('Project design pressure exceeds the entered rating of ' + input.rating + ' MPa.');
+    else limitations.push('Project design pressure is within the entered rating of ' + input.rating + ' MPa for pressure alone.');
     if (input.component) limitations.push('There is no method here for coupled pipe-in-pipe loads, lay stress or assembly weight.');
     else limitations.push('Combined pressure, tension and depth are unverified.');
     if (input.arrestors) limitations.push('Arrestor design remains open.');
@@ -370,15 +393,15 @@
       fields.annulus.closest('label').hidden = !preset.component;
       fields.arrestors.closest('label').hidden = preset.component === 'inner';
       $('lay').hidden = Boolean(preset.component);
-      $('pressure-label').textContent = preset.component === 'carrier' ? 'Annulus design (MPa)' :
-        preset.component === 'inner' ? 'Bore design (MPa)' : 'Design pressure (MPa)';
+      $('pressure-label').textContent = preset.component === 'carrier' ? 'Project design pressure · annulus (MPa)' :
+        preset.component === 'inner' ? 'Project design pressure · bore (MPa)' : 'Project design pressure (MPa)';
     }
 
     function clear() {
       pending = lastPipe = null;
       $('exact-out').replaceChildren();
       $('prompt').value = $('copied').textContent = status.textContent = '';
-      $('results').hidden = $('exact').hidden = true;
+      $('range').hidden = $('details').hidden = $('results').hidden = $('exact').hidden = true;
       $('answer').textContent = '';
       mark(null, '');
     }
@@ -478,6 +501,22 @@
       fields[k].addEventListener(fields[k].tagName === 'SELECT' ? 'change' : 'input', update);
     }
     form.addEventListener('submit', e => { e.preventDefault(); update(); });
+    // The FA examples reuse the generic assumptions. No BSEE overlay or
+    // inferred service-specific loads belong to these published inputs.
+    for (const button of article.querySelectorAll('button[data-fa-size]')) {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        loadPreset('generic');
+        fields.size.value = button.dataset.faSize;
+        fields.od.value = fields.size.selectedOptions[0].dataset.od;
+        fields.grade.value = button.dataset.grade;
+        fields.pressure.value = button.dataset.pressure;
+        fields.depth.value = '90';
+        $('context').textContent = 'FA starting values with generic assumptions. The map also checks bare steel for flotation. The code comparison excludes flotation.';
+        fields.pressure.focus();
+        update();
+      });
+    }
     $('reset').addEventListener('click', () => {
       loadPreset('generic');
       update();

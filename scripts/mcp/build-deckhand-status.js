@@ -32,14 +32,19 @@ const GOAL_CHARS = 48;
 
 const snakeName = file => path.basename(file, '.js').replace(/-/g, '_');
 
-/** Parity cases per tool, from the committed parity fixtures. */
+/**
+ * Parity cases per tool, from every committed parity fixture set: the per-tool directory tests/parity/mcp-parity/
+ * (digitalmodel) and each tests/parity/mcp-parity-<package>.json (worldenergydata, assethold, ...).
+ */
 function parityTotals() {
-  const { loadToolDir } = require(path.join(ROOT, 'tests', 'parity', 'fixture'));
+  const dir = path.join(ROOT, 'tests', 'parity');
+  const { loadToolDir } = require(path.join(dir, 'fixture'));
+  const sets = [loadToolDir(path.join(dir, 'mcp-parity'))];
+  for (const file of fs.readdirSync(dir).filter(f => /^mcp-parity-[a-z0-9-]+\.json$/.test(f)).sort()) {
+    sets.push(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
+  }
   const totals = {};
-  const digitalmodel = loadToolDir(path.join(ROOT, 'tests', 'parity', 'mcp-parity'));
-  for (const [tool, entry] of Object.entries(digitalmodel.tools)) totals[tool] = entry.cases.length;
-  const worldenergydata = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'parity', 'mcp-parity-worldenergydata.json'), 'utf8'));
-  for (const [tool, entry] of Object.entries(worldenergydata.tools)) totals[tool] = entry.cases.length;
+  for (const set of sets) for (const [tool, entry] of Object.entries(set.tools)) totals[tool] = entry.cases.length;
   return totals;
 }
 
@@ -165,4 +170,4 @@ if (require.main === module) {
   build();
 }
 
-module.exports = { checkSnapshot, OUT };
+module.exports = { checkSnapshot, parityTotals, OUT };

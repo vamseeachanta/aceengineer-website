@@ -240,6 +240,22 @@ module.exports = {
   source: 'mcp-server/tools/gas-well-flowing-bhp.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel production_engineering.gas_well_bhp.gas_bhp_average_tz and gas_bhp_cullender_smith at eb2c8303 (5 parity cases), '
+        + 'and the digitalmodel #7836 golden cases, which are the legacy workbook formulas with synthetic inputs. Case 1 (the tool example): '
+        + 'Ppc 670.90625 psia, Tpc 373.96875 degR, f 0.018028, z_avg 0.888923, average T-z p_wf 1261.620214 psia, Cullender-Smith p_wf 1261.200936 psia '
+        + '(golden fixture gas_well_flowing_bhp.json).',
+    },
+    known_limits: [
+      'No field measurement or textbook example is compared: the check is against the workbook formulas, and the four method references are not confirmed against the sources.',
+      'Single-phase dry gas: liquid loading, condensate, non-Darcy and kinetic-energy terms are not modelled; liquid in the tubing raises the real bottom-hole pressure above the result.',
+      'Fully rough friction factor, independent of the Reynolds number: where the flow is not fully rough the friction loss, and so the flowing bottom-hole pressure, is understated.',
+      'Standing pseudo-criticals from gas gravity with no correction for CO2, H2S or N2; Brill-Beggs z needs a reduced temperature above 0.92.',
+      'Constant tubing diameter and a linear temperature from wellhead to bottom.',
+    ],
+  },
   catalog: {
     label: { text: 'gas well flowing bottom-hole pressure', intro: 'get the flowing bottom-hole pressure of a dry-gas well' },
     page: {

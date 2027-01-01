@@ -14,7 +14,7 @@ module.exports = {
     ['added mass below 1', a => { a.mass_coefficient = 0.8; }, /mass_coefficient: must be at least 1/],
     ['eccentricity above 1', a => { a.eccentricity_coefficient = 1.2; }, /eccentricity_coefficient: must be at most 1/],
     ['zero softness', a => { a.softness_coefficient = 0; }, /softness_coefficient: must be greater than 0/],
-    ['text displacement', a => { a.displacement_t = '50000'; }, /displacement_t: must be a number/],
+    ['text displacement', a => { a.displacement_t = 'about 50000'; }, /displacement_t: must be a number/],
   ],
   overflowFields: ['displacement_t'],
 };

@@ -83,6 +83,16 @@ test.each([
   expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
 });
 
+test.each([
+  ['8049.49 psia, per 1,000 ft. Bottom Z = 1.388.', false],
+  ['8049.49 psia, for every 1,000 ft. Bottom Z = 1.388.', false],
+  ['8049.49 psia, and bottom Z = 1.388.', true],
+])('check what follows the comma in %s', async (final, unitStated) => {
+  const row = transcript('shut_in_wellhead_pressure-1', final);
+  const [group] = await report(lines([row]));
+  expect(group.results[0]).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
+});
+
 test('unique questions exercise the full catalog and include ten or more traps', () => {
   // The count comes from the files: one or more questions per tool, at least the 43 written before them.
   expect(questions.length).toBeGreaterThanOrEqual(LEGACY_IDS.length);

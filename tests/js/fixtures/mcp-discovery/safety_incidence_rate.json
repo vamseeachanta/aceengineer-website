@@ -4,7 +4,7 @@
     "$": {"type":"object","additionalProperties":false,"required":["incident_count","hours_worked"]},
     "$.incident_count": {"type":"integer","minimum":0,"maximum":1000000000,"unit":"count"},
     "$.hours_worked": {"type":"number","exclusiveMinimum":0,"maximum":1000000000000,"unit":"h"},
-    "$.peer_rates": {"type":"array","minItems":10,"maxItems":10000,"unit":"cases/200,000 h"},
-    "$.peer_rates[]": {"type":"number","minimum":0,"maximum":1000000,"unit":"cases/200,000 h"}
+    "$.peer_rates": {"type":"array","minItems":10,"maxItems":10000,"unit":"cases/200000 h"},
+    "$.peer_rates[]": {"type":"number","minimum":0,"maximum":1000000,"unit":"cases/200000 h"}
   }
 }

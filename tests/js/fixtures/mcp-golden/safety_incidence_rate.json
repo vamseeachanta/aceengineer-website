@@ -1,6 +1,6 @@
 {
  "tool": "safety_incidence_rate",
- "review_basis": "Generated 2026-12-31 from the Node tool and checked against worldenergydata main 63fa67f56c27eb8a25309fd537566358d3c6a010: hse.incidence_rate.incidence_rate and hse.peer_quartiles.peer_quartiles give the same rate and quartiles exactly (tests/parity/mcp-parity-worldenergydata.json). Hand check: 3 x 200,000 / 412,000 = 1.4563; sorted rates 0 to 9 at ranks 2.25, 4.5 and 6.75 give 2.25, 4.5 and 6.75. Inputs are invented. The two refusals are schema checks.",
+ "review_basis": "Generated 2026-12-31 from the Node tool and checked against worldenergydata main 63fa67f56c27eb8a25309fd537566358d3c6a010 and again at fa60b28df4f9ef053859f940e45c22ea90ddd11d (both HSE functions unchanged between them): hse.incidence_rate.incidence_rate and hse.peer_quartiles.peer_quartiles give the same rate and quartiles exactly (tests/parity/mcp-parity-worldenergydata.json). Hand check: 3 x 200,000 / 412,000 = 1.4563; sorted rates 0 to 9 at ranks 2.25, 4.5 and 6.75 give 2.25, 4.5 and 6.75. Inputs are invented. The two refusals are schema checks.",
  "cases": [
   {
    "label": "issue #913 golden case: 3 cases in 412,000 h",

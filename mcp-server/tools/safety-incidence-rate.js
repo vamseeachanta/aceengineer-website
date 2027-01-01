@@ -24,8 +24,8 @@ const inputSchema = {
     },
     peer_rates: {
       type: 'array', minItems: MIN_PEERS, maxItems: MAX_PEERS,
-      items: { type: 'number', minimum: 0, maximum: 1000000, description: 'Peer rate [cases/200,000 h]' },
-      description: 'Rates of a peer group, at least 10, for quartiles [cases/200,000 h]',
+      items: { type: 'number', minimum: 0, maximum: 1000000, description: 'Peer rate [cases/200000 h]' },
+      description: 'Rates of a peer group, at least 10, for quartiles [cases/200000 h]',
     },
   },
 };
@@ -56,6 +56,18 @@ function position(rate, q) {
 
 const grouped = x => x.toLocaleString('en-US', { maximumFractionDigits: 6 });
 
+/**
+ * The rate as shown in the formula: 5 significant digits, or more when 5 would put the shown value on the other
+ * side of a peer quartile than the rate itself. 17 significant digits reproduce any binary64 value exactly.
+ */
+function shownRate(rate, quartiles) {
+  for (let digits = 5; ; digits += 1) {
+    const text = rate.toLocaleString('en-US', { maximumSignificantDigits: digits });
+    if (digits >= 17 || quartiles === null) return text;
+    if (position(Number(text.replace(/,/g, '')), quartiles) === position(rate, quartiles)) return text;
+  }
+}
+
 function compute(args) {
   const count = args.incident_count;
   const hours = args.hours_worked;
@@ -69,7 +81,7 @@ function compute(args) {
   return {
     result: {
       rate_per_200000_hours: rate,
-      formula: `${grouped(count)} x 200,000 / ${grouped(hours)} = ${Number(rate.toFixed(4))}`,
+      formula: `${grouped(count)} x 200,000 / ${grouped(hours)} = ${shownRate(rate, quartiles)}`,
       base_hours: BASE_HOURS,
       incident_count: count,
       hours_worked: hours,

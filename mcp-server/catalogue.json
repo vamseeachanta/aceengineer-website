@@ -6619,9 +6619,9 @@
         {
           "name": "peer_rates",
           "type": "array",
-          "unit": "cases/200,000 h",
+          "unit": "cases/200000 h",
           "required": false,
-          "description": "Rates of a peer group, at least 10, for quartiles [cases/200,000 h]"
+          "description": "Rates of a peer group, at least 10, for quartiles [cases/200000 h]"
         }
       ],
       "method_references": [

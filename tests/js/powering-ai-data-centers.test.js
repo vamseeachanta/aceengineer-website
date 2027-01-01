@@ -601,6 +601,29 @@ describe('r5: article standard', () => {
   const doc = new JSDOM(html).window.document;
   const words = t => t.split(/\s+/).filter(w => /\w/.test(w)).length;
 
+  test('Wood Mackenzie separates the transformer trend from the large-unit range', () => {
+    const item = doc.querySelector('#method li a[href="#ref-4"]').closest('li').textContent;
+    expect(item).toMatch(/^Transformer lead times [^.]*about 50 weeks in 2021 [^.]*average of 120 weeks in 2024\./);
+    expect(item).toMatch(/Large substation and generator step-up transformers [^.]*80 to 210 weeks [^.]*\[4\]/);
+  });
+
+  test('both gas options use the assumed two to three years from the January 2027 order', () => {
+    const rows = doc.querySelectorAll('#table-4 tbody tr');
+    for (const row of [rows[1], rows[2]]) {
+      expect(row.cells[1].textContent).toBe('2029 to 2030 (assumed)');
+    }
+  });
+
+  test('the delay comparison uses the low engine estimate and leaves payback open', () => {
+    const delay = 100 * 45 * 0.10; // USD million
+    const engines = Math.round(19 * ENGINE * 2275 / 1000);
+    const lessons = doc.querySelector('#s7').closest('details').textContent;
+    expect(lessons).toContain(`USD ${delay} million`);
+    expect(lessons).toContain(`USD ${engines} million`);
+    expect(lessons).not.toContain('up to a factor of two for the same machine');
+    expect(text).not.toContain('then the bridge does not pay');
+  });
+
   test('revision history is chronological and metadata counts the article outside SVGs', () => {
     const revisions = [...doc.querySelectorAll('#revision-history li')].map(li => li.textContent.split(',')[0]);
     expect(revisions).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']);

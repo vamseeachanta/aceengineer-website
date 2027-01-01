@@ -1,6 +1,6 @@
 {
  "tool": "eia_weekly_series",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_eia_weekly_series_golden.py runs the worldenergydata engine worldenergydata.eia.weekly_series.mcp_tool on its snapshot data/modules/eia/weekly at 5eb09c523996 and renames its fields (name to series_name, rows to weeks, row_count to n_weeks). Rows and units are EIA's, as published in the bulk files PET.zip (released 2026-12-16) and NG.zip (released 2026-12-17). Refusal texts are the engine's field and message in this server's wording.",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_eia_weekly_series_golden.py runs the worldenergydata engine worldenergydata.eia.weekly_series.mcp_tool on its snapshot data/modules/eia/weekly at dd94ed044121 and renames its fields (name to series_name, rows to weeks, row_count to n_weeks). Rows and units are EIA's, as published in the bulk files PET.zip (released 2026-12-16) and NG.zip (released 2026-12-17). Refusal texts are the engine's field and message in this server's wording.",
  "cases": [
   {
    "label": "US crude stocks excluding SPR, 2026-11-20 to 2026-12-11 (issue #923 example; the tool example)",
@@ -42,6 +42,13 @@
       }
      ],
      "weeks_without_value": [],
+     "inventory_definitions": [
+      {
+       "first_week_ending": "2026-11-20",
+       "last_week_ending": "2026-12-11",
+       "definition": "U.S. Ending Stocks excluding SPR of Crude Oil, Weekly"
+      }
+     ],
      "source": {
       "publisher": "U.S. Energy Information Administration",
       "address": "https://www.eia.gov/opendata/bulk/PET.zip",
@@ -99,6 +106,13 @@
       }
      ],
      "weeks_without_value": [],
+     "inventory_definitions": [
+      {
+       "first_week_ending": "2026-11-27",
+       "last_week_ending": "2026-12-11",
+       "definition": "Weekly Lower 48 States Natural Gas Working Underground Storage, Weekly"
+      }
+     ],
      "source": {
       "publisher": "U.S. Energy Information Administration",
       "address": "https://www.eia.gov/opendata/bulk/NG.zip",
@@ -153,6 +167,13 @@
      ],
      "weeks_without_value": [
       "1991-05-03"
+     ],
+     "inventory_definitions": [
+      {
+       "first_week_ending": "1991-04-26",
+       "last_week_ending": "1991-05-10",
+       "definition": "U.S. Product Supplied of Petroleum Products, Weekly"
+      }
      ],
      "source": {
       "publisher": "U.S. Energy Information Administration",
@@ -215,6 +236,13 @@
       }
      ],
      "weeks_without_value": [],
+     "inventory_definitions": [
+      {
+       "first_week_ending": "2020-03-27",
+       "last_week_ending": "2020-04-17",
+       "definition": "U.S. Percent Utilization of Refinery Operable Capacity, Weekly"
+      }
+     ],
      "source": {
       "publisher": "U.S. Energy Information Administration",
       "address": "https://www.eia.gov/opendata/bulk/PET.zip",
@@ -231,6 +259,141 @@
     "references": [
      "U.S. Energy Information Administration, bulk file https://www.eia.gov/opendata/bulk/PET.zip, series WPULEUS3 (U.S. Percent Utilization of Refinery Operable Capacity, Weekly), released 2026-12-16T20:04:45-05:00",
      "worldenergydata.eia.weekly_series (engine), https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/src/worldenergydata/eia/weekly_series.py"
+    ]
+   }
+  },
+  {
+   "label": "US propane stocks across EIA's 2015-01-02 change of definition, 2014-12-26 to 2015-01-02 (the second reader's case)",
+   "arguments": {
+    "feed": "petroleum_weekly",
+    "series": "WPRSTUS1",
+    "start_date": "2014-12-26",
+    "end_date": "2015-01-02"
+   },
+   "outcome": {
+    "result": {
+     "feed": "petroleum_weekly",
+     "series": "WPRSTUS1",
+     "series_name": "U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly",
+     "unit": "Thousand Barrels",
+     "start_date": "2014-12-26",
+     "end_date": "2015-01-02",
+     "covered": {
+      "first_week_ending": "1993-03-05",
+      "last_week_ending": "2026-12-11"
+     },
+     "n_weeks": 2,
+     "weeks": [
+      {
+       "week_ending": "2014-12-26",
+       "value": 77244
+      },
+      {
+       "week_ending": "2015-01-02",
+       "value": 72005
+      }
+     ],
+     "weeks_without_value": [],
+     "inventory_definitions": [
+      {
+       "first_week_ending": "2014-12-26",
+       "last_week_ending": "2014-12-26",
+       "definition": "Propane and propylene stocks including propylene held at terminals (EIA did not remove terminal propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)"
+      },
+      {
+       "first_week_ending": "2015-01-02",
+       "last_week_ending": "2015-01-02",
+       "definition": "Propane and propylene stocks excluding propylene held at terminals (EIA removed terminal propylene back to the week ending 2015-01-02)"
+      }
+     ],
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "release_date": "2026-12-16T20:04:45-05:00",
+      "retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "last_week_on_file": "2026-12-11",
+      "file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73",
+      "csv_sha256": "5c1ea731e9698f3fc79984d513e00b5334b5dd3e4be9005ceaa68d1bf7b0eec7",
+      "licence": "US Government public domain. EIA asks that it be named as the source with the publication date.",
+      "licence_url": "https://www.eia.gov/about/copyrights_reuse.php"
+     }
+    },
+    "warnings": [
+     "The range crosses EIA's change of definition at the week ending 2015-01-02: earlier weeks include propylene held at terminals, later weeks exclude it, so the change between 2014-12-26 and 2015-01-02 is not a change in stocks alone. On 2015-01-02 EIA's inclusive series W_EPLLPZ_SAE_NUS_MBBL gives 75650 and this series 72005 thousand barrels, a difference of 3645. Compare weeks on one side of the change, or use the inclusive series."
+    ],
+    "references": [
+     "U.S. Energy Information Administration, bulk file https://www.eia.gov/opendata/bulk/PET.zip, series WPRSTUS1 (U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly), released 2026-12-16T20:04:45-05:00",
+     "worldenergydata.eia.weekly_series (engine), https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/src/worldenergydata/eia/weekly_series.py",
+     "U.S. Energy Information Administration, Weekly Supply Estimates, stocks of propane/propylene, note on propylene held at terminals, https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm"
+    ]
+   }
+  },
+  {
+   "label": "US propane stocks before the change of definition, 2014-12-05 to 2014-12-26 (propylene at terminals included)",
+   "arguments": {
+    "feed": "petroleum_weekly",
+    "series": "WPRSTUS1",
+    "start_date": "2014-12-05",
+    "end_date": "2014-12-26"
+   },
+   "outcome": {
+    "result": {
+     "feed": "petroleum_weekly",
+     "series": "WPRSTUS1",
+     "series_name": "U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly",
+     "unit": "Thousand Barrels",
+     "start_date": "2014-12-05",
+     "end_date": "2014-12-26",
+     "covered": {
+      "first_week_ending": "1993-03-05",
+      "last_week_ending": "2026-12-11"
+     },
+     "n_weeks": 4,
+     "weeks": [
+      {
+       "week_ending": "2014-12-05",
+       "value": 79159
+      },
+      {
+       "week_ending": "2014-12-12",
+       "value": 78388
+      },
+      {
+       "week_ending": "2014-12-19",
+       "value": 77840
+      },
+      {
+       "week_ending": "2014-12-26",
+       "value": 77244
+      }
+     ],
+     "weeks_without_value": [],
+     "inventory_definitions": [
+      {
+       "first_week_ending": "2014-12-05",
+       "last_week_ending": "2014-12-26",
+       "definition": "Propane and propylene stocks including propylene held at terminals (EIA did not remove terminal propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)"
+      }
+     ],
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "release_date": "2026-12-16T20:04:45-05:00",
+      "retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "last_week_on_file": "2026-12-11",
+      "file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73",
+      "csv_sha256": "5c1ea731e9698f3fc79984d513e00b5334b5dd3e4be9005ceaa68d1bf7b0eec7",
+      "licence": "US Government public domain. EIA asks that it be named as the source with the publication date.",
+      "licence_url": "https://www.eia.gov/about/copyrights_reuse.php"
+     }
+    },
+    "warnings": [
+     "These weeks are before 2015-01-02: they include propylene held at terminals, although the EIA series name says excluding; see inventory_definitions."
+    ],
+    "references": [
+     "U.S. Energy Information Administration, bulk file https://www.eia.gov/opendata/bulk/PET.zip, series WPRSTUS1 (U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly), released 2026-12-16T20:04:45-05:00",
+     "worldenergydata.eia.weekly_series (engine), https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/src/worldenergydata/eia/weekly_series.py",
+     "U.S. Energy Information Administration, Weekly Supply Estimates, stocks of propane/propylene, note on propylene held at terminals, https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm"
     ]
    }
   },

@@ -224,6 +224,33 @@ def metocean_weibull_hs(a):
     }
 
 
+# The engine names WPRSTUS1 by its current definition for every week. EIA removed propylene held at terminals
+# only back to the week ending 2015-01-02 (note on https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm);
+# the earlier weeks match EIA's inclusive series W_EPLLPZ_SAE_NUS_MBBL. This table states that here, apart from
+# the tool, so parity checks the tool's labels against EIA's note and not against the tool.
+EIA_DEFINITION_CHANGES = {
+    "WPRSTUS1": (
+        "2015-01-02",
+        "Propane and propylene stocks including propylene held at terminals (EIA did not remove terminal "
+        "propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)",
+        "Propane and propylene stocks excluding propylene held at terminals (EIA removed terminal propylene "
+        "back to the week ending 2015-01-02)",
+    ),
+}
+
+
+def eia_inventory_definitions(series, name, rows):
+    def span(part, definition):
+        return {"first_week_ending": part[0]["week_ending"], "last_week_ending": part[-1]["week_ending"],
+                "definition": definition}
+
+    if series not in EIA_DEFINITION_CHANGES:
+        return [span(rows, name)]
+    change, before, after = EIA_DEFINITION_CHANGES[series]
+    parts = [([r for r in rows if r["week_ending"] < change], before), ([r for r in rows if r["week_ending"] >= change], after)]
+    return [span(part, text) for part, text in parts if part]
+
+
 def eia_weekly_series(a):
     from worldenergydata.eia.weekly_series import load_snapshot, mcp_tool
 
@@ -236,6 +263,7 @@ def eia_weekly_series(a):
         "n_weeks": r["row_count"],
         "weeks": r["rows"],
         "weeks_without_value": r["weeks_without_value"],
+        "inventory_definitions": eia_inventory_definitions(a["series"], r["name"], r["rows"]),
         "source": {k: r["source"][k] for k in ("address", "release_date", "retrieved_utc", "file_sha256")},
     }
 

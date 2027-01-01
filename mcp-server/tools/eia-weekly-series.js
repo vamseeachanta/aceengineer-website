@@ -35,6 +35,7 @@ const SERIES = {
     WDISTUS1: ['U.S. Ending Stocks of Distillate Fuel Oil, Weekly', STOCK],
     WKJSTUS1: ['U.S. Ending Stocks of Kerosene-Type Jet Fuel, Weekly', STOCK],
     WRESTUS1: ['U.S. Ending Stocks of Residual Fuel Oil, Weekly', STOCK],
+    // EIA's name holds only from the week ending 2015-01-02; DEFINITION_CHANGES gives the earlier definition.
     WPRSTUS1: ['U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly', STOCK],
     WTTSTUS1: ['U.S. Ending Stocks of Crude Oil and Petroleum Products, Weekly', STOCK],
     WCRFPUS2: ['U.S. Field Production of Crude Oil, Weekly', RATE],
@@ -62,6 +63,39 @@ const SERIES = {
     ['SWO_R35', 'Pacific Region'],
   ].map(([code, region]) => [`NW2_EPG0_${code}_BCF`, [`Weekly ${region} Natural Gas Working Underground Storage, Weekly`, BCF]])),
 };
+
+// Series whose inventory definition changed inside the weeks held. EIA stopped counting propylene held at
+// terminals in propane/propylene stocks with the estimates for the week ending 2020-04-10 and removed those volumes
+// back to the week ending 2015-01-02 only (note on https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm,
+// opened 2026-12-31). The weeks before are as first published, including propylene at terminals: they equal EIA's
+// inclusive series W_EPLLPZ_SAE_NUS_MBBL. Values are kept as published; the result labels each period.
+const PROPANE_NOTE_URL = 'https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm';
+const DEFINITION_CHANGES = {
+  WPRSTUS1: {
+    from_week_ending: '2015-01-02',
+    before: 'Propane and propylene stocks including propylene held at terminals (EIA did not remove terminal '
+      + 'propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)',
+    after: 'Propane and propylene stocks excluding propylene held at terminals (EIA removed terminal propylene '
+      + 'back to the week ending 2015-01-02)',
+    crossing: 'The range crosses EIA\'s change of definition at the week ending 2015-01-02: earlier weeks include '
+      + 'propylene held at terminals, later weeks exclude it, so the change between 2014-12-26 and 2015-01-02 is not '
+      + 'a change in stocks alone. On 2015-01-02 EIA\'s inclusive series W_EPLLPZ_SAE_NUS_MBBL gives 75650 and this '
+      + 'series 72005 thousand barrels, a difference of 3645. Compare weeks on one side of the change, or use the inclusive series.',
+    reference: `U.S. Energy Information Administration, Weekly Supply Estimates, stocks of propane/propylene, note on propylene held at terminals, ${PROPANE_NOTE_URL}`,
+  },
+};
+
+// The inventory definition of each period of the returned weeks, oldest first.
+function definitionPeriods(series, name, rows) {
+  const change = DEFINITION_CHANGES[series];
+  const span = (list, definition) => ({
+    first_week_ending: list[0].week_ending, last_week_ending: list[list.length - 1].week_ending, definition,
+  });
+  if (!change) return [span(rows, name)];
+  const before = rows.filter(r => r.week_ending < change.from_week_ending);
+  const after = rows.filter(r => r.week_ending >= change.from_week_ending);
+  return [...(before.length ? [span(before, change.before)] : []), ...(after.length ? [span(after, change.after)] : [])];
+}
 
 let cached = null;
 
@@ -108,11 +142,12 @@ function isoDay(field, text) {
   return n;
 }
 
-const dateField = (side, extra = '') => ({
+// start_date and end_date share one schema, so the discovery listing states it once.
+const dateField = () => ({
   type: 'string',
   maxLength: 10,
   pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
-  description: `${side} day, YYYY-MM-DD, inclusive${extra}`,
+  description: `Day, inclusive; end at most ${MAX_WEEKS} weeks after start`,
 });
 
 const inputSchema = {
@@ -123,16 +158,15 @@ const inputSchema = {
     feed: {
       type: 'string',
       enum: Object.keys(SERIES),
-      description: 'petroleum_weekly or gas_storage_weekly',
+      description: 'EIA weekly feed',
     },
     series: {
       type: 'string',
       enum: Object.values(SERIES).flatMap(Object.keys),
-      description: 'EIA series id. Petroleum: stocks [thousand bbl], rates [thousand bbl/d], WPULEUS3 [%]. '
-        + 'Gas: working gas by region [Bcf]. The result gives name and unit',
+      description: 'EIA series id: stocks [thousand bbl], rates thousand bbl/d, WPULEUS3 %, gas Bcf',
     },
-    start_date: dateField('First'),
-    end_date: dateField('Last', `; at most ${MAX_WEEKS} weeks after start`),
+    start_date: dateField(),
+    end_date: dateField(),
   },
 };
 
@@ -175,6 +209,13 @@ function compute(args) {
     warnings.push(`The range ends at the last week on file (${lastOnFile}), released ${entry.released_at.slice(0, 10)} and `
       + `retrieved ${entry.retrieved_at_utc.slice(0, 10)}. EIA publishes a new week each week and may revise recent weeks.`);
   }
+  const definitions = definitionPeriods(series, name, rows);
+  const change = DEFINITION_CHANGES[series];
+  if (definitions.length > 1) warnings.push(change.crossing);
+  else if (change && definitions[0].definition === change.before) {
+    warnings.push(`These weeks are before ${change.from_week_ending}: they include propylene held at terminals, `
+      + 'although the EIA series name says excluding; see inventory_definitions.');
+  }
   if (gaps.length) warnings.push(`${gaps.length} week(s) in the range have no published value; they are listed in weeks_without_value, not filled.`);
   return {
     result: {
@@ -188,6 +229,7 @@ function compute(args) {
       n_weeks: rows.length,
       weeks: rows,
       weeks_without_value: gaps,
+      inventory_definitions: definitions,
       source: {
         publisher: sidecar.source_authority,
         address: entry.source_url,
@@ -206,10 +248,13 @@ function compute(args) {
     references: [
       `U.S. Energy Information Administration, bulk file ${entry.source_url}, series ${series} (${name}), released ${entry.released_at}`,
       `worldenergydata.eia.weekly_series (engine), ${ENGINE_URL}`,
+      ...(change ? [change.reference] : []),
     ],
     assumptions: [
       'Values are as EIA published them on the release date, in EIA\'s unit; no unit conversion, smoothing or seasonal adjustment.',
       'A week with no published value is reported as missing, never interpolated.',
+      'inventory_definitions gives what each period of the returned weeks measures. It is EIA\'s series name, except '
+        + 'for WPRSTUS1 weeks before 2015-01-02, which include propylene held at terminals.',
     ],
     validity_range: [
       `${series} covers ${span} in the snapshot retrieved ${entry.retrieved_at_utc.slice(0, 10)}. Dates outside it are refused; nothing is forecast.`,
@@ -222,13 +267,14 @@ function compute(args) {
 module.exports = {
   name: 'eia_weekly_series',
   title: 'EIA weekly series: US crude and product stocks, refinery runs, gas storage',
-  description: 'One EIA weekly series between two dates as published: US petroleum stocks, refinery runs, supply '
-    + '(from 1982) or gas storage (from 2010). Pinned snapshot, no forecast.',
+  description: 'One EIA weekly series as published between two dates: US petroleum stocks, refinery runs and supply '
+    + '(from 1982) or gas storage (from 2010). No forecast.',
   inputSchema,
   crossCheck: () => null,
   compute,
   loadSnapshot,
   SERIES,
+  DEFINITION_CHANGES,
   portedFrom: ['worldenergydata.eia.weekly_series.mcp_tool', 'worldenergydata.eia.weekly_series.weekly_series'],
   portedPackage: 'worldenergydata',
   source: 'mcp-server/tools/eia-weekly-series.js',
@@ -243,6 +289,8 @@ module.exports = {
     known_limits: [
       'Values as published on the release date; EIA revisions after the retrieval date are not on file.',
       'The snapshot ends at the last week retrieved; it goes stale until the weekly extract is refreshed.',
+      'WPRSTUS1 changes definition at the week ending 2015-01-02 (propylene at terminals removed from that week on); '
+        + 'earlier weeks are kept as published and labelled, and a range across the change is warned.',
       `Only the ${Object.values(SERIES).flatMap(Object.keys).length} listed series; a range is at most ${MAX_WEEKS} weeks.`,
     ],
   },

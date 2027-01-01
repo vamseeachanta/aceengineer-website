@@ -61,6 +61,66 @@ describe('eia_weekly_series', () => {
     expect(call(crude('2026-12-11', '2026-12-11')).structuredContent.warnings.join(' ')).toMatch(/last week on file/);
   });
 
+  // EIA removed propylene held at terminals from WPRSTUS1 back to the week ending 2015-01-02 only; the earlier
+  // 880 weeks equal its inclusive series W_EPLLPZ_SAE_NUS_MBBL (75650 on 2015-01-02 against 72005 here).
+  const propane = (start_date, end_date) => ({ feed: 'petroleum_weekly', series: 'WPRSTUS1', start_date, end_date });
+  const inclusive = /including propylene held at terminals/;
+  const exclusive = /excluding propylene held at terminals/;
+
+  test('propane across 2015-01-02: values as published, each period labelled, the change warned', () => {
+    const out = call(propane('2014-12-26', '2015-01-02')).structuredContent;
+    expect(out.result.weeks).toEqual([
+      { week_ending: '2014-12-26', value: 77244 },
+      { week_ending: '2015-01-02', value: 72005 },
+    ]);
+    const defs = out.result.inventory_definitions;
+    expect(defs.map(d => [d.first_week_ending, d.last_week_ending])).toEqual([['2014-12-26', '2014-12-26'], ['2015-01-02', '2015-01-02']]);
+    expect(defs[0].definition).toMatch(inclusive);
+    expect(defs[1].definition).toMatch(exclusive);
+    const warned = out.warnings.join(' ');
+    expect(warned).toMatch(/crosses EIA's change of definition at the week ending 2015-01-02/);
+    expect(75650 - 72005).toBe(3645);
+    expect(warned).toMatch(/75650 .* 72005 thousand barrels, a difference of 3645/);
+    expect(out.method.references.join(' ')).toMatch(/pet_sum_sndw_a_epllpz_sae_mbbl_w\.htm/);
+  });
+
+  test('propane in 1993 is labelled as including propylene at terminals', () => {
+    const out = call(propane('1993-03-05', '1993-06-30')).structuredContent;
+    expect(out.result.inventory_definitions).toHaveLength(1);
+    expect(out.result.inventory_definitions[0]).toMatchObject({ first_week_ending: '1993-03-05', last_week_ending: '1993-04-30' });
+    expect(out.result.inventory_definitions[0].definition).toMatch(inclusive);
+    expect(out.warnings.join(' ')).toMatch(/before 2015-01-02: they include propylene held at terminals/);
+  });
+
+  test('propane from 2015-01-02 on carries the exclusive definition and no definition warning', () => {
+    const out = call(propane('2015-01-02', '2015-01-09')).structuredContent;
+    expect(out.result.inventory_definitions).toHaveLength(1);
+    expect(out.result.inventory_definitions[0].definition).toMatch(exclusive);
+    expect(out.warnings.join(' ')).not.toMatch(/propylene/);
+  });
+
+  test('880 propane weeks before 2015-01-02 carry the inclusive definition', () => {
+    const { values } = require('../../mcp-server/tools/eia-weekly-series').loadSnapshot();
+    const cut = Date.parse('2015-01-02T00:00:00Z') / 86400000;
+    expect([...values.petroleum_weekly.WPRSTUS1.keys()].filter(d => d < cut)).toHaveLength(880);
+  });
+
+  test('a series without a change of definition gives its EIA name as the one definition', () => {
+    const r = result(crude('2026-11-20', '2026-12-11'));
+    expect(r.inventory_definitions).toEqual([{ first_week_ending: '2026-11-20', last_week_ending: '2026-12-11', definition: r.series_name }]);
+  });
+
+  test('the report sentence gives the propane definition of each period, not only the EIA name', () => {
+    const { answer } = require('../../scripts/mcp/report-tools/eia_weekly_series');
+    const args = propane('2014-12-26', '2015-01-02');
+    const text = answer(args, result(args), String);
+    expect(text).toMatch(/^WPRSTUS1 \(2014-12-26 to 2014-12-26: Propane and propylene stocks including propylene held at terminals/);
+    expect(text).toMatch(/2015-01-02 to 2015-01-02: Propane and propylene stocks excluding propylene held at terminals/);
+    expect(text).not.toMatch(/Excluding Propylene at Terminal, Weekly/);
+    const crudeText = answer(crude('2026-11-20', '2026-12-11'), result(crude('2026-11-20', '2026-12-11')), String);
+    expect(crudeText).toBe('U.S. Ending Stocks excluding SPR of Crude Oil, Weekly: 4 weeks from 2026-11-20 (418906) to 2026-12-11 (422481), in Thousand Barrels.');
+  });
+
   test.each([
     ['an end after the weeks held', crude('2026-12-01', '2027-01-01'), /end_date: .*1982-08-20 to 2026-12-11/],
     ['a start before the weeks held', crude('1982-08-01', '1982-09-01'), /start_date: .*1982-08-20 to 2026-12-11/],
@@ -69,6 +129,13 @@ describe('eia_weekly_series', () => {
     ['an end before the start', crude('2026-12-12', '2026-12-11'), /end_date: .*before start_date/],
     ['a range with no week ending in it', crude('2026-12-05', '2026-12-10'), /end_date: .*no published week/],
     ['a day that is not in the calendar', crude('2026-02-30', '2026-12-10'), /start_date: .*not a calendar date/],
+    ['a Boolean date', { ...propane('2014-12-26', '2015-01-02'), start_date: true }, /start_date: /],
+    ['a number date', { ...propane('2014-12-26', '2015-01-02'), end_date: 20150102 }, /end_date: /],
+    ['a null date', { ...propane('2014-12-26', '2015-01-02'), start_date: null }, /start_date: /],
+    ['a timestamp', { ...propane('2014-12-26', '2015-01-02'), end_date: '2015-01-02T00:00' }, /end_date: /],
+    ['a padded date', { ...propane('2014-12-26', '2015-01-02'), start_date: ' 2014-12-26' }, /start_date: /],
+    ['a number series', { ...propane('2014-12-26', '2015-01-02'), series: 1 }, /series: /],
+    ['a feed list', { ...propane('2014-12-26', '2015-01-02'), feed: ['petroleum_weekly'] }, /feed: /],
   ])('refuses %s', (label, args, pattern) => {
     expect(refusal(args)).toMatch(pattern);
   });

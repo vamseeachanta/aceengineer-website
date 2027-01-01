@@ -1,6 +1,8 @@
 # `eia_weekly_series`
 
-`eia_weekly_series` returns one EIA weekly series between two dates, as EIA published it: 23 US petroleum series (crude and product stocks, refinery inputs and utilisation, crude production, imports, exports and product supplied, from 1982 or later) and 8 working gas in underground storage series (Lower 48 States, five regions, salt and nonsalt, from 2010). Supply `feed` (`petroleum_weekly` or `gas_storage_weekly`), `series` (an EIA series id of that feed) and `start_date` and `end_date` (ISO dates, inclusive, at most 530 weeks apart). It returns the EIA series name and unit, the weeks held for the series, one entry in `weeks` per week ending in the range (oldest first), the weeks without a published value, and the source address, release date, retrieval time, last week on file, licence and digests. The tables are byte copies of the worldenergydata snapshot `data/modules/eia/weekly/` (EIA bulk files PET.zip released 2026-12-16 and NG.zip released 2026-12-17); the engine is `worldenergydata.eia.weekly_series.mcp_tool`. Values are not converted, smoothed or filled. A series of the other feed, a date outside the weeks held, an end before the start, a range over 530 weeks or one that holds no week ending are refused by name. The engine states the snapshot age in days from the system clock; this server reads no clock, so the answer gives the release and retrieval dates and warns when the range ends at the last week on file.
+`eia_weekly_series` returns one EIA weekly series between two dates, as EIA published it: 23 US petroleum series (crude and product stocks, refinery inputs and utilisation, crude production, imports, exports and product supplied, from 1982 or later) and 8 working gas in underground storage series (Lower 48 States, five regions, salt and nonsalt, from 2010). Supply `feed` (`petroleum_weekly` or `gas_storage_weekly`), `series` (an EIA series id of that feed) and `start_date` and `end_date` (ISO dates, inclusive, at most 530 weeks apart). It returns the EIA series name and unit, the weeks held for the series, one entry in `weeks` per week ending in the range (oldest first), the weeks without a published value, `inventory_definitions` (what each period of the returned weeks measures), and the source address, release date, retrieval time, last week on file, licence and digests. The tables are byte copies of the worldenergydata snapshot `data/modules/eia/weekly/` (EIA bulk files PET.zip released 2026-12-16 and NG.zip released 2026-12-17); the engine is `worldenergydata.eia.weekly_series.mcp_tool`. Values are not converted, smoothed or filled. A series of the other feed, a date outside the weeks held, an end before the start, a range over 530 weeks or one that holds no week ending are refused by name. The engine states the snapshot age in days from the system clock; this server reads no clock, so the answer gives the release and retrieval dates and warns when the range ends at the last week on file.
+
+Propane (`WPRSTUS1`): EIA's series name says excluding propylene held at terminals, but EIA removed those volumes only back to the week ending 2015-01-02 ([EIA note](https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm)). The 880 weeks from 1993-03-05 to 2014-12-26 are kept as published, equal EIA's inclusive series `W_EPLLPZ_SAE_NUS_MBBL`, and are labelled as including propylene at terminals, with a warning. A range that crosses 2015-01-02 is warned: on that week the inclusive series gives 75,650 and this series 72,005 thousand barrels, a difference of 3,645 (4.82 %), so the step from 77,244 on 2014-12-26 to 72,005 (−5,239) is mostly the change of definition; on the inclusive basis the fall is 1,594.
 
 Prompt:
 
@@ -51,6 +53,13 @@ Result:
     }
   ],
   "weeks_without_value": [],
+  "inventory_definitions": [
+    {
+      "first_week_ending": "2026-11-20",
+      "last_week_ending": "2026-12-11",
+      "definition": "U.S. Ending Stocks excluding SPR of Crude Oil, Weekly"
+    }
+  ],
   "source": {
     "publisher": "U.S. Energy Information Administration",
     "address": "https://www.eia.gov/opendata/bulk/PET.zip",
@@ -69,6 +78,6 @@ Warning: The range ends at the last week on file (2026-12-11), released 2026-12-
 
 Check: `scripts/mcp/build_eia_weekly_series_golden.py` runs the worldenergydata engine `worldenergydata.eia.weekly_series.mcp_tool` on its own copy of the snapshot and stops if the website copies differ byte for byte; the four weeks are the WCESTUS1 column of `petroleum_weekly.csv` for those weeks.
 
-Limits: values as EIA published them on the release date (EIA may revise earlier weeks); the snapshot ends at 2026-12-11 until the weekly extract is refreshed; only the 31 listed series.
+Limits: values as EIA published them on the release date (EIA may revise earlier weeks); the snapshot ends at 2026-12-11 until the weekly extract is refreshed; only the 31 listed series; `WPRSTUS1` changes definition at 2015-01-02.
 
 Source: U.S. Energy Information Administration, bulk files https://www.eia.gov/opendata/bulk/PET.zip and https://www.eia.gov/opendata/bulk/NG.zip; US Government work, reuse terms https://www.eia.gov/about/copyrights_reuse.php.

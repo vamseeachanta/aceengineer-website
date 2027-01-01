@@ -2911,7 +2911,7 @@
       "name": "eia_weekly_series",
       "title": "EIA weekly series: US crude and product stocks, refinery runs, gas storage",
       "domain": "economics",
-      "purpose": "One EIA weekly series between two dates as published: US petroleum stocks, refinery runs, supply (from 1982) or gas storage (from 2010). Pinned snapshot, no forecast.",
+      "purpose": "One EIA weekly series as published between two dates: US petroleum stocks, refinery runs and supply (from 1982) or gas storage (from 2010). No forecast.",
       "inputs": [
         {
           "name": "feed",
@@ -2922,7 +2922,7 @@
             "petroleum_weekly",
             "gas_storage_weekly"
           ],
-          "description": "petroleum_weekly or gas_storage_weekly"
+          "description": "EIA weekly feed"
         },
         {
           "name": "series",
@@ -2962,21 +2962,21 @@
             "NW2_EPG0_SWO_R34_BCF",
             "NW2_EPG0_SWO_R35_BCF"
           ],
-          "description": "EIA series id. Petroleum: stocks [thousand bbl], rates [thousand bbl/d], WPULEUS3 [%]. Gas: working gas by region [Bcf]. The result gives name and unit"
+          "description": "EIA series id: stocks [thousand bbl], rates thousand bbl/d, WPULEUS3 %, gas Bcf"
         },
         {
           "name": "start_date",
           "type": "string",
           "unit": null,
           "required": true,
-          "description": "First day, YYYY-MM-DD, inclusive"
+          "description": "Day, inclusive; end at most 530 weeks after start"
         },
         {
           "name": "end_date",
           "type": "string",
           "unit": null,
           "required": true,
-          "description": "Last day, YYYY-MM-DD, inclusive; at most 530 weeks after start"
+          "description": "Day, inclusive; end at most 530 weeks after start"
         }
       ],
       "method_references": [
@@ -2997,6 +2997,7 @@
       "known_limits": [
         "Values as published on the release date; EIA revisions after the retrieval date are not on file.",
         "The snapshot ends at the last week retrieved; it goes stale until the weekly extract is refreshed.",
+        "WPRSTUS1 changes definition at the week ending 2015-01-02 (propylene at terminals removed from that week on); earlier weeks are kept as published and labelled, and a range across the change is warned.",
         "Only the 31 listed series; a range is at most 530 weeks."
       ]
     },

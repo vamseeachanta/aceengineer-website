@@ -359,6 +359,8 @@ describe('write_report', () => {
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
+    // State flags of the well; the tool warns on each and compares MASP with no limit (main #884).
+    'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',
   ]);
   const booleans = (value, prefix = '') => {
     if (Array.isArray(value)) return value.flatMap((v, i) => booleans(v, `${prefix}[${i}]`));

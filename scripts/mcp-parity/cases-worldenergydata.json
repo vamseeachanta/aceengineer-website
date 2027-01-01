@@ -1801,6 +1801,21 @@
      "abs": 0,
      "basis": "exact: integer, string or boolean"
     },
+    "inventory_definitions[].first_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].last_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].definition": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
     "source.address": {
      "rel": 0,
      "abs": 0,
@@ -1871,6 +1886,15 @@
       "series": "WPRSTUS1",
       "start_date": "1993-03-05",
       "end_date": "1993-06-30"
+     }
+    },
+    {
+     "label": "propane stocks across EIA's 2015-01-02 change of definition (propylene at terminals removed from that week on)",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WPRSTUS1",
+      "start_date": "2014-12-26",
+      "end_date": "2015-01-02"
      }
     },
     {

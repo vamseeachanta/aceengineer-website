@@ -13,6 +13,8 @@ module.exports = {
     weeks: ['Published value per week', '—', '—'],
     week_ending: ['Week ending (EIA)', '—', '—'],
     weeks_without_value: ['Weeks with no published value', '—', '—'],
+    inventory_definitions: ['What each period of the weeks measures', '—', '—'],
+    definition: ['Inventory definition', '—', '—'],
     release_date: ['EIA release date of the file', '—', '—'],
     last_week_on_file: ['Last week on file', '—', '—'],
     file_sha256: ['SHA-256 of the EIA bulk file', '—', '—'],
@@ -25,6 +27,14 @@ module.exports = {
     sweep: { none: 'No input is swept: the tool reads published values.' },
   }),
   primary: 'n_weeks',
-  answer: (i, r, n) => `${r.series_name}: ${r.n_weeks} weeks from ${r.weeks[0].week_ending} (${n(r.weeks[0].value)}) to `
-    + `${r.weeks[r.weeks.length - 1].week_ending} (${n(r.weeks[r.weeks.length - 1].value)}), in ${r.unit}.`,
+  // The sentence names what each period measures (inventory_definitions), not only the EIA series name, so
+  // WPRSTUS1 weeks before 2015-01-02 are not described as excluding propylene at terminals.
+  answer: (i, r, n) => {
+    const defs = r.inventory_definitions;
+    const what = defs.length === 1 && defs[0].definition === r.series_name
+      ? r.series_name
+      : `${r.series} (${defs.map(d => `${d.first_week_ending} to ${d.last_week_ending}: ${d.definition}`).join('; ')})`;
+    return `${what}: ${r.n_weeks} weeks from ${r.weeks[0].week_ending} (${n(r.weeks[0].value)}) to `
+      + `${r.weeks[r.weeks.length - 1].week_ending} (${n(r.weeks[r.weeks.length - 1].value)}), in ${r.unit}.`;
+  },
 };

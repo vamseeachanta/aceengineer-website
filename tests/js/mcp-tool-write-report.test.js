@@ -21,6 +21,35 @@ describe('write_report', () => {
     return [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
   };
 
+  test('a shared fire area blocks a favourable report despite acceptable velocity', () => {
+    const { ring_main } = toolNamed('fire_water_demand').example;
+    const basis = { standard: 'example', edition: 'A', clause: 'fire pumps' };
+    const fire = envelopeOf('fire_water_demand', {
+      ring_main: { ...ring_main, velocity_limit_m_s: 2 },
+      pump_systems: ['Außenbereich 1', 'AUẞENBEREICH 1'].map((fire_area, i) => ({
+        name: `P${i + 1}`, flow_m3_h: 450, head_m: 120, common_mode: { fire_area }, basis,
+      })),
+      redundancy: { ...basis, required_independent_systems: 2, capacity_fraction: 1 },
+    });
+    expect(fire.result.pump_redundancy.shortfall).toBe(1);
+    for (const answer of answers([fire])) {
+      expect(answer).toContain('pump_redundancy.meets_requirement = false');
+      expect(answer).not.toContain('demand within capacity');
+    }
+  });
+
+  test('shoe breakdown blocks a favourable report independently of the shut-in pressure sign', () => {
+    const well = envelopeOf('surface_pressure_masp', { shoe_fg_ppg: 13 }); // Mud weight 14 ppg exceeds 13 ppg.
+    for (const answer of answers([well, envelopeOf('berthing_energy')])) {
+      expect(answer).toContain('shoe_broken_down = true');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    for (const answer of answers([envelopeOf('surface_pressure_masp')])) {
+      expect(answer).toContain('shoe_broken_down = false');
+      expect(answer).not.toContain('failed or remains unresolved');
+    }
+  });
+
   test('a failed download check overrides a water utilisation of 0.5', () => {
     const cover = envelopeOf('buried_pipe_cover_screen', { required_download_n_per_m: 10000 });
     expect(cover.result.download.margin_n_per_m).toBeCloseTo(-540.173, 3);
@@ -357,6 +386,8 @@ describe('write_report', () => {
     'spudcan_clay_crust_punch_through capacity_drop',
     'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
+    // Sign of the shut-in balance before applied pressure. The shoe check is a separate decision.
+    'surface_pressure_masp mud_column_holds_well',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
   ]);

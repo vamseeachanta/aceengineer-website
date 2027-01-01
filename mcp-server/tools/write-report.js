@@ -28,6 +28,8 @@ const DECISIONS = {
   generation_capacity_reliability: [{ field: 'n_plus_k.passes', pass: true }],
   critical_power_capacity_screen: [{ field: 'concurrently_maintainable', pass: true }],
   cooling_redundancy_screen: [{ field: 'concurrently_maintainable', pass: true }],
+  fire_water_demand: [{ field: 'pump_redundancy.meets_requirement', pass: true }],
+  surface_pressure_masp: [{ field: 'shoe_broken_down', pass: false }],
   power_path_availability: [{ field: 'meets_n_plus_k', pass: true }],
   fault_current_point_to_point: [{ field: 'rating_satisfied', pass: true }],
   tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],

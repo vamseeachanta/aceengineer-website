@@ -58,9 +58,7 @@ const inputSchema = {
     discharge_p_psia: positive(20000, 'Discharge pressure [psia]', 'Discharge [psia]'),
     gas_sg: positive(2, 'Gas SG, air = 1 [-]', 'Air = 1 [-]'),
     k_ratio: { type: 'number', exclusiveMinimum: 1, maximum: 2, description: 'cp/cv at suction [-]' },
-    reciprocating_efficiency: {
-      type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Overall efficiency of the reciprocating stage [-]',
-    },
+    reciprocating_efficiency: positive(1, 'Overall efficiency of the reciprocating stage [-]', 'Overall efficiency [-]'),
     base_t_f: { ...fahrenheit('Base temperature, default 60 [degF]'), default: 60 },
     base_p_psia: { ...positive(20, 'Base pressure, default 14.7 [psia]'), default: 14.7 },
   },

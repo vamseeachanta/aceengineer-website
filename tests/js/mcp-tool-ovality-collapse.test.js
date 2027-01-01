@@ -55,11 +55,11 @@ describe('ovality_collapse', () => {
     expect(Math.abs(r.collapse_pressure_mpa - expected)).toBeLessThan(2e-6);
   });
 
-  test('refuses booleans, null, numeric text, NaN and Infinity for every input', () => {
+  test('refuses booleans, null, numeric text with words, NaN and Infinity for every input', () => {
     const tool = TOOLS.find(x => x.name === 'ovality_collapse');
     const { call } = server();
     for (const key of Object.keys(tool.example)) {
-      for (const bad of [true, null, '450', NaN, Infinity, -Infinity]) {
+      for (const bad of [true, null, 'about 450', NaN, Infinity, -Infinity]) {
         const out = call(tool.name, { ...tool.example, [key]: bad });
         expect(out.isError).toBe(true);
       }

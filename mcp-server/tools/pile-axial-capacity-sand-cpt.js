@@ -201,6 +201,21 @@ module.exports = {
   source: 'mcp-server/tools/pile-axial-capacity-sand-cpt.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel geotechnical.pile_axial_cpt.unified_axial_capacity (main 20d7c463, every parity value), and a closed '
+        + 'form for the tool example (closed-ended 1 m pile, 20 m in uniform sand, qc 10 MPa, s_v = 10 z kPa): Are = 1, the shaft '
+        + 'integral of Lehane et al. (2020) Table 4 gives 3973.54 kN, and the base (0.12 + 0.38) x 10 000 x pi / 4 = 3926.99 kN '
+        + '(Table 5); a 0.1 m grid agrees with the closed form within 1e-4.',
+    },
+    known_limits: [
+      'No comparison with a measured pile load test is made: the check is of the equations, not of the method.',
+      'qp is the mean qc within 1.5 D of the tip; the filtered qp for layered sand is not established, so layered sand near the tip is outside this check.',
+      'Pile diameter up to 3 m: the paper database holds no data above it.',
+      'Clean siliceous sand, conventionally driven pile with set-up of about 2 weeks; ICP-05, UWA-05, Fugro-05 and NGI-05 are not given for comparison here.',
+    ],
+  },
   catalog: {
     label: { text: 'pile capacity in sand from a CPT', intro: 'size a driven pile in sand from a cone profile' },
     page: {

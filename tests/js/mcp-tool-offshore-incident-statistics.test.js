@@ -132,3 +132,44 @@ describe('offshore_incident_statistics ranges', () => {
     expect(tool.name).toBe('offshore_incident_statistics');
   });
 });
+
+// Accepted input domain (review round 2): region and category are strings from their enums; start_year and end_year are
+// whole numbers inside the table, or the decimal text of one (the server-wide coerce.js rule from PR #925). Everything
+// else is refused by the server's own schema check (validate.js) before compute runs.
+describe('offshore_incident_statistics input domain', () => {
+  const base = { region: 'us_ocs', category: 'lifting', start_year: 2018, end_year: 2019 };
+  const refused = args => call(args).isError === true;
+
+  test.each([
+    ['true', true], ['false', false], ['null', null], ['NaN', NaN], ['Infinity', Infinity], ['-Infinity', -Infinity],
+    ['a fraction', 2018.5], ['fraction text', '2018.5'], ['malformed text', '2018x'], ['empty text', ''],
+    ['a date', '2018-01-01'], ['a time', '12:00'], ['an ISO duration', 'P1D'], ['a complex value', '2018+1j'],
+    ['a list', [2018]], ['an object', { year: 2018 }], ['a date object', new Date('2018-06-01')],
+  ])('start_year refuses %s', (_, value) => {
+    expect(refused({ ...base, start_year: value })).toBe(true);
+    expect(refused({ ...base, end_year: value })).toBe(true);
+  });
+
+  test.each([
+    ['true', true], ['null', null], ['NaN', NaN], ['a number', 1], ['an unknown name', 'lifting '], ['upper case', 'LIFTING'],
+    ['empty text', ''], ['a list', ['lifting']],
+  ])('region and category refuse %s', (_, value) => {
+    expect(refused({ ...base, region: value })).toBe(true);
+    expect(refused({ ...base, category: value })).toBe(true);
+  });
+
+  test('a missing field and an extra field are refused', () => {
+    for (const key of Object.keys(base)) {
+      const { [key]: _drop, ...rest } = base;
+      expect(refused(rest)).toBe(true);
+    }
+    expect(refused({ ...base, unit: 'people' })).toBe(true);
+  });
+
+  test('a year sent as decimal text gives the same answer as the number', () => {
+    const asNumber = result(base);
+    const asText = result({ ...base, start_year: '2018', end_year: '2019' });
+    expect(asText.total_count).toBe(asNumber.total_count);
+    expect(asNumber.total_count).toBe(111 + 169);
+  });
+});

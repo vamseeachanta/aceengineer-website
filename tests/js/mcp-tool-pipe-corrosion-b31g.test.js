@@ -34,6 +34,12 @@ describe('pipe_corrosion_b31g', () => {
     expect(r.verdict).toBe('replace');
   });
 
+  test('a MAOP within 1e-9 relative of the safe pressure is at the limit: accept, not repair (limits.js)', () => {
+    const safe = result({}).safe_pressure_mpa;
+    expect(result({ maop_mpa: safe * (1 + 5e-10) }).verdict).toBe('accept');
+    expect(result({ maop_mpa: safe * (1 + 1e-6) }).verdict).toBe('repair');
+  });
+
   test.each([
     ['depth above 80 %', { depth_pct_wall: 81 }, /depth_pct_wall/],
     ['negative depth', { depth_pct_wall: -1 }, /depth_pct_wall/],

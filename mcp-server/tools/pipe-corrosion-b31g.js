@@ -6,6 +6,7 @@
 // The engine's modified_b31g branch is left out: it uses a legacy flow stress of 0.9 x SMYS, not SMYS + 69 MPa.
 
 const { RefusedInput } = require('./common');
+const { atLeast, below } = require('../limits');
 
 const SOURCE_URL = 'https://www.osti.gov/servlets/purl/1855701';
 const MAX_DEPTH_PCT = 80; // ORNL/TM-2019/1192, section 2.1.1: the criterion covers depths up to 80 % of the wall
@@ -46,12 +47,13 @@ function compute(args) {
   const failure = base * reduction;
   const safe = failure / sf;
   let verdict;
-  if (depth >= MAX_DEPTH_PCT || failure < maop) verdict = 'replace';
-  else if (safe < maop) verdict = 'repair';
+  // Shared limit comparison (limits.js): a pressure within 1e-9 relative of MAOP is at MAOP.
+  if (atLeast(depth, MAX_DEPTH_PCT) || below(failure, maop)) verdict = 'replace';
+  else if (below(safe, maop)) verdict = 'repair';
   else verdict = 'accept';
   const warnings = [];
   if (sf <= 1) warnings.push(`The safety factor ${sf} does not reduce the failure pressure.`);
-  if (depth >= MAX_DEPTH_PCT) warnings.push('A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure.');
+  if (atLeast(depth, MAX_DEPTH_PCT)) warnings.push('A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure.');
   return {
     result: {
       failure_pressure_mpa: failure,

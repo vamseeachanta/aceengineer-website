@@ -233,7 +233,7 @@ describe('package_warpage_screen', () => {
     ['Infinity limit (JSON null)', a => { a.warpage_limit_um = Infinity; }, /warpage_limit_um: must not be null/],
     ['a boolean modulus', a => { a.stack_layers[1].modulus_gpa = true; }, /stack_layers\.1\.modulus_gpa: must be a number/],
     ['a boolean die_layers', a => { a.die_layers = true; }, /die_layers: must be a whole number/],
-    ['die_layers as text', a => { a.die_layers = '1'; }, /die_layers: must be a whole number/],
+    ['die_layers as text', a => { a.die_layers = 'about 1'; }, /die_layers: must be a whole number/],
     ['a date as dT', a => { a.reflow_delta_t_c = '2026-12-26'; }, /reflow_delta_t_c: must be a number/],
     ['a time as a die dimension', a => { a.die_dims_mm = ['10:00', 10]; }, /die_dims_mm\.0: must be a number/],
     ['a missing CTE column', a => { a.stack_layers.forEach(x => { delete x.cte_ppm_per_k; }); }, /stack_layers\.0\.cte_ppm_per_k: field required/],

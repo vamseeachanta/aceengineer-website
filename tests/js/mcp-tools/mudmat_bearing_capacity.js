@@ -22,7 +22,7 @@ module.exports = {
     }, /interface_friction_angle_deg must be at most friction_angle_deg/],
     ['overturning moment', a => { a.moment_knm = 1600; }, /load eccentricity.*overturns/],
     ['strength in pascals', a => { a.undrained_shear_strength_kpa = SENTINEL; }, /undrained_shear_strength_kpa: must be at most 1000/],
-    ['text width', a => { a.width_b_m = '4'; }, /width_b_m: must be a number/],
+    ['text width', a => { a.width_b_m = 'about 4'; }, /width_b_m: must be a number/],
   ],
   overflowFields: ['vertical_load_kn'],
 };

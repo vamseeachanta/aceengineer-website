@@ -16,12 +16,12 @@
     "numbers": [
       {
         "source": "deckhand_status.result.counts.live.now",
-        "value": 8,
+        "example_value": 1,
         "tolerance": 0
       },
       {
         "source": "deckhand_status.result.counts.in_proof.now",
-        "value": 50,
+        "example_value": 2,
         "tolerance": 0
       }
     ]

@@ -1,5 +1,5 @@
 {
-  "dates_utc": "2027-01-01T09:07Z",
+  "dates_utc": "2027-01-01T10:37Z",
   "ref": "origin/main",
   "dates": {
     "arc_flash_incident_energy_lee": "2026-12-26",
@@ -109,6 +109,7 @@
     "weight_budget": "2026-12-24",
     "weld_preheat": "2026-12-25",
     "well_path": "2026-12-28",
+    "wind_assist_thrust_and_heel": "2027-01-01",
     "wind_lcoe": "2026-12-19",
     "write_report": "2026-12-25"
   }

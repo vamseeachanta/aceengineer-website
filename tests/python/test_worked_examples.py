@@ -85,11 +85,12 @@ def test_bad_batch_never_writes(tmp_path):
 @pytest.fixture
 def local(tmp_path):
     for folder in ("mcp-server", "tests/parity"):
-        shutil.copytree(ROOT / folder, tmp_path / folder)
+        shutil.copytree(ROOT / folder, tmp_path / folder, ignore=shutil.ignore_patterns("deckhand_status.built.json"))
     for file in ("mcp-live-check.js", "mcp-parity/tolerances.js",
                  "mcp/build-catalogue.js", "mcp/build-deckhand-status.js", "mcp/deckhand-picture.js"):
         copy(tmp_path, Path("scripts") / file)
     copy(tmp_path, Path("tests/js/fixtures/find-tool-requests.json"))
+    copy(tmp_path, Path("tests/js/fixtures/deckhand-status.js"))
     for tool in LOOKUPS:
         copy(tmp_path, GOLDEN / f"{tool}.json")
         copy(tmp_path, QUESTIONS / f"{tool}.json")
@@ -119,9 +120,9 @@ def test_replay_requires_exact_review_and_restores_both_lookups(local):
     approvals = {
         "find_tool.cases.0.outcome.result.catalogue_tools": [-1, count],
         "deckhand_status.cases.0.outcome.result.counts.live.now": [-1, live["now"]],
-        "deckhand_status.questions.0.numbers.0.value": [-1, row["value"]],
+        "deckhand_status.questions.0.numbers.0.example_value": [-1, row["example_value"]],
     }
-    live["now"] = row["value"] = -1
+    live["now"] = row["example_value"] = -1
     status.write_text(json.dumps(tug))
     question.write_text(json.dumps(questions))
     files = [local / folder / (tool + ext) for tool in LOOKUPS
@@ -168,6 +169,29 @@ def test_replay_cannot_rebaseline_ranking_or_parity(local):
     next(row for row in data["live"] if row[2])[2] += 1
     built.write_text(json.dumps(data))
     run(local, REFRESH, "deckhand_status", error="parity total")
+
+
+def test_release_requires_every_date_and_row_without_git_history(local):
+    command = ["node", "scripts/mcp/build-deckhand-status.js", "--check"]
+    dates = local / "mcp-server/data/deckhand_live_dates.json"
+    record = json.loads(dates.read_text())
+    name = next(iter(record["dates"]))
+    del record["dates"][name]
+    dates.write_text(json.dumps(record))
+    missing = subprocess.run(command, cwd=local, capture_output=True, text=True)
+    assert missing.returncode != 0 and f"{name}: no date recorded" in missing.stderr
+    run(local, REFRESH, "deckhand_status", "--dry", error=f"{name}: no date recorded")
+
+    copy(local, dates.relative_to(local))
+    built = local / "mcp-server/data/deckhand_status.built.json"
+    subprocess.run(["node", "-e", "require('./scripts/mcp/deckhand-picture').writePicture()"],
+                   cwd=local, check=True)
+    picture = json.loads(built.read_text())
+    picture["live"] = [row for row in picture["live"] if row[0] != name]
+    built.write_text(json.dumps(picture))
+    missing = subprocess.run(command, cwd=local, capture_output=True, text=True)
+    assert missing.returncode != 0 and f"{name}: served but not in the picture" in missing.stderr
+    run(local, REFRESH, "deckhand_status", "--dry", error=f"{name}: served but not in the picture")
 
 
 def test_dates_command_refreshes_an_existing_picture_before_replay(local):

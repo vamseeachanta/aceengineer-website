@@ -124,16 +124,17 @@ const fs = require('fs');
 const {createSession} = require('./mcp-server/local');
 const {checkCase} = require('./scripts/mcp-live-check');
 const {catalogueProblems} = require('./scripts/mcp/build-catalogue');
-const {checkSnapshot} = require('./scripts/mcp/build-deckhand-status');
-const {BUILT_FILE} = require('./mcp-server/deckhand-picture');
+const {checkSnapshot, checkReleaseDates} = require('./scripts/mcp/build-deckhand-status');
+const {BUILT_FILE, readDates} = require('./mcp-server/deckhand-picture');
+const {tool, cases, requests} = JSON.parse(fs.readFileSync(0, 'utf8'));
 const {pictureProblems} = require('./scripts/mcp/deckhand-picture');
 const problems = [
   ...catalogueProblems(require('./mcp-server/catalogue.json')),
   ...checkSnapshot(require('./mcp-server/data/deckhand_status.json')),
+  ...(tool === 'deckhand_status' ? checkReleaseDates(readDates()) : []),
   ...(fs.existsSync(BUILT_FILE) ? pictureProblems(JSON.parse(fs.readFileSync(BUILT_FILE, 'utf8'))) : []),
 ];
 if (problems.length) throw Error(problems.join('\\n'));
-const {tool, cases, requests} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const {handleLine} = createSession();
 function call(args, id, golden) {
   const params = {name: tool, arguments: args};
@@ -148,10 +149,14 @@ function call(args, id, golden) {
   const {result, warnings, method} = reply.structuredContent;
   return {result, warnings, references: method.references};
 }
-console.log(JSON.stringify([
+const replay = () => [
   cases.map((c, i) => call(c.arguments, i, c)),
   requests.map((args, i) => call(args, cases.length + i)),
-]));
+];
+// Check the real release above, then render the same small example on every checkout.
+const results = tool === 'deckhand_status'
+  ? require('./tests/js/fixtures/deckhand-status').withExampleRegistry(replay) : replay();
+console.log(JSON.stringify(results));
 """
 
 
@@ -218,8 +223,9 @@ def refresh_counts(tool, rows, result):
             count = result[key]
         else:
             raise ValueError(f"unsupported acceptance count {source}")
-        require(type(count) is int and type(row["value"]) is int, f"invalid count {source}")
-        row["value"] = count
+        field = "example_value" if tool == "deckhand_status" else "value"
+        require(type(count) is int and type(row[field]) is int, f"invalid count {source}")
+        row[field] = count
 
 
 def numbers(value, path):

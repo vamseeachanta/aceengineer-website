@@ -3,7 +3,7 @@
 
 // Keeps the two committed inputs of the deckhand_status tool (issue #543). The live rows themselves are not kept
 // here: npm run build makes them from the registry, the parity fixtures and the go-live dates
-// (mcp-server/deckhand-picture.js), so a new tool needs no hand step.
+// (mcp-server/deckhand-picture.js), so a new tool needs only its date.
 //
 //   node scripts/mcp/build-deckhand-status.js           read public GitHub state with `gh api`, write the snapshot of
 //                                                       the in proof, in build and promised stages, and fill the dates
@@ -18,7 +18,7 @@
 //                                               that no Deckhand tool issue names yet
 // The go-live dates mcp-server/data/deckhand_live_dates.json: for each tool, the UTC date of the first-parent commit
 // of main that added its file at its current path (the release history: main is what is deployed). A tool without
-// a date there is shown as "date not recorded"; nothing fails.
+// a date there is shown as "date not recorded" in a preview and fails the release check.
 
 const fs = require('fs');
 const path = require('path');
@@ -156,6 +156,16 @@ function checkDates(record, options = {}) {
   return problems;
 }
 
+// A historical record can predate an addition. A release must cover the entire
+// registry, even when CI has only a shallow checkout or the cutoff is stale.
+function checkReleaseDates(record) {
+  const tools = releaseTools();
+  const problems = checkDates(record, { tools });
+  if (problems.length) return problems;
+  return tools.filter(t => !Object.hasOwn(record.dates, t.name))
+    .map(t => `${t.name}: no date recorded for this release (run --dates with full main history)`);
+}
+
 function writeDates() {
   const history = releaseHistory();
   if (!history) console.error('no full git history: no date filled (git fetch --unshallow)');
@@ -277,7 +287,7 @@ function build() {
 if (require.main === module) {
   if (process.argv.includes('--check')) {
     const problems = [...checkSnapshot(JSON.parse(fs.readFileSync(OUT, 'utf8'))),
-      ...checkDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')))];
+      ...checkReleaseDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')))];
     if (fs.existsSync(BUILT_FILE)) problems.push(...pictureProblems(JSON.parse(fs.readFileSync(BUILT_FILE, 'utf8'))));
     for (const p of problems) console.error(p);
     process.exit(problems.length ? 1 : 0);
@@ -286,4 +296,4 @@ if (require.main === module) {
   else build();
 }
 
-module.exports = { checkSnapshot, checkDates, releaseHistory, fillDates, serialiseDates, serialise, parityTotals, OUT };
+module.exports = { checkSnapshot, checkDates, checkReleaseDates, releaseHistory, fillDates, serialiseDates, serialise, parityTotals, OUT };

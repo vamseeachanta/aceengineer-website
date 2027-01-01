@@ -1,0 +1,74 @@
+'use strict';
+
+// Independent expectations for real MCP calls, including stdio and the live
+// smoke check. Never call deckhand_status or read its built rows for answers.
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadToolDir } = require('../../parity/fixture');
+const { loadTools, domainOf, engineModule } = require('../../../mcp-server/catalog');
+const { editionBasisFor } = require('../../../mcp-server/tools/common');
+const { readDates } = require('../../../mcp-server/deckhand-picture');
+const snapshot = require('../../../mcp-server/data/deckhand_status.json');
+
+function parityTotals() {
+  const dir = path.join(__dirname, '../../parity');
+  const sets = [loadToolDir(path.join(dir, 'mcp-parity'))];
+  for (const file of fs.readdirSync(dir).filter(f => f.startsWith('mcp-parity-') && f.endsWith('.json'))) {
+    sets.push(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
+  }
+  const totals = {};
+  for (const set of sets) for (const [tool, entry] of Object.entries(set.tools)) totals[tool] = entry.cases.length;
+  return totals;
+}
+
+function counts(dates, minute) {
+  const end = Date.parse(minute);
+  const inWindow = days => dates.filter(date => {
+    const start = Date.parse(date);
+    return end - days * 86400000 < start && start <= end;
+  }).length;
+  return { now: dates.length, entered_last_7_days: inWindow(7), entered_last_30_days: inWindow(30) };
+}
+
+function releaseLists({ domain } = {}) {
+  const tools = loadTools();
+  const names = new Set(tools.map(t => t.name));
+  return {
+    live: tools.filter(t => domain === undefined || domainOf(t) === domain),
+    in_proof: snapshot.in_proof.filter(([name]) => !names.has(name)),
+  };
+}
+
+function expectedStatus({ domain } = {}) {
+  const { live: selected, in_proof: proof } = releaseLists({ domain });
+  const { dates, dates_utc } = readDates();
+  const totals = parityTotals();
+  const live = selected.map(t => {
+    const total = totals[t.name];
+    return {
+      tool: t.name, domain: domainOf(t), engine_module: engineModule(t),
+      method_reference: t.name === 'deckhand_status' ? 'Release picture of the registry and public GitHub state'
+        : t.compute({ ...t.example }).references?.[0] ?? 'not stated',
+      edition_basis: t.editionBasis ? editionBasisFor(t, t.example) : null,
+      parity: total === undefined ? null : { pass: total, total_cases: total },
+      live_since: dates[t.name],
+    };
+  });
+  const { snapshot_utc, repos, in_build, promised } = snapshot;
+  return {
+    live_utc: dates_utc, snapshot_utc, ...(domain === undefined ? {} : { domain }),
+    counts: {
+      live: { ...counts(live.map(r => r.live_since), dates_utc), dated: live.length },
+      in_proof: counts(proof.map(row => row[2]), snapshot_utc),
+      in_build: counts(in_build.map(row => row[2]), snapshot_utc),
+      promised: counts(promised.map(row => row[1]), snapshot_utc),
+    },
+    live,
+    in_proof: proof.map(([tool, pull_request, opened]) => ({ tool, pull_request, opened })),
+    in_build: in_build.map(([issue, repo, opened, goal]) => ({ issue, engine_repo: repo || 'not stated', opened, goal })),
+    promised: promised.map(([issue, opened, goal]) => ({ issue, opened, goal })),
+    allowance: 'not counted yet', repos_read: repos,
+  };
+}
+
+module.exports = { expectedStatus, parityTotals, releaseLists };

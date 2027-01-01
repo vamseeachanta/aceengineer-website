@@ -1,6 +1,12 @@
 # `subsea_layout_length`
 
-`subsea_layout_length` places manifolds, and the host when the user does not fix it, so that the total straight length of well-to-manifold jumpers and manifold-to-host flowlines is short. It returns the manifold positions, the manifold of each well, the host position, the total length and the length of the same search with one manifold for comparison. It is a port of `worldenergydata.field_development.layout_optimization` (`optimize_layout`, `naive_layout`, `improvement_vs_naive`): a deterministic k-medians search with farthest-point seeding and geometric-median updates, at most 50 rounds. The search is local, so the layout is good but not always the shortest. Lengths are straight lines between points on a flat seabed, rounded to 1e-6 km; routes, slope, obstacles, water depth, riser and tie-in lengths and cost are not included. The inputs below are invented.
+`subsea_layout_length` places manifolds and, optionally, the host to shorten the straight lines between them and the wells. It returns the positions, each well's assignment and the total length of jumpers and flowlines. It compares that total with a one-manifold layout. A negative reduction means the extra manifolds make the layout longer.
+
+The tool ports `optimize_layout`, `naive_layout` and `improvement_vs_naive` from `worldenergydata.field_development.layout_optimization`. The first seed is the well nearest the centroid, with the lowest well ID winning a tie. Each later seed is the well farthest from its nearest seed, with the highest ID winning a tie. An equally distant well joins the first tied manifold in seed order. The search uses the same compensated distances as Python, without a tolerance for ties.
+
+The search updates positions using geometric medians. It stops when assignments repeat and each manifold moves less than 1e-9 km, or after 50 rounds. This local search can miss the shortest layout. Totals are rounded to 1e-6 km before calculating the reduction. If the one-manifold total is zero, the reported reduction is zero.
+
+This class 5 length estimate assumes straight lines on a flat seabed. It excludes routes around obstacles, slope, water depth, riser and tie-in lengths and cost. The inputs below are invented.
 
 Prompt:
 
@@ -107,4 +113,4 @@ Warning: Lengths are straight lines between points on a flat seabed. Route detou
 
 Hand check: at (0.5, 0.5) km the unit vectors to (0, 0), (1, 0), (0, 1) and the host (5, 5) are (±1, ±1)/√2 and sum to zero, so the west manifold is their geometric median, with 3 × √0.5 = 2.121320 km of jumpers and 4.5√2 = 6.363961 km of flowline. With one manifold and a free host, three wells on a right triangle with 1 km legs give the Fermat-point total sqrt(2 + √3) = 1.931852 km.
 
-Limits: 1 to 200 wells with distinct names, 1 to 50 manifolds (more than the wells gives one per well, with a warning), coordinates within ±1,000,000 km on one planar frame.
+Supply 1 to 200 wells with distinct, nonblank IDs of 1 to 40 characters. Each well and any fixed host need finite `x_km` and `y_km` coordinates within ±1,000,000 km in one planar frame. Omit the host to let the search place it. The manifold count must be an integer from 1 to 50 and defaults to 1. Asking for more manifolds than wells gives one per well and a warning.

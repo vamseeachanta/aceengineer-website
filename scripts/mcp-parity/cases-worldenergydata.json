@@ -2399,14 +2399,14 @@
      "basis": "exact: names and counts"
     },
     "manifolds[].x_km": {
-     "rel": 1e-09,
-     "abs": 1e-09,
-     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
     },
     "manifolds[].y_km": {
-     "rel": 1e-09,
-     "abs": 1e-09,
-     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
     },
     "assignment[].well_id": {
      "rel": 0,
@@ -2419,14 +2419,14 @@
      "basis": "exact: names and counts"
     },
     "host.x_km": {
-     "rel": 1e-09,
-     "abs": 1e-09,
-     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
     },
     "host.y_km": {
-     "rel": 1e-09,
-     "abs": 1e-09,
-     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact for these cases with the same compensated distances and geometric median bisection"
     },
     "n_manifolds": {
      "rel": 0,
@@ -2435,18 +2435,18 @@
     },
     "total_length_km": {
      "rel": 0,
-     "abs": 1.000001e-06,
-     "basis": "both engines round to 1e-6 km; a last-bit difference in a length can move that rounding by one step"
+     "abs": 0,
+     "basis": "exact after both engines round to six decimal places"
     },
     "simple_layout_length_km": {
      "rel": 0,
-     "abs": 1.000001e-06,
-     "basis": "both engines round to 1e-6 km; a last-bit difference in a length can move that rounding by one step"
+     "abs": 0,
+     "basis": "exact after both engines round to six decimal places"
     },
     "reduction_vs_simple_fraction": {
      "rel": 0,
-     "abs": 2.000001e-06,
-     "basis": "the ratio of two lengths rounded to 1e-6 km, rounded again to 1e-6 in both engines"
+     "abs": 0,
+     "basis": "exact after both engines round to six decimal places"
     }
    },
    "cases": [
@@ -2753,6 +2753,75 @@
        }
       ],
       "n_manifolds": 2
+     }
+    },
+    {
+     "label": "farthest seed tie at sqrt(85) km picks C over B by ID",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 9,
+        "y_km": 2
+       },
+       {
+        "id": "C",
+        "x_km": -7,
+        "y_km": -6
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 10,
+       "y_km": 3
+      }
+     }
+    },
+    {
+     "label": "assignment tie at sqrt(85) km puts A on the first manifold",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 9,
+        "y_km": 2
+       },
+       {
+        "id": "C",
+        "x_km": -7,
+        "y_km": -6
+       },
+       {
+        "id": "D",
+        "x_km": 10,
+        "y_km": 2
+       },
+       {
+        "id": "E",
+        "x_km": 9,
+        "y_km": 3
+       },
+       {
+        "id": "F",
+        "x_km": 10,
+        "y_km": 3
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 7,
+       "y_km": 0
+      }
      }
     }
    ]

@@ -96,7 +96,7 @@
      "Lengths are straight lines between points on a flat seabed. Route detours, seabed slope, obstacles, crossings, riser and tie-in lengths and spare slots are not included, so real flowline lengths are longer."
     ],
     "references": [
-     "worldenergydata field_development.layout_optimization (issue 579), after the approach of \"A framework for early-stage automated layout design of subsea production systems\", Ocean Engineering (2024), as the engine names it; the paper's equations are not confirmed here"
+     "worldenergydata field_development.layout_optimization (issue 579), after the approach of \"A framework for early-stage automated layout design of subsea production system\", Ocean Engineering (2024), https://doi.org/10.1016/j.oceaneng.2024.117175. The paper's equations are unconfirmed here."
     ]
    }
   },
@@ -157,7 +157,7 @@
      "Lengths are straight lines between points on a flat seabed. Route detours, seabed slope, obstacles, crossings, riser and tie-in lengths and spare slots are not included, so real flowline lengths are longer."
     ],
     "references": [
-     "worldenergydata field_development.layout_optimization (issue 579), after the approach of \"A framework for early-stage automated layout design of subsea production systems\", Ocean Engineering (2024), as the engine names it; the paper's equations are not confirmed here"
+     "worldenergydata field_development.layout_optimization (issue 579), after the approach of \"A framework for early-stage automated layout design of subsea production system\", Ocean Engineering (2024), https://doi.org/10.1016/j.oceaneng.2024.117175. The paper's equations are unconfirmed here."
     ]
    }
   },

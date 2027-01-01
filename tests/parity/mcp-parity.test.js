@@ -105,6 +105,16 @@ test('tools ported from worldenergydata match the values from its main branch', 
   assert.equal(source.commit_is_origin_main, true, 'expected values must come from worldenergydata main');
   const ported = TOOLS.filter(t => t.portedPackage === 'worldenergydata').map(t => t.name);
   assert.deepEqual(Object.keys(worldenergydata.tools), ported);
+  const spec = require('../../scripts/mcp-parity/cases-worldenergydata.json');
+  for (const tool of ported) {
+    const entry = worldenergydata.tools[tool];
+    if (Object.hasOwn(entry, 'worldenergydata')) {
+      assert.match(entry.worldenergydata.commit, /^[0-9a-f]{40}$/, tool);
+      assert.equal(entry.worldenergydata.commit_is_origin_main, true, `${tool}: expected values must come from worldenergydata main`);
+    }
+    assert.deepEqual(entry.cases.map(c => c.arguments), spec.tools[tool].cases.map(c => c.arguments),
+      `${tool}: regenerate the worldenergydata fixture`);
+  }
   const run = runParity(worldenergydata);
   assert.deepEqual(run.refused, [], 'Node refused a parity case');
   for (const tool of ported) {

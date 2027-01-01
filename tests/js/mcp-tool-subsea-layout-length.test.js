@@ -37,6 +37,22 @@ describe('subsea_layout_length', () => {
     expect(result.reduction_vs_simple_fraction).toBe(0);
   });
 
+  test('a seed tie can make the layout longer, but a one-ulp lead wins outright', () => {
+    const field = x => ({
+      wells: [{ id: 'A', x_km: 0, y_km: 0 }, { id: 'B', x_km: x, y_km: 2 }, { id: 'C', x_km: -7, y_km: -6 }],
+      n_manifolds: 2, host: { x_km: 10, y_km: 3 },
+    });
+    // 9² + 2² = 7² + 6². With C as the second seed, B and C are the final manifolds.
+    const tied = run(field(9));
+    expect(tied.result.total_length_km).toBeCloseTo(Math.sqrt(85) + Math.sqrt(370) + Math.SQRT2, 6);
+    expect(tied.warnings.join(' ')).toMatch(/longer than the one-manifold layout/);
+
+    // The next representable x makes B strictly farther from A. A and B are now the manifolds.
+    const farther = run(field(9 + 2 ** -49));
+    expect(farther.result.total_length_km).toBeCloseTo(Math.sqrt(85) + Math.sqrt(109) + Math.SQRT2, 6);
+    expect(farther.warnings.join(' ')).not.toMatch(/longer than the one-manifold layout/);
+  });
+
   test('more manifolds than wells: one per well, with a warning', () => {
     const wells = [{ id: 'A', x_km: 0, y_km: 0 }, { id: 'B', x_km: 3, y_km: 4 }];
     const out = run({ wells, n_manifolds: 5, host: { x_km: 0, y_km: 0 } });

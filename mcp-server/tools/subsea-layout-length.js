@@ -3,8 +3,7 @@
 // Port of worldenergydata.field_development.layout_optimization (optimize_layout, naive_layout, improvement_vs_naive),
 // with the same order of arithmetic: farthest-point seeding, assignment of each well to its nearest manifold, and
 // geometric-median updates of the manifolds and a free host, at the engine's 50-iteration cap. math.fsum is reproduced
-// by numeric.fsum and the engine's float sum() by pySum, the compensated sum of Python 3.12. Math.hypot can differ
-// from Python's math.hypot in the last bit; the parity tolerance states that basis.
+// by numeric.fsum and the engine's float sum() by pySum, the compensated sum of Python 3.12.
 const { RefusedInput } = require('./common');
 const { fsum, pyRound } = require('../numeric');
 
@@ -24,7 +23,49 @@ function pySum(values) {
   return c && Number.isFinite(c) ? s + c : s;
 }
 
-const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// Low part of a scaled component's square. Dekker splitting recovers what x*x rounded away.
+function squareError(x, square) {
+  const split = (2 ** 27 + 1) * x;
+  const hi = split - (split - x);
+  const lo = x - hi;
+  return (hi * hi - square + 2 * hi * lo) + lo * lo;
+}
+
+const exponentBits = new DataView(new ArrayBuffer(8));
+
+// Two finite components from validated coordinates or sums of unit vectors. A last-bit
+// difference can break a tie, so use CPython 3.12's vector_norm throughout the search.
+// https://github.com/python/cpython/blob/v3.12.3/Modules/mathmodule.c#L2296-L2344
+function pyHypot(x, y) {
+  const max = Math.max(Math.abs(x), Math.abs(y));
+  if (x === 0 || y === 0) return max;
+  const minNormal = 2 ** -1022;
+  if (max < minNormal) return minNormal * pyHypot(x / minNormal, y / minNormal);
+
+  // Scale by an exact power of two so the larger magnitude lies in [0.5, 1).
+  exponentBits.setFloat64(0, max);
+  const exponent = (exponentBits.getUint16(0) >> 4) - 1023;
+  const scale = 2 ** (-exponent - 1);
+  x *= scale;
+  y *= scale;
+  const xx = x * x;
+  const yy = y * y;
+  // Starting at one keeps the running sum at least as large as either square.
+  const first = 1 + xx;
+  const sum = first + yy;
+  const products = squareError(x, xx) + squareError(y, yy);
+  const additions = (1 - first + xx) + (first - sum + yy);
+  const h = Math.sqrt(sum - 1 + (products + additions));
+
+  // Correct the root by (x² + y² - h²) / (2h), retaining the rounding errors.
+  const hh = h * h;
+  const remainder = sum - hh;
+  const error = (products - squareError(h, hh)) + (additions + (sum - remainder - hh));
+  return (h + (remainder - 1 + error) / (2 * h)) / scale;
+}
+
+// Both points are finite [x, y] pairs in km on the input plane.
+const dist = (a, b) => pyHypot(a[0] - b[0], a[1] - b[1]);
 const centroid = pts => [pySum(pts.map(p => p[0])) / pts.length, pySum(pts.map(p => p[1])) / pts.length];
 const nextUp = x => {
   if (x === Infinity) return x;
@@ -37,6 +78,7 @@ const nextUp = x => {
 };
 const key = p => `${p[0]},${p[1]}`;
 
+// A nonempty list of finite [x, y] pairs in km, including any repeated connections.
 function geometricMedian(input) {
   let points = input.map(p => [p[0], p[1]]);
   if (points.length <= 2) return centroid(points);
@@ -66,10 +108,10 @@ function geometricMedian(input) {
     for (const [px, py] of points) {
       const dx = px - x;
       const dy = py - y;
-      const d = Math.hypot(dx, dy);
+      const d = pyHypot(dx, dy);
       if (d) { us.push(dx / d); vs.push(dy / d); }
     }
-    if (Math.hypot(fsum(us), fsum(vs)) <= nextUp(count)) return out(x, y);
+    if (pyHypot(fsum(us), fsum(vs)) <= nextUp(count)) return out(x, y);
   }
   for (;;) {
     const x = left / 2 + right / 2;
@@ -79,7 +121,7 @@ function geometricMedian(input) {
     for (;;) {
       y = low / 2 + high / 2;
       const terms = [];
-      for (const [px, py] of points) if (py !== y) terms.push((y - py) / Math.hypot(x - px, y - py));
+      for (const [px, py] of points) if (py !== y) terms.push((y - py) / pyHypot(x - px, y - py));
       const slope = fsum(terms);
       if (y === low || y === high || Math.abs(slope) <= countAt(x, y)) break;
       if (slope < 0) low = y; else high = y;
@@ -87,7 +129,7 @@ function geometricMedian(input) {
     const terms = [];
     for (const [px, py] of points) {
       if (px === x) continue;
-      const d = Math.hypot(x - px, y - py);
+      const d = pyHypot(x - px, y - py);
       const u = (x - px) / d;
       const v = (y - py) / d;
       if (Math.abs(u) > Math.abs(v)) {
@@ -205,6 +247,7 @@ function crossCheck(a) {
   return null;
 }
 
+// The server applies inputSchema and crossCheck before calling this function.
 function compute(a) {
   const wells = a.wells.map(w => ({ id: w.id, x: w.x_km, y: w.y_km }));
   const requested = a.n_manifolds ?? 1;
@@ -239,16 +282,18 @@ function compute(a) {
   return {
     result,
     method: 'Wells are grouped around manifolds by a deterministic k-medians search: the first seed is the well nearest the '
-      + 'centroid, each later seed the well farthest from the seeds so far (ties by well id). Each well joins its nearest '
-      + 'manifold; each manifold moves to the geometric median of its wells, plus the host when the host is fixed or there '
-      + 'are several manifolds; a free host moves to the geometric median of the manifolds. This repeats until nothing '
-      + 'moves, at most 50 times. Total length = Σ well-to-manifold jumpers + Σ manifold-to-host flowlines, straight '
+      + 'centroid, each later seed the well farthest from its nearest seed. Ties use the lowest well ID for the first '
+      + 'seed and the highest ID thereafter. Each well joins its nearest manifold, taking the first on a tie. A single '
+      + 'well keeps its manifold at the well. Larger groups use the geometric median of their wells plus the host when '
+      + 'fixed or shared by several manifolds. A free host moves to the geometric median of the manifolds. The search '
+      + 'stops after 50 rounds or once assignments hold and each manifold moves less than 1e-9 km. '
+      + 'Total length = Σ well-to-manifold jumpers + Σ manifold-to-host flowlines, straight '
       + 'lines in the plane, rounded to 1e-6 km. The simple layout is the same search with one manifold; the reduction '
       + 'is (simple - total) / simple.',
     references: [
       'worldenergydata field_development.layout_optimization (issue 579), after the approach of "A framework for '
-        + 'early-stage automated layout design of subsea production systems", Ocean Engineering (2024), as the engine '
-        + 'names it; the paper\'s equations are not confirmed here',
+        + 'early-stage automated layout design of subsea production system", Ocean Engineering (2024), '
+        + 'https://doi.org/10.1016/j.oceaneng.2024.117175. The paper\'s equations are unconfirmed here.',
     ],
     assumptions: [
       'Screening of the layout geometry only, a class 5 concept estimate of length. It gives no cost and no design.',

@@ -3132,11 +3132,11 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The tool example by hand (ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2): D = 200 + 72 = 272 kN; (1.0 + 0.14 SDS) D = 310.08 kN with M = 0.7 x 60 x 1.5 = 63 kN m, e = 0.2032 m <= L/6, q_max = 310.08 / 12 x (1 + 6 x 0.2032 / 4) = 33.72 kPa against 3000 psf = 143.64 kPa; sliding 0.35 x 0.46 x 272 = 43.79 kN against 42 kN. Overturning, sliding and anchor uplift are checked against digitalmodel structural.equipment_support by parity. No published worked example is pinned."
+        "comparator": "The tool example by hand (ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2): D = 200 + 72 = 272 kN; (1.0 + 0.14 SDS) D = 310.08 kN with M = 0.7 x 60 x 1.5 = 63 kN m, e = 0.2032 m <= L/6, q_max = 310.08 / 12 x (1 + 6 x 0.2032 / 4) = 33.72 kPa against 3000 psf = 143.64 kPa; sliding 0.35 x 0.46 x 272 = 43.79 kN against 42 kN. Hand checks cover class 5 sliding and eccentric anchor uplift where the engine differs. No published worked example is pinned."
       },
       "known_limits": [
         "Rigid pad with linear soil pressure; passive lateral bearing, pad flexure and punching are not covered.",
-        "Anchor demand is ASD-level without overstrength; anchor design to ASCE 7-16 13.4.2 is not covered.",
+        "Anchor lines must be symmetric about the pad center. Demand excludes overstrength and anchor design to ASCE 7-16 13.4.2.",
         "Allowable bearing is the IBC presumptive value or the caller's; no site-specific geotechnical capacity is computed."
       ]
     },

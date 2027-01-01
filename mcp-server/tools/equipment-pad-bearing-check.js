@@ -3,10 +3,9 @@
 const { exceeds, below } = require('../limits');
 
 // Bearing, overturning, sliding and anchor demand of an equipment pad on soil under a seismic or wind lateral force.
-// Port of digitalmodel.structural.equipment_support.equipment_pad_bearing_check (#8078, #8111, part of
-// digitalmodel#8061), with the same order of arithmetic, including the fixes of digitalmodel#8134 (bearing over D
-// and both lateral combinations; cohesion over the contact area of the stability combination; ASCE 7-16 2.4.5 (8), (10)). The engine's nested result is flattened here
-// (bearing.q_max_kpa becomes bearing_q_max_kpa); pad_dims_m (L, B) is split into pad_length_m and pad_width_m.
+// Port of digitalmodel.structural.equipment_support.equipment_pad_bearing_check (digitalmodel#8061).
+// Beyond #8134, compare both capped cohesion resistances and include eccentric weight in anchor uplift.
+// Flatten the result and split pad_dims_m into pad_length_m and pad_width_m.
 
 const REFERENCES = [
   'ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh '
@@ -90,6 +89,8 @@ function pressure(p, m, length, width) {
   return { eccentricity_m: e, full_contact: false, q_max_kpa: null, q_min_kpa: null, contact_length_m: 0.0 };
 }
 
+// The MCP handler applies readTextValues, validate(inputSchema) and crossCheck before compute.
+// Only finite, in-range scalar numbers and the wind/seismic choice reach the calculation.
 function compute(a) {
   const we = a.equipment_weight_kn;
   const length = a.pad_length_m;
@@ -144,8 +145,9 @@ function compute(a) {
   const mLat = hF * lever;
 
   // Bearing: worst of gravity alone (D), the bearing combination and the stability combination (at partial
-  // contact the reduced dead load gives the higher peak; digitalmodel#8134). The first case of equal peaks governs.
-  const gravity = pressure(dead, ecc >= 0 ? we * ecc : -we * ecc, length, width);
+  // contact the reduced dead load can give the higher peak; digitalmodel#8134). The first case of equal peaks governs.
+  const mD = Math.abs(we * ecc);
+  const gravity = pressure(dead, mD, length, width);
   const pB = kBear * dead;
   const mB = mLat + kBear * we * ecc;
   const lateral = pressure(pB, Math.abs(mB), length, width);
@@ -165,19 +167,23 @@ function compute(a) {
   if (mLat > 0) otRatio = mRes / mLat;
   else otRatio = mRes > 0 ? Infinity : 0.0;
 
-  // Sliding, stability combination (IBC 1806.2, 1806.3.2).
+  // Reduced D always governs friction. An opposing offset can leave less contact under the other combination.
   let slidingResistance = null;
   let slidingRatio = null;
   let slidingBasis = 'not established: sliding resistance needs a soil class';
-  const contactArea = width * stability.contact_length_m;
+  let contactArea = width * stability.contact_length_m;
   if (soil !== null) {
     if (soil.friction_coefficient !== null) {
       slidingResistance = Math.max(soil.friction_coefficient * pS, 0.0);
       slidingBasis = 'friction coefficient x dead load (IBC Table 1806.2)';
     } else {
-      slidingResistance = Math.max(Math.min(soil.cohesion_kpa * contactArea, 0.5 * pS), 0.0);
-      slidingBasis = 'cohesion x contact area of the stability combination, not more than half the dead load '
-        + '(IBC Table 1806.2 note, 1806.3.2)';
+      const lateralArea = width * lateral.contact_length_m;
+      const reduced = Math.min(soil.cohesion_kpa * contactArea, 0.5 * pS);
+      const unreduced = Math.min(soil.cohesion_kpa * lateralArea, 0.5 * pB);
+      slidingResistance = Math.min(reduced, unreduced);
+      if (unreduced < reduced) contactArea = lateralArea;
+      slidingBasis = 'least resistance across both lateral combinations, cohesion x contact area capped at half '
+        + 'each dead load (IBC Table 1806.2, 1806.3.2)';
     }
     slidingRatio = hF > 0 ? slidingResistance / hF : null;
   }
@@ -185,7 +191,13 @@ function compute(a) {
   let anchorTension = null;
   let anchorShear = null;
   if (a.anchor_spacing_m !== undefined) {
-    anchorTension = Math.max(mLat / a.anchor_spacing_m - kStab * we / 2.0, 0.0);
+    // Reactions at +/-d/2 about pad center. Either line can lift, including under gravity alone
+    // if the equipment CG lies outside the lines. Pad weight does not clamp the equipment.
+    const d = a.anchor_spacing_m;
+    anchorTension = Math.max(0,
+      mD / d - we / 2,
+      Math.abs(mB) / d - kBear * we / 2,
+      Math.abs(mS) / d - kStab * we / 2);
     anchorShear = hF;
   }
 
@@ -243,11 +255,12 @@ function compute(a) {
     method: 'Rigid rectangular pad on soil. Dead load D is the equipment plus the pad. Bearing takes the largest peak '
       + 'pressure of D alone and of both lateral combinations (seismic: ASCE 7-16 2.4.5 (8) and (10), increased and reduced D; '
       + 'wind: 2.4.1 (5) and (7)), by statics: trapezoidal for e <= L / 6, triangular over 3 (L / 2 - e) otherwise; '
-      + 'at partial contact the reduced-D combination can give the higher peak. Overturning about the toe, sliding '
-      + 'and anchor uplift use the reduced-D (stability) combination. Sliding resistance is the IBC 2021 Table 1806.2 '
-      + 'friction coefficient times the dead load, or for class 5 the cohesion times the contact area B x contact '
-      + 'length of the stability combination, not more than half the dead load (1806.3.2). No one-third increase is '
-      + 'applied (1806.1).',
+      + 'overturning about the toe and friction use reduced D. For class 5, take the lower resistance of both '
+      + 'lateral combinations. In each, cap cohesion times contact area at half the factored dead load '
+      + '(IBC 2021 Table 1806.2 and 1806.3.2). No one-third increase applies (1806.1). '
+      + 'Anchor uplift is the greatest tension on either line under D or either lateral combination. '
+      + 'Divide the magnitude of the combined lateral and eccentric weight moment by the anchor spacing, '
+      + 'then subtract half the factored equipment weight, with a minimum of zero.',
     references: [...REFERENCES],
     citations: [
       {
@@ -260,12 +273,12 @@ function compute(a) {
       {
         code_id: 'IBC', publisher: 'International Code Council', revision: '2021',
         section: 'Table 1806.2; 1806.3.2',
-        note: 'Presumptive values as held by digitalmodel IBC_TABLE_1806_2, read from the 2021 Illinois Building Code '
-          + '(IBC 2021 as adopted), retrieved 26 Dec 2026.',
+        note: 'Soil values, contact area (footnote b) and sliding cap checked against the 2021 Seattle Building Code, Chapter 18, p. 7 of the PDF.',
       },
     ],
     assumptions: [
       'The pad is rigid and the lateral force acts along L; the force height is measured from the pad base.',
+      'Anchor lines are symmetric about the pad center. The equipment weight acts at eccentricity_m from that center.',
       'Redundancy factor 1.0 for nonstructural components (ASCE 7-16 13.3.1).',
       'Presumptive soil values apply only where the building official accepts the soil classification (IBC 1806.2).',
     ],
@@ -299,7 +312,7 @@ module.exports = {
   title: 'Equipment pad bearing, overturning and sliding (ASCE 7-16, IBC 1806)',
   description: 'Equipment pad on soil: bearing, overturning, sliding and anchor uplift under seismic or wind load '
     + '(ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2).',
-  listDescription: 'Pad bearing, overturning, sliding; L along force. ASCE 7-16 ASD, IBC 1806.2.',
+  listDescription: 'Pad stability. L along force. Pad-centered anchors. ASCE 7-16 ASD, IBC 1806.2.',
   inputSchema,
   crossCheck,
   compute,
@@ -315,12 +328,12 @@ module.exports = {
       comparator: 'The tool example by hand (ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2): D = 200 + 72 = 272 kN; '
         + '(1.0 + 0.14 SDS) D = 310.08 kN with M = 0.7 x 60 x 1.5 = 63 kN m, e = 0.2032 m <= L/6, q_max = 310.08 / 12 x '
         + '(1 + 6 x 0.2032 / 4) = 33.72 kPa against 3000 psf = 143.64 kPa; sliding 0.35 x 0.46 x 272 = 43.79 kN against '
-        + '42 kN. Overturning, sliding and anchor uplift are checked against digitalmodel structural.equipment_support '
-        + 'by parity. No published worked example is pinned.',
+        + '42 kN. Hand checks cover class 5 sliding and eccentric anchor uplift where the engine differs. '
+        + 'No published worked example is pinned.',
     },
     known_limits: [
       'Rigid pad with linear soil pressure; passive lateral bearing, pad flexure and punching are not covered.',
-      'Anchor demand is ASD-level without overstrength; anchor design to ASCE 7-16 13.4.2 is not covered.',
+      'Anchor lines must be symmetric about the pad center. Demand excludes overstrength and anchor design to ASCE 7-16 13.4.2.',
       'Allowable bearing is the IBC presumptive value or the caller\'s; no site-specific geotechnical capacity is computed.',
     ],
   },

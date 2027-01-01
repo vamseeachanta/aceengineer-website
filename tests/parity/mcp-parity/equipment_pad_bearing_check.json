@@ -651,8 +651,9 @@
    "bearing_q_min_kpa",
    "bearing_utilisation",
    "sliding_resistance_kn",
-   "sliding_ratio"
+   "sliding_ratio",
+   "anchor_tension_per_side_kn"
   ],
-  "basis": "The tool carries the fixes of digitalmodel#8134 (open): bearing over D and both lateral combinations, class 5 cohesion over the contact area of the stability combination, and the ASCE 7-16 2.4.5 locator for the seismic combinations. On all 12 cases the tool equals the #8134 head 0e4ccf3d with no difference (checked 30 Dec 2026). When #8134 merges, regenerate from digitalmodel main and remove this entry. The golden cases and the hand tests pin the corrected values."
+  "basis": "The recorded engine predates the bearing envelope, partial-contact cohesion and ASCE 7-16 2.4.5 corrections in digitalmodel#8134. Beyond 0e4ccf3d the website checks both capped cohesion resistances and pad-centered anchor uplift including eccentric weight. The wind case gives 15 kN by hand versus the recorded 3 kN. Regenerate and remove drift after the engine incorporates these corrections."
  }
 }

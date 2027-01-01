@@ -1,10 +1,31 @@
 # `equipment_pad_bearing_check`
 
-`equipment_pad_bearing_check` checks a rigid equipment pad on soil: the peak bearing pressure against a stated allowable or the IBC 2021 Table 1806.2 presumptive value, overturning about the toe, sliding resistance and the anchor uplift per side. The lateral force is a nominal (unfactored) seismic Fp (for example from `nonstructural_seismic_force`) or a nominal wind force W; the tool applies the 0.7 or 0.6 factor itself. `eccentricity_m` is the offset of the equipment weight along L, positive in the direction of the lateral force (it then adds to the overturning moment). Bearing takes the largest peak pressure of the dead load D alone and of both lateral combinations: for seismic the ASD combinations of ASCE 7-16 2.4.5, (8) (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (10) (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D); for wind 2.4.1 (5) D + 0.6 W and (7) 0.6 D + 0.6 W. At partial contact the reduced-D combination can give the higher peak. Overturning, sliding and anchor uplift use the reduced-D combination. The pressure is trapezoidal for e <= L / 6 and triangular over 3 (L / 2 - e) otherwise; for e >= L / 2 there is no bearing and the check fails. Sliding resistance is the Table 1806.2 friction coefficient times the dead load, or for class 5 the cohesion times the contact area (B times the contact length of the reduced-D combination), not more than half the dead load (1806.3.2). Without a soil class the sliding check is not established: the verdict is null when a lateral force acts and no other check fails, false when another check fails, and true when there is no lateral force. It is a port of digitalmodel `structural.equipment_support.equipment_pad_bearing_check` with the fixes of digitalmodel pull request 8134, part of digitalmodel issue 8061. In ASCE 7-16 the seismic combinations are in 2.4.5, not 12.4.2.3. The item numbers 2.4.1 (5), (7) and 2.4.5 (8), (10) follow the ASCE 7-16 ASD table reproduced in AJER 9(5), 2020, Table 1 (the ASCE 7-16 text itself was not read). Not checked: passive lateral bearing, pad flexure and punching, and anchor design to ASCE 7-16 13.4.2. The inputs below are a synthetic pad chosen for hand arithmetic.
+This screen checks bearing, overturning and sliding for a rigid rectangular pad on soil. It also reports anchor demand when the spacing is supplied. The verdict covers the pad checks only.
+
+## Inputs and assumptions
+
+Give positive equipment weight (up to 1,000,000 kN), length L along the lateral force and width B (each up to 100 m). Supply an IBC soil class (integer 1 through 5), a positive allowable bearing pressure up to 10,000 kPa, or both. A stated allowable takes precedence. Without a class, sliding remains unresolved under lateral demand. The verdict is then null unless another check fails. With no lateral demand, sliding does not prevent a pass.
+
+Choose `seismic` (default) or `wind`. Seismic loading requires SDS from 0 to 3 g. Supply nominal, unfactored Fp or W. Force and pad weight each range from 0 to 1,000,000 kN. Force height above the pad base ranges from 0 to 100 m. The equipment weight offset `eccentricity_m` ranges from −50 to 50 m along L, positive in the force direction. These four quantities default to zero. Numeric fields accept finite numbers or numeric text.
+
+Use `anchor_spacing_m` only for two anchor lines symmetric about the pad center, spaced more than 0 and at most 100 m apart along L. Omit it for other layouts. The tool excludes passive lateral bearing, pad flexure, punching and anchor design to ASCE 7-16 §13.4.2. Anchor demands exclude overstrength.
+
+## Method
+
+Dead load D includes equipment and pad weight. The wind combinations are D + 0.6 W and 0.6 D + 0.6 W. The seismic combinations are (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 − 0.14 SDS) D + 0.7 Eh. The ASCE 7-16 item numbers in §§2.4.1 (5), (7) and 2.4.5 (8), (10) follow AJER 9(5), Table 1. The original ASCE text was not independently checked.
+
+- **Bearing** uses the highest peak pressure under D alone and both lateral combinations. At resultant eccentricity e ≤ L/6 the pressure is trapezoidal. Above L/6 it is triangular over length 3(L/2 − e). At e ≥ L/2 bearing fails.
+- **Overturning and friction** use reduced D. For classes 1 through 4, resistance equals the friction coefficient times the reduced vertical load.
+- **Class 5 sliding** uses the lower resistance of the two lateral combinations. For each, multiply cohesion by B times its contact length and cap the result at half its vertical load (IBC 2021 Table 1806.2, footnote b, and §1806.3.2). `sliding_contact_area_m2` belongs to the governing combination. Reduced D wins a tie.
+- **Anchor uplift** uses the largest tension on either line under D alone or either lateral combination. For equipment weight W_e, dead load factor k, signed offset x, lateral moment M and spacing d, tension is max(0, |M + k W_e x| / d − k W_e / 2). The pad weight provides no clamping force. With W_e = 150 kN, x = 0.2 m, d = 1.5 m and wind of 60 kN at 2 m, reduced D gives (72 + 18) / 1.5 − 45 = 15 kN.
+
+The screen ports digitalmodel `structural.equipment_support.equipment_pad_bearing_check` (issue 8061). The comparison of both capped resistances and the eccentric anchor calculation go beyond digitalmodel pull request 8134 at 0e4ccf3d.
+
+## Worked example
 
 Prompt:
 
-> A 200 kN skid stands on a 4 m by 3 m concrete pad of 72 kN on gravel (IBC class 3). Its seismic force Fp is 60 kN, the code minimum for this unit, at 1.5 m above the pad base, SDS is 1.0 g and the anchor lines are 2 m apart. Does the pad pass bearing, overturning and sliding?
+> A 200 kN skid stands on a 4 m by 3 m concrete pad of 72 kN on gravel (IBC class 3). Its seismic force Fp is 60 kN, the code minimum for this unit, at 1.5 m above the pad base, SDS is 1.0 g and the anchor lines are 2 m apart about the pad center. Does the pad pass bearing, overturning and sliding?
 
 Arguments:
 
@@ -59,4 +80,10 @@ Result:
 }
 ```
 
-The seismic force is at the ASCE 7-16 Eq. 13.3-3 floor: 0.3 x 1.0 x 1.0 x 200 = 60 kN. The dead load is 200 + 72 = 272 kN and the moment 0.7 x 60 x 1.5 = 63 kN m. Under the increased-D combination the vertical load is 1.14 x 272 = 310.08 kN, so e = 0.2032 m, within L / 6 = 0.667 m, and q_max = 310.08 / 12 x (1 + 6 x 0.2032 / 4) = 33.72 kPa against 3000 psf = 143.64 kPa (utilisation 0.235). Under the reduced-D combination, 0.46 x 272 = 125.12 kN with e = 0.5035 m gives 18.30 kPa, and D alone 272 / 12 = 22.67 kPa, so the increased-D combination governs. Overturning: 125.12 x 2 = 250.24 kN m against 63 kN m (ratio 3.97). Sliding: 0.35 x 125.12 = 43.79 kN against 0.7 x 60 = 42 kN (ratio 1.043). The anchors carry no uplift: 63 / 2 - 0.46 x 200 / 2 is below zero. On sand (class 4, friction 0.25) the same pad fails sliding: 31.28 kN against 42 kN.
+With Ip = 1, the ASCE 7-16 Eq. 13.3-3 floor gives Fp = 0.3 × 1 × 1 × 200 = 60 kN. Dead load is 272 kN and lateral moment is 0.7 × 60 × 1.5 = 63 kN m. Increased D gives P = 310.08 kN and e = 63 / 310.08 = 0.2032 m. Peak pressure is (310.08 + 6 × 63 / 4) / 12 = 33.715 kPa against 143.641 kPa. Reduced D gives 18.302 kPa and D alone gives 22.667 kPa.
+
+The overturning ratio is 250.24 / 63 = 3.972. Sliding resistance is 0.35 × 125.12 = 43.792 kN against 42 kN, a ratio of 1.043. Neither anchor line lifts because 63 / 2 is less than 0.46 × 200 / 2. On class 4 sand, sliding fails with 0.25 × 125.12 = 31.28 kN against 42 kN.
+
+## Continual improvement
+
+Refresh the parity cases when the engine includes both corrections. Keep the independent checks for opposing offsets and uplift on either anchor line.

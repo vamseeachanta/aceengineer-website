@@ -57,18 +57,52 @@ describe('equipment_pad_bearing_check', () => {
 
   test('the listing says L is along the force, with pad_length_m sharing the plain [m] label', () => {
     expect(tool.listDescription).toMatch(/L along force/);
+    expect(tool.listDescription).toContain('Pad-centered anchors');
     expect(tool.inputSchema.properties.pad_length_m.description).toBe('[m]');
   });
 
-  test('wind: anchor uplift M / d - 0.6 We / 2 = 72 / 1.5 - 45 = 3 kN', () => {
+  test('seismic uplift can govern at increased D when the weight lies beyond the anchor lines', () => {
+    // Lines at +/-0.75 m. M = 0.7 x 60 x 2 = 84 kN m, increased weight = 1.14 x 150 = 171 kN.
+    const r = ok({ ...CASE, equipment_weight_kn: 150, force_height_m: 2, eccentricity_m: 1, anchor_spacing_m: 1.5 }).result;
+    expect(r.anchor_tension_per_side_kn).toBeCloseTo((84 + 171 * 0.25) / 1.5, 10);
+  });
+
+  // Pad-centered lines at +/-0.75 m. At a +0.2 m offset, reduced weight adds 90 x 0.2 = 18 kN m.
+  test.each([
+    [60, 0.2, 15], // (72 + 18) / 1.5 - 45
+    [50, 0.2, 7],  // (60 + 18) / 1.5 - 45
+    [60, -0.2, 0], // (72 - 18) / 1.5 < 45
+    [10, -1, 25],  // CG outside the lines. D alone lifts the opposite side by 150 x 0.25 / 1.5.
+  ])('wind %i kN at offset %f m gives %f kN peak anchor uplift', (wind, offset, tension) => {
     const r = ok({
       equipment_weight_kn: 150, pad_length_m: 3, pad_width_m: 2.5, soil_allowable_bearing_kpa: 150, soil_class: 3,
-      lateral_load: 'wind', lateral_force_kn: 60, force_height_m: 2, eccentricity_m: 0.2, pad_weight_kn: 50, anchor_spacing_m: 1.5,
+      lateral_load: 'wind', lateral_force_kn: wind, force_height_m: 2, eccentricity_m: offset, pad_weight_kn: 50, anchor_spacing_m: 1.5,
     }).result;
-    expect(r.overturning_moment_knm).toBeCloseTo(72, 12);
-    expect(r.anchor_tension_per_side_kn).toBeCloseTo(3, 10);
+    expect(r.overturning_moment_knm).toBeCloseTo(1.2 * wind, 12);
+    expect(r.anchor_tension_per_side_kn).toBeCloseTo(tension, 10);
     expect(r.bearing_allowable_source).toBe('user supplied');
     expect(r.overturning_combination).toBe('ASCE 7-16 2.4.1 (7): 0.6 D + 0.6 W');
+  });
+
+  test('class 5 with opposing offset uses the area of the lower capped resistance', () => {
+    const pad = {
+      equipment_weight_kn: 100, pad_weight_kn: 20, pad_length_m: 3, pad_width_m: 2, soil_class: 5,
+      lateral_load: 'wind', lateral_force_kn: 56, force_height_m: 0.9, eccentricity_m: -1.08,
+    };
+    // H = 33.6, M = 30.24. Reduced D gives e = 34.56 / 72 = 0.48, full contact capped at 36 kN.
+    // D + 0.6W gives e = 77.76 / 120 = 0.648, area = 6 x (1.5 - 0.648) = 5.112 m2.
+    const r = ok(pad).result;
+    expect(r.sliding_contact_area_m2).toBeCloseTo(5.112, 12);
+    expect(r.sliding_resistance_kn).toBeCloseTo(130 * PSF * 5.112, 10);
+    expect(r.sliding_ratio).toBeCloseTo(130 * PSF * 5.112 / 33.6, 10);
+    expect(r.failed_checks).toEqual(['sliding']);
+    expect(r.within_limits).toBe(false);
+
+    // Halving the loads preserves both areas. The reduced-D cap of 18 now governs over 30 kN.
+    const capped = ok({ ...pad, equipment_weight_kn: 50, pad_weight_kn: 10, lateral_force_kn: 28 }).result;
+    expect(capped.sliding_resistance_kn).toBeCloseTo(18, 12);
+    expect(capped.sliding_contact_area_m2).toBe(6);
+    expect(capped.within_limits).toBe(true);
   });
 
   test('class 5 clay: sliding resistance is cohesion x area capped at half the stability dead load (1806.3.2)', () => {

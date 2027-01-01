@@ -3,13 +3,14 @@
 // Mudmat bearing and sliding utilisations under V, H and moments about both axes, with su increasing with depth,
 // skirt side resistance and caller resistance factors.
 // Port of digitalmodel.geotechnical.mudmat_vhm.evaluate_case (#7319), which calls mudmat_vhm._capacity:
-// uniform soil through mudmat.mudmat_bearing_capacity (Brinch Hansen 1970), su increasing with depth through
-// mudmat_linear_su.undrained_capacity_linear_su (API RP 2GEO form). Same equations, branches and refusals.
+// uniform soil through mudmat.mudmat_bearing_capacity (multiplicative variant), su increasing with depth through
+// mudmat_linear_su.undrained_capacity_linear_su (API RP 2GEO form). Inclusive limits use the server tolerance.
 // The live mudmat_bearing_capacity keeps its one-axis arguments and golden cases; this sibling takes the two-way shape.
 const { RefusedInput, EDITION_NOT_ESTABLISHED } = require('./common');
+const { validate } = require('../validate');
 const { atMost, exceeds } = require('../limits');
 
-const DIGITALMODEL_REVISION = '017700131f9ae2be8b1a0b13ebb2ed5babbbc68c';
+const DIGITALMODEL_REVISION = '401dbf07ca1da1278faf33780155c673a8ab124d';
 // Held at the digitalmodel defaults, not inputs of this tool (tool-list size): K_ru 4 (full contact), roughness 0.67,
 // c' 0 and delta = phi. Every result states them.
 const SKIRT_REACTION_COEFFICIENT = 4;
@@ -82,7 +83,7 @@ function crossCheck(args) {
 
 class Overturns extends Error {}
 
-// mudmat.mudmat_bearing_capacity with eccentricity_axis 'B': Brinch Hansen (1970) on the Meyerhof effective area.
+// mudmat.mudmat_bearing_capacity with eccentricity_axis 'B': multiplicative factors on the Meyerhof effective area.
 function brinchHansen(args, vertical, horizontal, moment, other) {
   const undrained = args.condition === 'undrained';
   const cohesion = undrained ? args.undrained_shear_strength_kpa : 0;
@@ -145,21 +146,22 @@ function linearSu(args, vertical, horizontal, moment, other) {
   if (bEff <= 0 || lEff <= 0) throw new Overturns(bEff <= 0 ? 'B' : 'L');
   const suBase = su0 + kappa * depthBase;
   const sliding = bEff * lEff * suBase;
-  if (horizontal > sliding) return { vertical: 0, sliding, slides: true };
+  if (exceeds(horizontal, sliding)) return { vertical: 0, sliding, slides: true };
   const [b, l] = [Math.min(bEff, lEff), Math.max(bEff, lEff)];
   const suAbove = depthBase > 0 ? su0 + 0.5 * kappa * depthBase : 0;
   const r = ROUGHNESS;
   const nc = 5.14;
-  const x = (kappa * b) / suBase;
-  if (x > 10) {
-    throw new RefusedInput(`capacity not established: su_gradient_kpa_per_m x B' / su at base = ${String(Number(x.toPrecision(4)))} `
-      + 'is outside the fit range [0, 10] of F; use a smaller su_gradient_kpa_per_m or a uniform su');
+  const ratio = (kappa * b) / suBase;
+  if (exceeds(ratio, 10)) {
+    throw new RefusedInput(`capacity not established: su_gradient_kpa_per_m x B' / su at base = ${ratio} `
+      + 'is outside the fit range [0, 10] of s_c; use a smaller su_gradient_kpa_per_m or a uniform su');
   }
+  const x = Math.min(ratio, 10);
   const area = b * l;
   const fSmooth = 1.372 + 0.07 * x - Math.sqrt((-0.128 + 0.07 * x) ** 2 + 0.342 ** 2);
   const fRough = 2.56 + 0.457 * x - Math.sqrt((0.713 + 0.457 * x) ** 2 + 1.38 ** 2);
   const f = fSmooth + r * (fRough - fSmooth);
-  const ic = 0.5 - 0.5 * Math.sqrt(1 - horizontal / (area * suBase));
+  const ic = 0.5 - 0.5 * Math.sqrt(Math.max(0, 1 - horizontal / sliding));
   const sc = (0.18 - 0.155 * Math.sqrt(x) + 0.021 * x) * (1 - 2 * ic) * (b / l);
   const su2 = (f * (nc * suBase + 0.25 * kappa * b)) / nc;
   const dc = 0.3 * (suAbove / su2) * Math.atan(depthBase / b);
@@ -182,7 +184,7 @@ function skirtResistance(args) {
   return 0.5 * (kp - 1 / kp) * args.submerged_unit_weight_kn_m3 * depth * areaH;
 }
 
-// mudmat_vhm._capacity: the base carries H - Delta H; Delta H adds to sliding.
+// mudmat_vhm._capacity: the base carries max(H - Delta H, 0); Delta H adds to sliding.
 function capacity(args, vertical, horizontal, moment, other) {
   const base = linearForm(args) ? linearSu : brinchHansen;
   const skirt = skirtResistance(args);
@@ -195,8 +197,10 @@ function capacity(args, vertical, horizontal, moment, other) {
 
 const finiteOrNull = v => (Number.isFinite(v) ? v : null);
 
+// Accept a JSON object satisfying inputSchema and crossCheck: finite dimensions, soil and loads,
+// optional boolean skirt flag and optional factors >= 1 with a nonblank source of at most 200 characters.
 function compute(input) {
-  const problem = crossCheck(input);
+  const problem = validate(inputSchema, input) || crossCheck(input);
   if (problem) throw new RefusedInput(problem);
   const args = { ...input, condition: input.friction_angle_deg === undefined ? 'undrained' : 'drained' };
   const vertical = args.vertical_load_kn;
@@ -215,12 +219,10 @@ function compute(input) {
     eccentricity_ratio_l: Math.abs(other) / vertical / args.length_l_m,
   };
   const warnings = [];
-  let bearing;
-  let sliding;
   try {
     const cap = capacity(args, vertical, horizontal, moment, other);
-    bearing = cap.vertical > 0 ? vertical / cap.vertical : Infinity;
-    sliding = cap.sliding > 0 ? horizontal / cap.sliding : Infinity;
+    const bearing = cap.vertical > 0 ? vertical / cap.vertical : Infinity;
+    const sliding = cap.sliding > 0 ? horizontal / cap.sliding : Infinity;
     Object.assign(result, {
       bearing_utilisation: finiteOrNull(bearing),
       sliding_utilisation: finiteOrNull(sliding),
@@ -234,17 +236,19 @@ function compute(input) {
     }
   } catch (error) {
     if (!(error instanceof Overturns)) throw error;
-    bearing = Infinity;
-    sliding = NaN;
     result.governing_check = `overturning: ${error.message} - 2e <= 0`;
     warnings.push(`The load eccentricity falls outside the base (${error.message} - 2e <= 0): the foundation overturns. `
       + 'No capacity or utilisation is given.');
   }
   if (args.resistance_factors) {
     const { bearing: fb, sliding: fs } = args.resistance_factors;
-    const factoredBearing = bearing * fb;
-    const factoredSliding = sliding * fs;
-    const worst = Number.isNaN(factoredSliding) ? factoredBearing : Math.max(factoredBearing, factoredSliding);
+    // Keep V and both moments fixed. Factor H before subtracting skirt resistance.
+    // Overturning depends only on V and the moments, so neither check has a capacity in that case.
+    const factoredH = fs * horizontal;
+    const factored = result.vertical_capacity_kn === null ? null : capacity(args, vertical, factoredH, moment, other);
+    const factoredBearing = factored?.vertical > 0 ? (fb * vertical) / factored.vertical : Infinity;
+    const factoredSliding = factored?.sliding > 0 ? factoredH / factored.sliding : Infinity;
+    const worst = Math.max(factoredBearing, factoredSliding);
     // digitalmodel status_factored; the factored fields exist only when the caller gives factors.
     Object.assign(result, {
       bearing_utilisation_factored: finiteOrNull(factoredBearing),
@@ -260,17 +264,20 @@ function compute(input) {
     result,
     method: (linear
       ? "su = su_mudline + κ z: Q = F (su_base Nc + κ B'/4) K_c A' with Nc = 5.14, K_c = 1 + s_c + d_c - i_c, F after Davis and Booker "
-        + "(1973) interpolated on roughness, i_c = 0.5 - 0.5 √(1 - H / (A' su_base)); sliding A' su_base. "
-      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity: sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's 1973 forms, "
+        + "(1973) interpolated on roughness, i_c = 0.5 - 0.5 √(1 - Hbase / (A' su_base)); sliding A' su_base. "
+      : "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ (factors as implemented by digitalmodel mudmat_bearing_capacity). On uniform clay the multiplicative correction sc dc ic "
+        + "differs from Brinch Hansen's additive form (1970). For sand, sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's 1973 forms, "
         + "Brinch Hansen 1970 writes sq = 1 + (B'/L') sin φ. digitalmodel marks the source of sc as assumed. "
-        + "Nc, Nq and Nγ are attributed there to Brinch Hansen 1970, not checked against the bulletin). Sliding resistance is su A' or V tan δ + c' A'. ")
-      + "Effective area B' = B - 2|M|/V, L' = L - 2|M_other|/V (Meyerhof). Skirts, if asked for, add ΔH = K_ru su_ave D L "
-      + "(undrained) or 0.5 (Kp - 1/Kp) γ' D² L (drained) to sliding, and the base carries H - ΔH. "
-      + 'Utilisation is load over ultimate capacity; caller factors multiply it.',
+        + "Nc, Nq and Nγ are attributed there to Brinch Hansen 1970, not checked against the bulletin. Sliding resistance is su A' or V tan δ + c' A'. ")
+      + "Meyerhof effective area A' = b l, where b = B - 2|M|/V and l = L - 2|M_other|/V. Bearing factors and the gradient limit "
+      + "use B' = min(b, l) and L' = max(b, l). Skirts add ΔH = K_ru su_ave D L (undrained) or 0.5 (Kp - 1/Kp) γ' D² L "
+      + "(drained) to sliding resistance. The base carries Hbase = max(H - ΔH, 0), with ΔH = 0 without skirts. "
+      + 'Reported capacities and governing check use the applied loads. With caller factors, bearing is γ_b V / V_ult(V, γ_s H, M) '
+      + 'and sliding is γ_s H / H_slide. Apply γ_s to H before deducting skirt resistance. Keep V and both moments unchanged in the capacity calculation.',
     references: linear
       ? ['API RP 2GEO (2011) undrained capacity for su increasing with depth, F after Davis and Booker (1973), as implemented by '
         + 'groundhog 0.15.0 and digitalmodel mudmat_linear_su; clause locators not established']
-      : ['Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)',
+      : ['Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)',
         'DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)'],
     citations: [{
       code_id: linear ? 'api-rp-2geo' : 'dnv-rp-c212', publisher: linear ? 'API' : 'DNV', revision: linear ? '2011' : null, section: null,
@@ -290,7 +297,7 @@ function compute(input) {
     ],
     validity_range: [
       'Capacities are ultimate. A status is given only with caller resistance factors and approves no design.',
-      'su gradient form: κ B\' / su_base within [0, 10]; H within A\' su_base. Under a moment the sliding limit uses the effective area; '
+      'su gradient form: κ B\' / su_base within [0, 10]; Hbase within A\' su_base. Under a moment the sliding limit uses the effective area; '
         + 'which area the API RP 2GEO clause takes is not established.',
       'Settlement, cyclic loading, layered soil and published closed-form V-H-M envelopes are outside this screen.',
     ],
@@ -302,7 +309,7 @@ const unitChecks = [
   {
     field: 'vertical_load_kn / (width_b_m × length_l_m)', unit: 'kPa', low: 1, high: 1000,
     value: args => args.vertical_load_kn / (args.width_b_m * args.length_l_m),
-    basis: '1 kPa is the weight of 13 mm of steel plate, and 1,000 kPa is above what seabed soils carry under a mat',
+    basis: '1 kPa corresponds to 13 mm of steel plate. The 1,000 kPa threshold flags possible unit errors. Soil capacity depends on the site and mat',
     hint: 'vertical_load_kn is in kN: a load in N must be divided by 1000, in MN multiplied by 1000 and in tonnes-force multiplied by 9.81.',
   },
 ];
@@ -351,10 +358,10 @@ module.exports = {
     label: { text: 'mudmat V-H-M capacity', intro: 'check a mudmat under two-way moment, su gradient or skirts' },
     page: {
       summary: 'Unfactored bearing and sliding utilisations of a rectangular mudmat under vertical load, horizontal load and moments '
-        + 'about both axes, on uniform clay or sand (Brinch Hansen) or clay with su increasing with depth (API RP 2GEO form), '
+        + 'about both axes, on uniform clay (multiplicative factors), sand or clay with su increasing with depth (API RP 2GEO form), '
         + 'with optional skirt side resistance. With resistance factors and their source from your code edition, the factored '
         + 'utilisations and a status.',
-      basis: 'Brinch Hansen (1970) and the API RP 2GEO linear-su form as implemented by digitalmodel',
+      basis: 'digitalmodel bearing factors (multiplicative for uniform clay) and the API RP 2GEO linear-su form',
       example: 'A 6 m by 10 m mudmat at 0 m embedment on clay with 5 kPa at the mudline rising 1.5 kPa/m carries 800 kN vertical, 120 kN '
         + 'horizontal, 300 kNm about one axis and 200 kNm about the other. What are the bearing and sliding utilisations?',
     },

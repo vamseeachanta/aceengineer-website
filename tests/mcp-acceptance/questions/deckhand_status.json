@@ -1,7 +1,7 @@
 [
   {
     "id": "deckhand_status-1",
-    "question": "Which Deckhand tools are live for tug work, how many tools are in proof, and is my call allowance counted?",
+    "question": "Which Deckhand tools are live for tug work, how many in-proof entries (one per tool and pull request) does Deckhand list, and is my call allowance counted?",
     "tools": [
       "deckhand_status"
     ],
@@ -21,7 +21,7 @@
       },
       {
         "source": "deckhand_status.result.counts.in_proof.now",
-        "value": 52,
+        "value": 51,
         "tolerance": 0
       }
     ]

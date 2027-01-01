@@ -1,6 +1,6 @@
 # `deckhand_status`
 
-`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. The reply opens with the date of its picture: `live_utc` for the live tools, `snapshot_utc` for the other stages. The live rows are made by the site build (`npm run build`) from the registry the server serves: one row per tool, the parity cases in the committed fixtures, and the go-live date recorded in `mcp-server/data/deckhand_live_dates.json` (the UTC date the first-parent commit of main added the tool file). A new tool needs no hand step: it appears in the next build, with "date not recorded" until `node scripts/mcp/build-deckhand-status.js --dates` fills its date from a clone with full history. The build fails when the picture it wrote differs from the served tools. The other stages are the snapshot `mcp-server/data/deckhand_status.json`, read from public GitHub with `gh` by the same script without `--dates`. Counts per stage give the rows dated in the 7 and 30 days before the picture date; `counts.live.dated` says how many live tools have a date, and undated rows and rows that left a stage are not counted. The tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
+`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. The reply opens with the date of its picture: `live_utc` for the live tools, `snapshot_utc` for the other stages. The live rows are made by the site build (`npm run build`) from the registry the server serves: one row per tool, the parity cases in the committed fixtures, and the go-live date recorded in `mcp-server/data/deckhand_live_dates.json` (the UTC date the first-parent commit of main added the tool file). A new tool needs no hand step: it appears in the next build, with "date not recorded" until `node scripts/mcp/build-deckhand-status.js --dates` fills its date from a clone with full history. `node scripts/mcp/build-deckhand-status.js --check` and the tests refuse a `dates_utc` or a date that is not a real calendar value (such as `16:73Z` or `2026-02-30`), and, where the clone has full history, a missing date for a tool whose file reached main at or before `dates_utc`; a tool added later may still lack one. The build fails when the picture it wrote differs from the served tools. The other stages are the snapshot `mcp-server/data/deckhand_status.json`, read from public GitHub with `gh` by the same script without `--dates`. Counts per stage give the rows dated in the 7 and 30 days before the picture date (in proof has one row per tool and pull request, so a tool in two pull requests counts twice); `counts.live.dated` says how many live tools have a date, and undated rows and rows that left a stage are not counted. The tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
 
 Prompt:
 
@@ -18,20 +18,20 @@ Result:
 
 ```json
 {
-  "live_utc": "2026-12-31T16:37Z",
+  "live_utc": "2027-01-01T07:22Z",
   "snapshot_utc": "2026-12-31T18:46Z",
   "domain": "tug",
   "counts": {
     "live": {
       "now": 8,
       "dated": 8,
-      "entered_last_7_days": 5,
+      "entered_last_7_days": 1,
       "entered_last_30_days": 8
     },
     "in_proof": {
-      "now": 52,
-      "entered_last_7_days": 50,
-      "entered_last_30_days": 52
+      "now": 51,
+      "entered_last_7_days": 49,
+      "entered_last_30_days": 51
     },
     "in_build": {
       "now": 30,
@@ -261,11 +261,6 @@ Result:
     {
       "tool": "water_injection_power",
       "pull_request": "aceengineer-website#885",
-      "opened": "2026-12-30"
-    },
-    {
-      "tool": "surface_pressure_masp",
-      "pull_request": "aceengineer-website#884",
       "opened": "2026-12-30"
     },
     {

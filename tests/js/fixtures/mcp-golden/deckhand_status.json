@@ -9,20 +9,20 @@
    },
    "outcome": {
     "result": {
-     "live_utc": "2026-12-31T16:37Z",
+     "live_utc": "2027-01-01T07:22Z",
      "snapshot_utc": "2026-12-31T18:46Z",
      "domain": "tug",
      "counts": {
       "live": {
        "now": 8,
        "dated": 8,
-       "entered_last_7_days": 5,
+       "entered_last_7_days": 1,
        "entered_last_30_days": 8
       },
       "in_proof": {
-       "now": 52,
-       "entered_last_7_days": 50,
-       "entered_last_30_days": 52
+       "now": 51,
+       "entered_last_7_days": 49,
+       "entered_last_30_days": 51
       },
       "in_build": {
        "now": 30,
@@ -252,11 +252,6 @@
       {
        "tool": "water_injection_power",
        "pull_request": "aceengineer-website#885",
-       "opened": "2026-12-30"
-      },
-      {
-       "tool": "surface_pressure_masp",
-       "pull_request": "aceengineer-website#884",
        "opened": "2026-12-30"
       },
       {
@@ -646,20 +641,20 @@
    },
    "outcome": {
     "result": {
-     "live_utc": "2026-12-31T16:37Z",
+     "live_utc": "2027-01-01T07:22Z",
      "snapshot_utc": "2026-12-31T18:46Z",
      "domain": "well",
      "counts": {
       "live": {
-       "now": 3,
-       "dated": 3,
-       "entered_last_7_days": 2,
-       "entered_last_30_days": 3
+       "now": 4,
+       "dated": 4,
+       "entered_last_7_days": 3,
+       "entered_last_30_days": 4
       },
       "in_proof": {
-       "now": 52,
-       "entered_last_7_days": 50,
-       "entered_last_30_days": 52
+       "now": 51,
+       "entered_last_7_days": 49,
+       "entered_last_30_days": 51
       },
       "in_build": {
        "now": 30,
@@ -696,6 +691,18 @@
         "total_cases": 8
        },
        "live_since": "2026-12-28"
+      },
+      {
+       "tool": "surface_pressure_masp",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed",
+       "edition_basis": null,
+       "parity": {
+        "pass": 7,
+        "total_cases": 7
+       },
+       "live_since": "2027-01-01"
       },
       {
        "tool": "well_path",
@@ -829,11 +836,6 @@
       {
        "tool": "water_injection_power",
        "pull_request": "aceengineer-website#885",
-       "opened": "2026-12-30"
-      },
-      {
-       "tool": "surface_pressure_masp",
-       "pull_request": "aceengineer-website#884",
        "opened": "2026-12-30"
       },
       {

@@ -1,0 +1,21 @@
+{
+  "guidance": ["Static MASP","vertical well","shut-in","evacuation","mudline"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["water_depth_ft","air_gap_ft","total_depth_ft","shoe_depth_ft","mud_ppg","shoe_fg_ppg","influx_height_ft","influx_ppg","seawater_ppg","overbalance_ppg","fg_offset_ppg","hc_fraction","applied_psi","hole_in","pipe_od_in"]},
+    "$.water_depth_ft": {"type":"number","exclusiveMinimum":0,"unit":"ft"},
+    "$.air_gap_ft": {"type":"number","minimum":0,"unit":"ft"},
+    "$.total_depth_ft": {"type":"number","exclusiveMinimum":0,"unit":"ft"},
+    "$.shoe_depth_ft": {"type":"number","exclusiveMinimum":0,"unit":"ft"},
+    "$.mud_ppg": {"type":"number","exclusiveMinimum":0,"unit":"ppg"},
+    "$.shoe_fg_ppg": {"type":"number","exclusiveMinimum":0,"unit":"ppg"},
+    "$.influx_height_ft": {"type":"number","minimum":0,"unit":"ft"},
+    "$.influx_ppg": {"type":"number","exclusiveMinimum":0,"unit":"ppg"},
+    "$.seawater_ppg": {"type":"number","exclusiveMinimum":0,"unit":"ppg"},
+    "$.overbalance_ppg": {"type":"number","minimum":0,"unit":"ppg"},
+    "$.fg_offset_ppg": {"type":"number","unit":"ppg"},
+    "$.hc_fraction": {"type":"number","minimum":0,"maximum":1,"unit":"dimensionless"},
+    "$.applied_psi": {"type":"number","unit":"psi"},
+    "$.hole_in": {"type":"number","exclusiveMinimum":0,"unit":"in"},
+    "$.pipe_od_in": {"type":"number","minimum":0,"unit":"in"}
+  }
+}

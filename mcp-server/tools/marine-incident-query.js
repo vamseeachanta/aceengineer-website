@@ -1,7 +1,8 @@
 'use strict';
 
-// Port of worldenergydata.marine_safety.incident_query_mcp.mcp_tool (issue #920): marine casualty counts per year
-// and incident type for one investigating authority, with up to 50 records, from a held live snapshot.
+// Port of worldenergydata.marine_safety.incident_query_mcp.mcp_tool (issue #920): counts of reported marine occurrences
+// (marine casualties and marine incidents together) per year and incident type for one investigating authority, with up
+// to 50 records, from a held live snapshot.
 //
 // ../data/marine_incident_snapshot.csv.gz is an unchanged, gzipped copy of the worldenergydata snapshot
 // data/modules/marine_safety/mcp/marine_incident_snapshot.csv (built by its scripts/mcp/build_marine_incident_snapshot.py
@@ -35,6 +36,16 @@ const LICENCES = {
     attribution: 'Source: US National Transportation Safety Board.' },
   uscg: { publisher: 'US Coast Guard (USCG)', licence: 'US Government work, public domain', attribution: 'Source: US Coast Guard.' },
 };
+// Incident types that a source's classification cannot produce. MAIB 'Accident to person(s)' does not separate people
+// overboard (the sidecar notes say so), so a man_overboard filter would return a false zero.
+const UNCLASSIFIED_INCIDENT_TYPES = { maib: ['man_overboard'] };
+// Sources whose occurrence dates are rounded down to the first of the month. MAIB, How to use MAIB data, page 1:
+// 'Local_Date_Main_Event is rounded down to the 1st of the month.'
+const MONTH_DATES = new Set(['maib']);
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
+  'December'];
+const monthDated = (source, date) => !MONTH_DATES.has(source) || date.slice(8) === '01';
+const monthName = date => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const sha256 = data => crypto.createHash('sha256').update(data).digest('hex');
 
@@ -63,6 +74,9 @@ function parseSnapshot(packed, description) {
     if (seen.has(key)) throw new Error(`snapshot repeats ${row.source} record ${row.incident_id}`);
     seen.add(key);
     if (!isoDate(row.date) || row.year !== row.date.slice(0, 4)) throw new Error(`invalid date or year in snapshot record ${row.incident_id}`);
+    if (!monthDated(row.source, row.date)) {
+      throw new Error(`snapshot record ${row.incident_id} is not dated on the first of a month, as ${row.source} dates are`);
+    }
     row.year = Number(row.year);
     (years[row.source] = years[row.source] || []).push(row.year);
     return row;
@@ -101,13 +115,13 @@ const inputSchema = {
     source: {
       type: 'string',
       enum: SOURCES,
-      description: 'maib (UK); ntsb, uscg and tsb are refused until held',
+      description: 'maib (UK); ntsb, uscg, tsb refused: not held',
     },
-    start_year: yearField('First year, inclusive; within the held years'),
+    start_year: yearField('First year, inclusive'),
     end_year: yearField('Last year, inclusive'),
     vessel_type: { type: 'string', enum: VESSEL_TYPES, description: 'Optional' },
-    incident_type: { type: 'string', enum: INCIDENT_TYPES, description: 'Optional' },
-    region: { type: 'string', enum: REGIONS, description: 'Refused for maib: no sea region' },
+    incident_type: { type: 'string', enum: INCIDENT_TYPES, description: 'maib refuses man_overboard' },
+    region: { type: 'string', enum: REGIONS, description: 'maib refuses: no sea region' },
   },
 };
 
@@ -128,6 +142,10 @@ function checkQuery(args, meta) {
   if ('vessel_type' in args && !held.vessel_types_classified) {
     throw new RefusedInput(`vessel_type: ${source} vessel types are not classified in the snapshot (no linked vessel file); `
       + 'refused rather than report zero counts');
+  }
+  if ((UNCLASSIFIED_INCIDENT_TYPES[source] || []).includes(args.incident_type)) {
+    throw new RefusedInput(`incident_type: ${source} does not classify ${args.incident_type} occurrences (MAIB 'Accident to person(s)' `
+      + 'does not separate people overboard; they are counted in personnel_injury); refused rather than report a zero count');
   }
   if ('region' in args && !held.regions_classified) {
     throw new RefusedInput(`region: ${source} gives a coastal state, not a sea region; refused rather than count all UK waters as one sea`);
@@ -163,6 +181,7 @@ function compute(args) {
     const key = `${r.year}|${r.incident_type}`;
     byYearType.set(key, (byYearType.get(key) || 0) + 1);
   }
+  const monthly = MONTH_DATES.has(source);
   const newest = [...match].sort((a, b) => compareText(b.date, a.date) || compareText(b.incident_id, a.incident_id));
   const lastDate = rows.filter(r => r.source === source).reduce((d, r) => (r.date > d ? r.date : d), '');
   const notes = [
@@ -175,10 +194,19 @@ function compute(args) {
   ];
   const warnings = [];
   if (query.end_year === held.last_year && lastDate < `${held.last_year}-12-31`) {
-    warnings.push(`${held.last_year} is a part year: the latest ${source} record held is dated ${lastDate}. Do not compare its count with full years.`);
+    const cutoff = held.notes.map(n => /reported from \d{4}-\d{2}-\d{2} to (\d{4}-\d{2}-\d{2})/.exec(n)).find(Boolean);
+    const latest = monthly ? `the latest ${source} record month held is ${monthName(lastDate)} (dated ${lastDate}, the first of the month)`
+      : `the latest ${source} record held is dated ${lastDate}`;
+    warnings.push(`${held.last_year} is a part year: ${latest}${cutoff ? `; the source file covers reports to ${cutoff[1]}` : ''}. `
+      + 'Do not compare its count with full years.');
   }
   if (match.length > MAX_RECORDS) {
-    warnings.push(`${match.length} records match; records holds the ${MAX_RECORDS} newest. The counts cover all of them.`);
+    warnings.push(`${match.length} records match; records holds the first ${MAX_RECORDS} in the order of records_order, `
+      + `${monthly ? 'which are not the newest within their month' : 'the newest'}. The counts cover all of them.`);
+  }
+  if (source === 'maib') {
+    warnings.push('MAIB occurrences are marine casualties and marine incidents together; the snapshot holds no severity field to '
+      + 'separate them. A collision count can include near misses, which MAIB codes as collision with severity Marine Incident.');
   }
   warnings.push('These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and '
     + 'the source classification change over time.');
@@ -187,8 +215,9 @@ function compute(args) {
   return {
     result: {
       query,
-      count_unit: 'incidents',
+      count_unit: 'reported occurrences',
       occurrence_count: match.length,
+      date_precision: monthly ? 'month: each date is the first of the month of the occurrence (MAIB rounds dates down)' : 'day',
       count_by_year: years.map(year => ({ year, count: byYear.get(year) })),
       count_by_year_and_type: [...byYearType.entries()]
         .map(([key, count]) => { const [year, type] = key.split('|'); return { year: Number(year), incident_type: type, count }; })
@@ -198,7 +227,9 @@ function compute(args) {
         source_address: held.address, licence: held.licence, attribution: held.attribution,
       })),
       records_truncated: match.length > MAX_RECORDS,
-      records_order: `newest first, at most ${MAX_RECORDS}`,
+      records_order: monthly
+        ? `latest month first, then by source id (descending) within a month, which is not chronological; at most ${MAX_RECORDS}`
+        : `newest first by date, then by source id (descending); at most ${MAX_RECORDS}`,
       data_kind: 'live',
       notes,
       source: {
@@ -216,7 +247,8 @@ function compute(args) {
     },
     method: 'Occurrences of the source are selected from the pinned snapshot by inclusive calendar year of the occurrence date and by '
       + 'each optional code filter, then counted per year (every year of the range, zero included) and per year and incident type. '
-      + `records lists at most ${MAX_RECORDS} matches, newest first by date then id.`,
+      + `records lists at most ${MAX_RECORDS} matches, sorted by date (latest first), then by source id (descending)`
+      + (monthly ? `; ${source} dates are month-rounded, so the order within a month is not chronological.` : '.'),
     references: [
       `${held.publisher}, occurrence data, ${held.address} (retrieved ${held.retrieval_date}). ${held.attribution}`,
       `Snapshot: worldenergydata ${description.worldenergydata_path} at ${description.worldenergydata_commit.slice(0, 12)}, built by `
@@ -229,7 +261,8 @@ function compute(args) {
     validity_range: [
       `${source} ${held.first_year} to ${held.last_year}, retrieved ${held.retrieval_date}; the snapshot is ${age} days old on the day of this call. `
         + 'Years outside are refused. Later MAIB revisions are not on file.',
-      'Ship casualties only; offshore facility incidents are in offshore_incident_statistics.',
+      'Reported marine occurrences (marine casualties and marine incidents together, near misses included); offshore facility '
+        + 'incidents are in offshore_incident_statistics.',
     ],
     warnings,
   };
@@ -241,15 +274,19 @@ function crossCheck() {
 
 module.exports = {
   name: 'marine_incident_query',
-  title: 'Marine casualty counts and records (MAIB)',
-  description: 'Counts of reported marine casualties per year and incident type for one investigating authority (UK MAIB, 2020 to '
-    + 'May 2026), filtered by vessel type and incident type, with up to 50 records. Counts only, no rates.',
+  title: 'Reported marine occurrences (MAIB)',
+  description: 'Counts of reported marine occurrences (casualties and marine incidents, including near misses) per year and incident '
+    + 'type for one investigating authority (UK MAIB, reports to 14 May 2026), filtered by vessel type and incident type, with up to '
+    + '50 records dated to the month. Counts only, no rates.',
+  listDescription: 'Counts only: reported MAIB marine occurrences (casualties, incidents, near misses) by year and incident '
+    + 'type to 14 May 2026; up to 50 month-dated records.',
   inputSchema,
   crossCheck,
   compute,
   loadSnapshot,
   parseSnapshot,
   ageDays,
+  monthDated,
   portedFrom: ['worldenergydata.marine_safety.incident_query_mcp.mcp_tool'],
   portedPackage: 'worldenergydata',
   source: 'mcp-server/tools/marine-incident-query.js',
@@ -265,15 +302,19 @@ module.exports = {
       'Only MAIB is held; NTSB, USCG and TSB are refused until each has a real snapshot.',
       'Incident and vessel codes are mapped from the MAIB classification; the mapping is approximate.',
       'MAIB gives no sea region, so the region filter is refused.',
+      'MAIB does not separate people overboard from other accidents to persons, so the man_overboard filter is refused for MAIB.',
+      'MAIB occurrences are casualties and marine incidents together, with no severity field in the snapshot; collisions can include near misses.',
+      'MAIB dates are rounded down to the first of the month, so records are ordered by month, not by day.',
       'Counts, not rates: no fleet size or exposure is on file.',
     ],
   },
   example: { source: 'maib', start_year: 2021, end_year: 2022, incident_type: 'grounding' },
   catalog: {
-    label: { text: 'marine casualty counts', intro: 'count reported marine casualties by year, vessel type and incident type' },
+    label: { text: 'marine occurrence counts', intro: 'count reported marine occurrences by year, vessel type and incident type' },
     page: {
-      summary: 'Counts of reported marine casualties per year and incident type from the UK MAIB occurrence data, with up to 50 records '
-        + 'and the Open Government Licence attribution. Counts only, not rates.',
+      summary: 'Counts of reported marine occurrences (casualties and marine incidents, including near misses) per year and incident '
+        + 'type from the UK MAIB occurrence data, with up to 50 records dated to the month and the Open Government Licence '
+        + 'attribution. Counts only, not rates.',
       basis: 'UK MAIB occurrence data (OGL v3.0), pinned snapshot retrieved 19 Dec 2026',
       example: 'How many groundings did the MAIB record in 2021 and 2022?',
     },

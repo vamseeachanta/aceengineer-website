@@ -26,6 +26,14 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "js" / "fixtures" / "mcp-golden" / "marine_incident_query.json"
 DESCRIPTION = ROOT / "mcp-server" / "data" / "marine_incident_query.json"
 FILTERS = ("vessel_type", "incident_type", "region")
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+          "December")
+# Server wording (review round 2): MAIB occurrences mix casualties and marine incidents, and dates are month-rounded
+# (MAIB, How to use MAIB data, page 1). The engine's count_unit 'incidents' and records_order are reworded to say so.
+MAIB_SEVERITY = ("MAIB occurrences are marine casualties and marine incidents together; the snapshot holds no severity field to "
+                 "separate them. A collision count can include near misses, which MAIB codes as collision with severity Marine Incident.")
+MONTH_PRECISION = "month: each date is the first of the month of the occurrence (MAIB rounds dates down)"
+MONTH_ORDER = "latest month first, then by source id (descending) within a month, which is not chronological; at most 50"
 COUNTS_NOT_RATES = ("These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and "
                     "the source classification change over time.")
 
@@ -45,17 +53,24 @@ def outcome(mcp_tool, rows, about, args):
     source = {k: r["source"][k] for k in ("publisher", "address", "retrieval_date", "licence", "attribution", "raw_files")}
     source |= {"snapshot": about["snapshot_file"], "snapshot_sha256": r["source"]["snapshot_sha256"],
                "years_held": r["source"]["years_held"], "worldenergydata_commit": about["worldenergydata_commit"]}
-    result = {"query": r["input"], "count_unit": r["count_unit"], "occurrence_count": r["total"]}
-    result |= {k: r[k] for k in ("count_by_year", "count_by_year_and_type", "records", "records_truncated", "records_order",
-                                 "data_kind", "notes")} | {"source": source}
+    assert r["count_unit"] == "incidents" and all(x["date"].endswith("-01") for x in r["records"]), args
+    result = {"query": r["input"], "count_unit": "reported occurrences", "occurrence_count": r["total"],
+              "date_precision": MONTH_PRECISION}
+    result |= {k: r[k] for k in ("count_by_year", "count_by_year_and_type", "records", "records_truncated")}
+    result |= {"records_order": MONTH_ORDER} | {k: r[k] for k in ("data_kind", "notes")} | {"source": source}
     source_rows = [x for x in rows if x["source"] == args["source"]]
     last_date = max(x["date"] for x in source_rows)
     warnings = []
     if args["end_year"] == held["last_year"] and last_date < f"{held['last_year']}-12-31":
-        warnings.append(f"{held['last_year']} is a part year: the latest {args['source']} record held is dated {last_date}. "
+        cutoff = next(n.split(" to ")[1][:10] for n in held["notes"] if "reported from " in n)
+        month = f"{MONTHS[int(last_date[5:7]) - 1]} {last_date[:4]}"
+        warnings.append(f"{held['last_year']} is a part year: the latest {args['source']} record month held is {month} (dated "
+                        f"{last_date}, the first of the month); the source file covers reports to {cutoff}. "
                         "Do not compare its count with full years.")
     if total > 50:
-        warnings.append(f"{total} records match; records holds the 50 newest. The counts cover all of them.")
+        warnings.append(f"{total} records match; records holds the first 50 in the order of records_order, which are not the "
+                        "newest within their month. The counts cover all of them.")
+    warnings.append(MAIB_SEVERITY)
     warnings.append(COUNTS_NOT_RATES)
     sidecar = about["sidecar"]
     references = [
@@ -94,6 +109,11 @@ def main() -> None:
          "Received: start_year 2019. Correct the inputs named above and call again."),
         ("refused: end before start", {"source": "maib", "start_year": 2022, "end_year": 2021},
          "Input refused. end_year: must not be before start_year. Received: start_year 2022; end_year 2021. "
+         "Correct the inputs named above and call again."),
+        ("refused: man overboard for MAIB, which MAIB does not classify",
+         {"source": "maib", "start_year": 2025, "end_year": 2025, "incident_type": "man_overboard"},
+         "Input refused. incident_type: maib does not classify man_overboard occurrences (MAIB 'Accident to person(s)' does not "
+         "separate people overboard; they are counted in personnel_injury); refused rather than report a zero count. "
          "Correct the inputs named above and call again."),
         ("refused: a sea region for MAIB", {"source": "maib", "start_year": 2021, "end_year": 2021, "region": "north_sea"},
          "Input refused. region: maib gives a coastal state, not a sea region; refused rather than count all UK waters as one sea. "

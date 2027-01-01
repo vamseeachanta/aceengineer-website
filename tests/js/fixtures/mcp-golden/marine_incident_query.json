@@ -18,8 +18,9 @@
       "end_year": 2022,
       "incident_type": "grounding"
      },
-     "count_unit": "incidents",
+     "count_unit": "reported occurrences",
      "occurrence_count": 314,
+     "date_precision": "month: each date is the first of the month of the occurrence (MAIB rounds dates down)",
      "count_by_year": [
       {
        "year": 2021,
@@ -545,7 +546,7 @@
       }
      ],
      "records_truncated": true,
-     "records_order": "newest first, at most 50",
+     "records_order": "latest month first, then by source id (descending) within a month, which is not chronological; at most 50",
      "data_kind": "live",
      "notes": [
       "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
@@ -583,7 +584,8 @@
      }
     },
     "warnings": [
-     "314 records match; records holds the 50 newest. The counts cover all of them.",
+     "314 records match; records holds the first 50 in the order of records_order, which are not the newest within their month. The counts cover all of them.",
+     "MAIB occurrences are marine casualties and marine incidents together; the snapshot holds no severity field to separate them. A collision count can include near misses, which MAIB codes as collision with severity Marine Incident.",
      "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
     ],
     "references": [
@@ -606,8 +608,9 @@
       "start_year": 2020,
       "end_year": 2026
      },
-     "count_unit": "incidents",
+     "count_unit": "reported occurrences",
      "occurrence_count": 9042,
+     "date_precision": "month: each date is the first of the month of the occurrence (MAIB rounds dates down)",
      "count_by_year": [
       {
        "year": 2020,
@@ -1478,7 +1481,7 @@
       }
      ],
      "records_truncated": true,
-     "records_order": "newest first, at most 50",
+     "records_order": "latest month first, then by source id (descending) within a month, which is not chronological; at most 50",
      "data_kind": "live",
      "notes": [
       "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
@@ -1516,8 +1519,9 @@
      }
     },
     "warnings": [
-     "2026 is a part year: the latest maib record held is dated 2026-05-01. Do not compare its count with full years.",
-     "9042 records match; records holds the 50 newest. The counts cover all of them.",
+     "2026 is a part year: the latest maib record month held is May 2026 (dated 2026-05-01, the first of the month); the source file covers reports to 2026-05-14. Do not compare its count with full years.",
+     "9042 records match; records holds the first 50 in the order of records_order, which are not the newest within their month. The counts cover all of them.",
+     "MAIB occurrences are marine casualties and marine incidents together; the snapshot holds no severity field to separate them. A collision count can include near misses, which MAIB codes as collision with severity Marine Incident.",
      "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
     ],
     "references": [
@@ -1542,8 +1546,9 @@
       "end_year": 2024,
       "vessel_type": "fishing"
      },
-     "count_unit": "incidents",
+     "count_unit": "reported occurrences",
      "occurrence_count": 134,
+     "date_precision": "month: each date is the first of the month of the occurrence (MAIB rounds dates down)",
      "count_by_year": [
       {
        "year": 2024,
@@ -2090,7 +2095,7 @@
       }
      ],
      "records_truncated": true,
-     "records_order": "newest first, at most 50",
+     "records_order": "latest month first, then by source id (descending) within a month, which is not chronological; at most 50",
      "data_kind": "live",
      "notes": [
       "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
@@ -2128,7 +2133,8 @@
      }
     },
     "warnings": [
-     "134 records match; records holds the 50 newest. The counts cover all of them.",
+     "134 records match; records holds the first 50 in the order of records_order, which are not the newest within their month. The counts cover all of them.",
+     "MAIB occurrences are marine casualties and marine incidents together; the snapshot holds no severity field to separate them. A collision count can include near misses, which MAIB codes as collision with severity Marine Incident.",
      "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
     ],
     "references": [
@@ -2155,8 +2161,9 @@
       "vessel_type": "fishing",
       "incident_type": "fire"
      },
-     "count_unit": "incidents",
+     "count_unit": "reported occurrences",
      "occurrence_count": 0,
+     "date_precision": "month: each date is the first of the month of the occurrence (MAIB rounds dates down)",
      "count_by_year": [
       {
        "year": 2025,
@@ -2166,7 +2173,7 @@
      "count_by_year_and_type": [],
      "records": [],
      "records_truncated": false,
-     "records_order": "newest first, at most 50",
+     "records_order": "latest month first, then by source id (descending) within a month, which is not chronological; at most 50",
      "data_kind": "live",
      "notes": [
       "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
@@ -2204,6 +2211,7 @@
      }
     },
     "warnings": [
+     "MAIB occurrences are marine casualties and marine incidents together; the snapshot holds no severity field to separate them. A collision count can include near misses, which MAIB codes as collision with severity Marine Incident.",
      "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
     ],
     "references": [
@@ -2238,6 +2246,16 @@
     "end_year": 2021
    },
    "refused": "Input refused. end_year: must not be before start_year. Received: start_year 2022; end_year 2021. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: man overboard for MAIB, which MAIB does not classify",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2025,
+    "end_year": 2025,
+    "incident_type": "man_overboard"
+   },
+   "refused": "Input refused. incident_type: maib does not classify man_overboard occurrences (MAIB 'Accident to person(s)' does not separate people overboard; they are counted in personnel_injury); refused rather than report a zero count. Correct the inputs named above and call again."
   },
   {
    "label": "refused: a sea region for MAIB",

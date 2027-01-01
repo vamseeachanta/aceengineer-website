@@ -231,7 +231,10 @@ def marine_incident_query(a):
     # The tool names input query and total occurrence_count: the shared report labels give input and total other meanings.
     names = ("count_unit", "count_by_year", "count_by_year_and_type", "records", "records_truncated", "data_kind", "notes")
     source = {k: r["source"][k] for k in ("publisher", "address", "retrieval_date", "licence", "attribution", "snapshot_sha256", "years_held")}
-    return {"query": r["input"], "occurrence_count": r["total"]} | {k: r[k] for k in names} | {"source": source}
+    # The engine's count_unit 'incidents' is reworded: MAIB occurrences are marine casualties and marine incidents together.
+    assert r["count_unit"] == "incidents", r["count_unit"]
+    out = {"query": r["input"], "occurrence_count": r["total"]} | {k: r[k] for k in names} | {"source": source}
+    return out | {"count_unit": "reported occurrences"}
 
 
 ADAPTERS = {

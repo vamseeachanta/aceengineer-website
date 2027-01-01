@@ -1,6 +1,6 @@
 # `marine_incident_query`
 
-`marine_incident_query` counts reported marine casualties per year and incident type for one investigating authority, and lists up to 50 matching records, newest first. The first release holds the UK Marine Accident Investigation Branch (MAIB) occurrence data, 9,042 occurrences dated 2020-01-01 to 2026-05-01, retrieved 19 Dec 2026. Supply `source`, `start_year` and `end_year`; `vessel_type` and `incident_type` narrow the count. Every year of the range is listed, with zero where nothing matches. The data are an unchanged, gzipped copy of the worldenergydata snapshot `data/modules/marine_safety/mcp/marine_incident_snapshot.csv`, pinned by sha256; the tool is a port of `worldenergydata.marine_safety.incident_query_mcp.mcp_tool`. Incident and vessel codes are mapped from the MAIB classification, and the mapping is approximate; `vessel_type` is that of the first vessel listed. MAIB gives a coastal state, not a sea region, so `region` is refused for `maib`. `ntsb`, `uscg` and `tsb` are refused until each has a real snapshot. A year outside the snapshot and an end before the start are refused. The last year held is a part year. These are counts, not rates: no fleet size or exposure is on file. Ship casualties only; offshore facility incidents are in `offshore_incident_statistics`. Every record carries the Open Government Licence v3.0 attribution, and every answer states the snapshot age.
+`marine_incident_query` counts reported marine occurrences per year and incident type for one investigating authority, and lists up to 50 matching records, latest month first. The first release holds the UK Marine Accident Investigation Branch (MAIB) occurrence data, 9,042 occurrences reported from 1 Jan 2020 to 14 May 2026, retrieved 19 Dec 2026. MAIB occurrences are marine casualties and marine incidents together, and the snapshot holds no severity field to separate them; a collision count can include near misses, which MAIB codes as collision with severity Marine Incident ([How to use MAIB data](https://maps.dft.gov.uk/maib-data-portal/pbix-how-to/How_To_Use_MAIB_Data.pdf)). MAIB rounds each occurrence date down to the first of its month, so record dates run from 2020-01-01 to 2026-05-01 and mean a month, not a day. Records are sorted by month, latest first, then by source id, which does not give the order within a month. Supply `source`, `start_year` and `end_year`; `vessel_type` and `incident_type` narrow the count. Every year of the range is listed, with zero where nothing matches. The data are an unchanged, gzipped copy of the worldenergydata snapshot `data/modules/marine_safety/mcp/marine_incident_snapshot.csv`, pinned by sha256; the tool is a port of `worldenergydata.marine_safety.incident_query_mcp.mcp_tool`. Incident and vessel codes are mapped from the MAIB classification, and the mapping is approximate; `vessel_type` is that of the first vessel listed. MAIB gives a coastal state, not a sea region, so `region` is refused for `maib`. MAIB 'Accident to person(s)' does not separate people overboard, so `incident_type` `man_overboard` is refused for `maib` rather than answered with a zero count. `ntsb`, `uscg` and `tsb` are refused until each has a real snapshot. A year outside the snapshot and an end before the start are refused. The last year held, 2026, is a part year: reports to 14 May 2026, latest record month May 2026. These are counts, not rates: no fleet size or exposure is on file. Offshore facility incidents are in `offshore_incident_statistics`. Every record carries the Open Government Licence v3.0 attribution, and every answer states the snapshot age.
 
 Prompt:
 
@@ -27,8 +27,9 @@ Result:
     "end_year": 2022,
     "incident_type": "grounding"
   },
-  "count_unit": "incidents",
+  "count_unit": "reported occurrences",
   "occurrence_count": 314,
+  "date_precision": "month: each date is the first of the month of the occurrence (MAIB rounds dates down)",
   "count_by_year": [
     {
       "year": 2021,
@@ -554,7 +555,7 @@ Result:
     }
   ],
   "records_truncated": true,
-  "records_order": "newest first, at most 50",
+  "records_order": "latest month first, then by source id (descending) within a month, which is not chronological; at most 50",
   "data_kind": "live",
   "notes": [
     "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
@@ -593,6 +594,8 @@ Result:
 }
 ```
 
-Warning: 314 records match; records holds the 50 newest. The counts cover all of them.
+Warning: 314 records match; records holds the first 50 in the order of records_order, which are not the newest within their month. The counts cover all of them.
+
+Warning: MAIB occurrences are marine casualties and marine incidents together; the snapshot holds no severity field to separate them. A collision count can include near misses, which MAIB codes as collision with severity Marine Incident.
 
 Warning: These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time.

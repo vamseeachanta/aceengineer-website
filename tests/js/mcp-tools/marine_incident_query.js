@@ -10,6 +10,7 @@ module.exports = {
     ['a source without a real snapshot', a => { a.source = 'ntsb'; }, /source: ntsb is not held in the snapshot \(held: maib\)/],
     ['an unknown incident type', a => { a.incident_type = 'near_miss'; }, /incident_type: must be one of/],
     ['an unknown vessel type', a => { a.vessel_type = 'yacht'; }, /vessel_type: must be one of/],
+    ['man overboard for MAIB', a => { a.incident_type = 'man_overboard'; }, /incident_type: maib does not classify man_overboard/],
     ['a sea region for MAIB', a => { a.region = 'north_sea'; }, /region: maib gives a coastal state, not a sea region/],
     ['an end before the start', a => { a.end_year = 2020; }, /end_year: must not be before start_year/],
     ['a start before the snapshot', a => { a.start_year = 2019; }, /start_year: 2019 is outside the maib years held in the snapshot, 2020-2026/],

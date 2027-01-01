@@ -4251,9 +4251,9 @@
     },
     {
       "name": "marine_incident_query",
-      "title": "Marine casualty counts and records (MAIB)",
+      "title": "Reported marine occurrences (MAIB)",
       "domain": "marine_safety",
-      "purpose": "Counts of reported marine casualties per year and incident type for one investigating authority (UK MAIB, 2020 to May 2026), filtered by vessel type and incident type, with up to 50 records. Counts only, no rates.",
+      "purpose": "Counts of reported marine occurrences (casualties and marine incidents, including near misses) per year and incident type for one investigating authority (UK MAIB, reports to 14 May 2026), filtered by vessel type and incident type, with up to 50 records dated to the month. Counts only, no rates.",
       "inputs": [
         {
           "name": "source",
@@ -4266,14 +4266,14 @@
             "uscg",
             "tsb"
           ],
-          "description": "maib (UK); ntsb, uscg and tsb are refused until held"
+          "description": "maib (UK); ntsb, uscg, tsb refused: not held"
         },
         {
           "name": "start_year",
           "type": "integer",
           "unit": null,
           "required": true,
-          "description": "First year, inclusive; within the held years"
+          "description": "First year, inclusive"
         },
         {
           "name": "end_year",
@@ -4318,7 +4318,7 @@
             "explosion",
             "other"
           ],
-          "description": "Optional"
+          "description": "maib refuses man_overboard"
         },
         {
           "name": "region",
@@ -4335,7 +4335,7 @@
             "arctic",
             "other"
           ],
-          "description": "Refused for maib: no sea region"
+          "description": "maib refuses: no sea region"
         }
       ],
       "method_references": [
@@ -4356,6 +4356,9 @@
         "Only MAIB is held; NTSB, USCG and TSB are refused until each has a real snapshot.",
         "Incident and vessel codes are mapped from the MAIB classification; the mapping is approximate.",
         "MAIB gives no sea region, so the region filter is refused.",
+        "MAIB does not separate people overboard from other accidents to persons, so the man_overboard filter is refused for MAIB.",
+        "MAIB occurrences are casualties and marine incidents together, with no severity field in the snapshot; collisions can include near misses.",
+        "MAIB dates are rounded down to the first of the month, so records are ordered by month, not by day.",
         "Counts, not rates: no fleet size or exposure is on file."
       ]
     },

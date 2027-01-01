@@ -344,7 +344,7 @@ describe('write_report', () => {
   // Booleans in tool examples that are not pass/fail decisions: validity ranges, hazard and state flags, topology
   // properties, alternatives compared and catalogue fields. Every other Boolean must reach the answer.
   const NOT_DECISIONS = new Set([
-    'weather_window windows_truncated', 'decline_and_eur economic_limit_reached',
+    'weather_window windows_truncated', 'marine_incident_query records_truncated', 'decline_and_eur economic_limit_reached',
     'semisub_stability flooded[i].small_angle_differs_more_than_5pct', 'asset_class_value_anchor price_reverts_to_anchor',
     'arc_flash_incident_energy_lee in_ieee_1584_voltage_range', 'casing_kick_tolerance no_tolerance',
     'cooling_redundancy_screen subsystems[i].concurrently_maintainable',

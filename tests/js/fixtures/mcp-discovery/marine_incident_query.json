@@ -1,7 +1,9 @@
 {
   "guidance": [
     "Counts only",
-    "MAIB"
+    "MAIB",
+    "near misses",
+    "month-dated"
   ],
   "fields": {
     "$": {

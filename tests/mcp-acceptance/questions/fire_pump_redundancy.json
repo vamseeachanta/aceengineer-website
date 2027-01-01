@@ -1,0 +1,68 @@
+[
+  {
+    "id": "fire_pump_redundancy-1",
+    "question": "Fire-water demand is 420 m³/h at 854.504372 kPa with water density 1025 kg/m³. Our fire pump basis (rev 1) requires two independent systems at full demand. The vendor test record (rev A) gives P1 and P2 each 450 m³/h at 120 m, on generators 1 and 2 and diesel drivers A and B respectively. What head must each deliver and how many more systems are needed?",
+    "tools": [
+      "fire_pump_redundancy"
+    ],
+    "recorded": [
+      {
+        "name": "fire_pump_redundancy",
+        "arguments": {
+          "demand_m3_h": 420,
+          "pump_discharge_pressure_kpa": 854.5043718740756,
+          "density_kg_m3": 1025,
+          "pump_systems": [
+            {
+              "name": "P1",
+              "flow_m3_h": 450,
+              "head_m": 120,
+              "common_mode": {
+                "power": "gen 1",
+                "driver": "diesel A"
+              },
+              "basis": {
+                "standard": "vendor pump curve",
+                "edition": "rev A",
+                "clause": "test record"
+              }
+            },
+            {
+              "name": "P2",
+              "flow_m3_h": 450,
+              "head_m": 120,
+              "common_mode": {
+                "power": "gen 2",
+                "driver": "diesel B"
+              },
+              "basis": {
+                "standard": "vendor pump curve",
+                "edition": "rev A",
+                "clause": "test record"
+              }
+            }
+          ],
+          "required_independent_systems": 2,
+          "capacity_fraction": 1,
+          "redundancy_basis": {
+            "standard": "project basis",
+            "edition": "rev 1",
+            "clause": "fire pumps"
+          }
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "fire_pump_redundancy.result.pump_redundancy.required_head_m",
+        "value": 85.009948,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "fire_pump_redundancy.result.pump_redundancy.shortfall",
+        "value": 0,
+        "tolerance": 0
+      }
+    ]
+  }
+]

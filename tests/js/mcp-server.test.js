@@ -316,15 +316,6 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     }
   });
 
-  test('tools/list shortens numeric bounds without changing text or the parsed pump limit', () => {
-    const id = 'keep "maximum":100000 in text';
-    const { body, json } = post({ jsonrpc: '2.0', id, method: 'tools/list' });
-    expect(json.id).toBe(id);
-    const fire = json.result.tools.find(t => t.name === 'fire_water_demand');
-    expect(fields(fire.inputSchema)['$.pump_systems[].flow_m3_h'].maximum).toBe(100000);
-    expect(body.length).toBeLessThan(JSON.stringify(json).length);
-  });
-
   test('tools/list states tool limits and units', () => {
     const { json } = post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = json.result.tools;

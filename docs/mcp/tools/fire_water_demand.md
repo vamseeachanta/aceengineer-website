@@ -4,17 +4,7 @@ The tool adds each deluge zone’s area times its application rate to the simult
 
 A `ring_main` can have two open paths to one offtake or a single loop of segments with several offtakes and sectioning valves. The two paths balance Darcy-Weisbach losses. For a loop the governing offtake has the largest sum of friction loss and rise. With `remote_pressure_required_kpa`, the tool adds ρ g times that sum to the remote pressure to obtain pump discharge pressure, then converts it to head. The tool supports caller-supplied fitting loss coefficients and velocity limits. Cross-connections, additional supplies and lookup tables for fittings or service limits are outside this screen.
 
-## Optional pump redundancy
-
-Supply both `pump_systems` and `redundancy` with the ring main and required remote pressure. This check follows digitalmodel `process_piping.floater_screen.fire_water_demand` and `foam_system.pump_redundancy.screen_pump_redundancy`.
-
-- Give 1 to 16 uniquely named systems. For each, give a positive `flow_m3_h` up to 100,000 at a positive `head_m` up to 10,000 and a cited pump curve or test record in `basis`.
-- Give every system the same 1 to 10 `common_mode` categories. Each nonblank category maps to a nonblank source identifier of at most 100 Unicode code points. Category names keep their case after trimming. Source identifiers ignore Python whitespace and use full Unicode case folding.
-- In `redundancy`, give an integer `required_independent_systems` from 1 to 16, a positive `capacity_fraction` up to 10 and the citation fields `standard`, `edition` and `clause`. Citations may include a `note`. These are project criteria supplied by the caller.
-
-Each system must deliver the specified fraction of total demand and reach the calculated head. The comparisons allow a relative difference of 1e-9 at the limit. The `pump_redundancy` result lists qualifying pairs with shared sources and the largest set with no shared source in any declared category. It reports the required flow and head, criteria, verdict and count still needed.
-
-For example, if two qualifying pumps share the fire area recorded as `Außenbereich 1` and `AUẞENBEREICH 1`, only one counts. A requirement for two then falls short by one. The check covers only declared dependencies. It cannot establish physical separation or start reliability.
+To check pump redundancy, pass `demand_m3_h`, `pump_discharge_pressure_kpa` and the same `ring_main.density_kg_m3` to [`fire_pump_redundancy`](fire_pump_redundancy.md).
 
 ## Worked demand and pressure example
 
@@ -108,4 +98,4 @@ The two zones flow 240 and 180 m3/h, so the demand is 420 m3/h. The shorter path
 
 ## Continual improvement
 
-Add published pump-curve examples and clause-specific rate tables when verified sources are available.
+Add clause-specific application rates when verified sources are available.

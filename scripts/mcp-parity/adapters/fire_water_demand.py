@@ -24,6 +24,4 @@ def fire_water_demand(a):
         "ring_main": {k: ring[k] for k in RING_KEYS if k in ring},
         "pump_discharge_pressure_kpa": r.get("pump_discharge_pressure_kpa"),
         "pump_head_m": r.get("pump_head_m"),
-        # The pump-redundancy check (screen_pump_redundancy), when pump_systems or redundancy is given.
-        **({"pump_redundancy": r["pump_redundancy"]} if "pump_redundancy" in r else {}),
     }

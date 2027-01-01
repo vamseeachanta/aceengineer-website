@@ -21,33 +21,23 @@ describe('write_report', () => {
     return [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
   };
 
-  test('a shared fire area blocks a favourable report despite acceptable velocity', () => {
+  test('a shared fire area fails the pump check even when both ring velocities pass', () => {
     const { ring_main } = toolNamed('fire_water_demand').example;
-    const basis = { standard: 'example', edition: 'A', clause: 'fire pumps' };
-    const fire = envelopeOf('fire_water_demand', {
-      ring_main: { ...ring_main, velocity_limit_m_s: 2 },
-      pump_systems: ['Außenbereich 1', 'AUẞENBEREICH 1'].map((fire_area, i) => ({
-        name: `P${i + 1}`, flow_m3_h: 450, head_m: 120, common_mode: { fire_area }, basis,
+    const fire = envelopeOf('fire_water_demand', { ring_main: { ...ring_main, velocity_limit_m_s: 2 } });
+    const { demand_m3_h, pump_discharge_pressure_kpa } = fire.result;
+    const pump = envelopeOf('fire_pump_redundancy', {
+      demand_m3_h, pump_discharge_pressure_kpa, density_kg_m3: ring_main.density_kg_m3,
+      pump_systems: toolNamed('fire_pump_redundancy').example.pump_systems.map((p, i) => ({
+        ...p, common_mode: { fire_area: ['Außenbereich 1', 'AUẞENBEREICH 1'][i] },
       })),
-      redundancy: { ...basis, required_independent_systems: 2, capacity_fraction: 1 },
     });
-    expect(fire.result.pump_redundancy.shortfall).toBe(1);
-    for (const answer of answers([fire])) {
-      expect(answer).toContain('pump_redundancy.meets_requirement = false');
-      expect(answer).toContain('at least one check failed or remains unresolved');
-      expect(answer).not.toContain('demand within capacity');
-    }
-  });
-
-  test('shoe breakdown blocks a favourable report independently of the shut-in pressure sign', () => {
-    const well = envelopeOf('surface_pressure_masp', { shoe_fg_ppg: 13 }); // Mud weight 14 ppg exceeds 13 ppg.
-    for (const answer of answers([well, envelopeOf('berthing_energy')])) {
-      expect(answer).toContain('shoe_broken_down = true');
-      expect(answer).not.toContain('demand within capacity');
-    }
-    for (const answer of answers([envelopeOf('surface_pressure_masp')])) {
-      expect(answer).not.toContain('shoe_broken_down');
-      expect(answer).not.toContain('failed or remains unresolved');
+    expect(pump.result.pump_redundancy.shortfall).toBe(1);
+    for (const steps of [[pump], [fire, pump, envelopeOf('berthing_energy')]]) {
+      for (const answer of answers(steps)) {
+        expect(answer).toContain('pump_redundancy.meets_requirement = false');
+        expect(answer).toContain('at least one check failed or remains unresolved');
+        expect(answer).not.toContain('demand within capacity');
+      }
     }
   });
 

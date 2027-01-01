@@ -573,13 +573,6 @@ const CORS_HEADERS = {
 };
 
 function json(status, body, extra = {}) {
-  let encoded = body === null ? '' : JSON.stringify(body);
-  if (body?.result?.tools === TOOL_LIST) {
-    // Only tools/list schema bounds. Spell e.g. 100000 as 1e5 without rounding
-    // or touching strings (JSON.stringify escapes quotes inside a string).
-    encoded = encoded.replace(/("(?:minimum|maximum|exclusiveMinimum|exclusiveMaximum)":-?[1-9])(0{3,})(?=[,}])/g,
-      (_, prefix, zeros) => `${prefix}e${zeros.length}`);
-  }
   return {
     status,
     headers: {
@@ -588,7 +581,7 @@ function json(status, body, extra = {}) {
       ...CORS_HEADERS,
       ...extra,
     },
-    body: encoded,
+    body: body === null ? '' : JSON.stringify(body),
   };
 }
 

@@ -27,10 +27,7 @@ module.exports = {
       delete a.ring_main.path_a_length_m; delete a.ring_main.path_b_length_m; delete a.ring_main.elevation_change_m;
       a.ring_main.segments = [{ length_m: 100 }, { length_m: 100 }]; a.ring_main.offtakes_m3_h = { 5: 420 };
     }, /the ring has nodes 0 to 1/],
-    ['a pump check with no system', a => { a.pump_systems = []; }, /pump_systems: must have at least 1 item/],
-    ['a pump check with no criteria', a => {
-      a.pump_systems = [{ name: 'P1', flow_m3_h: 450, head_m: 120, common_mode: { power: 'g1' }, basis: a.rate_basis }];
-    }, /redundancy must be given/],
+    ['a pump check', a => { a.pump_systems = []; }, /unknown field/],
   ],
   overflowFields: ['remote_pressure_required_kpa'],
   // No code clause is applied: rates come with the caller's basis, which the tool echoes in references.

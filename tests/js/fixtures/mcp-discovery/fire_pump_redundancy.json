@@ -1,0 +1,27 @@
+{
+  "guidance": ["flow, pressure and density from fire_water_demand","Same mode keys","At head","Per system"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["demand_m3_h","pump_discharge_pressure_kpa","density_kg_m3","pump_systems","required_independent_systems","capacity_fraction","redundancy_basis"]},
+    "$.demand_m3_h": {"type":"number","exclusiveMinimum":0,"unit":"m3/h"},
+    "$.pump_discharge_pressure_kpa": {"type":"number","exclusiveMinimum":0,"unit":"kPa"},
+    "$.density_kg_m3": {"type":"number","minimum":100,"maximum":2500,"unit":"kg/m3"},
+    "$.pump_systems": {"type":"array","minItems":1,"maxItems":16},
+    "$.pump_systems[]": {"type":"object","additionalProperties":false,"required":["name","flow_m3_h","head_m","common_mode","basis"]},
+    "$.pump_systems[].name": {"type":"string","minLength":1,"maxLength":100,"unit":"-"},
+    "$.pump_systems[].flow_m3_h": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"m3/h"},
+    "$.pump_systems[].head_m": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"m"},
+    "$.pump_systems[].common_mode": {"type":"object","minProperties":1,"maxProperties":10,"additionalProperties":{"type":"string","minLength":1,"maxLength":100},"unit":"-"},
+    "$.pump_systems[].basis": {"type":"object","additionalProperties":false,"required":["standard","edition","clause"]},
+    "$.pump_systems[].basis.standard": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.pump_systems[].basis.edition": {"type":"string","minLength":1,"maxLength":100,"unit":"-"},
+    "$.pump_systems[].basis.clause": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.pump_systems[].basis.note": {"type":"string","maxLength":500,"unit":"-"},
+    "$.required_independent_systems": {"type":"integer","minimum":1,"maximum":16,"unit":"-"},
+    "$.capacity_fraction": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"-"},
+    "$.redundancy_basis": {"type":"object","additionalProperties":false,"required":["standard","edition","clause"]},
+    "$.redundancy_basis.standard": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.redundancy_basis.edition": {"type":"string","minLength":1,"maxLength":100,"unit":"-"},
+    "$.redundancy_basis.clause": {"type":"string","minLength":1,"maxLength":200,"unit":"-"},
+    "$.redundancy_basis.note": {"type":"string","maxLength":500,"unit":"-"}
+  }
+}

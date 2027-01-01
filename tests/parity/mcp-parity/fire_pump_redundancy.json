@@ -1,0 +1,400 @@
+{
+ "tool": "fire_pump_redundancy",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "8b41d1e00fb64e4f6e167451fb6358254d5b71f4",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-31",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.foam_system.pump_redundancy.screen_pump_redundancy"
+ ],
+ "outputs": {
+  "pump_redundancy.required_flow_m3_h": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pump_redundancy.required_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pump_redundancy.independent_set[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "pump_redundancy.meets_requirement": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "pump_redundancy.shortfall": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "pump_redundancy.criteria": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "pump_redundancy.common_mode_pairs[][]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "pump_redundancy.common_mode_pairs[][][]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "pump check: two independent 450 m3/h systems at 120 m meet N 2, f 1 (the tool example)",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "pump_discharge_pressure_kpa": 854.5043718740756,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "P1",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "gen 1",
+       "driver": "diesel A"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P2",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "gen 2",
+       "driver": "diesel B"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 2,
+    "capacity_fraction": 1,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps"
+    }
+   },
+   "expected": {
+    "pump_redundancy.required_flow_m3_h": 419.99999999999994,
+    "pump_redundancy.required_head_m": 85.0099475180991,
+    "pump_redundancy.independent_set[0]": "P1",
+    "pump_redundancy.independent_set[1]": "P2",
+    "pump_redundancy.meets_requirement": true,
+    "pump_redundancy.shortfall": 0,
+    "pump_redundancy.criteria": "project basis (rev 1) fire pumps"
+   }
+  },
+  {
+   "label": "pump check: a shared bus (case and spacing ignored) and a shared driver; the set is P2 and P3",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "pump_discharge_pressure_kpa": 854.5043718740756,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "P1",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "Main Bus",
+       "driver": "diesel A"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P2",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "main  bus",
+       "driver": "diesel B"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P3",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "emergency",
+       "driver": "diesel A"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 2,
+    "capacity_fraction": 1,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps"
+    }
+   },
+   "expected": {
+    "pump_redundancy.required_flow_m3_h": 419.99999999999994,
+    "pump_redundancy.required_head_m": 85.0099475180991,
+    "pump_redundancy.independent_set[0]": "P2",
+    "pump_redundancy.independent_set[1]": "P3",
+    "pump_redundancy.meets_requirement": true,
+    "pump_redundancy.shortfall": 0,
+    "pump_redundancy.common_mode_pairs[0][0]": "P1",
+    "pump_redundancy.common_mode_pairs[0][1]": "P2",
+    "pump_redundancy.common_mode_pairs[0][2][0]": "power",
+    "pump_redundancy.common_mode_pairs[1][0]": "P1",
+    "pump_redundancy.common_mode_pairs[1][1]": "P3",
+    "pump_redundancy.common_mode_pairs[1][2][0]": "driver",
+    "pump_redundancy.criteria": "project basis (rev 1) fire pumps"
+   }
+  },
+  {
+   "label": "pump check: f 0.5, N 3; one system short of flow, one short of head; shortfall 2",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "pump_discharge_pressure_kpa": 854.5043718740756,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "P1",
+      "flow_m3_h": 210,
+      "head_m": 120,
+      "common_mode": {
+       "power": "g1",
+       "driver": "d1"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P2",
+      "flow_m3_h": 200,
+      "head_m": 120,
+      "common_mode": {
+       "power": "g2",
+       "driver": "d2"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P3",
+      "flow_m3_h": 300,
+      "head_m": 80,
+      "common_mode": {
+       "power": "g3",
+       "driver": "d3"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 3,
+    "capacity_fraction": 0.5,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps"
+    }
+   },
+   "expected": {
+    "pump_redundancy.required_flow_m3_h": 209.99999999999997,
+    "pump_redundancy.required_head_m": 85.0099475180991,
+    "pump_redundancy.independent_set[0]": "P1",
+    "pump_redundancy.meets_requirement": false,
+    "pump_redundancy.shortfall": 2,
+    "pump_redundancy.criteria": "project basis (rev 1) fire pumps"
+   }
+  },
+  {
+   "label": "pump check: flow equal to f x demand counts; three categories, note on the criteria",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "pump_discharge_pressure_kpa": 854.5043718740756,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "A",
+      "flow_m3_h": 420,
+      "head_m": 90,
+      "common_mode": {
+       "power": "g1",
+       "driver": "d1",
+       "fire_area": "room 1"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "B",
+      "flow_m3_h": 420,
+      "head_m": 200,
+      "common_mode": {
+       "power": "g2",
+       "driver": "d2",
+       "fire_area": "Room1"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "C",
+      "flow_m3_h": 630,
+      "head_m": 200,
+      "common_mode": {
+       "power": "g3",
+       "driver": "d1",
+       "fire_area": "room 3"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 2,
+    "capacity_fraction": 1,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps",
+     "note": "project fire-safety strategy"
+    }
+   },
+   "expected": {
+    "pump_redundancy.required_flow_m3_h": 419.99999999999994,
+    "pump_redundancy.required_head_m": 85.0099475180991,
+    "pump_redundancy.independent_set[0]": "B",
+    "pump_redundancy.independent_set[1]": "C",
+    "pump_redundancy.meets_requirement": true,
+    "pump_redundancy.shortfall": 0,
+    "pump_redundancy.common_mode_pairs[0][0]": "A",
+    "pump_redundancy.common_mode_pairs[0][1]": "B",
+    "pump_redundancy.common_mode_pairs[0][2][0]": "fire_area",
+    "pump_redundancy.common_mode_pairs[1][0]": "A",
+    "pump_redundancy.common_mode_pairs[1][1]": "C",
+    "pump_redundancy.common_mode_pairs[1][2][0]": "driver",
+    "pump_redundancy.criteria": "project basis (rev 1) fire pumps — project fire-safety strategy"
+   }
+  },
+  {
+   "label": "pump check on the five-segment ring with three offtakes; head set by the governing node",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "pump_discharge_pressure_kpa": 953.8416741760186,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "P1",
+      "flow_m3_h": 900,
+      "head_m": 150,
+      "common_mode": {
+       "power": "g1",
+       "driver": "d1"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P2",
+      "flow_m3_h": 900,
+      "head_m": 150,
+      "common_mode": {
+       "power": "g2",
+       "driver": "d2"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P3",
+      "flow_m3_h": 900,
+      "head_m": 150,
+      "common_mode": {
+       "power": "g3",
+       "driver": "d3"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 3,
+    "capacity_fraction": 1.0,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps"
+    }
+   },
+   "expected": {
+    "pump_redundancy.required_flow_m3_h": 419.99999999999994,
+    "pump_redundancy.required_head_m": 94.89247022158992,
+    "pump_redundancy.independent_set[0]": "P1",
+    "pump_redundancy.independent_set[1]": "P2",
+    "pump_redundancy.independent_set[2]": "P3",
+    "pump_redundancy.meets_requirement": true,
+    "pump_redundancy.shortfall": 0,
+    "pump_redundancy.criteria": "project basis (rev 1) fire pumps"
+   }
+  }
+ ],
+ "not_compared": "Caller-supplied pump record text and references."
+}

@@ -3426,10 +3426,86 @@
       "known_limits": null
     },
     {
+      "name": "fire_pump_redundancy",
+      "title": "Fire pump redundancy",
+      "domain": "foam_system",
+      "purpose": "Check whether enough independent fire pumps can each deliver the specified fraction of demand at the required head. Take demand flow, pump discharge pressure and ring density from fire_water_demand.",
+      "inputs": [
+        {
+          "name": "demand_m3_h",
+          "type": "number",
+          "unit": "m3/h",
+          "required": true,
+          "description": "Total fire-water demand [m3/h]"
+        },
+        {
+          "name": "pump_discharge_pressure_kpa",
+          "type": "number",
+          "unit": "kPa",
+          "required": true,
+          "description": "Pressure required at the pump discharge [kPa]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "Ring-main water density [kg/m3]"
+        },
+        {
+          "name": "pump_systems",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Each system on its own, with the same common_mode categories"
+        },
+        {
+          "name": "required_independent_systems",
+          "type": "integer",
+          "unit": "-",
+          "required": true,
+          "description": "Minimum independent systems [-]"
+        },
+        {
+          "name": "capacity_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Demand fraction per system [-]"
+        },
+        {
+          "name": "redundancy_basis",
+          "type": "object",
+          "unit": null,
+          "required": true
+        }
+      ],
+      "method_references": [
+        "digitalmodel.foam_system.pump_redundancy.screen_pump_redundancy",
+        "Assumed project criteria: project basis (rev 1) fire pumps",
+        "Assumed pump record for P1: vendor pump curve (rev A) test record",
+        "Assumed pump record for P2: vendor pump curve (rev A) test record"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.foam_system.pump_redundancy.screen_pump_redundancy"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "At 854.504372 kPa and 1025 kg/m3, the required head is 85.009948 m. Two independent systems each rated 450 m3/h at 120 m meet a demand of 420 m3/h each. A shared fire area reduces the count to one."
+      },
+      "known_limits": [
+        "The caller supplies the required count, capacity fraction and cited flows at head. No criteria table is held.",
+        "Only declared dependencies are checked. Physical separation and start reliability require separate checks."
+      ]
+    },
+    {
       "name": "fire_water_demand",
       "title": "Fire-water demand and ring main",
       "domain": "process_piping",
-      "purpose": "Deluge and hydrant demand, two-path ring main or loop, pump head and redundancy. Rates are inputs.",
+      "purpose": "Deluge and hydrant fire-water demand, two-path ring main split or loop of segments, and pump head. Rates are inputs.",
       "inputs": [
         {
           "name": "deluge_zones",
@@ -3479,20 +3555,6 @@
           "unit": "kPa",
           "required": false,
           "description": "Pressure needed at the remote node [kPa]"
-        },
-        {
-          "name": "pump_systems",
-          "type": "array",
-          "unit": null,
-          "required": false,
-          "description": "Each system on its own, with the same common_mode categories"
-        },
-        {
-          "name": "redundancy",
-          "type": "object",
-          "unit": null,
-          "required": false,
-          "description": "Cited count N and fraction f of the demand per system"
         }
       ],
       "method_references": [
@@ -3512,8 +3574,7 @@
       },
       "known_limits": [
         "Application rates and hydrant flows are the user's; no clause-located rate table is held.",
-        "Two-path or single-loop ring main only: cross-connections and further supplies are not ported.",
-        "The pump check takes N, f and each pump flow at its head from the user; no criteria table is held."
+        "Two-path or single-loop ring main only: cross-connections, further supplies and the pump-redundancy check are not ported."
       ]
     },
     {

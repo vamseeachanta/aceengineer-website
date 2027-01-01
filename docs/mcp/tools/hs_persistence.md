@@ -8,6 +8,8 @@ The tool ports the legacy operability workbook through digitalmodel `weather_win
 
 Supply finite JSON numbers for shape `k` from 0.5 to 10, scale `lam_m` and working limit `h_t_m` both greater than 0 and at most 30 m. Optional `x` is a list of 1 to 50 duration ratios from 0 to 100. It defaults to `[0.5, 1, 1.5]`.
 
+MCP also reads plain numeric text such as `"2"` in a numeric field or list entry and accepts a JSON list sent as text for `x`. Direct calls to `compute` require numbers and an actual list. Both paths reject missing required fields, null entries, booleans and malformed numbers.
+
 * With `t = (h_t/lam)^k`, the fraction below the limit is `P_below = 1 - exp(-t)`. Both means use t directly to preserve precision near probability one.
 * The workbook coefficients are `A = 35/sqrt(C)` hours and `beta = 0.6 C^0.287`. Mean storm duration is `tau_g = A t^(-beta) / 24` days and mean calm duration is `tau_l = expm1(t) tau_g` days. The storm mean follows from the calm-to-storm ratio and has no separate workbook check.
 * With `h_bar = lam Gamma(1 + 1/k)`, `alpha_l = 0.267 k (h_t/h_bar)^(-0.4)` and `C_l = Gamma(1 + 1/alpha_l)^alpha_l`, the calm-duration probability is `P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l)`.
@@ -15,6 +17,8 @@ Supply finite JSON numbers for shape `k` from 0.5 to 10, scale `lam_m` and worki
 The tool refuses inputs if the probability rounds to 0 or 1 or a duration calculation overflows.
 
 ## Worked example
+
+This example shows the recorded reference result. Floating-point rounding can change the last digit of each duration.
 
 Prompt:
 

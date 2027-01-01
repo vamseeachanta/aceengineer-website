@@ -16,12 +16,20 @@ const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'))
 test('mean calm duration accepts standalone days and rejects compound units', () => {
   const grade = unit => score(transcript('hs_persistence-1',
     `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`));
-  for (const unit of ['day', 'days.', 'DAYS on average.', '**days**.']) {
+  for (const unit of ['day', 'days.', 'DAYS on average.', '**days**.', 'days. A month can contain several spells.']) {
     expect(grade(unit)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
   }
   const compounds = ['days/year.', 'day / yr', 'days per year', 'days²', 'day³', 'days^2', 'days·m',
     'days × hours', 'days * kg', 'days yr⁻¹', 'days squared', 'days multiplied by hours'];
   expect(compounds.filter(unit => grade(unit).unitStated)).toEqual([]);
+});
+
+test.each([
+  'days a month.', 'days an hour', 'DAYS A YEAR', 'days each week', 'days every month',
+  'days y⁻¹', 'days h⁻¹', 'days wk^-1', 'days min−1',
+])('a rate in %s cannot establish the duration of one calm spell', unit => {
+  const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
+  expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: false });
 });
 
 test.each([

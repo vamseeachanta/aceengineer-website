@@ -9,8 +9,8 @@ const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'tr
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
-  // A duration stands alone. Reject rates, powers and products, including "days yr⁻¹".
-  days: /^days?\b(?!\s*(?:[\/⁄∕·×⋅*^⁰¹²³⁴-⁹⁺⁻]|(?:per|x|times|squared|cubed|multiplied by)\b|-\d|[-.]?(?:years?|yrs?|months?|weeks?|hours?|hrs?|s|m)\b))/i,
+  // A spell lasts a number of days. Reject products, powers and rates such as "days a month" and "days h⁻¹".
+  days: /^days?\b(?!\s*(?:[\/⁄∕·×⋅*^⁰¹²³⁴-⁹⁺⁻]|(?:per|x|times|squared|cubed|multiplied by)\b|-\d|(?:[-.]|(?:an?|each|every)\s+)?(?:years?|yrs?|months?|mos?|weeks?|wks?|days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|[ywdhms])\b))/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,

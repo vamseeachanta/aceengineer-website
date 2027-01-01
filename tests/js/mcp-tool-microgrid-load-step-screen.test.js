@@ -198,6 +198,38 @@ describe('microgrid_load_step_screen', () => {
     expect(ok({ ...args, step_load_mw: 10 - r.load_shed_required_mw }).nadir_within_limit).toBe(true);
   });
 
+  test.each([0.5, 0.99])('the report accepts passes withheld by the server at %s%% droop', droop_pct => {
+    const reply = out({ ...CASE, droop_pct, nadir_limit_hz: 59, rocof_limit_hz_per_s: 1 });
+    expect(reply.result).toMatchObject({ rocof_within_limit: null, nadir_within_limit: null });
+    expect(answer(reply.inputs, reply.result, String)).not.toContain('inside the limit');
+    expect(renderReport(JSON.stringify(reply))).toContain('Verdict withheld');
+  });
+
+  test('the report refuses to restore passes withheld for suspect droop units', () => {
+    const { inputs, result } = out({ ...CASE, droop_pct: 0.5, nadir_limit_hz: 59, rocof_limit_hz_per_s: 1 });
+    const restored = { ...result, rocof_within_limit: true, nadir_within_limit: true };
+    expect(() => answer(inputs, restored, String)).toThrow(/recalculate/i);
+  });
+
+  test('the report keeps a failed RoCoF check when only the nadir pass is withheld', () => {
+    const { inputs, result } = out({ ...CASE, droop_pct: 0.5, nadir_limit_hz: 59, rocof_limit_hz_per_s: 0.5 });
+    expect(result).toMatchObject({ rocof_within_limit: false, nadir_within_limit: null });
+    expect(answer(inputs, result, String)).toContain('beyond the limit');
+  });
+
+  test('without Tg the report distinguishes an explicit null from a missing field', () => {
+    const { governor_time_constant_s, ...inputs } = CASE;
+    const result = ok(inputs);
+    for (const field of Object.keys(result)) {
+      const { [field]: omitted, ...missing } = result;
+      expect(() => answer(inputs, missing, String)).toThrow(field);
+    }
+  });
+
+  test('the report rejects an extra measurement absent from the server result', () => {
+    expect(() => answer(CASE, { ...ok(CASE), extra_mw: NaN }, String)).toThrow('extra_mw');
+  });
+
   // Unmodified tools/call reply from 5ca5c28d. The old screen checked the
   // 10 MW step against 11 MW of reserve, missing the governor's first peak.
   const saved = require('./fixtures/microgrid-load-step-saved-before-739.json');

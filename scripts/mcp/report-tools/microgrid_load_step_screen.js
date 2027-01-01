@@ -2,8 +2,9 @@
 
 const { validate } = require('../../../mcp-server/validate');
 const { same } = require('../../../mcp-server/limits');
+const { applyUnitCheck } = require('../../../mcp-server/unit-check');
 const { RefusedInput } = require('../../../mcp-server/tools/common');
-const { compute, governorCapacity, inputSchema, crossCheck } = require('../../../mcp-server/tools/microgrid-load-step-screen');
+const screen = require('../../../mcp-server/tools/microgrid-load-step-screen');
 
 // Report entries for microgrid_load_step_screen (format in README.md).
 module.exports = {
@@ -46,53 +47,30 @@ module.exports = {
     ],
     sweep: { input: 'step_load_mw', span: [0.5, 1.5], y: 'frequency_nadir_hz' },
   }),
-  // i follows the screen's input schema and cross-check. r supplies finite
-  // measurements, boolean or unresolved verdicts and nonnegative shedding
-  // (a lower bound if the total is unknown), each equal within 1e-9 relative
-  // to a fresh compute(i). n is the report's number formatter.
+  // compute validates i against the screen's schema and cross-check. r must
+  // match the server's finite measurements, boolean or null verdicts and
+  // nonnegative shed or lower bound. n is the report's number formatter.
   answer(i, r, n) {
-    const invalid = validate(inputSchema, i) || crossCheck(i);
-    if (invalid) throw new RefusedInput(invalid);
-    const number = { type: 'number' };
-    const transient = i.governor_time_constant_s === undefined ? { type: 'null' } : number;
-    const duration = { type: ['number', 'null'], minimum: 0 };
-    const shedAmount = { type: 'number', minimum: 0 };
-    const verdict = { type: ['boolean', 'null'] };
-    const fields = {
-      rocof_hz_per_s: number, steady_state_frequency_hz: number,
-      nominal_frequency_hz: inputSchema.properties.nominal_frequency_hz,
-      damping_ratio: transient, frequency_nadir_hz: transient, frequency_nadir_deviation_hz: transient,
-      time_to_nadir_s: duration,
-      rocof_within_limit: verdict, nadir_within_limit: verdict,
-      load_shed_required_mw: shedAmount,
-    };
-    const required = Object.keys(fields);
-    if (i.nadir_limit_hz !== undefined && r?.load_shed_required_mw === null) {
-      fields.load_shed_required_mw = { type: 'null' };
-      required.push('load_shed_lower_bound_mw');
-    }
-    // Validate measurements shown only in the results table when present.
-    const properties = {
-      ...fields, load_shed_lower_bound_mw: shedAmount, per_unit_step: number,
-      steady_state_deviation_hz: number, natural_frequency_rad_s: transient,
-      settling_time_s: duration, settling_band_pct: number,
-    };
-    const problem = validate({ type: 'object', properties, required }, r);
+    // The server withholds passing verdicts when the input units are in doubt.
+    const fresh = applyUnitCheck(screen, i, screen.compute(i)).result;
+    // Require the server's fields, including explicit nulls and any lower bound.
+    const required = Object.keys(fresh);
+    const properties = Object.fromEntries(required.map(key => [key, { type: ['number', 'null'] }]));
+    properties.nominal_frequency_hz = screen.inputSchema.properties.nominal_frequency_hz;
+    for (const { field } of screen.verdicts) properties[field] = { type: ['boolean', 'null'] };
+    const problem = validate({ type: 'object', properties, required, additionalProperties: false }, r);
     if (problem) throw new RefusedInput(problem);
-    // A saved reply is reported only if it is what the screen returns now for
-    // the same inputs. Older replies judged reserve or nadir by earlier rules;
-    // refuse them as a whole so no table repeats an obsolete decision.
-    const fresh = compute(i).result;
-    const stale = [...new Set([...Object.keys(fresh), 'load_shed_lower_bound_mw'])].filter((k) => {
-      const saved = r[k] ?? null;
-      const now = fresh[k] ?? null;
+
+    const stale = required.filter(key => {
+      const saved = r[key];
+      const now = fresh[key];
       return typeof saved === 'number' && typeof now === 'number' ? !same(saved, now) : saved !== now;
     });
     if (stale.length) {
       throw new RefusedInput(`The saved ${stale.join(', ')} differ from a fresh calculation with these inputs. `
         + 'Recalculate the load step and save a new reply.');
     }
-    const { beyondReserve } = governorCapacity(i, fresh.damping_ratio);
+    const { beyondReserve } = screen.governorCapacity(i, fresh.damping_ratio);
     return `Initial RoCoF is ${n(r.rocof_hz_per_s)} Hz/s and the steady-state frequency ${n(r.steady_state_frequency_hz)} Hz; `
       + (beyondReserve ? 'the linear nadir is invalid above the reserve'
         : r.frequency_nadir_hz === null ? 'the nadir is not established without a governor time constant'

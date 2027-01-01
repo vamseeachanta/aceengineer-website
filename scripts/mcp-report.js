@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 
-// Build a local, printable report from a saved reply. Numbers and verdicts come
-// from the verified reply; only the sensitivity plot reruns the tool locally,
-// and only when the local code is the code that produced the reply.
+// Build a local, printable report from a verified reply. The microgrid report
+// checks the saved result against the current screen and its unit checks.
+// The sensitivity plot requires the same code that produced the reply.
 const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');

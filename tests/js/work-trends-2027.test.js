@@ -50,6 +50,7 @@ const INDUSTRIES = [
 describe('2027 work-trends draft: Anthropic reports, the data test and predictions', () => {
   let doc;
   let facts;
+  const method = fs.readFileSync(path.join(path.dirname(FACTS_CSV), 'method.md'), 'utf8');
 
   beforeAll(() => {
     if (!fs.existsSync(DIST_PAGE)) throw new Error('Run npm run build before running this suite');
@@ -247,13 +248,69 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
       expect(total).toMatchObject({ value: (amount / 1000).toFixed(3), unit: 'USD billion' });
     }
     const ratio = (100 * cash / spending).toFixed(1);
-    const method = fs.readFileSync(path.join(path.dirname(FACTS_CSV), 'method.md'), 'utf8');
     expect(method).toContain(`USD ${(cash / 1000).toFixed(3)}B (${ratio}% of USD ${(spending / 1000).toFixed(3)}B)`);
     if (year === '2025') {
       const figures = clean(doc.querySelector('#figures + details'));
       expect(figures).toContain(`USD ${(cash / 1000).toFixed(3)}B`);
       expect(figures).toContain(`${ratio}% of`);
     }
+  });
+
+  test('technology spending compares cash purchases with each preceding fiscal year', () => {
+    // Cash flow statements, USD millions, in Microsoft, Alphabet and Meta order.
+    const prior = [64551, 52535, 37256];
+    const latest = [115948, 91447, 69691];
+    const companies = ['Microsoft', 'Alphabet', 'Meta Platforms'];
+    const amounts = companies.map((company, i) => {
+      const row = facts.rows.find(r => r.measure.startsWith(`${company} cash additions to PP&E`));
+      expect(row.year).toBe(i === 0 ? '2026' : '2025');
+      expect(row.definition).toContain(`$${(prior[i] / 1000).toFixed(3)}B`);
+      expect(row.unit).toBe('USD billion');
+      return Math.round(Number(row.value) * 1000);
+    });
+    expect(amounts).toEqual(latest);
+    const base = prior.reduce((a, b) => a + b);
+    const sum = amounts.reduce((a, b) => a + b);
+    const growth = (100 * (sum / base - 1)).toFixed(2);
+    const total = facts.rows.find(r => r.measure.startsWith('Microsoft Alphabet and Meta combined'));
+    expect(total.value).toBe((sum / 1000).toFixed(3));
+    expect(total.definition).toContain(`$${(base / 1000).toFixed(3)}B`);
+    expect(total.definition).toContain(`${growth}%`);
+    expect(method).toContain(`${growth}% from USD ${base / 1000}B to USD ${sum / 1000}B`);
+  });
+
+  test('factory payrolls use the 2020 average and the first eleven months of 2026', () => {
+    const row = facts.rows.find(r => r.measure === 'Total manufacturing payroll employment (2026 YTD)');
+    expect(row.definition).toContain('12,125.0k in 2020');
+    const rise = (100 * (Number(row.value) / 12125 - 1)).toFixed(1);
+    expect(clean(doc.querySelector('#industry-table'))).toContain(`Factory jobs +${rise}%`);
+    expect(clean(doc.querySelector('#figures + details'))).toContain(
+      `January to November 2026, ${rise}% above the 2020 average`);
+    expect(method).toContain(`manufacturing payrolls +${rise}%`);
+  });
+
+  test('EU information vacancies compare the 2025 quarterly mean with 2022', () => {
+    const row = facts.rows.find(r => r.measure.startsWith('EU27 Information & communication (NACE J) job vacancy'));
+    expect(row.definition).toContain('4.15% in 2022');
+    const average = (2.5 + 2.4 + 2.2 + 2.2) / 4;
+    expect(row.value).toBe(average.toFixed(2));
+    const decline = Math.round(100 * (1 - average / 4.15));
+    const comparison = `${row.value}% in 2025, ${decline}% below 2022`;
+    expect(clean(doc.querySelector('#figures + details'))).toContain(comparison);
+    expect(method).toContain(comparison);
+  });
+
+  test('Figure 1 compares high adoption in shared sectors without claiming identical rankings', () => {
+    const note = clean(doc.querySelector('#figure-1 .fignote'));
+    expect(note).toMatch(/high AI use in information and professional services/i);
+    expect(note).not.toMatch(/same (way|order|rank)/i);
+  });
+
+  test('the industry unemployment threshold is an editorial assumption', () => {
+    const prediction = method.split('\n').find(line => line.startsWith('| 1. No AI-driven'));
+    expect(prediction).toMatch(/one percentage point above the national rate.*editorial assumption/i);
+    expect(prediction).not.toContain('report 10 says it would detect');
+    expect(clean(doc.querySelector('.predictions li'))).toContain('one percentage point above the national rate');
   });
 
   test('BLS welding openings compare two forecasts for the same occupation', () => {

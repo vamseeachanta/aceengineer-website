@@ -7,8 +7,8 @@
  * is checked at 5e-5: the workbook density uses 459.69 for degF to degR, the engine 459.67 (2.8e-5 relative).
  *
  * The workbook and the engine stop each step iteration at an absolute 0.1 psi and keep the previous value. This tool
- * iterates to 1e-12 of the pressure (review round 2), so its wellhead pressures sit 0.058, 0.103 and 0.081 psi above
- * the workbook values (7.2e-6, 8.8e-6 and 1.8e-5 relative); they are checked against the workbook at 2e-5. The
+ * iterates to 1e-12 of the pressure (review round 2), so its wellhead pressures sit 0.058, 0.102 and 0.080 psi above
+ * the workbook values (7.2e-6, 8.7e-6 and 1.7e-5 relative); they are checked against the workbook at 2e-5. The
  * integration itself is checked against `rk4`: an independent fourth-order Runge-Kutta integration of the same ODE,
  * dp/dz = -0.01875 gamma_g p / (Z T_R) with Z from bisection on the Hall-Yarborough function, at 2,000 and 4,000
  * steps (the two agree to 1e-12). Written in Python for review round 2, not derived from this tool.

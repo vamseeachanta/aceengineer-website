@@ -197,6 +197,6 @@
    "z_top",
    "gradient_top_psi_ft"
   ],
-  "basis": "The website iterates each column step to 1e-12 of the pressure and keeps the new value; the engine stops at an absolute 0.1 psi and keeps the previous one. At the default 100 ft step the website is 0.058, 0.103 and 0.081 psi higher on the three golden cases and within 1.7e-7 of a Runge-Kutta integration of the same ODE. A positive depth takes at least one step."
+  "basis": "The website iterates each column step to 1e-12 of the pressure and keeps the new value; the engine stops at an absolute 0.1 psi and keeps the previous one. At the default 100 ft step the website is 0.058, 0.102 and 0.080 psi higher on the three golden cases and within 1.7e-7 of a Runge-Kutta integration of the same ODE. A positive depth takes at least one step."
  }
 }

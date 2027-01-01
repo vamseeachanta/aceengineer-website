@@ -111,6 +111,22 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure'],
   source: 'mcp-server/tools/ovality-collapse.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis (the digitalmodel collapse root test) and again in this batch: '
+        + 'p_el = 2 x 144000 x 0.05^3 = 36.000 MPa, p_p = 0.96 x 350 x 2 x 0.05 = 33.600 MPa, f0 D/t = 0.005 x 20 = 0.1; the cubic '
+        + 'p^3 - 36 p^2 - (33.6^2 + 36 x 33.6 x 0.1) p + 36 x 33.6^2 = 0 has the root 27.337 MPa, the tool value. Parity with digitalmodel '
+        + 'subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure (43322f48): 5 cases. No published worked example is pinned, and no DNV-ST-F101 edition was checked.',
+    },
+    known_limits: [
+      'Characteristic (unfactored) collapse pressure: no safety class, material resistance or fabrication factor beyond alpha_U 0.96, so it is not an allowable pressure.',
+      'External pressure alone: bending, tension and propagation buckling are not included; combined loading lowers the collapse pressure.',
+      'Nominal wall and the given initial ovality; a thinner real wall or larger ovality gives a lower collapse pressure than this.',
+      'f_y is 0.96 SMYS at ambient temperature; temperature de-rating is the user\'s, entered as a lower SMYS.',
+      'Tool limits: E 100000 to 300000 MPa and ovality 0 to 0.05; values outside are refused.',
+    ],
+  },
   example: {
     outside_diameter_m: 0.3239, wall_thickness_m: 0.0159, smys_mpa: 450, youngs_modulus_mpa: 207000,
     poisson_ratio: 0.3, ovality_fraction: 0.005,

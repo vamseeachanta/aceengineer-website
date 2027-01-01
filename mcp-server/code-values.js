@@ -104,10 +104,12 @@ function outcomeFor(tool, args, side) {
 }
 
 /** The compared results when only one supplied value replaces ours, or null where the tool refuses that mixture. */
-function resultsAlone(tool, own, args, field) {
-  const values = args.code_values.values.filter(v => v.field === field);
+function resultsAlone(tool, args, held, field) {
+  const values = args.code_values.values.map(v => (v.field === field ? v : { ...v, value: held[v.field] }));
+  const mixed = { ...args, code_values: { ...args.code_values, values } };
+  if (codeValuesProblem(tool, mixed)) return null;
   try {
-    const { result } = tool.compute({ ...own, code_values: { ...args.code_values, values } });
+    const { result } = tool.compute(mixed);
     return Object.fromEntries(tool.codeValues.compared.map(path => [path, at(result, path)]).filter(([, v]) => v !== undefined));
   } catch (error) {
     if (error instanceof RefusedInput) return null;
@@ -162,7 +164,7 @@ function outcomeWithCodeValues(tool, args) {
   const held = spec.ours(own);
   const needed = neededFields(spec, args);
   const changed = needed.filter(f => values[f.field] !== held[f.field]).map(f => ({
-    field: f.field, unit: f.unit, supplied: values[f.field], ours: held[f.field], results_if_only_this_changes: resultsAlone(tool, own, args, f.field),
+    field: f.field, unit: f.unit, supplied: values[f.field], ours: held[f.field], results_if_only_this_changes: resultsAlone(tool, args, held, f.field),
   }));
   const differences = spec.compared.filter(path => at(ours.result, path) !== undefined).map(path => {
     const [a, b] = [at(supplied.result, path), at(ours.result, path)];

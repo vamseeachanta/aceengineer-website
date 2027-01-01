@@ -231,3 +231,60 @@ test('compensated sum and linear interpolation cover a rounding boundary and per
   expect(percentile([6, 1, 4], 0)).toBe(1);
   expect(percentile([6, 1, 4], 100)).toBe(6);
 });
+
+test('SP027 includes state production only in the combined OGOR-A total', () => {
+  const year = { first_year: 2024, last_year: 2024 };
+  const field = bsee.compute({ ...year, lookup_by: 'field', code: 'SP027' });
+  expect(field.result.total).toEqual({ oil_bbl: 110 + 138, gas_mcf: 20 + 36, water_bbl: 1625 + 3499 });
+  expect(field.warnings.join(' ')).toMatch(/state lease.*S01012/i);
+  expect(field.validity_range.join(' ')).toMatch(/OGOR-A/);
+  expect(bsee.catalog.page.summary).not.toContain('federal offshore field');
+  expect(bsee.compute({ ...year, lookup_by: 'lease', code: 'S01012' }).warnings.join(' ')).toMatch(/state lease/i);
+  const federal = bsee.compute({ ...year, lookup_by: 'lease', code: '00353' });
+  expect(federal.result.total.oil_bbl).toBe(110);
+  expect(federal.warnings).toEqual([]);
+});
+
+test('WILD flags the aggregate across locations and directs callers to lease lookup', () => {
+  const { result, warnings } = bsee.compute({ lookup_by: 'field', code: 'WILD', first_year: 2024, last_year: 2024 });
+  expect(result.total).toEqual({ oil_bbl: 117370 + 880, gas_mcf: 587164 + 1893813, water_bbl: 531 + 33727 });
+  expect(warnings.join(' ')).toMatch(/WILD.*multiple locations.*lease/i);
+});
+
+// The S-prefix rule is assumed, so the reply itself must say so: callers see neither the docs page nor the code comment.
+test('the state-lease warning tells callers the S-prefix rule is assumed', () => {
+  const stated = 'OGOR-A records include leases numbered with an S prefix, taken as state leases '
+    + '(assumed; BSEE publishes no prefix rule): ';
+  const tail = '. Totals include their reported volumes.';
+  const sp027 = bsee.compute({ lookup_by: 'field', code: 'SP027', first_year: 2025, last_year: 2025 });
+  expect(sp027.warnings).toContain(`${stated}S01011, S01012${tail}`);
+  expect(sp027.result.total).toEqual({ oil_bbl: 0, gas_mcf: 0, water_bbl: 0 });
+  const wild = bsee.compute({ lookup_by: 'field', code: 'WILD', first_year: 2024, last_year: 2024 });
+  const wildState = wild.warnings.filter(text => text.startsWith('OGOR-A records include'));
+  expect(wildState).toHaveLength(1);
+  expect(wildState[0].startsWith(stated)).toBe(true);
+  expect(wildState[0].endsWith(tail)).toBe(true);
+  expect(wild.assumptions.join(' ')).toMatch(/S prefix.*state lease.*assumed/i);
+  const gc478 = bsee.compute({ lookup_by: 'field', code: 'GC478', first_year: 2024, last_year: 2024 });
+  expect(gc478.warnings.join(' ')).not.toMatch(/state lease/i);
+});
+
+// The S prefix as a state-lease marker is assumed: BSEE's OGOR-A layout defines LEASE_NUMBER only as
+// the number assigned by the agency with jurisdiction. This pins every bundled S identifier and shows
+// none is a serial in the bundled BOEM federal lease register, so a new or changed identifier fails here.
+test('the state-lease warning covers exactly the 25 bundled S identifiers, none in the federal register', () => {
+  const zlib = require('node:zlib');
+  const path = require('node:path');
+  const expected = ['S00192', 'S00340', 'S00538', 'S00539', 'S00800', 'S01007', 'S01008', 'S01011', 'S01012',
+    'S01366', 'S01367', 'S01423', 'S02869', 'S03522', 'S03528', 'S03529', 'S03839', 'S03840', 'S03841',
+    'S03978', 'S04418', 'S06894', 'S14432', 'S16676', 'S19323'];
+  const flagged = [...new Set(bsee.loadTable().stateLeases.map(row => row.lease))].sort();
+  expect(flagged).toEqual(expected);
+  expect(flagged.every(lease => /^S\d{5}$/.test(lease))).toBe(true);
+  const data = path.join(__dirname, '../../mcp-server/data');
+  const about = JSON.parse(fs.readFileSync(path.join(data, 'bsee_lease_history.json'), 'utf8'));
+  const serials = new Set(zlib.gunzipSync(fs.readFileSync(path.join(data, about.records_file))).toString('utf8')
+    .trimEnd().split('\n').map(line => JSON.parse(line)).filter(Array.isArray).map(row => row[0]));
+  expect(serials.size).toBe(5479);
+  expect(expected.filter(lease => serials.has(lease))).toEqual([]);
+});

@@ -393,6 +393,8 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'ttr_static_screen',
+  listTitle: 'TTR',
+  listDescription: 'Tension factor, stroke, end angles. API STD 2RD basis. No VIV or fatigue.',
   title: 'TTR static screen',
   description: 'TTR screen: tension factor, stroke, end angles. API STD 2RD basis. No VIV or fatigue.',
   inputSchema,
@@ -406,6 +408,23 @@ module.exports = {
   ],
   source: 'mcp-server/tools/ttr-static-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel subsea.riser.ttr_screening.screen_ttr (within 1e-9 relative on every compared value of the '
+        + 'website parity file), and a hand check of the tool example (1,500 m TTR, 0.27305 m x 0.020244 m casing with a '
+        + '0.1143 m x 0.00688 m inner string): w_s = g (7850 A_steel + 800 A_contents - 1025 A_displaced) = 1142.904 N/m with '
+        + 'g = 9.80665 m/s2; top tension 1.4 w_s L = 2,400,098.086 N; base tension 0.4 w_s L = 685,742.310 N; geometric '
+        + 'stroke 30^2 / (hypot(1500, 30) + 1500) = 0.29997 m; EI of the outer casing 26,758,677.967 N m2.',
+    },
+    known_limits: [
+      'Hand calculation and engine parity only: no published TTR worked example or field measurement is compared.',
+      'Static screen: no tensioner dynamics, keel-joint contact, VIV or fatigue.',
+      'The stroke is the geometric part only; elastic stretch is left out, so the stroke demand can be understated.',
+      'One uniform EI from the outer casing; inner strings add weight but no stiffness, and the current load is uniform over the length.',
+      'Small-angle beam (tan theta = theta); end angles above 10 deg are answered with a warning, not refused.',
+    ],
+  },
   // digitalmodel names API STD 2RD as the method basis without an edition or clause.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,

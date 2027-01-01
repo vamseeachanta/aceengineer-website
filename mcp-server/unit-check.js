@@ -76,8 +76,15 @@ function collect(schema, value, path, unit, seen) {
   } else if (Array.isArray(value)) {
     for (const item of value) collect(schema.items, item, path, declaredUnit(schema.items.description) ?? unit, seen);
   } else if (value && typeof value === 'object') {
-    for (const [key, sub] of Object.entries(schema.properties)) {
+    for (const [key, sub] of Object.entries(schema.properties || {})) {
       if (key in value) collect(sub, value[key], path ? `${path}.${key}` : key, declaredUnit(sub.description), seen);
+    }
+    // A map of names to numbers (additionalProperties a schema): its entries share one entry, as list items do.
+    const entry = schema.additionalProperties;
+    if (entry && typeof entry === 'object') {
+      for (const [key, sub] of Object.entries(value)) {
+        if (!(schema.properties && key in schema.properties)) collect(entry, sub, path, declaredUnit(entry.description), seen);
+      }
     }
   }
 }
@@ -181,6 +188,23 @@ function refusalAdvice(tool, args) {
   return advice.length ? ` ${advice.join(' ')}` : '';
 }
 
+/**
+ * The passing verdicts of `result` that a unit in doubt withholds: those of tool.verdicts whose field holds its
+ * pass value while a unit finding on `args` does not hold in both readings. `args` are arguments the tool's input
+ * schema accepted; `findings` defaults to the findings on `args`.
+ */
+function inDoubtPasses(tool, args, result, findings = unitFindings(tool, args)) {
+  const inDoubt = findings.some(([check]) => !check.holds?.(args));
+  return (inDoubt && tool.verdicts || []).filter(v => result[v.field] === v.pass);
+}
+
+/** A copy of `result` with each verdict in `passing` withheld: text becomes CHECK_UNITS and true/false becomes null. */
+function withhold(passing, result) {
+  const copy = { ...result };
+  for (const v of passing) copy[v.field] = typeof v.pass === 'string' ? CHECK_UNITS : null;
+  return copy;
+}
+
 /** The outcome of tool.compute with unit warnings first and any passing verdict withheld. */
 function applyUnitCheck(tool, args, outcome) {
   const checks = tool.unitChecks || [];
@@ -193,10 +217,8 @@ function applyUnitCheck(tool, args, outcome) {
   const findings = unitFindings(tool, args);
   const warnings = findings.map(([, text]) => text);
   if (!warnings.length) return { ...outcome, assumptions, validity_range: validity };
-  const inDoubt = findings.some(([check]) => !check.holds?.(args));
-  const passing = (inDoubt && tool.verdicts || []).filter(v => outcome.result[v.field] === v.pass);
-  const result = { ...outcome.result };
-  for (const v of passing) result[v.field] = typeof v.pass === 'string' ? CHECK_UNITS : null;
+  const passing = inDoubtPasses(tool, args, outcome.result, findings);
+  const result = withhold(passing, outcome.result);
   return {
     ...outcome,
     result,
@@ -263,6 +285,6 @@ const WATER_DENSITY = {
 };
 
 module.exports = {
-  CHECK_UNITS, WITHHELD_WARNING, unitWarnings, applyUnitCheck, refusalAdvice, declaredUnit, short, resultFor, passesWith, MPA_PER_KSI, pressureInKsi,
+  CHECK_UNITS, WITHHELD_WARNING, unitWarnings, applyUnitCheck, inDoubtPasses, withhold, refusalAdvice, declaredUnit, short, resultFor, passesWith, MPA_PER_KSI, pressureInKsi,
   PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, STEEL_MODULUS_MPA, WATER_DEPTH, WATER_DENSITY, otherReading, readAs, kilometreNote, internalPressure, externalPressure,
 };

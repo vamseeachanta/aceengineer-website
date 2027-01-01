@@ -22,6 +22,8 @@
 //                             in-build and promised stages are in the deckhand_status snapshot.
 //   version                   the server version of this release (tools carry no version of their own)
 //   digitalmodel_source       portedFrom of the module
+//   checked_against,          evidence of the module (#768, mcp-server/evidence.js): what the tool was checked
+//   known_limits              against, and its known limits; null while the tool is on EVIDENCE_PENDING
 //
 // PUBLIC_FIELDS overrides public fields of a named tool; the override is checked against PUBLIC_DOMAINS too.
 
@@ -36,7 +38,8 @@ const STATUSES = ['in build', 'in proof', 'live', 'retired'];
 const PUBLIC_DOMAINS = [
   'asset_integrity', 'bsee', 'cathodic_protection', 'cost', 'current_loads', 'deckhand', 'drilling_riser',
   'economics', 'fatigue', 'field_development', 'geotechnical', 'hydrodynamics', 'hydrostatics', 'infrastructure',
-  'marine_operations', 'marine_ops', 'materials', 'modules', 'naval_architecture', 'power', 'process_piping',
+  'lifting_lug',
+  'marine_operations', 'marine_ops', 'materials', 'metocean', 'modules', 'naval_architecture', 'power', 'process_piping',
   'production_engineering', 'riser', 'specialized', 'structural', 'subsea', 'thermal', 'tug', 'viv_screening',
   'weather_window', 'well', 'wind_energy',
 ];
@@ -53,6 +56,7 @@ const PUBLIC_FIELDS = {
 };
 
 const { loadTools, domainOf } = require(path.join(ROOT, 'mcp-server', 'catalog'));
+const { evidenceOf } = require(path.join(ROOT, 'mcp-server', 'evidence'));
 const { EDITION_NOT_ESTABLISHED, STANDARD_DESIGNATION, editionBasisFor } = require(path.join(ROOT, 'mcp-server', 'tools', 'common'));
 
 // A clause locator: a section, table, equation, annex, appendix, chapter or clause word, a section sign, or a
@@ -122,6 +126,7 @@ function entryOf(tool, version) {
     status: 'live',
     version,
     digitalmodel_source: override.digitalmodel_source || tool.portedFrom || [],
+    ...evidenceOf(tool),
   };
 }
 

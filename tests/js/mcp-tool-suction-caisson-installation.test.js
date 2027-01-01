@@ -1,10 +1,11 @@
 /**
  * suction_caisson_installation: tests specific to this tool. Shared checks run in mcp-server.test.js.
  *
- * Comparators are DNV-RP-E303 (October 2005) Appendix A Eq. (A-1) to (A-3) and Section A2.4 written by hand,
+ * Comparators evaluate the model equations by hand (DNV-RP-E303 clause attributions assumed),
  * as in tests/geotechnical/test_suction_caisson_installation_7318.py of digitalmodel.
  * No expected value is read from the tool or the digitalmodel port.
  */
+const { answer } = require('../../scripts/mcp/report-answer');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const CASE = {
@@ -17,6 +18,36 @@ describe('suction_caisson_installation', () => {
   const tool = TOOLS.find(t => t.name === 'suction_caisson_installation');
   const { call } = server();
   const ok = args => call('suction_caisson_installation', args).structuredContent;
+
+  test('the report withholds the verdict for a possible unit slip', () => {
+    const out = ok({ ...CASE, su_dss_avg_kpa: 0.02 });
+    expect(out.result.within_allowable).toBeNull();
+    expect(answer(out)).toMatch(/withheld.*units/i);
+    expect(answer(out)).not.toMatch(/reach|exceeds|within the allowable/i);
+  });
+
+  test('the report compares pressures only at the checked depth in layered clay', () => {
+    const shallow = ok({ ...CASE, penetration_m: 8, su_dss_avg_kpa: 18.125, su_tip_avg_kpa: 5 });
+    const deep = ok({ ...CASE, su_dss_avg_kpa: 18 });
+    expect(shallow.result.within_allowable).toBe(false);
+    expect(deep.result.within_allowable).toBe(true);
+    expect(answer(shallow)).toMatch(/at 8 m.*exceeds/i);
+    expect(answer(deep)).toMatch(/at 10 m.*within/i);
+    expect(answer(deep) + answer(shallow)).not.toMatch(/reach/i);
+    expect(shallow.warnings.join(' ')).not.toMatch(/before full penetration/);
+  });
+
+  test('the tool and public page identify assumed clause attributions and the later edition', () => {
+    const { method, assumptions } = ok(CASE);
+    expect(method.description).toMatch(/assumed/i);
+    expect(method.references).toHaveLength(4);
+    for (const ref of method.references) expect(ref).toMatch(/assumed.*DNV-RP-E303/i);
+    expect(method.citations[0].note).toMatch(/assumed/i);
+    expect(assumptions.join(' ')).not.toMatch(/the RP gives/);
+    expect(tool.description).toMatch(/assumed/i);
+    expect(tool.catalog.page.basis).toMatch(/assumed/i);
+    expect(tool.catalog.page.basis).toMatch(/April 2017.*October 2021/);
+  });
 
   test('the tool is listed, ports the digitalmodel function and its example is the hand case', () => {
     expect(tool).toBeDefined();

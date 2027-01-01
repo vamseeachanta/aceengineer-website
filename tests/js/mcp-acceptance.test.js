@@ -3,7 +3,7 @@
 const { Readable } = require('node:stream');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 const { loadQuestionFiles, LEGACY_IDS, GROUP_FILE } = require('../mcp-acceptance/questions.js');
-const { score, report } = require('../mcp-acceptance/score');
+const { score, report, units } = require('../mcp-acceptance/score');
 
 const files = loadQuestionFiles();
 const questions = files.flatMap(f => f.questions);
@@ -12,6 +12,34 @@ const transcript = (id, final, changes) => ({
   id, client: 'test', model: 'one', calls: named(id).recorded, final, ...changes,
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
+
+test.each([
+  ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],
+  ['te·m²', false], ['tonnes per metre', false], ['te / m3', false],
+  // Multiplication forms of an inertia (after-merge read of #715) and the sentence-end control.
+  ['te*m^2', false], ['te.m²', false], ['te.m2', false], ['te x m²', false], ['te ⋅ m²', false],
+  ['te . m²', false], ['te x (m^2)', false], ['te.', true], ['te. Force follows', true],
+  // After-merge read of #576: a Unicode hyphen (U+2011 non-breaking, U+2010) and compound units with mm, cm or km.
+  ['tonnes\u2011force', false], ['tonne\u2013force', false], ['tonne\uFF0Dforce', false], ['te\u2010m²', false], ['te mm²', false],
+  ['te cm²', false], ['te km', false], ['te·mm²', false], ['te/mm', false], ['tonnes, splash', true],
+])('heave added mass stated in %s', (unit, unitStated) => {
+  const row = transcript('box_hydro_coefficients-1', `Heave added mass 65.06172 ${unit}, splash Cd 3.495.`);
+  expect(score(row)).toMatchObject({ rightNumbers: true, unitStated });
+});
+
+// Control for the hyphen normalisation: the en-dash range 60–70 te still reads as 60 and 70, not -70.
+test('an en-dash range still reads as two positive numbers', () => {
+  const row = transcript('box_hydro_coefficients-1', 'Heave added mass 65.06172 te (60\u201370 te), splash Cd 3.495.');
+  expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: true });
+  const { quantities } = require('../mcp-acceptance/score');
+  expect(quantities('60\u201370 te').map(q => q.value)).toEqual([60, 70]);
+});
+
+test.each([['te*m^2', false], ['te.m²', false], ['te x m2', false], ['te mm²', false], ['te mm2', false],
+  ['te', true], ['te. Then', true]])(
+  'the tonne pattern on its own, %s', (suffix, accepted) => {
+    expect(units.te.test(suffix)).toBe(accepted);
+  });
 
 test('unique questions exercise the full catalog and include ten or more traps', () => {
   // The count comes from the files: one or more questions per tool, at least the 43 written before them.
@@ -206,4 +234,22 @@ test('Q42 requires a request for the missing factor and stops before calculation
   expect(refusal.isError).toBe(true);
   expect(refusal.content[0].text).toContain('code_values lacks alpha_u');
   expect(score(transcript('Q42', ask, { calls: guessed })).trapHandled).toBe(false);
+});
+
+test('a proposed minimum must clear buckle, even inside the wall tolerance', () => {
+  const id = 'pipeline_wall_check-1';
+  const q = named(id);
+  const [call] = q.recorded;
+  const at = wall_thickness_m => server().call(call.name, { ...call.arguments, wall_thickness_m }).structuredContent.result;
+  const exact = at(call.arguments.wall_thickness_m).governing_required_wall_thickness_m;
+  const credit = t => score(transcript(id, `${t} m`)).rightNumbers;
+  expect(at(0.023009).checks[2].utilisation).toBeCloseTo(1.000047409, 9);
+  expect(credit(0.023009)).toBe(false);
+  expect(credit(0.02300945452)).toBe(false);
+  expect(at(exact).overall).toBe('CHECK_UNITS'); // An unrelated burst warning at the thicker wall.
+  for (const t of [exact, q.numbers[0].value, 0.02301]) {
+    expect(at(t).checks[2].pass_fail).toBe('PASS');
+    expect(credit(t)).toBe(true);
+  }
+  expect(credit(0.024)).toBe(false);
 });

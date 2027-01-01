@@ -2,10 +2,10 @@
  "tool": "box_hydro_coefficients",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "ae139fbdc56f8338c825829fdb1587c95753ea56",
+  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.infrastructure.base_solvers.hydrodynamics.box_hydro_coefficients.box_hydro_coefficients"
@@ -61,7 +61,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
   },
-  "i_cog_x_te_m2": {
+  "i_bottom_x_te_m2": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
@@ -116,7 +116,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
   },
-  "i_cog_y_te_m2": {
+  "i_bottom_y_te_m2": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
@@ -171,7 +171,7 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
   },
-  "i_cog_z_te_m2": {
+  "i_bottom_z_te_m2": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form arithmetic and linear table interpolation in both engines; differences come from operation order only"
@@ -202,7 +202,7 @@
     "added_inertia_x_te_m2": 1.083333333333333,
     "carot_x": 0.5889049708807096,
     "i_centre_x_te_m2": 8.125,
-    "i_cog_x_te_m2": 9.625,
+    "i_bottom_x_te_m2": 9.625,
     "ad_y_m2": 3.0,
     "cds_y": 0.8885640646055102,
     "cd_splash_y": 2.6656921938165308,
@@ -213,7 +213,7 @@
     "added_inertia_y_te_m2": 2.416666666666666,
     "carot_y": 0.2514727931455867,
     "i_centre_y_te_m2": 18.125,
-    "i_cog_y_te_m2": 19.625,
+    "i_bottom_y_te_m2": 19.625,
     "ad_z_m2": 24.0,
     "cds_z": 1.165,
     "cd_splash_z": 3.495,
@@ -224,7 +224,7 @@
     "added_inertia_z_te_m2": 3.4666666666666663,
     "carot_z": 4.545145043026393,
     "i_centre_z_te_m2": 26.0,
-    "i_cog_z_te_m2": 26.0
+    "i_bottom_z_te_m2": 26.0
    }
   },
   {
@@ -251,7 +251,7 @@
     "added_inertia_x_te_m2": 0.19695,
     "carot_x": 0.4349788532920932,
     "i_centre_x_te_m2": 1.515,
-    "i_cog_x_te_m2": 1.7149999999999999,
+    "i_bottom_x_te_m2": 1.7149999999999999,
     "ad_y_m2": 0.8999999999999999,
     "cds_y": 0.9332455532033677,
     "cd_splash_y": 2.7997366596101028,
@@ -262,7 +262,7 @@
     "added_inertia_y_te_m2": 0.19695,
     "carot_y": 0.4349788532920932,
     "i_centre_y_te_m2": 1.515,
-    "i_cog_y_te_m2": 1.7149999999999999,
+    "i_bottom_y_te_m2": 1.7149999999999999,
     "ad_z_m2": 7.2,
     "cds_z": 1.16,
     "cd_splash_z": 3.4799999999999995,
@@ -273,7 +273,7 @@
     "added_inertia_z_te_m2": 0.38999999999999996,
     "carot_z": 4.645059941939766,
     "i_centre_z_te_m2": 3.0,
-    "i_cog_z_te_m2": 3.04
+    "i_bottom_z_te_m2": 3.04
    }
   },
   {
@@ -300,7 +300,7 @@
     "added_inertia_x_te_m2": 0.3620000000000001,
     "carot_x": 0.006321139197098868,
     "i_centre_x_te_m2": 2.4133333333333336,
-    "i_cog_x_te_m2": 15.373333333333335,
+    "i_bottom_x_te_m2": 15.373333333333335,
     "ad_y_m2": 3.6,
     "cds_y": 1.1305266807797945,
     "cd_splash_y": 3.3915800423393834,
@@ -311,7 +311,7 @@
     "added_inertia_y_te_m2": 0.3620000000000001,
     "carot_y": 0.006321139197098868,
     "i_centre_y_te_m2": 2.4133333333333336,
-    "i_cog_y_te_m2": 15.373333333333335,
+    "i_bottom_y_te_m2": 15.373333333333335,
     "ad_z_m2": 4.0,
     "cds_z": 1.16,
     "cd_splash_z": 3.4799999999999995,
@@ -322,7 +322,7 @@
     "added_inertia_z_te_m2": 0.4000000000000001,
     "carot_z": 0.03532474857077472,
     "i_centre_z_te_m2": 2.6666666666666665,
-    "i_cog_z_te_m2": 2.6666666666666665
+    "i_bottom_z_te_m2": 2.6666666666666665
    }
   },
   {
@@ -349,7 +349,7 @@
     "added_inertia_x_te_m2": 5.633333333333336,
     "carot_x": 0.5030276803315008,
     "i_centre_x_te_m2": 43.333333333333336,
-    "i_cog_x_te_m2": 50.733333333333334,
+    "i_bottom_x_te_m2": 50.733333333333334,
     "ad_y_m2": 8.0,
     "cds_y": 0.9164466094067263,
     "cd_splash_y": 2.7493398282201786,
@@ -360,7 +360,7 @@
     "added_inertia_y_te_m2": 14.083333333333341,
     "carot_y": 0.11105503012614115,
     "i_centre_y_te_m2": 108.33333333333333,
-    "i_cog_y_te_m2": 116.33333333333333,
+    "i_bottom_y_te_m2": 116.33333333333333,
     "ad_z_m2": 24.0,
     "cds_z": 1.166,
     "cd_splash_z": 3.4979999999999998,
@@ -371,7 +371,7 @@
     "added_inertia_z_te_m2": 19.283333333333342,
     "carot_z": 2.794166819297518,
     "i_centre_z_te_m2": 148.33333333333334,
-    "i_cog_z_te_m2": 149.33333333333334
+    "i_bottom_z_te_m2": 149.33333333333334
    }
   },
   {
@@ -399,7 +399,7 @@
     "added_inertia_x_te_m2": 1.083333333333333,
     "carot_x": 0.5889049708807096,
     "i_centre_x_te_m2": 8.125,
-    "i_cog_x_te_m2": 9.625,
+    "i_bottom_x_te_m2": 9.625,
     "ad_y_m2": 3.0,
     "cds_y": 0.8885640646055102,
     "cd_splash_y": 2.6656921938165308,
@@ -410,7 +410,7 @@
     "added_inertia_y_te_m2": 2.416666666666666,
     "carot_y": 0.2514727931455867,
     "i_centre_y_te_m2": 18.125,
-    "i_cog_y_te_m2": 19.625,
+    "i_bottom_y_te_m2": 19.625,
     "ad_z_m2": 24.0,
     "cds_z": 1.165,
     "cd_splash_z": 3.495,
@@ -421,7 +421,7 @@
     "added_inertia_z_te_m2": 3.4666666666666663,
     "carot_z": 4.545145043026393,
     "i_centre_z_te_m2": 26.0,
-    "i_cog_z_te_m2": 26.0
+    "i_bottom_z_te_m2": 26.0
    }
   }
  ],

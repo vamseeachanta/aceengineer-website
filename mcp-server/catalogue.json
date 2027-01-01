@@ -6030,8 +6030,16 @@
         "digitalmodel.subsea.pipeline.pipeline_pressure.api_water_pressure",
         "digitalmodel.subsea.on_bottom_stability.dnv_rp_f109.submerged_weight_per_meter"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculation of the summary and required walls by scripts/mcp/build-pipeline-wall-check-golden.js, not the workflow (the website golden fixture pipeline_wall_check.json, 4 cases, issue #583). First case, X65 12.75 in x 0.5 in, 10 MPa in 1500 m: p_w = 1025 x 9.81 x 1500 = 15.0829 MPa, p_p = 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa, utilisation 15.0829 / (0.80 x 4.5284) = 4.1634, required wall 0.32385 x (15.0829 / (0.80 x 24 x 448.16))^(1 / 2.4) = 0.023009 m, propagating buckle governs. Each step is compared with digitalmodel in its own parity file and states its own evidence; the workflow has no digitalmodel function of its own."
+      },
+      "known_limits": [
+        "The evidence of each check is that of its step tool: collapse is checked against the API RP 1111 (2009) Annex D example, burst, propagating buckle and specific gravity by hand only.",
+        "Nominal wall in every step: fabrication tolerance, corrosion allowance and de-rating are not applied, so the required walls are lower than a design wall that includes them.",
+        "Combined loads, ovality, on-bottom stability, installation and the mill test are not assessed.",
+        "Collapse fixes E = 207000 MPa and ν = 0.3; burst credits no external pressure and collapse takes internal pressure as zero."
+      ]
     },
     {
       "name": "power_path_availability",
@@ -6078,8 +6086,16 @@
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.critical_power_capacity.power_path_availability"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel power.datacenter.critical_power_capacity.power_path_availability at ac1e2864 (9 parity cases, equal on every parity value), and a hand check of the tool example: three 600 kW units at q = 0.02 carrying 1000 kW lose the load with two or more out, LOLP = 3 x 0.02^2 x 0.98 + 0.02^3 = 0.001176 + 0.000008 = 0.001184, availability 0.998816, 0.001184 x 8760 = 10.372 h/yr, N = 2 and 3 installed meets N+1, the LOLP pinned in the digitalmodel MCP contract table."
+      },
+      "known_limits": [
+        "No published capacity-outage table example is compared: the check is of the arithmetic, not of a textbook case (digitalmodel#8057).",
+        "Independent two-state units only: common-cause failure, derated states, repair crews, switching and transfer are not modelled, so the result can be off in either direction; shared failures tend to raise the loss-of-load probability above it.",
+        "Forced outage rates are the caller's: no failure data are held, and IEEE 493 values are not established here.",
+        "Loss-of-load hours are LOLP x 8760 h for a constant load; load duration, outage frequency and outage duration are not returned."
+      ]
     },
     {
       "name": "production_profile",

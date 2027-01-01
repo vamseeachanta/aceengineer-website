@@ -84,10 +84,18 @@ function fit(model, months, rates) {
     // even when their relative difference is representable.
     const reference = values[0];
     const logReference = Math.log(reference);
-    const logs = values.map(rate => Math.abs(rate - reference) <= reference / 2
+    const near = values.map(rate => Math.abs(rate - reference) <= reference / 2);
+    const logs = values.map((rate, i) => near[i]
       ? Math.log1p((rate - reference) / reference)
       : Math.log(rate) - logReference);
-    const { slope, intercept } = linearFit(times, logs);
+    // Error bounds on each transformed value, in units of EPSILON. Near the reference
+    // rate - reference is exact; the division and log1p each add at most one rounding,
+    // amplified at most 1/(1 + u) <= 2 for u >= -1/2, so 3|y| covers it. Otherwise
+    // Math.log(rate), logReference and their difference each round once.
+    const logErrors = values.map((rate, i) => Number.EPSILON * (near[i]
+      ? 3 * Math.abs(logs[i])
+      : Math.abs(Math.log(rate)) + Math.abs(logReference) + Math.abs(logs[i])));
+    const { slope, intercept } = linearFit(times, logs, logErrors);
     const qi = Math.exp(logReference + intercept);
     return { qi, d: -slope, b: 0, rSquared: rateRSquared(times, values, qi, -slope, 0) };
   }
@@ -98,7 +106,10 @@ function fit(model, months, rates) {
   // For wider ranges keep the original scale to preserve small intercepts.
   const closeRates = Math.max(...values) <= 2 * reference;
   const reciprocals = values.map(rate => closeRates ? (reference - rate) / rate : reference / rate);
-  const { slope, intercept: fittedIntercept } = linearFit(times, reciprocals);
+  // Each reciprocal comes from one rounded division (the subtraction is exact),
+  // so its error is at most half an ulp; EPSILON * |y| bounds it.
+  const reciprocalErrors = reciprocals.map(y => Number.EPSILON * Math.abs(y));
+  const { slope, intercept: fittedIntercept } = linearFit(times, reciprocals, reciprocalErrors);
   const intercept = closeRates ? fittedIntercept + 1 : fittedIntercept;
   // The largest scaled reciprocal is 1. A zero intercept can pick up roundoff from the fit.
   if (intercept <= values.length * Number.EPSILON) {

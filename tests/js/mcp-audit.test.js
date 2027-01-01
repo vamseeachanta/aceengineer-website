@@ -53,6 +53,24 @@ test('rounding close reciprocal rates cannot turn zero harmonic decline into a f
     max_forecast_months: 600 })).toThrow(/does not decline/);
 });
 
+test('rounding in the reciprocal transform cannot turn zero harmonic decline into a forecast', () => {
+  // Producing days 0, 487, 943, 974, 1005, 1461, 1948 (mean 974). The scaled reciprocals
+  // 1774473.75/q are 145, 148, 111, 216, 111, 144, 147, and the sum of
+  // (t - 974) * 1774473.75/q is exactly zero.
+  const rates = Array(65).fill(0);
+  const positive = [12237.75, 11989.6875, 15986.25, 8215.15625, 15986.25, 12322.734375, 12071.25];
+  [0, 16, 31, 32, 33, 48, 64].forEach((i, j) => { rates[i] = positive[j]; });
+  expect(() => decline.compute({ first_month: '2018-12', monthly_oil_rate_bopd: rates, model: 'harmonic',
+    economic_limit_bopd: 50, max_forecast_months: 600 })).toThrow(/does not decline/);
+});
+
+test('rounding in the logarithms cannot turn zero exponential decline into a forecast', () => {
+  // Weights 6t - 451 are -451, -265, -97, 89, 269, 455. Grouping equal rates gives
+  // -362 ln 6400 - 362 ln 10000 + 724 ln 8000 = 0, since 6400 * 10000 = 8000^2.
+  expect(() => decline.compute({ first_month: '2023-01', monthly_oil_rate_bopd: [6400, 10000, 10000, 6400, 8000, 8000],
+    model: 'exponential', economic_limit_bopd: 50, max_forecast_months: 600 })).toThrow(/does not decline/);
+});
+
 test('a one-step drop in the last three rates retains its small harmonic decline', () => {
   const high = 900000;
   const low = high - 2 ** -33;

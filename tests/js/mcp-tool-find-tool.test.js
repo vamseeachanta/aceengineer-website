@@ -9,6 +9,15 @@ describe('find_tool', () => {
   const { call } = server();
   const find = job => call('find_tool', { job }).structuredContent;
 
+  test('the recorded replies match the committed catalogue, so a new tool cannot leave them stale', () => {
+    const golden = require('./fixtures/mcp-golden/find_tool.json');
+    const recorded = golden.cases.filter(c => c.outcome);
+    expect(recorded.length).toBeGreaterThan(0);
+    for (const c of recorded) {
+      expect(call('find_tool', c.arguments).structuredContent.result).toEqual(c.outcome.result);
+    }
+  });
+
   test('constructor in a job description is an ordinary search term', () => {
     const { matches } = find('Sling tension for a marine constructor').result;
     expect(matches[0].tool).toBe('sling_tension');

@@ -21,6 +21,7 @@ const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
+const trialCounter = require('./trial-counter');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
 const { sensitivity } = require('./sensitivity');
@@ -641,6 +642,12 @@ function createEndpoint(options) {
     limits,
     rate: new RateWindow(limits.anon, clock, options.maxTrackedClients),
     keyRate: new RateWindow(limits.key, clock, options.maxTrackedClients),
+    // Free-trial counter (#544): off unless MCP_TRIAL_COUNTER=on. MCP_TRIAL_STORE names the count directory on a worker host.
+    trial: trialCounter.createTrialCounter({
+      env,
+      store: options.trialStore || (env.MCP_TRIAL_COUNTER === 'on' && env.MCP_TRIAL_STORE
+        ? new trialCounter.FileStore(env.MCP_TRIAL_STORE) : new trialCounter.MemoryStore()),
+    }),
   };
   if (keyList.malformed) log({ event: 'mcp_config', malformed_key_entries: keyList.malformed }, options);
 
@@ -759,6 +766,11 @@ function createEndpoint(options) {
           if (!allowed) return who.keyId ? rateLimited(who, ctx.keyRate, limits.key) : rateLimited(who, ctx.rate, limits.anon);
         }
       }
+      if (TOOL_BY_NAME.has(params.name)) {
+        // The notice replaces the answer once the trial is used; it is not an error and is not counted.
+        // Admission and count are one step, so two workers at 49 calls cannot both be admitted.
+        if (!ctx.trial.admit(who).admitted) return finish({ result: ctx.trial.noticeResult(who) });
+      }
       const started = Date.now();
       function complete(answer) {
         if (answer.state) recordCall(params.name, answer.state, started, { ...ctx, access: who });
@@ -777,7 +789,7 @@ function createEndpoint(options) {
     }
   }
 
-  return { preflight, processBody };
+  return { preflight, processBody, trial: ctx.trial };
 }
 
 function createHandler(options = {}) {

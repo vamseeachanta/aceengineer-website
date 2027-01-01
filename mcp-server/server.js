@@ -21,6 +21,7 @@ const { LIMIT_NOTE } = require('./limits');
 const { applyUnitCheck, refusalAdvice, declaredUnit } = require('./unit-check');
 const { codeValuesProblem, outcomeWithCodeValues } = require('./code-values');
 const access = require('./access');
+const trialCounter = require('./trial-counter');
 const { sha256Of, provisionalReview } = require('./digest');
 const { loadTools } = require('./catalog');
 const { sensitivity } = require('./sensitivity');
@@ -257,7 +258,7 @@ function sentence(refusal, advice) {
   return `${/[.!?]$/.test(refusal) ? refusal : `${refusal}.`}${advice}`;
 }
 
-function calculate(params, env) {
+function calculate(params, env, statusAllowance) {
   const tool = typeof params.name === 'string' ? TOOL_BY_NAME.get(params.name) : undefined;
   if (!tool) return { error: { code: ERR.INVALID_PARAMS, message: 'Unknown tool: use a name from tools/list' } };
   const named = documentedNames(tool, params.arguments === undefined ? {} : params.arguments);
@@ -274,6 +275,7 @@ function calculate(params, env) {
       return { state: 'invalid_input', result: textResult(calculationRefusal(tool, args, cross), true) };
     }
     const outcome = args.code_values ? outcomeWithCodeValues(tool, args) : applyUnitCheck(tool, args, tool.stepCount ? tool.compute(args, env) : tool.compute(args));
+    if (statusAllowance) outcome.result.allowance = statusAllowance;
     const envelope = buildEnvelope(tool, args, outcome, env);
     return {
       state: 'ok',
@@ -643,6 +645,12 @@ function createEndpoint(options) {
     limits,
     rate: new RateWindow(limits.anon, clock, options.maxTrackedClients),
     keyRate: new RateWindow(limits.key, clock, options.maxTrackedClients),
+    // Free-trial counter (#544): off unless MCP_TRIAL_COUNTER=on. MCP_TRIAL_STORE names the count file on a worker host.
+    trial: trialCounter.createTrialCounter({
+      env,
+      store: options.trialStore || (env.MCP_TRIAL_COUNTER === 'on' && env.MCP_TRIAL_STORE
+        ? new trialCounter.FileStore(env.MCP_TRIAL_STORE) : new trialCounter.MemoryStore()),
+    }),
   };
   if (keyList.malformed) log({ event: 'mcp_config', malformed_key_entries: keyList.malformed }, options);
 
@@ -753,20 +761,27 @@ function createEndpoint(options) {
       if (!isCall) return finish(route.modern ? modernDispatch(message) : legacyDispatch(message));
 
       const params = message.params || {};
-      // A workflow counts one call per step: the request spent one, the further steps spend the rest.
-      const workflow = TOOL_BY_NAME.get(params.name);
-      if (workflow && workflow.stepCount > 1 && who.rateKey) {
-        for (let step = 1; step < workflow.stepCount; step += 1) {
+      const tool = TOOL_BY_NAME.get(params.name);
+      if (tool && ctx.trial.exhausted(who)) return finish({ result: ctx.trial.noticeResult(who) });
+      // A workflow spends one rate-limit count per step. Preflight spent the first.
+      if (tool && tool.stepCount > 1 && who.rateKey) {
+        for (let step = 1; step < tool.stepCount; step += 1) {
           const allowed = who.keyId ? ctx.keyRate.allowKey(`key:${who.keyId}`) : ctx.rate.allowKey(who.rateKey);
           if (!allowed) return who.keyId ? rateLimited(who, ctx.keyRate, limits.key) : rateLimited(who, ctx.rate, limits.anon);
         }
       }
+      // A multi-step workflow admitted above is counted as a single call.
+      const allowance = tool && ctx.trial.enabled && ctx.trial.record(who);
       const started = Date.now();
       function complete(answer) {
         if (answer.state) recordCall(params.name, answer.state, started, { ...ctx, access: who });
         return finish(answer);
       }
-      if (!options.forward || !TOOL_BY_NAME.has(params.name) || !allFinite(params.arguments)) {
+      // Only this endpoint knows the trial balance. Include it before computing the review digest.
+      if (params.name === 'deckhand_status' && allowance?.counted) {
+        return complete(calculate(params, env, allowance));
+      }
+      if (!options.forward || !tool || !allFinite(params.arguments)) {
         return complete(calculate(params, env));
       }
       const request = { name: params.name, arguments: params.arguments === undefined ? {} : params.arguments };
@@ -779,7 +794,7 @@ function createEndpoint(options) {
     }
   }
 
-  return { preflight, processBody };
+  return { preflight, processBody, trial: ctx.trial };
 }
 
 function createHandler(options = {}) {

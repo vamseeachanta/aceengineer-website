@@ -4,7 +4,7 @@
 const { uniform } = require('./_helpers');
 
 module.exports = {
-  // Invented strong-over-weak capacities around the Hossain et al. (2025) Table 2 span (preload 30 to 113 MN).
+  // Invented strong-over-weak capacities around the Jack-up conference 2025, Paper 13 Table 2 span (preload 30 to 113 MN).
   cases: r => {
     const preload = uniform(r, 30000, 110000);
     const qMax = preload * uniform(r, 0.5, 2.3);

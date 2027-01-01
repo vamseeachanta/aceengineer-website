@@ -1,0 +1,438 @@
+{
+ "tool": "package_thermal_resistance_stack",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "1f304e13d0c3516915ee7f5f3a2fcd8783d937d3",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.thermal.package_thermal.package_thermal_resistance_stack"
+ ],
+ "outputs": {
+  "die_power_w": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "ambient_temp_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "theta_jc_k_w": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "theta_ca_k_w": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "theta_ja_k_w": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "junction_temp_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tj_limit_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "margin_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "layers[].thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "layers[].conductivity_w_mk": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "layers[].area_mm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "layers[].resistance_k_w": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "layers[].fraction_of_theta_ja": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "layers[].temperature_rise_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sink.resistance_k_w": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sink.fraction_of_theta_ja": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "sink.temperature_rise_k": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "dominant.resistance_k_w": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "dominant.fraction_of_theta_ja": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "layers[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "layers[].segment": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "sink.name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "sink.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "dominant.name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic two-layer stack, 100 W, 0.5 K/W sink (the tool example; digitalmodel test_two_layer_stack_matches_t_over_k_a)",
+   "arguments": {
+    "die_power_w": 100,
+    "layer_stack": [
+     {
+      "name": "die",
+      "thickness_mm": 0.5,
+      "conductivity_w_mk": 100,
+      "area_mm2": 100
+     },
+     {
+      "name": "TIM",
+      "thickness_mm": 0.05,
+      "conductivity_w_mk": 5,
+      "area_mm2": 100
+     }
+    ],
+    "sink_rth_k_w": 0.5,
+    "ambient_temp_c": 25,
+    "tj_limit_c": 105
+   },
+   "expected": {
+    "die_power_w": 100.0,
+    "ambient_temp_c": 25.0,
+    "theta_jc_k_w": 0.15000000000000002,
+    "theta_ca_k_w": 0.5,
+    "theta_ja_k_w": 0.65,
+    "junction_temp_c": 90.0,
+    "tj_limit_c": 105.0,
+    "margin_k": 15.0,
+    "status": "within limit",
+    "layers[0].name": "die",
+    "layers[0].segment": "junction_to_case",
+    "layers[0].thickness_mm": 0.5,
+    "layers[0].conductivity_w_mk": 100.0,
+    "layers[0].area_mm2": 100.0,
+    "layers[0].resistance_k_w": 0.05000000000000001,
+    "layers[0].fraction_of_theta_ja": 0.07692307692307694,
+    "layers[0].temperature_rise_k": 5.000000000000001,
+    "layers[1].name": "TIM",
+    "layers[1].segment": "junction_to_case",
+    "layers[1].thickness_mm": 0.05,
+    "layers[1].conductivity_w_mk": 5.0,
+    "layers[1].area_mm2": 100.0,
+    "layers[1].resistance_k_w": 0.1,
+    "layers[1].fraction_of_theta_ja": 0.15384615384615385,
+    "layers[1].temperature_rise_k": 10.0,
+    "sink.name": "sink to ambient",
+    "sink.resistance_k_w": 0.5,
+    "sink.basis": "stated sink-to-ambient resistance",
+    "sink.fraction_of_theta_ja": 0.7692307692307692,
+    "sink.temperature_rise_k": 50.0,
+    "dominant.name": "sink to ambient",
+    "dominant.resistance_k_w": 0.5,
+    "dominant.fraction_of_theta_ja": 0.7692307692307692,
+    "not_established[0]": "spreading resistance",
+    "not_established[1]": "JESD51 test-board equivalence",
+    "not_established[2]": "contact resistance at interfaces unless given as a layer"
+   }
+  },
+  {
+   "label": "Synthetic case-side TIM and convection sink, 200 W (digitalmodel test_convection_sink_and_case_side_layers)",
+   "arguments": {
+    "die_power_w": 200,
+    "layer_stack": [
+     {
+      "name": "die",
+      "thickness_mm": 0.5,
+      "conductivity_w_mk": 100,
+      "area_mm2": 100
+     },
+     {
+      "name": "TIM",
+      "thickness_mm": 0.05,
+      "conductivity_w_mk": 5,
+      "area_mm2": 100
+     },
+     {
+      "name": "TIM2",
+      "thickness_mm": 0.1,
+      "conductivity_w_mk": 4,
+      "area_mm2": 400,
+      "segment": "case_to_sink"
+     }
+    ],
+    "sink_h_w_m2k": 500,
+    "sink_area_mm2": 10000,
+    "ambient_temp_c": 35,
+    "tj_limit_c": 100
+   },
+   "expected": {
+    "die_power_w": 200.0,
+    "ambient_temp_c": 35.0,
+    "theta_jc_k_w": 0.15000000000000002,
+    "theta_ca_k_w": 0.2625,
+    "theta_ja_k_w": 0.41250000000000003,
+    "junction_temp_c": 117.5,
+    "tj_limit_c": 100.0,
+    "margin_k": -17.5,
+    "status": "exceeds limit",
+    "layers[0].name": "die",
+    "layers[0].segment": "junction_to_case",
+    "layers[0].thickness_mm": 0.5,
+    "layers[0].conductivity_w_mk": 100.0,
+    "layers[0].area_mm2": 100.0,
+    "layers[0].resistance_k_w": 0.05000000000000001,
+    "layers[0].fraction_of_theta_ja": 0.12121212121212123,
+    "layers[0].temperature_rise_k": 10.000000000000002,
+    "layers[1].name": "TIM",
+    "layers[1].segment": "junction_to_case",
+    "layers[1].thickness_mm": 0.05,
+    "layers[1].conductivity_w_mk": 5.0,
+    "layers[1].area_mm2": 100.0,
+    "layers[1].resistance_k_w": 0.1,
+    "layers[1].fraction_of_theta_ja": 0.24242424242424243,
+    "layers[1].temperature_rise_k": 20.0,
+    "layers[2].name": "TIM2",
+    "layers[2].segment": "case_to_sink",
+    "layers[2].thickness_mm": 0.1,
+    "layers[2].conductivity_w_mk": 4.0,
+    "layers[2].area_mm2": 400.0,
+    "layers[2].resistance_k_w": 0.06250000000000001,
+    "layers[2].fraction_of_theta_ja": 0.15151515151515155,
+    "layers[2].temperature_rise_k": 12.500000000000004,
+    "sink.name": "sink to ambient",
+    "sink.resistance_k_w": 0.2,
+    "sink.basis": "convection R = 1 / (h A)",
+    "sink.fraction_of_theta_ja": 0.48484848484848486,
+    "sink.temperature_rise_k": 40.0,
+    "dominant.name": "sink to ambient",
+    "dominant.resistance_k_w": 0.2,
+    "dominant.fraction_of_theta_ja": 0.48484848484848486,
+    "not_established[0]": "spreading resistance",
+    "not_established[1]": "JESD51 test-board equivalence",
+    "not_established[2]": "contact resistance at interfaces unless given as a layer"
+   }
+  },
+  {
+   "label": "Made-up five-layer stack with unnamed layers, a lid and a dominant TIM, 350 W",
+   "arguments": {
+    "die_power_w": 350,
+    "layer_stack": [
+     {
+      "thickness_mm": 0.775,
+      "conductivity_w_mk": 148,
+      "area_mm2": 600
+     },
+     {
+      "name": "TIM1",
+      "thickness_mm": 0.04,
+      "conductivity_w_mk": 3.5,
+      "area_mm2": 600
+     },
+     {
+      "name": "copper lid",
+      "thickness_mm": 2.0,
+      "conductivity_w_mk": 390,
+      "area_mm2": 2500
+     },
+     {
+      "name": "TIM2",
+      "thickness_mm": 0.1,
+      "conductivity_w_mk": 6.0,
+      "area_mm2": 2500,
+      "segment": "case_to_sink"
+     },
+     {
+      "name": "cold plate base",
+      "thickness_mm": 3.0,
+      "conductivity_w_mk": 390,
+      "area_mm2": 2500,
+      "segment": "case_to_sink"
+     }
+    ],
+    "sink_rth_k_w": 0.05,
+    "ambient_temp_c": 30,
+    "tj_limit_c": 95
+   },
+   "expected": {
+    "die_power_w": 350.0,
+    "ambient_temp_c": 30.0,
+    "theta_jc_k_w": 0.029826378576378577,
+    "theta_ca_k_w": 0.059743589743589745,
+    "theta_ja_k_w": 0.08956996831996833,
+    "junction_temp_c": 61.349488911988914,
+    "tj_limit_c": 95.0,
+    "margin_k": 33.650511088011086,
+    "status": "within limit",
+    "layers[0].name": "layer 0",
+    "layers[0].segment": "junction_to_case",
+    "layers[0].thickness_mm": 0.775,
+    "layers[0].conductivity_w_mk": 148.0,
+    "layers[0].area_mm2": 600.0,
+    "layers[0].resistance_k_w": 0.008727477477477479,
+    "layers[0].fraction_of_theta_ja": 0.09743754118903505,
+    "layers[0].temperature_rise_k": 3.0546171171171177,
+    "layers[1].name": "TIM1",
+    "layers[1].segment": "junction_to_case",
+    "layers[1].thickness_mm": 0.04,
+    "layers[1].conductivity_w_mk": 3.5,
+    "layers[1].area_mm2": 600.0,
+    "layers[1].resistance_k_w": 0.01904761904761905,
+    "layers[1].fraction_of_theta_ja": 0.21265631109275115,
+    "layers[1].temperature_rise_k": 6.666666666666667,
+    "layers[2].name": "copper lid",
+    "layers[2].segment": "junction_to_case",
+    "layers[2].thickness_mm": 2.0,
+    "layers[2].conductivity_w_mk": 390.0,
+    "layers[2].area_mm2": 2500.0,
+    "layers[2].resistance_k_w": 0.0020512820512820513,
+    "layers[2].fraction_of_theta_ja": 0.02290144888691166,
+    "layers[2].temperature_rise_k": 0.717948717948718,
+    "layers[3].name": "TIM2",
+    "layers[3].segment": "case_to_sink",
+    "layers[3].thickness_mm": 0.1,
+    "layers[3].conductivity_w_mk": 6.0,
+    "layers[3].area_mm2": 2500.0,
+    "layers[3].resistance_k_w": 0.006666666666666667,
+    "layers[3].fraction_of_theta_ja": 0.07442970888246289,
+    "layers[3].temperature_rise_k": 2.3333333333333335,
+    "layers[4].name": "cold plate base",
+    "layers[4].segment": "case_to_sink",
+    "layers[4].thickness_mm": 3.0,
+    "layers[4].conductivity_w_mk": 390.0,
+    "layers[4].area_mm2": 2500.0,
+    "layers[4].resistance_k_w": 0.003076923076923077,
+    "layers[4].fraction_of_theta_ja": 0.03435217333036749,
+    "layers[4].temperature_rise_k": 1.0769230769230769,
+    "sink.name": "sink to ambient",
+    "sink.resistance_k_w": 0.05,
+    "sink.basis": "stated sink-to-ambient resistance",
+    "sink.fraction_of_theta_ja": 0.5582228166184717,
+    "sink.temperature_rise_k": 17.5,
+    "dominant.name": "sink to ambient",
+    "dominant.resistance_k_w": 0.05,
+    "dominant.fraction_of_theta_ja": 0.5582228166184717,
+    "not_established[0]": "spreading resistance",
+    "not_established[1]": "JESD51 test-board equivalence",
+    "not_established[2]": "contact resistance at interfaces unless given as a layer"
+   }
+  },
+  {
+   "label": "Made-up single layer with a still-air convection sink, limit exceeded",
+   "arguments": {
+    "die_power_w": 5,
+    "layer_stack": [
+     {
+      "name": "mould",
+      "thickness_mm": 1.2,
+      "conductivity_w_mk": 0.9,
+      "area_mm2": 225
+     }
+    ],
+    "sink_h_w_m2k": 10,
+    "sink_area_mm2": 900,
+    "ambient_temp_c": 40,
+    "tj_limit_c": 125
+   },
+   "expected": {
+    "die_power_w": 5.0,
+    "ambient_temp_c": 40.0,
+    "theta_jc_k_w": 5.925925925925926,
+    "theta_ca_k_w": 111.11111111111111,
+    "theta_ja_k_w": 117.03703703703704,
+    "junction_temp_c": 625.1851851851852,
+    "tj_limit_c": 125.0,
+    "margin_k": -500.1851851851852,
+    "status": "exceeds limit",
+    "layers[0].name": "mould",
+    "layers[0].segment": "junction_to_case",
+    "layers[0].thickness_mm": 1.2,
+    "layers[0].conductivity_w_mk": 0.9,
+    "layers[0].area_mm2": 225.0,
+    "layers[0].resistance_k_w": 5.925925925925926,
+    "layers[0].fraction_of_theta_ja": 0.05063291139240506,
+    "layers[0].temperature_rise_k": 29.629629629629626,
+    "sink.name": "sink to ambient",
+    "sink.resistance_k_w": 111.11111111111111,
+    "sink.basis": "convection R = 1 / (h A)",
+    "sink.fraction_of_theta_ja": 0.949367088607595,
+    "sink.temperature_rise_k": 555.5555555555555,
+    "dominant.name": "sink to ambient",
+    "dominant.resistance_k_w": 111.11111111111111,
+    "dominant.fraction_of_theta_ja": 0.949367088607595,
+    "not_established[0]": "spreading resistance",
+    "not_established[1]": "JESD51 test-board equivalence",
+    "not_established[2]": "contact resistance at interfaces unless given as a layer"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings)."
+}

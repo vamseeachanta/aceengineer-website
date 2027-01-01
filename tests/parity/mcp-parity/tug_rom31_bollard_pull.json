@@ -1,0 +1,321 @@
+{
+ "tool": "tug_rom31_bollard_pull",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "dc28ef4c393931da25f4b94627407ed96c0f706c",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.tug.rom31_bollard_pull.bollard_pull_from_brake_power"
+ ],
+ "outputs": {
+  "brake_power_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "brake_power_cv": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kpf_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kpf_mid": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kpf_max": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kpf_t_per_kw_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kpf_t_per_kw_mid": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "kpf_t_per_kw_max": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bollard_pull_t_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bollard_pull_t_mid": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bollard_pull_t_max": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "toolkit_factor_t_per_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "toolkit_bollard_pull_t": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "toolkit_ratio_to_rom_mid": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "propeller": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "rom_row": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "band_cv": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "toolkit_propulsion": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "toolkit_inside_rom_range": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "1500 CV fixed-pitch tug, 500-2000 CV band, toolkit conventional below the ROM row (the tool example, digitalmodel test case)",
+   "arguments": {
+    "brake_power_kw": 1103.248125,
+    "propeller": "fixed_pitch"
+   },
+   "expected": {
+    "brake_power_kw": 1103.248125,
+    "brake_power_cv": 1500.0,
+    "propeller": "fixed_pitch",
+    "rom_row": "Hélices de paso fijo",
+    "band_cv": "500-2000",
+    "kpf_min": 10.0,
+    "kpf_mid": 10.5,
+    "kpf_max": 11.0,
+    "kpf_t_per_kw_min": 0.013596216173039043,
+    "kpf_t_per_kw_mid": 0.014276026981690995,
+    "kpf_t_per_kw_max": 0.014955837790342947,
+    "bollard_pull_t_min": 15.0,
+    "bollard_pull_t_mid": 15.75,
+    "bollard_pull_t_max": 16.5,
+    "toolkit_propulsion": "conventional",
+    "toolkit_factor_t_per_kw": 0.011,
+    "toolkit_bollard_pull_t": 12.135729375,
+    "toolkit_ratio_to_rom_mid": 0.7705225,
+    "toolkit_inside_rom_range": false,
+    "status": "cited"
+   }
+  },
+  {
+   "label": "3000 CV Schottel tug, 2000-4000 CV band, toolkit ASD above the ROM row (digitalmodel test case)",
+   "arguments": {
+    "brake_power_kw": 2206.49625,
+    "propeller": "schottel"
+   },
+   "expected": {
+    "brake_power_kw": 2206.49625,
+    "brake_power_cv": 3000.0,
+    "propeller": "schottel",
+    "rom_row": "Hélices sistema Schottel",
+    "band_cv": "2000-4000",
+    "kpf_min": 8.0,
+    "kpf_mid": 8.5,
+    "kpf_max": 9.0,
+    "kpf_t_per_kw_min": 0.010876972938431234,
+    "kpf_t_per_kw_mid": 0.011556783747083186,
+    "kpf_t_per_kw_max": 0.012236594555735138,
+    "bollard_pull_t_min": 24.0,
+    "bollard_pull_t_mid": 25.5,
+    "bollard_pull_t_max": 27.0,
+    "toolkit_propulsion": "asd",
+    "toolkit_factor_t_per_kw": 0.0145,
+    "toolkit_bollard_pull_t": 31.994195625000003,
+    "toolkit_ratio_to_rom_mid": 1.2546743382352943,
+    "toolkit_inside_rom_range": false,
+    "status": "cited"
+   }
+  },
+  {
+   "label": "3000 CV Voith-Schneider tug, toolkit tractor inside the ROM row (digitalmodel test case)",
+   "arguments": {
+    "brake_power_kw": 2206.49625,
+    "propeller": "voith_schneider"
+   },
+   "expected": {
+    "brake_power_kw": 2206.49625,
+    "brake_power_cv": 3000.0,
+    "propeller": "voith_schneider",
+    "rom_row": "Hélices sistema Voith-Schneider",
+    "band_cv": "2000-4000",
+    "kpf_min": 8.5,
+    "kpf_mid": 8.75,
+    "kpf_max": 9.0,
+    "kpf_t_per_kw_min": 0.011556783747083186,
+    "kpf_t_per_kw_mid": 0.011896689151409161,
+    "kpf_t_per_kw_max": 0.012236594555735138,
+    "bollard_pull_t_min": 25.5,
+    "bollard_pull_t_mid": 26.25,
+    "bollard_pull_t_max": 27.0,
+    "toolkit_propulsion": "tractor_vsp",
+    "toolkit_factor_t_per_kw": 0.012,
+    "toolkit_bollard_pull_t": 26.477955,
+    "toolkit_ratio_to_rom_mid": 1.0086840000000001,
+    "toolkit_inside_rom_range": true,
+    "status": "cited"
+   }
+  },
+  {
+   "label": "2000 CV Voith-Schneider tug, the edge of both bands: the 500-2000 CV row (digitalmodel test case)",
+   "arguments": {
+    "brake_power_kw": 1470.9975,
+    "propeller": "voith_schneider"
+   },
+   "expected": {
+    "brake_power_kw": 1470.9975,
+    "brake_power_cv": 2000.0,
+    "propeller": "voith_schneider",
+    "rom_row": "Hélices sistema Voith-Schneider",
+    "band_cv": "500-2000",
+    "kpf_min": 9.0,
+    "kpf_mid": 9.25,
+    "kpf_max": 9.5,
+    "kpf_t_per_kw_min": 0.012236594555735138,
+    "kpf_t_per_kw_mid": 0.012576499960061115,
+    "kpf_t_per_kw_max": 0.01291640536438709,
+    "bollard_pull_t_min": 18.0,
+    "bollard_pull_t_mid": 18.5,
+    "bollard_pull_t_max": 19.0,
+    "toolkit_propulsion": "tractor_vsp",
+    "toolkit_factor_t_per_kw": 0.012,
+    "toolkit_bollard_pull_t": 17.65197,
+    "toolkit_ratio_to_rom_mid": 0.9541605405405404,
+    "toolkit_inside_rom_range": false,
+    "status": "cited"
+   }
+  },
+  {
+   "label": "1000 CV controllable-pitch tug: no toolkit type matches (digitalmodel test case)",
+   "arguments": {
+    "brake_power_kw": 735.49875,
+    "propeller": "controllable_pitch"
+   },
+   "expected": {
+    "brake_power_kw": 735.49875,
+    "brake_power_cv": 1000.0,
+    "propeller": "controllable_pitch",
+    "rom_row": "Hélices de paso variable",
+    "band_cv": "500-2000",
+    "kpf_min": 10.5,
+    "kpf_mid": 11.0,
+    "kpf_max": 11.5,
+    "kpf_t_per_kw_min": 0.014276026981690995,
+    "kpf_t_per_kw_mid": 0.014955837790342947,
+    "kpf_t_per_kw_max": 0.015635648598994897,
+    "bollard_pull_t_min": 10.5,
+    "bollard_pull_t_mid": 11.0,
+    "bollard_pull_t_max": 11.5,
+    "toolkit_propulsion": null,
+    "toolkit_factor_t_per_kw": null,
+    "toolkit_bollard_pull_t": null,
+    "toolkit_ratio_to_rom_mid": null,
+    "toolkit_inside_rom_range": null,
+    "status": "cited"
+   }
+  },
+  {
+   "label": "invented 2500 kW tug with controllable pitch in a nozzle, 2000-4000 CV band",
+   "arguments": {
+    "brake_power_kw": 2500,
+    "propeller": "controllable_pitch_nozzle"
+   },
+   "expected": {
+    "brake_power_kw": 2500.0,
+    "brake_power_cv": 3399.054043259761,
+    "propeller": "controllable_pitch_nozzle",
+    "rom_row": "Hélices de paso variable con tobera",
+    "band_cv": "2000-4000",
+    "kpf_min": 11.5,
+    "kpf_mid": 12.0,
+    "kpf_max": 12.5,
+    "kpf_t_per_kw_min": 0.015635648598994897,
+    "kpf_t_per_kw_mid": 0.01631545940764685,
+    "kpf_t_per_kw_max": 0.016995270216298805,
+    "bollard_pull_t_min": 39.08912149748725,
+    "bollard_pull_t_mid": 40.78864851911713,
+    "bollard_pull_t_max": 42.488175540747015,
+    "toolkit_propulsion": null,
+    "toolkit_factor_t_per_kw": null,
+    "toolkit_bollard_pull_t": null,
+    "toolkit_ratio_to_rom_mid": null,
+    "toolkit_inside_rom_range": null,
+    "status": "cited"
+   }
+  },
+  {
+   "label": "invented 5000 kW tug, 6798 CV, above the 5.4.4 table: not established",
+   "arguments": {
+    "brake_power_kw": 5000,
+    "propeller": "fixed_pitch_nozzle"
+   },
+   "expected": {
+    "brake_power_kw": 5000.0,
+    "brake_power_cv": 6798.108086519522,
+    "propeller": "fixed_pitch_nozzle",
+    "rom_row": "Hélices de paso fijo con tobera",
+    "band_cv": null,
+    "kpf_min": null,
+    "kpf_mid": null,
+    "kpf_max": null,
+    "kpf_t_per_kw_min": null,
+    "kpf_t_per_kw_mid": null,
+    "kpf_t_per_kw_max": null,
+    "bollard_pull_t_min": null,
+    "bollard_pull_t_mid": null,
+    "bollard_pull_t_max": null,
+    "toolkit_propulsion": null,
+    "toolkit_factor_t_per_kw": null,
+    "toolkit_bollard_pull_t": null,
+    "toolkit_ratio_to_rom_mid": null,
+    "toolkit_inside_rom_range": null,
+    "status": "not established"
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the engine gaps reach the caller as warnings)."
+}

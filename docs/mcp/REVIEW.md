@@ -18,7 +18,7 @@ The block is the last field of the result:
 }
 ```
 
-- `digest` is the SHA-256 of everything else in the result: inputs, result, warnings, method, assumptions, validity range and code version. `input_hash` covers the tool name and inputs only.
+- `digest` is the SHA-256 of everything else in the result: inputs, result, warnings, method, assumptions, validity range, sensitivity line and code version. `input_hash` covers the tool name and inputs only.
 - `tool_version` is the server version and the short commit. A tool has no version number of its own.
 - The server always returns `provisional`. A client that does not use the block can ignore it.
 

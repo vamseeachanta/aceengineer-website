@@ -33,6 +33,47 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
+# The website compares whole awards. Keep the original file hashes and make the
+# denominator explicit wherever the input table rounds or uses a different scope.
+AWARD_BASIS = {
+    "surf_km": "Award value divided by the stated line length. Included equipment varies by award. "
+               "See each scope_note and derivation for the equipment and lengths counted.",
+    "host_tonnes": "Fabrication award divided by stated weight. Scopes include fixed-platform topsides only "
+                   "and complete floating hosts. The weight basis varies by award.",
+}
+
+
+def award_reference(xc, repo):
+    reference = xc.load_reference(repo)
+    for row in reference.rates or []:
+        if row["RATE_ID"] == "inst-culzean-subsea7-2015":
+            row.update(
+                RATE_LOW=str(150 / (52 + 3.6)),
+                DERIVATION="RATE_LOW = 150 / (52 + 3.6) (USD MM / km of export and condensate pipelines)",
+                NOTES="The award exceeds USD 150 million. Both pipelines count towards the 55.6 km total. "
+                      "https://www.subsea7.com/content/dam/subsea7-corporate2018/Company_News/2015/SUBCCulzean01092015_F.pdf",
+            )
+        elif row["RATE_ID"] == "inst-sakarya-subsea7-2023":
+            row.update(
+                RATE_LOW=str(750 / 37),
+                DERIVATION="RATE_LOW = 750 / 37 (USD MM / km of infield flowlines)",
+                NOTES="The award exceeds USD 750 million. It includes 47 km of umbilicals, excluded from the flowline length. "
+                      "https://www.subsea7.com/en/media/company-news/2023/Subsea7_confirms_major_contract_offshore_Turkiye.html",
+            )
+        elif row["RATE_ID"] == "sub-jack-stmalo-cameron-2010":
+            row.update(
+                VALUE_KIND="lower_bound", RATE_VALUE="", RATE_LOW=str(230 / 12),
+                DERIVATION="RATE_LOW = 230 / 12 (USD MM / tree)",
+                NOTES="The award for 12 trees exceeds USD 230 million. The announcement gives no upper bound. "
+                      "https://ae.marketscreener.com/quote/stock/CAMERON-INTERNATIONAL-COR-11973/news/CAMERON-INTL-Cameron-Receives-Award-for-Subsea-Systems-from-Chevron-13301472/",
+            )
+        elif row["RATE_ID"] == "inst-qatargas-mcdermott-2023":
+            row.update(RATE_LOW=str(750 / 190), RATE_HIGH=str(1500 / 190))
+        elif row["RATE_ID"] == "flt-martin-linge-topsides-2012":
+            row["NOTES"] = "Fixed-platform topsides only, including living quarters. The 25,000 t weight is approximate."
+    return reference
+
+
 def number(text):
     return float(text) if text else None
 
@@ -61,6 +102,33 @@ def rate_rows(xc, ur, rates):
     return rows
 
 
+# Only publish reviewed field citations from NOTES, never the free text.
+QUANTITY_SOURCES = {
+    "Sole gas project (upstream)": {
+        "umbilical_km": ("Oil & Gas Journal, offshore phase of Sole field development", "Offshore works", 2019),
+    },
+    "Begonia (Block 17/06 tie-back to Pazflor)": {
+        "umbilical_km": ("ANPG, Primeiro Óleo newsletter, edition 39", "p. 2", 2025),
+    },
+    "Aseng Gas Monetization Project (Block I)": {
+        "umbilical_km": ("Subsea7, installation award offshore Equatorial Guinea", "Contract scope", 2026),
+    },
+    "Atoll Phase One": {
+        "umbilical_km": ("Subsea7, Atoll installation award", "p. 1", 2016),
+    },
+}
+
+
+def quantity_sources(row):
+    sources = {}
+    for column, (title, page, year) in QUANTITY_SOURCES.get(row.project, {}).items():
+        match = re.search(rf"\b{column.upper()}=(https://[^\s;]+)", row.notes)
+        if not match or row.quantities[column] is None:
+            raise ValueError(f"Missing {column} evidence for {row.project}")
+        sources[column] = {"source_title": title, "source_url": match[1], "page_reference": page, "source_year": year}
+    return sources
+
+
 def register_rows(xc, register):
     columns = list(dict.fromkeys(xc.REGISTER_QUANTITIES.values()))
     return [
@@ -69,6 +137,7 @@ def register_rows(xc, register):
             "has_capex": r.has_capex, "capex_usable": xc._register_usable_capex(r), "capex_usd_mm": r.capex_usd_mm,
             "capex_scope": r.capex_scope, "money_year": r.money_year,
             "quantities": {c: r.quantities[c] for c in columns if r.quantities[c] is not None},
+            **({"quantity_sources": sources} if (sources := quantity_sources(r)) else {}),
             "confidence": r.confidence, "source_title": r.source_title, "source_url": r.source_url,
             "page_reference": r.page_reference, "retrieved": r.accessed_date,
         }
@@ -93,7 +162,7 @@ def main(argv=None):
 
     if repo not in Path(xc.__file__).resolve().parents:
         sys.exit(f"imported worldenergydata from {xc.__file__}, not from {repo}")
-    reference = xc.load_reference(repo)
+    reference = award_reference(xc, repo)
     failed = {k: v for k, v in reference.datasets.items() if v["status"] != "loaded"}
     if failed:
         sys.exit(f"reference tables not loaded: {failed}")
@@ -102,7 +171,7 @@ def main(argv=None):
 
     rows = {
         "elements": {
-            key: {"per": spec["per"], "divisor": spec["divisor"], "basis": spec["basis"],
+            key: {"per": spec["per"], "divisor": spec["divisor"], "basis": AWARD_BASIS.get(key, spec["basis"]),
                   "selection": {k: spec[k] for k in ("category", "unit", "scope", "item")} | {"currency": "USD"}}
             for key, spec in xc.UNIT_RATE_ELEMENTS.items()
         },

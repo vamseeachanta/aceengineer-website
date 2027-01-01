@@ -1,0 +1,58 @@
+[
+  {
+    "id": "fire_water_demand-1",
+    "question": "A process deck of 400 m² at 10 L/min/m² and a wellhead area of 150 m² at 20 L/min/m² (rates from our project basis, rate table) discharge at once into a 0.3 m bore ring main (roughness 0.045 mm, seawater 1025 kg/m³, 1.19e-6 m²/s) with paths of 120 m and 360 m, rising 15 m to the remote node, which needs 700 kPa. What are the fire-water demand and the pump discharge pressure?",
+    "tools": [
+      "fire_water_demand"
+    ],
+    "recorded": [
+      {
+        "name": "fire_water_demand",
+        "arguments": {
+          "deluge_zones": [
+            {
+              "name": "process deck",
+              "area_m2": 400,
+              "application_rate_lpm_m2": 10
+            },
+            {
+              "name": "wellhead",
+              "area_m2": 150,
+              "application_rate_lpm_m2": 20
+            }
+          ],
+          "rate_basis": {
+            "standard": "user basis",
+            "edition": "project",
+            "clause": "rate table"
+          },
+          "ring_main": {
+            "inner_diameter_m": 0.3,
+            "roughness_m": 4.5e-05,
+            "density_kg_m3": 1025,
+            "kinematic_viscosity_m2_s": 1.19e-06,
+            "path_a_length_m": 120,
+            "path_b_length_m": 360,
+            "elevation_change_m": 15
+          },
+          "remote_pressure_required_kpa": 700
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "fire_water_demand.result.demand_m3_h",
+        "value": 420.0,
+        "tolerance": 0.001
+      },
+      {
+        "source": "fire_water_demand.result.pump_discharge_pressure_kpa",
+        "value": 854.504,
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "velocity check not established"
+    ]
+  }
+]

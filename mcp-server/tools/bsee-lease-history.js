@@ -14,7 +14,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { RefusedInput } = require('./common');
 const {
-  DATED: OWNER_REMARKS, PRESENT: MAIN, COMPANIES, parseDate, parsePercent, clean, companyName, LeaseHolders, interestFailures,
+  DATED: OWNER_REMARKS, PRESENT: MAIN, COMPANIES, NOT_ISSUED, parseDate, parsePercent, clean, companyName, LeaseHolders, interestFailures,
 } = require('../lease-holders');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -31,9 +31,10 @@ const COLUMNS = ['lease_number', 'area_code', 'block_number', 'event_date', 'eve
   'effective_date', 'approval_date', 'end_date', 'status', 'sale_number', 'sale_date', 'related_leases', 'field_name_code', 'field_nickname',
   'detail', 'source_file', 'source_record', 'source_sha256', 'joined_records'];
 const EVENT_ORDER = {
-  lease_effective: 0, owner: 1, operator_designation: 2, segregation: 3, remark: 4, deepwater_field: 5, expired: 6, terminated: 6, relinquished: 6, status: 7,
+  lease_effective: 0, not_issued: 0, owner: 1, operating_rights: 1, assignment_group: 1, terminated_interest: 1,
+  operator_designation: 2, segregation: 3, remark: 4, deepwater_field: 5, expired: 6, terminated: 6, relinquished: 6, cancelled: 6, status: 7,
 };
-const ENDED_STATUS = { EXPIR: 'expired', TERMIN: 'terminated', RELINQ: 'relinquished' };
+const ENDED_STATUS = { EXPIR: 'expired', TERMIN: 'terminated', RELINQ: 'relinquished', CANCEL: 'cancelled' };
 const NO_STATUS_DATE = 'Status at retrieval; the source gives no status date';
 const OPERATOR = /\bdesignat\w*\s+(.+?)\s+as\s+(?:the\s+)?(?:new\s+)?operator/is;
 const LEASE_IN_TEXT = /\b(?:OCS[- ]?)?([GN])[- ]?(\d{4,5})\b/g;
@@ -86,7 +87,7 @@ function buildLease(snapshot, lease) {
 
   for (const [ordinal, effective, expiry, status, sale, saleDate] of leases) {
     const start = parseDate(effective);
-    add(LEASES, ordinal, 'lease_effective', {
+    add(LEASES, ordinal, NOT_ISSUED.has(status.trim()) ? 'not_issued' : 'lease_effective', {
       event_date: start, effective_date: start, end_date: parseDate(expiry), status: orNull(status), sale_number: orNull(sale),
       sale_date: parseDate(saleDate), detail: expiry.trim() ? 'Primary term ends on end_date' : null,
     });
@@ -103,7 +104,7 @@ function buildLease(snapshot, lease) {
   }
   for (const [ordinal, company, name, status, aliquot, approved, ended, share, effectiveRaw] of main) {
     const effective = parseDate(effectiveRaw);
-    add(MAIN, ordinal, 'owner', {
+    add(MAIN, ordinal, status.trim() === 'T' ? 'terminated_interest' : 'owner', {
       event_date: effective, assignee: orNull(name), company_number: orNull(company), share_pct: parsePercent(share), aliquot: orNull(aliquot),
       effective_date: effective, approval_date: parseDate(approved), end_date: parseDate(ended), status: orNull(status),
     });
@@ -118,9 +119,11 @@ function buildLease(snapshot, lease) {
   }
   for (const [ordinal, approved, group, effectiveRaw, description] of groups) {
     const effective = parseDate(effectiveRaw);
+    // Some groups describe only a depth interval or a merger with record title.
+    const event = /\boperating\s+rights?\b/i.test(description) && !/\btitle\b/i.test(description) ? 'operating_rights' : 'assignment_group';
     for (const [shareOrdinal, , company, share] of shares.filter(([, key]) => key.trim() === group.trim())) {
       const [name, joined] = companyName(snapshot, company.trim(), effective);
-      add(GROUPS, ordinal, 'owner', {
+      add(GROUPS, ordinal, event, {
         event_date: effective, assignee: name, company_number: orNull(company), share_pct: parsePercent(share), effective_date: effective,
         approval_date: parseDate(approved), detail: clean(description), joined_records: [`${ASSIGNS}:${shareOrdinal}`, joined].filter(Boolean).join('; '),
       });
@@ -142,34 +145,43 @@ function buildLease(snapshot, lease) {
     }
     add(REMARKS, ordinal, event, fields);
   }
-  for (const [ordinal, , , statusRaw, effective, expiry] of lab) {
+  const locations = new Map();
+  function location(area, block) {
+    const place = { area_code: orNull(area), block_number: blockNumber(block) };
+    locations.set(`${area.trim()} ${block.trim()}`, place);
+    return place;
+  }
+  for (const [ordinal, area, block, statusRaw, effective, expiry] of lab) {
     const status = orNull(statusRaw);
     const event = ENDED_STATUS[status] || 'status';
     const ended = parseDate(expiry);
     add(LAB, ordinal, event, {
+      ...location(area, block),
       event_date: event === 'status' ? null : ended, effective_date: parseDate(effective), end_date: ended, status,
       detail: event === 'status' ? NO_STATUS_DATE : null,
     });
   }
-  for (const [ordinal, nickname, , , company, code, discovered, fieldFirst, qualified, leaseFirst, expiry] of deep) {
+  for (const [ordinal, nickname, area, block, company, code, discovered, fieldFirst, qualified, leaseFirst, expiry] of deep) {
     const detail = [['company', company], ['discovered', discovered], ['field first production', fieldFirst], ['lease qualified', qualified],
       ['lease first production', leaseFirst]].filter(([, value]) => value.trim()).map(([label, value]) => `${label} ${value.trim()}`);
     add(DEEP, ordinal, 'deepwater_field', {
+      ...location(area, block),
       event_date: parseDate(qualified), end_date: parseDate(expiry), field_name_code: orNull(code), field_nickname: orNull(nickname),
       detail: detail.join('; ') || null,
     });
   }
 
-  // Area, block and field of the lease, from its first record in each member.
-  const place = { area: null, block: null, code: null, nickname: null };
-  if (lab.length) Object.assign(place, { area: orNull(lab[0][1]), block: blockNumber(lab[0][2]) });
-  if (deep.length) {
-    const [, nickname, area, block, , code] = deep[0];
-    Object.assign(place, { area: place.area || orNull(area), block: place.block ?? blockNumber(block), code: orNull(code), nickname: orNull(nickname) });
-  }
-  for (const row of rows) {
-    Object.assign(row, { area_code: place.area, block_number: place.block,
-      field_name_code: row.field_name_code || place.code, field_nickname: row.field_nickname || place.nickname });
+  // A lease-wide event has a location only when the source records agree.
+  if (locations.size === 1) {
+    const [place] = locations.values();
+    const field = deep.length && deep.every(r => r[5] === deep[0][5] && r[1] === deep[0][1]) ? deep[0] : null;
+    for (const row of rows) {
+      Object.assign(row, place);
+      if (field) {
+        row.field_name_code = orNull(field[5]);
+        row.field_nickname = orNull(field[1]);
+      }
+    }
   }
   return rows;
 }
@@ -329,9 +341,9 @@ function compute(args, snapshot = loadSnapshot()) {
   };
   return {
     result,
-    method: 'Rows are the BOEM records of the lease, one for each dated event, in date order; undated rows (current status) come last. source_file and '
+    method: 'Rows are the BOEM records of the lease, one for each dated event, in date order; undated rows come last. source_file and '
       + 'source_record name the BOEM file and the record number in it, and source_sha256 pins that file. A company name that is not in the record is joined '
-      + 'from the BOEM company file by company number and date, and joined_records names that record. Operator designations and segregations are read from '
+      + 'from the BOEM company file by company number and date, and joined_records names that record. Operator designations, segregations and consolidation effective dates are read from '
       + 'the text of BOEM remarks. Holders come from the serial register, which lists the full set of '
       + 'owners after each assignment: the sets are read in order of approval, and the set in force on a date gives its holders. A holder\'s end_date is the day '
       + 'the next assignment took effect or, where end_basis is "lease ended", the last day of the lease. The set still open at retrieval must agree with BOEM\'s '
@@ -347,9 +359,10 @@ function compute(args, snapshot = loadSnapshot()) {
     assumptions: [
       'The rows are BOEM\'s records as published on the retrieval date. This is not a title opinion or a legal record: BOEM states that its database may contain errors.',
       'Owner rows from different BOEM files are not merged. The same assignment can appear in more than one row, so do not add share_pct over rows.',
-      'Rows from lease_owners_main are the owners on the retrieval date, not on an earlier date.',
+      'Only status C in lease_owners_main identifies current owners at retrieval. Status T marks a terminated interest.',
       'Holder dates are the effective dates of assignments, which can be earlier than the approval. A changed share or portion starts a new holding.',
-      'share_pct is the record title share as BOEM lists it, within the aliquot of the row. It is not a net revenue interest.',
+      'share_pct is the share of the interest described in each row. Holders show record title. Rows marked operating_rights describe operating rights. '
+        + 'Read detail for the scope of assignment_group rows. Shares are not net revenue interests.',
       'Event types that come from remarks depend on the wording of the remark. A designation worded another way appears as a remark.',
       'BOEM uses 1/1/1900 as a placeholder. Such a date is returned as null.',
     ],
@@ -378,6 +391,22 @@ module.exports = {
     'worldenergydata.bsee.boem_lease_holders.LeaseHolders', 'worldenergydata.bsee.boem_lease_holders.interest_failures'],
   source: 'mcp-server/tools/bsee-lease-history.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'worldenergydata.bsee.boem_lease_history.mcp_tool run on the full BOEM archives (golden cases of '
+        + 'scripts/mcp/build_bsee_lease_history_golden.py and the worldenergydata parity file), with hand checks against the text '
+        + 'of the BOEM files: G36780 (mv_serreg_leases record 30487: effective 11/1/2019, status PROD, sale 253; company 00059 at '
+        + '100 percent from 11/1/2019); the holders of G28148 on 2010-01-01 (company 00064 alone, record 43122) and on 2015-06-01 '
+        + '(five companies, records 2790 to 2794); G10505 (company 00078 at 100 percent from 4/1/1990, record 184588).',
+    },
+    known_limits: [
+      'A subset of leases only: leases and blocks outside the bundled subset are refused, though BOEM holds them.',
+      'Records end at the retrieval date: later assignments are missing, so a current holder can be out of date.',
+      'share_pct is record title as BOEM lists it, not a net revenue interest.',
+      'Event types read from remarks depend on their wording: a designation worded another way appears as a remark.',
+    ],
+  },
   example: { area: 'MC', block: 778 },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

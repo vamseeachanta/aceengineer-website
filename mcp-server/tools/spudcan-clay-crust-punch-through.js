@@ -7,15 +7,18 @@
 // An optional soft-clay gradient k (digitalmodel #7790) gives su_b(z) = su_b + k (z - H) and the soft-clay net pressure
 // 6.34 su_b(z) + 0.56 k D (Hu et al. 2015 equation 5, spudcan.clay_resistance_kpa); with k > 0 only the 6.34 factor runs.
 const { RefusedInput } = require('./common');
+const { atLeast } = require('../limits');
+const { ulp } = require('../numeric');
+const { validate } = require('../validate');
 
 // spudcan_clay_crust.FACTORS, WEAK_LAYER_URL, CONE_FACTOR_RANGE (range quoted in digitalmodel #7713: TO CONFIRM).
 const FACTORS = [['punching_6.34', 6.34], ['punching_6.05', 6.05]];
 const WEAK_LAYER_URL = 'https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-19.pdf';
 const CONE_FACTOR_RANGE = [1.5, 1.9];
 const NOT_ESTABLISHED = ['iso_19905_1_2016', 'sname_5_5a_brown_meyerhof'];
-const DIGITALMODEL_REVISION = '302017e4';
+const DIGITALMODEL_REVISION = 'c9bdeb43d9eb7d1d143f1f2bd88250f2986ce61a';
 
-const kpa = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 500, description });
+const kpa = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 500, title: '[kPa]', description });
 const metres = (max, description) => ({ type: 'number', exclusiveMinimum: 0, maximum: max, description });
 const weight = { type: 'number', minimum: 0, maximum: 15, description: 'Buoyant [kN/m3]' };
 
@@ -77,27 +80,44 @@ function grid(a) {
   return [...new Set(base)].sort((x, y) => x - y);
 }
 
+// Direct calls take the same bounded, finite JSON numbers as tools/call, with a stronger
+// adjusted crust and a soft-clay bottom strictly below the interface. Omit unused options.
 function compute(a) {
+  const invalid = validate(inputSchema, a) || crossCheck(a);
+  if (invalid) throw new RefusedInput(invalid);
+
   const area = (Math.PI / 4) * a.diameter_m * a.diameter_m;
-  const depths = grid(a);
+  const samples = grid(a);
+  const h = a.crust_thickness_m;
+  const strength = suCrustUsed(a);
+  const punchingSlope = 3 * strength / a.diameter_m;
   const k = gradient(a);
   const factors = k > 0 ? FACTORS.filter(([name]) => name === 'punching_6.34') : FACTORS;
   const methods = factors.map(([name, factor]) => {
+    // The branches share the overburden. Solve N su_t = lower + (3 su_t / D)(H - z)
+    // separately for each factor, including the gradient contribution at the interface.
+    const [lower] = netPressure(a, h, factor);
+    const crossing = h - (factor * strength - lower) / punchingSlope;
+    const depths = crossing > 0 && crossing < h && !samples.includes(crossing)
+      ? [...samples, crossing].sort((x, y) => x - y) : samples;
     const curve = depths.map(depth => {
       const [net, branch] = netPressure(a, depth, factor);
       const gross = net + overburden(a, depth);
       return { tip_depth_m: depth, pressure_kpa: gross, load_kn: gross * area, branch };
     });
     // max() of the crust points keeps the first of equal loads, as Python max does.
-    const peak = curve.filter(p => p.tip_depth_m < a.crust_thickness_m)
-      .reduce((best, p) => (p.load_kn > best.load_kn ? p : best));
-    const interface_ = curve.find(p => p.tip_depth_m === a.crust_thickness_m);
-    return { name, peak, interface_, curve, drop: peak.load_kn > interface_.load_kn };
+    const crust = curve.filter(p => p.tip_depth_m <= h);
+    const peak = crust.reduce((best, p) => (p.load_kn > best.load_kn ? p : best));
+    const interface_ = crust.at(-1);
+    // As in digitalmodel, require a descending gross punching branch and allow for
+    // rounding in both pressure sums and area products.
+    const drop = punchingSlope > a.crust_weight_kn_m3 && peak.load_kn - interface_.load_kn > 8 * ulp(peak.load_kn);
+    return { name, peak, interface_, curve, drop };
   });
   // min() over the executed methods keeps the first of equal peaks.
   const gov = methods.reduce((best, m) => (m.peak.load_kn < best.peak.load_kn ? m : best));
   const peaks = methods.map(m => m.peak.load_kn);
-  const flag = gov.drop && a.preload_kn >= gov.peak.load_kn;
+  const flag = gov.drop && atLeast(a.preload_kn, gov.peak.load_kn);
   const factor = a.crust_cone_factor ?? null;
 
   const result = {
@@ -115,7 +135,7 @@ function compute(a) {
     punch_through_margin_kn: gov.peak.load_kn - a.preload_kn,
     punch_through_flag: flag,
     crust_cone_factor: factor,
-    su_crust_used_kpa: suCrustUsed(a),
+    su_crust_used_kpa: strength,
     soft_gradient_kpa_m: k,
     // Engine method order: the 6.05 factor (not established with a gradient), then ISO 19905-1 and SNAME 5-5A.
     not_established: k > 0 ? ['punching_6.05', ...NOT_ESTABLISHED] : NOT_ESTABLISHED,
@@ -145,7 +165,7 @@ function compute(a) {
       + 'crust base is below the peak and the preload reaches the peak.',
     references: [
       `Theoretical Study on the Effect of a Weak Layer on the Vertical Bearing Capacity of Spudcans in Clay (2015), equation 6: ${WEAK_LAYER_URL}`,
-      'Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)',
+      'Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equation 5, for the 6.34 circular factor and the 0.56 k D gradient term (as inherited by digitalmodel spudcan.LayeredProfile and spudcan.clay_resistance_kpa)',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
@@ -171,7 +191,8 @@ function compute(a) {
         + 'strength constant or linear in depth (Hu et al. 2015 equation 5 reference).',
       'Excludes dynamics, soil backflow, remoulding, cyclic loading, scour and leg interaction.',
       'No safety factor is applied; a false flag is not an installation acceptance criterion.',
-      'The curve holds the mudline, nine crust points, the crust base and the soft-clay bottom; no extrapolation below it.',
+      'The curve includes the mudline, nine regular crust samples, any interior branch crossing, the crust base and the soft-clay bottom. '
+        + 'The peak search ends at the crust base, inclusive.',
     ],
     warnings,
   };
@@ -205,6 +226,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'spudcan_clay_crust_punch_through',
+  listTitle: 'Clay crust punch-through',
   title: 'Spudcan punch-through, stiff clay over soft clay',
   description: 'Spudcan punch-through flag, peak kN, stiff clay crust over soft clay, two-factor spread.',
   inputSchema,
@@ -215,6 +237,23 @@ module.exports = {
   source: 'mcp-server/tools/spudcan-clay-crust-punch-through.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (equal on every parity value), and '
+        + 'a hand check of the tool example by the weak-layer paper (2015) equation 6 with 4 alpha = 3: area pi / 4 x 12^2 = '
+        + '113.097 m2; N = 6.05 peak at the mudline 6.05 x 15 + 3 x 80 x 3 / 12 = 150.75 kPa, 17 049.423 kN; crust base '
+        + '6.05 x 15 + 7 x 3 = 111.75 kPa, 12 638.627 kN; N = 6.34 peak 155.1 kPa, spread 1.0289; 30 000 kN preload is '
+        + '1.7596 of the peak, so punch-through is flagged. With cone factor 1.7 the crust is 136 kPa and the peak 192.75 kPa, '
+        + '21 799.511 kN.',
+    },
+    known_limits: [
+      'No comparison with a measured field or centrifuge load-penetration curve is made: the check is of the equation, not of the method.',
+      'The ISO 19905-1:2016 and SNAME T&RB 5-5A stiff-over-soft formulations are not established, so no code spread is given.',
+      'The thin-crust cone factor range is quoted from digitalmodel #7713 and is marked TO CONFIRM; a factor above 1 raises the crust strength and the peak.',
+      'Constant crust strength; soft clay constant or linear in depth. Static and vertical only: no backflow, remoulding, cyclic loading or dynamic punch-through run.',
+    ],
+  },
   catalog: {
     label: { text: 'spudcan punch-through in a clay crust', intro: 'screen a jack-up spudcan on a stiff clay crust over soft clay' },
     page: {

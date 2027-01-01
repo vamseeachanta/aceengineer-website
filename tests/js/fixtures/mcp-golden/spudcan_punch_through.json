@@ -60,7 +60,7 @@
      "The resistance falls after the peak. The preload stays below the peak, but input uncertainty can still lead to punch-through."
     ],
     "references": [
-     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), Assessing the punch-through hazard of a spudcan on sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
+     "Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
      "Hossain M.S. et al. (2019), Site 3 field case, for the worked example inputs (as catalogued by digitalmodel data/spudcan_penetration)"
     ]
    }
@@ -124,7 +124,7 @@
      "The clay strength does not increase with depth, so there is no finite recovery depth. This is not a safe outcome."
     ],
     "references": [
-     "Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), Assessing the punch-through hazard of a spudcan on sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
+     "Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equations 4-14: https://jack-up.citystgeorges.ac.uk/wp-content/uploads/2025/09/Jackup-2015-11.pdf",
      "Hossain M.S. et al. (2019), Site 3 field case, for the worked example inputs (as catalogued by digitalmodel data/spudcan_penetration)"
     ]
    }

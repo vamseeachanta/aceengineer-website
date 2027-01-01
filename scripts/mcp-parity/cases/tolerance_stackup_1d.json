@@ -1,0 +1,341 @@
+{
+ "tool": "tolerance_stackup_1d",
+ "ported_from": [
+  "digitalmodel.specialized.manufacturing.tolerance_stackup.tolerance_stackup_1d"
+ ],
+ "outputs": {
+  "gap_nominal": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limits.min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "limits.max": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "worst_case.min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "worst_case.max": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.mean": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.half_band": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.max": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.sigma": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.capability.cp": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.capability.cpk": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.capability.cpu": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.capability.cpl": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "variance_contribution[].percent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "links[].nominal": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "links[].plus": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "links[].minus": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "links[].mean": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "links[].half_band": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "links[].sigma": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "specification.lower": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "specification.upper": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "rss.percent_out_of_spec": {
+   "rel": 1e-09,
+   "abs": 0,
+   "basis": "erfc of the normal tail: Python math.erfc (C library) against the series and continued fraction of the tool, which agree to 1e-15 relative in tests/js/mcp-tool-tolerance-stackup-1d.test.js; no absolute floor, so deep tails are compared too"
+  },
+  "method": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "worst_case.within_spec": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "variance_contribution[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "links[].name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "links[].direction": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "links[].distribution": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method text, references and validity range (text the tool writes); digitalmodel's monte_carlo method, not_established, screening_notice and references are not offered by the tool.",
+ "cases": [
+  {
+   "label": "Synthetic housing, spacer and shaft, RSS, gap 0 to 1 (the tool example)",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "housing",
+      "nominal": 30.5,
+      "tol": 0.2
+     },
+     {
+      "name": "spacer",
+      "nominal": 10,
+      "tol": 0.1,
+      "direction": -1
+     },
+     {
+      "name": "shaft",
+      "nominal": 20,
+      "tol": 0.2,
+      "direction": -1
+     }
+    ],
+    "method": "rss",
+    "lower_spec": 0,
+    "upper_spec": 1
+   }
+  },
+  {
+   "label": "Same chain by worst case: the band just fits the specification",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "housing",
+      "nominal": 30.5,
+      "tol": 0.2
+     },
+     {
+      "name": "spacer",
+      "nominal": 10,
+      "tol": 0.1,
+      "direction": -1
+     },
+     {
+      "name": "shaft",
+      "nominal": 20,
+      "tol": 0.2,
+      "direction": -1
+     }
+    ],
+    "method": "worst_case",
+    "lower_spec": 0,
+    "upper_spec": 1
+   }
+  },
+  {
+   "label": "Asymmetric deviations, two links, no specification",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "nominal": 10,
+      "plus": 0.3,
+      "minus": 0.1
+     },
+     {
+      "nominal": 4,
+      "plus": 0,
+      "minus": 0.2,
+      "direction": -1
+     }
+    ]
+   }
+  },
+  {
+   "label": "Uniform and triangular links with an upper limit only",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "plate",
+      "nominal": 12,
+      "tol": 0.05,
+      "distribution": "uniform"
+     },
+     {
+      "name": "shim",
+      "nominal": 1.5,
+      "plus": 0.02,
+      "minus": 0.04,
+      "distribution": "triangular"
+     },
+     {
+      "name": "bore",
+      "nominal": 13.4,
+      "tol": 0.03,
+      "direction": -1
+     }
+    ],
+    "method": "rss",
+    "upper_spec": 0.2
+   }
+  },
+  {
+   "label": "Per-link sigma level 2 against a default of 6, lower limit only near the mean",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "a",
+      "nominal": 50,
+      "tol": 0.4,
+      "sigma_level": 2
+     },
+     {
+      "name": "b",
+      "nominal": 49.8,
+      "tol": 0.3,
+      "direction": -1
+     }
+    ],
+    "sigma_level": 6,
+    "lower_spec": 0.1,
+    "method": "rss"
+   }
+  },
+  {
+   "label": "Two links with one name: their variance shares are summed",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "name": "washer",
+      "nominal": 2,
+      "tol": 0.1
+     },
+     {
+      "name": "washer",
+      "nominal": 2,
+      "tol": 0.1
+     },
+     {
+      "name": "bolt",
+      "nominal": 5,
+      "tol": 0.2,
+      "direction": -1
+     }
+    ],
+    "lower_spec": -1.5,
+    "upper_spec": -0.5
+   }
+  },
+  {
+   "label": "Zero tolerance on every link: capability not defined, gap outside the limits",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "nominal": 5,
+      "tol": 0
+     },
+     {
+      "nominal": 3,
+      "tol": 0,
+      "direction": -1
+     }
+    ],
+    "lower_spec": 2.5,
+    "upper_spec": 3,
+    "method": "rss"
+   }
+  },
+  {
+   "label": "Deep tail: limits 12 gap sigma away",
+   "arguments": {
+    "dimension_chain": [
+     {
+      "nominal": 1,
+      "tol": 0.1
+     }
+    ],
+    "lower_spec": 0.6,
+    "upper_spec": 1.4,
+    "method": "rss"
+   }
+  }
+ ]
+}

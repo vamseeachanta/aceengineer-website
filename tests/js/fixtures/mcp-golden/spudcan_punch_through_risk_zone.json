@@ -1,9 +1,9 @@
 {
  "tool": "spudcan_punch_through_risk_zone",
- "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main geotechnical.spudcan_punch_through_risk.punch_through_risk_zone (scripts/mcp-parity/adapters/spudcan_punch_through_risk_zone.py). Independent hand check against Hossain, Menzies, Bhardwaj and Wong (2025) Table 2: case history 1, Fs = 27/35.5 = 0.7606 and Rp = 21/35.5 = 0.5915 (published 0.76, 0.59), Table 1 zone 1 High; case history 5, Fs = 34/30.5 = 1.1148, Rp = 18/30.5 = 0.5902 (published 1.11, 0.59), zone 2; case history 6, Fs = 120/72.8 = 1.6484, Rp = 72/72.8 = 0.9890 (published 1.65, 0.99), zone 4 by Fs > 1.50; case history 24, Fs = 39.22/77.47 = 0.5063, Rp = 23.53/77.47 = 0.3037 (published 0.51, 0.30), zone 1. Fig. 5h: Qmin > Qmax is outside the chart.",
+ "review_basis": "Generated 2026-12-25 from the tool; every compared result value equals the value of digitalmodel main geotechnical.spudcan_punch_through_risk.punch_through_risk_zone (scripts/mcp-parity/adapters/spudcan_punch_through_risk_zone.py). Independent hand check against Jack-up conference 2025, Paper 13 Table 2: case history 1, Fs = 27/35.5 = 0.7606 and Rp = 21/35.5 = 0.5915 (published 0.76, 0.59), Table 1 zone 1 High; case history 5, Fs = 34/30.5 = 1.1148, Rp = 18/30.5 = 0.5902 (published 1.11, 0.59), zone 2; case history 6, Fs = 120/72.8 = 1.6484, Rp = 72/72.8 = 0.9890 (published 1.65, 0.99), zone 4 by Fs > 1.50; case history 24, Fs = 39.22/77.47 = 0.5063, Rp = 23.53/77.47 = 0.3037 (published 0.51, 0.30), zone 1. Fig. 5h: Qmin > Qmax is outside the chart.",
  "cases": [
   {
-   "label": "the tool example: Hossain et al. (2025) Table 2, case history 1, Qmax 27 MN, Qmin 21 MN, VLo 35.5 MN (published Fs 0.76, Rp 0.59)",
+   "label": "the tool example: Jack-up conference 2025, Paper 13 Table 2, case history 1, Qmax 27 MN, Qmin 21 MN, VLo 35.5 MN (published Fs 0.76, Rp 0.59)",
    "arguments": {
     "q_max_kn": 27000,
     "q_min_kn": 21000,
@@ -20,7 +20,7 @@
     },
     "warnings": [],
     "references": [
-     "Hossain, Menzies, Bhardwaj and Wong (2025), Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+     "Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
     ]
    }
   },
@@ -42,7 +42,7 @@
     },
     "warnings": [],
     "references": [
-     "Hossain, Menzies, Bhardwaj and Wong (2025), Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+     "Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
     ]
    }
   },
@@ -64,7 +64,7 @@
     },
     "warnings": [],
     "references": [
-     "Hossain, Menzies, Bhardwaj and Wong (2025), Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+     "Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
     ]
    }
   },
@@ -86,7 +86,7 @@
     },
     "warnings": [],
     "references": [
-     "Hossain, Menzies, Bhardwaj and Wong (2025), Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+     "Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
     ]
    }
   },
@@ -110,7 +110,7 @@
     },
     "warnings": [],
     "references": [
-     "Hossain, Menzies, Bhardwaj and Wong (2025), Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+     "Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
     ]
    }
   },

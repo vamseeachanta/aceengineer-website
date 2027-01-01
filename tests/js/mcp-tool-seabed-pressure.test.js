@@ -32,4 +32,22 @@ describe('seabed_pressure', () => {
     expect(gauge.warnings.join(' ')).toMatch(/column pressure rise only/);
     expect(() => tool.compute({ ...tool.example, height_m: NaN })).toThrow(/numeric range/);
   });
+
+  test('gas specific gravity uses air at matching conditions, while liquid SG uses water', () => {
+    const { result, warnings } = server().call('seabed_pressure', {
+      density_kg_m3: 0.60 * 1.20, height_m: 10, gravity_m_s2: 9.81, surface_pressure_pa: 101325,
+    }).structuredContent;
+    expect(result.seabed_pressure_pa).toBeCloseTo(101395.632, 6);
+    expect(warnings.join(' ')).toMatch(/liquid specific gravity.*water.*1000/i);
+    expect(warnings.join(' ')).toMatch(/gas specific gravity.*air density.*reference conditions.*operating conditions/i);
+  });
+
+  test('a tall gas column needs a height average or compressible hydrostatics', () => {
+    const { result, warnings } = server().call('seabed_pressure', {
+      density_kg_m3: 1.20, height_m: 3000, gravity_m_s2: 9.81, surface_pressure_pa: 101325,
+    }).structuredContent;
+    expect(result.seabed_pressure_pa).toBe(136641);
+    expect(warnings.join(' ')).toMatch(/gas column.*height-averaged density.*integrate.*compressible/i);
+    expect(warnings.join(' ')).not.toMatch(/result stands/);
+  });
 });

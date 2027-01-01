@@ -449,12 +449,97 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
-  "uplift_shear_resistance.models.schaminee_lower_bound.reason": {
+  "uplift_shear_resistance.models.mean.reason": {
    "rel": 0,
    "abs": 0,
    "basis": "strings and statuses are equal"
   },
-  "uplift_shear_resistance.models.mean.reason": {
+  "uplift_shear_resistance.bearing_factor_nc": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.drained_f[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.drained_n_per_m.high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.drained_n_per_m.low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.eta[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.global_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.governing.high.n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.governing.low.n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.h_over_d": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.local_n_per_m.best_estimate": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.local_n_per_m.high": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.local_n_per_m.low": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.mobilisation_displacement_m[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.roughness": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "uplift_shear_resistance.basis": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "uplift_shear_resistance.governing.high.model": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "uplift_shear_resistance.governing.low.model": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  },
+  "uplift_shear_resistance.warnings[]": {
    "rel": 0,
    "abs": 0,
    "basis": "strings and statuses are equal"
@@ -462,10 +547,10 @@
  },
  "cases": [
   {
-   "label": "digitalmodel #7717 test case with a factor of 1.0 and a 6 kN/m demand (the tool example)",
+   "label": "digitalmodel #7717 geometry, weight for SG 2.2, a factor of 1.0 and a 6 kN/m demand (the tool example)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -493,7 +578,7 @@
    "label": "no factor and no demand: both not established",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -516,10 +601,10 @@
    }
   },
   {
-   "label": "demand of 9000 N/m: fails",
+   "label": "demand of 10000 N/m: fails",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -540,14 +625,14 @@
      }
     ],
     "flotation_safety_factor": 1.0,
-    "required_download_n_per_m": 9000
+    "required_download_n_per_m": 10000
    }
   },
   {
-   "label": "pipe split across two layers at 0.2 m above the centre",
+   "label": "pipe split across equal-density layers at 0.2 m above the centre",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -564,7 +649,7 @@
       "name": "rock cover",
       "material": "rock",
       "thickness_m": 1.35,
-      "submerged_unit_weight_n_per_m3": 11000
+      "submerged_unit_weight_n_per_m3": 9000
      }
     ],
     "flotation_safety_factor": 1.0,
@@ -575,7 +660,7 @@
    "label": "thin clay cover, open trench above, factor 1.3 fails",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -597,7 +682,7 @@
    "label": "springline in a single gravel layer on no bedding",
    "arguments": {
     "pipe_outer_diameter_m": 0.3,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 852.63,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -619,7 +704,7 @@
    "label": "the tool example with a pipe of specific gravity 1.5, lighter than the saturated sand: F109 Sec. 3.3 sinking pass, liquefied flotation fail",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 986.83,
     "pipe_specific_gravity": 1.5,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -647,7 +732,7 @@
    "label": "the tool example with a pipe of specific gravity 1.05: F109 Sec. 3.2 flotation in water fails",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 98.68,
     "pipe_specific_gravity": 1.05,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -675,7 +760,7 @@
    "label": "one sand layer, friction angle 35 deg, no roughness (digitalmodel #7808 F110 App. B.3)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -698,7 +783,7 @@
    "label": "one sand layer, 42 deg, KP roughness -0.97 (Schaminee note above 40 deg)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -722,7 +807,7 @@
    "label": "one sand layer, 25 deg, KP roughness -1 (negative Schaminee f, no mean)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -746,7 +831,7 @@
    "label": "one dense sand layer 10.5 kN/m3, 48 deg, roughness -0.5 (lower bound 0.6)",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -770,7 +855,7 @@
    "label": "sand under rock with a friction angle: layered cover, uplift not established",
    "arguments": {
     "pipe_outer_diameter_m": 0.5,
-    "pipe_submerged_weight_n_per_m": 1500,
+    "pipe_submerged_weight_n_per_m": 2368.4,
     "pipe_specific_gravity": 2.2,
     "trench_depth_m": 2.0,
     "trench_bottom_width_m": 1.0,
@@ -794,6 +879,179 @@
     "required_download_n_per_m": 6000,
     "uplift_friction_angle_deg": 35
    }
+  },
+  {
+   "label": "one ploughed clay layer to the seabed, H/D 2.6, sur 5 kPa, r 0.5 (digitalmodel #8116, F110 Table B-8)",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 2368.4,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "clay backfill",
+      "material": "clay",
+      "thickness_m": 1.8,
+      "submerged_unit_weight_n_per_m3": 7000
+     }
+    ],
+    "uplift_remoulded_shear_strength_n_per_m2": 5000,
+    "uplift_clay_roughness": 0.5
+   }
+  },
+  {
+   "label": "ploughed clay, deep cover (H/D 7, Nc held at Hc/D 4.5), stiff and heavy clay outside the Table B-8 ranges, rough pipe",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 2368.4,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 4.2,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "clay backfill",
+      "material": "clay",
+      "thickness_m": 4.0,
+      "submerged_unit_weight_n_per_m3": 9000
+     }
+    ],
+    "uplift_remoulded_shear_strength_n_per_m2": 25000,
+    "uplift_clay_roughness": 1.0
+   }
+  },
+  {
+   "label": "ploughed clay, soft clay sur 1.5 kPa, rough pipe: the local model governs the low end",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 2368.4,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "clay backfill",
+      "material": "clay",
+      "thickness_m": 1.8,
+      "submerged_unit_weight_n_per_m3": 7000
+     }
+    ],
+    "uplift_remoulded_shear_strength_n_per_m2": 1500,
+    "uplift_clay_roughness": 1.0
+   }
+  },
+  {
+   "label": "ploughed clay, shallow cover H/D 0.9: Table B-8 not established",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 2368.4,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 1.15,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "clay backfill",
+      "material": "clay",
+      "thickness_m": 0.95,
+      "submerged_unit_weight_n_per_m3": 7000
+     }
+    ],
+    "uplift_remoulded_shear_strength_n_per_m2": 5000,
+    "uplift_clay_roughness": 0.5
+   }
+  },
+  {
+   "label": "shear strength given but the top layer is sand: the ploughed clay model is not applied",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.5,
+    "pipe_submerged_weight_n_per_m": 2368.4,
+    "pipe_specific_gravity": 2.2,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0.2,
+    "layers": [
+     {
+      "name": "sand backfill",
+      "material": "sand",
+      "thickness_m": 1.8,
+      "submerged_unit_weight_n_per_m3": 9000
+     }
+    ],
+    "uplift_remoulded_shear_strength_n_per_m2": 5000,
+    "uplift_clay_roughness": 0.5
+   }
+  },
+  {
+   "label": "springline interface at 0.3 m, unsplit lower sand",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.6,
+    "pipe_submerged_weight_n_per_m": 2699.979883,
+    "pipe_specific_gravity": 1.95,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0,
+    "layers": [
+     {
+      "name": "a",
+      "material": "sand",
+      "thickness_m": 0.3,
+      "submerged_unit_weight_n_per_m3": 8000
+     },
+     {
+      "name": "upper",
+      "material": "sand",
+      "thickness_m": 0.9,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   }
+  },
+  {
+   "label": "springline interface at 0.3 m, split lower sand",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.6,
+    "pipe_submerged_weight_n_per_m": 2699.979883,
+    "pipe_specific_gravity": 1.95,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0,
+    "layers": [
+     {
+      "name": "a",
+      "material": "sand",
+      "thickness_m": 0.1,
+      "submerged_unit_weight_n_per_m3": 8000
+     },
+     {
+      "name": "b",
+      "material": "sand",
+      "thickness_m": 0.2,
+      "submerged_unit_weight_n_per_m3": 8000
+     },
+     {
+      "name": "upper",
+      "material": "sand",
+      "thickness_m": 0.9,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   }
   }
- ]
+ ],
+ "not_compared": "Sand source and mobilisation notes, Schaminee negative-factor explanation, rock uplift model and reason when unavailable. The website has no rock model. Mixed-density buoyancy and clay caps below block weight differ from digitalmodel and are checked by hand in the golden cases. When supplied clay strength cannot establish uplift, the website withholds available download and gives the uplift reason. The tool tests check both fields. F109 labels add the website qualification (assumed)."
 }

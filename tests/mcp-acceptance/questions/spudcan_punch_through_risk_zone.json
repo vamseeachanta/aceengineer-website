@@ -1,7 +1,7 @@
 [
   {
     "id": "spudcan_punch_through_risk_zone-1",
-    "question": "The load-penetration curve of a jack-up spudcan in strong-over-weak soil peaks at 27 MN in the strong layer and falls to a minimum of 21 MN in the weak layer below. The maximum preload is 35.5 MN. What are Fs and Rp, and which punch-through risk zone of Hossain et al. (2025) applies?",
+    "question": "The load-penetration curve of a jack-up spudcan in strong-over-weak soil peaks at 27 MN in the strong layer and falls to a minimum of 21 MN in the weak layer below. The maximum preload is 35.5 MN. What are Fs and Rp, and which punch-through risk zone does Table 1 of Jack-up conference 2025, Paper 13 give?",
     "tools": [
       "spudcan_punch_through_risk_zone"
     ],

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "power_path_availability-1",
+    "question": "Three 600 kW UPS modules in parallel carry a 1000 kW load, and each has a forced outage rate of 0.02. What is the loss-of-load probability, the availability, and is the installation N+1?",
+    "tools": [
+      "power_path_availability"
+    ],
+    "recorded": [
+      {
+        "name": "power_path_availability",
+        "arguments": {
+          "unit_ratings_kw": [600, 600, 600],
+          "forced_outage_rates": [0.02, 0.02, 0.02],
+          "load_kw": 1000,
+          "n_plus_k": 1
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "power_path_availability.result.loss_of_load_probability",
+        "value": 0.001184,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "power_path_availability.result.availability",
+        "value": 0.998816,
+        "tolerance": 0.000001
+      },
+      {
+        "source": "power_path_availability.result.units_required_n",
+        "value": 2,
+        "tolerance": 0
+      }
+    ],
+    "warning": [
+      "common-cause failure"
+    ]
+  }
+]

@@ -2,8 +2,7 @@
 
 // Zheng, Hossain and Wang (2016) empirical peak resistance and peak depth of a spudcan (no skirt, L/D = 0) in stiff
 // clay over soft clay. Port of digitalmodel.geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen (#7713, #7845),
-// with the same order of arithmetic. The paper itself is not read; the equations come from two open restatements that
-// agree term by term: Lee et al. (2022) Eqs. 2-3 and J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2-3.
+// with the interface depth limit and net pressure normalization from Zheng Eqs. 3-5.
 
 // spudcan_zheng_2016.CALIBRATION_RANGE and _LABELS (Lee et al. 2022 section 7, combined data).
 const CALIBRATION_RANGE = [
@@ -11,22 +10,18 @@ const CALIBRATION_RANGE = [
   ['thickness_ratio', 't/D', 0.25, 2.5],
   ['gradient_ratio', 'kD/s_ub', 0, 3],
 ];
-// spudcan_zheng_2016.REFERENCES, NOT_ESTABLISHED and LIMITS.
 const REFERENCES = [
-  'Zheng, Hossain and Wang (2016), fitted expressions (paper not read; restated below)',
+  'Zheng, Hossain and Wang (2016), Eqs. 3-5 (https://api.research-repository.uwa.edu.au/ws/files/18094301/Zheng_et_al_2016_Prediction_of_spudcan_penetration_resistance_profile_in_stiff_over_soft_clays.pdf)',
   'Lee et al. (2022), Ocean Engineering 266, 112657, accepted manuscript, Eqs. 2, 3, 6, 7 '
     + '(https://api.research-repository.uwa.edu.au/ws/files/245732991/Full_Text_AAM_Mitigation_of_punch_through.pdf)',
-  'J. Mar. Sci. Eng. 2025, 13, 1344, Eqs. 2 and 3 (https://doi.org/10.3390/jmse13071344)',
 ];
 const NOT_ESTABLISHED = [
-  'net or gross basis of q_peak (not stated in either restatement)',
-  "d_peak datum beyond 'penetration depth of the widest cross-section' (JMSE 2025)",
   'q_int and N_cd expressions (Lee et al. 2022 only, one source)',
   'ISO 19905-1:2016 punching form (two restatements not reconciled)',
 ];
 const LIMITS = [
   'Generic spudcan, no skirt (L/D = 0); uniform stiff clay over soft clay, soft clay uniform or linear in depth.',
-  'Empirical fit; published scatter is large, especially for d_peak.',
+  'The fit applies to clay sensitivity around 2.8. Published scatter is large, especially for d_peak.',
   'No safety factor; in_calibration_range is not an installation acceptance.',
 ];
 
@@ -43,7 +38,7 @@ const inputSchema = {
     su_crust_kpa: kpa('Stiff su_t [kPa]'),
     su_soft_kpa: kpa('Soft su_b at interface [kPa]'),
     soft_gradient_kpa_m: { type: 'number', minimum: 0, maximum: 20, description: 'Soft k [kPa/m]' },
-    q_u0_kpa: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Lower bound q_u0 [kPa]' },
+    q_u0_kpa: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Net lower bound q_u0 [kPa]' },
   },
 };
 
@@ -66,7 +61,8 @@ function compute(a) {
   const r = ratios.su_ratio;
   const x = (1 / r) * ratios.thickness_ratio ** 0.75 * Math.sqrt(1 + ratios.gradient_ratio);
   const qNorm = 6.35 + 5 * x ** 0.77;
-  const dNorm = 1.3 * r ** 1.5 * ratios.thickness_ratio * Math.sqrt(1 + ratios.gradient_ratio);
+  // Apply Eq. 4 in metres so the interface depth is exactly t even when (t / d) * d rounds down.
+  const dPeak = Math.min(t, 1.3 * r ** 1.5 * t * Math.sqrt(1 + ratios.gradient_ratio));
   const qFit = qNorm * sB;
   const qU0 = a.q_u0_kpa ?? null;
   let status = 'not applied: q_u0_kpa not supplied';
@@ -80,10 +76,10 @@ function compute(a) {
   const result = {
     q_peak_kpa: qPeak,
     q_peak_fit_kpa: qFit,
-    q_peak_over_su_soft: qNorm,
-    d_peak_m: dNorm * d,
-    d_peak_over_d: dNorm,
-    peak_in_crust: dNorm * d < t,
+    q_peak_over_su_soft: qPeak / sB,
+    d_peak_m: dPeak,
+    d_peak_over_d: dPeak / d,
+    peak_in_crust: dPeak < t,
     peak_force_kn: ((qPeak * Math.PI) / 4) * d * d,
     su_ratio: ratios.su_ratio,
     thickness_ratio: ratios.thickness_ratio,
@@ -95,9 +91,11 @@ function compute(a) {
   };
   return {
     result,
-    method: 'Zheng et al. (2016) empirical peak, L/D = 0: q_peak / s_ub = 6.35 + 5 [(s_ub/s_ut)^-1 (t/D)^0.75 (1 + kD/s_ub)^0.5]^0.77, '
-      + 'with q_peak >= q_u0 when q_u0 is supplied (Lee et al. 2022 Eq. 3); d_peak / D = 1.3 (s_ub/s_ut)^1.5 (t/D) (1 + kD/s_ub)^0.5. '
-      + 'Peak load is q_peak times pi D^2 / 4. Calibration range s_ub/s_ut 0.25-0.8, t/D 0.25-2.5, kD/s_ub 0-3.0.',
+    method: 'Zheng et al. (2016) Eqs. 3-5, L/D = 0. q_fit / s_ub = 6.35 + 5 [(s_ub/s_ut)^-1 (t/D)^0.75 (1 + kD/s_ub)^0.5]^0.77. '
+      + 'Net pressure q_peak is the greater of q_fit and q_u0 when supplied. The bearing factor is q_peak / s_ub. '
+      + 'd_peak / D = min(t/D, 1.3 (s_ub/s_ut)^1.5 (t/D) (1 + kD/s_ub)^0.5), measured at the widest section below mudline. '
+      + 'Net resistance is q_peak times pi D^2 / 4. For total reaction add soil buoyancy (submerged unit weight times embedded volume). '
+      + 'Calibration range s_ub/s_ut 0.25-0.8, t/D 0.25-2.5, kD/s_ub 0-3.0.',
     references: REFERENCES,
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: 'main',
@@ -130,8 +128,9 @@ const EXAMPLE = { diameter_m: 12, crust_thickness_m: 12, su_crust_kpa: 36, su_so
 
 module.exports = {
   name: 'spudcan_stiff_over_soft_zheng_2016',
+  listTitle: 'Zheng spudcan peak',
   title: 'Spudcan peak in stiff over soft clay (Zheng 2016 fit)',
-  description: 'Spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016) fit.',
+  description: 'Net spudcan peak kPa, kN and depth in stiff clay over soft clay, Zheng et al. (2016).',
   inputSchema,
   crossCheck,
   compute,
@@ -140,12 +139,28 @@ module.exports = {
   source: 'mcp-server/tools/spudcan-stiff-over-soft-zheng-2016.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel geotechnical.spudcan_zheng_2016.zheng_2016_peak_screen (equal on every parity value), and a '
+        + 'hand check of the tool example by Zheng et al. (2016) Eqs. 3-5 at the Lee et al. (2022) T1 geometry: s_ub/s_ut = '
+        + '14 / 36 = 0.3889, t/D = 1, k = 0, so x = 2.5714 and q_fit = (6.35 + 5 x 2.5714^0.77) x 14 = 233.755 kPa; net '
+        + 'resistance 233.755 x pi / 4 x 12^2 = 26 437.026 kN; d_peak = 1.3 x 0.3889^1.5 x 12 = 3.783 m.',
+    },
+    known_limits: [
+      'The empirical fit is not compared with a measured case here; digitalmodel compares it with 22 published centrifuge tests, '
+        + 'q_peak predicted over measured 0.656 to 1.198: from 34 % below to 20 % above the measured peak.',
+      'Whether q_peak is a net or a gross pressure in the source is not established; the tool treats it as net and adds no soil buoyancy.',
+      'Calibrated for s_ub/s_ut 0.25-0.8, t/D 0.25-2.5 and kD/s_ub 0-3 at clay sensitivity about 2.8; outside that the answer is given with a warning.',
+      'The ISO 19905-1:2016 punching form and the Lee et al. (2022) q_int and N_cd expressions are not established, so no code spread is given.',
+    ],
+  },
   catalog: {
-    label: { text: 'spudcan peak in stiff over soft clay (Zheng fit)', intro: 'estimate the peak resistance of a spudcan in stiff clay over soft clay' },
+    label: { text: 'spudcan peak in stiff over soft clay (Zheng fit)', intro: 'estimate the peak net resistance of a spudcan in stiff clay over soft clay' },
     page: {
-      summary: 'Peak bearing pressure, peak load and peak depth of a jack-up spudcan in a stiff clay layer over soft clay from '
+      summary: 'Net peak bearing pressure, net resistance and peak depth of a jack-up spudcan in a stiff clay layer over soft clay from '
         + 'the Zheng et al. (2016) empirical fit, with a calibration-range check. Research screen, no safety factor.',
-      basis: 'Zheng et al. (2016) as restated in Lee et al. (2022) Eqs. 2-3, as implemented by digitalmodel',
+      basis: 'Zheng et al. (2016) Eqs. 3-5 and Lee et al. (2022) Eqs. 2-3',
       example: 'A 12 m spudcan sits on a 12 m stiff clay layer of 36 kPa over soft clay of 14 kPa. What is the peak resistance '
         + 'and at what depth?',
     },

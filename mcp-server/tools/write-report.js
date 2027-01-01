@@ -7,7 +7,7 @@
 // itself and calls no other server; the recomputation runs inside this one call.
 const { RefusedInput } = require('./common');
 const { sha256Of, resultDigest } = require('../digest');
-const { declaredUnit } = require('../unit-check');
+const { declaredUnit, WITHHELD_WARNING } = require('../unit-check');
 
 const NAME = 'write_report';
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
@@ -15,8 +15,30 @@ const MAX_RESULTS = 8;
 const FEEDBACK = 'Send feedback or ideas for Deckhand through the idea form on https://www.aceengineer.com/mcp/ '
   + 'or as an issue at https://github.com/vamseeachanta/aceengineer-website/issues. Every idea gets a reply.';
 const UTILISATION = /(^|_)(utili[sz]ation|unity_check)(_|$)/;
-const VERDICT = /(^|_)(pass_fail|verdict)$/;
+// A workflow's own verdict field is `overall` (pipeline_wall_check).
+const VERDICT = /(^|_)(pass_fail|verdict)$|^overall$/;
 const SPREAD = /spread/;
+const STATUS = /(^|_)status(_|$)/;
+const CHECK_STATUS = /^(pass|fail|not established|within|exceeds|within limit|exceeds limit)$/i;
+// Boolean decisions a tool returns without declaring them in its `verdicts`, by dotted result key, with the passing
+// value. `verdicts` stays as it is: unit-check.js and code-values.js read it for top-level fields only. A null value is
+// a check not made, so it is unresolved. Every Boolean in a tool example is classed here or in the test's list of
+// Booleans that are not decisions (ranges, flags and topology properties), so a new one cannot be missed.
+const DECISIONS = {
+  generation_capacity_reliability: [{ field: 'n_plus_k.passes', pass: true }],
+  critical_power_capacity_screen: [{ field: 'concurrently_maintainable', pass: true }],
+  cooling_redundancy_screen: [{ field: 'concurrently_maintainable', pass: true }],
+  power_path_availability: [{ field: 'meets_n_plus_k', pass: true }],
+  fault_current_point_to_point: [{ field: 'rating_satisfied', pass: true }],
+  tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],
+  semisub_stability: [{ field: 'ballast.sufficient_with_one_unavailable', pass: true }],
+  // The tool warns at GM <= 0. Passing this sign check alone cannot establish stability.
+  slack_tank_free_surface: [{ field: 'gm_effective_positive', pass: true }],
+  cad_feature_feasibility_check: [{ field: 'feasible', pass: true }],
+  // True when the preload reaches the governing peak resistance. False alone does not accept the installation.
+  spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false }],
+  spudcan_punch_through: [{ field: 'punch_through_flag', pass: false }],
+};
 
 // Loaded on call: the server loads this module through the catalog.
 const server = () => require('../server');
@@ -25,10 +47,10 @@ const resultSchema = {
   type: 'object',
   required: ['tool', 'inputs', 'input_hash', 'result'],
   properties: {
-    tool: { type: 'string', pattern: '^[a-z][a-z0-9_]{1,60}$', description: 'Tool name, as returned' },
-    input_hash: { type: 'string', pattern: '^sha256:[0-9a-f]{64}$', description: 'input_hash, as returned' },
-    inputs: { type: 'object', description: 'inputs, as returned' },
-    result: { type: 'object', description: 'result, as returned' },
+    tool: { type: 'string', pattern: '^[a-z][a-z0-9_]{1,60}$', title: 'As returned', description: 'Tool name, as returned' },
+    input_hash: { type: 'string', pattern: '^sha256:[0-9a-f]{64}$', title: 'As returned', description: 'input_hash, as returned' },
+    inputs: { type: 'object', title: 'As returned', description: 'inputs, as returned' },
+    result: { type: 'object', title: 'As returned', description: 'result, as returned' },
   },
 };
 
@@ -42,10 +64,11 @@ const inputSchema = {
       minItems: 1,
       maxItems: MAX_RESULTS,
       items: resultSchema,
+      title: 'Unchanged Deckhand results in report order',
       description: `Whole result objects of earlier Deckhand calls, unchanged, one per step in report order (1 to ${MAX_RESULTS})`,
     },
-    title: { type: 'string', maxLength: 120, description: 'Report title typed by the user (optional)' },
-    project: { type: 'string', maxLength: 80, description: 'Project label typed by the user (optional)' },
+    title: { type: 'string', maxLength: 120, title: 'User title', description: 'Report title typed by the user (optional)' },
+    project: { type: 'string', maxLength: 80, title: 'User label', description: 'Project label typed by the user (optional)' },
   },
 };
 
@@ -93,27 +116,88 @@ function checked(given, i) {
   return { tool, envelope: fresh };
 }
 
-/** The governing check: the highest utilisation over all steps, and every pass/fail verdict. */
+/** One to eight steps from checked(), each with the source tool and its freshly recomputed envelope. */
 function answer(steps) {
   const utilisations = [];
   const verdicts = [];
-  steps.forEach(({ envelope }, i) => {
-    for (const [key, value] of leaves(envelope.result)) {
+  steps.forEach(({ tool, envelope }, i) => {
+    const { result, inputs } = envelope;
+    const flat = leaves(result);
+    const byKey = new Map(flat);
+    // The check a utilisation belongs to, where its row names one (the checks rows of a workflow).
+    const checkOf = key => {
+      const parent = key.includes('.') ? key.slice(0, key.lastIndexOf('.')) : '';
+      const name = byKey.get(parent ? `${parent}.check` : 'check');
+      return typeof name === 'string' ? name : null;
+    };
+    const record = (field, value, passed, reason = '') => {
+      verdicts.push({ step: i + 1, tool: envelope.tool, field, value, passed, reason });
+    };
+    for (const [key, value] of flat) {
       const field = key.split('.').pop();
-      if (typeof value === 'number' && UTILISATION.test(field)) utilisations.push({ step: i + 1, tool: envelope.tool, field: key, value });
-      if (typeof value === 'string' && VERDICT.test(field)) verdicts.push({ step: i + 1, tool: envelope.tool, field: key, value });
+      if (typeof value === 'number' && UTILISATION.test(field)) {
+        utilisations.push({ step: i + 1, tool: envelope.tool, field: key, value, check: checkOf(key) });
+      }
+      // Supplied code values store the verdict name beside its value.
+      const supplied = /^with_supplied_values\.verdicts\[\d+\]\.value$/.test(key);
+      const name = supplied ? byKey.get(key.replace(/value$/, 'field')) : field;
+      const declared = tool.verdicts?.find(v => v.field === name)
+        || DECISIONS[envelope.tool]?.find(v => v.field === key);
+      if (declared || VERDICT.test(name) || (STATUS.test(name) && CHECK_STATUS.test(value))) {
+        const passed = declared ? value === declared.pass : /^(pass|within|within limit)$/i.test(value);
+        record(supplied ? `with_supplied_values.${name}` : key, value, passed);
+      }
+    }
+
+    // Read checks without verdicts from the typed source result, before any display rounding.
+    if (envelope.tool === 'fatigue_margin_screen') {
+      if (result.margin_of_safety < 0) record('margin_of_safety', result.margin_of_safety, false, 'negative fatigue margin');
+      for (const field of ['first_cycle_yield_factor_of_safety', 'elastic_peak_yield_factor_of_safety']) {
+        // Both factors are null when the optional yield strength was omitted.
+        if (result[field] !== null && result[field] < 1) record(field, result[field], false, 'yield factor below 1');
+      }
+    } else if (envelope.tool === 'jtube_pull_in' && inputs.allowable_bending_stress_mpa !== undefined
+      && result.peak_bending_stress_mpa === null) {
+      record('peak_bending_stress_mpa', null, false, 'bending not evaluated against the supplied allowable');
+    } else if (envelope.tool === 'semisub_stability') {
+      for (const field of ['gm_trans_m', 'gm_long_m']) {
+        const gm = result.intact[field];
+        if (gm <= 0) record(`intact.${field}`, gm, false, 'non-positive intact GM');
+      }
+      result.flooded.forEach((row, index) => {
+        if (row.equilibrium_heel_deg === null) record(`flooded[${index}].equilibrium_heel_deg`, null, false);
+      });
+    } else if (envelope.tool === 'surface_pressure_masp' && result.shoe_broken_down) {
+      // Recorded only when true: an unbroken shoe does not accept a surface pressure, which has no rating to compare with here.
+      record('shoe_broken_down', true, false, 'the mud weight is above the fracture gradient at the shoe');
+    } else if (envelope.tool === 'equipment_support_load_screen' && result.shortlist.length === 0) {
+      record('shortlist', result.shortlist, false, 'no compact W-shape in the searched catalogue carries the governing moment');
+    } else if (envelope.tool === 'cad_feature_feasibility_check' && result.not_checked.length) {
+      record('not_checked', result.not_checked.join(', '), false);
+    } else if (envelope.tool === 'mudmat_vhm_capacity') {
+      if (result.governing_check.startsWith('overturning')) record('governing_check', result.governing_check, false);
+      if (result.bearing_utilisation === null) record('bearing_utilisation', null, false);
     }
   });
   const top = utilisations.reduce((best, u) => (best && best.value >= u.value ? best : u), null);
   const lines = [];
   if (top) {
-    lines.push(`Governing check: ${top.field} = ${g6(top.value)} in step ${top.step} (${top.tool}), the highest of `
+    lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
       + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
-    lines.push(top.value <= 1
-      ? 'Overall: every reported utilisation is at or below 1.0 (demand within capacity as each step defines it).'
-      : `Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
   }
-  for (const v of verdicts) lines.push(`Step ${v.step} (${v.tool}): ${v.field} = ${v.value}.`);
+  // A strict workflow limit may fail at equality, or a unit check may withhold a verdict.
+  const workflow = verdicts.some(v => v.field === 'overall');
+  if (top && top.value > 1) {
+    lines.push(`Overall: ${utilisations.filter(u => u.value > 1).length} reported utilisation(s) exceed 1.0 (demand above capacity as each step defines it).`);
+  } else if (verdicts.some(v => !v.passed)) {
+    lines.push('Overall: at least one check failed or remains unresolved.');
+  } else if (top && !workflow) {
+    lines.push('Every reported utilisation is at or below 1.0 (demand within capacity for those comparisons only).');
+  }
+  for (const v of verdicts) {
+    lines.push(`Step ${v.step} (${v.tool}): ${v.field} = ${shownValue(v.value)}${v.reason ? ` (${v.reason})` : ''}.`);
+  }
+  if (steps.some(({ envelope }) => envelope.warnings.includes(WITHHELD_WARNING))) lines.push(WITHHELD_WARNING);
   if (!lines.length) {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   }
@@ -165,11 +249,21 @@ function blocks(args, steps, summary) {
       ul((Array.isArray(basis) ? basis : [basis]).map(shownValue));
     }
     h3('Results');
-    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) => [key, shownValue(value)]));
-    const spread = leaves(envelope.result).filter(([key]) => SPREAD.test(key));
-    if (spread.length) {
-      h3('Spread between codes');
-      ul(spread.map(([key, value]) => `${key}: ${shownValue(value)}`));
+    table(['Result', 'Value'], leaves(envelope.result).map(([key, value]) =>
+      [key, key.endsWith('required_wall_thickness_m') ? String(value) : shownValue(value)]));
+    const r = envelope.result;
+    if (envelope.tool === 'spudcan_clay_crust_punch_through') {
+      h3(r.peak_load_6_05_kn === null ? 'Peak load for N = 6.34 only' : 'Peak loads for N = 6.34 and N = 6.05');
+      ul([`spread_ratio: ${shownValue(r.spread_ratio)}`]);
+    } else if (envelope.tool === 'line_pressure_drop') {
+      h3(r.regime === 'laminar' ? 'Laminar: f = 64/Re with no independent check' : 'Friction factors from Swamee-Jain and Colebrook-White');
+      ul([`swamee_jain_spread_percent: ${shownValue(r.swamee_jain_spread_percent)}`]);
+    } else {
+      const spread = leaves(r).filter(([key]) => SPREAD.test(key));
+      if (spread.length) {
+        h3('Spread between codes');
+        ul(spread.map(([key, value]) => `${key}: ${shownValue(value)}`));
+      }
     }
     h3('Warnings');
     ul(envelope.warnings.length ? envelope.warnings : ['None.']);
@@ -180,6 +274,11 @@ function blocks(args, steps, summary) {
   steps.forEach(({ envelope }, i) => {
     h3(`Step ${i + 1}: ${envelope.tool}`);
     ul([...envelope.assumptions, ...envelope.validity_range]);
+    // A workflow (pipeline_wall_check) keeps the envelope of each tool it ran in steps; their own assumptions apply too.
+    (Array.isArray(envelope.steps) ? envelope.steps : []).forEach((sub, j) => {
+      h3(`Step ${i + 1}.${j + 1}: ${sub.tool}`);
+      ul([...sub.assumptions, ...sub.validity_range]);
+    });
   });
 
   h2('Review');
@@ -253,6 +352,7 @@ function comparison(args) {
   return `Compare these values with the step results: ${parts.join('; ')}. Each step was recomputed from its inputs.`;
 }
 
+/** Schema-validated report request with unchanged results and optional title and project strings. */
 function compute(args) {
   const steps = args.results.map(checked);
   const summary = answer(steps);
@@ -268,14 +368,16 @@ function compute(args) {
       markdown: markdown(list),
       html: html(list, title),
     },
-    method: 'Each result is checked, then written out. Checks: the input_hash is recomputed from the tool name and inputs; '
-      + 'the review digest, when given, is recomputed from the result; the tool is run again on the same inputs and its result '
-      + 'and warnings must be identical. The governing check is the highest numeric result field named utilisation or '
-      + 'unity_check over all steps; pass/fail verdict fields are listed as given. Nothing is calculated beyond that.',
+    method: 'The report checks each input_hash and any review digest, then reruns the tool and compares its result and warnings. '
+      + 'The governing check is the highest reported utilisation or unity_check. The answer lists source verdicts, including '
+      + 'Boolean decisions and workflow verdicts. It also flags negative fatigue margins, yield factors below one, requested '
+      + 'J-tube bending checks without a stress, empty support beam shortlists, non-positive intact semisub GM, '
+      + 'unsolved flooded equilibria, mudmat overturning or missing bearing utilisation, unchecked CAD features and spudcan '
+      + 'punch-through flags. Workflow steps retain their own assumptions and validity ranges.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [
       'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures.',
-      'The overall line compares utilisations with 1.0 only; any other acceptance criterion is for the reviewer.',
+      'A statement that demand is within capacity applies only to the reported utilisations. It is omitted for a workflow or when the answer lists a failed or unresolved check. Review each step for other limitations and warnings.',
       'Nothing is stored: the report exists only in this reply.',
     ],
     validity_range: [
@@ -288,9 +390,10 @@ function compute(args) {
 
 module.exports = {
   name: NAME,
+  listTitle: 'Write report',
   title: 'One-page calculation report from earlier Deckhand results',
-  description: 'Markdown and print-ready HTML report from earlier Deckhand results: answer, inputs, method, references, '
-    + 'warnings, assumptions and a blank review block. Each result is recomputed; an edited result is refused. Stores nothing.',
+  description: 'Markdown and print-ready HTML report from earlier Deckhand results, with a blank '
+    + 'review block. Each result is recomputed; an edited result is refused. Stores nothing.',
   inputSchema,
   crossCheck: () => null,
   comparison,

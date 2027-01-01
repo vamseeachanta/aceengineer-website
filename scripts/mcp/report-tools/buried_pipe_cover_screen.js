@@ -6,6 +6,7 @@ module.exports = {
     pipe_outer_diameter_m: ['Pipe outside diameter with coating', 'D', 'm'],
     pipe_submerged_weight_n_per_m: ['Pipe submerged weight', 'w_s', 'N/m'],
     pipe_specific_gravity: ['Pipe specific gravity', 'SG_p', '—'],
+    implied_specific_gravity: ['Pipe specific gravity implied by submerged weight', 'SG_implied', '—'],
     trench_depth_m: ['Trench depth below the seabed', 'H_t', 'm'],
     trench_bottom_width_m: ['Trench bottom width', 'w', 'm'],
     trench_side_slope_h_per_v: ['Trench side slope, H:V', 's', '—'],
@@ -21,15 +22,30 @@ module.exports = {
     berm: ['Berm above the seabed'],
     liquefied_backfill: ['Flotation in liquefied backfill'],
     layer: ['Layer at the springline'],
-    soil_specific_gravity: ['Specific gravity of the saturated layer', 'SG_s', '—'],
+    soil_specific_gravity: ['Specific gravity of displaced saturated backfill', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
-    f109_minimum_ratio: ['DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
-    f109_status: ['DNV-RP-F109 Sec. 3.3 flotation check'],
-    vertical_stability_in_water: ['Flotation in water, DNV-RP-F109 Sec. 3.2'],
+    f109_minimum_ratio: ['Assumed DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
+    f109_status: ['Assumed DNV-RP-F109 Sec. 3.3 flotation check'],
+    vertical_stability_in_water: ['Flotation in water, assumed DNV-RP-F109 Sec. 3.2'],
     safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
     sinking: ['Sinking in liquefied backfill'],
-    uplift_shear_resistance: ['Uplift resistance in sand, DNV-RP-F110 App. B.3'],
+    uplift_shear_resistance: ['Uplift resistance (assumed F110 attributions)'],
+    source_status: ['Source verification'],
+    mobilisation_note: ['Sand mobilisation assumption'],
+    global_basis: ['Global model basis'],
+    uplift_remoulded_shear_strength_n_per_m2: ['Remoulded shear strength of the clay', 's_ur', 'N/m²'],
+    uplift_clay_roughness: ['Roughness of the pipe in clay', 'r', '—'],
+    bearing_factor_nc: ['Bearing factor, Eq. (B.23)', 'N_c', '—'],
+    h_over_d: ['Cover over diameter', 'H/D', '—'],
+    local_n_per_m: ['Local model, Eq. (B.22)'],
+    best_estimate: ['Best estimate'],
+    global_n_per_m: ['Global model', 'R_global', 'N/m'],
+    drained_n_per_m: ['Drained model'],
+    n_per_m: ['Uplift resistance', 'R', 'N/m'],
+    eta: ['Local model factors, Table B-8', 'η', '—'],
+    drained_f: ['Drained model uplift factors, Table B-8', 'f', '—'],
+    warnings: ['Warnings of the ploughed clay model', '—', '—'],
     uplift_friction_angle_deg: ['Sand friction angle for uplift', 'φ', '°'],
     uplift_roughness: ['Roughness of the KP model', 'r', '—'],
     models: ['Uplift factor models'],
@@ -52,14 +68,17 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `Cover screen of a ${q(i, 'pipe_outer_diameter_m')} pipe in a ${q(i, 'trench_depth_m')} deep trench`,
-    still: 'uplift in clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
+    still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
-    limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '
-      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are applied beside them.' },
-    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m' },
+    limit: { none: 'The flotation factor and required download are inputs. The DNV-RP-F109 (October 2010) '
+      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are assumed.' },
+    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',
+      vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
+        pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },
   }),
   answer: (i, r, n) => `The cover over the crown is ${n(r.cover_over_crown_m)} m and the block overburden `
-    + `${n(r.overburden_block_n_per_m)} N/m; the available download is ${n(r.download.available_n_per_m)} N/m `
-    + `(download check: ${r.download.status}).`,
+    + `${n(r.overburden_block_n_per_m)} N/m. The available download is `
+    + (r.download.available_n_per_m === undefined ? `not established. ${r.download.reason}.`
+      : `${n(r.download.available_n_per_m)} N/m (download check: ${r.download.status}).`),
 };

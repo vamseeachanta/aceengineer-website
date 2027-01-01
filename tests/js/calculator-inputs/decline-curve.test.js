@@ -105,3 +105,26 @@ test('no alert() is used for input checks', () => {
   calculate();
   expect(ctx.errors.filter((e) => e.startsWith('alert:'))).toEqual([]);
 });
+
+test('when Plotly arrives late only the current result is drawn', () => {
+  const { window, document, plots } = ctx;
+  const plotly = window.Plotly;
+  const originalRate = document.getElementById('qi').value;
+  window.Plotly = undefined;
+  calculate();
+  expect(text(ctx, 'resultValue')).not.toBe('--');
+  setField(ctx, 'qi', '');
+  expectNoResult();
+  window.Plotly = plotly;
+  document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  expect(plots).toEqual([]);
+
+  setField(ctx, 'qi', originalRate);
+  window.Plotly = undefined;
+  calculate();
+  expect(plots).toEqual([]);
+  window.Plotly = plotly;
+  document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  expect(plots).toEqual(['declineChart']);
+  expect(ctx.errors).toEqual([]);
+});

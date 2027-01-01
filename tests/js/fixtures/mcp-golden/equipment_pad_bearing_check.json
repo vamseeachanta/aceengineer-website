@@ -1,6 +1,6 @@
 {
  "tool": "equipment_pad_bearing_check",
- "review_basis": "Hand checks in tests/js/mcp-tool-equipment-pad-bearing-check.test.js cover both lateral combinations for class 5 cohesion and pad-centered anchor uplift. Case 2 gives (72 + 0.6 x 150 x 0.2) / 1.5 - 0.6 x 150 / 2 = 15 kN. The parity fixture retains historical engine values pending digitalmodel#8134. Case 1: D = 272 kN; increased-D combination 1.14 x 272 = 310.08 kN with M = 0.7 x 60 x 1.5 = 63 kN m, e = 0.2032 m <= L / 6, q_max = 310.08 / 12 x (1 + 6 x 0.2032 / 4) = 33.72 kPa against 3000 psf = 143.64 kPa; sliding 0.35 x 0.46 x 272 = 43.79 kN against 42 kN. Case 5: 0.6 D = 108 kN, e = 1.05 m, contact 1.35 m x 3 m = 4.05 m2, cohesion 130 psf x 4.05 = 25.21 kN against 42 kN. Case 7: 0.6 D = 180 kN, e = 1.25 m, q = 360 / (9 x 0.25) = 160 kPa against 143.64 kPa.",
+ "review_basis": "Hand checks in tests/js/mcp-tool-equipment-pad-bearing-check.test.js cover both lateral combinations for class 5 cohesion and pad-centered anchor uplift. Case 2 assumes the mount is at the pad base and gives (72 + 0.6 x 150 x 0.2) / 1.5 - 0.6 x 150 / 2 = 15 kN. The parity fixture retains historical engine values pending digitalmodel#8134. Case 1: D = 272 kN; increased-D combination 1.14 x 272 = 310.08 kN with M = 0.7 x 60 x 1.5 = 63 kN m, e = 0.2032 m <= L / 6, q_max = 310.08 / 12 x (1 + 6 x 0.2032 / 4) = 33.72 kPa against 3000 psf = 143.64 kPa; sliding 0.35 x 0.46 x 272 = 43.79 kN against 42 kN. Case 5: 0.6 D = 108 kN, e = 1.05 m, contact 1.35 m x 3 m = 4.05 m2, cohesion 130 psf x 4.05 = 25.21 kN against 42 kN. Case 7: 0.6 D = 180 kN, e = 1.25 m, q = 360 / (9 x 0.25) = 160 kPa against 143.64 kPa.",
  "cases": [
   {
    "label": "Synthetic 200 kN skid on a 4 m x 3 m pad on IBC class 3 gravel, Fp 60 kN (Eq. 13.3-3 floor) at 1.5 m, SDS 1.0 g (the tool example)",
@@ -14,6 +14,7 @@
     "sds": 1,
     "force_height_m": 1.5,
     "pad_weight_kn": 72,
+    "mounting_height_m": 0.25,
     "anchor_spacing_m": 2
    },
    "outcome": {
@@ -70,6 +71,7 @@
     "force_height_m": 2,
     "eccentricity_m": 0.2,
     "pad_weight_kn": 50,
+    "mounting_height_m": 0,
     "anchor_spacing_m": 1.5
    },
    "outcome": {

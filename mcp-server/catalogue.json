@@ -3315,7 +3315,7 @@
           "type": "number",
           "unit": "m",
           "required": false,
-          "description": "Default 0 [m]"
+          "description": "Force height above the pad base, default 0 [m]"
         },
         {
           "name": "eccentricity_m",
@@ -3330,6 +3330,13 @@
           "unit": "kN",
           "required": false,
           "description": "Default 0 [kN]"
+        },
+        {
+          "name": "mounting_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Equipment mounting surface above the pad base, required for anchor uplift [m]"
         },
         {
           "name": "anchor_spacing_m",
@@ -3357,7 +3364,7 @@
       },
       "known_limits": [
         "Rigid pad with linear soil pressure; passive lateral bearing, pad flexure and punching are not covered.",
-        "Anchor lines must be symmetric about the pad center. Demand excludes overstrength and anchor design to ASCE 7-16 13.4.2.",
+        "Uplift requires mounting height and two anchor lines symmetric about the pad center. Demand excludes overstrength and anchor design to ASCE 7-16 13.4.2.",
         "Allowable bearing is the IBC presumptive value or the caller's; no site-specific geotechnical capacity is computed."
       ]
     },

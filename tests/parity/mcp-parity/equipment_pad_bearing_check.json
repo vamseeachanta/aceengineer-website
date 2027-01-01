@@ -654,6 +654,6 @@
    "sliding_ratio",
    "anchor_tension_per_side_kn"
   ],
-  "basis": "The recorded engine predates the bearing envelope, partial-contact cohesion and ASCE 7-16 2.4.5 corrections in digitalmodel#8134. Beyond 0e4ccf3d the website checks both capped cohesion resistances and pad-centered anchor uplift including eccentric weight. The wind case gives 15 kN by hand versus the recorded 3 kN. Regenerate and remove drift after the engine incorporates these corrections."
+  "basis": "The recorded engine predates the bearing envelope, partial-contact cohesion and ASCE 7-16 2.4.5 corrections in digitalmodel#8134. Beyond 0e4ccf3d the website checks both capped cohesion resistances and pad-centered anchor uplift including eccentric weight. The historical inputs omit mounting height, so the website withholds uplift. With an explicit zero mounting height the wind case gives 15 kN by hand versus the recorded 3 kN. Regenerate and remove drift after the engine incorporates these corrections."
  }
 }

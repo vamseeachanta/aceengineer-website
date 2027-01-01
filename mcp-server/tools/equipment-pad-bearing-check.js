@@ -45,25 +45,33 @@ const inputSchema = {
     soil_allowable_bearing_kpa: {
       type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[kPa]',
     },
-    soil_class: { enum: [1, 2, 3, 4, 5], description: '1 rock to 5 clay [-]' },
+    soil_class: { enum: [1, 2, 3, 4, 5], title: '[-]', description: '1 rock to 5 clay [-]' },
     lateral_load: { enum: ['seismic', 'wind'] }, // default seismic
     lateral_force_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Nominal (unfactored) Fp/W, default 0 [kN]' },
     sds: { type: 'number', minimum: 0, maximum: 3, description: '[g]' },
-    force_height_m: { type: 'number', minimum: 0, maximum: 100, description: 'Default 0 [m]' },
+    force_height_m: { type: 'number', minimum: 0, maximum: 100, title: 'Default 0 [m]', description: 'Force height above the pad base, default 0 [m]' },
     eccentricity_m: {
       type: 'number', minimum: -50, maximum: 50, description: 'CG offset, + in force direction, default 0 [m]',
     },
     pad_weight_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Default 0 [kN]' },
+    mounting_height_m: {
+      type: 'number', minimum: 0, maximum: 100, title: '[m]',
+      description: 'Equipment mounting surface above the pad base, required for anchor uplift [m]',
+    },
     anchor_spacing_m: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '[m]' },
   },
 };
 
+// After schema validation, both heights are finite metres above the same base.
 function crossCheck(a) {
   if (a.soil_allowable_bearing_kpa === undefined && a.soil_class === undefined) {
     return 'soil_allowable_bearing_kpa or soil_class: give at least one';
   }
   if ((a.lateral_load ?? 'seismic') === 'seismic' && a.sds === undefined) {
     return "sds: field required when lateral_load is 'seismic'";
+  }
+  if (a.mounting_height_m !== undefined && a.mounting_height_m > (a.force_height_m ?? 0)) {
+    return 'mounting_height_m: must not exceed force_height_m';
   }
   return null;
 }
@@ -188,17 +196,18 @@ function compute(a) {
     slidingRatio = hF > 0 ? slidingResistance / hF : null;
   }
 
+  const warnings = [];
   let anchorTension = null;
-  let anchorShear = null;
-  if (a.anchor_spacing_m !== undefined) {
-    // Reactions at +/-d/2 about pad center. Either line can lift, including under gravity alone
-    // if the equipment CG lies outside the lines. Pad weight does not clamp the equipment.
-    const d = a.anchor_spacing_m;
+  const d = a.anchor_spacing_m;
+  if (d !== undefined && a.mounting_height_m === undefined) {
+    warnings.push('Anchor uplift withheld. Give mounting_height_m above the pad base.');
+  } else if (d !== undefined) {
+    // Take moments at the equipment mount. Only equipment weight clamps the two lines at +/-d/2.
+    const mAnchor = hF * (lever - a.mounting_height_m);
     anchorTension = Math.max(0,
       mD / d - we / 2,
-      Math.abs(mB) / d - kBear * we / 2,
-      Math.abs(mS) / d - kStab * we / 2);
-    anchorShear = hF;
+      Math.abs(mAnchor + kBear * we * ecc) / d - kBear * we / 2,
+      Math.abs(mAnchor + kStab * we * ecc) / d - kStab * we / 2);
   }
 
   const failed = [];
@@ -214,7 +223,6 @@ function compute(a) {
   if (failed.length) passes = false;
   else if (open.length) passes = null;
 
-  const warnings = [];
   if (open.includes('sliding')) warnings.push('Sliding is not established: give soil_class for the IBC Table 1806.2 resistance');
   if (failed.includes('bearing') && utilisation === null) {
     warnings.push('The resultant lies outside the pad (e >= L / 2): no bearing under the governing combination');
@@ -246,7 +254,7 @@ function compute(a) {
       sliding_basis: slidingBasis,
       sliding_contact_area_m2: contactArea,
       anchor_tension_per_side_kn: anchorTension,
-      anchor_shear_kn: anchorShear,
+      anchor_shear_kn: d === undefined ? null : hF,
       soil_class: soil === null ? null : a.soil_class,
       soil_vertical_kpa: soil === null ? null : soil.vertical_kpa,
       soil_friction_coefficient: soil === null ? null : soil.friction_coefficient,
@@ -260,6 +268,7 @@ function compute(a) {
       + 'lateral combinations. In each, cap cohesion times contact area at half the factored dead load '
       + '(IBC 2021 Table 1806.2 and 1806.3.2). No one-third increase applies (1806.1). '
       + 'Anchor uplift is the greatest tension on either line under D or either lateral combination. '
+      + 'Use the full force height for the pad and force_height_m minus mounting_height_m for uplift. '
       + 'Divide the magnitude of the combined lateral and eccentric weight moment by the anchor spacing, '
       + 'then subtract half the factored equipment weight, with a minimum of zero.',
     references: [...REFERENCES],
@@ -279,6 +288,7 @@ function compute(a) {
     ],
     assumptions: [
       'The pad is rigid and the lateral force acts along L; the force height is measured from the pad base.',
+      'The mounting surface lies between the pad base and the force elevation. Both heights are measured from the pad base.',
       'Anchor lines are symmetric about the pad center. The equipment weight acts at eccentricity_m from that center.',
       'Redundancy factor 1.0 for nonstructural components (ASCE 7-16 13.3.1).',
       'Presumptive soil values apply only where the building official accepts the soil classification (IBC 1806.2).',
@@ -305,7 +315,7 @@ const unitChecks = [
 // Fp 60 kN at 1.5 m (the ASCE 7-16 Eq. 13.3-3 floor 0.3 SDS Ip Wp with Ip = 1.0), SDS 1.0 g, anchor lines 2 m apart.
 const EXAMPLE = {
   equipment_weight_kn: 200, pad_length_m: 4, pad_width_m: 3, soil_class: 3, lateral_load: 'seismic',
-  lateral_force_kn: 60, sds: 1.0, force_height_m: 1.5, pad_weight_kn: 72, anchor_spacing_m: 2,
+  lateral_force_kn: 60, sds: 1.0, force_height_m: 1.5, pad_weight_kn: 72, anchor_spacing_m: 2, mounting_height_m: 0.25,
 };
 
 module.exports = {
@@ -313,7 +323,7 @@ module.exports = {
   title: 'Equipment pad bearing, overturning and sliding (ASCE 7-16, IBC 1806)',
   description: 'Equipment pad on soil: bearing, overturning, sliding and anchor uplift under seismic or wind load '
     + '(ASCE 7-16 ASD combinations, IBC 2021 Table 1806.2).',
-  listDescription: 'Pad stability. L along force. Pad-centered anchors. ASCE 7-16 ASD, IBC 1806.2.',
+  listDescription: 'L along force. Pad-centered anchors. Heights from pad base. ASCE 7-16 ASD, IBC 1806.2.',
   inputSchema,
   crossCheck,
   compute,
@@ -334,7 +344,7 @@ module.exports = {
     },
     known_limits: [
       'Rigid pad with linear soil pressure; passive lateral bearing, pad flexure and punching are not covered.',
-      'Anchor lines must be symmetric about the pad center. Demand excludes overstrength and anchor design to ASCE 7-16 13.4.2.',
+      'Uplift requires mounting height and two anchor lines symmetric about the pad center. Demand excludes overstrength and anchor design to ASCE 7-16 13.4.2.',
       'Allowable bearing is the IBC presumptive value or the caller\'s; no site-specific geotechnical capacity is computed.',
     ],
   },
@@ -346,8 +356,8 @@ module.exports = {
         + 'ASD seismic or wind combinations.',
       basis: 'ASCE 7-16 2.4.1 (5), (7) and 2.4.5 (8), (10); IBC 2021 Table 1806.2 and 1806.3.2, as ported by digitalmodel',
       example: 'A 200 kN skid stands on a 4 m by 3 m concrete pad of 72 kN on gravel (IBC class 3). Its seismic force '
-        + 'Fp is 60 kN, the code minimum for this unit, at 1.5 m above the pad base, SDS is 1.0 g and the anchor lines '
-        + 'are 2 m apart. Does the pad pass bearing, overturning and sliding?',
+        + 'Fp is 60 kN at 1.5 m above the pad base. SDS is 1.0 g. The skid mounts 0.25 m above the pad base '
+        + 'on two anchor lines 2 m apart about the pad center. Does the pad pass bearing, overturning and sliding?',
     },
   },
 };

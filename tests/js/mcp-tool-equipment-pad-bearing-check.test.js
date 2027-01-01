@@ -10,7 +10,7 @@ const { server, TOOLS } = require('./mcp-tools/_helpers');
 const PSF = 0.45359237 * 9.80665 / 0.3048 ** 2 / 1000;
 const CASE = {
   equipment_weight_kn: 200, pad_length_m: 4, pad_width_m: 3, soil_class: 3, lateral_load: 'seismic',
-  lateral_force_kn: 60, sds: 1.0, force_height_m: 1.5, pad_weight_kn: 72, anchor_spacing_m: 2,
+  lateral_force_kn: 60, sds: 1.0, force_height_m: 1.5, pad_weight_kn: 72, anchor_spacing_m: 2, mounting_height_m: 0.25,
 };
 
 describe('equipment_pad_bearing_check', () => {
@@ -43,7 +43,7 @@ describe('equipment_pad_bearing_check', () => {
     expect(r.sliding_resistance_kn).toBeCloseTo(0.35 * 0.46 * 272, 10);
     expect(r.sliding_demand_kn).toBeCloseTo(42, 12);
     expect(r.sliding_ratio).toBeCloseTo(43.792 / 42, 10);
-    expect(r.anchor_tension_per_side_kn).toBe(0); // 63 / 2 - 0.46 x 200 / 2 < 0
+    expect(r.anchor_tension_per_side_kn).toBe(0); // 42 x (1.5 - 0.25) / 2 - 0.46 x 200 / 2 < 0
     expect(r.within_limits).toBe(true);
   });
 
@@ -61,9 +61,51 @@ describe('equipment_pad_bearing_check', () => {
     expect(tool.inputSchema.properties.pad_length_m.description).toBe('[m]');
   });
 
+  const raisedPad = {
+    equipment_weight_kn: 100, pad_weight_kn: 115.2, pad_length_m: 4, pad_width_m: 3, soil_class: 3,
+    lateral_load: 'seismic', sds: 1, lateral_force_kn: 30, force_height_m: 0.65,
+    eccentricity_m: -1.1, anchor_spacing_m: 1,
+  };
+
+  test('anchor uplift uses the mounting surface while pad pressure uses the soil interface', () => {
+    // H = 21. Increased D: P = 245.328, |M_base| = 125.4 - 13.65 = 111.75.
+    // CG is 0.6 m beyond the line. T = max(60, 114 x 0.6 - 5.25, 46 x 0.6 - 5.25).
+    const r = ok({ ...raisedPad, mounting_height_m: 0.4 }).result;
+    expect(r.anchor_tension_per_side_kn).toBeCloseTo(63.15, 10);
+    expect(r.anchor_shear_kn).toBe(21);
+    expect(r.overturning_moment_knm).toBeCloseTo(13.65, 10);
+    expect(r.bearing_q_max_kpa).toBeCloseTo(34.41275, 10);
+    expect(r.within_limits).toBe(true);
+    expect(ok({ ...raisedPad, mounting_height_m: '0.40' }).result).toEqual(r);
+  });
+
+  test('missing mounting height withholds tension and leaves the pad checks and shear intact', () => {
+    const out = ok(raisedPad);
+    expect(out.result.anchor_tension_per_side_kn).toBeNull();
+    expect(out.warnings.join(' ')).toMatch(/uplift.*mounting_height_m/i);
+    expect(out.result.anchor_shear_kn).toBe(21);
+    expect(out.result.bearing_q_max_kpa).toBeCloseTo(34.41275, 10);
+    expect(out.result.within_limits).toBe(true);
+  });
+
+  test('wind uplift uses the reduced weight and vanishes at zero lever arm for a centered unit', () => {
+    // H = 36. At the mount M = 36 x (2 - 0.5) = 54, so T = 54 / 1 - 30.
+    const wind = { ...raisedPad, lateral_load: 'wind', lateral_force_kn: 60, force_height_m: 2, eccentricity_m: 0 };
+    expect(ok({ ...wind, mounting_height_m: 0.5 }).result.anchor_tension_per_side_kn).toBeCloseTo(24, 10);
+    expect(ok({ ...wind, mounting_height_m: 2 }).result.anchor_tension_per_side_kn).toBe(0);
+  });
+
+  test('mounting height must lie between the pad base and the applied force', () => {
+    for (const height of [-0.01, 0.651, 101]) {
+      const reply = call(tool.name, { ...raisedPad, mounting_height_m: height });
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toMatch(/mounting_height_m: must/);
+    }
+  });
+
   test('seismic uplift can govern at increased D when the weight lies beyond the anchor lines', () => {
     // Lines at +/-0.75 m. M = 0.7 x 60 x 2 = 84 kN m, increased weight = 1.14 x 150 = 171 kN.
-    const r = ok({ ...CASE, equipment_weight_kn: 150, force_height_m: 2, eccentricity_m: 1, anchor_spacing_m: 1.5 }).result;
+    const r = ok({ ...CASE, equipment_weight_kn: 150, force_height_m: 2, eccentricity_m: 1, anchor_spacing_m: 1.5, mounting_height_m: 0 }).result;
     expect(r.anchor_tension_per_side_kn).toBeCloseTo((84 + 171 * 0.25) / 1.5, 10);
   });
 
@@ -76,7 +118,7 @@ describe('equipment_pad_bearing_check', () => {
   ])('wind %i kN at offset %f m gives %f kN peak anchor uplift', (wind, offset, tension) => {
     const r = ok({
       equipment_weight_kn: 150, pad_length_m: 3, pad_width_m: 2.5, soil_allowable_bearing_kpa: 150, soil_class: 3,
-      lateral_load: 'wind', lateral_force_kn: wind, force_height_m: 2, eccentricity_m: offset, pad_weight_kn: 50, anchor_spacing_m: 1.5,
+      lateral_load: 'wind', lateral_force_kn: wind, force_height_m: 2, eccentricity_m: offset, pad_weight_kn: 50, anchor_spacing_m: 1.5, mounting_height_m: 0,
     }).result;
     expect(r.overturning_moment_knm).toBeCloseTo(1.2 * wind, 12);
     expect(r.anchor_tension_per_side_kn).toBeCloseTo(tension, 10);

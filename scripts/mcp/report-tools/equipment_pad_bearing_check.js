@@ -14,6 +14,7 @@ module.exports = {
     force_height_m: ['Height of the lateral force above the pad base', 'h_F', 'm'],
     eccentricity_m: ['Static offset of the equipment weight along L, + in the force direction', 'e_0', 'm'],
     pad_weight_kn: ['Pad self-weight', 'W_pad', 'kN'],
+    mounting_height_m: ['Equipment mounting height above the pad base', 'h_m', 'm'],
     anchor_spacing_m: ['Spacing of anchor lines symmetric about pad center', 'd', 'm'],
     within_limits: ['All checks within their limits', 'within', '—'],
     failed_checks: ['Checks outside their limits', 'failed', '—'],

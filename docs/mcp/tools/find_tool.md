@@ -4,7 +4,7 @@
 
 The benchmark uses the hand-written requests in `tests/js/fixtures/find-tool-requests.json` and the release catalogue. Hit@1 counts requests where the expected tool ranks first. Hit@3 counts requests where it ranks in the first three.
 
-The benchmark returned 27/30 (hit@1 90.0 %) and 30/30 (hit@3 100.0 %).
+The benchmark returned 27/30 (hit@1 90.0 %) and 29/30 (hit@3 96.7 %).
 
 Prompt:
 

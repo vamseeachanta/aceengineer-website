@@ -398,6 +398,8 @@ describe('write_report', () => {
     'riser_viv_screen il_lock_in_unassessed', 'riser_viv_screen modes[i].cf_lock_in', 'riser_viv_screen modes[i].il_lock_in',
     'spudcan_clay_crust_punch_through capacity_drop',
     'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
+    // Whether the chart applies (Qmin <= Qmax); when false the zone is null and the answer says so.
+    'spudcan_punch_through_risk_zone strong_over_weak',
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
     // Recorded in the answer only when the shoe is broken down (tested below); the mud column flag is a well state.
     'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',

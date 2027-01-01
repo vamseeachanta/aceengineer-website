@@ -19,9 +19,9 @@ Caption: three ways to identify a caller, compared on privacy, abuse risk and ef
 - `mcp-server/trial-counter.js` counts `tools/call` requests for a known tool made with a key of the tier `trial`. Anonymous calls, keys of other tiers and other methods (`tools/list`, `ping`) are not counted.
 - After 50 counted calls, `tools/call` returns a plain result, not an error: "The free trial of 50 calls is used. To continue using Deckhand, write to support@aceengineer.com." The notice names no price, and the notice itself is not counted.
 - The store holds key ids and counts only. Request arguments, results, addresses and times are never stored with the count.
-- `MemoryStore` keeps counts in one process. On a worker, `FileStore` opens the local file named by `MCP_TRIAL_STORE` in append mode and requests mode 600 on creation. Each increment appends the key id and a newline. Both `get` and `increment` require a string containing `k_` followed by six lowercase hexadecimal digits.
-- On a local filesystem with atomic appends, overlapping workers can share the file during a restart. They never replace the file or touch an old lock. Each increment reads the count back after appending, so its result may include another worker's call. The allowance check and increment are separate. Two simultaneous calls can both use the last available place, and both count.
-- Each read counts lines ending in a valid key id. A short fragment before the next id does not hide that id. A complete id at the end of the file counts even without a final newline. A missing file starts empty. Other read errors and failed writes propagate to the caller.
+- `MemoryStore` keeps counts in one process. `FileStore` shares a local directory (`MCP_TRIAL_STORE`, created with mode 700) between workers. A call reserves an empty file named `<key id>.<call number>` with mode 600. Key ids must be strings of exactly `k_` followed by six lowercase hexadecimal digits.
+- `admit(who)` counts and admits a call together. The filesystem must support exclusive creation (`wx`). When two workers see the same count, only one can create the next file. The other tries the following number if it is within the limit. At 49 calls this gives one answer and one notice. An old lock has no effect because neither worker removes or replaces a file.
+- A count starts at slot 1 and stops at the first missing slot. No file contents need writing. If creation fails for lack of space, the request returns an internal error and the slot remains available. Once created, the slot counts even if the worker stops before sending its answer. A store path that names an existing file is an error.
 - `allowance(who)` gives `{ counted, used, left, limit }`, or `{ counted: false, note: 'not counted yet' }` while the flag is off. The endpoint exposes it as `createEndpoint(...).trial`. `deckhand_status` (#543) does not read it yet: it still returns the fixed text `not counted yet`; wiring it to the allowance is open on #544.
 
 Tests: `tests/js/mcp-trial-counter.test.js`.
@@ -34,4 +34,4 @@ Tests: `tests/js/mcp-trial-counter.test.js`.
 
 ## Continual improvement
 
-Before enabling a shared live trial, make checking and reserving the final call a single operation and measure the cost of reading the growing file.
+Measure directory growth and lookup time as more trial keys share a worker.

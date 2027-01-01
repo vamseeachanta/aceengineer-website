@@ -69,6 +69,27 @@ test('every successful recorded case produces a self-contained screening report'
   expect(names).toEqual(new Set(TOOLS.map(t => t.name)));
 });
 
+test('chilled-water sizing labels the combined IT and other heat consistently', () => {
+  const tool = TOOLS.find(t => t.name === 'chilled_water_plant_screen');
+  const html = render(reply(tool.name, tool.example));
+  // The digitalmodel hand check combines 900 kW of IT heat and 100 kW of other heat.
+  expect(html).toContain('Chilled-water plant and loop sizing for 1000 kW of total loop heat load');
+  expect(html).toContain('Total loop heat load 1000 kW');
+  expect(html).toContain('<th scope="row">Total loop heat load</th>');
+  expect(html).toContain('Total loop heat load (kW)');
+});
+
+test('the chilled-water caption requires a valid plant input before quoting the load', () => {
+  const tool = TOOLS.find(t => t.name === 'chilled_water_plant_screen');
+  const { checked } = entryFor(tool.name);
+  const { it_load_kw, ...withoutLoad } = tool.example;
+  expect(() => checked(withoutLoad)).toThrow(/it_load_kw/);
+  for (const value of [NaN, null, true, '1000 kW', '2026-01-01', '1+2i', { masked: true }]) {
+    expect(() => checked({ ...tool.example, it_load_kw: value })).toThrow(/it_load_kw/);
+  }
+  expect(() => checked({ ...tool.example, return_c: tool.example.supply_c })).toThrow(/return_c/);
+});
+
 test('the report accepts each saved form and refuses inconsistent copies', () => {
   const whole = reply(pipe.name, pipe.example);
   const call = whole.result;

@@ -1,9 +1,15 @@
 'use strict';
 
-// Report entries for chilled_water_plant_screen (format in README.md). Shared fields (it_load_kw, branch, length_m,
-// load_kw, density_kg_m3, kinematic_viscosity_m2_s, bore_m, status, gap, not_established) keep their shared entries.
+const { validate } = require('../../../mcp-server/validate');
+const { RefusedInput } = require('../../../mcp-server/tools/common');
+const { inputSchema, crossCheck } = require('../../../mcp-server/tools/chilled-water-plant-screen');
+
+// This tool takes IT and other heat together in it_load_kw. Cooling redundancy uses the shared label.
+const loadLabel = 'Total loop heat load';
+
 module.exports = {
   labels: {
+    'chilled_water_plant_screen.inputs.it_load_kw': [loadLabel, 'Q', 'kW'],
     supply_c: ['Chilled-water supply temperature', 'T_s', '°C'],
     return_c: ['Chilled-water return temperature', 'T_r', '°C'],
     chiller_capacity_kw: ['Capacity of one chiller', 'Q_ch', 'kW'],
@@ -45,10 +51,15 @@ module.exports = {
     shaft_power_w: ['Pump shaft power', 'P_s', 'W'],
   },
   plot: ({ q }) => ({
-    checked: i => `Chilled-water plant and loop sizing for ${q(i, 'it_load_kw')} of IT load`,
+    // Saved inputs must satisfy the same schema and cross-field checks as a plant call.
+    checked(i) {
+      const invalid = validate(inputSchema, i) || crossCheck(i);
+      if (invalid) throw new RefusedInput(invalid);
+      return `Chilled-water plant and loop sizing for ${q(i, 'it_load_kw')} of ${loadLabel.toLowerCase()}`;
+    },
     still: 'the velocity limit basis, equipment pressure drops, glycol properties and the redundancy the site requires',
     limit: { none: 'The velocity limit only selects the bore; no head or power limit is an input.' },
-    sweep: { input: 'it_load_kw', span: [0.5, 1.5], y: 'pump_head_m' },
+    sweep: { input: 'it_load_kw', xName: loadLabel, span: [0.5, 1.5], y: 'pump_head_m' },
   }),
   answer: (i, r, n) => (r.pump_head_m === null
     ? `Chilled-water flow is ${n(r.flow.volume_flow_l_s)} L/s; a pipe could not be sized, so pump head and power are not established.`

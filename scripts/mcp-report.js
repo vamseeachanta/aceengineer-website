@@ -307,7 +307,7 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
       if (totals[v.field] === v.pass) delete totals[v.field];
     }
   }
-  const supplied = fields(given);
+  const supplied = fields(given, false, '', tool + '.inputs');
   const calculated = fields(totals, pass === false, '', tool);
   return `${code_values ? codeValues(code_values) + '\n' : ''}<div class="pair">
 ${section('Inputs supplied by the user', table(supplied))}
@@ -398,7 +398,7 @@ function inputsNote(e, toolDef, findings) {
   const { missing, assumed, unusual, words } = classifyInputs({ ...e, inputs }, toolDef, findings);
   const rows = [];
   for (const [key, why] of unusual) {
-    for (const [name, , value, unit, inMm] of fields({ [key]: inputs[key] })) {
+    for (const [name, , value, unit, inMm] of fields({ [key]: inputs[key] }, false, '', e.tool + '.inputs')) {
       rows.push({ kind: 'unusual', word: words.get(key), name, value: withUnit(value, unit) + (inMm ? ` (${inMm} mm)` : ''), why });
     }
   }
@@ -410,7 +410,7 @@ function inputsNote(e, toolDef, findings) {
   for (const { key } of missing) rows.push({ kind: 'missing', name: nameOf(key), value: 'Not supplied', why: 'not supplied; the tool calculates without it' });
   const shown = rows.slice(0, MAX_NOTE_ROWS);
   const marked = new Set(unusual.keys());
-  const rest = fields(Object.fromEntries(Object.entries(inputs).filter(([key]) => !marked.has(key))));
+  const rest = fields(Object.fromEntries(Object.entries(inputs).filter(([key]) => !marked.has(key))), false, '', e.tool + '.inputs');
   const items = rest.map(([name, , value, unit]) => `${name} ${withUnit(value, unit)}`);
   let others = '';
   let length = 0;

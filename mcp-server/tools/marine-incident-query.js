@@ -101,13 +101,13 @@ const inputSchema = {
     source: {
       type: 'string',
       enum: SOURCES,
-      description: 'maib (UK); ntsb, uscg and tsb are refused until held',
+      description: 'Only maib is held',
     },
-    start_year: yearField('First year, inclusive; within the held years'),
-    end_year: yearField('Last year, inclusive'),
+    start_year: yearField('Inclusive'),
+    end_year: yearField('Inclusive'),
     vessel_type: { type: 'string', enum: VESSEL_TYPES, description: 'Optional' },
     incident_type: { type: 'string', enum: INCIDENT_TYPES, description: 'Optional' },
-    region: { type: 'string', enum: REGIONS, description: 'Refused for maib: no sea region' },
+    region: { type: 'string', enum: REGIONS, description: 'Refused for maib' },
   },
 };
 
@@ -242,8 +242,8 @@ function crossCheck() {
 module.exports = {
   name: 'marine_incident_query',
   title: 'Marine casualty counts and records (MAIB)',
-  description: 'Counts of reported marine casualties per year and incident type for one investigating authority (UK MAIB, 2020 to '
-    + 'May 2026), filtered by vessel type and incident type, with up to 50 records. Counts only, no rates.',
+  description: 'Reported marine casualties per year and incident type (UK MAIB, 2020 to May 2026), with up to 50 records. '
+    + 'Counts only, no rates.',
   inputSchema,
   crossCheck,
   compute,

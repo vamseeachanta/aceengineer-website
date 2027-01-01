@@ -1,4 +1,9 @@
-"""Parity adapter for the `current_drag` MCP tool: tool arguments -> digitalmodel -> Node result keys."""
+"""Parity adapter for the `current_drag` MCP tool: tool arguments -> digitalmodel -> Node result keys.
+
+Not covered: zero current with roughness_ratio. The Node tool returns drag_coefficient null there
+(DNV-RP-C205 6.7.1.5 needs Re > 1,000,000); digitalmodel returns its roughness Cd. No parity case
+uses that input.
+"""
 
 from __future__ import annotations
 

@@ -363,6 +363,8 @@ describe('write_report', () => {
     'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
+    // Whether the most-thrust row is also the worst-heel row: a property of the table, not a decision.
+    'wind_assist_thrust_and_heel same_setting',
   ]);
   const booleans = (value, prefix = '') => {
     if (Array.isArray(value)) return value.flatMap((v, i) => booleans(v, `${prefix}[${i}]`));

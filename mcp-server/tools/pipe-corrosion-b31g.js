@@ -8,7 +8,7 @@
 // The engine's modified_b31g branch is left out: it uses a legacy flow stress of 0.9 x SMYS, not SMYS + 69 MPa.
 
 const { RefusedInput } = require('./common');
-const { below } = require('../limits');
+const { atLeast, below } = require('../limits');
 const { SMYS_MPA, internalPressure } = require('../unit-check');
 
 const SOURCE_URL = 'https://www.osti.gov/servlets/purl/1855701';
@@ -58,7 +58,8 @@ function compute(args) {
   const capped = failure > intact;
   const safe = Math.min(failure, intact) / sf;
   let governing;
-  if (depth >= MAX_DEPTH_PCT) governing = 'depth';
+  // Shared limit comparison (limits.js): a value within 1e-9 relative of its limit is at the limit.
+  if (atLeast(depth, MAX_DEPTH_PCT)) governing = 'depth';
   else if (below(failure, maop)) governing = 'failure pressure';
   else governing = 'safe pressure';
   let verdict;
@@ -67,7 +68,7 @@ function compute(args) {
   else verdict = 'accept';
   const warnings = [];
   if (sf === 1) warnings.push('A safety factor of 1 leaves no margin: the safe pressure is the failure pressure or the cap 2 S t / D.');
-  if (depth >= MAX_DEPTH_PCT) warnings.push('A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure.');
+  if (governing === 'depth') warnings.push('A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure.');
   return {
     result: {
       failure_pressure_mpa: failure,

@@ -133,4 +133,17 @@ describe('damaged_ship_roll_screen', () => {
     expect(assumed).toMatch(/effective wave slope r .*taken as 1 \(assumed/i);
     expect(assumed).toMatch(/sin\(heading\) \(assumed\)/);
   });
+  test('the page states the free-surface mass moment apart from the floodwater torque', () => {
+    // Barge: rho l b^3 / 12 = 1025 x 20 x 1000 / 12 = 1,708,333.33 kg m (a mass moment, not N m). The torque is
+    // mu g x that x |H - 1| x Theta = 0.95 x 9.81 x 1,708,333.33 x 0.11842330 x 0.01380842 = 26,034.33 N m.
+    const page = require('fs').readFileSync(require('path').join(__dirname, '../../docs/mcp/tools/damaged_ship_roll_screen.md'), 'utf8');
+    expect(page).not.toMatch(/floodwater moment is rho l b\^3 \/ 12/);
+    expect(page).toMatch(/mass moment is rho l b\^3 \/ 12, in kg m/);
+    expect(page).toMatch(/\|mu g \(rho l b\^3 \/ 12\) \(H - 1\) Theta\|, in N m, with Theta in radians/);
+    const r = server().call('damaged_ship_roll_screen', tool().example).structuredContent.result;
+    const mass = 1025 * 20 * 10 ** 3 / 12;
+    expect(mass).toBeCloseTo(1708333.33, 2);
+    expect(r.floodwater_moment_nm).toBeCloseTo(0.95 * G * mass * 0.1184232968 * (r.linear_amplitude_deg / DEG), 0);
+    expect(r.floodwater_moment_nm).toBeCloseTo(26034.33, 1);
+  });
 });

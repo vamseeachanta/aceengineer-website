@@ -65,6 +65,7 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `box_hydro_coefficients` | DNV-RP-H103, 2011-04 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `buried_pipe_cover_screen` | DNV-RP-F109, 2010-10 (in `references`) | The edition was not established. Do not cite a clause from this result without checking it. |
 | `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `line_sizing` | API RP 14E, 1991 (in `references`) | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_vhm_capacity` | DNV-RP-C212, no edition, and API RP 2GEO, 2011 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_embedment` | DNV-RP-F114, no edition | The edition was not established. Do not cite a clause from this result without checking it. |

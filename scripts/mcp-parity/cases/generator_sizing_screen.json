@@ -348,6 +348,6 @@
    "units_total",
    "voltage_dip_pct"
   ],
-  "basis": "The Node tool takes the maker's kVA multiplier at the load power factor (kva_factor, STAMFORD AGN 113 issue D page 4) and counts on unit kVA x k, and takes the dip by complex impedance at the step and motor starting power factors (motor_pf). The engine has neither: the adapter drops both before the call, the engine counts on the full nameplate kVA and takes dip = Xd'' S / (1 + Xd'' S), which holds only for a purely reactive step. In the 686 kW case the engine gives 1 running and 2 installed (Node 2 and 3: 980 kVA on 950 kVA); in the unity power factor 500 kW case the engine dip is 6.976744 % (Node 100 x (1 - 2 / sqrt(4.0225)) = 0.280069 %). Every case with a non-zero step or motor start differs in voltage_dip_pct."
+  "basis": "The pinned engine counts on full nameplate kVA and adds step and motor kVA arithmetically for the dip. The adapter drops kva_factor and motor_pf. At 686 kW and PF 0.7 the tool uses 950 kVA per unit, so 980 kVA requires 2 running and 3 installed versus the engine's 1 and 2. The four simultaneous steps use 1063.929 kVA combined versus the engine's 1100 kVA, giving 4.0820 % at Xd'' 0.15 and 6.6231 % at 0.25 on 3750 kVA. Single-load dips agree. The tool-specific Jest test checks all three outputs in every case."
  }
 }

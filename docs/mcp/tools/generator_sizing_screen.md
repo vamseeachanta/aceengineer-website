@@ -1,12 +1,33 @@
 # `generator_sizing_screen`
 
-`generator_sizing_screen` sizes a set of gensets for a site load. Each manufacturer derating rate gives a linear factor f = 1 - rate / 100 x max(0, site - threshold) / step, with a step of 100 m for altitude and 1 C for temperature; the combined factor is their product. The required rated output is the peak load divided by the combined factor, and the required rated kVA is that output divided by the load power factor; the same factor derates the kW and the kVA rating (assumed).
+The example needs **3 running units and 4 installed for n+1**. The estimated step dip is **4.0820 %**. Check the manufacturer's transient curve and the engine speed response before applying a voltage limit.
 
-The running unit count is the larger of the rated kW divided by the unit kW rating and the rated kVA divided by the unit's kVA capacity at the load power factor, each rounded up, with a ratio on a whole number counted as on it; the installed count adds the redundancy (n, n+1, n+2 or 2n). The kVA capacity is the nameplate kVA times k, the maker's kVA multiplier at the load power factor (`kva_factor`). At or above the unit's rated power factor (unit kW / unit kVA) k is 1 when not given. Below it the alternator windings run hotter and the maker derates the kVA (STAMFORD AGN 113 issue D, page 4, gives 0.95 at 0.7 lagging and 0.84 at 0.2 lagging down to zero), so without k the count and the dip are not established. The multiplier changes the count only: the reactance stays on the nameplate base.
+## Unit count
 
-The initial voltage dip on the largest block step treats the step and the motor start as constant impedances at their own power factors, lagging, behind the subtransient reactance Xd'' of the N running units at 1 pu EMF. On the base B = N x nameplate kVA the step is P = step kW and Q = P tan(acos PF), the motor start is the motor kVA at `motor_pf`, their admittances add as g - jb, and |V| = 1 / sqrt((1 + Xd'' b)^2 + (Xd'' g)^2), dip = 100 (1 - |V|). Each supplied power factor must be greater than zero and at most 1. STAMFORD AGN 003 issue E, page 4, describes how dip falls as load power factor approaches unity. The impedance method of motor-starting studies is cited from IEEE 3002.7 by title; the attribution is assumed, as the clause text was not checked. With motor starting kVA but no motor starting power factor the dip is not established. `step_kva` is the arithmetic sum of the motor kVA and step kW / PF and is not the base of the dip. Excitation recovery and the engine speed effects that follow can deepen the dip, so the maximum transient dip is not verified.
+Divide the profile peak by the combined site factor to obtain the required rated kW. Divide again by the load power factor for the required rated kVA. Each manufacturer rate gives a factor of 1 − (rate / 100) × max(0, site − threshold) / interval, where the interval is 100 m or 1 °C. Multiply the altitude and temperature factors together. The screen assumes this product applies to both ratings.
 
-The tool is a port of digitalmodel `power.generator_sizing.generator_sizing_screen`, part of digitalmodel issue 8065; the kVA multiplier and the complex-impedance dip are not yet in the engine. Not established: ISO 8528-1 site derating factors (assumed: ISO 8528-1 leaves site derating to the manufacturer, and no published factors are held), so without the manufacturer rates the rated output, the unit count and the dip are not established. Without both the unit kW rating and its nameplate kVA the unit count and the dip are not established. Voltage regulator action and the engine transient frequency dip are not modelled.
+Round up each requirement divided by its corresponding unit capacity and use the larger count. Apply the selected redundancy to that count. Unit kVA capacity equals nameplate kVA times the manufacturer's `kva_factor`. At or above rated power factor (unit kW / unit kVA), the multiplier defaults to 1. Below rated power factor, omitting the multiplier withholds the count and dip. [STAMFORD AGN 113 issue D, page 4](https://www.stamford-avk.com/sites/stamfordavk/files/AGNs/AGN-113_D-Application-General-Guidance-and-Rating-Adjustments.pdf#page=4) gives 0.95 at 0.7 lagging for its alternators. Use the applicable manufacturer's value.
+
+## Step voltage dip
+
+Assume the running generators are unloaded before the step and at rated voltage. For a lagging block load, real power P is `step_load_kw` and reactive power Q is P × tan(acos(power factor)). For a motor start, multiply the starting kVA by `motor_pf` and by sqrt(1 − `motor_pf`²) to get the real and reactive components respectively. Add the real components and the reactive components separately. The magnitude of the resulting complex power is the combined apparent power in kVA.
+
+Divide that magnitude by the running count times unit nameplate kVA to get S in per unit. With x = Xd'' × S, **estimated dip (%) = 100 × x / (1 + x)**. This assumes a purely inductive step of the combined magnitude. The multiplier affects the count only. The reactance stays on the nameplate base.
+
+[STAMFORD AGN 003 issue E, page 4](https://www.stamford-avk.com/sites/stamfordavk/files/2024-04/AGN003_E.pdf#page=4) gives scaling factors for a manufacturer's low-power-factor dip curves. The screen uses no manufacturer curve or scaling factor. Its estimate can miss the maximum transient dip. It omits voltage regulator action and engine speed changes and makes no pass or fail decision.
+
+## Accepted inputs
+
+The server applies `coerce.js`, `validate.js` and the tool's `crossCheck` before `compute`. Numeric fields accept finite numbers, including plain numeric text read by the server. Missing values inside the profile, booleans, malformed text, dates, durations and complex values are refused.
+
+- Supply 1 to 8784 profile loads with a positive peak. Each load, the block step in kW and the motor start in kVA must be between 0 and 10,000,000 inclusive. A step above the profile peak triggers a warning. Only the profile determines the count.
+- Supply load power factor, altitude (−500 to 11,000 m) and temperature (−60 to 60 °C). All power factors and the optional kVA multiplier must be greater than zero and at most 1. A positive motor start needs its power factor for the dip.
+- Give each optional nonnegative derating rate together with its threshold in the corresponding site range. A loss reaching 100 % within the relative tolerance of 1e-9 is refused. Missing either pair withholds the rated output, count and dip.
+- The count needs positive unit kW and nameplate kVA ratings, with kW no greater than kVA and kVA at most 10,000,000. The dip also needs positive `xd_subtransient_pu`. Redundancy can be `n`, `n+1` (default), `n+2` or `2n`.
+
+The tool extends the pinned digitalmodel `power.generator_sizing.generator_sizing_screen` with the kVA multiplier and motor starting power factor. ISO 8528-1, ISO 3046-1 and IEEE 3002.7 attributions are assumed. The editions and clause text have not been checked. Supply manufacturer derating data.
+
+## Worked example
 
 The inputs below are a synthetic site chosen for hand arithmetic; the motor starting power factor 0.4 is assumed.
 
@@ -53,15 +74,19 @@ Result:
   "units_total": 4,
   "redundancy": "n+1",
   "step_kva": 1100,
-  "voltage_dip_pct": 3.3174883993637216,
+  "voltage_dip_pct": 4.081998689682841,
   "derating_factor_altitude": 0.95,
   "derating_factor_temperature": 0.925,
   "derating_factor_combined": 0.87875
 }
 ```
 
-Warning: voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here
+Warning: The voltage dip is a screening estimate. Check the manufacturer’s transient curve before applying a dip limit. Regulator action and speed changes are omitted, so the maximum transient dip is not verified. Engine frequency dip is not checked.
 
-The report shows the arithmetic sum of step and motor kVA as `step_kva` = 400 / 0.8 + 600 = 1100 kVA. The two loads have different power factors. Adding their real and reactive components separately gives a combined apparent power of sqrt(640² + 849.909²) ≈ 1063.929 kVA at nominal voltage.
+The site factors are 1 − 0.01 × 500 / 100 = 0.95 and 1 − 0.005 × 15 = 0.925. Their product is 0.87875. The peak requires 1800 / 0.87875 = 2048.364 kW and 2048.364 / 0.8 = 2560.455 kVA. At the rated power factor of 1000 / 1250 = 0.8, both limits give 2.048 units before rounding up.
 
-The altitude factor is 1 - 0.01 x 500 / 100 = 0.95 and the temperature factor 1 - 0.005 x 15 = 0.925, so the combined factor is 0.87875. The 1800 kW peak needs 1800 / 0.87875 = 2048.364 kW of rated output, and 2048.364 / 0.8 = 2560.455 kVA: the load power factor equals the rated 1000 / 1250 = 0.8, so k = 1 and both limits give 2.048 units, so 3 running units of 1000 kW / 1250 kVA, and 4 installed for n+1. On B = 3 x 1250 = 3750 kVA the step is 400 + j300 and the motor start 600 x (0.4 + j0.9165) = 240 + j549.909, so g = 640 / 3750 = 0.170667 and b = 849.909 / 3750 = 0.226642. |V| = 1 / sqrt(1.033996^2 + 0.0256^2) = 0.966825 and the initial dip is 3.317 %. No dip limit is an input, so none is judged.
+The report shows the arithmetic sum `step_kva` = 400 / 0.8 + 600 = 1100 kVA. The block contributes 400 + j300 and the motor contributes 240 + j549.909. Their combined magnitude is sqrt(640² + 849.909²) ≈ 1063.929 kVA. On 3 × 1250 = 3750 kVA, x ≈ 0.15 × 1063.929 / 3750 = 0.0425572. The estimated dip is 4.0820 %.
+
+## Continual improvement
+
+Compare the screening estimate with published alternator transient curves for mixed steps and motor starts.

@@ -1,6 +1,6 @@
 {
  "tool": "generator_sizing_screen",
- "review_basis": "Derating factors, rated kW and kVA of the matching power factor cases written 2026-12-26 by calling digitalmodel main fdeec718 power.generator_sizing.generator_sizing_screen; counts on the kVA limit and every voltage dip recomputed 2027-01-01 by an independent complex-number calculation in Python (Z = B / conj(S), |V| = |Z / (Z + jXd'')|), because the engine has neither the maker kVA multiplier nor the complex-impedance dip. Warnings and references are the tool's texts. Case 1 by hand: altitude 1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925; combined 0.87875; 1800 / 0.87875 = 2048.364 kW and 2560.455 kVA on 3 running units of 1000 kW / 1250 kVA (rated PF 0.8, equal to the load PF, so k = 1), 4 with n+1; on B = 3750 kVA the 400 kW step at PF 0.8 is 400 + j300 and the 600 kVA motor start at PF 0.4 is 240 + j549.909, so g = 0.170667, b = 0.226642, |V| = 1 / sqrt(1.033996^2 + 0.0256^2) and the dip is 3.3175 %. The 0.7 power factor cases use STAMFORD AGN 113 issue D page 4 (kVA multiplier 0.95 at 0.7 lagging): 760 / 0.7 = 1085.714 kVA on 950 kVA gives 2 running and 3 installed, and a 600 kVA start at PF 0.3 on the 2 x 1000 kVA nameplate base gives g = 0.09, b = 0.286182, |V| = 1 / sqrt(1.042927^2 + 0.0135^2) and dip 4.1241 %; 686 / 0.7 = 980 kVA on 950 kVA gives 2 running and 3 installed. The unity power factor case: 500 kW on 1000 kVA is Z = 2 pu resistive, dip 100 x (1 - 2 / sqrt(4 + 0.0225)) = 0.280069 %. The refused cases are the tool's own argument checks (positive peak; both rate and threshold, as in the engine).",
+ "review_basis": "Independent decimal calculation using the linear site factors, both unit limits and the assumed inductive dip on the combined apparent power. The 1800 kW example gives 0.95 times 0.925 = 0.87875, rated 2048.364 kW and 2560.455 kVA, hence 3 running and 4 installed. Real power is 400 + 240 = 640 kW and reactive power is 300 + sqrt(600² - 240²) = 849.909 kvar. The magnitude is 1063.929 kVA on 3750 kVA, so 100 times 0.15 times 1063.929 / (3750 + 0.15 times 1063.929) = 4.0820 %. With the maker multiplier 0.95 at PF 0.7 (STAMFORD AGN 113 D, page 4), both 760 / 0.7 and 686 / 0.7 exceed 950 kVA and require 2 running. A 600 kVA start on 2000 kVA gives 100 times 90 / 2090 = 4.3062 %. At unity PF the 500 kW step on 1000 kVA gives 100 times 75 / 1075 = 6.976744 %. The pinned digitalmodel engine lacks the multiplier and motor starting PF. Warnings and refusals follow the tool contract.",
  "cases": [
   {
    "label": "Synthetic 1800 kW site at 1500 m and 40 C, 1000 kW units, n+1 (the tool example)",
@@ -36,13 +36,13 @@
      "units_total": 4,
      "redundancy": "n+1",
      "step_kva": 1100,
-     "voltage_dip_pct": 3.3174883993637216,
+     "voltage_dip_pct": 4.081998689682841,
      "derating_factor_altitude": 0.95,
      "derating_factor_temperature": 0.925,
      "derating_factor_combined": 0.87875
     },
     "warnings": [
-     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+     "The voltage dip is a screening estimate. Check the manufacturer’s transient curve before applying a dip limit. Regulator action and speed changes are omitted, so the maximum transient dip is not verified. Engine frequency dip is not checked."
     ],
     "references": [
      "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
@@ -84,13 +84,13 @@
      "units_total": 5,
      "redundancy": "n+2",
      "step_kva": 1100,
-     "voltage_dip_pct": 5.439289842439344,
+     "voltage_dip_pct": 6.623094722933664,
      "derating_factor_altitude": 0.8,
      "derating_factor_temperature": 0.875,
      "derating_factor_combined": 0.7000000000000001
     },
     "warnings": [
-     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+     "The voltage dip is a screening estimate. Check the manufacturer’s transient curve before applying a dip limit. Regulator action and speed changes are omitted, so the maximum transient dip is not verified. Engine frequency dip is not checked."
     ],
     "references": [
      "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
@@ -131,13 +131,13 @@
      "units_total": 3,
      "redundancy": "n+1",
      "step_kva": 600,
-     "voltage_dip_pct": 4.124068180482354,
+     "voltage_dip_pct": 4.30622009569378,
      "derating_factor_altitude": 1,
      "derating_factor_temperature": 1,
      "derating_factor_combined": 1
     },
     "warnings": [
-     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+     "The voltage dip is a screening estimate. Check the manufacturer’s transient curve before applying a dip limit. Regulator action and speed changes are omitted, so the maximum transient dip is not verified. Engine frequency dip is not checked."
     ],
     "references": [
      "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
@@ -180,8 +180,7 @@
      "altitude derating not established: give the manufacturer's rate and threshold",
      "temperature derating not established: give the manufacturer's rate and threshold",
      "unit count not established: give unit_rating_kw and unit_rating_kva from the unit data",
-     "voltage dip not established: give xd_subtransient_pu from the unit data",
-     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+     "voltage dip not established: give xd_subtransient_pu from the unit data"
     ],
     "references": [
      "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
@@ -227,7 +226,8 @@
     "warnings": [
      "altitude derating not established: give the manufacturer's rate and threshold",
      "temperature derating not established: give the manufacturer's rate and threshold",
-     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+     "unit count not established: both altitude and temperature derating data are required",
+     "voltage dip not established: the number of running units is unknown"
     ],
     "references": [
      "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
@@ -274,7 +274,7 @@
      "voltage_dip_pct": 0.0
     },
     "warnings": [
-     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+     "The voltage dip is a screening estimate. Check the manufacturer’s transient curve before applying a dip limit. Regulator action and speed changes are omitted, so the maximum transient dip is not verified. Engine frequency dip is not checked."
     ],
     "references": [
      "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
@@ -283,7 +283,7 @@
    }
   },
   {
-   "label": "The second reader's case: a resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit, complex impedance dip",
+   "label": "The second reader's case: a resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit, assumed inductive dip on 500 kVA",
    "arguments": {
     "load_profile_kw": [
      0,
@@ -317,10 +317,10 @@
      "units_total": 2,
      "redundancy": "n+1",
      "step_kva": 500,
-     "voltage_dip_pct": 0.2800690111543602
+     "voltage_dip_pct": 6.976744186046512
     },
     "warnings": [
-     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+     "The voltage dip is a screening estimate. Check the manufacturer’s transient curve before applying a dip limit. Regulator action and speed changes are omitted, so the maximum transient dip is not verified. Engine frequency dip is not checked."
     ],
     "references": [
      "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",

@@ -40,7 +40,7 @@
       },
       {
         "source": "generator_sizing_screen.result.voltage_dip_pct",
-        "value": 3.3175,
+        "value": 4.0820,
         "tolerance": 0.0001
       }
     ],

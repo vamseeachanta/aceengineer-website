@@ -1,9 +1,10 @@
 /**
  * generator_sizing_screen: tests specific to this tool. Shared checks run in mcp-server.test.js.
  *
- * Comparators are worked by hand from the linear derating, the unit count and the impedance-method voltage dip,
- * as in tests/power/test_generator_sizing_8065.py of digitalmodel. No expected value is read from the tool.
+ * Hand checks use the maker's kVA multiplier and the magnitude of the combined step.
+ * The pinned engine still adds step and motor kVA arithmetically for the dip.
  */
+const { calculate } = require('../../mcp-server/server');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 // Synthetic site: 1800 kW peak at 0.8 power factor, 1500 m, 40 C; 1000 kW / 1250 kVA units, 1 %/100 m above 1000 m,
@@ -43,10 +44,15 @@ describe('generator_sizing_screen', () => {
     expect([r.units_running, r.units_total]).toEqual([3, 4]);
   });
 
-  test('step kVA is the arithmetic sum 600 + 400 / 0.8 = 1100 kVA; the dip is not the scalar 0.044 / 1.044 = 4.2146 %', () => {
+  test('the report sum is 1100 kVA while the dip uses the magnitude of 640 + j849.909 kVA', () => {
     const r = ok(CASE);
-    expect(r.step_kva).toBeCloseTo(1100, 9);
-    expect(Math.abs(r.voltage_dip_pct - 100 * 0.044 / 1.044)).toBeGreaterThan(0.5);
+    expect(r.step_kva).toBe(1100);
+    // Independent triangle calculation: sides 500 and 600 with angle acos(0.4) - acos(0.8).
+    const cosine = Math.cos(Math.acos(0.4) - Math.acos(0.8));
+    const kva = Math.sqrt(500 ** 2 + 600 ** 2 + 2 * 500 * 600 * cosine);
+    expect(kva).toBeCloseTo(1063.929250485, 9);
+    expect(r.voltage_dip_pct).toBeCloseTo(100 * kva / (3750 / 0.15 + kva), 9);
+    expect(r.voltage_dip_pct).toBeCloseTo(4.0820, 4);
   });
 
   test.each([['n', 3], ['n+2', 5], ['2n', 6]])('redundancy %s gives %d units', (scheme, total) => {
@@ -92,14 +98,12 @@ describe('generator_sizing_screen', () => {
     expect([r.units_running, r.units_total]).toEqual([2, 3]);
   });
 
-  test("the start is on the nameplate kVA: 600 kVA at PF 0.3 on 1 x 1000 kVA gives a 7.9351 % dip", () => {
+  test("the start is on the nameplate kVA: 600 kVA at PF 0.3 on 1 x 1000 kVA gives an 8.2569 % dip", () => {
     const r = ok({ ...LOW_PF, load_profile_kw: [650] });
     // kW 650 / 800 = 0.8125 and kVA 650 / 0.7 / (1000 x 0.95) = 0.97744: 1 running unit.
-    // g = 600 x 0.3 / 1000 = 0.18, b = 600 x sqrt(0.91) / 1000 = 0.572364; |V| = 1 / sqrt(1.085855^2 + 0.027^2).
     expect(r.units_running).toBe(1);
     expect(r.step_kva).toBeCloseTo(600, 9);
-    expect(r.voltage_dip_pct).toBeCloseTo(100 * (1 - 1 / Math.hypot(1 + 0.15 * 0.6 * Math.sqrt(0.91), 0.15 * 0.18)), 9);
-    expect(r.voltage_dip_pct).toBeCloseTo(7.9351, 4);
+    expect(r.voltage_dip_pct).toBeCloseTo(100 * 90 / 1090, 9);
   });
 
   test('the kW limit governs a unity power factor load: 2100 kW on 1000 kW units needs 3, though 2100 kVA fits 2 x 1250', () => {
@@ -132,17 +136,33 @@ describe('generator_sizing_screen', () => {
     }
   });
 
+  test('shared validation rejects invalid inputs before JSON can turn NaN into null', () => {
+    for (const field of Object.keys(tool.inputSchema.properties)) {
+      for (const bad of [true, false, null, NaN, Infinity, -Infinity, '', '12x50', '1,000', 'NaN', '2026-12-31',
+        'P1D', '1+2j', new Date(0), { masked: true }, [1]]) {
+        const value = field === 'load_profile_kw' ? [1800, bad] : bad;
+        const { state } = calculate({ name: tool.name, arguments: { ...CASE, [field]: value } }, {});
+        expect({ field, state }).toEqual({ field, state: 'invalid_input' });
+      }
+    }
+    const { load_profile_kw, ...missing } = CASE;
+    expect(reply(missing).isError).toBe(true);
+    expect(reply({ ...CASE, load_profile_kw: [null, null] }).isError).toBe(true);
+  });
+
+  test('an extreme finite reactance still gives a finite dip', () => {
+    const r = ok({ ...CASE, step_load_kw: 1e7, xd_subtransient_pu: Number.MAX_VALUE });
+    expect(r.voltage_dip_pct).toBe(100);
+  });
+
   test('ratings, rates and Xd\'\' take no upper limit of their own, as in the engine', () => {
     // A 150 %/100 m rate 50 m above its threshold leaves 1 - 1.5 x 0.5 = 0.25. Xd'' is 20 pu.
     const r = ok({ ...CASE, altitude_m: 1050, altitude_derate_pct_per_100m: 150, xd_subtransient_pu: 20 });
     expect(r.derating_factor_altitude).toBeCloseTo(0.25, 12);
     // 1800 / (0.25 x 0.925) = 7783.78 kW: 8 units of 1000 kW, 7783.78 / 0.8 / 1250 = 7.78 gives 8 on kVA too.
     expect(r.units_running).toBe(8);
-    // On 8 x 1250 = 10000 kVA: g = (400 + 240) / 10000 = 0.064, b = (300 + 600 x sqrt(0.84)) / 10000 = 0.0849909;
-    // |V| = 1 / sqrt((1 + 20 b)^2 + (20 g)^2) = 1 / 2.987878, dip = 66.5314 %.
-    const b = (300 + 600 * Math.sqrt(0.84)) / 10000;
-    expect(r.voltage_dip_pct).toBeCloseTo(100 * (1 - 1 / Math.hypot(1 + 20 * b, 20 * 0.064)), 9);
-    expect(r.voltage_dip_pct).toBeCloseTo(66.5314, 4);
+    // Xd'' = 20 on 8 x 1250 kVA. Divide numerator and denominator by 20.
+    expect(r.voltage_dip_pct).toBeCloseTo(100 * 1063.929250485 / (500 + 1063.929250485), 9);
     // The kW rating is bounded by the nameplate kVA, which keeps its 1e7 kVA limit.
     expect(reply({ ...CASE, unit_rating_kw: 2e7, unit_rating_kva: 1e7 }).isError).toBe(true);
   });
@@ -183,32 +203,66 @@ describe('generator_sizing_screen', () => {
   });
 
   test('the multiplier does not change the reactance base: 600 kVA at PF 0.3 on 2 x 1000 kVA nameplate', () => {
-    // 760 / 0.7 = 1085.714 kVA on 2 x 950 kVA: 2 running. On B = 2000 kVA (not 1900): g = 180 / 2000 = 0.09,
-    // b = 572.364 / 2000 = 0.286182; |V| = 1 / sqrt(1.042927^2 + 0.0135^2), dip 4.1241 %.
+    // 0.15 x 600 = 90 on a 2000 kVA base, even though 2 x 950 kVA governs the count.
     const r = ok(LOW_PF);
     expect(r.units_running).toBe(2);
-    const b = 600 * Math.sqrt(0.91) / 2000;
-    expect(r.voltage_dip_pct).toBeCloseTo(100 * (1 - 1 / Math.hypot(1 + 0.15 * b, 0.15 * 0.09)), 9);
-    expect(r.voltage_dip_pct).toBeCloseTo(4.1241, 4);
+    expect(r.voltage_dip_pct).toBeCloseTo(100 * 90 / 2090, 9);
   });
 
-  // Round 3, point 2: a resistive 500 kW step on one 800 kW / 1000 kVA unit at unity power factor, Xd'' 0.15 pu.
-  test('a unity power factor step uses complex impedance: dip = 100 x (1 - 1 / sqrt(1 + (0.15 x 0.5)^2)) = 0.280069 %', () => {
+  test('a unity power factor step screens 500 kVA on one 1000 kVA unit', () => {
     const r = ok({ ...LOW_PF, load_profile_kw: [0, 500], power_factor: 1, step_load_kw: 500, motor_starting_kva: 0 });
     expect(r.units_running).toBe(1);
-    // Z = 2 pu resistive; |V| = 2 / sqrt(2^2 + 0.15^2).
-    expect(r.voltage_dip_pct).toBeCloseTo(100 * (1 - 2 / Math.sqrt(4 + 0.0225)), 9);
-    expect(r.voltage_dip_pct).toBeCloseTo(0.280069, 6);
+    expect(r.voltage_dip_pct).toBeCloseTo(100 * 75 / 1075, 9);
   });
 
-  test('the example dip adds the step and motor admittances: 3.3175 %', () => {
-    // B = 3 x 1250 = 3750 kVA. Step 400 kW at PF 0.8: 400 + j300. Motor 600 kVA at PF 0.4: 240 + j549.909.
-    // g = 640 / 3750, b = 849.909 / 3750; |V| = 1 / sqrt((1 + 0.15 b)^2 + (0.15 g)^2).
-    const g = 640 / 3750;
-    const b = (300 + 600 * Math.sqrt(1 - 0.16)) / 3750;
-    const dip = 100 * (1 - 1 / Math.hypot(1 + 0.15 * b, 0.15 * g));
-    expect(ok(CASE).voltage_dip_pct).toBeCloseTo(dip, 9);
-    expect(dip).toBeCloseTo(3.3175, 4);
+  test('the dip assumes unloaded machines and directs limit checks to the manufacturer', () => {
+    const o = out(CASE);
+    expect(o.assumptions.join(' ')).toMatch(/unloaded before the step/);
+    expect(o.warnings.join(' ')).toMatch(/manufacturer.*curve.*limit/);
+  });
+
+  test('a missing derating pair withholds both count and dip and explains both', () => {
+    const { temp_derate_pct_per_c, derate_above_temp_c, ...args } = CASE;
+    const o = out(args);
+    expect(o.result.units_running).toBeNull();
+    expect(o.result.voltage_dip_pct).toBeNull();
+    expect(o.warnings.join(' ')).toMatch(/unit count not established.*derating/);
+    expect(o.warnings.join(' ')).toMatch(/voltage dip not established.*running/);
+    expect(o.warnings.join(' ')).not.toMatch(/maximum transient/);
+  });
+
+  test('a step above the profile peak warns that the count uses only the profile', () => {
+    const o = out({ ...CASE, step_load_kw: 1e7 });
+    expect(o.result.units_running).toBe(3);
+    expect(o.warnings.join(' ')).toMatch(/step_load_kw exceeds.*peak/);
+  });
+
+  test('a decimal loss of 100 percent leaves no capacity even with roundoff', () => {
+    const args = { ...CASE, temp_derate_pct_per_c: 1000, ambient_temp_c: 25.2, derate_above_temp_c: 25.1 };
+    expect(reply(args).content[0].text).toMatch(/temperature derating leaves no capacity/);
+  });
+
+  test.each(['power_factor', 'motor_pf', 'kva_factor'])('%s refuses even a small excess above unity', field => {
+    expect(reply({ ...CASE, [field]: 1 + 1e-10 }).content[0].text).toContain(field + ': must be at most 1');
+  });
+
+  test('only the mixed steps and the 686 kW count differ from the pinned engine', () => {
+    const { cases } = require('../parity/mcp-parity/generator_sizing_screen.json');
+    for (const { arguments: a, expected } of cases) {
+      const r = ok(a);
+      const countDiffers = expected.peak_load_kw === 686;
+      expect(r.units_running).toBe(countDiffers ? 2 : expected.units_running);
+      expect(r.units_total).toBe(countDiffers ? 3 : expected.units_total);
+      if (expected.voltage_dip_pct === null) {
+        expect(r.voltage_dip_pct).toBeNull();
+      } else if (a.step_load_kw && a.motor_starting_kva) {
+        // The four mixed cases have the same combined kVA on 3750 kVA.
+        const x = a.xd_subtransient_pu * 1063.929250485;
+        expect(r.voltage_dip_pct).toBeCloseTo(100 * x / (3750 + x), 9);
+      } else {
+        expect(r.voltage_dip_pct).toBeCloseTo(expected.voltage_dip_pct, 9);
+      }
+    }
   });
 
   test('motor starting without its power factor withholds the dip; no motor needs none', () => {

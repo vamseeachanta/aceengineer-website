@@ -1,0 +1,264 @@
+{
+ "tool": "damaged_ship_roll_screen",
+ "ported_from": [
+  "digitalmodel.naval_architecture.damaged_ship_roll.damaged_ship_roll"
+ ],
+ "outputs": {
+  "natural_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "encounter_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "sloshing_period_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "damaged_gm_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "damping_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "linear_limit_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "linear_amplitude_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "linear_band_deg[]": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "harmonic_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "roll_amplitude_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "range_end_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "margin_deg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "wave_moment_nm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "floodwater_moment_nm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "wave_share": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "floodwater_share": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and complex division only"
+  },
+  "linear_valid": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, verdicts and nulls: equal"
+  },
+  "integrated_amplitude_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, verdicts and nulls: equal"
+  },
+  "vanishing_angle_deg": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels, verdicts and nulls: equal"
+  }
+ },
+ "not_compared": "warnings, limits (the tool's validity_range), assumptions, method, units, references and the engine's notice (text; the Jest test checks that the range warning reaches the caller).",
+ "cases": [
+  {
+   "label": "closed-form resonance of digitalmodel #9478 engine checks",
+   "arguments": {
+    "displacement_t": 1000,
+    "damping_ratio": 0.08081220356417686,
+    "effective_radius_m": 2.2135943621178655,
+    "wave_height_m": 0.1,
+    "wave_period_s": 4.485701465466374,
+    "heading_deg": 90,
+    "speed_m_s": 0,
+    "floodwater": {
+     "length_m": 48.37730164979924,
+     "breadth_m": 3.141592653589793,
+     "depth_m": 1.0986122886681098,
+     "permeability": 0.8,
+     "density_kg_m3": 1000,
+     "slosh_damping_ratio": 0.25
+    },
+    "damaged_gm_m": 1,
+    "linear_limit_deg": 10
+   }
+  },
+  {
+   "label": "closed-form resonance with a 10 deg limit angle",
+   "arguments": {
+    "displacement_t": 1000,
+    "damping_ratio": 0.08081220356417686,
+    "effective_radius_m": 2.2135943621178655,
+    "wave_height_m": 0.1,
+    "wave_period_s": 4.485701465466374,
+    "heading_deg": 90,
+    "speed_m_s": 0,
+    "floodwater": {
+     "length_m": 48.37730164979924,
+     "breadth_m": 3.141592653589793,
+     "depth_m": 1.0986122886681098,
+     "permeability": 0.8,
+     "density_kg_m3": 1000,
+     "slosh_damping_ratio": 0.25
+    },
+    "damaged_gm_m": 1,
+    "linear_limit_deg": 10,
+    "limit_angle_deg": 10
+   }
+  },
+  {
+   "label": "head seas: no wave moment",
+   "arguments": {
+    "displacement_t": 1000,
+    "damping_ratio": 0.08081220356417686,
+    "effective_radius_m": 2.2135943621178655,
+    "wave_height_m": 0.1,
+    "wave_period_s": 4.485701465466374,
+    "heading_deg": 180,
+    "speed_m_s": 0,
+    "floodwater": {
+     "length_m": 48.37730164979924,
+     "breadth_m": 3.141592653589793,
+     "depth_m": 1.0986122886681098,
+     "permeability": 0.8,
+     "density_kg_m3": 1000,
+     "slosh_damping_ratio": 0.25
+    },
+    "damaged_gm_m": 1,
+    "linear_limit_deg": 10
+   }
+  },
+  {
+   "label": "oblique 60 deg at 0.5 m/s, inertia given in kg m2",
+   "arguments": {
+    "displacement_t": 1000,
+    "damping_ratio": 0.08081220356417686,
+    "wave_height_m": 0.1,
+    "wave_period_s": 5.831411905106286,
+    "heading_deg": 60,
+    "speed_m_s": 0.5,
+    "floodwater": {
+     "length_m": 48.37730164979924,
+     "breadth_m": 3.141592653589793,
+     "depth_m": 1.0986122886681098,
+     "permeability": 0.8,
+     "density_kg_m3": 1000,
+     "slosh_damping_ratio": 0.25
+    },
+    "damaged_gm_m": 1,
+    "linear_limit_deg": 10,
+    "effective_inertia_kg_m2": 4900000.0
+   }
+  },
+  {
+   "label": "made-up damaged barge, 12,000 t, beam swell 1 m at 16 s, 12 deg limit (the tool example)",
+   "arguments": {
+    "displacement_t": 12000,
+    "damping_ratio": 0.1,
+    "effective_radius_m": 9.5,
+    "wave_height_m": 1.0,
+    "wave_period_s": 16,
+    "heading_deg": 90,
+    "speed_m_s": 0,
+    "floodwater": {
+     "length_m": 20,
+     "breadth_m": 10,
+     "depth_m": 2.0,
+     "permeability": 0.95,
+     "density_kg_m3": 1025,
+     "slosh_damping_ratio": 0.1
+    },
+    "damaged_gm_m": 3.2,
+    "linear_limit_deg": 8,
+    "limit_angle_deg": 12
+   }
+  },
+  {
+   "label": "made-up damaged barge, bow-quartering 135 deg at 1 m/s",
+   "arguments": {
+    "displacement_t": 12000,
+    "damping_ratio": 0.1,
+    "effective_radius_m": 9.5,
+    "wave_height_m": 0.5,
+    "wave_period_s": 16,
+    "heading_deg": 135,
+    "speed_m_s": 1.0,
+    "floodwater": {
+     "length_m": 20,
+     "breadth_m": 10,
+     "depth_m": 2.0,
+     "permeability": 0.95,
+     "density_kg_m3": 1025,
+     "slosh_damping_ratio": 0.1
+    },
+    "damaged_gm_m": 3.2,
+    "linear_limit_deg": 8,
+    "limit_angle_deg": 12
+   }
+  },
+  {
+   "label": "made-up damaged barge, beam swell 0.5 m at 18 s, 6 % damping, inertia given in kg m2",
+   "arguments": {
+    "displacement_t": 12000,
+    "damping_ratio": 0.06,
+    "wave_height_m": 0.5,
+    "wave_period_s": 18,
+    "heading_deg": 90,
+    "speed_m_s": 0,
+    "floodwater": {
+     "length_m": 20,
+     "breadth_m": 10,
+     "depth_m": 2.0,
+     "permeability": 0.95,
+     "density_kg_m3": 1025,
+     "slosh_damping_ratio": 0.1
+    },
+    "damaged_gm_m": 3.2,
+    "linear_limit_deg": 8,
+    "limit_angle_deg": 12,
+    "effective_inertia_kg_m2": 1083000000.0
+   }
+  }
+ ]
+}

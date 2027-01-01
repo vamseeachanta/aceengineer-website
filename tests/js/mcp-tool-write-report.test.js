@@ -349,7 +349,9 @@ describe('write_report', () => {
     'arc_flash_incident_energy_lee in_ieee_1584_voltage_range', 'casing_kick_tolerance no_tolerance',
     'cooling_redundancy_screen subsystems[i].concurrently_maintainable',
     'cooling_redundancy_screen subsystems[i].comparison[i].concurrently_maintainable',
-    'critical_power_capacity_screen fault_tolerant', 'equipment_support_load_screen uplift',
+    'critical_power_capacity_screen fault_tolerant',
+    // Always true: the tool refuses every case the GM-only bound does not cover.
+    'damaged_ship_roll_screen linear_valid', 'equipment_support_load_screen uplift',
     'fatigue_margin_screen infinite_life', 'find_tool matches[i].inputs[i].required',
     'jtube_pull_in segments[i].intrados_contact', 'jtube_pull_in segments[i].extrados_contact',
     'pipe_wall_thickness codes[i].mill_undertolerance_applied', 'riser_viv_screen escalation_required',

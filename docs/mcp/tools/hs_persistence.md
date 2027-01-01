@@ -11,7 +11,7 @@ Supply finite JSON numbers for shape `k` from 0.5 to 10, scale `lam_m` and worki
 MCP also reads plain numeric text such as `"2"` in a numeric field or list entry and accepts a JSON list sent as text for `x`. Direct calls to `compute` require numbers and an actual list. Both paths reject missing required fields, null entries, booleans and malformed numbers.
 
 * With `t = (h_t/lam)^k`, the fraction below the limit is `P_below = 1 - exp(-t)`. Both means use t directly to preserve precision near probability one.
-* The workbook coefficients are `A = 35/sqrt(C)` hours and `beta = 0.6 C^0.287`. Mean storm duration is `tau_g = A t^(-beta) / 24` days and mean calm duration is `tau_l = expm1(t) tau_g` days. The storm mean follows from the calm-to-storm ratio and has no separate workbook check.
+* The workbook coefficients are `A = 35/sqrt(C)` hours and `beta = 0.6 C^0.287`. The tool computes mean storm duration directly as `tau_g = A t^(-beta) / 24` days and mean calm duration as `tau_l = expm1(t) tau_g` days. The workbook has no separate storm check.
 * With `h_bar = lam Gamma(1 + 1/k)`, `alpha_l = 0.267 k (h_t/h_bar)^(-0.4)` and `C_l = Gamma(1 + 1/alpha_l)^alpha_l`, the calm-duration probability is `P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l)`.
 
 The tool refuses inputs if the probability rounds to 0 or 1 or a duration calculation overflows.

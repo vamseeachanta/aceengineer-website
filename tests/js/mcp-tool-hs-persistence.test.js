@@ -55,6 +55,17 @@ describe('hs_persistence', () => {
     rel(result[field], expected, 1e-12);
   });
 
+  test('the golden fixture and catalogue distinguish the pinned comparison from the extreme tail check', () => {
+    const parity = require('../parity/mcp-parity/hs_persistence.json');
+    const { review_basis } = require('./fixtures/mcp-golden/hs_persistence.json');
+    const { entry } = call('tool_details', { tool: tool.name }).structuredContent.result;
+    const maxT = Math.max(...parity.cases.map(({ arguments: a }) => (a.h_t_m / a.lam_m) ** a.k));
+    for (const text of [review_basis, entry.checked_against.comparator]) {
+      expect(text).toContain(`${parity.digitalmodel.commit.slice(0, 8)} predates the tail correction`);
+      expect(text).toContain(`${parity.cases.length} cases reach only t = ${maxT}`);
+    }
+  });
+
   test('the workbook attribution is assumed in the method, references and public catalogue', () => {
     const { method } = ok(CASES[0].args);
     const { entry } = call('tool_details', { tool: tool.name }).structuredContent.result;

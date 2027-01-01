@@ -138,14 +138,15 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'independent code',
-      comparator: 'The three golden cases of digitalmodel issue 7835, computed from the legacy operability workbook formulas with '
-        + 'synthetic inputs: P_below, tau_calm_mean_days and the CDF at x = 0.5, 1 and 1.5 agree to 1e-6 relative (case 1: '
-        + 'P = 0.77559454, tau_l = 4.46491738 days). Parity with digitalmodel weather_window.persistence.hs_persistence (825e3f83): '
-        + '6 cases, 58 values, largest relative difference 1.22e-14. The workbook and the engine share the same formulas.',
+      comparator: 'The engine and workbook share the same formulas. For the three synthetic workbook cases in digitalmodel issue 7835, '
+        + 'P_below, tau_calm_mean_days and the CDF at x = 0.5, 1 and 1.5 agree to 1e-6 relative. Case 1 gives '
+        + 'P = 0.77559454 and tau_l = 4.46491738 days. The pinned digitalmodel revision 825e3f83 predates the tail correction '
+        + 'in 7bf8f1d60c. The 6 cases reach only t = 8 and do not test the extreme tail. The corrected tool differs from that '
+        + 'revision of weather_window.persistence.hs_persistence by at most 1.22e-14 relative across 58 values.',
     },
     known_limits: [
       BASIS + ' The use of C = Gamma(1 + 1/k)^k in A and beta has not been verified against the paper.',
-      'tau_storm_mean_days comes from the identity tau_l (1 - P)/P, which is not in the workbook and has no golden case.',
+      'The tool computes tau_storm_mean_days directly from t. It equals tau_l (1 - P)/P before rounding. The workbook has no storm check.',
       'Hs is taken as one 2-parameter Weibull over the period; seasonal change within the period is not modelled.',
       'Statistics from the distribution only; no Hs time series is used, and there is no weather-forecast uncertainty.',
       'The tool refuses P_below rounded to 0 or 1 and duration powers outside the numeric range.',

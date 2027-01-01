@@ -34,12 +34,13 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
-// score checks that the final answer is a string. Preserve spaced multiplication before stripping Markdown.
+// score checks that the final answer is a string.
 function quantities(text) {
+  // Keep spaced multiplication, including nonbreaking spaces, but leave line-leading Markdown bullets to be stripped.
+  const products = text.replace(/(?<=\S[\t\p{Zs}]+)\*(?=[\t\p{Zs}])/gu, '·');
   // Unicode hyphens U+2010 to U+2013 (hyphen, non-breaking, figure dash, en dash), minus U+2212 and the small and
   // full-width hyphen-minus read as '-'. A range stays positive: in '60–70' the '-' follows a digit, so 70 has no sign.
-  const clean = text.replace(/(?<=\s)\*(?=\s)/g, '·')
-    .replace(/[\x60*_]/g, '')
+  const clean = products.replace(/[\x60*_]/g, '')
     .replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({

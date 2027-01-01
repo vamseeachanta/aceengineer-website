@@ -13,6 +13,14 @@ const transcript = (id, final, changes) => ({
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
 
+test.each([
+  ['hs_persistence-1', 'The fraction is 0.776. The mean calm duration is 4.465 days\n* Storm: 1.29 days'],
+  ['hs_persistence-1', '* Fraction: 0.776\n* Calm: 4.465 days\n\n  * Note: screening only.'],
+  ['box_hydro_coefficients-1', 'Heave added mass 65.06172 tonnes\r\n* Cd 3.495'],
+])('%s keeps the unit before a Markdown bullet in %j', (id, final) => {
+  expect(score(transcript(id, final))).toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
 test('mean calm duration accepts standalone days and rejects compound units', () => {
   const grade = unit => score(transcript('hs_persistence-1',
     `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`));

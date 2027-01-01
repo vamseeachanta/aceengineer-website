@@ -12,6 +12,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { same } = require('../limits');
+const { validate } = require('../validate');
 const { RefusedInput } = require('./common');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -23,9 +25,9 @@ const QUANTITIES = HEADER.slice(3, 12);
 const PER_MILLION = 1000000;
 const MAX_CANDIDATES = 50;
 const CODE = /^[A-Z]{2}[0-9]{0,4}[A-Z]?$/;
-// The engine's FIELD_NOTES (worldenergydata.bsee.fieldreserves_loader), for the 2024 vintage.
+// The engine's FIELD_NOTES with the coverage of the pinned vintage made explicit.
 const NOTES = [
-  'BOEM estimates as of December 31 of each year, for fields discovered before the 2024 vintage; as_of_year is the latest year listed for the field.',
+  'BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. as_of_year is the latest year listed for the field.',
   "Source units: oil and BOE in bbl, gas in Mcf (from the workbook's formatted sheet). MMbbl and Bcf values are those divided by 1,000,000.",
   'The reserve history gives no text field name or water depth; field_name is the BOEM field name code.',
 ];
@@ -117,7 +119,10 @@ function crossCheck() {
   return null;
 }
 
+/** One field code string matching inputSchema. Only parseSnapshot supplies the internal snapshot. */
 function compute(args, snapshot = loadSnapshot()) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const { about, fields, codes } = snapshot;
   const code = args.field.replace(/\s+/g, '').toUpperCase();
   const records = fields.get(code);
@@ -132,6 +137,21 @@ function compute(args, snapshot = loadSnapshot()) {
       + `${matches.length > shown.length ? ` (the first ${shown.length})` : ''}. Give one of them as field`);
   }
   const latest = records[records.length - 1];
+  const warnings = [];
+  // Check each product independently in source units, before scaling the headline.
+  for (const r of records) {
+    for (const [product, unit, original, cumulative, remaining] of [
+      ['oil', 'bbl', r.ORIGINAL_OIL_RESERVES, r.CUMULATIVE_OIL, r.REMAINING_OIL_RESERVES],
+      ['gas', 'Mcf', r.ORIGINAL_GAS_RESERVES, r.CUMULATIVE_GAS, r.REMAINING_GAS_RESERVES],
+    ]) {
+      if (![original, cumulative, remaining].every(Number.isFinite)) continue;
+      const balance = original - cumulative;
+      if (!same(balance, remaining)) {
+        warnings.push(`${r.code} (${r.year}) ${product} reserves do not balance. Original minus cumulative is `
+          + `${balance.toLocaleString('en-US')} ${unit}. BOEM reports ${remaining.toLocaleString('en-US')} ${unit} remaining.`);
+      }
+    }
+  }
   const discovery = [...new Set(records.map(r => r.discovery).filter(v => v !== null))].sort((a, b) => a - b);
   const { source } = about;
   const result = {
@@ -155,13 +175,15 @@ function compute(args, snapshot = loadSnapshot()) {
     result,
     method: 'The rows of this BOEM field name code are read from the pinned snapshot of the BOEM reserve history, in year order. '
       + 'The latest year gives as_of_year and the headline values, which are the source values in bbl and Mcf divided by 1,000,000 '
-      + '(MMbbl and Bcf). history gives every year in source units, with oil, gas and BOE together. Nothing else is changed.',
+      + '(MMbbl and Bcf). history gives every available year in source units, with oil, gas and BOE together. '
+      + 'For oil and gas, a warning flags any complete row where original minus cumulative differs from remaining. '
+      + 'All published values are preserved.',
     references: [
       `BOEM, ${source.dataset}, ${source.address}, member "${source.member}", sheet ${source.sheet} (file dated `
         + `${source.member_modified.slice(0, 10)}, retrieved ${source.retrieved_utc.slice(0, 10)}); terms ${source.terms_url}`,
     ],
     assumptions: [
-      'Values are BOEM estimates as BOEM publishes them; they are revised from year to year, so an earlier year in history is the estimate made then.',
+      'BOEM published these historical estimates in the 2024 vintage. They may differ from earlier publications for the same year.',
       'BOE is as BOEM gives it; the gas-to-oil conversion behind it is BOEM\'s and is not recomputed.',
     ],
     validity_range: [
@@ -170,14 +192,14 @@ function compute(args, snapshot = loadSnapshot()) {
       'Fields are named only by the BOEM field name code: the history gives no text name, operator or water depth.',
       'Not a reserves report or an audit for any company; not for navigational use.',
     ],
-    warnings: [],
+    warnings,
   };
 }
 
 module.exports = {
   name: 'bsee_field_reserves',
   title: 'BOEM original and remaining reserves of a US Gulf field',
-  description: 'BOEM yearly estimates of original, cumulative and remaining oil (MMbbl), gas (Bcf) and BOE of one US Gulf field, '
+  description: 'BOEM historical estimates of original, cumulative and remaining oil (MMbbl), gas (Bcf) and BOE of one US Gulf field, '
     + 'by BOEM field name code, from the 2024 reserve history.',
   inputSchema,
   crossCheck,
@@ -198,9 +220,9 @@ module.exports = {
         + '303,624,668 bbl (original less cumulative).',
     },
     known_limits: [
-      'BOEM estimates, revised each year; not a company reserves report.',
+      'Historical estimates in the 2024 vintage may differ from earlier publications. The snapshot omits 2020 through 2022.',
       'Field name codes only: no text name, operator or water depth.',
-      'The snapshot ends at the 2024 vintage and its retrieval date.',
+      'Oil and gas balance warnings leave the published values unchanged. This is not a company reserves report.',
     ],
   },
   example: { field: 'MC807' },

@@ -8,6 +8,8 @@
 const zlib = require('zlib');
 const { server } = require('./mcp-tools/_helpers');
 const tool = require('../../mcp-server/tools/bsee-field-reserves');
+const { renderReport } = require('../../scripts/mcp-report');
+const { RefusedInput } = require('../../mcp-server/tools/common');
 
 const call = args => server().call('bsee_field_reserves', args);
 const result = args => call(args).structuredContent.result;
@@ -48,6 +50,40 @@ describe('bsee_field_reserves on the BOEM 2024 reserve history', () => {
     });
     expect(last.original_oil_bbl - last.cumulative_oil_bbl).toBe(last.remaining_oil_bbl);
     expect(r.history.map(h => h.year)).toEqual([...r.history.map(h => h.year)].sort((a, b) => a - b));
+  });
+
+  test('EI330 keeps the BOEM figures and flags both 2024 imbalances in the reply and reports', () => {
+    const out = call({ field: 'EI330' }).structuredContent;
+    expect(out.result.history.at(-1)).toMatchObject({
+      year: 2024, original_oil_bbl: 501101590, cumulative_oil_bbl: 533410178, remaining_oil_bbl: 31314736,
+      original_gas_mcf: 1984710181, cumulative_gas_mcf: 1994413913, remaining_gas_mcf: 65469503,
+    });
+    expect(out.result).toMatchObject({ remaining_oil_mmbbl: 31.314736, remaining_gas_bcf: 65.469503 });
+    expect(out.warnings).toEqual([
+      expect.stringMatching(/EI330.*2024.*oil.*-32,308,588 bbl.*31,314,736 bbl/),
+      expect.stringMatching(/EI330.*2024.*gas.*-9,703,732 Mcf.*65,469,503 Mcf/),
+    ]);
+    const report = server().call('write_report', { results: [out] }).structuredContent.result;
+    for (const text of [renderReport(JSON.stringify(out)), report.markdown, report.html]) {
+      for (const warning of out.warnings) expect(text).toContain(warning);
+    }
+  });
+
+  test('MC807 history reflects the 2024 vintage and only the available years', () => {
+    const out = call({ field: 'MC807' }).structuredContent;
+    expect(out.result.history.find(row => row.year === 2008).remaining_oil_bbl).toBe(501350586);
+    expect(out.result.history.slice(-3).map(row => row.year)).toEqual([2019, 2023, 2024]);
+    expect(out.warnings).toEqual([]);
+    expect(out.assumptions.join(' ')).toMatch(/2024 vintage.*may differ from earlier publications/);
+    expect(out.method.description).toMatch(/every available year/);
+    expect(out.result.notes.join(' ')).toMatch(/2024 vintage.*2020.*2022/);
+  });
+
+  test('direct lookups enforce the field schema before normalising the code', () => {
+    for (const field of ['MC\t807', 'MC807\n', 'MC807        ', '2024-12-31', '12:00', '1+2j', true, false,
+      NaN, null, undefined, new Date(), new Int32Array([807]), 807, {}, []]) {
+      expect(() => tool.compute({ field })).toThrow(RefusedInput);
+    }
   });
 
   test('case and spaces in the code are ignored', () => {
@@ -101,6 +137,20 @@ describe('bsee_field_reserves on the worldenergydata synthetic rows', () => {
   test('ZZ00 lists ZZ001 and ZZ002 and QQ123 has no match, as in the engine', () => {
     expect(() => tool.compute({ field: 'ZZ00' }, snapshot)).toThrow('ZZ00 is not one field code; 2 fields match: ZZ001, ZZ002');
     expect(() => tool.compute({ field: 'QQ123' }, snapshot)).toThrow(/^No field QQ123 in the BOEM reserve history/);
+  });
+
+  test('a blank oil column stays null and does not hide an earlier gas imbalance', () => {
+    const lines = SYNTHETIC.trimEnd().split('\n').map(line => line.split(','));
+    for (const row of lines.slice(1)) row[9] = '';
+    lines[1][10] = '500.0'; // 560 - 56 = 504 Mcf, even though the latest year balances.
+    const text = lines.map(row => row.join(',')).join('\n');
+    const out = tool.compute({ field: 'ZZ001' }, synthetic(text));
+    expect(out.result.remaining_oil_mmbbl).toBeNull();
+    expect(out.result.history.map(row => row.remaining_oil_bbl)).toEqual([null, null]);
+    expect(out.warnings).toEqual([expect.stringMatching(/ZZ001.*2022.*gas.*504 Mcf.*500 Mcf/)]);
+    expect(tool.compute({ field: 'ZZ002' }, snapshot).warnings).toEqual([]);
+    expect(() => synthetic(text.replace('REMAINING_OIL_RESERVES,', ''))).toThrow(/header/);
+    expect(() => synthetic(text.replace('500.0', 'NaN'))).toThrow(/invalid number/);
   });
 
   test('an altered, repeated or unsorted snapshot raises', () => {

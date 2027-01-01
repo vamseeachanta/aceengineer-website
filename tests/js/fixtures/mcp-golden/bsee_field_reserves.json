@@ -1,6 +1,6 @@
 {
  "tool": "bsee_field_reserves",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_bsee_field_reserves_golden.py runs worldenergydata.bsee.fieldreserves_loader.mcp_tool at a6f4ff07c57e on the bundled rows of the BOEM 2024 reserve history (retrieved 2026-12-31, archive sha256 8366f35a271b), read by the engine's load_field_reserves_snapshot. The MC807 2024 row holds in the source: original oil 2,102,900,219 bbl, cumulative 1,799,275,551 bbl, remaining 303,624,668 bbl (original less cumulative). Reference texts are this server's wording of the source in issue #918; refusal texts are this server's wording of the engine's refusals and of its schema check.",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_bsee_field_reserves_golden.py runs worldenergydata.bsee.fieldreserves_loader.mcp_tool at 60f501b47463 on the bundled rows of the BOEM 2024 reserve history (retrieved 2026-12-31, archive sha256 8366f35a271b), read by the engine's load_field_reserves_snapshot. The MC807 2024 row holds in the source: original oil 2,102,900,219 bbl, cumulative 1,799,275,551 bbl, remaining 303,624,668 bbl (original less cumulative). The server states the vintage in the first note. EI330 warnings use the 2024 row's original minus cumulative oil and gas. Reference texts are this server's wording of the source in issue #918; refusal texts are this server's wording of the engine's refusals and of its schema check.",
  "cases": [
   {
    "label": "MC807, as of 2024 (the tool example)",
@@ -401,7 +401,7 @@
       }
      ],
      "notes": [
-      "BOEM estimates as of December 31 of each year, for fields discovered before the 2024 vintage; as_of_year is the latest year listed for the field.",
+      "BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. as_of_year is the latest year listed for the field.",
       "Source units: oil and BOE in bbl, gas in Mcf (from the workbook's formatted sheet). MMbbl and Bcf values are those divided by 1,000,000.",
       "The reserve history gives no text field name or water depth; field_name is the BOEM field name code."
      ],
@@ -823,7 +823,7 @@
       }
      ],
      "notes": [
-      "BOEM estimates as of December 31 of each year, for fields discovered before the 2024 vintage; as_of_year is the latest year listed for the field.",
+      "BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. as_of_year is the latest year listed for the field.",
       "Source units: oil and BOE in bbl, gas in Mcf (from the workbook's formatted sheet). MMbbl and Bcf values are those divided by 1,000,000.",
       "The reserve history gives no text field name or water depth; field_name is the BOEM field name code."
      ],
@@ -1128,7 +1128,7 @@
       }
      ],
      "notes": [
-      "BOEM estimates as of December 31 of each year, for fields discovered before the 2024 vintage; as_of_year is the latest year listed for the field.",
+      "BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. as_of_year is the latest year listed for the field.",
       "Source units: oil and BOE in bbl, gas in Mcf (from the workbook's formatted sheet). MMbbl and Bcf values are those divided by 1,000,000.",
       "The reserve history gives no text field name or water depth; field_name is the BOEM field name code."
      ],
@@ -1784,7 +1784,7 @@
       }
      ],
      "notes": [
-      "BOEM estimates as of December 31 of each year, for fields discovered before the 2024 vintage; as_of_year is the latest year listed for the field.",
+      "BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. as_of_year is the latest year listed for the field.",
       "Source units: oil and BOE in bbl, gas in Mcf (from the workbook's formatted sheet). MMbbl and Bcf values are those divided by 1,000,000.",
       "The reserve history gives no text field name or water depth; field_name is the BOEM field name code."
      ],
@@ -1801,7 +1801,10 @@
       "terms_url": "https://www.data.boem.gov/Main/HtmlPage.aspx?page=Disclaimer"
      }
     },
-    "warnings": [],
+    "warnings": [
+     "EI330 (2024) oil reserves do not balance. Original minus cumulative is -32,308,588 bbl. BOEM reports 31,314,736 bbl remaining.",
+     "EI330 (2024) gas reserves do not balance. Original minus cumulative is -9,703,732 Mcf. BOEM reports 65,469,503 Mcf remaining."
+    ],
     "references": [
      "BOEM, BOEM reserve history for fields, Gulf of America OCS Region, as of December 31, 2024, https://www.data.boem.gov/FieldReserves/Files/2024%20Hist.zip, member \"2024 HIST/2024  Reserve History for Fields - GOA OCS Region, December 31, 2024.xlsx\", sheet 2024 OFFLDHIST (file dated 2026-05-19, retrieved 2026-12-31); terms https://www.data.boem.gov/Main/HtmlPage.aspx?page=Disclaimer"
     ]
@@ -2141,7 +2144,7 @@
       }
      ],
      "notes": [
-      "BOEM estimates as of December 31 of each year, for fields discovered before the 2024 vintage; as_of_year is the latest year listed for the field.",
+      "BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. as_of_year is the latest year listed for the field.",
       "Source units: oil and BOE in bbl, gas in Mcf (from the workbook's formatted sheet). MMbbl and Bcf values are those divided by 1,000,000.",
       "The reserve history gives no text field name or water depth; field_name is the BOEM field name code."
      ],

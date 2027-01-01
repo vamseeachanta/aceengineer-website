@@ -3,7 +3,8 @@
 The result of each good case is the output of the worldenergydata engine,
 worldenergydata.bsee.fieldreserves_loader.mcp_tool, on the rows of the bundled snapshot
 read by the engine's own load_field_reserves_snapshot; the engine's tool and version are
-left out. The MC807 2024 row is asserted against the CSV text of the snapshot. Reference
+left out. The server clarifies the vintage in the first note and adds balance warnings.
+The MC807 2024 row is asserted against the CSV text of the snapshot. Reference
 texts are this server's wording of the source in issue #918; refusal texts are this
 server's wording (schema check, and the engine's two lookup refusals with the candidates
 written into the message).
@@ -55,15 +56,29 @@ def main() -> None:
     history, source = load(about, raw)
     codes = sorted(set(history["FIELD_NAME_CODE"].str.upper()))
 
-    def outcome(args):
-        r = mcp_tool(dict(args), history=history, source=source)
+    def outcome(args: dict[str, str]):
+        """One exact field code accepted by the engine's field schema and lookup."""
+        r = mcp_tool(args, history=history, source=source)
         assert "error" not in r, r
         result = {k: v for k, v in r.items() if k not in ("tool", "version")}
+        result["notes"][0] = (
+            "BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. "
+            "as_of_year is the latest year listed for the field."
+        )
+        warnings = []
+        if result["field_code"] == "EI330":
+            # Independent differences from the 2024 OFFLDHIST row, in bbl and Mcf.
+            warnings = [
+                f"EI330 (2024) oil reserves do not balance. Original minus cumulative is {501101590 - 533410178:,} bbl. "
+                "BOEM reports 31,314,736 bbl remaining.",
+                f"EI330 (2024) gas reserves do not balance. Original minus cumulative is {1984710181 - 1994413913:,} Mcf. "
+                "BOEM reports 65,469,503 Mcf remaining.",
+            ]
         references = [
             f"BOEM, {source['dataset']}, {source['address']}, member \"{source['member']}\", sheet {source['sheet']} (file dated "
             f"{source['member_modified'][:10]}, retrieved {source['retrieved_utc'][:10]}); terms {source['terms_url']}"
         ]
-        return {"result": result, "warnings": [], "references": references}
+        return {"result": result, "warnings": warnings, "references": references}
 
     def refusal(args):
         error = mcp_tool(dict(args), history=history, source=source)["error"]
@@ -104,7 +119,8 @@ def main() -> None:
         f"worldenergydata.bsee.fieldreserves_loader.mcp_tool at {commit[:12]} on the bundled rows of the BOEM 2024 reserve history "
         f"(retrieved {source['retrieved_utc'][:10]}, archive sha256 {source['archive_sha256'][:12]}), read by the engine's "
         "load_field_reserves_snapshot. The MC807 2024 row holds in the source: original oil 2,102,900,219 bbl, cumulative "
-        "1,799,275,551 bbl, remaining 303,624,668 bbl (original less cumulative). Reference texts are this server's wording of the "
+        "1,799,275,551 bbl, remaining 303,624,668 bbl (original less cumulative). The server states the vintage in the first "
+        "note. EI330 warnings use the 2024 row's original minus cumulative oil and gas. Reference texts are this server's wording of the "
         "source in issue #918; refusal texts are this server's wording of the engine's refusals and of its schema check.",
         "cases": cases,
     }

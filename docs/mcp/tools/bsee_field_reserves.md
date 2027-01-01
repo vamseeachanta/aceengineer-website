@@ -1,6 +1,20 @@
 # `bsee_field_reserves`
 
-`bsee_field_reserves` returns BOEM's yearly estimates of original, cumulative and remaining oil, gas and BOE of one US Gulf field, looked up by its BOEM field name code (such as `MC807`; case and spaces are ignored). The headline gives the latest year (`as_of_year`) with original and remaining oil in MMbbl and gas in Bcf, which are the source values in bbl and Mcf divided by 1,000,000. `history` gives every year in source units, with oil, gas and BOE together. BOEM names fields only by this code: the history gives no text name, operator or water depth. A partial code that matches several fields is refused with the candidate codes, never guessed; an unknown code and a malformed code are refused. The data are every row of the BOEM reserve history workbook as of December 31, 2024 (43,386 rows, 1,343 fields, 1975 to 2024; file dated 2026-05-19, retrieved 2026-12-31), cut by the engine's `write_field_reserves_snapshot` and pinned by sha256; the tool is a port of `worldenergydata.bsee.fieldreserves_loader.mcp_tool`. BOEM terms: not for navigational use. Every answer names the file, its retrieval date and the snapshot age.
+`bsee_field_reserves` returns BOEM’s historical estimates of original reserves, cumulative production and remaining reserves for one US Gulf field. The [2024 vintage](https://www.data.boem.gov/FieldReserves/Files/2024%20Hist.zip) gives estimates as of December 31 of each available year. These may differ from earlier publications. For example, the 2024 vintage lists 501,350,586 bbl of remaining oil for MC807 in 2008. The [2008 history](https://www.boem.gov/sites/default/files/uploadedFiles/BOEM/Oil_and_Gas_Energy_Program/Resource_Evaluation/Reserves_Inventory/2008GOMR-ReservesHistory.pdf#page=150) lists 444,759,688 bbl for the same field and year.
+
+Supply only `field`, a BOEM field name code such as `MC807`. The tool accepts up to 12 characters, including surrounding spaces. Use two letters, an optional space, up to four digits and an optional final letter. Case does not matter. A partial match returns candidate codes without quantities. Unknown and malformed codes are refused. The history gives no text name, operator or water depth.
+
+The headline uses the latest year listed for the field (`as_of_year`). Oil in MMbbl and gas in Bcf equal the workbook values in bbl and Mcf divided by 1,000,000. `history` gives oil, gas and BOE together in source units for every available year. The snapshot contains 43,386 rows for 1,343 fields across 47 years from 1975 to 2024. It has no rows for 2020 through 2022.
+
+## Balance warnings
+
+[BOEM defines original reserves](https://www.boem.gov/sites/default/files/documents/oil-gas-energy/leasing/BOEM2026-010_2025EstimatedOilandGasReservesReport.pdf?VersionId=nQhZx77s8nK6FOvay7ZZ2bRq6DWEIBMV#page=8) as cumulative production plus remaining reserves. The tool checks oil and gas separately wherever all three values are present. The response and report flag discrepancies and retain BOEM’s figures. BOE comes directly from the workbook.
+
+For EI330 in 2024, original minus cumulative is −32,308,588 bbl of oil and −9,703,732 Mcf of gas. BOEM reports 31,314,736 bbl and 65,469,503 Mcf remaining. Check these figures against the source before using them.
+
+The tool ports `worldenergydata.bsee.fieldreserves_loader.mcp_tool` and checks the snapshot’s gzip and CSV files against their recorded SHA-256 digests. Each response identifies the workbook dated 2026-05-19, the retrieval date of 2026-12-31 and the snapshot age. [BOEM excludes navigational use](https://www.data.boem.gov/Main/HtmlPage.aspx?page=Disclaimer).
+
+## Example
 
 Prompt:
 
@@ -410,7 +424,7 @@ Result:
     }
   ],
   "notes": [
-    "BOEM estimates as of December 31 of each year, for fields discovered before the 2024 vintage; as_of_year is the latest year listed for the field.",
+    "BOEM reports estimates as of December 31 of each available year. The 2024 vintage omits 2020 through 2022. as_of_year is the latest year listed for the field.",
     "Source units: oil and BOE in bbl, gas in Mcf (from the workbook's formatted sheet). MMbbl and Bcf values are those divided by 1,000,000.",
     "The reserve history gives no text field name or water depth; field_name is the BOEM field name code."
   ],
@@ -428,3 +442,7 @@ Result:
   }
 }
 ```
+
+## Continual improvement
+
+When BOEM publishes a new vintage, compare its year coverage and reserve balances with this snapshot before updating the examples.

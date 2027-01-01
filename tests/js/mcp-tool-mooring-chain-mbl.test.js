@@ -3,12 +3,31 @@
  * Expected values are rows of the worldenergydata curated table (IACS UR W22 Rev.6 Table 5), rounded there to whole kN,
  * and the hand evaluation of the class formula, not the tool.
  */
-const { server } = require('./mcp-tools/_helpers');
+const { server, toolNamed } = require('./mcp-tools/_helpers');
 
 const call = args => server().call('mooring_chain_mbl', args);
 const result = args => call(args).structuredContent.result;
 
 describe('mooring_chain_mbl', () => {
+  const tool = toolNamed('mooring_chain_mbl');
+
+  test('direct calls and MCP both refuse malformed fields by name', () => {
+    for (const [field, valid] of Object.entries(tool.example)) {
+      for (const value of [[valid], true, false, null, NaN, Infinity, new Date(120), 'P1D', '120 mm', { re: 120, im: 0 }]) {
+        const args = { ...tool.example, [field]: value };
+        expect(() => tool.compute(args)).toThrow(field);
+        expect(call(args).content[0].text).toContain(`Input refused. ${field}`);
+      }
+    }
+  });
+
+  test('inherited object names are unknown grades', () => {
+    for (const grade of ['constructor', '__proto__', 'toString']) {
+      const reply = call({ ...tool.example, grade });
+      expect(reply.content[0].text).toContain(`Input refused. grade "${grade}" is not covered`);
+    }
+  });
+
   test.each([
     // grade, link type, MBL row, proof row (120 mm rows of mooring_components.csv)
     ['R3', 'stud-link', 11047, 7331],

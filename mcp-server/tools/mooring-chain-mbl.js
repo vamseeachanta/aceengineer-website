@@ -6,6 +6,7 @@
 // (360 chain rows, 50 to 222 mm, read on 19 Dec 2026). Parity compares the tool with those rows (issue #915).
 
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const SOURCE_URL = 'https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf';
 const SOURCE = 'IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5';
@@ -36,9 +37,12 @@ const inputSchema = {
 const formula = k => `${k}*d^2*(44-0.08*d)`;
 const load = (k, d) => Number(k) * d * d * (44 - 0.08 * d);
 
+// Direct calls take the same three fields as the validated MCP arguments:
+// a listed grade, stud-link or studless, and a finite numeric diameter in [50, 222] mm.
 function compute(args) {
-  const grade = GRADES[args.grade];
-  if (!grade) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
+  if (!Object.hasOwn(GRADES, args.grade)) {
     const r6 = args.grade === 'R6' ? ' R6 is not in the curated table this tool is checked against, so it is left out.' : '';
     throw new RefusedInput(`grade ${JSON.stringify(args.grade)} is not covered: give one of ${Object.keys(GRADES).join(', ')}.${r6}`);
   }
@@ -49,6 +53,7 @@ function compute(args) {
   if (!(d >= D_MIN && d <= D_MAX)) {
     throw new RefusedInput(`diameter_mm must be from ${D_MIN} to ${D_MAX} mm, the range of the curated table that the tool is checked against.`);
   }
+  const grade = GRADES[args.grade];
   const kProof = grade.proof[args.link_type];
   const mbl = load(grade.mbl, d);
   const proof = load(kProof, d);

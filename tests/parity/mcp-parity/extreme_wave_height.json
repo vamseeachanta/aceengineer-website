@@ -2,10 +2,10 @@
  "tool": "extreme_wave_height",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "36b86b68f9e799ffa2854a6c9a841f791c1ef7b3",
+  "commit": "d446f498df461f7d3aa4032e3e5ed036aff7fb39",
   "commit_is_origin_main": true,
-  "generated": "2026-12-20",
-  "python": "3.12.3"
+  "generated": "2026-12-29",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.hydrodynamics.extreme_value.fit_gev",

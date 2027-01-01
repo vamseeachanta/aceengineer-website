@@ -7664,8 +7664,17 @@
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.static_dynamic_joint_rotation"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The synthetic workbook cases 4 and 5 of digitalmodel issue #7829, reproduced by digitalmodel riser.flex_joint_profile to 1e-6 relative in its golden-case tests with the pre-run joint stiffness inverted from the golden K (24 and 77 kN.m/deg), and digitalmodel parity at 69cf8e37 (4 cases). The tool example is case 4."
+      },
+      "known_limits": [
+        "No published flex-joint case or supplier calculation is compared; the workbook cases are synthetic.",
+        "The series-spring correction (1 + k_0/K)/(1 + k/K) is attributed by the workbook to a design manual that is not public; its source is not established.",
+        "The workbook's pre-run joint stiffness is not established: with k_0 as the pre-run stiffness, K differs from the golden K by about 6e-5 relative.",
+        "The joint table is interpolated linearly between points; the pseudo-static and combined rotations are not checked against the table range.",
+        "Constant bore, steel section only; stress-joint stresses, von Mises and fatigue are not given."
+      ]
     },
     {
       "name": "stress_joint_profile",
@@ -7868,8 +7877,17 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The engine's hand-worked 5 m caisson (the digitalmodel #7318 test case), which is the tool example, with digitalmodel parity at adc01c81 (5 cases, tolerance 1e-9 relative) on the same equations. Hand check: Q = (995 + 35.446875) pi = 3,237.244 kN, required (3,237.244 - 500) / 19.244 = 142.237 kPa, allowable 9 x 2/3 x 30 + 495 / 6.125625 = 25,820/99 = 260.808 kPa."
+      },
+      "known_limits": [
+        "No published installation case or field record is compared; the example caisson and soil are invented.",
+        "The DNV-RP-E303 (2005) Appendix A equation and clause attribution is assumed from digitalmodel and has not been read against DNV.",
+        "Plain skirt only: inside ring stiffeners add bearing and change the inside shear, and are not modelled here (digitalmodel stiffened_caisson_installation covers them and is not ported), so the result does not apply to a stiffened skirt.",
+        "One penetration depth with depth-averaged strengths: the underpressure profile over the whole penetration, layered or sandy soil, set-up after a stop, cavitation and skirt buckling are not checked.",
+        "alpha and both Nc factors come from the user; no value is built in."
+      ]
     },
     {
       "name": "surface_pressure_masp",
@@ -9155,6 +9173,146 @@
         "Azimuths are used as given: grid convergence and magnetic declination corrections are the user's.",
         "A 180 deg dogleg between two stations is refused; intermediate stations are needed.",
         "The published check is a short, near-tangent section (14.5 to 15.6 deg); high doglegs are checked only against closed forms."
+      ]
+    },
+    {
+      "name": "wind_assist_thrust_and_heel",
+      "title": "Thrust and heel of a rotor or wing sail over the user's CL/CD table",
+      "domain": "wind_propulsion",
+      "purpose": "Thrust, side force and heeling moment (N, N m) of a rotor or wing sail at each row of your CL/CD table; the most thrust, the worst heel and the small-angle heel. No stability approval.",
+      "inputs": [
+        {
+          "name": "rig_type",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "rotor_sail",
+            "wing_sail"
+          ]
+        },
+        {
+          "name": "area_m2",
+          "type": "number",
+          "unit": "m2",
+          "required": true,
+          "description": "Per unit: sail area of a wing, height x diameter of a rotor [m2]"
+        },
+        {
+          "name": "count",
+          "type": "integer",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "Identical units, forces summed [dimensionless]"
+        },
+        {
+          "name": "heel_lever_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Height of the side force above the heel reference [m]"
+        },
+        {
+          "name": "table",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "The user's CL/CD table against the setting (spin ratio or wing angle in deg), settings strictly increasing; cp (rotor power coefficient) on every row or none"
+        },
+        {
+          "name": "table_source",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "table_locator",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "ship_speed_mps",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "Ship speed through the air, used with a true wind [m/s]"
+        },
+        {
+          "name": "wind_reference",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "apparent",
+            "true_at_rig",
+            "true_10m"
+          ]
+        },
+        {
+          "name": "wind_speed_mps",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "Apparent, true at the rig or true at 10 m, per wind_reference [m/s]"
+        },
+        {
+          "name": "wind_angle_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "From the bow; above 180 deg the wind is from port [deg]"
+        },
+        {
+          "name": "z_ref_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Rig reference height, needed with true_10m [m]"
+        },
+        {
+          "name": "rho",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": false,
+          "description": "Air density; Circ.896 2.4.3.1.6.2 value 1.225 if not given [kg/m3]"
+        },
+        {
+          "name": "displacement_t",
+          "type": "number",
+          "unit": "t",
+          "required": false,
+          "description": "Displacement, given together with gm_m [t]"
+        },
+        {
+          "name": "gm_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Metacentric height, given together with displacement_t [m]"
+        }
+      ],
+      "method_references": [
+        "IMO MEPC.1/Circ.896 (14 Dec 2021), Annex part 2: air density 2.4.3.1.6.2, wind power law 2.4.3.1.3, apparent wind 2.4.3.1.4, stability 2.4.4.4, as cited by digitalmodel wind_propulsion.aero; the clauses are marked to verify there",
+        "Lift and drag table: hand-calculation table (made up), tool example (the user's source; not checked by this tool)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.wind_propulsion.thrust_heel.thrust_and_heel_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: q A = 0.5 x 1.225 x 10² x 500 = 30,625 N; in a beam wind X = L and Y = D, so spin ratio 2 gives the most thrust, 8 x 30,625 = 245,000 N, and spin ratio 3 the worst heel, 6 x 30,625 x 15 = 2,756,250 N m. Parity with digitalmodel wind_propulsion.thrust_heel. No published CL/CD worked case is pinned."
+      },
+      "known_limits": [
+        "No interaction between sails, or between the sails and the hull.",
+        "No hull windage.",
+        "No wind gradient over the sail: one reference height for the whole rig.",
+        "Steady wind; coefficients are not corrected for heel or leeway.",
+        "The table is searched at its rows only: no interpolation between settings, no extrapolation.",
+        "The Circ.896 clause numbers are marked to verify in digitalmodel."
       ]
     },
     {

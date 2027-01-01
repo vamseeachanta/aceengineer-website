@@ -304,6 +304,24 @@ describe('write_report', () => {
     }
   });
 
+  test.each([
+    [1000, 15, false, false],
+    [500, 14, true, false],
+    [1000, 13, false, true],
+    [500, 13, true, true],
+  ])('MASP shoe breakdown controls the answer independently of the mud balance (%#)',
+    (height, gradient, holds, broken) => {
+      // Mud is 14 ppg. The balance before applied pressure is 0.052 × (11 × height − 10000).
+      const step = envelopeOf('surface_pressure_masp', { influx_height_ft: height, shoe_fg_ppg: gradient });
+      expect(step.result.mud_column_holds_well).toBe(holds);
+      expect(step.result.shoe_broken_down).toBe(broken);
+      for (const answer of answers([step, envelopeOf('berthing_energy')])) {
+        expect(answer).toContain(`Step 1 (surface_pressure_masp): shoe_broken_down = ${broken}.`);
+        expect(answer.includes('failed or remains unresolved')).toBe(broken);
+        expect(answer.includes('demand within capacity')).toBe(!broken);
+      }
+    });
+
   test('a clay-crust punch-through flag blocks the passing spudcan utilisation', () => {
     const crust = envelopeOf('spudcan_clay_crust_punch_through');
     const spudcan = envelopeOf('spudcan_punch_through');
@@ -357,6 +375,8 @@ describe('write_report', () => {
     'spudcan_clay_crust_punch_through capacity_drop',
     'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
+    // This describes the sign of the balance before applied pressure. Even exact balance gives false.
+    'surface_pressure_masp mud_column_holds_well',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
   ]);

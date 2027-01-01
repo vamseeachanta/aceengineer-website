@@ -34,6 +34,7 @@ const DECISIONS = {
   semisub_stability: [{ field: 'ballast.sufficient_with_one_unavailable', pass: true }],
   // The tool warns at GM <= 0. Passing this sign check alone cannot establish stability.
   slack_tank_free_surface: [{ field: 'gm_effective_positive', pass: true }],
+  surface_pressure_masp: [{ field: 'shoe_broken_down', pass: false }],
   cad_feature_feasibility_check: [{ field: 'feasible', pass: true }],
   // True when the preload reaches the governing peak resistance. False alone does not accept the installation.
   spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false }],

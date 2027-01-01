@@ -10,6 +10,7 @@ The following results appear in Answer and suppress the passing statement even w
 - `jtube_pull_in` leaves bending unresolved if an allowable was supplied and `peak_bending_stress_mpa` is null. The source omits `bending_pass_fail` in that case.
 - `semisub_stability` flags zero or negative intact transverse or longitudinal metacentric height (GM) independently of ballast reserve. It also lists each flooded compartment with a null `equilibrium_heel_deg` by index.
 - `slack_tank_free_surface` reports `gm_effective_positive`. Zero or negative effective GM blocks the passing statement. Positive GM alone establishes no stability verdict.
+- `surface_pressure_masp` reports `shoe_broken_down`. A true value blocks the passing statement. The results table separately shows `mud_column_holds_well`, which describes the pressure balance before applied pressure.
 - An empty `equipment_support_load_screen` shortlist means no compact W-shape in the searched catalogue carries the governing moment. The result says nothing about sections outside that catalogue.
 - `mudmat_vhm_capacity` flags overturning (B − 2e ≤ 0 or L − 2e ≤ 0) or a null bearing utilisation, with or without resistance factors.
 - `cad_feature_feasibility_check` lists features in `not_checked`. The `feasible` verdict covers only the checked features.

@@ -768,7 +768,7 @@ function createEndpoint(options) {
           if (!allowed) return who.keyId ? rateLimited(who, ctx.keyRate, limits.key) : rateLimited(who, ctx.rate, limits.anon);
         }
       }
-      // Count one admitted tools/call, even for a multi-step workflow.
+      // A multi-step workflow admitted above is counted as a single call.
       const allowance = tool && ctx.trial.enabled && ctx.trial.record(who);
       const started = Date.now();
       function complete(answer) {

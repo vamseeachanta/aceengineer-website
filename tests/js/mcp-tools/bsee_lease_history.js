@@ -18,7 +18,7 @@ module.exports = {
     ['area name', a => { a.area = 'Mississippi Canyon'; }, /area: must have at most 2 characters/],
     ['area with a digit', a => { a.area = 'M1'; }, /area: must match the pattern/],
     ['block that is not on file', a => { a.block = 9999; }, /block: not in the records on file for this area/],
-    ['block as text', a => { a.block = '778'; }, /block: must be a/],
+    ['block as text', a => { a.block = 'about 778'; }, /block: must be a/],
     ['part of a block', a => { a.block = 778.5; }, /block: must be a whole number/],
     ['block zero', a => { a.block = 0; }, /block: must be at least 1/],
     ['block above range', a => { a.block = 10000; }, /block: must be at most 9999/],

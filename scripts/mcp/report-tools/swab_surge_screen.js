@@ -3,7 +3,7 @@
 // Report entries for swab_surge_screen (format in README.md).
 module.exports = {
   labels: {
-    pipe_od_in: ['Pipe outside diameter', 'Dod', 'in'],
+    pipe_od_in: ['Pipe outside diameter', 'D_p', 'in'],
     pipe_id_in: ['Pipe inside diameter', 'Did', 'in'],
     mud_density_ppg: ['Mud density', 'MW', 'ppg'],
     tvd_ft: ['True vertical depth', 'TVD', 'ft'],
@@ -31,6 +31,6 @@ module.exports = {
   }),
   answer: (i, r, n) => `Swab or surge pressure ${n(r.pressure_psi)} psi at ${n(i.trip_speed_ft_min)} ft/min: `
     + `${n(r.surge_emw_ppg)} ppg running in and ${n(r.swab_emw_ppg)} ppg pulling out. Speed limits `
-    + `${n(r.swab_limited_ft_min)} ft/min pulling out and ${n(r.surge_limited_ft_min)} ft/min running in, capped at `
-    + `the laminar critical trip speed ${n(r.laminar_critical_trip_speed_ft_min)} ft/min.`,
+    + `${n(r.swab_limited_ft_min)} ft/min pulling out and ${n(r.surge_limited_ft_min)} ft/min running in. `
+    + `Neither limit exceeds the laminar critical trip speed of ${n(r.laminar_critical_trip_speed_ft_min)} ft/min.`,
 };

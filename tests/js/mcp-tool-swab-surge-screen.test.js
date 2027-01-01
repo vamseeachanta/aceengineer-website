@@ -61,6 +61,30 @@ describe('swab_surge_screen', () => {
     expect(limits.governing_ft_min).toBe(Math.min(limits.swab_limited_ft_min, limits.surge_limited_ft_min));
   });
 
+  test('the report distinguishes a pressure limit below the critical speed from the ceiling', () => {
+    const { answer } = require('../../scripts/mcp/report-answer');
+    const inputs = { ...BASE, pore_pressure_emw_ppg: 11.5 };
+    const { result } = call(inputs).structuredContent;
+    expect(answer({ tool: 'swab_surge_screen', inputs, result }))
+      .toContain('114.1 ft/min pulling out and 285 ft/min running in. Neither limit exceeds the laminar critical trip speed of 285 ft/min.');
+  });
+
+  test('the catalogue identifies the hand calculation behind the golden speed limits', () => {
+    const { tools } = require('../../mcp-server/catalogue.json');
+    const { comparator } = tools.find(t => t.name === 'swab_surge_screen').checked_against;
+    expect(comparator).toMatch(/digitalmodel.*critical trip speed calculated by hand/);
+  });
+
+  test('each engine limit is preserved up to the critical speed, including uncapped parity cases', () => {
+    const { cases } = require('../parity/mcp-parity/swab_surge_screen.json');
+    for (const { arguments: inputs, expected } of cases) {
+      const { result } = call(inputs).structuredContent;
+      for (const field of ['swab_limited_ft_min', 'surge_limited_ft_min', 'governing_ft_min']) {
+        expect(result[field]).toBeCloseTo(Math.min(expected[field], result.laminar_critical_trip_speed_ft_min), 8);
+      }
+    }
+  });
+
   test('the example limits are capped at the laminar critical trip speed, with a warning per direction', () => {
     const { result, warnings } = call(BASE).structuredContent;
     expect(result.laminar_critical_trip_speed_ft_min).toBeCloseTo(V_CRIT_EXAMPLE, 5);

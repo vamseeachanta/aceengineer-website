@@ -247,8 +247,9 @@ module.exports = {
       check_kind: 'hand calculation only',
       comparator: 'The tool example worked by hand: Kc + 25 / (72.25 - 25) = 0.979101, V_e = 88.119 ft/min, '
         + 'dp = (30 x 88.119 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10,000 = 250.343 psi, dEMW 0.481 ppg. The golden '
-        + 'cases were generated from digitalmodel well.drilling.swab_surge, so they are not an independent check. No '
-        + 'published worked example is pinned.',
+        + 'cases use digitalmodel well.drilling.swab_surge for velocity, pressure, equivalent mud weights and laminar '
+        + 'limits. The speed limits use the lower of each laminar limit and the critical trip speed calculated by hand. '
+        + 'No published worked example is pinned.',
     },
     known_limits: [
       'Steady laminar Bingham-plastic friction only: acceleration, transient (acoustic) surge and gel breaking are '

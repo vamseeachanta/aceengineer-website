@@ -6914,7 +6914,7 @@
         "Hall and Yarborough, Oil & Gas Journal, 18 June 1973 (not confirmed against the publication)",
         "Wichert and Aziz, Hydrocarbon Processing, May 1972 (not confirmed against the publication)",
         "Kay, Ind. Eng. Chem. 28 (1936) (not confirmed against the publication)",
-        "Critical properties: GPSA Engineering Data Book, physical constants table, older edition (edition not established)",
+        "Critical properties: assumed from an older GPSA Engineering Data Book physical constants table (table and edition not seen; values as in digitalmodel)",
         "Port of a legacy workbook method (digitalmodel issue 7827); golden cases from its macro functions with synthetic inputs"
       ],
       "edition_basis": null,
@@ -6929,11 +6929,11 @@
         "comparator": "The three golden cases of digitalmodel issue 7827, from a re-implementation of the legacy workbook macros with synthetic inputs: Tpc', Ppc', gamma_g and the bottom Z agree to 1e-6 relative and the wellhead pressure to 2e-5 (case 1: 8049.4867 against 8049.4289 psia; the workbook stops each step at 0.1 psi). A fourth-order Runge-Kutta integration of the same ODE gives 8049.4861 psia (7.3e-8). Parity with digitalmodel well.gas_column (a21ee9dc): 7 cases, 77 values; the pseudo-criticals and bottom values agree to 7.6e-16, the wellhead pressure, top Z and top gradient drift by design (digitalmodel#9731). The workbook and the engine share the method, so neither checks it against Hall and Yarborough (1973) or the Standing-Katz chart."
       },
       "known_limits": [
-        "Hall and Yarborough, Wichert and Aziz and Kay are not confirmed against the publications; the critical properties come from an older GPSA table.",
+        "Hall and Yarborough, Wichert and Aziz and Kay are not confirmed against the publications; the critical properties are assumed to come from an older GPSA table (not seen).",
         "Dry static column with linear temperature: liquid, condensate drop-out and flow are not covered; C7+ is refused.",
-        "Outside 1.2 <= Tpr <= 3 and Ppr <= 30 the Z fit is not established (warned).",
-        "The coefficient 0.01875 is the rounded g M_air / R of the method; 28.96 / (10.732 x 144) = 0.0187397 gives about 1 psi (1.3e-4) more at the wellhead in the example.",
-        "Average-temperature, average-Z steps: at 5000 ft steps the wellhead pressure moves up to 4.1e-4 from the integrated column (example cases); at 100 ft steps under 2e-7."
+        "The range 1.2 <= Tpr <= 3, Ppr <= 30 is an assumed screening limit, not established as the Hall-Yarborough fit range; outside it a warning is given.",
+        "The coefficient 0.01875 is the method coefficient, as in SoCalGas Gas Standard 224.070, section 4.3.1; 28.96 / (10.732 x 144) = 0.0187394 is 0.057 % lower and gives 1.06 psi (1.3e-4) more at the wellhead in the example.",
+        "Average-temperature, average-Z steps, second order: a requested step is halved until a half-step column agrees within 5e-7, so the wellhead pressure was within 5.1e-7 of an RK4 integration at 10 to 5000 ft steps on six columns; a column that never agrees is refused."
       ]
     },
     {

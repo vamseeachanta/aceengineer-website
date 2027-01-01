@@ -41,6 +41,17 @@ test.each([['te*m^2', false], ['te.m²', false], ['te x m2', false], ['te mm²',
     expect(units.te.test(suffix)).toBe(accepted);
   });
 
+// Review round 3, point 2: a pressure gradient or a powered pressure is not a wellhead pressure in psia.
+test.each([
+  ['psia', true], ['psia.', true], ['psia. Z follows', true], ['psia, and', true], ['PSIA', true],
+  ['psia/ft', false], ['psia / ft', false], ['psia per foot', false], ['psia per ft', false], ['psia²', false],
+  ['psia^2', false], ['psia2', false], ['psia·ft', false], ['psia*ft', false], ['psia x ft', false], ['psia-ft', false],
+  ['psia.ft', false], ['psia ft', false], ['psia³', false], ['psia\u2011ft', false], ['psig', false], ['psi', false],
+])('wellhead pressure stated in %s', (unit, unitStated) => {
+  const row = transcript('shut_in_wellhead_pressure-1', `The pressure is 8049.49 ${unit} and Z is 1.388.`);
+  expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
+});
+
 test('unique questions exercise the full catalog and include ten or more traps', () => {
   // The count comes from the files: one or more questions per tool, at least the 43 written before them.
   expect(questions.length).toBeGreaterThanOrEqual(LEGACY_IDS.length);

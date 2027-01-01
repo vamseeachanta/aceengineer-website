@@ -4,7 +4,8 @@
  * Expected values are the golden cases of digitalmodel issue 7827, from a re-implementation of a legacy workbook's
  * macro functions with synthetic inputs (not from this tool and not from digitalmodel). Issue tolerances: relative
  * 1e-6 on the pseudo-criticals, gas gravity and Z, 1e-5 on the stepwise wellhead pressure. The bottom-hole gradient
- * is checked at 5e-5: the workbook density uses 459.69 for degF to degR, the engine 459.67 (2.8e-5 relative).
+ * is checked at 5e-5: the workbook density uses 459.69 for degF to degR, the engine 459.67 (0.02 / 709.67 = 2.82e-5
+ * relative in case 1; against the rounded table values the gaps are 2.67e-5, 2.42e-5 and 3.37e-5).
  *
  * The workbook and the engine stop each step iteration at an absolute 0.1 psi and keep the previous value. This tool
  * iterates to 1e-12 of the pressure (review round 2), so its wellhead pressures sit 0.058, 0.102 and 0.080 psi above
@@ -12,6 +13,8 @@
  * integration itself is checked against `rk4`: an independent fourth-order Runge-Kutta integration of the same ODE,
  * dp/dz = -0.01875 gamma_g p / (Z T_R) with Z from bisection on the Hall-Yarborough function, at 2,000 and 4,000
  * steps (the two agree to 1e-12). Written in Python for review round 2, not derived from this tool.
+ * A requested step is refined until a half-step column agrees within 5e-7 (review round 3), so the pressure stays
+ * within 7e-7 of `rk4` at every step.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
@@ -69,16 +72,38 @@ describe('shut_in_wellhead_pressure', () => {
     expect(warnings).toEqual([]);
   });
 
-  test.each([10, 100, 250, 1000, 5000])('step %i ft stays within 5e-4 of the integrated column for every golden case', step => {
-    for (const c of CASES) rel(ok({ ...c.args, step_ft: step }).result.wellhead_pressure_psia, c.rk4, 5e-4);
+  // Review round 3, point 1: a coarse step is refined until a half-step column agrees within 5e-7, so every step
+  // gives the integrated column within 7e-7 (4/3 of 5e-7 for this second-order step).
+  test.each([10, 100, 250, 1000, 5000])('step %i ft stays within 7e-7 of the integrated column for every golden case', step => {
+    for (const c of CASES) rel(ok({ ...c.args, step_ft: step }).result.wellhead_pressure_psia, c.rk4, 7e-7);
+  });
+
+  test('a 5000 ft step on a 12,000 ft N2-CO2 column is refined, not 1.6 % high (review round 3, point 1)', () => {
+    const args = { composition: { N2: 30, CO2: 70 }, p_bh_psia: 4500, t_bh_f: 110, t_s_f: 60, tvd_ft: 12000 };
+    // rk4 at 1,000 and 2,000 steps: 1797.5315920 psia (the reviewer's RK4 at 4,000 steps: 1797.531592).
+    const RK4 = 1797.531592;
+    const coarse = ok({ ...args, step_ft: 5000 });
+    rel(coarse.result.wellhead_pressure_psia, RK4, 7e-7);
+    expect(coarse.result.column_steps).toBeGreaterThan(2);
+    expect(coarse.warnings.join(' ')).toMatch(/requested step of 5000 ft did not converge; the column was refined to \d+ steps/);
+    // The default 100 ft step gave 1797.540250 (4.8e-6 high) before the refinement.
+    rel(ok(args).result.wellhead_pressure_psia, RK4, 7e-7);
+  });
+
+  test.each([10, 50, 100, 250, 5000])('pure CO2 below its critical temperature is refused at a %i ft step', step => {
+    // Tpr at 60 degF is 519.67 / 547.49 = 0.949: the Hall-Yarborough Z jumps between roots and no column converges.
+    // Before the refinement the 50, 100 and 250 ft steps returned 739.75, 738.77 and 735.66 psia.
+    const reply = run({ composition: { CO2: 70 }, p_bh_psia: 4500, t_bh_f: 110, t_s_f: 60, tvd_ft: 12000, step_ft: step });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/did not converge/);
   });
 
   test('a positive depth shorter than half a step still takes one step (review round 2, point 2)', () => {
     const args = { composition: { C1: 100 }, p_bh_psia: 1000, t_bh_f: 90, t_s_f: 70, tvd_ft: 2000, step_ft: 5000 };
     const { result: r } = ok(args);
-    expect(r.column_steps).toBe(1);
-    // rk4 of the same ODE at 400 steps: 957.383577 psia; one trapezoid step is 2.3e-6 above it.
-    rel(r.wellhead_pressure_psia, 957.383577, 1e-5);
+    // One step is 2.3e-6 above rk4 (957.383577 psia at 400 steps), so the refinement adds steps.
+    expect(r.column_steps).toBeGreaterThanOrEqual(1);
+    rel(r.wellhead_pressure_psia, 957.383577, 7e-7);
     const shallow = ok({ ...CASES[0].args, tvd_ft: 1, step_ft: 5000 }).result;
     expect(shallow.column_steps).toBe(1);
     expect(shallow.wellhead_pressure_psia).toBeLessThan(10000);
@@ -121,9 +146,9 @@ describe('shut_in_wellhead_pressure', () => {
     expect(reply.content[0].text).toMatch(/C7\+/);
   });
 
-  test('a surface temperature below the Standing-Katz fit gives a warning, and case 1 gives none', () => {
+  test('a surface temperature below the assumed screening limits gives a warning, and case 1 gives none', () => {
     const envelope = ok({ ...CASES[0].args, t_s_f: -30 }); // Tpr at the top 429.67/362.24 = 1.186
-    expect(envelope.warnings.join(' ')).toMatch(/Hall-Yarborough outside its Standing-Katz fit/);
+    expect(envelope.warnings.join(' ')).toMatch(/Hall-Yarborough outside the assumed screening limits 1.2 <= Tpr <= 3, Ppr <= 30/);
     expect(ok(CASES[0].args).warnings).toEqual([]);
   });
 });

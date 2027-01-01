@@ -20,7 +20,9 @@ const units = {
   'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
-  psia: /^psia\b/i,
+  // A pressure gradient or a powered pressure is refused: psia/ft, psia per foot, psia², psia^2, psia·ft, psia x ft,
+  // psia-ft, psia.ft, psia ft (review round 3 of the shut_in_wellhead_pressure PR, point 2).
+  psia: /^psia\b(?!\s*(?:[\/·×⋅*^²³]|per\b|x\s*\(?\s*[a-z]|-\s*[a-z]|(?:ft|feet|foot|m|in)\b)|\.(?=[a-z]))/i,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,

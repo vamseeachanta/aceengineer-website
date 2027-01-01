@@ -13,7 +13,7 @@ module.exports = {
     ['no global joint stiffness', a => { delete a.k_0_knm_deg; }, /k_0_knm_deg: field required/],
     ['zero pre-run stiffness', a => { a.k_pre_knm_deg = 0; },
       /k_pre_knm_deg: must be greater than 0/],
-    ['rotation as text', a => { a.theta_s_deg = '5'; }, /theta_s_deg: must be a number/],
+    ['rotation as text', a => { a.theta_s_deg = 'about 5'; }, /theta_s_deg: must be a number/],
     ['a single-point table', a => { a.table_deg = [1]; a.table_knm_deg = [10]; }, /table_deg/],
   ],
   overflowFields: ['tension_kn', 'k_0_knm_deg'],

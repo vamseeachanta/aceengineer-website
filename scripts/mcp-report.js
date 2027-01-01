@@ -9,6 +9,7 @@ const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
 const { loadTools } = require('../mcp-server/catalog');
 const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold, verdictValue } = require('../mcp-server/unit-check');
+const { same } = require('../mcp-server/limits');
 const { validate } = require('../mcp-server/validate');
 const labels = require('./mcp/report-labels');
 const { number, answer } = require('./mcp/report-answer');
@@ -65,22 +66,40 @@ function reportView(envelope, tool) {
     result = { ...values, ...Object.fromEntries(verdicts.map(v => [v.field, v.value])) };
   }
   const checks = tool.verdicts || [];
-  // Older cover screens could put a rounded interface in the lower layer.
-  // Check only the saved inputs' geometry. Never substitute a new calculation
-  // for the saved ratio or show the old layer's verdicts or sinking exemption.
+  const cover = tool.name === 'buried_pipe_cover_screen';
+  const problem = validate(tool.inputSchema, envelope.inputs) || (cover ? tool.crossCheck(envelope.inputs) : null);
   let recalculate;
-  if (tool.name === 'buried_pipe_cover_screen') {
-    const { springline } = tool.coverGeometry(envelope.inputs);
-    if (result.liquefied_backfill?.layer !== springline?.name) {
-      recalculate = 'The saved springline layer disagrees with the geometry. Recalculate soil flotation and sinking.';
-      result = { ...result, liquefied_backfill: { status: 'withheld', reason: recalculate },
-        sinking: { status: 'withheld' } };
+  if (cover) {
+    // A verified reply may predate the one-load-case check, displaced-area
+    // weighting or the uplift cap. Never substitute today's numbers for saved ones.
+    if (problem) {
+      recalculate = 'The saved inputs fail the current cover checks. Recalculate with consistent inputs.';
+      warnings = [...warnings, problem];
+      result = { ...result };
+      for (const { field, pass } of checks) {
+        if (verdictValue(result, field) !== pass) continue;
+        const [group, key] = field.split('.');
+        result[group] = { ...result[group], [key]: 'withheld', reason: recalculate };
+      }
+    } else {
+      const current = tool.compute(envelope.inputs).result;
+      const soil = result.liquefied_backfill;
+      if (soil?.layer !== current.liquefied_backfill.layer || !same(soil?.ratio, current.liquefied_backfill.ratio)) {
+        recalculate = 'The saved springline or displaced soil has changed. Recalculate soil flotation and sinking.';
+        result = { ...result, liquefied_backfill: { status: 'withheld', reason: recalculate },
+          sinking: { status: 'withheld' } };
+      }
+      const savedLoad = result.download.available_n_per_m;
+      if (savedLoad !== undefined && !same(savedLoad, current.download.available_n_per_m)) {
+        const reason = 'Recalculate download with the current uplift cap.';
+        recalculate = [recalculate, reason].filter(Boolean).join(' ');
+        result = { ...result, download: { status: 'withheld', reason } };
+      }
     }
   }
   // A reply saved before a tool declared its verdicts, or before a unit check was added, can carry a pass beside a
   // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
   // refuses leave no pass standing. Failing verdicts and every number stay as saved.
-  const problem = validate(tool.inputSchema, envelope.inputs);
   if (tool.workflowVerdicts) {
     const invalid = problem || tool.crossCheck(envelope.inputs) || validate(tool.resultSchema, result);
     if (invalid) throw new Error(invalid);
@@ -111,7 +130,7 @@ function reportView(envelope, tool) {
   if (failed) pass = false;
   else if (withheld || recalculate) pass = null;
   else if (checks.length && checks.every(v => verdictValue(result, v.field) === v.pass)) pass = true;
-  return { ...envelope, result, warnings, pass, recalculate };
+  return { ...envelope, result, warnings, pass, recalculate, inputProblem: cover && !!problem };
 }
 
 function escape(value) {
@@ -552,7 +571,7 @@ function buildReport(text, options = {}) {
     <span>${escape(review.digest.slice(7, 19))}</span><span>${escape(review.status)}</span></div>`;
   const plots = figures(e, toolDef, codeProblem(saved, savedSourceDigest(text), options.local || localCode()), { maxRows: MAX_LIMIT_ROWS });
   const findings = catalogues(tool, toolDef, e.inputs).map(f => ({ ...f, short: shortSource(f), tolerance: tolerance(f) }));
-  const answerText = answer(e);
+  const answerText = e.inputProblem ? e.recalculate : answer(e);
   const summaryHtml = summary(e, answerText, plots);
   const note = inputsNote(e, toolDef, findings);
   const supplied = suppliedNotice(e);

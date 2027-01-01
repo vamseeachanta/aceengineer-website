@@ -1,7 +1,7 @@
 [
   {
     "id": "buried_pipe_cover_screen-1",
-    "question": "A 0.5 m pipe of 1500 N/m submerged weight and seawater-relative specific gravity 1.7600056625 lies on 0.2 m of bedding in a 2 m deep trench, 1 m wide at the bottom with 1.5 horizontal to 1 vertical side slopes. It is covered by 0.8 m of sand backfill with a submerged unit weight of 9000 N per cubic metre and then 1 m of rock cover of 11000 N per cubic metre. With a required specific gravity ratio of 1.0 and a required download of 6000 N/m, what are the overburden of the soil block over the pipe, the available download and its margin?",
+    "question": "A 0.5 m pipe of 2368.4 N/m submerged weight and specific gravity 2.2 lies on 0.2 m of bedding in a 2 m deep trench, 1 m wide at the bottom with 1.5 horizontal to 1 vertical side slopes. It is covered by 0.8 m of sand backfill with a submerged unit weight of 9000 N per cubic metre and then 1 m of rock cover of 11000 N per cubic metre. With a required specific gravity ratio of 1.0 and a required download of 6000 N/m, what are the overburden of the soil block over the pipe, the available download and its margin?",
     "tools": [
       "buried_pipe_cover_screen"
     ],
@@ -10,8 +10,8 @@
         "name": "buried_pipe_cover_screen",
         "arguments": {
           "pipe_outer_diameter_m": 0.5,
-          "pipe_submerged_weight_n_per_m": 1500,
-          "pipe_specific_gravity": 1.7600056625,
+          "pipe_submerged_weight_n_per_m": 2368.4,
+          "pipe_specific_gravity": 2.2,
           "trench_depth_m": 2.0,
           "trench_bottom_width_m": 1.0,
           "trench_side_slope_h_per_v": 1.5,
@@ -44,13 +44,13 @@
       },
       {
         "source": "buried_pipe_cover_screen.result.download.available_n_per_m",
-        "value": 8591.427,
+        "value": 9459.827,
         "unit": "N/m",
         "tolerance": 0.01
       },
       {
         "source": "buried_pipe_cover_screen.result.download.margin_n_per_m",
-        "value": 2591.427,
+        "value": 3459.827,
         "unit": "N/m",
         "tolerance": 0.01
       }

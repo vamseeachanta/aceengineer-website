@@ -78,8 +78,15 @@ function collect(schema, value, path, unit, seen) {
   } else if (Array.isArray(value)) {
     for (const item of value) collect(schema.items, item, path, declaredUnit(schema.items.description) ?? unit, seen);
   } else if (value && typeof value === 'object') {
-    for (const [key, sub] of Object.entries(schema.properties)) {
+    for (const [key, sub] of Object.entries(schema.properties || {})) {
       if (key in value) collect(sub, value[key], path ? `${path}.${key}` : key, declaredUnit(sub.description), seen);
+    }
+    // A map of names to numbers (additionalProperties a schema): its entries share one entry, as list items do.
+    const entry = schema.additionalProperties;
+    if (entry && typeof entry === 'object') {
+      for (const [key, sub] of Object.entries(value)) {
+        if (!(schema.properties && key in schema.properties)) collect(entry, sub, path, declaredUnit(entry.description), seen);
+      }
     }
   }
 }

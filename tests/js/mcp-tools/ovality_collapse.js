@@ -14,7 +14,7 @@ module.exports = {
     ['zero yield strength', a => { a.smys_mpa = 0; }, /smys_mpa: must be at least 1/],
     ['low modulus', a => { a.youngs_modulus_mpa = 1; }, /youngs_modulus_mpa: must be at least 100000/],
     ['Poisson ratio of 0.5', a => { a.poisson_ratio = 0.5; }, /poisson_ratio: must be less than 0.5/],
-    ['text ovality', a => { a.ovality_fraction = '0.005'; }, /ovality_fraction: must be a number/],
+    ['text ovality', a => { a.ovality_fraction = 'about 0.005'; }, /ovality_fraction: must be a number/],
     ['wall at half the diameter', a => { a.outside_diameter_m = 0.1; a.wall_thickness_m = 0.05; }, /must exceed twice wall_thickness_m/],
   ],
   overflowFields: ['ovality_fraction'],

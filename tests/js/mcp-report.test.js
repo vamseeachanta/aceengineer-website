@@ -738,8 +738,8 @@ describe('a reply saved before a tool declared its verdict', () => {
     const layers = [{ ...sand, name: 'sand 0', thickness_m: 0.10 }, { ...sand, name: 'sand 1', thickness_m: 0.15 }, rock];
     const args = { ...tool.example, layers, pipe_specific_gravity: 2, pipe_submerged_weight_n_per_m: 1973.669505 };
     const e = reply(tool.name, args).result.structuredContent;
-    expect(e.result.liquefied_backfill.ratio).toBeCloseTo(2 / (1 + 11000 / (1025 * 9.80665)), 12);
-    expect(doc(e).querySelectorAll('.bar.fail-fill')).toHaveLength(1);
+    expect(e.result.liquefied_backfill.ratio).toBeCloseTo(2 / (1 + 10000 / (1025 * 9.80665)), 12);
+    expect(doc(e).querySelectorAll('.bar.ok-fill')).toHaveLength(3);
 
     // Before the fix, 0.2 + 0.1 + 0.15 rounded above the 0.45 m springline.
     const soil = 1 + 9000 / (1025 * 9.80665);
@@ -758,7 +758,8 @@ describe('a reply saved before a tool declared its verdict', () => {
 
   test('a stale sinking exemption is withheld even when download fails and water is absent', () => {
     const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
-    const e = reply(tool.name, { ...tool.example, required_download_n_per_m: 9000 }).result.structuredContent;
+    const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: 1.7600056625,
+      pipe_submerged_weight_n_per_m: 1500, required_download_n_per_m: 9000 }).result.structuredContent;
     const { vertical_stability_in_water, ...saved } = e.result;
     e.result = saved;
     e.result.liquefied_backfill.layer = 'rock cover';
@@ -770,6 +771,69 @@ describe('a reply saved before a tool declared its verdict', () => {
     expect(d.querySelector('.pair').textContent).not.toMatch(/no further sinking|0\.9286/);
   });
 
+  test('a saved lower-layer slip withholds soil passes and leaves independent bars green', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, pipe_specific_gravity: 1.7600056625, pipe_submerged_weight_n_per_m: 1500,
+      required_download_n_per_m: 4000, layers: [{ ...sand, thickness_m: 0.25, submerged_unit_weight_n_per_m3: 9 }, rock] };
+    const e = reply(tool.name, args).result.structuredContent;
+    e.result = tool.compute(args).result;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect([...d.querySelectorAll('.bar')].map(b => b.getAttribute('class')))
+      .toEqual(['bar ok-fill', 'bar warn-fill', 'bar ok-fill']);
+    expect(e.result.liquefied_backfill.f109_status).toBe('pass');
+  });
+
+  test('a saved reply with the former inconsistent pipe weights renders without any passes', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, tool.example).result.structuredContent;
+    e.inputs.pipe_submerged_weight_n_per_m = 1500;
+    e.result.download.available_n_per_m -= 868.4;
+    e.result.download.margin_n_per_m -= 868.4;
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent.match(/recalculate/gi)).toHaveLength(1);
+    expect(d.querySelector('.appendix').textContent).toContain('expected 2368.40 ± 23.68 N/m');
+    expect(d.querySelectorAll('.bar.ok-fill')).toHaveLength(0);
+    expect(d.querySelector('.pair').textContent).not.toMatch(/\bpass\b/i);
+    expect(JSON.parse(d.querySelector('#result-data').textContent)).toEqual(e);
+  });
+
+  test('old springline-only results are withheld even when the layer name still agrees', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const e = reply(tool.name, { ...tool.example, layers: [{ ...sand, thickness_m: 0.25 }, rock],
+      pipe_specific_gravity: 2, pipe_submerged_weight_n_per_m: 1973.669505 }).result.structuredContent;
+    const soil = 1 + 11000 / (1025 * 9.80665);
+    Object.assign(e.result.liquefied_backfill, { soil_specific_gravity: soil, ratio: 2 / soil,
+      status: 'fail', f109_status: 'fail' });
+    e.result.sinking = { status: 'pass', soil_specific_gravity: soil, reason: 'no further sinking analysis' };
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.pair').textContent).not.toMatch(/no further sinking|0\.955/);
+    expect(d.querySelectorAll('.bar')).toHaveLength(2);
+  });
+
+  test('a saved uncapped clay download cannot pass under the current cap', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, { ...tool.example, uplift_remoulded_shear_strength_n_per_m2: 500,
+      uplift_clay_roughness: 0.5, layers: [{ name: 'clay', material: 'clay', thickness_m: 1.8,
+        submerged_unit_weight_n_per_m3: 7000 }] }).result.structuredContent;
+    const available = 2368.4 + e.result.overburden_block_n_per_m;
+    e.result.download = { available_n_per_m: available, required_n_per_m: 6000,
+      margin_n_per_m: available - 6000, status: 'pass' };
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent).toMatch(/download.*recalculate/i);
+    expect(d.querySelectorAll('.bar')).toHaveLength(2);
+  });
+
   test('the saved springline check refuses missing layer columns and invalid geometry', () => {
     const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
     const e = reply(tool.name, tool.example).result.structuredContent;
@@ -777,7 +841,9 @@ describe('a reply saved before a tool declared its verdict', () => {
       tool.example.layers.map(({ [key]: omitted, ...layer }) => layer))]) {
       e.inputs.layers = layers;
       e.review = provisionalReview(e);
-      expect(() => render(e)).toThrow(/layers/);
+      const d = doc(e);
+      expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+      expect(d.querySelectorAll('.bar.ok-fill')).toHaveLength(0);
     }
   });
 

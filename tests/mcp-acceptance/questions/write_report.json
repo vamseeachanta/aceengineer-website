@@ -44,7 +44,7 @@
               },
               "warnings": [],
               "method": {
-                "description": "Tangential edge stress of a traction-free elliptical hole (semi-axes a along x, b along y) in an infinite linear-elastic plate under remote uniaxial stress S at angle \u03b2 from the a-axis, with the edge point (a cos t, b sin t) and m = (a - b)/(a + b): \u03c3t/S = (1 - m\u00b2 + 2m cos 2\u03b2 - 2 cos 2(t - \u03b2)) / (1 + m\u00b2 - 2m cos 2t) (Inglis 1913, conformal-mapping form). Kt is the largest \u03c3t/S over the edge, found on a 3600-cell grid with golden-section refinement, referred to the remote (gross) stress. Limits: Kt = 1 + 2a/b for \u03b2 = 90\u00b0; Kt = 3 for a circle (Kirsch 1898). For a circle of diameter d in a plate of width W, the Heywood (1952) fit Kt,net = 2 + (1 - d/W)\u00b3 on the net-section stress and kt_finite_width = Kt,net / (1 - d/W) on the remote stress are given beside the infinite-plate kt.",
+                "description": "Tangential edge stress of a traction-free elliptical hole (semi-axes a along x, b along y) in an infinite linear-elastic plate under remote uniaxial stress S at angle β from the a-axis, with the edge point (a cos t, b sin t) and m = (a - b)/(a + b): σt/S = (1 - m² + 2m cos 2β - 2 cos 2(t - β)) / (1 + m² - 2m cos 2t) (Inglis 1913, conformal-mapping form). Kt is the largest σt/S over the edge, found on a 3600-cell grid with golden-section refinement, referred to the remote (gross) stress. Limits: Kt = 1 + 2a/b for β = 90°; Kt = 3 for a circle (Kirsch 1898). For a circle of diameter d in a plate of width W, the Heywood (1952) fit Kt,net = 2 + (1 - d/W)³ on the net-section stress and kt_finite_width = Kt,net / (1 - d/W) on the remote stress are given beside the infinite-plate kt.",
                 "limit_comparison": "Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.",
                 "references": [
                   "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
@@ -69,7 +69,7 @@
                 "kt_finite_width is for a central circular hole in a strip loaded along its length."
               ],
               "validity_range": [
-                "For an elliptical hole the finite-width increase in Kt is not established and not included; a plate under 5 hole widths across the load is warned.",
+                "This tool does not calculate the finite-width correction for elliptical holes. A separate analysis is required for that correction. The tool warns when the plate spans fewer than 5 hole widths across the load.",
                 "The Heywood fit is stated to agree with Howland within about 2 % up to d/W = 0.7; above 0.7 it is warned. The comparison with Howland values is not established here.",
                 "Elastic only: local yielding at the edge, notch sensitivity for fatigue and holes near other holes or edges are excluded.",
                 "The result is a screen and approves no design. No pass or fail is given.",
@@ -100,7 +100,7 @@
               },
               "review": {
                 "status": "provisional",
-                "digest": "sha256:c66094f9236b585b3a7922fb4fdf9806bc68f4be35e27fdca2c90177e982351c",
+                "digest": "sha256:7427387855e13166788f299cb7eb2f9c5981e0e7d85c56bc1fabb1327eaffba5",
                 "tool_version": "1.0.0",
                 "reviewer": null,
                 "date": null,

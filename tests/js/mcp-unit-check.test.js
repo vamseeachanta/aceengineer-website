@@ -481,6 +481,6 @@ describe('first-use test: wording', () => {
     expect(envelope(tool.name, old).inputs).toEqual(tool.example);
     expect(envelope(tool.name, { ...tool.example, horizontal_tension_kn: undefined, H: 500 }).inputs).toEqual(tool.example);
     expect(refusal(tool.name, { ...tool.example, H: 500 })).toBe('Input refused. horizontal_tension_kn: give it once, not also under its earlier name H');
-    expect(refusal(tool.name, { ...old, weight: '100' })).toMatch(/submerged_weight_kg_per_m: must be a number/);
+    expect(refusal(tool.name, { ...old, weight: 'about 100' })).toMatch(/submerged_weight_kg_per_m: must be a number/);
   });
 });

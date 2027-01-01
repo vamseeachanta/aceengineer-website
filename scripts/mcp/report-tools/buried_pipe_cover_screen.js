@@ -21,7 +21,7 @@ module.exports = {
     berm: ['Berm above the seabed'],
     liquefied_backfill: ['Flotation in liquefied backfill'],
     layer: ['Layer at the springline'],
-    soil_specific_gravity: ['Specific gravity of the saturated layer', 'SG_s', '—'],
+    soil_specific_gravity: ['Specific gravity of displaced saturated backfill', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
     f109_minimum_ratio: ['Assumed F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
@@ -82,15 +82,19 @@ module.exports = {
         verdict: (i, r) => r.download.status,
         limitName: 'demand', limit: i => i.required_download_n_per_m, unit: 'N/m', minimum: true },
     ],
-    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m' },
+    sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',
+      vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
+        pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },
   }),
-  // Validated cover inputs, the report view of the verified result and the
+  // Saved cover inputs, the report view of the verified result and the
   // report number formatter. A withheld ratio is absent from the limit plot.
   answer: (i, r, n) => (r.liquefied_backfill.status === 'withheld'
     ? 'Soil flotation and sinking withheld. ' + r.liquefied_backfill.reason + ' '
     : `The pipe to soil SG ratio is ${n(r.liquefied_backfill.ratio)}. `)
     + `The cover is ${n(r.cover_over_crown_m)} m and the block overburden is ${n(r.overburden_block_n_per_m)} N/m. `
-    + `The available download is ${n(r.download.available_n_per_m)} N/m.`
+    + (r.download.status === 'withheld' ? 'Download withheld. ' + r.download.reason
+      : r.download.available_n_per_m === undefined ? `The available download is not established. ${r.download.reason}.`
+        : `The available download is ${n(r.download.available_n_per_m)} N/m.`)
     + ([r.liquefied_backfill.status, r.liquefied_backfill.f109_status, r.sinking.status, r.download.status]
       .includes('CHECK_UNITS') ? ' Affected verdicts withheld. Check the input units.' : ''),
 };

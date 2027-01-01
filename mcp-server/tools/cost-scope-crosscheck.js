@@ -497,6 +497,21 @@ module.exports = {
   portedPackage: 'worldenergydata',
   source: 'mcp-server/tools/cost-scope-crosscheck.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'worldenergydata.cost.scope_crosscheck with the website award inputs (worldenergydata parity file and the golden '
+        + 'cases), and a hand check of the first golden case: index growth to 2026 of 1.26144 from 2020, 1.01659 from 2024 and '
+        + '1.01206 from 2025 (equal weights of the two price indices); high 24.39 x 1.26144 = 30.767 and low 10.42 x 1.01659 = '
+        + '10.593 USD million per tree; the quote 80 x 1.01206 / 4 = 20.241 USD million per tree lies inside the range.',
+    },
+    known_limits: [
+      'Order of magnitude only, against a small set of published awards and sanctioned projects; not a cost estimate or a bid check.',
+      'Equal weights of the two price indices are a method assumption, not measured cost shares; the escalated range moves with that choice.',
+      'USD only: no exchange rate and no regional adjustment.',
+      'SURF scope varies by award, so a range can include or leave out equipment that the quote holds.',
+    ],
+  },
   example: {
     development_type: 'subsea_tieback',
     water_depth_m: 1200,

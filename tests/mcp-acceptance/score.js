@@ -25,8 +25,8 @@ const units = {
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
-  // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s.
-  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|x\s*)?(?:force|m[23]?|met(?:er|re)s?|s|seconds?)\b))/i,
+  // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s, te mm².
+  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|\.\s+(?=[mck])|x\s*(?:\(\s*)?)?(?:force|[mck]?m[23]?|(?:milli|centi|kilo)?met(?:er|re)s?|s|seconds?)\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,
@@ -34,7 +34,9 @@ const units = {
 };
 
 function quantities(text) {
-  const clean = text.replace(/[\x60*_]/g, '').replace(/−/g, '-');
+  // Unicode hyphens U+2010 to U+2013 (hyphen, non-breaking, figure dash, en dash), minus U+2212 and the small and
+  // full-width hyphen-minus read as '-'. A range stays positive: in '60–70' the '-' follows a digit, so 70 has no sign.
+  const clean = text.replace(/[\x60*_]/g, '').replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),
@@ -148,4 +150,4 @@ if (require.main === module) {
 }
 
 // tool_test_builder.py reads the unit keys so it never writes a unit this table lacks.
-module.exports = { score, report, units };
+module.exports = { score, report, units, quantities };

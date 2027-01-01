@@ -67,8 +67,9 @@ describe('microgrid_load_step_screen', () => {
       for (const field of Object.keys(tool.inputSchema.properties)) {
         expect(() => answer({ ...CASE, [field]: value }, r, String)).toThrow(field);
       }
-      for (const field of ['rocof_hz_per_s', 'steady_state_frequency_hz', 'damping_ratio', 'frequency_nadir_hz',
-        'frequency_nadir_deviation_hz', 'nominal_frequency_hz', 'load_shed_required_mw']) {
+      for (const [field, measurement] of Object.entries(r)) {
+        if (typeof measurement !== 'number') continue;
+        if (value === null && ['time_to_nadir_s', 'settling_time_s'].includes(field)) continue;
         expect(() => answer(CASE, { ...r, [field]: value }, String)).toThrow(field);
       }
     }
@@ -195,6 +196,32 @@ describe('microgrid_load_step_screen', () => {
     expect(r.nadir_within_limit).toBeNull();
     expect(r.load_shed_required_mw).toBeCloseTo(10 - 11 / (1 + Math.exp(-Math.PI / Math.sqrt(3))), 10);
     expect(ok({ ...args, step_load_mw: 10 - r.load_shed_required_mw }).nadir_within_limit).toBe(true);
+  });
+
+  // Unmodified tools/call reply from 5ca5c28d. The old screen checked the
+  // 10 MW step against 11 MW of reserve, missing the governor's first peak.
+  const saved = require('./fixtures/microgrid-load-step-saved-before-739.json');
+
+  test('the saved nadir pass and zero shed require recalculation before reporting', () => {
+    expect(() => answer(saved.inputs, saved.result, String)).toThrow(/reserve.*recalculate/i);
+    const fresh = out(saved.inputs);
+    expect(fresh.result.nadir_within_limit).toBeNull();
+    expect(renderReport(JSON.stringify(fresh))).toContain('load shed required 0.542 MW');
+  });
+
+  test('the complete report refuses the obsolete reply even with a valid digest', () => {
+    expect(() => renderReport(JSON.stringify(saved))).toThrow(/reserve.*recalculate/i);
+  });
+
+  test('withholding the verdict alone cannot make an insufficient saved shed safe', () => {
+    // Retaining 9.5 MW demands 9.5 * (1 + exp(-pi / sqrt(3))) > 11 MW.
+    const partial = { ...saved.result, nadir_within_limit: null, load_shed_required_mw: 0.5 };
+    expect(() => answer(saved.inputs, partial, String)).toThrow(/reserve.*recalculate/i);
+  });
+
+  test('a saved nadir verdict remains invalid even when shedding covers the peak', () => {
+    const partial = { ...saved.result, load_shed_required_mw: 1 };
+    expect(() => answer(saved.inputs, partial, String)).toThrow(/reserve.*recalculate/i);
   });
 
   test('a nadir limit at half the linear nadir deviation sheds half the step (deviation linear in the step)', () => {

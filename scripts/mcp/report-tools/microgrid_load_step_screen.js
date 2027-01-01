@@ -1,6 +1,7 @@
 'use strict';
 
 const { validate } = require('../../../mcp-server/validate');
+const { below } = require('../../../mcp-server/limits');
 const { RefusedInput } = require('../../../mcp-server/tools/common');
 const { governorCapacity, inputSchema, crossCheck } = require('../../../mcp-server/tools/microgrid-load-step-screen');
 
@@ -45,30 +46,49 @@ module.exports = {
     ],
     sweep: { input: 'step_load_mw', span: [0.5, 1.5], y: 'frequency_nadir_hz' },
   }),
-  // Saved replies use the same input domain as compute. Only missing transients,
-  // unresolved limits and a monotonic response's time to nadir can be null.
+  // i follows the screen's input schema and cross-check. r supplies finite
+  // measurements, boolean or unresolved verdicts and nonnegative shedding
+  // (a lower bound if the total is unknown). n is the report's number formatter.
   answer(i, r, n) {
     const invalid = validate(inputSchema, i) || crossCheck(i);
     if (invalid) throw new RefusedInput(invalid);
     const number = { type: 'number' };
     const transient = i.governor_time_constant_s === undefined ? { type: 'null' } : number;
+    const duration = { type: ['number', 'null'], minimum: 0 };
+    const shedAmount = { type: 'number', minimum: 0 };
     const verdict = { type: ['boolean', 'null'] };
     const fields = {
       rocof_hz_per_s: number, steady_state_frequency_hz: number,
       nominal_frequency_hz: inputSchema.properties.nominal_frequency_hz,
       damping_ratio: transient, frequency_nadir_hz: transient, frequency_nadir_deviation_hz: transient,
-      time_to_nadir_s: { type: ['number', 'null'], minimum: 0 },
+      time_to_nadir_s: duration,
       rocof_within_limit: verdict, nadir_within_limit: verdict,
-      load_shed_required_mw: { type: 'number', minimum: 0 },
+      load_shed_required_mw: shedAmount,
     };
+    const required = Object.keys(fields);
     if (i.nadir_limit_hz !== undefined && r?.load_shed_required_mw === null) {
       fields.load_shed_required_mw = { type: 'null' };
-      fields.load_shed_lower_bound_mw = { type: 'number', minimum: 0 };
+      required.push('load_shed_lower_bound_mw');
     }
-    const problem = validate({ type: 'object', properties: fields, required: Object.keys(fields) }, r);
+    // Validate measurements shown only in the results table when present.
+    const properties = {
+      ...fields, load_shed_lower_bound_mw: shedAmount, per_unit_step: number,
+      steady_state_deviation_hz: number, natural_frequency_rad_s: transient,
+      settling_time_s: duration, settling_band_pct: number,
+    };
+    const problem = validate({ type: 'object', properties, required }, r);
     if (problem) throw new RefusedInput(problem);
+    // Older replies checked only the gross step against reserve. Refuse the
+    // report as a whole so its tables cannot repeat an incompatible decision.
+    const { beyondReserve, peakCapacity } = governorCapacity(i, r.damping_ratio);
+    const shed = r.load_shed_required_mw ?? r.load_shed_lower_bound_mw;
+    const insufficient = i.nadir_limit_hz !== undefined && below(shed, i.step_load_mw - peakCapacity);
+    if (beyondReserve && (r.nadir_within_limit !== null || insufficient)) {
+      throw new RefusedInput('The saved nadir verdict or load shed conflicts with spinning reserve. '
+        + 'Recalculate the load step and save a new reply.');
+    }
     return `Initial RoCoF is ${n(r.rocof_hz_per_s)} Hz/s and the steady-state frequency ${n(r.steady_state_frequency_hz)} Hz; `
-      + (governorCapacity(i, r.damping_ratio).beyondReserve ? 'the linear nadir is invalid above the reserve'
+      + (beyondReserve ? 'the linear nadir is invalid above the reserve'
         : r.frequency_nadir_hz === null ? 'the nadir is not established without a governor time constant'
         : (r.time_to_nadir_s === null ? `the response does not overshoot, so the lowest frequency is the steady state ${n(r.frequency_nadir_hz)} Hz`
           : `the nadir is ${n(r.frequency_nadir_hz)} Hz at ${n(r.time_to_nadir_s)} s`))

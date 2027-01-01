@@ -1,0 +1,88 @@
+{
+  "notice": "Screening result. Verify with a qualified engineer before use.",
+  "tool": "microgrid_load_step_screen",
+  "result": {
+    "per_unit_step": 0.1,
+    "nominal_frequency_hz": 60,
+    "rocof_hz_per_s": -0.6,
+    "rocof_within_limit": true,
+    "steady_state_deviation_hz": -0.3,
+    "steady_state_frequency_hz": 59.7,
+    "frequency_nadir_deviation_hz": -0.38953081775768245,
+    "frequency_nadir_hz": 59.61046918224232,
+    "time_to_nadir_s": 1.2091995761561452,
+    "damping_ratio": 0.5,
+    "natural_frequency_rad_s": 2,
+    "settling_time_s": 4.055864041654036,
+    "settling_band_pct": 2,
+    "nadir_within_limit": true,
+    "load_shed_required_mw": 0
+  },
+  "sensitivity": "Sensitivity: not established.",
+  "warnings": [
+    "linear aggregate model: governor output not capped at the reserve; engine or turbine dynamics beyond Tg, inverter resources and protection not modelled"
+  ],
+  "method": {
+    "description": "Aggregate single-machine model in per unit on system_mva, x = df / f0. Swing equation 2H dx/dt = dPm - dPL - D x (Kundur 1994, section 3.9) and a droop governor Tg dPm/dt = -dPm - x / R (section 11.1). Initial RoCoF -dPL / (2H) f0; steady state -dPL / (D + 1/R) f0; nadir from the exact step response of 2H Tg s^2 + (2H + D Tg) s + (D + 1/R); settling when the transient envelope stays within 2 % of the steady state. Load shed is the largest of the reserve shortfall and the linear scaling of the step to the nadir or RoCoF limit. When a supplied nadir limit is unresolved, reserve and RoCoF give only a lower bound on load shed.",
+    "limit_comparison": "Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.",
+    "references": [
+      "Kundur, Power System Stability and Control (1994), section 3.9: swing equation, inertia constant H",
+      "Kundur (1994), section 11.1: governor droop and composite regulating characteristic",
+      "Frequency and RoCoF limits: user supplied (IEEE 1547 and NERC values not held here)"
+    ],
+    "citations": [
+      {
+        "code_id": "Kundur, Power System Stability and Control",
+        "publisher": "McGraw-Hill",
+        "revision": "1994",
+        "section": "sections 3.9 (swing equation) and 11.1 (governor droop, composite regulating characteristic)",
+        "note": "Method locator as ported by digitalmodel power.generation_screens (#8071); no frequency limit values."
+      }
+    ]
+  },
+  "assumptions": [
+    "Compare these values with the source: inertia_constant_h_s read as 5 s; droop_pct read as 5 percent; system_mva read as 100 MVA; step_load_mw read as 10 MW; spinning_reserve_mw read as 11 MW; governor_time_constant_s read as 0.5 s; nadir_limit_hz read as 59 Hz; rocof_limit_hz_per_s read as 1 Hz/s. A wrong unit that still gives an ordinary size is not detected.",
+    "Linear aggregate model: one equivalent machine with one governor time constant.",
+    "The governor output is not capped at the spinning reserve; beyond the reserve the linear nadir is not valid."
+  ],
+  "validity_range": [
+    "Screening of an islanded system response to a single load step; not a dynamic stability study.",
+    "Turbine or engine dynamics beyond Tg, inverter-based resources, voltage-dependent load and protection are not modelled.",
+    "Frequency and RoCoF limits come from the caller with their source (IEEE 1547 and NERC values are not held).",
+    "Ordinary ranges, outside which the result carries a unit warning: droop_pct 1 to 20 %."
+  ],
+  "inputs": {
+    "inertia_constant_h_s": 5,
+    "droop_pct": 5,
+    "system_mva": 100,
+    "step_load_mw": 10,
+    "spinning_reserve_mw": 11,
+    "governor_time_constant_s": 0.5,
+    "nadir_limit_hz": 59,
+    "rocof_limit_hz_per_s": 1
+  },
+  "input_hash": "sha256:5404b572f3a7ca46fd7332845c350be9c37def24c41218ae884f84c0d74229a1",
+  "code": {
+    "server": "aceengineer 1.0.0",
+    "commit": "5ca5c28de9f420005d1db15995b79bdf68d848da",
+    "source": "https://github.com/vamseeachanta/aceengineer-website/blob/5ca5c28de9f420005d1db15995b79bdf68d848da/mcp-server/tools/microgrid-load-step-screen.js",
+    "ported_from": {
+      "package": "digitalmodel",
+      "functions": [
+        "digitalmodel.power.generation_screens.microgrid_load_step_screen"
+      ]
+    }
+  },
+  "links": {
+    "server_page": "https://www.aceengineer.com/mcp/"
+  },
+  "review": {
+    "status": "provisional",
+    "digest": "sha256:64b72b4cdf04f936c48c81bca8357372fbc6f027bff08ff1b89141d31729848d",
+    "tool_version": "1.0.0+5ca5c28",
+    "reviewer": null,
+    "date": null,
+    "decision": null,
+    "change": null
+  }
+}

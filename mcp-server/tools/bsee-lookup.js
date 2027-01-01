@@ -76,6 +76,7 @@ function loadZeroRecords(sources, production) {
         || !Object.hasOwn(sources, year) || !/^[1-9]\d*$/.test(records)) {
       throw new Error('invalid identifier, year or record count in the BSEE zero-production table');
     }
+    if (lease.startsWith('S')) production.stateLeases.push({ lease, field, year: Number(year) });
     add('byField', field, Number(year), Number(records));
     add('byLease', lease, Number(year), Number(records));
   }
@@ -93,6 +94,7 @@ function loadTable() {
   if (digest !== description.csv_sha256) throw new Error('the BSEE table does not match its recorded sha256');
   const byField = new Map();
   const byLease = new Map();
+  const stateLeases = [];
   const add = (index, code, year, volumes) => {
     if (!code) return;
     if (!index.has(code)) index.set(code, new Map());
@@ -113,11 +115,13 @@ function loadTable() {
         || !volumes.every(Number.isSafeInteger)) {
       throw new Error('invalid identifier, source year or volume in the BSEE table');
     }
+    // Assumed: an S prefix marks a state lease. BSEE publishes no prefix rule; tests pin all 25 S identifiers.
+    if (lease.startsWith('S')) stateLeases.push({ lease, field, year: Number(yearText) });
     add(byField, field, Number(yearText), volumes);
     add(byLease, lease, Number(yearText), volumes);
   }
-  const zero = loadZeroRecords(sources, { byField, byLease });
-  cached = { byField, byLease, zero, sources, publisher: description.publisher, licence: description.licence };
+  const zero = loadZeroRecords(sources, { byField, byLease, stateLeases });
+  cached = { byField, byLease, stateLeases, zero, sources, publisher: description.publisher, licence: description.licence };
   return cached;
 }
 
@@ -170,6 +174,14 @@ function compute(args) {
   const sum = key => reported.length ? reported.reduce((s, row) => s + row[key], 0) : null;
   const warnings = rows.filter(row => row.months_covered < 12)
     .map(row => `${row.year} is a part year: ${row.months_covered} months are on file.`);
+  const states = table.stateLeases.filter(row => row[args.lookup_by] === args.code && row.year >= args.first_year && row.year <= args.last_year);
+  if (states.length) {
+    warnings.push('OGOR-A records include leases numbered with an S prefix, taken as state leases (assumed; BSEE publishes no prefix rule): '
+      + `${[...new Set(states.map(row => row.lease))].sort().join(', ')}. Totals include their reported volumes.`);
+  }
+  if (args.lookup_by === 'field' && args.code === 'WILD') {
+    warnings.push('WILD aggregates records from multiple locations. Use lookup_by="lease" with a lease number for individual production.');
+  }
   const retrieved = (sources, year) => sources[year].retrieved_utc.slice(0, 10);
   const zeroYears = rows.filter(row => row.record_status === 'zero_reported').map(row => row.year);
   for (const year of zeroYears) {
@@ -218,8 +230,10 @@ function compute(args) {
         + '(null volumes). Totals cover only years with records. months_covered describes the source file across all codes.',
       'Each total includes rows bearing the requested code. A row with a blank field or lease contributes only '
         + 'to its identified lease or field. A field can span several leases.',
+      'A lease number with an S prefix is taken as a state lease. This is assumed: BSEE defines the lease number only as '
+        + 'the number assigned by the agency with jurisdiction and publishes no prefix rule.',
     ],
-    validity_range: [`US federal offshore production, ${first} to ${last}, as retrieved on the dates listed under source.`],
+    validity_range: [`US Gulf production reported in BSEE OGOR-A, ${first} to ${last}, as retrieved on the dates listed under source.`],
     warnings,
   };
 }
@@ -248,7 +262,7 @@ module.exports = {
     page: {
       rank: 5,
       summary:
-        'Annual oil, gas and water totals for a US Gulf federal offshore field or lease, by BOEM field '
+        'Annual US Gulf oil, gas and water volumes reported in BSEE OGOR-A, including state leases, by field '
         + 'code or lease number. The bundled snapshot spans January 2005 through September 2026. Each '
         + 'source year includes a file URL, SHA-256 checksum and retrieval date.',
       basis: 'BSEE OGOR-A public production files',

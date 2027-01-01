@@ -83,9 +83,18 @@
   // The tools treat a value within 1e-9 (relative) of its limit as at the limit.
   function atMost(u, limit) { return u <= limit * (1 + 1e-9); }
 
-  // Each check is a separate Deckhand pipe call. A subset is a component
-  // comparison only. It cannot qualify an assembly or size its wall.
-  function componentChecks(x, keys, station) {
+  var CHECKS = ['burst', 'collapse', 'combined'];
+  var STATIONS = ['top', 'hang-off', 'pipe top', 'seabed', 'main tube', 'below stack'];
+
+  // Accept a complete validate(x) case, a nonempty array of check names and a page station.
+  // A subset gives component indices only. Invalid measurements give errors without indices.
+  function componentChecks(x, keys, station = 'top') {
+    var errors = validate(x);
+    if (errors.length) return { errors: errors };
+    if (!Array.isArray(keys) || !keys.length || !Array.from(keys).every(function (k) { return CHECKS.includes(k); })) {
+      throw new TypeError('Choose at least one of burst, collapse and combined.');
+    }
+    if (!STATIONS.includes(station)) throw new TypeError('Unknown riser station.');
     var d = x.od_m;
     var t = (x.wall_mm - FIXED.allowance_mm) / 1000;
     var result = { checked_wall_mm: t * 1000, d_over_t: d / t, wall_over_d: x.wall_mm / 1000 / d, checks: [] };
@@ -121,15 +130,18 @@
     return result;
   }
 
+  // Same case and optional station as componentChecks. A validation error always fails.
   function check(x, station) {
-    var r = componentChecks(x, ['burst', 'collapse', 'combined'], station || 'top');
-    r.passes = r.checks.every(function (c) { return atMost(c.utilisation, 1); });
+    var r = componentChecks(x, CHECKS, station);
+    r.passes = !r.errors && r.checks.every(function (c) { return atMost(c.utilisation, 1); });
     return r;
   }
 
   // Lightest nominal wall, in steps of 0.01 mm, that passes all three checks with the
   // other inputs held (the top tension too). Stop at 40 % OD or the 250 mm checked-wall limit.
+  // Require a complete validate(x) case before substituting any trial wall.
   function lightestWall(x) {
+    if (validate(x).length) return null;
     var top = Math.floor(Math.min(x.od_m * 1000 * 0.4, FIXED.allowance_mm + 250) * 100);
     for (var n = Math.round((FIXED.allowance_mm + 1) * 100); n <= top; n += 1) {
       var y = Object.assign({}, x, { wall_mm: n / 100 });

@@ -20,6 +20,7 @@ import math
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from digitalmodel.common.validate import non_negative, positive, real
 from digitalmodel.structural.analysis.wall_thickness import (
     DesignFactors, DesignLoads, PipeGeometry, PipeMaterial as WallMaterial,
 )
@@ -200,21 +201,34 @@ def f3(x):
 
 
 def table_candidates(res):
+    """Render nonempty results rows with positive walls and nonnegative loads and indices.
+
+    Use real scalars, including NumPy scalars. A negative or nonfinite index fails
+    its check. Reject missing fields, nonnumeric inputs and invalid dimensions or loads.
+    """
+    if not isinstance(res["rows"], list) or not res["rows"]:
+        raise ValueError("rows must be a nonempty list")
+    picks = (positive("first_pass_in", res["first_pass_in"]), positive("next_in", res["next_in"]))
+    checks = {"burst": "burst", "collapse": "collapse", "combined": "pressure + tension"}
     head = ('<table id="table-5">\n<caption>Table 5. Candidate walls through the three pressure checks of the worked case '
             "(engine run; the live tools give the same values)</caption>\n<thead><tr>"
             "<th>Nominal wall (in)</th><th>Nominal (mm)</th><th>Checked wall (mm)</th><th>Top tension (kN)</th>"
             "<th>Burst</th><th>Collapse, empty</th><th>Pressure + tension</th><th>Largest design pressure (MPa)</th>"
             "<th class=\"t\">Result</th></tr></thead>\n<tbody>")
     body = []
-    for r in res["rows"]:
-        mark = ' class="pick"' if r["nominal_in"] in (res["first_pass_in"], res["next_in"]) else ""
-        failed = [n for k, n in (("burst", "burst"), ("collapse", "collapse"), ("combined", "pressure + tension"))
-                  if r[k] > 1]
+    for row in res["rows"]:
+        r = {k: positive(k, row[k]) for k in ("nominal_in", "nominal_mm", "checked_mm")}
+        for k in ("top_tension_kn", "largest_design_mpa"):
+            r[k] = non_negative(k, row[k])
+        mark = ' class="pick"' if r["nominal_in"] in picks else ""
+        indices = {k: real(k, row[k]) for k in checks}
+        failed = [name for k, name in checks.items() if not 0 <= indices[k] <= 1]
         verdict = "fails " + " and ".join(failed) if failed else "passes"
+        cells = "".join(f"<td>{f3(u) if math.isfinite(u) and u >= 0 else 'invalid'}</td>" for u in indices.values())
         body.append(
             f"<tr{mark}><td>{r['nominal_in']:.3f}</td><td>{r['nominal_mm']:.2f}</td><td>{r['checked_mm']:.2f}</td>"
-            f"<td>{r['top_tension_kn']:,.0f}</td><td>{f3(r['burst'])}</td><td>{f3(r['collapse'])}</td>"
-            f"<td>{f3(r['combined'])}</td><td>{r['largest_design_mpa']:.1f}</td><td class=\"t\">{verdict}</td></tr>")
+            f"<td>{r['top_tension_kn']:,.0f}</td>{cells}<td>{r['largest_design_mpa']:.1f}</td>"
+            f"<td class=\"t\">{verdict}</td></tr>")
     note = ("<p class=\"tnote\">Utilisations: a value above 1.000 fails. Burst is the design pressure check with "
             f"f<sub>d</sub> = {BASE.f_d} (limit 0.80 f<sub>d</sub> p<sub>b</sub>). Collapse is the empty casing at "
             f"{BASE.depth_m:,.0f} m with the seamless factor 0.7. Pressure + tension is Equation (8) of API RP 1111 "
@@ -266,14 +280,22 @@ def _spread(labels, gap=17):
 
 
 def figure_walls(res):
-    """Figure 2: utilisation of each check against the nominal wall."""
+    """Plot results rows with positive walls and finite nonnegative real indices, including 2RD burst."""
     W, H, L, R, T, B = 760, 380, 70, 600, 30, 320
     x0, x1, y1 = 11.0, 21.0, 1.6
     X = lambda mm: L + (mm - x0) / (x1 - x0) * (R - L)
     Y = lambda u: B - u / y1 * (B - T)
     out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="f2-t f2-d" '
            'xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">']
-    r = res["rows"]
+    first = positive("first_pass_in", res["first_pass_in"])
+    following = positive("next_in", res["next_in"])
+    r = []
+    for row in res["rows"]:
+        point = {k: positive(k, row[k]) for k in ("nominal_in", "nominal_mm")}
+        point.update({k: non_negative(k, row[k]) for k in ("burst", "collapse", "combined")})
+        method = res["methods"][str(point["nominal_in"])]["api_2rd"]
+        point["api_burst"] = non_negative("api_2rd burst", method["burst"])
+        r.append(point)
     desc = "; ".join(f"{x['nominal_mm']:.2f} mm: burst {x['burst']:.3f}, collapse {x['collapse']:.3f}, "
                      f"pressure and tension {x['combined']:.3f}" for x in r)
     out.append('<title id="f2-t">Figure 2. Utilisation of each check against the nominal wall</title>')
@@ -298,13 +320,13 @@ def figure_walls(res):
         for x, y in pts:
             out.append(f'<circle class="m-{cls[2:]}" cx="{x:.1f}" cy="{y:.1f}" r="4"/>')
         labels.append((pts[-1][1] + 4, f'<text class="c-ink c-halo" x="{R + 8}" y="{{y}}">{label}</text>'))
-    api = [(X(x["nominal_mm"]), Y(res["methods"][str(x["nominal_in"])]["api_2rd"]["burst"])) for x in r]
+    api = [(X(x["nominal_mm"]), Y(x["api_burst"])) for x in r]
     out.append(f'<g class="pt"><title>Burst, API STD 2RD strategy (engine)</title>'
                f'{_poly(api, "l-s1 dash")}</g>')
     labels.append((api[-1][1] + 4, f'<text class="c-mut c-halo" x="{R + 8}" y="{{y}}">Burst, 2RD (engine)</text>'))
     out.extend(_spread(labels))
-    pick = next(x for x in r if x["nominal_in"] == res["first_pass_in"])
-    nxt = next(x for x in r if x["nominal_in"] == res["next_in"])
+    pick = next(x for x in r if x["nominal_in"] == first)
+    nxt = next(x for x in r if x["nominal_in"] == following)
     for x, text in ((pick, f"{pick['nominal_mm']:.2f} mm: first pass, {pick['burst']:.3f}"),
                     (nxt, f"{nxt['nominal_mm']:.2f} mm: carried, {nxt['burst']:.3f}")):
         out.append(f'<line class="q80" x1="{X(x["nominal_mm"]):.1f}" x2="{X(x["nominal_mm"]):.1f}" '

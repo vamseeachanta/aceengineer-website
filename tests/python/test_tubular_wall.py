@@ -7,6 +7,7 @@ checks the page, the stored tool replies and the engine record against arithmeti
 import importlib.util
 import json
 import re
+from datetime import datetime, timedelta
 from math import log, pi, sqrt
 from pathlib import Path
 
@@ -165,6 +166,79 @@ def test_generated_blocks_without_engine_are_current():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.render(TEXT, module.rows()) == TEXT
+
+
+@pytest.fixture
+def generator():
+    pytest.importorskip("digitalmodel")
+    from scripts.articles import tubular_wall
+    return tubular_wall
+
+
+@pytest.mark.parametrize("key,label", [
+    ("burst", "burst"), ("collapse", "collapse"), ("combined", "pressure + tension"),
+])
+def test_candidate_verdict_fails_the_named_invalid_check(generator, key, label):
+    res = fixture("engine")
+    row = next(r for r in res["rows"] if r["nominal_in"] == 0.750)
+    for bad in (float("nan"), float("-inf"), float("inf"), -0.1):
+        row[key] = bad
+        line = next(s for s in generator.table_candidates(res).splitlines() if "<td>0.750</td>" in s)
+        assert f">fails {label}</td>" in line
+        assert ">invalid</td>" in line
+
+
+def test_candidate_verdict_uses_the_unrounded_inclusive_limit(generator):
+    import numpy as np
+
+    res = fixture("engine")
+    row = res["rows"][-1]
+    res["rows"] = [row]
+    row.update(burst=np.int32(1), collapse=np.float32(1), combined=1, top_tension_kn=np.int32(2100))
+    assert ">passes</td>" in generator.table_candidates(res)
+    row["combined"] = 1.0000000001
+    assert ">fails pressure + tension</td>" in generator.table_candidates(res)
+
+
+def test_candidate_table_refuses_invalid_scalars_and_missing_columns(generator):
+    import numpy as np
+
+    bad_values = (True, False, np.bool_(True), np.ma.masked, np.ma.array(1, mask=True), None,
+                  timedelta(days=1), np.timedelta64(1, "ns"), datetime(2026, 1, 1), np.datetime64("2026-01-01"),
+                  1 + 0j, np.complex64(1), "", "bad", "1")
+    for key in ("nominal_in", "nominal_mm", "checked_mm", "top_tension_kn", "largest_design_mpa",
+                "burst", "collapse", "combined", "first_pass_in", "next_in"):
+        res = fixture("engine")
+        target = res if key in ("first_pass_in", "next_in") else res["rows"][-1]
+        for bad in bad_values:
+            target[key] = bad
+            with pytest.raises(TypeError, match=key):
+                generator.table_candidates(res)
+        if key not in ("burst", "collapse", "combined"):
+            target[key] = float("nan")
+            with pytest.raises(ValueError, match=key):
+                generator.table_candidates(res)
+    res = fixture("engine")
+    for row in res["rows"]:
+        del row["burst"]
+    with pytest.raises(KeyError, match="burst"):
+        generator.table_candidates(res)
+    with pytest.raises(ValueError, match="rows"):
+        generator.table_candidates({**res, "rows": []})
+
+
+def test_wall_figure_refuses_invalid_coordinates(generator):
+    res = fixture("engine")
+    for key in ("burst", "collapse", "combined", "nominal_in", "nominal_mm", "first_pass_in", "next_in"):
+        target = res if key in ("first_pass_in", "next_in") else res["rows"][0]
+        original = target[key]
+        target[key] = float("nan")
+        with pytest.raises(ValueError, match=key):
+            generator.figure_walls(res)
+        target[key] = original
+    res["methods"]["0.75"]["api_2rd"]["burst"] = float("nan")
+    with pytest.raises(ValueError, match="burst"):
+        generator.figure_walls(res)
 
 
 @pytest.mark.skipif(importlib.util.find_spec("digitalmodel") is None, reason="digitalmodel not on the path")

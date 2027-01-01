@@ -117,6 +117,40 @@ test('outside the tool limits no number is given', () => {
   expect(E.validate({ ...base, od_m: NaN }).length).toBeGreaterThan(0);
 });
 
+describe('direct engine calls use the same input limits as the page', () => {
+  test.each(['pressure_mpa', 'depth_m', 'tension_kn', 'od_m', 'wall_mm', 'smys', 'smts'])(
+    'invalid %s cannot give a verdict, component index or wall', field => {
+      for (const bad of [null, '', ' ', '1', 'bad', false, true, NaN, Infinity, new Date(0), {}, [], undefined, -1]) {
+        const x = { ...E.DEFAULTS, [field]: bad };
+        const errors = E.validate(x);
+        expect(errors.length).toBeGreaterThan(0);
+        expect(E.check(x)).toEqual({ passes: false, errors });
+        expect(E.componentChecks(x, ['burst'], 'top')).toEqual({ errors });
+        expect(E.lightestWall(x)).toBeNull();
+      }
+    });
+
+  test('the search validates the supplied wall before replacing it and accepts explicit zero loads', () => {
+    const zero = { ...E.DEFAULTS, depth_m: 0, pressure_mpa: 0, tension_kn: 0 };
+    expect(E.check(zero).passes).toBe(true);
+    expect(E.lightestWall(zero)).toBe(2);
+    const { wall_mm, ...missingWall } = zero;
+    for (const x of [missingWall, { ...zero, wall_mm: 251.01 }, null, {}]) {
+      expect(E.lightestWall(x)).toBeNull();
+    }
+  });
+
+  test('component names and station labels must come from the page choices', () => {
+    for (const keys of ['burst', ['collapse', 'bad'], ['burst', null], [], null, true, NaN]) {
+      expect(() => E.componentChecks(E.DEFAULTS, keys, 'top')).toThrow(TypeError);
+    }
+    for (const station of [null, false, '', 'bad', NaN, new Date(0)]) {
+      expect(() => E.check(E.DEFAULTS, station)).toThrow(TypeError);
+      expect(() => E.componentChecks(E.DEFAULTS, ['burst'], station)).toThrow(TypeError);
+    }
+  });
+});
+
 describe('Figure 1 and the installed riser data', () => {
   const lines = fs.readFileSync(path.join(root, 'assets/data/riser-wall/existing-risers.csv'), 'utf8').trim().split('\n');
   // Minimal CSV reader for quoted fields.

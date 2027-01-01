@@ -23,9 +23,18 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   Numerical comparisons use a relative tolerance of 10⁻⁹.
   The parity suite in `scripts/mcp-parity/README.md` compares each ported tool with
   digitalmodel main on every pull request (`npm run test:mcp-parity`).
+- Every successful reply includes a [sensitivity line](../docs/mcp/SENSITIVITY.md).
+  `sensitivity.js` reads the bundled `data/sensitivity.json` before the review digest
+  is computed. Rebuild the file with `scripts/mcp/build_sensitivity.py`.
 - Inputs: checked against the published JSON Schema (`validate.js`) and each tool's cross
-  checks. Out-of-range values are refused, never clipped. A refusal names the input, the value
-  received, what is allowed with its unit and the next step (#431), so that the caller can correct
+  checks. Before that, `coerce.js` reads a text that is exactly a plain number ("7850", " 7.85e3 ") as that number
+  where the schema expects only a number, "true"/"false" where it expects only true or false, and a list or object
+  written as JSON text where it expects only that. A field that takes text keeps it. "10 inch", "1,000", "NaN",
+  "Infinity", hex and "" stay text and are refused. The result is the same as for the number; the reply's `_meta`
+  lists the converted fields under `com.aceengineer/text_read_as_values`.
+  Results passed back to `write_report` are not converted: they must stay exactly as returned, and a changed one is
+  refused by its `input_hash`. Out-of-range values are refused, never
+  clipped. A refusal names the input, the value received, what is allowed with its unit and the next step (#431), so that the caller can correct
   the call. A long text is described by its length, not repeated; nothing in `code_values` is repeated;
   no refusal includes a stack trace, a path or an internal name. Refusal text is never logged.
 - Review block: every successful result ends with `review`, always `provisional` and with empty reviewer, date, decision
@@ -44,13 +53,24 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `holds` keeps a pass that is the same in both. A check with a `rule` also adds the unit to a refusal. Every reply
   repeats every number given, with the unit in the square brackets of its schema description, so each numeric input
   needs one (`[dimensionless]` for a plain number).
-- Keep the full `tools/list` JSON reply and instructions together under the list limit: 48,000 characters plus 1,300
-  for each tool added after #421 (`ebba42f`). `tests/mcp-acceptance/list-limit.js` holds the rule and the tools listed at
-  `ebba42f`, and computes the limit from the tool modules; `node tests/mcp-acceptance/discovery.js` prints it with the
-  current sizes. A new tool edits no limit.
-  The list uses JSON Schema field titles for the short labels and units. Validation and input echoes
-  read the original descriptions. An optional `listSchema` shares repeated objects through local references.
-  The tests expand them and compare each field with main and the validation schema.
+- List size: each tool's entry in `tools/list` stays within its own limit, the larger of 1,300 characters and its
+  skeleton + 250, judged by its own entry and never by what the other tools use. The skeleton is the entry with every
+  title and description emptied: its JSON rules and input names, which no wording can shorten. A tool with few inputs
+  has 1,300; one with many inputs gets 250 characters of text on top of its rules. The limit is at most 1,800, even when
+  the skeleton + 250 is larger; a tool that cannot fit within 1,800 must be split. Tools that were above their own limit when this rule began are named in
+  `EXCEPTIONS` with their size then; they may not grow, a smaller size lowers their number, and the list only shrinks. The whole reply plus
+  instructions stays within the sum of the per-tool limits, one separator per tool and a fixed allowance for the
+  wrapper and instructions, so a new tool within its own limit always passes and edits no limit.
+  `tests/mcp-acceptance/list-limit.js` holds the rule; `node tests/mcp-acceptance/discovery.js` prints it with the
+  current sizes and names what to shorten.
+  Discovery uses the catalogue label for the tool title. A module may supply a shorter `listTitle`
+  or `listDescription`. Use a field `title` to shorten a label while keeping its units and defaults.
+  Validation, the catalogue and input echoes still use the full descriptions. Within each tool,
+  local JSON Schema anchors share identical fields or common rules. Fields keep their distinct
+  keywords beside the reference. The tests expand each reference and compare every field with
+  the baseline and the validation schema. Run `node tests/mcp-acceptance/discovery.js BASE --compare`
+  with a directory containing the base revision's `mcp-server/` to check both protocols and print
+  the old and new field labels.
   See the [discovery check, acceptance questions and transcript scorer](../tests/mcp-acceptance/README.md).
 - Values from the user's own edition of a code: `code-values.js` holds the optional input `code_values`, the same in every tool that takes it,
   its refusals and the reply with both results. Such a tool exports `codeValues` (fields with unit, meaning, ordinary range and limits) and reads
@@ -118,3 +138,7 @@ test files below that every tool needs.
 | `tests/js/mcp-tool-<slug>.test.js` | Tests specific to the tool, if any |
 
 Omit `catalog.order` and the ranks to list the tool after the existing ones, by name.
+
+## Continual improvement
+
+Track discovery size across releases and check schema references in each supported client.

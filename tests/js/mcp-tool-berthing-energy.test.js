@@ -4,6 +4,30 @@
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('berthing_energy', () => {
+  test('one fender takes the energy remaining after the hull softness allowance', () => {
+    const { call } = server();
+    const args = { displacement_t: 10000, approach_speed_m_s: 0.2, fender_rated_energy_kj: 190,
+      mass_coefficient: 1.5, eccentricity_coefficient: 0.7 };
+    const soft = call('berthing_energy', { ...args, softness_coefficient: 0.9 }).structuredContent;
+    const rigid = call('berthing_energy', { ...args, softness_coefficient: 1 }).structuredContent;
+    expect(soft.result.berthing_energy_kj).toBeCloseTo(189, 10);
+    expect(soft.result.adequate).toBe(true);
+    expect(rigid.result.berthing_energy_kj).toBeCloseTo(210, 10);
+    expect(rigid.result.adequate).toBe(false);
+    expect(soft.assumptions.join(' ')).toMatch(/one fender .*after .*hull deformation/i);
+    expect(rigid.assumptions.join(' ')).toMatch(/no hull deformation/i);
+  });
+
+  test('the large fender warning qualifies the speed example when Ce is 1', () => {
+    const { result, warnings } = server().call('berthing_energy', {
+      displacement_t: 650000, approach_speed_m_s: 0.17, fender_rated_energy_kj: 11000,
+      mass_coefficient: 1.5, eccentricity_coefficient: 1, softness_coefficient: 1,
+    }).structuredContent;
+    expect(result.berthing_energy_kj).toBeCloseTo(14088.75, 8);
+    expect(result.adequate).toBe(false);
+    expect(warnings.join(' ')).toMatch(/default coefficients.*0\.17 m\/s/);
+  });
+
   test('berthing_energy names each default coefficient it used', () => {
     const { call } = server();
     const base = { displacement_t: 50000, approach_speed_m_s: 0.15, fender_rated_energy_kj: 700 };

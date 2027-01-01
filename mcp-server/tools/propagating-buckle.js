@@ -8,6 +8,7 @@ const { atLeast, exceeds } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const G = 9.81;
+const collapse = require('./pipe-collapse');
 // Propagating buckle design factor of API RP 1111 (2009) Equation (18).
 const ARRESTOR_FACTOR = 0.8;
 
@@ -48,6 +49,10 @@ function compute(args) {
   const arrestorPressure = ARRESTOR_FACTOR * pp;
   const arrestorDepth = arrestorPressure * 1.0e6 / (rho * G);
   const warnings = [];
+  const pc = collapse.pressures(d, t, smys).collapse_pressure_mpa;
+  if (pp >= pc) {
+    warnings.push('The propagation formula is extrapolated. Propagation pressure reaches or exceeds the unfactored collapse pressure for steel (E = 207000 MPa, ν = 0.3).');
+  }
   const result = {
     arrestor_design_factor: ARRESTOR_FACTOR,
     arrestor_pressure_limit_mpa: arrestorPressure,
@@ -122,10 +127,24 @@ module.exports = {
   ],
   source: 'mcp-server/tools/propagating-buckle.js',
   links: { related_demo: `${SITE}/demos/wall-thickness.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/propagating_buckle.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture propagating_buckle.json.
   // Section 4.3.2.3 was read in the 2009 edition.
   editionBasis: require('./common').followsEdition('API RP 1111', '2009'),
   example: { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, water_depth_m: 600 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check in the review basis of the golden case (issue #374), X65, D/t = 25.5: p_p = 24 x 448.16 x 25.5^-2.4 '
+        + '= 4.528 MPa, transition depth 450.36 m; arrestor limit 0.80 x 4.528 = 3.623 MPa and 360.3 m. Coefficient 24, exponent 2.4 and '
+        + 'factor 0.80 were read in API RP 1111 (2009) Section 4.3.2.3, Equation (18). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Empty pipe: internal pressure is taken as zero, so with contents the net external pressure is lower than the one used here.',
+      'No deduction for wall tolerance or corrosion: a thinner wall gives a lower propagation pressure than this result.',
+      'The collapse (initiation) pressure, the spacing of arrestors and the arrestor design are not given.',
+      'Later editions of API RP 1111 than 2009 were not checked.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 15,

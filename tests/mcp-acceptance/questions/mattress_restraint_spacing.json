@@ -1,0 +1,40 @@
+[
+  {
+    "id": "mattress_restraint_spacing-1",
+    "question": "A pipeline of 500 N/m submerged weight carries a storm load of 400 N/m horizontal and 200 N/m lift, with seabed friction 0.5. Concrete mattresses of 50 kN submerged weight, friction 0.5, carry 5 kN horizontal load and 10 kN lift each. How far apart may their centres be at a safety factor of 1.5?",
+    "tools": [
+      "mattress_restraint_spacing"
+    ],
+    "recorded": [
+      {
+        "name": "mattress_restraint_spacing",
+        "arguments": {
+          "line_h_n_per_m": 400,
+          "line_lift_n_per_m": 200,
+          "line_w_n_per_m": 500,
+          "line_mu": 0.5,
+          "mat_w_kn": 50,
+          "mat_h_kn": 5,
+          "mat_lift_kn": 10,
+          "mat_mu": 0.5,
+          "safety_factor": 1.5
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mattress_restraint_spacing.result.mattress_restraint_kn",
+        "value": 15,
+        "tolerance": 0.01
+      },
+      {
+        "source": "mattress_restraint_spacing.result.max_spacing_m",
+        "value": 40,
+        "tolerance": 0.05
+      }
+    ],
+    "warning": [
+      "static check with peak loads"
+    ]
+  }
+]

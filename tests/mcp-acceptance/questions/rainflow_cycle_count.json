@@ -1,0 +1,30 @@
+[
+  {
+    "id": "rainflow_cycle_count-1",
+    "question": "A weld sees the stress history -2, 1, -3, 5, -1, 3, -4, 4, -2 MPa. Count the cycles by rainflow counting and give a histogram with 1 MPa bins.",
+    "tools": [
+      "rainflow_cycle_count"
+    ],
+    "recorded": [
+      {
+        "name": "rainflow_cycle_count",
+        "arguments": {
+          "stress_history_mpa": [-2, 1, -3, 5, -1, 3, -4, 4, -2],
+          "bin_width_mpa": 1
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "rainflow_cycle_count.result.total_cycles",
+        "value": 4.0,
+        "tolerance": 0.001
+      },
+      {
+        "source": "rainflow_cycle_count.result.max_stress_range_mpa",
+        "value": 9,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

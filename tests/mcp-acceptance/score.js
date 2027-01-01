@@ -9,6 +9,7 @@ const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'tr
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
+  days: /^days?\b/i,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
@@ -16,12 +17,16 @@ const units = {
   MPa: /^(?:MPa|megapascals?)\b/,
   'N/m': /^(?:N\s*\/\s*m|newtons? per met(?:er|re))\b/,
   kN: /^(?:kN|kilonewtons?)\b(?!\/)/,
+  'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
+  N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,
   kJ: /^(?:kJ|kilojoules?)\b/,
   tf: /^(?:tf|tonnes?[- ]force)\b/i,
+  // A tonne is refused when it is divided or multiplied by a unit: te/m3, te·m², te.m², te*m^2, te x m², te-s, te mm².
+  te: /^(?:te|tonnes?)\b(?!\s*(?:[\/·×⋅*^²³]|per\b|(?:-|\.(?=\S)|\.\s+(?=[mck])|x\s*(?:\(\s*)?)?(?:force|[mck]?m[23]?|(?:milli|centi|kilo)?met(?:er|re)s?|s|seconds?)\b))/i,
   rows: /^(?:rows?|records?|entries)\b/i,
   wells: /^wells?\b/i,
   mm: /^(?:mm|millimet(?:er|re)s?)\b/,
@@ -29,7 +34,9 @@ const units = {
 };
 
 function quantities(text) {
-  const clean = text.replace(/[\x60*_]/g, '').replace(/−/g, '-');
+  // Unicode hyphens U+2010 to U+2013 (hyphen, non-breaking, figure dash, en dash), minus U+2212 and the small and
+  // full-width hyphen-minus read as '-'. A range stays positive: in '60–70' the '-' follows a digit, so 70 has no sign.
+  const clean = text.replace(/[\x60*_]/g, '').replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),
@@ -73,7 +80,18 @@ function score(row) {
   const rightTool = expected || Boolean(refused && row.calls.every(c =>
     c.name === refused.name && isDeepStrictEqual(c.arguments, refused.arguments)));
   const found = quantities(row.final);
-  const near = (n, x) => Math.abs(n.value - x.value) <= n.tolerance;
+  const near = (n, x) => {
+    if (!(Math.abs(n.value - x.value) <= n.tolerance)) return false;
+    if (n.source !== 'pipeline_wall_check.result.governing_required_wall_thickness_m') return true;
+    // Replay the proposed wall with the question's inputs. A different row can legitimately request unit confirmation.
+    const [call] = q.recorded;
+    const replay = require('../../mcp-server/server').calculate({
+      name: call.name, arguments: { ...call.arguments, wall_thickness_m: x.value },
+    }, {});
+    if (replay.state !== 'ok') return false;
+    const { checks, governing_check } = replay.result.structuredContent.result;
+    return checks.find(row => row.check === governing_check).pass_fail === 'PASS';
+  };
   const rightNumbers = q.numbers.length ? q.numbers.every(n => found.some(x => near(n, x))) : null;
   const dimensional = q.numbers.filter(n => n.unit);
   const unitStated = dimensional.length
@@ -131,4 +149,5 @@ if (require.main === module) {
     .catch(err => { console.error(err.message); process.exitCode = 1; });
 }
 
-module.exports = { score, report };
+// tool_test_builder.py reads the unit keys so it never writes a unit this table lacks.
+module.exports = { score, report, units, quantities };

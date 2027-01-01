@@ -7,6 +7,7 @@
 // with the same solver steps and tolerances as the Python engine.
 
 const { RefusedInput } = require('./common');
+const { fsum, ulp } = require('../numeric');
 
 const RHO = 1.025; // sea water, t/m3 (heeled_hydrostatics.RHO_SEAWATER_T_M3)
 const SWEEP_LIMITS_DEG = [30, 20, 15, 10, 6, 3];
@@ -402,14 +403,21 @@ function compute(args) {
   // Ballast balance (semisub_stability.ballast_balance).
   const tanks = a.tanks.map(t => ({ ...t, usable: t.usable_fraction ?? 1 }));
   const usable = tanks.map(t => (t.x_m[1] - t.x_m[0]) * (t.y_m[1] - t.y_m[0]) * (t.z_m[1] - t.z_m[0]) * t.usable * RHO);
-  const total = usable.reduce((s, u) => s + u, 0);
-  const required = disp - a.weight_t;
+  const total = fsum(usable);
+  let required = disp - a.weight_t;
   let remaining = 0, worst = null;
   if (tanks.length) {
     const without = tanks.map((t, i) => [total - usable[i], t.name]);
     without.sort((p, q) => p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0));
     [remaining, worst] = without[0];
   }
+  // Subtracting the light weight from the displacement loses a few ulps, which can switch a full
+  // or empty tank to slack. As the module does, snap the ballast within 4 ulps of the
+  // displacement onto 0, the reserve or the total (the first of the nearest, as Python's min).
+  const boundary = [0, remaining, total].reduce((best, m) => (Math.abs(required - m) < Math.abs(required - best) ? m : best));
+  if (Math.abs(required - boundary) <= 4 * ulp(disp)) required = boundary;
+  // A weight above the displacement is a deficit no ballast removes: it is the margin (ballast_balance, #513).
+  const margin = required >= 0 ? remaining - required : required;
   const fill = total > 0 && required > 0 ? required / total : 0;
   let bKg = null, bLcg = null, bTcg = null;
   if (required > 0 && fill > 0 && fill <= 1) {
@@ -467,7 +475,7 @@ function compute(args) {
       },
       ballast: {
         required_t: required, usable_t: total, worst_unavailable_tank: worst, usable_with_one_unavailable_t: remaining,
-        margin_with_one_unavailable_t: remaining - required, fill_fraction: fill, sufficient_with_one_unavailable: remaining >= required,
+        margin_with_one_unavailable_t: margin, fill_fraction: fill, sufficient_with_one_unavailable: margin >= 0,
         ballast_kg_m: bKg, ballast_lcg_m: bLcg, ballast_tcg_m: bTcg,
         assumptions: ['Water needed = displacement at draft_m - weight_t; each tank in turn taken as unavailable; sea water 1.025 t/m3.'],
       },
@@ -560,10 +568,26 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks: [],
-  listSchema: require('./common').listSchema(inputSchema, { box }),
   portedFrom: ['digitalmodel.naval_architecture.semisub_stability.semisub_stability'],
   source: 'mcp-server/tools/semisub-stability.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand and closed-form checks in the digitalmodel semisub_stability unit tests, named in the '
+        + 'golden-case review basis: the upright ring example by hand (V = 29,952 m3, KB = 6.3077 m, BM = 17.538 m, GM = 4.598 m), '
+        + 'the flooded case against the wall-sided closed solution of a box (13.635 deg), and the trimmed intact GM against a '
+        + 'wall-sided solution of the ring trimmed 13.3 deg (GM_T 6.513 m). The golden cases were generated from digitalmodel '
+        + 'naval_architecture.semisub_stability (d28bf023), so they are not an independent check. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Braces, deck box and appurtenances are left out of the buoyancy, so displacement and GM differ from the real hull by their share; the sign depends on where they sit.',
+      'Calm water, quasi-static, no wind heeling moment: no intact or damaged stability criterion of any class or code is applied.',
+      'One compartment flooded at a time; multiple-compartment damage is not covered.',
+      'Free surface is taken at the upright fill level (small-angle form); at large heel the slack-tank effect can differ in either direction.',
+      'G is kept on the centreline: a ballast TCG is reported but not applied, so a list from off-centre ballast is not in the heel.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     order: 41,

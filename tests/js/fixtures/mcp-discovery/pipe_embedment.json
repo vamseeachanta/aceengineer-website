@@ -1,0 +1,15 @@
+{
+  "guidance": ["DNV-RP-F114 penetration resistance","touchdown lay factor","Screen, no verdict"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["diameter_m","submerged_weight_kn_per_m","gamma_submerged_kn_per_m3","drainage"]},
+    "$.diameter_m": {"type":"number","minimum":0.05,"maximum":2,"unit":"m"},
+    "$.submerged_weight_kn_per_m": {"type":"number","exclusiveMinimum":0,"maximum":50,"unit":"kN/m"},
+    "$.gamma_submerged_kn_per_m3": {"type":"number","exclusiveMinimum":0,"maximum":15,"unit":"kN/m3"},
+    "$.drainage": {"enum":["undrained","drained"]},
+    "$.su_mudline_kpa": {"type":"number","exclusiveMinimum":0,"maximum":200,"unit":"kPa"},
+    "$.su_gradient_kpa_per_m": {"type":"number","minimum":0,"maximum":50,"unit":"kPa/m"},
+    "$.friction_angle_deg": {"type":"number","minimum":15,"maximum":50,"unit":"deg"},
+    "$.bending_stiffness_knm2": {"type":"number","exclusiveMinimum":0,"maximum":10000000,"unit":"kN·m2"},
+    "$.lay_tension_kn": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kN"}
+  }
+}

@@ -1,0 +1,179 @@
+{
+ "tool": "tug_rom31_speed_thrust",
+ "review_basis": "Generated 2026-12-26 from the tool; every compared result value equals the value of digitalmodel main 8617944a tug.rom31_speed_thrust.ahead_thrust_at_speed (scripts/mcp-parity/adapters/tug_rom31_speed_thrust.py, 9 cases, 99 values, no difference; sweep 300 of 300 the same). Independent check: the ROM 3.1-99 Figure 5.05 (p. 154) station readings, interpolated by hand in tests/js/mcp-tool-tug-rom31-speed-thrust.test.js. Case 1: fixed pitch at 25 % speed reads 92.1 % against 99.7 % at zero speed, so 30 t of bollard pull gives 27.713 t.",
+ "cases": [
+  {
+   "label": "Fixed pitch, 30 t bollard pull, 25 % speed: a separate-curve station (the tool example)",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.25,
+    "bollard_pull_t": 30
+   },
+   "outcome": {
+    "result": {
+     "propeller": "fixed_pitch",
+     "legend": "1. Hélices de paso fijo",
+     "speed_percent": 25,
+     "zero_speed_thrust_percent": 99.7,
+     "thrust_percent": 92.1,
+     "fraction_of_own_bollard_pull": 0.9237713139418254,
+     "thrust_t": 27.713139418254762,
+     "uncertainty_percent": 1,
+     "band_percent_low": null,
+     "band_percent_high": null,
+     "status": "digitised"
+    },
+    "warnings": [
+     "Figure 5.05 is drawn for a 2000 CV tug; other powers are not covered by the figure",
+     "the reference speed for 100 % is not stated in the figure (thrust is zero there): not established",
+     "the curves give ahead thrust; push in push mode and thrust in other directions are not established by this source"
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+     "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
+    ]
+   }
+  },
+  {
+   "label": "Voith-Schneider, 35 % speed: the dash gap of curve 6, between its 30 % and 40 % stations",
+   "arguments": {
+    "propeller": "voith_schneider",
+    "speed_fraction": 0.35,
+    "bollard_pull_t": 25
+   },
+   "outcome": {
+    "result": {
+     "propeller": "voith_schneider",
+     "legend": "6. Sistema Voith-Schneider",
+     "speed_percent": 35,
+     "zero_speed_thrust_percent": 82.2,
+     "thrust_percent": 74.1,
+     "fraction_of_own_bollard_pull": 0.9014598540145985,
+     "thrust_t": 22.536496350364963,
+     "uncertainty_percent": 1,
+     "band_percent_low": null,
+     "band_percent_high": null,
+     "status": "digitised"
+    },
+    "warnings": [
+     "Figure 5.05 is drawn for a 2000 CV tug; other powers are not covered by the figure",
+     "the reference speed for 100 % is not stated in the figure (thrust is zero there): not established",
+     "the curves give ahead thrust; push in push mode and thrust in other directions are not established by this source"
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+     "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
+    ]
+   }
+  },
+  {
+   "label": "Fixed pitch, 55 % speed: the last separate station",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.55
+   },
+   "outcome": {
+    "result": {
+     "propeller": "fixed_pitch",
+     "legend": "1. Hélices de paso fijo",
+     "speed_percent": 55,
+     "zero_speed_thrust_percent": 99.7,
+     "thrust_percent": 74,
+     "fraction_of_own_bollard_pull": 0.7422266800401204,
+     "thrust_t": null,
+     "uncertainty_percent": 1,
+     "band_percent_low": null,
+     "band_percent_high": null,
+     "status": "digitised"
+    },
+    "warnings": [
+     "Figure 5.05 is drawn for a 2000 CV tug; other powers are not covered by the figure",
+     "the reference speed for 100 % is not stated in the figure (thrust is zero there): not established",
+     "the curves give ahead thrust; push in push mode and thrust in other directions are not established by this source"
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+     "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
+    ]
+   }
+  },
+  {
+   "label": "Schottel, 30 t bollard pull, 60 % speed: band only, no single-curve value",
+   "arguments": {
+    "propeller": "schottel",
+    "speed_fraction": 0.6,
+    "bollard_pull_t": 30
+   },
+   "outcome": {
+    "result": {
+     "propeller": "schottel",
+     "legend": "5. Sistema Schottel",
+     "speed_percent": 60,
+     "zero_speed_thrust_percent": 89.8,
+     "thrust_percent": null,
+     "fraction_of_own_bollard_pull": null,
+     "thrust_t": null,
+     "uncertainty_percent": null,
+     "band_percent_low": 61,
+     "band_percent_high": 81.2,
+     "status": "band"
+    },
+    "warnings": [
+     "Figure 5.05 is drawn for a 2000 CV tug; other powers are not covered by the figure",
+     "the reference speed for 100 % is not stated in the figure (thrust is zero there): not established",
+     "the curves give ahead thrust; push in push mode and thrust in other directions are not established by this source",
+     "from 55 % to 90 % speed the six curves bunch and cross within the line widths: the single-curve value is not resolved; band_percent spans the lowest to the highest line"
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+     "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
+    ]
+   }
+  },
+  {
+   "label": "Voith-Schneider, 20 t bollard pull, 95 % speed: the common line",
+   "arguments": {
+    "propeller": "voith_schneider",
+    "speed_fraction": 0.95,
+    "bollard_pull_t": 20
+   },
+   "outcome": {
+    "result": {
+     "propeller": "voith_schneider",
+     "legend": "6. Sistema Voith-Schneider",
+     "speed_percent": 95,
+     "zero_speed_thrust_percent": 82.2,
+     "thrust_percent": 19.2,
+     "fraction_of_own_bollard_pull": 0.23357664233576642,
+     "thrust_t": 4.671532846715328,
+     "uncertainty_percent": 1.5,
+     "band_percent_low": null,
+     "band_percent_high": null,
+     "status": "common"
+    },
+    "warnings": [
+     "Figure 5.05 is drawn for a 2000 CV tug; other powers are not covered by the figure",
+     "the reference speed for 100 % is not stated in the figure (thrust is zero there): not established",
+     "the curves give ahead thrust; push in push mode and thrust in other directions are not established by this source"
+    ],
+    "references": [
+     "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+     "ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero",
+     "ROM 3.1-99 is free from Puertos del Estado (puertos.es); values and figure locators only"
+    ]
+   }
+  },
+  {
+   "label": "a speed above the figure 100 % speed: refused",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 1.2
+   },
+   "refused": "Input refused. speed_fraction: must be at most 1, received 1.2. Enter a value from 0 to 1."
+  }
+ ]
+}

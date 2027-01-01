@@ -169,6 +169,7 @@ function compute(args) {
 
 module.exports = {
   name: 'weather_window',
+  listTitle: 'Weather window',
   title: 'Weather window for a marine operation',
   description: `≤${MAX_HS_POINTS} Hs points at fixed steps. Never trim, resample or fill. `
     + `First ${MAX_WINDOWS} runs at or below limit. Starts in hours from zero. `
@@ -184,6 +185,20 @@ module.exports = {
   ],
   source: 'mcp-server/tools/weather-window.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the golden reference case, worked again in this batch: Hs 1, 1, 2.5, 1, 1.5, 1, 1, 3 m at 3 h '
+        + 'with a 1.5 m limit gives windows of 6 h (from 0 h) and 12 h (from 9 h); calm hours 18 / 24 = 75 %, workability '
+        + '12 / 24 = 50 % with a 12 h operation, PASS. The other golden values are digitalmodel '
+        + 'weather_window.workflow.assess_weather_window (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Hs against one limit only: wave period, wind, current, swell direction and vessel motion are not checked.',
+      'A window cut by the start or end of the series is counted at its length in the series, so it can be shorter than the real one.',
+      'The result describes the series given; a short record does not establish seasonal or long-term workability, nor a forecast.',
+    ],
+  },
   // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: {

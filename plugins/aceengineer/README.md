@@ -1,38 +1,34 @@
 # Deckhand
 
-This plugin connects Claude Code to Deckhand, a public, read-only MCP server at
+Use Deckhand by AceEngineer to screen offshore and pipeline calculations. The
+plugin connects to a read-only server over Streamable HTTP. It needs no sign-in
+or API key. Supply the units and the reference direction for each angle. Check
+the method, assumptions, warnings and validity range in the result. Use public
+inputs and verify each result with a qualified engineer before use.
 
-    https://www.aceengineer.com/api/mcp
+## Connect
 
-The tools cover offshore, pipeline, mooring, fatigue, cost and production screening. The
-current list, with what each tool computes and its standard, is on https://www.aceengineer.com/mcp/
-and in `docs/mcp/tools/` in this repository. Each successful tool result
-carries its method, references, assumptions, validity range and the notice "Screening result.
-Verify with a qualified engineer before use."
+Choose one route per client. The remote endpoint is
+`https://www.aceengineer.com/api/mcp`.
 
-## Install in Claude Code
+- In Claude Code, run `/plugin marketplace add https://raw.githubusercontent.com/vamseeachanta/aceengineer-website/main/.claude-plugin/marketplace.json`
+  and then `/plugin install aceengineer@aceengineer`.
+- In ChatGPT, add the URL as a custom MCP server with no authentication.
+  In Codex, run `codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp`.
+- In Antigravity CLI, run `agy mcp add --type http aceengineer https://www.aceengineer.com/api/mcp`.
+  For Gemini CLI, use `gemini mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp`.
 
-Run both commands inside a Claude Code session.
+If you have the Google package, open a terminal in its root. Use
+`agy plugin install .` for Antigravity or `gemini extensions install .` for
+Gemini CLI. Skip the direct command above when installing a package.
 
-    /plugin marketplace add vamseeachanta/aceengineer-website
-    /plugin install aceengineer@aceengineer
+## Check a result
 
-Alternatively, run this command in a terminal to add the server across your projects.
-Omit `--scope user` to keep it local to the current project.
+Ask Deckhand to find the free growth of a 1000 m pipe heated by 50 °C with
+an expansion coefficient of 0.000012 per °C. The expected increase is 600 mm.
 
-    claude mcp add --scope user --transport http aceengineer https://www.aceengineer.com/api/mcp
-
-## OpenAI Codex CLI
-
-Add the lines from `codex-config.toml` to your existing `~/.codex/config.toml`, or run the command in a terminal.
-
-    codex mcp add aceengineer --url https://www.aceengineer.com/api/mcp
-
-Install steps for every client (claude.ai, Claude Desktop, Gemini CLI, generic clients):
-https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.md
-
-Example prompts: https://www.aceengineer.com/mcp/
-
-Privacy: https://www.aceengineer.com/mcp/#privacy
+See the [installation guide](https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/INSTALL.md),
+[tool list](https://www.aceengineer.com/mcp/) and
+[privacy notice](https://www.aceengineer.com/mcp/#privacy).
 
 [Terms of use](https://www.aceengineer.com/mcp/terms/) · [support@aceengineer.com](mailto:support@aceengineer.com)

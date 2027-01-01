@@ -1,0 +1,77 @@
+[
+  {
+    "id": "static_dynamic_joint_rotation-1",
+    "question": "A global riser analysis with a constant 40 kNm/deg flexible joint gave 5 deg pseudo-static and 3 deg dynamic joint rotation. The riser is 254 mm OD with a 20 mm wall (E = 207 GPa) at 1,500 kN tension, through a 3 m stress joint with a 35 mm wall over its top 0.3 m and a linear taper. The supplier secant stiffness table at 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 4, 6, 8, 10, 12 and 15 deg is 100 (theta/0.01 deg)^-0.3 kNm/deg rounded to 4 decimals. Take the riser stiffness from a 10 deg pre-run at 24 kNm/deg. What are the corrected rotations and the joint moment?",
+    "tools": [
+      "static_dynamic_joint_rotation"
+    ],
+    "recorded": [
+      {
+        "name": "static_dynamic_joint_rotation",
+        "arguments": {
+          "od_m": 0.254,
+          "wt_m": 0.02,
+          "wt_top_m": 0.035,
+          "l1_m": 0.3,
+          "l_m": 3,
+          "taper_k_per_m": 0,
+          "e_gpa": 207,
+          "tension_kn": 1500,
+          "k_0_knm_deg": 40,
+          "theta_s_deg": 5,
+          "theta_d_deg": 3,
+          "table_deg": [
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.5,
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            10,
+            12,
+            15
+          ],
+          "table_knm_deg": [
+            81.2252,
+            61.7034,
+            50.1187,
+            40.7091,
+            30.9249,
+            25.1189,
+            20.4029,
+            18.0661,
+            16.5723,
+            14.6742,
+            13.4609,
+            12.5893,
+            11.9192,
+            11.1474
+          ],
+          "k_pre_knm_deg": 24
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "static_dynamic_joint_rotation.result.theta_s_mod_deg",
+        "value": 6.122125,
+        "tolerance": 0.001
+      },
+      {
+        "source": "static_dynamic_joint_rotation.result.theta_d_mod_deg",
+        "value": 3.505215,
+        "tolerance": 0.001
+      },
+      {
+        "source": "static_dynamic_joint_rotation.result.m_fj_knm",
+        "value": 128.925987,
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

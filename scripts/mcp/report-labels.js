@@ -429,6 +429,12 @@ const labels = {
   peak_bending_stress_mpa: ['Peak bending stress', 'σ_max', 'MPa'],
   segments: ['Path segments'],
   segment: ['Segment number'], line_section: ['Line section'],
+  closed: ['Sectioning valve closed'], from_node: ['From node'], to_node: ['To node'], node: ['Node number'],
+  offtakes_m3_h: ['Offtake flows by node', 'Q_off', 'm³/h'], offtake_m3_h: ['Offtake flow', 'Q_off', 'm³/h'],
+  node_elevations_m: ['Node elevations', 'z', 'm'], elevation_m: ['Node elevation', 'z', 'm'],
+  head_below_supply_m: ['Head below the supply', 'Δh', 'm'], total_offtake_m3_h: ['Total offtake flow', 'ΣQ_off', 'm³/h'],
+  loop_head_residual_m: ['Loop head residual', 'Σh', 'm'], governing_node: ['Governing offtake node'],
+  minor_loss_basis: ['Fitting loss basis'], velocity_check: ['Velocity check'],
   max_contact_kn_m: ['Peak contact force', 'q_max', 'kN/m'],
   start_tension_kn: ['Entry tension', 'T₁', 'kN'],
   end_tension_kn: ['Exit tension', 'T₂', 'kN'],
@@ -477,7 +483,7 @@ const labels = {
   source: ['Data source'], retrieved_utc: ['Data retrieved (UTC)'],
   lease_number: ['Lease number'], event: ['Event'], event_date: ['Event date'],
   status: ['Status'], source_file: ['Source file'], source_record: ['Record number'],
-  share_pct: ['Title interest', 'I', '%'], assignee: ['Assignee'],
+  share_pct: ['Interest share', 'I', '%'], assignee: ['Assignee'],
 
   capex_usd_per_kw: ['Capital cost', 'CAPEX', 'USD/kW'],
   opex_usd_per_kw_yr: ['Annual operating cost', 'OPEX', 'USD/kW/yr'],
@@ -508,7 +514,7 @@ const labels = {
   edition: ['Edition'], clause: ['Clause'],
   code_values: ['Code values supplied by the user'],
   code_values_needed: ['Code values needed'],
-  calculation: ['Calculation'],
+  calculation: ['Calculation'], code_id: ['Code identifier'],
   standard_we_checked: ['Standard checked'], edition_we_checked: ['Edition checked'],
   values: ['Code values'], field: ['Field name'], meaning: ['Meaning'],
   ordinary_range: ['Ordinary range', '—', 'as stated'], ordinary_range_basis: ['Basis of ordinary range'],
@@ -619,6 +625,12 @@ labels.value_usd_mm_2026 = ['Restated amount', 'C', 'million USD (2026)'];
 labels.capex_usd_mm = ['Capital cost', 'C', 'million USD'];
 labels.well_count = ['Well count', 'n', 'wells'];
 labels.escalation_factor = ['Escalation factor', 'F'];
+// Two tools return a field named limit: cad_feature_feasibility_check the guideline limit of each breach
+// (mm or deg by rule), package_warpage_screen a limit-check group (status, limit_um, gap). One meaning
+// for both: the limit a value is checked against, in the unit of that value.
+labels.limit = ['Limit', 'x_lim', 'unit of the checked value'];
+// pile_axial_capacity_sand_cpt (pile) and suction_caisson_installation (skirt): the same depth below the mudline.
+labels.penetration_m = ['Penetration below the mudline', 'z', 'm'];
 
 for (const [prefix, type] of Object.entries({ n: 'Bearing', s: 'Shape', d: 'Depth', i: 'Inclination' })) {
   for (const [suffix, symbol] of Object.entries({ c: 'c', q: 'q', gamma: 'γ' })) {

@@ -2,6 +2,7 @@
 
 // Port of digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure
 // (re-exported by digitalmodel.subsea.pipeline.pipeline_pressure).
+// f_y = SMYS alpha_U with alpha_U = 0.96 (DNV-OS-F101 October 2013 Eq. 5.4; value assumed), as digitalmodel #5792.
 const { RefusedInput } = require('./common');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, STEEL_MODULUS_MPA } = require('../unit-check');
 
@@ -44,6 +45,8 @@ function collapseRoot(pEl, pP, coeff) {
   return (lo + hi) / 2;
 }
 
+const ALPHA_U = 0.96;
+
 const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, STEEL_MODULUS_MPA];
 
 function compute(args) {
@@ -52,7 +55,7 @@ function compute(args) {
   } = args;
   if (!(d > 0 && t > 0 && t < d / 2)) throw new RefusedInput('outside_diameter_m must exceed twice wall_thickness_m');
   const pEl = 2 * E * (t / d) ** 3 / (1 - nu ** 2);
-  const pP = smys * 2 * t / d;
+  const pP = smys * ALPHA_U * 2 * t / d;
   const coeff = pEl * pP * f0 * (d / t);
   const pc = f0 === 0 || coeff === 0 ? Math.min(pEl, pP) : collapseRoot(pEl, pP, coeff);
   const result = {
@@ -67,7 +70,7 @@ function compute(args) {
   return {
     result,
     method: 'Solve (p_c - p_el)(p_c^2 - p_p^2) = p_c p_el p_p f0 (D/t) for the first positive root p_c below '
-      + 'min(p_el, p_p) by bisection, with p_el = 2 E (t/D)^3 / (1 - ν^2) and p_p = 2 fy t / D. '
+      + 'min(p_el, p_p) by bisection, with p_el = 2 E (t/D)^3 / (1 - ν^2) and p_p = 2 f_y t / D and f_y = 0.96 SMYS. '
       + 'With zero ovality the root is min(p_el, p_p).',
     references: [
       'EPRG position paper Deeper, Longer and Thicker (2022), section 3.1, Equation (3), '
@@ -75,14 +78,17 @@ function compute(args) {
       'TU Delft, Local Buckling and Collapse of Thick Walled Pipe (2016), Equations (3.9) and (3.10) for p_el and p_p',
     ],
     citations: [{
-      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '40e5cb92e0a36aec99c79ac2ce2d25459b66b7c6',
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '43322f48dc1eef9e043911f5050f77fa26cdad91',
       section: 'dnv_collapse_pressure',
-      note: 'Equation numbering follows the public sources cited by digitalmodel. No DNV-ST-F101 edition was checked.',
+      note: 'Equation numbering follows the public sources cited by digitalmodel. f_y = (SMYS - f_y,temp) alpha_U with '
+        + 'alpha_U = 0.96 follows DNV-OS-F101 (October 2013) Eq. 5.4 as cited by digitalmodel; the value and clause are assumed, '
+        + 'not checked against the licensed text. No DNV-ST-F101 edition was checked.',
     }],
     assumptions: [
       'Characteristic collapse pressure with the supplied initial ovality and nominal wall. '
-        + 'No fabrication factor, material strength factor or safety class factor is applied.',
-      'The plastic component uses fy directly. Supply derated yield strength for elevated temperature.',
+        + 'Only the material strength factor alpha_U enters (through f_y); no fabrication, material resistance or safety class factor is applied.',
+      'The plastic component uses f_y = 0.96 SMYS (alpha_U 0.96, alpha_fab 1.0). For elevated temperature, '
+        + 'enter SMYS minus the temperature de-rating f_y,temp.',
     ],
     validity_range: [
       'Steel pipe with D > 2t under external pressure alone. The result is not an allowable pressure '
@@ -105,6 +111,22 @@ module.exports = {
   portedFrom: ['digitalmodel.subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure'],
   source: 'mcp-server/tools/ovality-collapse.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis (the digitalmodel collapse root test) and again in this batch: '
+        + 'p_el = 2 x 144000 x 0.05^3 = 36.000 MPa, p_p = 0.96 x 350 x 2 x 0.05 = 33.600 MPa, f0 D/t = 0.005 x 20 = 0.1; the cubic '
+        + 'p^3 - 36 p^2 - (33.6^2 + 36 x 33.6 x 0.1) p + 36 x 33.6^2 = 0 has the root 27.337 MPa, the tool value. Parity with digitalmodel '
+        + 'subsea.pipeline.pipeline_pressure_dnv.dnv_collapse_pressure (43322f48): 5 cases. No published worked example is pinned, and no DNV-ST-F101 edition was checked.',
+    },
+    known_limits: [
+      'Characteristic (unfactored) collapse pressure: no safety class, material resistance or fabrication factor beyond alpha_U 0.96, so it is not an allowable pressure.',
+      'External pressure alone: bending, tension and propagation buckling are not included; combined loading lowers the collapse pressure.',
+      'Nominal wall and the given initial ovality; a thinner real wall or larger ovality gives a lower collapse pressure than this.',
+      'f_y is 0.96 SMYS at ambient temperature; temperature de-rating is the user\'s, entered as a lower SMYS.',
+      'Tool limits: E 100000 to 300000 MPa and ovality 0 to 0.05; values outside are refused.',
+    ],
+  },
   example: {
     outside_diameter_m: 0.3239, wall_thickness_m: 0.0159, smys_mpa: 450, youngs_modulus_mpa: 207000,
     poisson_ratio: 0.3, ovality_fraction: 0.005,

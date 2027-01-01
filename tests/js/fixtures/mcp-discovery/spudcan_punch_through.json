@@ -1,0 +1,15 @@
+{
+  "guidance": ["sand over clay","punch-through flag","(Hu 2015), static"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["spudcan_diameter_m","spudcan_area_m2","sand_thickness_m","interface_su_kpa","clay_gradient_kpa_m","sand_weight_kn_m3","clay_weight_kn_m3","relative_density","preload_kn"]},
+    "$.spudcan_diameter_m": {"type":"number","minimum":1,"maximum":30,"unit":"m"},
+    "$.spudcan_area_m2": {"type":"number","minimum":0.5,"maximum":1000,"unit":"m2"},
+    "$.sand_thickness_m": {"type":"number","minimum":0.1,"maximum":30,"unit":"m"},
+    "$.interface_su_kpa": {"type":"number","minimum":0.5,"maximum":500,"unit":"kPa"},
+    "$.clay_gradient_kpa_m": {"type":"number","minimum":0,"maximum":20,"unit":"kPa/m"},
+    "$.sand_weight_kn_m3": {"type":"number","minimum":1,"maximum":15,"unit":"kN/m3"},
+    "$.clay_weight_kn_m3": {"type":"number","minimum":1,"maximum":15,"unit":"kN/m3"},
+    "$.relative_density": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.preload_kn": {"type":"number","exclusiveMinimum":0,"maximum":2000000,"unit":"kN"}
+  }
+}

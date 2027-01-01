@@ -1,0 +1,44 @@
+[
+  {
+    "id": "riser_top_tension-1",
+    "question": "An invented marine drilling riser weighs 4,000 kN in water below the slip ring, down to the lower marine riser package and its buoyancy modules lift 2,500 kN net. The bore area is 0.19 m2, full of 14 kN/m3 mud over a 1,520 m column, against 1,500 m of seawater at 10.05 kN/m3. The rig has six tensioners with a mechanical efficiency of 0.9 and a fleet-angle factor of 1.02; one unit is lost. Use a weight tolerance factor of 1.05 and a buoyancy loss factor of 0.96. What is the minimum top tension, and what is the slip-ring tension?",
+    "tools": [
+      "riser_top_tension"
+    ],
+    "recorded": [
+      {
+        "name": "riser_top_tension",
+        "arguments": {
+          "riser_type": "drilling",
+          "weight_kn": 4000,
+          "buoyancy_kn": 2500,
+          "bore_area_m2": 0.19,
+          "mud_kn_m3": 14,
+          "mud_column_m": 1520,
+          "water_kn_m3": 10.05,
+          "water_column_m": 1500,
+          "tensioners": 6,
+          "n_lost": 1,
+          "efficiency": 0.9,
+          "fleet_factor": 1.02,
+          "f_wt": 1.05,
+          "f_bt": 0.96
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "riser_top_tension.result.minimum_top_tension_kn",
+        "value": 4051.372,
+        "unit": "kN",
+        "tolerance": 0.01
+      },
+      {
+        "source": "riser_top_tension.result.slip_ring_tension_kn",
+        "value": 2978.95,
+        "unit": "kN",
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

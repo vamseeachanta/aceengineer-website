@@ -1,0 +1,46 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an FPSO works | Deckhand field guide</title>
+<meta name="description" content="Follow oil from a subsea well to a shuttle tanker. Select a part of the FPSO field drawing to find Deckhand tools and worked examples.">
+<include src="partials/head-common.html"></include>
+<link rel="stylesheet" href="../assets/css/fpso.css">
+<script type="application/ld+json">
+[{"@context":"https://schema.org","@type":"WebPage","name":"How an FPSO works | Deckhand field guide",
+"description":"Follow oil from a subsea well to a shuttle tanker. Select a part of the FPSO field drawing to find Deckhand tools and worked examples.",
+"url":"https://www.aceengineer.com/mcp/fpso.html","inLanguage":"en","publisher":{"@id":"https://www.aceengineer.com/#organization"}},
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"Deckhand","item":"https://www.aceengineer.com/mcp/"},
+{"@type":"ListItem","position":2,"name":"How an FPSO works","item":"https://www.aceengineer.com/mcp/fpso.html"}]}]
+</script>
+</head>
+<body class="theme-page">
+<include src="partials/nav.html"></include>
+<main class="field-guide" id="main">
+<header>
+  <p class="field-links"><a href="./">Deckhand</a> / <a href="../solutions/floating-marine.html">Floating &amp; Marine Systems</a></p>
+  <h1>How an FPSO works</h1>
+  <p>A floating production, storage and offloading vessel (FPSO) separates oil from the well stream and stores it until a tanker arrives.</p>
+</header>
+<figure id="field" tabindex="-1">
+  <figcaption>Select a part to find a Deckhand tool <span>Field schematic · Not to scale</span></figcaption>
+  <div class="field-map">
+    <include src="partials/fpso.svg"></include>
+    {{{ fpso.labels }}}
+  </div>
+</figure>
+<p class="field-note">Each screening result uses the first of the tool’s <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/tests/js/fixtures/mcp-golden">reference cases</a>. Open the tool guide for its inputs, method and limits.</p>
+{{{ fpso.sections }}}
+<section class="field-end">
+  <h2>Continual improvement</h2>
+  <p><a href="./#ask">Suggest a calculation</a> for a part of the field. Include the inputs and units an engineer would have on hand.</p>
+</section>
+</main>
+<include src="partials/footer.html"></include>
+</body>
+</html>

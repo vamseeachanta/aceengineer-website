@@ -29,8 +29,6 @@ const EVIDENCE_PENDING = [
   'lateral_pile_response',
   'pile_axial_load_displacement',
   'production_profile',
-  'static_dynamic_joint_rotation',
-  'suction_caisson_installation',
   'tool_details',
   'write_report',
 ];

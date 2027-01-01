@@ -1,6 +1,6 @@
 {
  "tool": "eia_weekly_series",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_eia_weekly_series_golden.py runs the worldenergydata engine worldenergydata.eia.weekly_series.mcp_tool on its snapshot data/modules/eia/weekly at dd94ed044121 and renames its fields (name to series_name, rows to weeks, row_count to n_weeks). Rows and units are EIA's, as published in the bulk files PET.zip (released 2026-12-16) and NG.zip (released 2026-12-17). Refusal texts are the engine's field and message in this server's wording.",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_eia_weekly_series_golden.py runs the worldenergydata engine worldenergydata.eia.weekly_series.mcp_tool on its snapshot data/modules/eia/weekly at 2ba796781c0a and renames its fields (name to series_name, rows to weeks, row_count to n_weeks). Rows and units are EIA's, as published in the bulk files PET.zip (released 2026-12-16) and NG.zip (released 2026-12-17). Refusal texts are the engine's field and message in this server's wording.",
  "cases": [
   {
    "label": "US crude stocks excluding SPR, 2026-11-20 to 2026-12-11 (issue #923 example; the tool example)",
@@ -394,6 +394,72 @@
      "U.S. Energy Information Administration, bulk file https://www.eia.gov/opendata/bulk/PET.zip, series WPRSTUS1 (U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly), released 2026-12-16T20:04:45-05:00",
      "worldenergydata.eia.weekly_series (engine), https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/src/worldenergydata/eia/weekly_series.py",
      "U.S. Energy Information Administration, Weekly Supply Estimates, stocks of propane/propylene, note on propylene held at terminals, https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm"
+    ]
+   }
+  },
+  {
+   "label": "US total stocks across the removal of terminal propylene from 2015-01-02",
+   "arguments": {
+    "feed": "petroleum_weekly",
+    "series": "WTTSTUS1",
+    "start_date": "2014-12-26",
+    "end_date": "2015-01-02"
+   },
+   "outcome": {
+    "result": {
+     "feed": "petroleum_weekly",
+     "series": "WTTSTUS1",
+     "series_name": "U.S. Ending Stocks of Crude Oil and Petroleum Products, Weekly",
+     "unit": "Thousand Barrels",
+     "start_date": "2014-12-26",
+     "end_date": "2015-01-02",
+     "covered": {
+      "first_week_ending": "1990-01-05",
+      "last_week_ending": "2026-12-11"
+     },
+     "n_weeks": 2,
+     "weeks": [
+      {
+       "week_ending": "2014-12-26",
+       "value": 1797611
+      },
+      {
+       "week_ending": "2015-01-02",
+       "value": 1802762
+      }
+     ],
+     "weeks_without_value": [],
+     "inventory_definitions": [
+      {
+       "first_week_ending": "2014-12-26",
+       "last_week_ending": "2014-12-26",
+       "definition": "U.S. crude oil and petroleum product stocks including propylene held at terminals (assumed from the start date of EIA's revision)"
+      },
+      {
+       "first_week_ending": "2015-01-02",
+       "last_week_ending": "2015-01-02",
+       "definition": "U.S. crude oil and petroleum product stocks excluding propylene held at terminals"
+      }
+     ],
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "release_date": "2026-12-16T20:04:45-05:00",
+      "retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "last_week_on_file": "2026-12-11",
+      "file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73",
+      "csv_sha256": "5c1ea731e9698f3fc79984d513e00b5334b5dd3e4be9005ceaa68d1bf7b0eec7",
+      "licence": "US Government public domain. EIA asks that it be named as the source with the publication date.",
+      "licence_url": "https://www.eia.gov/about/copyrights_reuse.php"
+     }
+    },
+    "warnings": [
+     "The range crosses EIA's change to WTTSTUS1 on 2015-01-02. Earlier totals are assumed to include propylene held at terminals. EIA excludes it from that week on. Compare changes within each period."
+    ],
+    "references": [
+     "U.S. Energy Information Administration, bulk file https://www.eia.gov/opendata/bulk/PET.zip, series WTTSTUS1 (U.S. Ending Stocks of Crude Oil and Petroleum Products, Weekly), released 2026-12-16T20:04:45-05:00",
+     "worldenergydata.eia.weekly_series (engine), https://github.com/vamseeachanta/worldenergydata/blob/main/packages/worldenergydata-eia/src/worldenergydata/eia/weekly_series.py",
+     "U.S. Energy Information Administration, U.S. Stocks of Crude Oil and Petroleum Products, note on propylene held at terminals, https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm"
     ]
    }
   },

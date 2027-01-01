@@ -2,8 +2,8 @@
 
 Each outcome is the result of the worldenergydata engine
 worldenergydata.eia.weekly_series.mcp_tool on the worldenergydata snapshot data/modules/eia/weekly/,
-renamed to this server's result fields. inventory_definitions and the propane warnings come from EIA's note on
-propylene at terminals, as stated in scripts/mcp-parity/generate_worldenergydata.py, not from the tool. Fields the engine does not return (the last week on file and the
+renamed to this server's result fields. EIA's notes on terminal propylene supply the stock definitions and
+warnings. Fields the engine does not return (the last week on file and the
 CSV digest) come from the worldenergydata sidecar _metadata.json. The script stops if the website copies
 in mcp-server/data differ from the worldenergydata files byte for byte.
 
@@ -24,10 +24,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "mcp-parity"))
-# The statement of EIA's propane change of definition is the parity generator's, not the tool's.
+# The parity generator supplies the stock definitions independently of the tool.
 from generate_worldenergydata import EIA_DEFINITION_CHANGES, eia_inventory_definitions  # noqa: E402
 
-PROPANE_NOTE_URL = "https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm"
+STOCK_NOTES = {
+    "WPRSTUS1": {
+        "reference": "U.S. Energy Information Administration, Weekly Supply Estimates, stocks of propane/propylene, "
+                     "note on propylene held at terminals, https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm",
+        "before": "These weeks are before 2015-01-02: they include propylene held at terminals, "
+                  "although the EIA series name says excluding; see inventory_definitions.",
+        "crossing": "The range crosses EIA's change of definition at the week ending 2015-01-02: earlier weeks include "
+                    "propylene held at terminals, later weeks exclude it, so the change between 2014-12-26 and 2015-01-02 is not "
+                    "a change in stocks alone. On 2015-01-02 EIA's inclusive series W_EPLLPZ_SAE_NUS_MBBL gives 75650 and this "
+                    "series 72005 thousand barrels, a difference of 3645. Compare weeks on one side of the change, or use the inclusive series.",
+    },
+    "WTTSTUS1": {
+        "reference": "U.S. Energy Information Administration, U.S. Stocks of Crude Oil and Petroleum Products, "
+                     "note on propylene held at terminals, https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm",
+        "before": "WTTSTUS1 totals before 2015-01-02 are assumed to include propylene held at terminals.",
+        "crossing": "The range crosses EIA's change to WTTSTUS1 on 2015-01-02. Earlier totals are assumed to include "
+                    "propylene held at terminals. EIA excludes it from that week on. Compare changes within each period.",
+    },
+}
 OUT = ROOT / "tests" / "js" / "fixtures" / "mcp-golden" / "eia_weekly_series.json"
 SNAPSHOT = Path("data") / "modules" / "eia" / "weekly"
 COPIES = {"petroleum_weekly.csv": "eia_weekly_petroleum.csv", "gas_storage_weekly.csv": "eia_weekly_gas_storage.csv"}
@@ -49,6 +67,8 @@ CASES = [
      {"feed": "petroleum_weekly", "series": "WPRSTUS1", "start_date": "2014-12-26", "end_date": "2015-01-02"}),
     ("US propane stocks before the change of definition, 2014-12-05 to 2014-12-26 (propylene at terminals included)",
      {"feed": "petroleum_weekly", "series": "WPRSTUS1", "start_date": "2014-12-05", "end_date": "2014-12-26"}),
+    ("US total stocks across the removal of terminal propylene from 2015-01-02",
+     {"feed": "petroleum_weekly", "series": "WTTSTUS1", "start_date": "2014-12-26", "end_date": "2015-01-02"}),
 ]
 # Engine refusals (field, message) in this server's wording: "Input refused. <field>: <message>. Correct ...".
 REFUSALS = [
@@ -74,18 +94,9 @@ def outcome(engine, snapshot, sidecar, args):
         )
     definitions = eia_inventory_definitions(args["series"], r["name"], r["rows"])
     change = EIA_DEFINITION_CHANGES.get(args["series"])
-    if len(definitions) > 1:
-        warnings.append(
-            "The range crosses EIA's change of definition at the week ending 2015-01-02: earlier weeks include "
-            "propylene held at terminals, later weeks exclude it, so the change between 2014-12-26 and 2015-01-02 is not "
-            "a change in stocks alone. On 2015-01-02 EIA's inclusive series W_EPLLPZ_SAE_NUS_MBBL gives 75650 and this "
-            "series 72005 thousand barrels, a difference of 3645. Compare weeks on one side of the change, or use the inclusive series."
-        )
-    elif change and definitions[0]["definition"] == change[1]:
-        warnings.append(
-            f"These weeks are before {change[0]}: they include propylene held at terminals, "
-            "although the EIA series name says excluding; see inventory_definitions."
-        )
+    note = STOCK_NOTES.get(args["series"])
+    if change and r["rows"][0]["week_ending"] < change[0]:
+        warnings.append(note["crossing" if len(definitions) > 1 else "before"])
     if gaps:
         warnings.append(
             f"{len(gaps)} week(s) in the range have no published value; they are listed in weeks_without_value, not filled."
@@ -121,10 +132,7 @@ def outcome(engine, snapshot, sidecar, args):
             f"U.S. Energy Information Administration, bulk file {src['address']}, series {args['series']} "
             f"({r['name']}), released {src['release_date']}",
             f"worldenergydata.eia.weekly_series (engine), {ENGINE_URL}",
-        ] + ([
-            "U.S. Energy Information Administration, Weekly Supply Estimates, stocks of propane/propylene, note on "
-            f"propylene held at terminals, {PROPANE_NOTE_URL}"
-        ] if change else []),
+        ] + ([note["reference"]] if note else []),
     }
 
 

@@ -1899,6 +1899,15 @@
      }
     },
     {
+     "label": "US total stocks across the removal of terminal propylene from 2015-01-02",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WTTSTUS1",
+      "start_date": "2014-12-26",
+      "end_date": "2015-01-02"
+     }
+    },
+    {
      "label": "Pacific region gas, first weeks of 2010",
      "arguments": {
       "feed": "gas_storage_weekly",

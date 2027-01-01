@@ -230,10 +230,10 @@ def metocean_weibull_hs(a):
     }
 
 
-# The engine names WPRSTUS1 by its current definition for every week. EIA removed propylene held at terminals
-# only back to the week ending 2015-01-02 (note on https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm);
-# the earlier weeks match EIA's inclusive series W_EPLLPZ_SAE_NUS_MBBL. This table states that here, apart from
-# the tool, so parity checks the tool's labels against EIA's note and not against the tool.
+# The engine gives one name per series. Check period labels independently against EIA's notes at
+# https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm and
+# https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm. Earlier propane values match the inclusive
+# history. For total stocks, the earlier basis is inferred from the date EIA revised back to.
 EIA_DEFINITION_CHANGES = {
     "WPRSTUS1": (
         "2015-01-02",
@@ -241,6 +241,12 @@ EIA_DEFINITION_CHANGES = {
         "propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)",
         "Propane and propylene stocks excluding propylene held at terminals (EIA removed terminal propylene "
         "back to the week ending 2015-01-02)",
+    ),
+    "WTTSTUS1": (
+        "2015-01-02",
+        "U.S. crude oil and petroleum product stocks including propylene held at terminals "
+        "(assumed from the start date of EIA's revision)",
+        "U.S. crude oil and petroleum product stocks excluding propylene held at terminals",
     ),
 }
 

@@ -8,11 +8,17 @@ All four inputs must be strings. Choose `petroleum_weekly` or `gas_storage_weekl
 
 ## Comparing weeks
 
-`inventory_definitions` gives the EIA name for each series except propane, which has two documented definitions. Where the history has not been checked, a consistent definition is assumed. Read the warnings before comparing weekly values.
+`inventory_definitions` labels the returned weeks on either side of 2015-01-02 for total stocks (`WTTSTUS1`) and propane (`WPRSTUS1`). Both series warn when the result includes earlier weeks. A result spanning the change gives two periods and warns against comparing them directly. The published values stay unchanged. Other series use the EIA name throughout. Where the history has not been checked, a consistent definition is assumed.
 
-For total US crude oil and petroleum product stocks (`WTTSTUS1`), every range containing 2016-09-30 triggers a warning, even that week alone. The totals on 2016-09-23, 2016-09-30 and 2016-10-07 are 2,052,596, 2,010,784 and 2,036,318 thousand barrels. The changes of −41,812 and +25,534 may reflect different reporting bases. Treating either difference as a stock movement alone could be misleading.
+### Total US crude oil and petroleum product stocks
 
-[EIA documented a change to commercial crude oil lease stocks](https://www.eia.gov/TODAYinenergy/detail.php?id=28292). Its connection to this single week in the broader total is **assumed**. The tool keeps the published values and the series name.
+[EIA's stocks table](https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm) says the revision removed propylene held at terminals from totals back to the week ending 2015-01-02. Inclusion in earlier totals is **assumed** from that date.
+
+[Published totals](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=WTTSTUS1) rose from 1,797,611 on 2014-12-26 to 1,802,762 on 2015-01-02, a rise of 5,151 thousand barrels. Adding back the 3,645 thousand barrels of terminal propylene would give 1,806,407 for the second week and a rise of 8,796 on the assumed earlier basis. The tool returns only the published totals.
+
+A separate warning applies to every range containing 2016-09-30, even that week alone. The totals on 2016-09-23, 2016-09-30 and 2016-10-07 are 2,052,596, 2,010,784 and 2,036,318 thousand barrels. The changes of −41,812 and +25,534 may reflect different reporting bases. [EIA documented a change to commercial crude oil lease stocks](https://www.eia.gov/todayinenergy/detail.php?id=28292). Its connection to this single week in the broader total is **assumed**.
+
+### Propane and propylene stocks
 
 For propane (`WPRSTUS1`), [EIA removed terminal propylene going back to 2015-01-02](https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm). The 880 earlier published weeks from 1993-03-05 through 2014-12-26 match [EIA’s inclusive series](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=W_EPLLPZ_SAE_NUS_MBBL). The tool labels those weeks as including terminal propylene and warns when they appear.
 

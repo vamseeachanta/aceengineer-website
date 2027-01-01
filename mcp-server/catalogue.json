@@ -3233,6 +3233,7 @@
         "Values as published on the release date; EIA revisions after the retrieval date are not on file.",
         "The snapshot ends at the last week retrieved; it goes stale until the weekly extract is refreshed.",
         "WPRSTUS1 changes definition at the week ending 2015-01-02 (propylene at terminals removed from that week on); earlier weeks are kept as published and labelled, and a range across the change is warned.",
+        "WTTSTUS1 excludes propylene held at terminals from 2015-01-02. Earlier totals are assumed to include it. Compare weekly changes within each period.",
         "WTTSTUS1 for the week ending 2016-09-30 may use a different basis from adjacent weeks. The assumed cause is a change in how EIA counted crude oil lease stocks. Avoid interpreting either weekly difference as a stock draw or build alone.",
         "Only the 31 listed series; a range is at most 530 weeks."
       ]

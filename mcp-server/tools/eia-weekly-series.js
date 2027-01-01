@@ -64,12 +64,10 @@ const SERIES = {
   ].map(([code, region]) => [`NW2_EPG0_${code}_BCF`, [`Weekly ${region} Natural Gas Working Underground Storage, Weekly`, BCF]])),
 };
 
-// Series whose inventory definition changed inside the weeks held. EIA stopped counting propylene held at
-// terminals in propane/propylene stocks with the estimates for the week ending 2020-04-10 and removed those volumes
-// back to the week ending 2015-01-02 only (note on https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm,
-// opened 2026-12-31). The weeks before are as first published, including propylene at terminals: they equal EIA's
-// inclusive series W_EPLLPZ_SAE_NUS_MBBL. Values are kept as published; the result labels each period.
+// EIA's 2020-04-10 revision removed terminal propylene from propane stocks and totals back to 2015-01-02.
+// Only propane has a separate inclusive history to confirm the basis of the earlier observations.
 const PROPANE_NOTE_URL = 'https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm';
+const TOTAL_STOCK_NOTE_URL = 'https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm';
 const DEFINITION_CHANGES = {
   WPRSTUS1: {
     from_week_ending: '2015-01-02',
@@ -77,11 +75,23 @@ const DEFINITION_CHANGES = {
       + 'propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)',
     after: 'Propane and propylene stocks excluding propylene held at terminals (EIA removed terminal propylene '
       + 'back to the week ending 2015-01-02)',
+    beforeWarning: 'These weeks are before 2015-01-02: they include propylene held at terminals, '
+      + 'although the EIA series name says excluding; see inventory_definitions.',
     crossing: 'The range crosses EIA\'s change of definition at the week ending 2015-01-02: earlier weeks include '
       + 'propylene held at terminals, later weeks exclude it, so the change between 2014-12-26 and 2015-01-02 is not '
       + 'a change in stocks alone. On 2015-01-02 EIA\'s inclusive series W_EPLLPZ_SAE_NUS_MBBL gives 75650 and this '
       + 'series 72005 thousand barrels, a difference of 3645. Compare weeks on one side of the change, or use the inclusive series.',
     reference: `U.S. Energy Information Administration, Weekly Supply Estimates, stocks of propane/propylene, note on propylene held at terminals, ${PROPANE_NOTE_URL}`,
+  },
+  WTTSTUS1: {
+    from_week_ending: '2015-01-02',
+    before: 'U.S. crude oil and petroleum product stocks including propylene held at terminals '
+      + "(assumed from the start date of EIA's revision)",
+    after: 'U.S. crude oil and petroleum product stocks excluding propylene held at terminals',
+    beforeWarning: 'WTTSTUS1 totals before 2015-01-02 are assumed to include propylene held at terminals.',
+    crossing: "The range crosses EIA's change to WTTSTUS1 on 2015-01-02. Earlier totals are assumed to include "
+      + 'propylene held at terminals. EIA excludes it from that week on. Compare changes within each period.',
+    reference: `U.S. Energy Information Administration, U.S. Stocks of Crude Oil and Petroleum Products, note on propylene held at terminals, ${TOTAL_STOCK_NOTE_URL}`,
   },
 };
 
@@ -223,10 +233,8 @@ function compute(args) {
   if (includesStockBreak) warnings.push(TOTAL_STOCK_WARNING);
   const definitions = definitionPeriods(series, name, rows);
   const change = DEFINITION_CHANGES[series];
-  if (definitions.length > 1) warnings.push(change.crossing);
-  else if (change && definitions[0].definition === change.before) {
-    warnings.push(`These weeks are before ${change.from_week_ending}: they include propylene held at terminals, `
-      + 'although the EIA series name says excluding; see inventory_definitions.');
+  if (change && rows[0].week_ending < change.from_week_ending) {
+    warnings.push(definitions.length > 1 ? change.crossing : change.beforeWarning);
   }
   if (gaps.length) warnings.push(`${gaps.length} week(s) in the range have no published value; they are listed in weeks_without_value, not filled.`);
   return {
@@ -266,9 +274,9 @@ function compute(args) {
     assumptions: [
       'Values are as EIA published them on the release date, in EIA\'s unit; no unit conversion, smoothing or seasonal adjustment.',
       'A week with no published value is reported as missing, never interpolated.',
-      'inventory_definitions labels WPRSTUS1 before and from 2015-01-02 separately. For other series the EIA name '
-        + 'is used throughout. A consistent definition is assumed where the history has not been checked. See warnings '
-        + 'for possible breaks in comparability.',
+      'inventory_definitions distinguishes weeks before 2015-01-02 from later weeks for WPRSTUS1 and WTTSTUS1. '
+        + 'Earlier totals are assumed to include propylene held at terminals. Other series use the EIA name. '
+        + 'A consistent definition is assumed where the history has not been checked. See warnings before comparing weeks.',
     ],
     validity_range: [
       `${series} covers ${span} in the snapshot retrieved ${entry.retrieved_at_utc.slice(0, 10)}. Dates outside it are refused; nothing is forecast.`,
@@ -305,6 +313,8 @@ module.exports = {
       'The snapshot ends at the last week retrieved; it goes stale until the weekly extract is refreshed.',
       'WPRSTUS1 changes definition at the week ending 2015-01-02 (propylene at terminals removed from that week on); '
         + 'earlier weeks are kept as published and labelled, and a range across the change is warned.',
+      'WTTSTUS1 excludes propylene held at terminals from 2015-01-02. Earlier totals are assumed to include it. '
+        + 'Compare weekly changes within each period.',
       TOTAL_STOCK_WARNING,
       `Only the ${Object.values(SERIES).flatMap(Object.keys).length} listed series; a range is at most ${MAX_WEEKS} weeks.`,
     ],

@@ -105,6 +105,51 @@ describe('eia_weekly_series', () => {
     expect([...values.petroleum_weekly.WPRSTUS1.keys()].filter(d => d < cut)).toHaveLength(880);
   });
 
+  test('total stocks across 2015-01-02 keep both values and identify the assumed earlier basis in the report', () => {
+    const args = { ...crude('2014-12-26', '2015-01-02'), series: 'WTTSTUS1' };
+    const out = call(args).structuredContent;
+    expect(out.result.weeks).toEqual([
+      { week_ending: '2014-12-26', value: 1797611 },
+      { week_ending: '2015-01-02', value: 1802762 },
+    ]);
+    expect(out.result.inventory_definitions).toEqual([
+      { first_week_ending: '2014-12-26', last_week_ending: '2014-12-26', definition: expect.stringMatching(/including propylene held at terminals.*assumed/i) },
+      { first_week_ending: '2015-01-02', last_week_ending: '2015-01-02', definition: expect.stringMatching(exclusive) },
+    ]);
+    expect(out.warnings).toEqual([expect.stringMatching(/crosses.*2015-01-02.*assumed.*propylene/i)]);
+    expect(out.method.references.join(' ')).toContain('pet_stoc_wstk_dcu_nus_w.htm');
+    expect(out.assumptions.join(' ')).toMatch(/WTTSTUS1.*assumed/i);
+    const { evidence } = require('../../mcp-server/tools/eia-weekly-series');
+    expect(evidence.known_limits).toContainEqual(expect.stringMatching(/WTTSTUS1.*2015-01-02.*assumed/i));
+    const { answer } = require('../../scripts/mcp/report-tools/eia_weekly_series');
+    expect(answer(args, out.result, String)).toMatch(/WTTSTUS1.*including propylene.*assumed.*excluding propylene/i);
+  });
+
+  test('total stocks before the revision warn about an assumption without claiming the EIA name excludes propylene', () => {
+    const out = call({ ...crude('2014-12-19', '2015-01-01'), series: 'WTTSTUS1' }).structuredContent;
+    expect(out.result.inventory_definitions).toEqual([{
+      first_week_ending: '2014-12-19', last_week_ending: '2014-12-26',
+      definition: expect.stringMatching(/including propylene held at terminals.*assumed/i),
+    }]);
+    expect(out.warnings).toEqual([expect.stringMatching(/before 2015-01-02.*assumed.*propylene/i)]);
+    expect(out.warnings[0]).not.toMatch(/crosses|series name/i);
+  });
+
+  test('only returned weeks determine whether total stocks cross the revision', () => {
+    const out = call({ ...crude('2015-01-01', '2015-01-09'), series: 'WTTSTUS1' }).structuredContent;
+    expect(out.result.inventory_definitions).toEqual([{
+      first_week_ending: '2015-01-02', last_week_ending: '2015-01-09', definition: expect.stringMatching(exclusive),
+    }]);
+    expect(out.warnings).toEqual([]);
+  });
+
+  test('total stocks can warn about both the 2015 revision and the September 2016 anomaly', () => {
+    const out = call({ ...crude('2014-12-26', '2016-09-30'), series: 'WTTSTUS1' }).structuredContent;
+    expect(out.warnings).toEqual(expect.arrayContaining([
+      expect.stringMatching(/crosses.*2015-01-02/), expect.stringMatching(/2016-09-30.*lease stocks/),
+    ]));
+  });
+
   test('total stocks retain the published values and flag the possible break in comparability', () => {
     const out = call({ ...crude('2016-09-23', '2016-10-07'), series: 'WTTSTUS1' }).structuredContent;
     expect(out.result.weeks.map(w => w.value)).toEqual([2052596, 2010784, 2036318]);

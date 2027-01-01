@@ -64,6 +64,20 @@ function spacedText(node) {
   }(node));
   return collapse(parts.join(''));
 }
+// SVG label text: every element inside a text element may carry its own x, y, dx or dy
+// (SVG 2, 11.2.1), so each element boundary separates figures: ten positioned tspans are ten.
+function svgText(node) {
+  const parts = [];
+  (function walk(n) {
+    if (n.type === 'text') parts.push(n.data);
+    else {
+      parts.push(' ');
+      (n.children || []).forEach(walk);
+      parts.push(' ');
+    }
+  }(node));
+  return collapse(parts.join(''));
+}
 
 // Cell text by row, so markup and styling changes do not matter but any changed figure does.
 function tableSignature(table) {
@@ -165,7 +179,7 @@ function checkPage({ page, html, registry, sourcedScriptData = [], hubChart = nu
 
   for (const svg of elements(dom, 'svg')) {
     if (designated.includes(svg)) continue;
-    const labels = countNumbers(elements(svg, 'text').map(textOf).join(' '));
+    const labels = countNumbers(elements(svg, 'text').map(svgText).join(' '));
     const marks = MARKS.reduce((n, name) => n + elements(svg, name).length, 0);
     const points = ['polyline', 'polygon'].flatMap(n => elements(svg, n))
       .reduce((n, p) => n + countNumbers((p.attribs.points || '').replace(/,/g, ' ')), 0);
@@ -266,6 +280,9 @@ const HUB_ALLOWED = {
 };
 const HUB = { origin: 150, axis: { x1: 150, y1: 14, x2: 150, y2: 196 }, barHeight: 13, gap: 8, pxPerDay: 3, zeroBar: 3 };
 const tags = node => (node.children || []).filter(n => n.name);
+// Text elements take no text-anchor of their own (HUB_ALLOWED); it comes from their group, and
+// the svg may not set one, so a text directly in the svg starts at x (SVG 2, text-anchor).
+const anchor = text => (text.parent && text.parent.name === 'g' && text.parent.attribs['text-anchor']) || 'start';
 function hubPlacedPlainly(svg) {
   const allowed = n => n.name in HUB_ALLOWED &&
     Object.keys(n.attribs).every(a => HUB_ALLOWED[n.name].includes(a));
@@ -278,6 +295,13 @@ function hubPlacedPlainly(svg) {
 // A coordinate as the template writes it: a plain decimal. Anything else is NaN and matches nothing.
 const coord = (node, name) => (/^-?\d+(?:\.\d+)?$/.test(node.attribs[name] || '') ? Number(node.attribs[name]) : NaN);
 
+// A note states a snapshot status when its words are a run of the status's words, lowercased,
+// with punctuation and figures dropped: "open" states "open — +119 days, suspect ...", and
+// "exact" or "resolved" does not. A status that is not text states nothing.
+const words = text => text.toLowerCase().match(/[a-z]+/g) || [];
+const states = (status, note) => typeof status === 'string' && typeof note === 'string' &&
+  ` ${words(status).join(' ')} `.includes(` ${note} `);
+
 // Each data row is a development name, a bar and a "+N · note" or "0 · note" label; "N others"
 // stands for the rest, all zero. The axis row is "0", "+100 days" and the title.
 function hubChartMatches(svg, rows) {
@@ -289,6 +313,7 @@ function hubChartMatches(svg, rows) {
      r.delta_days === r.dc_days_wed - r.dc_days_article);
   if (!Array.isArray(rows) || !rows.every(r => r && typeof r === 'object' && derived(r))) return false;
   const deltas = new Map(rows.filter(r => r.delta_days !== null).map(r => [r.development, r.delta_days]));
+  const statuses = new Map(rows.map(r => [r.development, r.status]));
   // The accessible description lists the signed differences, then the names with zero difference.
   const description = (svg.attribs['aria-label'] || '').match(/^Delta bars: (.+); (.+) all zero\.$/);
   if (!description) return false;
@@ -309,12 +334,14 @@ function hubChartMatches(svg, rows) {
   const seen = new Set();
   let others = 0;
   let axisChecked = false;
+  let othersNote = null;
   for (const [y, texts] of lines) {
     if (Number.isNaN(y)) return false;
     if (texts.length === 3) {
       // The template starts the +100 label 10 px to the left of the scale position.
       const [zero, scale, title] = texts;
-      if (axisChecked || textOf(zero) !== '0' || coord(zero, 'x') !== HUB.origin ||
+      if (axisChecked || texts.some(t => anchor(t) !== 'start') ||
+          textOf(zero) !== '0' || coord(zero, 'x') !== HUB.origin ||
           textOf(scale) !== '+100 days' || coord(scale, 'x') + 10 !== HUB.origin + 100 * HUB.pxPerDay ||
           textOf(title) !== HUB_AXIS_TITLE) return false;
       axisChecked = true;
@@ -331,25 +358,29 @@ function hubChartMatches(svg, rows) {
     // The name ends 8 px left of the axis; the label starts 8 px right of its bar.
     const name = texts.find(t => coord(t, 'x') === HUB.origin - HUB.gap);
     const label = texts.find(t => coord(t, 'x') === HUB.origin + width + HUB.gap);
-    if (!name || !label || name === label) return false;
+    if (!name || !label || name === label || anchor(name) !== 'end' || anchor(label) !== 'start') return false;
     // The note after the dot is words only ("open", "recovered bore", "recompletion", "exact"):
     // lowercase ASCII letters and spaces, so no figure in any script can ride in it unchecked.
-    const value = textOf(label).match(/^\+?(-?\d+) · [a-z]+(?: [a-z]+)*$/);
+    const value = textOf(label).match(/^\+?(-?\d+) · ([a-z]+(?: [a-z]+)*)$/);
     if (!value) return false;
+    const note = value[2];
     const delta = Number(value[1]);
     if (width !== (delta === 0 ? HUB.zeroBar : delta * HUB.pxPerDay)) return false;
     const rest = textOf(name).match(/^(\d+) others$/);
     if (rest) {
       if (delta !== 0 || others) return false;
       others = Number(rest[1]);
+      othersNote = note;
     } else {
-      if (deltas.get(textOf(name)) !== delta || seen.has(textOf(name))) return false;
+      if (deltas.get(textOf(name)) !== delta || seen.has(textOf(name)) ||
+          !states(statuses.get(textOf(name)), note)) return false;
       seen.add(textOf(name));
     }
   }
   const unnamed = [...deltas].filter(([name]) => !seen.has(name));
   return axisChecked && used.size === rects.length && seen.size > 0 &&
-    unnamed.length === others && unnamed.every(([, delta]) => delta === 0);
+    unnamed.length === others && unnamed.every(([, delta]) => delta === 0) &&
+    unnamed.every(([name]) => states(statuses.get(name), othersNote));
 }
 
 function hubChartCheck(dir = SNAPSHOT_DIR) {

@@ -214,6 +214,17 @@ describe('embedded data fails', () => {
     ['a missing bar width', html => edit(html, 'width="357" ', '')],
     ['an exponent coordinate', html => edit(html, 'x="515" y="32"', 'x="515" y="3.2e1"')],
     ['a class on a label', html => edit(html, 'x="515" y="32"', 'x="515" y="32" class="shift"')],
+    ['the open row called exact', html => edit(html, '>+119 · open<', '>+119 · exact<')],
+    ['the open row called resolved', html => edit(html, '>+119 · open<', '>+119 · resolved<')],
+    ['swapped open and recompletion notes', html => edit(edit(html, '>+119 · open<', '>+119 · recompletion<'),
+      '>+24 · recompletion<', '>+24 · open<')],
+    ['a named zero row called open', html => edit(html, '>0 · exact<', '>0 · open<')],
+    ['the rest called recovered', html => edit(html, /(y="176"[^>]*>)0 · exact</, (_, t) => `${t}0 · recovered<`)],
+    ['an end-anchored scale label', html => edit(html, '<text x="440" y="216">+100 days</text>',
+      '</g><g font-family="Courier New" font-size="10" text-anchor="end"><text x="440" y="216">+100 days</text></g>' +
+      '<g font-family="ui-monospace, monospace" font-size="10" fill="var(--ink-faint)">')],
+    ['a middle-anchored value label', html => edit(html, 'font-size="10.5" font-weight="700"', 'font-size="10.5" font-weight="700" text-anchor="middle"')],
+    ['start-anchored names', html => edit(html, 'fill="var(--ink-soft)" text-anchor="end"', 'fill="var(--ink-soft)"')],
   ])('the hub chart refuses %s', (_, change) => {
     expect(hubCheck(read(HUB))).toEqual([]);
     expect(hubCheck(change(read(HUB)))).toEqual([expect.stringMatching(/hub delta chart/)]);
@@ -227,6 +238,43 @@ describe('embedded data fails', () => {
   ])('a registered chart refuses %s', (_, change) => {
     expect(check(PAGE, read(PAGE))).toEqual([]);
     expect(check(PAGE, change(read(PAGE)))).toEqual([expect.stringMatching(/chart/)]);
+  });
+
+  test('the scale label in its own start-anchored group still passes', () => {
+    const html = edit(read(HUB), '<text x="440" y="216">+100 days</text>',
+      '</g><g font-family="Courier New" font-size="10"><text x="440" y="216">+100 days</text></g>' +
+      '<g font-family="ui-monospace, monospace" font-size="10" fill="var(--ink-faint)">');
+    expect(hubCheck(html)).toEqual([]);
+  });
+
+  test('ten separately positioned tspans in one SVG text are ten figures', () => {
+    const spans = n => Array.from({ length: n }, (_, i) => `<tspan x="${4 + 34 * i}" y="30">${10 + i}</tspan>`).join('');
+    const chart = n => `<svg viewBox="0 0 360 60"><text>${spans(n)}</text></svg>`;
+    expect(check('index.html', addToMain(read('index.html'), chart(9)))).toEqual([]);
+    for (const n of [10, 11, 12]) {
+      expect(check('index.html', addToMain(read('index.html'), chart(n))))
+        .toEqual([expect.stringMatching(new RegExp(`chart with ${n} figures`))]);
+    }
+  });
+
+  test.each([
+    ['a missing status', ({ status, ...r }) => r],
+    ['a null status', r => ({ ...r, status: null })],
+    ['a numeric status', r => ({ ...r, status: 119 })],
+    ['a resolved status', r => ({ ...r, status: 'resolved' })],
+  ])('the hub open note fails against a snapshot with %s', (_, change) => {
+    const file = path.join(SNAPSHOT_DIR, 'aceengineer__worldenergydata-explorer__dc_development_summary.json');
+    const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || require('os').tmpdir(), 'hub-'));
+    try {
+      fs.writeFileSync(path.join(dir, path.basename(file)), JSON.stringify({
+        ...snapshot, rows: snapshot.rows.map(r => (r.development === 'Jack St Malo' ? change(r) : r)),
+      }));
+      expect(hubCheck(read(HUB))).toEqual([]);
+      expect(check(HUB, read(HUB), { hubChart: hubChartCheck(dir) })).toEqual([expect.stringMatching(/hub delta chart/)]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test.each([

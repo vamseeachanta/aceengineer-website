@@ -191,5 +191,12 @@
     ]
    }
   }
- ]
+ ],
+ "known_drift": {
+  "outputs": [
+   "trl_risk_note"
+  ],
+  "issue": "vamseeachanta/digitalmodel#8737",
+  "reason": "The Node readiness note no longer says the caller cites the DOE definitions (after-merge read of #637); the engine text changes in digitalmodel#8737."
+ }
 }

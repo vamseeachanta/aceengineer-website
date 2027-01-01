@@ -144,6 +144,21 @@ module.exports = {
   // Issue #374: no record shows the cited clause checked against an edition.
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
   example: { outside_diameter_m: 1, embedded_length_m: 30, undrained_shear_strength_kpa: 60, effective_overburden_kpa: 150, wall_thickness_m: 0.025 },
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel geotechnical.pile_capacity.alpha_method_capacity and piles.tip_resistance (equal on every parity value), '
+        + 'and a hand check of the tool example: psi = 60 / 150 = 0.4, alpha = 0.5 x 0.4^-0.5 = 0.790569, shaft 0.790569 x 60 x '
+        + 'pi x 1 x 30 = 4470.565 kN; plugged tip 9 x 60 x pi / 4 = 424.115 kN; r = 1 - 2 x 0.025 / 1 = 0.95, unplugged tip '
+        + '424.115 x (1 - 0.95^2) + 4470.565 x 0.95 = 4288.388 kN, so the plugged tip governs and the total is 4894.680 kN.',
+    },
+    known_limits: [
+      'No comparison with a pile load test or a published worked example is made: the check is of the equations, not of the method.',
+      'The API RP 2GEO section numbers 8.1.2 and 8.1.3 are cited from a page proof of the 1st edition (January 2011); the published edition is not checked.',
+      'One uniform clay layer along the shaft and below the tip; layered soil, cyclic loading, set-up, group effects and strain softening of long piles are not covered.',
+      'Static compression only for the plugged and unplugged comparison; for tension use the shaft friction alone. The capacity is ultimate and unfactored.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     label: {

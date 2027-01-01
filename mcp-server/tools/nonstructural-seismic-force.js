@@ -4,6 +4,9 @@
 // Port of digitalmodel.structural.equipment_support.nonstructural_seismic_force (#8078, part of digitalmodel#8061),
 // with the same order of arithmetic. ap and Rp are user inputs: ASCE 7 Tables 13.5-1 and 13.6-1 are not held.
 
+const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
+
 const REFERENCES = [
   'ASCE 7-16 Eq. 13.3-1: Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h)',
   'ASCE 7-16 Eq. 13.3-2 and 13.3-3: 1.6 SDS Ip Wp upper and 0.3 SDS Ip Wp lower bound; z / h within [0, 1] (13.3.1)',
@@ -30,7 +33,10 @@ function crossCheck() {
   return null;
 }
 
+// Accept all seven finite numeric fields within inputSchema, including Ip of 1 or 1.5.
 function compute(a) {
+  const problem = validate(inputSchema, a);
+  if (problem) throw new RefusedInput(problem);
   const { wp_kn: wp, sds: s, ap, rp, ip, h_m: h } = a;
   const zOverH = Math.min(Math.max(a.z_m, 0.0) / h, 1.0);
   const fpEq = (0.4 * ap * s * wp) / (rp / ip) * (1.0 + 2.0 * zOverH);
@@ -61,12 +67,12 @@ function compute(a) {
     method: 'ASCE 7-16 Eq. 13.3-1 Fp = 0.4 ap SDS Wp / (Rp / Ip) (1 + 2 z / h), not greater than 1.6 SDS Ip Wp (Eq. 13.3-2) '
       + 'and not less than 0.3 SDS Ip Wp (Eq. 13.3-3); z is taken as 0 at or below the base and z / h need not exceed 1 '
       + '(13.3.1). Fp acts at the component centre of gravity. fv_kn = 0.2 SDS Wp gives the magnitude of the '
-      + 'concurrent vertical force (13.3.1.2). Check it upward and downward in separate cases.',
+      + 'concurrent vertical force ±0.2 SDS Wp (13.3.1.2). Check it upward and downward in separate cases.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'ASCE 7', publisher: 'American Society of Civil Engineers', revision: '7-16',
       section: '13.3.1, Eq. 13.3-1 to 13.3-3; 13.3.1.2',
-      note: 'The horizontal force follows digitalmodel structural.equipment_support (#8078). No table values held.',
+      note: 'The horizontal force follows digitalmodel structural.equipment_support (#8078). The caller supplies the component factors. No table values held.',
     }],
     assumptions: [
       'ap and Rp are the caller\'s, read from ASCE 7-16 Table 13.5-1 or 13.6-1 for the component type.',
@@ -112,8 +118,8 @@ module.exports = {
     label: { text: 'seismic force on equipment', intro: 'size the ASCE 7 Fp on a skid, CDU or generator' },
     page: {
       summary: 'Horizontal seismic design force Fp on a nonstructural component to ASCE 7-16 Eq. 13.3-1, with the upper '
-        + 'and lower bounds of Eq. 13.3-2 and 13.3-3, the governing equation and the concurrent vertical force ±0.2 SDS Wp (13.3.1.2).',
-      basis: 'ASCE 7-16 13.3.1, as ported by digitalmodel',
+        + 'and lower bounds of Eq. 13.3-2 and 13.3-3, the governing equation and the magnitude of the concurrent vertical force ±0.2 SDS Wp (13.3.1.2).',
+      basis: 'ASCE 7-16 13.3.1 and 13.3.1.2',
       example: 'A 100 kN flexible component (ap 2.5, Rp 6.0, Ip 1.5) is attached at 5 m in a building with a 10 m roof '
         + 'where SDS is 1.0 g. What seismic design force Fp acts on it, and which equation governs?',
     },

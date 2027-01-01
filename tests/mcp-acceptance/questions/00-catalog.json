@@ -461,6 +461,9 @@
         "unit": "psi",
         "tolerance": 1
       }
+    ],
+    "warning": [
+      "brittle fracture"
     ]
   },
   {

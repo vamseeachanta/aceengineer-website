@@ -8,57 +8,57 @@
   "wellhead_pressure_psia": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The website converges each pressure step and checks the step size. This output can differ from the pinned engine as recorded in known_drift."
   },
   "tpc_corrected_r": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The same mixture properties and sour-gas correction are used before stepping. The tolerance allows floating-point roundoff."
   },
   "ppc_corrected_psia": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The same mixture properties and sour-gas correction are used before stepping. The tolerance allows floating-point roundoff."
   },
   "epsilon_r": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The same mixture properties and sour-gas correction are used before stepping. The tolerance allows floating-point roundoff."
   },
   "mw": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The same mixture properties and sour-gas correction are used before stepping. The tolerance allows floating-point roundoff."
   },
   "gamma_g": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The same mixture properties and sour-gas correction are used before stepping. The tolerance allows floating-point roundoff."
   },
   "z_bottom": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "Both engines solve for bottom Z by bracketed Newton before stepping. The tolerance allows floating-point roundoff."
   },
   "gradient_bottom_psi_ft": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "Both engines solve for bottom Z by bracketed Newton before stepping. The tolerance allows floating-point roundoff."
   },
   "z_top": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The website converges each pressure step and checks the step size. This output can differ from the pinned engine as recorded in known_drift."
   },
   "gradient_top_psi_ft": {
    "rel": 1e-09,
    "abs": 1e-12,
-   "basis": "closed-form arithmetic and the same Newton and step iterations in both engines; differences come from operation order and the last bit of pow and exp only"
+   "basis": "The website converges each pressure step and checks the step size. This output can differ from the pinned engine as recorded in known_drift."
   },
   "column_steps": {
    "rel": 0,
    "abs": 0,
-   "basis": "count of column steps: must be equal"
+   "basis": "The counts must match for these cases. None requires refinement or falls on a half-step tie."
   }
  },
  "not_compared": "warnings, assumptions and references (text the tool writes); the engine raises its range warning once per Z evaluation, the tool once per column.",
@@ -197,6 +197,6 @@
    "z_top",
    "gradient_top_psi_ft"
   ],
-  "basis": "The website iterates each column step to 1e-12 of the pressure and keeps the new value; the engine stops at an absolute 0.1 psi and keeps the previous one. At the default 100 ft step the website is 0.058, 0.102 and 0.080 psi higher on the three golden cases and within 1.7e-7 of a Runge-Kutta integration of the same ODE. A positive depth takes at least one step. A requested step whose half-step column differs by more than 5e-7 of the wellhead pressure is halved until it agrees (so column_steps can also differ from the engine); none of the cases here is refined."
+  "basis": "The website keeps the new pressure when the change is at most 1e-12 of the step starting pressure. The pinned engine stops at a change below 0.1 psi and keeps the previous estimate. At the default 100 ft step the website is 0.058, 0.103 and 0.081 psi above the pinned engine on the three golden cases and within 1.7e-7 relative of an independent Runge-Kutta integration. A positive depth takes at least one step. The website doubles the step count until the two pressures agree within 5e-7 relative. None of these cases needs refinement."
  }
 }

@@ -125,9 +125,9 @@ function compute(a) {
   };
   const gradient = (p, tF, z) => (p * pc.mw) / (z * R_PSIA_FT3 * (tF + RANKINE_OFFSET)) / 144;
   // gas_column.pressure_profile: bottom up, linear temperature, average-T average-Z step. Three departures from the
-  // engine (review round 2 of the website PR; digitalmodel main keeps both): the step iteration stops when the
+  // pinned engine (digitalmodel a21ee9dc): the step iteration stops when the
   // change is under STEP_REL_TOL of the pressure and keeps the new value, where the engine stops at an absolute
-  // 0.1 psi and keeps the old one, an error that grows with the number of steps (102 psi low at 10 ft steps in
+  // 0.1 psi and keeps the old one, an error that grows with the number of steps (101 psi low at 10 ft steps in
   // the example); a positive depth takes at least one step, where round(TVD/step) = 0 skipped the column; and
   // the step is refined until a half-step column agrees (below), where the engine keeps the requested step.
   const zBottom = zf(pBh, tBh);
@@ -272,7 +272,7 @@ module.exports = {
         + 'synthetic inputs: Tpc\', Ppc\', gamma_g and the bottom Z agree to 1e-6 relative and the wellhead pressure to 2e-5 '
         + '(case 1: 8049.4867 against 8049.4289 psia; the workbook stops each step at 0.1 psi). A fourth-order Runge-Kutta '
         + 'integration of the same ODE gives 8049.4861 psia (7.3e-8). Parity with digitalmodel well.gas_column (a21ee9dc): '
-        + '7 cases, 77 values; the pseudo-criticals and bottom values agree to 7.6e-16, the wellhead pressure, top Z and '
+        + '7 cases, 77 values. The pseudo-criticals and bottom values agree within 1e-9 relative. Wellhead pressure, top Z and '
         + 'top gradient drift by design (digitalmodel#9731). The workbook and the engine share the method, so neither checks '
         + 'it against Hall and Yarborough (1973) or the Standing-Katz chart.',
     },

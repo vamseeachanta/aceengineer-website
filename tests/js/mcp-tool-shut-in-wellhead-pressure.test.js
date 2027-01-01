@@ -7,8 +7,8 @@
  * is checked at 5e-5: the workbook density uses 459.69 for degF to degR, the engine 459.67 (0.02 / 709.67 = 2.82e-5
  * relative in case 1; against the rounded table values the gaps are 2.67e-5, 2.42e-5 and 3.37e-5).
  *
- * The workbook and the engine stop each step iteration at an absolute 0.1 psi and keep the previous value. This tool
- * iterates to 1e-12 of the pressure (review round 2), so its wellhead pressures sit 0.058, 0.102 and 0.080 psi above
+ * The workbook and the pinned engine stop each step iteration at an absolute 0.1 psi and keep the previous value. This tool
+ * iterates to 1e-12 of the pressure (review round 2), so its wellhead pressures sit 0.058, 0.102 and 0.079 psi above
  * the workbook values (7.2e-6, 8.7e-6 and 1.7e-5 relative); they are checked against the workbook at 2e-5. The
  * integration itself is checked against `rk4`: an independent fourth-order Runge-Kutta integration of the same ODE,
  * dp/dz = -0.01875 gamma_g p / (Z T_R) with Z from bisection on the Hall-Yarborough function, at 2,000 and 4,000
@@ -65,7 +65,7 @@ describe('shut_in_wellhead_pressure', () => {
     expect(r.column_steps).toBe(Math.round(c.args.tvd_ft / 100));
   });
 
-  test('a 10 ft step converges to the integrated column, not 102 psi below it (review round 2, point 1)', () => {
+  test('a 10 ft step converges to the integrated column (review round 2, point 1)', () => {
     const { result: r, warnings } = ok({ ...CASES[0].args, step_ft: 10 });
     expect(r.column_steps).toBe(1500);
     rel(r.wellhead_pressure_psia, CASES[0].rk4, 1e-8);

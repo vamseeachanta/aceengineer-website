@@ -2,7 +2,7 @@
 
 `scale_index` returns the saturation index SI = log10(IAP / Ksp_cond) of calcite, gypsum, hemihydrate, anhydrite, barite, celestite and halite for one produced or mixed water at one temperature and pressure. SI above 0 marks a scaling tendency; it is not an amount of scale. A family whose ion pair is absent has no index (`null`), and a warning names it.
 
-The form is the Oddo and Tomson (1994) conditional-solubility framework, SPE Production & Facilities 9(1), SPE-21710-PA. The coefficients are the digitalmodel defaults. The carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 °F. The other terms are constructed to be physically consistent. None of them are the values printed in the paper. Calibrate them against trusted data before any quantitative use. The tool does not take a coefficient override.
+The form is a conditional-solubility framework that digitalmodel attributes to Oddo and Tomson (1994), SPE Production & Facilities 9(1), SPE-21710-PA. This attribution is assumed: the paper's equations were not compared. The coefficients are the digitalmodel defaults. The carbonate and barite temperature terms are fitted to the USGS PHREEQC databases over 77-302 °F. The other terms are constructed to be physically consistent. digitalmodel records that none of them are the values printed in the paper. Calibrate them against trusted data before any quantitative use. The tool does not take a coefficient override.
 
 ## Inputs
 

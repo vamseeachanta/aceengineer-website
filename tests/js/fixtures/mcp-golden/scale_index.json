@@ -77,7 +77,7 @@
      "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
     ],
     "references": [
-     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only (assumed: attribution as recorded in digitalmodel; the paper's equations were not compared)",
      "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
      "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
     ]
@@ -155,7 +155,7 @@
      "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
     ],
     "references": [
-     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only (assumed: attribution as recorded in digitalmodel; the paper's equations were not compared)",
      "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
      "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
     ]
@@ -239,7 +239,7 @@
      "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
     ],
     "references": [
-     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only (assumed: attribution as recorded in digitalmodel; the paper's equations were not compared)",
      "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
      "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
     ]
@@ -318,7 +318,7 @@
      "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
     ],
     "references": [
-     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only (assumed: attribution as recorded in digitalmodel; the paper's equations were not compared)",
      "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
      "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
     ]
@@ -401,7 +401,7 @@
      "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
     ],
     "references": [
-     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only (assumed: attribution as recorded in digitalmodel; the paper's equations were not compared)",
      "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
      "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
     ]
@@ -477,7 +477,7 @@
      "mol/L is used as molality for every family but halite; the composition is held fixed (no precipitation); fugacity coefficient of CO2 = 1"
     ],
     "references": [
-     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only",
+     "Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only (assumed: attribution as recorded in digitalmodel; the paper's equations were not compared)",
      "USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets of the carbonate and barite temperature terms, as recorded in digitalmodel",
      "McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS"
     ]

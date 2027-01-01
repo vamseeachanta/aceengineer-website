@@ -196,17 +196,19 @@ function compute(a) {
       estimated_ph: estimatedPh,
       families,
     },
-    method: 'Oddo-Tomson conditional-solubility saturation index SI = log10(IAP / Ksp_cond) for calcite, gypsum, '
+    method: 'Conditional-solubility saturation index SI = log10(IAP / Ksp_cond) for calcite, gypsum, '
       + 'hemihydrate, anhydrite, barite, celestite and halite (digitalmodel production_chemistry.scale_si). '
       + 'For the sulfates and halite the polynomial in T (degF), P (psia) and ionic strength I (mol/L) is '
       + 'pKsp_cond = -log10(Ksp_cond), so SI = log10(IAP) + pKsp_cond (pk_cond in the result). Calcite has two '
       + 'polynomial constants of the same form: when co2_mole_fraction_gas is above 0, SI = log10([Ca][HCO3]^2 / fCO2) '
       + '+ K_co2 with fCO2 = y_CO2 P, and the in-situ pH = log10([HCO3] / fCO2) + K_pH; otherwise the measured pH is '
       + 'required and SI = log10([Ca][HCO3]) + pH - K_ph. Halite uses molality from the solution density (given, or '
-      + 'McCain from TDS). SI > 0 is supersaturated (scaling tendency).',
+      + 'McCain from TDS). SI > 0 is supersaturated (scaling tendency). The form is attributed to Oddo and Tomson (1994) '
+      + 'as recorded in digitalmodel (assumed: not compared with the paper\'s equations).',
     references: [
       'Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, '
-        + 'SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only',
+        + 'SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only (assumed: attribution as recorded in '
+        + 'digitalmodel; the paper\'s equations were not compared)',
       'USGS PHREEQC databases wateq4f.dat, phreeqc.dat and llnl.dat (usgs-coupled/phreeqc3 c58ac3f): fit targets '
         + 'of the carbonate and barite temperature terms, as recorded in digitalmodel',
       'McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS',
@@ -272,11 +274,13 @@ module.exports = {
     label: { text: 'scale index', intro: 'screen a produced water for calcite, sulfate and halite scale' },
     page: {
       summary: 'Saturation index of calcite, gypsum, hemihydrate, anhydrite, barite, celestite and halite for one '
-        + 'water at one temperature and pressure, in the Oddo-Tomson conditional-solubility form with the engine\'s '
+        + 'water at one temperature and pressure, in a conditional-solubility form with the engine\'s '
         + 'default coefficients.',
-      basis: 'Oddo-Tomson (1994) functional form, as implemented by digitalmodel production_chemistry.scale_si',
-      example: 'A formation water at 200 degF and 3000 psia carries 3000 mg/L calcium, 200 mg/L barium, 50 mg/L '
-        + 'sulfate and 800 mg/L bicarbonate, with 2 % CO2 in the gas. Which scales are supersaturated?',
+      basis: 'Conditional-solubility form attributed to Oddo and Tomson (1994) (assumed: not compared with the paper\'s '
+        + 'equations), as implemented by digitalmodel production_chemistry.scale_si',
+      example: 'A formation water at 200 degF and 3000 psia carries 30,000 mg/L sodium, 500 mg/L potassium, 400 mg/L '
+        + 'magnesium, 3000 mg/L calcium, 300 mg/L strontium, 200 mg/L barium, 52,000 mg/L chloride, 50 mg/L sulfate and '
+        + '800 mg/L bicarbonate, with 2 % CO2 in the gas. Which scales are supersaturated?',
     },
   },
 };

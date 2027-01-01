@@ -78,8 +78,8 @@ describe('scale_index', () => {
     expect(halite(salty)).toBeCloseTo(0.0121, 4);
     expect(calculate({ name: tool.name, arguments: { ...salty, tds_mg_l: 0 } }, {}).state).toBe('invalid_input');
     expect(() => tool.compute({ ...salty, tds_mg_l: 0 })).toThrow(/tds_mg_l: 0 mg\/L is below/);
-    // Dried residue: Na + Cl + 60.009 / (2 x 61.016) HCO3. With 1000 mg/L HCO3:
-    // 126445 + 194991.5 + 491.748 = 321928.25 mg/L; the floor is 0.95 of it, 305831.84 mg/L.
+    // Dried residue: Na + Cl + 60.008 / (2 x 61.016) HCO3. With 1000 mg/L HCO3:
+    // 126445 + 194991.5 + 491.740 = 321928.24 mg/L; the floor is 0.95 of it, 305831.83 mg/L.
     const withHco3 = { ...salty, hco3_mg_l: 1000 };
     expect(() => tool.compute({ ...withHco3, tds_mg_l: 305831 })).toThrow(/tds_mg_l: 305831 mg\/L is below the 305831.8/);
     expect(tool.compute({ ...withHco3, tds_mg_l: 305832 }).result.tds_mg_l).toBe(305832);
@@ -117,5 +117,28 @@ describe('scale_index', () => {
         expect(() => tool.compute(args)).toThrow(field);
       }
     }
+  });
+
+  test('the public example question names every ion of the worked example', () => {
+    // The prompt beside EXAMPLE must describe the same water, else its answer does not match
+    // (without Na, K, Mg, Sr and Cl the prompt water gives calcite +0.794, not -0.115).
+    const text = tool.catalog.page.example.replace(/,(?=\d{3})/g, '');
+    const names = { na: 'sodium', k: 'potassium', mg: 'magnesium', ca: 'calcium', sr: 'strontium', ba: 'barium',
+      fe: 'iron', cl: 'chloride', so4: 'sulfate', hco3: 'bicarbonate' };
+    for (const [ion, word] of Object.entries(names)) {
+      const v = tool.example[`${ion}_mg_l`];
+      if (v) expect(text).toContain(`${v} mg/L ${word}`);
+    }
+    expect(text).toContain(`${tool.example.temperature_f} degF`);
+    expect(text).toContain(`${tool.example.pressure_psia} psia`);
+    expect(text).toContain(`${tool.example.co2_mole_fraction_gas * 100} % CO2`);
+  });
+
+  test('marks the Oddo-Tomson attribution of the form as assumed wherever it is stated', () => {
+    const ref = tool.compute(BASE).references.find(r => /Oddo/.test(r));
+    expect(ref).toMatch(/assumed/);
+    expect(tool.compute(BASE).method).toMatch(/assumed/);
+    expect(tool.catalog.page.basis).toMatch(/assumed/);
+    expect(tool.catalog.page.summary).not.toMatch(/Oddo/);
   });
 });

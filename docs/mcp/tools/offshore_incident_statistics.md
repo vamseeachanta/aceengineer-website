@@ -144,9 +144,7 @@ Result:
 
 Warning: For calendar_year 2018, calendar_year 2020 the recount of BSEE's own incident workbook differs from the count BSEE publishes. published_count is the published figure; workbook_recount is shown for reference.
 
-Warning: Reporting rules and coverage change over time, so a change between years is not by itself a change in safety performance.
-
-The tool reports counts. Calculating rates would require work-hours, which the tables omit.
+Warning: Reporting rules and coverage change over time, so a change between years is not by itself a change in safety performance. These are counts, not rates: no work-hours are on file.
 
 ## Continual improvement
 

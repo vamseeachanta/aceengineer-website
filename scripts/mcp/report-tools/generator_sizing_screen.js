@@ -17,6 +17,8 @@ module.exports = {
     temp_derate_pct_per_c: ['Temperature derating rate', 'r_T', '%/C'],
     derate_above_temp_c: ['Temperature derating threshold', 'T_0', 'C'],
     xd_subtransient_pu: ['Subtransient reactance', "X''d", 'pu'],
+    kva_factor: ['Maker kVA multiplier at the load power factor', 'k', '—'],
+    motor_pf: ['Motor starting power factor', 'pf_m', '—'],
     peak_load_kw: ['Peak site load', 'P_peak', 'kW'],
     required_site_kw: ['Required site output', 'P_site', 'kW'],
     required_site_kva: ['Required site apparent power', 'S_site', 'kVA'],
@@ -32,12 +34,12 @@ module.exports = {
   },
   plot: ({ n }) => ({
     checked: i => `Genset count and voltage dip for a peak of ${n(Math.max(...i.load_profile_kw))} kW`,
-    still: 'the manufacturer sizing, the maximum transient dip after excitation recovery and engine speed effects, voltage regulator action, the motor power factor and the engine transient frequency dip',
+    still: 'the manufacturer sizing, the maximum transient dip after excitation recovery and engine speed effects, voltage regulator action and the engine transient frequency dip',
     limit: { none: 'No voltage dip limit is an input; the dip is reported, not judged.' },
     sweep: { input: 'step_load_kw', span: [0.5, 1.5], y: 'voltage_dip_pct' },
   }),
   answer: (i, r, n) => (r.units_total === null
-    ? `Required site output ${n(r.required_site_kw)} kW; the unit count is not established without the manufacturer data`
+    ? `Required site output ${n(r.required_site_kw)} kW; the unit count is not established without the manufacturer data (unit ratings, derating rates, and the kVA multiplier below the rated power factor)`
     : `Required rated output ${n(r.required_rated_kw)} kW after a derating factor of ${n(r.derating_factor_combined)}: `
       + `${r.units_running} running units, ${r.units_total} installed for ${r.redundancy}`)
     + (r.voltage_dip_pct === null ? '; the voltage dip is not established.'

@@ -21,7 +21,7 @@
     "$.tanks[].cz_m": {"type":"number","maximum":10000,"minimum":-10000,"unit":"m"},
     "$.tanks[].i_t_m4": {"type":"number","minimum":0,"maximum":1000000,"unit":"m4"},
     "$.tanks[].i_l_m4": {"type":"number","minimum":0,"maximum":1000000,"unit":"m4"},
-    "$.fill_fractions": {"type":"array","minItems":1,"maxItems":21,"unit":"dimensionless"},
+    "$.fill_fractions": {"type":"array","minItems":1,"maxItems":21,"unit":"-"},
     "$.fill_fractions[]": {"type":"number","minimum":0,"maximum":1}
   }
 }

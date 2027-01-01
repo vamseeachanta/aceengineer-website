@@ -2,9 +2,9 @@
  "tool": "generator_sizing_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "3f8251f26c767139f2876ffee9ffb91f41004fea",
+  "commit": "c3931e8b7c1b44ad1f4700a1cab3c02a6a77b6e0",
   "commit_is_origin_main": true,
-  "generated": "2026-12-31",
+  "generated": "2027-01-01",
   "python": "3.12.16"
  },
  "ported_from": [
@@ -98,7 +98,8 @@
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
     "derate_above_temp_c": 25,
-    "xd_subtransient_pu": 0.15
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
    },
    "expected": {
     "peak_load_kw": 1800.0,
@@ -136,7 +137,8 @@
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
     "derate_above_temp_c": 25,
-    "xd_subtransient_pu": 0.15
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
    },
    "expected": {
     "peak_load_kw": 1800.0,
@@ -174,7 +176,8 @@
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
     "derate_above_temp_c": 25,
-    "xd_subtransient_pu": 0.25
+    "xd_subtransient_pu": 0.25,
+    "motor_pf": 0.4
    },
    "expected": {
     "peak_load_kw": 1800.0,
@@ -210,7 +213,8 @@
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
     "derate_above_temp_c": 25,
-    "xd_subtransient_pu": 0.15
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
    },
    "expected": {
     "peak_load_kw": 3000.0,
@@ -279,7 +283,8 @@
     "power_factor": 0.8,
     "altitude_m": 1500,
     "ambient_temp_c": 40,
-    "redundancy": "n+1"
+    "redundancy": "n+1",
+    "motor_pf": 0.4
    },
    "expected": {
     "peak_load_kw": 1800.0,
@@ -313,7 +318,8 @@
     "redundancy": "n",
     "unit_rating_kw": 1000,
     "unit_rating_kva": 1250,
-    "xd_subtransient_pu": 0.15
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
    },
    "expected": {
     "peak_load_kw": 1800.0,
@@ -371,7 +377,7 @@
    }
   },
   {
-   "label": "The second reader's case: 760 kW at 0.7 power factor on 800 kW / 1000 kVA units (engine counts on kW only, digitalmodel#9755)",
+   "label": "The second reader's case: 760 kW at 0.7 power factor on 800 kW / 1000 kVA units with kVA multiplier 0.95",
    "arguments": {
     "load_profile_kw": [
      760
@@ -388,7 +394,9 @@
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
     "derate_above_temp_c": 25,
-    "xd_subtransient_pu": 0.15
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.3,
+    "kva_factor": 0.95
    },
    "expected": {
     "peak_load_kw": 760.0,
@@ -396,18 +404,18 @@
     "required_site_kva": 1085.7142857142858,
     "required_rated_kw": 760.0,
     "required_rated_kva": 1085.7142857142858,
-    "units_running": 1,
-    "units_total": 2,
+    "units_running": 2,
+    "units_total": 3,
     "redundancy": "n+1",
     "step_kva": 600.0,
-    "voltage_dip_pct": 7.300115874855155,
+    "voltage_dip_pct": 4.306220095693781,
     "derating_factor_altitude": 1.0,
     "derating_factor_temperature": 1.0,
     "derating_factor_combined": 1.0
    }
   },
   {
-   "label": "The second reader's case: 650 kW at 0.7 power factor, dip on 1000 kVA nameplate (engine base 800 / 0.7 kVA, digitalmodel#9755)",
+   "label": "The second reader's case: 650 kW at 0.7 power factor, motor start at PF 0.3 on the 1000 kVA nameplate",
    "arguments": {
     "load_profile_kw": [
      650
@@ -424,7 +432,9 @@
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
     "derate_above_temp_c": 25,
-    "xd_subtransient_pu": 0.15
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.3,
+    "kva_factor": 0.95
    },
    "expected": {
     "peak_load_kw": 650.0,
@@ -436,7 +446,81 @@
     "units_total": 2,
     "redundancy": "n+1",
     "step_kva": 600.0,
-    "voltage_dip_pct": 7.300115874855155,
+    "voltage_dip_pct": 8.256880733944953,
+    "derating_factor_altitude": 1.0,
+    "derating_factor_temperature": 1.0,
+    "derating_factor_combined": 1.0
+   }
+  },
+  {
+   "label": "The second reader's round 3 case: 686 kW at 0.7 power factor on 800 kW / 1000 kVA units, kVA multiplier 0.95 (STAMFORD AGN 113)",
+   "arguments": {
+    "load_profile_kw": [
+     686
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 0,
+    "power_factor": 0.7,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 0.6,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.6,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15,
+    "kva_factor": 0.95
+   },
+   "expected": {
+    "peak_load_kw": 686.0,
+    "required_site_kw": 686.0,
+    "required_site_kva": 980.0000000000001,
+    "required_rated_kw": 686.0,
+    "required_rated_kva": 980.0000000000001,
+    "units_running": 1,
+    "units_total": 2,
+    "redundancy": "n+1",
+    "step_kva": 0.0,
+    "voltage_dip_pct": 0.0,
+    "derating_factor_altitude": 1.0,
+    "derating_factor_temperature": 1.0,
+    "derating_factor_combined": 1.0
+   }
+  },
+  {
+   "label": "The second reader's round 3 case: a resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit",
+   "arguments": {
+    "load_profile_kw": [
+     0,
+     500
+    ],
+    "step_load_kw": 500,
+    "motor_starting_kva": 0,
+    "power_factor": 1,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 0.6,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.6,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   },
+   "expected": {
+    "peak_load_kw": 500.0,
+    "required_site_kw": 500.0,
+    "required_site_kva": 500.0,
+    "required_rated_kw": 500.0,
+    "required_rated_kva": 500.0,
+    "units_running": 1,
+    "units_total": 2,
+    "redundancy": "n+1",
+    "step_kva": 500.0,
+    "voltage_dip_pct": 6.976744186046512,
     "derating_factor_altitude": 1.0,
     "derating_factor_temperature": 1.0,
     "derating_factor_combined": 1.0
@@ -445,12 +529,12 @@
  ],
  "not_compared": "warnings, assumptions, method and references (text the tool writes; the golden fixture checks that the engine warnings reach the caller).",
  "known_drift": {
-  "issue": "digitalmodel#9755",
+  "issue": "aceengineer-website#655 (digitalmodel engine issue to be filed)",
   "outputs": [
    "units_running",
    "units_total",
    "voltage_dip_pct"
   ],
-  "basis": "The Node tool takes the manufacturer's nameplate kVA (unit_rating_kva), counts running units on both the kW and the kVA limit and takes the dip on N x nameplate kVA. The engine takes no nameplate kVA: it counts on kW alone and uses unit_rating_kw / load power factor as the nameplate, and the adapter drops unit_rating_kva before the call. Where the rated power factor equals the load power factor the two agree; in the 0.7 power factor cases the engine gives 1 running and 2 installed for 760 kW (Node 2 and 3, 760 / 0.7 = 1085.714 kVA on 1000 kVA units), and a dip of 7.3001 % for 650 kW (Node 100 x 0.09 / 1.09 = 8.2569 %)."
+  "basis": "The Node tool takes the maker's kVA multiplier at the load power factor (kva_factor, STAMFORD AGN 113 issue D page 4) and counts on unit kVA x k, and takes the dip by complex impedance at the step and motor starting power factors (motor_pf). The engine has neither: the adapter drops both before the call, the engine counts on the full nameplate kVA and takes dip = Xd'' S / (1 + Xd'' S), which holds only for a purely reactive step. In the 686 kW case the engine gives 1 running and 2 installed (Node 2 and 3: 980 kVA on 950 kVA); in the unity power factor 500 kW case the engine dip is 6.976744 % (Node 100 x (1 - 2 / sqrt(4.0225)) = 0.280069 %). Every case with a non-zero step or motor start differs in voltage_dip_pct."
  }
 }

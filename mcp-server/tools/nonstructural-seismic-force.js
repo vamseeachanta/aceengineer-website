@@ -20,9 +20,9 @@ const inputSchema = {
   properties: {
     wp_kn: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, title: 'Operating [kN]', description: 'Component operating weight Wp [kN]' },
     sds: { type: 'number', exclusiveMinimum: 0, maximum: 5, title: 'Short-period design [g]', description: 'Design short-period spectral acceleration SDS [g]' },
-    ap: { type: 'number', minimum: 1, maximum: 2.5, title: 'Amplification, Table 13.5-1/13.6-1 [dimensionless]', description: 'Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]' },
-    rp: { type: 'number', minimum: 1, maximum: 12, title: 'Response factor [dimensionless]', description: 'Component response modification factor Rp [dimensionless]' },
-    ip: { enum: [1.0, 1.5], title: 'Importance (13.1.3) [dimensionless]', description: 'Component importance factor Ip, 1.0 or 1.5 (13.1.3) [dimensionless]' },
+    ap: { type: 'number', minimum: 1, maximum: 2.5, title: 'Amplification, Table 13.5-1/13.6-1 [-]', description: 'Component amplification factor ap, Table 13.5-1 or 13.6-1 [dimensionless]' },
+    rp: { type: 'number', minimum: 1, maximum: 12, title: 'Response factor [-]', description: 'Component response modification factor Rp [dimensionless]' },
+    ip: { enum: [1.0, 1.5], title: 'Importance (13.1.3) [-]', description: 'Component importance factor Ip, 1.0 or 1.5 (13.1.3) [dimensionless]' },
     z_m: { type: 'number', minimum: -1000, maximum: 1000, title: 'Above base, else 0 [m]', description: 'Attachment height above the base; 0 at or below it [m]' },
     h_m: { type: 'number', exclusiveMinimum: 0, maximum: 1000, title: 'Mean roof above base [m]', description: 'Average roof height above the base [m]' },
   },

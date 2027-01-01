@@ -5,7 +5,7 @@ const { uniform, logUniform, notBelow, close } = require('./_helpers');
 
 module.exports = {
   // Invented sites: peak 100 kW to 50 MW, units of 5 to 100 % of the peak, derating rates and thresholds that keep
-  // capacity at the site, rated power factor 0.7 to 1, Xd'' 0.08 to 0.3 pu.
+  // capacity at the site, rated power factor 0.7 to 1, Xd'' 0.08 to 0.3 pu, a maker kVA multiplier and a motor starting PF.
   cases: r => {
     const peak = logUniform(r, 100, 50000);
     const unitKw = peak * uniform(r, 0.05, 1);
@@ -17,6 +17,8 @@ module.exports = {
       altitude_derate_pct_per_100m: uniform(r, 0, 2), derate_above_altitude_m: uniform(r, 0, 1500),
       temp_derate_pct_per_c: uniform(r, 0, 1), derate_above_temp_c: uniform(r, 20, 40),
       xd_subtransient_pu: uniform(r, 0.08, 0.3),
+      // STAMFORD AGN 113 issue D, page 4: kVA multipliers 0.84 (PF 0 to 0.2) to 1 (PF 0.8). Motor starting PF 0.1 to 0.5.
+      kva_factor: uniform(r, 0.84, 1), motor_pf: uniform(r, 0.1, 0.5),
     };
   },
   paths: [

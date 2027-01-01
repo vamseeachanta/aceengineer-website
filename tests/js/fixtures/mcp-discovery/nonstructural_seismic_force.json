@@ -4,9 +4,9 @@
     "$": {"type":"object","additionalProperties":false,"required":["wp_kn","sds","ap","rp","ip","z_m","h_m"]},
     "$.wp_kn": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"kN"},
     "$.sds": {"type":"number","exclusiveMinimum":0,"maximum":5,"unit":"g"},
-    "$.ap": {"type":"number","minimum":1,"maximum":2.5,"unit":"dimensionless"},
-    "$.rp": {"type":"number","minimum":1,"maximum":12,"unit":"dimensionless"},
-    "$.ip": {"enum":[1,1.5],"unit":"dimensionless"},
+    "$.ap": {"type":"number","minimum":1,"maximum":2.5,"unit":"-"},
+    "$.rp": {"type":"number","minimum":1,"maximum":12,"unit":"-"},
+    "$.ip": {"enum":[1,1.5],"unit":"-"},
     "$.z_m": {"type":"number","minimum":-1000,"maximum":1000,"unit":"m"},
     "$.h_m": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"m"}
   }

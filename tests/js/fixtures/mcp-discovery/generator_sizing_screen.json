@@ -16,6 +16,8 @@
     "$.derate_above_altitude_m": {"type":"number","minimum":-500,"maximum":11000,"unit":"m"},
     "$.temp_derate_pct_per_c": {"type":"number","minimum":0,"unit":"%/C"},
     "$.derate_above_temp_c": {"type":"number","minimum":-60,"maximum":60,"unit":"C"},
-    "$.xd_subtransient_pu": {"type":"number","exclusiveMinimum":0,"unit":"pu"}
+    "$.xd_subtransient_pu": {"type":"number","exclusiveMinimum":0,"unit":"pu"},
+    "$.kva_factor": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.motor_pf": {"type":"number","minimum":0,"maximum":1,"unit":"-"}
   }
 }

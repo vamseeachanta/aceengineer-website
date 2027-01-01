@@ -66,7 +66,7 @@ const inputSchema = {
     fill_fractions: {
       type: 'array', minItems: 1, maxItems: 21,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      description: '[dimensionless]',
+      description: '[-]',
     },
   },
 };

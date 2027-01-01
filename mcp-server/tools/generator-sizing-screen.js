@@ -38,6 +38,8 @@ const inputSchema = {
     temp_derate_pct_per_c: { type: 'number', minimum: 0, title: '[%/C]', description: 'Manufacturer temperature rate [%/C]' },
     derate_above_temp_c: { type: 'number', minimum: -60, maximum: 60, title: '[C]', description: 'Temperature above which it applies [C]' },
     xd_subtransient_pu: { type: 'number', exclusiveMinimum: 0, title: '[pu]', description: "Unit Xd'' on its own kVA base [pu]" },
+    kva_factor: { type: 'number', exclusiveMinimum: 0, maximum: 1, title: '[-]', description: 'Maker kVA multiplier at the load power factor [-]' },
+    motor_pf: { type: 'number', exclusiveMinimum: 0, maximum: 1, title: '[-]', description: 'Motor starting power factor [-]' },
   },
 };
 
@@ -64,6 +66,18 @@ function crossCheck(a) {
       return `${rateField}: the ${key} derating leaves no capacity at this site`;
     }
   }
+  // Extreme but valid inputs (a power factor or multiplier near 5e-324) would overflow the kVA or the unit count.
+  const peak = Math.max(...a.load_profile_kw);
+  if (!Number.isFinite(peak / a.power_factor) || !Number.isFinite(a.step_load_kw / a.power_factor + a.motor_starting_kva)) {
+    return 'power_factor: too small for these loads (the required kVA is not a finite number)';
+  }
+  if (PAIRS.every(([, rateField]) => a[rateField] !== undefined) && a.unit_rating_kw !== undefined && a.unit_rating_kva !== undefined) {
+    const combined = PAIRS.reduce((f, [, r, above, site, per]) => f * factorOf(a[r], a[above], a[site], per), 1);
+    const kva = a.unit_rating_kva * (a.kva_factor ?? 1);
+    if (!Number.isFinite(peak / combined / a.unit_rating_kw) || !Number.isFinite(peak / combined / a.power_factor / kva)) {
+      return 'load_profile_kw: the unit count for this peak is not a finite number with these ratings, derating and kva_factor';
+    }
+  }
   return null;
 }
 
@@ -85,6 +99,8 @@ function compute(a) {
   const rating = a.unit_rating_kw ?? null;
   const ratingKva = a.unit_rating_kva ?? null;
   const xd = a.xd_subtransient_pu ?? null;
+  const kvaFactor = a.kva_factor ?? null;
+  const motorPf = a.motor_pf ?? null;
 
   const warnings = [];
   const factors = { altitude: null, temperature: null };
@@ -101,24 +117,34 @@ function compute(a) {
   const ratedKva = ratedKw === null ? null : ratedKw / pf;
   let running = null;
   let total = null;
-  // Both limits hold: the running units carry the rated kW on their kW rating and the rated kVA on their nameplate
-  // kVA. The load power factor and the unit's rated power factor can differ, so neither count follows from the other.
-  if (ratedKw !== null && rating !== null && ratingKva !== null) {
-    running = Math.max(count(ratedKw, rating), count(ratedKva, ratingKva));
-    total = REDUNDANCY[scheme](running);
-  } else if (rating === null || ratingKva === null) {
+  // Both limits hold: the running units carry the rated kW on their kW rating and the rated kVA on their kVA
+  // capacity at the load power factor. Below the unit's rated power factor (kW / kVA) the maker's kVA multiplier
+  // (STAMFORD AGN 113: 0.95 at 0.7 lagging) lowers that capacity; without it the count is withheld.
+  const belowRated = rating !== null && ratingKva !== null && pf < (rating / ratingKva) * (1 - 1e-9);
+  if (rating === null || ratingKva === null) {
     warnings.push('unit count not established: give unit_rating_kw and unit_rating_kva from the unit data');
+  } else if (belowRated && kvaFactor === null) {
+    warnings.push(`unit count not established: the load power factor ${pf} is below the unit's rated power factor `
+      + `${rating / ratingKva}; give kva_factor, the maker's kVA multiplier at the load power factor`);
+  } else if (ratedKw !== null) {
+    running = Math.max(count(ratedKw, rating), count(ratedKva, ratingKva * (kvaFactor ?? 1)));
+    total = REDUNDANCY[scheme](running);
   }
 
   const stepKva = motor + step / pf;
   let dip = null;
   if (xd === null) {
     warnings.push('voltage dip not established: give xd_subtransient_pu from the unit data');
-  } else if (running !== null && stepKva > 0) {
-    const s = stepKva / (running * ratingKva);
-    dip = 100.0 * xd * s / (1.0 + xd * s);
+  } else if (motor > 0 && motorPf === null) {
+    warnings.push('voltage dip not established: give motor_pf for the motor starting kVA');
   } else if (running !== null) {
-    dip = 0.0;
+    // Constant-impedance load behind jXd'' on the nameplate base B = N x unit kVA, at 1 pu EMF: the step and motor
+    // admittances add, Y = g - jb with g = (P + Pm) / B and b = (Q + Qm) / B (lagging), and |V| = 1 / |1 + jXd'' Y|.
+    const mpf = motorPf ?? 0;
+    const base = running * ratingKva;
+    const g = (step + motor * mpf) / base;
+    const b = (step * Math.sqrt(1 - pf * pf) / pf + motor * Math.sqrt(1 - mpf * mpf)) / base;
+    dip = 100.0 * (1.0 - 1.0 / Math.hypot(1.0 + xd * b, xd * g));
   }
   warnings.push('voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and '
     + 'engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient '
@@ -143,19 +169,24 @@ function compute(a) {
     method: 'Site derating: each manufacturer rate gives f = 1 - rate / 100 x max(0, site - threshold) / step (100 m for '
       + 'altitude, 1 C for temperature), and the combined factor is their product. Required rated kW = peak load / combined '
       + 'factor and required rated kVA = required rated kW / load power factor; running units N = the larger of '
-      + 'ceil(required rated kW / unit kW rating) and ceil(required rated kVA / unit nameplate kVA), a ratio on a whole '
-      + 'number counting as on it; the total adds the redundancy (n, n+1, n+2 or 2n). Step kVA = motor starting kVA + step '
-      + 'kW / power factor. Initial voltage dip by the impedance method on the N running units: S = step kVA / '
-      + "(N x unit nameplate kVA), dip = Xd'' S / (1 + Xd'' S).",
+      + 'ceil(required rated kW / unit kW rating) and ceil(required rated kVA / (unit nameplate kVA x k)), a ratio on a '
+      + 'whole number counting as on it, where k is the maker kVA multiplier at the load power factor (taken as 1 at or '
+      + 'above the rated power factor, unit kW / unit kVA, when not given; below it the count needs k); the total adds '
+      + 'the redundancy (n, n+1, n+2 or 2n). Step kVA = motor starting kVA + step kW / power factor, an arithmetic sum. '
+      + 'Initial voltage dip by complex impedance: the step (P = step kW, Q = P tan(acos PF), lagging) and the motor '
+      + 'start (motor kVA at motor_pf) are constant admittances g - jb on the base B = N x unit nameplate kVA, '
+      + "behind jXd'' at 1 pu EMF, so |V| = 1 / sqrt((1 + Xd'' b)^2 + (Xd'' g)^2) and dip = 100 (1 - |V|).",
     references: [...REFERENCES],
     assumptions: [
       'Site derating is linear in altitude and temperature above the thresholds the manufacturer gives.',
       'The combined derating factor applies to the kW and the kVA rating alike.',
-      'The block load is a constant impedance behind the subtransient reactance of the N running units.',
+      'The block load is a constant impedance at its stated power factor, lagging, behind the subtransient reactance of the N running units at 1 pu EMF.',
+      'The maker kVA multiplier k applies to the nameplate kVA for the count only; the reactance stays on the nameplate base.',
     ],
     validity_range: [
       'Screening of genset count and step voltage dip; not a manufacturer sizing or a motor-starting study.',
-      'Voltage regulator action, the motor power factor and the engine transient frequency dip are not modelled.',
+      'Voltage regulator action and the engine transient frequency dip are not modelled.',
+      'Below the rated power factor without the maker kVA multiplier the count and the dip are not established; with motor starting kVA but no motor starting power factor the dip is not established.',
       'ISO 8528-1 site derating factors are not held: without the manufacturer rates the rated kW, unit count and dip are not established.',
       'Without both the unit kW rating and its nameplate kVA the unit count and the dip are not established.',
     ],
@@ -164,7 +195,7 @@ function compute(a) {
 }
 
 // Synthetic site: 1800 kW peak at 0.8 power factor, 1500 m and 40 C, 1000 kW / 1250 kVA units derated 1 %/100 m above 1000 m and
-// 0.5 %/C above 25 C, Xd'' 0.15 pu, a 400 kW step with 600 kVA of motor starting.
+// 0.5 %/C above 25 C, Xd'' 0.15 pu, a 400 kW step with 600 kVA of motor starting at 0.4 power factor (assumed).
 const EXAMPLE = {
   load_profile_kw: [900, 1800, 1200],
   step_load_kw: 400,
@@ -180,6 +211,7 @@ const EXAMPLE = {
   temp_derate_pct_per_c: 0.5,
   derate_above_temp_c: 25,
   xd_subtransient_pu: 0.15,
+  motor_pf: 0.4,
 };
 
 module.exports = {
@@ -199,19 +231,20 @@ module.exports = {
     checked_against: {
       check_kind: 'hand calculation only',
       comparator: 'The tool example (1800 kW peak at PF 0.8, 1500 m and 40 C, 1000 kW / 1250 kVA units derated 1 %/100 m above 1000 m and '
-        + "0.5 %/C above 25 C, Xd'' 0.15 pu, 400 kW step with 600 kVA motor starting, n+1), worked by hand: altitude "
-        + '1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925; combined 0.87875; 1800 / 0.87875 = 2048.364 kW '
-        + 'and 2048.364 / 0.8 = 2560.455 kVA on 3 running units of 1000 kW / 1250 kVA, 4 with n+1; step 600 + 400 / 0.8 '
-        + '= 1100 kVA on 3 x 1250 kVA gives S = 0.29333 and dip 0.044 / 1.044 = 4.2146 %. The tool values. The golden values '
-        + 'of the cases whose rated power factor equals the load power factor are digitalmodel '
-        + 'power.generator_sizing.generator_sizing_screen on main; the 0.7 power factor case on 800 kW / 1000 kVA units '
-        + '(2 running, 3 installed, dip 0.045 / 1.045 = 4.3062 %) is by hand, as the engine takes no nameplate kVA. '
-        + 'No published worked example is pinned.',
+        + "0.5 %/C above 25 C, Xd'' 0.15 pu, 400 kW step with 600 kVA motor starting at PF 0.4, n+1), worked by hand: "
+        + 'altitude 1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925; combined 0.87875; 1800 / 0.87875 = '
+        + '2048.364 kW and 2048.364 / 0.8 = 2560.455 kVA on 3 running units of 1000 kW / 1250 kVA (k = 1 at the rated PF), '
+        + '4 with n+1; on B = 3750 kVA the step 400 + j300 and the start 240 + j549.909 give g = 0.170667, b = 0.226642 and '
+        + '|V| = 1 / sqrt(1.033996^2 + 0.0256^2), dip 3.3175 %. The golden derating factors and rated kW and kVA are '
+        + 'digitalmodel power.generator_sizing.generator_sizing_screen on main; the counts with the maker kVA multiplier '
+        + '(STAMFORD AGN 113: 0.95 at 0.7 lagging; 686 / 0.7 = 980 kVA on 950 kVA gives 2 running) and every dip are by an '
+        + 'independent complex-number calculation (500 kW at unity PF on 1000 kVA: 100 x (1 - 2 / sqrt(4.0225)) = 0.280069 %), '
+        + 'as the engine has neither. No published worked example is pinned.',
     },
     known_limits: [
       'Site derating is linear above the manufacturer\'s thresholds; no ISO 8528-1 or ISO 3046-1 factor is held, so without the rates the rated kW, count and dip are not established.',
-      'Voltage dip by the impedance method on the nameplate kVA of the running units, before excitation recovery; engine speed effects after it can deepen the dip, so the maximum transient dip is not verified.',
-      'The engine transient frequency dip and the motor power factor are not checked.',
+      'Voltage dip by complex impedance at the step and motor starting power factors on the nameplate kVA of the running units, before excitation recovery; engine speed effects after it can deepen the dip, so the maximum transient dip is not verified.',
+      'Below the rated power factor the count needs the maker kVA multiplier; with motor starting kVA the dip needs the motor starting power factor. The engine transient frequency dip is not checked.',
     ],
   },
   // digitalmodel cites ISO 8528-1 and IEEE 3002.7 by title with the edition not checked.
@@ -225,7 +258,7 @@ module.exports = {
       basis: 'linear manufacturer derating, unit count with redundancy and the impedance method of motor-starting studies, as ported by digitalmodel',
       example: 'A site peaks at 1800 kW at 0.8 power factor, 1500 m and 40 C. The 1000 kW / 1250 kVA units derate 1 % per 100 m above '
         + '1000 m and 0.5 % per C above 25 C, with Xd\'\' 0.15 pu. How many units are needed for n+1, and what is the voltage '
-        + 'dip on a 400 kW step with 600 kVA of motor starting?',
+        + 'dip on a 400 kW step with 600 kVA of motor starting at 0.4 power factor?',
     },
   },
 };

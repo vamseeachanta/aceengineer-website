@@ -9,7 +9,7 @@
 
 The original review used Anthropic's Economics page, Economic Index page and site map. It recorded each publication date from the page metadata and citation block. Section 5 identifies the data rechecked for this revision.
 
-**What they all measure.** Use of Claude, Anthropic's own models: conversations on Claude.ai, business traffic through Anthropic's API, Claude Code sessions, surveys of Claude users and interviews with Anthropic's customers. None is a sample of the whole economy. Where a paper tests the labour market (10 and 23 below), it uses public data (Current Population Survey, BEA, BLS) grouped by an exposure score built from Claude use.
+**Scope.** The usage studies cover Claude.ai conversations, API traffic and Claude Code sessions. Publication 5 explores policy scenarios. Publication 7 combines a staff survey and interviews with internal Claude Code transcripts. Publications 10 and 23 compare exposure estimates based on Claude use with public labour data. For example, publication 10 uses activity from August and November 2025 and tracks unemployment in the Current Population Survey back to 2016.
 
 | # | Published | Publication (link) | Data period | Data and method | Used in the article for |
 |---|---|---|---|---|---|
@@ -44,10 +44,10 @@ Reading method: publications 10 and 23 were read in full by the author; the othe
 
 ## 2. Limits of the Anthropic evidence
 
-- **Anthropic sells AI.** Its reports describe its own product and its own users and customers.
+- **Anthropic sells AI.** Its usage samples cover its own products and customers.
 - **Coverage.** Claude users are not the workforce: computer and mathematical occupations are about 30% of survey respondents against 4% of US employment (report 15). Enterprise accounts, Amazon Bedrock and Google Vertex traffic are excluded from most samples; early reports cover Free and Pro only.
 - **Classification.** Tasks, occupations, automation and success are labelled by Claude itself; the classifier model changed between releases (3.7 Sonnet, Sonnet 4, 4.5, 4.6), and the December 2026 data release says it is a fresh baseline not comparable with earlier reports. Automation shares for Aug 2025 differ by classifier (49% against 45%).
-- **One-week samples.** Releases 1 to 11 each rest on about a week of traffic; holidays and advertising weeks move the mix (report 11 names both).
+- **One-week samples.** Publications 3, 8, 9 and 11 each sampled a week of traffic. The same limit applies to the task analysis in [publication 1, Appendix E](https://arxiv.org/pdf/2503.04761#page=24) and the Claude.ai sample in publication 4. A single week can miss seasonal changes in the mix of tasks.
 - **Surveys and interviews.** The Economic Index Survey is of Claude users on personal plans and is not representative (report 15). Working with AI interviews 58 customers, not a random sample; its hiring finding is self-reported.
 - **Causality.** Anthropic's own labour papers call the young-worker result barely significant and say productivity gains in exposed industries are likely not all due to AI.
 - **Internal data.** Reports 7 and 21 describe one fast-growing AI company.

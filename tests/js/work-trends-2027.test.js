@@ -206,6 +206,13 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
     expect(text).toContain('Dec 2026');
   });
 
+  test('the one-week limit names the usage samples it covers', () => {
+    const limit = method.split('\n').find(line => line.includes('**One-week samples.'));
+    expect(limit).not.toMatch(/1 (?:to|through) 11/);
+    expect(limit).toContain('Publications 3, 8, 9 and 11');
+    expect(limit).toMatch(/Claude\.ai sample in publication 4/);
+  });
+
   test('charts are accessible and their numbers match facts.csv', () => {
     const svgs = doc.querySelectorAll('main figure svg.chart');
     expect(svgs).toHaveLength(2);
@@ -300,6 +307,12 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
     expect(clean(doc.querySelector('#figures + details'))).toContain(`${comparison} (${base.toFixed(2)}%)`);
     expect(method).toContain(comparison);
     expect(method).toContain('(4.2 + 4.3 + 4.2 + 3.9) / 4 = 4.15%');
+  });
+
+  test('the figures distinguish the industry baseline from annual company changes', () => {
+    const intro = clean(doc.querySelector('#figures + details > p'));
+    expect(intro).toMatch(/Industry changes [^.]*2020/);
+    expect(intro).toContain('Company changes compare consecutive fiscal years');
   });
 
   test.each([

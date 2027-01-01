@@ -97,7 +97,7 @@
     },
     "warnings": [],
     "references": [
-     "AAPG Wiki, Reserves estimation (2022), Volumetric estimation: 7758 bbl per acre-ft",
+     "AAPG Wiki, Reserves estimation, Volumetric estimation: 7758 bbl per acre-ft",
      "SPE PRMS (2018) probabilistic ranges as documented in worldenergydata docs/reference/petroleum-domain/reserves-classification.md"
     ]
    }
@@ -186,7 +186,7 @@
      "Recoverable oil is 13576500 STB in every draw, so the volume is deterministic: P90, P50 and P10 are the same value, equalled with probability 1 and exceeded with probability 0, not the 90, 50 and 10 % of their labels."
     ],
     "references": [
-     "AAPG Wiki, Reserves estimation (2022), Volumetric estimation: 7758 bbl per acre-ft",
+     "AAPG Wiki, Reserves estimation, Volumetric estimation: 7758 bbl per acre-ft",
      "SPE PRMS (2018) probabilistic ranges as documented in worldenergydata docs/reference/petroleum-domain/reserves-classification.md"
     ]
    }

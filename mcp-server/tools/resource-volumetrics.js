@@ -3,7 +3,7 @@
 // Oil in place and recoverable oil by volumetrics, with P90, P50 and P10 from independent draws.
 // Port of worldenergydata.reservoir.resource_estimation (compute_ooip, compute_eur, run_resource_estimation and
 // summarize_resources), with the same order of arithmetic and the same random stream:
-//   OOIP = 7758 A h phi (1 - Sw) / Bo   [STB]   (AAPG Wiki, Reserves estimation, 2022, Volumetric estimation)
+//   OOIP = 7758 A h phi (1 - Sw) / Bo   [STB]   (AAPG Wiki, Reserves estimation, Volumetric estimation)
 //   EUR  = OOIP RF                      [STB]
 // The engine samples with CPython's random.Random (Mersenne Twister MT19937). pythonRandom below is the same
 // generator, seeded as CPython seeds an integer, so a seed gives the engine's draws. Each input is sampled for
@@ -14,6 +14,7 @@
 
 const { RefusedInput } = require('./common');
 
+const VOLUMETRIC_SOURCE = 'AAPG Wiki, Reserves estimation, Volumetric estimation';
 const BARRELS_PER_ACRE_FT = 7758;
 const DEFAULT_ITERATIONS = 10000;
 const DEFAULT_SEED = 42;
@@ -197,12 +198,12 @@ function compute(a) {
       percentile_convention: 'equalled or exceeded: P90 <= P50 <= P10',
       reserves_classification: 'NOT_EVALUATED',
     },
-    method: 'OOIP = 7758 A h phi (1 - Sw) / Bo [STB], recoverable = OOIP x RF (AAPG Wiki, Reserves estimation, '
-      + 'Volumetric estimation, 2022). Monte Carlo: each input sampled independently, constant (one value), uniform '
+    method: `OOIP = 7758 A h phi (1 - Sw) / Bo [STB], recoverable = OOIP x RF (${VOLUMETRIC_SOURCE}). `
+      + 'Monte Carlo: each input sampled independently, constant (one value), uniform '
       + '(low, high) or triangular (low, most likely, high), CPython Mersenne Twister with a fixed seed. Percentiles are '
       + 'statistics.quantiles(n=10, method=inclusive) of the samples.',
     references: [
-      'AAPG Wiki, Reserves estimation (2022), Volumetric estimation: 7758 bbl per acre-ft',
+      `${VOLUMETRIC_SOURCE}: 7758 bbl per acre-ft`,
       'SPE PRMS (2018) probabilistic ranges as documented in worldenergydata '
         + 'docs/reference/petroleum-domain/reserves-classification.md',
     ],
@@ -271,7 +272,7 @@ module.exports = {
       summary: 'Oil in place and recoverable oil of a reservoir by the volumetric equation, as single values or as P90, '
         + 'P50 and P10 from uniform or triangular ranges of area, net pay, porosity, water saturation, formation volume '
         + 'factor and recovery factor. Fixed seed; independent inputs; not a reserves classification.',
-      basis: 'AAPG Wiki volumetric estimation (2022), as implemented by worldenergydata',
+      basis: `${VOLUMETRIC_SOURCE}, as implemented by worldenergydata`,
       example: 'A prospect covers 800 to 1,500 acres (most likely 1,000) with 30 to 70 ft of net pay (most likely 50) and '
         + 'porosity 0.15 to 0.25 (most likely 0.2). Water saturation is 0.3, Bo 1.2 rb/STB and the recovery factor 0.2 '
         + 'to 0.4. What are the P90, P50 and P10 oil in place and recoverable oil?',

@@ -1,6 +1,12 @@
 # `resource_volumetrics`
 
-`resource_volumetrics` returns the oil in place and the recoverable oil of a reservoir by the volumetric equation OOIP = 7758 A h phi (1 - Sw) / Bo (AAPG Wiki, Reserves estimation, 2022). Each input is one value, a uniform range (low, high) or a triangular range (low, most likely, high). With ranges the tool draws 10,000 independent samples with a fixed seed and gives P90, P50 and P10 in the equal-or-exceed convention of the SPE PRMS ranges: P90 is the volume equalled or exceeded with 90 % probability. Where draws are tied or constant, a percentile is equalled or exceeded with a higher probability than its label; a volume that is the same in every draw is equalled with probability 1 and exceeded with probability 0, and the tool then warns that it is deterministic. The same inputs and seed give the same answer in every run. The inputs are independent, oil only, with no risk weighting; the result is a volumetric screening estimate, not a reserves or resources classification, and not investment advice. The inputs below are invented.
+`resource_volumetrics` estimates oil in place and recoverable oil. It uses the equation OOIP = 7758 A h phi (1 - Sw) / Bo from the “Volumetric estimation” section of *Reserves estimation* on the AAPG Wiki. Recoverable oil equals OOIP times the recovery factor.
+
+Each input is a single value, a uniform range (low, high) or a triangular range (low, most likely, high). The tool samples the inputs independently. It defaults to 10,000 draws and seed 42. Repeating a run with the same inputs, draw count and seed gives the same result.
+
+The tool uses the SPE PRMS equal-or-exceed convention. P90 is the low estimate (10th percentile), P50 the median and P10 the high estimate (90th percentile). The probability of equalling or exceeding an estimate can be higher than its label when draws tie. If a volume is constant, all three estimates are identical. The tool warns separately for each constant volume, which is equalled with probability 1 and exceeded with probability 0.
+
+This oil-only screening estimate applies no risk weighting. It does not classify reserves or resources or provide investment advice. The example inputs are invented.
 
 Prompt:
 
@@ -105,3 +111,7 @@ Result:
   "reserves_classification": "NOT_EVALUATED"
 }
 ```
+
+## Continual improvement
+
+Compare the simulated percentiles with a published example when one provides the input distributions, sampling method and percentile convention.

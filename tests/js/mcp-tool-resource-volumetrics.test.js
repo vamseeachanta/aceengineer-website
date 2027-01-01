@@ -17,6 +17,13 @@ const CONSTANT = {
 describe('resource_volumetrics', () => {
   const tool = () => TOOLS.find(t => t.name === 'resource_volumetrics');
 
+  test('the method and tool page cite the AAPG section without an unverified revision year', () => {
+    const source = 'AAPG Wiki, Reserves estimation, Volumetric estimation';
+    const { method } = server().call('resource_volumetrics', CONSTANT).structuredContent;
+    expect(method.description).toContain(`(${source})`);
+    expect(tool().catalog.page.basis).toBe(`${source}, as implemented by worldenergydata`);
+  });
+
   test('single values give the closed form at every percentile', () => {
     // OOIP = 7758 x 1000 x 50 x 0.2 x (1 - 0.3) / 1.2 = 45,255,000 STB; EUR = 0.3 x OOIP = 13,576,500 STB.
     const r = server().call('resource_volumetrics', CONSTANT).structuredContent.result;

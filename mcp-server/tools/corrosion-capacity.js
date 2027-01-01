@@ -103,7 +103,7 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
     }, digitalmodelExample('corrosion_capacity')],
     assumptions: [
       'd_over_t is the defect depth divided by the wall thickness (d/t), not the diameter-to-wall ratio D/t of the other pipe tools.',
-      'One isolated longitudinal corrosion defect in steel pipe under internal pressure alone.',
+      'One isolated longitudinal corrosion defect in carbon steel pipe under internal pressure alone. Plastic collapse governs.',
       'The calculation uses SMTS and the supplied dimensions without adjustments for measurement uncertainty or corrosion growth.',
       'The strength reduction for temperature is the value supplied by the user. At 50 °C or below none is needed (2.6 of the 2010 edition).',
       'No usage factor is applied. The separate digitalmodel allowable pressure calculation is excluded.',
@@ -115,14 +115,14 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
       'Tool limits are 0.4 to 200 in outside diameter, 0.04 to 10 in wall thickness, 1000 to 90650 psi SMTS and -50 to 200 °C. '
         + 'Axial length is 0 to 1000 in and must be positive for nonzero depth.',
     ],
-    warnings: [],
+    warnings: ['Do not use this pressure if brittle fracture could govern. Check material toughness at the minimum operating temperature.'],
   };
 }
 
 module.exports = {
   name: 'corrosion_capacity',
   title: 'Remaining burst capacity of corroded pipe (DNV-RP-F101 Part B)',
-  description: 'Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. One axial defect, d/t ≤ 0.85, up to X80.',
+  description: 'Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. Carbon steel through X80, plastic collapse only. One axial defect, d/t ≤ 0.85.',
   inputSchema,
   crossCheck,
   compute,
@@ -134,6 +134,22 @@ module.exports = {
   // Part B, Section 8.2, was read in the October 2010 edition.
   editionBasis: require('./common').followsEdition('DNV-RP-F101', '2010-10'),
   example: { outside_diameter_in: 30, wall_thickness_in: 0.375, defect_depth_in: 0.15, defect_length_in: 8, smts_psi: 66700, pipe_temperature_c: 20 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand calculation of the golden X52 case (the website golden fixture corrosion_capacity.json), equal to digitalmodel '
+        + 'dnv_f101_single_defect in parity and to digitalmodel test_dnv_rp_f101.py::test_hand_calc_golden. Worked again in this batch: '
+        + 'D 30 in, t 0.375 in, d 0.15 in, L 8 in, SMTS 66,700 psi: Q = sqrt(1 + 0.31 x 64 / 11.25) = 1.6624, intact 2 x 0.375 x 66,700 / 29.625 '
+        + '= 1688.6 psi, capacity 1688.6 x 0.6 / (1 - 0.4 / 1.6624) = 1334.2 psi; with a 4351 psi temperature reduction 1247.2 psi. '
+        + 'Part B 8.2 step 1, 1.8 and 2.6 were read in the October 2010 edition (issue #374); its Appendix B Example 6 is not pinned as a golden case.',
+    },
+    known_limits: [
+      'Unfactored capacity: no usage factor and no allowable pressure; the result is not a pass for operation.',
+      'One isolated longitudinal defect under internal pressure alone: interacting defects, circumferential defects and combined loads are not covered.',
+      'Nominal dimensions: measurement uncertainty and corrosion growth are not applied, so a measured depth below the true depth overstates the capacity.',
+      'Checked against the October 2010 edition only; later editions were not compared.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 12,

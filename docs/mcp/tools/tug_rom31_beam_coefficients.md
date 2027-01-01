@@ -1,6 +1,6 @@
 # `tug_rom31_beam_coefficients`
 
-`tug_rom31_beam_coefficients` gives the beam (90 deg) wind and current force coefficients and yaw moment coefficients of a ship from Puertos del Estado ROM 3.1-99 (Spanish edition, free from puertos.es), values and table numbers only. The wind coefficient is the Table 4.1 simplified-form factor C_VF (1.0 to 1.3, 1.3 without model tests) on the lateral wind area A_LV, and the wind yaw coefficient about the centre of gravity is K_ev C_VF with the Table 4.1 K_ev at 90 deg by superstructure position and loading, yaw arm the overall length. The current coefficient is C_CT (Table 4.2, 1.00 in deep water to 6.00 at depth/draft 1.00) plus the Table 4.3 friction part C_r (Lpp + 2D) B / (Lpp D), on A_LC = Lpp D; K_ec is 0 at 90 deg. Given the centre of gravity forward of midships x_g, both yaw coefficients move to midships by (x_g / L) C_y. The outputs `wind_area_m2`, `wind_cy`, `wind_cn`, `cur_area_m2`, `cur_cy`, `cur_cn` and `length_m` are the drag-form inputs of `tug_push_alongside`. The spread is C_VF 1.0 to 1.3 with the general-form C_VT 1.25 inside it, the ballast and full-load K_ev rows, and C_r 0.001 (new) to 0.004 (in service). The 5.7.3 a) holding factor 1.25 and the ROM densities (air 1.225, salt water 1030 kg/m3) are reported, not applied. It is a port of digitalmodel `tug.rom31_beam_coefficients.beam_coefficients`, part of digitalmodel issue 7718. Not established: the C_CT curve against depth/draft (Table 4.2 graph, p. 134), so C_CT is an input; the Table 4.1 general form as printed; the tug push fractions in waves and with speed (Figure 5.05). The digitalmodel example combines destroyer windage from UFC 4-159-03 (2020) Figure 4-5 with the FFG-7 hull from Figure 4-11 and a generic overall length of 135.6 m. Figure 4-11 gives a 124.36 m waterline length (LwL). For this example, we assume Lpp = LwL.
+`tug_rom31_beam_coefficients` gives the beam (90 deg) wind and current force coefficients and yaw moment coefficients of a ship from Puertos del Estado ROM 3.1-99 (Spanish edition, free from puertos.es), values and table numbers only. The wind coefficient is the Table 4.1 simplified-form factor C_VF (1.0 to 1.3, 1.3 without model tests) on the lateral wind area A_LV, and the wind yaw coefficient about the centre of gravity is K_ev C_VF with the Table 4.1 K_ev at 90 deg by superstructure position and loading, yaw arm the overall length. The current coefficient is C_CT (Table 4.2, 1.00 in deep water to 6.00 at depth/draft 1.00) plus the Table 4.3 friction part C_r (Lpp + 2D) B / (Lpp D), on A_LC = Lpp D; K_ec is 0 at 90 deg. Given the centre of gravity forward of midships x_g, both yaw coefficients move to midships by (x_g / L) C_y. The outputs `wind_area_m2`, `wind_cy`, `wind_cn`, `cur_area_m2`, `cur_cy`, `cur_cn` and `length_m` are the drag-form inputs of `tug_push_alongside`. The spread is C_VF 1.0 to 1.3 with the general-form C_VT 1.25 inside it, the ballast and full-load K_ev rows, and C_r 0.001 (new) to 0.004 (in service). The 5.7.3 a) holding factor 1.25 and the ROM densities (air 1.225, salt water 1030 kg/m3) are reported, not applied. Give either `c_ct` or `water_depth_m`. With `water_depth_m`, C_CT is interpolated linearly in the Table 4.2 graph readings (p. 134) from depth/draft 1.2 (5.46) to 7.0 (1.06), and the deep-water 1.00 is assumed beyond 7.0; `c_ct_uncertainty` is the reading uncertainty, and the readings are assumed pending verification against the printed ROM 3.1-99. Below depth/draft 1.2 the value is not established and the depth is refused. It is a port of digitalmodel `tug.rom31_beam_coefficients.beam_coefficients` and `current_transverse_factor`, part of digitalmodel issue 7718. Not established: C_CT below depth/draft 1.2; the Table 4.1 general form as printed; the tug push fractions in waves and with speed (Figure 5.05). The digitalmodel example combines destroyer windage from UFC 4-159-03 (2020) Figure 4-5 with the FFG-7 hull from Figure 4-11 and a generic overall length of 135.6 m. Figure 4-11 gives a 124.36 m waterline length (LwL). For this example, we assume Lpp = LwL.
 
 Prompt:
 
@@ -39,6 +39,10 @@ Result:
   "cur_cy_new_hull": 1.0028246477329614,
   "cur_cy_in_service": 1.011298590931846,
   "cur_friction_part": 0.01129859093184583,
+  "c_ct": 1,
+  "c_ct_status": "given",
+  "c_ct_uncertainty": null,
+  "depth_draft_ratio": null,
   "length_m": 135.6,
   "yaw_about": "centre_of_gravity",
   "holding_load_factor": 1.25,
@@ -49,7 +53,7 @@ Result:
 
 Warning: The yaw coefficients are about the centre of gravity (Tables 4.1 and 4.2); the transfer to midships, which tug_push_alongside uses, needs cg_fwd_m, which was not given.
 
-Warning: The C_CT curve against depth/draft (Table 4.2 graph, p. 134) is not transcribed; C_CT is a caller input within 1.00 to 6.00.
+Warning: C_CT = 1 is a caller input; the C_CT curve against depth/draft (Table 4.2 graph, p. 134) is used only when water_depth_m is given instead.
 
 Warning: The Table 4.1 general form as printed repeats C_VL cos^2 in its second term; its beam value rests on the C_VT definition (1.25 at 90 deg) only.
 

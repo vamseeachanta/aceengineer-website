@@ -57,7 +57,7 @@ describe('cooling_redundancy_screen', () => {
   });
 
   test('the plant is the product of subsystems and header; a looped header is two paths', () => {
-    const r = ok({ ...CASE, header_mtbf_h: 9990, header_mttr_h: 10 }).result;
+    const r = ok({ ...CASE, header_basis: 'per_path', header_mtbf_h: 9990, header_mttr_h: 10 }).result;
     const aH = 1 - (1 - 0.999) ** 2;
     expect(r.header_availability).toBeCloseTo(aH, 15);
     expect(r.availability).toBeCloseTo(0.999702 * aH, 12);
@@ -66,6 +66,32 @@ describe('cooling_redundancy_screen', () => {
     expect(single.header_availability).toBeCloseTo(0.999, 15);
     expect(single.concurrently_maintainable).toBe(false);
     expect(single.single_points_of_failure).toContain('header: single distribution header (no alternate path)');
+  });
+
+  test('looped header refuses ambiguous or whole-header times before crediting redundancy', () => {
+    const args = { ...CASE, it_load_kw: 1000, header_mtbf_h: 990, header_mttr_h: 10 };
+    const refused = run(args);
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toMatch(/per_path.*whole.header/i);
+    expect(run({ ...args, header_basis: 'whole_header' }).isError).toBe(true);
+    expect(run({ ...args, header: 'single', header_basis: 'per_path' }).isError).toBe(true);
+    expect(run({ ...CASE, header_basis: 'per_path' }).isError).toBe(true);
+    for (const field of ['header_mtbf_h', 'header_mttr_h']) {
+      expect(tool.inputSchema.properties[field].description).toMatch(/per path.*looped/i);
+    }
+    const { result, warnings } = ok({ ...args, header_basis: 'per_path' });
+    expect(result.header_availability).toBeCloseTo(0.9999, 12);
+    expect(result.downtime_h_per_yr).toBeCloseTo(8760 * (1 - 0.9999 ** 2), 8);
+    expect(warnings.join(' ')).toMatch(/per path.*whole.header/i);
+  });
+
+  test('overlapping series outages can give higher availability than the independent estimate', () => {
+    const { result, warnings } = ok(sub({ configuration: 'N', mtbf_h: 980, mttr_h: 20 },
+      { header: 'single', header_mtbf_h: 9990, header_mttr_h: 10 }));
+    expect(result.availability).toBeCloseTo(0.98 ** 2 * 0.999, 12);
+    expect((1 - 0.02 - 0.02 + 0.015) * 0.999).toBeGreaterThan(result.availability);
+    expect(warnings.join(' ')).toMatch(/higher or lower/i);
+    expect(warnings.join(' ')).not.toMatch(/true availability is lower/i);
   });
 
   test('small N+2 outage probabilities survive the comparison and series product', () => {
@@ -78,7 +104,7 @@ describe('cooling_redundancy_screen', () => {
     expect(r.subsystems[0].comparison[2].downtime_h_per_yr / down).toBeCloseTo(1, 12);
     expect(r.downtime_h_per_yr / down).toBeCloseTo(1, 12);
     const pair = ok({ ...args, subsystems: [towers, { ...towers, name: 'pumps' }],
-      header: 'looped', header_mtbf_h: 9999999.9, header_mttr_h: 0.1 }).result;
+      header: 'looped', header_basis: 'per_path', header_mtbf_h: 9999999.9, header_mttr_h: 0.1 }).result;
     const up = 1 - down / 8760;
     expect(pair.downtime_h_per_yr / (down + up * down + up ** 2 * 1e-16 * 8760)).toBeCloseTo(1, 12);
   });

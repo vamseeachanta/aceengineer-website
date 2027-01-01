@@ -20,9 +20,9 @@ const units = {
   'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
-  // A pressure gradient or a powered pressure is refused: psia/ft, psia per foot, psia², psia^2, psia·ft, psia x ft,
-  // psia-ft, psia.ft, psia ft (review round 3 of the shut_in_wellhead_pressure PR, point 2).
-  psia: /^psia\b(?!\s*(?:[\/·×⋅*^²³]|per\b|x\s*\(?\s*[a-z]|-\s*[a-z]|(?:ft|feet|foot|m|in)\b)|\.(?=[a-z]))/i,
+  // Credit standalone psia at a sentence boundary, before prose or before the next line's value.
+  // A word boundary alone also matches the start of compound units such as psia (per ft) and psia ft3.
+  psia: /^psia(?=\s*$|[),;:!?]|\.(?:\s|$)|\s+\(?(?:and|at|for|with|in\s+(?:a|the|this)|absolute|z)\b|\r?\n\s*\d)/i,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,
@@ -39,7 +39,9 @@ const units = {
 function quantities(text) {
   // Unicode hyphens U+2010 to U+2013 (hyphen, non-breaking, figure dash, en dash), minus U+2212 and the small and
   // full-width hyphen-minus read as '-'. A range stays positive: in '60–70' the '-' follows a digit, so 70 has no sign.
-  const clean = text.replace(/[\x60*_]/g, '').replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-');
+  const clean = text.replace(/[\x60*_]/g, '')
+    .replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-')
+    .replace(/[∕⁄／]/g, '/');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),

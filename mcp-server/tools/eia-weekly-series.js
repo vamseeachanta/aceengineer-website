@@ -158,12 +158,12 @@ const inputSchema = {
     feed: {
       type: 'string',
       enum: Object.keys(SERIES),
-      description: 'EIA weekly feed',
+      description: 'EIA feed',
     },
     series: {
       type: 'string',
       enum: Object.values(SERIES).flatMap(Object.keys),
-      description: 'EIA series id: stocks [thousand bbl], rates thousand bbl/d, WPULEUS3 %, gas Bcf',
+      description: 'EIA series id; the result gives its name and unit',
     },
     start_date: dateField(),
     end_date: dateField(),
@@ -266,9 +266,9 @@ function compute(args) {
 
 module.exports = {
   name: 'eia_weekly_series',
-  title: 'EIA weekly series: US crude and product stocks, refinery runs, gas storage',
-  description: 'One EIA weekly series as published between two dates: US petroleum stocks, refinery runs and supply '
-    + '(from 1982) or gas storage (from 2010). No forecast.',
+  title: 'EIA weekly US petroleum and gas storage series',
+  description: 'One EIA weekly series as published: US petroleum stocks, refinery runs, supply '
+    + 'or gas storage. Pinned snapshot, no forecast.',
   inputSchema,
   crossCheck: () => null,
   compute,

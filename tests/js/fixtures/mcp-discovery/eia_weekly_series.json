@@ -55,8 +55,7 @@
         "NW2_EPG0_SNO_R33_BCF",
         "NW2_EPG0_SWO_R34_BCF",
         "NW2_EPG0_SWO_R35_BCF"
-      ],
-      "unit": "thousand bbl"
+      ]
     },
     "$.start_date": {
       "type": "string",

@@ -47,7 +47,7 @@ Run the offline tests with `npm test -- --runInBand --runTestsByPath tests/js/mc
 
 ## Discovery check
 
-Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. The combined limit is 48,000 characters plus 1,300 for each tool added after #421 (`ebba42f`); [list-limit.js](list-limit.js) computes it from the tool modules, and the script prints it and fails above it. The table records the measurements made for #421.
+Run `node tests/mcp-acceptance/discovery.js` from the repository root. Supply another source directory as the first argument to measure that version. The script counts the whole JSON reply to `tools/list` with request ID 1. It adds the instruction string from `initialize` or `server/discover`. Each tool entry may use the larger of 1,300 characters and its skeleton + 250 (the entry with every title and description emptied), at most 1,800, or its recorded size if [list-limit.js](list-limit.js) names it in `EXCEPTIONS` (that list only shrinks). The limit is at most 1,800, even when the skeleton + 250 is larger; a tool that cannot fit within 1,800 must be split. The combined limit is the sum of the per-tool limits, one separator per tool and a fixed allowance for the wrapper and instructions, so a new tool is judged by its own size. The script prints the limit, fails above either rule and says what to shorten. The table records the measurements made for #421.
 
 | Protocol | Version | List | Instructions | Total |
 | --- | --- | ---: | ---: | ---: |

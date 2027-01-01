@@ -15,8 +15,8 @@ const { pyRound, fsum, percentile, ulp } = require('../../mcp-server/numeric');
 const { pageLocals } = require('../../mcp-server/catalog');
 const { statedToolCount } = require('./fixtures/tool-count-text');
 const { discover, fields } = require('../mcp-acceptance/discovery');
-const { listLimit, formatCount, RESERVE } = require('../mcp-acceptance/list-limit');
-const LIST_LIMIT = listLimit(TOOLS.map(t => t.name));
+const { listLimit, formatCount, toolProblems, totalProblem } = require('../mcp-acceptance/list-limit');
+const LIST_LIMIT = listLimit(discover(createHandler, false).tools);
 
 const ROOT = path.join(__dirname, '..', '..');
 const golden = require('./fixtures/mcp-golden');
@@ -284,24 +284,20 @@ describe('legacy protocol (2025-11-25 and earlier)', () => {
     expect(post({ jsonrpc: '2.0', id: 9, method: 'ping' }).json).toEqual({ jsonrpc: '2.0', id: 9, result: {} });
   });
 
-  test.each(['initialize', 'server/discover'])(`%s leaves at least ${formatCount(RESERVE)} characters for new tools`, method => {
-    const { sizes } = discover(createHandler, method === 'server/discover');
-    const remaining = LIST_LIMIT - sizes.total;
-    if (remaining < RESERVE) {
-      throw new Error(`${method} uses ${formatCount(sizes.total)} of ${formatCount(LIST_LIMIT)} characters. `
-        + `Save ${formatCount(RESERVE - remaining)} more by sharing repeated input schemas or shortening `
-        + 'field titles and tool listDescription text that repeat units or server instructions.');
-    }
+  // Each tool is judged by its own entry: the larger of 1,300 and its skeleton + 250 (at most 1,800), or its recorded
+  // size if it is in EXCEPTIONS (list-limit.js).
+  test('every tools/list entry stays within its own limit', () => {
+    expect(toolProblems(discover(createHandler, false).tools)).toEqual([]);
   });
 
-  // The limit follows from the tool modules: 48,000 plus 1,300 for each tool added after ebba42f (list-limit.js).
-  test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay below ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
+  // The whole reply: the sum of the per-tool limits plus a fixed allowance (list-limit.js). A new tool edits no limit.
+  test.each([{}, { _meta: MODERN_META }])(`tools/list plus server instructions stay within ${formatCount(LIST_LIMIT)} characters (%j)`, params => {
     const response = post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params });
     expect(response.json.result.tools.map(t => t.name)).toEqual(TOOLS.map(t => t.name));
     expect(response.body).not.toContain('undefined');
     const method = params._meta ? 'server/discover' : 'initialize';
     const { instructions } = post({ jsonrpc: '2.0', id: 1, method, params }).json.result;
-    expect(response.body.length + instructions.length).toBeLessThan(LIST_LIMIT);
+    expect(totalProblem(response.json.result.tools, response.body.length + instructions.length)).toBe('');
 
     const tools = response.json.result.tools;
     // The order published before the list was generated is kept; later tools follow.
@@ -1101,6 +1097,8 @@ describe('result envelope', () => {
     const supplied = at({ drag_coefficient: 1.05, diameter_m: 0.5 });
     expect(supplied.result.drag_n_per_m).toBeCloseTo(1076.25, 9); // 0.5 x 1025 x 1.05 x 0.5 x 4
     expect(supplied.result.drag_coefficient_source).toBe('supplied');
+    expect(supplied.method.edition_basis).toMatch(/^Caller-supplied Cd.*DNV-RP-C205.*was not applied/);
+    expect(at({ roughness_ratio: 0.001 }).method.edition_basis).toMatch(/^Follows DNV-RP-C205 2010-10\./);
   });
 
   test('current_drag requires a supplied coefficient for positive flow at or below Re 1,000,000', () => {
@@ -1111,7 +1109,38 @@ describe('result envelope', () => {
     expect(low.content[0].text).toMatch(/Reynolds.*1,000,000.*drag_coefficient/);
     expect(low.structuredContent).toBeUndefined();
     expect(at({ drag_coefficient: 1.2 }).structuredContent.result.drag_n_per_m).toBeCloseTo(61.5, 9);
-    expect(at({ current_speed_m_s: 0, roughness_ratio: 0 }).structuredContent.result.drag_n_per_m).toBe(0);
+    // Zero current: zero drag, but the roughness relation (Re > 1,000,000) gives no coefficient.
+    for (const roughness_ratio of [0, 1e-3, 0.1]) {
+      const still = at({ current_speed_m_s: 0, roughness_ratio }).structuredContent;
+      expect(still.result).toMatchObject({ drag_n_per_m: 0, reynolds_number: 0, drag_coefficient: null,
+        drag_coefficient_source: 'not_applicable_zero_current' });
+      expect(still.warnings.join(' ')).toMatch(/zero current.*1,000,000.*no drag coefficient/i);
+    }
+    const stillSupplied = at({ current_speed_m_s: 0, drag_coefficient: 1.2 }).structuredContent;
+    expect(stillSupplied.result).toMatchObject({ drag_n_per_m: 0, drag_coefficient: 1.2, drag_coefficient_source: 'supplied' });
+    expect(stillSupplied.warnings).toEqual([]);
+    // Input domain: JSON numbers, or text that is exactly a plain number (read as that number, coerce.js).
+    // Booleans, other text, null, arrays and objects are refused for each field.
+    for (const field of ['current_speed_m_s', 'diameter_m', 'roughness_ratio']) {
+      for (const bad of [true, false, 'x', 'NaN', 'Infinity', '1,000', '0x10', '0.1 m', '2026-12-31', '', null, [0], {}]) {
+        const reply = call('current_drag', { current_speed_m_s: 0, diameter_m: 0.1, roughness_ratio: 0, [field]: bad });
+        expect(reply.isError).toBe(true);
+        expect(reply.structuredContent).toBeUndefined();
+      }
+    }
+    const asText = call('current_drag', { current_speed_m_s: '0', diameter_m: '0.1', roughness_ratio: '0' }).structuredContent;
+    expect(asText.result).toMatchObject({ drag_n_per_m: 0, drag_coefficient: null });
+    // A direct compute() call refuses the same domain, including NaN, null, BigInt and Date at zero current.
+    const { compute: dragCompute } = require('../../mcp-server/tools/current-drag');
+    const zero = { current_speed_m_s: 0, diameter_m: 0.1, roughness_ratio: 0 };
+    for (const field of ['current_speed_m_s', 'diameter_m', 'roughness_ratio', 'water_density_kg_m3', 'kinematic_viscosity_m2_s']) {
+      for (const bad of [NaN, Infinity, null, true, '0', 1n, new Date(0), [0], {}]) {
+        expect(() => dragCompute({ ...zero, [field]: bad })).toThrow(/Input refused/);
+      }
+    }
+    expect(() => dragCompute({ diameter_m: 0.1, roughness_ratio: 0 })).toThrow(/Input refused/);
+    expect(() => dragCompute({ ...zero, drag_coefficient: 1.2 })).toThrow(/exactly one/);
+    expect(dragCompute(zero).result).toMatchObject({ drag_n_per_m: 0, drag_coefficient: null });
 
     const limit = { diameter_m: 1, kinematic_viscosity_m2_s: 1e-6, roughness_ratio: 0 };
     expect(at(limit).isError).toBe(true);

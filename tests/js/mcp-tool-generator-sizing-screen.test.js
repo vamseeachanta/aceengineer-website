@@ -177,7 +177,7 @@ describe('generator_sizing_screen', () => {
     expect(o.result.units_total).toBeNull();
     expect(o.result.voltage_dip_pct).toBeNull();
     expect(o.warnings.some(w => w.includes('give kva_factor'))).toBe(true);
-    // At or above the rated power factor the nameplate kVA applies as it is (1250 / 1000 = 0.8 rated, 0.8 load).
+    // At or above the rated power factor the nameplate kVA applies as it is (1000 / 1250 = 0.8 rated, 0.8 load).
     const { kva_factor: _k, ...at } = { ...CASE };
     expect(ok(at).units_running).toBe(3);
   });

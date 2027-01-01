@@ -1670,9 +1670,9 @@
         {
           "name": "fill_fractions",
           "type": "array",
-          "unit": "-",
+          "unit": "dimensionless",
           "required": true,
-          "description": "[-]"
+          "description": "[dimensionless]"
         }
       ],
       "method_references": [

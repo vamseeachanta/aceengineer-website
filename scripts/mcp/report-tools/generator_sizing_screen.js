@@ -29,7 +29,7 @@ module.exports = {
     required_rated_kva: ['Required rated apparent power', 'S_rated', 'kVA'],
     units_running: ['Running units', 'N', '—'],
     units_total: ['Installed units', 'N_total', '—'],
-    step_kva: ['Step apparent power', 'S_step', 'kVA'],
+    step_kva: ['Arithmetic sum of step and motor kVA', 'S_step', 'kVA'],
     voltage_dip_pct: ['Voltage dip on the step', 'ΔV', '%'],
   },
   plot: ({ n }) => ({

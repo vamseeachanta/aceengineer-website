@@ -19,16 +19,10 @@
 const CHECK_KINDS = ['published example', 'independent code', 'hand calculation only'];
 
 const EVIDENCE_PENDING = [
-  'asset_class_value_anchor',
   'bsee_production_lookup',
-  'cad_feature_feasibility_check',
   'code_values_needed',
   'deckhand_status',
-  'fatigue_margin_screen',
   'find_tool',
-  'lateral_pile_response',
-  'pile_axial_load_displacement',
-  'production_profile',
   'tool_details',
   'write_report',
 ];

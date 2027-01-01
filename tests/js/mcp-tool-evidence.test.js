@@ -237,7 +237,7 @@ test('the eleventh batch is off the pending list with the kind of its golden-cas
   }
 });
 
-test('the twelfth batch is off the pending list with the kind of its golden-case review basis', () => {
+test('the thirty-first batch is off the pending list with the kind of its golden-case review basis', () => {
   const kinds = {
     tolerance_stackup_1d: 'hand calculation only',
     jtube_pull_in: 'hand calculation only',
@@ -469,6 +469,34 @@ test('the twenty-ninth batch is off the pending list with the kind of its golden
   const kinds = {
     suction_caisson_installation: 'hand calculation only',
     static_dynamic_joint_rotation: 'independent code',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the thirtieth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    fatigue_margin_screen: 'hand calculation only',
+    pile_axial_load_displacement: 'hand calculation only',
+    production_profile: 'hand calculation only',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the thirty-first batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    lateral_pile_response: 'hand calculation only',
+    cad_feature_feasibility_check: 'hand calculation only',
+    asset_class_value_anchor: 'hand calculation only',
   };
   for (const [name, kind] of Object.entries(kinds)) {
     expect(EVIDENCE_PENDING).not.toContain(name);

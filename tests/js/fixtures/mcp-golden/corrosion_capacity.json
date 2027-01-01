@@ -20,7 +20,9 @@
      "Q": 1.6623945246407532,
      "tensile_strength_used_psi": 66700
     },
-    "warnings": [],
+    "warnings": [
+     "Do not use this pressure if brittle fracture could govern. Check material toughness at the minimum operating temperature."
+    ],
     "references": [
      "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
      "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
@@ -45,7 +47,9 @@
      "Q": 1.6623945246407532,
      "tensile_strength_used_psi": 66700
     },
-    "warnings": [],
+    "warnings": [
+     "Do not use this pressure if brittle fracture could govern. Check material toughness at the minimum operating temperature."
+    ],
     "references": [
      "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
      "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
@@ -70,7 +74,9 @@
      "Q": 17.28004629623428,
      "tensile_strength_used_psi": 82700
     },
-    "warnings": [],
+    "warnings": [
+     "Do not use this pressure if brittle fracture could govern. Check material toughness at the minimum operating temperature."
+    ],
     "references": [
      "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
      "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
@@ -95,7 +101,9 @@
      "Q": 5.386038596659504,
      "tensile_strength_used_psi": 77600
     },
-    "warnings": [],
+    "warnings": [
+     "Do not use this pressure if brittle fracture could govern. Check material toughness at the minimum operating temperature."
+    ],
     "references": [
      "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
      "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"
@@ -121,7 +129,9 @@
      "Q": 1.6623945246407532,
      "tensile_strength_used_psi": 62349
     },
-    "warnings": [],
+    "warnings": [
+     "Do not use this pressure if brittle fracture could govern. Check material toughness at the minimum operating temperature."
+    ],
     "references": [
      "DNV-RP-F101 Part B (single defect, as implemented by digitalmodel dnv_f101_single_defect)",
      "DNV-RP-F101 (October 2010) 1.8 (grade limit) and 2.6 (strength reduction for temperature)"

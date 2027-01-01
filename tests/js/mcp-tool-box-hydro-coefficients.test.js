@@ -121,6 +121,36 @@ describe('box_hydro_coefficients', () => {
     }
   });
 
+  // After-merge read of #576: dimensions that give a table end exactly. 1.2 / sqrt(3.6 x 0.4) = 1.2 / 1.2 = 1 gives T1
+  // CDS 1.15 (JavaScript: 0.9999999999999998); 1.04 / 0.00104 = 1000 gives T3 CA 1 (JavaScript: 1000.0000000000001).
+  // digitalmodel 470707d9 _lookup snaps a ratio within math.isclose(rel_tol=1e-9) of a table end to that end.
+  const ends = { perforation_pct: 0, xg_m: 0, yg_m: 0, zg_m: 0 };
+  const t1End = { ...ends, weight_air_te: 2, weight_water_te: 1.8, length_m: 3.6, width_m: 1.2, height_m: 0.4 };
+  const t3End = { ...ends, weight_air_te: 0.006, weight_water_te: 0.0055, length_m: 1.04, width_m: 1.04, height_m: 0.00104 };
+  test.each([[t1End, 'cds_y', 1.15], [t3End, 'ca_plate_x', 1]])('a ratio at a table end within 1e-9 is on the table (%#)',
+    (args, key, expected) => {
+      const reply = run(args);
+      expect(reply.isError).toBe(false);
+      expect(reply.structuredContent.result[key]).toBe(expected);
+    });
+
+  // Beyond the tolerance the ratio is still refused: 1.2 (1 - 1e-6) / 1.2 at T1 and 1000 (1 + 1e-6) at T3.
+  test.each([
+    [{ ...t1End, width_m: 1.2 * (1 - 1e-6) }, /table T1: ratio 1\.0000 is outside 1 to 1000/],
+    [{ ...t3End, height_m: 0.00104 / (1 + 1e-6) }, /table T3: ratio 1000\.0010 is outside 1 to 1000/],
+  ])('a ratio beyond a table end by 1e-6 is refused (%#)', (args, message) => {
+    const reply = run(args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(message);
+  });
+
+  // The endpoint calls keep the shared input domain: non-numbers in any field are refused.
+  test.each(INPUTS)('%s of an endpoint call refuses values that are not finite numbers', field => {
+    for (const bad of [true, null, NaN, '1.2 m', '2026-12-31', {}]) {
+      expect([field, bad, run({ ...t1End, [field]: bad }).isError]).toEqual([field, bad, true]);
+    }
+  });
+
   test('golden case 3 is refused: the y-face L/D of 0.66 is outside table T1, named with its ratio', () => {
     const reply = run({ weight_air_te: 15, weight_water_te: 13, length_m: 12, width_m: 2.5, height_m: 1.2,
       perforation_pct: 40, xg_m: 0, yg_m: 0, zg_m: 0.6 });

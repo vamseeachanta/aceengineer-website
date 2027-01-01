@@ -4,6 +4,8 @@
 module.exports = {
   labels: {
     moment_other_axis_knm: ['Moment reducing the length', 'M_L', 'kN·m'],
+    torsion_knm: ['Torsion about the vertical axis', 'T', 'kN·m'],
+    torsion_sliding_utilisation: ['Sliding utilisation under H and torsion, Dunne (2016)', 'U_HT', '—'],
     su_mudline_kpa: ['Undrained shear strength at the mudline', 's_u0', 'kPa'],
     su_gradient_kpa_per_m: ['Strength gradient', 'k', 'kPa/m'],
     roughness: ['Base roughness', 'r', '—'],

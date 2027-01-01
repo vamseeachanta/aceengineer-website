@@ -64,6 +64,11 @@
    "rel": 0,
    "abs": 0,
    "basis": "text from the same branch in both engines"
+  },
+  "torsion_sliding_utilisation": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form interface integrals in both engines and a bisection on the rotation centre to 1e-16; differences come from operation order only"
   }
  },
  "not_compared": "warnings, assumptions and references (text the tool writes).",
@@ -220,6 +225,78 @@
      "sliding": 1.5,
      "source": "caller example, not a code value"
     }
+   }
+  },
+  {
+   "label": "torsion only on a 5 m square, su 20 kPa (digitalmodel #8105): T_max closed form",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "torsion_knm": 100
+   }
+  },
+  {
+   "label": "torsion 0 with H: the torsion check equals the sliding utilisation",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "torsion_knm": 0
+   }
+  },
+  {
+   "label": "H 300 kN with T 900 kNm and factors 1: sliding with torsion governs and fails (digitalmodel test_case_matrix_torsion_check)",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 5,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 300,
+    "torsion_knm": 900,
+    "resistance_factors": {
+     "bearing": 1,
+     "sliding": 1,
+     "source": "test factors"
+    }
+   }
+  },
+  {
+   "label": "Dunne (2016) corner load on a 5 m x 10 m base, T/H = L/2",
+   "arguments": {
+    "width_b_m": 5,
+    "length_l_m": 10,
+    "embedment_depth_m": 0,
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 20,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 100,
+    "torsion_knm": 500
+   }
+  },
+  {
+   "label": "su gradient, skirted 1 m, two-way moment and negative torsion: B' x L' with su at base level",
+   "arguments": {
+    "width_b_m": 6,
+    "length_l_m": 10,
+    "embedment_depth_m": 1.0,
+    "undrained_shear_strength_kpa": 5,
+    "su_gradient_kpa_per_m": 1.5,
+    "vertical_load_kn": 800,
+    "horizontal_load_kn": 120,
+    "moment_knm": 300,
+    "moment_other_axis_knm": 200,
+    "torsion_knm": -400,
+    "skirt_side_resistance": true
    }
   }
  ]

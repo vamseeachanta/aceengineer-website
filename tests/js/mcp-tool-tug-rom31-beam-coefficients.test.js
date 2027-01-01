@@ -30,7 +30,10 @@ describe('tug_rom31_beam_coefficients', () => {
   test('the tool is listed and its example is the destroyer windage on the FFG-7 hull', () => {
     expect(tool).toBeDefined();
     expect(tool.example).toEqual(CASE);
-    expect(tool.portedFrom).toEqual(['digitalmodel.tug.rom31_beam_coefficients.beam_coefficients']);
+    expect(tool.portedFrom).toEqual([
+      'digitalmodel.tug.rom31_beam_coefficients.beam_coefficients',
+      'digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor',
+    ]);
   });
 
   test('the worked example identifies the waterline length and the assumed length between perpendiculars', () => {
@@ -111,5 +114,35 @@ describe('tug_rom31_beam_coefficients', () => {
     expect(run({ ...CASE, c_ct: 6.5 }).isError).toBe(true);
     expect(run({ ...CASE, wind_form_factor: 1.4 }).isError).toBe(true);
     expect(run({ ...CASE, superstructure: 'midships' }).isError).toBe(true);
+  });
+
+  // Table 4.2 graph readings (p. 134) as tabulated in digitalmodel CURRENT_TRANSVERSE_FACTOR_CURVE (assumed pending
+  // verification): depth/draft 2.5 gives 1.93 and 3.0 gives 1.67, reading uncertainty 0.03 at both.
+  const { c_ct: _omit, ...NO_CCT } = CASE;
+
+  test('water_depth_m gives C_CT from the Table 4.2 curve: 2.75 x draft interpolates to 1.80 +/- 0.03', () => {
+    const envelope = ok({ ...NO_CCT, water_depth_m: 2.75 * D });
+    const r = envelope.result;
+    expect(r.depth_draft_ratio).toBeCloseTo(2.75, 12);
+    expect(r.c_ct).toBeCloseTo(1.93 + 0.5 * (1.67 - 1.93), 12);
+    expect(r.c_ct_uncertainty).toBeCloseTo(0.03, 12);
+    expect(r.c_ct_status).toBe('assumed');
+    expect(r.cur_cy).toBeCloseTo(1.8 + 0.004 * FRICTION_RATIO, 12);
+    expect(envelope.warnings.join(' ')).toMatch(/Table 4\.2 graph \(p\. 134\).*assumed/);
+  });
+
+  test('a caller C_CT is reported as given, and deep water beyond 7.0 x draft takes the assumed 1.00', () => {
+    const given = ok(CASE).result;
+    expect([given.c_ct, given.c_ct_status, given.c_ct_uncertainty, given.depth_draft_ratio]).toEqual([1, 'given', null, null]);
+    const deep = ok({ ...NO_CCT, water_depth_m: 100 });
+    expect([deep.result.c_ct, deep.result.c_ct_uncertainty]).toEqual([1, null]);
+    expect(deep.warnings.join(' ')).toMatch(/Beyond depth\/draft 7\.0 the deep-water value 1\.00 is assumed/);
+  });
+
+  test('C_CT is refused below 1.2 x draft, with depth below the draft, and with both or neither input', () => {
+    expect(run({ ...NO_CCT, water_depth_m: 1.1 * D }).isError).toBe(true);
+    expect(run({ ...NO_CCT, water_depth_m: 0.9 * D }).isError).toBe(true);
+    expect(run({ ...CASE, water_depth_m: 20 }).isError).toBe(true);
+    expect(run(NO_CCT).isError).toBe(true);
   });
 });

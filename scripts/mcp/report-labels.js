@@ -491,7 +491,7 @@ const labels = {
   source: ['Data source'], retrieved_utc: ['Data retrieved (UTC)'],
   lease_number: ['Lease number'], event: ['Event'], event_date: ['Event date'],
   status: ['Status'], source_file: ['Source file'], source_record: ['Record number'],
-  share_pct: ['Title interest', 'I', '%'], assignee: ['Assignee'],
+  share_pct: ['Interest share', 'I', '%'], assignee: ['Assignee'],
 
   capex_usd_per_kw: ['Capital cost', 'CAPEX', 'USD/kW'],
   opex_usd_per_kw_yr: ['Annual operating cost', 'OPEX', 'USD/kW/yr'],

@@ -158,7 +158,8 @@ function compute(a) {
       'Constant bore od_m - 2 wt_m along the stress joint; steel section only.',
     ],
     validity_range: [
-      'Rotations inside the joint table; the corrected dynamic rotation is refused outside it.',
+      'The tool refuses any dynamic rotation outside the table, including intermediate interpolation steps. '
+        + 'It does not check the pseudo-static or combined joint rotation against the table.',
       'Stress-joint stresses, von Mises and fatigue checks are not given here.',
     ],
     warnings,
@@ -176,6 +177,7 @@ const EXAMPLE = { od_m: 0.254, wt_m: 0.02, wt_top_m: 0.035, l1_m: 0.3, l_m: 3, t
 
 module.exports = {
   name: 'static_dynamic_joint_rotation',
+  listTitle: 'Flex joint rotation',
   title: 'Non-linear riser flex joint: pseudo-static and dynamic rotation and moment',
   description: 'Flex joint stiffness table: corrected rotations; series-spring correction, pre-run.',
   inputSchema,

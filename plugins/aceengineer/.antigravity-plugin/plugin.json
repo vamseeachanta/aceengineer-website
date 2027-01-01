@@ -1,0 +1,19 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aceengineer",
+  "version": "1.0.0",
+  "description": "Read-only offshore, pipeline, mooring, fatigue, cost and production screening with sources.",
+  "author": {
+    "name": "AceEngineer",
+    "url": "https://www.aceengineer.com/"
+  },
+  "homepage": "https://www.aceengineer.com/mcp/",
+  "repository": "https://github.com/vamseeachanta/aceengineer-website",
+  "displayName": "Deckhand",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Find the tension in each of two identical legs carrying a centered 100 kN load at 30 degrees from vertical.",
+    "Find the free growth of a 1000 m pipe heated by 50 °C with an expansion coefficient of 0.000012 per °C.",
+    "Find drag per metre on a 0.5 m diameter cylinder in a 2 m/s current. Use a drag coefficient of 1.05."
+  ]
+}

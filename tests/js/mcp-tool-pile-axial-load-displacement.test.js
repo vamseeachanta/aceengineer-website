@@ -31,6 +31,7 @@ describe('pile_axial_load_displacement', () => {
     const reply = server().post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
     const listed = reply.json.result.tools.find(t => t.name === 'pile_axial_load_displacement');
     expect(JSON.stringify(listed).length + 1).toBeLessThan(1300);
+    expect(listed.description).toMatch(/assumed 2GEO §8[.]4/i);
     expect(listed.inputSchema.properties.ea_kn.title).toContain('[kN]');
   });
 
@@ -49,6 +50,70 @@ describe('pile_axial_load_displacement', () => {
     for (const p of points) rel(p.head_load_kn, p.shaft_kn + p.tip_kn, 1e-12);
     // At 0.1 D the tip carries q A and the sand shaft is fully mobilised: 14137.167 + 4346.236 kN.
     rel(peak, 14137.166941154068 + 4346.2363566088, 1e-9);
+  });
+
+  test('sand is identified as the legacy linear spring through 2.54 mm', () => {
+    const { method, result } = ok({
+      ea_kn: 1.5e6, diameter_m: 0.254, tip_area_m2: 0.05, end_bearing_kpa: 6000,
+      layers: [{ thickness_m: 10, soil_type: 'sand', tmax_kpa: 60 }], head_load_kn: 80,
+    });
+    for (const text of [tool.description, tool.catalog.page.basis, method.description, method.references.join(' ')]) {
+      expect(text).toMatch(/legacy linear sand/i);
+    }
+    expect(method.description).toMatch(/2.54 mm/);
+    expect(result.at_head_load.head_displacement_m * 1000).toBeCloseTo(0.482375, 6);
+  });
+
+  const softening = {
+    ea_kn: 8e6, diameter_m: 1, tip_area_m2: 0.785, end_bearing_kpa: 2000,
+    layers: [{ thickness_m: 20, soil_type: 'clay', tmax_kpa: 50, residual_ratio: 0.7 }],
+    head_load_kn: 3630,
+  };
+
+  test('the first clay peak lies between samples even when the final load is higher', () => {
+    const { result, warnings } = ok(softening);
+    const at = result.at_head_load;
+    // On the first crossing the tip carries 638.034 kN and the shaft carries 2991.966 kN.
+    expect(at.tip_kn).toBeCloseTo(638.034, 3);
+    expect(at.shaft_kn).toBeCloseTo(2991.966, 3);
+    expect(at.head_displacement_m * 1000).toBeCloseTo(14.2665, 4);
+    expect(warnings.join(' ')).toMatch(/soften/);
+  });
+
+  test.each([
+    [10449, 7.772358, 20.237572],
+    [10450, 9.057472, 21.948642],
+  ])('two clay peaks in one bracket: first crossing of %s kN', (load, tipMm, headMm) => {
+    // Solve each linear midpoint equation directly, then bracket the roots at
+    // 7.77–7.99 mm and 8.38–9.081197 mm. Only the second peak reaches 10450 kN.
+    const { at_head_load: at } = ok({
+      ea_kn: 18e6, diameter_m: 1, tip_area_m2: 0.785, end_bearing_kpa: 1200,
+      layers: [
+        { thickness_m: 20, soil_type: 'clay', tmax_kpa: 120, residual_ratio: 0.8 },
+        { thickness_m: 18, soil_type: 'clay', tmax_kpa: 10, residual_ratio: 0.8 },
+        { thickness_m: 10, soil_type: 'clay', tmax_kpa: 100, residual_ratio: 0.9 },
+      ],
+      head_load_kn: load,
+    }).result;
+    expect(at.status).toBe('established');
+    expect(at.head_load_kn).toBeCloseTo(load, 6);
+    expect(at.tip_displacement_m * 1000).toBeCloseTo(tipMm, 6);
+    expect(at.head_displacement_m * 1000).toBeCloseTo(headMm, 6);
+  });
+
+  test('the mixed example softens at a tip spring knot between rising samples', () => {
+    // Linear midpoint solution: 5363.903 kN at 15.6 mm tip, then 5359.508 at 17.101232 mm.
+    const { result, warnings } = ok({ ...tool.example, head_load_kn: 5362 });
+    expect(result.at_head_load.head_displacement_m * 1000).toBeCloseTo(22.207076, 6);
+    expect(warnings.join(' ')).toMatch(/soften/);
+  });
+
+  test('a load above every grid point can still be below the refined clay peak', () => {
+    const { result } = ok({ ...softening, end_bearing_kpa: 1600, head_load_kn: 3500 });
+    // Direct piecewise-linear solution of each midpoint equation at 0.001 mm tip increments.
+    expect(result.peak_head_load_kn).toBeCloseTo(3518.53, 2);
+    expect(result.at_head_load.status).toBe('established');
+    expect(result.at_head_load.head_displacement_m * 1000).toBeCloseTo(13.607, 3);
   });
 
   test('a free length adds P L / EA to the head', () => {

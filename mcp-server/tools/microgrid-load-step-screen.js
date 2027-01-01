@@ -4,6 +4,8 @@
 // Port of digitalmodel.power.generation_screens.microgrid_load_step_screen (#8071, part of digitalmodel#8065),
 // with reserve and frequency constraints applied together to the retained step. Frequency and RoCoF limits are user inputs; no IEEE 1547 or NERC values are held.
 
+const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 const { atMost, atLeast } = require('../limits');
 
 const REFERENCES = [
@@ -17,12 +19,12 @@ const inputSchema = {
   additionalProperties: false,
   required: ['inertia_constant_h_s', 'droop_pct', 'system_mva', 'step_load_mw', 'spinning_reserve_mw'],
   properties: {
-    inertia_constant_h_s: { type: 'number', exclusiveMinimum: 0, maximum: 30, description: 'Inertia H [s]' },
-    droop_pct: { type: 'number', exclusiveMinimum: 0, maximum: 20, description: 'Governor droop [%]' },
+    inertia_constant_h_s: { type: 'number', exclusiveMinimum: 0, maximum: 30, title: 'H [s]', description: 'Inertia H [s]' },
+    droop_pct: { type: 'number', exclusiveMinimum: 0, maximum: 20, title: 'Governor [%]', description: 'Governor droop [%]' },
     system_mva: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Base [MVA]' },
-    step_load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Load step [MW]' },
-    spinning_reserve_mw: { type: 'number', minimum: 0, maximum: 100000, description: 'Reserve [MW]' },
-    governor_time_constant_s: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Governor Tg [s]' },
+    step_load_mw: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: '[MW]', description: 'Load step [MW]' },
+    spinning_reserve_mw: { type: 'number', minimum: 0, maximum: 100000, title: '[MW]', description: 'Reserve [MW]' },
+    governor_time_constant_s: { type: 'number', exclusiveMinimum: 0, maximum: 100, title: 'Tg [s]', description: 'Governor Tg [s]' },
     load_damping_pu: { type: 'number', minimum: 0, maximum: 10, description: 'D, default 0 [pu/pu]' },
     nominal_frequency_hz: { enum: [50, 60], description: 'f0, default 60 [Hz]' },
     nadir_limit_hz: { type: 'number', exclusiveMinimum: 0, maximum: 60, description: 'Min [Hz]' },
@@ -105,7 +107,24 @@ function stepResponse(h, r, d, tg, p) {
   return { xNadir: Math.min(xN, xss), tNadir: tN, zeta, wn, settling };
 }
 
+// Both the screen and the report use the validated island inputs and the model's
+// damping ratio (null without Tg). Only steady demand is known without Tg.
+function governorCapacity(a, zeta) {
+  // The governor transfer function has a constant numerator. Its step gain is
+  // 1/(1 + DR), with a first peak at pi/wd only for an underdamped response.
+  const overshoot = zeta !== null && zeta < 1 ? Math.exp(-Math.PI * zeta / Math.sqrt(1 - zeta ** 2)) : 0;
+  const steadyCapacity = a.spinning_reserve_mw * (1 + (a.load_damping_pu ?? 0) * (a.droop_pct / 100));
+  const peakCapacity = steadyCapacity / (1 + overshoot);
+  const beyondReserve = !atMost(a.step_load_mw, peakCapacity);
+  return { steadyCapacity, peakCapacity, overshoot, beyondReserve };
+}
+
+// Direct calls take finite JSON numbers within inputSchema, with a nadir limit
+// strictly below nominal frequency. Omit unused optional fields.
 function compute(a) {
+  const invalid = validate(inputSchema, a) || crossCheck(a);
+  if (invalid) throw new RefusedInput(invalid);
+
   const h = a.inertia_constant_h_s;
   const r = a.droop_pct / 100.0;
   const s = a.system_mva;
@@ -133,20 +152,15 @@ function compute(a) {
     settling = Number.isFinite(resp.settling) ? resp.settling : null;
   }
 
-  // The governor transfer function has a constant numerator. Its step gain is
-  // 1/(1 + DR), with a first peak at pi/wd only for an underdamped response.
-  const overshoot = zeta !== null && zeta < 1 ? Math.exp(-Math.PI * zeta / Math.sqrt(1 - zeta ** 2)) : 0;
-  const steadyCapacity = reserve * (1 + d * r);
-  const peakCapacity = steadyCapacity / (1 + overshoot);
-  const beyondReserve = !atMost(step, peakCapacity);
+  const { steadyCapacity, peakCapacity, overshoot, beyondReserve } = governorCapacity(a, zeta);
   // To judge a nadir we also need the transient to stay in the linear range.
   const capacity = nadirLimit === null ? steadyCapacity : peakCapacity;
   const shedReserve = atMost(step, capacity) ? 0 : step - capacity;
   let shedNadir = 0.0;
   let within = null;
   if (shedReserve > 0 && nadirLimit === null) {
-    warnings.push(`step ${step.toFixed(3)} MW exceeds spinning reserve ${reserve.toFixed(3)} MW: shed at least `
-      + `${shedReserve.toFixed(3)} MW; the linear nadir is not valid beyond the reserve`);
+    warnings.push(`step ${step} MW exceeds spinning reserve ${reserve} MW: shed at least `
+      + `${Number(shedReserve.toPrecision(12))} MW; the linear nadir is not valid beyond the reserve`);
   } else if (beyondReserve) {
     const demand = step / (1 + d * r) * (1 + overshoot);
     warnings.push(`Governor demand ${Number(demand.toPrecision(12))} MW exceeds spinning reserve ${reserve} MW. `
@@ -175,6 +189,7 @@ function compute(a) {
     rocofWithin = atMost(Math.abs(rocof), rocofLimit);
     if (!rocofWithin) shedRocof = step * (1.0 - rocofLimit / Math.abs(rocof));
   }
+  const lowerBoundOnly = nadirLimit !== null && tg === null;
   const shed = Math.max(shedReserve, shedNadir, shedRocof);
   if (beyondReserve && nadirLimit !== null) {
     warnings.push(`For a step of ${step} MW with ${reserve} MW of reserve, shed at least ${Number(shed.toPrecision(12))} MW.`);
@@ -202,14 +217,15 @@ function compute(a) {
       settling_time_s: settling,
       settling_band_pct: 2.0,
       nadir_within_limit: within,
-      load_shed_required_mw: shed,
+      load_shed_required_mw: lowerBoundOnly ? null : shed,
+      ...(lowerBoundOnly && { load_shed_lower_bound_mw: shed }),
     },
     method: 'Aggregate single-machine model in per unit on system_mva, x = df / f0. Swing equation 2H dx/dt = dPm - dPL - D x '
       + '(Kundur 1994, section 3.9) and a droop governor Tg dPm/dt = -dPm - x / R (section 11.1). Initial RoCoF -dPL / (2H) f0; '
       + 'steady state -dPL / (D + 1/R) f0; nadir from the exact step response of 2H Tg s^2 + (2H + D Tg) s + (D + 1/R); '
       + 'settling when the transient envelope stays within 2 % of the steady state. Scale the step to meet steady governor demand '
       + 'within reserve and any RoCoF limit. A nadir limit also constrains peak governor demand and frequency deviation. '
-      + 'Without Tg, steady frequency gives only a lower bound on shedding for a nadir limit.',
+      + 'Without Tg, steady frequency, reserve and RoCoF give only a lower bound on shedding for a nadir limit.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'Kundur, Power System Stability and Control', publisher: 'McGraw-Hill', revision: '1994',
@@ -245,15 +261,34 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'microgrid_load_step_screen',
+  listTitle: 'Microgrid load step',
   title: 'Microgrid load step (RoCoF, nadir, load shed)',
   description: 'Island frequency after a load step: RoCoF, nadir, settling, shed, from H, droop, Tg (limits are your inputs).',
   inputSchema,
   crossCheck,
+  governorCapacity,
   compute,
   unitChecks,
   portedFrom: ['digitalmodel.power.generation_screens.microgrid_load_step_screen'],
   source: 'mcp-server/tools/microgrid-load-step-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'A fourth-order Runge-Kutta integration of the swing equation and droop governor, written apart from the '
+        + 'engine\'s closed form in the website\'s microgrid tool test, agrees with the nadir and its time. '
+        + 'The tool example worked again in this batch: p = 10 / 100 = 0.1 pu, RoCoF = -0.1 / (2 x 5) x 60 = -0.6 Hz/s, '
+        + 'steady state = -0.1 x 0.05 x 60 = -0.3 Hz, wn = 2 rad/s and zeta = 0.5; an RK4 run (dt 1e-4 s) gives the nadir '
+        + '-0.389531 Hz at 1.209 s, the tool values. The golden values are digitalmodel '
+        + 'power.generation_screens.microgrid_load_step_screen (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Linear aggregate model: governor output is not capped at the spinning reserve, so where the governor would need more than the reserve the computed nadir is shallower than the real one.',
+      'Engine or turbine dynamics beyond the single governor lag Tg, inverter-based resources, load frequency dependence beyond D and protection are not modelled.',
+      'Frequency and RoCoF limits come from the user: IEEE 1547 and NERC values are not held, and compliance is not established without them.',
+      'Without governor_time_constant_s the nadir and settling time are not established.',
+    ],
+  },
   example: EXAMPLE,
   verdicts: [{ field: 'nadir_within_limit', pass: true }, { field: 'rocof_within_limit', pass: true }],
   catalog: {

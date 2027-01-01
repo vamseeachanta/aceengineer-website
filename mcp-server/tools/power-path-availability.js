@@ -2,7 +2,7 @@
 
 // Loss-of-load probability and availability of paralleled power units from a capacity-outage probability table.
 // Port of digitalmodel.power.datacenter.critical_power_capacity.power_path_availability (#8074 and #8646,
-// part of digitalmodel#8057), with the same order of arithmetic. A unit with q = 1 is always out: it counts
+// part of digitalmodel#8057). A unit with q = 1 is always out: it counts
 // in the outage table but not towards N or the N + k reserve (digitalmodel #8646). Failure data are the caller's; none are held.
 
 const TOL = 1e-9;
@@ -25,28 +25,31 @@ const inputSchema = {
     unit_ratings_kw: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', exclusiveMinimum: 0, maximum: 1e6 },
-      description: 'Rating of each paralleled unit (UPS module, generator, feed) [kW]',
+      title: 'Per unit [kW]', description: 'Rating of each paralleled unit (UPS module, generator, feed) [kW]',
     },
     forced_outage_rates: {
       type: 'array', minItems: 1, maxItems: MAX_UNITS,
       items: { type: 'number', minimum: 0, maximum: 1 },
-      description: 'Forced outage rate (unavailability) of each unit, in the order of the ratings, from the caller\'s own source [dimensionless]',
+      title: 'In rating order [dimensionless]', description: 'Forced outage rate (unavailability) of each unit, in the order of the ratings, from the caller\'s own source [dimensionless]',
     },
-    load_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e7, description: 'Load the available units shall carry [kW]' },
-    n_plus_k: { type: 'integer', minimum: 0, maximum: 8, description: 'Redundancy k to check the installed count against N + k [dimensionless]' },
+    load_kw: { type: 'number', exclusiveMinimum: 0, maximum: 1e7, title: '[kW]', description: 'Load the available units shall carry [kW]' },
+    n_plus_k: { type: 'integer', minimum: 0, maximum: 8, title: 'k [dimensionless]', description: 'Redundancy k to check the installed count against N + k [dimensionless]' },
   },
 };
 
-// Python round(x, 9): the decimal nearest x, an exact tie to the even digit.
-function round9(x) {
-  const s = x.toFixed(40);
-  const dot = s.indexOf('.');
-  if (/^50*$/.test(s.slice(dot + 10))) {
-    const lo = Number(s.slice(0, dot + 10));
-    const last = Number(s[dot + 9]);
-    return last % 2 === 0 ? lo : Number((lo + Math.sign(x) * 1e-9).toFixed(9));
-  }
-  return Number(x.toFixed(9));
+// Like the engine's decimal fractions, keep outage keys and capacity differences exact.
+// A common decimal scale lets the table add integer ratings without rounding each unit.
+function capacities(ratings) {
+  const parts = ratings.map(value => {
+    const [digits, exponent = 0] = String(value).split('e');
+    const [whole, fraction = ''] = digits.split('.');
+    return { units: BigInt(whole + fraction), places: fraction.length - exponent };
+  });
+  const scale = Math.max(0, ...parts.map(p => p.places));
+  return {
+    units: parts.map(p => p.units * 10n ** BigInt(scale - p.places)),
+    kw: units => Number(`${units}e-${scale}`),
+  };
 }
 
 // Python 3.12 sum() of floats: Neumaier compensated summation.
@@ -63,12 +66,12 @@ function fsum12(xs) {
 }
 
 function outageKeys(ratings) {
-  let keys = new Set([0.0]);
+  let keys = new Set([0n]);
   for (const c of ratings) {
     const next = new Set();
     for (const out of keys) {
       next.add(out);
-      next.add(round9(out + c));
+      next.add(out + c);
     }
     keys = next;
     if (keys.size > MAX_ROWS) return null;
@@ -81,54 +84,66 @@ function crossCheck(a) {
     return `forced_outage_rates: give one forced outage rate per unit rating (${a.forced_outage_rates.length} rates `
       + `for ${a.unit_ratings_kw.length} ratings); list them in the order of unit_ratings_kw`;
   }
-  if (outageKeys(a.unit_ratings_kw) === null) {
+  const { units, kw } = capacities(a.unit_ratings_kw);
+  const keys = outageKeys(units);
+  if (keys === null) {
     return `unit_ratings_kw: these ${a.unit_ratings_kw.length} ratings give more than ${MAX_ROWS} distinct capacity `
       + 'outages; group identical units under one rating value or give fewer units';
+  }
+  // digitalmodel _rows refuses distinct outages that become one output capacity: two rows of the same kW would
+  // split that capacity's cumulative probability.
+  const shown = [...keys].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).map(kw);
+  const same = shown.findIndex((value, i) => i > 0 && value === shown[i - 1]);
+  if (same > 0) {
+    return `unit_ratings_kw: these ratings give outages that differ by less than the output precision (two outages `
+      + `both shown as ${shown[same]} kW); round the ratings to fewer significant digits`;
   }
   return null;
 }
 
-function outageTable(ratings, rates) {
-  let table = new Map([[0.0, 1.0]]);
+function outageTable(ratings, rates, kw, installed, load) {
+  let table = new Map([[0n, 1.0]]);
   ratings.forEach((c, i) => {
     const q = rates[i];
     const next = new Map();
     for (const [out, p] of table) {
       next.set(out, (next.get(out) ?? 0.0) + p * (1.0 - q));
-      const key = round9(out + c);
+      const key = out + c;
       next.set(key, (next.get(key) ?? 0.0) + p * q);
     }
     table = next;
   });
   const rows = [];
-  let cumulative = 1.0;
-  for (const out of [...table.keys()].sort((x, y) => x - y)) {
-    rows.push({ capacity_out_kw: out, probability: table.get(out), cumulative_probability: cumulative });
-    cumulative -= table.get(out);
+  const losses = [];
+  let cumulative = 0;
+  for (const out of [...table.keys()].sort((x, y) => Number(y - x))) {
+    const probability = table.get(out);
+    if (kw(installed - out) < load - TOL) losses.push(probability);
+    cumulative += probability;
+    rows.push({ capacity_out_kw: kw(out), probability, cumulative_probability: out === 0n ? 1 : Math.min(1, cumulative) });
   }
-  return rows;
+  return { table: rows.reverse(), lolp: Math.min(Math.max(fsum12(losses), 0), 1) };
 }
 
 function compute(a) {
   const load = a.load_kw;
-  const table = outageTable(a.unit_ratings_kw, a.forced_outage_rates);
-  const installed = fsum12(a.unit_ratings_kw);
-  let lolp = fsum12(table.filter(r => installed - r.capacity_out_kw < load - TOL).map(r => r.probability));
-  lolp = Math.min(Math.max(lolp, 0.0), 1.0);
-  let running = 0.0;
+  const { units, kw } = capacities(a.unit_ratings_kw);
+  const installed = units.reduce((sum, rating) => sum + rating, 0n);
+  const { table, lolp } = outageTable(units, a.forced_outage_rates, kw, installed, load);
+  let running = 0n;
   let nReq = null;
-  const serviceable = a.unit_ratings_kw.filter((_, i) => a.forced_outage_rates[i] < 1);
-  const sorted = [...serviceable].sort((x, y) => x - y);
+  const serviceable = units.filter((_, i) => a.forced_outage_rates[i] < 1);
+  const sorted = [...serviceable].sort((x, y) => Number(x - y));
   for (let i = 0; i < sorted.length; i += 1) {
     running += sorted[i];
-    if (running >= load - TOL) {
+    if (kw(running) >= load - TOL) {
       nReq = i + 1;
       break;
     }
   }
   const result = {
     load_kw: load,
-    installed_kw: installed,
+    installed_kw: kw(installed),
     units_installed: a.unit_ratings_kw.length,
     units_required_n: nReq,
     capacity_outage_table: table,
@@ -137,13 +152,17 @@ function compute(a) {
     loss_of_load_h_per_yr: lolp * HOURS_PER_YEAR,
   };
   const warnings = [
-    'independent two-state units; common-cause failure, repair crews and '
-      + 'switching are not modelled, so the true availability is lower',
+    'The model assumes independent two-state units and omits common-cause failure, repair crews and switching. '
+      + 'Actual availability may differ. Shared failures can reduce it.',
   ];
   if (a.n_plus_k !== undefined) result.meets_n_plus_k = nReq !== null && serviceable.length >= nReq + a.n_plus_k;
   if (serviceable.length < a.unit_ratings_kw.length) warnings.push('Units with outage probability 1 cannot supply load or reserve.');
   if (lolp > 0 && result.availability === 1) warnings.push('Availability rounds to 1 despite nonzero loss probability.');
-  if (nReq === null) warnings.push('installed capacity does not carry the load with every unit running');
+  if (nReq === null) {
+    warnings.push(result.installed_kw < load - TOL
+      ? 'installed capacity does not carry the load with every unit running'
+      : 'The serviceable units together cannot carry the load.');
+  }
   return {
     result,
     method: 'Capacity-outage probability table built by adding one independent two-state unit at a time: each unit is in '
@@ -184,6 +203,7 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'power_path_availability',
+  listTitle: 'Power availability',
   title: 'Power path availability and loss-of-load probability',
   description: 'Capacity-outage probability table, loss-of-load probability, availability and N+k check of parallel power units from your forced outage rates.',
   inputSchema,
@@ -193,6 +213,22 @@ module.exports = {
   source: 'mcp-server/tools/power-path-availability.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel power.datacenter.critical_power_capacity.power_path_availability at ac1e2864 (9 parity cases, equal on every parity value), '
+        + 'and a hand check of the tool example: three 600 kW units at q = 0.02 carrying 1000 kW lose the load with two or more out, '
+        + 'LOLP = 3 x 0.02^2 x 0.98 + 0.02^3 = 0.001176 + 0.000008 = 0.001184, availability 0.998816, 0.001184 x 8760 = 10.372 h/yr, '
+        + 'N = 2 and 3 installed meets N+1, the LOLP pinned in the digitalmodel MCP contract table.',
+    },
+    known_limits: [
+      'No published capacity-outage table example is compared: the check is of the arithmetic, not of a textbook case (digitalmodel#8057).',
+      'Independent two-state units only: common-cause failure, derated states, repair crews, switching and transfer are not modelled, '
+        + 'so the result can be off in either direction; shared failures tend to raise the loss-of-load probability above it.',
+      'Forced outage rates are the caller\'s: no failure data are held, and IEEE 493 values are not established here.',
+      'Loss-of-load hours are LOLP x 8760 h for a constant load; load duration, outage frequency and outage duration are not returned.',
+    ],
+  },
   catalog: {
     label: { text: 'power path availability and loss-of-load probability', intro: 'find the chance that paralleled UPS modules or generators cannot carry the load' },
     page: {

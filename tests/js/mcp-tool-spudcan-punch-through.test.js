@@ -6,6 +6,7 @@
  * Hossain et al. (2019) Site 3 inputs (peak 405.06105400 kPa, 46,460.50289356 kN;
  * clay q(z) = 363.13709091 + 13.90772727 (z - 4.9) kPa; area 114.7 m2).
  */
+const { answer } = require('../../scripts/mcp/report-answer');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 describe('spudcan_punch_through', () => {
@@ -14,6 +15,23 @@ describe('spudcan_punch_through', () => {
   const run = args => call('spudcan_punch_through', args);
   const ok = args => run(args).structuredContent;
   const rel = (actual, expected, tol) => expect(Math.abs(actual - expected)).toBeLessThanOrEqual(tol * Math.abs(expected));
+
+  test('the report follows the change in reaction from the sand peak to the interface', () => {
+    const thin = ok({ ...tool.example, sand_thickness_m: 2 });
+    expect(thin.result.capacity_drop).toBe(false);
+    expect(thin.result.peak_load_kn).toBeCloseTo(31787.129, 3);
+    expect(thin.result.interface_load_kn).toBeCloseTo(32774.534, 3);
+    expect(answer(thin)).toContain('rising to');
+    expect(answer(ok(tool.example))).toContain('falling to');
+  });
+
+  test('uniform clay cannot support the preload even when the interface reaction rises', () => {
+    const out = ok({ ...tool.example, sand_thickness_m: 2, clay_gradient_kpa_m: 0 });
+    expect(out.result.punch_through_flag).toBe(false);
+    expect(out.result.preload_equilibrium_depth_m).toBeNull();
+    expect(out.warnings.join(' ')).toMatch(/no finite equilibrium/i);
+    expect(answer(out)).toMatch(/no finite equilibrium/i);
+  });
 
   test('the Site 3 example agrees with the independent evaluation', () => {
     const { result } = ok(tool.example);

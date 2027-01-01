@@ -64,6 +64,11 @@
    "abs": 1e-09,
    "basis": "closed-form arithmetic in both engines; differences come from operation order only"
   },
+  "load_shed_lower_bound_mw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "engine load shed when a nadir limit is given without Tg, compared with the same tolerance"
+  },
   "settling_time_s": {
    "rel": 1e-09,
    "abs": 1e-09,
@@ -80,7 +85,7 @@
    "basis": "verdicts: equal"
   }
  },
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller).",
+ "not_compared": "warnings, assumptions, method and references (text checked separately from the engine numbers).",
  "known_drift": {
   "issue": "digitalmodel#8065",
   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz",

@@ -7,7 +7,10 @@
  * C(n, k) A^k (1 - A)^(n - k) k / MTBF. Each expected value below is written by hand from those forms, not read from
  * the tool or the digitalmodel port.
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const fs = require('node:fs');
+const path = require('node:path');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 const CASE = {
   it_load_kw: 2000,
@@ -54,7 +57,7 @@ describe('cooling_redundancy_screen', () => {
   });
 
   test('the plant is the product of subsystems and header; a looped header is two paths', () => {
-    const r = ok({ ...CASE, header_mtbf_h: 9990, header_mttr_h: 10 }).result;
+    const r = ok({ ...CASE, header_basis: 'per_path', header_mtbf_h: 9990, header_mttr_h: 10 }).result;
     const aH = 1 - (1 - 0.999) ** 2;
     expect(r.header_availability).toBeCloseTo(aH, 15);
     expect(r.availability).toBeCloseTo(0.999702 * aH, 12);
@@ -63,6 +66,69 @@ describe('cooling_redundancy_screen', () => {
     expect(single.header_availability).toBeCloseTo(0.999, 15);
     expect(single.concurrently_maintainable).toBe(false);
     expect(single.single_points_of_failure).toContain('header: single distribution header (no alternate path)');
+  });
+
+  test('looped header refuses ambiguous or whole-header times before crediting redundancy', () => {
+    const args = { ...CASE, it_load_kw: 1000, header_mtbf_h: 990, header_mttr_h: 10 };
+    const refused = run(args);
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toMatch(/per_path.*whole.header/i);
+    expect(run({ ...args, header_basis: 'whole_header' }).isError).toBe(true);
+    expect(run({ ...args, header: 'single', header_basis: 'per_path' }).isError).toBe(true);
+    expect(run({ ...CASE, header_basis: 'per_path' }).isError).toBe(true);
+    for (const field of ['header_mtbf_h', 'header_mttr_h']) {
+      expect(tool.inputSchema.properties[field].description).toMatch(/per path.*looped/i);
+    }
+    const { result, warnings } = ok({ ...args, header_basis: 'per_path' });
+    expect(result.header_availability).toBeCloseTo(0.9999, 12);
+    expect(result.downtime_h_per_yr).toBeCloseTo(8760 * (1 - 0.9999 ** 2), 8);
+    expect(warnings.join(' ')).toMatch(/per path.*whole.header/i);
+  });
+
+  test('overlapping series outages can give higher availability than the independent estimate', () => {
+    const { result, warnings } = ok(sub({ configuration: 'N', mtbf_h: 980, mttr_h: 20 },
+      { header: 'single', header_mtbf_h: 9990, header_mttr_h: 10 }));
+    expect(result.availability).toBeCloseTo(0.98 ** 2 * 0.999, 12);
+    expect((1 - 0.02 - 0.02 + 0.015) * 0.999).toBeGreaterThan(result.availability);
+    expect(warnings.join(' ')).toMatch(/higher or lower/i);
+    expect(warnings.join(' ')).not.toMatch(/true availability is lower/i);
+  });
+
+  test('small N+2 outage probabilities survive the comparison and series product', () => {
+    const towers = { name: 'towers', unit_capacity_kw: 3000, configuration: 'N+2', mtbf_h: 1000000, mttr_h: 4 };
+    const args = { it_load_kw: 9000, subsystems: [towers] };
+    const r = ok(args).result;
+    // Three or more of five down, q = 4 / 1000004. Use relative error at this scale.
+    const down = 5.60629908593024e-12;
+    expect(r.subsystems[0].downtime_h_per_yr / down).toBeCloseTo(1, 12);
+    expect(r.subsystems[0].comparison[2].downtime_h_per_yr / down).toBeCloseTo(1, 12);
+    expect(r.downtime_h_per_yr / down).toBeCloseTo(1, 12);
+    const pair = ok({ ...args, subsystems: [towers, { ...towers, name: 'pumps' }],
+      header: 'looped', header_basis: 'per_path', header_mtbf_h: 9999999.9, header_mttr_h: 0.1 }).result;
+    const up = 1 - down / 8760;
+    expect(pair.downtime_h_per_yr / (down + up * down + up ** 2 * 1e-16 * 8760)).toBeCloseTo(1, 12);
+  });
+
+  test('the report scopes availability and downtime to the equipment with data', () => {
+    const report = extra => {
+      const inputs = { ...CASE, header: 'single', ...extra };
+      return answer({ tool: tool.name, inputs, result: ok(inputs).result });
+    };
+    expect(report({})).toMatch(/excluding the header.*0\.9997.*2\.61 h/i);
+    const missing = { name: 'chillers', unit_capacity_kw: 1000, configuration: 'N' };
+    expect(report({ subsystems: [missing] })).toMatch(/excluding the header.*not established/i);
+    const included = report({ header_mtbf_h: 9990, header_mttr_h: 10 });
+    expect(included).toMatch(/plant.*0\.9987.*11\.37 h/i);
+    expect(included).not.toMatch(/excluding the header/i);
+  });
+
+  test('independence gives no universal upper bound for two required chillers', () => {
+    const reply = ok(sub({ configuration: 'N' }, { header: 'single', header_mtbf_h: 9990, header_mttr_h: 10 }));
+    expect(reply.result.availability).toBeCloseTo(0.9791199, 12);
+    expect(reply.result.availability).toBeLessThan(0.99 * 0.999); // fully coincident outages
+    const page = fs.readFileSync(path.join(ROOT, 'docs/mcp/tools/cooling_redundancy_screen.md'), 'utf8');
+    expect(page).not.toContain('the true availability is lower');
+    expect(reply.warnings.join(' ')).toMatch(/can reduce availability.*direction of error/i);
   });
 
   test('k_of_n: 5-of-6 of a load that needs 5, and k defaults to N', () => {

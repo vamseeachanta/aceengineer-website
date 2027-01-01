@@ -6,6 +6,8 @@
  * tests/power/test_generation_screens_8065.py of digitalmodel, or come from a fourth-order Runge-Kutta
  * integration of the same two equations written here. No expected value is read from the tool.
  */
+const { answer } = require('../../scripts/mcp/report-tools/microgrid_load_step_screen');
+const { renderReport } = require('../../scripts/mcp-report');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 // Synthetic island: H 5 s on 100 MVA, 5 % droop, 10 MW step, 20 MW spinning reserve, Tg 0.5 s, 60 Hz.
@@ -40,6 +42,36 @@ describe('microgrid_load_step_screen', () => {
     expect(tool).toBeDefined();
     expect(tool.example).toEqual(CASE);
     expect(tool.portedFrom).toEqual(['digitalmodel.power.generation_screens.microgrid_load_step_screen']);
+  });
+
+  const invalidNumbers = [true, false, null, NaN, Infinity, '', '12 MW', 'bad', new Date(0), '2026-01-01', '12:30', 'P1D',
+    { real: 1, imag: 2 }, { value: 1, mask: true }, [null, null]];
+
+  test('direct calls and the server refuse invalid values in every required and optional input', () => {
+    for (const field of Object.keys(tool.inputSchema.properties)) {
+      for (const value of invalidNumbers) {
+        const args = { ...CASE, [field]: value };
+        expect(call(tool.name, args).isError).toBe(true);
+        expect(() => tool.compute(args)).toThrow(field);
+      }
+    }
+    for (const field of tool.inputSchema.required) {
+      const { [field]: omitted, ...missing } = CASE;
+      expect(() => tool.compute(missing)).toThrow(field);
+    }
+  });
+
+  test('the report refuses invalid saved inputs and corrupt numeric results', () => {
+    const r = ok(CASE);
+    for (const value of invalidNumbers) {
+      for (const field of Object.keys(tool.inputSchema.properties)) {
+        expect(() => answer({ ...CASE, [field]: value }, r, String)).toThrow(field);
+      }
+      for (const field of ['rocof_hz_per_s', 'steady_state_frequency_hz', 'damping_ratio', 'frequency_nadir_hz',
+        'frequency_nadir_deviation_hz', 'nominal_frequency_hz', 'load_shed_required_mw']) {
+        expect(() => answer(CASE, { ...r, [field]: value }, String)).toThrow(field);
+      }
+    }
   });
 
   test('initial RoCoF -p / (2H) f0 = -0.6 Hz/s and steady state -p / (D + 1/R) f0 = -0.3 Hz', () => {
@@ -101,6 +133,34 @@ describe('microgrid_load_step_screen', () => {
     expect(o.result.load_shed_required_mw).toBeCloseTo(30 * (1 - 0.5 / (-60 * low)), 6);
     expect(o.result.nadir_within_limit).toBeNull();
     expect(o.warnings.join(' ')).toMatch(/nadir limit not resolved/);
+    expect(renderReport(JSON.stringify(o))).toContain('load shed required 17.16 MW');
+    const remaining = ok({ ...args, step_load_mw: 20 });
+    expect(remaining.frequency_nadir_hz).toBeCloseTo(59.220938, 6);
+    expect(10 + remaining.load_shed_required_mw).toBeCloseTo(17.164045, 6);
+  });
+
+  test('without Tg a nadir limit leaves even a RoCoF-based shed as a lower bound', () => {
+    const { governor_time_constant_s, ...base } = CASE;
+    const inputs = { ...base, nadir_limit_hz: 59.5, rocof_limit_hz_per_s: 0.1 };
+    const reply = out(inputs);
+    const { result } = reply;
+    expect(result.load_shed_required_mw).toBeNull();
+    expect(result.load_shed_lower_bound_mw).toBeCloseTo(10 * (1 - 0.1 / 0.6), 12);
+    expect(renderReport(JSON.stringify(reply))).toContain('The lower bound on load shed is 8.333 MW. The total is not established');
+  });
+
+  test('the warning preserves a 400 W spinning reserve shortfall', () => {
+    const o = out({ ...CASE, system_mva: 0.1, step_load_mw: 0.0104, spinning_reserve_mw: 0.010 });
+    expect(o.result.load_shed_required_mw).toBeCloseTo(0.0004, 12);
+    expect(o.warnings.join(' ')).toMatch(/step 0\.0104 MW exceeds spinning reserve 0\.01 MW.*shed at least 0\.0004 MW/);
+  });
+
+  test('the reserve warning preserves a 400 W shortfall after load relief without a nadir limit', () => {
+    const o = out({ ...CASE, system_mva: 0.1, step_load_mw: 0.011, spinning_reserve_mw: 0.01,
+      governor_time_constant_s: 0.05, load_damping_pu: 1.2 });
+    // Retain 0.01 * (1 + 1.2 * 0.05) = 0.0106 MW of the 0.011 MW step.
+    expect(o.result.load_shed_required_mw).toBeCloseTo(0.0004, 12);
+    expect(o.warnings.join(' ')).toContain('shed at least 0.0004 MW');
   });
 
   test('without Tg the steady frequency gives only a lower bound on shedding', () => {
@@ -108,11 +168,11 @@ describe('microgrid_load_step_screen', () => {
     const o = out({ ...base, inertia_constant_h_s: 4, step_load_mw: 12,
       spinning_reserve_mw: 15, nadir_limit_hz: 59.8 });
     expect(o.result.steady_state_frequency_hz).toBeCloseTo(59.64, 10);
-    expect(o.result.load_shed_required_mw).toBeCloseTo(12 - 20 / 3, 10);
+    expect(o.result.load_shed_required_mw).toBeNull();
+    expect(o.result.load_shed_lower_bound_mw).toBeCloseTo(12 - 20 / 3, 10);
     expect(o.result.nadir_within_limit).toBeNull();
     expect(o.warnings.join(' ')).toMatch(/lower bound.*governor_time_constant_s/);
-    const { answer } = require('../../scripts/mcp/report-tools/microgrid_load_step_screen');
-    expect(answer(o.inputs, o.result, String)).toMatch(/lower bound 5\.333/);
+    expect(renderReport(JSON.stringify(o))).toContain('The lower bound on load shed is 5.333 MW. The total is not established');
   });
 
   test('load relief keeps monotonic governor demand at or below 10 MW', () => {
@@ -123,12 +183,15 @@ describe('microgrid_load_step_screen', () => {
     expect(o.result.rocof_hz_per_s).toBeCloseTo(-0.66, 10);
     expect(o.result.nadir_within_limit).toBe(true);
     expect(o.warnings.join(' ')).not.toMatch(/exceeds spinning reserve/);
+    expect(renderReport(JSON.stringify(o))).toContain('the lowest frequency is the steady state 59.7 Hz');
   });
 
   test('governor overshoot can exceed reserve even when the gross step fits', () => {
     // zeta = 0.5 gives a fractional overshoot of exp(-pi / sqrt(3)).
     const args = { ...CASE, spinning_reserve_mw: 11, nadir_limit_hz: 59 };
-    const r = ok(args);
+    const o = out(args);
+    const r = o.result;
+    expect(renderReport(JSON.stringify(o))).toContain('the linear nadir is invalid above the reserve');
     expect(r.nadir_within_limit).toBeNull();
     expect(r.load_shed_required_mw).toBeCloseTo(10 - 11 / (1 + Math.exp(-Math.PI / Math.sqrt(3))), 10);
     expect(ok({ ...args, step_load_mw: 10 - r.load_shed_required_mw }).nadir_within_limit).toBe(true);

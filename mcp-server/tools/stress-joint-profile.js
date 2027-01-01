@@ -25,13 +25,14 @@ const inputSchema = {
     wt_top_m: positive(0.3, 'Wall over l1_m [m]'),
     l1_m: positive(50, '[m]'),
     l_m: positive(100, '[m]'),
-    taper_k_per_m: { type: 'number', minimum: 0, maximum: 1, description: 'Parabolic taper coefficient, 0 = linear [1/m]' },
+    taper_k_per_m: { type: 'number', minimum: 0, maximum: 1, title: 'Parabolic, 0 = linear [1/m]', description: 'Parabolic taper coefficient, 0 = linear [1/m]' },
     e_gpa: positive(1000, '[GPa]'),
     tension_kn: positive(1e5, '[kN]'),
     k_fj_knm_deg: positive(1e9, '[kN.m/deg]'),
     theta_deg: positive(30, 'Total top rotation [deg]'),
     steps_m: {
       type: 'array', minItems: 3, maxItems: 3, items: positive(1, '[m]'),
+      title: 'h1, h2, h3 [m], default 0.025, 0.04, 0.06',
       description: 'Step lengths h1, h2, h3 [m], default 0.025, 0.04, 0.06',
     },
   },
@@ -199,6 +200,7 @@ const EXAMPLE = { od_m: 0.254, wt_m: 0.02, wt_top_m: 0.035, l1_m: 0.3, l_m: 3, t
 
 module.exports = {
   name: 'stress_joint_profile',
+  listTitle: 'Stress joint',
   title: 'Flexible-joint and stress-joint moment profile below a riser hang-off',
   description: 'Riser flex joint plus tapered stress joint: rotation share, top moment, stiffness. Shooting solve; linear joint.',
   inputSchema,
@@ -208,6 +210,22 @@ module.exports = {
   portedFrom: ['digitalmodel.riser.flex_joint_profile.stress_joint_profile'],
   source: 'mcp-server/tools/stress-joint-profile.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel issue #7829 linear-joint golden cases 1 to 3 (workbook formulas with synthetic inputs, '
+        + 'reproduced there by an independent plain-Python march), matched within relative 1e-6 and 2e-6 on rotations, and '
+        + 'digitalmodel riser.flex_joint_profile.stress_joint_profile (equal on every compared value). Hand check of case 1 '
+        + '(254 x 20 mm pipe, 1,500 kN, 30 kNm/deg joint, 6 deg): K_inf = sqrt(EI T) = 97.917 kNm/deg; with K_sj 117.418 '
+        + 'kNm/deg, theta_fj = 6 K_sj / (30 + K_sj) = 4.779 deg, phi_0 = 1.221 deg, M_0 = 30 theta_fj = 143.369 kNm.',
+    },
+    known_limits: [
+      'Synthetic inputs only: no published stress-joint design or measured profile is compared.',
+      'Constant positive effective tension; no weight, current or pressure along the pipe.',
+      'Linear (secant) flex-joint stiffness; a nonlinear joint curve is not represented.',
+      'Steel section only, with a constant bore; stress-joint stresses, von Mises and fatigue are not given.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'flex-joint and stress-joint moment profile', intro: 'share a riser top rotation between the flex joint and the stress joint' },

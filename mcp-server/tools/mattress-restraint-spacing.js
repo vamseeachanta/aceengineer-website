@@ -16,7 +16,6 @@
 // The schema adds upper bounds the engine does not have, so that no product overflows binary64. Inputs have short
 // names (line_h, line_w, line_mu, mat_w, mat_h, mat_lift, mat_mu) to keep the tools/list entry in its budget; the
 // parity adapter maps them to the engine's names.
-const { listSchema } = require('./common');
 const { atMost } = require('../limits');
 
 const LINE_TYPES = ['pipeline', 'cable'];
@@ -24,7 +23,7 @@ const LINE_TYPES = ['pipeline', 'cable'];
 const SCOPE = 'static check with peak loads: bending of the line between mattresses, pull-out from under the '
   + 'mattress, edge lift and roll-up, embedment, scour and the time history of the storm are not covered';
 
-// Shared field objects: tools/list shows each once (listSchema).
+// Shared field objects: tools/list shows each once.
 const lnLoad = { type: 'number', minimum: 0, maximum: 1000000, description: '[N/m]' };
 const matLoad = { type: 'number', minimum: 0, maximum: 100000, description: '[kN]' };
 const friction = { type: 'number', minimum: 0, maximum: 2, description: '[-]' };
@@ -90,7 +89,8 @@ function compute(a) {
   let maxSpacing;
   let utilisation;
   let status;
-  if (q === 0.0 && p === 0.0) {
+  // Even if the line needs no restraint, the specified mattress must stay in contact and resist its own load.
+  if (q === 0.0 && p === 0.0 && normalFreeKn > 0.0 && restraintKn >= 0.0) {
     maxSpacing = null;
     utilisation = sGiven !== null ? 0.0 : null;
     status = 'pass';
@@ -185,7 +185,6 @@ module.exports = {
   title: 'Mattress restraint and spacing',
   description: 'Mattress spacing (m) holding a seabed line by Coulomb friction; static, peak loads.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { l: lnLoad, m: matLoad, f: friction }),
   crossCheck: () => null,
   compute,
   unitChecks,
@@ -194,6 +193,26 @@ module.exports = {
   source: 'mcp-server/tools/mattress-restraint-spacing.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks of aceengineer-website #684: case 1, '
+        + 'q = 400 - 0.5 x (500 - 200) = 250 N/m, R = 0.5 x 50 = 25 kN, s_max = 25,000 / (1.5 x 250) = 66.667 m; case 2, '
+        + 'R = 0.5 x (50 - 10) - 5 = 15 kN, s_max = 40.0 m; net line uplift, s_max = 25,000 / (1.5 x 400 + 0.5 x 2000) = '
+        + '15.625 m; digitalmodel #9043, s_max 20.000 m; digitalmodel #9054, lift-off at 25.000 m. The golden cases were '
+        + 'generated from digitalmodel subsea.pipeline.mattress_restraint (main 0e886643), so they are not an independent check. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Static force balance with peak loads and Coulomb friction: the time history of the storm is not followed.',
+      'Bending of the line between mattresses is not checked: a line that bows between mattresses can move more than this '
+        + 'rigid restraint allows.',
+      'Pull-out from under the mattress, edge lift and roll-up are not checked; each can make the real restraint lower than this result.',
+      'No embedment: passive soil resistance of an embedded mattress is left out, so the real restraint can be higher than this result.',
+      'Scour around the mattress is not covered; it can undermine the mattress and make the real restraint lower than this result.',
+      'Loads and friction factors are caller inputs: no code factors or load coefficients are built in.',
+    ],
+  },
   catalog: {
     label: { text: 'mattress restraint spacing', intro: 'space concrete mattresses to hold a line on the seabed' },
     page: {

@@ -3784,7 +3784,7 @@
       },
       "known_limits": [
         "Application rates and hydrant flows are the user's; no clause-located rate table is held.",
-        "Two-path or single-loop ring main only: cross-connections, further supplies and the pump-redundancy check are not ported."
+        "This tool covers two paths or a single loop with one supply and no cross-connections. It has no lookup tables for fitting losses or service velocity limits. Check pump redundancy with fire_pump_redundancy."
       ]
     },
     {

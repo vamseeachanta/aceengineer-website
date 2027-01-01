@@ -37,7 +37,7 @@ module.exports = {
   },
   plot: () => ({
     checked: () => 'Fire-water demand of the design fire area and the pump head on a two-path ring main',
-    still: 'the application rates against the governing standard, other fire areas, sectioning valves and pump redundancy',
+    still: 'the application rates against the governing standard, other fire areas, sectioning valves and pump redundancy with fire_pump_redundancy',
     limit: { none: 'No limit is an input: the tool returns a demand and a pump head, not a verdict.' },
     sweep: { input: 'remote_pressure_required_kpa', span: [0.5, 1.5], y: 'pump_discharge_pressure_kpa' },
   }),

@@ -6,7 +6,11 @@ Supply one finite, nonnegative value per year for production, price, operating c
 
 The tool follows `worldenergydata.economics.field_valuation` for one income tax, immediate expensing of part of each investment, straight-line amortisation of the rest and mid-year discounting. Losses lower tax immediately. The engine has no loss carry-forward, payback or break-even price calculation.
 
-The engine can select one of several rates. This tool uses Descartes’ rule of signs and bisection on the polynomial formed from the reported net flows. A rate where NPV touches zero without changing sign counts once. If several rates exist or the calculation cannot distinguish a stationary zero from nearby roots, it returns `null` and explains why in the warnings.
+The engine can select one of several rates. This tool takes the decimal representation of each parsed number and keeps revenue, deductions, tax and net flows in exact common units. It uses those flows for the IRR polynomial before rounding them for display and mid-year discounting. Digits lost when the server parses a number cannot be recovered.
+
+Descartes’ rule of signs and bisection isolate distinct rates. A rate where NPV touches zero without changing sign counts once. If several rates exist or the calculation cannot distinguish a stationary zero from nearby roots, it returns `null` and explains why in the warnings.
+
+For example, 0.68 MMbbl at 75 USD/bbl less 9 million USD of operating cost gives exactly 42 million USD. With flows `[-9, 42, -64, 32]` and `y = 1 + r`, the polynomial is `-(3y - 4)²(y - 2)`. It touches zero at 33⅓ % and crosses zero at 100 %. Expensing all investment immediately at 21 % tax multiplies each flow by 0.79 and leaves both rates unchanged. The tool withholds the IRR in both cases.
 
 ## Comparison at zero tax
 
@@ -79,29 +83,29 @@ The inputs are invented.
   ],
   "tax_deductions_usd_million": [
     132,
-    4.500000000000001,
-    4.500000000000001,
-    4.500000000000001,
-    4.500000000000001
+    4.5,
+    4.5,
+    4.5,
+    4.5
   ],
   "tax_usd_million": [
     -27.72,
     24.255,
     17.325,
     10.395,
-    1.3649999999999998
+    1.365
   ],
   "net_cash_flow_usd_million": [
     -122.28,
     95.745,
     69.675,
-    43.605000000000004,
+    43.605,
     9.635
   ],
-  "total_tax_usd_million": 25.619999999999997,
-  "total_net_cash_flow_usd_million": 96.38000000000001,
+  "total_tax_usd_million": 25.62,
+  "total_net_cash_flow_usd_million": 96.38,
   "npv_usd_million": 58.81478818793923,
-  "irr_percent": 40.04038605261441,
+  "irr_percent": 40.0403860526144,
   "economic_life_years": 5
 }
 ```

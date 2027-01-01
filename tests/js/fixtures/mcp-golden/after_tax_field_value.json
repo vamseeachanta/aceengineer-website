@@ -1,6 +1,6 @@
 {
  "tool": "after_tax_field_value",
- "review_basis": "Generated 2026-12-30 from the Node tool and checked against worldenergydata main 942a0d74 (economics.field_valuation: tax_deductions, after_tax_cash_flow, economic_life, mid_year_npv, internal_rate_of_return): every compared number of the result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-worldenergydata.json. Hand check of the first case: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815; IRR 40.04 % by bisection. Inputs are invented.",
+ "review_basis": "Checked by independent cash flow and polynomial calculations and against worldenergydata 60f501b4 (economics.field_valuation: tax_deductions, after_tax_cash_flow, economic_life, mid_year_npv, internal_rate_of_return): every compared number of the result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-worldenergydata.json. Hand check of the first case: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815; IRR 40.04 % by bisection. Inputs are invented.",
  "cases": [
   {
    "label": "tool example: invented five-year field, 21 % tax, 85 % expensed",
@@ -56,29 +56,29 @@
      ],
      "tax_deductions_usd_million": [
       132,
-      4.500000000000001,
-      4.500000000000001,
-      4.500000000000001,
-      4.500000000000001
+      4.5,
+      4.5,
+      4.5,
+      4.5
      ],
      "tax_usd_million": [
       -27.72,
       24.255,
       17.325,
       10.395,
-      1.3649999999999998
+      1.365
      ],
      "net_cash_flow_usd_million": [
       -122.28,
       95.745,
       69.675,
-      43.605000000000004,
+      43.605,
       9.635
      ],
-     "total_tax_usd_million": 25.619999999999997,
-     "total_net_cash_flow_usd_million": 96.38000000000001,
+     "total_tax_usd_million": 25.62,
+     "total_net_cash_flow_usd_million": 96.38,
      "npv_usd_million": 58.81478818793923,
-     "irr_percent": 40.04038605261441,
+     "irr_percent": 40.0403860526144,
      "economic_life_years": 5
     },
     "warnings": [
@@ -144,10 +144,10 @@
      ],
      "tax_deductions_usd_million": [
       132,
-      4.500000000000001,
-      4.500000000000001,
-      4.500000000000001,
-      4.500000000000001
+      4.5,
+      4.5,
+      4.5,
+      4.5
      ],
      "tax_usd_million": [
       0,
@@ -166,7 +166,7 @@
      "total_tax_usd_million": 0,
      "total_net_cash_flow_usd_million": 122,
      "npv_usd_million": 75.39589595649777,
-     "irr_percent": 41.53615962337859,
+     "irr_percent": 41.5361596233786,
      "economic_life_years": 5
     },
     "warnings": [
@@ -251,7 +251,7 @@
       42.66,
       8.69
      ],
-     "total_tax_usd_million": 57.120000000000005,
+     "total_tax_usd_million": 57.12,
      "total_net_cash_flow_usd_million": 214.88,
      "npv_usd_million": 172.54807463123595,
      "irr_percent": null,

@@ -161,6 +161,54 @@ test.each([
   expect(warnings.join(' ')).toContain(`zero at ${count} between 0 % and 500 % a year (${rates} %)`);
 });
 
+test.each([
+  [0, [-9, 42, -64, 32]],
+  [21, [-7.11, 33.18, -50.56, 25.28]],
+])('decimal production preserves both rates at %i %% tax', (tax_rate_percent, net) => {
+  // 0.68 × 75 − 9 = 42 and 0.6 × 75 − 13 = 32. Full expensing multiplies
+  // the entire polynomial -(3y - 4)^2 (y - 2) by the same after-tax fraction.
+  const args = {
+    production_mmbbl: [0, 0.68, 0, 0.6], price_usd_per_bbl: [75, 75, 75, 75],
+    opex_usd_million: [0, 9, 0, 13], capex_usd_million: [9, 0, 64, 0], abandonment_usd_million: [0, 0, 0, 0],
+    tax_rate_percent, expensed_fraction: 1, amortisation_years: 1, discount_rate_percent: 10,
+  };
+  const { result, warnings } = call(args).structuredContent;
+  expect(result.irr_percent).toBeNull();
+  expect(warnings.join(' ')).toContain('zero at 2 rates between 0 % and 500 % a year (33.3333, 100 %)');
+  expect(result.revenue_usd_million).toEqual([0, 51, 0, 45]);
+  expect(result.net_cash_flow_usd_million).toEqual(net);
+
+  // A genuine increase in the second flow lifts the minimum above zero.
+  const higher = call({ ...args, opex_usd_million: [0, 8.999999999999998, 0, 13] }).structuredContent;
+  expect(higher.result.irr_percent).toBeCloseTo(100, 9);
+});
+
+test('a repeating amortisation share preserves the stationary rate before display rounding', () => {
+  // Deductions [3, 3, 109/3, 200/3] give net flows (5/6) × [-9, 60, -112, 64].
+  // The polynomial is -(5/6)(3y - 4)^2 (y - 4).
+  const { result, warnings } = call({
+    production_mmbbl: [0, 1, 0, 1], price_usd_per_bbl: [0, 97, 0, 40],
+    opex_usd_million: [0, 0, 23, 0], capex_usd_million: [9, 0, 100, 0], abandonment_usd_million: [0, 0, 0, 0],
+    tax_rate_percent: 50, expensed_fraction: 0, amortisation_years: 3, discount_rate_percent: 10,
+  }).structuredContent;
+  expect(result.irr_percent).toBeNull();
+  expect(warnings.join(' ')).toContain('zero at 2 rates between 0 % and 500 % a year (33.3333, 300 %)');
+  expect(result.net_cash_flow_usd_million).toEqual([-7.5, 50, -280 / 3, 160 / 3]);
+});
+
+test('decimal revenue equal to opex contributes neither cash nor a profitable year', () => {
+  const { result } = call({
+    ...flows([0]), production_mmbbl: [0.68], price_usd_per_bbl: [75], opex_usd_million: [51],
+  }).structuredContent;
+  expect(result.economic_life_years).toBe(0);
+  expect(result.net_cash_flow_usd_million).toEqual([0]);
+});
+
+test('refuses a tax total outside the output range even when net cash is zero', () => {
+  const { compute } = toolNamed(name);
+  expect(() => compute({ ...flows([1e308, 1e308]), tax_rate_percent: 100 })).toThrow(/outside the numeric range/);
+});
+
 test('a single stationary zero is one rate, even with zero years on either side', () => {
   // -(3y - 4)^2. A zero flow at either end leaves the positive roots unchanged.
   const { result } = call(flows([0, -9, 24, -16, 0])).structuredContent;

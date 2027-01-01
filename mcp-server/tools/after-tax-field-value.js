@@ -13,7 +13,7 @@ const IRR_HIGH = 5; // internal_rate_of_return(low=0.0, high=5.0)
 // Only production_mmbbl sets minItems: compute() refuses any other series whose length differs from it.
 const series = (unit, first = false) => ({
   type: 'array', ...(first ? { minItems: 1 } : {}), maxItems: MAX_YEARS, description: `[${unit}]`,
-  items: { type: 'number', minimum: 0 }, // no upper bound: an overflow ends in a non-finite NPV, which compute() refuses
+  items: { type: 'number', minimum: 0 }, // compute() refuses non-finite cash amounts or NPV
 });
 
 const inputSchema = {
@@ -37,14 +37,55 @@ const inputSchema = {
 
 const SERIES = ['production_mmbbl', 'price_usd_per_bbl', 'opex_usd_million', 'capex_usd_million', 'abandonment_usd_million'];
 
-/** field_valuation.tax_deductions: part of capex at once, the rest straight-line from that year; open balances in the last year. */
-function taxDeductions(capex, expensedFraction, years) {
-  const out = capex.map(c => c * expensedFraction);
-  capex.forEach((c, i) => {
-    const value = c * (1 - expensedFraction);
-    for (let k = 0; k < years; k += 1) out[Math.min(i + k, capex.length - 1)] += value / years;
+/**
+ * The five validated annual series and tax terms from compute, in the decimal
+ * form of each input Number. A cash amount contains at most three factors
+ * (production × price × tax, or capex × fraction × tax), a percent conversion
+ * and one division by the amortisation period. One common denominator covers
+ * all of them, even when a straight-line share is a repeating decimal.
+ */
+function cashFlows(args) {
+  const years = BigInt(args.amortisation_years);
+  const inputs = [args.expensed_fraction, args.tax_rate_percent, ...SERIES.flatMap(k => args[k])];
+  const parts = inputs.map(value => {
+    const [mantissa, exponent] = value.toExponential().split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    return { value, digits: BigInt(whole + fraction), places: fraction.length - Number(exponent) };
   });
-  return out;
+  const places = 3 * Math.max(...parts.map(p => p.places)) + 2;
+  const one = years * 10n ** BigInt(places);
+  const scaled = new Map(parts.map(p => [p.value, p.digits * years * 10n ** BigInt(places - p.places)]));
+  const units = value => scaled.get(value);
+  const expense = units(args.expensed_fraction);
+  const taxRate = units(args.tax_rate_percent) / 100n;
+  const capex = args.capex_usd_million.map(units);
+  const opex = args.opex_usd_million.map(units);
+  const abandonment = args.abandonment_usd_million.map(units);
+  const revenue = args.production_mmbbl.map((q, i) => units(q) * units(args.price_usd_per_bbl[i]) / one);
+
+  // Deduct open balances in the last year, as in field_valuation.tax_deductions.
+  const deductions = capex.map(c => c * expense / one);
+  capex.forEach((c, i) => {
+    const share = c * (one - expense) / one / years;
+    for (let k = 0; k < args.amortisation_years; k++) deductions[Math.min(i + k, capex.length - 1)] += share;
+  });
+  const margin = revenue.map((r, i) => r - opex[i] - abandonment[i]);
+  const tax = margin.map((m, i) => (m - deductions[i]) * taxRate / one);
+  const net = margin.map((m, i) => m - capex[i] - tax[i]);
+
+  // Round only for numeric output and discounting. Keep at least 18 significant
+  // digits through division by up to 100 years, even for a single unit.
+  const millions = v => Number(`${v * 10n ** 20n / years}e-${places + 20}`);
+  return {
+    coefficients: net,
+    revenue_usd_million: revenue.map(millions),
+    tax_deductions_usd_million: deductions.map(millions),
+    tax_usd_million: tax.map(millions),
+    net_cash_flow_usd_million: net.map(millions),
+    total_tax_usd_million: millions(tax.reduce((a, b) => a + b)),
+    total_net_cash_flow_usd_million: millions(net.reduce((a, b) => a + b)),
+    economic_life_years: revenue.findLastIndex((r, i) => r > opex[i]) + 1,
+  };
 }
 
 /** field_valuation.mid_year_npv: flow i at first_year_offset + i + 0.5 years. */
@@ -62,23 +103,22 @@ function shiftPolynomial(coefficients, a) {
 }
 
 /**
- * One to MAX_YEARS finite annual net flows from compute. For y = 1 + r,
+ * One to MAX_YEARS integer net flows in common units from cashFlows. For y = 1 + r,
  * multiplying NPV by a positive power of y gives P(y) with the flows as
  * descending coefficients. Zero years at either end do not affect its positive roots.
  * Unlike the engine's single bracket, count distinct roots before selecting an IRR.
  */
 function internalRates(flows) {
-  const first = flows.findIndex(v => v !== 0);
+  const first = flows.findIndex(v => v !== 0n);
   if (first < 0) return [];
-  // Use the decimal flows reported to the caller. Clear their common denominator
-  // so even a tiny difference of large cancelling terms has an exact sign.
-  const terms = flows.slice(first, flows.findLastIndex(v => v !== 0) + 1).map(v => {
-    const [mantissa, exponent] = v.toExponential().split('e');
-    const [whole, fraction = ''] = mantissa.split('.');
-    return [BigInt(whole + fraction), Number(exponent) - fraction.length];
+  // Cancel the common factor so the choice of cash units cannot affect
+  // whether a rational stationary root can land exactly on a split.
+  const terms = flows.slice(first, flows.findLastIndex(v => v !== 0n) + 1);
+  const divisor = terms.reduce((a, b) => {
+    while (b !== 0n) [a, b] = [b, a % b];
+    return a;
   });
-  const minPower = Math.min(...terms.map(([, power]) => power));
-  const p = terms.map(([v, power]) => v * 10n ** BigInt(power - minPower));
+  const p = terms.map(v => v / divisor);
 
   // Work in integer units of y. A rational root's denominator divides the
   // leading coefficient. Include that factor when it fits in 64 bits, so
@@ -129,15 +169,10 @@ function internalRates(flows) {
   return rates;
 }
 
-/** field_valuation.economic_life: leading years up to the last year with revenue above opex. */
-function economicLife(revenue, opex) {
-  let life = 0;
-  revenue.forEach((r, i) => { if (r - opex[i] > 0) life = i + 1; });
-  return life;
-}
-
-// Direct calls take the same finite numbers and equal-length annual series
-// as the server after numeric text conversion. The schema sets their bounds.
+// Direct calls take the finite numbers in inputSchema after any server text
+// conversion. All five nonnegative annual series cover the same 1 to 100 years.
+// Rates are percentages in [0, 100], expensed fraction in [0, 1], amortisation
+// in whole years [1, 100] and optional first-year offset in [0, 100].
 function compute(args) {
   const invalid = validate(inputSchema, args);
   if (invalid) throw new RefusedInput(invalid);
@@ -149,20 +184,14 @@ function compute(args) {
   }
   const offset = args.first_year_offset_years ?? 0;
   const rate = args.discount_rate_percent / 100;
-  const taxRate = args.tax_rate_percent / 100;
-  const opex = args.opex_usd_million;
-  const capex = args.capex_usd_million;
-  const abandonment = args.abandonment_usd_million;
-  // USD/bbl x MMbbl = USD million.
-  const revenue = args.production_mmbbl.map((q, i) => q * args.price_usd_per_bbl[i]);
-  const deductions = taxDeductions(capex, args.expensed_fraction, args.amortisation_years);
-  const tax = revenue.map((r, i) => taxRate * (r - opex[i] - abandonment[i] - deductions[i]));
-  const net = revenue.map((r, i) => r - opex[i] - capex[i] - abandonment[i] - tax[i]);
-  const npv = midYearNpv(net, rate, offset);
-  if (!Number.isFinite(npv)) throw new RefusedInput('the net present value falls outside the numeric range of this screen');
-  const rates = internalRates(net);
+  const { coefficients, ...cash } = cashFlows(args);
+  const npv = midYearNpv(cash.net_cash_flow_usd_million, rate, offset);
+  if (!Number.isFinite(npv) || !Object.values(cash).flat().every(Number.isFinite)) {
+    throw new RefusedInput('the cash flow or net present value falls outside the numeric range of this screen');
+  }
+  const rates = internalRates(coefficients);
   const irr = rates?.length === 1 ? rates[0] : null;
-  const life = economicLife(revenue, opex);
+  const life = cash.economic_life_years;
   const warnings = [
     'Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. '
       + 'Loss carry-forward is not offered, because the engine has none.',
@@ -174,7 +203,7 @@ function compute(args) {
   } else if (rates.length > 1) {
     warnings.push(`No rate of return is given: the NPV is zero at ${rates.length} rates between 0 % and 500 % a year `
       + `(${rates.map(v => Number((v * 100).toPrecision(6))).join(', ')} %), so no single rate is the field's.`);
-  } else if (!net.some(c => c !== 0)) {
+  } else if (!coefficients.some(c => c !== 0n)) {
     warnings.push('No rate of return is given: the net cash flow is zero in every year, so the NPV is zero at every rate.');
   } else if (irr === null) {
     warnings.push('No rate of return is given. The NPV has no zero between 0 % and 500 % a year, including both endpoints.');
@@ -182,21 +211,15 @@ function compute(args) {
   if (life < n) warnings.push(`Revenue is at or below opex after year ${life}; the flows of the later years are still counted.`);
   return {
     result: {
-      revenue_usd_million: revenue,
-      tax_deductions_usd_million: deductions,
-      tax_usd_million: tax,
-      net_cash_flow_usd_million: net,
-      total_tax_usd_million: tax.reduce((s, v) => s + v, 0),
-      total_net_cash_flow_usd_million: net.reduce((s, v) => s + v, 0),
+      ...cash,
       npv_usd_million: npv,
       irr_percent: irr === null ? null : irr * 100,
-      economic_life_years: life,
     },
     method: 'Revenue = production x price. Taxable = revenue - opex - abandonment - deductions, where the deductions take '
       + 'the expensed share of each year\'s capex at once and the rest straight-line over the amortisation years from that '
       + 'year (balances still open in the last year are deducted there). Tax = rate x taxable. Net = revenue - opex - capex '
       + '- abandonment - tax. NPV discounts flow i from mid-year, at offset + i + 0.5 years. IRR: the single rate on 0 % to 500 % '
-      + 'with NPV = 0. Descartes’ rule of signs and bisection isolate distinct roots of the cash flow polynomial. '
+      + 'with NPV = 0. Descartes’ rule of signs and bisection isolate distinct roots using exact cash flows from the decimal inputs. '
       + 'The engine can select one of several rates. This tool withholds the IRR unless it can establish uniqueness. '
       + 'Economic life ends at the last year with revenue above opex.',
     references: ['worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)'],
@@ -260,7 +283,7 @@ module.exports = {
       'Payback and break-even price are not given.',
       'Annual flows at mid-year. Only distinct rates from 0 % to 500 % a year count, including both endpoints.',
       'The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot '
-        + 'resolve a stationary zero or separate close roots of the reported cash flows.',
+        + 'resolve a stationary zero or separate close roots of the cash flows before rounding for display.',
     ],
   },
   example: EXAMPLE,

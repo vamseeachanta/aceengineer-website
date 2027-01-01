@@ -723,37 +723,37 @@
     "revenue_usd_million[]": {
      "rel": 1e-12,
      "abs": 1e-09,
-     "basis": "same closed-form tax and mid-year discounting in both engines; differences come from operation order only"
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
     },
     "tax_deductions_usd_million[]": {
      "rel": 1e-12,
      "abs": 1e-09,
-     "basis": "same closed-form tax and mid-year discounting in both engines; differences come from operation order only"
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
     },
     "tax_usd_million[]": {
      "rel": 1e-12,
      "abs": 1e-09,
-     "basis": "same closed-form tax and mid-year discounting in both engines; differences come from operation order only"
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
     },
     "net_cash_flow_usd_million[]": {
      "rel": 1e-12,
      "abs": 1e-09,
-     "basis": "same closed-form tax and mid-year discounting in both engines; differences come from operation order only"
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
     },
     "total_tax_usd_million": {
      "rel": 1e-12,
      "abs": 1e-09,
-     "basis": "same closed-form tax and mid-year discounting in both engines; differences come from operation order only"
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
     },
     "total_net_cash_flow_usd_million": {
      "rel": 1e-12,
      "abs": 1e-09,
-     "basis": "same closed-form tax and mid-year discounting in both engines; differences come from operation order only"
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
     },
     "npv_usd_million": {
      "rel": 1e-12,
      "abs": 1e-09,
-     "basis": "same closed-form tax and mid-year discounting in both engines; differences come from operation order only"
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
     },
     "irr_percent": {
      "rel": 1e-09,

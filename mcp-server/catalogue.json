@@ -1665,7 +1665,7 @@
         "Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.",
         "Payback and break-even price are not given.",
         "Annual flows at mid-year. Only distinct rates from 0 % to 500 % a year count, including both endpoints.",
-        "The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot resolve a stationary zero or separate close roots of the reported cash flows."
+        "The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot resolve a stationary zero or separate close roots of the cash flows before rounding for display."
       ]
     },
     {

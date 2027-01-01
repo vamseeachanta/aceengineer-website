@@ -200,7 +200,7 @@ def f3(x):
 
 
 def table_candidates(res):
-    head = ("<table>\n<caption>Table 5. Candidate walls through the three pressure checks of the worked case "
+    head = ('<table id="table-5">\n<caption>Table 5. Candidate walls through the three pressure checks of the worked case '
             "(engine run; the live tools give the same values)</caption>\n<thead><tr>"
             "<th>Nominal wall (in)</th><th>Nominal (mm)</th><th>Checked wall (mm)</th><th>Top tension (kN)</th>"
             "<th>Burst</th><th>Collapse, empty</th><th>Pressure + tension</th><th>Largest design pressure (MPa)</th>"
@@ -237,7 +237,7 @@ def table_methods(res):
             ok = "passes" if all(x is not None and x <= 1 for x in v.values()) else "fails"
             rows.append(f"<tr><td>{w:.3f}</td><td class=\"t\">{names[key]}</td><td>{f3(v['burst'])}</td>"
                         f"<td>{f3(v['collapse'])}</td><td>{f3(v['combined'])}</td><td class=\"t\">{ok}</td></tr>")
-    head = ("<table>\n<caption>Table 7. The same section and loads through two riser methods held in the engine</caption>\n"
+    head = ('<table id="table-7">\n<caption>Table 7. The same section and loads through two riser methods held in the engine</caption>\n'
             "<thead><tr><th>Nominal wall (in)</th><th class=\"t\">Method</th><th>Burst or containment</th>"
             "<th>Collapse, empty</th><th>Pressure + tension</th><th class=\"t\">Result</th></tr></thead>\n<tbody>")
     note = (f"<p class=\"tnote\">First passing candidate: API RP 1111 tools {res['first_pass_in']:.3f} in, "
@@ -316,9 +316,9 @@ def figure_walls(res):
     out.append("</svg>")
     return ('<figure id="figure-2">\n<div class="fig-scroll">' + "\n".join(out) + "</div>\n"
             '<figcaption><p class="fig-title">Figure 2. Utilisation of each check against the nominal wall, '
-            "worked case</p>Solid lines: the three API RP 1111 checks the live tools make (values in Table 5). "
-            "Dashed: burst by the API STD 2RD strategy of the engine on the same section (Table 7). "
-            "In the tool checks, burst controls every candidate; Table 7 gives the other indices of the 2RD strategy. Drawn by <code>scripts/articles/tubular_wall.py</code> from digitalmodel "
+            'worked case</p>Solid lines: the three API RP 1111 checks the live tools make (values in <a href="#table-5">Table 5</a>). '
+            'Dashed: burst by the API STD 2RD strategy of the engine on the same section (<a href="#table-7">Table 7</a>). '
+            'In the tool checks, burst controls every candidate; <a href="#table-7">Table 7</a> gives the other indices of the 2RD strategy. Drawn by <code>scripts/articles/tubular_wall.py</code> from digitalmodel '
             '<a href="#ref-3">[3]</a> to <a href="#ref-5">[5]</a>.</figcaption>\n</figure>')
 
 

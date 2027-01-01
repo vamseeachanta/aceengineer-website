@@ -85,7 +85,7 @@ def figure(data):
            f'data-l="{left}" data-r="{right}" data-t="{top}" data-b="{bottom}" data-x0="0" data-x1="5000" '
            'data-y0="0" data-y1="0.12" xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="17">',
            '<title id="f1-t">Water depth in metres against nominal wall divided by outside diameter</title>',
-           '<desc id="f1-d">Crosshair for the entered pipe. Table 2 gives the points, pressure basis and sources.</desc>',
+           '<desc id="f1-d">Crosshair for the entered pipe. <a href="#rw-fleet">Table 2</a> gives the points, pressure basis and sources.</desc>',
            '<rect class="c-bg" width="610" height="356"/>']
     for k in range(7):
         v = k * .02
@@ -114,10 +114,10 @@ def figure(data):
                 '<span class="low">■ 3,000 psi rating</span><span class="high">◆ 6,000 psi rating</span></div>',
                 '<p class="tnote">Solid marks show installed pipes. Outlines show studies or drilling plans. '
                 'Single-source values are assumed. Operating limits and shut-in loads stay separate.</p>',
-                '<p id="rw-count" class="tnote" aria-live="polite">See Table 2 for the sources.</p>',
+                '<p id="rw-count" class="tnote" aria-live="polite">See <a href="#rw-fleet">Table 2</a> for the sources.</p>',
                 '<p id="rw-offchart" class="tnote" aria-live="polite"></p>'
                 '<button type="button" id="rw-show" aria-expanded="false" aria-controls="rw-points">Read point values</button> '
-                '<a id="rw-source" href="#fold-fleet">Open source table</a><ul id="rw-points" hidden></ul></figure>'])
+                '<a id="rw-source" href="#rw-fleet">Open source table</a><ul id="rw-points" hidden></ul></figure>'])
     return "\n".join(out)
 
 
@@ -173,7 +173,7 @@ def table(data):
     note = (f'{len(data)} records, {len(pts)} plotted. The worked case ratio, {DEFAULT["wall_mm"]/1000/DEFAULT["od_m"]:.3f}, '
             f'is above the {len(installed)} installed risers plotted ({min(ratios):.3f} to {max(ratios):.3f}). '
             'These are pipe records. A riser can have several strings. Why the example is thicker than the installed risers is not established. '
-            'The same case under the 2RD strategy passes at 15.11 mm (wall/D 0.055) in Table 7.')
+            'The same case under the 2RD strategy passes at 15.11 mm (wall/D 0.055) in <a href="#table-7">Table 7</a>.')
     return f'<p>{note}</p>\n<div class="tbl-scroll" tabindex="0">' + "\n".join(out) + '</div>'
 
 
@@ -253,7 +253,7 @@ def tool_default(data):
               f"(1.0 mm allowance off, no mill under-tolerance); D/t {r['d_over_t']:,.2f}; burst pressure "
               f"{r['pb']:,.2f} MPa; collapse pressure {r['pc']:,.2f} MPa; yield tension {r['ty']:,.0f} kN. Lightest "
               f"passing wall: {light:,.2f} mm, with the same tension.")
-    return (f'<p id="rw-answer" class="answer" aria-live="polite">{sentence}</p>\n{figure(data)}\n<div id="rw-results" class="tbl-scroll"><table>\n'
+    return (f'<p id="rw-answer" class="answer" aria-live="polite">{sentence}</p>\n{figure(data)}\n<div id="rw-results" class="tbl-scroll"><table id="table-1">\n'
             "<caption>Table 1. Pipe checks against a limit of 1.000</caption>\n"
             '<thead><tr><th>Check</th><th class="t">Section</th><th>Utilisation</th><th class="t">Result</th></tr></thead>\n'
             f'<tbody id="rw-rows">{rows}</tbody>\n</table></div>\n<p id="rw-lightest" class="tnote">{detail}</p>')

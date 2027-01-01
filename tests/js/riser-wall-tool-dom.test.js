@@ -92,6 +92,34 @@ function selectKind(kind, service, pipe) {
 const visiblePoints = () => [...document.querySelectorAll('#figure-1-svg [data-kind]')]
   .filter(p => !p.hasAttribute('hidden'));
 
+test('citations and references to the article’s tables and figures reach the right targets', () => {
+  const walker = document.createTreeWalker($('article'), NodeFilter.SHOW_TEXT);
+  const faults = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (parent.closest('caption, .fig-title, svg title, noscript, a[href^="https:"]')) continue;
+    for (const [label, ref, kind, n] of node.data.matchAll(/\[(\d+)\]|\b(Table|Figure)s? (\d+)\b/g)) {
+      const id = ref ? 'ref-' + ref : kind === 'Table' && n === '2' ? 'rw-fleet' : kind.toLowerCase() + '-' + n;
+      if (!$(id) || parent.closest('a')?.hash !== '#' + id) faults.push(label);
+    }
+  }
+  expect(faults).toEqual([]);
+  const links = [...$('fold-reproduce').querySelectorAll('a')].map(a => [a.textContent, a.hash]);
+  expect(links).toEqual(expect.arrayContaining([
+    ['Tables 5', '#table-5'], ['7', '#table-7'], ['Figures 2', '#figure-2'], ['3', '#figure-3'],
+  ]));
+  expect($('ref-1').querySelector('a')?.hash).toBe('#deckhand');
+});
+
+test('the chart keeps its Table 2 link with and without plotted records', () => {
+  for (const kind of ['hybrid', 'single']) {
+    selectKind(kind, kind === 'hybrid' ? 'export gas' : 'production');
+    expect($('rw-count').querySelector('a')?.hash).toBe('#rw-fleet');
+    expect($('rw-count').querySelector('a').textContent).toBe('Table 2');
+  }
+  $('rw-reset').click();
+});
+
 test('the first choice, answer, pressure chart and check table follow reading order', () => {
   const parts = ['Which riser and what is it used for?', 'id="rw-kind"', 'id="rw-od"', 'id="rw-answer"',
     'id="figure-1-svg"', 'id="rw-rows"'].map(s => html.indexOf(s));

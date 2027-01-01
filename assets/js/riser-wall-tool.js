@@ -168,11 +168,14 @@
       if (filter) label += ' · ' + service.value + ' · ' + pipe.value;
       $('rw-chart-name').textContent = label;
       var count = list.children.length;
-      $('rw-count').textContent = count ? count + (count === 1 ? ' pipe record' : ' pipe records') + ' plotted. See Table 2 for sources.'
-        : 'No plotted records for this selection. Open Table 2 to check what is missing.';
+      var tableLink = $('rw-count').querySelector('a');
+      var before = count ? count + (count === 1 ? ' pipe record' : ' pipe records') + ' plotted. See '
+        : 'No plotted records for this selection. Open ';
+      var after = count ? ' for sources.' : ' to check what is missing.';
+      $('rw-count').replaceChildren(before, tableLink, after);
       $('rw-show').hidden = !count;
-      $('f1-d').textContent = label + '. ' + $('rw-count').textContent;
-      $('rw-source').href = k === 'all' ? '#fold-fleet' : '#fleet-' + k;
+      $('f1-d').replaceChildren(label + '. ' + before, tableLink.cloneNode(true), after);
+      $('rw-source').href = k === 'all' ? '#rw-fleet' : '#fleet-' + k;
     }
 
     function run() {

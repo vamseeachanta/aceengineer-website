@@ -53,6 +53,20 @@ def award_reference(xc, repo):
                 NOTES="The award exceeds USD 150 million. Both pipelines count towards the 55.6 km total. "
                       "https://www.subsea7.com/content/dam/subsea7-corporate2018/Company_News/2015/SUBCCulzean01092015_F.pdf",
             )
+        elif row["RATE_ID"] == "inst-sakarya-subsea7-2023":
+            row.update(
+                RATE_LOW=str(750 / 37),
+                DERIVATION="RATE_LOW = 750 / 37 (USD MM / km of infield flowlines)",
+                NOTES="The award exceeds USD 750 million. It includes 47 km of umbilicals, excluded from the flowline length. "
+                      "https://www.subsea7.com/en/media/company-news/2023/Subsea7_confirms_major_contract_offshore_Turkiye.html",
+            )
+        elif row["RATE_ID"] == "sub-jack-stmalo-cameron-2010":
+            row.update(
+                VALUE_KIND="lower_bound", RATE_VALUE="", RATE_LOW=str(230 / 12),
+                DERIVATION="RATE_LOW = 230 / 12 (USD MM / tree)",
+                NOTES="The award for 12 trees exceeds USD 230 million. The announcement gives no upper bound. "
+                      "https://ae.marketscreener.com/quote/stock/CAMERON-INTERNATIONAL-COR-11973/news/CAMERON-INTL-Cameron-Receives-Award-for-Subsea-Systems-from-Chevron-13301472/",
+            )
         elif row["RATE_ID"] == "inst-qatargas-mcdermott-2023":
             row.update(RATE_LOW=str(750 / 190), RATE_HIGH=str(1500 / 190))
         elif row["RATE_ID"] == "flt-martin-linge-topsides-2012":
@@ -88,6 +102,33 @@ def rate_rows(xc, ur, rates):
     return rows
 
 
+# Only publish reviewed field citations from NOTES, never the free text.
+QUANTITY_SOURCES = {
+    "Sole gas project (upstream)": {
+        "umbilical_km": ("Oil & Gas Journal, offshore phase of Sole field development", "Offshore works", 2019),
+    },
+    "Begonia (Block 17/06 tie-back to Pazflor)": {
+        "umbilical_km": ("ANPG, Primeiro Óleo newsletter, edition 39", "p. 2", 2025),
+    },
+    "Aseng Gas Monetization Project (Block I)": {
+        "umbilical_km": ("Subsea7, installation award offshore Equatorial Guinea", "Contract scope", 2026),
+    },
+    "Atoll Phase One": {
+        "umbilical_km": ("Subsea7, Atoll installation award", "p. 1", 2016),
+    },
+}
+
+
+def quantity_sources(row):
+    sources = {}
+    for column, (title, page, year) in QUANTITY_SOURCES.get(row.project, {}).items():
+        match = re.search(rf"\b{column.upper()}=(https://[^\s;]+)", row.notes)
+        if not match or row.quantities[column] is None:
+            raise ValueError(f"Missing {column} evidence for {row.project}")
+        sources[column] = {"source_title": title, "source_url": match[1], "page_reference": page, "source_year": year}
+    return sources
+
+
 def register_rows(xc, register):
     columns = list(dict.fromkeys(xc.REGISTER_QUANTITIES.values()))
     return [
@@ -96,6 +137,7 @@ def register_rows(xc, register):
             "has_capex": r.has_capex, "capex_usable": xc._register_usable_capex(r), "capex_usd_mm": r.capex_usd_mm,
             "capex_scope": r.capex_scope, "money_year": r.money_year,
             "quantities": {c: r.quantities[c] for c in columns if r.quantities[c] is not None},
+            **({"quantity_sources": sources} if (sources := quantity_sources(r)) else {}),
             "confidence": r.confidence, "source_title": r.source_title, "source_url": r.source_url,
             "page_reference": r.page_reference, "retrieved": r.accessed_date,
         }

@@ -5,7 +5,9 @@ worldenergydata.marine_safety.incident_query_mcp.mcp_tool, on its own snapshot
 (data/modules/marine_safety/mcp/marine_incident_snapshot.csv), renamed to the fields of
 this server: the snapshot file name and worldenergydata commit come from
 mcp-server/data/marine_incident_query.json, and the engine's tool, tool_version,
-function and snapshot_label are left out; input is named query and total occurrence_count, as in the tool. Each count is also recounted here with
+function and snapshot_label are left out. The tool renames input and total,
+labels the count as reported occurrences and explains month precision.
+Each count is also recounted here with
 Python's csv module. Warning, reference and refusal texts are this server's wording of the
 limits and refusals listed in issue #920.
 
@@ -38,6 +40,7 @@ def recount(rows, args):
 
 
 def outcome(mcp_tool, rows, about, args):
+    """Use the pinned engine, its CSV rows and description, and a supported JSON query validated by mcp_tool."""
     r = mcp_tool(dict(args))
     total, by_year = recount(rows, args)
     assert r["total"] == total and all(y["count"] == by_year.get(y["year"], 0) for y in r["count_by_year"]), args
@@ -45,17 +48,25 @@ def outcome(mcp_tool, rows, about, args):
     source = {k: r["source"][k] for k in ("publisher", "address", "retrieval_date", "licence", "attribution", "raw_files")}
     source |= {"snapshot": about["snapshot_file"], "snapshot_sha256": r["source"]["snapshot_sha256"],
                "years_held": r["source"]["years_held"], "worldenergydata_commit": about["worldenergydata_commit"]}
-    result = {"query": r["input"], "count_unit": r["count_unit"], "occurrence_count": r["total"]}
-    result |= {k: r[k] for k in ("count_by_year", "count_by_year_and_type", "records", "records_truncated", "records_order",
-                                 "data_kind", "notes")} | {"source": source}
-    source_rows = [x for x in rows if x["source"] == args["source"]]
-    last_date = max(x["date"] for x in source_rows)
+    assert r["count_unit"] == "incidents"
+    result = {"query": r["input"], "count_unit": "reported occurrences", "occurrence_count": r["total"]}
+    result |= {k: r[k] for k in ("count_by_year", "count_by_year_and_type", "records", "records_truncated")}
+    order = "newest month first, then source ID descending"
+    result["records_order"] = f"{order}, at most 50"
+    result["data_kind"] = r["data_kind"]
+    result["notes"] = r["notes"] + [
+        "Reported marine occurrences (casualties and incidents) are counted together. The snapshot lacks severity, "
+        "so collision counts include near misses and contact with objects.",
+        "MAIB rounds each occurrence date down to the first day of the month. The event day and order within a month are unknown.",
+    ]
+    result["source"] = source
+    last_month = max(x["date"][:7] for x in rows if x["source"] == args["source"])
     warnings = []
-    if args["end_year"] == held["last_year"] and last_date < f"{held['last_year']}-12-31":
-        warnings.append(f"{held['last_year']} is a part year: the latest {args['source']} record held is dated {last_date}. "
+    if args["end_year"] == held["last_year"] and last_month < f"{held['last_year']}-12":
+        warnings.append(f"{held['last_year']} is a part year. The latest occurrence month held is {last_month}. "
                         "Do not compare its count with full years.")
     if total > 50:
-        warnings.append(f"{total} records match; records holds the 50 newest. The counts cover all of them.")
+        warnings.append(f"All {total} matches are counted. Only 50 are listed, {order}.")
     warnings.append(COUNTS_NOT_RATES)
     sidecar = about["sidecar"]
     references = [
@@ -95,6 +106,10 @@ def main() -> None:
         ("refused: end before start", {"source": "maib", "start_year": 2022, "end_year": 2021},
          "Input refused. end_year: must not be before start_year. Received: start_year 2022; end_year 2021. "
          "Correct the inputs named above and call again."),
+        ("refused: MAIB cannot separate people overboard",
+         {"source": "maib", "start_year": 2025, "end_year": 2025, "incident_type": "man_overboard"},
+         "Input refused. incident_type: man_overboard is unavailable because the MAIB snapshot does not identify people "
+         "overboard separately. Correct the inputs named above and call again."),
         ("refused: a sea region for MAIB", {"source": "maib", "start_year": 2021, "end_year": 2021, "region": "north_sea"},
          "Input refused. region: maib gives a coastal state, not a sea region; refused rather than count all UK waters as one sea. "
          "Correct the inputs named above and call again."),

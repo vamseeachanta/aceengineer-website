@@ -4623,9 +4623,9 @@
     },
     {
       "name": "marine_incident_query",
-      "title": "Marine casualty counts and records (MAIB)",
+      "title": "Reported marine occurrences (MAIB)",
       "domain": "marine_safety",
-      "purpose": "Reported marine casualties per year and incident type (UK MAIB, 2020 to May 2026), with up to 50 records. Counts only, no rates.",
+      "purpose": "Reported marine occurrences (casualties and incidents) by year and type, UK MAIB 2020 to May 2026. Collisions include near misses and contact. Counts only. Up to 50 records, month precision, newest month first, then ID descending.",
       "inputs": [
         {
           "name": "source",
@@ -4690,7 +4690,7 @@
             "explosion",
             "other"
           ],
-          "description": "Optional"
+          "description": "maib refuses man_overboard"
         },
         {
           "name": "region",
@@ -4727,7 +4727,10 @@
       "known_limits": [
         "Only MAIB is held; NTSB, USCG and TSB are refused until each has a real snapshot.",
         "Incident and vessel codes are mapped from the MAIB classification; the mapping is approximate.",
-        "MAIB gives no sea region, so the region filter is refused.",
+        "Reported marine occurrences (casualties and incidents) are counted together. The snapshot lacks severity, so collision counts include near misses and contact with objects.",
+        "MAIB rounds each occurrence date down to the first day of the month. The event day and order within a month are unknown.",
+        "Counts by occurrence year can differ from published MAIB annual totals.",
+        "The MAIB snapshot cannot distinguish people overboard or sea regions. It refuses man_overboard and region.",
         "Counts, not rates: no fleet size or exposure is on file."
       ]
     },

@@ -1,7 +1,10 @@
 {
   "guidance": [
     "Counts only",
-    "MAIB"
+    "MAIB",
+    "casualties and incidents",
+    "near misses",
+    "newest month first"
   ],
   "fields": {
     "$": {

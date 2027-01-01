@@ -4,7 +4,7 @@
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
-  "marine_incident_query": "The engine reads the snapshot CSV; the tool reads its gzipped copy, pinned by the same csv_sha256. warnings, source.snapshot_age_days, source.raw_files and the snapshot file name are given only by the tool.",
+  "marine_incident_query": "The adapter relabels incidents as reported occurrences. The tool adds coverage and month precision notes after the engine notes. The golden cases check these additions, record order text, warnings and snapshot details.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles."
  },
  "known_drift": {},

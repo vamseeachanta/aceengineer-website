@@ -176,6 +176,8 @@ Result:
 
 TLP ranks first with a composite of 74.31, 5.27 points ahead of the dry-tree unit. Schedule separates the two. Production capacity enters only the excluded CAPEX calculation and has no effect on the ranking.
 
+When you supply `workover_frequency_per_well_decade`, the report shows it in `1/well/decade`. The tool accepts a finite rate from 0 to 20 workovers per well per decade and assumes 1.5 if you omit it.
+
 The report shows the rig-day weight (`weights.rig_days` when supplied and `weights_used.rig_days` in the result) as dimensionless, with unit `1`. Each weight must be a finite number from 0 to 100. At least one weight must be positive after defaults are applied.
 
 The host table gives development rig-days for each concept in days. For TLP, 8 wells × 95 days per well × 1.00 gives 760 days. Setting the rig-day weight to 0 removes its contribution to the score. The drilling estimate stays at 760 days.

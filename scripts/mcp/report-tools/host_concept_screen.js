@@ -15,7 +15,7 @@ module.exports = {
     well_count: ['Well count', 'n', 'wells'],
     fluid_type: ['Fluid', '—', '—'],
     distance_to_infra_km: ['Distance to infrastructure', 'L', 'km'],
-    workover_frequency_per_well_decade: ['Workovers per well per decade', 'f_wo'],
+    workover_frequency_per_well_decade: ['Workovers per well per decade', 'f_wo', '1/well/decade'],
     per_well_rig_days: ['Rig-days per well', 'd_w', 'days'],
     selected_host: ['First-ranked concept', '—', '—'],
     governing_axis: ['Axis separating the first two', '—', '—'],

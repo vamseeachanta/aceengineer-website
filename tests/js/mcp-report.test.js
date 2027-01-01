@@ -216,6 +216,13 @@ function report(name, overrides = {}) {
   return document.querySelector('main');
 }
 
+test('host screen inputs show workover frequency per well per decade', () => {
+  const main = report('host_concept_screen', { workover_frequency_per_well_decade: 2 });
+  const inputs = main.querySelector('.pair table');
+  const rows = [...inputs.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent));
+  expect(rows).toContainEqual(['Workovers per well per decade', 'fwo', '2.000', '1/well/decade']);
+});
+
 test.each([
   ['default', {}, '0.1500'],
   ['zero', { weights: { rig_days: 0 } }, '0'],

@@ -351,6 +351,7 @@ describe('write_report', () => {
     'cooling_redundancy_screen subsystems[i].comparison[i].concurrently_maintainable',
     'critical_power_capacity_screen fault_tolerant', 'equipment_support_load_screen uplift',
     'fatigue_margin_screen infinite_life', 'find_tool matches[i].inputs[i].required',
+    'host_concept_screen concepts[i].gated',
     'jtube_pull_in segments[i].intrados_contact', 'jtube_pull_in segments[i].extrados_contact',
     'pipe_wall_thickness codes[i].mill_undertolerance_applied', 'riser_viv_screen escalation_required',
     'riser_viv_screen il_lock_in_unassessed', 'riser_viv_screen modes[i].cf_lock_in', 'riser_viv_screen modes[i].il_lock_in',

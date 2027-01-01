@@ -11,6 +11,7 @@ module.exports = {
     ['a zero pressure', a => { a.pressure_psia = 0; }, /pressure_psia: must be greater than 0/],
     ['a CO2 fraction above 1', a => { a.co2_mole_fraction_gas = 2; }, /co2_mole_fraction_gas/],
     ['a density below the dissolved solids', a => { a.density_g_ml = 0.05; }, /density_g_ml: the water mass/],
+    ['a TDS below the dissolved ions', a => { a.tds_mg_l = 0; }, /tds_mg_l: 0 mg\/L is below the/],
     ['a temperature as text', a => { a.temperature_f = 'about 200'; }, /temperature_f: must be a number/],
     ['a coefficient override the tool does not take', a => { a.coefficients = {}; }, /unknown field/],
   ],

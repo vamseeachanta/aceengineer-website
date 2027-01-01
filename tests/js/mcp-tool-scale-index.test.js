@@ -71,10 +71,47 @@ describe('scale_index', () => {
     expect(() => tool.compute({ ...BASE, na_mg_l: 100000, cl_mg_l: 150000, density_g_ml: 0.2 })).toThrow(/density_g_ml: the water mass/);
   });
 
+  // Review round 2, point 1: a TDS below the dissolved ions is impossible and reversed the halite result.
+  test('refuses a TDS below the listed ions by name, and accepts one at the 5 % floor', () => {
+    const salty = { temperature_f: 77, pressure_psia: 14.7, ph: 7, na_mg_l: 126445, cl_mg_l: 194991.5 };
+    const halite = args => tool.compute(args).result.families.find(f => f.family === 'halite').si;
+    expect(halite(salty)).toBeCloseTo(0.0121, 4);
+    expect(calculate({ name: tool.name, arguments: { ...salty, tds_mg_l: 0 } }, {}).state).toBe('invalid_input');
+    expect(() => tool.compute({ ...salty, tds_mg_l: 0 })).toThrow(/tds_mg_l: 0 mg\/L is below/);
+    // Dried residue: Na + Cl + 60.009 / (2 x 61.016) HCO3. With 1000 mg/L HCO3:
+    // 126445 + 194991.5 + 491.748 = 321928.25 mg/L; the floor is 0.95 of it, 305831.84 mg/L.
+    const withHco3 = { ...salty, hco3_mg_l: 1000 };
+    expect(() => tool.compute({ ...withHco3, tds_mg_l: 305831 })).toThrow(/tds_mg_l: 305831 mg\/L is below the 305831.8/);
+    expect(tool.compute({ ...withHco3, tds_mg_l: 305832 }).result.tds_mg_l).toBe(305832);
+  });
+
+  // Review round 2, point 2: no index, no all-clear; partial results name what was assessed.
+  test('the report gives no all-clear when no family was assessed', () => {
+    const { answer } = require('../../scripts/mcp/report-tools/scale_index');
+    const none = tool.compute({ temperature_f: 77, pressure_psia: 14.7, ph: 7 }).result;
+    expect(none.families.every(f => f.si === null)).toBe(true);
+    const text = answer({}, none, String);
+    expect(text).toMatch(/^No family could be assessed/);
+    expect(text).not.toMatch(/No family is supersaturated/);
+    const part = tool.compute({ ...BASE, ba_mg_l: 0 }).result;
+    const partText = answer({}, part, String);
+    expect(partText).toMatch(/^None of the assessed families \(calcite, gypsum, hemihydrate, anhydrite\) is supersaturated/);
+    expect(partText).toMatch(/Not assessed \(an ion of the pair is absent\): barite, celestite, halite\./);
+    expect(answer({}, tool.compute(BASE).result, String)).toMatch(/^Supersaturated: barite/);
+  });
+
+  // Review round 2, point 3: the method names pKsp for the sulfates and halite and the gas-CO2 condition.
+  test('the method names the fitted constant as pKsp and the gas-CO2 condition', () => {
+    const { method } = tool.compute(BASE);
+    expect(method).toMatch(/SI = log10\(IAP\) \+ pKsp_cond/);
+    expect(method).not.toMatch(/Ksp_cond is a polynomial/);
+    expect(method).toMatch(/co2_mole_fraction_gas is above 0/);
+  });
+
   test('direct calls and the server reject nonnumeric values', () => {
     const invalid = [true, null, NaN, Infinity, 'about 7', new Date(0), { value: 1 }, [1]];
     for (const value of invalid) {
-      for (const field of ['temperature_f', 'pressure_psia', 'ca_mg_l', 'ph', 'density_g_ml', 'co2_mole_fraction_gas']) {
+      for (const field of ['temperature_f', 'pressure_psia', 'ca_mg_l', 'ph', 'density_g_ml', 'co2_mole_fraction_gas', 'tds_mg_l']) {
         const args = { ...BASE, [field]: value };
         expect(calculate({ name: tool.name, arguments: args }, {}).state).toBe('invalid_input');
         expect(() => tool.compute(args)).toThrow(field);

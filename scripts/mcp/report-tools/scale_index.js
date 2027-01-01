@@ -38,8 +38,15 @@ module.exports = {
     sweep: { input: 'temperature_f', span: [0.8, 1.2], y: 'ionic_strength_mol_l' },
   }),
   answer: (i, r, n) => {
-    const over = r.families.filter(f => f.si !== null && f.si > 0).map(f => `${f.family} (SI ${n(f.si)})`);
-    return `${over.length ? `Supersaturated: ${over.join(', ')}.` : 'No family is supersaturated.'} `
+    const done = r.families.filter(f => f.si !== null);
+    const missing = r.families.filter(f => f.si === null).map(f => f.family);
+    const over = done.filter(f => f.si > 0).map(f => `${f.family} (SI ${n(f.si)})`);
+    let verdict;
+    if (!done.length) verdict = 'No family could be assessed: every family lacks an ion of its pair.';
+    else if (over.length) verdict = `Supersaturated: ${over.join(', ')}.`;
+    else verdict = `None of the assessed families (${done.map(f => f.family).join(', ')}) is supersaturated.`;
+    if (done.length && missing.length) verdict += ` Not assessed (an ion of the pair is absent): ${missing.join(', ')}.`;
+    return `${verdict} `
       + `Ionic strength ${n(r.ionic_strength_mol_l)} mol/L; calcite by the ${r.calcite_route === 'gas_co2' ? 'gas-CO2' : 'measured-pH'} route. `
       + 'The coefficients are the engine defaults, not paper values.';
   },

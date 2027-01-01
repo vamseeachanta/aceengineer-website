@@ -39,6 +39,11 @@ const SULFATES = [['gypsum', 'ca'], ['hemihydrate', 'ca'], ['anhydrite', 'ca'], 
 
 const LB_FT3_TO_G_ML = 0.45359237 / 0.3048 ** 3 / 1000.0;
 const MAX_WATER_KG_PER_L = 1.05;
+// Dissolved solids are dried residue: bicarbonate leaves carbonate, 2 HCO3- -> CO3-- + CO2 + H2O, so the residue keeps
+// 60.008 / (2 x 61.016) = 0.49174 of the HCO3 mass (CO3 60.008 g/mol from the same atomic weights as HCO3 61.016).
+const HCO3_RESIDUE = 60.008 / (2 * MW.hco3);
+// A given TDS may fall below that residue by at most 5 % (rounding and analytical error; a tolerance we chose).
+const TDS_FLOOR_FRACTION = 0.95;
 // Fitted range of the carbonate and barite temperature terms (engine comments, issues #6046 and #6047).
 const FIT_LOW_F = 77;
 const FIT_HIGH_F = 302;
@@ -75,7 +80,21 @@ function tdsOf(a) {
   return total;
 }
 
+// Residue of the listed ions alone; a real water's TDS is at least this, as other solutes only add to it.
+function ionResidue(a) {
+  let total = 0;
+  for (const [n] of IONS) total += n === 'hco3' ? HCO3_RESIDUE * ion(a, n) : ion(a, n);
+  return total;
+}
+
 function crossCheck(a) {
+  if (a.tds_mg_l !== undefined) {
+    const floor = TDS_FLOOR_FRACTION * ionResidue(a);
+    if (a.tds_mg_l < floor) {
+      return `tds_mg_l: ${a.tds_mg_l} mg/L is below the ${Number(floor.toPrecision(7))} mg/L floor, 0.95 of the dried `
+        + 'residue of the listed ions (Na ... SO4 plus 0.49174 HCO3); give the measured TDS or leave it out';
+    }
+  }
   if (a.density_g_ml !== undefined) {
     const water = a.density_g_ml - tdsOf(a) / 1.0e6;
     if (!(water > 0 && water <= MAX_WATER_KG_PER_L)) {
@@ -179,10 +198,12 @@ function compute(a) {
     },
     method: 'Oddo-Tomson conditional-solubility saturation index SI = log10(IAP / Ksp_cond) for calcite, gypsum, '
       + 'hemihydrate, anhydrite, barite, celestite and halite (digitalmodel production_chemistry.scale_si). '
-      + 'Ksp_cond is a polynomial in T (degF), P (psia) and ionic strength I (mol/L). Calcite uses the gas-CO2 form '
-      + 'log10([Ca][HCO3]^2 / fCO2) + K when the gas CO2 fraction is given, else the measured-pH form '
-      + 'log10([Ca][HCO3]) + pH - K. Halite uses molality from the solution density (given, or McCain from TDS). '
-      + 'SI > 0 is supersaturated (scaling tendency).',
+      + 'For the sulfates and halite the polynomial in T (degF), P (psia) and ionic strength I (mol/L) is '
+      + 'pKsp_cond = -log10(Ksp_cond), so SI = log10(IAP) + pKsp_cond (pk_cond in the result). Calcite has two '
+      + 'polynomial constants of the same form: when co2_mole_fraction_gas is above 0, SI = log10([Ca][HCO3]^2 / fCO2) '
+      + '+ K_co2 with fCO2 = y_CO2 P, and the in-situ pH = log10([HCO3] / fCO2) + K_pH; otherwise the measured pH is '
+      + 'required and SI = log10([Ca][HCO3]) + pH - K_ph. Halite uses molality from the solution density (given, or '
+      + 'McCain from TDS). SI > 0 is supersaturated (scaling tendency).',
     references: [
       'Oddo, J.E. and Tomson, M.B. (1994), Why Scale Forms in the Oil Field and Methods To Predict It, '
         + 'SPE Production & Facilities 9(1), SPE-21710-PA: the functional form only',
@@ -191,7 +212,8 @@ function compute(a) {
       'McCain (1991), as given by Tomaszewska and Pajak (2012), eq. 3: brine density from TDS',
     ],
     assumptions: [
-      'Concentrations in mg/L; bicarbonate alkalinity as mg/L HCO3-; TDS is the sum of the listed ions unless tds_mg_l is given.',
+      'Concentrations in mg/L; bicarbonate alkalinity as mg/L HCO3-; TDS is the sum of the listed ions unless tds_mg_l '
+        + 'is given, and a given TDS below 0.95 of the dried residue of the listed ions is refused.',
       'Activity coefficients and water of hydration are absorbed into the conditional constants.',
     ],
     validity_range: [

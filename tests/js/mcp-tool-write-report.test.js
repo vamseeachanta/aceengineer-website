@@ -349,7 +349,9 @@ describe('write_report', () => {
     'arc_flash_incident_energy_lee in_ieee_1584_voltage_range', 'casing_kick_tolerance no_tolerance',
     'cooling_redundancy_screen subsystems[i].concurrently_maintainable',
     'cooling_redundancy_screen subsystems[i].comparison[i].concurrently_maintainable',
-    'critical_power_capacity_screen fault_tolerant', 'equipment_support_load_screen uplift',
+    'critical_power_capacity_screen fault_tolerant',
+    // Always true: the tool refuses every case the GM-only bound does not cover.
+    'damaged_ship_roll_screen linear_valid', 'equipment_support_load_screen uplift',
     'fatigue_margin_screen infinite_life', 'find_tool matches[i].inputs[i].required',
     'host_concept_screen concepts[i].gated',
     'jtube_pull_in segments[i].intrados_contact', 'jtube_pull_in segments[i].extrados_contact',
@@ -357,11 +359,15 @@ describe('write_report', () => {
     'riser_viv_screen il_lock_in_unassessed', 'riser_viv_screen modes[i].cf_lock_in', 'riser_viv_screen modes[i].il_lock_in',
     'spudcan_clay_crust_punch_through capacity_drop',
     'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
+    // Whether the chart applies (Qmin <= Qmax); when false the zone is null and the answer says so.
+    'spudcan_punch_through_risk_zone strong_over_weak',
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
     // Recorded in the answer only when the shoe is broken down (tested below); the mud column flag is a well state.
     'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
+    // Whether the most-thrust row is also the worst-heel row: a property of the table, not a decision.
+    'wind_assist_thrust_and_heel same_setting',
   ]);
   const booleans = (value, prefix = '') => {
     if (Array.isArray(value)) return value.flatMap((v, i) => booleans(v, `${prefix}[${i}]`));

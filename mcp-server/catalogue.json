@@ -7876,6 +7876,54 @@
       ]
     },
     {
+      "name": "spudcan_punch_through_risk_zone",
+      "title": "Spudcan punch-through risk zone (Fs and Rp)",
+      "domain": "geotechnical",
+      "purpose": "Spudcan punch-through Fs, Rp and risk zone 1 to 4 from Qmax, Qmin and preload. Jack-up conference 2025, Paper 13, Table 1.",
+      "inputs": [
+        {
+          "name": "q_max_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Peak Qmax, strong layer [kN]"
+        },
+        {
+          "name": "q_min_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Minimum Qmin, weak layer [kN]"
+        },
+        {
+          "name": "preload_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Maximum preload VLo [kN]"
+        }
+      ],
+      "method_references": [
+        "Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.spudcan_punch_through_risk.punch_through_risk_zone"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "Jack-up conference 2025, Paper 13, Table 2, cases 1, 5, 6 and 24. In case 1, Fs = 27/35.5 and Rp = 21/35.5 round to 0.76 and 0.59. Table 1 gives zone 1 (High)."
+      },
+      "known_limits": [
+        "The accuracy of the supplied Qmax and Qmin governs the zone (paper, Cautions).",
+        "Geohazards, footprints, boulders, consolidation during a preload halt and dynamic loads are not considered (paper, Cautions).",
+        "A High zone is not the sole basis to reject a jack-up (paper, Cautions).",
+        "The paper reports that the full ISO committee had not accepted the proposed zones."
+      ]
+    },
+    {
       "name": "spudcan_stiff_over_soft_zheng_2016",
       "title": "Spudcan peak in stiff over soft clay (Zheng 2016 fit)",
       "domain": "geotechnical",

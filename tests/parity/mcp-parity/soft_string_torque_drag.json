@@ -1,0 +1,479 @@
+{
+ "tool": "soft_string_torque_drag",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "d6604e51b4d311554bb88d2a6bf4aa9a20a527be",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.14"
+ },
+ "ported_from": [
+  "digitalmodel.well.drilling.torque_drag.soft_string_torque_drag"
+ ],
+ "outputs": {
+  "hook_load_pull_out_kn": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "the same element layout and order of arithmetic, but each element's top force is a fixed-point iteration stopped at a relative change of 1e-10; over up to 20,000 elements the stopping points differ by rounding (sweep: 1.0e-9 relative on a 4,000-element case)"
+  },
+  "hook_load_run_in_kn": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "the same element layout and order of arithmetic, but each element's top force is a fixed-point iteration stopped at a relative change of 1e-10; over up to 20,000 elements the stopping points differ by rounding (sweep: 1.0e-9 relative on a 4,000-element case)"
+  },
+  "hook_load_rotate_off_bottom_kn": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "the same element layout and order of arithmetic, but each element's top force is a fixed-point iteration stopped at a relative change of 1e-10; over up to 20,000 elements the stopping points differ by rounding (sweep: 1.0e-9 relative on a 4,000-element case)"
+  },
+  "hook_load_rotate_on_bottom_kn": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "the same element layout and order of arithmetic, but each element's top force is a fixed-point iteration stopped at a relative change of 1e-10; over up to 20,000 elements the stopping points differ by rounding (sweep: 1.0e-9 relative on a 4,000-element case)"
+  },
+  "surface_torque_off_bottom_knm": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "the same element layout and order of arithmetic, but each element's top force is a fixed-point iteration stopped at a relative change of 1e-10; over up to 20,000 elements the stopping points differ by rounding (sweep: 1.0e-9 relative on a 4,000-element case)"
+  },
+  "surface_torque_on_bottom_knm": {
+   "rel": 1e-07,
+   "abs": 1e-09,
+   "basis": "the same element layout and order of arithmetic, but each element's top force is a fixed-point iteration stopped at a relative change of 1e-10; over up to 20,000 elements the stopping points differ by rounding (sweep: 1.0e-9 relative on a 4,000-element case)"
+  },
+  "buoyed_string_weight_kn": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "buoyancy_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bit_depth_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "element_count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "build-and-hold well, two sections, weight and torque on bit (the tool example, made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 950,
+      "inclination_deg": 45,
+      "azimuth_deg": 90
+     },
+     {
+      "measured_depth_m": 2500,
+      "inclination_deg": 45,
+      "azimuth_deg": 90
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 200,
+      "weight_in_air_n_per_m": 730,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     },
+     {
+      "length_m": 2300,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1200,
+    "bit_weight_kn": 100,
+    "bit_torque_knm": 5
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 695.1976170306398,
+    "hook_load_run_in_kn": 412.40034811057023,
+    "hook_load_rotate_off_bottom_kn": 535.9854006675715,
+    "hook_load_rotate_on_bottom_kn": 435.98540066757124,
+    "surface_torque_off_bottom_knm": 11.789638952889327,
+    "surface_torque_on_bottom_knm": 15.467813843892069,
+    "buoyed_string_weight_kn": 678.3931847133758,
+    "buoyancy_factor": 0.8471337579617835,
+    "bit_depth_m": 2500.0,
+    "element_count": 250
+   }
+  },
+  {
+   "label": "vertical well: hook loads equal the buoyed weight (closed-form check of digitalmodel #9329)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 2000,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 2000,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1000
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 482.35796178344094,
+    "hook_load_run_in_kn": 482.35796178344094,
+    "hook_load_rotate_off_bottom_kn": 482.35796178344094,
+    "hook_load_rotate_on_bottom_kn": 482.35796178344094,
+    "surface_torque_off_bottom_knm": 0.0,
+    "surface_torque_on_bottom_knm": 0.0,
+    "buoyed_string_weight_kn": 482.3579617834395,
+    "buoyancy_factor": 0.8471337579617835,
+    "bit_depth_m": 2000.0,
+    "element_count": 200
+   }
+  },
+  {
+   "label": "straight 30 deg hole, open hole throughout: w L (cos 30 +/- mu sin 30) (closed form)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 30,
+      "azimuth_deg": 45
+     },
+     {
+      "measured_depth_m": 2000,
+      "inclination_deg": 30,
+      "azimuth_deg": 45
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 2000,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 0
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 490.08794288965856,
+    "hook_load_run_in_kn": 345.3805543546263,
+    "hook_load_rotate_off_bottom_kn": 417.73424862214307,
+    "hook_load_rotate_on_bottom_kn": 417.73424862214307,
+    "surface_torque_off_bottom_knm": 6.088563372611483,
+    "surface_torque_on_bottom_knm": 6.088563372611483,
+    "buoyed_string_weight_kn": 482.3579617834395,
+    "buoyancy_factor": 0.8471337579617835,
+    "bit_depth_m": 2000.0,
+    "element_count": 200
+   }
+  },
+  {
+   "label": "3D turn: build to 60 deg while turning 0 to 120 deg azimuth, then a drop to 40 deg (made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 900,
+      "inclination_deg": 60,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1500,
+      "inclination_deg": 60,
+      "azimuth_deg": 120
+     },
+     {
+      "measured_depth_m": 2400,
+      "inclination_deg": 40,
+      "azimuth_deg": 150
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 150,
+      "weight_in_air_n_per_m": 1500,
+      "od_m": 0.2032
+     },
+     {
+      "length_m": 2200,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1500,
+    "friction_cased": 0.25,
+    "friction_open": 0.35,
+    "casing_shoe_md_m": 1400,
+    "bit_weight_kn": 80,
+    "bit_torque_knm": 4,
+    "max_element_length_m": 5,
+    "steel_density_kg_m3": 7850
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 1051.0005645605922,
+    "hook_load_run_in_kn": 305.22924550640255,
+    "hook_load_rotate_off_bottom_kn": 510.42207591924824,
+    "hook_load_rotate_on_bottom_kn": 430.42207591924824,
+    "surface_torque_off_bottom_knm": 27.657804611769297,
+    "surface_torque_on_bottom_knm": 25.982336898204842,
+    "buoyed_string_weight_kn": 688.663566878981,
+    "buoyancy_factor": 0.8089171974522293,
+    "bit_depth_m": 2350.0,
+    "element_count": 470
+   }
+  },
+  {
+   "label": "horizontal well: 90 deg lateral, run-in hook load below zero (made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1600,
+      "inclination_deg": 90,
+      "azimuth_deg": 270
+     },
+     {
+      "measured_depth_m": 4000,
+      "inclination_deg": 90,
+      "azimuth_deg": 270
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 4000,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1100,
+    "friction_cased": 0.25,
+    "friction_open": 0.4,
+    "casing_shoe_md_m": 1600
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 671.0440420559272,
+    "hook_load_run_in_kn": -25.05408458737916,
+    "hook_load_rotate_off_bottom_kn": 338.3146342970514,
+    "hook_load_rotate_on_bottom_kn": 338.3146342970514,
+    "surface_torque_off_bottom_knm": 21.62649626034153,
+    "surface_torque_on_bottom_knm": 21.62649626034153,
+    "buoyed_string_weight_kn": 979.2229299363057,
+    "buoyancy_factor": 0.8598726114649682,
+    "bit_depth_m": 4000.0,
+    "element_count": 400
+   }
+  },
+  {
+   "label": "string shorter than the survey, shoe below the bit, steel density given (made up)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 500,
+      "inclination_deg": 10,
+      "azimuth_deg": 30
+     },
+     {
+      "measured_depth_m": 1500,
+      "inclination_deg": 25,
+      "azimuth_deg": 35
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 1200,
+      "weight_in_air_n_per_m": 430,
+      "od_m": 0.1397
+     }
+    ],
+    "mud_density_kg_m3": 1050,
+    "friction_cased": 0.15,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1400,
+    "steel_density_kg_m3": 7800,
+    "max_element_length_m": 20
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 449.69631720589166,
+    "hook_load_run_in_kn": 422.7426158718103,
+    "hook_load_rotate_off_bottom_kn": 436.084750547883,
+    "hook_load_rotate_on_bottom_kn": 436.084750547883,
+    "surface_torque_off_bottom_knm": 0.9411836718875979,
+    "surface_torque_on_bottom_knm": 0.9411836718875979,
+    "buoyed_string_weight_kn": 446.53846153846155,
+    "buoyancy_factor": 0.8653846153846154,
+    "bit_depth_m": 1200.0,
+    "element_count": 60
+   }
+  },
+  {
+   "label": "section lengths that do not sum exactly: 200 m + 0.2157052 m, no sliver at the top (digitalmodel #9339)",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 100,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 300,
+      "inclination_deg": 20,
+      "azimuth_deg": 45
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 200,
+      "weight_in_air_n_per_m": 730,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     },
+     {
+      "length_m": 0.2157052,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 150
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 124.77163533882373,
+    "hook_load_run_in_kn": 122.07090723512594,
+    "hook_load_rotate_off_bottom_kn": 123.41803625367262,
+    "hook_load_rotate_on_bottom_kn": 123.41803625367262,
+    "surface_torque_off_bottom_knm": 0.11363043553504752,
+    "surface_torque_on_bottom_knm": 0.11363043553504752,
+    "buoyed_string_weight_kn": 123.73355222272943,
+    "buoyancy_factor": 0.8471337579617835,
+    "bit_depth_m": 200.2157052,
+    "element_count": 22
+   }
+  },
+  {
+   "label": "Contact reversal in the final 30 m build to 5 deg, resolved at 5 m",
+   "arguments": {
+    "survey": [
+     {
+      "measured_depth_m": 0,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1000,
+      "inclination_deg": 0,
+      "azimuth_deg": 0
+     },
+     {
+      "measured_depth_m": 1030,
+      "inclination_deg": 5,
+      "azimuth_deg": 0
+     }
+    ],
+    "sections": [
+     {
+      "length_m": 1030,
+      "weight_in_air_n_per_m": 284.7,
+      "od_m": 0.127,
+      "tool_joint_od_m": 0.1683
+     }
+    ],
+    "mud_density_kg_m3": 1200,
+    "friction_cased": 0.2,
+    "friction_open": 0.3,
+    "casing_shoe_md_m": 1000,
+    "max_element_length_m": 5
+   },
+   "expected": {
+    "hook_load_pull_out_kn": 248.50021299779254,
+    "hook_load_run_in_kn": 248.31099931009604,
+    "hook_load_rotate_off_bottom_kn": 248.40517039976504,
+    "hook_load_rotate_on_bottom_kn": 248.40517039976504,
+    "surface_torque_off_bottom_knm": 0.007961026961650972,
+    "surface_torque_on_bottom_knm": 0.007961026961650972,
+    "buoyed_string_weight_kn": 248.41435031847135,
+    "buoyancy_factor": 0.8471337579617835,
+    "bit_depth_m": 1030.0,
+    "element_count": 206
+   }
+  }
+ ],
+ "not_compared": "the method reference and limits (text the engine writes; the tool states the same in method.references and validity_range) and the run-in warning, which the Node tool adds",
+ "known_drift": {
+  "issue": "digitalmodel#9329",
+  "outputs": [
+   "surface_torque_off_bottom_knm",
+   "surface_torque_on_bottom_knm"
+  ],
+  "basis": "The Node tool sums rotating friction on 32 subarcs of each curved element, keeping the sum when it differs by more than 0.1%. The digitalmodel engine uses the magnitude of the mean wall load, which understates torque where the load reverses or turns within an element and misses the 1% halving check of the issue. In the case with a shorter string the engine gives 0.9411836719 kN.m, Node 0.9412187393 kN.m and an independent 1 cm integral 0.9412248854 kN.m."
+ }
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "arc_flash_incident_energy_lee-1",
+    "question": "A 34.5 kV bus has 20 kA of bolted three-phase fault current and the protection clears in 0.1 s. By the Ralph Lee method, what is the incident energy at 914.4 mm, and where is the arc-flash boundary at 1.2 cal/cm2?",
+    "tools": [
+      "arc_flash_incident_energy_lee"
+    ],
+    "recorded": [
+      {
+        "name": "arc_flash_incident_energy_lee",
+        "arguments": {
+          "system_voltage_kv": 34.5,
+          "bolted_fault_current_ka": 20,
+          "clearing_time_s": 0.1,
+          "working_distance_mm": 914.4
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "arc_flash_incident_energy_lee.result.incident_energy_j_per_cm2",
+        "value": 176.765,
+        "tolerance": 0.01
+      },
+      {
+        "source": "arc_flash_incident_energy_lee.result.arc_flash_boundary_mm",
+        "value": 5425.6,
+        "tolerance": 0.5
+      }
+    ],
+    "warning": [
+      "PPE category not established"
+    ]
+  }
+]

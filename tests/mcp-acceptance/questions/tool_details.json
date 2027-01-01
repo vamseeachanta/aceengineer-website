@@ -1,0 +1,24 @@
+[
+  {
+    "id": "tool_details-1",
+    "question": "What inputs does the Deckhand tool for wavelength in finite depth take, and what does a worked call return?",
+    "tools": [
+      "tool_details"
+    ],
+    "recorded": [
+      {
+        "name": "tool_details",
+        "arguments": {
+          "tool": "wave_number"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "tool_details.result.worked_example.arguments.period_s",
+        "value": 10,
+        "tolerance": 0
+      }
+    ]
+  }
+]

@@ -8,8 +8,10 @@ const golden = require('./fixtures/mcp-golden');
 
 function localCaller() {
   // One call per reference case, all within the same minute: the per-client limit (300 a minute) must not refuse
-  // the cases after the 300th, so the limit is set to the number of cases.
-  const handle = createHandler({ env: {}, callsPerMinute: golden.cases.length });
+  // the cases after the 300th, so the limit is set to the number of calls the cases count as (a workflow counts one per step).
+  const { TOOLS } = require('../../mcp-server/server');
+  const counts = c => (TOOLS.find(t => t.name === c.tool) || {}).stepCount || 1;
+  const handle = createHandler({ env: {}, callsPerMinute: golden.cases.reduce((n, c) => n + counts(c), 0) });
   let id = 0;
   return async (name, args) => {
     id += 1;
@@ -32,6 +34,32 @@ test('every reference case passes against the local server', async () => {
 test('a number outside the tolerance is reported', () => {
   expect(compare(1 + 2e-9, 1, 'result.x', [])).toHaveLength(1);
   expect(compare(1 + 5e-10, 1, 'result.x', [])).toEqual([]);
+});
+
+test('the shear-only pile accepts the observed processor difference but still checks displacement', async () => {
+  const c = golden.cases.find(c => c.tool === 'lateral_pile_response' && c.arguments.head_shear_kn === 10 && c.outcome);
+  const reply = await localCaller()(c.tool, c.arguments);
+  const result = reply.structuredContent.result;
+  result.moment_balance_kn_m = -4.8793788306295775e-8;
+  expect(checkCase(reply, c)).toEqual([]);
+  result.head_displacement_m *= 1 + 2e-9;
+  expect(checkCase(reply, c)).toEqual([expect.stringContaining('result.head_displacement_m')]);
+});
+
+test('a moment imbalance of 0.1% of the applied head moment fails', async () => {
+  const c = golden.cases.find(c => c.tool === 'lateral_pile_response' && c.arguments.head_moment_kn_m < 0 && c.outcome);
+  const reply = await localCaller()(c.tool, c.arguments);
+  reply.structuredContent.result.moment_balance_kn_m = 1e-3 * c.arguments.head_moment_kn_m;
+  expect(checkCase(reply, c)).toEqual([expect.stringContaining('result.moment_balance_kn_m')]);
+});
+
+test('rotation closure can round to zero but cannot lose 0.1% of the imposed angle', async () => {
+  const c = golden.cases.find(c => c.tool === 'stress_joint_profile' && c.outcome);
+  const reply = await localCaller()(c.tool, c.arguments);
+  reply.structuredContent.result.residual_deg = 0;
+  expect(checkCase(reply, c)).toEqual([]);
+  reply.structuredContent.result.residual_deg = 1e-3 * c.arguments.theta_deg;
+  expect(checkCase(reply, c)).toEqual([expect.stringContaining('result.residual_deg')]);
 });
 
 test('counts must match exactly and a wrong refusal is caught', async () => {

@@ -1,0 +1,362 @@
+{
+ "tool": "ttr_static_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "b2cec57d7135eef952a2f24b9aa933d7aadd4d00",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.subsea.riser.ttr_screening.screen_ttr",
+  "digitalmodel.drilling_riser.riser_response.solve_static_response",
+  "digitalmodel.drilling_riser.riser_response_base_spring.solve_static_response_base_spring"
+ ],
+ "outputs": {
+  "submerged_weight_n_per_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_submerged_weight_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "top_tension_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "base_tension_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tension_factor": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "geometric_stroke_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "geometric_stroke_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "base_moment_nm": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "finite differences in plain double arithmetic in both engines, the same elimination order; differences come from operation order and libm only"
+  },
+  "angle_lower_rad": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "finite differences in plain double arithmetic in both engines, the same elimination order; differences come from operation order and libm only"
+  },
+  "angle_upper_rad": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "finite differences in plain double arithmetic in both engines, the same elimination order; differences come from operation order and libm only"
+  },
+  "shear_lower_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "finite differences in plain double arithmetic in both engines, the same elimination order; differences come from operation order and libm only"
+  },
+  "max_bending_moment_nm": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "finite differences in plain double arithmetic in both engines, the same elimination order; differences come from operation order and libm only"
+  },
+  "peak_location_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "finite differences in plain double arithmetic in both engines, the same elimination order; differences come from operation order and libm only"
+  },
+  "small_angle_exceeded": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "boolean from the same end-angle comparison; must be equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings copied from digitalmodel; must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "invented 1,500 m TTR after tests/subsea/riser/test_ttr_screening.py, tension factor 1.4, 30 m offset, 50 N/m current (the tool example)",
+   "arguments": {
+    "length_m": 1500,
+    "od_m": 0.27305,
+    "wt_m": 0.020244,
+    "inner": [
+     {
+      "od_m": 0.1143,
+      "wt_m": 0.00688
+     }
+    ],
+    "steel_kg_m3": 7850,
+    "fluid_kg_m3": 800,
+    "sea_kg_m3": 1025,
+    "offset_m": 30,
+    "current_n_m": 50,
+    "tf_min": 1.3,
+    "stroke_cap_m": 7.5,
+    "e_gpa": 207,
+    "tf": 1.4
+   },
+   "expected": {
+    "submerged_weight_n_per_m": 1142.9038505882531,
+    "total_submerged_weight_n": 1714355.7758823796,
+    "top_tension_n": 2400098.0862353314,
+    "base_tension_n": 685742.3103529518,
+    "tension_factor": 1.4,
+    "geometric_stroke_m": 0.29997000599850043,
+    "geometric_stroke_ratio": 0.039996000799800056,
+    "base_moment_nm": 0.0,
+    "angle_lower_rad": 0.08217591945345047,
+    "angle_upper_rad": -0.0073420150492116585,
+    "shear_lower_n": 57239.219589574466,
+    "max_bending_moment_nm": 5132.233469828228,
+    "peak_location_m": 24.699599465954606,
+    "small_angle_exceeded": false,
+    "not_established[0]": "Elastic stretch change under offset is not established; total stroke demand is not reported.",
+    "not_established[1]": "Clamped stress joint at the wellhead is not established; both ends are pinned.",
+    "not_established[2]": "Pressure end-cap and hoop stress and von Mises utilisation are not established.",
+    "not_established[3]": "Dynamic tensioner response is not established.",
+    "not_established[4]": "Keel-joint contact is not established.",
+    "not_established[5]": "VIV and fatigue are not established."
+   }
+  },
+  {
+   "label": "the same riser by top tension: 2,400,000 N",
+   "arguments": {
+    "length_m": 1500,
+    "od_m": 0.27305,
+    "wt_m": 0.020244,
+    "inner": [
+     {
+      "od_m": 0.1143,
+      "wt_m": 0.00688
+     }
+    ],
+    "steel_kg_m3": 7850,
+    "fluid_kg_m3": 800,
+    "sea_kg_m3": 1025,
+    "offset_m": 30,
+    "current_n_m": 50,
+    "tf_min": 1.3,
+    "stroke_cap_m": 7.5,
+    "top_tension_n": 2400000.0,
+    "e_gpa": 207
+   },
+   "expected": {
+    "submerged_weight_n_per_m": 1142.9038505882531,
+    "total_submerged_weight_n": 1714355.7758823796,
+    "top_tension_n": 2400000.0,
+    "base_tension_n": 685644.2241176204,
+    "tension_factor": 1.39994278536771,
+    "geometric_stroke_m": 0.29997000599850043,
+    "geometric_stroke_ratio": 0.039996000799800056,
+    "base_moment_nm": 0.0,
+    "angle_lower_rad": 0.08218339203882559,
+    "angle_upper_rad": -0.007343492496150354,
+    "shear_lower_n": 57236.396654947785,
+    "max_bending_moment_nm": 5133.195976569653,
+    "peak_location_m": 24.699599465954606,
+    "small_angle_exceeded": false,
+    "not_established[0]": "Elastic stretch change under offset is not established; total stroke demand is not reported.",
+    "not_established[1]": "Clamped stress joint at the wellhead is not established; both ends are pinned.",
+    "not_established[2]": "Pressure end-cap and hoop stress and von Mises utilisation are not established.",
+    "not_established[3]": "Dynamic tensioner response is not established.",
+    "not_established[4]": "Keel-joint contact is not established.",
+    "not_established[5]": "VIV and fatigue are not established."
+   }
+  },
+  {
+   "label": "the same riser, offset only, no current",
+   "arguments": {
+    "length_m": 1500,
+    "od_m": 0.27305,
+    "wt_m": 0.020244,
+    "inner": [
+     {
+      "od_m": 0.1143,
+      "wt_m": 0.00688
+     }
+    ],
+    "steel_kg_m3": 7850,
+    "fluid_kg_m3": 800,
+    "sea_kg_m3": 1025,
+    "offset_m": 30,
+    "current_n_m": 0,
+    "tf_min": 1.3,
+    "stroke_cap_m": 7.5,
+    "e_gpa": 207,
+    "tf": 1.4
+   },
+   "expected": {
+    "submerged_weight_n_per_m": 1142.9038505882531,
+    "total_submerged_weight_n": 1714355.7758823796,
+    "top_tension_n": 2400098.0862353314,
+    "base_tension_n": 685742.3103529518,
+    "tension_factor": 1.4,
+    "geometric_stroke_m": 0.29997000599850043,
+    "geometric_stroke_ratio": 0.039996000799800056,
+    "base_moment_nm": 0.0,
+    "angle_lower_rad": 0.039506717902017936,
+    "angle_upper_rad": 0.011421872340135914,
+    "shear_lower_n": 27369.93455795053,
+    "max_bending_moment_nm": 1610.157620232598,
+    "peak_location_m": 24.699599465954606,
+    "small_angle_exceeded": false,
+    "not_established[0]": "Elastic stretch change under offset is not established; total stroke demand is not reported.",
+    "not_established[1]": "Clamped stress joint at the wellhead is not established; both ends are pinned.",
+    "not_established[2]": "Pressure end-cap and hoop stress and von Mises utilisation are not established.",
+    "not_established[3]": "Dynamic tensioner response is not established.",
+    "not_established[4]": "Keel-joint contact is not established.",
+    "not_established[5]": "VIV and fatigue are not established."
+   }
+  },
+  {
+   "label": "the same riser with a stress-joint spring of 2e8 N.m/rad at the wellhead",
+   "arguments": {
+    "length_m": 1500,
+    "od_m": 0.27305,
+    "wt_m": 0.020244,
+    "inner": [
+     {
+      "od_m": 0.1143,
+      "wt_m": 0.00688
+     }
+    ],
+    "steel_kg_m3": 7850,
+    "fluid_kg_m3": 800,
+    "sea_kg_m3": 1025,
+    "offset_m": 30,
+    "current_n_m": 50,
+    "tf_min": 1.3,
+    "stroke_cap_m": 7.5,
+    "base_k_nm_rad": 200000000.0,
+    "e_gpa": 207,
+    "tf": 1.4
+   },
+   "expected": {
+    "submerged_weight_n_per_m": 1142.9038505882531,
+    "total_submerged_weight_n": 1714355.7758823796,
+    "top_tension_n": 2400098.0862353314,
+    "base_tension_n": 685742.3103529518,
+    "tension_factor": 1.4,
+    "geometric_stroke_m": 0.29997000599850043,
+    "geometric_stroke_ratio": 0.039996000799800056,
+    "base_moment_nm": 348292.03027174325,
+    "angle_lower_rad": 0.0017414601513586845,
+    "angle_upper_rad": -0.0071506086011513354,
+    "shear_lower_n": 57696.184490238134,
+    "max_bending_moment_nm": 348324.0241981381,
+    "peak_location_m": 0.0,
+    "small_angle_exceeded": false,
+    "not_established[0]": "Elastic stretch change under offset is not established; total stroke demand is not reported.",
+    "not_established[1]": "The stress-joint taper is not modelled: the wellhead end is a rotational spring of caller-supplied stiffness under one uniform EI; stress-joint section stresses are not reported.",
+    "not_established[2]": "Pressure end-cap and hoop stress and von Mises utilisation are not established.",
+    "not_established[3]": "Dynamic tensioner response is not established.",
+    "not_established[4]": "Keel-joint contact is not established.",
+    "not_established[5]": "VIV and fatigue are not established."
+   }
+  },
+  {
+   "label": "the same riser with a spring of 0 N.m/rad (the pinned end through the spring path)",
+   "arguments": {
+    "length_m": 1500,
+    "od_m": 0.27305,
+    "wt_m": 0.020244,
+    "inner": [
+     {
+      "od_m": 0.1143,
+      "wt_m": 0.00688
+     }
+    ],
+    "steel_kg_m3": 7850,
+    "fluid_kg_m3": 800,
+    "sea_kg_m3": 1025,
+    "offset_m": 30,
+    "current_n_m": 50,
+    "tf_min": 1.3,
+    "stroke_cap_m": 7.5,
+    "base_k_nm_rad": 0,
+    "e_gpa": 207,
+    "tf": 1.4
+   },
+   "expected": {
+    "submerged_weight_n_per_m": 1142.9038505882531,
+    "total_submerged_weight_n": 1714355.7758823796,
+    "top_tension_n": 2400098.0862353314,
+    "base_tension_n": 685742.3103529518,
+    "tension_factor": 1.4,
+    "geometric_stroke_m": 0.29997000599850043,
+    "geometric_stroke_ratio": 0.039996000799800056,
+    "base_moment_nm": 0.0,
+    "angle_lower_rad": 0.08217591945345047,
+    "angle_upper_rad": -0.0073420150492116585,
+    "shear_lower_n": 57239.219589574466,
+    "max_bending_moment_nm": 5132.233469828228,
+    "peak_location_m": 24.699599465954606,
+    "small_angle_exceeded": false,
+    "not_established[0]": "Elastic stretch change under offset is not established; total stroke demand is not reported.",
+    "not_established[1]": "The stress-joint taper is not modelled: the wellhead end is a rotational spring of caller-supplied stiffness under one uniform EI; stress-joint section stresses are not reported.",
+    "not_established[2]": "Pressure end-cap and hoop stress and von Mises utilisation are not established.",
+    "not_established[3]": "Dynamic tensioner response is not established.",
+    "not_established[4]": "Keel-joint contact is not established.",
+    "not_established[5]": "VIV and fatigue are not established."
+   }
+  },
+  {
+   "label": "invented 600 m bare casing, no inner string, seawater inside, 80 m offset (above the small-angle limit), tension factor 1.25",
+   "arguments": {
+    "length_m": 600,
+    "od_m": 0.27305,
+    "wt_m": 0.020244,
+    "inner": [],
+    "steel_kg_m3": 7850,
+    "fluid_kg_m3": 1025,
+    "sea_kg_m3": 1025,
+    "offset_m": 80,
+    "current_n_m": 120,
+    "tf_min": 1.3,
+    "stroke_cap_m": 7.5,
+    "e_gpa": 207,
+    "tf": 1.25
+   },
+   "expected": {
+    "submerged_weight_n_per_m": 1076.1106009625862,
+    "total_submerged_weight_n": 645666.3605775518,
+    "top_tension_n": 807082.9507219397,
+    "base_tension_n": 161416.5901443879,
+    "tension_factor": 1.25,
+    "geometric_stroke_m": 5.309838016862237,
+    "geometric_stroke_ratio": 0.7079784022482982,
+    "base_moment_nm": 0.0,
+    "angle_lower_rad": 0.4533020290949706,
+    "angle_upper_rad": 0.01129178481218629,
+    "shear_lower_n": 80344.92950799066,
+    "max_bending_moment_nm": 68003.19063597298,
+    "peak_location_m": 29.310344827586206,
+    "small_angle_exceeded": true,
+    "not_established[0]": "Elastic stretch change under offset is not established; total stroke demand is not reported.",
+    "not_established[1]": "Clamped stress joint at the wellhead is not established; both ends are pinned.",
+    "not_established[2]": "Pressure end-cap and hoop stress and von Mises utilisation are not established.",
+    "not_established[3]": "Dynamic tensioner response is not established.",
+    "not_established[4]": "Keel-joint contact is not established.",
+    "not_established[5]": "VIV and fatigue are not established."
+   }
+  }
+ ],
+ "not_compared": "tf_min, stroke_cap_m and base_k_nm_rad (echoes of inputs); tension_factor_over_minimum, bending_stiffness_nm2, angle_lower_deg and angle_upper_deg (one product or quotient of compared values and inputs); wellhead_end and fd_intervals (labels of the path taken); warnings, assumptions and references (text the tool writes)."
+}

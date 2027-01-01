@@ -168,6 +168,9 @@ function compute(args) {
   } else if (drop) {
     warnings.push('The resistance falls after the peak. The preload stays below the peak, but input uncertainty can still lead to punch-through.');
   }
+  if (!drop && equilibrium === null) {
+    warnings.push('The preload exceeds the interface reaction and clay strength is constant. There is no finite equilibrium depth.');
+  }
   if (drop && peakRecovery === null) {
     warnings.push('The clay strength does not increase with depth, so there is no finite recovery depth. This is not a safe outcome.');
   }
@@ -178,7 +181,7 @@ function compute(args) {
       + 'Punch-through is flagged when q_peak exceeds the clay pressure at the interface and the preload reaches the peak load; the '
       + 'recovery depth is where the clay branch carries the load again.',
     references: [
-      `Hu P., Wang D., Stanier S.A., Cassidy M.J. (2015), Assessing the punch-through hazard of a spudcan on sand overlying clay, equations 4-14: ${HU_2015}`,
+      `Hu P., Cassidy M.J., Wang D., Stanier S.A. (2015), Spudcan penetration analyses for three case histories in sand overlying clay, equations 4-14: ${HU_2015}`,
       'Hossain M.S. et al. (2019), Site 3 field case, for the worked example inputs (as catalogued by digitalmodel data/spudcan_penetration)',
     ],
     citations: [{
@@ -239,6 +242,24 @@ module.exports = {
   portedFrom: ['digitalmodel.geotechnical.spudcan_tool.spudcan_punch_through'],
   source: 'mcp-server/tools/spudcan-punch-through.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel test_spudcan_tool_7321.py, a 60-digit evaluation of Hu et al. (2015) '
+        + 'equations 4-14 for Hossain et al. (2019) Site 3 as catalogued in digitalmodel data/spudcan_penetration, and '
+        + 'geotechnical.spudcan_tool.spudcan_punch_through (equal on every parity value). Hand check of the tool example: '
+        + 'peak 405.061 kPa x 114.7 m2 = 46 460.503 kN at 0.12 x 4.9 = 0.588 m; interface (11 x 4.9 / 12.1 + 10.5) x 22.13 '
+        + '+ 0.9 x 4.9 x 7.3 = 363.137 kPa, 41 651.824 kN; 35 600 kN is 0.766 of the peak, equilibrium 0.451 m; peak '
+        + 'recovery 4.9 + (405.061 - 363.137) / 13.908 = 7.914 m.',
+    },
+    known_limits: [
+      'No comparison with a measured field or centrifuge load-penetration curve is made: the check is of the equations, not of the method.',
+      'Sand critical-state friction (31 degrees), log crushing strength (10) and cone angle (13 degrees) are illustrative values; the peak moves with them and they are not qualified for a site.',
+      'Two layers only, sand over clay, with 0.16 <= H/D <= 1.0 as calibrated by Hu et al. (2015).',
+      'Mobilisation to the peak and the peak-to-interface line are straight lines, not the post-peak solution; static equilibrium only, no dynamic punch-through run.',
+      'No safety factor; SNAME T&RB 5-5A and ISO 19905-1 clauses are not established.',
+    ],
+  },
   example: EXAMPLE,
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

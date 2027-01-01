@@ -27,3 +27,7 @@ The site runs on Vercel. `DNS_CONFIGURATION.md` describes the earlier GitHub Pag
 ```bash
 uv run pytest tests/docs -k routing_surfaces
 ```
+
+## Continual improvement
+
+Keep access and rollout instructions aligned with the settings that the server supports.

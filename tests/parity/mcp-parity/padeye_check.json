@@ -1,0 +1,196 @@
+{
+ "tool": "padeye_check",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "7509dabf15cd5fe25b6350e6a985eca3d391990f",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.lifting_lug.padeye_checks.padeye_bearing_stress",
+  "digitalmodel.lifting_lug.padeye_checks.padeye_pullout_shear_area",
+  "digitalmodel.lifting_lug.padeye_checks.padeye_net_tension_area",
+  "digitalmodel.lifting_lug.padeye_checks.cheek_plate_load"
+ ],
+ "outputs": {
+  "total_thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "bearing_stress_mpa": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pullout_shear_area_mm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "net_tension_area_mm2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].radius_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].thickness_mm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].load_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plates[].count": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "hand check of aceengineer-website #837: 500 kN, 90 mm pin, 94 mm hole, main plate R 180 x 40, two cheeks R 150 x 20 (the tool example)",
+   "arguments": {
+    "load_n": 500000,
+    "pin_mm": 90,
+    "hole_mm": 94,
+    "plates": [
+     {
+      "radius_mm": 180,
+      "thickness_mm": 40,
+      "count": 1
+     },
+     {
+      "radius_mm": 150,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   },
+   "expected": {
+    "total_thickness_mm": 80.0,
+    "bearing_stress_mpa": 69.44444444444444,
+    "pullout_shear_area_mm2": 18880.0,
+    "net_tension_area_mm2": 18880.0,
+    "plates[0].radius_mm": 180,
+    "plates[0].thickness_mm": 40,
+    "plates[0].count": 1,
+    "plates[0].load_n": 250000.0,
+    "plates[1].radius_mm": 150,
+    "plates[1].thickness_mm": 20,
+    "plates[1].count": 2,
+    "plates[1].load_n": 125000.0
+   }
+  },
+  {
+   "label": "main plate only, count defaulted",
+   "arguments": {
+    "load_n": 120000,
+    "pin_mm": 50,
+    "hole_mm": 53,
+    "plates": [
+     {
+      "radius_mm": 100,
+      "thickness_mm": 30
+     }
+    ]
+   },
+   "expected": {
+    "total_thickness_mm": 30.0,
+    "bearing_stress_mpa": 80.0,
+    "pullout_shear_area_mm2": 4410.0,
+    "net_tension_area_mm2": 4410.0,
+    "plates[0].radius_mm": 100,
+    "plates[0].thickness_mm": 30,
+    "plates[0].count": 1,
+    "plates[0].load_n": 120000.0
+   }
+  },
+  {
+   "label": "two pairs of cheek plates of different radius",
+   "arguments": {
+    "load_n": 2500000,
+    "pin_mm": 140,
+    "hole_mm": 147,
+    "plates": [
+     {
+      "radius_mm": 300,
+      "thickness_mm": 60,
+      "count": 1
+     },
+     {
+      "radius_mm": 260,
+      "thickness_mm": 30,
+      "count": 2
+     },
+     {
+      "radius_mm": 220,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   },
+   "expected": {
+    "total_thickness_mm": 160.0,
+    "bearing_stress_mpa": 111.60714285714286,
+    "pullout_shear_area_mm2": 61280.0,
+    "net_tension_area_mm2": 61280.0,
+    "plates[0].radius_mm": 300,
+    "plates[0].thickness_mm": 60,
+    "plates[0].count": 1,
+    "plates[0].load_n": 937500.0,
+    "plates[1].radius_mm": 260,
+    "plates[1].thickness_mm": 30,
+    "plates[1].count": 2,
+    "plates[1].load_n": 468750.0,
+    "plates[2].radius_mm": 220,
+    "plates[2].thickness_mm": 20,
+    "plates[2].count": 2,
+    "plates[2].load_n": 312500.0
+   }
+  },
+  {
+   "label": "zero load",
+   "arguments": {
+    "load_n": 0,
+    "pin_mm": 90,
+    "hole_mm": 94,
+    "plates": [
+     {
+      "radius_mm": 180,
+      "thickness_mm": 40,
+      "count": 1
+     },
+     {
+      "radius_mm": 150,
+      "thickness_mm": 20,
+      "count": 2
+     }
+    ]
+   },
+   "expected": {
+    "total_thickness_mm": 80.0,
+    "bearing_stress_mpa": 0.0,
+    "pullout_shear_area_mm2": 18880.0,
+    "net_tension_area_mm2": 18880.0,
+    "plates[0].radius_mm": 180,
+    "plates[0].thickness_mm": 40,
+    "plates[0].count": 1,
+    "plates[0].load_n": 0.0,
+    "plates[1].radius_mm": 150,
+    "plates[1].thickness_mm": 20,
+    "plates[1].count": 2,
+    "plates[1].load_n": 0.0
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the engine returns numbers only)."
+}

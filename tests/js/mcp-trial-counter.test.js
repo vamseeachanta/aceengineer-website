@@ -7,6 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { createHandler, TOOLS } = require('../../mcp-server/server');
+const { resultDigest } = require('../../mcp-server/digest');
 const access = require('../../mcp-server/access');
 const { FREE_TRIAL_CALLS, MemoryStore, FileStore, createTrialCounter, TRIAL_NOTICE } = require('../../mcp-server/trial-counter');
 
@@ -52,6 +53,35 @@ describe('free-trial call counter', () => {
     expect(store.snapshot()).toEqual({ [trial.keyId]: FREE_TRIAL_CALLS });
   });
 
+  test('a workflow spends one trial call only after all steps pass the rate limit', () => {
+    const workflow = TOOLS.find(t => t.name === 'pipeline_wall_check');
+    const store = new MemoryStore();
+    const handle = createHandler({
+      env: { MCP_API_KEYS: KEYS, MCP_TRIAL_COUNTER: 'on' },
+      trialStore: store, keyCallsPerMinute: workflow.stepCount + 1, clock: () => 0,
+    });
+    const post = () => handle({
+      method: 'POST', clientIp: '192.0.2.20',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${trial.key}` },
+      body: JSON.stringify({ ...CALL, params: { name: workflow.name, arguments: workflow.example } }),
+    });
+    expect(computed(JSON.parse(post().body).result)).toBe(true);
+    expect(post().status).toBe(429);
+    expect(store.snapshot()).toEqual({ [trial.keyId]: 1 });
+  });
+
+  test('deckhand_status includes its own call in the trial allowance and review digest', () => {
+    const status = { ...CALL, params: { name: 'deckhand_status', arguments: {} } };
+    const call = client({ MCP_API_KEYS: KEYS, MCP_TRIAL_COUNTER: 'on' });
+    call(trial.key);
+    const reply = call(trial.key, status);
+    const envelope = reply.structuredContent;
+    expect(envelope.result.allowance).toEqual({ counted: true, used: 2, left: 48, limit: 50 });
+    expect(JSON.parse(reply.content[0].text)).toEqual(envelope);
+    expect(envelope.review.digest).toBe(resultDigest(envelope));
+    expect(call(paid.key, status).structuredContent.result.allowance).toBe('not counted yet');
+  });
+
   test('the notice names the support address and no price', () => {
     expect(TRIAL_NOTICE).toMatch(/free trial of 50 calls is used/);
     expect(TRIAL_NOTICE).toContain('support@aceengineer.com');
@@ -83,6 +113,13 @@ describe('free-trial call counter', () => {
     for (const value of ['1', 'true', 'ON ', 'yes', '']) {
       expect(createTrialCounter({ env: { MCP_TRIAL_COUNTER: value }, store: new MemoryStore() }).enabled).toBe(false);
     }
+  });
+
+  test('a failed file write leaves the trial balance unchanged', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-counter-'));
+    const store = new FileStore(path.join(dir, 'missing', 'counts.json'));
+    expect(() => store.increment(trial.keyId)).toThrow(/ENOENT/);
+    expect(store.snapshot()).toEqual({});
   });
 
   test('the file store keeps only key ids and counts, and survives a restart', () => {

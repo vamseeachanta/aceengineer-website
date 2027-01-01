@@ -181,7 +181,7 @@ test('health and calculations require the secret and the worker enforces limits'
 test('public entry point forwards all independent reference cases without fallback', async () => {
   const { cases } = require('./fixtures/mcp-golden');
   const { checkCase } = require('../../scripts/mcp-live-check');
-  const runtime = jest.replaceProperty(process, 'env', { ...process.env, ...env, MCP_RATE_LIMIT_ANON: String(cases.length) });
+  const runtime = jest.replaceProperty(process, 'env', { ...process.env, ...env, MCP_RATE_LIMIT_ANON: String(cases.reduce((n, c) => n + ((require('../../mcp-server/server').TOOLS.find(t => t.name === c.tool) || {}).stepCount || 1), 0)) });
   const send = jest.spyOn(globalThis, 'fetch').mockImplementation(transport);
   const logger = jest.spyOn(console, 'log').mockImplementation(() => {});
   try {
@@ -202,4 +202,20 @@ test('public entry point forwards all independent reference cases without fallba
     send.mockRestore();
     logger.mockRestore();
   }
+});
+
+test('a forwarded call with numbers as text gets the same envelope and the same _meta note as a local one', async () => {
+  const asText = Object.fromEntries(Object.entries(args).map(([k, v]) => [k, String(v)]));
+  const message = { ...call, params: { ...call.params, arguments: asText } };
+  const client = gateway();
+  const forwarded = await client.post(message);
+  expect(client.fetch).toHaveBeenCalledTimes(1);
+  checkGrowth(forwarded);
+  const local = await gateway({ ...env, MCP_BACKEND: 'vercel' }).post(message);
+  const real = await gateway().post();
+  expect(forwarded.body.result.structuredContent).toEqual(real.body.result.structuredContent);
+  expect(forwarded.body.result._meta).toEqual(local.body.result._meta);
+  expect(forwarded.body.result._meta['com.aceengineer/text_read_as_values'])
+    .toEqual(['expansion_coefficient_per_c', 'length_m', 'temperature_change_c']);
+  expect(real.body.result._meta).toBeUndefined();
 });

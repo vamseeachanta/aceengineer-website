@@ -110,7 +110,7 @@
     "f_wt": 1.05,
     "f_bt": 0.96
    },
-   "refused": "Input refused. the slip-ring tension is -381.05 kN: the buoyancy and the bore contents carry more than the factored riser weight, so this minimum tension does not apply. Check buoyancy_kn (net lift, not module weight) and weight_kn (weight in water, not in air). Received: weight_kn 4000 kN; buoyancy_kn 6000 kN."
+   "refused": "Input refused. the slip-ring tension is -381.05 kN, which is not positive: the factored buoyancy is not outweighed by the factored riser weight and the bore contents, so this minimum tension does not apply. Check buoyancy_kn (net lift, not module weight) and weight_kn (weight in water, not in air). Received: weight_kn 4000 kN; buoyancy_kn 6000 kN."
   },
   {
    "tool": "riser_top_tension",

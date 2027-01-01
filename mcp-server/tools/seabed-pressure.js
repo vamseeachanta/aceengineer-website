@@ -38,7 +38,9 @@ const unitChecks = [
   {
     field: 'density_kg_m3', unit: 'kg/m3', low: 500, high: 2500,
     basis: 'liquids run from light condensate to weighted drilling mud',
-    hint: 'A specific gravity must be multiplied by 1000 and a density in ppg by 119.8. For a gas column the result stands.',
+    hint: 'Multiply liquid specific gravity relative to water by about 1000, or density in ppg by 119.8. '
+      + 'Multiply gas specific gravity by air density at the same reference conditions, then adjust for operating conditions. '
+      + 'For a gas column, use the height-averaged density or integrate the hydrostatic equation for a compressible gas.',
   },
   {
     field: 'surface_pressure_pa', unit: 'Pa', low: 10000, high: 200000000,
@@ -101,6 +103,19 @@ module.exports = {
   source: 'mcp-server/tools/seabed-pressure.js',
   links: {},
   example: { density_kg_m3: 1025, height_m: 1500, gravity_m_s2: 9.81, surface_pressure_pa: 101325 },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand checks of p = p_surface + rho g h in the review basis of the golden case (cases from the digitalmodel '
+        + 'fluid column tests): 120,000 + 1000 x 10 x 75 = 870,000 Pa; 1025 x 9.81 x 50 = 502,762.5 Pa. '
+        + 'psi uses the exact 1 psi = 6894.757293168361 Pa (digitalmodel #5344). No published worked example is pinned.',
+    },
+    known_limits: [
+      'One uniform density over the whole height: a column that is denser at depth (cold water, compression, cuttings) has a higher bottom pressure than this result.',
+      'Static only: flow friction, surge and dynamic pressure are not included, so a circulating or flowing column differs from this result.',
+      'Height is the vertical elevation difference; a measured length along a deviated well or riser gives a result that is too high.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     label: {

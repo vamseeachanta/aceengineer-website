@@ -19,7 +19,7 @@ module.exports = {
     ['mud weight in kg/m3', a => { a.pore_emw_at_bottom_ppg = 1797; }, /pore_emw_at_bottom_ppg: must be at most 30/],
     ['hole in mm', a => { a.hole_diameter_in = 311.15; }, /hole_diameter_in: must be at most 60/],
     ['depth above range', a => { a.section_bottom_depth_ft = SENTINEL; }, /section_bottom_depth_ft: must be at most 40000/],
-    ['text volume', a => { a.minimum_volume_bbl = '10'; }, /minimum_volume_bbl: must be a number/],
+    ['text volume', a => { a.minimum_volume_bbl = 'about 10'; }, /minimum_volume_bbl: must be a number/],
     ['null influx density', a => { a.influx_density_ppg = null; }, /influx_density_ppg: must not be null/],
     ['influx reaches the shoe', a => { a.shoe_depth_ft = 11900; }, /neither a pass nor a fail/],
   ],

@@ -197,6 +197,7 @@ function compute(args) {
 
 module.exports = {
   name: 'decline_and_eur',
+  listTitle: 'Decline and EUR',
   title: 'Decline fit and EUR (Arps)',
   description: 'Arps (1945) least squares on ln q or 1/q. EUR (bbl) includes history and forecast to limit or cap. ≥6 positive months. No reserves estimate.',
   inputSchema,
@@ -217,6 +218,23 @@ module.exports = {
     model: 'exponential',
     economic_limit_bopd: 50,
     max_forecast_months: 600,
+  },
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis at 141aa9fa (4 parity cases on qi, Di, b and '
+        + 'r_squared, tolerance 1e-9); the golden review basis takes r_squared from the same function at 40e5cb92. Hand check of the golden '
+        + 'reference case (24 months from 1000 bbl/day at 3 % per month from January 2020): Di = -12 ln 0.97 = 0.365510 /yr against the fitted '
+        + '0.365519 /yr (calendar-day spacing), and the history volume, the sum of rate x days in each month, is 526,332.687 bbl, equal to '
+        + 'produced_in_history_bbl. The EUR forecast sum is not in the parity outputs.',
+    },
+    known_limits: [
+      'No published decline case or field history is compared; the reference rates are constructed.',
+      'Exponential (b = 0) and harmonic (b = 1) only; a hyperbolic fit with 0 < b < 1 is not offered, so for a well on hyperbolic decline the exponential fit tends to understate the EUR and the harmonic fit to overstate it.',
+      'The fit is a straight line in ln q or 1/q, not a least-squares fit on the rates, so it weights relative error; qi and Di can differ from a nonlinear rate fit on noisy data.',
+      'The forecast stops at the first month at or below the economic limit and does not interpolate a partial month, so the remaining volume can be short by up to one month at about the limit rate.',
+      'One well or one unchanged group of wells in boundary-dominated flow; transient flow, workovers, interference and changed operating conditions are not modelled. Not a reserves estimate.',
+    ],
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

@@ -53,10 +53,14 @@ class FileStore extends MemoryStore {
   }
 
   increment(id) {
-    const next = super.increment(id);
+    // Commit the in-memory count only once the replacement file is in place.
+    const next = this.get(id) + 1;
+    const saved = this.snapshot();
+    saved[id] = next;
     const temporary = path.join(path.dirname(this.file), `.${path.basename(this.file)}.${process.pid}.tmp`);
-    fs.writeFileSync(temporary, `${JSON.stringify(this.snapshot())}\n`, { mode: 0o600 });
+    fs.writeFileSync(temporary, `${JSON.stringify(saved)}\n`, { mode: 0o600 });
     fs.renameSync(temporary, this.file);
+    this.counts.set(id, next);
     return next;
   }
 }

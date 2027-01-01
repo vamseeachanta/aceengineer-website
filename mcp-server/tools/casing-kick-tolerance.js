@@ -103,7 +103,10 @@ function compute(args) {
   const demand = bottom * intensity;
   let available = margin - demand;
   if (Math.abs(available) <= 1e-9) available = 0; // as digitalmodel: cancellation at the limit is zero
-  const height = Math.max(0, available / (mud - args.influx_density_ppg));
+  // Nothing left at the shoe after the kick intensity, or no more than rounding, is no tolerance, whatever the minimum volume.
+  // Such a section reports a height and a volume of 0, so that the result never reads as no tolerance with a positive volume.
+  const roundingOnly = !exceeds(margin, demand);
+  const height = roundingOnly ? 0 : Math.max(0, available / (mud - args.influx_density_ppg));
   const capacity = (args.hole_diameter_in ** 2 - args.pipe_diameter_in ** 2) / ANNULAR_CAPACITY_DIVISOR;
   const volume = height * capacity;
   const open = bottom - shoe;
@@ -115,8 +118,7 @@ function compute(args) {
       + 'longer rises with volume, so this method has no volume limit to report. This is neither a pass nor a fail: such a section needs a '
       + 'surface or casing pressure criterion. If this is not expected, check shoe_depth_ft, section_bottom_depth_ft and fracture_emw_at_shoe_ppg');
   }
-  // Nothing left at the shoe after the kick intensity, or no more than rounding, is no tolerance, whatever the minimum volume.
-  const noTolerance = height === 0 || !exceeds(margin, demand);
+  const noTolerance = height === 0;
   const volumeHolds = !noTolerance && atLeast(volume, minimum);
   const marginHolds = atLeast(fracture, required);
   const warnings = [];
@@ -145,7 +147,7 @@ function compute(args) {
       pass_fail: marginHolds && volumeHolds ? 'PASS' : 'FAIL',
     },
     method: 'Mud weight MW = pore + trip margin. Shoe margin = 0.052 D_shoe (FG - MW) psi. Kick intensity at zero volume = D_shoe (FG - MW) / D_bottom. '
-      + 'Influx height H = (D_shoe (FG - MW) - D_bottom KI) / (MW - ρ_influx) ft, and no tolerance when H <= 0. Kick tolerance = H (D_hole² - D_pipe²) / 1029.4 bbl. '
+      + 'Influx height H = (D_shoe (FG - MW) - D_bottom KI) / (MW - ρ_influx) ft, and no tolerance, with H and the kick tolerance reported as 0, when H <= 0 or D_shoe (FG - MW) is within 1e-9 relative of D_bottom KI. Kick tolerance = H (D_hole² - D_pipe²) / 1029.4 bbl. '
       + 'pass_fail is PASS only when FG at the shoe is at least MW + kick margin and the kick tolerance is above zero and at least the minimum volume.',
     references: ['Static single-bubble kick tolerance of a vertical well, as implemented by digitalmodel kick_tolerance. No standard or clause is cited: digitalmodel lists the citation as still to be confirmed'],
     citations: [{
@@ -189,6 +191,23 @@ module.exports = {
   ],
   source: 'mcp-server/tools/casing-kick-tolerance.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden case worked by hand in its review basis (synthetic checks of digitalmodel issue 3842) and again in '
+        + 'this batch: MW 15 + 0.5 = 15.5 ppg; shoe margin 0.052 x 8800 x (16 - 15.5) = 228.8 psi; H = (8800 x 0.5 - 12000 x 0.25) / '
+        + '(15.5 - 2) = 103.70 ft; annulus (12.25^2 - 5^2) / 1029.4 = 0.12149 bbl/ft; kick tolerance 12.60 bbl, above 10 bbl. Parity '
+        + 'with digitalmodel well.drilling.casing_seats.kick_tolerance (bbe06ebd): 9 cases. No published worked example is pinned, '
+        + 'and no standard or clause is cited.',
+    },
+    known_limits: [
+      'Static single-bubble model in a vertical well: gas expansion and migration while circulating out are not included, and the direction of the difference from a circulating method is not established here.',
+      'The fracture gradient at the shoe is taken as the weakest point; a weaker zone below the shoe is not checked.',
+      'One hole and one pipe diameter along the whole influx; bottom-hole assembly and riser margin are not included.',
+      'Rounded factors 0.052 psi/ft per ppg and 1029.4 in2 ft/bbl; an influx that would reach the shoe is refused.',
+      'Margins, kick intensity, influx density and minimum volume are the user\'s; the tool has no default for them.',
+    ],
+  },
   example: {
     shoe_depth_ft: 8800, section_bottom_depth_ft: 12000, pore_emw_at_bottom_ppg: 15, fracture_emw_at_shoe_ppg: 16, trip_margin_ppg: 0.5,
     kick_margin_ppg: 0.5, kick_intensity_ppg: 0.25, influx_density_ppg: 2, hole_diameter_in: 12.25, pipe_diameter_in: 5, minimum_volume_bbl: 10,

@@ -1,0 +1,15 @@
+{
+  "guidance": ["Cement slurry","spacer","displacement","top of cement"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["hole_in","casing_od_in","casing_id_in","shoe_ft","collar_ft","excess","toc_ft","spacer_ft"]},
+    "$.hole_in": {"type":"number","exclusiveMinimum":0,"unit":"in"},
+    "$.casing_od_in": {"type":"number","exclusiveMinimum":0,"unit":"in"},
+    "$.casing_id_in": {"type":"number","exclusiveMinimum":0,"unit":"in"},
+    "$.shoe_ft": {"type":"number","exclusiveMinimum":0,"unit":"ft"},
+    "$.collar_ft": {"type":"number","minimum":0,"unit":"ft"},
+    "$.excess": {"type":"number","minimum":0,"unit":"fraction"},
+    "$.toc_ft": {"type":"number","minimum":0,"unit":"ft"},
+    "$.spacer_ft": {"type":"number","minimum":0,"unit":"ft"},
+    "$.slurry_bbl": {"type":"number","minimum":0,"unit":"bbl"}
+  }
+}

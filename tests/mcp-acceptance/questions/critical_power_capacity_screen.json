@@ -1,0 +1,40 @@
+[
+  {
+    "id": "critical_power_capacity_screen-1",
+    "question": "A data hall has a critical IT load of 1350 kW on four 500 kW UPS modules in N+1 on one output bus, derated by 0.95 for ambient. What is the usable capacity, and how much load is left uncarried if the worst module fails?",
+    "tools": [
+      "critical_power_capacity_screen"
+    ],
+    "recorded": [
+      {
+        "name": "critical_power_capacity_screen",
+        "arguments": {
+          "design_it_load_kw": 1350,
+          "topology": "N+1",
+          "path_ratings_kw": [500, 500, 500, 500],
+          "derating_factors": [{"name": "ambient", "factor": 0.95}]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "critical_power_capacity_screen.result.usable_kw",
+        "value": 1900,
+        "tolerance": 0.001
+      },
+      {
+        "source": "critical_power_capacity_screen.result.worst_single_failure.remaining_kw",
+        "value": 1425,
+        "tolerance": 0.001
+      },
+      {
+        "source": "critical_power_capacity_screen.result.worst_single_failure.shortfall_kw",
+        "value": 0,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "capacity view only"
+    ]
+  }
+]

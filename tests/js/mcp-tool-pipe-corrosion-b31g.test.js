@@ -8,6 +8,7 @@
 const { JSDOM } = require('jsdom');
 const { server } = require('./mcp-tools/_helpers');
 const { createHandler } = require('../../mcp-server/server');
+const { compute } = require('../../mcp-server/tools/pipe-corrosion-b31g');
 const { renderReport } = require('../../scripts/mcp-report');
 
 const BASE = { od_mm: 323.85, wall_mm: 9.525, depth_pct_wall: 45, length_mm: 150, smys_mpa: 358.5, maop_mpa: 9.0, safety_factor: 1.39 };
@@ -43,19 +44,54 @@ describe('pipe_corrosion_b31g', () => {
   });
 
   // Review point 1: a design factor entered as the safety factor must not give a safe pressure above failure.
-  test.each([0.72, 0.999999, 0.5])('refuses a safety factor of %s, below 1', sf => {
-    const r = call({ safety_factor: sf });
+  test.each([0.72, 0.999999, 0.5, 1 - 5e-10, 1 - Number.EPSILON / 2])('refuses a safety factor of %s, below 1', sf => {
+    const r = call({ safety_factor: sf, maop_mpa: 14 });
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toMatch(/safety_factor: must be at least 1/);
+    expect(r.structuredContent).toBeUndefined();
+  });
+
+  test.each(Object.keys(BASE))('direct calls require a finite number for %s', field => {
+    const missing = { ...BASE };
+    delete missing[field];
+    expect(() => compute(missing)).toThrow(field);
+    for (const value of [true, false, NaN, Infinity, -Infinity, null, undefined, '', '1 MPa', '12:30',
+      '2026-12-31', new Date(0), [1], { real: 1, imag: 0 }, { masked: true }]) {
+      expect(() => compute({ ...BASE, [field]: value })).toThrow(field);
+    }
+  });
+
+  test('the example at MAOP 14 MPa needs repair with the supplied factor, which implies F below 0.72', () => {
+    const reply = call({ maop_mpa: 14 }).structuredContent;
+    expect(reply.result.verdict).toBe('repair');
+    expect(reply.assumptions.join(' ')).toContain('F = 0.71942446');
+  });
+
+  test('a factor implying F above 0.72 carries a warning even on an accept screen', () => {
+    const reply = call({ safety_factor: 1.25 }).structuredContent;
+    expect(reply.result.verdict).toBe('accept');
+    expect(reply.warnings.join(' ')).toMatch(/design factor.*above 0\.72/);
   });
 
   test('a safety factor of 1 is accepted with a warning and never gives a safe pressure above failure', () => {
     const reply = call({ safety_factor: 1 }).structuredContent;
     expect(reply.result.safe_pressure_mpa).toBe(reply.result.failure_pressure_mpa);
-    expect(reply.warnings).toEqual([expect.stringMatching(/safety factor of 1 leaves no margin/)]);
+    expect(reply.warnings).toEqual([expect.stringMatching(/safety factor of 1 leaves no margin.*above 0\.72/)]);
   });
 
   // Review point 2: ORNL equations 5 and 6 cap the safe pressure at 2 S t F T / D.
+  test.each([
+    [0.72, 5, 400, 15.5, 15.183529411764706, true],
+    [0.60, 45, 150, 12.5, 11.005630527322295, false],
+  ])('the unrounded reciprocal of F = %s scales both the cap and the defect pressure', (f, depth, length, maop, safe, capped) => {
+    const reply = call({ depth_pct_wall: depth, length_mm: length, maop_mpa: maop, safety_factor: 1 / f }).structuredContent;
+    expect(reply.result.pressure_cap_mpa).toBeCloseTo(358.5 / 17 * f, 12);
+    expect(reply.result.safe_pressure_mpa).toBeCloseTo(safe, 12);
+    expect(reply.result.safe_pressure_capped).toBe(capped);
+    expect(reply.result.verdict).toBe('repair');
+    expect(reply.assumptions.join(' ')).toContain(`F = ${f}`);
+  });
+
   test('5 % deep, 400 mm long: the cap 358.5 / 17 / 1.39 = 15.171 MPa binds, not 22.037 / 1.39 = 15.854 MPa', () => {
     const r = result({ depth_pct_wall: 5, length_mm: 400 });
     expect(r.failure_pressure_mpa).toBeCloseTo(358.5 * 1.1 * 0.95 / 17, 12); // 22.0372 MPa
@@ -89,6 +125,7 @@ describe('pipe_corrosion_b31g', () => {
 
   test.each([
     ['depth above 80 %', { depth_pct_wall: 81 }, /depth_pct_wall/],
+    ['depth just outside the criterion', { depth_pct_wall: 80 + 1e-9 }, /depth_pct_wall/],
     ['negative depth', { depth_pct_wall: -1 }, /depth_pct_wall/],
     ['zero length', { length_mm: 0 }, /length_mm/],
     ['zero SMYS', { smys_mpa: 0 }, /smys_mpa/],
@@ -130,7 +167,7 @@ describe('pipe_corrosion_b31g report', () => {
     expect(text).not.toMatch(/applies no safety factor|No verdict given/);
     expect(items.Checked).toMatch(/safety factor of 1\.39/);
     expect(items.Result).toMatch(/screen accept/);
-    expect(items.Governs).toMatch(/safe pressure governs: it meets MAOP, so the defect is accept/);
+    expect(items.Governs).toMatch(/screening pressure governs.*meets MAOP/i);
   });
 
   test('80 % deep: the depth limit governs and the verdict fails, not "the MAOP is the only limit"', () => {
@@ -144,11 +181,29 @@ describe('pipe_corrosion_b31g report', () => {
   test('repair: the safe pressure is below MAOP and the verdict fails', () => {
     const { items, verdict } = summary({ length_mm: 400, maop_mpa: 10 });
     expect(verdict).toBe('Below minimum');
-    expect(items.Governs).toMatch(/below MAOP, so the defect is repair/);
+    expect(items.Governs).toMatch(/screening pressure governs.*below MAOP/i);
+    expect(items.Result).toMatch(/screen repair/);
+  });
+
+  test('failure below MAOP governs replacement even when the screening pressure also falls short', () => {
+    const { items, verdict } = summary({ depth_pct_wall: 70, length_mm: 600, maop_mpa: 8 });
+    expect(verdict).toBe('Below minimum');
+    expect(items.Result).toMatch(/screen replace/);
+    expect(items.Governs).toMatch(/failure pressure governs because it is below MAOP/);
+    expect(items.Margin).toMatch(/Failure pressure.*below/);
   });
 
   test('a capped safe pressure is named as set by the cap', () => {
     const { items } = summary({ depth_pct_wall: 5, length_mm: 400 });
     expect(items.Result).toMatch(/set by the cap/);
+  });
+
+  test('a withheld screen gives no repair recommendation or pressure verdict', () => {
+    const { items, verdict, text } = summary({ maop_mpa: 0.009 });
+    expect(verdict).toBe('Verdict withheld');
+    expect(items.Governs).toMatch(/check the input units/i);
+    expect(items.Result).toMatch(/withheld/i);
+    expect(items.Checked).toMatch(/safety factor of 1\.39/);
+    expect(text).not.toMatch(/defect is repair|meets minimum|below minimum/i);
   });
 });

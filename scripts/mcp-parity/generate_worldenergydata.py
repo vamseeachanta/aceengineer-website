@@ -22,12 +22,14 @@ import functools
 import gzip
 import json
 import sys
+from numbers import Real
 from pathlib import Path
 from unittest.mock import patch
 
 from generate import ROOT, git, leaves, pattern
 
 sys.path.insert(0, str(ROOT / "scripts" / "mcp"))
+sys.path.insert(0, str(ROOT))
 
 CASES = ROOT / "scripts" / "mcp-parity" / "cases-worldenergydata.json"
 OUT = ROOT / "tests" / "parity" / "mcp-parity-worldenergydata.json"
@@ -240,8 +242,24 @@ def safety_incidence_rate(a):
 
 
 def pipe_corrosion_b31g(a):
-    from worldenergydata.pipeline_safety.workflow import _determine_verdict, _failure_pressure_b31g
+    """Seven finite numeric scalars in the MCP ranges, including real NumPy scalars."""
+    from scripts.reusable.new_tool import keys, number, require
 
+    maxima = {"od_mm": 10000, "wall_mm": 1000, "depth_pct_wall": 80, "length_mm": 100000,
+              "smys_mpa": 2000, "maop_mpa": 1000, "safety_factor": 100}
+    keys(a, "pipe_corrosion_b31g", maxima)
+    a = a.copy()
+    for field, maximum in maxima.items():
+        value = a[field]
+        # NumPy timedelta64 is a Real too. Only unwrap integer and floating scalars.
+        if isinstance(value, Real) and hasattr(value, "dtype") and value.dtype.kind in "iuf":
+            value = value.item()
+        a[field] = number(value, field)
+        require(0 <= value <= maximum and (field == "depth_pct_wall" or value > 0), f"{field} outside range")
+    require(a["safety_factor"] >= 1, "safety_factor must be at least 1")
+    require(a["wall_mm"] < a["od_mm"] / 2, "wall_mm must be less than half of od_mm")
+
+    from worldenergydata.pipeline_safety.workflow import _determine_verdict, _failure_pressure_b31g
     # Unrounded engine values: assess_ffs rounds both pressures to four places.
     pf = _failure_pressure_b31g(a["depth_pct_wall"], a["length_mm"], a["od_mm"], a["wall_mm"], a["smys_mpa"])
     # assess_ffs divides the failure pressure by the safety factor and applies no cap. ORNL/TM-2019/1192 equations 5

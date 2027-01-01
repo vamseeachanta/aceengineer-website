@@ -8,6 +8,7 @@
 // The engine's modified_b31g branch is left out: it uses a legacy flow stress of 0.9 x SMYS, not SMYS + 69 MPa.
 
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 const { atLeast, below } = require('../limits');
 const { SMYS_MPA, internalPressure } = require('../unit-check');
 
@@ -30,17 +31,25 @@ const inputSchema = {
     maop_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'maximum allowable operating pressure [MPa]' },
     safety_factor: {
       type: 'number', minimum: 1, maximum: 100,
-      description: 'factor of safety Fs dividing the failure pressure, 1 or more; Fs = 1 / design factor, so 1.39 for 0.72 [-]',
+      description: 'safety factor Fs = 1 / design factor F. For F = 0.72 use 1.3888888888888888 [-]',
     },
   },
 };
 
+// Direct calls take the seven finite JSON numbers in inputSchema. The server first
+// converts plain numeric text. A positive bore and a divisor of at least one are
+// physical prerequisites, so even a rounding-sized shortfall is refused.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const { od_mm: D, wall_mm: t, depth_pct_wall: depth, length_mm: L, smys_mpa: smys, maop_mpa: maop, safety_factor: sf } = args;
+  if (sf < 1) throw new RefusedInput('safety_factor: must be at least 1. Supply the reciprocal of the design factor.');
+  if (depth > MAX_DEPTH_PCT) throw new RefusedInput('depth_pct_wall: must be at most 80 percent for original B31G.');
   if (!(t < D / 2)) throw new RefusedInput('wall_mm must be less than half of od_mm, so that the pipe has a bore.');
   const dt = depth / 100;
   const z = (L * L) / (D * t);
-  const base = (2 * t / D) * smys * FLOW_FACTOR;
+  const intact = (2 * t / D) * smys;
+  const base = intact * FLOW_FACTOR;
   const long = L > Math.sqrt(LONG_FLAW_Z * D * t);
   let folias = null;
   let reduction;
@@ -54,7 +63,6 @@ function compute(args) {
   const failure = base * reduction;
   // ORNL/TM-2019/1192, equations 5 and 6: P' = 1.1 P R may not exceed P = 2 S t F T / D. With F = 1 / Fs and T = 1,
   // P' = min(P_f, 2 S t / D) / Fs. The cap binds when R > 1 / 1.1: a shallow or short defect.
-  const intact = (2 * t / D) * smys;
   const capped = failure > intact;
   const safe = Math.min(failure, intact) / sf;
   let governing;
@@ -67,8 +75,11 @@ function compute(args) {
   else if (below(safe, maop)) verdict = 'repair';
   else verdict = 'accept';
   const warnings = [];
-  if (sf === 1) warnings.push('A safety factor of 1 leaves no margin: the safe pressure is the failure pressure or the cap 2 S t / D.');
-  if (governing === 'depth') warnings.push('A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure.');
+  if (below(sf, 1 / 0.72)) {
+    const margin = sf === 1 ? 'A safety factor of 1 leaves no margin from the divisor. ' : '';
+    warnings.push(margin + 'The implied design factor is above 0.72. This scenario falls outside the design factors in ORNL section 2.4.1.');
+  }
+  if (governing === 'depth') warnings.push('The defect reaches the 80 % depth limit. The screen calls for replacement regardless of pressure.');
   return {
     result: {
       failure_pressure_mpa: failure,
@@ -84,25 +95,26 @@ function compute(args) {
       safe_pressure_to_maop: safe / maop,
     },
     method: 'Original B31G: P_f = 1.1 SMYS (2t/D) R, z = L^2/(D t). For z <= 20 (short flaw), M = sqrt(1 + 0.8 z) and '
-      + 'R = (1 - 2/3 d/t) / (1 - 2/3 d/t / M); for z > 20 (long flaw), R = 1 - d/t. Safe maximum pressure '
+      + 'R = (1 - 2/3 d/t) / (1 - 2/3 d/t / M). For z > 20 (long flaw), R = 1 - d/t. Capped screening pressure '
       + "P' = min(P_f, 2 SMYS t/D) / Fs: the cap of equations 5 and 6, P' <= 2 S t F T / D with F = 1/Fs and T = 1. "
-      + "Screen: replace when d/t >= 80 % or P_f < MAOP; repair when P' < MAOP; accept otherwise.",
+      + "The screen returns replace at the depth limit or when P_f < MAOP, repair when P' < MAOP and accept otherwise.",
     citations: [{
       code_id: 'ornl-tm-2019-1192', publisher: 'Oak Ridge National Laboratory', revision: '2019',
       section: '2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8',
       note: 'The report states the original criterion of ASME B31G-1991 (reaffirmed 2004); the ASME text was not read.',
     }],
     references: [`ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, ${SOURCE_URL}, `
-      + `also ${ORNL_URL} (a US government report; no data bundled)`],
+      + `also ${ORNL_URL} (public US government report checked 2027-01-01, no data bundled)`],
     assumptions: [
       'One isolated corrosion defect, oriented along the pipe axis, under internal pressure only.',
-      `The safety factor ${sf} is the user's; the tool supplies none. Fs = 1 / F, so a 0.72 design factor is Fs = 1.39.`,
-      'Temperature derating factor T = 1 in the cap 2 S t F T / D.',
+      `The supplied safety factor Fs = ${sf} implies a design factor F = ${1 / sf}. The calculation uses the full reciprocal.`,
+      'The pressure basis and cap both use 2 S t F T / D with temperature derating factor T = 1. MAOP is the comparison target only.',
     ],
     validity_range: [
       'Original B31G only (flow stress 1.1 x SMYS); not modified B31G, RSTRENG or DNV-RP-F101.',
       'Depth 0 to 80 % of the wall. No interaction between defects, no axial or bending load and no remaining life.',
       'No monitoring band: the screen gives accept, repair or replace only.',
+      'The screen does not establish an operating limit. Verify the applicable design factor and temperature derating before use.',
       'A pressure within 1e-9 (relative) of MAOP counts as equal to it, so rounding cannot change the screen.',
     ],
     warnings,
@@ -114,7 +126,7 @@ const EXAMPLE = { od_mm: 323.85, wall_mm: 9.525, depth_pct_wall: 45, length_mm: 
 module.exports = {
   name: 'pipe_corrosion_b31g',
   title: 'Corrosion defect failure pressure (original B31G)',
-  description: 'Failure and safe pressure of one axial corrosion defect by original B31G (1.1 SMYS), with an accept, repair or replace screen.',
+  description: 'Failure and capped screening pressures for one axial defect by original B31G (1.1 SMYS, F = 1/Fs, T = 1). The screen gives accept, repair or replace.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -143,14 +155,14 @@ module.exports = {
       'Original B31G only: the modified criterion (0.85 shape factor, flow stress SMYS + 69 MPa, ORNL section 2.2.2) is not applied.',
       'One isolated axial defect under internal pressure; no interaction, no axial or bending load, no remaining life.',
       'The verdict follows the user\'s safety factor; the tool qualifies no factor for a pipeline class.',
-      'T = 1: no temperature derating in the cap 2 S t F T / D.',
+      'The screen assumes F = 1/Fs and T = 1. It uses design pressure as the basis even when MAOP is higher.',
     ],
   },
   example: EXAMPLE,
   catalog: {
     label: { text: 'corrosion defect B31G pressure', intro: 'screen a corrosion defect by original B31G' },
     page: {
-      summary: 'Failure pressure, capped safe maximum pressure and an accept, repair or replace screen of one axial '
+      summary: 'Failure pressure, capped screening pressure and an accept, repair or replace screen of one axial '
         + 'corrosion defect by the original B31G criterion, with the short or long flaw branch stated.',
       basis: 'Original B31G as stated in ORNL/TM-2019/1192 (2019)',
       example: 'A 323.85 mm pipe with a 9.525 mm wall, SMYS 358.5 MPa and MAOP 9.0 MPa has a corrosion defect 45 % of the wall deep '

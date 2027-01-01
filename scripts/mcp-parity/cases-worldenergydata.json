@@ -2529,6 +2529,30 @@
       "maop_mpa": 15.5,
       "safety_factor": 1.39
      }
+    },
+    {
+     "label": "F = 0.72, T = 1, shallow long flaw at MAOP 15.5 MPa, repair at the design cap",
+     "arguments": {
+      "od_mm": 323.85,
+      "wall_mm": 9.525,
+      "depth_pct_wall": 5,
+      "length_mm": 400,
+      "smys_mpa": 358.5,
+      "maop_mpa": 15.5,
+      "safety_factor": 1.3888888888888888
+     }
+    },
+    {
+     "label": "F = 0.60, T = 1, issue geometry at MAOP 12.5 MPa, repair below the cap",
+     "arguments": {
+      "od_mm": 323.85,
+      "wall_mm": 9.525,
+      "depth_pct_wall": 45,
+      "length_mm": 150,
+      "smys_mpa": 358.5,
+      "maop_mpa": 12.5,
+      "safety_factor": 1.6666666666666667
+     }
     }
    ]
   },

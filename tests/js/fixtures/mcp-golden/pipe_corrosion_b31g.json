@@ -29,7 +29,7 @@
     },
     "warnings": [],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
     ]
    }
   },
@@ -60,7 +60,7 @@
     },
     "warnings": [],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
     ]
    }
   },
@@ -90,10 +90,10 @@
      "safe_pressure_to_maop": 1.0870928981143995
     },
     "warnings": [
-     "A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure."
+     "The defect reaches the 80 % depth limit. The screen calls for replacement regardless of pressure."
     ],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
     ]
    }
   },
@@ -124,7 +124,7 @@
     },
     "warnings": [],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
     ]
    }
   },
@@ -155,7 +155,7 @@
     },
     "warnings": [],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
     ]
    }
   },
@@ -185,10 +185,10 @@
      "safe_pressure_to_maop": 1.0190398636409532
     },
     "warnings": [
-     "A safety factor of 1 leaves no margin: the safe pressure is the failure pressure or the cap 2 S t / D."
+     "A safety factor of 1 leaves no margin from the divisor. The implied design factor is above 0.72. This scenario falls outside the design factors in ORNL section 2.4.1."
     ],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
     ]
    }
   },

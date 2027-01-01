@@ -181,8 +181,10 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'Closed form at the tool example: a = 1,200 cos 80 / (1 - cos 80) = 252.166 m, hog bend radius '
-        + '504.332 m, T = w (a + d1) = 1,000 x 1,452.166 = 1,452,166 N; each segment checked with S = sqrt(d (d + 2a)). '
+      comparator: 'In the tool example the sag radius is a = 1,200 cos 80° / (1 − cos 80°) ≈ 252.166 m and the hog '
+        + 'radius is 504.332 m. Top tension T = w (a + d1) ≈ 1,000 × 1,452.166 = 1,452,166 N. '
+        + 'For each segment of vertical span d, the arc check is S = √(d(d + 2r)), where r = H / |wᵢ|. '
+        + 'H = w a is the common horizontal force and wᵢ is the local submerged weight per metre including buoyancy. '
         + 'No published worked example is pinned.',
     },
     known_limits: [

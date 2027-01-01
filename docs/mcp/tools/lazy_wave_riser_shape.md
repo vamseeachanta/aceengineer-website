@@ -4,7 +4,9 @@
 
 Supply six finite numbers. The departure angle from vertical must be strictly between 0° and 90°. The hang-off height and both bend elevations above the seabed must be positive and at most 4,000 m. The sag bend must lie below both the hang-off and the hog bend. Enter the bare submerged weight `w` and the net uplift `|w_b|` as positive magnitudes up to 50,000 N/m each.
 
-All five segments share the horizontal force `H = w a`. The radius at each vertex is `H / |w_i|`, where `w_i` is the local submerged weight per metre including buoyancy. The sag radius is `a = H / w` and the hog radius is `H / |w_b|`. The weight ratio determines how the vertical spans split so the riser reaches the seabed.
+All five segments share the horizontal force `H = w a`. The radius at each vertex is `r = H / |w_i|`, where `w_i` is the local submerged weight per metre including buoyancy. The sag radius is `a = H / w` and the hog radius is `H / |w_b|`. The weight ratio determines how the vertical spans split so the riser reaches the seabed.
+
+For a segment with vertical span `d`, check the arc length with `S = √(d(d + 2r))`. Both buoyed segments use the hog radius. The three bare segments use the sag radius.
 
 The tool ports digitalmodel `marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve`. It assumes a perfectly flexible line and ignores bending stiffness, current, vessel offset and dynamics. The last segment ends at touchdown. The model excludes soil contact and the line lying on the seabed.
 

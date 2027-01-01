@@ -1,8 +1,8 @@
 /**
  * lazy_wave_riser_shape: tests specific to this tool. Shared checks run in mcp-server.test.js.
- * Expected values are closed forms written here, not the tool: each segment uses
- * S = sqrt(d (d + 2a)) and X = a ln((S + sqrt(S^2 + a^2)) / a), where the engine uses
- * tan and asinh at the hang-off and acosh then sinh elsewhere.
+ * Each segment uses its local radius r = H / |wᵢ| in the independent check
+ * S = sqrt(d (d + 2r)) and X = r ln((S + sqrt(S^2 + r^2)) / r).
+ * The engine uses tan and asinh at the hang-off and acosh then sinh elsewhere.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 const { renderReport } = require('../../scripts/mcp-report');
@@ -86,6 +86,18 @@ describe('lazy_wave_riser_shape', () => {
     expect(main).not.toContain('H / |w b|');
     for (const segment of result.segments) {
       expect(segment.bend_radius_m).toBeCloseTo(result.horizontal_force_n / Math.abs(segment.weight_n_m), 9);
+    }
+  });
+
+  test('the catalogue checks each arc with the local radius, including both buoyed segments', () => {
+    const { entry, worked_example } = server().call('tool_details', { tool: tool().name }).structuredContent.result;
+    const { comparator } = entry.checked_against;
+    expect(comparator).toContain('S = √(d(d + 2r))');
+    expect(comparator).toContain('r = H / |wᵢ|');
+    const { horizontal_force_n: H, segments } = worked_example.result;
+    for (const { vertical_distance_m: d, weight_n_m, arc_length_m } of segments) {
+      const r = H / Math.abs(weight_n_m);
+      expect(arc_length_m).toBeCloseTo(Math.sqrt(d * (d + 2 * r)), 8);
     }
   });
 

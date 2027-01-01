@@ -12,6 +12,10 @@ const BASE = { r_watch_m: 113.2, f_env_n: 36520, m_eff_kg: 1.0e7, t_eds_s: 45 };
 const SIGNED = { r_watch_m: 20, f_env_n: 100000, m_eff_kg: 50000000, t_eds_s: 60 };
 const TIMED = { ...SIGNED, f_env_n: 200000 }; // x(t) = 0.002 t² reaches 20 m at 100 s.
 const BALANCE = { surviving_thrust_n: 200000, thrust_efficiency_frac: 0.5 };
+const DECIMAL_BALANCE = {
+  r_watch_m: 90, f_env_n: 245000, surviving_thrust_n: 350000, thrust_efficiency_frac: 0.7,
+  m_eff_kg: 6.5e7, t_eds_s: 40, x0_m: 10,
+};
 
 describe('dp_drift_off_screen', () => {
   const tool = toolNamed('dp_drift_off_screen');
@@ -41,6 +45,55 @@ describe('dp_drift_off_screen', () => {
     expect(env.result.lead_time_margin_s).toBeNull();
     expect(env.result.point_of_disconnect_m).toBe(60);
     expect(env.warnings.join(' ')).toMatch(/station held/);
+  });
+
+  test('holds station at rest when 70% of 350000 N balances 245000 N', () => {
+    const env = server().call(tool.name, DECIMAL_BALANCE).structuredContent;
+    expect(env.result).toEqual({
+      status: 'station_held', f_net_n: 0, time_to_limit_s: null,
+      lead_time_margin_s: null, point_of_disconnect_m: 90,
+    });
+    expect(answer(env)).toContain('holds station');
+    expect(tool.crossCheck({ ...DECIMAL_BALANCE, x0_m: 90 })).toContain('x0_m');
+  });
+
+  test.each([0.1, 0.3, 0.5, 1, 2])('refuses decimal balance while coasting at %s m/s', v0_mps => {
+    const args = { ...DECIMAL_BALANCE, v0_mps };
+    expect(tool.crossCheck(args)).toContain('v0_mps');
+    expect(() => tool.compute(args)).toThrow('v0_mps');
+    expect(server().call(tool.name, args).isError).toBe(true);
+  });
+
+  test('resolves a small positive force beyond the balance tolerance', () => {
+    // At 2 m/s, 80 m takes 40 s without acceleration. An extra 0.001 N shortens that time.
+    const { result } = tool.compute({ ...DECIMAL_BALANCE, f_env_n: 245000.001, v0_mps: 2 });
+    expect(result.time_to_limit_s).toBeCloseTo(39.999999993846, 10);
+    expect(result.status).toBe('escalate');
+    expect(result.point_of_disconnect_m).toBe(10);
+  });
+
+  test.each([60, 71])('escalates a rounded 71 s crossing with a %i s EDS and zero margin', t_eds_s => {
+    // 0.003652 × 71² / 2 = 9.204866 m. For a 60 s EDS, x(11) = 0.220946 m.
+    const args = { ...BASE, r_watch_m: 9.204866, t_eds_s, t_now_s: 71 - t_eds_s };
+    const env = server().call(tool.name, args).structuredContent;
+    expect(env.result.status).toBe('escalate');
+    expect(env.result.time_to_limit_s).toBeCloseTo(71, 10);
+    expect(env.result.lead_time_margin_s).toBeCloseTo(0, 10);
+    expect(answer(env)).toContain('EDS margin is 0 s (status escalate)');
+    if (t_eds_s === 71) {
+      expect(env.result.point_of_disconnect_m).toBe(0);
+      expect(answer(env)).toContain('EDS start offset is unavailable');
+      expect(env.warnings.join(' ')).toContain('EDS start offset is unavailable');
+    } else {
+      expect(env.result.point_of_disconnect_m).toBeCloseTo(0.220946, 10);
+      expect(tool.compute({ ...args, t_now_s: 10.999 }).result.status).toBe('drift_off');
+    }
+  });
+
+  test('reports a rounded crossing at the current time as at the limit', () => {
+    const args = { ...BASE, r_watch_m: 9.204866, t_eds_s: 60, t_now_s: 71 };
+    const env = server().call(tool.name, args).structuredContent;
+    expect(answer(env)).toContain('at the limit now');
   });
 
   test('escalates when over the limit or the EDS does not fit', () => {

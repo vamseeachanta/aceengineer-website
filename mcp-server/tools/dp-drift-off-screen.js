@@ -2,7 +2,7 @@
 
 // Time and distance to the watch circle after a DP drilling vessel loses position (screening).
 // Port of digitalmodel.drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843),
-// with the same order of arithmetic (SI units):
+// with rounding-aware boundary checks (SI units):
 //   net drift force      f_net = f_env - eta T
 //   acceleration         a = f_net / m_eff
 //   time to limit        r_watch - x0 = v0 t + a t^2 / 2  ->  t = (-v0 + sqrt(v0^2 + 2 a (r_watch - x0))) / a
@@ -12,7 +12,7 @@
 // Evaluate the EDS offset at loss of position, and the margin and status at the supplied elapsed time.
 
 const { validate } = require('../validate');
-const { atLeast } = require('../limits');
+const { atLeast, atMost, exceeds, same } = require('../limits');
 const { RefusedInput } = require('./common');
 
 const SCOPE = 'The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if '
@@ -42,8 +42,8 @@ function crossCheck(a) {
   const invalid = validate(inputSchema, a);
   if (invalid) return invalid;
   const { x0_m: x0 = 0, v0_mps: v0 = 0, r_watch_m: radius } = a;
-  const fNet = a.f_env_n - (a.thrust_efficiency_frac ?? 0) * (a.surviving_thrust_n ?? 0);
-  if (fNet <= 0) {
+  const credit = (a.thrust_efficiency_frac ?? 0) * (a.surviving_thrust_n ?? 0);
+  if (atMost(a.f_env_n, credit)) {
     if (Math.abs(x0) >= radius) {
       return 'x0_m: the vessel is at or beyond the watch circle. Escalate this case. Station held requires a start inside the circle.';
     }
@@ -56,6 +56,7 @@ function crossCheck(a) {
     return 'x0_m: the vessel starts at or beyond the negative watch-circle limit. Escalate this case.';
   }
   // For v0 < 0 the vessel travels v0²/(2a) toward -radius before reversing. A touch counts.
+  const fNet = a.f_env_n - credit;
   if (x0 < radius && v0 < 0 && atLeast(v0 ** 2, 2 * (fNet / a.m_eff_kg) * (radius + x0))) {
     return 'v0_mps: the trajectory can reach the negative watch-circle limit before reversing. '
       + 'Escalate for a two-sided analysis. This screen solves only for the positive limit.';
@@ -78,7 +79,8 @@ function compute(a) {
   const x0 = a.x0_m === undefined ? 0.0 : a.x0_m;
   const v0 = a.v0_mps === undefined ? 0.0 : a.v0_mps;
   const tNow = a.t_now_s === undefined ? 0.0 : a.t_now_s;
-  const fNet = fEnv - eta * thrust;
+  const credit = eta * thrust;
+  const fNet = same(fEnv, credit) ? 0 : fEnv - credit;
 
   const warnings = [SCOPE];
   const out = (status, time, disconnect, margin) => ({
@@ -101,16 +103,20 @@ function compute(a) {
       result = out('escalate', 0.0, x0, -tEds - tNow);
     } else {
       const acc = fNet / mEff;
-      const tLimit = (-v0 + Math.sqrt(v0 ** 2 + 2.0 * acc * remaining)) / acc;
+      const speed = Math.sqrt(v0 ** 2 + 2 * acc * remaining);
+      if (!Number.isFinite(speed)) throw new RefusedInput('the result is not finite; check the scale of the inputs');
+      // Rationalize the positive root when subtracting v0 would lose precision.
+      const tLimit = v0 > 0 ? 2 * remaining / (speed + v0) : (speed - v0) / acc;
       const tDisc = tLimit - tEds;
       const margin = tDisc - tNow;
       // Elapsed time changes the margin, never the location at the original deadline.
-      const offset = tDisc > 0 ? x0 + v0 * tDisc + 0.5 * acc * tDisc ** 2 : x0;
-      result = out(margin <= 0 ? 'escalate' : 'drift_off', tLimit, offset, margin);
+      const offset = exceeds(tLimit, tEds) ? x0 + v0 * tDisc + 0.5 * acc * tDisc ** 2 : x0;
+      const status = atMost(tLimit, tEds + tNow) ? 'escalate' : 'drift_off';
+      result = out(status, tLimit, offset, margin);
     }
     if (result.status === 'escalate') {
       warnings.push('Escalate. An EDS started now cannot finish before the watch-circle limit.'
-        + (result.time_to_limit_s <= tEds
+        + (atMost(result.time_to_limit_s, tEds)
           ? ' The EDS start offset is unavailable. The reported offset is the initial offset.'
           : ' The reported EDS start offset is the threshold at the original deadline.'));
     }

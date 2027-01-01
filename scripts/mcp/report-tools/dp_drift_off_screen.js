@@ -1,6 +1,7 @@
 'use strict';
 
 const { validate } = require('../../../mcp-server/validate');
+const { exceeds, same } = require('../../../mcp-server/limits');
 const { RefusedInput } = require('../../../mcp-server/tools/common');
 const { crossCheck } = require('../../../mcp-server/tools/dp-drift-off-screen');
 
@@ -43,14 +44,16 @@ module.exports = {
       return 'The credited thrust holds station. The EDS start offset is unavailable. The reported offset is the watch-circle radius.';
     }
     const limit = r.time_to_limit_s;
-    const left = limit - (i.t_now_s ?? 0);
+    const now = i.t_now_s ?? 0;
+    const left = same(limit, now) ? 0 : limit - now;
     const relative = left > 0 ? `${n(left)} s remain` : left < 0 ? `${n(-left)} s ago` : 'at the limit now';
     const crossing = limit === 0
       ? 'The vessel was already at or beyond the watch circle at loss of position.'
       : `The watch-circle crossing is ${n(limit)} s after loss of position (${relative}).`;
-    const offset = limit > i.t_eds_s
+    const offset = exceeds(limit, i.t_eds_s)
       ? `The EDS start offset at the deadline is ${n(r.point_of_disconnect_m)} m.`
       : 'The EDS start offset is unavailable. The reported offset is the initial offset.';
-    return `${crossing} The EDS margin is ${n(r.lead_time_margin_s)} s (status ${r.status}). ${offset}`;
+    const margin = same(limit, i.t_eds_s + now) ? 0 : r.lead_time_margin_s;
+    return `${crossing} The EDS margin is ${n(margin)} s (status ${r.status}). ${offset}`;
   },
 };

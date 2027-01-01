@@ -2,7 +2,7 @@
 
 `dp_drift_off_screen` estimates when a DP drilling vessel will reach the watch circle after losing position. It gives the time **from loss of position**, the remaining margin for the emergency disconnect sequence (EDS) and the signed offset at the EDS start deadline when a start window exists.
 
-Supply the watch-circle radius from the riser envelope and the steady environmental force along the drift axis. Use the same set point for the radius and the initial offset. The screen refuses trajectories that reach the negative side of the circle first.
+Supply the watch-circle radius from the riser envelope and the steady environmental force along the drift axis. Use the same set point for the radius and the initial offset. In Weingarth’s Figure 5, enter the 113.2 m disconnect limit as `r_watch_m`. The 78.9 m red circle marks where the EDS must start. The screen refuses trajectories that reach the negative side of the circle first.
 
 ## Inputs
 
@@ -18,9 +18,10 @@ Direct calls to `crossCheck` and `compute` require finite JSON numbers within th
 The screen uses [digitalmodel drift_off_kinematics](https://github.com/vamseeachanta/digitalmodel/blob/4c616d7bc3210dfb9db782d19bcb7baeefb430dc/src/digitalmodel/drilling_riser/drift_off.py) with `F_net = F_env − ηT`. For positive net force it uses constant acceleration `a = F_net / m_eff` and solves `x(t) = x0 + v0 t + a t² / 2 = +R`.
 
 - At or beyond +R, the screen returns `escalate` with zero time to limit. A negative offset at or beyond −R requires escalation and the screen refuses it. For an interior start with negative velocity, the vessel moves `v0² / (2a)` toward −R before turning. If that distance reaches `R + x0`, even at a tangent, the positive root would miss the first contact. The screen refuses the trajectory by name.
-- With zero or negative net force, `station_held` requires zero initial velocity and `|x0| < R`. This assumes the surviving thrust can be regulated to balance the force. Both times are `null` and `point_of_disconnect_m` holds the radius. No EDS start offset is available.
-- For a finite crossing time `t`, the report compares `t` with `t_now_s`. The remaining EDS margin is `t − t_eds − t_now`. A positive margin gives `drift_off`. Zero or negative margin gives `escalate`.
-- If the deadline `d = t − t_eds` is positive, `point_of_disconnect_m` is `x(d)` even after the deadline passes. The parity adapter takes this offset from the engine at zero elapsed time and the margin and status at the supplied elapsed time. If `d ≤ 0`, the engine returns the initial offset and the report marks the EDS start offset unavailable.
+- The screen compares environmental force with credited thrust before subtracting. Forces equal within the shared relative tolerance of `1e-9` give zero net force. With zero or negative net force, `station_held` requires zero initial velocity and `|x0| < R`. This assumes the surviving thrust can be regulated to balance the force. Both times are `null` and `point_of_disconnect_m` holds the radius. No EDS start offset is available.
+- For positive initial speed, the screen evaluates the crossing time as `2(R − x0) / (√(v0² + 2a(R − x0)) + v0)` to avoid subtracting nearly equal speeds.
+- Time comparisons use the same relative tolerance. A crossing at or before `t_eds + t_now` gives `escalate`. A later crossing gives `drift_off`. The result retains the calculated margin `t − t_eds − t_now`. The report summary shows 0 s when the times agree within tolerance.
+- If `t` exceeds `t_eds` beyond rounding, `point_of_disconnect_m` is `x(t − t_eds)` even after the deadline passes. Otherwise the screen returns the initial offset and marks the EDS start offset unavailable. For parity cases the adapter gets the deadline offset from the engine at zero elapsed time and the margin and status at the supplied elapsed time. The decimal boundary cases are checked independently in Jest.
 
 For a 20 m limit, 200,000 N on 50,000,000 kg from rest gives `x(t) = 0.002 t²`. The crossing is 100 s after loss. At 30 s elapsed, 70 s remain. At 110 s, the crossing was 10 s ago. With a 60 s EDS the deadline is 40 s, at 3.2 m. At 50 s the vessel is at 5 m and the margin is −10 s. The deadline offset remains 3.2 m.
 

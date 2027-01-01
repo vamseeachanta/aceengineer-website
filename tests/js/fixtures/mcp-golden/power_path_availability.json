@@ -52,7 +52,7 @@
      "meets_n_plus_k": true
     },
     "warnings": [
-     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it."
+     "The model assumes independent two-state units and omits shared repair crews and switching. Dependencies can raise or lower availability, and common-cause failures can defeat redundancy."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
@@ -103,7 +103,7 @@
      "meets_n_plus_k": false
     },
     "warnings": [
-     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it."
+     "The model assumes independent two-state units and omits shared repair crews and switching. Dependencies can raise or lower availability, and common-cause failures can defeat redundancy."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
@@ -157,7 +157,7 @@
      "loss_of_load_h_per_yr": 876.0000000000001
     },
     "warnings": [
-     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it."
+     "The model assumes independent two-state units and omits shared repair crews and switching. Dependencies can raise or lower availability, and common-cause failures can defeat redundancy."
     ],
     "references": [
      "Billinton and Allan, Reliability Evaluation of Power Systems, 2nd ed. (1996), Chapter 2: capacity outage probability table and loss-of-load probability",
@@ -215,7 +215,7 @@
      "meets_n_plus_k": false
     },
     "warnings": [
-     "The model assumes independent two-state units and omits common-cause failure, repair crews and switching. Actual availability may differ. Shared failures can reduce it.",
+     "The model assumes independent two-state units and omits shared repair crews and switching. Dependencies can raise or lower availability, and common-cause failures can defeat redundancy.",
      "installed capacity does not carry the load with every unit running"
     ],
     "references": [

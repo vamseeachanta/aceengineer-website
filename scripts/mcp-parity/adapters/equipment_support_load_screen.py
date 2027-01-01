@@ -14,6 +14,10 @@ def equipment_support_load_screen(a):
     args = dict(a)
     args["footprint_m"] = (args.pop("footprint_length_m"), args.pop("beam_spacing_m"))
     r = engine(catalog_path=catalog, **args)
+    # Rename the legacy seismic labels until digitalmodel#8134 lands. The equations and loads are unchanged.
+    for row in r["combinations"]:
+        row["combination"] = (row["combination"].replace("12.4.2.3 (5)", "2.4.5 (8)")
+                              .replace("12.4.2.3 (8)", "2.4.5 (10)"))
     # The engine's nested result, flattened to the tool's keys; text notes and the edition basis are not compared.
     gov, seis, wind, beam = r["governing"], r["seismic"], r["wind"], r["beam"]
     return {

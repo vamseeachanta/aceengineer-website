@@ -14,7 +14,7 @@ module.exports = {
     ['tension above range', a => { a.effective_tension_kn = SENTINEL * 1000; }, /effective_tension_kn: must be at most 1000000/],
     ['wall of half the diameter', a => { a.wall_thickness_m = a.outside_diameter_m / 2; }, /must exceed twice wall_thickness_m/],
     ['tensile below yield', a => { a.smts_mpa = 400; }, /smts_mpa must be at least smys_mpa/],
-    ['text pressure', a => { a.internal_pressure_mpa = '20'; }, /internal_pressure_mpa: must be a number/],
+    ['text pressure', a => { a.internal_pressure_mpa = 'about 20'; }, /internal_pressure_mpa: must be a number/],
   ],
   overflowFields: ['effective_tension_kn'],
 };

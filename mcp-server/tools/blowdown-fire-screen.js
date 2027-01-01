@@ -17,6 +17,7 @@ const KELVIN_OFFSET = 273.15;
 const MAX_POINTS = 50;
 const MAX_STEPS = 200000;
 const MAX_DURATION = 86400;
+const THIN_WALL_MIN_RATIO = 20; // od / t; t at most a tenth of the outer radius
 
 const REFERENCES = [
   'Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), 5.2 (Biot number '
@@ -104,7 +105,12 @@ function crossCheck(args) {
   if (t0 !== 0 || !isClose(p0, args.p0_mpa)) {
     return 'p_curve must start at time 0 with the initial pressure';
   }
-  if (2 * args.wt_m >= args.od_m) return 'wt_m must be less than half of od_m';
+  // Thin-wall limit: the mean-diameter hoop stress understates Lame's bore stress by the factor
+  // 2 (ro^2 + ri^2) / (2 ro - 1)^2 in units of t, which is 1.00277 at od/t = 20 and 1.111 at od/t = 4.
+  if (args.od_m < THIN_WALL_MIN_RATIO * args.wt_m) {
+    return `od_m / wt_m must be at least ${THIN_WALL_MIN_RATIO}: a thicker wall is outside the thin-wall hoop stress `
+      + 'of this screen, which would understate the bore stress';
+  }
   return null;
 }
 
@@ -291,24 +297,29 @@ function timeToRupture(args) {
       nextC = knot;
     }
     const nextStrength = strengthAt(nextC);
-    if (nextStrength !== null) {
-      const slope = nextC !== c0 ? (nextStrength - strength) / (nextC - c0) : 0;
-      const stressRate = (hoop(pressure(end)) - stress) / (end - t0);
-      const endAt = end;
-      const endC = nextC;
-      const excessRate = at => stressRate - slope * rate(temperature(at) + KELVIN_OFFSET);
-      const excess = at => {
-        const temp = at === endAt ? endC : temperature(at);
-        return stress - strength + stressRate * (at - t0) - slope * (temp - c0);
-      };
-      let peak = end;
-      if (excessRate(t0) > 0 && excessRate(end) < 0) peak = brentq(excessRate, t0, end);
-      if (excess(peak) >= 0) {
-        ruptureTime = brentq(excess, t0, peak);
-        if (ruptureTime < end) {
-          end = ruptureTime;
-          nextC = temperature(ruptureTime);
-        }
+    if (nextStrength === null) {
+      // No knot lies strictly inside this step, so the wall starts it on the end knot of s_curve and leaves the
+      // curve at once: the run stops at t0, with the state already sampled there.
+      status = 'strength_curve_exceeded';
+      stop = t0;
+      break;
+    }
+    const slope = nextC !== c0 ? (nextStrength - strength) / (nextC - c0) : 0;
+    const stressRate = (hoop(pressure(end)) - stress) / (end - t0);
+    const endAt = end;
+    const endC = nextC;
+    const excessRate = at => stressRate - slope * rate(temperature(at) + KELVIN_OFFSET);
+    const excess = at => {
+      const temp = at === endAt ? endC : temperature(at);
+      return stress - strength + stressRate * (at - t0) - slope * (temp - c0);
+    };
+    let peak = end;
+    if (excessRate(t0) > 0 && excessRate(end) < 0) peak = brentq(excessRate, t0, end);
+    if (excess(peak) >= 0) {
+      ruptureTime = brentq(excess, t0, peak);
+      if (ruptureTime < end) {
+        end = ruptureTime;
+        nextC = temperature(ruptureTime);
       }
     }
     t = end;
@@ -365,6 +376,8 @@ function compute(args) {
     ],
     validity_range: [
       'Lumped model for a Biot number below 0.1 (Incropera et al. 2007, 5.2).',
+      `Thin wall: od_m / wt_m of at least ${THIN_WALL_MIN_RATIO}, where the mean-diameter hoop stress is within 0.28 % `
+        + 'below the Lame bore stress; thicker walls are refused.',
       'Longitudinal stress, end loads, local heating, creep and the blowdown hydraulics are not calculated.',
       `Curves of at most ${MAX_POINTS} points; at most ${MAX_STEPS} integration steps.`,
     ],

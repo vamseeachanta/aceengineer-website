@@ -4,13 +4,13 @@
 const { uniform } = require('./_helpers');
 
 module.exports = {
-  // Invented steel walls of 5 to 30 mm in fires of 50 to 350 kW/m2, blowing down from 5 to 15 MPa to a fifth in 300 s.
+  // Invented steel walls of 5 to 30 mm (od at least 20 wall thicknesses) in fires of 50 to 350 kW/m2, blowing down from 5 to 15 MPa to a fifth in 300 s.
   cases: r => {
     const p0 = uniform(r, 5, 15);
     return {
       q_kw_m2: uniform(r, 50, 350),
       wt_m: uniform(r, 0.005, 0.03),
-      od_m: uniform(r, 0.3, 3),
+      od_m: uniform(r, 0.6, 3),
       rho_kg_m3: 7850,
       cp_j_kg_k: 500,
       k_w_m_k: 45,

@@ -38,6 +38,8 @@ const DECISIONS = {
   // True when the preload reaches the governing peak resistance. False alone does not accept the installation.
   spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false }],
   spudcan_punch_through: [{ field: 'punch_through_flag', pass: false }],
+  // False when the Biot number is 0.1 or more: the lumped rupture time does not hold, so the step is unresolved.
+  blowdown_fire_screen: [{ field: 'lumped_model_valid', pass: true }],
 };
 
 // Loaded on call: the server loads this module through the catalog.

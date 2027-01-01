@@ -37,10 +37,38 @@ describe('blowdown_fire_screen', () => {
     expect(short.result.stop_time_s).toBe(200);
     const capped = call(base({ delay_s: 0, s_curve: [[20, 400], [600, 110]] })).structuredContent;
     expect(capped.result.status).toBe('strength_curve_exceeded');
-    // 580 K at 2.5478 K/s = 227.6 s; the stop is the first 1 s step past it.
-    expect(capped.result.stop_time_s).toBeCloseTo(228, 9);
+    // The stop is the instant the wall reaches 600 degC: 580 K x 39,250 / 100,000 = 227.65 s.
+    expect(capped.result.stop_time_s).toBeCloseTo(580 * RHO_C_T / 1e5, 9);
+    expect(capped.result.at_stop.wall_temperature_c).toBeCloseTo(600, 9);
     expect(capped.result.peak_wall_temperature_c).toBeLessThanOrEqual(600);
     expect(capped.warnings.join(' ')).toMatch(/not established/);
+  });
+
+  test('leaving the strength curve reports the boundary instant and the state there (second reader, round 2)', () => {
+    // rho c t = 7850 x 500 x 0.0012 = 4710 J/(m2 K); 350 kW/m2 reaches 500 degC after 480 x 4710 / 350,000 s.
+    const r = call(base({
+      q_kw_m2: 350, wt_m: 0.0012, od_m: 0.0612, delay_s: 0,
+      p_curve: [[0, 10], [10, 2]], s_curve: [[20, 400], [500, 160]],
+    })).structuredContent.result;
+    const tStop = 480 * 4710 / 350000; // 6.459429 s
+    expect(r.status).toBe('strength_curve_exceeded');
+    expect(r.stop_time_s).toBeCloseTo(tStop, 9);
+    // Pressure 10 - 8 x tStop / 10 = 4.832457 MPa; hoop stress p x 0.06 / 0.0024.
+    expect(r.at_stop.pressure_mpa).toBeCloseTo(10 - 0.8 * tStop, 9);
+    expect(r.at_stop.hoop_stress_mpa).toBeCloseTo((10 - 0.8 * tStop) * 25, 9);
+    expect(r.at_stop.wall_temperature_c).toBeCloseTo(500, 9);
+  });
+
+  test('a wall thicker than a twentieth of the outside diameter is refused (second reader, round 2)', () => {
+    // od 0.06 m, wt 0.015 m: Lame bore stress 60 x (30^2 + 15^2) / (30^2 - 15^2) = 100 MPa, thin wall 90 MPa.
+    const thick = call(base({
+      od_m: 0.06, wt_m: 0.015, p0_mpa: 60, p_curve: [[0, 60], [60, 2]], delay_s: 600, fire_s: 360,
+    }));
+    expect(thick.isError).toBe(true);
+    expect(thick.content[0].text).toMatch(/od_m \/ wt_m must be at least 20/);
+    // The limit itself is accepted: od / wt = 0.2 / 0.01 = 20; just below it is refused.
+    expect(call(base({ od_m: 0.2 })).isError).toBe(false);
+    expect(call(base({ od_m: 0.1999 })).isError).toBe(true);
   });
 
   test('convection alone follows the exponential solution', () => {

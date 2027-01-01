@@ -474,5 +474,12 @@
    }
   }
  ],
- "not_compared": "The warnings, assumptions and references are the tool's own text; the per-step histories (times, temperatures, pressures, stresses, strengths) are not returned, only their last values (at_stop). The engine's citation sidecars are filled with 'user input' by the adapter: the tool takes no citations."
+ "not_compared": "The warnings, assumptions and references are the tool's own text; the per-step histories (times, temperatures, pressures, stresses, strengths) are not returned, only their last values (at_stop). The engine's citation sidecars are filled with 'user input' by the adapter: the tool takes no citations.",
+ "known_drift": {
+  "issue": "aceengineer-website#844",
+  "outputs": [
+   "stop_time_s"
+  ],
+  "basis": "When the wall leaves the strength curve, digitalmodel reports the end of the 1 s step that left it; the tool reports the instant the wall reaches the end knot, where at_stop is sampled (the second reader on #909). The golden cases and tests/js/mcp-tool-blowdown-fire-screen.test.js check the boundary times 227.65 s and 6.459429 s by hand."
+ }
 }

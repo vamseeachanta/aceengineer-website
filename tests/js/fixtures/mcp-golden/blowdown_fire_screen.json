@@ -1,6 +1,6 @@
 {
  "tool": "blowdown_fire_screen",
- "review_basis": "The result values are digitalmodel values, not the tool's: technical_safety.blowdown_screen.screen_time_to_rupture at digitalmodel main 6e594629, through scripts/mcp-parity/adapters/blowdown_fire_screen.py, which renames the arguments, keeps the last value of each history as at_stop and the number of samples, and fills the citation sidecars with 'user input'. They were also checked by hand: with no losses the wall heats at 100,000 / 39,250 = 2.5478 K/s; at 10 MPa the hoop stress 10 x 0.50 / 0.02 = 250 MPa equals the strength 400 (1 - (T - 20) / 800) at 320 degC, reached after 300 x 39,250 / 100,000 = 117.75 s; at 2 MPa (50 MPa) rupture is at 720 degC, 274.75 s; a strength curve to 600 degC is left after 580 / 2.5478 = 227.6 s, so the run stops at the 228 s step. The thin-wall case is the digitalmodel test closed form (5.269306 s). The refusal mirrors the engine ValueError 'depressuring_curve must start at time 0 with the initial pressure'. Warnings and references are the tool's own text.",
+ "review_basis": "The result values are digitalmodel values, not the tool's, except stop_time_s of the capped-curve case (hand value, known drift aceengineer-website#844): technical_safety.blowdown_screen.screen_time_to_rupture at digitalmodel main 6e594629, through scripts/mcp-parity/adapters/blowdown_fire_screen.py, which renames the arguments, keeps the last value of each history as at_stop and the number of samples, and fills the citation sidecars with 'user input'. They were also checked by hand: with no losses the wall heats at 100,000 / 39,250 = 2.5478 K/s; at 10 MPa the hoop stress 10 x 0.50 / 0.02 = 250 MPa equals the strength 400 (1 - (T - 20) / 800) at 320 degC, reached after 300 x 39,250 / 100,000 = 117.75 s; at 2 MPa (50 MPa) rupture is at 720 degC, 274.75 s; a strength curve to 600 degC is left after 580 x 39,250 / 100,000 = 227.65 s, where the run stops with the state at 600 degC (digitalmodel reports the end of that 1 s step, 228 s). The thin-wall case is the digitalmodel test closed form (5.269306 s). The refusal mirrors the engine ValueError 'depressuring_curve must start at time 0 with the initial pressure'. Warnings and references are the tool's own text.",
  "cases": [
   {
    "label": "made-up 10 mm steel wall, 100 kW/m2, no losses, manual start at 180 s (the tool example)",
@@ -172,7 +172,7 @@
     "result": {
      "status": "strength_curve_exceeded",
      "time_to_rupture_s": null,
-     "stop_time_s": 228,
+     "stop_time_s": 227.65,
      "peak_wall_temperature_c": 600,
      "biot_number": 0,
      "lumped_model_valid": true,

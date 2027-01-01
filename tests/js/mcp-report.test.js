@@ -79,6 +79,55 @@ test('chilled-water sizing labels the combined IT and other heat consistently', 
   expect(html).toContain('Total loop heat load (kW)');
 });
 
+test('line sizing and chilled water keep distinct flow labels', () => {
+  expect(labels.flow_m3_s).toEqual(['Actual volume flow', 'Q', 'm³/s']);
+  expect(labels['chilled_water_plant_screen.flow_m3_s']).toEqual(['Pipe flow', 'Q', 'm³/s']);
+});
+
+test('chilled-water reports distinguish equipment counts and capacities without a branch', () => {
+  const main = report('chilled_water_plant_screen');
+  const rows = [...main.querySelectorAll('.pair table.quantities tbody tr:not(.text)')]
+    .map(({ cells }) => [cells[0].textContent, cells[2].textContent, cells[3].textContent]);
+  expect(rows).toEqual(expect.arrayContaining([
+    ['Plant redundancy', 'N+1', '—'],
+    ['Chillers · Redundancy', 'N+1', '—'],
+    ['Chillers · Units required', '3', '—'],
+    ['Chillers · Units installed', '4', '—'],
+    ['Chillers · Installed capacity', '1400', 'kW'],
+    ['Chillers · Spare capacity above the duty', '400.0', 'kW'],
+    ['Chillers · Spare capacity with one unit out', '50.00', 'kW'],
+    ['Pumps · Redundancy', 'N+1', '—'],
+    ['Pumps · Units required', '2', '—'],
+    ['Pumps · Units installed', '3', '—'],
+    ['Pumps · Installed capacity', '0.07500', 'm³/s'],
+    ['Pumps · Spare capacity above the duty', '0.03526', 'm³/s'],
+    ['Pumps · Spare capacity with one unit out', '0.01026', 'm³/s'],
+  ]));
+  expect(rows.map(([name]) => name)).not.toContain('Branch pipe');
+  expect(main.textContent).not.toMatch(/Mechanism|Input required|Chiller redundancy|1 missing/);
+});
+
+test('chilled-water pipe inputs and results identify the main and the quarter-flow branch', () => {
+  const branch = { length_m: 50, friction_factor: 0.025, minor_loss_k: 5 };
+  const main = report('chilled_water_plant_screen', { branch, branch_flow_fraction: 0.25 });
+  const [inputs, results] = [...main.querySelectorAll('.pair table.quantities')].map(table =>
+    [...table.querySelectorAll('tbody tr:not(.text)')].map(({ cells }) => [cells[0].textContent, cells[2].textContent, cells[3].textContent]));
+  expect(inputs).toEqual(expect.arrayContaining([
+    ['Main pipe · Length', '200.0', 'm'],
+    ['Main pipe · Darcy friction factor', '0.02000', '—'],
+    ['Main pipe · Sum of fitting loss coefficients', '10.00', '—'],
+    ['Branch pipe · Length', '50.00', 'm'],
+    ['Branch pipe · Darcy friction factor', '0.02500', '—'],
+    ['Branch pipe · Sum of fitting loss coefficients', '5.000', '—'],
+  ]));
+  expect(results).toEqual(expect.arrayContaining([
+    ['Main pipe · Pipe flow', '0.03974', 'm³/s'],
+    ['Main pipe · Head loss', '2.448', 'm'],
+    ['Branch pipe · Pipe flow', '0.009935', 'm³/s'],
+    ['Branch pipe · Head loss', '0.2149', 'm'],
+  ]));
+});
+
 test('the chilled-water caption requires a valid plant input before quoting the load', () => {
   const tool = TOOLS.find(t => t.name === 'chilled_water_plant_screen');
   const { checked } = entryFor(tool.name);

@@ -96,7 +96,7 @@ const inputSchema = {
     candidate_bores_m: { type: 'array', minItems: 1, maxItems: 30, items: positive(5, '[m]') },
     main: legSchema,
     branch: legSchema,
-    branch_flow_fraction: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: '[-]' },
+    branch_flow_fraction: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'For branch only [-]' },
     fixed_head_m: nonNegative(1000, '[m]'),
     pump_efficiency: positive(1, '[-]'),
   },
@@ -357,7 +357,7 @@ module.exports = {
         + 'and K = 10, bores 0.15 / 0.2 / 0.25 m within 2 m/s, 15 m fixed head, efficiency 0.75), worked by hand: NIST water '
         + 'at 10 degC, 999.702 kg/m3 and 4195.16 J/(kg K); m = 1e6 / (4195.16 x 6) = 39.7283 kg/s, Q = 0.0397402 m3/s; '
         + '0.2 m bore at 1.26497 m/s; V^2/2g = 0.081585 m; friction 1.63169 m, fittings 0.81585 m, head 17.4475 m; '
-        + 'rho g Q H = 6797.6 W, shaft 9063.5 W; 4 chillers (N+1 on ceil(1000 / 350) = 3). The tool values. '
+        + 'rho g Q H = 6797.6 W, shaft 9063.5 W; 4 chillers (N+1 on ceil(1000 / 350) = 3). '
         + 'Every other output equals digitalmodel thermal.chilled_water_plant.chilled_water_plant_screen on main (parity). '
         + 'The engine checks evaporator mass flow only against EnergyPlus data; no published worked example covers counts, '
         + 'hydraulics or pump power.',

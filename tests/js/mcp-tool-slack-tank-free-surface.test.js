@@ -13,7 +13,10 @@ describe('slack_tank_free_surface', () => {
   test('returns the two hand checks of digitalmodel #9269', () => {
     const { call } = server();
     // I = 20 x 16^3 / 12 = 6,826.7 m4; loss = 0.85 x 6,826.7 / (20,000 x 1.025) = 0.283 m; GM 0.717 m.
-    const one = call('slack_tank_free_surface', { tanks: [TANK], ...SHIP }).structuredContent.result;
+    const { result: one, assumptions } = call('slack_tank_free_surface', { tanks: [TANK], ...SHIP }).structuredContent;
+    expect(one.tanks[0].compartments).toBe(1);
+    expect(assumptions.join(' ')).toMatch(/defaults to one compartment/i);
+    expect(assumptions.join(' ')).not.toMatch(/nothing is defaulted/i);
     expect(one.total_gm_loss_m).toBeCloseTo(0.85 * 20 * 16 ** 3 / 12 / 20500, 9);
     expect(one.effective_gm_m).toBeCloseTo(0.717, 3);
     // Centreline bulkhead, both halves slack: 0.283 / 4 = 0.071 m; GM 0.929 m.
@@ -43,6 +46,30 @@ describe('slack_tank_free_surface', () => {
     expect(r.ranking).toEqual(['SL 4', 'DB 1', 'FO 2', 'FW 3']);
   });
 
+  test('emptying removes the correction at fixed loading, but actual GM can fall', () => {
+    const env = server().call('slack_tank_free_surface', {
+      tanks: [{ length_m: 12, breadth_m: 4, liquid_density_t_m3: 1, fill_state: 'slack' }],
+      displacement_t: 4800, solid_gm_m: 1,
+    }).structuredContent;
+    expect(env.result.tanks[0].options.emptied.gm_regained_m).toBeCloseTo(64 / 4800, 12);
+    // 80 x 15 m box in fresh water. Removing 48 t at KG 0.5 m reduces draft from 4 to 3.96 m.
+    const km = 3.96 / 2 + 15 ** 2 / (12 * 3.96);
+    const kg = (4800 * 5.6875 - 48 * 0.5) / (4800 - 48);
+    expect(km - kg - env.result.effective_gm_m).toBeCloseTo(-0.011717, 6);
+    expect(env.method.description).toMatch(/gm_regained_m.*correction.*solid GM and displacement fixed/);
+    expect(env.method.description).toMatch(/recalculate.*loading/i);
+  });
+
+  test('zero effective GM prompts a stability check without predicting loll or capsize', () => {
+    const env = server().call('slack_tank_free_surface', {
+      tanks: [{ length_m: 12, breadth_m: 10, liquid_density_t_m3: 1, fill_state: 'slack' }],
+      displacement_t: 4000, solid_gm_m: 0.25,
+    }).structuredContent;
+    expect(env.result).toMatchObject({ effective_gm_m: 0, gm_effective_positive: false });
+    expect(env.warnings.join(' ')).toMatch(/Effective GM is zero or negative \(0\.000 m\)/);
+    expect(env.warnings.join(' ')).not.toMatch(/loll|capsize|not stable upright/i);
+  });
+
   test('says plainly when effective GM is zero or negative, and states its limits', () => {
     // 1.025 x 30 x 20^3 / 12 / 6,000 = 3.417 m lost against 0.5 m solid GM.
     const env = server().call('slack_tank_free_surface', {
@@ -53,7 +80,13 @@ describe('slack_tank_free_surface', () => {
     expect(env.result.ranking).toEqual(['tank 1']);
     expect(env.warnings.join(' ')).toMatch(/Effective GM is zero or negative \(-2\.917 m\)/);
     expect(env.validity_range.join(' ')).toMatch(/touches the tank top or uncovers the bottom/);
-    expect(env.validity_range.join(' ')).toMatch(/paragraph assumed, not opened or checked/);
+    // 2008 IS Code free-surface paragraph is Part B, 3.1 (opened in the IMO copy of MSC.267(85), annex p. 38);
+    // Part B, 3.3 is the standard loading conditions, so the earlier locator was wrong.
+    const limits = env.validity_range.join(' ');
+    expect(limits).toMatch(/MSC\.267\(85\)\) Part B, 3\.1 /);
+    expect(limits).toMatch(/3\.1\.2/);
+    expect(limits).not.toMatch(/Part B, 3\.3|paragraph assumed/);
+    expect(tool().evidence.known_limits.join(' ')).not.toMatch(/Part B, 3\.3|paragraph assumed/);
     expect(tool().portedFrom).toEqual(
       ['digitalmodel.naval_architecture.free_surface_screen.slack_tank_free_surface_screen']);
   });

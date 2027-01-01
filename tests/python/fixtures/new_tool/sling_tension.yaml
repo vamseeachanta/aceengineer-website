@@ -1,0 +1,19 @@
+name: sling_tension
+function: digitalmodel.specialized.rigging.statics.calculate_two_leg_sling_forces
+method: Two equal legs share a centered static load. Measure the angle from vertical.
+inputs:
+  load_kn: {from: applied_vertical_load, unit: kN, exclusiveMinimum: 0}
+  angle_from_vertical_deg: {unit: degrees, minimum: 0, exclusiveMaximum: 90}
+outputs:
+  tension_per_leg_kn: {from: tension_per_leg, unit: kN}
+  vertical_force_per_leg_kn: {from: vertical_force_per_leg, unit: kN}
+  left_horizontal_force_kn: {from: left_horizontal_force, unit: kN}
+  right_horizontal_force_kn: {from: right_horizontal_force, unit: kN}
+direction: {load_kn: +tension_per_leg_kn}
+limits:
+  - This calculation excludes asymmetric lifts, dynamic effects and sling capacity checks.
+sources:
+  - Static equilibrium of two identical sling legs (digitalmodel calculate_two_leg_sling_forces)
+examples:
+  - {load_kn: 100, angle_from_vertical_deg: 30}
+  - {load_kn: 80, angle_from_vertical_deg: 36.86989764584402}

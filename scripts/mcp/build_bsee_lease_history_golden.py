@@ -24,7 +24,7 @@ from worldenergydata.bsee import boem_lease_history as engine
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "mcp-parity"))
 from generate import git  # noqa: E402
-from generate_worldenergydata import CASES, lease_provenance  # noqa: E402
+from generate_worldenergydata import CASES, label_lease_events, lease_provenance  # noqa: E402
 
 OUT = ROOT / "tests" / "js" / "fixtures" / "mcp-golden" / "bsee_lease_history.json"
 ABOUT = ROOT / "mcp-server" / "data" / "bsee_lease_history.json"
@@ -32,7 +32,7 @@ REFERENCES = ["BOEM Data Center, raw lease files (lease owners, serial register,
               "https://www.data.boem.gov/Main/RawData.aspx"]
 ENGINE_FIELDS = ("holders_by_lease", "holders_as_of", "holders_message", "holder_periods", "holders_source", "interest_check")
 HAND_CHECK = (
-    "Hand checks against the text of the BOEM files. G36780: mv_serreg_leases record 30487 gives effective 11/1/2019, primary term to "
+    "The adapter labels BOEM events by interest and status. Hand checks against the text of the BOEM files. G36780: mv_serreg_leases record 30487 gives effective 11/1/2019, primary term to "
     "10/31/2029, status PROD, sale 253 of 8/21/2019; mv_lease_owners_main record 48, mv_serreg_lease_owners record 26524 and "
     "mv_serreg_lease_owner_remarks record 232755 each give company 00059 with 100 percent from 11/1/2019; mv_lease_area_block record 15971 "
     "gives MC 727 and PROD. Holders, from mv_serreg_lease_owner_remarks: for G28148, record 43122 gives company 00064 (Hunt Oil) 100 percent "
@@ -113,6 +113,7 @@ def main(argv=None):
         holdings = sum(len(p["holders"]) for p in r.get("holder_periods", []))
         if "error" in r or r["missing_members"] or len(r["rows"]) > 100 or holdings > 100:
             sys.exit(f"{case['label']}: refused, incomplete or longer than one reply")
+        label_lease_events(r["rows"])
         result = {"query": r["query"], "leases": r["leases"], "row_count": len(r["rows"]), "first_row": 1, "rows": r["rows"]}
         result |= {k: r[k] for k in ENGINE_FIELDS if k in r}
         if "holder_periods" in r:

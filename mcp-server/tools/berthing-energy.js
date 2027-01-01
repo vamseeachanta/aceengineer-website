@@ -33,7 +33,7 @@ const unitChecks = [
   },
   {
     field: 'fender_rated_energy_kj', unit: 'kJ', low: 1, high: 10000,
-    basis: '10,000 kJ stops a 650,000 t ship at about 0.17 m/s, more than one fender is asked to do',
+    basis: 'with the default coefficients, a 650,000 t ship approaching at 0.17 m/s requires about 10,000 kJ',
     hint: 'An energy in J must be divided by 1000.',
   },
 ];
@@ -66,7 +66,9 @@ function compute(args) {
       note: 'Section number as cited by digitalmodel. PIANC WG211 (2024) supersedes WG33; its partial factors are not applied.',
     }],
     assumptions: [
-      'One fender absorbs all the energy. The structure and the hull absorb none.',
+      c.softness_coefficient === 1
+        ? 'One fender absorbs the calculated energy. No hull deformation is credited.'
+        : 'One fender absorbs the calculated energy after the allowance for hull deformation.',
       'The berth configuration coefficient Cc is 1.0, so no water cushion is credited.',
       'This is the normal berthing energy. No factor for abnormal impact is applied.',
       'The default coefficients are digitalmodel screening values. Cm depends on underkeel clearance and Ce on the point of contact and hull form.',
@@ -103,7 +105,8 @@ module.exports = {
         + '= 590.625 kJ; 0.5 x 50000 x 0.0225 x 1.7 x 0.5 x 0.96 = 459 kJ; 0.5 x 800 x 0.25 = 100 kJ. No published worked example is pinned.',
     },
     known_limits: [
-      'One fender absorbs all the energy: energy taken by the structure or the hull is not credited, so the fender demand is not higher than this result.',
+      'One fender absorbs the calculated energy after applying Cs. Values below 1 credit hull deformation. Only Cs = 1 ignores hull absorption. '
+        + 'At fixed Cs, if the structure absorbs some energy, fender demand is not higher than this result.',
       'Berth configuration coefficient Cc = 1.0 and no abnormal impact factor: a closed berth (Cc below 1.0) gives less energy, and an abnormal impact factor gives more.',
       'The default Cm, Ce and Cs are screening values; the direction of the error against case-specific coefficients is not established.',
       'Fender reaction, hull pressure and contact with more than one fender are not checked.',

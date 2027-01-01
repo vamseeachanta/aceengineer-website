@@ -417,6 +417,7 @@ test('the twenty-fourth batch is off the pending list with the kind of its golde
 test('the twenty-fifth batch is off the pending list with the kind of its golden-case review basis', () => {
   const kinds = {
     power_path_availability: 'independent code',
+    pipeline_wall_check: 'hand calculation only',
   };
   for (const [name, kind] of Object.entries(kinds)) {
     expect(EVIDENCE_PENDING).not.toContain(name);

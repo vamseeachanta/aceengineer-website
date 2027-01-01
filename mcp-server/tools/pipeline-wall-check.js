@@ -321,6 +321,22 @@ module.exports = {
     design_pressure_mpa: 15, manufacturing: 'seamless', water_depth_m: 200,
     steel_density_kg_m3: 7850, coating_density_kg_m3: 900, coating_thickness_m: 0.003, contents_density_kg_m3: 0,
   },
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand calculation of the summary and required walls by scripts/mcp/build-pipeline-wall-check-golden.js, not the workflow '
+        + '(the website golden fixture pipeline_wall_check.json, 4 cases, issue #583). First case, X65 12.75 in x 0.5 in, 10 MPa in 1500 m: '
+        + 'p_w = 1025 x 9.81 x 1500 = 15.0829 MPa, p_p = 24 x 448.16 x (0.0127 / 0.32385)^2.4 = 4.5284 MPa, utilisation 15.0829 / (0.80 x 4.5284) = 4.1634, '
+        + 'required wall 0.32385 x (15.0829 / (0.80 x 24 x 448.16))^(1 / 2.4) = 0.023009 m, propagating buckle governs. '
+        + 'Each step is compared with digitalmodel in its own parity file and states its own evidence; the workflow has no digitalmodel function of its own.',
+    },
+    known_limits: [
+      'The evidence of each check is that of its step tool: collapse is checked against the API RP 1111 (2009) Annex D example, burst, propagating buckle and specific gravity by hand only.',
+      'Nominal wall in every step: fabrication tolerance, corrosion allowance and de-rating are not applied, so the required walls are lower than a design wall that includes them.',
+      'Combined loads, ovality, on-bottom stability, installation and the mill test are not assessed.',
+      'Collapse fixes E = 207000 MPa and ν = 0.3; burst credits no external pressure and collapse takes internal pressure as zero.',
+    ],
+  },
   catalog: {
     label: { rank: 9, text: 'pipeline wall check workflow' },
     page: {

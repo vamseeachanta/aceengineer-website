@@ -1,0 +1,207 @@
+{
+ "tool": "cement_volumes",
+ "review_basis": "Generated 2026-12-30 from digitalmodel.well.drilling.cementing.PrimaryCementing at 1d31ec5e7879755cdbd8685976c719d31e0a6e51; result values are digitalmodel's (tests/parity/mcp-parity/cement_volumes.json), warnings and references are tool text. Hand check of the first case: capacity factor 3 pi / 9702 = 0.000971426 bbl/ft per in^2; annular capacity (12.25^2 - 9.625^2) x 0.000971426 = 0.0557811 bbl/ft, so the nominal annular slurry over 10000 - 8000 ft is 111.562 bbl and the 20 % excess 22.312 bbl; bore capacity 8.681^2 x 0.000971426 = 0.0732065 bbl/ft, so the 80 ft shoe track holds 5.857 bbl; total slurry 139.731 bbl; spacer 1.2 x 0.0557811 x 500 = 33.469 bbl; displacement 0.0732065 x 9920 = 726.208 bbl. Second case: 10000 - (139.7 - 5.856516) / (1.2 x 0.05578112) = 10000 - 133.843484 / 0.06693734 = 8000.466 ft. All inputs are made up, not field data.",
+ "cases": [
+  {
+   "label": "9-5/8 in casing in a 12.25 in hole, the tool example (made up)",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "excess": 0.2,
+    "toc_ft": 8000,
+    "spacer_ft": 500
+   },
+   "outcome": {
+    "result": {
+     "nominal_annular_slurry_bbl": 111.56223911895572,
+     "annular_excess_bbl": 22.312447823791146,
+     "shoe_track_bbl": 5.856516302631603,
+     "total_slurry_bbl": 139.73120324537845,
+     "spacer_bbl": 33.46867173568671,
+     "displacement_to_bump_bbl": 726.2080215263188
+    },
+    "warnings": [],
+    "references": [
+     "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+    ]
+   }
+  },
+  {
+   "label": "Same string, top of cement from 139.7 bbl of slurry",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "excess": 0.2,
+    "toc_ft": 8000,
+    "spacer_ft": 500,
+    "slurry_bbl": 139.7
+   },
+   "outcome": {
+    "result": {
+     "nominal_annular_slurry_bbl": 111.56223911895572,
+     "annular_excess_bbl": 22.312447823791146,
+     "shoe_track_bbl": 5.856516302631603,
+     "total_slurry_bbl": 139.73120324537845,
+     "spacer_bbl": 33.46867173568671,
+     "displacement_to_bump_bbl": 726.2080215263188,
+     "top_of_cement_from_slurry_ft": 8000.466156016362
+    },
+    "warnings": [],
+    "references": [
+     "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+    ]
+   }
+  },
+  {
+   "label": "No excess and the collar at the shoe: no shoe track",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 10000,
+    "excess": 0,
+    "toc_ft": 8000,
+    "spacer_ft": 500
+   },
+   "outcome": {
+    "result": {
+     "nominal_annular_slurry_bbl": 111.56223911895572,
+     "annular_excess_bbl": 0,
+     "shoe_track_bbl": 0,
+     "total_slurry_bbl": 111.56223911895572,
+     "spacer_bbl": 27.89055977973893,
+     "displacement_to_bump_bbl": 732.0645378289505
+    },
+    "warnings": [
+     "excess is 0: the slurry fills the nominal hole diameter with no allowance for washout.",
+     "collar_ft equals shoe_ft: there is no shoe track, so no slurry is left inside the casing."
+    ],
+    "references": [
+     "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+    ]
+   }
+  },
+  {
+   "label": "Cement to surface with 50 % excess, 7 in casing in 8.5 in hole",
+   "arguments": {
+    "hole_in": 8.5,
+    "casing_od_in": 7,
+    "casing_id_in": 6.276,
+    "shoe_ft": 12000,
+    "collar_ft": 11900,
+    "excess": 0.5,
+    "toc_ft": 0,
+    "spacer_ft": 0
+   },
+   "outcome": {
+    "result": {
+     "nominal_annular_slurry_bbl": 271.0279376473569,
+     "annular_excess_bbl": 135.51396882367845,
+     "shoe_track_bbl": 3.826271006799685,
+     "total_slurry_bbl": 410.36817747783505,
+     "spacer_bbl": 0,
+     "displacement_to_bump_bbl": 455.3262498091625
+    },
+    "warnings": [],
+    "references": [
+     "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+    ]
+   }
+  },
+  {
+   "label": "Slurry that just fills the shoe track: top of cement at the shoe",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "excess": 0.2,
+    "toc_ft": 8000,
+    "spacer_ft": 500,
+    "slurry_bbl": 5.856516302631603
+   },
+   "outcome": {
+    "result": {
+     "nominal_annular_slurry_bbl": 111.56223911895572,
+     "annular_excess_bbl": 22.312447823791146,
+     "shoe_track_bbl": 5.856516302631603,
+     "total_slurry_bbl": 139.73120324537845,
+     "spacer_bbl": 33.46867173568671,
+     "displacement_to_bump_bbl": 726.2080215263188,
+     "top_of_cement_from_slurry_ft": 10000
+    },
+    "warnings": [],
+    "references": [
+     "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+    ]
+   }
+  },
+  {
+   "label": "Surface casing, 20 in in a 26 in hole, cement to surface from slurry volume",
+   "arguments": {
+    "hole_in": 26,
+    "casing_od_in": 20,
+    "casing_id_in": 19,
+    "shoe_ft": 3000,
+    "collar_ft": 2920,
+    "excess": 1,
+    "toc_ft": 0,
+    "spacer_ft": 200,
+    "slurry_bbl": 1500
+   },
+   "outcome": {
+    "result": {
+     "nominal_annular_slurry_bbl": 804.340976243769,
+     "annular_excess_bbl": 804.340976243769,
+     "shoe_track_bbl": 28.054791538550784,
+     "total_slurry_bbl": 1636.7367440260887,
+     "spacer_bbl": 107.24546349916919,
+     "displacement_to_bump_bbl": 1023.9998911571037,
+     "top_of_cement_from_slurry_ft": 254.99772123628873
+    },
+    "warnings": [
+     "spacer_ft is longer than the annulus above toc_ft: the spacer would reach surface."
+    ],
+    "references": [
+     "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+    ]
+   }
+  },
+  {
+   "label": "refused: slurry that cannot fill the shoe track",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "excess": 0.2,
+    "toc_ft": 8000,
+    "spacer_ft": 500,
+    "slurry_bbl": 5
+   },
+   "refused": "Input refused. slurry_bbl cannot fill the shoe track. Received: slurry_bbl 5 bbl. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: no annular excess given",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "toc_ft": 8000,
+    "spacer_ft": 500
+   },
+   "refused": "Input refused. excess: field required, not given. Add it as a number at least 0 fraction."
+  }
+ ]
+}

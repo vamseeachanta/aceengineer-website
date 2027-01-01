@@ -23,8 +23,104 @@ describe('buried_pipe_cover_screen', () => {
     expect(tool.example.layers.map(l => l.material)).toEqual(['sand', 'rock']);
   });
 
-  const sand = (name, thickness_m, gamma) => ({
-    name, material: 'sand', thickness_m, submerged_unit_weight_n_per_m3: gamma,
+  const withSG = sg => ({
+    ...tool.example, pipe_specific_gravity: sg,
+    pipe_submerged_weight_n_per_m: (sg - 1) * 1025 * G * Math.PI * 0.25 ** 2,
+  });
+  const sand = (name, thickness_m, submerged_unit_weight_n_per_m3) =>
+    ({ name, material: 'sand', thickness_m, submerged_unit_weight_n_per_m3 });
+
+  test('weight and SG describe the same pipe and content case', () => {
+    expect(tool.example.pipe_submerged_weight_n_per_m).toBeCloseTo(withSG(2.2).pipe_submerged_weight_n_per_m, 1);
+    const mismatch = run({ ...tool.example, pipe_submerged_weight_n_per_m: 1500 });
+    expect(mismatch.isError).toBe(true);
+    expect(mismatch.content[0].text).toMatch(/pipe_specific_gravity.*pipe_submerged_weight/);
+    const actual = ok({ ...tool.example, pipe_submerged_weight_n_per_m: 1500,
+      pipe_specific_gravity: 1 + 1500 / (1025 * G * Math.PI * 0.25 ** 2) }).result.liquefied_backfill;
+    expect(actual.ratio).toBeCloseTo(0.928586, 6);
+    expect(actual.status).toBe('fail');
+    expect(ok(withSG(1)).result.vertical_stability_in_water.status).toBe('fail');
+  });
+
+  test.each([[2368.4, 2.2], [1500, 1.76]])('accepts rounded weight %s N/m and SG %s', (weight, sg) => {
+    const { result } = ok({ ...tool.example, pipe_submerged_weight_n_per_m: weight, pipe_specific_gravity: sg });
+    expect(result.download.available_n_per_m).toBeCloseTo(weight + result.overburden_block_n_per_m, 9);
+    expect(result.liquefied_backfill.ratio).toBeCloseTo(sg / (1 + 9000 / (1025 * G)), 9);
+  });
+
+  test('a sinking verdict that the weight-implied SG reverses is withheld; download still uses the weight', () => {
+    const r = ok({ ...tool.example, pipe_submerged_weight_n_per_m: 1772.4, pipe_specific_gravity: 1.89,
+      required_download_n_per_m: 8850 }).result;
+    // 1 + 1772.4 / 1973.669505 = 1.898023 > saturated sand 1 + 9000 / (1025 g) = 1.895361.
+    expect(r.sinking.status).toBe('not established');
+    expect(r.sinking.implied_specific_gravity).toBeCloseTo(1.898022691, 8);
+    expect(r.sinking.reason).toMatch(/different verdicts/);
+    expect(r.download.status).toBe('pass');
+    expect(r.download.margin_n_per_m).toBeCloseTo(13.827066, 5);
+    // Soil ratio 1.89 / 1.895361 = 0.997172 fails, 1.898023 / 1.895361 = 1.001405 passes: withheld too.
+    expect(r.liquefied_backfill.f109_status).toBe('not established');
+    expect(r.vertical_stability_in_water.status).toBe('pass');
+  });
+
+  test('a water flotation pass that the weight-implied SG reverses is withheld', () => {
+    const water = ok({ ...tool.example, pipe_submerged_weight_n_per_m: 196, pipe_specific_gravity: 1.101 })
+      .result.vertical_stability_in_water;
+    // 1.1 / (1 + 196 / 1973.669505) = 1.1 / 1.099307407 = 1.000630 > 1.
+    expect(water.status).toBe('not established');
+    expect(water.implied_specific_gravity).toBeCloseTo(1.099307407, 8);
+    expect(water.utilisation).toBeCloseTo(1.1 / 1.101, 12);
+  });
+
+  test('a soil flotation verdict that the weight-implied SG reverses is withheld', () => {
+    // Saturated sand SG 1.895361; weight 1767 N/m implies 1.895287 (ratio < 1) while SG 1.9 gives ratio > 1.
+    const soil = ok({ ...tool.example, pipe_submerged_weight_n_per_m: 1767, pipe_specific_gravity: 1.9,
+      flotation_safety_factor: 1.0 }).result.liquefied_backfill;
+    expect(soil.f109_status).toBe('not established');
+    expect(soil.status).toBe('not established');
+    expect(soil.implied_specific_gravity).toBeCloseTo(1 + 1767 / 1973.6695053896565, 12);
+  });
+
+  test('verdicts that agree at both SG values are unchanged', () => {
+    const r = ok(tool.example).result;
+    for (const k of ['vertical_stability_in_water', 'liquefied_backfill', 'sinking']) {
+      expect(r[k].implied_specific_gravity).toBeUndefined();
+    }
+    expect(r.liquefied_backfill.status).toBe('pass');
+  });
+
+  test.each([true, null, 'NaN', '1.9', [1.9], { v: 1.9 }, '2026-12-29', 'abc'])(
+    'pipe_specific_gravity %p is refused', (v) => {
+      expect(run({ ...tool.example, pipe_specific_gravity: v }).isError).toBe(true);
+      expect(run({ ...tool.example, pipe_submerged_weight_n_per_m: v }).isError).toBe(true);
+    });
+
+  test('springline tolerance resolves decimal sums without moving a distinct interface', () => {
+    const layer = h => ok({ ...tool.example, bedding_thickness_m: 0,
+      layers: [sand('a', 0.1, 9000), sand('b', h, 9000), sand('upper', 0.9, 9000)] }).result.liquefied_backfill.layer;
+    expect(layer(0.15 + 5e-13)).toBe('upper');
+    expect(layer(0.15 + 2e-12)).toBe('b');
+  });
+
+  test('equal weights through the pipe and a different weight above the crown allow both checks', () => {
+    const r = ok({ ...tool.example, layers: [
+      sand('lower', 0.25, 9000), sand('upper', 0.25, 9000), sand('cap', 0.5, 11000),
+    ] }).result;
+    expect(r.liquefied_backfill).toMatchObject({ layer: 'upper', status: 'pass', f109_status: 'pass' });
+    expect(r.sinking.soil_specific_gravity).toBeCloseTo(1 + 9000 / (1025 * G), 12);
+  });
+
+  test('the catalogue identifies download as a caller input without attributing it to Sec. 8.3', () => {
+    expect(tool.catalog.page.basis).toMatch(/required download.*input/i);
+    expect(tool.catalog.page.basis).not.toMatch(/8\.3/);
+  });
+
+  test('the F109 clause details are identified as assumed in replies and public guidance', () => {
+    const response = ok(tool.example);
+    const page = require('fs').readFileSync('docs/mcp/tools/buried_pipe_cover_screen.md', 'utf8');
+    for (const text of [response.method.description, response.method.references.find(x => x.includes('F109')),
+      response.assumptions.find(x => x.includes('content')), tool.catalog.page.basis, page.split('Prompt:')[0]]) {
+      expect(text).toMatch(/F109.*assumed|assumed.*F109/i);
+    }
   });
 
   test('liquefied sand on either side of the springline displaces half the pipe area each', () => {
@@ -155,7 +251,7 @@ describe('buried_pipe_cover_screen', () => {
     const { result: r } = ok(tool.example);
     expect(r.uplift_shear_resistance.status).toBe('not established');
     expect(r.sinking.status).toBe('not established');
-    expect(r.sinking.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.3');
+    expect(r.sinking.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.3 (assumed)');
     expect(r.sinking.soil_specific_gravity).toBeCloseTo((9000 + 1025 * G) / (1025 * G), 12);
   });
 
@@ -165,16 +261,16 @@ describe('buried_pipe_cover_screen', () => {
     expect(water.safety_factor).toBe(1.1);
     expect(water.utilisation).toBeCloseTo(1.1 / 2.2, 12);
     expect(water.status).toBe('pass');
-    expect(water.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)');
-    expect(ok({ ...tool.example, pipe_specific_gravity: 1.05, pipe_submerged_weight_n_per_m: 98.68 }).result.vertical_stability_in_water.status).toBe('fail');
+    expect(water.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1) (assumed)');
+    expect(ok(withSG(1.05)).result.vertical_stability_in_water.status).toBe('fail');
   });
 
   test('liquefied backfill: F109 Sec. 3.3 minimum ratio 1.00; a lighter pipe passes sinking and fails flotation', () => {
     const heavy = ok(tool.example).result.liquefied_backfill;
     expect(heavy.f109_minimum_ratio).toBe(1.0);
     expect(heavy.f109_status).toBe('pass');
-    expect(heavy.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.3');
-    const light = ok({ ...tool.example, pipe_specific_gravity: 1.5, pipe_submerged_weight_n_per_m: 986.83 }).result;
+    expect(heavy.basis).toBe('DNV-RP-F109 (October 2010) Sec. 3.3 (assumed)');
+    const light = ok(withSG(1.5)).result;
     expect(light.liquefied_backfill.f109_status).toBe('fail');
     expect(light.liquefied_backfill.status).toBe('fail');
     expect(light.sinking.status).toBe('pass');

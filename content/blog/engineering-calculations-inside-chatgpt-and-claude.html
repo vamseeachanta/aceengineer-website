@@ -42,7 +42,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-18",
-    "dateModified": "2026-12-19",
+    "dateModified": "2026-12-31",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/engineering-calculations-inside-chatgpt-and-claude.html",
     "articleSection": "Main Street · Working with AI models",
     "wordCount": "3360"
@@ -420,16 +420,16 @@ C5 [anchor: heading "6. How to add it"]
 <table id="table-5">
 <thead><tr><th scope="col">Next module</th><th scope="col">Method</th><th scope="col">Unblocks</th><th scope="col">Status in digitalmodel</th></tr></thead>
 <tbody>
-<tr><th scope="row">Pipe hydrodynamic loads</th><td>Peak horizontal and lift loads per DNV-RP-F109 §3.6.4 (assumed). Near-bed wave velocity from Hs and Tp per DNV-RP-F105 §3.4 (assumed)</td><td>Workflow 1, step 5</td><td>Tested. The user supplies load coefficients from F109 Tables 3-9 and 3-10 (assumed)</td></tr>
+<tr><th scope="row">Pipe hydrodynamic loads</th><td>Peak horizontal and lift loads per <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2010-10/RP-F109.pdf#page=17">DNV-RP-F109 (2010) §3.6.4</a>. Near-bed wave velocity from Hs, Tp and water depth per <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2006-02/RP-F105.pdf#page=20">DNV-RP-F105 (2006) §3.3</a></td><td>Workflow 1, step 5</td><td>Tested. The user supplies load coefficients from <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2010-10/RP-F109.pdf#page=18">F109 Tables 3-9 and 3-10</a></td></tr>
 <tr><th scope="row">Wall thickness and allowable pressure</th><td>DNV-ST-F101 pressure containment with design factors</td><td>Workflow 1, steps 1 and 3</td><td>Tested. Since 19 December 2026 (digitalmodel #5158) the check divides the burst resistance by γ<sub>m</sub> and γ<sub>SC</sub>. The reference to DNV-OS-F101 (2013) Eq. 5.6, first term, is assumed. Previously it allowed 1.09 to 1.37 times that limit</td></tr>
 <tr><th scope="row">Propagating buckle</th><td>API RP 1111 propagation pressure and transition depth</td><td>Workflow 1, step 2</td><td>Tested</td></tr>
 <tr><th scope="row">Bending with external pressure</th><td>API RP 1111 combined loading</td><td>Workflow 1, installation</td><td>Tested. The assumed API RP 1111 (2009) references are 4.3.1.2, Eq. 8 for internal pressure (the code adds a moment term) and 4.3.2.2, Eq. 13 for external pressure. The general combined check is deprecated (digitalmodel #5113)</td></tr>
 <tr><th scope="row">Free span screening</th><td>DNV-RP-F105 vortex-induced vibration onset and allowable span</td><td>Workflow 1, uneven seabed</td><td>Tested. Since 19 December 2026 (digitalmodel #5185) the code screens in-line and cross-flow response for allowable span. It omits the ULS check. The assumed DNV-RP-F105 (2006) references are Sec. 2.3.3, 2.3.4 and 2.5 respectively.</td></tr>
-<tr><th scope="row">Crane tip motion and Hs limit</th><td>Crane tip motion from vessel RAOs per DNV-RP-C205 §7.2 (assumed), then the Hs limit for a motion criterion</td><td>Workflow 2, the limit itself</td><td>Tested; the user supplies the vessel RAOs</td></tr>
-<tr><th scope="row">Splash zone lift</th><td>The upper hook load estimate adds slamming and varying buoyancy to the half-submerged weight. See DNV-RP-H103 §4.3 and §4.4 (assumed)</td><td>Workflow 2, the lift</td><td>The screen omits drag and inertia, uses a different load combination from the published simplified method and does not verify sling tension.</td></tr>
+<tr><th scope="row">Crane tip motion and Hs limit</th><td>Combine the vessel’s heave, roll and pitch RAOs with the crane tip position to find vertical motion per <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2010-04/RP-H103.pdf#page=37">DNV-RP-H103 (2010) §4.3.3.9</a>. Then find the Hs limit for the motion criterion.</td><td>Workflow 2, the limit itself</td><td>Tested. The user supplies the vessel RAOs</td></tr>
+<tr><th scope="row">Splash zone lift</th><td>The upper hook load estimate adds slamming and varying buoyancy to the half-submerged weight. For the full method and acceptance criteria, see <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2010-04/RP-H103.pdf#page=36">DNV-RP-H103 (2010) §4.3 and §4.4</a>.</td><td>Workflow 2, the lift</td><td>The screen omits drag and inertia, uses a different load combination from the published simplified method and does not verify sling tension.</td></tr>
 <tr><th scope="row">Monthly production lookup</th><td>BSEE OGOR-A monthly volumes by field or lease</td><td>Workflow 3, step 2 input</td><td>Data work, for worldenergydata</td></tr>
 <tr><th scope="row">Well and field economics</th><td>Net present value and breakeven price for keep, workover, shut-in or plug</td><td>Workflow 3, value of the oil</td><td>Tested, per well</td></tr>
-<tr><th scope="row">Tubular joint stress concentration</th><td>Efthymiou factors for the fatigue tool, DNV-RP-C203 Appendix B (assumed)</td><td>Structural life extension</td><td>Tested</td></tr>
+<tr><th scope="row">Tubular joint stress concentration</th><td>Efthymiou factors for the fatigue tool, <a href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/2011-10/RP-C203.pdf#page=94">DNV-RP-C203 (2011) Appendix B</a></td><td>Structural life extension</td><td>Tested</td></tr>
 </tbody>
 <caption>Table 5. Modules to add next, from the digitalmodel library survey of 17 December 2026.</caption>
 </table>
@@ -534,6 +534,7 @@ Task: [describe the job, with units, e.g. "check a 12.75 in by 0.5 in X65 line i
 <section class="revhist" id="revision-history" aria-labelledby="rev-heading">
 <p class="label" id="rev-heading">Revision history</p>
 <ul>
+<li>31 December 2026. Table 5 now cites the wave spectrum and crane tip motion clauses, links to the editions checked and explains the limits of the splash zone estimate.</li>
 <li>Correction, 20 December 2026: Table 4, step 2, r² is now 0.824, the value decline_and_eur returns on main for the same 29 months. Since digitalmodel #4814 (18 December) the fit statistic is taken on the monthly rates against the fitted Arps rates; the live run of 17 December took it on the logarithm of the rates (0.795). The fitted rate, the decline, the months to the limit and the remaining volume are unchanged, and so is every conclusion.</li>
 <li>Correction, 19 December 2026: Table 5 status for pressure containment, API RP 1111 combined loading and free span updated to the digitalmodel code as merged on 19 December (#5158, #5113, #5185). Before, all three read "Tested" with no qualification; the containment check then allowed 1.09 to 1.37 times the corrected limit. No number in the article and no conclusion changes.</li>
 <li>r2, 17 December 2026: Owner review comments applied (Appendix C). New title and key message on enjoyable engineering; engineering quality report with a live check of all 76 reference cases; three multi-step workflows run live on NOAA and BSEE public data, replacing the two single examples of r1; modules to add next; tool table moved to Appendix A and updated to twelve tools; reusable prompt added; data sources tabled.</li>
@@ -542,6 +543,11 @@ Task: [describe the job, with units, e.g. "check a 12.75 in by 0.5 in X65 line i
 </section>
 
 <p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+
+<section class="appx" id="continual-improvement" aria-labelledby="improvement-h">
+<h2 id="improvement-h">Continual improvement</h2>
+<p>As the tools evolve, keep a worked example for each method alongside the edition and clause it uses. When the standard changes, rerun the example and explain any change in the result.</p>
+</section>
 </article></main>
 
 

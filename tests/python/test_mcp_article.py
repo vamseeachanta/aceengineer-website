@@ -49,8 +49,16 @@ def test_splash_zone_screen_limits():
     assert "different load combination" in row
 
 
-def test_table_5_marks_unconfirmed_references():
-    table = ARTICLE.read_text().split('<table id="table-5">')[1].split("</table>")[0]
-    for locator in ("F109 §3.6.4", "F109 Tables 3-9 and 3-10", "F105 §3.4",
-                    "C205 §7.2", "H103 §4.3 and §4.4", "C203 Appendix B"):
-        assert f"{locator} (assumed)" in table
+@pytest.mark.parametrize("heading, reference, source", [
+    ("Pipe hydrodynamic loads", "DNV-RP-F105 (2006) §3.3", "2006-02/RP-F105.pdf#page=20"),
+    ("Pipe hydrodynamic loads", "DNV-RP-F109 (2010) §3.6.4", "2010-10/RP-F109.pdf#page=17"),
+    ("Pipe hydrodynamic loads", "F109 Tables 3-9 and 3-10", "2010-10/RP-F109.pdf#page=18"),
+    ("Crane tip motion and Hs limit", "DNV-RP-H103 (2010) §4.3.3.9", "2010-04/RP-H103.pdf#page=37"),
+    ("Splash zone lift", "DNV-RP-H103 (2010) §4.3 and §4.4", "2010-04/RP-H103.pdf#page=36"),
+    ("Tubular joint stress concentration", "DNV-RP-C203 (2011) Appendix B", "2011-10/RP-C203.pdf#page=94"),
+])
+def test_table_5_method_references(heading, reference, source):
+    table = ARTICLE.read_text(encoding="utf-8").split('<table id="table-5">')[1].split("</table>")[0]
+    row = table.split(f'<th scope="row">{heading}</th>')[1].split("</tr>")[0]
+    assert f'href="https://rules.dnv.com/docs/pdf/DNVPM/codes/docs/{source}">{reference}</a>' in row
+    assert "(assumed)" not in row

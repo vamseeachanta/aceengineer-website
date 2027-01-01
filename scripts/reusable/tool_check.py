@@ -244,17 +244,25 @@ function inspect() {
                 'missing parity outputs or tolerance basis');
     const run = runParity({tools:{[name]:entry}, known_drift:{}});
     requireThat(!run.refused.length, 'refused ' + run.refused[0]?.label);
-    // Which outputs a case must expect comes from its inputs and the reviewed golden
-    // results, never from the reply. Every case compares a value and every top-level
-    // output that all golden results return. A case must expect a verdict when every
-    // golden case with the same input names returns one, e.g. pipe_burst with a design
-    // check. Which verdict can depend on values (riser_viv_screen escalates by value).
+    // Use reviewed results and reference cases, independently of the live reply.
+    // Each case needs every unconditional output. Input names distinguish e.g.
+    // a pipe_burst design check from a pressure calculation without a verdict.
     const good = golden().filter(g => g.outcome);
     const names = a => Object.keys(a).sort();
     const has = (g, o) => Object.hasOwn(g.outcome.result, o);
     const top = Object.keys(entry.outputs).filter(o => !/[.[]/.test(o));
     const always = top.filter(o => good.every(g => has(g, o)));
     const verdicts = (tool.verdicts || []).map(v => v.field).filter(o => top.includes(o));
+    // Some verdicts apply only when a calculation ran. For example, an early
+    // escalation can skip the long_riser block despite identical input names.
+    // Identify fields present exactly alongside a verdict in the golden cases.
+    const companions = new Map();
+    for (const v of verdicts) {
+      const sample = good.find(g => has(g, v));
+      requireThat(sample, 'no golden result includes ' + v);
+      companions.set(v, Object.keys(sample.outcome.result).filter(o =>
+        o !== v && good.every(g => has(g, o) === has(g, v))));
+    }
     const covered = new Set();
     for (const c of entry.cases) {
       const node = call(c.arguments).result.structuredContent.result;
@@ -266,6 +274,14 @@ function inspect() {
       const needed = peers.length && peers.every(g => verdicts.some(v => has(g, v)));
       requireThat(!needed || verdicts.some(v => given.has(v)),
                   c.label + ' lacks an expected verdict (' + verdicts.join(' or ') + ')');
+      for (const v of verdicts) {
+        const required = always.includes(v) || peers.some(g => same(g.arguments, c.arguments) && has(g, v))
+          || companions.get(v).some(o => given.has(o));
+        if (required || Object.hasOwn(node, v) || given.has(v)) {
+          requireThat(Object.hasOwn(c.expected, v), c.label + ' lacks expected ' + v);
+          requireThat(Object.hasOwn(node, v), c.label + ' reply lacks ' + v);
+        }
+      }
       requireThat(expected.size, c.label + ' compares no value');
       expected.forEach(p => covered.add(pattern(p)));
       for (const [p, value] of paths(node)) {
@@ -294,6 +310,11 @@ function inspect() {
     measurement = {bytes:warm.bytes, ms:samples.map(s => s.ms).sort((a,b) => a-b)[3]};
     return 'repeatable tools/call reply';
   });
+  // Discovery may publish a unit-only title. Keep the validator's description
+  // for matching prompt phrases such as "load step" to step_load_mw.
+  for (const [key, field] of Object.entries(tool.inputSchema.properties || {})) {
+    if (field.description && schema['$.' + key]) schema['$.' + key].description = field.description;
+  }
   return {schema, ports:tool.portedFrom, measurement};
 }
 try {
@@ -386,16 +407,33 @@ def read_page(name):
 
 
 def check_named_quantity(match, unit, value, args, schema):
-    """Bind 'SMYS of 448.16 MPa' or '20 MW of spinning reserve' even with shared units."""
+    """Check a number/unit regex match, its canonical unit and finite JSON value
+    against validated page arguments and discovery fields, both dictionaries.
+    """
+    validate.check(isinstance(match, re.Match) and isinstance(match.string, str)
+                   and match.re.groups == 2, "expected a prompt quantity")
+    validate.check(validate.text(unit) == UNIT_NAMES.get(match[2], match[2]), "wrong prompt unit")
+    validate.number(value)
+    validate.check(isinstance(args, dict) and isinstance(schema, dict), "expected arguments and schema")
     before, after = match.string[:match.start()], match.string[match.end():]
     for key, expected in args.items():
-        if type(expected) not in (int, float) or schema.get("$." + key, {}).get("unit") != unit:
+        field = schema.get("$." + validate.text(key), {})
+        validate.check(isinstance(field, dict), "expected schema field")
+        if field.get("unit") != unit or isinstance(expected, (dict, list)):
             continue
-        label = re.escape(key.removesuffix("_" + unit.lower()).replace("_", " "))
-        named = (re.search(rf"\b{label} (?:of |is )?$", before, re.I)
-                 or re.match(rf" (?:of )?{label}\b", after, re.I))
-        if named and not math.isclose(value, expected):
-            raise ValueError(f"prompt gives {value:g} {unit} for {key}, expected {expected:g}")
+        validate.number(expected)
+        labels = [key.removesuffix("_" + unit.lower()).replace("_", " ")]
+        if "description" in field:
+            description = validate.text(field["description"]).partition("[")[0].strip()
+            # Single letters such as x may denote a coordinate as well as a dimension.
+            if re.fullmatch(r"[A-Za-z]{2,}(?: [A-Za-z]+)*", description):
+                labels.append(description)
+        for label in labels:
+            phrase = re.escape(label)
+            named = (re.search(rf"\b{phrase} (?:of |is )?$", before, re.I)
+                     or re.match(rf" (?:of )?{phrase}\b", after, re.I))
+            if named and not math.isclose(value, expected):
+                raise ValueError(f"prompt gives {value:g} {unit} for {key}, expected {expected:g}")
 
 
 def arrays(value):

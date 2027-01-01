@@ -3,6 +3,7 @@
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -70,7 +71,15 @@ def sandbox(root, name, parity=None, *, copy_server=False):
                  "tests/mcp-acceptance", "tests/js/mcp-tools"):
         (root / path).symlink_to(ROOT / path, target_is_directory=(ROOT / path).is_dir())
     good = run(name, root=root)
-    assert good.returncode == 0, good.stdout + good.stderr
+    # The torque fixture records known numerical drift. The checker must still
+    # report it, independently of whether the page states the right torque unit.
+    if name == "soft_string_torque_drag" and good.returncode == 1:
+        assert good.stdout.count("| FAIL |") == 1, good.stdout
+        assert "| Digitalmodel parity | FAIL |" in good.stdout
+        assert "surface_torque_off_bottom_knm" in good.stdout
+        assert "| Page text | PASS |" in good.stdout
+    else:
+        assert good.returncode == 0, good.stdout + good.stderr
 
 
 def edit_json(path, change):
@@ -97,7 +106,11 @@ def test_missing_parity_output_fails(tmp_path):
     ("pipe_burst", 7, "pass_fail", "pass_fail: atMost(",
      "pass_fail: args.net_internal_pressure_mpa === 28 && args.pressure_type === 'design_pressure'"
      " ? undefined : atMost(", "lacks an expected verdict (pass_fail) |"),
-], ids=["microgrid-limit", "pipe-design-check"])
+    # Keep the screening and sensitivity verdicts while dropping the failing main verdict.
+    ("riser_viv_screen", 13, "long_riser_pass_fail", "result.long_riser_pass_fail = long.main.verdict;",
+     "if (args.exposure !== 1) result.long_riser_pass_fail = long.main.verdict;",
+     "lacks expected long_riser_pass_fail |"),
+], ids=["microgrid-limit", "pipe-design-check", "long-riser-failure"])
 def test_verdict_absent_from_both_fixture_and_reply(tmp_path, name, case, field, before, after, message):
     sandbox(tmp_path, name, copy_server=True)
     tool = tmp_path / "mcp-server/tools" / (name.replace("_", "-") + ".js")
@@ -181,6 +194,11 @@ def test_swapped_prompt_inputs_fail(tmp_path):
     ("wave_number", "20 m of water", ".20 m of water"),
     ("wave_number", "20 m of water", "20 ft of water"),
     ("microgrid_load_step_screen", "10 MW load step with 20 MW", "20 MW load step with 10 MW"),
+    # Require each description to work independently of the other quantity's name.
+    ("microgrid_load_step_screen", "10 MW load step with 20 MW of spinning reserve",
+     "20 MW load step with 10 MW available"),
+    ("microgrid_load_step_screen", "10 MW load step with 20 MW of spinning reserve",
+     "20 MW demand with 10 MW reserve"),
     ("pipe_burst", "SMYS of 448.16 MPa and an SMTS of 530.9", "SMYS of 530.9 MPa and an SMTS of 448.16"),
     ("soft_string_torque_drag", "5 kN.m", "5 kN"),
     ("well_path", "per 30 m", "per 31 m"),
@@ -204,6 +222,25 @@ def test_prompt_unit_outside_schema(unit):
     facts = {"schema": {"$.depth": {"unit": "m"}}, "ports": []}
     with pytest.raises(ValueError, match="prompt gives"):
         tool_check.check_text("wave", f"# `wave`\n> 20 {unit}", [{"args": {"depth": 20}}], facts)
+
+
+def test_named_quantity_rejects_invalid_inputs():
+    np = pytest.importorskip("numpy")
+    match = re.search(rf"({tool_check.NUMBER}) (MW)", "10 MW load step")
+    args = {"step_load_mw": 10}
+    schema = {"$.step_load_mw": {"unit": "MW", "description": "Load step [MW]"}}
+    valid = [match, "MW", 10, args, schema]
+    tool_check.check_named_quantity(*valid)
+    for invalid in ("oops!", True, np.bool_(True), np.ma.masked, np.int32(10), None, float("nan"),
+                    timedelta(seconds=1), datetime(2026, 1, 1), np.timedelta64(1, "s"),
+                    np.datetime64("2026-01-01"), 1j, np.complex128(1)):
+        for index in range(len(valid)):
+            inputs = valid.copy()
+            inputs[index] = invalid
+            with pytest.raises(ValueError):
+                tool_check.check_named_quantity(*inputs)
+        with pytest.raises(ValueError):
+            tool_check.check_named_quantity(match, "MW", 10, {"step_load_mw": invalid}, schema)
 
 
 def test_leading_decimal_quantities():
@@ -259,6 +296,7 @@ def test_only_json_numbers_in_numeric_fields_and_defaults():
 
 
 @pytest.mark.parametrize("name,parity", [
+    ("box_hydro_coefficients", "Digitalmodel parity | PASS"),
     ("scatter_workability", "Digitalmodel parity | PASS"),
     ("write_report", "Digitalmodel parity | N/A"),
     ("sn_fatigue_life", "Digitalmodel parity | PASS"),

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "padeye_check-1",
+    "question": "A lifting padeye carries a 500 kN pin load on a 90 mm shackle pin in a 94 mm hole. The main plate has a 180 mm outer radius and is 40 mm thick, with a pair of 20 mm cheek plates of 150 mm radius. What are the pin bearing stress and the pull-out shear area?",
+    "tools": [
+      "padeye_check"
+    ],
+    "recorded": [
+      {
+        "name": "padeye_check",
+        "arguments": {
+          "load_n": 500000,
+          "pin_mm": 90,
+          "hole_mm": 94,
+          "plates": [
+            { "radius_mm": 180, "thickness_mm": 40, "count": 1 },
+            { "radius_mm": 150, "thickness_mm": 20, "count": 2 }
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "padeye_check.result.bearing_stress_mpa",
+        "value": 69.444,
+        "tolerance": 0.01
+      },
+      {
+        "source": "padeye_check.result.pullout_shear_area_mm2",
+        "value": 18880,
+        "tolerance": 1
+      }
+    ],
+    "warning": [
+      "nominal stresses and geometric areas only"
+    ]
+  }
+]

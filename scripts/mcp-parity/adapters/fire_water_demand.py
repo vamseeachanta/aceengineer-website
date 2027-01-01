@@ -6,6 +6,8 @@ RING_KEYS = (
     "status", "gap", "path_a_flow_m3_h", "path_b_flow_m3_h", "path_a_velocity_m_s", "path_b_velocity_m_s",
     "path_a_velocity_check", "path_b_velocity_check", "minor_loss_k_a", "minor_loss_k_b",
     "head_loss_m", "elevation_change_m",
+    # ring_main with segments (ring_main_network)
+    "total_offtake_m3_h", "segments", "nodes", "loop_head_residual_m", "governing_node",
 )
 
 

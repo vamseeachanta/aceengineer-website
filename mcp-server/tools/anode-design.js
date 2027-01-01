@@ -387,6 +387,24 @@ module.exports = {
     anode_equivalent_radius_m: 0.1076,
     anode_utilisation_factor: 0.9,
   },
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel cathodic_protection.anode_sizing.design_cp_system and b401_tables at 141aa9fa (5 parity cases; counts exact, '
+        + 'resistances to one unit in the sixth decimal). The golden review basis (issue #374) read DNV-RP-B401 2005 (amended 2008) and '
+        + '2010 (amended 2011), 7.7.1, 7.8.2 to 7.8.4, 7.9.1 to 7.9.6 and Tables 10-6 to 10-8, and all match. Hand check of the tool example: '
+        + 'R = 0.3 / (2 pi x 2) x (ln(8 / 0.1076) - 1) = 0.078991 ohm, 1600 x 0.078991 / 0.25 = 505.5, so 506 anodes; final r = '
+        + 'sqrt(20 / 2750 / (1.8 pi)) = 0.035862 m, R = 0.114118 ohm, 475 anodes; mass 800 x 25 x 8760 / (2000 x 0.9) = 97,333.33 kg, 487 anodes.',
+    },
+    known_limits: [
+      'No published worked example of an anode count is compared; the reference case is a hand check of the same formulas.',
+      'For the June 2017 and May 2021 editions the resistance formulas and depletion clauses were not read, so those selections do not claim the edition.',
+      'Aluminium anodes in ambient seawater only (2000 Ah/kg, 0.25 V): elevated temperature, sediment, bracelet anodes, pipelines to DNV-RP-F103 and impressed current are not covered.',
+      'Current densities and coating breakdown factors are taken as given and are not checked against the tables of the edition.',
+      'Anode spacing, shielding between anodes and current drain to other steel are not considered, so the count is a lower bound where drain exists.',
+      'The depleted volume uses an assumed alloy density of 2750 kg/m3 and neglects the insert.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     order: 3,

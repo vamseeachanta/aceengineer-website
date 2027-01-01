@@ -1,0 +1,111 @@
+{
+  "guidance": [
+    "default coefficients"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temperature_f",
+        "pressure_psia"
+      ]
+    },
+    "$.temperature_f": {
+      "type": "number",
+      "minimum": 32,
+      "maximum": 400,
+      "unit": "degF"
+    },
+    "$.pressure_psia": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 30000,
+      "unit": "psia"
+    },
+    "$.na_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.k_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.mg_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.ca_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.sr_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.ba_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.fe_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.cl_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.so4_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.hco3_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.tds_mg_l": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 400000,
+      "unit": "mg/L"
+    },
+    "$.ph": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 14,
+      "unit": "-"
+    },
+    "$.co2_mole_fraction_gas": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "unit": "-"
+    },
+    "$.density_g_ml": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 2,
+      "unit": "g/mL"
+    }
+  }
+}

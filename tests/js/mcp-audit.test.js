@@ -46,6 +46,39 @@ test('symmetric reciprocal rates have zero harmonic decline', () => {
     monthly_oil_rate_bopd: [90, 90, 100, 100, 90, 90] })).toThrow(/does not decline/);
 });
 
+test('rounding close reciprocal rates cannot turn zero harmonic decline into a forecast', () => {
+  // At days 0, 31, 59, 90, 120, 151 the sum of (6t - 451)/q is -548/274 + 93/279 + 455/273 = 0.
+  expect(() => decline.compute({ ...decline.example, first_month: '2023-01', model: 'harmonic',
+    monthly_oil_rate_bopd: [274, 279, 274, 279, 279, 273], economic_limit_bopd: 50,
+    max_forecast_months: 600 })).toThrow(/does not decline/);
+});
+
+test('a one-step drop in the last three rates retains its small harmonic decline', () => {
+  const high = 900000;
+  const low = high - 2 ** -33;
+  const { result } = decline.compute({ ...decline.example, first_month: '2023-01', model: 'harmonic',
+    monthly_oil_rate_bopd: [high, high, high, low, low, low] });
+  // Exact regression of 1/q on the same days, annualised as 365.25 * slope / intercept.
+  expect(result.nominal_decline_di_per_year / 4.040771570939904e-16).toBeCloseTo(1, 12);
+});
+
+test('direct decline calls validate each field and every monthly observation', () => {
+  const args = decline.example;
+  for (const bad of [true, false, null, NaN, Infinity, 'bad', '2023-02-01', '12:00', new Date(0),
+    { days: 1 }, { real: 1, imag: 2 }, { masked: true }]) {
+    for (const field of Object.keys(args)) {
+      expect(() => decline.compute({ ...args, [field]: bad })).toThrow(field);
+    }
+    const rates = [...args.monthly_oil_rate_bopd];
+    rates[5] = bad;
+    expect(() => decline.compute({ ...args, monthly_oil_rate_bopd: rates })).toThrow(/monthly_oil_rate_bopd/);
+  }
+  const sparse = [...args.monthly_oil_rate_bopd, , 700];
+  for (const rates of [sparse, Array(6).fill(null), [0, 0, 0, 0, 0, 1]]) {
+    expect(() => decline.compute({ ...args, monthly_oil_rate_bopd: rates })).toThrow(/monthly_oil_rate_bopd|at least 6 months/);
+  }
+});
+
 test('history uses actual month lengths, including a leap February and shut-in months', () => {
   const rates = [1000, 950, 900, 0, 800, 750, 700];
   const { result } = decline.compute({ ...decline.example, monthly_oil_rate_bopd: rates });

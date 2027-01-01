@@ -6,6 +6,7 @@
 // digitalmodel.production_engineering.marginal_well_economics.monthly_rate.
 
 const { linearFit, ulp } = require('../numeric');
+const { validate } = require('../validate');
 const { SITE, RefusedInput, websiteExample } = require('./common');
 
 const DAYS_PER_YEAR = 365.25;
@@ -66,6 +67,8 @@ function monthlyRate(qi, diPerYear, b, month) {
   return qi / (1.0 + b * diPerYear * t) ** (1.0 / b);
 }
 
+// compute supplies the validated model, consecutive calendar months and matching
+// finite nonnegative rates, including at least six positive, nonconstant observations.
 function fit(model, months, rates) {
   const origin = Date.UTC(months[0][0], months[0][1] - 1, 1);
   const times = [];
@@ -90,7 +93,13 @@ function fit(model, months, rates) {
   }
   // A common scale keeps reciprocal rates finite even for very small q.
   const reference = Math.min(...values);
-  const { slope, intercept } = linearFit(times, values.map(rate => reference / rate));
+  // Within a factor of two, reference - rate is exact. Fit reference/q - 1
+  // by subtracting before division so rounding near 1 cannot swamp the trend.
+  // For wider ranges keep the original scale to preserve small intercepts.
+  const closeRates = Math.max(...values) <= 2 * reference;
+  const reciprocals = values.map(rate => closeRates ? (reference - rate) / rate : reference / rate);
+  const { slope, intercept: fittedIntercept } = linearFit(times, reciprocals);
+  const intercept = closeRates ? fittedIntercept + 1 : fittedIntercept;
   // The largest scaled reciprocal is 1. A zero intercept can pick up roundoff from the fit.
   if (intercept <= values.length * Number.EPSILON) {
     throw new RefusedInput('the harmonic model does not fit monthly_oil_rate_bopd with a finite positive initial rate. Check the rates or try another model');
@@ -125,8 +134,13 @@ function rateRSquared(times, rates, qi, d, b) {
   return ssTot ? 1 - ssRes / ssTot : 1.0;
 }
 
+// Direct callers must meet the same JSON schema and history checks as MCP calls.
 function compute(args) {
+  const problem = validate(inputSchema, args) || crossCheck(args);
+  if (problem) throw new RefusedInput(problem);
   const rates = args.monthly_oil_rate_bopd;
+  // A sparse JavaScript array can have holes that the schema's forEach skips.
+  if (rates.includes(undefined)) throw new RefusedInput('monthly_oil_rate_bopd needs a rate for every month');
   const months = monthsFrom(args.first_month, rates.length);
   const { qi, d: diPerDay, b, rSquared } = fit(args.model, months, rates);
   if (!(Number.isFinite(qi) && Number.isFinite(diPerDay) && qi > 0)) {

@@ -1,6 +1,8 @@
 # `mudmat_bearing_capacity`
 
-`mudmat_bearing_capacity` returns the ultimate vertical and sliding capacity in kN of a rectangular mudmat with Brinch Hansen (1970) factors on the effective area, both utilisations, the governing check and every factor. Supply the plan size, embedment, submerged unit weight, `vertical_load_kn` and `condition`: `undrained` needs `undrained_shear_strength_kpa`, `drained` needs `friction_angle_deg`. Horizontal load and moment default to zero. The depth factors use k = D/B' up to D/B' = 1 and k = arctan(D/B') above, as digitalmodel does. No safety factor is applied. Layered soil, skirts and settlement are not covered.
+`mudmat_bearing_capacity` returns the ultimate vertical and sliding capacity in kN of a rectangular mudmat using digitalmodel’s factors on the effective area, both utilisations, the governing check and every factor. Supply the plan size, embedment, submerged unit weight, `vertical_load_kn` and `condition`: `undrained` needs `undrained_shear_strength_kpa`, `drained` needs `friction_angle_deg`. Horizontal load and moment default to zero.
+
+For the depth factors, digitalmodel uses k = D/B' up to D/B' = 1 and k = arctan(D/B') above 1, where B' is the shorter effective dimension. Attribution of the arctan rule to Brinch Hansen (1970) is assumed. The [publisher’s record for DGI Bulletin No. 28](https://www.geo.dk/bibliotek/197x/a-reversed-and-extended-formula-for-bearing-capacity-test-and-formulas-concerning-secondary-consolidation/) does not show the equation. No safety factor is applied. Layered soil, skirts and settlement are not covered.
 
 Prompt:
 

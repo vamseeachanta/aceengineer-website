@@ -91,26 +91,28 @@ describe('mudmat_bearing_capacity', () => {
     expect(envelope.validity_range.join(' ')).toMatch(/unfactored.*not an acceptance/);
     const deep = server().call(tool.name, { ...tool.example, embedment_depth_m: 4 }).structuredContent;
     expect(deep.warnings.join(' ')).toMatch(/embedment exceeds/);
-    expect(() => tool.compute({ ...tool.example, vertical_load_kn: NaN })).toThrow(/numeric range|eccentricity/);
+    expect(() => tool.compute({ ...tool.example, vertical_load_kn: NaN })).toThrow(/vertical_load_kn: must be a finite number/);
   });
 
   // #621 after-merge read, CHANGES 1 and 2. Drained B = 2 m, L = 3 m, D = 2.4 m, φ = 32°, γ' = 8 kN/m3, V = 1000 kN.
-  // By hand: tan 32° = 0.624869, sin 32° = 0.529919, 2 tan φ (1 - sin φ)² = 0.276166.
-  // This tool holds k at 1: dq = 1.276162, Q = 5558.403 kN. digitalmodel uses k = arctan 1.2 = 0.876058: dq = 1.241934,
-  // Q = 5428.945 kN. sq = 1 + (2/3) tan φ = 1.416580 (Vesic 1973); Brinch Hansen's 1 + (2/3) sin φ would be 1.353280.
-  test('the citation states the capped depth factor and the Vesic shape factor that the tool computes', () => {
+  // By hand: dq = 1 + 2 tan 32° (1 - sin 32°)² atan(1.2) = 1 + 0.27616213 × 0.87605805.
+  // With Nq = 23.17677621, sq = 1 + (2/3) tan 32° and sγ = 1 - 0.4 × 2/3,
+  // Q = 6 × (19.2 Nq sq dq + 8 × 1.5 (Nq - 1) tan 32° sγ) = 5428.945 kN.
+  test('the citation distinguishes digitalmodel depth factors from the assumed attribution and states the Vesic shape factor', () => {
     const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
     const deep = { width_b_m: 2, length_l_m: 3, embedment_depth_m: 2.4, condition: 'drained', submerged_unit_weight_kn_m3: 8,
       vertical_load_kn: 1000, friction_angle_deg: 32 };
     const { result, method } = server().call(tool.name, deep).structuredContent;
-    expect(result.depth_factors.dq).toBeCloseTo(1.27616213, 8);
-    expect(result.vertical_capacity_kn).toBeCloseTo(5558.403, 3);
+    expect(result.depth_factors.dq).toBeCloseTo(1.24193406, 8);
+    expect(result.vertical_capacity_kn).toBeCloseTo(5428.945, 3);
     expect(result.shape_factors.sq).toBeCloseTo(1.41657957, 8);
     const { note } = method.citations[0];
     expect(note).toContain('digitalmodel uses the same drained shape factors');
     expect(note).toMatch(/digitalmodel marks the source of sc as assumed/);
     expect(note).not.toMatch(/factors listed in the method are those of digitalmodel/);
-    expect(note).toMatch(/Above D\/B' = 1 this tool holds the depth factors at their D\/B' = 1 value, whereas digitalmodel uses k = arctan\(D\/B'\) \(website issue #620\)/);
+    expect(note).toContain("Above D/B' = 1 this tool and digitalmodel use k = arctan(D/B')");
+    expect(note).toContain('Attribution of this depth rule to Brinch Hansen (1970), DGI Bulletin No. 28, is assumed');
+    expect(tool.evidence.known_limits.join(' ')).toContain("arctan(D/B')");
     expect(note).toMatch(/sq = 1 \+ \(B'\/L'\) tan φ and sγ = 1 - 0\.4 B'\/L' are Vesic's \(1973\) forms; Brinch Hansen \(1970\) writes sq = 1 \+ \(B'\/L'\) sin φ/);
     expect(note).not.toMatch(/sq[^.]*attributed[^.]*Brinch Hansen/);
   });
@@ -120,14 +122,16 @@ describe('mudmat_bearing_capacity', () => {
 // condition and eccentricity_axis take one of their listed texts, and nothing else. JSON carries no NaN, NumPy, masked,
 // timedelta, datetime or complex value, so each arrives as null, a boolean or a text; the server's schema check
 // (mcp-server/validate.js) refuses all of them, naming the field.
-const WRONG_TYPES = [true, false, null, '', 'about 12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
+const WRONG_TYPES = [true, false, null, NaN, '', 'about 12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
 describe('mudmat_bearing_capacity refuses every value outside its input domain', () => {
   const tool = TOOLS.find(t => t.name === 'mudmat_bearing_capacity');
   const rows = Object.keys(tool.inputSchema.properties).flatMap(field => WRONG_TYPES.map(value => [field, value]));
-  test.each(rows)('%s = %j', (field, value) => {
-    const reply = server().call(tool.name, { ...tool.example, [field]: value });
+  test.each(rows)('%s = %p', (field, value) => {
+    const args = { ...tool.example, [field]: value };
+    const reply = server().call(tool.name, args);
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toContain(field);
+    expect(() => tool.compute(args)).toThrow(field);
   });
   test('a NaN or a missing required field is refused', () => {
     expect(server().call(tool.name, { ...tool.example, vertical_load_kn: NaN }).isError).toBe(true);

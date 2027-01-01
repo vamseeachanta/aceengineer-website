@@ -3,7 +3,10 @@
 // Port of digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity.
 const { RefusedInput } = require('./common');
 const { atLeast, exceeds } = require('../limits');
+const { validate } = require('../validate');
 
+const DEPTH_RULE = "Above D/B' = 1 this tool and digitalmodel use k = arctan(D/B'). "
+  + 'Attribution of this depth rule to Brinch Hansen (1970), DGI Bulletin No. 28, is assumed.';
 const DRAINED_ONLY = ['friction_angle_deg', 'effective_cohesion_kpa', 'interface_friction_angle_deg'];
 const radians = degrees => (degrees * Math.PI) / 180;
 
@@ -85,7 +88,12 @@ const unitChecks = [
   },
 ];
 
+// Accept finite numbers within inputSchema bounds and the listed condition and axis values.
+// Soil inputs must match the condition, B ≤ L and |M| / V must be below half the selected dimension.
 function compute(args) {
+  const problem = validate(inputSchema, args) || crossCheck(args);
+  if (problem) throw new RefusedInput(problem);
+
   const vertical = args.vertical_load_kn;
   const horizontal = args.horizontal_load_kn || 0;
   const axis = args.eccentricity_axis || 'B';
@@ -105,7 +113,7 @@ function compute(args) {
   const area = bEff * lEff;
   const shorter = Math.min(bEff, lEff);
   const ratio = shorter / Math.max(bEff, lEff);
-  // Brinch Hansen depth parameter as digitalmodel computes it (digitalmodel #6027, #620):
+  // Depth parameter from digitalmodel (digitalmodel #6027, #620):
   // k = D/B' up to D/B' = 1 and arctan(D/B') above. The switch follows digitalmodel bit for bit.
   const dOverB = args.embedment_depth_m / shorter;
   const k = dOverB <= 1 ? dOverB : Math.atan(dOverB);
@@ -160,7 +168,7 @@ function compute(args) {
     },
     method: "q = c Nc sc dc ic + p0' Nq sq dq iq + 0.5 γ' B' Nγ sγ dγ iγ on the effective area A' = B' L', where the dimension along the "
       + 'eccentricity is reduced by 2 |M| / V. Nq = exp(π tan φ) tan²(45° + φ/2), Nc = (Nq - 1) / tan φ (2 + π for undrained), '
-      + "Nγ = 1.5 (Nq - 1) tan φ. Depth factors use k = D/B' for D/B' up to 1 and arctan(D/B') above. Sliding resistance is su A' (undrained) or V tan δ + c' A' (drained). "
+      + "Nγ = 1.5 (Nq - 1) tan φ. The digitalmodel depth factors use k = D/B' for D/B' up to 1 and arctan(D/B') above. Sliding resistance is su A' (undrained) or V tan δ + c' A' (drained). "
       + 'Utilisation is the load divided by the ultimate capacity.',
     references: [
       'Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)',
@@ -170,8 +178,7 @@ function compute(args) {
       code_id: 'dnv-rp-c212', publisher: 'DNV', revision: null, section: null,
       note: 'Cited by digitalmodel without an edition or clause. digitalmodel uses the same drained shape factors. '
         + "sq = 1 + (B'/L') tan φ and sγ = 1 - 0.4 B'/L' are Vesic's (1973) forms; Brinch Hansen (1970) writes "
-        + "sq = 1 + (B'/L') sin φ. Above D/B' = 1 this tool holds the depth factors at their D/B' = 1 value, whereas digitalmodel "
-        + "uses k = arctan(D/B') (website issue #620). digitalmodel marks the source of sc as assumed. "
+        + "sq = 1 + (B'/L') sin φ. " + DEPTH_RULE + ' digitalmodel marks the source of sc as assumed. '
         + 'Nc, Nq and Nγ are attributed by digitalmodel to Brinch Hansen (1970); not checked against the bulletin.',
     }],
     assumptions: [
@@ -193,7 +200,7 @@ function compute(args) {
 module.exports = {
   name: 'mudmat_bearing_capacity',
   title: 'Mudmat bearing capacity and sliding (Brinch Hansen)',
-  description: 'Brinch Hansen (1970) unfactored bearing and sliding (kN). Rectangle, one layer, no skirts or settlement.',
+  description: 'Brinch Hansen (1970) variant. Unfactored capacities (kN). Rectangle, one layer, no skirts or settlement.',
   inputSchema,
   crossCheck,
   compute,
@@ -218,8 +225,7 @@ module.exports = {
       'One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base '
         + 'can make the real capacity lower than this result.',
       'Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.',
-      'Above D/B\' = 1 the depth factors are held at their D/B\' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): '
-        + 'for deep embedment this result is lower than the engine\'s.',
+      DEPTH_RULE,
       'Settlement, cyclic loading, punch-through and scour are not covered.',
     ],
   },

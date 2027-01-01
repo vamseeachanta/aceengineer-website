@@ -44,7 +44,7 @@
     ],
     "references": [
      "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
-     "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
+     "Cost, capacity factor, cost of capital and life: caller supplied; cost source not established (no NREL ATB or EIA values held)"
     ]
    }
   },
@@ -90,7 +90,7 @@
     ],
     "references": [
      "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
-     "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
+     "Cost, capacity factor, cost of capital and life: caller supplied; cost source not established (no NREL ATB or EIA values held)"
     ]
    }
   },
@@ -173,7 +173,7 @@
     ],
     "references": [
      "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
-     "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
+     "Cost, capacity factor, cost of capital and life: caller supplied; cost source not established (no NREL ATB or EIA values held)"
     ]
    }
   },
@@ -232,14 +232,14 @@
      },
      "cost_basis": "made-up inputs for a parity case",
      "trl": 9,
-     "trl_risk_note": "not established: a cost or contingency adjustment for technology readiness level 9 is not established here. Missing evidence: a published mapping from readiness level to capital-cost contingency for this technology. The level is reported as given by the caller, on the DOE technology-readiness definitions the caller cites."
+     "trl_risk_note": "not established: a cost or contingency adjustment for technology readiness level 9 is not established here. Missing evidence: a published mapping from readiness level to capital-cost contingency for this technology. The level is echoed as given and is assumed to be on the DOE technology readiness scale (DOE G 413.3-4A, TRL 1 to 9); the source of the level is not established."
     },
     "warnings": [
      "real, before tax, constant annual energy: degradation, tax, depreciation, inflation, grid charges and end-of-life cost are outside this screen"
     ],
     "references": [
      "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
-     "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
+     "Cost, capacity factor, cost of capital and life: caller supplied; cost source as named in cost_basis (no NREL ATB or EIA values held)"
     ]
    }
   },
@@ -297,7 +297,7 @@
      },
      "cost_basis": "not established",
      "trl": 4,
-     "trl_risk_note": "not established: a cost or contingency adjustment for technology readiness level 4 is not established here. Missing evidence: a published mapping from readiness level to capital-cost contingency for this technology. The level is reported as given by the caller, on the DOE technology-readiness definitions the caller cites."
+     "trl_risk_note": "not established: a cost or contingency adjustment for technology readiness level 4 is not established here. Missing evidence: a published mapping from readiness level to capital-cost contingency for this technology. The level is echoed as given and is assumed to be on the DOE technology readiness scale (DOE G 413.3-4A, TRL 1 to 9); the source of the level is not established."
     },
     "warnings": [
      "cost_basis not given: the cost source is not established; cite the cost source and its retrieval date",
@@ -305,7 +305,7 @@
     ],
     "references": [
      "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
-     "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
+     "Cost, capacity factor, cost of capital and life: caller supplied; cost source not established (no NREL ATB or EIA values held)"
     ]
    }
   },

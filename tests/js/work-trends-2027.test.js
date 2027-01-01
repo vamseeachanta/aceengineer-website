@@ -235,12 +235,16 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
     }
   });
 
-  test('the unemployment finding compares exposure groups and cannot be inferred from national totals', () => {
-    expect(clean(doc.querySelector('.claims'))).toContain('no statistically detectable increase in unemployment');
+  test('March alone compares unemployment in the highest exposure quartile with zero exposure', () => {
+    expect(clean(doc.querySelector('.claims'))).toMatch(
+      /March[^.]*no statistically detectable increase in unemployment[^.]*highest exposure quartile[^.]*zero exposure/);
     const row = [...doc.querySelectorAll('#claim-table tbody tr')]
       .find(tr => /unemployment/i.test(clean(tr.querySelector('th'))));
+    expect(clean(row.querySelector('th'))).toMatch(/March.*highest exposure quartile.*zero exposure/);
     expect(clean(row.querySelector('td:last-child'))).toMatch(/^Cannot be told/);
-    expect(method.split('\n').find(line => line.includes('LNS14000000'))).toContain('Cannot be told');
+    const claim = method.split('\n').find(line => line.includes('LNS14000000'));
+    expect(claim).toMatch(/highest exposure quartile.*zero exposure \(10\) \|/);
+    expect(claim).toContain('Cannot be told');
   });
 
   test('charts are accessible and their numbers match facts.csv', () => {
@@ -369,11 +373,17 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
     expect(method).toContain(period);
   });
 
-  test('sector medians cannot isolate the effect of AI on pay', () => {
+  test('December compares workers with above- and below-average exposure on unemployment and pay growth', () => {
+    expect(clean(doc.querySelector('.claims'))).toMatch(
+      /December[^.]*unemployment gap[^.]*real hourly pay growth[^.]*above- and below-average exposure/);
     const row = [...doc.querySelectorAll('#claim-table tbody tr')]
-      .find(tr => clean(tr.querySelector('th')).includes('moved pay'));
+      .find(tr => clean(tr.querySelector('th')).includes('pay'));
+    expect(clean(row.querySelector('th'))).toMatch(/December.*real hourly pay growth.*above- and below-average exposure/);
     expect(clean(row.querySelector('td:last-child'))).toMatch(/^Cannot be told/);
-    expect(method.split('\n').find(line => line.startsWith('| AI has not yet moved pay'))).toContain('Cannot be told');
+    const claim = method.split('\n').find(line => line.includes('BLS OEWS sector medians'));
+    expect(claim).toMatch(/real hourly pay growth.*above- and below-average exposure \(23\) \|.*Cannot be told/);
+    expect(method.split('\n').find(line => line.startsWith('| 23 |'))).toMatch(
+      /unemployment.*real hourly pay growth.*above- and below-average exposure/);
   });
 
   test('the software prediction and its quarterly test use the Indeed index baseline', () => {
@@ -398,6 +408,18 @@ describe('2027 work-trends draft: Anthropic reports, the data test and predictio
     expect(prediction).toMatch(/one percentage point above the national rate.*editorial assumption/i);
     expect(prediction).not.toContain('report 10 says it would detect');
     expect(clean(doc.querySelector('.predictions li'))).toContain('one percentage point above the national rate');
+  });
+
+  test('BLS projected growth for 335000 covers appliances and components as well as electrical equipment', () => {
+    const industry = 'electrical equipment, appliance, and component manufacturing';
+    // Table 2.11, employment in thousands in 2025 and 2035.
+    const growth = (100 * (478.6 / 429.1 - 1)).toFixed(1);
+    expect(clean(doc.querySelector('#figures + details'))).toContain(`${industry} will grow ${growth}%`);
+    const row = facts.rows.find(r => r.measure.toLowerCase().includes(industry));
+    expect(row).toMatchObject({ year: '2025-2035', value: growth, unit: 'percent' });
+    expect(row.definition).toContain('BLS code 335000');
+    const manufacturing = method.split('\n').find(line => line.startsWith('| **Manufacturing and shipbuilding**'));
+    expect(manufacturing).toContain(`${industry} (BLS code 335000) will grow ${growth}%`);
   });
 
   test('BLS welding openings compare two forecasts for the same occupation', () => {

@@ -37,19 +37,17 @@ const inputSchema = {
   },
 };
 
-// Like the engine's decimal fractions, keep outage keys and capacity differences exact.
-// A common decimal scale lets the table add integer ratings without rounding each unit.
-function capacities(ratings) {
-  const parts = ratings.map(value => {
-    const [digits, exponent = 0] = String(value).split('e');
-    const [whole, fraction = ''] = digits.split('.');
-    return { units: BigInt(whole + fraction), places: fraction.length - exponent };
+// Scale the validated load, tolerance and positive ratings together so every
+// capacity comparison uses integer arithmetic, including the N+k check.
+function capacities(a) {
+  const parts = [a.load_kw, TOL, ...a.unit_ratings_kw].map(value => {
+    const [mantissa, exponent] = value.toExponential().split('e');
+    const digits = mantissa.replace('.', '');
+    return { digits, places: digits.length - 1 - Number(exponent) };
   });
-  const scale = Math.max(0, ...parts.map(p => p.places));
-  return {
-    units: parts.map(p => p.units * 10n ** BigInt(scale - p.places)),
-    kw: units => Number(`${units}e-${scale}`),
-  };
+  const scale = Math.max(...parts.map(p => p.places));
+  const [load, tolerance, ...ratings] = parts.map(p => BigInt(p.digits) * 10n ** BigInt(scale - p.places));
+  return { ratings, threshold: load - tolerance, kw: value => Number(`${value}e-${scale}`) };
 }
 
 // Python 3.12 sum() of floats: Neumaier compensated summation.
@@ -84,11 +82,14 @@ function crossCheck(a) {
     return `forced_outage_rates: give one forced outage rate per unit rating (${a.forced_outage_rates.length} rates `
       + `for ${a.unit_ratings_kw.length} ratings); list them in the order of unit_ratings_kw`;
   }
-  const { units, kw } = capacities(a.unit_ratings_kw);
-  const keys = outageKeys(units);
+  if (a.forced_outage_rates.some(q => q < 0 || q > 1)) {
+    return 'forced_outage_rates: supply each probability in [0, 1]';
+  }
+  const { ratings, kw } = capacities(a);
+  const keys = outageKeys(ratings);
   if (keys === null) {
     return `unit_ratings_kw: these ${a.unit_ratings_kw.length} ratings give more than ${MAX_ROWS} distinct capacity `
-      + 'outages; group identical units under one rating value or give fewer units';
+      + 'outages. Use a solver that retains all independent unit outage states';
   }
   // digitalmodel _rows refuses distinct outages that become one output capacity: two rows of the same kW would
   // split that capacity's cumulative probability.
@@ -101,7 +102,9 @@ function crossCheck(a) {
   return null;
 }
 
-function outageTable(ratings, rates, kw, installed, load) {
+// Paired scaled ratings and probabilities from crossCheck, with the kW
+// conversion and reserve on the same scale. Emit the values checked for collisions.
+function outageTable(ratings, rates, kw, reserve) {
   let table = new Map([[0n, 1.0]]);
   ratings.forEach((c, i) => {
     const q = rates[i];
@@ -118,25 +121,25 @@ function outageTable(ratings, rates, kw, installed, load) {
   let cumulative = 0;
   for (const out of [...table.keys()].sort((x, y) => Number(y - x))) {
     const probability = table.get(out);
-    if (kw(installed - out) < load - TOL) losses.push(probability);
-    cumulative += probability;
-    rows.push({ capacity_out_kw: kw(out), probability, cumulative_probability: out === 0n ? 1 : Math.min(1, cumulative) });
+    if (out > reserve) losses.push(probability);
+    cumulative = out === 0n ? 1 : Math.min(1, cumulative + probability);
+    rows.push({ capacity_out_kw: kw(out), probability, cumulative_probability: cumulative });
   }
-  return { table: rows.reverse(), lolp: Math.min(Math.max(fsum12(losses), 0), 1) };
+  return { table: rows.reverse(), lolp: Math.min(1, fsum12(losses)) };
 }
 
 function compute(a) {
   const load = a.load_kw;
-  const { units, kw } = capacities(a.unit_ratings_kw);
-  const installed = units.reduce((sum, rating) => sum + rating, 0n);
-  const { table, lolp } = outageTable(units, a.forced_outage_rates, kw, installed, load);
+  const { ratings, threshold, kw } = capacities(a);
+  const installed = ratings.reduce((sum, c) => sum + c, 0n);
+  const { table, lolp } = outageTable(ratings, a.forced_outage_rates, kw, installed - threshold);
   let running = 0n;
   let nReq = null;
-  const serviceable = units.filter((_, i) => a.forced_outage_rates[i] < 1);
+  const serviceable = ratings.filter((_, i) => a.forced_outage_rates[i] < 1);
   const sorted = [...serviceable].sort((x, y) => Number(x - y));
   for (let i = 0; i < sorted.length; i += 1) {
     running += sorted[i];
-    if (kw(running) >= load - TOL) {
+    if (running >= threshold) {
       nReq = i + 1;
       break;
     }
@@ -152,14 +155,14 @@ function compute(a) {
     loss_of_load_h_per_yr: lolp * HOURS_PER_YEAR,
   };
   const warnings = [
-    'The model assumes independent two-state units and omits common-cause failure, repair crews and switching. '
-      + 'Actual availability may differ. Shared failures can reduce it.',
+    'The model assumes independent two-state units and omits shared repair crews and switching. '
+      + 'Dependencies can raise or lower availability, and common-cause failures can defeat redundancy.',
   ];
   if (a.n_plus_k !== undefined) result.meets_n_plus_k = nReq !== null && serviceable.length >= nReq + a.n_plus_k;
   if (serviceable.length < a.unit_ratings_kw.length) warnings.push('Units with outage probability 1 cannot supply load or reserve.');
   if (lolp > 0 && result.availability === 1) warnings.push('Availability rounds to 1 despite nonzero loss probability.');
   if (nReq === null) {
-    warnings.push(result.installed_kw < load - TOL
+    warnings.push(installed < threshold
       ? 'installed capacity does not carry the load with every unit running'
       : 'The serviceable units together cannot carry the load.');
   }

@@ -5,6 +5,8 @@
 // the same edge-stress expression, the same 3600-cell grid and golden-section refinement, and the same refusals;
 // the Heywood finite-width Kt for a circle from digitalmodel #7691.
 const { RefusedInput } = require('./common');
+const { atLeast, atMost } = require('../limits');
+const { validate } = require('../validate');
 
 const DIGITALMODEL_REVISION = 'ae027c439826e8e6f9d1b6ac1b45928f73906243';
 const FINITE_WIDTH_RATIO_LIMIT = 5;
@@ -89,8 +91,11 @@ const g3 = v => String(Number(v.toPrecision(3)));
 const g6 = v => String(Number(v.toPrecision(6)));
 const degrees = r => (r * 180) / Math.PI;
 
+// Direct calls take finite JSON numbers only, with the ranges and shape constraints of tools/call.
+// tools/call reads a plain-number text as that number first (coerce.js, #925); compute does not.
+// An optional plate width must leave a positive net section.
 function compute(args) {
-  const problem = crossCheck(args);
+  const problem = validate(inputSchema, args) || crossCheck(args);
   if (problem) throw new RefusedInput(problem);
   const a = args.semi_axis_a_mm;
   const b = args.shape === 'circle' ? a : args.semi_axis_b_mm;
@@ -119,15 +124,15 @@ function compute(args) {
       const dOverW = holeWidth / width;
       [ktFw, ktNetFw] = heywoodFiniteWidthKt(dOverW);
       peakFw = ktFw * stress;
-      if (widthRatio < FINITE_WIDTH_RATIO_LIMIT) {
+      if (!atLeast(widthRatio, FINITE_WIDTH_RATIO_LIMIT)) {
         warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}): `
           + 'kt is the infinite-plate value; the Heywood finite-width value is kt_finite_width.');
       }
-      if (dOverW > HEYWOOD_ACCURACY_LIMIT_D_OVER_W) {
-        warnings.push(`d/W is ${g3(dOverW)}, above ${HEYWOOD_ACCURACY_LIMIT_D_OVER_W}: the Heywood `
+      if (!atMost(dOverW, HEYWOOD_ACCURACY_LIMIT_D_OVER_W)) {
+        warnings.push(`d/W is ${dOverW}, above ${HEYWOOD_ACCURACY_LIMIT_D_OVER_W}: the Heywood `
           + "finite-width fit's stated agreement with Howland (about 2 %) does not cover it.");
       }
-    } else if (widthRatio < FINITE_WIDTH_RATIO_LIMIT) {
+    } else if (!atLeast(widthRatio, FINITE_WIDTH_RATIO_LIMIT)) {
       warnings.push(`Plate width is ${g3(widthRatio)} hole widths across the load (under ${FINITE_WIDTH_RATIO_LIMIT}). `
         + `The infinite-plate assumption does not hold. ${ELLIPSE_LIMIT}`);
     }

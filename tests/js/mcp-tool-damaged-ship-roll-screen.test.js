@@ -1,11 +1,12 @@
 /**
  * damaged_ship_roll_screen: tests specific to this tool. Shared checks run in mcp-server.test.js.
  * Expected values are the closed-form resonance of digitalmodel tests/naval_architecture/test_damaged_ship_roll.py
- * (JMSE 14 (2026) 1829 eqs. 8-10 and 19), worked by hand below, not values from the tool. The GM-only rules are
+ * (wave moment of JMSE 14 (2026) 1829 eq. 19 with unit effective slope), worked by hand below, not values from the tool. The GM-only rules are
  * those of the repaired engine (digitalmodel #9504): the roll over restoring 0.9 to 1.1 x GM, the energy bound
  * pi / sqrt(2) x M / (we B) on the roll span, and the harmonic allowance.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { answer } = require('../../scripts/mcp/report-answer');
 
 const G = 9.81;
 const C = 1e6 * G; // 1000 t x g x GM 1 m [N m/rad]
@@ -81,5 +82,39 @@ describe('damaged_ship_roll_screen', () => {
     const r = server().call('damaged_ship_roll_screen', { ...CASE, linear_limit_deg: 2 });
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toMatch(/linear roll over restoring 0\.9 to 1\.1 x GM reaches 2\.865 deg/);
+  });
+
+  test('DTMB 5415 damaged model runs without a GZ table: period 8.880 % above Begovic et al. Table 3', () => {
+    // digitalmodel test_damaged_dtmb_5415_period_discrepancy passes gz_curve=None. By hand:
+    // Tn = 2 pi x 0.136 / sqrt(9.81 x 0.0272478527) = 0.854513 / 0.517012 = 1.652792 s; 1.652792 / 1.518 = 1.088796.
+    const reply = server().call('damaged_ship_roll_screen', {
+      displacement_t: 0.083, damping_ratio: 0.05, effective_radius_m: 0.136,
+      wave_height_m: 0, wave_period_s: 2, heading_deg: 90, speed_m_s: 0, damaged_gm_m: 0.0272478527,
+      linear_limit_deg: 1,
+      floodwater: { length_m: 0.478, breadth_m: 0.382, depth_m: 0.145, permeability: 1, density_kg_m3: 1000,
+        slosh_damping_ratio: 0.1 },
+    });
+    expect(reply.isError).toBeFalsy();
+    const r = reply.structuredContent.result;
+    expect(r.natural_period_s).toBeCloseTo(1.652791732, 8);
+    expect(100 * (r.natural_period_s / 1.518 - 1)).toBeCloseTo(8.87956, 4);
+    expect(r.floodwater_share).toBeNull();
+    const comparator = tool().evidence.checked_against.comparator;
+    expect(comparator).not.toMatch(/needs the GZ table/);
+    expect(comparator).toMatch(/1\.652792 s against the measured 1\.518 s, 8\.880 %/);
+  });
+
+  test('the report states the bound as a bound and prints no share when both moments are zero', () => {
+    const { call } = server();
+    const example = call('damaged_ship_roll_screen', tool().example).structuredContent;
+    const text = answer(example);
+    // Example: bound 0.952649 x 1.260437 = 1.200755 deg; linear roll 0.791164 deg; share 0.8716 %.
+    expect(text).toMatch(/roll amplitude bound is 1\.201 deg/);
+    expect(text).toMatch(/calculated linear roll 0\.7912 deg/);
+    expect(text).toMatch(/0\.8716 % of the roll moment/);
+    const head = call('damaged_ship_roll_screen', { ...CASE, heading_deg: 180 }).structuredContent;
+    expect(head.result.floodwater_share).toBeNull();
+    expect(answer(head)).not.toMatch(/%/);
+    expect(answer(head)).toMatch(/no floodwater share is stated/);
   });
 });

@@ -9,8 +9,11 @@
 //   natural period        Tn = 2 pi k / sqrt(g GM)
 //   floodwater            i = rho L B^3 / 12 (EN400 4.8.3.1); sloshing f = sqrt(g k tanh(k h)) / 2 pi, k = pi / B
 //                         gain H = 1 / (1 - r^2 + 2 i zeta r), r = we Ts / 2 pi; excess = mu g i (H - 1)
-//   wave moment           M = C (w^2 H_w / 2g) sin(mu), C = m g GM (JMSE 14 (2026) 1829, eq. 19)
-//   roll                  Theta = M / (C + K - I we^2 + i we (B + B_tank)), K = -Re(excess), B_tank = -Im(excess) / we
+//   wave moment           M = r C (w^2 H_w / 2g) sin(mu), C = m g GM, with the effective wave slope r of JMSE 14 (2026)
+//                         1829 eq. 19 taken as 1 (assumed) and sin(mu) the assumed oblique projection
+//   roll                  Theta = M / (C + K - I we^2 + i we (B + B_tank)), K = -Re(excess), B_tank = -Im(excess) / we;
+//                         |Theta| = |M| / sqrt((C + K - I we^2)^2 + (we (B + B_tank))^2), the engine's derivation (#9504),
+//                         not JMSE eqs. 9-10, whose denominator omits the square on the real term
 //   GM-only bound         largest |Theta| over restoring 0.9 C to 1.1 C, resonance included, times 1 / (1 - s), with s the
 //                         bound on mean heel and higher harmonics (refused at s >= 0.5); refused when the energy bound
 //                         pi / sqrt(2) x M / (we (B + B_tank)) on the roll span reaches the linear limit
@@ -247,7 +250,8 @@ function compute(a) {
       floodwater_share: total ? floodNm / total : null,
     },
     method: 'One-degree-of-freedom linear roll at the encounter frequency: Theta = M / (C + K - I we^2 + i we (B + '
-      + 'B_tank)), with the wave moment of JMSE 14 (2026) 1829 eq. 19 (unit effective slope) and the floodwater as one '
+      + 'B_tank)), the complex-impedance response of the engine (digitalmodel #9504), with the wave moment of JMSE 14 (2026) 1829 '
+      + 'eq. 19 (assumed unit effective slope, assumed sin(mu) oblique projection) and the floodwater as one '
       + 'slack rectangular surface (EN400 4.8.3.1) with an assumed single-mode sloshing gain; only its excess over the '
       + 'static free surface is added. GM only: the largest roll over restoring 0.9 to 1.1 x GM, resonance included, '
       + 'times a harmonic allowance for mean heel and higher harmonics, checked against the verified linear limit and '
@@ -255,13 +259,17 @@ function compute(a) {
     references: [
       'USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3.1, printed pages 4-29 to 4-30: free-surface '
         + 'moment of a rectangular surface',
-      'J. Mar. Sci. Eng. 14 (2026) 1829, eqs. 8-10 and 19: linear roll response and beam-wave roll moment',
+      'J. Mar. Sci. Eng. 14 (2026) 1829, eq. 19: beam-wave roll moment (excitation only; effective wave slope taken '
+        + 'as 1, assumed)',
       'Water 9 (2017) 646, eq. 1: first sloshing mode of a rectangular tank',
       'digitalmodel naval_architecture.damaged_ship_roll.damaged_ship_roll (digitalmodel #9478, #9484, #9504)',
     ],
     assumptions: [
       'Displacement in t, floodwater density in kg/m3, g = 9.81 m/s2.',
       'Every input is the caller\'s; nothing is defaulted.',
+      'Effective wave slope r of JMSE 14 (2026) 1829 eq. 19 taken as 1 (assumed; no diffraction or hull-form '
+        + 'reduction).',
+      'Oblique wave moment projected by sin(heading) (assumed); zero in head and following seas.',
     ],
     validity_range: [...LIMITS],
     warnings,
@@ -300,9 +308,10 @@ module.exports = {
     checked_against: {
       check_kind: 'hand calculation only',
       comparator: 'Closed-form resonance of digitalmodel#9478 (H = 1.2 - 0.4i, Z/C = 0.2i, roll 0.05 rad; band '
-        + '0.9-1.1 x GM minimum 0.01 / sqrt(0.05) rad; span bound 6.364 deg refused at a 5 deg limit). The '
-        + 'engine\'s DTMB 5415 damaged period is 8.88 % above the Begovic et al. (STAB 2015) model test; that case '
-        + 'needs the GZ table and is not in this tool. No published damaged-roll amplitude is pinned.',
+        + '0.9-1.1 x GM minimum 0.01 / sqrt(0.05) rad; span bound 6.364 deg refused at a 5 deg limit). DTMB 5415 damaged '
+        + 'model of Begovic et al. (STAB 2015, Table 3), as in the engine test with gz_curve=None: displacement 0.083 t, '
+        + 'GM 0.0272478527 m, radius 0.136 m, gives a natural period 1.652792 s against the measured 1.518 s, 8.880 % '
+        + 'above. No published damaged-roll amplitude is pinned.',
     },
     known_limits: [
       'GM-only branch; no GZ curve, lost-buoyancy result or damping components, so no time integration.',

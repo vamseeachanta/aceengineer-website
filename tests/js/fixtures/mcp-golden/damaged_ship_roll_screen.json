@@ -54,7 +54,7 @@
     ],
     "references": [
      "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular surface",
-     "J. Mar. Sci. Eng. 14 (2026) 1829, eqs. 8-10 and 19: linear roll response and beam-wave roll moment",
+     "J. Mar. Sci. Eng. 14 (2026) 1829, eq. 19: beam-wave roll moment (excitation only; effective wave slope taken as 1, assumed)",
      "Water 9 (2017) 646, eq. 1: first sloshing mode of a rectangular tank",
      "digitalmodel naval_architecture.damaged_ship_roll.damaged_ship_roll (digitalmodel #9478, #9484, #9504)"
     ]
@@ -111,7 +111,7 @@
     ],
     "references": [
      "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular surface",
-     "J. Mar. Sci. Eng. 14 (2026) 1829, eqs. 8-10 and 19: linear roll response and beam-wave roll moment",
+     "J. Mar. Sci. Eng. 14 (2026) 1829, eq. 19: beam-wave roll moment (excitation only; effective wave slope taken as 1, assumed)",
      "Water 9 (2017) 646, eq. 1: first sloshing mode of a rectangular tank",
      "digitalmodel naval_architecture.damaged_ship_roll.damaged_ship_roll (digitalmodel #9478, #9484, #9504)"
     ]
@@ -169,7 +169,7 @@
     ],
     "references": [
      "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular surface",
-     "J. Mar. Sci. Eng. 14 (2026) 1829, eqs. 8-10 and 19: linear roll response and beam-wave roll moment",
+     "J. Mar. Sci. Eng. 14 (2026) 1829, eq. 19: beam-wave roll moment (excitation only; effective wave slope taken as 1, assumed)",
      "Water 9 (2017) 646, eq. 1: first sloshing mode of a rectangular tank",
      "digitalmodel naval_architecture.damaged_ship_roll.damaged_ship_roll (digitalmodel #9478, #9484, #9504)"
     ]
@@ -226,7 +226,7 @@
     ],
     "references": [
      "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular surface",
-     "J. Mar. Sci. Eng. 14 (2026) 1829, eqs. 8-10 and 19: linear roll response and beam-wave roll moment",
+     "J. Mar. Sci. Eng. 14 (2026) 1829, eq. 19: beam-wave roll moment (excitation only; effective wave slope taken as 1, assumed)",
      "Water 9 (2017) 646, eq. 1: first sloshing mode of a rectangular tank",
      "digitalmodel naval_architecture.damaged_ship_roll.damaged_ship_roll (digitalmodel #9478, #9484, #9504)"
     ]

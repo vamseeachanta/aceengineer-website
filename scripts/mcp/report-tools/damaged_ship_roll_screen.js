@@ -41,6 +41,10 @@ module.exports = {
     },
     sweep: { input: 'wave_height_m', span: [0.5, 1.5], y: 'roll_amplitude_deg' },
   }),
-  answer: (i, r, n) => `The damaged ship rolls ${n(r.roll_amplitude_deg)} deg in this wave; the moving floodwater `
-    + `gives ${n(100 * (r.floodwater_share || 0))} % of the roll moment.`,
+  // roll_amplitude_deg is a conservative bound, not the calculated roll; the share is undefined (null) when
+  // both moments are zero, so no percentage is printed then.
+  answer: (i, r, n) => `The roll amplitude bound is ${n(r.roll_amplitude_deg)} deg in this wave (calculated linear `
+    + `roll ${n(r.linear_amplitude_deg)} deg)`
+    + (r.floodwater_share === null ? '; with no roll moment, no floodwater share is stated.'
+      : `; the moving floodwater gives ${n(100 * r.floodwater_share)} % of the roll moment.`),
 };

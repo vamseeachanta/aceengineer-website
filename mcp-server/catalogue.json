@@ -2994,7 +2994,7 @@
       ],
       "method_references": [
         "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular surface",
-        "J. Mar. Sci. Eng. 14 (2026) 1829, eqs. 8-10 and 19: linear roll response and beam-wave roll moment",
+        "J. Mar. Sci. Eng. 14 (2026) 1829, eq. 19: beam-wave roll moment (excitation only; effective wave slope taken as 1, assumed)",
         "Water 9 (2017) 646, eq. 1: first sloshing mode of a rectangular tank",
         "digitalmodel naval_architecture.damaged_ship_roll.damaged_ship_roll (digitalmodel #9478, #9484, #9504)"
       ],
@@ -3006,7 +3006,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Closed-form resonance of digitalmodel#9478 (H = 1.2 - 0.4i, Z/C = 0.2i, roll 0.05 rad; band 0.9-1.1 x GM minimum 0.01 / sqrt(0.05) rad; span bound 6.364 deg refused at a 5 deg limit). The engine's DTMB 5415 damaged period is 8.88 % above the Begovic et al. (STAB 2015) model test; that case needs the GZ table and is not in this tool. No published damaged-roll amplitude is pinned."
+        "comparator": "Closed-form resonance of digitalmodel#9478 (H = 1.2 - 0.4i, Z/C = 0.2i, roll 0.05 rad; band 0.9-1.1 x GM minimum 0.01 / sqrt(0.05) rad; span bound 6.364 deg refused at a 5 deg limit). DTMB 5415 damaged model of Begovic et al. (STAB 2015, Table 3), as in the engine test with gz_curve=None: displacement 0.083 t, GM 0.0272478527 m, radius 0.136 m, gives a natural period 1.652792 s against the measured 1.518 s, 8.880 % above. No published damaged-roll amplitude is pinned."
       },
       "known_limits": [
         "GM-only branch; no GZ curve, lost-buoyancy result or damping components, so no time integration.",

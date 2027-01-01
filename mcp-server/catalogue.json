@@ -351,8 +351,18 @@
         "digitalmodel.cathodic_protection.b401_tables.design_driving_voltage",
         "digitalmodel.cathodic_protection.dnv_rp_b401.equivalent_radius_from_mass"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel cathodic_protection.anode_sizing.design_cp_system and b401_tables at 141aa9fa (5 parity cases; counts exact, resistances to one unit in the sixth decimal). The golden review basis (issue #374) read DNV-RP-B401 2005 (amended 2008) and 2010 (amended 2011), 7.7.1, 7.8.2 to 7.8.4, 7.9.1 to 7.9.6 and Tables 10-6 to 10-8, and all match. Hand check of the tool example: R = 0.3 / (2 pi x 2) x (ln(8 / 0.1076) - 1) = 0.078991 ohm, 1600 x 0.078991 / 0.25 = 505.5, so 506 anodes; final r = sqrt(20 / 2750 / (1.8 pi)) = 0.035862 m, R = 0.114118 ohm, 475 anodes; mass 800 x 25 x 8760 / (2000 x 0.9) = 97,333.33 kg, 487 anodes."
+      },
+      "known_limits": [
+        "No published worked example of an anode count is compared; the reference case is a hand check of the same formulas.",
+        "For the June 2017 and May 2021 editions the resistance formulas and depletion clauses were not read, so those selections do not claim the edition.",
+        "Aluminium anodes in ambient seawater only (2000 Ah/kg, 0.25 V): elevated temperature, sediment, bracelet anodes, pipelines to DNV-RP-F103 and impressed current are not covered.",
+        "Current densities and coating breakdown factors are taken as given and are not checked against the tables of the edition.",
+        "Anode spacing, shielding between anodes and current drain to other steel are not considered, so the count is a lower bound where drain exists.",
+        "The depleted volume uses an assumed alloy density of 2750 kg/m3 and neglects the insert."
+      ]
     },
     {
       "name": "decline_and_eur",
@@ -409,8 +419,17 @@
         "digitalmodel.marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis",
         "digitalmodel.production_engineering.marginal_well_economics.monthly_rate"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel marine_ops.reservoir.modeling.ProductionForecast.arps_decline_analysis at 141aa9fa (4 parity cases on qi, Di, b and r_squared, tolerance 1e-9); the golden review basis takes r_squared from the same function at 40e5cb92. Hand check of the golden reference case (24 months from 1000 bbl/day at 3 % per month from January 2020): Di = -12 ln 0.97 = 0.365510 /yr against the fitted 0.365519 /yr (calendar-day spacing), and the history volume, the sum of rate x days in each month, is 526,332.687 bbl, equal to produced_in_history_bbl. The EUR forecast sum is not in the parity outputs."
+      },
+      "known_limits": [
+        "No published decline case or field history is compared; the reference rates are constructed.",
+        "Exponential (b = 0) and harmonic (b = 1) only; a hyperbolic fit with 0 < b < 1 is not offered, so for a well on hyperbolic decline the exponential fit tends to understate the EUR and the harmonic fit to overstate it.",
+        "The fit is a straight line in ln q or 1/q, not a least-squares fit on the rates, so it weights relative error; qi and Di can differ from a nonlinear rate fit on noisy data.",
+        "The forecast stops at the first month at or below the economic limit and does not interpolate a partial month, so the remaining volume can be short by up to one month at about the limit rate.",
+        "One well or one unchanged group of wells in boundary-dominated flow; transient flow, workovers, interference and changed operating conditions are not modelled. Not a reserves estimate."
+      ]
     },
     {
       "name": "bsee_production_lookup",
@@ -2295,7 +2314,7 @@
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-        "Assumed (edition not established): DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+        "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil (clause details assumed)",
         "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
@@ -4055,8 +4074,17 @@
       "digitalmodel_source": [
         "digitalmodel.drilling_riser.landing_string.analyse_landing_string"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel drilling_riser.landing_string.analyse_landing_string at e5f5779e (4 parity cases, tolerance 1e-9 relative), whose tests check the stretch in air against the hanging-bar closed form, the hook load against air weight less Archimedes buoyancy and the wall tension against a two-section pressure-area march. Hand check of the tool example: the hook load equals the effective tension at the top, 120,000 + 367.263 x 1,200 + 219.611 x 800 = 736,404.386 N, and the axial-force stretch is 1.053251 m."
+      },
+      "known_limits": [
+        "No published landing-string case or field measurement is compared; the example string is invented.",
+        "Static and hydrostatic only: dynamic heave loads, bending, buckling of a wall in compression, slip-crush and BOP shear or seal loads are not checked.",
+        "The stretch is the axial-force part only; pressure-driven Poisson strain is left out, so it is not the total elongation of a pressurized string.",
+        "Uniform vertical sections: tool joints, upsets and couplings are not modelled, so the wall area and weight of a jointed string are approximate.",
+        "No yield, code or utilisation limit is applied to the axial stress."
+      ]
     },
     {
       "name": "lateral_pile_response",
@@ -5529,7 +5557,7 @@
       "name": "pile_axial_load_displacement",
       "title": "Pile axial load-displacement (t-z, Q-z)",
       "domain": "geotechnical",
-      "purpose": "Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.",
+      "purpose": "Pile settlement in static axial compression. Clay t-z, tip Q-z (API RP 2GEO §8.4 assumed, not checked). Legacy linear sand t-z. Layers from mudline.",
       "inputs": [
         {
           "name": "ea_kn",
@@ -5581,7 +5609,7 @@
         }
       ],
       "method_references": [
-        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (clay t-z and tip Q-z only, as cited by digitalmodel)",
+        "API RP 2GEO Sec. 8.4, assumed, not checked (clay t-z and tip Q-z only, as cited by digitalmodel)",
         "digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)",
         "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
       ],

@@ -257,6 +257,23 @@ module.exports = {
   compute,
   unitChecks: [],
   comparison,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Closed forms written by hand in the tool test, worked again in this batch on the tool example (invented '
+        + 'inputs): CAPE 30 against a long-run mean of 17 gives a price gap of (30/17 - 1) = 76.471 %; base real return '
+        + '1.015 x 1.015 x (30/17)^(-1/10) - 1 = -2.666 %/yr; with CAPE 25 in the policy scenario -0.875 %/yr. Bonds: the '
+        + 'Fisher real yield 1.045/1.025 - 1 = 1.951 %/yr. The engine is assethold asset_value (anchors and projection), '
+        + 'checked for parity against assethold main, which is the ported code, not an independent check. '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Full reversion of the price to its anchor within the horizon is an assumption; if the gap persists, the equity return is '
+        + 'higher than stated when the price is above the anchor, and lower when below.',
+      'Every market input and scenario is the caller\'s; the result is only as current as those inputs.',
+      'General education on valuation arithmetic, not a forecast or advice on any holding.',
+    ],
+  },
   portedFrom: [
     'assethold.modules.asset_value.anchors.METHODS',
     'assethold.modules.asset_value.projection.project',

@@ -4,6 +4,7 @@
 // dates and case totals. No real tool, date or parity fixture enters the example.
 const catalog = require('../../../mcp-server/catalog');
 const picture = require('../../../mcp-server/deckhand-picture');
+const { encodeSnapshot } = require('../../../mcp-server/status-snapshot');
 const snapshot = require('../../../mcp-server/data/deckhand_status.json');
 
 const tools = [
@@ -43,7 +44,7 @@ function withExampleRegistry(run) {
         ['surface_pressure_masp', { since: '2027-01-01', total: 7 }],
       ]),
     });
-    Object.assign(snapshot, exampleSnapshot);
+    Object.assign(snapshot, encodeSnapshot(exampleSnapshot));
     return run();
   } finally {
     catalog.loadTools = loadTools;

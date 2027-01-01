@@ -1,0 +1,126 @@
+{
+ "tool": "cement_volumes",
+ "ported_from": [
+  "digitalmodel.well.drilling.cementing.PrimaryCementing"
+ ],
+ "outputs": {
+  "nominal_annular_slurry_bbl": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "annular_excess_bbl": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "shoe_track_bbl": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "total_slurry_bbl": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "spacer_bbl": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "displacement_to_bump_bbl": {
+   "rel": 1e-12,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "top_of_cement_from_slurry_ft": {
+   "rel": 1e-12,
+   "abs": 1e-09,
+   "basis": "closed-form inversion in the same order in both engines, clamped to [0, shoe_ft]"
+  }
+ },
+ "cases": [
+  {
+   "label": "9-5/8 in casing in a 12.25 in hole, the tool example (made up)",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "excess": 0.2,
+    "toc_ft": 8000,
+    "spacer_ft": 500
+   }
+  },
+  {
+   "label": "Same string, top of cement from 139.7 bbl of slurry",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "excess": 0.2,
+    "toc_ft": 8000,
+    "spacer_ft": 500,
+    "slurry_bbl": 139.7
+   }
+  },
+  {
+   "label": "No excess and the collar at the shoe: no shoe track",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 10000,
+    "excess": 0,
+    "toc_ft": 8000,
+    "spacer_ft": 500
+   }
+  },
+  {
+   "label": "Cement to surface with 50 % excess, 7 in casing in 8.5 in hole",
+   "arguments": {
+    "hole_in": 8.5,
+    "casing_od_in": 7,
+    "casing_id_in": 6.276,
+    "shoe_ft": 12000,
+    "collar_ft": 11900,
+    "excess": 0.5,
+    "toc_ft": 0,
+    "spacer_ft": 0
+   }
+  },
+  {
+   "label": "Slurry that just fills the shoe track: top of cement at the shoe",
+   "arguments": {
+    "hole_in": 12.25,
+    "casing_od_in": 9.625,
+    "casing_id_in": 8.681,
+    "shoe_ft": 10000,
+    "collar_ft": 9920,
+    "excess": 0.2,
+    "toc_ft": 8000,
+    "spacer_ft": 500,
+    "slurry_bbl": 5.856516302631603
+   }
+  },
+  {
+   "label": "Surface casing, 20 in in a 26 in hole, cement to surface from slurry volume",
+   "arguments": {
+    "hole_in": 26,
+    "casing_od_in": 20,
+    "casing_id_in": 19,
+    "shoe_ft": 3000,
+    "collar_ft": 2920,
+    "excess": 1,
+    "toc_ft": 0,
+    "spacer_ft": 200,
+    "slurry_bbl": 1500
+   }
+  }
+ ]
+}

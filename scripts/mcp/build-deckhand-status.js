@@ -3,13 +3,15 @@
 
 // Keeps the two committed inputs of the deckhand_status tool (issue #543). The live rows themselves are not kept
 // here: npm run build makes them from the registry, the parity fixtures and the go-live dates
-// (mcp-server/deckhand-picture.js), so a new tool needs only its date.
+// (mcp-server/deckhand-picture.js), so a tool branch needs no snapshot changes.
 //
 //   node scripts/mcp/build-deckhand-status.js           read public GitHub state with `gh api`, write the snapshot of
-//                                                       the in proof, in build and promised stages, and fill the dates
+//                                                       the in proof, in build and promised stages
 //   node scripts/mcp/build-deckhand-status.js --dates   fill missing dates from full local Git history and refresh
 //                                                       the built picture if present (no network)
 //   node scripts/mcp/build-deckhand-status.js --check   check the snapshot, go-live dates and any existing build
+//                                                       (--strict requires a compressed release snapshot)
+//   node scripts/mcp/build-deckhand-status.js --summary compare with a previous snapshot on stdin
 //
 // The snapshot mcp-server/data/deckhand_status.json, dated by snapshot_utc:
 //   in_proof  [tool, pull request, opened]      open pull requests here that add a file under mcp-server/tools/
@@ -23,6 +25,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { isDeepStrictEqual } = require('node:util');
+const { encodeSnapshot, decodeSnapshot } = require('../../mcp-server/status-snapshot');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
@@ -37,7 +41,7 @@ const SITE = 'aceengineer-website';
 const REPOS = [SITE, 'digitalmodel', 'worldenergydata', 'assetutilities', 'assethold', 'worldenergydata-wiki',
   'raw-to-knowledge-playbook', 'deckhand-sandbox'];
 const PROGRAMME = 7286;
-const MAX_BYTES = 16384;
+const MAX_BYTES = 4096;
 const GOAL_CHARS = 48;
 const STAGES = ['in_proof', 'in_build', 'promised'];
 
@@ -176,51 +180,61 @@ function writeDates() {
     + `${missing.length} not recorded${missing.length ? ` (${missing.join(', ')})` : ''}`);
 }
 
-/** Problems of the GitHub snapshot; an empty list when it is well formed. */
-function checkSnapshot(snapshot) {
+const serialize = stored => `${JSON.stringify(stored)}\n`;
+
+/** Accept stored JSON or its exact bytes. Strict releases require Brotli columns. */
+function checkSnapshot(stored, options = {}) {
+  const invalid = validate({ type: 'object', additionalProperties: false, properties: {
+    strict: { type: 'boolean' },
+  } }, options);
+  if (invalid || Object.prototype.toString.call(options) !== '[object Object]') return [invalid || 'invalid snapshot options'];
   const problems = [];
+  let snapshot;
+  try {
+    const bytes = Buffer.isBuffer(stored) ? stored.length : Buffer.byteLength(serialize(stored));
+    if (bytes >= MAX_BYTES) problems.push(`snapshot is ${bytes} bytes, limit ${MAX_BYTES}`);
+    const data = Buffer.isBuffer(stored) ? JSON.parse(stored) : stored;
+    if (options.strict || Object.hasOwn(data, 'columns_br')) {
+      const error = validate({ type: 'object', additionalProperties: false, required: ['columns_br'], properties: {
+        snapshot_utc: { type: 'string' }, repos: { type: 'array' },
+        columns_br: { type: 'string', pattern: '^[A-Za-z0-9+/]+={0,2}$' },
+      } }, data);
+      if (error) return [...problems, error];
+    }
+    snapshot = decodeSnapshot(data);
+  } catch {
+    return [...problems, 'snapshot: invalid JSON or compressed columns_br'];
+  }
   if (!isUtcMinute(snapshot.snapshot_utc)) problems.push('snapshot_utc: not a UTC minute');
   for (const stage of STAGES) if (!Array.isArray(snapshot[stage])) problems.push(`${stage}: missing`);
   // The opened date of each row: in_proof [tool, pr, opened], in_build [issue, engine, opened, goal], promised [issue, opened, goal].
   const OPENED = { in_proof: 2, in_build: 2, promised: 1 };
+  const widths = { in_proof: 3, in_build: 4, promised: 3 };
   for (const stage of STAGES) {
     if (!Array.isArray(snapshot[stage])) continue;
     snapshot[stage].forEach((row, i) => {
-      if (!Array.isArray(row) || !isDate(row[OPENED[stage]])) problems.push(`${stage}[${i}]: opened is not a calendar date`);
+      if (!Array.isArray(row) || !isDate(row[OPENED[stage]])) {
+        problems.push(`${stage}[${i}]: opened is not a calendar date`);
+      } else if (row.length !== widths[stage] || row.some((value, column) =>
+        !(stage === 'in_build' && column === 1 && value === null) && (typeof value !== 'string' || !value.trim()))) {
+        problems.push(`${stage}[${i}]: missing or invalid column`);
+      }
     });
   }
   if (!Array.isArray(snapshot.repos)) problems.push('repos: missing');
   for (const key of Object.keys(snapshot)) {
     if (!['snapshot_utc', 'repos', ...STAGES].includes(key)) problems.push(`${key}: not a snapshot field (the build makes the live rows)`);
   }
-  const bytes = Buffer.byteLength(serialise(snapshot));
-  if (bytes >= MAX_BYTES) problems.push(`snapshot is ${bytes} bytes, limit ${MAX_BYTES}`);
   return problems;
-}
-
-/** One row per line. */
-function serialise(snapshot) {
-  const lines = ['snapshot_utc', 'repos', ...STAGES].map(key => {
-    const value = snapshot[key];
-    if (!Array.isArray(value) || !value.length || !Array.isArray(value[0])) return `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`;
-    return `  ${JSON.stringify(key)}: [\n${value.map(row => `    ${JSON.stringify(row)}`).join(',\n')}\n  ]`;
-  });
-  return `{\n${lines.join(',\n')}\n}\n`;
-}
-
-function writeSnapshot(snapshot) {
-  const problems = checkSnapshot(snapshot);
-  if (problems.length) throw new Error(problems.join('\n'));
-  fs.writeFileSync(OUT, serialise(snapshot));
 }
 
 // ---------------------------------------------------------------------------
 // Build (needs `gh` with read access to public repositories)
 // ---------------------------------------------------------------------------
 
-const gh = route => JSON.parse(execFileSync('gh', ['api', route], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+const ghCli = route => JSON.parse(execFileSync('gh', ['api', route], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
-function pages(route) {
+function pages(gh, route) {
   const all = [];
   for (let page = 1; ; page += 1) {
     const batch = gh(`${route}${route.includes('?') ? '&' : '?'}per_page=100&page=${page}`);
@@ -235,14 +249,33 @@ const shortGoal = title => {
   return goal.length > GOAL_CHARS ? `${goal.slice(0, GOAL_CHARS - 1).trimEnd()}…` : goal;
 };
 
-function build() {
+/**
+ * Visibility of a repository. The CI job token reads only public repositories of other names, and GitHub answers
+ * 404 for a private one, so 404 means "not public" here; any other failure stops the build.
+ */
+function isPublic(gh, repo) {
+  try {
+    return gh(`repos/${OWNER}/${repo}`).visibility === 'public';
+  } catch (err) {
+    if (/HTTP 404/.test(String(err.stderr || ''))) return false;
+    throw err;
+  }
+}
+
+/** Optional GitHub reader, JSON output path and log callback. Validate before any I/O. */
+function build(options = {}) {
+  const invalid = validate({ type: 'object', additionalProperties: false, properties: {
+    gh: { type: 'function' }, log: { type: 'function' }, out: { type: 'string', pattern: '^[^\\0]+\\.json$' },
+  } }, options);
+  if (invalid || Object.prototype.toString.call(options) !== '[object Object]') throw new TypeError(invalid || 'invalid build options');
+  const { gh = ghCli, out = OUT, log = console.log } = options;
   const released = new Set(releaseTools().map(tool => tool.name));
-  const repos = REPOS.filter(repo => gh(`repos/${OWNER}/${repo}`).visibility === 'public');
+  const repos = REPOS.filter(repo => isPublic(gh, repo));
 
   const inProof = [];
   const referenced = new Set();
-  for (const pr of pages(`repos/${OWNER}/${SITE}/pulls?state=open`)) {
-    const added = pages(`repos/${OWNER}/${SITE}/pulls/${pr.number}/files`)
+  for (const pr of pages(gh, `repos/${OWNER}/${SITE}/pulls?state=open`)) {
+    const added = pages(gh, `repos/${OWNER}/${SITE}/pulls/${pr.number}/files`)
       .filter(f => f.status === 'added' && /^mcp-server\/tools\/[^/]+\.js$/.test(f.filename) && !f.filename.endsWith('common.js'))
       // A stale pull request can add a tool that reached main another way; that tool is live, not in proof.
       .filter(f => !released.has(snakeName(f.filename)));
@@ -251,7 +284,7 @@ function build() {
     for (const m of `${pr.title} ${pr.body || ''}`.matchAll(/#(\d+)\b/g)) referenced.add(`${SITE}#${m[1]}`);
   }
 
-  const issues = repos.flatMap(repo => pages(`repos/${OWNER}/${repo}/issues?state=open&labels=mcp-candidate`)
+  const issues = repos.flatMap(repo => pages(gh, `repos/${OWNER}/${repo}/issues?state=open&labels=mcp-candidate`)
     .filter(i => !i.pull_request).map(i => ({ repo, ...i })));
   const named = new Set();
   for (const i of issues) {
@@ -271,29 +304,53 @@ function build() {
     inBuild.push([ref, engine, opened, shortGoal(i.title)]);
   }
 
-  const snapshot = {
+  const stored = encodeSnapshot({
     snapshot_utc: new Date().toISOString().slice(0, 16) + 'Z',
     repos,
     in_proof: inProof,
     in_build: inBuild,
     promised,
-  };
-  writeSnapshot(snapshot);
-  writeDates();
-  console.log(`wrote ${path.relative(ROOT, OUT)}: ${Buffer.byteLength(serialise(snapshot))} bytes, `
+  });
+  const data = Buffer.from(serialize(stored));
+  const problems = checkSnapshot(data, { strict: true });
+  if (problems.length) { throw new Error(problems.join('\n')); }
+  fs.writeFileSync(out, data);
+  log(`wrote ${path.relative(ROOT, out)}: ${data.length} bytes, `
     + `${inProof.length} in proof, ${inBuild.length} in build, ${promised.length} promised`);
+}
+
+// Compare stored GitHub stages, ignoring snapshot time. Live rows belong to the registry.
+function summary(current, committed) {
+  // Older snapshots also stored live rows. Compare only the three GitHub stages.
+  const { live: legacy, ...older } = decodeSnapshot(committed);
+  const problems = [...checkSnapshot(current), ...checkSnapshot(encodeSnapshot(older))];
+  if (problems.length) throw new Error(problems.join('\n'));
+  const { snapshot_utc, ...stages } = decodeSnapshot(current);
+  const { snapshot_utc: previousTime, ...previous } = older;
+  const counts = `${stages.in_proof.length} in proof, `
+    + `${stages.in_build.length} in build, ${stages.promised.length} promised`;
+  const comparison = isDeepStrictEqual(stages, previous)
+    ? 'The stages match the committed snapshot.'
+    : 'The stages differ from the committed snapshot. Review the artifact before updating the release data.';
+  return `Snapshot ${snapshot_utc} with ${counts} (${Buffer.byteLength(serialize(current))} bytes).\n\n${comparison}`;
 }
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {
-    const problems = [...checkSnapshot(JSON.parse(fs.readFileSync(OUT, 'utf8'))),
-      ...checkReleaseDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')))];
+    const problems = checkSnapshot(fs.readFileSync(OUT), { strict: process.argv.includes('--strict') });
+    problems.push(...checkReleaseDates(JSON.parse(fs.readFileSync(DATES_FILE, 'utf8'))));
     if (fs.existsSync(BUILT_FILE)) problems.push(...pictureProblems(JSON.parse(fs.readFileSync(BUILT_FILE, 'utf8'))));
     for (const p of problems) console.error(p);
     process.exit(problems.length ? 1 : 0);
+  } else if (process.argv.includes('--summary')) {
+    console.log(summary(JSON.parse(fs.readFileSync(OUT, 'utf8')), JSON.parse(fs.readFileSync(0, 'utf8'))));
+  } else if (process.argv.includes('--dates')) {
+    writeDates();
+  } else if (process.argv.length === 2) {
+    build();
+  } else {
+    throw new Error('Expected --check [--strict], --dates or --summary');
   }
-  if (process.argv.includes('--dates')) writeDates();
-  else build();
 }
 
-module.exports = { checkSnapshot, checkDates, checkReleaseDates, releaseHistory, fillDates, serialiseDates, serialise, parityTotals, OUT };
+module.exports = { build, checkSnapshot, checkDates, checkReleaseDates, releaseHistory, fillDates, serialiseDates, parityTotals, summary, OUT };

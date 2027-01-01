@@ -8,6 +8,7 @@ const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 const { expectedStatus, parityTotals } = require('./fixtures/deckhand-release');
 const catalog = require('../../mcp-server/catalog');
 const picture = require('../../mcp-server/deckhand-picture');
+const { encodeSnapshot, decodeSnapshot } = require('../../mcp-server/status-snapshot');
 const maker = require('../../scripts/mcp/deckhand-picture');
 
 const SNAPSHOT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
@@ -271,7 +272,7 @@ describe('deckhand_status', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
     // vercel.json bundles mcp-server/** with the function; the file is made by the build, never committed.
-    expect(path.relative(ROOT, picture.BUILT_FILE)).toMatch(/^mcp-server\//);
+    expect(path.relative(ROOT, picture.BUILT_FILE).split(path.sep).join('/')).toMatch(/^mcp-server\//);
     expect(require('../../vercel.json').functions['api/mcp.js'].includeFiles).toBe('mcp-server/**');
     expect(require('../../vercel.json').buildCommand).toMatch(/npm run build/);
     expect(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8')).toMatch(/^mcp-server\/data\/deckhand_status\.built\.json$/m);
@@ -286,14 +287,18 @@ describe('deckhand_status', () => {
     expect(result.counts.in_proof).toEqual(expected.counts.in_proof);
     // pipe_burst is live; a stale pull request that adds it is still not in proof.
     const snap = require(SNAPSHOT);
-    const saved = snap.in_proof;
-    snap.in_proof = [['pipe_burst', 'aceengineer-website#1', '2026-12-25'], ...saved];
+    const saved = snap.columns_br;
+    const decoded = decodeSnapshot(snap);
+    decoded.in_proof.unshift(['pipe_burst', 'aceengineer-website#1', '2026-12-25']);
+    decoded.in_proof.unshift(['proposed_tool', 'aceengineer-website#2', '2026-12-25']);
+    snap.columns_br = encodeSnapshot(decoded).columns_br;
     try {
       const filtered = call('deckhand_status', { domain: 'tug' }).structuredContent.result;
       expect(filtered.in_proof.map(row => row.tool)).not.toContain('pipe_burst');
-      expect(filtered.counts.in_proof).toEqual(result.counts.in_proof);
+      expect(filtered.in_proof[0].tool).toBe('proposed_tool');
+      expect(filtered.counts.in_proof.now).toBe(result.counts.in_proof.now + 1);
     } finally {
-      snap.in_proof = saved;
+      snap.columns_br = saved;
     }
   });
 
@@ -322,14 +327,15 @@ describe('deckhand_status', () => {
     expect(result.domain).toBe('geotechnical');
   });
 
-  test('the committed snapshot holds only the GitHub stages, one row per line, under 16 kB', () => {
+  test('the committed snapshot compresses only the GitHub stages under 4096 bytes', () => {
     const text = fs.readFileSync(SNAPSHOT, 'utf8');
-    expect(Buffer.byteLength(text)).toBeLessThan(16384);
-    const snapshot = JSON.parse(text);
+    expect(Buffer.byteLength(text)).toBeLessThan(4096);
+    const stored = JSON.parse(text);
+    expect(Object.keys(stored)).toEqual(['snapshot_utc', 'repos', 'columns_br']);
+    const snapshot = decodeSnapshot(stored);
     expect(Object.keys(snapshot)).toEqual(['snapshot_utc', 'repos', 'in_proof', 'in_build', 'promised']);
-    expect(builder().serialise(snapshot)).toBe(text);
-    expect(builder().checkSnapshot(snapshot)).toEqual([]);
-    expect(builder().checkSnapshot({ ...snapshot, live: [] })).toEqual(['live: not a snapshot field (the build makes the live rows)']);
+    expect(builder().checkSnapshot(stored, { strict: true })).toEqual([]);
+    expect(builder().checkSnapshot(encodeSnapshot({ ...snapshot, live: [] }))).toContain('live: not a snapshot field (the build makes the live rows)');
     expect(tool.portedFrom).toEqual([]);
   });
 
@@ -436,10 +442,10 @@ describe('deckhand_status', () => {
         .toEqual([`padeye_check: ${JSON.stringify(value)} is not a calendar date`]);
     }
     // The snapshot: a bad snapshot_utc or opened date fails its check, and the server refuses the snapshot_utc.
-    const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
-    expect(builder().checkSnapshot({ ...snapshot, snapshot_utc: '2026-12-31T18:61Z' })).toEqual(['snapshot_utc: not a UTC minute']);
+    const snapshot = decodeSnapshot(JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')));
+    expect(builder().checkSnapshot(encodeSnapshot({ ...snapshot, snapshot_utc: '2026-12-31T18:61Z' }))).toEqual(['snapshot_utc: not a UTC minute']);
     const opened = { ...snapshot, in_proof: [[snapshot.in_proof[0][0], snapshot.in_proof[0][1], '2026-12-32'], ...snapshot.in_proof.slice(1)] };
-    expect(builder().checkSnapshot(opened)).toEqual(['in_proof[0]: opened is not a calendar date']);
+    expect(builder().checkSnapshot(encodeSnapshot(opened))).toEqual(['in_proof[0]: opened is not a calendar date']);
     const snap = require(SNAPSHOT);
     const saved = snap.snapshot_utc;
     snap.snapshot_utc = '2026-12-31T18:61Z';

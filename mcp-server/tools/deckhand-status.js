@@ -11,12 +11,12 @@ const path = require('path');
 const { editionBasisFor, RefusedInput } = require('./common');
 const { validate } = require('../validate');
 const picture = require('../deckhand-picture');
+const { decodeSnapshot } = require('../status-snapshot');
 
 const SNAPSHOT_FILE = path.join(__dirname, '..', 'data', 'deckhand_status.json');
 const DAY_MS = 24 * 3600 * 1000;
 
-let snapshotCache = null;
-const snapshot = () => (snapshotCache ||= require(SNAPSHOT_FILE));
+const snapshot = () => decodeSnapshot(require(SNAPSHOT_FILE));
 // Read on call: the registry loads this module, so it cannot be read while this module loads.
 const releaseTools = () => require('../catalog').loadTools();
 

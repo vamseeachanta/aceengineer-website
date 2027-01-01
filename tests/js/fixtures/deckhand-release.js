@@ -9,7 +9,8 @@ const { loadTools, domainOf, engineModule } = require('../../../mcp-server/catal
 const { editionBasisFor } = require('../../../mcp-server/tools/common');
 const { crossCheck } = require('../../../mcp-server/tools/deckhand-status');
 const { readDates } = require('../../../mcp-server/deckhand-picture');
-const snapshot = require('../../../mcp-server/data/deckhand_status.json');
+const { decodeSnapshot } = require('../../../mcp-server/status-snapshot');
+const snapshot = decodeSnapshot(require('../../../mcp-server/data/deckhand_status.json'));
 
 function parityTotals() {
   const dir = path.join(__dirname, '../../parity');

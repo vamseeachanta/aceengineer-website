@@ -103,7 +103,7 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
     }, digitalmodelExample('corrosion_capacity')],
     assumptions: [
       'd_over_t is the defect depth divided by the wall thickness (d/t), not the diameter-to-wall ratio D/t of the other pipe tools.',
-      'One isolated longitudinal corrosion defect in steel pipe under internal pressure alone.',
+      'One isolated longitudinal corrosion defect in carbon steel pipe under internal pressure alone. Plastic collapse governs.',
       'The calculation uses SMTS and the supplied dimensions without adjustments for measurement uncertainty or corrosion growth.',
       'The strength reduction for temperature is the value supplied by the user. At 50 °C or below none is needed (2.6 of the 2010 edition).',
       'No usage factor is applied. The separate digitalmodel allowable pressure calculation is excluded.',
@@ -115,14 +115,14 @@ function compute({ outside_diameter_in: D, wall_thickness_in: t, defect_depth_in
       'Tool limits are 0.4 to 200 in outside diameter, 0.04 to 10 in wall thickness, 1000 to 90650 psi SMTS and -50 to 200 °C. '
         + 'Axial length is 0 to 1000 in and must be positive for nonzero depth.',
     ],
-    warnings: [],
+    warnings: ['Do not use this pressure if brittle fracture could govern. Check material toughness at the minimum operating temperature.'],
   };
 }
 
 module.exports = {
   name: 'corrosion_capacity',
   title: 'Remaining burst capacity of corroded pipe (DNV-RP-F101 Part B)',
-  description: 'Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. One axial defect, d/t ≤ 0.85, up to X80.',
+  description: 'Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. Carbon steel through X80, plastic collapse only. One axial defect, d/t ≤ 0.85.',
   inputSchema,
   crossCheck,
   compute,

@@ -18,7 +18,7 @@ const inputSchema = {
     pipe_penetration_m: { type: 'number', minimum: 0, maximum: 4, description: 'Invert below mudline z [m]' },
     contact_diameter_m: { type: 'number', minimum: 0.05, maximum: 2, description: 'Contact diameter D [m]' },
     su_mudline_kpa: { type: 'number', minimum: 0, maximum: 200, description: 'Undrained strength at mudline su0 [kPa]' },
-    su_gradient_kpa_per_m: { type: 'number', minimum: 0, maximum: 50, description: 'Strength gradient rho [kPa/m]' },
+    su_gradient_kpa_per_m: { type: 'number', minimum: 0, maximum: 50, description: 'su gradient rho [kPa/m]' },
     bearing_a: { type: 'number', exclusiveMinimum: 0, maximum: 20, description: 'Nc = a (z/D)^b for z/D >= 0.1, a 0.1^b (10 z/D)^0.5 below; no default [-]' },
     bearing_b: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'Exponent b, see bearing_a; no default [-]' },
     k_max: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'Normalised max stiffness Kmax; no default [-]' },

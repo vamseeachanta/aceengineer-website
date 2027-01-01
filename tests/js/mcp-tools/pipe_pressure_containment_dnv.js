@@ -16,7 +16,7 @@ module.exports = {
     ['wall consumed', a => { a.corrosion_allowance_m = 0.02; }, /after fabrication_tolerance_pct and corrosion_allowance_m must be positive/],
     ['de-rating at SMYS', a => { a.temperature_derating_mpa = 448; }, /temperature_derating_mpa must be less than smys_mpa/],
     ['design pressure above range', a => { a.design_pressure_mpa = SENTINEL; }, /design_pressure_mpa: must be at most 200/],
-    ['text strength', a => { a.smys_mpa = '448'; }, /smys_mpa: must be a number/],
+    ['text strength', a => { a.smys_mpa = 'about 448'; }, /smys_mpa: must be a number/],
   ],
   overflowFields: ['design_pressure_mpa'],
 };

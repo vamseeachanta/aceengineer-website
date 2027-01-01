@@ -2,7 +2,7 @@
 
 // Port of worldenergydata.bsee.boem_lease_holders: who held a US Gulf lease on a date, and the 100 % check.
 //
-// Two BOEM files list owners. lease_owners_main lists only the present owners, with no end dates. The serial
+// Two BOEM files list owners. Status C in lease_owners_main identifies present owners. The serial
 // register file serreg_lease_owner_remarks lists the full set of owners after each assignment, with effective
 // and approval dates. This module replays the second file in approval order. The first one only confirms the
 // set that is still open at retrieval. Where the records do not settle the owners on a date, the answer is
@@ -84,12 +84,13 @@ function groupBy(items, keyOf) {
 
 /** The records of one lease that the owner lists use, from its line in the snapshot. */
 function readLease(snapshot, lease) {
-  const [, [register, , main, dated, , , lab]] = JSON.parse(snapshot.leases.get(lease));
+  const [, [register, , main, dated, , remarks, lab]] = JSON.parse(snapshot.leases.get(lease));
   // raw is the whole record without its number, to find repeated records.
   const present = main.filter(record => record[3].trim() === 'C').map(record => ({
     company: record[1].trim(), share: parsePercent(record[7]), aliquot: record[4].trim(), raw: JSON.stringify(record.slice(1)),
   }));
   return {
+    remarks,
     register: register.map(([, effective, , status]) => ({ effective, status: status.trim() })),
     lab: lab.map(([, , , status, effective, expiry]) => ({ effective, expiry, status: status.trim() })),
     present: groupBy(present, row => row.aliquot),
@@ -176,6 +177,21 @@ function presentMismatch(sets, present) {
 
 const holdingKey = (set, row) => JSON.stringify([set.aliquot, set.wording, row.company, round5(row.share || 0)]);
 
+// For closed leases the area-block date can be the approval day. A consolidation
+// takes effect at the start of the stated day, so the previous day is the last holding.
+function consolidationEnd(remarks) {
+  for (const [, date, text] of remarks) {
+    const match = /consolidation.*?approved effective (\d+\/\d+\/)(\d{2}|\d{4})\b.*?closed\b/is.exec(text);
+    if (!match) continue;
+    const approved = parseDate(date);
+    if (!approved && match[2].length === 2) continue;
+    const year = match[2].length === 2 ? approved.slice(0, 2) + match[2] : match[2];
+    const effective = parseDate(match[1] + year);
+    return new Date(Date.parse(effective) - 86400000).toISOString().slice(0, 10);
+  }
+  return null;
+}
+
 /** Holders over time of one lease in the snapshot. */
 class LeaseHolders {
   constructor(snapshot, lease) {
@@ -192,7 +208,7 @@ class LeaseHolders {
     this.refusal = [status, message];
   }
 
-  build({ register, lab, present, sets }) {
+  build({ register, lab, remarks, present, sets }) {
     const statuses = (lab.length ? lab : register).map(row => row.status);
     const all = codes => statuses.length > 0 && statuses.every(status => codes.has(status));
     if (all(NOT_ISSUED)) return this.refuse('not_in_force', 'the lease was never issued');
@@ -205,6 +221,7 @@ class LeaseHolders {
     const ended = all(ENDED);
     if (ended) this.end = lab.map(row => parseDate(row.expiry)).filter(Boolean).sort().at(-1) ?? null;
 
+    if (ended && statuses.every(status => status === 'CONSOL')) this.end = consolidationEnd(remarks) ?? this.end;
     const points = new Set([this.start, ...sets.map(s => s.effective).filter(day => day > this.start)]);
     for (const start of [...points].sort()) {
       if (this.end !== null && start > this.end) break;
@@ -324,5 +341,5 @@ function interestFailures(snapshot, lease) {
 }
 
 module.exports = {
-  DATED, PRESENT, COMPANIES, parseDate, parseApproval, parsePercent, clean, companyName, LeaseHolders, interestFailures,
+  DATED, PRESENT, COMPANIES, NOT_ISSUED, parseDate, parseApproval, parsePercent, clean, companyName, LeaseHolders, interestFailures,
 };

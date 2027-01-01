@@ -100,11 +100,30 @@ test('the third batch is off the pending list with the kind of its golden-case r
 });
 
 test('berthing_energy states the one-fender bound the right way round (#774 review)', () => {
-  // Energy taken by the hull or the structure lowers what the fender must absorb, so the
-  // all-energy-to-one-fender result is an upper bound on the fender demand.
+  // At fixed Cs, energy taken by the structure can only lower the demand on the fender.
   const [first] = catalogue.tools.find(e => e.name === 'berthing_energy').known_limits;
   expect(first).toMatch(/fender demand is not higher than this result/);
   expect(first).not.toMatch(/not lower than this result/);
+});
+
+test('tool_details explains when berthing energy credits hull deformation', () => {
+  const { call } = server();
+  const args = { displacement_t: 50000, approach_speed_m_s: 0.15, mass_coefficient: 1.7,
+    eccentricity_coefficient: 0.5, fender_rated_energy_kj: 470 };
+  const check = softness_coefficient => call('berthing_energy', { ...args, softness_coefficient }).structuredContent.result;
+  expect(check(0.96)).toMatchObject({ berthing_energy_kj: 459, adequate: true });
+  expect(check(1)).toMatchObject({ berthing_energy_kj: 478.125, adequate: false });
+  const { entry } = call('tool_details', { tool: 'berthing_energy' }).structuredContent.result;
+  const limits = entry.known_limits.join(' ');
+  expect(limits).toMatch(/one fender absorbs the calculated energy after applying Cs/i);
+  expect(limits).toMatch(/only Cs = 1 ignores hull absorption/i);
+});
+
+test('tool_details treats tug efficiency as a supplied input without a fixed size trend', () => {
+  const { entry } = server().call('tool_details', { tool: 'bollard_pull_required' }).structuredContent.result;
+  const limits = entry.known_limits.join(' ');
+  expect(limits).toMatch(/tug efficiency is a supplied input.*tug characteristics, sea state and towing arrangement/i);
+  expect(limits).not.toMatch(/falls with tug size/i);
 });
 
 test('the fourth batch is off the pending list with the kind of its golden-case review basis', () => {
@@ -360,6 +379,45 @@ test('the twenty-second batch is off the pending list with the kind of its golde
   const kinds = {
     pipe_pressure_containment_dnv: 'hand calculation only',
     tug_beam_coefficients: 'published example',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the twenty-third batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    pile_axial_capacity_clay: 'independent code',
+    pile_axial_capacity_sand_cpt: 'independent code',
+    pile_axial_capacity_sand_icp05: 'independent code',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the twenty-fourth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    energy_tech_screen: 'independent code',
+  };
+  for (const [name, kind] of Object.entries(kinds)) {
+    expect(EVIDENCE_PENDING).not.toContain(name);
+    expect(tools.find(t => t.name === name).evidence.checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).checked_against.check_kind).toBe(kind);
+    expect(catalogue.tools.find(e => e.name === name).known_limits.length).toBeGreaterThan(0);
+  }
+});
+
+test('the twenty-fifth batch is off the pending list with the kind of its golden-case review basis', () => {
+  const kinds = {
+    power_path_availability: 'independent code',
+    pipeline_wall_check: 'hand calculation only',
   };
   for (const [name, kind] of Object.entries(kinds)) {
     expect(EVIDENCE_PENDING).not.toContain(name);

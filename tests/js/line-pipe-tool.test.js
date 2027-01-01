@@ -53,7 +53,7 @@ test('the worked example shows before any download, with the mark and the notice
   expect($('form').hidden).toBe(false);
   expect($('nojs').hidden).toBe(true);
   expect($('mark').textContent).toBe('Listed size');
-  expect($('answer').textContent).toMatch(/API RP 1111 needs the most wall, 23\.009 mm\. No listed wall can be recommended: 25\.400 mm/);
+  expect($('catalogue').textContent).toMatch(/API RP 1111 needs the most wall, 23\.009 mm\. No listed wall can be recommended: 25\.400 mm/);
   expect($('req').rows).toHaveLength(4);
   expect($('walls').rows).toHaveLength(N.worked.walls.length);
   expect($('exact').hidden).toBe(true);
@@ -77,7 +77,7 @@ test('a listed size answers with the lightest passing listed wall', async () => 
   await type('pressure', '15');
   expect(requested).toEqual(['../assets/data/line-pipe-table-v1/index.json', '../assets/data/line-pipe-table-v1/x65.json']);
   expect($('mark').textContent).toBe('Listed size');
-  expect($('answer').textContent).toMatch(/Governing check: buckle propagation under DNV-ST-F101, 14\.659 mm required\. Lightest listed wall that passes every check: 15\.875 mm \(no schedule name\)\./);
+  expect($('catalogue').textContent).toMatch(/Governing check: buckle propagation under DNV-ST-F101, 14\.659 mm required\. Lightest listed wall that passes every check: 15\.875 mm \(no schedule name\)\./);
   expect($('walls').querySelector('.lp-lightest th').textContent).toBe('15.875');
   expect($('exact').hidden).toBe(true);
   await choose('size', '4');
@@ -95,7 +95,7 @@ test('an in-between size is marked, gives no listed walls and offers the exact c
   await type('od', '300');
   expect($('size').value).toBe('other');
   expect($('mark').textContent).toBe('Interpolated between NPS 10 and NPS 12');
-  expect($('answer').textContent).toMatch(/Listed walls are checked at table sizes only/);
+  expect($('catalogue').textContent).toMatch(/Listed walls are checked at table sizes only/);
   expect($('walls-box').hidden).toBe(true);
   expect($('exact').hidden).toBe(false);
   expect($('ask').textContent).toBe('Want the exact calculation for this size?');
@@ -150,7 +150,7 @@ test('a failed download clears the answer, also after a successful lookup', asyn
   const { window, $, choose, type } = await page();
   await choose('grade', 'X80');
   await type('depth', '10');
-  expect($('answer').textContent).toMatch(/Lightest listed wall that passes every check: 14\.275 mm \(SCH 60\)/);
+  expect($('catalogue').textContent).toMatch(/Lightest listed wall that passes every check: 14\.275 mm \(SCH 60\)/);
   window.fetch = jest.fn(async () => ({ ok: false, status: 503, json: async () => null }));
   await choose('grade', 'B');
   expect($('load').textContent).toMatch(/could not be loaded \(HTTP 503\), so no answer is shown/);
@@ -185,7 +185,7 @@ test('every size option carries the table diameter, and NPS 5 is a listed size b
 test('the answer repeats the values read', async () => {
   const { $, type, window } = await page();
   await type('depth', '500');
-  expect($('answer').textContent).toMatch(/^For 323\.85 mm, X65 \(worked\), 30 MPa and 500 m: /);
+  expect($('catalogue').textContent).toMatch(/^For 323\.85 mm, X65 \(worked\), 30 MPa and 500 m: /);
   window.close();
 });
 
@@ -225,7 +225,7 @@ test('keyboard and phone: every control is labelled, buttons do not submit, no r
     expect([control.id, Boolean(control.closest('label') || doc.querySelector(`label[for="${control.id}"]`))]).toEqual([control.id, true]);
   }
   for (const b of doc.querySelectorAll('#ae-pipe-burst button')) expect([b.id, b.type]).toEqual([b.id, 'button']);
-  expect(doc.querySelectorAll('#lp-form input[inputmode="decimal"]')).toHaveLength(3);
+  expect(doc.querySelectorAll('#lp-form input[inputmode="decimal"]')).toHaveLength(9);
   expect(doc.querySelectorAll('#lp-size option')).toHaveLength(N.sizes + 1);
   expect(html).not.toMatch(/Download all|line-pipe-walls-v2|download>/);
   expect(html).toMatch(/@media\(max-width:520px\)\{[^@]*?\.lp-picks\{grid-template-columns:1fr\}/);
@@ -242,7 +242,7 @@ test('the purpose sits directly under the title and the order follows the articl
   expect(purpose).toMatch(/check a wall that another party has proposed/);
   expect(purpose).toMatch(/It does not settle/);
   const order = [...doc.querySelectorAll('article > section > h2')].map(h => h.id);
-  expect(order).toEqual(['summary', 'can-do', 'tool-h', 'trust', 'reproduce', 'method', 'limits', 's11', 'refs']);
+  expect(order).toEqual(['summary', 'can-do', 'tool-h', 'trust', 'reproduce', 'method', 'limits', 'refs', 's11']);
   const summary = doc.querySelector('.summary p').textContent.split(/\s+/).filter(Boolean);
   expect(summary.length).toBeLessThanOrEqual(120);
   expect(doc.querySelectorAll('#can-do + ul > li')).toHaveLength(3);
@@ -250,7 +250,7 @@ test('the purpose sits directly under the title and the order follows the articl
   // Limits, Continual improvement and references come after the folds.
   const art = doc.querySelector('article').cloneNode(true);
   art.querySelectorAll('details, script, style, pre, #lp-out, #lp-form').forEach(el => el.remove());
-  for (const id of ['limits', 's11', 'refs']) art.querySelector('#' + id).closest('section').remove();
+  for (const id of ['limits', 'refs', 's11']) art.querySelector('#' + id).closest('section').remove();
   const words = art.textContent.split(/\s+/).filter(Boolean).length;
   expect(words).toBeLessThanOrEqual(730);
 });
@@ -322,9 +322,9 @@ test('every count in the text, tables and metadata comes from the new table', ()
   expect(N.index_bytes).toBeLessThan(20000);
 });
 
-test('the article ends with Continual improvement before the references, and the word count is current', () => {
+test('the article ends with Continual improvement after the references, and the word count is current', () => {
   const doc = new JSDOM(read(slug)).window.document;
-  expect(doc.querySelector('#s11').textContent).toBe('Continual improvement');
+  expect(doc.querySelector('article > section:last-child h2').textContent).toBe('Continual improvement');
   const node = [...doc.querySelectorAll('script[type="application/ld+json"]')]
     .flatMap(el => { const ld = JSON.parse(el.textContent); return [].concat(ld['@graph'] || ld); })
     .find(n => n.wordCount);
@@ -396,4 +396,254 @@ test('a refusal or a busy server is reported, not turned into a number', async (
   const text = prompt(pipeFor('X65', 300, 22, 800));
   expect(text).toMatch(/outside diameter 300 mm, grade X65 \(SMYS 450 MPa, SMTS 535 MPa\)/);
   expect(text).toMatch(/Say which checks no tool covers\./);
+});
+
+test('use comes first, asks once more and clears stale output before the generic fallback', async () => {
+  const { $, choose, type, window } = await page();
+  expect($('form').querySelector('select, input').id).toBe('lp-use');
+  expect($('use').labels[0].textContent).toContain('What is the line used for?');
+  await choose('use', 'gas');
+  await choose('use', 'unknown');
+  expect($('out').hidden).toBe(true);
+  expect($('retry').hidden).toBe(false);
+  expect($('use').value).toBe('');
+  await type('pressure', '10');
+  expect($('out').hidden).toBe(true);
+  await choose('use', 'unknown');
+  expect($('out').hidden).toBe(false);
+  expect($('retry').hidden).toBe(true);
+  expect($('context').textContent).toMatch(/generic case.*omits.*service/i);
+  expect($('pressure').value).toBe('30');
+  expect($('decision').textContent).toContain('23.009 mm');
+  expect($('map').querySelectorAll('[data-segment]')).toHaveLength(0);
+  window.close();
+});
+
+test('service maps share axes, show only matching as-built records and keep missing data empty', async () => {
+  const { $, choose, window } = await page();
+  const controls = ['density', 'ca', 'safety', 'moment', 'tension', 'weight'];
+  const axes = $('map').querySelector('[data-axes]')?.textContent;
+  expect(axes).toContain('Water depth');
+  const seen = new Set();
+  for (const [use, count, product] of [
+    ['production', 4, /^(BLKG|BLKO)$/], ['gas', 4, /^GAS$/], ['oil', 4, /^OIL$/],
+    ['water', 4, /^H2O$/], ['lift', 5, /^(LIFT|INJ)$/], ['inner', 2, /^BLKO$/], ['carrier', 2, /^CSNG$/],
+  ]) {
+    await choose('use', use);
+    expect($('map').querySelector('[data-axes]').textContent).toBe(axes);
+    expect($('map').querySelectorAll('[data-segment]')).toHaveLength(count);
+    expect($('observations').rows).toHaveLength(count);
+    for (const row of $('observations').rows) {
+      const [id, code, size, wall, grade, depth, maop] = [...row.cells].map(c => c.textContent);
+      expect(seen.has(id)).toBe(false);
+      seen.add(id);
+      expect(code).toMatch(product);
+      expect(size).toBeTruthy();
+      const filed = { '19658': ['1.219 / 1.125 / 1.000', 'X65'], '19659': ['0.875 / 0.752', 'X65'] };
+      expect([wall, grade]).toEqual(filed[id] || ['—', '—']);
+      expect(Number(depth)).toBeGreaterThan(0);
+      expect(Number(maop)).toBeGreaterThan(0);
+      expect($('map').querySelector('[data-segment="' + id + '"]')).not.toBeNull();
+    }
+    for (const field of controls) expect($(field).labels[0].textContent).toMatch(/assumed/i);
+    expect($('decision').textContent).toMatch(use === 'inner' ? /inner pipe/ : use === 'carrier' ? /carrier pipe/ : /single pipe/);
+    expect($('req').rows).toHaveLength(4);
+  }
+  await choose('use', 'gas');
+  const point = $('map').querySelector('[data-segment="19659"]');
+  expect(point.querySelector('title').textContent).toMatch(/2263\.7 m.*25\.55 MPa/);
+  expect($('observations').textContent).toContain('16653043');
+  window.close();
+});
+
+test('a pipe-in-pipe component cannot inherit the other pipe’s loads or a single-pipe pass', async () => {
+  const { $, choose, type, window } = await page();
+  expect($('use')).not.toBeNull();
+  await choose('use', 'inner');
+  expect($('context').textContent).toMatch(/dry annulus/i);
+  const inner = $('req').textContent;
+  await type('depth', '500');
+  expect($('req').textContent).toBe(inner);
+  expect($('decision').textContent).toMatch(/pressure containment/);
+  expect($('req').rows[0].cells[2].textContent).toBe('—');
+  expect($('walls-box').hidden).toBe(true);
+  expect($('answer').textContent).not.toMatch(/passes|recommended/i);
+  await choose('use', 'carrier');
+  expect($('context').textContent).toMatch(/annulus pressure/i);
+  expect($('req').rows[0].cells[2].textContent).not.toBe('—');
+  expect($('limits').textContent).toMatch(/no method.*coupled/i);
+  expect($('walls-box').hidden).toBe(true);
+  await choose('annulus', 'flooded');
+  expect($('results').hidden).toBe(true);
+  expect($('exact').hidden).toBe(true);
+  expect($('answer').textContent).toMatch(/no method/i);
+  window.close();
+});
+
+test('a rating shortfall, impossible load or bad assumption never leaves a recommendation', async () => {
+  const { $, choose, type, window } = await page();
+  expect($('rating')).not.toBeNull();
+  await choose('use', 'water');
+  await type('rating', '12');
+  expect($('limits').textContent).toMatch(/exceeds.*12 MPa/);
+  expect($('walls-box').hidden).toBe(true);
+  expect($('map').querySelector('[data-rating]').getAttribute('data-rating')).toBe('12');
+  await type('rating', '');
+  await type('tension', '900000');
+  expect($('decision').textContent).toMatch(/no solution/i);
+  expect($('walls-box').hidden).toBe(true);
+  await type('density', '-5');
+  expect($('results').hidden).toBe(true);
+  expect($('density').getAttribute('aria-invalid')).toBe('true');
+  $('reset').click();
+  await type('pressure', '30');
+  expect($('use').value).toBe('generic');
+  expect($('ca').value).toBe('0');
+  expect($('walls-box').hidden).toBe(false);
+  window.close();
+});
+
+test('the service screen uses the table, accounts for loss and keeps unavailable checks open', () => {
+  const service = require('../../assets/js/line-pipe-service-v1.js');
+  const grade = readJson('x65-worked.json');
+  const query = { nps: 12, grade: grade.grade, pressure_mpa: 30, depth_m: 1500 };
+  const calc = (extra = {}, q = {}) => service.screen(index, grade, { ...query, ...q },
+    { ...service.presets.generic, ...extra });
+  const base = calc();
+  expect(base.values).toEqual(lookup(index, grade, query).required_mm);
+  expect(base.open).toBe(true);
+  expect(base.driver).toBe('propagation');
+  const loss = calc({ ca: 3, arrestors: true });
+  expect(loss.values[3]).toBeCloseTo(base.values[3] + 3 / 0.875, 6);
+  expect(loss.values[0]).toBeCloseTo(base.values[0] + 3, 6);
+  expect(loss.driver).toBe('pressure');
+  expect(loss.values[2]).toBeNull();
+  expect(calc({ arrestors: true }, { pressure_mpa: 5 }).driver).toBe('collapse');
+  const high = calc({ safety: 'high' });
+  expect(high.values[3]).toBeGreaterThan(base.values[3]);
+  expect(high.values[4]).toBeGreaterThan(base.values[4]);
+  expect(calc({ safety: 'high' }, { pressure_mpa: 50 }).values[3]).toBeNull();
+  expect(calc({ safety: 'high' }, { pressure_mpa: 50 }).open).toBe(true);
+});
+
+test('installation stress and submerged mass floors agree with independent section calculations', () => {
+  const service = require('../../assets/js/line-pipe-service-v1.js');
+  const grade = readJson('x65-worked.json');
+  const q = { nps: 12, grade: grade.grade, pressure_mpa: 5, depth_m: 10 };
+  const calc = extra => service.screen(index, grade, q, { ...service.presets.generic, ...extra });
+  const lay = calc({ tension: 500, moment: 300 });
+  expect(lay.driver).toBe('installation');
+  const d = 323.85;
+  const bore = d - 2 * lay.wall;
+  const area = Math.PI * (d ** 2 - bore ** 2) / 4;
+  const z = Math.PI * (d ** 4 - bore ** 4) / (32 * d);
+  expect(500000 / area + 300e6 / z).toBeCloseTo(0.6 * 448.16, 6);
+  const bed = calc({ weight: 25, density: 80 });
+  expect(bed.driver).toBe('weight');
+  const fluid = (d - 2 * bed.wall) ** 2;
+  expect(Math.PI / 4e6 * (7850 * (d ** 2 - fluid) + 80 * fluid - 1025 * d ** 2)).toBeCloseTo(25, 6);
+  expect(calc({ weight: 25, density: 850 }).wall).toBeLessThan(bed.wall);
+});
+
+test('exact requests use the selected DNV class and exclude inapplicable propagation and sea loads', async () => {
+  const pipe = { ...pipeFor('X65', 219.075, 30, 500), safety: 'high', component: 'inner', ca: 3 };
+  const result = await exact(localCaller().call, pipe);
+  expect(result.results.map(r => r.state)).toEqual(Array(4).fill('pressure'));
+  const dnv = result.results.find(r => r.code === 'DNV-ST-F101');
+  const p = 1.1 * 30 * 1.308 * 1.15;
+  expect(dnv.wall_mm).toBeCloseTo(219.075 * p / (p + 4 * 0.96 * 450 / Math.sqrt(3)) / 0.875 + 3 / 0.875, 5);
+  expect(prompt(pipe)).toMatch(/inner pipe.*high safety class.*3 mm/s);
+  const arrest = await exact(localCaller().call, { ...pipe, component: undefined, arrestors: true });
+  expect(arrest.results.some(r => r.state === 'propagation')).toBe(false);
+  expect(arrest.results.some(r => r.state === 'collapse' && r.converged)).toBe(true);
+});
+
+test('the plot changes with the assumptions and a grid cell uses the same calculation as the answer', async () => {
+  const { $, type, choose, window } = await page();
+  expect($('map')).not.toBeNull();
+  await choose('use', 'gas');
+  expect($('decision').textContent).toContain('on-bottom weight');
+  const old = $('map').innerHTML;
+  await type('density', '900');
+  expect($('decision').textContent).toContain('collapse');
+  expect($('map').innerHTML).not.toBe(old);
+  $('map').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+  expect($('probe').textContent).toContain('622.9 m');
+  const value = $('probe').textContent.match(/of (\d+\.\d+) mm/)[1];
+  await type('depth', '622.9');
+  expect($('decision').textContent).toContain(value + ' mm');
+  await choose('arrestors', 'wall');
+  expect($('decision').textContent).toContain('propagation');
+  await type('pressure', '60');
+  expect($('results').hidden).toBe(true);
+  window.close();
+});
+
+test('the generic catalogue pressure limit comes from the lowest of the four independent pressure capacities', async () => {
+  const { $, window } = await page();
+  const row = [...$('walls').rows].find(r => r.cells[0].textContent === '12.700');
+  // DNV pressure capacity on reduced t1 controls the worked wall.
+  const t1 = 0.875 * 12.7;
+  const p = 4 * t1 * 0.96 * 448.16 / (Math.sqrt(3) * (323.85 - t1) * 1.138 * 1.15 * 1.1);
+  expect(row.querySelector('[data-capacity]')?.textContent).toBe(p.toFixed(3));
+  window.close();
+});
+
+test('the service summary names the drivers computed for all eight worked cases', () => {
+  const doc = new JSDOM(read(slug)).window.document;
+  const rows = [...doc.querySelectorAll('#lp-cases tr')].map(r => r.textContent);
+  expect(rows).toHaveLength(8);
+  for (const [i, driver] of ['propagation', 'propagation', 'weight', 'collapse', 'pressure',
+    'bending', 'pressure', 'propagation'].entries()) {
+    expect(rows[i]).toContain(driver);
+  }
+  expect(rows[0]).toContain('23.009');
+  expect(rows[2]).toContain('18.390');
+  expect(rows[6]).toContain('inner pipe');
+  expect(rows[7]).toContain('carrier pipe');
+});
+
+test('an extra section requirement can take an otherwise valid propagation wall out of range', () => {
+  const { screen, presets } = require('../../assets/js/line-pipe-service-v1.js');
+  const grade = readJson('x65-worked.json');
+  const q = { nps: 12, grade: grade.grade, pressure_mpa: 15, depth_m: 500 };
+  const loaded = screen(index, grade, q, { ...presets.generic, weight: 105 });
+  expect(loaded.values[5]).not.toBeNull();
+  expect(loaded.driver).toBe('weight');
+  expect(loaded.wall).toBeGreaterThan(323.85 / 15);
+  expect(loaded.open).toBe(true);
+});
+
+test('a loss reserve that leaves no viable pressure wall cannot yield a zero or crash the map', () => {
+  const { screen, presets } = require('../../assets/js/line-pipe-service-v1.js');
+  const grade = readJson('x65.json');
+  for (const preset of [presets.inner, presets.generic]) {
+    const out = screen(index, grade, { nps: 2, grade: 'X65', pressure_mpa: 30, depth_m: 1500 },
+      { ...preset, ca: 30 });
+    expect(out.wall).toBeNull();
+    expect(out.open).toBe(true);
+  }
+});
+
+test('selecting coincident BSEE points reads both records without changing the design loads', async () => {
+  const { $, window, choose } = await page();
+  await choose('use', 'inner');
+  const before = $('decision').textContent;
+  $('map').querySelector('[data-segment="18295"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  expect($('probe').textContent).toMatch(/18295.*18735.*MAOP.*13750 psi/);
+  expect($('pressure').value).toBe('30');
+  expect($('decision').textContent).toEqual(before);
+  window.close();
+});
+
+test('a missing BSEE overlay leaves the independent calculation usable without stale points', async () => {
+  const { $, window, choose } = await page();
+  const fetch = window.fetch;
+  window.fetch = url => url.includes('line-pipe-bsee') ? Promise.resolve({ ok: false, status: 503 }) : fetch(url);
+  await choose('use', 'oil');
+  expect($('results').hidden).toBe(false);
+  expect($('decision').textContent).toContain('collapse');
+  expect($('sample').hidden).toBe(true);
+  expect($('load').textContent).toMatch(/BSEE.*unavailable/);
+  window.close();
 });

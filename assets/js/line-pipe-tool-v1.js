@@ -7,10 +7,12 @@
 (function (root, factory) {
   'use strict';
   const node = typeof module === 'object' && module.exports;
-  const api = factory(() => (node ? require('./calculator-inputs.js') : root.CalcInputs));
+  const api = factory(() => (node ? require('./calculator-inputs.js') : root.CalcInputs),
+    node ? require('./line-pipe-service-v1.js') : root.LinePipeService,
+    node ? require('./line-pipe-map-v1.js') : root.LinePipeMap);
   if (node) module.exports = api;
   else root.LinePipeTool = api;
-}(typeof self !== 'undefined' ? self : this, function (calcInputs) {
+}(typeof self !== 'undefined' ? self : this, function (calcInputs, service, map) {
   'use strict';
 
   const DATA = '../assets/data/line-pipe-table-v1/';
@@ -30,6 +32,12 @@
   const SPECS = {
     od: { label: 'Outside diameter', unit: 'mm', minExclusive: 0 },
     pressure: { label: 'Design pressure', unit: 'MPa', min: 0 },
+    density: { label: 'Fluid density', unit: 'kg/m³', min: 0, maxExclusive: 7850 },
+    ca: { label: 'Corrosion allowance', unit: 'mm', min: 0 },
+    tension: { label: 'Lay tension', unit: 'kN', min: 0 },
+    moment: { label: 'Bending moment', unit: 'kN·m', min: 0 },
+    weight: { label: 'Submerged mass', unit: 'kg/m', min: 0 },
+    rating: { label: 'Pressure rating', unit: 'MPa', minExclusive: 0 },
     depth: { label: 'Water depth', unit: 'm', min: 0 },
   };
   const COMMA = ' Use a point for decimals and no thousands separator, for example 10000 or 30.5.';
@@ -124,7 +132,11 @@
           const us = checks.map((c, i) => (c.code === code ? answer.utilisation[i][j] : undefined)).filter(u => u !== undefined);
           return us.some(u => u === null) && !us.some(u => u !== null && u > 1) ? null : Math.max(...us.filter(u => u !== null));
         });
-        return { mm: w.mm, name: wallName(w), byCode, passing: answer.passing[j] };
+        // At a listed wall each pressure utilisation is linear in design
+        // pressure. P/max(u) is the lowest capacity under the four strategies.
+        const pressure = answer.utilisation.filter((_, i) => checks[i].state === 'pressure').map(row => row[j]);
+        const capacity = pressure.some(u => u === null) ? null : answer.pressure_mpa / Math.max(...pressure);
+        return { mm: w.mm, name: wallName(w), byCode, passing: answer.passing[j], capacity };
       });
       if (answer.lightest !== null) {
         const w = answer.walls[answer.lightest];
@@ -159,10 +171,14 @@
     const mark = $('mark');
     mark.textContent = view.mark;
     mark.className = 'lp-mark lp-' + view.kind.replace(/ .*/, '');
-    $('answer').textContent = [view.sentence, view.lightest].filter(Boolean).join(' ');
+    $('answer').textContent = view.rows ? '' : view.sentence;
+    $('catalogue').hidden = !view.rows || !view.sentence;
+    $('catalogue').textContent = view.rows ? [view.sentence, view.lightest].filter(Boolean).join(' ') : '';
     const results = $('results');
     results.hidden = !view.rows;
     if (view.rows) {
+      if (!view.walls && view.sentence) $('req-notes').after($('catalogue'));
+      else $('walls-box').querySelector('summary').after($('catalogue'));
       const bars = $('bars');
       const values = view.rows.map(r => r.required).filter(v => v !== null);
       const top = Math.max(...values, ...(view.walls || []).map(w => w.mm), 1);
@@ -214,7 +230,9 @@
           if (j === view.lightestIndex) tr.className = 'lp-lightest';
           const th = el(doc, 'th', mm(w.mm));
           th.scope = 'row';
-          tr.append(th, el(doc, 'td', w.name));
+          const limit = el(doc, 'td', w.capacity === null ? 'open' : mm(w.capacity));
+          limit.setAttribute('data-capacity', '');
+          tr.append(th, el(doc, 'td', w.name), limit);
           w.byCode.forEach(u => tr.append(el(doc, 'td', u === null ? 'open' : u.toFixed(3))));
           tr.append(el(doc, 'td', w.passing === true ? 'Passes' : w.passing === false ? 'Fails' : 'Open'));
           wb.append(tr);
@@ -226,15 +244,15 @@
 
   function exactView(doc, out) {
     const list = el(doc, 'ul');
-    const order = ['API-RP-1111', 'DNV-ST-F101', 'ASME-B31.4', 'ASME-B31.8'];
+    const order = CODES;
     out.results.slice().sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code)).forEach(r => {
       const name = CODE[r.code] + ' ' + STATE[r.state];
-      const at = r.error ? '' : ', utilisation ' + r.utilisation.toFixed(6) + ' at ' + r.wall_mm.toFixed(4) + ' mm';
+      const at = r.error ? '' : ', utilisation ' + r.utilisation.toFixed(6) + ' at ' + (r.base_mm ?? r.wall_mm).toFixed(4) + ' mm' + (r.base_mm ? ' before loss reserve' : '');
       let text;
       if (r.error) text = name + ' (' + r.tool + '): no result. ' + r.error;
       else if (r.converged) {
         text = name + ': ' + (Math.ceil(r.wall_mm * 1000 - 1e-6) / 1000).toFixed(3) + ' mm (' + r.tool +
-          (r.tool === 'pipe_wall_thickness' ? ', wall given directly' : at) + ').';
+          (r.tool === 'pipe_wall_thickness' && !r.base_mm ? ', wall given directly' : at) + ').';
       } else if (r.utilisation < 1) {
         // Passes at the wall where the search stopped (the tool's smallest wall or
         // the call limit): the required wall is that or less.
@@ -247,11 +265,60 @@
     return list;
   }
 
+  function renderService(doc, index, grade, query, input, answer, records) {
+    const $ = id => doc.getElementById('lp-' + id);
+    const view = describe(answer, index);
+    if (!view.rows) return renderInto(doc, view);
+    const result = service.screen(index, grade, query, input, answer);
+    const generic = service.presets.generic;
+    const original = !result.noPressure && input.pipe === generic.pipe && !input.rating &&
+      ['density', 'ca', 'tension', 'moment', 'weight', 'safety', 'arrestors'].every(k => input[k] === generic[k]);
+    if (!original) {
+      view.walls = null;
+      view.sentence = view.lightest = '';
+      view.rows.forEach((r, i) => {
+        r.required = result.values[i];
+        const reason = result.reasons[i];
+        r.note = !reason ? '' : /^(unsupported|failed|crosses|no result at)/.test(reason) ? nullReason(reason) : reason;
+      });
+    }
+    if (input.component === 'inner' && !result.interpolated) {
+      view.mark = 'Listed size';
+      view.exactOffer = false;
+      view.kind = 'listed';
+    }
+    if (result.interpolated) {
+      view.exactOffer = true;
+      if (answer.status === 'listed') view.mark = 'Interpolated for safety class';
+      view.kind = 'interpolated';
+    }
+    renderInto(doc, view);
+    map.render(doc, index, grade, query, { ...input, od: answer.od_mm }, result, records);
+    const limitations = [];
+    if (!input.rating) limitations.push('Pressure rating unknown.');
+    else if (query.pressure_mpa > input.rating) limitations.push('Design pressure exceeds the entered rating of ' + input.rating + ' MPa.');
+    else limitations.push('Design pressure is within the entered rating of ' + input.rating + ' MPa for pressure alone.');
+    if (input.component) limitations.push('There is no method here for coupled pipe-in-pipe loads, lay stress or assembly weight.');
+    else limitations.push('Combined pressure, tension and depth are unverified.');
+    if (input.arrestors) limitations.push('Arrestor design remains open.');
+    if (result.propagationOutside) limitations.push('DNV propagation is out of range at the largest wall.');
+    if (result.open) limitations.push('No final wall can be selected.');
+    $('limits').textContent = limitations.join(' ');
+    const floor = t => t === null ? 'no solution' : mm(t) + ' mm';
+    $('floors').textContent = input.component ? 'The pressure screen covers this component alone. Density does not affect it.' :
+      'Installation ' + (input.tension || input.moment ? 'needs ' + floor(result.floors.installation) : 'loads omitted') +
+      '. The submerged weight target needs ' + floor(result.floors.weight) + '.';
+  }
+
   function attach(doc, win) {
     const $ = id => doc.getElementById('lp-' + id);
     const form = $('form');
-    if (!form || !win.LinePipeTable || !win.CalcInputs) return;
+    if (!form || !win.LinePipeTable || !win.CalcInputs || !service || !map) return;
     const fields = { size: $('size'), od: $('od'), grade: $('grade'), pressure: $('pressure'), depth: $('depth') };
+    const options = ['density', 'ca', 'safety', 'arrestors', 'tension', 'moment', 'weight', 'rating', 'annulus'];
+    for (const key of options) fields[key] = $(key);
+    const use = $('use');
+    let examples;
     const status = $('load');
     let index = null;
     const grades = {};
@@ -272,41 +339,98 @@
       $('problem').textContent = message || '';
     }
 
+    function loadPreset(key) {
+      const preset = service.presets[key];
+      use.value = key;
+      $('settings').hidden = $('out').hidden = false;
+      $('retry').hidden = true;
+      $('context').textContent = preset.note;
+      for (const k of ['size', 'grade', 'pressure', 'depth', ...options]) fields[k].value = preset[k] ?? '';
+      fields.od.value = fields.size.selectedOptions[0].dataset.od;
+      fields.arrestors.value = preset.arrestors ? 'separate' : 'wall';
+      fields.annulus.value = 'dry';
+      fields.annulus.closest('label').hidden = !preset.component;
+      fields.arrestors.closest('label').hidden = preset.component === 'inner';
+      $('lay').hidden = Boolean(preset.component);
+      $('pressure-label').textContent = preset.component === 'carrier' ? 'Annulus design (MPa)' :
+        preset.component === 'inner' ? 'Bore design (MPa)' : 'Design pressure (MPa)';
+    }
+
+    function clear() {
+      pending = lastPipe = null;
+      $('exact-out').replaceChildren();
+      $('prompt').value = $('copied').textContent = status.textContent = '';
+      $('results').hidden = $('exact').hidden = true;
+      $('answer').textContent = '';
+      mark(null, '');
+    }
+
+    use.addEventListener('change', () => {
+      if (use.value === 'unknown' && $('retry').hidden) {
+        clear();
+        $('out').hidden = $('settings').hidden = true;
+        $('retry').hidden = false;
+        $('context').textContent = '';
+        use.value = '';
+        return;
+      }
+      loadPreset(use.value === 'unknown' ? 'generic' : use.value);
+      update();
+    });
+
     async function update() {
+      clear();
+      if (!use.value) return;
       const ticket = (pending = {});
+      const input = { ...service.presets[use.value] };
+      const fail = (field, sentence) => {
+        mark(field, field ? sentence : '');
+        renderInto(doc, { kind: 'invalid', mark: 'No answer', sentence });
+      };
+      if (input.component && fields.annulus.value !== 'dry') {
+        return fail(null, 'There is no method for a flooded annulus or coupled pipe-in-pipe response. No wall is given.');
+      }
+      const raw = values();
+      for (const k of options) {
+        if (!SPECS[k] || (k === 'rating' && !raw[k].trim())) continue;
+        if (input.component && ['tension', 'moment', 'weight'].includes(k)) continue;
+        const parsed = parse(raw[k], k);
+        if (parsed.error) return fail(k, parsed.error);
+        input[k] = parsed.value;
+      }
+      input.safety = raw.safety;
+      input.arrestors = raw.arrestors === 'separate';
       let gradeData;
+      let records = [];
       try {
         status.textContent = index ? '' : 'Loading the table…';
-        gradeData = await ensure(fields.grade.value);
+        gradeData = await ensure(raw.grade);
       } catch (e) {
         if (ticket !== pending) return;
-        const message = 'The table could not be loaded (' + e.message + '), so no answer is shown for these inputs. Reload the page to try again.';
-        status.textContent = message;
-        mark(null, '');
-        $('exact-out').replaceChildren();
-        $('prompt').value = '';
-        lastPipe = null;
-        renderInto(doc, { kind: 'invalid', mark: 'No answer', sentence: message });
-        return;
+        status.textContent = 'The table could not be loaded (' + e.message + '), so no answer is shown for these inputs. Reload the page to try again.';
+        return fail(null, status.textContent);
       }
       if (ticket !== pending) return;
       status.textContent = '';
-      const read = readInputs(values(), index);
-      $('exact-out').replaceChildren();
-      if (read.problem) {
-        mark(read.problem[0], read.problem[1]);
-        renderInto(doc, { kind: 'invalid', mark: 'No answer', sentence: read.problem[1] });
-        return;
+      if (use.value !== 'generic') {
+        try {
+          if (!examples) examples = await get('../assets/data/line-pipe-bsee.json');
+          if (!Array.isArray(examples[use.value])) throw new Error('Missing service records');
+          records = examples[use.value];
+        } catch {
+          if (ticket !== pending) return;
+          status.textContent = 'BSEE points are unavailable. The wall calculation uses your inputs alone.';
+        }
+        if (ticket !== pending) return;
       }
-      mark(null, '');
+      const read = readInputs(raw, index);
+      if (read.problem) return fail(...read.problem);
       const answer = win.LinePipeTable.lookup(index, gradeData, read.query);
-      const view = describe(answer, index);
-      renderInto(doc, view);
+      if (input.ca >= answer.od_mm / 2) return fail('ca', 'Corrosion allowance leaves no bore. Enter a smaller loss.');
+      renderService(doc, index, gradeData, read.query, input, answer, records);
       const g = index.grades[read.query.grade];
-      const od = read.query.od_mm !== undefined ? read.query.od_mm : index.sizes.find(s => s.nps === read.query.nps).od_mm;
-      lastPipe = g ? { od_mm: od, grade: read.query.grade, smys_mpa: g.smys_mpa, smts_mpa: g.smts_mpa,
-        pressure_mpa: read.query.pressure_mpa, depth_m: read.query.depth_m, starts: answer.required_mm || [],
-        inside: answer.status !== 'outside the table' } : null;
+      lastPipe = g ? { ...input, od_mm: answer.od_mm, grade: read.query.grade, smys_mpa: g.smys_mpa, smts_mpa: g.smts_mpa,
+        pressure_mpa: read.query.pressure_mpa, depth_m: read.query.depth_m, starts: answer.required_mm || [] } : null;
       $('prompt').value = lastPipe && win.LinePipeExact ? win.LinePipeExact.prompt(lastPipe) : '';
       $('ask').textContent = answer.status === 'outside the table'
         ? 'Want the exact calculation for this pipe?'
@@ -332,29 +456,32 @@
       fields.size.value = opt ? opt.value : 'other';
       update();
     });
-    for (const k of ['grade', 'pressure', 'depth']) fields[k].addEventListener(k === 'grade' ? 'change' : 'input', update);
+    for (const k of ['grade', 'pressure', 'depth', ...options]) {
+      fields[k].addEventListener(fields[k].tagName === 'SELECT' ? 'change' : 'input', update);
+    }
     form.addEventListener('submit', e => { e.preventDefault(); update(); });
     $('reset').addEventListener('click', () => {
-      fields.size.value = WORKED.size; fields.od.value = WORKED.od; fields.grade.value = WORKED.grade;
-      fields.pressure.value = WORKED.pressure; fields.depth.value = WORKED.depth;
+      loadPreset('generic');
       update();
     });
     $('run').addEventListener('click', async () => {
       if (!lastPipe || !win.LinePipeExact) return;
+      const pipe = lastPipe;
       const out = $('exact-out');
       const button = $('run');
       button.disabled = true;
       out.replaceChildren(el(doc, 'p', 'Calling the Deckhand tools…'));
       try {
-        const result = await win.LinePipeExact.exact(win.LinePipeExact.httpCaller(win.fetch.bind(win)), lastPipe, lastPipe.starts);
+        const result = await win.LinePipeExact.exact(win.LinePipeExact.httpCaller(win.fetch.bind(win)), pipe, pipe.starts);
+        if (pipe !== lastPipe) return;
         out.replaceChildren(
-          el(doc, 'p', 'Exact walls from the live Deckhand tools for ' + num(lastPipe.od_mm) + ' mm, ' + lastPipe.grade + ', ' +
-            num(lastPipe.pressure_mpa) + ' MPa, ' + num(lastPipe.depth_m) + ' m (' + result.calls + ' tool calls, rounded up to 0.001 mm):'),
+          el(doc, 'p', 'Exact pressure checks for the ' + pipe.pipe + ', ' + num(pipe.od_mm) + ' mm, ' + pipe.grade + ', ' +
+            num(pipe.pressure_mpa) + ' MPa, ' + num(pipe.depth_m) + ' m (' + result.calls + ' tool calls, rounded up to 0.001 mm).'),
           exactView(doc, result),
-          el(doc, 'p', 'Not covered by a live tool: DNV-ST-F101 propagation. ' + (lastPipe.inside
-            ? 'Use the table value above, or the developer route under Reproduce it with Deckhand.'
-            : 'The table has no value outside its range; use the developer route under Reproduce it with Deckhand.'), 'note'));
+          el(doc, 'p', pipe.component === 'inner' || pipe.arrestors ? 'Propagation excluded from this case.' :
+            'No live tool covers DNV-ST-F101 propagation. A missing check stays open.', 'note'));
       } catch (e) {
+        if (pipe !== lastPipe) return;
         out.replaceChildren(el(doc, 'p', 'The live tools could not be reached (' + e.message + '). Copy the prompt instead.'));
       } finally {
         button.disabled = false;
@@ -370,11 +497,20 @@
         $('copied').textContent = 'Select the text and copy it.';
       }
     });
-    // Prefill the prompt for the worked example without loading the table.
-    if (win.LinePipeExact) {
-      $('prompt').value = win.LinePipeExact.prompt({ od_mm: 323.85, grade: 'X65 (worked)', smys_mpa: 448.16, smts_mpa: 530.9, pressure_mpa: 30, depth_m: 1500 });
-    }
-    lastPipe = { od_mm: 323.85, grade: 'X65 (worked)', smys_mpa: 448.16, smts_mpa: 530.9, pressure_mpa: 30, depth_m: 1500, starts: [], inside: true };
+    loadPreset('generic');
+    // Keep the pre-rendered example download-free until interaction.
+    const activate = async e => {
+      if ($('map').onkeydown || (e.type === 'keydown' && !e.key.startsWith('Arrow'))) return;
+      e.preventDefault();
+      const task = update();
+      const ticket = pending;
+      await task;
+      if (pending !== ticket || $('results').hidden) return;
+      if (e.type === 'keydown') $('map').focus({ preventScroll: true });
+      $('map')['on' + e.type]?.(e);
+    };
+    $('map').addEventListener('click', activate);
+    $('map').addEventListener('keydown', activate);
     form.hidden = false;
     const nojs = $('nojs');
     if (nojs) nojs.hidden = true;
@@ -385,5 +521,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   }
 
-  return { describe, renderInto, readInputs, exactView, attach, parse, WORKED, DATA, SAME_OD_MM };
+  return { describe, renderInto, renderService, readInputs, exactView, attach, parse, WORKED, DATA, SAME_OD_MM };
 }));

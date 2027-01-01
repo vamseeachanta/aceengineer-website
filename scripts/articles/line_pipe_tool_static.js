@@ -8,7 +8,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const { lookup } = require('../../assets/js/line-pipe-table-v1.js');
-const { describe, renderInto, WORKED } = require('../../assets/js/line-pipe-tool-v1.js');
+const { names } = require('../../assets/js/line-pipe-map-v1.js');
+const { presets, screen } = require('../../assets/js/line-pipe-service-v1.js');
+const { renderService, WORKED } = require('../../assets/js/line-pipe-tool-v1.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const PAGE = path.join(ROOT, 'content/blog/pipeline-burst-pressure-api-rp-1111.html');
@@ -20,10 +22,11 @@ function staticBlock(template) {
   const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
   const index = read('index.json');
   const grade = read(index.grades[WORKED.grade].file);
-  const answer = lookup(index, grade, { grade: WORKED.grade, pressure_mpa: Number(WORKED.pressure),
-    depth_m: Number(WORKED.depth), nps: Number(WORKED.size) });
+  const query = { grade: WORKED.grade, pressure_mpa: Number(WORKED.pressure),
+    depth_m: Number(WORKED.depth), nps: Number(WORKED.size) };
+  const answer = lookup(index, grade, query);
   const dom = new JSDOM('<!DOCTYPE html><body>' + template + '</body>');
-  renderInto(dom.window.document, describe(answer, index));
+  renderService(dom.window.document, index, grade, query, presets.generic, answer, []);
   return dom.window.document.getElementById('lp-out').outerHTML;
 }
 
@@ -34,7 +37,20 @@ function current(html) {
   return { a, b, block: html.slice(a + START.length, b).trim() };
 }
 
+function cases() {
+  const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
+  const index = read('index.json');
+  return Object.values(presets).map(input => {
+    const { pipe, grade, size, pressure, depth, ca } = input;
+    const result = screen(index, read(index.grades[grade].file),
+      { grade, nps: size, pressure_mpa: pressure, depth_m: depth }, input);
+    return `<tr><th scope="row">${pipe}</th><td>${size}</td><td>${pressure}</td><td>${depth}</td><td>${ca}</td>` +
+      `<td>${names[result.driver]}</td><td>${result.wall.toFixed(3)}${result.open ? ' (open)' : ''}</td></tr>`;
+  }).join('\n');
+}
+
 function regenerate(html) {
+  html = html.replace(/<tbody id="lp-cases">[\s\S]*?<\/tbody>/, '<tbody id="lp-cases">\n' + cases() + '\n</tbody>');
   const { a, b, block } = current(html);
   return html.slice(0, a) + START + '\n' + staticBlock(block) + '\n' + html.slice(b);
 }

@@ -213,8 +213,8 @@
       governing: governing(required, independent),
       governing_supported: governing(required, independent, true),
     };
-    if (picks.length === 1) Object.assign(answer, walls(index, gradeData, picks[0], loads, Boolean(query.named_only)));
-    else answer.between = [sizes[picks[0]].nps, sizes[picks[1]].nps];
+    if (picks.length === 1 && !query.required_only) Object.assign(answer, walls(index, gradeData, picks[0], loads, Boolean(query.named_only)));
+    else if (picks.length === 2) answer.between = [sizes[picks[0]].nps, sizes[picks[1]].nps];
     return answer;
   }
 

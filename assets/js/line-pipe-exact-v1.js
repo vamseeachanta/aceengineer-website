@@ -23,7 +23,7 @@
 
   const ENDPOINT = '/api/mcp';
   const RHO_G = 1025 * 9.81 / 1e6; // MPa per metre of seawater, as in the table
-  const DNV_EXTERNAL = 1.14 * 1.15; // gamma_SC (collapse) x gamma_m, medium safety class
+  const externalFactor = pipe => pipe.safety === 'high' ? 1.26 : 1.14;
   const TOLERANCE = 5e-7; // stop when the tool's utilisation is within this of 1
   const MAX_CALLS = 6;
 
@@ -83,7 +83,7 @@
       {
         indices: [3], code: 'DNV-ST-F101', state: 'pressure', tool: 'pipe_pressure_containment_dnv', exponent: 1,
         args: t => ({ outside_diameter_m: D, wall_thickness_m: t / 1000, smys_mpa: pipe.smys_mpa,
-          smts_mpa: pipe.smts_mpa, safety_class: 'normal', fabrication_tolerance_pct: 12.5,
+          smts_mpa: pipe.smts_mpa, safety_class: pipe.safety || 'normal', fabrication_tolerance_pct: 12.5,
           design_pressure_mpa: pipe.pressure_mpa }),
         ratio: out => out.result.design_pressure_to_maop,
       },
@@ -92,9 +92,10 @@
         // System collapse on t1, the wall less 12.5 % fabrication tolerance.
         args: t => ({ outside_diameter_m: D, wall_thickness_m: 0.875 * t / 1000, smys_mpa: pipe.smys_mpa,
           youngs_modulus_mpa: 207000, poisson_ratio: 0.3, ovality_fraction: 0.005 }),
-        ratio: out => pe * DNV_EXTERNAL / out.result.collapse_pressure_mpa,
+        ratio: out => pe * externalFactor(pipe) * 1.15 / out.result.collapse_pressure_mpa,
       },
-    ];
+    ].filter(check => check.state === 'pressure' ||
+      (pipe.component !== 'inner' && !(pipe.arrestors && check.state === 'propagation')));
   }
 
   async function solve(call, check, start, od) {
@@ -159,22 +160,39 @@
         results.push({ indices: [index], code, state: 'pressure', tool: 'pipe_wall_thickness', error: error.message });
       }
     }
-    return { results, not_covered: NOT_COVERED, calls: results.reduce((n, r) => n + (r.calls || 0), 0) };
+    // The tools solve for zero loss. Apply the same reserve as the map,
+    // retaining the actual wall at which the tool reported utilisation.
+    if (pipe.ca) {
+      for (const r of results) {
+        if (r.error) continue;
+        r.base_mm = r.wall_mm;
+        r.wall_mm += pipe.ca / (r.code === 'DNV-ST-F101' ? 0.875 : 1);
+        if (r.wall_mm >= pipe.od_mm / 2) {
+          r.error = 'No bore remains after the loss reserve.';
+          delete r.wall_mm;
+        }
+      }
+    }
+    return { results, not_covered: pipe.component === 'inner' || pipe.arrestors ? [] : NOT_COVERED, calls: results.reduce((n, r) => n + (r.calls || 0), 0) };
   }
 
   // A prompt the reader can paste into an AI assistant connected to Deckhand.
   function prompt(pipe) {
     const n = v => String(Number(v.toPrecision(6)));
+    const inner = pipe.component === 'inner';
+    const label = pipe.component ? 'pipe-in-pipe ' + pipe.component + ' pipe' : 'single pipe';
     return [
-      'Using the Deckhand tools, find the thinnest wall that passes each check for this seamless line pipe:',
+      'Using Deckhand, check this seamless ' + label + ' with',
       `outside diameter ${n(pipe.od_mm)} mm, grade ${pipe.grade} (SMYS ${n(pipe.smys_mpa)} MPa, SMTS ${n(pipe.smts_mpa)} MPa),`,
-      `design pressure ${n(pipe.pressure_mpa)} MPa, and the empty pipe at ${n(pipe.depth_m)} m water depth (seawater 1025 kg/m3).`,
-      'Checks: API RP 1111 burst (burst design factor 0.90, design pressure), collapse (seamless, E 207 GPa, Poisson 0.3)'
-        + ' and propagating buckle (arrestor factor 0.80);',
-      'DNV pressure containment (normal safety class, 12.5 % fabrication tolerance) and DNV collapse',
-      '(ovality_collapse on the wall less 12.5 %, 0.5 % ovality, E 207 GPa, Poisson 0.3, then divide by 1.14 x 1.15);',
-      'ASME B31.4 and B31.8 (pipe_wall_thickness, F 0.72, joint factor 1, no corrosion allowance).',
-      'For each, give the wall in mm, the tool used and its utilisation at that wall. Say which checks no tool covers.',
+      `${pipe.component === 'carrier' ? 'annulus ' : ''}design pressure ${n(pipe.pressure_mpa)} MPa against zero gauge pressure.`,
+      'Find the walls for API RP 1111 burst (burst design factor 0.90 at design pressure),',
+      `DNV pressure containment (${pipe.safety || 'normal'} safety class, 12.5% fabrication tolerance),`,
+      'ASME B31.4 and B31.8 (F 0.72, joint and temperature factors 1).',
+      inner ? 'Dry annulus. Omit sea loads on the inner pipe.' :
+        `Check empty collapse at ${n(pipe.depth_m)} m (1025 kg/m3, E 207 GPa, Poisson 0.3), API seamless and DNV ovality_collapse on 87.5% wall with 0.5% ovality, dividing resistance by ${externalFactor(pipe)} x 1.15.`,
+      inner || pipe.arrestors ? 'Exclude propagation.' : 'Check API propagating buckle with arrestor factor 0.80.',
+      `Solve at zero loss, then add a ${pipe.ca || 0} mm reserve (divide the reserve by 0.875 for DNV pressure and collapse).`,
+      'Report each wall in mm and utilisation. Say which checks no tool covers.',
     ].join(' ');
   }
 

@@ -59,6 +59,22 @@ describe('embedded data fails', () => {
       .toEqual([expect.stringMatching(/table .* has 12 figures/)]);
   });
 
+  test('counts attached units on each side of a table line break', () => {
+    const rows = [1, 2, 3, 4, 5, 6].map(n => `<tr><td>${100 * n}mm<br>${n}mm</td></tr>`);
+    const table = cells => check('index.html', addToMain(read('index.html'), `<table>${cells.join('')}</table>`));
+    expect(table([...rows.slice(0, 4), '<tr><td>500mm</td></tr>'])).toEqual([]);
+    expect(table(rows.slice(0, 5))).toEqual([expect.stringMatching(/table .* has 10 figures/)]);
+    expect(table(rows)).toEqual([expect.stringMatching(/table .* has 12 figures/)]);
+  });
+
+  test('counts attached units on independently positioned SVG labels', () => {
+    const spans = Array.from({ length: 10 }, (_, i) => `<tspan x="${4 + 45 * i}" y="30">${10 + i}mm</tspan>`);
+    const chart = n => check('index.html', addToMain(read('index.html'),
+      `<svg viewBox="0 0 500 60"><text>${spans.slice(0, n).join('')}</text></svg>`));
+    expect(chart(9)).toEqual([]);
+    expect(chart(10)).toEqual([expect.stringMatching(/chart with 10 figures/)]);
+  });
+
   test('counts figures in definition lists inside cells', () => {
     const rows = [0, 1, 2, 3, 4, 5].map(i => `<tr><td><dl><dt>${2020 + i}</dt><dd>${100 * (i + 1)}</dd></dl></td></tr>`);
     expect(check('index.html', addToMain(read('index.html'), `<table>${rows.join('')}</table>`)))
@@ -93,6 +109,14 @@ describe('embedded data fails', () => {
     const first = read(PAGE).match(/<td[^>]*>(\d[\d,.]*)<\/td>/);
     const html = edit(read(PAGE), first[0], first[0].replace(`>${first[1]}<`, '>987654321<'));
     expect(check(PAGE, html)).toEqual([expect.stringMatching(/table/)]);
+  });
+
+  test.each([
+    ['<th scope="col">Structure</th>', '<th scope="col" colspan="2">Structure</th>'],
+    ['<td>4-leg jacket</td>', '<td rowspan="2">4-leg jacket</td>'],
+  ])('a registered table rejects a span change from %s to %s', (from, to) => {
+    const page = 'corrosion-control.html';
+    expect(check(page, edit(read(page), from, to))).toEqual([expect.stringMatching(/table .* do not match/)]);
   });
 
   test('one label changed in a registered chart', () => {
@@ -403,6 +427,38 @@ describe('contentUrl', () => {
     expect(check(page, html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
   });
 
+  test.each(['index.html', PAGE])('checks a nested Dataset distribution @set on %s', page => {
+    const doc = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      mainEntity: {
+        '@type': 'Dataset',
+        distribution: { '@set': [{ '@type': 'DataDownload', contentUrl: bad }] },
+      },
+    };
+    const html = addToMain(read(page), `<script type="application/ld+json">${JSON.stringify(doc)}</script>`);
+    expect(check(page, html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);
+  });
+
+  test('a registered URL in an indexed contentUrl @set satisfies a live page', () => {
+    const html = edit(read(PAGE), `"contentUrl": "${url}"`,
+      `"contentUrl": {"@index": "download", "@set": [null, "${url}"]}`);
+    expect(check(PAGE, html)).toEqual([]);
+  });
+
+  test('an invalid @set cannot hide a sibling contentUrl', () => {
+    const doc = { '@type': 'Dataset', distribution: { '@set': [], contentUrl: bad } };
+    const html = `<script type="application/ld+json">${JSON.stringify(doc)}</script>`;
+    expect(check('index.html', html)).toEqual([expect.stringMatching(/invalid JSON-LD @set/)]);
+  });
+
+  test('rejects non-string contentUrl values in a set without coercing them', () => {
+    const values = [true, 64, { toString: null }];
+    const doc = { '@type': 'Dataset', distribution: { contentUrl: { '@set': values } } };
+    const html = `<script type="application/ld+json">${JSON.stringify(doc)}</script>`;
+    expect(check('index.html', html)).toEqual(values.map(() => expect.stringMatching(/contentUrl must be a string/)));
+  });
+
   test.each([
     ['https://schema.org/Dataset', 'distribution', 'contentUrl'],
     ['http://schema.org/Dataset', 'distribution', 'contentUrl'],
@@ -430,6 +486,8 @@ describe('contentUrl', () => {
     ['two distribution spellings', { distribution: { contentUrl: url }, 'schema:distribution': { contentUrl: bad } }],
     ['two contentUrl spellings', { distribution: { contentUrl: url, 'https://schema.org/contentUrl': bad } }],
     ['a contentUrl array', { distribution: { contentUrl: [url, bad] } }],
+    ['a contentUrl @set', { distribution: { contentUrl: { '@set': [url, bad] } } }],
+    ['a distribution array with an @set', { distribution: [null, { contentUrl: url }, { '@set': [{ contentUrl: bad }] }] }],
   ])('checks every value under %s', (_, body) => {
     const html = addToMain(read('index.html'), `<script type="application/ld+json">${JSON.stringify({ '@type': 'Dataset', ...body })}</script>`);
     expect(check('index.html', html)).toEqual([expect.stringMatching(/no-such-dataset is not a dataset/)]);

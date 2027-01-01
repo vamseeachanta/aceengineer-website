@@ -36,7 +36,9 @@ const SNAPSHOT_DIR = path.join(repoRoot, 'data', 'hf-cache');
 // things like a two-row legend or the analytics tag, which holds six numbers.
 const MAX_UNSOURCED_FIGURES = 10;
 
-const NUMBER = /(?<![\w.#])[-+]?(?:\d[\d,]*\.?\d*|\.\d+)(?:e[-+]?\d+)?(?![\w#])/gi;
+// Count the numeric part of 10mm or 1.5e3Pa just as in 10 mm or 1.5e3 Pa.
+// Keep the leading boundary so digits inside identifiers and colour codes stay out.
+const NUMBER = /(?<![\w.#])[-+]?(?:\d[\d,]*\.?\d*|\.\d+)(?:e[-+]?\d+)?(?![\d_#])/gi;
 const countNumbers = text => (text.match(NUMBER) || []).length;
 const collapse = text => text.replace(/\s+/g, ' ').trim();
 const elements = (dom, name) => DomUtils.getElementsByTagName(name, dom, true);
@@ -85,10 +87,11 @@ function svgText(node) {
   return collapse(parts.join(''));
 }
 
-// Cell text by row, so markup and styling changes do not matter but any changed figure does.
+// A span changes which headings apply even when all the cell text stays the same.
 function tableSignature(table) {
   return JSON.stringify(elements(table, 'tr').map(tr =>
-    DomUtils.getChildren(tr).filter(n => n.name === 'td' || n.name === 'th').map(spacedText)));
+    DomUtils.getChildren(tr).filter(n => n.name === 'td' || n.name === 'th')
+      .map(cell => [cell.attribs.colspan, cell.attribs.rowspan, spacedText(cell)])));
 }
 
 // What a chart draws: every element in it, with its name, all its attributes and its text,
@@ -125,28 +128,33 @@ function expectedBlocks(cap) {
 const SCHEMA_IRI = /^(?:https?:\/\/schema\.org\/|schema:)/;
 const schemaTerm = value => (typeof value === 'string' ? value.replace(SCHEMA_IRI, '') : value);
 // Every spelling of the term counts: in JSON-LD 1.1 they expand to one IRI and all values stand.
-// A null value states nothing.
+// Unwrapping @set inside an array can leave nested arrays. A null states nothing.
 const schemaValues = (node, term) => Object.keys(node).filter(k => schemaTerm(k) === term)
-  .flatMap(k => [].concat(node[k])).filter(v => v !== null && v !== undefined);
+  .map(k => node[k]).flat(Infinity).filter(v => v !== null);
 
 function jsonLdDatasets(dom, page, errors) {
   const datasets = [];
-  function visit(node) {
-    if (!node || typeof node !== 'object') return;
+  // JSON.parse visits children first, so each Dataset already has its sets unwrapped.
+  // Only @index may accompany @set (JSON-LD 1.1 §§4.3.2, 9.7).
+  function visit(_key, node) {
+    if (!node || typeof node !== 'object') return node;
+    if (Object.hasOwn(node, '@set')) {
+      if (Object.keys(node).some(k => k !== '@set' && k !== '@index')) {
+        errors.push(`${page}: invalid JSON-LD @set object`);
+      }
+      return node['@set'];
+    }
     if ([].concat(node['@type']).map(schemaTerm).includes('Dataset')) datasets.push(node);
-    Object.values(node).forEach(visit);
+    return node;
   }
 
   for (const script of elements(dom, 'script')) {
     if (script.attribs.type !== 'application/ld+json') continue;
-    let doc;
     try {
-      doc = JSON.parse(DomUtils.textContent(script));
+      JSON.parse(DomUtils.textContent(script), visit);
     } catch (err) {
       errors.push(`${page}: JSON-LD does not parse (${err.message})`);
-      continue;
     }
-    visit(doc);
   }
   return datasets;
 }
@@ -218,6 +226,10 @@ function checkPage({ page, html, registry, sourcedScriptData = [], hubChart = nu
     errors.push(`${page}: live capability declares no Dataset distribution.contentUrl`);
   }
   for (const url of urls) {
+    if (typeof url !== 'string') {
+      errors.push(`${page}: Dataset distribution.contentUrl must be a string`);
+      continue;
+    }
     const owners = caps.filter(c => hfDatasetUrl(c.hf_dataset) === url);
     if (!owners.length) {
       errors.push(`${page}: contentUrl ${url} is not a dataset in config/capabilities.yaml`);

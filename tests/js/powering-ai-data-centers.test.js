@@ -18,6 +18,9 @@ const path = require('path');
 const PAGE = path.join(__dirname, '..', '..', 'content', 'blog',
   'powering-ai-data-centers-grid-gas-turbines-nuclear.html');
 const html = fs.readFileSync(PAGE, 'utf8');
+const { JSDOM } = require('jsdom');
+const builtFile = path.join(__dirname, '../../dist/blog', path.basename(PAGE));
+const built = new JSDOM(fs.readFileSync(builtFile, 'utf8')).window.document;
 const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 // EIA AEO2026 EMM Table 3.
@@ -82,14 +85,41 @@ describe('generic cost rows of Figure 1 (80 % load factor, no spare)', () => {
 });
 
 describe('Step 1: the cost of waiting for a 100 MW campus', () => {
-  test('a year costs about USD 0.45 billion against a USD 0.076 billion power bill', () => {
+  test('the grid bill uses the January to October EIA median', () => {
+    // EIA Table 5.3, industrial cents/kWh. PJM wholesale is a separate comparison.
+    const prices = [9.29, 8.94, 8.56, 8.60, 8.68, 9.16, 9.77, 9.64, 9.52, 9.16].sort((a, b) => a - b);
+    const median = 10 * (prices[4] + prices[5]) / 2;
     const wait = 45e9 * 0.10 * (100 / 1000);
-    const bill = MWH * 90;
-    expect(wait / 1e9).toBeCloseTo(0.45, 3);
-    expect((bill / 1e9).toFixed(3)).toBe('0.076');
-    expect(Math.round(wait / bill)).toBe(6);
-    expect((MWH / 1e6).toFixed(2)).toBe('0.84');
-    expect(text).toContain('about USD 0.45 billion a year, or USD 1.2 million a day');
+    const bill = MWH * median;
+    const step = built.querySelector('#s4-1').parentElement.textContent;
+    expect(step).toContain(`USD ${median.toFixed(2)} per MWh`);
+    expect(step).toContain(`USD ${(bill / 1e6).toFixed(1)} million`);
+    expect(step).toContain(`${(wait / bill).toFixed(2)} years`);
+    expect(step).toContain('USD 0.45 billion a year, or USD 1.2 million a day');
+    for (const [capex, plant, mw] of [[2275, AERO, 280], [8287, FC, 150]]) {
+      const price = lcoe({ capex, ...plant, gas: 4, rate: 0.09, cf: AVG / mw });
+      expect(step).toContain(`USD ${(MWH * price / 1e6).toFixed(1)} million`);
+    }
+  });
+
+  test('the series rerun changes only the grid price in both contract cases', () => {
+    const series = require('../../scripts/articles/ai_data_center_economics.json');
+    const x = series.inputs;
+    const result = built.querySelector('#series-economics');
+    expect(result).not.toBeNull();
+    const median = 91.6;
+    const bill = x.it_mw * x.utilisation * x.pue * 8760 * median / 1e6;
+    expect(result.textContent).toContain(`USD ${bill.toFixed(1)} million`);
+    // Only the after-tax difference in the electricity bill moves the published cash flows.
+    const delta = series.cash_flow_usd_bn.power.map(p => p * (median / x.power_usd_per_mwh - 1) * (1 - x.tax_rate));
+    for (const [basis, irr] of [[series.base, '5.5 %'], [series.late_2026_prices, '14.9 %']]) {
+      for (const rate of x.discount_rates) {
+        const change = delta.reduce((sum, d, i) => sum + d / (1 + rate) ** (i + 0.5), 0);
+        const npv = basis.npv_usd_bn[`${rate * 100}%`] - change;
+        expect(result.textContent).toContain(npv.toFixed(2).replace('-', '−'));
+      }
+      expect(result.textContent).toContain(irr);
+    }
   });
 });
 
@@ -187,7 +217,7 @@ describe('report form', () => {
     const improve = html.indexOf('id="improve-h"');
     expect(improve).toBeGreaterThan(0);
     expect(improve).toBeLessThan(html.indexOf('id="references"'));
-    expect(html).toContain('>10. Continual improvement</h2>');
+    expect(built.querySelector('#improve-h').textContent).toBe('Continual improvement');
   });
 
   test('every table and figure has a numbered caption, and each is cited in the text', () => {
@@ -251,18 +281,20 @@ describe('series map', () => {
     ['ai-data-center-announcement-cost-check.html', 5],
   ];
   const APPENDICES = ['ai-data-center-appendix-a-cost-method-sources.html', 'ai-data-center-appendix-b-campus-tables.html'];
-  const box = html.slice(html.indexOf('aria-label="Series map"'), html.indexOf('</aside>'));
+  const box = built.querySelector('#series');
   const SELF = 'powering-ai-data-centers-grid-gas-turbines-nuclear.html';
 
   test('is Part 6 and links each published part under its own number', () => {
-    expect((box.match(/<li>/g) || []).length).toBe(6);
-    expect(box).toContain('<strong>Part 6: Grid, gas turbines or nuclear: which can power an AI data center first, and at what cost? You are here.</strong>');
+    const steps = box.querySelectorAll('.ap-series li');
+    expect(steps).toHaveLength(6);
+    expect(steps[5].getAttribute('aria-current')).toBe('page');
+    expect(steps[5].textContent).toContain('Power supply');
     for (const [file, n] of PUBLISHED) {
       const own = fs.readFileSync(path.join(blog, file), 'utf8');
       expect(own).toContain(`<p class="part">Part ${n} of the series`);
-      expect(box).toContain(`<li><a href="${file}">Part ${n}: `);
+      expect(steps[n - 1].querySelector('a').getAttribute('href')).toBe('/blog/' + file);
     }
-    for (const file of APPENDICES) expect(box).toContain(`href="${file}"`);
+    for (const file of APPENDICES) expect(box.querySelector(`a[href$="${file}"]`)).not.toBeNull();
     expect(html).toContain('<p class="part">Part 6 of the series');
   });
 
@@ -285,10 +317,17 @@ describe('series map', () => {
   });
 
   test('every relative link on the page resolves to a file in content/blog', () => {
-    const hrefs = [...html.matchAll(/href="([^"#:]+\.html)(#[^"]*)?"/g)].map(m => m[1]);
+    const hrefs = [...built.querySelectorAll('article a[href*=".html"]')]
+      .map(a => a.getAttribute('href')).filter(h => !h.startsWith('https:'))
+      .map(h => h.replace(/^\/blog\//, ''));
+    expect(built.querySelectorAll('#series .ap-series a[href^="/blog/"]')).toHaveLength(5);
+    expect(hrefs).toContain(PUBLISHED[1][0]);
     expect(hrefs.length).toBeGreaterThan(7);
     for (const href of hrefs) {
-      expect({ href, ok: fs.existsSync(path.join(blog, href)) }).toEqual({ href, ok: true });
+      const [file, id] = href.split('#');
+      const target = path.join(blog, file);
+      expect({ href, ok: fs.existsSync(target) }).toEqual({ href, ok: true });
+      if (id) expect(fs.readFileSync(target, 'utf8')).toContain(`id="${id}"`);
     }
   });
 
@@ -358,7 +397,6 @@ describe('second read s2: wording matches the sources and the arithmetic', () =>
 
 describe('r5: the tool on the page', () => {
   const tool = require('../../assets/js/ai-power-options.js');
-  const { JSDOM } = require('jsdom');
   const worked = tool.compute({ itMw: 100, year: 2029 });
   const gas = worked.options.find(o => o.id === 'gas');
   const doc0 = new JSDOM(html).window.document;
@@ -399,7 +437,7 @@ describe('r5: the tool on the page', () => {
     expect(answer).toContain('USD 299 per MWh with your values');
     expect(answer).not.toContain('USD 130 per MWh');
     expect(r.options[1].capital).toBe('USD 2.80 billion at your USD 10,000 per kW for 280 MW (EIA basis USD 637 million, assumed high end USD 944 million)');
-    expect(text).toContain('Your cost per kW sets the turbine answer, cost and capital');
+    expect(text).toContain('The project cost per kW sets the turbine price and capital');
   });
 
   test('the answer names both supplies an owner can order, and points to engines (s3-1)', () => {
@@ -411,8 +449,8 @@ describe('r5: the tool on the page', () => {
     expect(fc.capital).toBe('USD 1.24 billion at EIA\'s USD 8,287 per kW for 150 MW');
     const a2027 = tool.renderAnswer(tool.compute({ itMw: 100, year: 2027 }));
     expect(a2027).not.toMatch(/by your own order is gas turbines/);
-    expect(a2027).toContain('you can order fuel cells (150 MW), first power 2027 to 2028');
-    expect(a2027).toContain('gas engines take about as long as turbines');
+    expect(a2027).toContain('fuel cells (150 MW) could start first in 2027 to 2028');
+    expect(doc0.querySelector('#figure-1 figcaption').textContent).toContain('gas engines take about as long');
     expect(tool.compute({ itMw: 100, year: 2027 }).options.find(o => o.id === 'fuel-cell').verdict.key).toBe('possible');
     expect(html).not.toMatch(/secure by (your|its) own order/);
   });
@@ -463,8 +501,8 @@ describe('r5: the tool on the page', () => {
     for (const year of [2027, 2028]) {
       const r = tool.compute({ itMw: 100, year });
       expect(r.options[1].verdict.text).toContain('assumed start');
-      expect(tool.renderAnswer(r)).toContain(`Under this assumption, turbines would miss the ${year} target`);
-      expect(tool.renderAnswer(r)).toContain('A full year of delay would cost about USD 450 million');
+      expect(tool.renderAnswer(r)).toContain(`turbines would miss the ${year} target under this assumption`);
+      expect(tool.renderAnswer(r)).toContain('a full year of delay would cost about USD 450 million');
     }
     expect(gas.verdict.text).toBe('Possible');
     expect(tool.renderAnswer(worked)).not.toContain('miss the');
@@ -554,7 +592,11 @@ describe('r5: the tool on the page', () => {
   test('the static worked case on the page is the engine\'s own output', () => {
     const block = html.match(/<!-- tool:start -->\n([\s\S]*?)\n<!-- tool:end -->/)[1];
     expect(block).toBe(tool.renderAll(worked));
-    expect(block).toContain('gas turbines (8 × 35 MW), 2029 to 2030 (assumed) at about USD 130 per MWh (108 to 216)');
+    expect(block).not.toContain('<table');
+    expect(html.match(/<!-- table:start -->\n([\s\S]*?)\n<!-- table:end -->/)[1]).toBe(tool.renderTable(worked));
+    const ranges = [...doc0.querySelectorAll('[data-article-part="range"]')];
+    expect(ranges.map(el => JSON.parse(el.textContent))).toEqual(tool.rangeData(worked));
+    expect(block).toContain('gas turbines (8 × 35 MW) in 2029 to 2030 (assumed) at USD 130 per MWh');
   });
 
   test('each start, cost and lead item, and each capital figure, in Table 1 carries a source and its year', () => {
@@ -579,7 +621,8 @@ describe('r5: the tool on the page', () => {
   });
 
   test('the form recomputes in the browser', async () => {
-    const dom = new JSDOM(html, { runScripts: 'outside-only' });
+    const dom = new JSDOM(built.documentElement.outerHTML, { runScripts: 'outside-only' });
+    dom.window.eval(fs.readFileSync(require.resolve('../../assets/js/article-parts.js'), 'utf8'));
     dom.window.eval(fs.readFileSync(require.resolve('../../assets/js/calculator-inputs.js'), 'utf8'));
     dom.window.eval(fs.readFileSync(require.resolve('../../assets/js/ai-power-options.js'), 'utf8'));
     if (dom.window.document.readyState === 'loading') await new Promise(r => dom.window.document.addEventListener('DOMContentLoaded', r));
@@ -588,16 +631,28 @@ describe('r5: the tool on the page', () => {
     it.value = '500';
     it.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     expect(doc.getElementById('power-tool-out').textContent).toContain('For 500 MW wanted in 2029');
+    expect(doc.querySelector('#table-1 caption').textContent).toContain('500 MW');
+    const price = doc.querySelector('#comparison .ap-range');
+    const gas = tool.compute({ itMw: 500, year: 2029 }).options[1];
+    expect(price.textContent).toContain(`Median ${Number(gas.cost.mid.toFixed(2))} USD/MWh`);
+    const year = doc.getElementById('pt-year');
+    year.value = '2027';
+    year.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    const time = doc.querySelector('#comparison .ap-range:last-of-type');
+    expect(time.textContent).toContain('Target precedes the assumed start');
+    time.querySelector('li').focus();
+    expect(doc.querySelector('.ap-tip').hidden).toBe(false);
     it.value = '5000';
     it.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     expect(doc.getElementById('power-tool-out').textContent).toContain('No result');
+    expect(doc.getElementById('comparison').hidden).toBe(true);
+    expect(doc.querySelector('#table-1 table')).toBeNull();
     for (const id of ['pt-it', 'pt-year', 'pt-capex', 'pt-gas']) expect(doc.querySelector(`label[for="${id}"]`)).not.toBeNull();
     expect(html).toContain('<script src="{{ rootPath }}assets/js/calculator-inputs.js" defer></script>\n<script src="{{ rootPath }}assets/js/ai-power-options.js" defer></script>');
   });
 });
 
 describe('r5: article standard', () => {
-  const { JSDOM } = require('jsdom');
   const doc = new JSDOM(html).window.document;
   const words = t => t.split(/\s+/).filter(w => /\w/.test(w)).length;
 
@@ -626,16 +681,19 @@ describe('r5: article standard', () => {
 
   test('revision history is chronological and metadata counts the article outside SVGs', () => {
     const revisions = [...doc.querySelectorAll('#revision-history li')].map(li => li.textContent.split(',')[0]);
-    expect(revisions).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']);
-    const article = doc.querySelector('article').cloneNode(true);
-    article.querySelectorAll('svg').forEach(node => node.remove());
+    expect(revisions).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8']);
+    const article = built.querySelector('article').cloneNode(true);
+    article.querySelectorAll('svg, script').forEach(node => node.remove());
     const count = words(article.innerHTML.replace(/<[^>]+>/g, ' '));
     const metadata = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
     expect(Number(metadata.wordCount)).toBe(count);
   });
 
-  test('title is the reader\'s question', () => {
-    expect(doc.querySelector('h1').textContent).toBe('Grid, gas turbines or nuclear: which can power an AI data center first, and at what cost?');
+  test('the short factual title also identifies the article in search and sharing', () => {
+    expect(doc.querySelector('h1').textContent).toBe('Powering AI data centers');
+    expect(doc.querySelector('meta[property="og:title"]').content).toBe(doc.querySelector('h1').textContent);
+    expect(JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent).headline)
+      .toBe(doc.querySelector('h1').textContent);
   });
 
   test('executive summary stands alone in at most 120 words, with the main number', () => {
@@ -646,32 +704,103 @@ describe('r5: article standard', () => {
     expect(p).toContain('It does not size a plant or set a contract price');
   });
 
-  test('order: summary, what you can do here (three lines), tool, trust, Deckhand, then the folds', () => {
-    const ids = ['summary', 'what', 'tool', 'trust', 'deckhand', 'method', 'limits', 'improve', 'references'];
-    const pos = ids.map(id => html.indexOf(`id="${id}"`));
-    expect(pos.every(p => p > 0)).toBe(true);
-    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
-    expect(doc.querySelectorAll('#what li')).toHaveLength(3);
-    expect(html.indexOf('<details')).toBeGreaterThan(html.indexOf('id="deckhand"'));
-    expect(doc.querySelectorAll('#method details.fold').length).toBeGreaterThanOrEqual(9);
+  test('the answer leads, comparison charts follow the heading and detail stays in folds', () => {
+    const timeline = built.querySelector('#summary + .ap-timeline');
+    expect(timeline).not.toBeNull();
+    const entries = [...timeline.querySelectorAll('li[tabindex="0"][data-ap-tip]')];
+    expect(entries.map(e => e.querySelector('strong').textContent))
+      .toEqual(['2027–28', '2028–31+', '2029–30', '2030–35', 'No offer']);
+    expect(entries[0].textContent).toContain('Fuel cells');
+    expect(built.querySelectorAll('#what li')).toHaveLength(3);
+    expect(built.querySelector('#s2').textContent).toBe('2. Supply options compared');
+    expect(built.querySelector('#s2 + .ap-range + .ap-range')).not.toBeNull();
+    const ids = ['summary', 'what', 'tool', 's2', 'plants', 'trust', 'limits', 'improve', 'series', 'method', 'table-1', 'deckhand', 'references'];
+    const order = [...built.querySelectorAll('article [id]')].map(n => n.id).filter(id => ids.includes(id));
+    expect(order).toEqual(ids);
+    expect(built.querySelectorAll('article table:not(details table)')).toHaveLength(0);
+    const folds = [...built.querySelectorAll('article details')];
+    expect(folds.length).toBeGreaterThanOrEqual(9);
+    folds.forEach((d, i) => {
+      expect(d.matches('.ap-appendix:not([open])')).toBe(true);
+      expect(d.querySelector('summary').textContent).toMatch(new RegExp('^Appendix ' + String.fromCharCode(65 + i) + '[.]'));
+    });
+    expect(built.querySelector('#deckhand').closest('details').querySelector('summary').textContent).toContain('Reproduce it with Deckhand');
+  });
+
+  test('price and start markers distinguish scenario medians from unavailable power', () => {
+    const charts = [...built.querySelectorAll('#comparison .ap-range')];
+    expect(charts).toHaveLength(2);
+    const labels = chart => [...chart.querySelectorAll('li')].map(li => li.textContent.trim());
+    expect(labels(charts[0]).map(t => Number(t.match(/Median ([.\d]+)/)[1]))).toEqual([91.6, 130.06, 195.26, 92.5, 215]);
+    expect(labels(charts[1]).map(t => Number(t.match(/Median ([.\d]+)/)[1]))).toEqual([3, 2.5, 0.75, 6]);
+    expect(charts[1].textContent).not.toMatch(/restart/i);
+    expect(charts[1].textContent).toContain('or longer');
+    expect(built.querySelector('#table-1').textContent).toContain('No dated output on offer');
+    expect(built.querySelector('#table-1').textContent).toContain('USD 77.0 million');
+  });
+
+  test('plant bubbles separate status and link each installation to evidence', () => {
+    const plot = built.querySelector('#plants .ap-bubble');
+    expect(plot).not.toBeNull();
+    expect([...plot.querySelectorAll('.ap-categories span')].map(n => n.textContent))
+      .toEqual(['Gas turbines', 'Turbines and engines', 'Gas engines']);
+    expect([...plot.querySelectorAll('.ap-axis span')].map(n => Number(n.textContent)))
+      .toEqual([2024, 2025, 2026, 2027, 2028, 2029]);
+    const keys = [...plot.querySelectorAll('.ap-key li')];
+    const rows = keys.map(li => li.textContent);
+    expect(rows.filter(t => t.includes('Running'))).toHaveLength(2);
+    expect(rows.filter(t => t.includes('Under construction'))).toHaveLength(2);
+    expect(rows.filter(t => t.includes('Planned'))).toHaveLength(3);
+    expect(rows).toEqual(expect.arrayContaining([
+      expect.stringMatching(/VA2.*gas turbines.*2024.*132 MW/i),
+      expect.stringMatching(/Homer City.*2028.*4400 MW/),
+      expect.stringMatching(/Kilby.*2028.*2670 MW/),
+      expect.stringMatching(/Socrates South.*Running.*2026.*200 MW/),
+      expect.stringMatching(/Socrates North.*Under construction.*2026.*200 MW/),
+      expect.stringMatching(/34SG.*2028.*412 MW/), expect.stringMatching(/50SG.*2029.*282 MW/),
+    ]));
+    const worked = plot.querySelector('.ap-worked');
+    expect(keys).toHaveLength(8);
+    expect(worked.dataset.category).toBe(plot.querySelector('.ap-lane span').dataset.category);
+    expect(plot.querySelectorAll('.ap-lane [data-category="2"]')).toHaveLength(2);
+    for (const li of keys) {
+      if (li.id === worked.getAttribute('aria-labelledby')) {
+        expect(li.textContent).toMatch(/Hypothetical.*2029.*280 MW.*Worked case/);
+      } else {
+        expect(li.querySelector('a[href^="#ref-"]')).not.toBeNull();
+      }
+    }
+    expect(built.querySelector('#plants .ap-schematic').textContent).toContain('8 × 16.5 MW');
+  });
+
+  test('every local citation and numbered cross-reference opens its target', () => {
+    const article = built.querySelector('article');
+    const missing = [...article.querySelectorAll('a[href^="#"]')].filter(a => !built.getElementById(a.hash.slice(1)));
+    expect(missing.map(a => a.hash)).toEqual([]);
+    expect(article.querySelector('a:empty')).toBeNull();
+    const body = article.cloneNode(true);
+    body.querySelectorAll('a, svg, caption, figcaption, summary, script, #references').forEach(n => n.remove());
+    expect(body.textContent.match(/\b(?:Tables?|Figures?|Sections?|Appendix) [A-Z0-9]|\[\d+\]/g)).toBeNull();
   });
 
   test('main text above the folds is at most about 700 words', () => {
-    const a = doc.querySelector('article').cloneNode(true);
+    const a = built.querySelector('article').cloneNode(true);
     let n = a.querySelector('#method');
     while (n) { const next = n.nextElementSibling; n.remove(); n = next; }
     a.querySelectorAll('header, figure, table, #series, form').forEach(x => x.remove());
+    expect(a.querySelector('details')).toBeNull();
     expect(words(a.textContent)).toBeLessThanOrEqual(700);
   });
 
   test('the notice sits at the tool, and the Deckhand section gives a prompt, dated results and one link', () => {
     expect(doc.querySelector('#tool .notice').textContent).toBe('Screening result. Verify with a qualified engineer before use.');
-    const d = doc.querySelector('#deckhand');
+    const d = built.querySelector('#deckhand');
+    expect(d.closest('details.ap-appendix')).not.toBeNull();
     expect(d.querySelector('blockquote.prompt')).not.toBeNull();
     expect(d.textContent).toContain('Called on 31 December 2026 (server 1.0.0, commit 2db34b4)');
     expect(d.textContent).toContain('1.27 hours a year');
     expect(d.textContent).toContain('USD 130.06 per MWh (118.58 at 7 % and 148.49 at 12 %)');
-    expect([...d.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['../mcp/']);
+    expect([...d.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['/mcp/']);
   });
 
   test('names no client, person other than the author, or advice on shares', () => {

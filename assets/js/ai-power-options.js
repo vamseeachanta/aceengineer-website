@@ -22,7 +22,7 @@
  * refused, and a refused input gives no number.
  *
  * Exports: SOURCES, LIMITS, BASIS, FIELDS, validate, turbineCount, lole, crf,
- * lcoe, compute, renderAnswer, renderChart, renderTable, renderAll.
+ * lcoe, compute, rangeData, renderAnswer, renderChart, renderTable, renderAll.
  */
 (function (root, factory) {
   'use strict';
@@ -60,6 +60,8 @@
   const LIMITS = { itMin: 25, itMax: 1000, yearMin: 2027, yearMax: 2040, capexMin: 500, capexMax: 10000, gasMin: 1, gasMax: 20 };
 
   const BASIS = {
+    // EIA [9], Jan–Oct 2026 industrial prices, USD/MWh. Both middle observations are 91.6.
+    gridMonthly: [92.9, 89.4, 85.6, 86.0, 86.8, 91.6, 97.7, 96.4, 95.2, 91.6],
     decisionYear: 2027,       // decision and order in January 2027
     pue: 1.2,                 // peak draw = 1.2 x IT load (Part 1 basis)
     avgShare: 0.8,            // average draw = 80 % of peak
@@ -85,8 +87,8 @@
   const FIELDS = {
     itMw: { id: 'pt-it', label: 'Site size', unit: 'MW of IT load', min: LIMITS.itMin, max: LIMITS.itMax },
     year: { id: 'pt-year', label: 'Wanted year', integer: true, min: LIMITS.yearMin, max: LIMITS.yearMax },
-    capex: { id: 'pt-capex', label: 'Your turbine plant cost', unit: 'USD per kW', min: LIMITS.capexMin, max: LIMITS.capexMax, optional: true },
-    gas: { id: 'pt-gas', label: 'Your delivered gas price', unit: 'USD per MMBtu', min: LIMITS.gasMin, max: LIMITS.gasMax, optional: true },
+    capex: { id: 'pt-capex', label: 'Project turbine plant cost', unit: 'USD per kW', min: LIMITS.capexMin, max: LIMITS.capexMax, optional: true },
+    gas: { id: 'pt-gas', label: 'Project delivered gas price', unit: 'USD per MMBtu', min: LIMITS.gasMin, max: LIMITS.gasMax, optional: true },
   };
 
   /**
@@ -158,6 +160,12 @@
 
   const mw = x => Math.round(x).toLocaleString('en-US');
 
+  function median(values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = (sorted.length - 1) / 2;
+    return (sorted[Math.floor(middle)] + sorted[Math.ceil(middle)]) / 2;
+  }
+
   /** One site's FIELDS on the article's fixed basis. Refused inputs return only errors. */
   function compute(raw = {}) {
     const v = validate(raw);
@@ -195,8 +203,8 @@
         start: { lo: 2028, hi: 2031, openEnd: true, text: '2028 to 2031 or later' },
         startNote: 'Half of builders report one to two years for a utility connection; primary markets wait more than four.',
         startSrc: ['tt', 'jll'],
-        cost: { lo: 85, hi: 117, text: '85 to 117' },
-        costNote: 'US industrial average 2025 to 2026, up to the PJM total wholesale cost of 2026.',
+        cost: { lo: 85, hi: 117, mid: median(b.gridMonthly) },
+        costNote: 'Median of US industrial monthly prices, January to October 2026. The range includes the 2025 US average and the January to July 2026 PJM wholesale cost.',
         costSrc: ['eiaPrice', 'pjm'],
         capital: 'Substation and upgrade security; no public cost per kW',
         capitalSrc: [],
@@ -208,8 +216,7 @@
         start: { lo: 2029, hi: 2030, assumed: true, text: '2029 to 2030 (assumed)' },
         startNote: 'EPRI gives 18 to 36 months for small turbine delivery. For a January 2027 order, that means delivery from July 2028 to January 2030. The assumed start allows for installation and commissioning. Separately, EPRI put the average start for a gas turbine ordered in March 2026 at 2031.',
         startSrc: ['epri'],
-        cost: { lo: gasCost.low, hi: gasCost.high, mid: gasCost.central, own: gasCost.own,
-          text: `${Math.round(gasCost.low)} to ${Math.round(gasCost.high)}, central ${Math.round(gasCost.central)}` },
+        cost: { lo: gasCost.low, hi: gasCost.high, mid: median([gasCost.low, gasCost.central, gasCost.high]), own: gasCost.own },
         costNote: `EIA aeroderivative cost and heat rate; ${n} units run at ${Math.round(cf * 100)} % of their rating; 7 to 12 % cost of capital, gas USD 2.91 to 6.00 per MMBtu; high end at USD 3,370 per kW, from a reported gas plant whose source names no equipment, assumed for turbines.`,
         costSrc: ['eiaAeo', 'btm', 'sttPrice'],
         capital: gasCapital,
@@ -224,8 +231,7 @@
         start: { lo: 2027, hi: 2028, text: '2027 to 2028' },
         startNote: 'The maker says a site can be online in as little as six to nine months; the range allows to 2028.',
         startSrc: ['bloom'],
-        cost: { lo: fcCost.low, hi: fcCost.high, mid: fcCost.central, own: fcCost.own,
-          text: `${Math.round(fcCost.low)} to ${Math.round(fcCost.high)}, central ${Math.round(fcCost.central)}` },
+        cost: { lo: fcCost.low, hi: fcCost.high, mid: median([fcCost.low, fcCost.central, fcCost.high]), own: fcCost.own },
         costNote: `EIA fuel cell cost and heat rate; 25 % spare units above the peak (assumed), run at ${Math.round(fcCf * 100)} % of their rating; 7 to 12 % cost of capital, gas USD 2.91 to 6.00 per MMBtu.`,
         costSrc: ['eiaAeo', 'sttPrice'],
         capital: `USD ${fmtMoney(fcMw * 1000 * fc.capex)} at EIA's USD 8,287 per kW for ${mw(fcMw)} MW`,
@@ -239,7 +245,7 @@
         start: { lo: null, hi: null, text: 'No dated output on offer' },
         startNote: 'Both restarts with announced dates are contracted to others: Crane (835 MW, possibly 2027) to Microsoft; Duane Arnold (615 MW, by the first quarter of 2029) to Google, with CIPCO buying the rest.',
         startSrc: ['crane', 'duane'],
-        cost: { lo: 70, hi: 115, text: '70 to 115' },
+        cost: { lo: 70, hi: 115, mid: median([70, 115]) },
         costNote: 'Analyst estimates of contract values, not contract terms; only where a plant has output to sell.',
         costSrc: ['nucPrice'],
         capital: 'None directly; a long purchase contract',
@@ -252,7 +258,7 @@
         start: { lo: 2030, hi: 2035, text: '2030 to 2035' },
         startNote: 'The first deals of 2025 and 2026 aim at 2030 to 2035.',
         startSrc: ['kairos', 'oklo'],
-        cost: { lo: 175, hi: 255, text: '175 to 255' },
+        cost: { lo: 175, hi: 255, mid: median([175, 255]) },
         costNote: 'Unsubsidized range for new nuclear.',
         costSrc: ['lazard'],
         capital: 'No public figure for part of one reactor\'s output',
@@ -261,9 +267,45 @@
         leadSrc: ['eiaAeo'],
       },
     ];
-    for (const o of options) o.verdict = verdict(o.start, v.year);
+    for (const o of options) {
+      o.verdict = verdict(o.start, v.year);
+      const { lo, mid, hi } = o.cost;
+      o.cost.text = `${Math.round(lo)} to ${Math.round(hi)}, median ${mid.toFixed(2)}`;
+      o.annualCost = avg * 8760 * mid;
+    }
     const waitPerYear = it * b.campusUsdPerMw * b.carry;
     return { ok: true, itMw: it, year: v.year, peakMw: peak, avgMw: avg, own, ownCapex: v.capex, ownGas: v.gas, options, waitPerYear };
+  }
+
+  // Elapsed years from January 2027. The middle case is a planning assumption.
+  // A late grid connection has no upper bound. Four years is a plotting threshold.
+  const ranges = {
+    grid: { label: 'Grid', price: 'EIA and PJM', time: 'Turner & Townsend and JLL', median: 3 },
+    gas: { label: 'Gas turbines', price: 'EIA and plant estimate', time: 'EPRI, assumed start', median: 2.5 },
+    'fuel-cell': { label: 'Fuel cells', price: 'EIA', time: 'Bloom, assumed allowance', timeYear: 2024, median: 0.75 },
+    'nuclear-existing': { label: 'Existing nuclear · no offer', price: 'Utility Dive', year: 2025 },
+    'nuclear-new': { label: 'New nuclear', price: 'Lazard', time: 'Google, Meta and EIA', median: 6 },
+  };
+
+  function rangeData(r) {
+    if (!r.ok) return [];
+    return [{
+      title: `Cost for ${r.itMw.toLocaleString('en-US')} MW of IT load`, unit: 'USD/MWh',
+      rows: r.options.map(({ id, cost }) => {
+        const row = ranges[id];
+        return { label: row.label, low: Math.round(cost.lo), median: Number(cost.mid.toFixed(2)),
+          high: Math.round(cost.hi), source: row.price, year: row.year || 2026 };
+      }),
+    }, {
+      title: `Years to first power · Target ${r.year}`, unit: 'years',
+      rows: r.options.filter(o => o.start.lo !== null).map(({ id, start, verdict }) => {
+        const row = ranges[id];
+        const low = id === 'fuel-cell' ? 0.5 : start.lo - BASIS.decisionYear;
+        return { label: `${row.label} · ${verdict.text}`, ...(start.openEnd && { openEnd: true }),
+          low, median: row.median, high: start.hi - BASIS.decisionYear,
+          source: row.time, year: row.timeYear || 2026 };
+      }),
+    }];
   }
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -276,25 +318,27 @@
   function renderAnswer(r) {
     if (!r.ok) return `<p class="tool-answer" role="alert">No result: ${r.errors.map(esc).join(' ')}</p>`;
     const by = id => r.options.find(o => o.id === id);
-    const gas = by('gas'), fc = by('fuel-cell'), grid = by('grid');
-    const price = o => (o.cost.own !== null && o.cost.own !== undefined
-      ? `USD ${Math.round(o.cost.own)} per MWh with your values (${Math.round(o.cost.lo)} to ${Math.round(o.cost.hi)} on the article's values)`
-      : `USD ${Math.round(o.cost.mid)} per MWh (${Math.round(o.cost.lo)} to ${Math.round(o.cost.hi)})`);
-    const late = gas.verdict.key === 'late' ? ` Under this assumption, turbines would miss the ${r.year} target. A full year of delay would cost about USD ${fmtMoney(r.waitPerYear)} in carrying costs on the idle campus.` : '';
-    return `<p class="tool-answer"><strong>For ${r.itMw.toLocaleString('en-US')} MW wanted in ${r.year}:</strong> you can order fuel cells (${mw(fc.installedMw)} MW), first power ${fc.start.text} at about ${price(fc)}, or gas turbines (${gas.units} × 35 MW), ${gas.start.text} at about ${price(gas)}; gas engines take about as long as turbines. The grid costs USD ${grid.cost.text}, but its date is the utility's: ${grid.start.text}. Both dated nuclear restarts are sold to others.${late}</p>`;
+    const gas = by('gas'), fc = by('fuel-cell');
+    const price = o => o.cost.own != null
+      ? `USD ${Math.round(o.cost.own)} per MWh with your values`
+      : `USD ${Math.round(o.cost.mid)} per MWh`;
+    const target = gas.verdict.key === 'late'
+      ? `, so turbines would miss the ${r.year} target under this assumption and a full year of delay would cost about USD ${fmtMoney(r.waitPerYear)}`
+      : '';
+    return `<p class="tool-answer"><strong>For ${r.itMw.toLocaleString('en-US')} MW wanted in ${r.year}</strong>, fuel cells (${mw(fc.installedMw)} MW) could start first in ${fc.start.text} at ${price(fc)}, ahead of gas turbines (${gas.units} × 35 MW) in ${gas.start.text} at ${price(gas)}${target}.</p>`;
   }
 
   /** Bar chart of the start ranges against the wanted year. */
   function renderChart(r) {
     if (!r.ok) return '';
-    const W = 480, x0 = 122, x1 = 470, y0 = 2027, y1 = 2041;
+    const W = 480, x0 = 142, x1 = 470, y0 = 2027, y1 = 2041;
     const X = y => (x0 + ((y - y0) / (y1 - y0)) * (x1 - x0)).toFixed(1);
     const colours = { grid: '#2a6fdb', gas: '#c2410c', 'fuel-cell': '#7a5af5', 'nuclear-existing': '#0a8f7a', 'nuclear-new': '#0a8f7a' };
     const rows = r.options.map((o, i) => {
       const y = 30 + i * 40;
       const short = { grid: 'Grid', gas: 'Gas turbines', 'fuel-cell': 'Fuel cells', 'nuclear-existing': 'Nuclear, existing', 'nuclear-new': 'Nuclear, new' }[o.id];
-      const label = `<text x="${x0 - 8}" y="${y + 11}" font-size="14" text-anchor="end" fill="#1d2733">${esc(short)}</text>`;
-      if (o.start.lo === null) return `${label}<text x="${x0 + 6}" y="${y + 11}" font-size="13" fill="#49616d">${esc(o.start.text)}</text>`;
+      const label = `<text x="${x0 - 8}" y="${y + 11}" font-size="16" text-anchor="end" fill="#1d2733">${esc(short)}</text>`;
+      if (o.start.lo === null) return `${label}<text x="${x0 + 6}" y="${y + 11}" font-size="16" fill="#49616d">${esc(o.start.text)}</text>`;
       const hi = o.start.hi + 1;   // a bar runs to the end of its last year
       const tail = `<title>${esc(o.name)}: ${esc(o.start.text)}</title>`;
       const arrow = o.start.openEnd ? `<path d="M${X(hi)} ${y} l8 7 l-8 7z" fill="${colours[o.id]}"/>` : '';
@@ -303,26 +347,27 @@
     }).join('');
     let ticks = '';
     for (let yr = y0; yr < y1; yr += 1) {
-      const lab = (yr - y0) % 2 === 0 ? `<text x="${X(yr + 0.5)}" y="${30 + r.options.length * 40 + 14}" font-size="12.5" text-anchor="middle" fill="#49616d">${yr}</text>` : '';
+      const lab = (yr - y0) % 2 === 0 ? `<text x="${X(yr + 0.5)}" y="${30 + r.options.length * 40 + 14}" font-size="16" text-anchor="middle" fill="#49616d">${yr}</text>` : '';
       ticks += `<line x1="${X(yr)}" x2="${X(yr)}" y1="22" y2="${22 + r.options.length * 40}" stroke="#dfe6ea"/>${lab}`;
     }
     const h = 30 + r.options.length * 40 + 40;
     const wx = X(Math.min(r.year + 1, y1));   // wanted: power by the end of that year
-    // The label is about 160 units wide: near the right edge it ends at the line.
+    // Keep the target label inside the right edge.
     const anchor = Number(wx) > W - 90 ? 'end' : 'middle';
-    const want = `<line x1="${wx}" x2="${wx}" y1="16" y2="${22 + r.options.length * 40}" stroke="#1d2733" stroke-width="2" stroke-dasharray="5 3"/><text x="${wx}" y="12" font-size="13" text-anchor="${anchor}" fill="#1d2733">wanted: by the end of ${r.year}</text>`;
+    // Leave a gap across the undated restart label.
+    const want = `<path d="M${wx} 16V140 M${wx} 174V222" stroke="#1d2733" stroke-width="2" stroke-dasharray="5 3"/><text x="${wx}" y="12" font-size="13" text-anchor="${anchor}" fill="#1d2733">Target · end of ${r.year}</text>`;
     const desc = r.options.map(o => `${o.name}: ${o.start.text}`).join('; ');
     return `<svg xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-labelledby="tool-chart-t" aria-describedby="tool-chart-d" font-family="Segoe UI,Arial,sans-serif">`
       + `<title id="tool-chart-t">Figure 1. Earliest likely first power by supply, against the wanted year</title>`
       + `<desc id="tool-chart-d">Years of first power. ${esc(desc)}. Wanted year ${r.year}.</desc>`
       + `<rect width="${W}" height="${h}" fill="#fff"/>${ticks}${rows}${want}`
-      + `<text x="${(x0 + x1) / 2}" y="${h - 8}" font-size="13" text-anchor="middle" fill="#1d2733">Year of first power, decision in January 2027</text></svg>`;
+      + `<text x="${(x0 + x1) / 2}" y="${h - 8}" font-size="16" text-anchor="middle" fill="#1d2733">First power after January 2027</text></svg>`;
   }
 
   function renderTable(r) {
     if (!r.ok) return '';
     const rows = r.options.map(o => {
-      let cost = `${esc(o.cost.text)}<br><span class="src">${esc(o.costNote)} ${cite(o.costSrc)}</span>`;
+      let cost = `${esc(o.cost.text)}<br>USD ${(o.annualCost / 1e6).toFixed(1)} million a year at the median<br><span class="src">${esc(o.costNote)} ${cite(o.costSrc)}</span>`;
       if (o.cost.own !== null && o.cost.own !== undefined) cost += `<br><strong>With your values: ${o.cost.own.toFixed(1)}</strong>`;
       const capSrc = o.capitalSrc.length ? `<br><span class="src">${cite(o.capitalSrc)}</span>` : '';
       return `<tr><th scope="row">${esc(o.name)}</th>`
@@ -337,7 +382,7 @@
   /** Render only the answer for a refused compute result, or the full comparison on success. */
   function renderAll(r) {
     if (!r.ok) return renderAnswer(r);
-    return `${renderAnswer(r)}\n<figure class="chartfig" id="figure-1">${renderChart(r)}<figcaption>Figure 1. First power by supply against the wanted year. The gas turbine dates are assumed.</figcaption></figure>\n${renderTable(r)}`;
+    return `${renderAnswer(r)}\n<figure class="chartfig" id="figure-1">${renderChart(r)}<figcaption>Figure 1. First power by supply against the wanted year. The gas turbine dates are assumed and gas engines take about as long.</figcaption></figure>`;
   }
 
   // Browser wiring: recompute on every change.
@@ -352,7 +397,15 @@
           const el = form.elements[name];
           return el.validity && el.validity.badInput ? { badInput: true } : el.value;
         };
-        out.innerHTML = renderAll(compute({ itMw: f('itMw'), year: f('year'), capex: f('capex'), gas: f('gas') }));
+        const result = compute({ itMw: f('itMw'), year: f('year'), capex: f('capex'), gas: f('gas') });
+        out.innerHTML = renderAll(result);
+        const table = document.getElementById('table-1');
+        table.innerHTML = result.ok ? renderTable(result) : '<p>No result for these inputs.</p>';
+        const comparison = document.getElementById('comparison');
+        comparison.hidden = !result.ok;
+        document.getElementById('tool-note').hidden = !result.ok;
+        const figures = comparison.querySelectorAll('.ap-range');
+        rangeData(result).forEach((data, i) => window.ArticleParts.updateRange(figures[i], data));
       };
       form.addEventListener('input', run);
       form.addEventListener('submit', e => { e.preventDefault(); run(); });
@@ -362,5 +415,5 @@
     else start();
   }
 
-  return { SOURCES, LIMITS, BASIS, FIELDS, validate, turbineCount, lole, crf, lcoe, compute, renderAnswer, renderChart, renderTable, renderAll };
+  return { SOURCES, LIMITS, BASIS, FIELDS, validate, turbineCount, lole, crf, lcoe, compute, rangeData, renderAnswer, renderChart, renderTable, renderAll };
 }));

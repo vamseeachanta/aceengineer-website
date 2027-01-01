@@ -4,6 +4,8 @@
  * not the tool's. The samples are read from the golden file, which holds the same 200 values.
  */
 const { server, golden } = require('./mcp-tools/_helpers');
+const { ulp } = require('../../mcp-server/numeric');
+const tool = require('../../mcp-server/tools/metocean-weibull-hs');
 
 const call = args => server().call('metocean_weibull_hs', args);
 const result = args => call(args).structuredContent.result;
@@ -57,7 +59,17 @@ describe('metocean_weibull_hs', () => {
   });
 });
 
-describe('metocean_weibull_hs edge cases from the #928 review', () => {
+describe('metocean_weibull_hs fit boundaries', () => {
+  test.each([30, 31])('a NaN slope at the far grid end is refused for %i samples', n => {
+    // At this scale the slope terms overflow and their sum is NaN, even though the fit values are finite.
+    const low = 1e-300;
+    const high = low + 1e9 * ulp(low);
+    const hs = [...Array(n - 1).fill(high), low];
+    const r = call({ hs_m: hs, n_params: 3 });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/no maximum with the location below the smallest sample/);
+  });
+
   test('constant samples are refused: the shape equation has no finite root', () => {
     for (const n of [2, 3]) {
       const r = call({ hs_m: Array(30).fill(1), n_params: n });
@@ -67,7 +79,7 @@ describe('metocean_weibull_hs edge cases from the #928 review', () => {
   });
 
   test('a shape root above the bracket cap is refused, not clipped', () => {
-    // Relative spread about 1e-7: the likelihood root lies beyond the search cap of shape 1e6.
+    // With a step of 1e-7 m the likelihood root lies above the search cap of 2^20.
     const hs = Array.from({ length: 30 }, (_, i) => 1 + 1e-7 * i);
     const r = call({ hs_m: hs, n_params: 2 });
     expect(r.isError).toBe(true);
@@ -75,7 +87,7 @@ describe('metocean_weibull_hs edge cases from the #928 review', () => {
   });
 
   test('an interior three-parameter maximum next to the first grid point is returned', () => {
-    // The Codex case on #928: the coarse-grid best is index 0, but the refined maximum is interior,
+    // The case on #928: the coarse-grid best is index 0, but the refined maximum is interior,
     // location 1.048228 m and shape 73.018854.
     const hs = Array.from({ length: 100 }, (_, i) => 0.5 + 2 * (-Math.log(1 - (i + 0.5) / 100)) ** 0.01);
     const out = call({ hs_m: hs, n_params: 3 });
@@ -87,9 +99,33 @@ describe('metocean_weibull_hs edge cases from the #928 review', () => {
   });
 });
 
+describe('metocean_weibull_hs input validation', () => {
+  test('direct calls and the server refuse invalid numbers in every input', () => {
+    // JSON clients can send masked entries as null and dates, durations and complex values as text or objects.
+    for (const v of [NaN, Infinity, true, false, null, new Date(0), 'P1D', '1+2j', { real: 1 }, '2 m', '']) {
+      for (const [field, value] of [
+        ['hs_m', [v, ...tool.example.hs_m.slice(1)]],
+        ['n_params', v],
+        ['exceedance_probabilities', [v]],
+      ]) {
+        const args = { ...tool.example, [field]: value };
+        expect(() => tool.compute(args)).toThrow(field);
+        const r = call(args);
+        expect(r.isError).toBe(true);
+        expect(r.content[0].text).toContain(field);
+      }
+    }
+  });
+
+  test('direct calls name missing fields and refuse all-null samples', () => {
+    expect(() => tool.compute({ n_params: 2 })).toThrow(/hs_m: field required/);
+    expect(() => tool.compute({ hs_m: tool.example.hs_m })).toThrow(/n_params: field required/);
+    expect(() => tool.compute({ hs_m: Array(30).fill(null), n_params: 2 })).toThrow(/hs_m\.0/);
+  });
+});
+
 describe('metocean_weibull_hs sample limits', () => {
   // The server refuses a request body over 64 KiB (about 3,000 to 5,000 samples), so the module is called directly.
-  const tool = require('../../mcp-server/tools/metocean-weibull-hs');
   const many = n => Array.from({ length: n }, (_, i) => 0.5 + 2 * (-Math.log(1 - (i + 0.5) / n)) ** (1 / 1.5));
 
   test('three parameters refuse more than 20,000 samples', () => {

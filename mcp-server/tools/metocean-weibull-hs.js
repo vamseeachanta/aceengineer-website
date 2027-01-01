@@ -10,6 +10,7 @@
 // relative. The parity tolerance of 1e-4 relative is that search tolerance.
 
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const MIN_SAMPLES = 30;
 const MAX_SAMPLES = 200000;
@@ -45,7 +46,8 @@ const inputSchema = {
   },
 };
 
-// Maximum-likelihood Weibull fit with the location fixed at 0, for samples y > 0.
+// Maximum-likelihood Weibull fit with the location fixed at 0. Takes the positive finite samples
+// validated by compute, either as given or shifted by a trial location below the minimum in fitThree.
 // The shape k is the root of g(k) = sum(y^k ln y) / sum(y^k) - 1/k - mean(ln y), which rises with k;
 // the scale is (mean y^k)^(1/k). Powers are taken relative to the largest sample to avoid overflow.
 function fitTwo(y) {
@@ -101,6 +103,7 @@ function fitTwo(y) {
   return { shape: k, scale, ll };
 }
 
+// fitThree takes 30 to 20,000 nonconstant heights from compute, each in (0, 100] m.
 // Three parameters: the profile log-likelihood over the location c < min(x), maximised on a grid of offsets
 // min(x) - c spaced evenly in log from 10 times the sample range down to 1e-9 of it, then refined between the grid
 // neighbours. When the shape is at or below 1 the likelihood has no interior maximum (it
@@ -131,14 +134,16 @@ function fitThree(x) {
   }
   const location = 0.5 * (lo + hi);
   const fit = fitTwo(x.map(v => v - location));
-  // A grid best at an end point is an edge only if the profile still rises beyond that end: at the farthest offset
-  // a negative slope (the maximum lies further below), at the nearest a positive one (it lies closer to min(x)).
-  // Otherwise the refined maximum lies between the end point and its neighbour (issue #912, review of #928).
-  const atEdge = (best.j === 0 && slope(at(0)) <= 0) || (best.j === N && slope(at(N)) >= 0);
+  // At either end the slope must point strictly into the grid. Zero and NaN give no evidence of an interior maximum.
+  const atEdge = (best.j === 0 && !(slope(at(0)) > 0)) || (best.j === N && !(slope(at(N)) < 0));
   return { ...fit, location, atEdge };
 }
 
+// Require the same finite numbers for direct calls as for the server. The schema sets the height and
+// probability bounds and allows 2 or 3 parameters. The smaller three-parameter sample limit applies below.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const hs = args.hs_m;
   const probs = args.exceedance_probabilities ?? [];
   if (args.n_params === 3 && hs.length > MAX_SAMPLES_THREE) {

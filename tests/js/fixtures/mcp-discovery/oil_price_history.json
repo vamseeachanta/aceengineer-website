@@ -16,7 +16,6 @@
     "$.series": {
       "type": "string",
       "enum": [
-        "wti_spot_monthly",
         "us_first_purchase"
       ]
     },

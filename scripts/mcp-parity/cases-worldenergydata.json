@@ -3,8 +3,7 @@
  "not_compared": {
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
-  "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
-  "oil_price_history": "Only wti_spot_monthly is compared: the engine has no reader for the first purchase series, which the golden cases check against the file rows. Source fields, min, max and warnings are computed only by the tool."
+  "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references."
  },
  "known_drift": {},
  "tools": {
@@ -100,7 +99,7 @@
     {
      "label": "full span, 1998 to 2025",
      "arguments": {
-      "amount_usd": 1000000000000,
+      "amount_usd": 1000000000000.0,
       "base_year": 1998,
       "target_year": 2025
      }
@@ -131,67 +130,6 @@
     }
    ]
   },
-  "oil_price_history": {
-   "ported_from": [
-    "worldenergydata.lower_tertiary.wti_prices._load_local_snapshot_prices"
-   ],
-   "outputs": {
-    "prices[].date": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "prices[].usd_per_bbl": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "the same file value, read unchanged"
-    },
-    "n_periods": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "mean_usd_per_bbl": {
-     "rel": 1e-12,
-     "abs": 0,
-     "basis": "simple mean of the same values; summation order may differ (pandas pairwise against a left-to-right sum)"
-    }
-   },
-   "cases": [
-    {
-     "label": "WTI mean 2015-01 to 2020-12 (the tool example)",
-     "arguments": {
-      "series": "wti_spot_monthly",
-      "start": "2015-01",
-      "end": "2020-12"
-     }
-    },
-    {
-     "label": "WTI March 2020",
-     "arguments": {
-      "series": "wti_spot_monthly",
-      "start": "2020-03",
-      "end": "2020-03"
-     }
-    },
-    {
-     "label": "WTI 1986, first year of the file, as YYYY",
-     "arguments": {
-      "series": "wti_spot_monthly",
-      "start": "1986",
-      "end": "1986"
-     }
-    },
-    {
-     "label": "WTI to the last month on file",
-     "arguments": {
-      "series": "wti_spot_monthly",
-      "start": "2026-01",
-      "end": "2026-11"
-     }
-    }
-   ]
-  },
   "cash_flow_value": {
    "ported_from": [
     "worldenergydata.fdas.core.financial.calculate_npv",
@@ -201,26 +139,26 @@
    "outputs": {
     "npv": {
      "rel": 1e-12,
-     "abs": 1e-9,
+     "abs": 1e-09,
      "basis": "same closed-form discounting in both engines; differences come from operation order only"
     },
     "discount_rate_per_period": {
      "rel": 1e-12,
-     "abs": 1e-9,
+     "abs": 1e-09,
      "basis": "same closed-form discounting in both engines; differences come from operation order only"
     },
     "irr_per_period": {
-     "rel": 1e-9,
+     "rel": 1e-09,
      "abs": 1e-12,
      "basis": "roots of the cash-flow polynomial: NumPy companion-matrix eigenvalues in Python, sign scan of the polynomial and its derivative with bisection to machine precision in Node"
     },
     "irr_annual": {
-     "rel": 1e-9,
+     "rel": 1e-09,
      "abs": 1e-12,
      "basis": "roots of the cash-flow polynomial: NumPy companion-matrix eigenvalues in Python, sign scan of the polynomial and its derivative with bisection to machine precision in Node"
     },
     "rates_per_period[]": {
-     "rel": 1e-9,
+     "rel": 1e-09,
      "abs": 1e-12,
      "basis": "roots of the cash-flow polynomial: NumPy companion-matrix eigenvalues in Python, sign scan of the polynomial and its derivative with bisection to machine precision in Node"
     },
@@ -236,7 +174,7 @@
     },
     "payback_years": {
      "rel": 1e-12,
-     "abs": 1e-9,
+     "abs": 1e-09,
      "basis": "same closed-form discounting in both engines; differences come from operation order only"
     },
     "payback_falls_below_zero_again_at": {
@@ -1010,7 +948,7 @@
     },
     "interest_check.failures[].total_pct": {
      "rel": 0,
-     "abs": 1e-9,
+     "abs": 1e-09,
      "basis": "sum of the same shares, rounded to five decimals by both engines"
     }
    },

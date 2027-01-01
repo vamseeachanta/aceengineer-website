@@ -1,595 +1,9 @@
 {
  "tool": "oil_price_history",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_oil_price_history_golden.py reads the worldenergydata files data/wti-monthly.csv and data/modules/oil_price/us_crude_oil_first_purchase_price.csv at 2d9a2c7ffd86 with Python's csv module and takes the mean with statistics.fmean. The issue #922 golden values hold: WTI 2020-03 = 29.21, WTI mean 2015-01 to 2020-12 = 50.644 over 72 months, first purchase 1859 = 16.00 USD/bbl. Refusal texts are this server's wording of the refusals listed in issue #922.",
+ "review_basis": "scripts/mcp/build_oil_price_history_golden.py reads worldenergydata data/modules/oil_price/us_crude_oil_first_purchase_price.csv at 2d9a2c7ffd86 with Python csv and computes means with statistics.fmean. The 1859 row is 16.00 USD/bbl (issue #922).",
  "cases": [
   {
-   "label": "WTI mean 2015-01 to 2020-12 (issue #922: 50.64 USD/bbl over 72 months; the tool example)",
-   "arguments": {
-    "series": "wti_spot_monthly",
-    "start": "2015-01",
-    "end": "2020-12"
-   },
-   "outcome": {
-    "result": {
-     "series": "wti_spot_monthly",
-     "frequency": "monthly",
-     "unit": "USD per barrel, nominal",
-     "start": "2015-01",
-     "end": "2020-12",
-     "prices": [
-      {
-       "date": "2015-01",
-       "usd_per_bbl": 47.22
-      },
-      {
-       "date": "2015-02",
-       "usd_per_bbl": 50.58
-      },
-      {
-       "date": "2015-03",
-       "usd_per_bbl": 47.82
-      },
-      {
-       "date": "2015-04",
-       "usd_per_bbl": 54.45
-      },
-      {
-       "date": "2015-05",
-       "usd_per_bbl": 59.27
-      },
-      {
-       "date": "2015-06",
-       "usd_per_bbl": 59.82
-      },
-      {
-       "date": "2015-07",
-       "usd_per_bbl": 50.9
-      },
-      {
-       "date": "2015-08",
-       "usd_per_bbl": 42.87
-      },
-      {
-       "date": "2015-09",
-       "usd_per_bbl": 45.48
-      },
-      {
-       "date": "2015-10",
-       "usd_per_bbl": 46.22
-      },
-      {
-       "date": "2015-11",
-       "usd_per_bbl": 42.44
-      },
-      {
-       "date": "2015-12",
-       "usd_per_bbl": 37.19
-      },
-      {
-       "date": "2016-01",
-       "usd_per_bbl": 31.68
-      },
-      {
-       "date": "2016-02",
-       "usd_per_bbl": 30.32
-      },
-      {
-       "date": "2016-03",
-       "usd_per_bbl": 37.55
-      },
-      {
-       "date": "2016-04",
-       "usd_per_bbl": 40.75
-      },
-      {
-       "date": "2016-05",
-       "usd_per_bbl": 46.71
-      },
-      {
-       "date": "2016-06",
-       "usd_per_bbl": 48.76
-      },
-      {
-       "date": "2016-07",
-       "usd_per_bbl": 44.65
-      },
-      {
-       "date": "2016-08",
-       "usd_per_bbl": 44.72
-      },
-      {
-       "date": "2016-09",
-       "usd_per_bbl": 45.18
-      },
-      {
-       "date": "2016-10",
-       "usd_per_bbl": 49.78
-      },
-      {
-       "date": "2016-11",
-       "usd_per_bbl": 45.66
-      },
-      {
-       "date": "2016-12",
-       "usd_per_bbl": 51.97
-      },
-      {
-       "date": "2017-01",
-       "usd_per_bbl": 52.5
-      },
-      {
-       "date": "2017-02",
-       "usd_per_bbl": 53.47
-      },
-      {
-       "date": "2017-03",
-       "usd_per_bbl": 49.33
-      },
-      {
-       "date": "2017-04",
-       "usd_per_bbl": 51.06
-      },
-      {
-       "date": "2017-05",
-       "usd_per_bbl": 48.48
-      },
-      {
-       "date": "2017-06",
-       "usd_per_bbl": 45.18
-      },
-      {
-       "date": "2017-07",
-       "usd_per_bbl": 46.63
-      },
-      {
-       "date": "2017-08",
-       "usd_per_bbl": 48.04
-      },
-      {
-       "date": "2017-09",
-       "usd_per_bbl": 49.82
-      },
-      {
-       "date": "2017-10",
-       "usd_per_bbl": 51.58
-      },
-      {
-       "date": "2017-11",
-       "usd_per_bbl": 56.64
-      },
-      {
-       "date": "2017-12",
-       "usd_per_bbl": 57.88
-      },
-      {
-       "date": "2018-01",
-       "usd_per_bbl": 63.7
-      },
-      {
-       "date": "2018-02",
-       "usd_per_bbl": 62.23
-      },
-      {
-       "date": "2018-03",
-       "usd_per_bbl": 62.73
-      },
-      {
-       "date": "2018-04",
-       "usd_per_bbl": 66.25
-      },
-      {
-       "date": "2018-05",
-       "usd_per_bbl": 69.98
-      },
-      {
-       "date": "2018-06",
-       "usd_per_bbl": 67.87
-      },
-      {
-       "date": "2018-07",
-       "usd_per_bbl": 70.98
-      },
-      {
-       "date": "2018-08",
-       "usd_per_bbl": 68.06
-      },
-      {
-       "date": "2018-09",
-       "usd_per_bbl": 70.23
-      },
-      {
-       "date": "2018-10",
-       "usd_per_bbl": 70.75
-      },
-      {
-       "date": "2018-11",
-       "usd_per_bbl": 56.96
-      },
-      {
-       "date": "2018-12",
-       "usd_per_bbl": 49.52
-      },
-      {
-       "date": "2019-01",
-       "usd_per_bbl": 51.38
-      },
-      {
-       "date": "2019-02",
-       "usd_per_bbl": 54.95
-      },
-      {
-       "date": "2019-03",
-       "usd_per_bbl": 58.15
-      },
-      {
-       "date": "2019-04",
-       "usd_per_bbl": 63.86
-      },
-      {
-       "date": "2019-05",
-       "usd_per_bbl": 60.83
-      },
-      {
-       "date": "2019-06",
-       "usd_per_bbl": 54.66
-      },
-      {
-       "date": "2019-07",
-       "usd_per_bbl": 57.35
-      },
-      {
-       "date": "2019-08",
-       "usd_per_bbl": 54.81
-      },
-      {
-       "date": "2019-09",
-       "usd_per_bbl": 56.95
-      },
-      {
-       "date": "2019-10",
-       "usd_per_bbl": 53.96
-      },
-      {
-       "date": "2019-11",
-       "usd_per_bbl": 57.03
-      },
-      {
-       "date": "2019-12",
-       "usd_per_bbl": 59.88
-      },
-      {
-       "date": "2020-01",
-       "usd_per_bbl": 57.52
-      },
-      {
-       "date": "2020-02",
-       "usd_per_bbl": 50.54
-      },
-      {
-       "date": "2020-03",
-       "usd_per_bbl": 29.21
-      },
-      {
-       "date": "2020-04",
-       "usd_per_bbl": 16.55
-      },
-      {
-       "date": "2020-05",
-       "usd_per_bbl": 28.56
-      },
-      {
-       "date": "2020-06",
-       "usd_per_bbl": 38.31
-      },
-      {
-       "date": "2020-07",
-       "usd_per_bbl": 40.71
-      },
-      {
-       "date": "2020-08",
-       "usd_per_bbl": 42.34
-      },
-      {
-       "date": "2020-09",
-       "usd_per_bbl": 39.63
-      },
-      {
-       "date": "2020-10",
-       "usd_per_bbl": 39.4
-      },
-      {
-       "date": "2020-11",
-       "usd_per_bbl": 40.94
-      },
-      {
-       "date": "2020-12",
-       "usd_per_bbl": 47.02
-      }
-     ],
-     "n_periods": 72,
-     "mean_usd_per_bbl": 50.644444444444446,
-     "lowest": {
-      "date": "2020-04",
-      "usd_per_bbl": 16.55
-     },
-     "highest": {
-      "date": "2018-07",
-      "usd_per_bbl": 70.98
-     },
-     "source": {
-      "publisher": "U.S. Energy Information Administration",
-      "title": "Cushing, OK WTI spot price FOB, monthly (EIA series RWTC)",
-      "url": "https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
-      "licence": "US Government work, public domain",
-      "retrieved": "2026-12-18",
-      "last_period": "2026-11",
-      "csv_sha256": "677f6591f9a5863288888dd85c205c519b4cd8299611277cb7918ce3d91089d1"
-     }
-    },
-    "warnings": [],
-    "references": [
-     "U.S. Energy Information Administration, Spot Prices for Crude Oil and Petroleum Products (Cushing, OK WTI, monthly), https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-     "datasets/oil-prices mirror, data/wti-monthly.csv, https://github.com/datasets/oil-prices"
-    ]
-   }
-  },
-  {
-   "label": "WTI March 2020 (issue #922: 29.21 USD/bbl)",
-   "arguments": {
-    "series": "wti_spot_monthly",
-    "start": "2020-03",
-    "end": "2020-03"
-   },
-   "outcome": {
-    "result": {
-     "series": "wti_spot_monthly",
-     "frequency": "monthly",
-     "unit": "USD per barrel, nominal",
-     "start": "2020-03",
-     "end": "2020-03",
-     "prices": [
-      {
-       "date": "2020-03",
-       "usd_per_bbl": 29.21
-      }
-     ],
-     "n_periods": 1,
-     "mean_usd_per_bbl": 29.21,
-     "lowest": {
-      "date": "2020-03",
-      "usd_per_bbl": 29.21
-     },
-     "highest": {
-      "date": "2020-03",
-      "usd_per_bbl": 29.21
-     },
-     "source": {
-      "publisher": "U.S. Energy Information Administration",
-      "title": "Cushing, OK WTI spot price FOB, monthly (EIA series RWTC)",
-      "url": "https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
-      "licence": "US Government work, public domain",
-      "retrieved": "2026-12-18",
-      "last_period": "2026-11",
-      "csv_sha256": "677f6591f9a5863288888dd85c205c519b4cd8299611277cb7918ce3d91089d1"
-     }
-    },
-    "warnings": [],
-    "references": [
-     "U.S. Energy Information Administration, Spot Prices for Crude Oil and Petroleum Products (Cushing, OK WTI, monthly), https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-     "datasets/oil-prices mirror, data/wti-monthly.csv, https://github.com/datasets/oil-prices"
-    ]
-   }
-  },
-  {
-   "label": "WTI year 2020 given as YYYY",
-   "arguments": {
-    "series": "wti_spot_monthly",
-    "start": "2020",
-    "end": "2020"
-   },
-   "outcome": {
-    "result": {
-     "series": "wti_spot_monthly",
-     "frequency": "monthly",
-     "unit": "USD per barrel, nominal",
-     "start": "2020-01",
-     "end": "2020-12",
-     "prices": [
-      {
-       "date": "2020-01",
-       "usd_per_bbl": 57.52
-      },
-      {
-       "date": "2020-02",
-       "usd_per_bbl": 50.54
-      },
-      {
-       "date": "2020-03",
-       "usd_per_bbl": 29.21
-      },
-      {
-       "date": "2020-04",
-       "usd_per_bbl": 16.55
-      },
-      {
-       "date": "2020-05",
-       "usd_per_bbl": 28.56
-      },
-      {
-       "date": "2020-06",
-       "usd_per_bbl": 38.31
-      },
-      {
-       "date": "2020-07",
-       "usd_per_bbl": 40.71
-      },
-      {
-       "date": "2020-08",
-       "usd_per_bbl": 42.34
-      },
-      {
-       "date": "2020-09",
-       "usd_per_bbl": 39.63
-      },
-      {
-       "date": "2020-10",
-       "usd_per_bbl": 39.4
-      },
-      {
-       "date": "2020-11",
-       "usd_per_bbl": 40.94
-      },
-      {
-       "date": "2020-12",
-       "usd_per_bbl": 47.02
-      }
-     ],
-     "n_periods": 12,
-     "mean_usd_per_bbl": 39.2275,
-     "lowest": {
-      "date": "2020-04",
-      "usd_per_bbl": 16.55
-     },
-     "highest": {
-      "date": "2020-01",
-      "usd_per_bbl": 57.52
-     },
-     "source": {
-      "publisher": "U.S. Energy Information Administration",
-      "title": "Cushing, OK WTI spot price FOB, monthly (EIA series RWTC)",
-      "url": "https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
-      "licence": "US Government work, public domain",
-      "retrieved": "2026-12-18",
-      "last_period": "2026-11",
-      "csv_sha256": "677f6591f9a5863288888dd85c205c519b4cd8299611277cb7918ce3d91089d1"
-     }
-    },
-    "warnings": [],
-    "references": [
-     "U.S. Energy Information Administration, Spot Prices for Crude Oil and Petroleum Products (Cushing, OK WTI, monthly), https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-     "datasets/oil-prices mirror, data/wti-monthly.csv, https://github.com/datasets/oil-prices"
-    ]
-   }
-  },
-  {
-   "label": "WTI to the last month on file, with the snapshot warning",
-   "arguments": {
-    "series": "wti_spot_monthly",
-    "start": "2026-09",
-    "end": "2026-11"
-   },
-   "outcome": {
-    "result": {
-     "series": "wti_spot_monthly",
-     "frequency": "monthly",
-     "unit": "USD per barrel, nominal",
-     "start": "2026-09",
-     "end": "2026-11",
-     "prices": [
-      {
-       "date": "2026-09",
-       "usd_per_bbl": 97.31
-      },
-      {
-       "date": "2026-10",
-       "usd_per_bbl": 102.07
-      },
-      {
-       "date": "2026-11",
-       "usd_per_bbl": 89.38
-      }
-     ],
-     "n_periods": 3,
-     "mean_usd_per_bbl": 96.25333333333333,
-     "lowest": {
-      "date": "2026-11",
-      "usd_per_bbl": 89.38
-     },
-     "highest": {
-      "date": "2026-10",
-      "usd_per_bbl": 102.07
-     },
-     "source": {
-      "publisher": "U.S. Energy Information Administration",
-      "title": "Cushing, OK WTI spot price FOB, monthly (EIA series RWTC)",
-      "url": "https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
-      "licence": "US Government work, public domain",
-      "retrieved": "2026-12-18",
-      "last_period": "2026-11",
-      "csv_sha256": "677f6591f9a5863288888dd85c205c519b4cd8299611277cb7918ce3d91089d1"
-     }
-    },
-    "warnings": [
-     "The range ends at the last period on file (2026-11), retrieved 2026-12-18. EIA may have published later periods or revised recent ones since then."
-    ],
-    "references": [
-     "U.S. Energy Information Administration, Spot Prices for Crude Oil and Petroleum Products (Cushing, OK WTI, monthly), https://www.eia.gov/dnav/pet/PET_PRI_SPT_S1_M.htm",
-     "datasets/oil-prices mirror, data/wti-monthly.csv, https://github.com/datasets/oil-prices"
-    ]
-   }
-  },
-  {
-   "label": "US first purchase 1859 to 1861, annual (issue #922: 1859 = 16.00 USD/bbl)",
-   "arguments": {
-    "series": "us_first_purchase",
-    "start": "1859",
-    "end": "1861",
-    "frequency": "annual"
-   },
-   "outcome": {
-    "result": {
-     "series": "us_first_purchase",
-     "frequency": "annual",
-     "unit": "USD per barrel, nominal",
-     "start": "1859",
-     "end": "1861",
-     "prices": [
-      {
-       "date": "1859",
-       "usd_per_bbl": 16.0
-      },
-      {
-       "date": "1860",
-       "usd_per_bbl": 9.59
-      },
-      {
-       "date": "1861",
-       "usd_per_bbl": 0.49
-      }
-     ],
-     "n_periods": 3,
-     "mean_usd_per_bbl": 8.693333333333333,
-     "lowest": {
-      "date": "1861",
-      "usd_per_bbl": 0.49
-     },
-     "highest": {
-      "date": "1859",
-      "usd_per_bbl": 16.0
-     },
-     "source": {
-      "publisher": "U.S. Energy Information Administration",
-      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
-      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
-      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
-      "licence": "US Government work, public domain",
-      "retrieved": "2026-12-18",
-      "last_period": "2025",
-      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
-     }
-    },
-    "warnings": [],
-    "references": [
-     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
-    ]
-   }
-  },
-  {
-   "label": "US first purchase monthly, first months 1974-01 to 1974-06",
+   "label": "First six months, including a tie for the lowest price",
    "arguments": {
     "series": "us_first_purchase",
     "start": "1974-01",
@@ -656,7 +70,258 @@
    }
   },
   {
-   "label": "refused: monthly first purchase before 1974",
+   "label": "First purchase 1859 to 1861, annual (issue #922)",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "1859",
+    "end": "1861",
+    "frequency": "annual"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "annual",
+     "unit": "USD per barrel, nominal",
+     "start": "1859",
+     "end": "1861",
+     "prices": [
+      {
+       "date": "1859",
+       "usd_per_bbl": 16.0
+      },
+      {
+       "date": "1860",
+       "usd_per_bbl": 9.59
+      },
+      {
+       "date": "1861",
+       "usd_per_bbl": 0.49
+      }
+     ],
+     "n_periods": 3,
+     "mean_usd_per_bbl": 8.693333333333333,
+     "lowest": {
+      "date": "1861",
+      "usd_per_bbl": 0.49
+     },
+     "highest": {
+      "date": "1859",
+      "usd_per_bbl": 16.0
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2025",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "One month",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2020-03",
+    "end": "2020-03"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "monthly",
+     "unit": "USD per barrel, nominal",
+     "start": "2020-03",
+     "end": "2020-03",
+     "prices": [
+      {
+       "date": "2020-03",
+       "usd_per_bbl": 31.01
+      }
+     ],
+     "n_periods": 1,
+     "mean_usd_per_bbl": 31.01,
+     "lowest": {
+      "date": "2020-03",
+      "usd_per_bbl": 31.01
+     },
+     "highest": {
+      "date": "2020-03",
+      "usd_per_bbl": 31.01
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2026-09",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "Whole year given as YYYY",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2020",
+    "end": "2020"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "monthly",
+     "unit": "USD per barrel, nominal",
+     "start": "2020-01",
+     "end": "2020-12",
+     "prices": [
+      {
+       "date": "2020-01",
+       "usd_per_bbl": 56.55
+      },
+      {
+       "date": "2020-02",
+       "usd_per_bbl": 49.66
+      },
+      {
+       "date": "2020-03",
+       "usd_per_bbl": 31.01
+      },
+      {
+       "date": "2020-04",
+       "usd_per_bbl": 15.18
+      },
+      {
+       "date": "2020-05",
+       "usd_per_bbl": 18.02
+      },
+      {
+       "date": "2020-06",
+       "usd_per_bbl": 33.81
+      },
+      {
+       "date": "2020-07",
+       "usd_per_bbl": 37.44
+      },
+      {
+       "date": "2020-08",
+       "usd_per_bbl": 39.37
+      },
+      {
+       "date": "2020-09",
+       "usd_per_bbl": 36.82
+      },
+      {
+       "date": "2020-10",
+       "usd_per_bbl": 36.39
+      },
+      {
+       "date": "2020-11",
+       "usd_per_bbl": 38.25
+      },
+      {
+       "date": "2020-12",
+       "usd_per_bbl": 43.92
+      }
+     ],
+     "n_periods": 12,
+     "mean_usd_per_bbl": 36.36833333333333,
+     "lowest": {
+      "date": "2020-04",
+      "usd_per_bbl": 15.18
+     },
+     "highest": {
+      "date": "2020-01",
+      "usd_per_bbl": 56.55
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2026-09",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "Last quarter on file, with the snapshot warning",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2026-07",
+    "end": "2026-09"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "monthly",
+     "unit": "USD per barrel, nominal",
+     "start": "2026-07",
+     "end": "2026-09",
+     "prices": [
+      {
+       "date": "2026-07",
+       "usd_per_bbl": 79.78
+      },
+      {
+       "date": "2026-08",
+       "usd_per_bbl": 80.06
+      },
+      {
+       "date": "2026-09",
+       "usd_per_bbl": 94.85
+      }
+     ],
+     "n_periods": 3,
+     "mean_usd_per_bbl": 84.89666666666666,
+     "lowest": {
+      "date": "2026-07",
+      "usd_per_bbl": 79.78
+     },
+     "highest": {
+      "date": "2026-09",
+      "usd_per_bbl": 94.85
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2026-09",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [
+     "The range ends at the last period on file (2026-09), retrieved 2026-12-18. EIA may have published later periods or revised recent ones since then."
+    ],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "refused: monthly before 1974",
    "arguments": {
     "series": "us_first_purchase",
     "start": "1973-12",
@@ -667,30 +332,29 @@
   {
    "label": "refused: end after the file",
    "arguments": {
-    "series": "wti_spot_monthly",
-    "start": "2026-11",
-    "end": "2027-01"
+    "series": "us_first_purchase",
+    "start": "2026-09",
+    "end": "2026-10"
    },
-   "refused": "Input refused. end: 2027-01 is outside the file: wti_spot_monthly monthly covers 1986-01 to 2026-11. Correct the inputs named above and call again."
+   "refused": "Input refused. end: 2026-10 is outside the file: us_first_purchase monthly covers 1974-01 to 2026-09. Correct the inputs named above and call again."
   },
   {
    "label": "refused: end before start",
    "arguments": {
-    "series": "wti_spot_monthly",
+    "series": "us_first_purchase",
     "start": "2020-03",
-    "end": "2020-01"
+    "end": "2020-02"
    },
-   "refused": "Input refused. end: 2020-01 is before start 2020-03. Give an end at or after the start."
+   "refused": "Input refused. end: 2020-02 is before start 2020-03. us_first_purchase monthly covers 1974-01 to 2026-09. Give an end at or after the start."
   },
   {
-   "label": "refused: annual WTI",
+   "label": "refused: WTI withheld",
    "arguments": {
     "series": "wti_spot_monthly",
-    "start": "2020",
-    "end": "2020",
-    "frequency": "annual"
+    "start": "2020-03",
+    "end": "2020-03"
    },
-   "refused": "Input refused. frequency: wti_spot_monthly is held as monthly values only. EIA's annual WTI average is a mean of daily closes, not of months, so it is not derived here. Use frequency monthly."
+   "refused": "Input refused. series: must be one of \"us_first_purchase\", received \"wti_spot_monthly\". Use one of these values."
   },
   {
    "label": "refused: unknown series",
@@ -699,7 +363,7 @@
     "start": "2020",
     "end": "2020"
    },
-   "refused": "Input refused. series: must be one of \"wti_spot_monthly\", \"us_first_purchase\", received \"brent_spot\". Use one of these values."
+   "refused": "Input refused. series: must be one of \"us_first_purchase\", received \"brent_spot\". Use one of these values."
   }
  ]
 }

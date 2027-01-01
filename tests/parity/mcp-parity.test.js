@@ -99,6 +99,21 @@ test('comparison helpers', () => {
   assert.equal(lookup({ a: 1 }, 'a.b').found, false);
 });
 
+// No first purchase engine reader. Compare both complete EIA series with the
+// independent decimal sums of the pinned worldenergydata CSV, in dollars.
+test('oil_price_history matches both first purchase tables without claiming a WTI port', () => {
+  for (const [frequency, start, end, count, sum] of [
+    ['annual', '1859', '2025', 167, 2224.19],
+    ['monthly', '1974-01', '2026-09', 633, 24680.53],
+  ]) {
+    const { result } = calculate({ name: 'oil_price_history', arguments: { series: 'us_first_purchase', frequency, start, end } }, {});
+    const { code, result: prices } = result.structuredContent;
+    assert.equal(code.ported_from, null);
+    assert.equal(prices.n_periods, count);
+    assert.equal(difference(prices.mean_usd_per_bbl, sum / count, { rel: 1e-12, abs: 0 }), null);
+  }
+});
+
 test('tools ported from worldenergydata match the values from its main branch', () => {
   const source = worldenergydata.worldenergydata;
   assert.match(source.commit, /^[0-9a-f]{40}$/);

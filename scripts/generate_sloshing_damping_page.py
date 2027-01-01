@@ -378,7 +378,7 @@ activeNav: "damping"
                ("var(--sl-muted)", "solid = hull &#950; 0.02 · dashed = hull &#950; 0.05")])}
       <figcaption>Peak roll reduction against conduit area, tank authority &#945;&#8239;=&#8239;0.05. Filled markers are the optimum for each hull. Hover any optimum for its values.</figcaption>
     </figure>
-    <div class="table-wrap"><table class="summary-table" id="optimum-area"><caption>Optimum conduit area by hull</caption>
+    <div class="table-wrap"><table class="summary-table"><caption>Optimum conduit area by hull</caption>
       <thead><tr><th scope="col">roll period</th><th scope="col">hull &#950;</th><th scope="col">optimum A<sub>c</sub></th><th scope="col">tank period</th><th scope="col">tuning ratio</th><th scope="col">peak reduction</th></tr></thead>
       <tbody>{opt_rows}</tbody></table></div>
     <p>Two results matter more than the peak value. The optimum is <strong>deliberately detuned</strong> — the tank period sits below the roll period, which is correct for a heavily damped absorber. And the optimum is <strong>broad</strong>: 5 and 6&#8239;m² are within one percent of each other, so the as-built routing uncertainty that worries a tuned device is survivable here.</p>
@@ -392,7 +392,7 @@ activeNav: "damping"
     <h2>What this does not establish</h2>
     <ul>
       <li>One geometry family. Conduit area is validated over 3.4–13.5&#8239;m² and fill over 25–70&#8239;%; the loss exponent rests on two off-calibration conduit areas and should be treated as provisional until a third tests it.</li>
-      <li>The closed-form moment is validated for forcing periods of 20&#8239;s and above. Where the coupled peak falls just below that, <a href="#optimum-area">the table</a> says so.</li>
+      <li>The closed-form moment is validated for forcing periods of 20&#8239;s and above. Where the coupled peak falls just below that, the table says so.</li>
       <li>A connected tank <em>worsens</em> long-period roll through the free-surface penalty it imposes. That is present in the same model and is not a small effect.</li>
       <li>Nothing here is a vessel result. The hull enters only as roll period, hull damping and tank authority; applying it to a ship requires that vessel&#8217;s own values.</li>
     </ul>

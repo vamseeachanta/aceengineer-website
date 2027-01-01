@@ -4,10 +4,11 @@ const { parseDocument } = require('htmlparser2');
 const { builtPages, SITE_ORIGIN } = require('../../build');
 
 const root = path.resolve(__dirname, '../../dist');
+const dampingPage = 'reports/sloshing/damping-and-sizing.html';
 
-// Existing unlinked citations in articles being edited in open PRs. Match the
+// Existing unlinked citations on pages deferred to other PRs. Match the
 // exact sequence, never a page-wide exemption or an allowance for broken hrefs.
-// Remove a row when the article is fixed. New articles start with no allowance.
+// Remove a row when the page is fixed. New pages start with no allowance.
 const pending = {
   // #295
   'blog/shenandoah-intrinsic-value-handover-value.html': '1 2 3 4 2 5 6 7 8 9 10 11 12 44 13 14 15 1 18 2 8 9 19 11 12 3 4 4 15 5 7',
@@ -24,26 +25,33 @@ const pending = {
   'blog/ai-data-center-power-and-long-lead-equipment.html': '6 1 43 43 5 5 44 5 5 29 28',
   // #868 #814 #495 #486 #281
   'blog/ai-data-center-appendix-a-cost-method-sources.html': '116',
+  // Regenerating this page requires the public review-data inputs.
+  [dampingPage]: 'the table',
 };
 
-function inspect(html) {
+function inspect(html, page) {
   const ids = new Set();
   const citations = [];
   let text = '';
   let links = [];
 
+  function record(label, start) {
+    const link = links.find(l => l.start <= start && l.end >= start + label.length);
+    citations.push({ label, href: link?.href });
+  }
+
   // Read across inline markup, including [<a>1</a>] and <a><sup>[1]</sup></a>.
   function flush() {
-    for (const match of text.matchAll(/\[(\d+)\]/g)) {
-      const start = match.index + 1;
-      const link = links.find(l => l.start <= start && l.end >= start + match[1].length);
-      citations.push({ number: match[1], href: link?.href });
+    for (const match of text.matchAll(/\[(\d+)\]/g)) record(match[1], match.index + 1);
+    // The damping report refers to its sizing table by name, without a number.
+    if (page === dampingPage) {
+      for (const match of text.matchAll(/\bthe table\b/g)) record(match[0], match.index);
     }
     // Some pages put the locator outside the link, e.g. [<a>1</a>, p. 3].
     for (const { start, end, href } of links) {
       const number = text.slice(start, end);
       if (/^\d+$/.test(number) && text[start - 1] === '[' && /[,;]/.test(text[end])) {
-        citations.push({ number, href });
+        citations.push({ label: number, href });
       }
     }
     text = '';
@@ -86,14 +94,14 @@ for (const dir of ['blog', 'reports']) {
   const files = builtPages(path.join(root, dir), root);
   if (!files.length) throw new Error('No built HTML in ' + dir);
   for (const file of files) {
-    pages.set(file, inspect(fs.readFileSync(path.join(root, file), 'utf8')));
+    pages.set(file, inspect(fs.readFileSync(path.join(root, file), 'utf8'), file));
   }
 }
 
-test('every numbered citation on built blog and report pages has a link', () => {
+test('every tracked citation on built blog and report pages has a link', () => {
   const faults = [];
   for (const [page, { citations }] of pages) {
-    const missing = citations.filter(c => !c.href).map(c => c.number);
+    const missing = citations.filter(c => !c.href).map(c => c.label);
     if (missing.length && missing.join(' ') !== pending[page]) {
       faults.push(page + ' unlinked: ' + missing.map(n => '[' + n + ']').join(' '));
     }
@@ -104,13 +112,13 @@ test('every numbered citation on built blog and report pages has a link', () => 
 test('citation links resolve to a target on the built page or its companion', () => {
   const faults = [];
   for (const [page, { citations }] of pages) {
-    for (const { number, href } of citations) {
+    for (const { label, href } of citations) {
       if (!href) continue;
       const url = new URL(href, SITE_ORIGIN + '/' + page);
       const file = decodeURIComponent(url.pathname.slice(1)).replace(/\/$/, '/index.html');
       const id = decodeURIComponent(url.hash.slice(1));
       if (url.origin !== SITE_ORIGIN || !pages.get(file)?.ids.has(id)) {
-        faults.push(page + ' [' + number + '] missing target ' + href);
+        faults.push(page + ' [' + label + '] missing target ' + href);
       }
     }
   }

@@ -204,6 +204,16 @@ main .cap-hero a.button.primary {
   text-decoration: none;
 }
 
+/* The verdict panel is translucent over the hero gradient. Give its links
+ * an opaque surface so the contrast is independent of the gradient. */
+main .cap-hero .summary-verdict a:not([class*="btn"]) {
+  background-color: var(--tint);
+  color: var(--navy);
+  text-decoration-color: currentColor;
+}
+main .summary-verdict a:not([class*="btn"]):hover,
+main .summary-verdict a:not([class*="btn"]):focus { color: var(--teal-ink); }
+
 /* Understated, non-buttony links */
 .theme-page .link-quiet {
   color: var(--navy); font-weight: 600; text-decoration: underline;

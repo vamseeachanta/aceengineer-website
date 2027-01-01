@@ -131,7 +131,8 @@ rootPath: "../"
   --hs-text-muted: var(--ace-muted);
   --hs-heading: var(--ace-navy);
   --hs-kicker: var(--ace-teal-ink);
-  --hs-link: var(--ace-navy);
+  /* In-article links: #1d5fa8, at least 5.5:1 on every light article ground. */
+  --hs-link: #1d5fa8;
   --hs-link-line: var(--ace-underline);
   --hs-line: var(--ace-hairline);
   --hs-line-mid: var(--ace-underline);
@@ -837,7 +838,7 @@ width:min(1320px,calc(100vw - 48px));margin-left:calc(50% - min(660px,50vw - 24p
 @media(max-width:700px) {#ae-rod-pump-unit .rmt-row{grid-template-columns:1fr 1fr}}
 #ae-rod-pump-unit .rmt-c{border:1px solid #b7c8d8;background:#fff;padding:6px 8px;margin:0;line-height:1.35}
 #ae-rod-pump-unit .rmt-c span{display:block}
-#ae-rod-pump-unit .rmt-c a{color:#0b3d5c}
+#ae-rod-pump-unit .rmt a{color:#1d5fa8}
 #ae-rod-pump-unit .rmt-p{font-weight:bold;color:#0d7680;font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
 #ae-rod-pump-unit .rmt-now{background:#0d7680;border-color:#0d7680;color:#fff}
 #ae-rod-pump-unit .rmt-now .rmt-p{color:#fff}
@@ -882,8 +883,7 @@ width:min(1320px,calc(100vw - 48px));margin-left:calc(50% - min(660px,50vw - 24p
   #ae-rod-pump-unit svg.ix .ix-hit2{ display: none !important; }
 }
 </style>
-<style>/* In-article links: #1d5fa8, at least 5.5:1 on every light article ground. */
-#ae-rod-pump-unit a,#ae-rod-pump-unit .rmt-c a{color:#1d5fa8}
+<style>
 #ae-rod-pump-unit .follow{margin-top:28px}
 </style>
 </head>

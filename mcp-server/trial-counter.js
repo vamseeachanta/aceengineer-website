@@ -13,8 +13,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const { validate } = require('./validate');
 
 const FREE_TRIAL_CALLS = 50;
+// Both stores accept a nonnegative safe integer limit. The endpoint always supplies FREE_TRIAL_CALLS.
+const LIMIT_SCHEMA = {
+  type: 'object',
+  required: ['limit'],
+  properties: { limit: { type: 'integer', minimum: 0, exclusiveMaximum: Number.MAX_SAFE_INTEGER + 1 } },
+};
 const TRIAL_TIER = 'trial';
 const TRIAL_NOTICE = `The free trial of ${FREE_TRIAL_CALLS} calls is used. `
   + 'To continue using Deckhand, write to support@aceengineer.com.';
@@ -31,7 +38,9 @@ class MemoryStore {
 
   /** Admits one call if fewer than `limit` are used: returns the count after it, or null when none is left. */
   claim(id, limit) {
-    const used = this.get(id);
+    const error = validate(LIMIT_SCHEMA, { limit });
+    if (error) throw new RangeError(error);
+    const used = this.get(keyId(id));
     if (used >= limit) return null;
     this.counts.set(id, used + 1);
     return used + 1;
@@ -79,6 +88,8 @@ class FileStore extends MemoryStore {
   }
 
   claim(id, limit) {
+    const error = validate(LIMIT_SCHEMA, { limit });
+    if (error) throw new RangeError(error);
     for (let n = this.get(id) + 1; n <= limit; n += 1) {
       let fd;
       try {

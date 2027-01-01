@@ -106,6 +106,40 @@ describe('free-trial call counter', () => {
       expect(new FileStore(dir).get(trial.keyId)).toBe(2);
     });
 
+    test('two writers seeing the same count after a restart keep both calls and leave the old lock alone', () => {
+      const lock = `${dir}.lock`;
+      fs.writeFileSync(lock, 'old owner');
+      fs.utimesSync(lock, 1, 1);
+      const first = new FileStore(dir);
+      const second = new FileStore(dir);
+      const read = first.get.bind(first);
+      // Pause the first writer after reading zero until the second has claimed slot 1.
+      jest.spyOn(first, 'get').mockImplementationOnce(id => {
+        const used = read(id);
+        expect(second.claim(id, FREE_TRIAL_CALLS)).toBe(1);
+        return used;
+      });
+      expect(first.claim('k_123456', FREE_TRIAL_CALLS)).toBe(2);
+      expect(new FileStore(dir).get('k_123456')).toBe(2);
+      expect(fs.readFileSync(lock, 'utf8')).toBe('old owner');
+    });
+
+    test('both stores refuse invalid key ids and limits before spending a call', () => {
+      for (const store of [new MemoryStore(), new FileStore(dir)]) {
+        for (const value of [true, false, null, undefined, NaN, Infinity, 1n, '50', 'P1D', '1+2j',
+          new Date(1), [1], new Int32Array([1]), { masked: true }, { real: 1, imag: 2 }]) {
+          expect(() => store.claim(value, FREE_TRIAL_CALLS)).toThrow(/key id/);
+          expect(() => store.claim('k_123456', value)).toThrow(/limit/);
+        }
+        for (const limit of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+          expect(() => store.claim('k_123456', limit)).toThrow(/limit/);
+        }
+        expect(store.claim('k_123456', 0)).toBeNull();
+        expect(store.get('k_123456')).toBe(0);
+      }
+      expect(fs.readdirSync(dir)).toEqual([]);
+    });
+
     test('r6 point 1: two requests at 49 calls give one answer, one notice and a count of 50 (forced interleaving)', () => {
       // The second reader's repro: A reads 49, then B's whole request runs, then A goes on with its view of 49.
       fill(dir, trial.keyId, 49);
@@ -135,20 +169,23 @@ describe('free-trial call counter', () => {
       const counter = require.resolve('../../mcp-server/trial-counter');
       const script = `const { FileStore } = require(${JSON.stringify(counter)});
         const store = new FileStore(${JSON.stringify(dir)});
-        let admitted = 0;
-        for (let i = 0; i < 25; i += 1) if (store.claim('k_123456', 50) !== null) admitted += 1;
-        process.stdout.write(String(admitted));`;
+        const admitted = [];
+        for (let i = 0; i < 25; i += 1) {
+          const slot = store.claim('k_123456', 50);
+          if (slot !== null) admitted.push(slot);
+        }
+        require('node:fs').writeFileSync(process.argv[1], JSON.stringify(admitted));`;
       new FileStore(dir);
       fill(dir, 'k_123456', 30);
-      const runs = Array.from({ length: 4 }, () => new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, ['-e', script], { stdio: ['ignore', 'pipe', 'inherit'] });
-        let out = '';
-        child.stdout.on('data', chunk => { out += chunk; });
+      const runs = Array.from({ length: 4 }, (_, i) => new Promise((resolve, reject) => {
+        const output = path.join(path.dirname(dir), `claims-${i}.json`);
+        const child = spawn(process.execPath, ['-e', script, output], { stdio: 'inherit' });
         child.on('error', reject);
-        child.on('exit', code => (code === 0 ? resolve(Number(out)) : reject(new Error(`child exited ${code}`))));
+        child.on('close', code => (code === 0 ? resolve(output) : reject(new Error(`child exited ${code}`))));
       }));
-      const admitted = await Promise.all(runs);
-      expect(admitted.reduce((a, b) => a + b, 0)).toBe(20);
+      const outputs = await Promise.all(runs);
+      const admitted = outputs.flatMap(file => JSON.parse(fs.readFileSync(file, 'utf8')));
+      expect(admitted.sort((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, i) => 31 + i));
       expect(new FileStore(dir).get('k_123456')).toBe(50);
     }, 30000);
 

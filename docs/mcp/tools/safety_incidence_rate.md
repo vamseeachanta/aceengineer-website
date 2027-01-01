@@ -29,4 +29,4 @@ Result:
 }
 ```
 
-Check by hand: 3 x 200,000 / 412,000 = 1.4563 cases per 200,000 h. Source: BLS, "How to compute your firm's incidence rate for safety management", 2025-03-10 revision, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm.
+Check by hand: 3 x 200,000 / 412,000 = 1.4563 cases per 200,000 h. Published check: the BLS ABC Company example, (7 x 200,000) / 400,000 = 3.5 and (3 x 200,000) / 400,000 = 1.5; the tool gives 3.5 and 1.5. Source: BLS, "How To Compute Your Firm's Incidence Rate for Safety Management", last modified March 10, 2025, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm.

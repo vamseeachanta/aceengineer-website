@@ -894,7 +894,7 @@
       "name": "corrosion_capacity",
       "title": "Remaining burst capacity of corroded pipe (DNV-RP-F101 Part B)",
       "domain": "asset_integrity",
-      "purpose": "Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. One axial defect, d/t ≤ 0.85, up to X80.",
+      "purpose": "Unfactored remaining burst capacity (psi), DNV-RP-F101 Part B. Carbon steel through X80, plastic collapse only. One axial defect, d/t ≤ 0.85.",
       "inputs": [
         {
           "name": "outside_diameter_in",
@@ -2675,18 +2675,28 @@
           "description": "Distribution header, default single"
         },
         {
+          "name": "header_basis",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "per_path"
+          ],
+          "description": "Required for looped header MTBF and MTTR. Whole-loop data are unsupported."
+        },
+        {
           "name": "header_mtbf_h",
           "type": "number",
           "unit": "h",
           "required": false,
-          "description": "Header mean time between failures [h]"
+          "description": "Header mean time between failures, per path if looped [h]"
         },
         {
           "name": "header_mttr_h",
           "type": "number",
           "unit": "h",
           "required": false,
-          "description": "Header mean time to restore [h]"
+          "description": "Header mean time to restore, per path if looped [h]"
         }
       ],
       "method_references": [
@@ -2988,7 +2998,7 @@
       ],
       "method_references": [
         "Capital recovery factor CRF = i (1 + i)^n / ((1 + i)^n - 1) and the fixed-charge-rate levelised cost, as digitalmodel economics.energy_tech_screen and wind_energy.costing.lcoe_fcr",
-        "Cost, capacity factor, cost of capital and life: caller supplied with their source (no NREL ATB or EIA values held)"
+        "Cost, capacity factor, cost of capital and life: caller supplied; cost source not established (no NREL ATB or EIA values held)"
       ],
       "edition_basis": null,
       "status": "live",
@@ -2996,8 +3006,16 @@
       "digitalmodel_source": [
         "digitalmodel.economics.energy_tech_screen.energy_tech_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel economics.energy_tech_screen.energy_tech_screen at adc01c81 (5 parity cases, equal on every parity value), and a hand check of the tool example: CRF = 0.07 x 1.07^30 / (1.07^30 - 1) = 0.0805864, energy 0.40 x 8760 / 1000 = 3.504 MWh/kW-yr, capital 1000 x 0.0805864 / 3.504 = 22.9984, fixed O&M 20 / 3.504 = 5.7078, variable O&M 2, fuel 0, LCOE 30.7062 USD/MWh, the value pinned in the digitalmodel MCP contract table."
+      },
+      "known_limits": [
+        "No published LCOE reference case is compared: the check is of the equations, not of the cost basis (digitalmodel#8068).",
+        "Real, before-tax levelised cost: tax, inflation, degradation, grid and interconnection charges are not included.",
+        "Annual energy and operating costs are the same in every year; construction time, decommissioning and residual value are not modelled.",
+        "Technology readiness is echoed, not scored: no readiness-to-contingency mapping is established."
+      ]
     },
     {
       "name": "equipment_support_load_screen",
@@ -3125,8 +3143,8 @@
       "method_references": [
         "ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)",
         "ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W",
-        "ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
-        "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)",
+        "ASCE 7-16 2.4.5 (8) and (10): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh",
+        "ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 with G = 0.85 (26.11.1), F = max(qz G Cf, 16 psf) Af (29.7)",
         "Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2",
         "Assumed (edition not established): AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)"
       ],
@@ -5133,8 +5151,16 @@
         "digitalmodel.geotechnical.pile_capacity.alpha_method_capacity",
         "digitalmodel.geotechnical.piles.tip_resistance"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel geotechnical.pile_capacity.alpha_method_capacity and piles.tip_resistance (equal on every parity value), and a hand check of the tool example: psi = 60 / 150 = 0.4, alpha = 0.5 x 0.4^-0.5 = 0.790569, shaft 0.790569 x 60 x pi x 1 x 30 = 4470.565 kN; plugged tip 9 x 60 x pi / 4 = 424.115 kN; r = 1 - 2 x 0.025 / 1 = 0.95, unplugged tip 424.115 x (1 - 0.95^2) + 4470.565 x 0.95 = 4288.388 kN, so the plugged tip governs and the total is 4894.680 kN."
+      },
+      "known_limits": [
+        "No comparison with a pile load test or a published worked example is made: the check is of the equations, not of the method.",
+        "The API RP 2GEO section numbers 8.1.2 and 8.1.3 are cited from a page proof of the 1st edition (January 2011); the published edition is not checked.",
+        "One uniform clay layer along the shaft and below the tip; layered soil, cyclic loading, set-up, group effects and strain softening of long piles are not covered.",
+        "Static compression only for the plugged and unplugged comparison; for tension use the shaft friction alone. The capacity is ultimate and unfactored."
+      ]
     },
     {
       "name": "pile_axial_capacity_sand_cpt",
@@ -5215,8 +5241,16 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_axial_cpt.unified_axial_capacity"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel geotechnical.pile_axial_cpt.unified_axial_capacity (main 20d7c463, every parity value), and a closed form for the tool example (closed-ended 1 m pile, 20 m in uniform sand, qc 10 MPa, s_v = 10 z kPa): Are = 1, the shaft integral of Lehane et al. (2020) Table 4 gives 3973.54 kN, and the base (0.12 + 0.38) x 10 000 x pi / 4 = 3926.99 kN (Table 5); a 0.1 m grid agrees with the closed form within 1e-4."
+      },
+      "known_limits": [
+        "No comparison with a measured pile load test is made: the check is of the equations, not of the method.",
+        "qp is the mean qc within 1.5 D of the tip; the filtered qp for layered sand is not established, so layered sand near the tip is outside this check.",
+        "Pile diameter up to 3 m: the paper database holds no data above it.",
+        "Clean siliceous sand, conventionally driven pile with set-up of about 2 weeks; ICP-05, UWA-05, Fugro-05 and NGI-05 are not given for comparison here."
+      ]
     },
     {
       "name": "pile_axial_capacity_sand_icp05",
@@ -5304,8 +5338,16 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.pile_axial_icp05.icp05_axial_capacity"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel geotechnical.pile_axial_icp05.icp05_axial_capacity (main 3a8af295, 9 parity cases, within 1.9e-15 relative), and ICP-05 as restated in Gandina (2018), TU Delft MSc thesis, Table 2.1 (shaft, p. 13) and Table 2.2 (base, p. 15), written by hand in the tool test: for the tool example the base is 0.3 x 10 000 x pi / 4 = 2356.19 kN (1 - 0.5 log10(1 / 0.036) = 0.278 is below the 0.3 floor), and the shaft agrees within 1e-4 with a Simpson integral of Table 2.1 on 20 000 intervals."
+      },
+      "known_limits": [
+        "No comparison with a measured pile load test is made, and the method is read from a restatement (Gandina 2018), not from the ICP-05 original.",
+        "ds'rd uses the Table 2.1 notes form G0 = 185 qc qc1N^-0.7; the primary ICP-05 shear-modulus expression is not read.",
+        "Relative density for the plug test is a caller input, because the printed Dr expression in the Table 2.2 notes cannot be read unambiguously.",
+        "NGI-05, the non-circular base value 0.7 and a filtered qc,avg for layered sand are not established; in tension no base resistance and no pile or plug weight is counted."
+      ]
     },
     {
       "name": "pile_axial_load_displacement",
@@ -8240,14 +8282,14 @@
           "type": "number",
           "unit": "m^2",
           "required": true,
-          "description": "Lateral wind area A_LV [m^2]"
+          "description": "Wind area A_LV [m^2]"
         },
         {
           "name": "loa_m",
           "type": "number",
           "unit": "m",
           "required": true,
-          "description": "Overall length, the yaw arm [m]"
+          "description": "LOA, yaw arm [m]"
         },
         {
           "name": "superstructure",
@@ -8276,8 +8318,15 @@
           "name": "c_ct",
           "type": "number",
           "unit": "-",
-          "required": true,
-          "description": "Table 4.2 C_CT for depth/draft, 1 deep [-]"
+          "required": false,
+          "description": "Table 4.2 C_CT, 1 deep [-]"
+        },
+        {
+          "name": "water_depth_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "For C_CT [m]"
         },
         {
           "name": "lpp_m",
@@ -8330,7 +8379,8 @@
       "status": "live",
       "version": "1.0.0",
       "digitalmodel_source": [
-        "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients"
+        "digitalmodel.tug.rom31_beam_coefficients.beam_coefficients",
+        "digitalmodel.tug.rom31_beam_coefficients.current_transverse_factor"
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
@@ -8338,7 +8388,7 @@
       },
       "known_limits": [
         "Beam (90 deg) coefficients only; oblique headings are not covered.",
-        "The C_CT shallow-water factor is a caller input within 1.00 to 6.00: the Table 4.2 curve against depth/draft is not transcribed, so a wrong input gives a wrong current force.",
+        "The C_CT shallow-water factor is a caller input within 1.00 to 6.00, or read from water_depth_m on Table 4.2 graph readings (p. 134) assumed pending verification; below depth/draft 1.2 it is not established and the depth is refused.",
         "The yaw coefficients are about the centre of gravity; moving them to midships needs cg_fwd_m, else that transfer is not established.",
         "ROM densities (air 1.225, salt water 1030 kg/m3) differ from the tug_push_alongside defaults, so forces taken across differ by those ratios."
       ]

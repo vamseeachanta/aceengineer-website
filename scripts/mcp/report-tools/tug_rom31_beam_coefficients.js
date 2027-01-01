@@ -7,6 +7,9 @@ module.exports = {
     superstructure: ['Superstructure position (ROM 4.1)', 'row', '—'],
     loading: ['Loading (ROM 4.1)', 'loading', '—'],
     c_ct: ['Current pressure factor for depth/draft (ROM 4.2)', 'C_CT', '—'],
+    c_ct_status: ['Basis of C_CT: given, or assumed graph reading', 'basis', '—'],
+    c_ct_uncertainty: ['Reading uncertainty of C_CT (ROM 4.2 graph)', 'ΔC_CT', '—'],
+    depth_draft_ratio: ['Water depth over draft', 'h/D', '—'],
     lpp_m: ['Length between perpendiculars', 'L_pp', 'm'],
     wind_form_factor: ['Wind form factor (ROM 4.1)', 'C_VF', '—'],
     friction_coef: ['Hull friction coefficient (ROM 4.3)', 'C_r', '—'],
@@ -25,10 +28,10 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `ROM 3.1-99 beam wind and current coefficients of a ${q(i, 'lpp_m')} ship`,
-    still: 'the C_CT curve against depth/draft, the general-form wind coefficient and the tug push fractions',
+    still: 'the C_CT value below depth/draft 1.2, a verified reading of the C_CT graph, the general-form wind coefficient and the tug push fractions',
     limit: { none: 'No limit is an input: the tool returns coefficients for tug_push_alongside, not a check.' },
     sweep: { input: 'c_ct', span: [1, 6], y: 'cur_cy' },
   }),
   answer: (i, r, n) => `The ROM 3.1-99 beam wind force coefficient is ${n(r.wind_cy)} on ${n(r.wind_area_m2)} m² and the beam `
-    + `current force coefficient is ${n(r.cur_cy)} on ${n(r.cur_area_m2)} m² at C_CT ${n(i.c_ct)}.`,
+    + `current force coefficient is ${n(r.cur_cy)} on ${n(r.cur_area_m2)} m² at C_CT ${n(r.c_ct)}.`,
 };

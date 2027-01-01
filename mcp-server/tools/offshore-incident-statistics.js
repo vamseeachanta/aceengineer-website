@@ -117,7 +117,7 @@ function loadTables() {
 
 const yearField = side => ({
   type: 'integer',
-  title: `${side} year; 2017 = FY2017 + Q4 2017`,
+  title: `${side} year, US 2017 = FY2017 + Q4 2017`,
   minimum: 1900,
   maximum: 2100,
   description: `${side} year, inclusive. us_ocs: years to 2017 are BSEE fiscal years (October to September); 2017 also `

@@ -89,6 +89,20 @@ describe('offshore_incident_statistics ranges', () => {
     expect(doc).not.toMatch(/and `data\/modules\/hse\/uk_offshore\/annual_counts\.csv`, built by `worldenergydata\.hse\.incident_statistics`/);
   });
 
+  test('tools/list limits the 2017 fiscal year and quarter to the US on both year fields', () => {
+    const { json } = server().post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+    const tool = json.result.tools.find(t => t.name === 'offshore_incident_statistics');
+    const { start_year, end_year } = tool.inputSchema.properties;
+    const uk = result({ region: 'uk', category: 'dangerous_occurrences_hydrocarbon_releases', start_year: 2017, end_year: 2017 });
+    expect(uk.periods).toMatchObject([{
+      period_type: 'calendar_year', period_start: '2017-01-01', period_end: '2017-12-31', published_count: 67,
+    }]);
+    expect([start_year.title, end_year.title]).toEqual([
+      'First year, US 2017 = FY2017 + Q4 2017',
+      'Last year, US 2017 = FY2017 + Q4 2017',
+    ]);
+  });
+
   test('2017 holds the fiscal year and the fourth quarter, in period order, with a mixed-period warning', () => {
     const out = call({ region: 'us_ocs', category: 'lifting', start_year: 2016, end_year: 2018 }).structuredContent;
     expect(out.result.periods.map(r => r.period_type)).toEqual(['fiscal_year', 'fiscal_year', 'fourth_quarter', 'calendar_year']);

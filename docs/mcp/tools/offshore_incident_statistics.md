@@ -1,6 +1,16 @@
 # `offshore_incident_statistics`
 
-`offshore_incident_statistics` returns published offshore incident counts by year and type. For the US outer continental shelf (`region` `us_ocs`) it gives the counts BSEE publishes on its Offshore Incident Statistics page, FY2007 to CY2025. Not every one of them is under BSEE jurisdiction: for 2019 BSEE lists six fatalities, of which it assigns two to itself, two to the FAA and two to the USCG, and that footnote is returned in `note`. The categories are fatalities and injuries (people), and collisions, explosions, fires, gas releases, lifting incidents, losses of well control, musters and spills of 1 bbl or more (incidents). For UK offshore (`region` `uk`) it gives the counts below figures 8 to 10 of the HSE Offshore Statistics and Regulatory Activity Report 2025, 2016 to 2025: dangerous occurrences, releases and injuries. Supply `region`, `category`, `start_year` and `end_year`. Each entry of `periods` carries its `published_count`, unit, period type and dates, any BSEE footnote (every spill period carries BSEE footnote 1: the spill counts include spills of oil, drilling mud and other chemicals), and the source address; a US period also carries `workbook_recount`, the count of BSEE's own incident workbook where one was read. The tables are unchanged copies of two worldenergydata tables: `data/modules/hse/incident_statistics/annual_counts.csv`, built by `worldenergydata.hse.incident_statistics`, and `data/modules/hse/uk_offshore/annual_counts.csv`, built by `scripts/hse/build_uk_offshore_statistics.py`. BSEE reports fiscal years (October to September) to FY2017, then the October to December 2017 quarter, then calendar years. The year 2017 selects both FY2017 and that quarter, so `start_year` 2017 to `end_year` 2017 returns two periods covering 15 months (lifting: 97 + 26 = 123). A range with more than one period type carries a warning that names only the period types it holds. These are counts, not rates: no work-hours are on file. US and UK categories are defined differently and are never added together. A category of the other region, a year outside the table and an end before the start are refused, with the covered range in the message. UK data: Open Government Licence v3.0, with the HSE attribution in every answer.
+`offshore_incident_statistics` returns published offshore incident counts by year and type. For the US outer continental shelf (`region` `us_ocs`) it gives the counts BSEE publishes on its Offshore Incident Statistics page, FY2007 to CY2025. BSEE also publishes counts outside its jurisdiction. Of the six fatalities it lists for 2019, BSEE assigns two to itself, two to the FAA and two to the USCG. The tool preserves that footnote in `note`. The categories are fatalities and injuries (people), and collisions, explosions, fires, gas releases, lifting incidents, losses of well control, musters and spills of 1 bbl or more (incidents). For UK offshore (`region` `uk`) it gives the 2016 to 2025 counts of dangerous occurrences, releases and injuries from figures 8 to 10 of the HSE Offshore Statistics and Regulatory Activity Report 2025.
+
+Supply `region` and a `category` from that region. The inclusive `start_year` and `end_year` must be whole years in the selected table. The server also accepts those years as numeric text. Each entry in `periods` gives the `published_count`, unit, period type, dates, source address and any BSEE footnote. Every US spill period includes BSEE footnote 1, which covers oil, drilling mud and other chemicals. US periods also give the separate `workbook_recount` where available, or `null` otherwise.
+
+The tool uses unchanged copies of the worldenergydata tables `data/modules/hse/incident_statistics/annual_counts.csv`, built by `worldenergydata.hse.incident_statistics`, and `data/modules/hse/uk_offshore/annual_counts.csv`, built by `scripts/hse/build_uk_offshore_statistics.py`.
+
+For `us_ocs`, BSEE reports fiscal years (October to September) to FY2017, then the October to December 2017 quarter, then calendar years. Setting both years to 2017 selects FY2017 and that quarter, covering 15 months (97 + 26 = 123 lifting incidents). A range with more than one period type carries a warning that names only the period types it holds.
+
+For `uk`, every year is a calendar year. Setting both years to 2017 selects only 1 January through 31 December 2017.
+
+The tool reports counts. Calculating rates would require work-hours, which the tables omit. US and UK categories are defined differently and are never added together. The tool refuses a category from the other region or an end year before the start year. For a year outside the table, the refusal gives the available range. Every UK result includes the HSE attribution under the Open Government Licence v3.0.
 
 Prompt:
 
@@ -134,4 +144,10 @@ Result:
 
 Warning: For calendar_year 2018, calendar_year 2020 the recount of BSEE's own incident workbook differs from the count BSEE publishes. published_count is the published figure; workbook_recount is shown for reference.
 
-Warning: Reporting rules and coverage change over time, so a change between years is not by itself a change in safety performance. These are counts, not rates: no work-hours are on file.
+Warning: Reporting rules and coverage change over time, so a change between years is not by itself a change in safety performance.
+
+The tool reports counts. Calculating rates would require work-hours, which the tables omit.
+
+## Continual improvement
+
+Check reporting periods and provisional figures against each new BSEE and HSE release before refreshing the tables.

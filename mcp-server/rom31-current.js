@@ -6,6 +6,7 @@
 
 const { atMost, below } = require('./limits');
 const { ulp } = require('./numeric');
+const { validate } = require('./validate');
 
 // rom31_beam_coefficients.CURRENT_TRANSVERSE_FACTOR_CURVE: assumed Table 4.2 graph readings (p. 134), pending
 // verification. Rows are (depth/draft, C_CT, reading uncertainty in C_CT); 1.06 at 7.0 is an assumed endpoint.
@@ -19,14 +20,22 @@ const CCT_CURVE = Object.freeze([
 const CCT_FIRST = CCT_CURVE[0][0];
 const CCT_LAST = CCT_CURVE[CCT_CURVE.length - 1][0];
 
+const length = { type: 'number', exclusiveMinimum: 0 };
+const lengths = {
+  type: 'object',
+  required: ['depth', 'draft'],
+  properties: { depth: length, draft: length },
+};
+
 /**
- * C_CT for a depth and draft that the tool schemas have already validated (finite numbers above 0).
- * Accepted domain: depth/draft a finite number at least 1.2 (within the 1e-9 relative tolerance of limits.js).
- * Anything else, including NaN and Infinity, throws a RangeError: the callers refuse or handle it first.
+ * Depth and draft must be positive finite numbers in the same units.
+ * Their ratio must be finite and at least 1.2 within the relative tolerance of limits.js.
  */
 function currentTransverseFactor(depth, draft) {
+  const error = validate(lengths, { depth, draft });
+  if (error) throw new RangeError(error);
   const ratio = depth / draft;
-  if (typeof ratio !== 'number' || !Number.isFinite(ratio) || below(ratio, CCT_FIRST)) {
+  if (!Number.isFinite(ratio) || below(ratio, CCT_FIRST)) {
     throw new RangeError(`depth/draft ${ratio} is outside the Table 4.2 curve domain (finite, at least 1.2)`);
   }
   const gaps = [];

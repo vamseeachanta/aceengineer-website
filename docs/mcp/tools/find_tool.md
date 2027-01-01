@@ -1,6 +1,6 @@
 # `find_tool`
 
-`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df), where N is the number of tools and df the number of tools whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning.
+`find_tool` ranks up to three Deckhand tools for a job described in plain words. Each match gives the tool name and title, its rank and score, the inputs the tool needs with their units, and a one-line reason naming the job words that matched and the catalogue field each matched in. The ranking is deterministic keyword and synonym scoring over `mcp-server/catalogue.json`, the tool catalogue of this release: each job word scores the weight of the best field it appears in (name 4, title 3, purpose 2, method references 1, input names 1) times log(1 + N/df), where N counts catalogue tools other than `find_tool` and df counts those whose fields hold the word. No model is called and no input is stored. A job that matches no catalogue word returns no match and a warning.
 
 The benchmark uses the hand-written requests in `tests/js/fixtures/find-tool-requests.json` and the release catalogue. Hit@1 counts requests where the expected tool ranks first. Hit@3 counts requests where it ranks in the first three.
 
@@ -28,7 +28,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 27.538,
+      "score": 27.209,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -72,7 +72,7 @@ Result:
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 24.73,
+      "score": 24.748,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -141,7 +141,7 @@ Result:
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-OS-F101)",
-      "score": 23.35,
+      "score": 22.958,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -197,7 +197,7 @@ Result:
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 108,
+  "catalogue_tools": 109,
   "server_version": "1.0.0"
 }
 ```

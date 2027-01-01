@@ -19,7 +19,9 @@ Caption: three ways to identify a caller, compared on privacy, abuse risk and ef
 - `mcp-server/trial-counter.js` counts `tools/call` requests for a known tool made with a key of the tier `trial`. Anonymous calls, keys of other tiers and other methods (`tools/list`, `ping`) are not counted.
 - After 50 counted calls, `tools/call` returns a plain result, not an error: "The free trial of 50 calls is used. To continue using Deckhand, write to support@aceengineer.com." The notice names no price, and the notice itself is not counted.
 - The store holds key ids and counts only. Request arguments, results, addresses and times are never stored with the count.
-- `MemoryStore` keeps the counts in one process. `FileStore` keeps them in one text file (`MCP_TRIAL_STORE`, mode 600) for a long-running host process: each counted call appends one line holding only its key id, in one append-mode write, and a count is the number of lines that end in that key id. Several processes may share the file, for example the old and the new process during a restart. No writer rewrites the file, and there is no lock to wait for or take over, so no writer replaces another's count, even when a process is killed mid-call. A write cut short (a full disk) leaves a partial line that is not counted; that call fails with an error, and the next call's line still counts. Lines that do not end in a key id (`k_` and six hex digits) are dropped on read, a file that cannot be read is an error, and a key id that is not a string of that form is refused. The count an increment returns is read after its own line, so it may include a call another process made at the same moment.
+- `MemoryStore` keeps counts in one process. On a worker, `FileStore` opens the local file named by `MCP_TRIAL_STORE` in append mode and requests mode 600 on creation. Each increment appends the key id and a newline. Both `get` and `increment` require a string containing `k_` followed by six lowercase hexadecimal digits.
+- On a local filesystem with atomic appends, overlapping workers can share the file during a restart. They never replace the file or touch an old lock. Each increment reads the count back after appending, so its result may include another worker's call. The allowance check and increment are separate. Two simultaneous calls can both use the last available place, and both count.
+- Each read counts lines ending in a valid key id. A short fragment before the next id does not hide that id. A complete id at the end of the file counts even without a final newline. A missing file starts empty. Other read errors and failed writes propagate to the caller.
 - `allowance(who)` gives `{ counted, used, left, limit }`, or `{ counted: false, note: 'not counted yet' }` while the flag is off. The endpoint exposes it as `createEndpoint(...).trial`. `deckhand_status` (#543) does not read it yet: it still returns the fixed text `not counted yet`; wiring it to the allowance is open on #544.
 
 Tests: `tests/js/mcp-trial-counter.test.js`.
@@ -29,3 +31,7 @@ Tests: `tests/js/mcp-trial-counter.test.js`.
 - A durable count on the live service. Vercel functions have no persistent disk, and each instance has its own memory, so the count on the Vercel front resets with the instance. A durable count needs the store on a worker host, with the key id sent from the front to the worker and counted there. That step is open on #544.
 - The sign-up step that issues `trial` keys, and its limits on repeat sign-ups.
 - Prices, payment and billing. They stay with the owner (harness rule 4).
+
+## Continual improvement
+
+Before enabling a shared live trial, make checking and reserving the final call a single operation and measure the cost of reading the growing file.

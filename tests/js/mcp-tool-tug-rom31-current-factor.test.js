@@ -136,6 +136,17 @@ describe('tug_rom31_current_factor', () => {
     expect(ok({ water_depth_m: 11, draft_m: 10 }).result.c_ct).toBeNull();
   });
 
+  test('the shared function checks each length before division can coerce it', () => {
+    const { currentTransverseFactor } = jest.requireActual('../../mcp-server/rom31-current');
+    const invalid = [true, false, undefined, null, NaN, Infinity, 0, -1, 2n, '2', '2 m', 'P1D',
+      new Date(2), [2], new Int32Array([2]), { masked: true }, { real: 2, imag: 1 }];
+    for (const value of invalid) {
+      expect(() => currentTransverseFactor(value, 0.5)).toThrow(RangeError);
+      expect(() => currentTransverseFactor(10, value)).toThrow(RangeError);
+    }
+    expect(() => currentTransverseFactor(-20, -10)).toThrow(RangeError);
+  });
+
   test('the shared function refuses ratios outside its domain; the tool refuses non-numbers', () => {
     const { currentTransverseFactor } = jest.requireActual('../../mcp-server/rom31-current');
     for (const [d, t] of [[NaN, 1], [1, NaN], [Infinity, 1], [1, 0], [1.1, 1], [true, true], [12n, 10n], [-12, -10 * 2]]) {

@@ -1,6 +1,6 @@
 # `deckhand_status`
 
-`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. Counts per stage give the rows that entered the stage in the 7 and 30 days before the snapshot; rows that left a stage are not counted. The data are a release-time snapshot of public GitHub state, `mcp-server/data/deckhand_status.json`, built by `node scripts/mcp/build-deckhand-status.js` and checked with `--check --strict`; the tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
+`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. Counts per stage give the rows that entered the stage in the 7 and 30 days before the snapshot; rows that left a stage are not counted. The data are a release-time snapshot of public GitHub state, `mcp-server/data/deckhand_status.json`, built by `node scripts/mcp/build-deckhand-status.js` and checked with `--check --strict`; the tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance always reads "not counted yet". This tool does not yet read the per-key trial counter (#544).
 
 Prompt:
 
@@ -253,3 +253,7 @@ Result:
 ```
 
 Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull, tug_rom31_current_factor, tug_rom31_speed_thrust: newer than the snapshot, so live_since and parity are not established here.
+
+## Continual improvement
+
+When the service keeps a durable count, check that the allowance shown here agrees with the calls remaining for the same key.

@@ -1,6 +1,6 @@
 'use strict';
 
-const { server } = require('./mcp-tools/_helpers');
+const { server, toolNamed } = require('./mcp-tools/_helpers');
 
 const name = 'after_tax_field_value';
 const call = args => server().call(name, args);
@@ -55,13 +55,11 @@ test('a first year later than the valuation date discounts every flow further', 
   expect(later).toBeCloseTo(now / 1.1 ** 3, 9);
 });
 
-test('no rate of return when the scan finds no zero of the NPV, and the warning states the scan (review of #872)', () => {
+test('a no-root warning is limited to the range searched by the field tool', () => {
   const { result: r, warnings } = call({ ...FIELD, capex_usd_million: [0, 0, 0, 0, 0] }).structuredContent;
   expect(r.irr_percent).toBeNull();
   const text = warnings.join(' ');
-  // A scan in steps of 0.025 % cannot prove that the NPV keeps its sign; the warning says what was searched.
-  expect(text).toMatch(/a scan of 0 % to 500 % a year in steps of 0\.025 % finds no rate/);
-  expect(text).toMatch(/closer together than 0\.025 %, or where the NPV only touches zero, are not found/);
+  expect(text).toMatch(/no zero between 0 % and 500 %/);
   expect(text).not.toMatch(/does not change sign/);
 });
 
@@ -99,8 +97,8 @@ test('equal NPV signs at 0 % and 500 % are not taken as proof that no rate exist
   expect(at15.warnings.join(' ')).toMatch(/\(10, 20 %\)/);
   const { answer } = require('../../scripts/mcp/report-tools/after_tax_field_value.js');
   const said = answer({ discount_rate_percent: 15 }, at15.result, v => String(Number(v.toPrecision(6))));
-  expect(said).toMatch(/no single rate of return is given \(none or several between 0 % and 500 % a year; see the warnings\)/);
-  expect(said).not.toMatch(/bracketed/);
+  expect(said).toMatch(/no single rate of return is given .*see the warnings/);
+  expect(said).not.toMatch(/bracketed|none or several/);
 });
 
 test('three rates on 0 % to 500 % give no rate of return, not one of them (review of #872, round 3)', () => {
@@ -131,12 +129,13 @@ test('at a tax rate of zero and an offset the NPV is cash_flow_value over (1 + r
   expect(pre.npv_usd_million).toBeCloseTo(62.310658, 5);
 });
 
+const flows = f => ({
+  production_mmbbl: f.map(v => (v > 0 ? 1 : 0)), price_usd_per_bbl: f.map(v => Math.max(v, 0)),
+  opex_usd_million: f.map(() => 0), capex_usd_million: f.map(v => Math.max(-v, 0)), abandonment_usd_million: f.map(() => 0),
+  tax_rate_percent: 0, expensed_fraction: 1, amortisation_years: 1, discount_rate_percent: 10,
+});
+
 test('rates exactly at 0 % and 500 % are single rates; an all-zero stream has none (review of #872, round 3)', () => {
-  const flows = f => ({
-    production_mmbbl: f.map(v => (v > 0 ? 1 : 0)), price_usd_per_bbl: f.map(v => Math.max(v, 0)),
-    opex_usd_million: f.map(() => 0), capex_usd_million: f.map(v => Math.max(-v, 0)), abandonment_usd_million: f.map(() => 0),
-    tax_rate_percent: 0, expensed_fraction: 1, amortisation_years: 1, discount_rate_percent: 10,
-  });
   expect(call(flows([-100, 100])).structuredContent.result.irr_percent).toBe(0);
   // -1 + 6 / 6 = 0 at 500 %; -1 + 7 / 6 > 0 at 500 % and above 0 at 0 %.
   expect(call(flows([-1, 6])).structuredContent.result.irr_percent).toBeCloseTo(500, 9);
@@ -144,4 +143,75 @@ test('rates exactly at 0 % and 500 % are single rates; an all-zero stream has no
   const zero = call(flows([0, 0])).structuredContent;
   expect(zero.result.irr_percent).toBeNull();
   expect(zero.warnings.join(' ')).toMatch(/zero in every year/);
+});
+
+// For y = 1 + r, multiply mid-year NPV by y^(n - 0.5) to get the polynomial
+// with the flows as descending coefficients. Each different positive root gives one distinct rate.
+test.each([
+  // -(71y - 106)(69y - 103)(y - 2)/100 and the same polynomial without (y - 2).
+  [[-48.99, 244.25, -401.72, 218.36], '3 rates', '49.2754, 49.2958, 100'],
+  [[-48.99, 146.27, -109.18], '2 rates', '49.2754, 49.2958'],
+  // -(3y - 4)^2 (y - 2) touches zero at one third and crosses at one.
+  [[-9, 42, -64, 32], '2 rates', '33.3333, 100'],
+  // -(y - 1)^2 (y - 6)^2 has a double root at each endpoint.
+  [[-1, 14, -61, 84, -36], '2 rates', '0, 500'],
+])('withholds the IRR and lists distinct rates for %j', (net, count, rates) => {
+  const { result, warnings } = call(flows(net)).structuredContent;
+  expect(result.irr_percent).toBeNull();
+  expect(warnings.join(' ')).toContain(`zero at ${count} between 0 % and 500 % a year (${rates} %)`);
+});
+
+test('a single stationary zero is one rate, even with zero years on either side', () => {
+  // -(3y - 4)^2. A zero flow at either end leaves the positive roots unchanged.
+  const { result } = call(flows([0, -9, 24, -16, 0])).structuredContent;
+  expect(result.irr_percent).toBeCloseTo(100 / 3, 9);
+});
+
+test('a second positive rate above 500 % prevents agreement with cash_flow_value', () => {
+  // -10(y - 1.2)(y - 7) has rates of 20 % and 600 %.
+  const { result } = call(flows([-10, 82, -84])).structuredContent;
+  expect(result.irr_percent).toBeCloseTo(20, 9);
+  const cfv = server().call('cash_flow_value', {
+    cash_flows: result.net_cash_flow_usd_million, discount_rate_percent: 10, period: 'annual',
+  }).structuredContent.result;
+  expect(cfv.irr_per_period).toBeNull();
+  expect(cfv.rates_per_period[1]).toBeCloseTo(6, 9);
+  const { entry } = server().call('tool_details', { tool: name }).structuredContent.result;
+  expect(entry.checked_against.comparator).toMatch(/only one nonnegative rate.*above 500 %/i);
+});
+
+test('direct calls enforce the server schema for every numeric input and missing series', () => {
+  const { compute } = toolNamed(name);
+  for (const [key, value] of Object.entries({ ...FIELD, first_year_offset_years: 0 })) {
+    for (const bad of [true, false, null, NaN, Infinity, '1+2j', 'P1D', '2026-12-30', new Date(0), '1x', {}]) {
+      const input = Array.isArray(value) ? [bad, ...value.slice(1)] : bad;
+      expect(() => compute({ ...FIELD, [key]: input })).toThrow(new RegExp(key));
+    }
+    if (Array.isArray(value)) {
+      const { [key]: missing, ...rest } = FIELD;
+      expect(() => compute(rest)).toThrow(new RegExp(key));
+    }
+  }
+});
+
+test('withholds a simple rate when another interval cannot be resolved', () => {
+  // -(y^2 - 2)^2 (y - 2) has an irrational double root at sqrt(2) and a simple root at 2.
+  const args = flows([-1, 2, 4, -8, -4, 8]);
+  const { result, warnings } = call(args).structuredContent;
+  expect(result.irr_percent).toBeNull();
+  expect(warnings.join(' ')).toMatch(/cannot establish a unique rate/);
+  const { answer } = require('../../scripts/mcp/report-tools/after_tax_field_value.js');
+  expect(answer(args, result, String)).toMatch(/no single rate of return is given .*see the warnings/);
+});
+
+test('a missing year in any direct-call series is refused by name', () => {
+  const { compute } = toolNamed(name);
+  for (const [key, series] of Object.entries(FIELD)) {
+    if (!Array.isArray(series)) continue;
+    for (const index of [0, 2, 4]) {
+      const sparse = [...series];
+      delete sparse[index];
+      expect(() => compute({ ...FIELD, [key]: sparse })).toThrow(new RegExp(key));
+    }
+  }
 });

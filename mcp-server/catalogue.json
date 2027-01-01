@@ -1620,7 +1620,7 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "of capex, at once [-]"
+          "description": "of capex [-]"
         },
         {
           "name": "amortisation_years",
@@ -1641,7 +1641,7 @@
           "type": "number",
           "unit": "yr",
           "required": false,
-          "description": "to year 0, 0 if omitted [yr]"
+          "description": "0 if omitted [yr]"
         }
       ],
       "method_references": [
@@ -1659,14 +1659,13 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. At a zero tax rate the NPV equals cash_flow_value divided by 1.1^0.5 (offset 0), and the IRR is the same, as it is whenever there is a single rate between 0 % and 500 %. No published worked example is pinned."
+        "comparator": "Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. At zero tax, divide annual cash_flow_value NPV by (1 + r)^(first_year_offset_years + 0.5). For IRR agreement, cash_flow_value must find only one nonnegative rate across its full search range and that rate must be the unique rate here (0 % to 500 %). If it finds another rate above 500 %, cash_flow_value withholds the IRR while this tool ignores that rate. No published worked example is pinned."
       },
       "known_limits": [
         "Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.",
         "Payback and break-even price are not given.",
-        "Annual flows at mid-year; the IRR is searched on 0 % to 500 % a year only, and given only when it is the single rate there.",
-        "Where the engine returns one of three or more rates, this tool gives none: a stated departure from internal_rate_of_return.",
-        "A rate where the NPV only touches zero without changing sign, or two rates closer together than the 0.025 % scan step, are not found."
+        "Annual flows at mid-year. Only distinct rates from 0 % to 500 % a year count, including both endpoints.",
+        "The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot resolve a stationary zero or separate close roots of the reported cash flows."
       ]
     },
     {

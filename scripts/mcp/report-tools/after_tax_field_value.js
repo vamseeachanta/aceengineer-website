@@ -30,6 +30,6 @@ module.exports = {
     sweep: { none: 'The inputs are yearly series, so no single input is swept.' },
   }),
   answer: (i, r, n) => `The after-tax NPV at ${n(i.discount_rate_percent)} % is ${n(r.npv_usd_million)} USD million; `
-    + `${r.irr_percent === null ? 'no single rate of return is given (none or several between 0 % and 500 % a year; see the warnings)' : `the rate of return is ${n(r.irr_percent)} %`}. `
+    + `${r.irr_percent === null ? 'no single rate of return is given for 0 % to 500 % a year (see the warnings)' : `the rate of return is ${n(r.irr_percent)} %`}. `
     + `The economic life is ${r.economic_life_years} years.`,
 };

@@ -1,12 +1,26 @@
 # `after_tax_field_value`
 
-`after_tax_field_value` returns the after-tax cash flow of a field year by year, its net present value, its internal rate of return and its economic life, from production, price, costs and tax terms that the user enters. It is a port of `worldenergydata.economics.field_valuation`: one income tax, capex deducted in part at once and the rest straight-line, and every annual flow discounted from mid-year. Losses lower tax in the year they arise; there is no loss carry-forward, because the engine has none. Payback and break-even price are not given for the same reason. At a tax rate of zero the NPV equals `cash_flow_value` divided by (1 + r)^(`first_year_offset_years` + 0.5), because `cash_flow_value` takes the first flow at time 0. The two rates of return agree only when there is a single rate between 0 % and 500 % a year; where there are several, both tools give none, and where the only rate is below 0 % (for example net flows of -100 and 80, a rate of -20 %), `cash_flow_value` gives it and this tool does not. This is a screening estimate on the user's own numbers, not investment advice. The inputs below are invented.
+The tool estimates annual after-tax cash flow, net present value (NPV), internal rate of return (IRR) and economic life from the field data you supply. It reports an IRR only when it can establish one distinct rate from 0 % to 500 % a year, including both endpoints. This calculation is for screening only and gives no investment advice.
 
-Prompt:
+Supply one finite, nonnegative value per year for production, price, operating cost, investment and abandonment. All five series must cover the same 1 to 100 years. Tax and discount rates range from 0 % to 100 %, the expensed fraction from 0 to 1, and amortisation from 1 to 100 whole years. The first year can start 0 to 100 years after valuation. The offset defaults to zero.
+
+The tool follows `worldenergydata.economics.field_valuation` for one income tax, immediate expensing of part of each investment, straight-line amortisation of the rest and mid-year discounting. Losses lower tax immediately. The engine has no loss carry-forward, payback or break-even price calculation.
+
+The engine can select one of several rates. This tool uses Descartes’ rule of signs and bisection on the polynomial formed from the reported net flows. A rate where NPV touches zero without changing sign counts once. If several rates exist or the calculation cannot distinguish a stationary zero from nearby roots, it returns `null` and explains why in the warnings.
+
+## Comparison at zero tax
+
+For the same annual flows and annual discount rate `r` expressed as a fraction, divide the NPV from `cash_flow_value` by `(1 + r)^(first_year_offset_years + 0.5)`. That tool takes the first flow at time zero.
+
+To report the same IRR, `cash_flow_value` must find only one nonnegative rate across its full search range, and this tool must establish that rate as unique between 0 % and 500 %. For flows `[-10, 82, -84]`, this tool reports 20 %. `cash_flow_value` also finds 600 %, above this tool’s limit, and therefore withholds the IRR. For `[-100, 80]`, only `cash_flow_value` reports the sole rate of −20 %.
+
+## Worked example
+
+The inputs are invented.
 
 > An invented field spends 150 in year 0, then produces 2, 1.5, 1 and 0.5 MMbbl at 70 USD/bbl, with opex of 20, 18, 16 and 14 and abandonment of 10 in the last year (all money in USD million). With 21 % income tax, a fraction of 0.85 of capex expensed at once and the rest amortised over 5 years, what are its after-tax NPV at 10 % a year, its rate of return and its economic life?
 
-Arguments:
+### Arguments
 
 ```json
 {
@@ -52,7 +66,7 @@ Arguments:
 }
 ```
 
-Result:
+### Result
 
 ```json
 {
@@ -94,3 +108,7 @@ Result:
 
 Warning: Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.
 Warning: Payback and break-even price are not given: the engine has neither.
+
+## Continual improvement
+
+Add an independently published field example when one with matching tax and timing assumptions becomes available.

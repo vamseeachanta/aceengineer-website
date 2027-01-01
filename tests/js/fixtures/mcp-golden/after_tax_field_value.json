@@ -260,7 +260,7 @@
     "warnings": [
      "Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.",
      "Payback and break-even price are not given: the engine has neither.",
-     "No rate of return is given: a scan of 0 % to 500 % a year in steps of 0.025 % finds no rate where the NPV changes sign. Equal NPV signs at the two ends prove nothing: two rates closer together than 0.025 %, or where the NPV only touches zero, are not found."
+     "No rate of return is given. The NPV has no zero between 0 % and 500 % a year, including both endpoints."
     ],
     "references": [
      "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"

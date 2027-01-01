@@ -758,7 +758,7 @@
     "irr_percent": {
      "rel": 1e-09,
      "abs": 1e-08,
-     "basis": "root of the mid-year NPV on 0 % to 500 %: SciPy brentq (xtol 2e-12) in Python, bisection to machine precision in Node"
+     "basis": "These cases have at most one rate on 0 % to 500 %. Python uses SciPy brentq (xtol 2e-12). Node isolates roots by sign variation and bisection and withholds an ambiguous IRR."
     },
     "economic_life_years": {
      "rel": 0,

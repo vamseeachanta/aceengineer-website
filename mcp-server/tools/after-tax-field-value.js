@@ -5,10 +5,10 @@
 // economic_life, mid_year_npv, internal_rate_of_return), aceengineer-website #819.
 
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const MAX_YEARS = 100;
-const IRR_LOW = 0; // internal_rate_of_return(low=0.0, high=5.0)
-const IRR_HIGH = 5;
+const IRR_HIGH = 5; // internal_rate_of_return(low=0.0, high=5.0)
 
 // Only production_mmbbl sets minItems: compute() refuses any other series whose length differs from it.
 const series = (unit, first = false) => ({
@@ -28,10 +28,10 @@ const inputSchema = {
     capex_usd_million: series('USD million'),
     abandonment_usd_million: series('USD million'),
     tax_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: '[%]' },
-    expensed_fraction: { type: 'number', minimum: 0, maximum: 1, description: 'of capex, at once [-]' },
+    expensed_fraction: { type: 'number', minimum: 0, maximum: 1, description: 'of capex [-]' },
     amortisation_years: { type: 'integer', minimum: 1, maximum: MAX_YEARS, description: 'straight-line [yr]' },
     discount_rate_percent: { type: 'number', minimum: 0, maximum: 100, description: 'per year [%]' },
-    first_year_offset_years: { type: 'number', minimum: 0, maximum: 100, description: 'to year 0, 0 if omitted [yr]' },
+    first_year_offset_years: { type: 'number', minimum: 0, maximum: 100, description: '0 if omitted [yr]' },
   },
 };
 
@@ -52,48 +52,81 @@ function midYearNpv(flows, rate, offset) {
   return flows.reduce((s, c, i) => s + c / (1 + rate) ** (offset + i + 0.5), 0);
 }
 
-// Rates scanned for sign changes of the NPV on [IRR_LOW, IRR_HIGH]: steps of 0.025 % a year.
-const IRR_SCAN_STEPS = 20000;
-
-/** A root of f on [lo, hi], where f(lo) = flo and f(hi) has the other sign. Signs are compared, never multiplied. */
-function bisect(f, lo, hi, flo) {
-  for (let k = 0; k < 200; k += 1) {
-    const mid = lo + (hi - lo) / 2;
-    if (mid <= lo || mid >= hi) break;
-    const fm = f(mid);
-    if (fm === 0) return mid;
-    if ((fm < 0) === (flo < 0)) { lo = mid; flo = fm; } else hi = mid;
+// Descending integer coefficients of P(x + a), by repeated synthetic division.
+function shiftPolynomial(coefficients, a) {
+  const q = [...coefficients];
+  for (let end = q.length; end > 1; end--) {
+    for (let i = 1; i < end; i++) q[i] += a * q[i - 1];
   }
-  return lo + (hi - lo) / 2;
-}
-
-/** Every rate on [0, 5] where the mid-year NPV changes sign or is exactly zero, ascending; [] for an all-zero stream. */
-function internalRates(flows) {
-  if (!flows.some(c => c !== 0)) return [];
-  const f = r => midYearNpv(flows, r, 0);
-  const rates = [];
-  let rPrev = IRR_LOW;
-  let fPrev = f(rPrev);
-  if (fPrev === 0) rates.push(rPrev);
-  for (let k = 1; k <= IRR_SCAN_STEPS; k += 1) {
-    const r = IRR_LOW + (IRR_HIGH - IRR_LOW) * k / IRR_SCAN_STEPS;
-    const fr = f(r);
-    if (fr === 0) rates.push(r);
-    else if (fPrev !== 0 && (fr < 0) !== (fPrev < 0)) rates.push(bisect(f, rPrev, r, fPrev));
-    rPrev = r;
-    fPrev = fr;
-  }
-  return rates;
+  return q;
 }
 
 /**
- * field_valuation.internal_rate_of_return, with one stated departure: the engine returns the root brentq
- * finds whenever the NPV signs at 0 % and 500 % differ, even when there are three or more; this port gives
- * a rate only when it is the single one on 0 % to 500 %, as cash_flow_value does (review of #872).
+ * One to MAX_YEARS finite annual net flows from compute. For y = 1 + r,
+ * multiplying NPV by a positive power of y gives P(y) with the flows as
+ * descending coefficients. Zero years at either end do not affect its positive roots.
+ * Unlike the engine's single bracket, count distinct roots before selecting an IRR.
  */
-function internalRate(flows) {
-  const rates = internalRates(flows);
-  return { rate: rates.length === 1 ? rates[0] : null, rates };
+function internalRates(flows) {
+  const first = flows.findIndex(v => v !== 0);
+  if (first < 0) return [];
+  // Use the decimal flows reported to the caller. Clear their common denominator
+  // so even a tiny difference of large cancelling terms has an exact sign.
+  const terms = flows.slice(first, flows.findLastIndex(v => v !== 0) + 1).map(v => {
+    const [mantissa, exponent] = v.toExponential().split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    return [BigInt(whole + fraction), Number(exponent) - fraction.length];
+  });
+  const minPower = Math.min(...terms.map(([, power]) => power));
+  const p = terms.map(([v, power]) => v * 10n ** BigInt(power - minPower));
+
+  // Work in integer units of y. A rational root's denominator divides the
+  // leading coefficient. Include that factor when it fits in 64 bits, so
+  // a repeated rational root can land exactly on a split. The 56 fractional
+  // bits give a step no greater than 2^-56 and bound the subdivision depth.
+  const lead = p[0] < 0n ? -p[0] : p[0];
+  const scale = (lead < 2n ** 64n ? lead : 1n) << 56n;
+  const coeff = p.map((v, i) => v * scale ** BigInt(i));
+  const value = x => coeff.reduce((sum, v) => sum * x + v);
+  const rates = [];
+
+  // Descartes' rule on the open interval (lo, hi) in scaled integer units.
+  // Substitute x = lo + (hi - lo)/(1 + t) and multiply by (1 + t)^degree.
+  // Positive t covers exactly this interval. Zero or one sign change gives
+  // an exact count. Subdivide otherwise, even if the endpoint signs agree.
+  function isolate(lo, hi) {
+    const translated = shiftPolynomial(coeff, lo).reverse().map((v, i) => v * (hi - lo) ** BigInt(i));
+    const signs = shiftPolynomial(translated, 1n).filter(v => v !== 0n);
+    let changes = 0;
+    for (let i = 1; i < signs.length; i++) {
+      if ((signs[i] < 0n) !== (signs[i - 1] < 0n)) changes++;
+    }
+    if (changes === 0) return true;
+    if (changes > 1) {
+      if (hi - lo === 1n) return false; // unresolved cluster or stationary zero
+      const mid = (lo + hi) / 2n;
+      if (!isolate(lo, mid)) return false;
+      if (value(mid) === 0n) rates.push(Number(mid - scale) / Number(scale));
+      return isolate(mid, hi);
+    }
+    // Exactly one simple root. signs[0] gives the sign just inside lo
+    // even when lo itself is another root.
+    while (hi - lo > 1n) {
+      const mid = (lo + hi) / 2n;
+      const v = value(mid);
+      if (v === 0n) { lo = mid; hi = mid; break; }
+      if ((v < 0n) === (signs[0] < 0n)) lo = mid;
+      else hi = mid;
+    }
+    rates.push(Number(lo + hi - 2n * scale) / Number(2n * scale));
+    return true;
+  }
+
+  const upper = BigInt(1 + IRR_HIGH) * scale;
+  if (value(scale) === 0n) rates.push(0);
+  if (!isolate(scale, upper)) return null;
+  if (value(upper) === 0n) rates.push(IRR_HIGH);
+  return rates;
 }
 
 /** field_valuation.economic_life: leading years up to the last year with revenue above opex. */
@@ -103,9 +136,14 @@ function economicLife(revenue, opex) {
   return life;
 }
 
+// Direct calls take the same finite numbers and equal-length annual series
+// as the server after numeric text conversion. The schema sets their bounds.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const n = args.production_mmbbl.length;
-  const wrong = SERIES.filter(k => args[k].length !== n);
+  // The schema walks arrays with forEach, which skips holes in direct JS calls.
+  const wrong = SERIES.filter(k => args[k].length !== n || args[k].includes(undefined));
   if (wrong.length) {
     throw new RefusedInput(`${wrong.join(', ')}: give one value per year, ${n} as in production_mmbbl`);
   }
@@ -122,22 +160,24 @@ function compute(args) {
   const net = revenue.map((r, i) => r - opex[i] - capex[i] - abandonment[i] - tax[i]);
   const npv = midYearNpv(net, rate, offset);
   if (!Number.isFinite(npv)) throw new RefusedInput('the net present value falls outside the numeric range of this screen');
-  const { rate: irr, rates } = internalRate(net);
+  const rates = internalRates(net);
+  const irr = rates?.length === 1 ? rates[0] : null;
   const life = economicLife(revenue, opex);
   const warnings = [
     'Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. '
       + 'Loss carry-forward is not offered, because the engine has none.',
     'Payback and break-even price are not given: the engine has neither.',
   ];
-  if (rates.length > 1) {
+  if (rates === null) {
+    warnings.push('No rate of return is given. The calculation cannot establish a unique rate between 0 % and 500 % '
+      + 'because closely spaced rates or a stationary zero may lie in an unresolved interval.');
+  } else if (rates.length > 1) {
     warnings.push(`No rate of return is given: the NPV is zero at ${rates.length} rates between 0 % and 500 % a year `
       + `(${rates.map(v => Number((v * 100).toPrecision(6))).join(', ')} %), so no single rate is the field's.`);
   } else if (!net.some(c => c !== 0)) {
     warnings.push('No rate of return is given: the net cash flow is zero in every year, so the NPV is zero at every rate.');
   } else if (irr === null) {
-    warnings.push('No rate of return is given: a scan of 0 % to 500 % a year in steps of 0.025 % finds no rate where the NPV '
-      + 'changes sign. Equal NPV signs at the two ends prove nothing: two rates closer together than 0.025 %, or where the NPV '
-      + 'only touches zero, are not found.');
+    warnings.push('No rate of return is given. The NPV has no zero between 0 % and 500 % a year, including both endpoints.');
   }
   if (life < n) warnings.push(`Revenue is at or below opex after year ${life}; the flows of the later years are still counted.`);
   return {
@@ -156,7 +196,9 @@ function compute(args) {
       + 'the expensed share of each year\'s capex at once and the rest straight-line over the amortisation years from that '
       + 'year (balances still open in the last year are deducted there). Tax = rate x taxable. Net = revenue - opex - capex '
       + '- abandonment - tax. NPV discounts flow i from mid-year, at offset + i + 0.5 years. IRR: the single rate on 0 % to 500 % '
-      + 'with NPV = 0, found by a scan in steps of 0.025 % and bisection; none when there are several. Economic life: years up to the last one with revenue above opex.',
+      + 'with NPV = 0. Descartes’ rule of signs and bisection isolate distinct roots of the cash flow polynomial. '
+      + 'The engine can select one of several rates. This tool withholds the IRR unless it can establish uniqueness. '
+      + 'Economic life ends at the last year with revenue above opex.',
     references: ['worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)'],
     assumptions: [
       'All money in USD million of the owner\'s net share, as entered; no royalty, inflation or financing is added.',
@@ -208,15 +250,17 @@ module.exports = {
       check_kind: 'hand calculation only',
       comparator: 'Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, '
         + '1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. '
-        + 'At a zero tax rate the NPV equals cash_flow_value divided by 1.1^0.5 (offset 0), and the IRR is the same, '
-        + 'as it is whenever there is a single rate between 0 % and 500 %. No published worked example is pinned.',
+        + 'At zero tax, divide annual cash_flow_value NPV by (1 + r)^(first_year_offset_years + 0.5). '
+        + 'For IRR agreement, cash_flow_value must find only one nonnegative rate across its full search range '
+        + 'and that rate must be the unique rate here (0 % to 500 %). If it finds another rate above 500 %, cash_flow_value '
+        + 'withholds the IRR while this tool ignores that rate. No published worked example is pinned.',
     },
     known_limits: [
       'Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.',
       'Payback and break-even price are not given.',
-      'Annual flows at mid-year; the IRR is searched on 0 % to 500 % a year only, and given only when it is the single rate there.',
-      'Where the engine returns one of three or more rates, this tool gives none: a stated departure from internal_rate_of_return.',
-      'A rate where the NPV only touches zero without changing sign, or two rates closer together than the 0.025 % scan step, are not found.',
+      'Annual flows at mid-year. Only distinct rates from 0 % to 500 % a year count, including both endpoints.',
+      'The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot '
+        + 'resolve a stationary zero or separate close roots of the reported cash flows.',
     ],
   },
   example: EXAMPLE,

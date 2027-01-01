@@ -180,7 +180,7 @@ const inputSchema = {
     ipr_model: { type: 'string', enum: ['linear', 'vogel', 'fetkovich'] },
     pr_psi: num('Pr [psi]', { exclusiveMinimum: 0 }),
     pi_bopd_psi: num('PI [bbl/d/psi]', { exclusiveMinimum: 0 }),
-    qmax_bopd: num('Gross liquid [bbl/d]', { exclusiveMinimum: 0 }),
+    qmax_bopd: num('Gross liquid at Pwf = 0 [bbl/d]', { exclusiveMinimum: 0 }),
     c_coeff: num('C [bbl/d/psi^2n]', { exclusiveMinimum: 0 }),
     n_exponent: num('n [-]', { exclusiveMinimum: 0 }),
     depth_ft: num('TVD [ft]', { exclusiveMinimum: 0 }),
@@ -189,7 +189,7 @@ const inputSchema = {
     oil_api: num('[degAPI]', { exclusiveMinimum: 0 }),
     gas_gravity: num('Gas SG [-]', { exclusiveMinimum: 0 }),
     temp_f: num('T [degF]', { exclusiveMinimum: 0 }),
-    watercut: num('WC [-]', { minimum: 0 }),
+    watercut: num('WC (Vogel < 1) [-]', { minimum: 0 }),
     gor_scf_bbl: num('GOR [scf/STB]', { minimum: 0 }),
     whp_psi: num('WHP [psia]', { exclusiveMinimum: 0 }),
     test_quality_score: num('Score [-]', { minimum: 0 }),
@@ -294,7 +294,8 @@ function compute(a) {
   return {
     result,
     method: 'Operating point where Pwf from the IPR equals Pwf from the VLP, found by Brent\'s method (SciPy brentq, xtol '
-      + '1e-10 bbl/d). With H = min(10000, 1.1 * AOF), the initial bracket is [min(1e-10, H/2), H] in bbl/d. '
+      + '1e-10 bbl/d). AOF is the rate at zero flowing pressure. With H = min(10000, 1.1 * AOF), '
+      + 'the initial bracket is [min(1e-10, H/2), H] in bbl/d. '
       + 'If the endpoint residuals have the same sign, scan from 10 bbl/d while below trunc(H) in steps of '
       + 'max(1, trunc(H/20)) bbl/d. IPR: linear q = PI (Pr - Pwf); Vogel q/qmax = 1 - '
       + '0.2 (Pwf/Pr) - 0.8 (Pwf/Pr)^2 with qmax given; Fetkovich q = C (Pr^2 - Pwf^2)^n. VLP: '
@@ -356,9 +357,10 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'hand calculation only',
-      comparator: 'Hand calculation of the example: gas-free 35 degAPI oil (53.031 lb/ft3), linear PI 1 bbl/d/psi, Pr 4000 psi, '
-        + '8000 ft of 2.441 in tubing at 200 psia: static column 3146.146 psi, so q = 4000 - 3146.146 - friction; with '
-        + 'Swamee-Jain friction in place of Churchill the root lies within 1 bbl/d of 835.546 bbl/d (Pwf 3164.454 psi). '
+      comparator: 'For gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 4000 psi and 8000 ft of 2.441 in tubing, '
+        + 'static bottom-hole pressure is 200 + (141.5/166.5 x 62.4) x 8000/144 = 3146.146 psi. '
+        + 'With Churchill friction the tool gives 835.546 bbl/d at Pwf 3164.454 psi. '
+        + 'Solving q = 4000 - Pwf with Swamee-Jain friction gives 835.560571 bbl/d, 0.015014 bbl/d higher. '
         + 'The tool generated the golden cases. Separate parity cases compare with digitalmodel NodalSolver.solve. '
         + 'No published worked example is pinned.',
     },

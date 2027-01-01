@@ -26,6 +26,8 @@ The tool ports digitalmodel's `NodalSolver.solve` and `simplified_homogeneous_pw
 
 Let AOF be the inflow rate at zero flowing pressure and `H = min(10000, 1.1 * AOF)`, in bbl/d. The initial bracket for Brent's method is `[min(1e-10, H/2), H]`. If the endpoint residuals have the same sign, the solver scans from 10 bbl/d while the trial rate is below `trunc(H)`, in steps of `max(1, trunc(H/20))` bbl/d. It refuses the well if it finds no sign change.
 
+At an AOF of 3000 bbl/d, H is 3300 and the scan advances by 165 bbl/d. At an AOF of 40000 bbl/d, the ceiling limits H to 10000 and the step to 500 bbl/d.
+
 ## Gas-free linear example
 
 > An oil well has a reservoir pressure of 4000 psi and a linear productivity index of 1 bbl/d/psi. It produces gas-free 35 degAPI oil (GOR 0 scf/STB, water cut 0, gas gravity 0.65) up 8000 ft of 2.441 in tubing with roughness 0.0006 in and a mean temperature of 150 degF, against 200 psia at the wellhead. What are the operating rate and the flowing bottom-hole pressure?
@@ -78,6 +80,8 @@ Warning: A linear PI holds only above the bubble point; check that the flowing p
 ### Independent check
 
 Using the unrounded oil density gives a static bottom-hole pressure of `200 + (141.5 / 166.5 × 62.4) × 8000 / 144 = 3146.146 psi`. Friction adds 18.308 psi. With PI equal to 1, the rate in bbl/d is numerically `4000 − Pwf`. Using Swamee-Jain friction gives 835.560571 bbl/d, 0.015014 bbl/d above the tool result.
+
+Lowering only the reservoir pressure to 3000 psi leaves it below the static bottom-hole pressure even before friction. The tool refuses this nonflowing well.
 
 The tool generated the golden cases. Only this gas-free linear example has an independent hand calculation. Substituting the Vogel result into its inflow equation checks consistency at the returned pressure and leaves the tubing pressure unverified by that check.
 

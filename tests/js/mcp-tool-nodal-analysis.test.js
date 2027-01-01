@@ -44,12 +44,24 @@ describe('nodal_analysis', () => {
     }
     const { result: r } = ok(EXAMPLE);
     expect(rho * 8000 / 144 + 200).toBeCloseTo(3146.146, 3);
-    expect(Math.abs(r.q_bopd - lo)).toBeLessThan(1);
+    expect(lo).toBeCloseTo(835.560571, 6);
+    expect(lo - r.q_bopd).toBeCloseTo(0.015014, 6);
     expect(r.q_bopd).toBeCloseTo(835.546, 3);
     expect(r.pwf_psi).toBeCloseTo(4000 - r.q_bopd, 9);
     expect(r.liquid_holdup).toBe(1);
     expect(r.aof_bopd).toBe(4000);
     expect([r.confidence, r.q_uncertainty_fraction]).toEqual(['Amber', 0.15]);
+
+    const { entry } = call('tool_details', { tool: tool.name }).structuredContent.result;
+    const published = require('../../mcp-server/catalogue.json').tools.find(t => t.name === tool.name);
+    const { comparator } = entry.checked_against;
+    expect(published.checked_against).toEqual(entry.checked_against);
+    expect(comparator).toContain(`Pr ${EXAMPLE.pr_psi} psi`);
+    expect(comparator).toContain(`${(200 + rho * 8000 / 144).toFixed(3)} psi`);
+    expect(comparator).toContain(`${r.q_bopd.toFixed(3)} bbl/d`);
+    expect(comparator).toContain(`${r.pwf_psi.toFixed(3)} psi`);
+    expect(comparator).toContain(`${lo.toFixed(6)} bbl/d`);
+    expect(comparator).toContain(`${(lo - r.q_bopd).toFixed(6)} bbl/d`);
   });
 
   test('Vogel with gas: the answer lies on the Vogel curve', () => {
@@ -95,12 +107,14 @@ describe('nodal_analysis', () => {
     expect(wet.result.q_bopd).toBe(wet.result.q_liquid_bopd);
     expect(wet.result.aof_bopd).toBe(VOGEL.qmax_bopd);
     expect(ok({ ...VOGEL, watercut: 0 }).warnings.join(' ')).not.toMatch(/outside.*published/i);
-    expect(tool.inputSchema.properties.qmax_bopd.description).toMatch(/gross liquid/i);
+    expect(tool.inputSchema.properties.qmax_bopd.description).toMatch(/gross liquid.*Pwf = 0/i);
+    expect(tool.inputSchema.properties.watercut.description).toMatch(/Vogel < 1/);
     expect(tool.evidence.known_limits.join(' ')).toMatch(/Vogel.*qmax_bopd.*gross liquid/i);
   });
 
   test('the method gives the capped search bracket and the integer fallback scan', () => {
     const { description } = ok(EXAMPLE).method;
+    expect(description).toContain('AOF is the rate at zero flowing pressure');
     expect(description).toContain('H = min(10000, 1.1 * AOF)');
     expect(description).toContain('min(1e-10, H/2)');
     expect(description).toMatch(/from 10 .*below trunc\(H\).*max\(1, trunc\(H\/20\)\)/);

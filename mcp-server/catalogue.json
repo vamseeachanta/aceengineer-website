@@ -4798,7 +4798,7 @@
           "type": "number",
           "unit": "bbl/d",
           "required": false,
-          "description": "Gross liquid [bbl/d]"
+          "description": "Gross liquid at Pwf = 0 [bbl/d]"
         },
         {
           "name": "c_coeff",
@@ -4861,7 +4861,7 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "WC [-]"
+          "description": "WC (Vogel < 1) [-]"
         },
         {
           "name": "gor_scf_bbl",
@@ -4902,7 +4902,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Hand calculation of the example: gas-free 35 degAPI oil (53.031 lb/ft3), linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing at 200 psia: static column 3146.146 psi, so q = 4000 - 3146.146 - friction; with Swamee-Jain friction in place of Churchill the root lies within 1 bbl/d of 835.546 bbl/d (Pwf 3164.454 psi). The tool generated the golden cases. Separate parity cases compare with digitalmodel NodalSolver.solve. No published worked example is pinned."
+        "comparator": "For gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 4000 psi and 8000 ft of 2.441 in tubing, static bottom-hole pressure is 200 + (141.5/166.5 x 62.4) x 8000/144 = 3146.146 psi. With Churchill friction the tool gives 835.546 bbl/d at Pwf 3164.454 psi. Solving q = 4000 - Pwf with Swamee-Jain friction gives 835.560571 bbl/d, 0.015014 bbl/d higher. The tool generated the golden cases. Separate parity cases compare with digitalmodel NodalSolver.solve. No published worked example is pinned."
       },
       "known_limits": [
         "Using Vogel with produced water is outside its published scope. This screening extension assumes qmax_bopd and the operating rate are gross liquid (oil plus water) at the supplied water cut. All-water flow is excluded.",

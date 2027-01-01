@@ -2,9 +2,9 @@
  "tool": "mudmat_vhm_capacity",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "017700131f9ae2be8b1a0b13ebb2ed5babbbc68c",
+  "commit": "401dbf07ca1da1278faf33780155c673a8ab124d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-25",
+  "generated": "2026-12-26",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -188,8 +188,8 @@
     "skirt_resistance_kn": 0.0,
     "eccentricity_ratio_b": 0.0,
     "eccentricity_ratio_l": 0.0,
-    "bearing_utilisation_factored": 0.8459516041480872,
-    "sliding_utilisation_factored": 0.6000000000000001,
+    "bearing_utilisation_factored": 0.9201409581021511,
+    "sliding_utilisation_factored": 0.6,
     "factored_pass_fail": "pass",
     "resistance_factor_source": "caller example, not a code value"
    }

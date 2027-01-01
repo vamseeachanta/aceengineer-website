@@ -6,6 +6,7 @@
 // port of SciPy's brentq (scipy/optimize/Zeros/brentq.c), so both engines take the same steps.
 // CompositeIpr is not offered: its flowing pressure comes from an inner brentq with xtol 0.1 psi.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 // vlp_correlations constants.
 const G_FT_S2 = 32.174;
@@ -179,7 +180,7 @@ const inputSchema = {
     ipr_model: { type: 'string', enum: ['linear', 'vogel', 'fetkovich'] },
     pr_psi: num('Pr [psi]', { exclusiveMinimum: 0 }),
     pi_bopd_psi: num('PI [bbl/d/psi]', { exclusiveMinimum: 0 }),
-    qmax_bopd: num('qmax [bbl/d]', { exclusiveMinimum: 0 }),
+    qmax_bopd: num('Gross liquid [bbl/d]', { exclusiveMinimum: 0 }),
     c_coeff: num('C [bbl/d/psi^2n]', { exclusiveMinimum: 0 }),
     n_exponent: num('n [-]', { exclusiveMinimum: 0 }),
     depth_ft: num('TVD [ft]', { exclusiveMinimum: 0 }),
@@ -206,11 +207,16 @@ const FOREIGN = {
   fetkovich: ['pi_bopd_psi', 'qmax_bopd'],
 };
 
+// Both exports take a JSON object with finite numbers in inputSchema's units and
+// only the selected model's parameters. Direct calls bypass the server's validator.
 function crossCheck(a) {
+  const invalid = validate(inputSchema, a);
+  if (invalid) return invalid;
   // Range checks kept out of the schema to save list characters; the wording matches the schema refusals.
   const over = (k, max) => `${k}: must be at most ${max}, received ${Number(a[k].toPrecision(7))}`;
   if (a.depth_ft > 40000) return over('depth_ft', 40000);
   if (a.watercut > 1) return over('watercut', 1);
+  if (a.ipr_model === 'vogel' && a.watercut === 1) return 'watercut: must be less than 1 for Vogel because it requires oil production';
   if (a.test_quality_score > 100) return over('test_quality_score', 100);
   const m = a.ipr_model;
   for (const k of FOREIGN[m]) if (a[k] !== undefined) return `${k}: not an input of the ${m} IPR`;
@@ -266,7 +272,13 @@ function solve(a) {
   };
 }
 
+const VOGEL_LIMIT = 'Using Vogel with produced water is outside its published scope. This screening extension assumes '
+  + 'qmax_bopd and the operating rate are gross liquid (oil plus water) at the supplied water cut. All-water flow is excluded.';
+
+// Same domain as crossCheck, including a positive oil fraction for Vogel.
 function compute(a) {
+  const problem = crossCheck(a);
+  if (problem) throw new RefusedInput(problem);
   const result = solve(a);
   const warnings = [
     'The outflow curve is a simplified homogeneous traverse, not Hagedorn-Brown, Beggs-Brill or any published '
@@ -278,15 +290,17 @@ function compute(a) {
   if (a.ipr_model === 'linear') {
     warnings.push('A linear PI holds only above the bubble point; check that the flowing pressure stays above it.');
   }
+  if (a.ipr_model === 'vogel' && a.watercut > 0) warnings.push(VOGEL_LIMIT);
   return {
     result,
     method: 'Operating point where Pwf from the IPR equals Pwf from the VLP, found by Brent\'s method (SciPy brentq, xtol '
-      + '1e-10 bbl/d) between 1e-10 bbl/d and the lesser of 10 000 bbl/d (the engine default) and 1.1 AOF; if the residual keeps its sign '
-      + 'there, rates from 10 bbl/d in steps of AOF/20 are scanned. IPR: linear q = PI (Pr - Pwf); Vogel q/qmax = 1 - '
+      + '1e-10 bbl/d). With H = min(10000, 1.1 * AOF), the initial bracket is [min(1e-10, H/2), H] in bbl/d. '
+      + 'If the endpoint residuals have the same sign, scan from 10 bbl/d while below trunc(H) in steps of '
+      + 'max(1, trunc(H/20)) bbl/d. IPR: linear q = PI (Pr - Pwf); Vogel q/qmax = 1 - '
       + '0.2 (Pwf/Pr) - 0.8 (Pwf/Pr)^2 with qmax given; Fetkovich q = C (Pr^2 - Pwf^2)^n. VLP: '
       + 'hydrostatic first estimate, mixture density at the average pressure with in-situ gas volume (z = 0.85, '
       + '14.7 psia and 519.67 degR standard), holdup max(lambda, lambda^0.85), Churchill (1977) friction factor at 2 cP, '
-      + 'Pwf = WHP + rho_m D/144 + f rho_m v_m^2 D/(2 g d 144). Confidence: Green >= 80 (+/-5 %), Amber 50-79 or no score '
+      + 'Pwf = WHP + rho_m D/144 + f rho_m v_m^2 D/(2 g d 144). Confidence: Green >= 80 (+/-5 %), Amber 50 to below 80 or no score '
       + '(+/-15 %), Red < 50 (+/-30 %).',
     references: [
       'Vogel, J.V. (1968), Inflow Performance Relationships for Solution-Gas Drive Wells, JPT 20(1), 83-92, Eq. (1), p. 88',
@@ -294,18 +308,22 @@ function compute(a) {
       'Churchill, S.W. (1977), Friction-factor equation spans all fluid-flow regimes, Chem. Eng. 84(24)',
     ],
     citations: [{
-      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: 'main',
+      code_id: 'digitalmodel', publisher: 'digitalmodel', revision: '8b28895e6c3d0d9bc34f72f957f5a799946115cd',
       section: 'production_engineering.nodal_solver',
-      note: 'The VLP traverse is digitalmodel\'s own simplified method; the golden cases are hand calculations.',
+      note: 'The tool generated the golden cases using digitalmodel\'s simplified traverse. Only the gas-free linear example '
+        + 'has an independent hand calculation. The Vogel equation checks inflow consistency only.',
     }],
     assumptions: [
       'Vertical tubing of one diameter; depth is true vertical depth; one mean temperature.',
       'Wellhead pressure is absolute; rates are surface rates.',
-      'The IPR rate is gross liquid (oil plus water).',
+      a.ipr_model === 'vogel'
+        ? 'Supply qmax_bopd as gross liquid (oil plus water) at zero flowing pressure. The tool assumes a constant water cut and reports gross liquid rate.'
+        : 'The IPR rate is gross liquid (oil plus water).',
     ],
     validity_range: [
       'Screening only: no flow-pattern map, no slip correlation, no kinetic-energy or inclination term.',
-      'Linear IPR above the bubble point; Vogel for solution-gas drive at or below it.',
+      'Use linear PI above the bubble point. Vogel (1968, pp. 88 and 91) uses oil rate for solution-gas drive '
+        + 'at or below the bubble point and excludes simultaneous flow of oil, gas and water.',
     ],
     warnings,
   };
@@ -321,7 +339,7 @@ module.exports = {
   name: 'nodal_analysis',
   listTitle: 'Nodal',
   title: 'Well operating point, IPR meets VLP',
-  description: 'Oil well rate and Pwf: linear, Vogel or Fetkovich IPR vs tubing VLP.',
+  description: 'Well rate and Pwf, linear/Vogel/Fetkovich IPR vs tubing VLP.',
   inputSchema,
   crossCheck,
   compute,
@@ -341,9 +359,11 @@ module.exports = {
       comparator: 'Hand calculation of the example: gas-free 35 degAPI oil (53.031 lb/ft3), linear PI 1 bbl/d/psi, Pr 4000 psi, '
         + '8000 ft of 2.441 in tubing at 200 psia: static column 3146.146 psi, so q = 4000 - 3146.146 - friction; with '
         + 'Swamee-Jain friction in place of Churchill the root lies within 1 bbl/d of 835.546 bbl/d (Pwf 3164.454 psi). '
-        + 'Other values are digitalmodel NodalSolver.solve. No published worked example is pinned.',
+        + 'The tool generated the golden cases. Separate parity cases compare with digitalmodel NodalSolver.solve. '
+        + 'No published worked example is pinned.',
     },
     known_limits: [
+      VOGEL_LIMIT,
       'The outflow curve is a simplified traverse, not a published multiphase correlation; at high GOR it can differ '
         + 'from Hagedorn-Brown or Beggs-Brill by more than the rate band.',
       'The composite (linear plus Vogel) IPR, the Vogel test-point calibration and a search ceiling other than 10 000 bbl/d are not offered.',
@@ -359,7 +379,7 @@ module.exports = {
         + 'a simplified homogeneous tubing traverse, with the drawdown, the open-flow rate and a rate band from the test '
         + 'quality.',
       basis: 'Vogel (1968) and Fetkovich (1973) inflow; a simplified homogeneous outflow traverse, as implemented by digitalmodel',
-      example: 'Using the AceEngineer nodal analysis tool, what rate does a well with a PI of 1 bbl/d/psi and 3000 psi '
+      example: 'Using the AceEngineer nodal analysis tool, what rate does a well with a PI of 1 bbl/d/psi and 4000 psi '
         + 'reservoir pressure make through 8000 ft of 2.441 in tubing at 200 psia wellhead pressure?',
     },
   },

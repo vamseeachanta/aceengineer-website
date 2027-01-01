@@ -1,8 +1,8 @@
 /**
  * nodal_analysis: tests specific to this tool. Shared checks run in mcp-server.test.js.
  *
- * Comparators are hand calculations, independent of the tool: the gas-free example is solved here with the
- * Swamee-Jain friction factor instead of Churchill's, and each answer must satisfy its own inflow equation.
+ * The gas-free example has an independent Swamee-Jain hand check. The other inflow equation
+ * checks test consistency at the returned pressure, without independently solving the traverse.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
@@ -26,7 +26,7 @@ describe('nodal_analysis', () => {
   });
 
   test('gas-free oil, linear PI: q = Pr - (WHP + rho D/144 + friction), by hand with Swamee-Jain', () => {
-    // rho = 141.5/166.5 x 62.4 = 53.0306 lb/ft3; static column 200 + 53.0306 x 8000/144 = 3146.146 psi.
+    // Keep the unrounded density for the static column and friction calculations.
     const rho = (141.5 / 166.5) * 62.4;
     const d = 2.441 / 12;
     const area = Math.PI * d * d / 4;
@@ -57,6 +57,61 @@ describe('nodal_analysis', () => {
     const x = r.pwf_psi / 4000;
     expect(Math.abs(2000 * (1 - 0.2 * x - 0.8 * x * x) - r.q_bopd)).toBeLessThan(1e-6);
     expect(r.liquid_holdup).toBeLessThan(1);
+  });
+
+  test('Vogel requires some oil, including when watercut is sent as numeric text', () => {
+    for (const watercut of [1, '1']) {
+      const reply = run({ ...VOGEL, watercut });
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toMatch(/watercut:.*less than 1.*Vogel/i);
+    }
+    expect(ok({ ...VOGEL, watercut: 1 - Number.EPSILON }).result.q_bopd).toBeGreaterThan(0);
+    expect(ok({ ...EXAMPLE, watercut: 1 }).result.q_bopd).toBeGreaterThan(0);
+  });
+
+  test('direct calculation also refuses an all-water Vogel well', () => {
+    expect(() => tool.compute({ ...VOGEL, watercut: 1 })).toThrow(/watercut:.*Vogel/);
+  });
+
+  test('direct calls reject invalid scalars by name before doing arithmetic', () => {
+    const fetkovich = { ...VOGEL, ipr_model: 'fetkovich', c_coeff: 1e-4, n_exponent: 1 };
+    delete fetkovich.qmax_bopd;
+    for (const inputs of [EXAMPLE, VOGEL, fetkovich]) {
+      for (const key of [...Object.keys(inputs), 'test_quality_score']) {
+        for (const value of [NaN, Infinity, true, false, null, [], [null], '2 psi', '2026-01-01', 'P1D', '2+3i']) {
+          const args = { ...inputs, [key]: value };
+          expect(tool.crossCheck(args)).toContain(key);
+          expect(() => tool.compute(args)).toThrow(key);
+        }
+      }
+    }
+  });
+
+  test('Vogel distinguishes the published oil rate from the gross-liquid assumption with water', () => {
+    const wet = ok(VOGEL);
+    expect(wet.validity_range.join(' ')).toMatch(/Vogel.*oil rate.*excludes.*oil, gas and water/i);
+    expect(wet.assumptions.join(' ')).toMatch(/qmax_bopd.*gross liquid.*zero flowing pressure/i);
+    expect(wet.warnings.join(' ')).toMatch(/Vogel.*outside.*published.*gross liquid/i);
+    expect(wet.result.q_bopd).toBe(wet.result.q_liquid_bopd);
+    expect(wet.result.aof_bopd).toBe(VOGEL.qmax_bopd);
+    expect(ok({ ...VOGEL, watercut: 0 }).warnings.join(' ')).not.toMatch(/outside.*published/i);
+    expect(tool.inputSchema.properties.qmax_bopd.description).toMatch(/gross liquid/i);
+    expect(tool.evidence.known_limits.join(' ')).toMatch(/Vogel.*qmax_bopd.*gross liquid/i);
+  });
+
+  test('the method gives the capped search bracket and the integer fallback scan', () => {
+    const { description } = ok(EXAMPLE).method;
+    expect(description).toContain('H = min(10000, 1.1 * AOF)');
+    expect(description).toContain('min(1e-10, H/2)');
+    expect(description).toMatch(/from 10 .*below trunc\(H\).*max\(1, trunc\(H\/20\)\)/);
+  });
+
+  test('the citation distinguishes generated cases, the hand check and the Vogel consistency check', () => {
+    const { note } = ok(VOGEL).method.citations[0];
+    expect(note).toMatch(/tool generated the golden cases/i);
+    expect(note).toMatch(/only the gas-free linear example.*hand calculation/i);
+    expect(note).toMatch(/Vogel.*inflow.*only/i);
+    expect(tool.catalog.page.example).toContain(`${EXAMPLE.pr_psi} psi`);
   });
 
   test('Fetkovich n = 1: q = C (Pr^2 - Pwf^2)', () => {

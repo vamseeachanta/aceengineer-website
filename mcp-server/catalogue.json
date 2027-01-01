@@ -4738,7 +4738,7 @@
       "name": "nodal_analysis",
       "title": "Well operating point, IPR meets VLP",
       "domain": "production_engineering",
-      "purpose": "Oil well rate and Pwf: linear, Vogel or Fetkovich IPR vs tubing VLP.",
+      "purpose": "Well rate and Pwf, linear/Vogel/Fetkovich IPR vs tubing VLP.",
       "inputs": [
         {
           "name": "ipr_model",
@@ -4770,7 +4770,7 @@
           "type": "number",
           "unit": "bbl/d",
           "required": false,
-          "description": "qmax [bbl/d]"
+          "description": "Gross liquid [bbl/d]"
         },
         {
           "name": "c_coeff",
@@ -4874,9 +4874,10 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Hand calculation of the example: gas-free 35 degAPI oil (53.031 lb/ft3), linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing at 200 psia: static column 3146.146 psi, so q = 4000 - 3146.146 - friction; with Swamee-Jain friction in place of Churchill the root lies within 1 bbl/d of 835.546 bbl/d (Pwf 3164.454 psi). Other values are digitalmodel NodalSolver.solve. No published worked example is pinned."
+        "comparator": "Hand calculation of the example: gas-free 35 degAPI oil (53.031 lb/ft3), linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing at 200 psia: static column 3146.146 psi, so q = 4000 - 3146.146 - friction; with Swamee-Jain friction in place of Churchill the root lies within 1 bbl/d of 835.546 bbl/d (Pwf 3164.454 psi). The tool generated the golden cases. Separate parity cases compare with digitalmodel NodalSolver.solve. No published worked example is pinned."
       },
       "known_limits": [
+        "Using Vogel with produced water is outside its published scope. This screening extension assumes qmax_bopd and the operating rate are gross liquid (oil plus water) at the supplied water cut. All-water flow is excluded.",
         "The outflow curve is a simplified traverse, not a published multiphase correlation; at high GOR it can differ from Hagedorn-Brown or Beggs-Brill by more than the rate band.",
         "The composite (linear plus Vogel) IPR, the Vogel test-point calibration and a search ceiling other than 10 000 bbl/d are not offered.",
         "At high rate and GOR a higher wellhead pressure can raise the computed rate (one average-pressure step); digitalmodel gives the same values.",

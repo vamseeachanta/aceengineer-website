@@ -1,6 +1,6 @@
 {
  "tool": "nodal_analysis",
- "review_basis": "Generated 2026-12-31 from the tool; every compared result value equals digitalmodel main 8b28895e production_engineering.nodal_solver.NodalSolver.solve (scripts/mcp-parity/adapters/nodal_analysis.py, 5 cases, 40 values, largest difference 2.12e-16 relative). Independent check of case 1 (hand calculation, tests/js/mcp-tool-nodal-analysis.test.js): gas-free 35 degAPI oil of 53.0306 lb/ft3, static column 200 + 53.0306 x 8000/144 = 3146.146 psi, so q = 4000 - 3146.146 - friction; with the Swamee-Jain friction factor in place of Churchill the root lies within 1 bbl/d of 835.546 bbl/d. Case 2 is checked against its own Vogel curve (residual below 1e-6 bbl/d). No published worked example is pinned.",
+ "review_basis": "The tool generated these golden cases on 2026-12-31. Only case 1 has an independent hand calculation (tests/js/mcp-tool-nodal-analysis.test.js). For gas-free 35 degAPI oil, static pressure is 200 + (141.5/166.5 x 62.4) x 8000/144 = 3146.146 psi. Solving q = 4000 - Pwf with Swamee-Jain friction gives 835.560571 bbl/d, 0.015014 bbl/d above the Churchill result. The Vogel check in case 2 tests only the inflow equation at the returned pressure. The separate parity fixture compares 5 cases x 7 fields = 35 values against digitalmodel 8b28895e NodalSolver.solve. No published worked example is pinned.",
  "cases": [
   {
    "label": "the tool example: gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing, 200 psia (hand check)",
@@ -80,7 +80,8 @@
     },
     "warnings": [
      "The outflow curve is a simplified homogeneous traverse, not Hagedorn-Brown, Beggs-Brill or any published correlation: one average-pressure step, holdup = lambda^0.85, z = 0.85, viscosity 2 cP, fresh water 62.4 lb/ft3. Use it for screening, not for design.",
-     "The rate band (+/- 15 %) is a fixed band from the test quality class (Amber), not a computed uncertainty."
+     "The rate band (+/- 15 %) is a fixed band from the test quality class (Amber), not a computed uncertainty.",
+     "Using Vogel with produced water is outside its published scope. This screening extension assumes qmax_bopd and the operating rate are gross liquid (oil plus water) at the supplied water cut. All-water flow is excluded."
     ],
     "references": [
      "Vogel, J.V. (1968), Inflow Performance Relationships for Solution-Gas Drive Wells, JPT 20(1), 83-92, Eq. (1), p. 88",
@@ -124,7 +125,8 @@
     },
     "warnings": [
      "The outflow curve is a simplified homogeneous traverse, not Hagedorn-Brown, Beggs-Brill or any published correlation: one average-pressure step, holdup = lambda^0.85, z = 0.85, viscosity 2 cP, fresh water 62.4 lb/ft3. Use it for screening, not for design.",
-     "The rate band (+/- 5 %) is a fixed band from the test quality class (Green), not a computed uncertainty."
+     "The rate band (+/- 5 %) is a fixed band from the test quality class (Green), not a computed uncertainty.",
+     "Using Vogel with produced water is outside its published scope. This screening extension assumes qmax_bopd and the operating rate are gross liquid (oil plus water) at the supplied water cut. All-water flow is excluded."
     ],
     "references": [
      "Vogel, J.V. (1968), Inflow Performance Relationships for Solution-Gas Drive Wells, JPT 20(1), 83-92, Eq. (1), p. 88",

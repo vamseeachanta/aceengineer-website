@@ -29,7 +29,6 @@ const DECISIONS = {
   critical_power_capacity_screen: [{ field: 'concurrently_maintainable', pass: true }],
   cooling_redundancy_screen: [{ field: 'concurrently_maintainable', pass: true }],
   fire_water_demand: [{ field: 'pump_redundancy.meets_requirement', pass: true }],
-  surface_pressure_masp: [{ field: 'shoe_broken_down', pass: false }],
   power_path_availability: [{ field: 'meets_n_plus_k', pass: true }],
   fault_current_point_to_point: [{ field: 'rating_satisfied', pass: true }],
   tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],
@@ -169,6 +168,9 @@ function answer(steps) {
       result.flooded.forEach((row, index) => {
         if (row.equilibrium_heel_deg === null) record(`flooded[${index}].equilibrium_heel_deg`, null, false);
       });
+    } else if (envelope.tool === 'surface_pressure_masp' && result.shoe_broken_down) {
+      // Recorded only when true: an unbroken shoe does not accept a surface pressure, which has no rating to compare with here.
+      record('shoe_broken_down', true, false, 'the mud weight is above the fracture gradient at the shoe');
     } else if (envelope.tool === 'equipment_support_load_screen' && result.shortlist.length === 0) {
       record('shortlist', result.shortlist, false, 'no compact W-shape in the searched catalogue carries the governing moment');
     } else if (envelope.tool === 'cad_feature_feasibility_check' && result.not_checked.length) {

@@ -34,7 +34,7 @@ const basisSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['standard', 'edition', 'clause'],
-  title: 'Cited source',
+  title: 'Citation',
   properties: {
     standard: { type: 'string', minLength: 1, maxLength: 200, title: '[-]', description: 'Standard or design basis [-]' },
     edition: { type: 'string', minLength: 1, maxLength: 100, title: '[-]', description: 'Edition or revision [-]' },
@@ -60,7 +60,7 @@ const inputSchema = {
       type: 'array',
       minItems: 1,
       maxItems: 20,
-      title: 'Simultaneous in one fire area',
+      title: 'One fire area, all at once',
       description: 'Zones discharging at the same time in the design fire area',
       items: {
         type: 'object',
@@ -79,7 +79,7 @@ const inputSchema = {
     hydrant_count: { type: 'integer', minimum: 0, maximum: 100, title: 'Default 0 [-]', description: 'Hydrants or monitors at once, default 0 [-]' },
     hydrant_flow_m3_h: {
       type: 'number', minimum: 0, maximum: 10000,
-      title: 'Per hydrant, default 0 [m3/h]. If positive, cite hydrant_basis',
+      title: 'Each [m3/h], default 0. Cite hydrant_basis if >0',
       description: 'Flow per hydrant, default 0 [m3/h]',
     },
     hydrant_basis: { ...basisSchema, description: 'Cited source of the hydrant flow; required when it is positive' },
@@ -87,7 +87,7 @@ const inputSchema = {
       type: 'object',
       additionalProperties: false,
       required: ['inner_diameter_m', 'roughness_m', 'density_kg_m3', 'kinematic_viscosity_m2_s'],
-      title: 'Two paths or segments',
+      title: 'Paths or segments',
       description: 'One bore: path_a_length_m and path_b_length_m, or segments with offtakes_m3_h',
       properties: {
         inner_diameter_m: { type: 'number', minimum: 0.005, maximum: 5, description: '[m]' },
@@ -121,7 +121,7 @@ const inputSchema = {
         offtakes_m3_h: {
           type: 'object',
           additionalProperties: { type: 'number', description: 'Offtake flow [m3/h]' },
-          title: 'Node flows total demand [m3/h]',
+          title: 'Node sum = demand [m3/h]',
           description: 'Node (1 to n-1) to offtake flow; they total the demand [m3/h]',
         },
         node_elevations_m: {
@@ -140,7 +140,7 @@ const inputSchema = {
       type: 'array',
       minItems: 1,
       maxItems: MAX_SYSTEMS,
-      title: 'Same common_mode categories for all', description: 'Each system on its own, with the same common_mode categories',
+      title: 'Same common_mode keys', description: 'Each system on its own, with the same common_mode categories',
       items: {
         type: 'object',
         additionalProperties: false,
@@ -154,7 +154,7 @@ const inputSchema = {
             minProperties: 1,
             maxProperties: 10,
             additionalProperties: { type: 'string', minLength: 1, maxLength: 100 },
-            title: 'Category to source [-]', description: 'Category (power, driver, fire_area) to source [-]',
+            title: 'Category → source [-]', description: 'Category (power, driver, fire_area) to source [-]',
           },
           basis: basisSchema,
         },
@@ -164,7 +164,7 @@ const inputSchema = {
       type: 'object',
       additionalProperties: false,
       required: ['required_independent_systems', 'capacity_fraction', 'standard', 'edition', 'clause'],
-      title: 'Count and fraction of demand per system', description: 'Cited count N and fraction f of the demand per system',
+      title: 'Demand fraction per system', description: 'Cited count N and fraction f of the demand per system',
       properties: {
         required_independent_systems: { type: 'integer', minimum: 1, maximum: MAX_SYSTEMS, description: '[-]' },
         capacity_fraction: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: '[-]' },
@@ -636,6 +636,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'fire_water_demand',
   title: 'Fire-water demand and ring main',
+  listDescription: 'Two-path ring main or loop, pump head and redundancy. Rates are inputs.',
   description: 'Deluge and hydrant demand, two-path ring main or loop, pump head and redundancy. Rates are inputs.',
   inputSchema,
   crossCheck: () => null,

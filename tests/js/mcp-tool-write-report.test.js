@@ -34,6 +34,7 @@ describe('write_report', () => {
     expect(fire.result.pump_redundancy.shortfall).toBe(1);
     for (const answer of answers([fire])) {
       expect(answer).toContain('pump_redundancy.meets_requirement = false');
+      expect(answer).toContain('at least one check failed or remains unresolved');
       expect(answer).not.toContain('demand within capacity');
     }
   });
@@ -45,7 +46,7 @@ describe('write_report', () => {
       expect(answer).not.toContain('demand within capacity');
     }
     for (const answer of answers([envelopeOf('surface_pressure_masp')])) {
-      expect(answer).toContain('shoe_broken_down = false');
+      expect(answer).not.toContain('shoe_broken_down');
       expect(answer).not.toContain('failed or remains unresolved');
     }
   });
@@ -386,8 +387,8 @@ describe('write_report', () => {
     'spudcan_clay_crust_punch_through capacity_drop',
     'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
-    // Sign of the shut-in balance before applied pressure. The shoe check is a separate decision.
-    'surface_pressure_masp mud_column_holds_well',
+    // Recorded in the answer only when the shoe is broken down (tested below); the mud column flag is a well state.
+    'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
   ]);
@@ -411,6 +412,23 @@ describe('write_report', () => {
       }
     }
     expect(missed).toEqual([]);
+  });
+
+  test('a shoe broken down by the mud reaches the answer, and an unbroken shoe accepts nothing', () => {
+    const tool = TOOLS.find(t => t.name === 'surface_pressure_masp');
+    const run = args => server().call(tool.name, args).structuredContent;
+    const intact = run(tool.example);
+    expect(intact.result.shoe_broken_down).toBe(false);
+    for (const answer of answers([intact])) {
+      expect(answer).not.toContain('shoe_broken_down');
+      expect(answer).not.toContain('demand within capacity');
+    }
+    const broken = run({ ...tool.example, mud_ppg: tool.example.shoe_fg_ppg + 1 });
+    expect(broken.result.shoe_broken_down).toBe(true);
+    for (const answer of answers([broken])) {
+      expect(answer).toContain('Step 1 (surface_pressure_masp): shoe_broken_down = true');
+      expect(answer).not.toContain('demand within capacity');
+    }
   });
 
   test('a string verdict awaiting unit confirmation blocks a favourable answer', () => {

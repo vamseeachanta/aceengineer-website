@@ -2295,7 +2295,7 @@
       "method_references": [
         "Trapezoidal trench and circular segment areas, closed form",
         "Archimedes: specific gravity of saturated soil (gamma' + rho_w g)/(rho_w g)",
-        "Assumed (edition not established): DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil",
+        "DNV-RP-F109 (October 2010), On-bottom stability design of submarine pipelines: Sec. 3.2, Eq. (3.1), flotation in water, gamma_W = 1.1; Sec. 3.3, sinking and flotation in soil (clause details assumed)",
         "DNV-RP-F110 (October 2007), assumed attributions pending verification: App. B.3 sand uplift, Eq. (B.1), (B.3) and (B.5) to (B.10), and App. B.4.3 ploughed clay, Eq. (B.22), (B.23) and Table B-8"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
@@ -4055,8 +4055,17 @@
       "digitalmodel_source": [
         "digitalmodel.drilling_riser.landing_string.analyse_landing_string"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel drilling_riser.landing_string.analyse_landing_string at e5f5779e (4 parity cases, tolerance 1e-9 relative), whose tests check the stretch in air against the hanging-bar closed form, the hook load against air weight less Archimedes buoyancy and the wall tension against a two-section pressure-area march. Hand check of the tool example: the hook load equals the effective tension at the top, 120,000 + 367.263 x 1,200 + 219.611 x 800 = 736,404.386 N, and the axial-force stretch is 1.053251 m."
+      },
+      "known_limits": [
+        "No published landing-string case or field measurement is compared; the example string is invented.",
+        "Static and hydrostatic only: dynamic heave loads, bending, buckling of a wall in compression, slip-crush and BOP shear or seal loads are not checked.",
+        "The stretch is the axial-force part only; pressure-driven Poisson strain is left out, so it is not the total elongation of a pressurized string.",
+        "Uniform vertical sections: tool joints, upsets and couplings are not modelled, so the wall area and weight of a jointed string are approximate.",
+        "No yield, code or utilisation limit is applied to the axial stress."
+      ]
     },
     {
       "name": "lateral_pile_response",

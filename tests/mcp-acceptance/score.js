@@ -21,8 +21,8 @@ const units = {
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
   // A period can multiply units (psia. ft⁻¹). Require the same boundary with or without it,
-  // after any absolute qualifier and closing parentheses.
-  psia: /^psia(?:\s+(?:absolute|\(absolute\)))?(?:\s*\))*\.?(?=\s*$|[,;:!?]|\s+\(?(?:and|at|for|with|in\s+(?:a|the|this)|(?:bottom\s+)?z)\b|\r?\n\s*\d)/i,
+  // after any absolute qualifier and closing parentheses. A bare "for" can introduce a denominator.
+  psia: /^psia(?:\s+(?:absolute|\(absolute\)))?(?:\s*\))*\.?(?=\s*$|[,;:!?]|\s+\(?(?:and|at|with|in\s+(?:a|the|this)|for\s+(?:a|the|this)\s+well|(?:bottom\s+)?z)\b|\r?\n\s*\d)/i,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,

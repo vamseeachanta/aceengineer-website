@@ -252,7 +252,7 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 5,
+       "now": 6,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
@@ -284,6 +284,15 @@
         "total_cases": 9
        },
        "live_since": "2026-12-19"
+      },
+      {
+       "tool": "cement_volumes",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
       },
       {
        "tool": "soft_string_torque_drag",
@@ -439,7 +448,7 @@
      ]
     },
     "warnings": [
-     "soft_string_torque_drag, surface_pressure_masp, well_path, wellbore_hydraulics: newer than the snapshot, so live_since and parity are not established here."
+     "cement_volumes, soft_string_torque_drag, surface_pressure_masp, well_path, wellbore_hydraulics: newer than the snapshot, so live_since and parity are not established here."
     ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",

@@ -1,0 +1,11 @@
+{
+  "guidance": ["Mohr's circle","Allowable is your input","no verdict"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["sigma_x_mpa","sigma_y_mpa","tau_xy_mpa"]},
+    "$.sigma_x_mpa": {"type":"number","minimum":-10000,"maximum":10000,"unit":"MPa"},
+    "$.sigma_y_mpa": {"type":"number","minimum":-10000,"maximum":10000,"unit":"MPa"},
+    "$.tau_xy_mpa": {"type":"number","minimum":-10000,"maximum":10000,"unit":"MPa"},
+    "$.element_angle_deg": {"type":"number","minimum":-360,"maximum":360,"unit":"deg"},
+    "$.allowable_mpa": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"MPa"}
+  }
+}

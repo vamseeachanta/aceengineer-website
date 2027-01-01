@@ -126,7 +126,9 @@ module.exports = {
   links: {},
   // Issue #374 record: review_basis in the mcp-golden fixture current_drag.json.
   // Clause 6.7.1.5 was read in the October 2010 edition.
-  editionBasis: require('./common').followsEdition('DNV-RP-C205', '2010-10'),
+  editionBasis: args => args.drag_coefficient === undefined
+    ? require('./common').followsEdition('DNV-RP-C205', '2010-10')
+    : 'Caller-supplied Cd. The DNV-RP-C205 coefficient clause was not applied.',
   example: { current_speed_m_s: 1.5, diameter_m: 1.2, roughness_ratio: 0.001 },
   evidence: {
     checked_against: {

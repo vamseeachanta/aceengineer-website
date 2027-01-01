@@ -76,7 +76,7 @@ describe('hs_persistence', () => {
   });
 
   // A client can send masks as null. Exercise nonfinite numbers before JSON.stringify turns them into null.
-  const invalid = [true, false, null, NaN, Infinity, -Infinity, '', '2', '1e', 'NaN', '2026-12-30',
+  const invalid = [true, false, null, NaN, Infinity, -Infinity, '', '1e', 'NaN', '2026-12-30',
     '12:00:00', 'P1D', new Date(0), { re: 1, im: 2 }, { masked: true }];
   test.each(['k', 'lam_m', 'h_t_m'])('direct calls and MCP require %s', field => {
     const { [field]: omitted, ...rest } = CASES[0].args;
@@ -84,8 +84,20 @@ describe('hs_persistence', () => {
     expect(() => tool.compute(rest)).toThrow(field + ': field required');
   });
 
-  test.each(['k', 'lam_m', 'h_t_m', 'x', 'x.1'])('direct calls and MCP reject invalid %s without coercion', field => {
-    const values = field === 'x' ? [...invalid, []] : [...invalid, [1]];
+  test.each([
+    ['k', { k: '2' }, { k: 2 }],
+    ['lam_m', { lam_m: '2' }, { lam_m: 2 }],
+    ['h_t_m', { h_t_m: '2' }, { h_t_m: 2 }],
+    ['x', { x: '[1, 2]' }, { x: [1, 2] }],
+    ['x.1', { x: [1, '2'] }, { x: [1, 2] }],
+  ])('MCP reads well-formed text for %s and direct calls require numbers', (field, text, numeric) => {
+    const input = { ...CASES[0].args, ...text };
+    expect(ok(input).inputs).toEqual({ ...CASES[0].args, ...numeric });
+    expect(() => tool.compute(input)).toThrow(field + ':');
+  });
+
+  test.each(['k', 'lam_m', 'h_t_m', 'x', 'x.1'])('direct calls and MCP reject invalid %s', field => {
+    const values = field === 'x' ? [...invalid, '2', []] : [...invalid, [1]];
     for (const value of values) {
       const change = field === 'x.1' ? { x: [1, value] } : { [field]: value };
       const input = { ...CASES[0].args, ...change };

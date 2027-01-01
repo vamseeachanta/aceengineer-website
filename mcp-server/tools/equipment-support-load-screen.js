@@ -2,15 +2,15 @@
 
 // ASD reactions, governing combination and a compact W-shape shortlist for equipment carried on two parallel beams.
 // Port of digitalmodel.structural.equipment_support.equipment_support_load_screen (#8130, part of digitalmodel#8061),
-// with the same order of arithmetic, including its calls of nonstructural_seismic_force and wind_force_on_equipment.
+// with the 29.7 wind minimum applied here before the ASD combinations.
 // footprint_m (a, B) is split into footprint_length_m and beam_spacing_m; the engine's nested seismic, wind and beam
 // blocks are flattened (beam.required_zx_in3 becomes required_zx_in3), and noncompact_excluded lists designations only.
 
 const REFERENCES = [
   'ASCE 7-16 Eq. 13.3-1 to 13.3-3: Fp with z / h = attachment_height_ratio, not more than 1 (13.3.1)',
   'ASCE 7-16 2.4.1 (1), (5) and (7): D, D + 0.6 W and 0.6 D + 0.6 W',
-  'ASCE 7-16 12.4.2.3 (5) and (8): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh',
-  'ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 F = qz G Cf Af; G = 0.85 (26.11.1)',
+  'ASCE 7-16 2.4.5 (8) and (10): (1.0 + 0.14 SDS) D + 0.7 Eh and (0.6 - 0.14 SDS) D + 0.7 Eh',
+  'ASCE 7-16 Eq. 26.10-1 qz = 0.00256 Kz Kzt Kd Ke V^2 (psf, mph) and Eq. 29.4-1 with G = 0.85 (26.11.1), F = max(qz G Cf, 16 psf) Af (29.7)',
   'Simply supported beam under a centred patch of length a by statics: M = P (2 L - a) / 8, end reaction P / 2',
   'AISC 360-16 F1 (Omega_b = 1.67), F2.1 (Mn = Fy Zx) and Table B4.1b cases 10 and 15 (compact flange and web)',
 ];
@@ -92,7 +92,7 @@ function seismicForce(wp, s, ap, rp, ip, zM, hM) {
 function windForce(v, kz, kd, cf, af, kzt, ke, g) {
   const qPsf = 0.00256 * kz * kzt * kd * ke * (v * MPH_PER_MS) ** 2;
   const qKpa = qPsf * PSF_TO_KPA;
-  return { qz_kpa: qKpa, force_kn: qKpa * g * cf * af };
+  return { qz_kpa: qKpa, force_kn: Math.max(qKpa * g * cf, 16 * PSF_TO_KPA) * af };
 }
 
 // digitalmodel _shortlist.
@@ -140,8 +140,8 @@ function compute(a) {
     combos.push(['ASCE 7-16 2.4.1 (7): 0.6 D + 0.6 W', 0.6, 0.6 * wind.force_kn]);
   }
   if (seismic !== null) {
-    combos.push(['ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh', 1.0 + 0.14 * s, 0.7 * seismic.fp_kn]);
-    combos.push(['ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh', 0.6 - 0.14 * s, 0.7 * seismic.fp_kn]);
+    combos.push(['ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh', 1.0 + 0.14 * s, 0.7 * seismic.fp_kn]);
+    combos.push(['ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh', 0.6 - 0.14 * s, 0.7 * seismic.fp_kn]);
   }
   const rows = combos.map(([name, kD, h]) => {
     const couple = h * hcg / b;
@@ -196,18 +196,18 @@ function compute(a) {
       noncompact_excluded: beam.excluded,
       not_established: notEstablished,
     },
-    method: 'The equipment sits on two parallel simply supported beams B apart; its weight is a centred patch of length a '
-      + 'on each. The lateral force (Fp from ASCE 7-16 Eq. 13.3-1 to 13.3-3, or W from Eq. 29.4-1 with qz of Eq. 26.10-1) '
-      + 'acts across the beams at the centre-of-gravity height h and adds H h / B to one beam. For each ASD combination '
-      + '(2.4.1 (1), (5), (7); 12.4.2.3 (5), (8)) the heavier beam carries P = kD W / 2 + H h / B, M = P (2 L - a) / 8 '
+    method: 'The equipment sits on two parallel simply supported beams B apart; the equipment weight D is a centred patch of length a '
+      + 'on each. The lateral force (Fp from ASCE 7-16 Eq. 13.3-1 to 13.3-3, or W from Eq. 29.4-1 with qz of Eq. 26.10-1 and a 16 psf minimum on Af per 29.7) '
+      + 'acts across the beams at the centre-of-gravity height h, and the factored lateral force H adds H h / B to one beam. '
+      + 'For each ASD combination (2.4.1 (1), (5), (7); 2.4.5 (8), (10)) the heavier beam carries P = kD D / 2 + H h / B, M = P (2 L - a) / 8 '
       + 'and end reactions P / 2. The largest moment governs; Zx required = Omega_b M / Fy (AISC 360-16 F1, F2.1). The '
       + 'lightest compact shapes (Table B4.1b cases 10 and 15, E = 29,000 ksi) with Zx at least that are shortlisted.',
     references: [...REFERENCES],
     citations: [
       {
         code_id: 'ASCE 7', publisher: 'American Society of Civil Engineers', revision: '7-16',
-        section: '2.4.1 combinations 1, 5 and 7; 12.4.2.3 combinations 5 and 8; Eq. 13.3-1 to 13.3-3; Eq. 26.10-1 and 29.4-1; 26.11.1',
-        note: 'Equation and clause numbers only, as ported by digitalmodel structural.equipment_support (#8078, #8130).',
+        section: '2.4.1 combinations 1, 5 and 7; 2.4.5 combinations 8 and 10; Eq. 13.3-1 to 13.3-3; Eq. 26.10-1 and 29.4-1; 26.11.1; 29.7',
+        note: 'The screen applies the 29.7 minimum to the wind force before combining loads.',
       },
       {
         code_id: 'AISC 360', publisher: 'American Institute of Steel Construction', revision: '360-16',
@@ -223,7 +223,7 @@ function compute(a) {
     assumptions: [
       'Two identical simply supported beams; the equipment weight is shared equally and spread over the footprint length.',
       'Lateral-torsional buckling is not checked: the unbraced length is taken as not more than Lp.',
-      'ap, Rp, Kz, Kd, Cf and Af are the caller\'s; z / h for Fp is attachment_height_ratio with h = 1.',
+      'ap, Rp, Kz, Kd, Cf and Af are the caller\'s; z / h for Fp uses attachment_height_ratio, not more than 1 (13.3.1, assumed: the cap is read in UFC 3-301-01 for ASCE 7-22, not in the ASCE 7-16 text).',
       'Kzt = Ke = 1.0 and G = 0.85 (rigid, 26.11.1); rooftop GCr (29.4.1) not applied.',
       'Redundancy factor 1.0 for nonstructural components (ASCE 7-16 13.3.1); three shapes are shortlisted.',
     ],
@@ -239,8 +239,7 @@ function compute(a) {
 const unitChecks = [
   {
     field: 'fy_ksi', unit: 'ksi', low: 30, high: 80,
-    basis: 'structural W-shape grades run from 36 ksi (ASTM A36) to 65 ksi (ASTM A913 Grade 65); a yield stress above '
-      + '80 is most likely a value in MPa, and one below 30 a value in another unit',
+    basis: 'W-shape examples include ASTM A992 at 50 ksi and ASTM A913 Grades 65, 70 and 80',
     hint: 'A value in MPa must be multiplied by 0.145 to give ksi.',
   },
 ];
@@ -285,7 +284,7 @@ module.exports = {
       summary: 'Beam loads, moments and support reactions for equipment carried on two parallel steel beams, under the '
         + 'ASCE 7-16 ASD dead, wind and seismic combinations, with uplift flagged and the lightest compact W-shapes that '
         + 'carry the governing moment to AISC 360-16 F2.1.',
-      basis: 'ASCE 7-16 2.4.1, 12.4.2.3, 13.3.1, 26.10 and 29.4; AISC 360-16 F1, F2.1 and Table B4.1b, as ported by digitalmodel',
+      basis: 'ASCE 7-16 2.4.1, 2.4.5, 13.3.1, 26.10, 29.4 and 29.7; AISC 360-16 F1, F2.1 and Table B4.1b',
       example: 'A 100 kN skid with a 2 m by 1.5 m footprint sits on two simply supported beams of 4 m span, 1.5 m apart, '
         + 'at grade (z / h = 0). SDS is 1.0 g, ap 1.0, Rp 2.5 and Ip 1.0; the wind speed is 0 (no wind case) and its '
         + 'centre of gravity is 1 m above the beam top. Which combination governs, and which W-shapes carry it?',

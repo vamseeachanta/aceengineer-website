@@ -30,12 +30,24 @@ test.each([
   // Multiplication forms of an inertia (after-merge read of #715) and the sentence-end control.
   ['te*m^2', false], ['te.m²', false], ['te.m2', false], ['te x m²', false], ['te ⋅ m²', false],
   ['te . m²', false], ['te x (m^2)', false], ['te.', true], ['te. Force follows', true],
+  // After-merge read of #576: a Unicode hyphen (U+2011 non-breaking, U+2010) and compound units with mm, cm or km.
+  ['tonnes\u2011force', false], ['tonne\u2013force', false], ['tonne\uFF0Dforce', false], ['te\u2010m²', false], ['te mm²', false],
+  ['te cm²', false], ['te km', false], ['te·mm²', false], ['te/mm', false], ['tonnes, splash', true],
 ])('heave added mass stated in %s', (unit, unitStated) => {
   const row = transcript('box_hydro_coefficients-1', `Heave added mass 65.06172 ${unit}, splash Cd 3.495.`);
   expect(score(row)).toMatchObject({ rightNumbers: true, unitStated });
 });
 
-test.each([['te*m^2', false], ['te.m²', false], ['te x m2', false], ['te', true], ['te. Then', true]])(
+// Control for the hyphen normalisation: the en-dash range 60–70 te still reads as 60 and 70, not -70.
+test('an en-dash range still reads as two positive numbers', () => {
+  const row = transcript('box_hydro_coefficients-1', 'Heave added mass 65.06172 te (60\u201370 te), splash Cd 3.495.');
+  expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: true });
+  const { quantities } = require('../mcp-acceptance/score');
+  expect(quantities('60\u201370 te').map(q => q.value)).toEqual([60, 70]);
+});
+
+test.each([['te*m^2', false], ['te.m²', false], ['te x m2', false], ['te mm²', false], ['te mm2', false],
+  ['te', true], ['te. Then', true]])(
   'the tonne pattern on its own, %s', (suffix, accepted) => {
     expect(units.te.test(suffix)).toBe(accepted);
   });

@@ -169,6 +169,9 @@ function answer(steps) {
       result.flooded.forEach((row, index) => {
         if (row.equilibrium_heel_deg === null) record(`flooded[${index}].equilibrium_heel_deg`, null, false);
       });
+    } else if (envelope.tool === 'surface_pressure_masp' && result.shoe_broken_down) {
+      // Recorded only when true: an unbroken shoe does not accept a surface pressure, which has no rating to compare with here.
+      record('shoe_broken_down', true, false, 'the mud weight is above the fracture gradient at the shoe');
     } else if (envelope.tool === 'equipment_support_load_screen' && result.shortlist.length === 0) {
       record('shortlist', result.shortlist, false, 'no compact W-shape in the searched catalogue carries the governing moment');
     } else if (envelope.tool === 'cad_feature_feasibility_check' && result.not_checked.length) {

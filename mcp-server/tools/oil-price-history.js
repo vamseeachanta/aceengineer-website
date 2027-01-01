@@ -111,7 +111,7 @@ const inputSchema = {
     frequency: {
       type: 'string',
       enum: ['monthly', 'annual'],
-      description: 'monthly (default) or annual. annual is offered for us_first_purchase only, as EIA publishes it',
+      description: 'monthly (default), or annual for us_first_purchase only',
     },
   },
 };
@@ -210,8 +210,7 @@ function crossCheck() {
 module.exports = {
   name: 'oil_price_history',
   title: 'Oil price history (EIA WTI spot and US first purchase price)',
-  description: 'Nominal USD/bbl as EIA publishes it: Cushing WTI monthly from 1986-01, US first purchase annual from 1859 '
-    + 'and monthly from 1974-01. Mean, min and max over the range. No forecast, no inflation adjustment.',
+  description: 'Nominal USD/bbl as EIA publishes it, with the mean, lowest and highest over the range. No forecast, no inflation adjustment.',
   inputSchema,
   crossCheck,
   compute,

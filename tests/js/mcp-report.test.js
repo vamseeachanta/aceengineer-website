@@ -841,3 +841,40 @@ describe('pipeline wall reports', () => {
     expect(held.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(2);
   });
 });
+
+describe('write_report print reports', () => {
+  const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
+  // Buckle wall at 261 m by hand: t = D (rho g h / (0.80 x 24 SMYS))^(1/2.4)
+  // = 0.32385 (1025 x 9.81 x 261 / (0.80 x 24 x 448.16e6))^(1/2.4) = 0.011103720 m. Rounded to 0.01110 m the buckle check fails.
+  test('the governing wall of a workflow step is printed as saved, a wall that passes its check', () => {
+    const step = reply(wall.name, { ...wall.example, water_depth_m: 261 }).result.structuredContent;
+    const e = reply('write_report', { results: [step] }).result.structuredContent;
+    const saved = e.result.governing.required_wall_thickness_m;
+    expect(saved * 1000).toBeCloseTo(11.10372, 5);
+    const rows = [...new JSDOM(render(e)).window.document.querySelectorAll('.pair tr')].map(tr => tr.textContent);
+    expect(rows).toContain(`Governing check · Required wall thicknesstreq${String(saved)}m`);
+    // The two nested groups are named, so each Check row says which group it belongs to.
+    expect(rows).toContain('Governing check · Check—propagating buckle—');
+    expect(rows).toContain('Highest utilisation · Check—specific gravity—');
+    const replay = reply(wall.name, { ...wall.example, water_depth_m: 261, wall_thickness_m: saved }).result.structuredContent;
+    expect(replay.result.overall).toBe('PASS');
+    // The rounded figure the print report used to show does not pass.
+    const rounded = reply(wall.name, { ...wall.example, water_depth_m: 261, wall_thickness_m: 0.0111 }).result.structuredContent;
+    expect(rounded.result.overall).toBe('FAIL');
+  });
+
+  test('a saved governing wall outside the workflow wall domain is refused', () => {
+    const step = reply(wall.name, { ...wall.example, water_depth_m: 261 }).result.structuredContent;
+    for (const bad of [true, 'NaN', '0.0111', '', -1, 0, 0.5, { value: 0.0111 }, [0.0111]]) {
+      const e = reply('write_report', { results: [step] }).result.structuredContent;
+      e.result.governing.required_wall_thickness_m = bad;
+      e.review = provisionalReview(e);
+      expect(() => render(e)).toThrow(/Input refused\. required_wall_thickness_m/);
+    }
+    const none = reply('write_report', { results: [step] }).result.structuredContent;
+    none.result.governing.required_wall_thickness_m = null; // No wall within the tool limits passes.
+    none.review = provisionalReview(none);
+    expect([...new JSDOM(render(none)).window.document.querySelectorAll('.pair tr')].map(tr => tr.textContent))
+      .toContain('Governing check · Required wall thicknesstreq—m');
+  });
+});

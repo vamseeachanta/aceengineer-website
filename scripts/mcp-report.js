@@ -181,7 +181,9 @@ function fields(data, failed = false, group = '', tool = '') {
       });
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '', tool);
+      // write_report nests two groups (governing, highest utilisation) with like fields: name each row's group.
+      const prefix = key === 'limits' ? 'Limit curve · ' : tool === 'write_report' ? name + ' · ' : '';
+      return fields(value, failed, prefix, tool);
     }
     if (Array.isArray(value) && value.length > 8 && value.every(Number.isFinite)) {
       const range = [Math.min(...value), Math.max(...value)].map(v => number(v, true)).join(' to ');
@@ -289,8 +291,18 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
     totals = summary;
   } else if (tool === 'write_report') {
     // The Markdown and HTML texts are the report itself; this report lists what they cover.
+    // A governing wall is an input to the next run, as for pipeline_wall_check: print the saved decimal.
     const { markdown, html, ...summary } = result;
-    totals = summary;
+    const wall = summary.governing?.required_wall_thickness_m;
+    if (summary.governing && Object.hasOwn(summary.governing, 'required_wall_thickness_m')) {
+      // The same domain as the workflow's own saved wall: a finite wall within its limits, or null for none.
+      const { properties } = catalog.get('pipeline_wall_check').resultSchema;
+      const refused = validate({ type: 'object', properties: { required_wall_thickness_m: properties.governing_required_wall_thickness_m } },
+        { required_wall_thickness_m: wall });
+      if (refused) throw new Error(refused);
+    }
+    totals = wall == null ? summary
+      : { ...summary, governing: { ...summary.governing, required_wall_thickness_m: String(wall) } };
   }
   // Show each supplied quantity once. On the anode tool these values also
   // replace ordinary inputs used for the reference calculation.

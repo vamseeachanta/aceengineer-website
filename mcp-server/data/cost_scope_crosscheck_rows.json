@@ -105,13 +105,13 @@
    "region": "Black Sea",
    "value_kind": "lower_bound",
    "value": null,
-   "low": 8.93,
+   "low": 20.27027027027027,
    "high": null,
    "source_year": 2023,
    "money_year": 2023,
    "scope_note": "37 km infield flowlines + 47 km control umbilicals + associated subsea equipment, 2,000 m WD",
-   "derivation": "RATE_LOW = 750 / (37 + 47) (USD MM 'over $750 million' / km flowline + umbilical)",
-   "notes": "Award is 'over' USD 750 million, so only a lower bound per km is known.",
+   "derivation": "RATE_LOW = 750 / 37 (USD MM / km of infield flowlines)",
+   "notes": "The award exceeds USD 750 million. It includes 47 km of umbilicals, excluded from the flowline length. https://www.subsea7.com/en/media/company-news/2023/Subsea7_confirms_major_contract_offshore_Turkiye.html",
    "confidence": "medium",
    "source_title": "World Oil, Subsea7 confirms major contract award offshore Turkey worth over $750 million with SLB, Saipem (22 May 2023)",
    "source_url": "https://worldoil.com/news/2023/5/22/subsea7-confirms-major-contract-award-offshore-turkey-worth-over-750-million-with-slb-saipem/",
@@ -383,15 +383,15 @@
    "id": "sub-jack-stmalo-cameron-2010",
    "source_context": "Jack/St. Malo (initial phase)",
    "region": "US Gulf of Mexico",
-   "value_kind": "point",
-   "value": 19.17,
-   "low": null,
+   "value_kind": "lower_bound",
+   "value": null,
+   "low": 19.166666666666668,
    "high": null,
    "source_year": 2010,
    "money_year": 2010,
    "scope_note": "12 subsea trees rated 15,000 psi + manifolds + engineering and project management",
-   "derivation": "RATE_VALUE = 230 / 12 (USD MM award / tree count)",
-   "notes": "",
+   "derivation": "RATE_LOW = 230 / 12 (USD MM / tree)",
+   "notes": "The award for 12 trees exceeds USD 230 million. The announcement gives no upper bound. https://ae.marketscreener.com/quote/stock/CAMERON-INTERNATIONAL-COR-11973/news/CAMERON-INTL-Cameron-Receives-Award-for-Subsea-Systems-from-Chevron-13301472/",
    "confidence": "medium",
    "source_title": "Offshore Technology",
    "source_url": "https://www.offshore-technology.com/projects/jackstmalodeepwaterp/",
@@ -851,6 +851,14 @@
    "quantities": {
     "well_count": 2.0,
     "umbilical_km": 67.0
+   },
+   "quantity_sources": {
+    "umbilical_km": {
+     "source_title": "Oil & Gas Journal, offshore phase of Sole field development",
+     "source_url": "https://www.ogj.com/drilling-production/production-operations/field-start-ups/article/17278719/cooper-energy-completes-offshore-phase-of-sole-field-development",
+     "page_reference": "Offshore works",
+     "source_year": 2019
+    }
    },
    "confidence": "high",
    "source_title": "Cooper Energy ASX announcement: Finance package secures Sole FID and funds gas capex (29 Aug 2017)",
@@ -2908,6 +2916,14 @@
     "umbilical_km": 15.0,
     "tieback_km": 20.0
    },
+   "quantity_sources": {
+    "umbilical_km": {
+     "source_title": "ANPG, Primeiro Óleo newsletter, edition 39",
+     "source_url": "https://anpg.co.ao/wp-content/uploads/2025/06/0.ANPG_Newsletter_Primeiro_Oleo_Edicao_39_web.pdf",
+     "page_reference": "p. 2",
+     "source_year": 2025
+    }
+   },
    "confidence": "high",
    "source_title": "TotalEnergies press release, 28 Jul 2022: Angola: TotalEnergies is Rolling out its Multi-Energy Strategy by Launching Three Projects in Oil, Gas and Solar Energy (AMF regulatory filing copy)",
    "source_url": "https://echanges.dila.gouv.fr/OPENDATA/AMF/BWR/2022/07/FCBWR143782_20220728.pdf",
@@ -2987,6 +3003,14 @@
     "well_count": 1.0,
     "surf_km": 19.0,
     "umbilical_km": 20.0
+   },
+   "quantity_sources": {
+    "umbilical_km": {
+     "source_title": "Subsea7, installation award offshore Equatorial Guinea",
+     "source_url": "https://www.subsea7.com/en/media/company-news/2026/Subsea7_awarded_contract_offshore_Equatorial_Guinea.html",
+     "page_reference": "Contract scope",
+     "source_year": 2026
+    }
    },
    "confidence": "medium",
    "source_title": "African Energy Chamber - Equatorial Guinea Boosts LNG Production with Chevron Aseng Agreement (28 Sep 2025)",
@@ -3158,6 +3182,14 @@
    "quantities": {
     "well_count": 3.0,
     "umbilical_km": 105.0
+   },
+   "quantity_sources": {
+    "umbilical_km": {
+     "source_title": "Subsea7, Atoll installation award",
+     "source_url": "https://www.subsea7.com/content/dam/subsea7-corporate2018/Company_News/2016/SUBC%20Atoll%20F.pdf",
+     "page_reference": "p. 1",
+     "source_year": 2016
+    }
    },
    "confidence": "medium",
    "source_title": "BP begins production from Egypt's Atoll gas field ahead of schedule (World Oil, 12 Feb 2018, quoting bp release)",

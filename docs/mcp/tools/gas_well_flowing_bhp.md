@@ -45,3 +45,15 @@ Result:
 Warning: The published sources of both methods and of the Brill-Beggs -0.101 term are not confirmed (digitalmodel #7836).
 
 The flowing bottom-hole pressure is 1261.201 psia by Cullender-Smith (1128.635 psia at mid-depth) and 1261.620 psia by the average T-z method (z 0.889 at the mean temperature of 610 degR and the mean pressure). Both agree with the issue 7836 golden values within 1e-5.
+
+## When the tool returns a pressure
+
+All nine inputs must be finite numbers within the [tool schema](../../../mcp-server/tools/gas-well-flowing-bhp.js); plain number text such as `"8000"` is read as that number. The website requires reduced temperature `Tpr > 0.92` at both ends. A refusal names the colder end, or the wellhead on a tie. [Digitalmodel #8842](https://github.com/vamseeachanta/digitalmodel/pull/8842) limits the engine to `1.1 ≤ Tpr ≤ 2.4`. A website result outside that interval has no engine comparison.
+
+The tool requires positive z at the mean pressure and temperature and at all three Cullender-Smith nodes. Average T-z uses `expm1(s)` to retain friction near horizontal and accepts an absolute residual up to `1e-9 p_wf²`. Cullender-Smith bisects the product `(p_lo − p_up)(I_lo + I_up)` for each half of the well. The product must match `18.75 sg L` within `1e-9 × 18.75 sg L + 1e-12 p_lo (I_lo + I_up)`. The second term accounts for pressure resolution using only the `I_lo + I_up` term of the slope.
+
+With the example changed to 89.99° and zero rate, the second step gives 97500.002086 against 97500. The relative difference of 2.14e-8 is within the 6.78e-8 allowance. The tool also repeats each method over 64 equal sections and warns if either pressure differs by more than 1% from its refined estimate or if refinement fails.
+
+## Continual improvement
+
+Confirm the published range of the z correlation before aligning the website and engine limits.

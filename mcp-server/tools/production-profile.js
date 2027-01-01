@@ -190,6 +190,21 @@ module.exports = {
   crossCheck,
   compute,
   unitChecks,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the first golden case, worked again in this batch (Y = 365.25 days): year 1 = 10000 Y / 2 = '
+        + '1,826,250 bbl; years 2 and 3 = 3,652,500 bbl each; year 4 = 10000 Y (1 - 1/2) / ln 2 = 2,634,721.8 bbl; EUR = '
+        + '9,131,250 + 10000 Y / ln 2 = 14,400,693.6 bbl. The second case scales a digitalmodel test to years: tail 10000 x 365.25 / 0.1 '
+        + '= 36,525,000 bbl, EUR 51,135,000 bbl. The other golden values are digitalmodel field_development.production_profile '
+        + '(review basis of the golden case). Inputs are invented; no published field profile is pinned.',
+    },
+    known_limits: [
+      'One oil profile for the whole field: water, gas, facility limits, downtime and the well-by-well schedule are not modelled.',
+      'Di is the nominal initial decline, not the effective yearly decline; an effective rate entered as Di gives a slower fall than intended.',
+      'A screening profile from the stated build-up, plateau and decline: not a reserves estimate or a reservoir forecast.',
+    ],
+  },
   portedFrom: [
     'digitalmodel.field_development.production_profile.generate_production_profile',
     'digitalmodel.field_development.production_profile.cumulative_production',

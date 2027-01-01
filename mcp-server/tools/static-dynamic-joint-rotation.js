@@ -188,6 +188,21 @@ module.exports = {
   source: 'mcp-server/tools/static-dynamic-joint-rotation.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'The synthetic workbook cases 4 and 5 of digitalmodel issue #7829, reproduced by digitalmodel '
+        + 'riser.flex_joint_profile to 1e-6 relative in its golden-case tests with the pre-run joint stiffness '
+        + 'inverted from the golden K (24 and 77 kN.m/deg), and digitalmodel parity at 69cf8e37 (4 cases). The tool example is case 4.',
+    },
+    known_limits: [
+      'No published flex-joint case or supplier calculation is compared; the workbook cases are synthetic.',
+      'The series-spring correction (1 + k_0/K)/(1 + k/K) is attributed by the workbook to a design manual that is not public; its source is not established.',
+      'The workbook\'s pre-run joint stiffness is not established: with k_0 as the pre-run stiffness, K differs from the golden K by about 6e-5 relative.',
+      'The joint table is interpolated linearly between points; the pseudo-static and combined rotations are not checked against the table range.',
+      'Constant bore, steel section only; stress-joint stresses, von Mises and fatigue are not given.',
+    ],
+  },
   catalog: {
     label: { text: 'non-linear flex-joint rotation', intro: 'correct joint rotations for a stiffness table' },
     page: {

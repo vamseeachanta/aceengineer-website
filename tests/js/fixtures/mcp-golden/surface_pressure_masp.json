@@ -1,0 +1,334 @@
+{
+ "tool": "surface_pressure_masp",
+ "review_basis": "Generated 2026-12-30 from digitalmodel.well.drilling.masp.masp_screen at 639363f47f3f14923d8f8c63c02bb41082c4b2d2; result values are digitalmodel's (tests/parity/mcp-parity/surface_pressure_masp.json), warnings and references are tool text. Hand check of the first case: P_bh = 0.052 x (14 - 0.5) x 20000 = 14040 psi; shut-in = 0.052 x ((14 - 3) x 1000 - 0.5 x 20000) = 52 psi; partial = 14040 - 0.052 x 20000 x (0.33 x 3 + 0.67 x 14) = 3255.2 psi; full = 14040 - 0.052 x 3 x 20000 = 10920 psi (governs); mudline = 14040 - 0.052 x 3 x 1000 - 0.052 x 14 x 14000 - 0.052 x 8.5 x 5000 = 1482 psi; shoe = 0.052 x 15000 x (15 - 14) = 780 psi; influx volume = (pi/4)(12.25^2 - 5^2)/144 x 1000 / 5.615 = 121.48 bbl. All inputs are made up, not field data.",
+ "cases": [
+  {
+   "label": "Deepwater well, the tool example: full evacuation governs (made up)",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "outcome": {
+    "result": {
+     "bottom_hole_psi": 14040,
+     "shut_in_surface_psi": 52,
+     "mud_column_holds_well": false,
+     "mudline_differential_psi": 1482,
+     "masp_partial_psi": 3255.2000000000007,
+     "masp_full_psi": 10920,
+     "masp_shoe_psi": 780,
+     "shoe_broken_down": false,
+     "influx_volume_bbl": 121.47998640780321,
+     "annulus_below_mudline_bbl": 1822.1997961170482,
+     "masp_psi": 10920,
+     "governing_case": "full_evacuation"
+    },
+    "warnings": [],
+    "references": [
+     "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+    ]
+   }
+  },
+  {
+   "label": "Influx that exactly balances the overbalance: zero shut-in pressure",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 4,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "outcome": {
+    "result": {
+     "bottom_hole_psi": 14040,
+     "shut_in_surface_psi": 0,
+     "mud_column_holds_well": false,
+     "mudline_differential_psi": 1430,
+     "masp_partial_psi": 2912,
+     "masp_full_psi": 9880,
+     "masp_shoe_psi": 780,
+     "shoe_broken_down": false,
+     "influx_volume_bbl": 121.47998640780321,
+     "annulus_below_mudline_bbl": 1822.1997961170482,
+     "masp_psi": 9880,
+     "governing_case": "full_evacuation"
+    },
+    "warnings": [],
+    "references": [
+     "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+    ]
+   }
+  },
+  {
+   "label": "Short influx: the mud column holds the well",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 500,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "outcome": {
+    "result": {
+     "bottom_hole_psi": 14040,
+     "shut_in_surface_psi": -234,
+     "mud_column_holds_well": true,
+     "mudline_differential_psi": 1196,
+     "masp_partial_psi": 3255.2000000000007,
+     "masp_full_psi": 10920,
+     "masp_shoe_psi": 780,
+     "shoe_broken_down": false,
+     "influx_volume_bbl": 60.739993203901605,
+     "annulus_below_mudline_bbl": 1822.1997961170482,
+     "masp_psi": 10920,
+     "governing_case": "full_evacuation"
+    },
+    "warnings": [
+     "The mud column with the influx at the bit is heavier than the pore pressure: the shut-in surface pressure before applied_psi is negative, and the well does not flow with this influx."
+    ],
+    "references": [
+     "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+    ]
+   }
+  },
+  {
+   "label": "Rig-floor datum 80 ft above sea level, 200 psi applied, open hole",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 80,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 200,
+    "hole_in": 12.25,
+    "pipe_od_in": 0
+   },
+   "outcome": {
+    "result": {
+     "bottom_hole_psi": 14040,
+     "shut_in_surface_psi": 252,
+     "mud_column_holds_well": false,
+     "mudline_differential_psi": 1740.2399999999998,
+     "masp_partial_psi": 3255.2000000000007,
+     "masp_full_psi": 10920,
+     "masp_shoe_psi": 780,
+     "shoe_broken_down": false,
+     "influx_volume_bbl": 145.76384176168693,
+     "annulus_below_mudline_bbl": 2174.796519084369,
+     "masp_psi": 10920,
+     "governing_case": "full_evacuation"
+    },
+    "warnings": [],
+    "references": [
+     "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+    ]
+   }
+  },
+  {
+   "label": "Light mud, long gas influx and 3,000 psi applied: shut-in governs",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 10,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 14000,
+    "influx_ppg": 2,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.2,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.1,
+    "applied_psi": 3000,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "outcome": {
+    "result": {
+     "bottom_hole_psi": 10192.000000000002,
+     "shut_in_surface_psi": 8616,
+     "mud_column_holds_well": false,
+     "mudline_differential_psi": 9006.000000000002,
+     "masp_partial_psi": 624.0000000000018,
+     "masp_full_psi": 8112.000000000002,
+     "masp_shoe_psi": 3900,
+     "shoe_broken_down": false,
+     "influx_volume_bbl": 1700.719809709245,
+     "annulus_below_mudline_bbl": 1822.1997961170482,
+     "masp_psi": 8616,
+     "governing_case": "influx_shut_in"
+    },
+    "warnings": [],
+    "references": [
+     "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+    ]
+   }
+  },
+  {
+   "label": "Workbook shoe offset of +1 ppg and mud above the fracture gradient",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 15.5,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 1,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "outcome": {
+    "result": {
+     "bottom_hole_psi": 15599.999999999998,
+     "shut_in_surface_psi": 130,
+     "mud_column_holds_well": false,
+     "mudline_differential_psi": 1949.9999999999982,
+     "masp_partial_psi": 3770,
+     "masp_full_psi": 12479.999999999998,
+     "masp_shoe_psi": 390,
+     "shoe_broken_down": true,
+     "influx_volume_bbl": 121.47998640780321,
+     "annulus_below_mudline_bbl": 1822.1997961170482,
+     "masp_psi": 12479.999999999998,
+     "governing_case": "full_evacuation"
+    },
+    "warnings": [
+     "The mud weight is above the fracture gradient at the shoe: the shoe breaks down statically.",
+     "fg_offset_ppg is positive, so the shoe limit is above the fracture gradient. The legacy workbook adds 1 ppg; practice usually subtracts a margin."
+    ],
+    "references": [
+     "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+    ]
+   }
+  },
+  {
+   "label": "Shallow water, hydrocarbon fraction 1: partial equals full evacuation, the first case is named",
+   "arguments": {
+    "water_depth_ft": 300,
+    "air_gap_ft": 0,
+    "total_depth_ft": 12000,
+    "shoe_depth_ft": 6000,
+    "mud_ppg": 11,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 200,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.3,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 1,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "outcome": {
+    "result": {
+     "bottom_hole_psi": 6676.799999999998,
+     "shut_in_surface_psi": -104,
+     "mud_column_holds_well": true,
+     "mudline_differential_psi": -65.00000000000054,
+     "masp_partial_psi": 4804.799999999998,
+     "masp_full_psi": 4804.799999999998,
+     "masp_shoe_psi": 1248,
+     "shoe_broken_down": false,
+     "influx_volume_bbl": 24.295997281560645,
+     "annulus_below_mudline_bbl": 1421.3158409712976,
+     "masp_psi": 4804.799999999998,
+     "governing_case": "partial_evacuation"
+    },
+    "warnings": [
+     "The mud column with the influx at the bit is heavier than the pore pressure: the shut-in surface pressure before applied_psi is negative, and the well does not flow with this influx."
+    ],
+    "references": [
+     "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+    ]
+   }
+  },
+  {
+   "label": "refused: shoe above the mudline",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 4000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "refused": "Input refused. shoe_depth_ft must be below the mudline (water_depth_ft + air_gap_ft). Received: water_depth_ft 5000 ft; air_gap_ft 0 ft; shoe_depth_ft 4000 ft. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: no influx density given",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   },
+   "refused": "Input refused. influx_ppg: field required, not given. Add it as a number greater than 0 ppg."
+  }
+ ]
+}

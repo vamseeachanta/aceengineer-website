@@ -242,6 +242,24 @@ module.exports = {
   portedFrom: ['digitalmodel.geotechnical.spudcan_tool.spudcan_punch_through'],
   source: 'mcp-server/tools/spudcan-punch-through.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel test_spudcan_tool_7321.py, a 60-digit evaluation of Hu et al. (2015) '
+        + 'equations 4-14 for Hossain et al. (2019) Site 3 as catalogued in digitalmodel data/spudcan_penetration, and '
+        + 'geotechnical.spudcan_tool.spudcan_punch_through (equal on every parity value). Hand check of the tool example: '
+        + 'peak 405.061 kPa x 114.7 m2 = 46 460.503 kN at 0.12 x 4.9 = 0.588 m; interface (11 x 4.9 / 12.1 + 10.5) x 22.13 '
+        + '+ 0.9 x 4.9 x 7.3 = 363.137 kPa, 41 651.824 kN; 35 600 kN is 0.766 of the peak, equilibrium 0.451 m; peak '
+        + 'recovery 4.9 + (405.061 - 363.137) / 13.908 = 7.914 m.',
+    },
+    known_limits: [
+      'No comparison with a measured field or centrifuge load-penetration curve is made: the check is of the equations, not of the method.',
+      'Sand critical-state friction (31 degrees), log crushing strength (10) and cone angle (13 degrees) are illustrative values; the peak moves with them and they are not qualified for a site.',
+      'Two layers only, sand over clay, with 0.16 <= H/D <= 1.0 as calibrated by Hu et al. (2015).',
+      'Mobilisation to the peak and the peak-to-interface line are straight lines, not the post-peak solution; static equilibrium only, no dynamic punch-through run.',
+      'No safety factor; SNAME T&RB 5-5A and ISO 19905-1 clauses are not established.',
+    ],
+  },
   example: EXAMPLE,
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

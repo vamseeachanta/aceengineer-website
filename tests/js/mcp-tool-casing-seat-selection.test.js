@@ -20,22 +20,22 @@ describe('casing_seat_selection', () => {
     // From TD: MW 14 + 0.5, required 15.0; FG 13 -> 15.5 over 5,000-10,000 ft crosses 15 at 5000 + 2 x 5000 / 2.5.
     expect(s1.mud_weight_ppg).toBeCloseTo(14.5, 12);
     expect(s1.required_fracture_ppg).toBeCloseTo(15, 12);
-    expect(s1.shoe_ft).toBeCloseTo(9000, 9);
+    expect(s1.shoe_tvd_ft).toBeCloseTo(9000, 9);
     expect(s1.fracture_at_shoe_ppg).toBeCloseTo(15, 12);
     expect(s1.shoe_margin_psi).toBeCloseTo(G * 9000 * 0.5, 9); // 234 psi
     expect(s1.zero_volume_kick_intensity_ppg).toBeCloseTo(9000 * 0.5 / 15000, 12); // 0.3 ppg
     // From 9,000 ft: pore 9 + 0.8 x 3 = 11.4, MW 11.9, required 12.4; FG 10 -> 13 over 0-5,000 ft crosses at 2.4 x 5000 / 3.
     expect(s2.bottom_ft).toBeCloseTo(9000, 9);
     expect(s2.mud_weight_ppg).toBeCloseTo(11.9, 12);
-    expect(s2.shoe_ft).toBeCloseTo(4000, 9);
+    expect(s2.shoe_tvd_ft).toBeCloseTo(4000, 9);
     expect(s2.shoe_margin_psi).toBeCloseTo(G * 4000 * 0.5, 9); // 104 psi
     expect(s2.zero_volume_kick_intensity_ppg).toBeCloseTo(4000 * 0.5 / 9000, 12);
     // From 4,000 ft: pore 8.92, required 9.92 ppg; FG at the top is 10, so the profile top holds it.
     expect(s3.criterion).toBe('profile_top');
-    expect(s3.shoe_ft).toBe(0);
+    expect(s3.shoe_tvd_ft).toBe(0);
     expect(s3.required_fracture_ppg).toBeCloseTo(9.92, 12);
     expect(s3.shoe_margin_psi).toBeNull();
-    expect(r.seat_depths_ft[0]).toBe(s1.shoe_ft);
+    expect(r.seat_depths_ft[0]).toBe(s1.shoe_tvd_ft);
   });
 
   test('a fracture trough below a crossing sets the shoe below the trough', () => {
@@ -43,7 +43,7 @@ describe('casing_seat_selection', () => {
     // 12000 + 0.2 x 1000 / 0.7 ft (14.8 -> 15.5 over 12,000-13,000 ft).
     const r = call({ ...WELL, depths_ft: [0, 5000, 10000, 12000, 13000, 15000], pore_ppg: [8.6, 9, 12, 12.5, 13, 14],
       fracture_ppg: [10, 13, 15.5, 14.8, 15.5, 17] }).structuredContent.result;
-    expect(r.casing_sections[0].shoe_ft).toBeCloseTo(12000 + 0.2 * 1000 / 0.7, 9);
+    expect(r.casing_sections[0].shoe_tvd_ft).toBeCloseTo(12000 + 0.2 * 1000 / 0.7, 9);
   });
 
   test('no seat when the whole profile holds the requirement, with a warning', () => {
@@ -97,7 +97,7 @@ describe('casing_seat_selection', () => {
       .structuredContent.result;
     expect(r.seat_depths_ft).toEqual([]);
     expect(r.casing_sections).toHaveLength(1);
-    expect(r.casing_sections[0].shoe_ft).toBe(0);
+    expect(r.casing_sections[0].shoe_tvd_ft).toBe(0);
   });
 
   test('zero kick margin gives a shoe margin of exactly 0, never a rounding below it', () => {

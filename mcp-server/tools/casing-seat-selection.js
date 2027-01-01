@@ -117,7 +117,7 @@ function compute(a) {
     }
     const fgShoe = at(depths, fracture, shoe);
     const row = {
-      shoe_ft: shoe, bottom_ft: bottom, mud_weight_ppg: mud, required_fracture_ppg: required,
+      shoe_tvd_ft: shoe, bottom_ft: bottom, mud_weight_ppg: mud, required_fracture_ppg: required,
       fracture_at_shoe_ppg: fgShoe, criterion, shoe_margin_psi: null, zero_volume_kick_intensity_ppg: null,
     };
     if (criterion === 'fracture_gradient') {
@@ -134,7 +134,7 @@ function compute(a) {
   }
   const values = sections.flatMap(s => Object.values(s).filter(v => typeof v === 'number'));
   if (!values.every(Number.isFinite)) throw new RefusedInput('The seat selection falls outside the numeric range of this tool');
-  const seats = sections.filter(s => s.criterion === 'fracture_gradient').map(s => s.shoe_ft);
+  const seats = sections.filter(s => s.criterion === 'fracture_gradient').map(s => s.shoe_tvd_ft);
   const warnings = [];
   if (seats.length === 0) {
     warnings.push('No seat is needed below the profile top: the fracture EMW holds MW + kick margin from td_ft to the first knot. '

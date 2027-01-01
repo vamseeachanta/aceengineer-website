@@ -26,7 +26,7 @@ def casing_seat_selection(a):
         "section_count": len(r.sections),
         "casing_sections": [
             {
-                "shoe_ft": s.shoe_ft,
+                "shoe_tvd_ft": s.shoe_ft,
                 "bottom_ft": s.bottom_ft,
                 "mud_weight_ppg": s.mud_weight_ppg,
                 "required_fracture_ppg": s.required_fracture_ppg,

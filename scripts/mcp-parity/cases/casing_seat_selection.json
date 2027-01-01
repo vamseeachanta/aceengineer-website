@@ -15,7 +15,7 @@
    "abs": 0,
    "basis": "exact: count"
   },
-  "casing_sections[].shoe_ft": {
+  "casing_sections[].shoe_tvd_ft": {
    "rel": 1e-09,
    "abs": 1e-09,
    "basis": "closed-form interpolation and arithmetic in the same order in both engines"

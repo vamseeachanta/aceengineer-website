@@ -10,7 +10,7 @@ module.exports = {
     seat_depths_ft: ['Selected seat depths, deepest first', 'D_seat', 'ft'],
     section_count: ['Sections, including the one to the profile top'],
     casing_sections: ['Casing sections, deepest first'],
-    shoe_ft: ['Shoe or upper boundary, TVD', 'D_shoe', 'ft'],
+    shoe_tvd_ft: ['Shoe or upper boundary, TVD', 'D_shoe', 'ft'],
     bottom_ft: ['Section bottom, TVD', 'D_bottom', 'ft'],
     required_fracture_ppg: ['Required fracture EMW at the shoe', 'FG_req', 'ppg'],
     fracture_at_shoe_ppg: ['Fracture EMW at the shoe', 'FG_shoe', 'ppg'],

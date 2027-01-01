@@ -65,6 +65,42 @@ test('a quote in another currency is not compared', () => {
   expect(unitWarnings(reply)).toEqual([]);
 });
 
+test('the 2023 award and quote use the same 37 km of flowlines', () => {
+  const e = element(envelope({
+    quantities: { surf_km: 37, umbilical_km: 47 }, quotes: { surf_km: usd(650, 2023) },
+  }), 'surf_km');
+  const row = e.source_rows.find(r => r.id === 'inst-sakarya-subsea7-2023');
+  expect(row.published.low).toBeCloseTo(750 / 37, 12);
+  expect(row.restated_usd_2026.low).toBe(21.0684);
+  expect(e.quote.position).toMatchObject({ unit_value: 18.2592, row_positions: { below: 1, within: 2, above: 7 } });
+});
+
+test('the 2010 award exceeds USD 230 million for 12 trees and has no published ceiling', () => {
+  const e = element(envelope({ quantities: { trees: 4 }, quotes: { trees: usd(108) } }), 'trees');
+  const row = e.source_rows.find(r => r.id === 'sub-jack-stmalo-cameron-2010');
+  expect(row).toMatchObject({
+    value_kind: 'lower_bound', published: { value: null, low: 230 / 12, high: null },
+    restated_usd_2026: { value: null, low: 24.8176, high: null },
+  });
+  expect(e.range).toMatchObject({ open_ended_rows: 1, point_rows: 0 });
+  expect(e.quote.position).toMatchObject({ unit_value: 27, row_positions: { below: 0, within: 2, above: 3 } });
+});
+
+test('umbilical lengths cite the measurement documents independently of project costs', () => {
+  const reply = envelope({ development_type: 'subsea_tieback', quantities: { umbilical_km: 32, wells: 4 } });
+  const check = reply.result.quantity_checks.find(c => c.quantity === 'umbilical_km');
+  expect(check.range).toMatchObject({ n_rows: 6, source_years: [2016, 2018, 2019, 2025, 2026], rows_without_source_year: 1 });
+  const rows = check.source_rows;
+  expect(rows).toEqual(expect.arrayContaining([
+    expect.objectContaining({ value: 67, source_url: expect.stringContaining('ogj.com/drilling-production/production-operations/field-start-ups/article/17278719/') }),
+    expect.objectContaining({ value: 15, source_url: expect.stringContaining('anpg.co.ao/wp-content/uploads/2025/06/0.ANPG_Newsletter_Primeiro_Oleo_Edicao_39_web.pdf'), page_reference: 'p. 2' }),
+    expect.objectContaining({ value: 20, source_url: expect.stringContaining('subsea7.com/en/media/company-news/2026/Subsea7_awarded_contract_offshore_Equatorial_Guinea.html') }),
+    expect.objectContaining({ value: 105, source_url: expect.stringContaining('subsea7.com/content/dam/subsea7-corporate2018/Company_News/2016/SUBC%20Atoll%20F.pdf'), page_reference: 'p. 1' }),
+  ]));
+  const id = rows.find(r => r.value === 15).id;
+  expect(element(reply, 'project_capex').source_rows.find(r => r.id === id).source_url).toContain('echanges.dila.gouv.fr/');
+});
+
 test('the 2015 lower bound covers both the export and condensate lines', () => {
   const e = element(envelope({ quantities: { surf_km: 55.6 }, quotes: { surf_km: usd(155, 2015) } }), 'surf_km');
   const row = e.source_rows.find(r => r.id === 'inst-culzean-subsea7-2015');
@@ -166,6 +202,24 @@ describe('the bundled rows', () => {
       expect(table.licence_note).toMatch(/not recorded/);
       for (const file of table.files) expect(file.address).toContain(about.worldenergydata_commit);
     }
+  });
+
+  // Rebuilding with scripts/mcp/build_cost_crosscheck_snapshot.py from a clean worldenergydata
+  // checkout at 942a0d741ad8 wrote these files byte for byte. The six source CSV hashes are those
+  // of that checkout. A changed snapshot must be rebuilt from its source and this pin updated.
+  test('match the rebuild from worldenergydata 942a0d741ad8', () => {
+    expect(about.worldenergydata_commit).toBe('942a0d741ad85c8913fe3f39bdba62bcd98c003a');
+    expect(about.rows_sha256).toBe('f0aa52d6c45f8db25aabd0ee8e90ce8ac062a0f316b030d6d39efa4387ce86eb');
+    expect(about.counts).toEqual({ unit_rates: 22, register: 165, opex_pending: 8 });
+    const hashes = Object.fromEntries(about.tables.flatMap(t => t.files.map(f => [f.path, f.sha256.slice(0, 12)])));
+    expect(hashes).toEqual({
+      'data/modules/cost/curated/unit_rates.csv': 'f30bb2bfa331',
+      'data/modules/cost/staging/africa-middle-east-2016-2026.csv': 'f9a772b0c492',
+      'data/modules/cost/staging/americas-2016-2026.csv': '7a8775fb1a4c',
+      'data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv': '0e66d03576a5',
+      'data/modules/cost/staging/europe-2016-2026.csv': '321b52a9df6d',
+      'data/modules/cost/curated/field_opex_observations.csv': 'ba275cd2bb6f',
+    });
   });
 
   test('hold no source quotes, operators, partners, e-mail addresses or local paths', () => {

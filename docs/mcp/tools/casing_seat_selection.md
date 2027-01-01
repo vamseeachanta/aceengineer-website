@@ -65,7 +65,7 @@ Result:
   "section_count": 3,
   "casing_sections": [
     {
-      "shoe_ft": 9000,
+      "shoe_tvd_ft": 9000,
       "bottom_ft": 15000,
       "mud_weight_ppg": 14.5,
       "required_fracture_ppg": 15,
@@ -75,7 +75,7 @@ Result:
       "zero_volume_kick_intensity_ppg": 0.3
     },
     {
-      "shoe_ft": 4000.0000000000005,
+      "shoe_tvd_ft": 4000.0000000000005,
       "bottom_ft": 9000,
       "mud_weight_ppg": 11.9,
       "required_fracture_ppg": 12.4,
@@ -85,7 +85,7 @@ Result:
       "zero_volume_kick_intensity_ppg": 0.22222222222222224
     },
     {
-      "shoe_ft": 0,
+      "shoe_tvd_ft": 0,
       "bottom_ft": 4000.0000000000005,
       "mud_weight_ppg": 9.42,
       "required_fracture_ppg": 9.92,

@@ -5,13 +5,13 @@ rootPath: "../"
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-<meta name="description" content="DNV-RP-F105 simplified freespan VIV screening for pipelines and jumpers: whether vortex-induced vibration governs the span and what span length is allowable.">
+<meta name="description" content="Natural frequencies of pipeline and jumper free spans. The VIV screening limits and pass rates are withdrawn. Both in-line and cross-flow checks matter.">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Freespan / VIV Screening | AceEngineer",
-  "description": "DNV-RP-F105 simplified freespan VIV screening for pipelines and jumpers: whether vortex-induced vibration governs the span and what span length is allowable.",
+  "description": "Natural frequencies of pipeline and jumper free spans. The VIV screening limits and pass rates are withdrawn. Both in-line and cross-flow checks matter.",
   "url": "https://www.aceengineer.com/demos/freespan.html",
   "inLanguage": "en",
   "publisher": {
@@ -46,7 +46,7 @@ rootPath: "../"
 }
     </script>
     <meta property="og:title" content="Freespan / VIV Screening | AceEngineer">
-    <meta property="og:description" content="DNV-RP-F105 simplified freespan VIV screening for pipelines and jumpers: whether vortex-induced vibration governs the span and what span length is allowable.">
+    <meta property="og:description" content="Natural frequencies of pipeline and jumper free spans. The VIV screening limits and pass rates are withdrawn. Both in-line and cross-flow checks matter.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.aceengineer.com/demos/freespan.html">
     <meta property="og:site_name" content="Analytical & Computational Engineering">
@@ -309,8 +309,10 @@ body {
 <div class="report-body">
 
         <div class="section correction-note">
-            <p class="reference-note"><strong>Corrected 20 December 2026.</strong> The note below says that regenerating the demo on digitalmodel main still gives cross-flow onset spans. That is no longer so. Since digitalmodel PR #5261 (19 December 2026), demo 1 takes its allowable span from the in-line and cross-flow screens of DNV-RP-F105 (2006) Sec. 2.3.3 and 2.3.4, with a cross-flow onset safety factor of 1.2 from Table 2-2, and since PR #5357 the added mass near the seabed follows Sec. 6.9.1. The report regenerated on main gives 7.966 m for the 8" line at 1.0 m/s and e/D = 1.0, in place of 15.9 m. Chart 1 is the same in that report. The results stay withdrawn on this page until it is regenerated from that report.</p>
-            <p class="reference-note"><strong>Corrected 19 December 2026: screening results withdrawn.</strong> The span allowables, pass rates and pass/fail maps on this page are withdrawn. Three faults were found. (1) The allowable spans exceeded the in-line VIV screen of DNV-RP-F105 (2006) Sec. 2.3.3 by up to about 20 % at 1.0 m/s; for example, the 8" line showed 9.4 m where the screen gives about 7.9 m. (2) The "Acceptable %" column counted INLINE_ONLY cases as acceptable; reaching in-line onset is not an acceptance criterion, and the Sec. 2.3.3 screen decides. (3) The page did not match its own generator: the pass rates were 13, 20, 24 and 33 %, where the committed results give 22, 36, 46 and 56 %. The old Chart 1 frequencies were about 2.7 times lower than the generator gives, which is consistent with the lower pass rates; Chart 1 is now regenerated, and a hand check of the 8" line at a 19.8 m pinned span gives 0.951 Hz, as plotted. Regenerating the demo on digitalmodel main corrects Chart 1 but still gives cross-flow onset spans in place of the F105 screens (15.9 m for the 8" line at 1.0 m/s), so those results are not republished. The conclusion changes: the spans shown here were not allowable spans and should not be used. The results will be republished once the demo applies the F105 (2006) Sec. 2.3.3 and 2.3.4 screens. The animation below was recorded before this correction and shows the withdrawn results.</p>
+            <p class="reference-note"><strong>Corrected 19 December 2026. VIV screening results withdrawn.</strong> Do not use the old span limits, pass rates or maps, including those in the animation. A span must pass both the in-line and cross-flow screens. Passing both does not establish design acceptance. For example, at 0.1 m/s with no waves and e/D = 1, the coated 8" pipe on pinned supports has no finite in-line limit in the model, but a 40 m span exceeds the 38.705 m cross-flow limit.</p>
+            <p class="reference-note">The old 8" result of 9.4 m at 1.0 m/s exceeded the software’s in-line limit. For a pinned 8" pipe with a 219.1 mm outside diameter, an 8.2 mm wall, zero coating mass, 800 kg/m³ contents and e/D = 1, digitalmodel (8a4a7892) gives 7.9508 m with γ_IL = 1.4 and no separate frequency factor. Including γ_f = 1.20 as in the <a href="https://sesam.dnv.com/download/userdocumentation/pet-user-manual.pdf#page=35">DNV PET manual, §4.6.3, equations 4.15–4.17</a> gives 7.2006 m. The software uses an assumed interpretation of DNV-RP-F105 (2006) §§2.3.3–2.3.4. The factor treatment has not been verified against that edition.</p>
+            <p class="reference-note">The old pass rates counted INLINE_ONLY cases as acceptable. They were 13, 20, 24 and 33 %, compared with 22, 36, 46 and 56 % in the archived results. Chart 1 now uses the regenerated frequencies, about 2.7 times the old values. A hand check gives 0.951 Hz for the 8" line at a 19.8 m pinned span.</p>
+            <p class="reference-note"><strong>Updated 20 December 2026.</strong> The later generator (digitalmodel #5261 and #5357) checks both directions and accounts for added mass near the seabed. Its coated 8" example gives 7.966 m at 1.0 m/s and e/D = 1, replacing the 15.9 m cross-flow onset estimate. The screening results remain withdrawn.</p>
         </div>
 
         <div class="section demo-media">
@@ -333,10 +335,8 @@ body {
         <div class="section">
             <h2>Methodology</h2>
             
-    <p>This analysis implements <strong>DNV-RP-F105 simplified VIV screening</strong>
-    for pipeline and jumper freespans. The methodology evaluates whether
-    vortex-induced vibrations will develop under steady current loading,
-    using the reduced velocity parameter V<sub>R</sub> = V / (f<sub>n</sub> &times; D).</p>
+    <p>The original demo (digitalmodel 7f6e93b) estimated <strong>VIV onset</strong>
+    for pipeline and jumper freespans under steady current using the reduced velocity V<sub>R</sub> = V / (f<sub>n</sub> &times; D).</p>
 
     <h3>Screening Steps</h3>
     <ol>
@@ -344,9 +344,8 @@ body {
             with pinned-pinned boundary conditions (conservative).
             f<sub>n</sub> = C<sub>n</sub>/(2&pi;) &times; &radic;(EI / m<sub>eff</sub>L<sup>4</sup>)</li>
         <li><strong>Reduced velocity</strong> — V<sub>R</sub> = V<sub>current</sub> / (f<sub>n</sub> &times; D)</li>
-        <li><strong>VIV onset check</strong> — in-line onset at V<sub>R</sub> = 1.0,
-            cross-flow onset at V<sub>R</sub> = 3.0, lock-in range 4.0&ndash;8.0</li>
-        <li><strong>Gap ratio correction</strong> — seabed proximity (e/D &lt; 1) delays VIV onset</li>
+        <li><strong>VIV onset</strong> — at e/D ≥ 1, the historical model used reduced velocities of 1.0 in-line and 3.0 in cross-flow.</li>
+        <li><strong>Gap correction</strong> — for e/D &lt; 1, it multiplied both thresholds by 1 + 0.5 × (1 − e/D). At e/D = 0.5 the thresholds were 1.25 and 3.75, so a reduced velocity of 1.192 fell below both.</li>
         <li><strong>Response amplitude</strong> — simplified A/D estimation for screening</li>
     </ol>
 
@@ -358,15 +357,12 @@ body {
             &times; 5 currents &times; 5 gap ratios (incl. mid-water) = 200 cases</li>
     </ul>
 
-    <h3>Screening Criteria</h3>
+    <h3>Historical onset labels</h3>
+    <p>These labels describe the withdrawn results. They cannot establish whether a span passes both the in-line and cross-flow screens.</p>
     <ul>
-        <li><span class="status-pass">PASS</span> — no VIV expected (V<sub>R</sub> &lt; 1.0)</li>
-        <li><span class="status-marginal">INLINE_ONLY</span> — in-line VIV onset reached
-            (1.0 &le; V<sub>R</sub> &lt; 3.0). This is not an acceptance category: whether
-            the span is allowable is set by the in-line screen of DNV-RP-F105 (2006) Sec. 2.3.3,
-            which this demo does not apply.</li>
-        <li><span class="status-fail">FAIL_CF</span> — cross-flow VIV onset
-            (V<sub>R</sub> &ge; 3.0), detailed analysis needed</li>
+        <li><span class="status-pass">PASS</span> — below the adjusted in-line onset</li>
+        <li><span class="status-marginal">INLINE_ONLY</span> — at or above the adjusted in-line onset and below the adjusted cross-flow onset</li>
+        <li><span class="status-fail">FAIL_CF</span> — at or above the adjusted cross-flow onset outside the lock-in range</li>
         <li><span class="status-fail">FAIL_LOCKIN</span> — lock-in regime
             (4.0 &le; V<sub>R</sub> &le; 8.0), critical condition</li>
     </ul>

@@ -1,6 +1,6 @@
 {
  "tool": "bsee_well_status",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_bsee_well_status_golden.py runs worldenergydata.bsee.borehole_status.mcp_tool at a6f4ff07c57e on the bundled rows of BSEE 5010.txt (retrieved 2026-12-31, archive sha256 34bf09579100), read by the engine's load_well_status_snapshot. The issue #917 golden row holds in the source line: API 608124005900, status COM, spud 2013-02-24, water depth 5,189 ft, MD 23,217 ft, TVD 21,452 ft, WR 29, lease G16942. Warning and reference texts are this server's wording of the limits in issue #917; refusal texts are this server's schema-check wording.",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_bsee_well_status_golden.py runs worldenergydata.bsee.borehole_status.mcp_tool at a6f4ff07c57e on the bundled rows of BSEE 5010.txt (retrieved 2026-12-31, archive sha256 34bf09579100), read by the engine's load_well_status_snapshot. The issue #917 golden row holds in the source line: API 608124005900, status COM, spud 2013-02-24, water depth 5,189 ft, MD 23,217 ft, TVD 21,452 ft, WR 29, lease G16942. Warning and reference texts are this server's wording of the limits in issue #917; refusal texts are this server's schema-check wording. Area and block are cut at the 2-character area of the BSEE layout (the engine splits on spaces, which puts an addition block such as MUA0029 into the area).",
  "cases": [
   {
    "label": "API-12 608124005900, completed (issue #917 golden row; the tool example)",
@@ -343,6 +343,64 @@
     "warnings": [
      "BSEE masks depths of 177034089400 (published as #####); those fields are null and named in masked_in_source."
     ],
+    "references": [
+     "BSEE, BSEE Borehole raw data (5010.txt), https://www.data.bsee.gov/Well/Files/5010delimit.zip (file dated 2026-12-27, retrieved 2026-12-31); terms https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer",
+     "Status codes: https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields"
+    ]
+   }
+  },
+  {
+   "label": "addition block, API-12 427024000100: MUA0029 is area MU, block A0029",
+   "arguments": {
+    "api": "427024000100"
+   },
+   "outcome": {
+    "result": {
+     "query": {
+      "api": "427024000100"
+     },
+     "found": true,
+     "bores": [
+      {
+       "api12": "427024000100",
+       "well_name": "002",
+       "well_name_suffix": "ST00BP00",
+       "status_code": "PA",
+       "status_meaning": "Permanently abandoned",
+       "status_date": "1975-02-25",
+       "spud_date": "1974-12-06",
+       "total_depth_date": "1975-02-19",
+       "water_depth_ft": 240,
+       "measured_depth_ft": 13000,
+       "true_vertical_depth_ft": 13000,
+       "bottom_lease": "DPST",
+       "surface_lease": "DPST",
+       "surface_area": "MU",
+       "surface_block": "A0029",
+       "bottom_area": "MU",
+       "bottom_block": "A0029",
+       "surface_latitude": 27.309911,
+       "surface_longitude": -96.639902,
+       "masked_in_source": []
+      }
+     ],
+     "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+     "notes": [
+      "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line."
+     ],
+     "source": {
+      "dataset": "BSEE Borehole raw data (5010.txt)",
+      "address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "member": "5010.txt",
+      "member_modified": "2026-12-27T07:59:04",
+      "retrieved": "2026-12-31",
+      "archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+     }
+    },
+    "warnings": [],
     "references": [
      "BSEE, BSEE Borehole raw data (5010.txt), https://www.data.bsee.gov/Well/Files/5010delimit.zip (file dated 2026-12-27, retrieved 2026-12-31); terms https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer",
      "Status codes: https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields"

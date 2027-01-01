@@ -9297,6 +9297,46 @@
      }
     },
     {
+     "label": "addition block, API-12 427024000100: MUA0029 is area MU, block A0029",
+     "arguments": {
+      "api": "427024000100"
+     },
+     "expected": {
+      "query.api": "427024000100",
+      "found": true,
+      "bores[0].api12": "427024000100",
+      "bores[0].well_name": "002",
+      "bores[0].well_name_suffix": "ST00BP00",
+      "bores[0].status_code": "PA",
+      "bores[0].status_meaning": "Permanently abandoned",
+      "bores[0].status_date": "1975-02-25",
+      "bores[0].spud_date": "1974-12-06",
+      "bores[0].total_depth_date": "1975-02-19",
+      "bores[0].water_depth_ft": 240,
+      "bores[0].measured_depth_ft": 13000,
+      "bores[0].true_vertical_depth_ft": 13000,
+      "bores[0].bottom_lease": "DPST",
+      "bores[0].surface_lease": "DPST",
+      "bores[0].surface_area": "MU",
+      "bores[0].surface_block": "A0029",
+      "bores[0].bottom_area": "MU",
+      "bores[0].bottom_block": "A0029",
+      "bores[0].surface_latitude": 27.309911,
+      "bores[0].surface_longitude": -96.639902,
+      "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+      "notes[0]": "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "notes[1]": "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line.",
+      "source.dataset": "BSEE Borehole raw data (5010.txt)",
+      "source.address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "source.member": "5010.txt",
+      "source.member_modified": "2026-12-27T07:59:04",
+      "source.retrieved": "2026-12-31",
+      "source.archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "source.licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "source.terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+     }
+    },
+    {
      "label": "unknown API-12 608124999999, found false",
      "arguments": {
       "api": "608124999999"

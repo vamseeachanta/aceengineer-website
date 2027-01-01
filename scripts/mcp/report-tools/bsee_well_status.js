@@ -15,7 +15,7 @@ module.exports = {
     status_date: ['Status date', '—', '—'],
     spud_date: ['Spud date', '—', '—'],
     total_depth_date: ['Total depth date', '—', '—'],
-    water_depth_ft: ['Water depth', 'd_w', 'ft'],
+    water_depth_ft: ['Water depth', 'WD', 'ft'],
     measured_depth_ft: ['Measured depth from the kelly bushing', 'MD', 'ft'],
     true_vertical_depth_ft: ['True vertical depth from the kelly bushing', 'TVD', 'ft'],
     bottom_lease: ['Bottom lease', '—', '—'],

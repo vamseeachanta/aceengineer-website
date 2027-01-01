@@ -46,6 +46,13 @@ def main() -> None:
 
     def outcome(args):
         r = mcp_tool(dict(args), rows=rows, source=source)
+        # Stated departure from the engine: area and block are cut at the 2-character area of the BSEE layout.
+        for bore in r["bores"]:
+            row = next(x for x in rows if x["API Well Number"] == bore["api12"])
+            for side in ("surface", "bottom"):
+                cell = row[f"{side.capitalize()} Area + Block"]
+                bore[f"{side}_area"] = cell[:2].strip() or None
+                bore[f"{side}_block"] = cell[2:].strip() or None
         result = {k: r[k] for k in ("query", "found", "bores", "status_definitions_url", "notes", "source")}
         warnings = []
         if "message" in r:
@@ -68,6 +75,7 @@ def main() -> None:
         ("10-digit API 6081240020, every bore of the well", {"api": "6081240020"}),
         ("leading-zero API-12 012032016500", {"api": "012032016500"}),
         ("masked depths, API-12 177034089400", {"api": "177034089400"}),
+        ("addition block, API-12 427024000100: MUA0029 is area MU, block A0029", {"api": "427024000100"}),
         ("unknown API-12 608124999999, found false", {"api": "608124999999"}),
     ]
     refused = [
@@ -86,7 +94,8 @@ def main() -> None:
         f"{source['retrieved']}, archive sha256 {source['archive_sha256'][:12]}), read by the engine's load_well_status_snapshot. "
         "The issue #917 golden row holds in the source line: API 608124005900, status COM, spud 2013-02-24, water depth 5,189 ft, "
         "MD 23,217 ft, TVD 21,452 ft, WR 29, lease G16942. Warning and reference texts are this server's wording of the limits in "
-        "issue #917; refusal texts are this server's schema-check wording.",
+        "issue #917; refusal texts are this server's schema-check wording. Area and block are cut at the 2-character area of the "
+        "BSEE layout (the engine splits on spaces, which puts an addition block such as MUA0029 into the area).",
         "cases": cases,
     }
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

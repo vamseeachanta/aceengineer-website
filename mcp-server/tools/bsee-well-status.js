@@ -85,9 +85,13 @@ function loadSnapshot() {
 const isoDate = value => (value ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}` : null);
 const statusMeaning = code => STATUS_MEANINGS[code] || (code ? 'undocumented_status_code' : 'missing_status_code');
 
+// The BSEE layout (https://www.data.bsee.gov/Main/HtmlPage.aspx?page=borehole) gives the area 2 characters and the block 6, with
+// no separator: an addition block starts with a letter (MUA0029 is area MU, block A0029). No raw cell starts with a space, so
+// the stripped snapshot cell is cut at 2. The engine's _area_block splits on spaces instead; this port departs from it here.
 function areaBlock(value) {
-  const parts = value.split(/\s+/).filter(Boolean);
-  return parts.length ? [parts[0], parts.slice(1).join(' ') || null] : [null, null];
+  const area = value.slice(0, 2).trim();
+  const block = value.slice(2).trim();
+  return [area || null, block || null];
 }
 
 /** The engine's _bore. */
@@ -193,7 +197,7 @@ function compute(args) {
     ],
     assumptions: ['Values are as BSEE publishes them; BSEE calls its data a working database in which errors may exist.'],
     validity_range: [
-      `US outer continental shelf bores in the BSEE borehole file retrieved ${source.retrieved}; the snapshot is ${age} days old `
+      `US Gulf bores in the BSEE borehole file retrieved ${source.retrieved}; the snapshot is ${age} days old `
         + 'on the day of this call. Status and depths change as BSEE updates the file.',
       'Not a legal document and not for navigation. The coordinate datum is not stated by BSEE.',
     ],
@@ -223,7 +227,8 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'independent code',
-      comparator: 'worldenergydata.bsee.borehole_status.mcp_tool on the same rows (parity, every value exact) and the issue 917 golden '
+      comparator: 'worldenergydata.bsee.borehole_status.mcp_tool on the same rows (parity, every value exact except area and block, '
+        + 'which are cut at the 2-character area of the BSEE layout where the engine splits on spaces) and the issue 917 golden '
         + 'row from BSEE: API 608124005900, status COM, spud 2013-02-24, water depth 5,189 ft, MD 23,217 ft, TVD 21,452 ft, WR 29, '
         + 'lease G16942.',
     },
@@ -231,6 +236,7 @@ module.exports = {
       'Values as BSEE publishes them in a working database; errors may exist.',
       'The coordinate datum is not stated by BSEE; coordinates are not converted.',
       'Masked depths (#####) are returned as null and named.',
+      'A water depth published as 00000 (82 bores) is returned as 0 ft, as BSEE publishes it.',
       'The snapshot ends at its retrieval date; later status changes are not on file.',
     ],
   },

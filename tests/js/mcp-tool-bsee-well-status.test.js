@@ -32,6 +32,30 @@ describe('bsee_well_status golden rows (issue #917)', () => {
       api12: '012032016500', status_code: 'COM', water_depth_ft: 45, measured_depth_ft: 21678, surface_lease: 'S00538' });
   });
 
+  test('an addition block keeps its letter: 427024000100, cell MUA0029, is area MU, block A0029', () => {
+    // BSEE layout (https://www.data.bsee.gov/Main/HtmlPage.aspx?page=borehole): area 2 characters, block 6, no separator.
+    expect(result({ api: '427024000100' }).bores[0]).toMatchObject({
+      api12: '427024000100', status_code: 'PA', water_depth_ft: 240, surface_area: 'MU', surface_block: 'A0029',
+      bottom_area: 'MU', bottom_block: 'A0029' });
+  });
+
+  test('every bore in the snapshot has a 2-letter area and a block', () => {
+    const tool = require('../../mcp-server/tools/bsee-well-status');
+    const { rows } = tool.loadSnapshot();
+    const bad = [];
+    for (let i = 0; i < rows.length; i += 1) {
+      const api = rows[i]['API Well Number'];
+      if (i && api.slice(0, 10) === rows[i - 1]['API Well Number'].slice(0, 10)) continue;
+      for (const b of tool.compute({ api: api.slice(0, 10) }).result.bores) {
+        for (const side of ['surface', 'bottom']) {
+          if (!/^[A-Z]{2}$/.test(b[`${side}_area`]) || !/^[A-Z]?\d{4}[A-Z]?$/.test(b[`${side}_block`] || '')) bad.push(`${b.api12} ${side}`);
+        }
+      }
+    }
+    expect(bad.slice(0, 5)).toEqual([]);
+    expect(bad).toHaveLength(0);
+  });
+
   test('a masked depth is null and named, with a warning', () => {
     const out = call({ api: '177034089400' }).structuredContent;
     expect(out.result.bores[0]).toMatchObject({ measured_depth_ft: null, true_vertical_depth_ft: null,

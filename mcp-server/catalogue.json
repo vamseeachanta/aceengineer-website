@@ -4250,6 +4250,146 @@
       ]
     },
     {
+      "name": "line_sizing",
+      "title": "Line sizing",
+      "domain": "process_piping",
+      "purpose": "Smallest held B36.10M NPS/schedule within velocity, pressure-drop and RP 14E erosional limits.",
+      "inputs": [
+        {
+          "name": "phase",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "liquid",
+            "gas",
+            "two_phase"
+          ]
+        },
+        {
+          "name": "flow_m3_s",
+          "type": "number",
+          "unit": "m3/s",
+          "required": true,
+          "description": "Actual [m3/s]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "viscosity_pa_s",
+          "type": "number",
+          "unit": "Pa s",
+          "required": false,
+          "description": "[Pa s]"
+        },
+        {
+          "name": "length_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "roughness_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "fittings_k",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "elevation_change_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "inlet_pressure_pa_abs",
+          "type": "number",
+          "unit": "Pa",
+          "required": false,
+          "description": "[Pa]"
+        },
+        {
+          "name": "erosional_c_us",
+          "type": "number",
+          "unit": "ft/s (lb/ft3)^0.5",
+          "required": false,
+          "description": "[ft/s (lb/ft3)^0.5]"
+        },
+        {
+          "name": "erosional_c_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "velocity_limit_m_s",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "[m/s]"
+        },
+        {
+          "name": "schedules",
+          "type": "array",
+          "unit": null,
+          "required": false,
+          "description": "Default \"40\""
+        },
+        {
+          "name": "candidate_nps",
+          "type": "array",
+          "unit": "in",
+          "required": false,
+          "description": "[in]"
+        },
+        {
+          "name": "maximum_pressure_drop_pa",
+          "type": "number",
+          "unit": "Pa",
+          "required": false,
+          "description": "[Pa]"
+        }
+      ],
+      "method_references": [
+        "Darcy-Weisbach and continuity as implemented by digitalmodel process_piping.line_sizing",
+        "Swamee and Jain (1976), J. Hydraulics Div. 102(5), 657-664, doi:10.1061/JYCEAJ.0004542",
+        "Isothermal gas flow, fluids 1.3.1 fluids.compressible.isothermal_gas (equation form), as cited by digitalmodel",
+        "Assumed (edition not established): API RP 14E (1991), 2.5(a), erosional velocity, as cited by digitalmodel",
+        "ASME B36.10M pipe outside diameters and schedule walls, as tabulated in digitalmodel materials.line_pipe"
+      ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.process_piping.line_sizing.size_line"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: NPS 2-1/2 Sch 40 (bore 2.469 in) gives 0.01 / (π 0.062713² / 4) = 3.237 m/s, above 3.048 m/s; NPS 3 Sch 40 (bore 3.068 in = 0.077927 m) gives 2.0967 m/s, Re = 163,062, Swamee-Jain f = 0.019683 and Δp = f 100 / D ρ V² / 2 = 55,407 Pa. This water case matches digitalmodel process_piping.line_sizing.size_line. No published worked example is pinned."
+      },
+      "known_limits": [
+        "digitalmodel's pressure_design (the B31.3 pressure wall of each candidate) and minimum_wall_m options are not ported: check the wall of the chosen size separately, for example with pipe_wall_thickness.",
+        "Velocity limit, roughness, fitting K and the API RP 14E constant C are the user's; no service velocity table is held.",
+        "Horizontal gas assumes constant temperature and Z. Both limits use the integrated outlet pressure even when the pressure fields show inlet-density estimates. Two-phase pressure drop can be large and is not calculated.",
+        "Sizes and schedules are the digitalmodel subset of ASME B36.10M. Schedule 10 is held only from NPS 14 and refused below it. Warnings list the first ten skipped size and schedule pairs and count the rest.",
+        "Swamee-Jain is a fit to Colebrook-White; between Re 2300 and 5000 the friction factor is uncertain."
+      ]
+    },
+    {
       "name": "liquid_cooling_loop_screen",
       "title": "Direct-to-chip cooling loop screen",
       "domain": "thermal",

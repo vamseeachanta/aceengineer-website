@@ -1,0 +1,37 @@
+[
+  {
+    "id": "line_sizing-1",
+    "question": "Water of density 998 kg/m3 and viscosity 0.001 Pa s flows at 0.01 m3/s through a 100 m steel line with roughness 0.000045 m. Using Schedule 40 pipe, which nominal pipe size keeps the velocity within 3.048 m/s, and what are its bore and velocity?",
+    "tools": [
+      "line_sizing"
+    ],
+    "recorded": [
+      {
+        "name": "line_sizing",
+        "arguments": {
+          "phase": "liquid",
+          "flow_m3_s": 0.01,
+          "density_kg_m3": 998,
+          "viscosity_pa_s": 0.001,
+          "length_m": 100,
+          "roughness_m": 4.5e-05,
+          "velocity_limit_m_s": 3.048
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "line_sizing.result.inner_diameter_m",
+        "value": 0.0779,
+        "unit": "m",
+        "tolerance": 0.0001
+      },
+      {
+        "source": "line_sizing.result.velocity_m_s",
+        "value": 2.097,
+        "unit": "m/s",
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

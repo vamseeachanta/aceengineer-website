@@ -16,6 +16,7 @@ bollard_pull_required: DNV-RP-H103, 2011-04, and DNV-OS-C301, 2011-04
 box_hydro_coefficients: DNV-RP-H103, 2011-04
 buried_pipe_cover_screen: DNV-RP-F109, 2010-10 (in `references`)
 lateral_pile_response: API RP 2A-WSD, no edition
+line_sizing: API RP 14E, 1991 (in `references`)
 mudmat_bearing_capacity: DNV-RP-C212, no edition
 mudmat_vhm_capacity: DNV-RP-C212, no edition, and API RP 2GEO, 2011
 pipe_embedment: DNV-RP-F114, no edition

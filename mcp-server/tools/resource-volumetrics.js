@@ -8,7 +8,9 @@
 // The engine samples with CPython's random.Random (Mersenne Twister MT19937). pythonRandom below is the same
 // generator, seeded as CPython seeds an integer, so a seed gives the engine's draws. Each input is sampled for
 // all iterations before the next, in the engine's order. Percentiles: statistics.quantiles(n=10,
-// method='inclusive'); P90 is the 10th percentile of the cumulative distribution (exceedance convention).
+// method='inclusive'); P90 is the 10th percentile of the cumulative distribution, the volume equalled or exceeded
+// with 90 % probability (worldenergydata docs/reference/petroleum-domain/reserves-classification.md). Tied or constant
+// draws are equalled or exceeded with a higher probability than the label; a constant volume with probability 1.
 
 const { RefusedInput } = require('./common');
 
@@ -19,6 +21,9 @@ const ORDER = ['area_acres', 'net_pay_ft', 'porosity', 'water_saturation', 'oil_
 
 /** CPython random.Random(seed) for an integer seed 0 to 2^32 - 1 (Modules/_randommodule.c, init_by_array). */
 function pythonRandom(seed) {
+  if (!(Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff)) {
+    throw new RangeError(`pythonRandom: seed must be a whole number from 0 to 4294967295, received ${seed}`);
+  }
   const N = 624;
   const mt = new Uint32Array(N);
   let index = N;
@@ -104,7 +109,19 @@ const inputSchema = {
   },
 };
 
+// The schema check (validate.js) counts a value within 1e-9 relative of a limit as at the limit, which admits the
+// integers 4294967296 to 4294967299 as seeds; pythonRandom takes one 32-bit key word, so seed >>> 0 would wrap them
+// to another stream. Integer inputs are therefore held to their schema bounds exactly here.
+const EXACT_INTEGERS = ['draws', 'seed'];
+
 function crossCheck(a) {
+  for (const name of EXACT_INTEGERS) {
+    const v = a[name];
+    const { minimum, maximum } = inputSchema.properties[name];
+    if (v === undefined || (Number.isSafeInteger(v) && v >= minimum && v <= maximum)) continue;
+    const rule = v < minimum ? `at least ${minimum}` : v > maximum ? `at most ${maximum}` : 'a whole number';
+    return `${name}: must be ${rule}, received ${v}. Enter a whole number from ${minimum} to ${maximum}.`;
+  }
   for (const name of ORDER) {
     const v = a[name];
     if (v.length === 2 && v[0] > v[1]) return `${name}: low must not exceed high`;
@@ -163,8 +180,12 @@ function compute(a) {
   }
   const inputs = Object.fromEntries(ORDER.map(name => [name, { distribution_form: DISTRIBUTION[a[name].length], given_values: a[name] }]));
   const warnings = [];
-  if (ORDER.every(name => a[name].length === 1)) {
-    warnings.push('Every input is a single value, so P90, P50 and P10 are the same deterministic volume.');
+  for (const [label, draws] of [['Oil in place', ooip], ['Recoverable oil', eur]]) {
+    if (draws.every(v => v === draws[0])) {
+      warnings.push(`${label} is ${draws[0]} STB in every draw, so the volume is deterministic: P90, P50 and P10 are `
+        + 'the same value, equalled with probability 1 and exceeded with probability 0, not the 90, 50 and 10 % '
+        + 'of their labels.');
+    }
   }
   return {
     result: {
@@ -173,7 +194,7 @@ function compute(a) {
       input_distributions: inputs,
       draws: n,
       seed,
-      percentile_convention: 'exceedance: P90 <= P50 <= P10',
+      percentile_convention: 'equalled or exceeded: P90 <= P50 <= P10',
       reserves_classification: 'NOT_EVALUATED',
     },
     method: 'OOIP = 7758 A h phi (1 - Sw) / Bo [STB], recoverable = OOIP x RF (AAPG Wiki, Reserves estimation, '
@@ -186,8 +207,9 @@ function compute(a) {
         + 'docs/reference/petroleum-domain/reserves-classification.md',
     ],
     assumptions: [
-      'P90 is the volume exceeded with 90 % probability (the 10th percentile of the samples), P10 the volume '
-        + 'exceeded with 10 % probability. Each percentile is of its own distribution; P90 oil in place and P90 '
+      'P90 is the volume equalled or exceeded with 90 % probability (the 10th percentile of the samples), P10 the '
+        + 'volume equalled or exceeded with 10 % probability. Where draws are tied or constant, a percentile is equalled '
+        + 'or exceeded with a higher probability than its label, up to 1 for a constant volume. Each percentile is of its own distribution; P90 oil in place and P90 '
         + 'recoverable oil need not come from the same draw.',
       'Inputs are independent: no correlation between, for example, porosity and water saturation.',
       'A is the area in acres, h the net pay in ft; porosity, water saturation and recovery factor are fractions; '
@@ -216,7 +238,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'resource_volumetrics',
   title: 'Oil in place and recoverable volume, P90 P50 P10',
-  description: 'Volumetric OOIP 7758 A h phi (1-Sw)/Bo and recoverable oil, Monte Carlo P90/P50/P10 (exceedance), fixed seed. Not reserves.',
+  description: 'Volumetric OOIP 7758 A h phi (1-Sw)/Bo and recoverable oil, Monte Carlo P90/P50/P10 (equalled or exceeded), fixed seed. Not reserves.',
   inputSchema,
   crossCheck,
   compute,

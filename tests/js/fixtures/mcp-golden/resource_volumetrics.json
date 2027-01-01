@@ -92,7 +92,7 @@
      },
      "draws": 10000,
      "seed": 42,
-     "percentile_convention": "exceedance: P90 <= P50 <= P10",
+     "percentile_convention": "equalled or exceeded: P90 <= P50 <= P10",
      "reserves_classification": "NOT_EVALUATED"
     },
     "warnings": [],
@@ -178,11 +178,12 @@
      },
      "draws": 10000,
      "seed": 42,
-     "percentile_convention": "exceedance: P90 <= P50 <= P10",
+     "percentile_convention": "equalled or exceeded: P90 <= P50 <= P10",
      "reserves_classification": "NOT_EVALUATED"
     },
     "warnings": [
-     "Every input is a single value, so P90, P50 and P10 are the same deterministic volume."
+     "Oil in place is 45255000 STB in every draw, so the volume is deterministic: P90, P50 and P10 are the same value, equalled with probability 1 and exceeded with probability 0, not the 90, 50 and 10 % of their labels.",
+     "Recoverable oil is 13576500 STB in every draw, so the volume is deterministic: P90, P50 and P10 are the same value, equalled with probability 1 and exceeded with probability 0, not the 90, 50 and 10 % of their labels."
     ],
     "references": [
      "AAPG Wiki, Reserves estimation (2022), Volumetric estimation: 7758 bbl per acre-ft",

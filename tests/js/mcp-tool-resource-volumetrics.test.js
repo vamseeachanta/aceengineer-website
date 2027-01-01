@@ -67,8 +67,52 @@ describe('resource_volumetrics', () => {
     expect(bad.isError).toBe(true);
     expect(bad.content[0].text).toMatch(/porosity: low, most likely and high must be in order/);
     const env = call('resource_volumetrics', CONSTANT).structuredContent;
-    expect(env.assumptions.join(' ')).toMatch(/P90 is the volume exceeded with 90 % probability/);
+    expect(env.assumptions.join(' ')).toMatch(/P90 is the volume equalled or exceeded with 90 % probability/);
+    expect(env.result.percentile_convention).toBe('equalled or exceeded: P90 <= P50 <= P10');
     expect(env.validity_range.join(' ')).toMatch(/not a reserves or resources classification/i);
     expect(tool().portedPackage).toBe('worldenergydata');
+  });
+
+  test('refuses every seed outside 0 to 2^32 - 1 exactly, and other non-integers', () => {
+    // validate.js treats a value within 1e-9 relative of a limit as at the limit; 1e-9 x 4294967295 = 4.29, so
+    // 4294967296 to 4294967299 passed the schema, and seed >>> 0 wrapped 4294967296 to seed 0 (#849 round 2).
+    const { call } = server();
+    // A plain-number text is read as that number by coerce.js for every tool, so '4294967296' is the same refusal.
+    const refused = [4294967296, 4294967299, 4294967300, 2 ** 53, -1, 1.5, true, null, NaN, Infinity, [42], {},
+      '4294967296', 'NaN', '0x10', '42 seeds', '', '1,000'];
+    for (const seed of refused) {
+      const r = call('resource_volumetrics', { ...CONSTANT, seed });
+      expect([String(seed), r.isError]).toEqual([String(seed), true]);
+    }
+    expect(call('resource_volumetrics', { ...CONSTANT, seed: 4294967296 }).content[0].text)
+      .toMatch(/seed: must be at most 4294967295/);
+    for (const draws of [20001, 20000.5, 99, 99.99999999, true, null, '20001', '1e4 draws']) {
+      expect([String(draws), call('resource_volumetrics', { ...CONSTANT, draws }).isError]).toEqual([String(draws), true]);
+    }
+    const top = call('resource_volumetrics', { ...CONSTANT, seed: 4294967295, draws: 20000 });
+    expect(top.isError).toBeFalsy();
+    expect(top.structuredContent.result.seed).toBe(4294967295);
+    expect(call('resource_volumetrics', { ...CONSTANT, seed: 0, draws: 100 }).isError).toBeFalsy();
+    expect(call('resource_volumetrics', { ...CONSTANT, seed: '42' }).structuredContent.result.seed).toBe(42);
+    expect(() => require('../../mcp-server/tools/resource-volumetrics').pythonRandom(4294967296)).toThrow(RangeError);
+  });
+
+  test('warns when a volume is the same in every draw: equalled with probability 1, exceeded with 0', () => {
+    // Only the recovery factor varies: every oil in place draw is 7758 x 1000 x 50 x 0.2 x 0.7 / 1.2 = 45,255,000 STB.
+    const { call } = server();
+    const env = call('resource_volumetrics', { ...CONSTANT, recovery_factor: [0.2, 0.4] }).structuredContent;
+    for (const key of ['p90', 'p50', 'p10']) expect(env.result.oil_in_place_stb[`${key}_stb`]).toBeCloseTo(45255000, 6);
+    const text = env.warnings.join(' ');
+    expect(text).toMatch(/Oil in place is 45255000 STB in every draw/);
+    expect(text).toMatch(/equalled with probability 1/);
+    expect(text).not.toMatch(/Recoverable oil is .* in every draw/);
+    expect(env.result.recoverable_stb.p90_stb).toBeLessThan(env.result.recoverable_stb.p10_stb);
+    // Every input fixed: both volumes are deterministic.
+    const fixed = call('resource_volumetrics', CONSTANT).structuredContent.warnings.join(' ');
+    expect(fixed).toMatch(/Oil in place is 45255000 STB in every draw/);
+    expect(fixed).toMatch(/Recoverable oil is 13576500 STB in every draw/);
+    // Ranges on area too: no deterministic warning.
+    const ranged = call('resource_volumetrics', { ...CONSTANT, area_acres: [800, 1000, 1500] }).structuredContent;
+    expect(ranged.warnings.join(' ')).not.toMatch(/in every draw/);
   });
 });

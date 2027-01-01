@@ -6218,7 +6218,7 @@
       "name": "resource_volumetrics",
       "title": "Oil in place and recoverable volume, P90 P50 P10",
       "domain": "field_development",
-      "purpose": "Volumetric OOIP 7758 A h phi (1-Sw)/Bo and recoverable oil, Monte Carlo P90/P50/P10 (exceedance), fixed seed. Not reserves.",
+      "purpose": "Volumetric OOIP 7758 A h phi (1-Sw)/Bo and recoverable oil, Monte Carlo P90/P50/P10 (equalled or exceeded), fixed seed. Not reserves.",
       "inputs": [
         {
           "name": "area_acres",

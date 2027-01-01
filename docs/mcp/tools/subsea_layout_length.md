@@ -6,7 +6,7 @@ The tool ports `optimize_layout`, `naive_layout` and `improvement_vs_naive` from
 
 The search updates positions using geometric medians. It stops when assignments repeat and each manifold moves less than 1e-9 km, or after 50 rounds. This local search can miss the shortest layout. Totals are rounded to 1e-6 km before calculating the reduction. If the one-manifold total is zero, the reported reduction is zero.
 
-This class 5 length estimate assumes straight lines on a flat seabed. It excludes routes around obstacles, slope, water depth, riser and tie-in lengths and cost. The inputs below are invented.
+We assume Class 5 for concept screening. The tool estimates only the length of straight lines on a flat seabed. It excludes routes around obstacles, slope, water depth, riser and tie-in lengths and cost. The inputs below are invented.
 
 Prompt:
 
@@ -113,4 +113,12 @@ Warning: Lengths are straight lines between points on a flat seabed. Route detou
 
 Hand check: at (0.5, 0.5) km the unit vectors to (0, 0), (1, 0), (0, 1) and the host (5, 5) are (±1, ±1)/√2 and sum to zero, so the west manifold is their geometric median, with 3 × √0.5 = 2.121320 km of jumpers and 4.5√2 = 6.363961 km of flowline. With one manifold and a free host, three wells on a right triangle with 1 km legs give the Fermat-point total sqrt(2 + √3) = 1.931852 km.
 
-Supply 1 to 200 wells with distinct, nonblank IDs of 1 to 40 characters. Each well and any fixed host need finite `x_km` and `y_km` coordinates within ±1,000,000 km in one planar frame. Omit the host to let the search place it. The manifold count must be an integer from 1 to 50 and defaults to 1. A count above the number of wells is capped at the well count, with a warning. The cap does not give each well its own manifold: coincident wells can share one manifold and leave another with no well, which gives a second warning. An unused manifold still adds its flowline to the host to the total. For example, four manifolds asked for wells A (0, 0), B (0, 0) and C (5, 0) km with the host fixed at (6, 0) km give three manifolds: A and B share `mf-1` at (0, 0), C has `mf-2` at (5, 0) and `mf-3` at (5, 0) has no well. The total is 6 + 1 + 1 = 8 km, against 11 km for one manifold, a reduction of 3/11 = 0.272727.
+Supply 1 to 200 wells with distinct, nonblank IDs of 1 to 40 characters. Each well and any fixed host need finite `x_km` and `y_km` coordinates within ±1,000,000 km in one planar frame. Omit the host to let the search place it.
+
+The manifold count must be an integer from 1 to 50 and defaults to 1. The tool caps the count at the number of wells and warns when it applies the cap. Coincident wells can share a manifold and leave another unused. The tool then warns that fewer manifolds would serve the same wells. The total still includes the unused manifold’s flowline to the host.
+
+For example, request four manifolds for wells A (0, 0), B (0, 0) and C (5, 0) km with the host fixed at (6, 0) km. The cap allows three manifolds. A and B share `mf-1` at (0, 0), C uses `mf-2` at (5, 0) and `mf-3` at (5, 0) has no well. The total is 6 + 1 + 1 = 8 km, against 11 km for one manifold, a reduction of 3/11 = 0.272727.
+
+## Continual improvement
+
+Recheck the tied distances and coincident wells against the reference engine whenever its search or rounding changes.

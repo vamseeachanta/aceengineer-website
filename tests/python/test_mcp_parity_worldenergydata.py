@@ -1,4 +1,4 @@
-"""A layout refresh must leave the published cost and lease snapshots alone."""
+"""A layout refresh must preserve the other worldenergydata tools and their snapshots."""
 
 import json
 import sys
@@ -14,6 +14,8 @@ def test_layout_refresh_keeps_other_tools_and_records_its_engine(tmp_path, monke
 
     name = "subsea_layout_length"
     original = json.loads(gen.OUT.read_text())
+    # Check coverage before the stub below can hide an adapter lost in a merge.
+    assert gen.ADAPTERS.keys() == original["tools"].keys()
     original["tools"].pop(name)
     out = tmp_path / "parity.json"
     out.write_text(json.dumps(original))

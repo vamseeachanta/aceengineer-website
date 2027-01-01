@@ -9,7 +9,7 @@ describe('subsea_layout_length', () => {
   const run = args => call('subsea_layout_length', args).structuredContent;
 
   test('the example: the west manifold sits where its four unit vectors cancel', () => {
-    const { result, warnings } = run(tool.example);
+    const { result, warnings, assumptions } = run(tool.example);
     // Wells (0, 0), (1, 0), (0, 1) and the fixed host (5, 5): at (0.5, 0.5) the four unit vectors are
     // (±1, ±1)/√2 and sum to zero, so (0.5, 0.5) is their geometric median.
     expect(result.manifolds[0]).toEqual({ id: 'mf-1', x_km: 0.5, y_km: 0.5 });
@@ -26,6 +26,7 @@ describe('subsea_layout_length', () => {
     expect(result.simple_layout_length_km).toBeCloseTo(34.385734, 6);
     expect(result.reduction_vs_simple_fraction).toBeCloseTo((34.385734 - 17.295531) / 34.385734, 6);
     expect(warnings.join(' ')).toMatch(/flat seabed/);
+    expect(assumptions.join(' ')).toMatch(/assume Class 5 for concept screening/);
   });
 
   test('one manifold and a free host: the Fermat point of a right triangle', () => {
@@ -72,7 +73,7 @@ describe('subsea_layout_length', () => {
     expect(out.result.simple_layout_length_km).toBe(11);
     expect(out.result.reduction_vs_simple_fraction).toBe(0.272727);
     expect(out.warnings.join(' ')).toMatch(/n_manifolds 4 is more than the 3 wells/);
-    expect(out.warnings.join(' ')).toMatch(/At least one manifold has no well/);
+    expect(out.warnings).toContain('At least one manifold has no well. Fewer manifolds would serve the same wells.');
   });
 
   test('refuses a duplicate or blank well id by name', () => {

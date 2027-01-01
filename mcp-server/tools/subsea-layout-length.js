@@ -35,7 +35,7 @@ const exponentBits = new DataView(new ArrayBuffer(8));
 
 // Two finite components from validated coordinates or sums of unit vectors. A last-bit
 // difference can break a tie, so use CPython 3.12's vector_norm throughout the search.
-// https://github.com/python/cpython/blob/v3.12.3/Modules/mathmodule.c#L2296-L2344
+// https://github.com/python/cpython/blob/v3.12.3/Modules/mathmodule.c#L2461-L2510
 function pyHypot(x, y) {
   const max = Math.max(Math.abs(x), Math.abs(y));
   if (x === 0 || y === 0) return max;
@@ -247,7 +247,9 @@ function crossCheck(a) {
   return null;
 }
 
-// The server applies inputSchema and crossCheck before calling this function.
+// The server applies inputSchema and crossCheck first. Accept 1–200 wells with distinct
+// nonblank IDs (1–40 characters), an optional integer count of 1–50 and an optional host.
+// Every point has finite x_km and y_km within ±1,000,000 km.
 function compute(a) {
   const wells = a.wells.map(w => ({ id: w.id, x: w.x_km, y: w.y_km }));
   const requested = a.n_manifolds ?? 1;
@@ -278,7 +280,7 @@ function compute(a) {
       + 'result is not the shortest layout.');
   }
   const members = opt.mids.map((_, c) => opt.assignment.filter(m => m === c).length);
-  if (members.some(n => n === 0)) warnings.push('At least one manifold has no well; fewer manifolds give the same wells a layout.');
+  if (members.some(n => n === 0)) warnings.push('At least one manifold has no well. Fewer manifolds would serve the same wells.');
   return {
     result,
     method: 'Wells are grouped around manifolds by a deterministic k-medians search: the first seed is the well nearest the '
@@ -296,7 +298,7 @@ function compute(a) {
         + 'https://doi.org/10.1016/j.oceaneng.2024.117175. The paper\'s equations are unconfirmed here.',
     ],
     assumptions: [
-      'Screening of the layout geometry only, a class 5 concept estimate of length. It gives no cost and no design.',
+      'We assume Class 5 for concept screening. The tool estimates length only and provides no cost estimate or design.',
       'Coordinates are the user\'s, in km on one planar frame. The search is local: it finds a good layout, not '
         + 'always the shortest one.',
       'No per-manifold well limit, no spare slots and no daisy-chained manifolds.',

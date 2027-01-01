@@ -13483,31 +13483,31 @@
    },
    "cases": [
     {
-     "label": "Brazil 2025, top 2 (the tool example; issue #921 golden rows)",
+     "label": "US Gulf 2025, top 2 (tool example)",
      "arguments": {
-      "region": "Brazil",
+      "region": "US Gulf",
       "year": 2025,
       "top_n": 2
      },
      "expected": {
-      "operators[0].operator": "Petrobras",
+      "operators[0].operator": "Shell Offshore Inc.",
       "operators[0].rank": 1,
-      "operators[0].liquids_kbd": 3347.831,
-      "operators[0].gas_mmcfd": 5284.5,
-      "operators[0].gas_kboed": 941.215,
-      "operators[0].total_kboed": 4289.046,
-      "operators[0].share_of_region_pct": 92.2,
-      "operators[1].operator": "PRIO Tigris",
+      "operators[0].liquids_kbd": 519.291,
+      "operators[0].gas_mmcfd": 555.2,
+      "operators[0].gas_kboed": 92.535,
+      "operators[0].total_kboed": 611.826,
+      "operators[0].share_of_region_pct": 26.7,
+      "operators[1].operator": "BP Exploration & Production Inc.",
       "operators[1].rank": 2,
-      "operators[1].liquids_kbd": 78.536,
-      "operators[1].gas_mmcfd": 5.8,
-      "operators[1].gas_kboed": 1.033,
-      "operators[1].total_kboed": 79.57,
-      "operators[1].share_of_region_pct": 1.7,
-      "n_operators_listed": 10,
-      "boe_rule": "1 thousand m3 = 6.28981 boe",
-      "region_total.total_kboed": 4654.191,
-      "all_other_operators.total_kboed": 26.099
+      "operators[1].liquids_kbd": 396.757,
+      "operators[1].gas_mmcfd": 267.8,
+      "operators[1].gas_kboed": 44.637,
+      "operators[1].total_kboed": 441.394,
+      "operators[1].share_of_region_pct": 19.3,
+      "n_operators_listed": 19,
+      "boe_rule": "6 thousand cubic feet = 1 boe",
+      "region_total.total_kboed": 2292.318,
+      "all_other_operators.total_kboed": 107.3
      }
     },
     {

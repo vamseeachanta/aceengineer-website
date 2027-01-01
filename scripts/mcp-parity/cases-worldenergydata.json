@@ -2450,9 +2450,9 @@
    },
    "cases": [
     {
-     "label": "Brazil 2025, top 2 (the tool example; issue #921 golden rows)",
+     "label": "US Gulf 2025, top 2 (tool example)",
      "arguments": {
-      "region": "Brazil",
+      "region": "US Gulf",
       "year": 2025,
       "top_n": 2
      }

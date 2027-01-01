@@ -1,84 +1,83 @@
 {
  "tool": "offshore_operator_production",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_operator_production.py reads worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86 with Python's csv module, ranks the operator rows of a region and year by TOTAL_KBOED and divides by the calculated region_total row. Issue #921 golden rows: Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d. Warning and refusal texts are this server's wording of the limits and refusals listed in issue #921.",
+ "review_basis": "Python csv reads US Gulf and Norway from worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86. scripts/mcp/build_offshore_operator_production.py ranks operator rows by TOTAL_KBOED and divides each by the calculated region total for that year. The US Gulf 2025 example also uses BSEE operator rows 00689 and 02481 and the annual summary with the worldenergydata assumption of 6 Mcf per boe.",
  "cases": [
   {
-   "label": "Brazil 2025, top 2 (issue #921: rank 1 total 4,289.046 kboe/d, 92.2 %; rank 2 79.570 kboe/d)",
+   "label": "US Gulf 2025, top 2",
    "arguments": {
-    "region": "Brazil",
+    "region": "US Gulf",
     "year": 2025,
     "top_n": 2
    },
    "outcome": {
     "result": {
-     "region": "Brazil",
+     "region": "US Gulf",
      "year": 2025,
      "basis": "operated: full volumes by operator before equity division, without grouping by parent company",
-     "boe_rule": "1 thousand m3 = 6.28981 boe",
+     "boe_rule": "6 thousand cubic feet = 1 boe",
      "operators": [
       {
-       "operator": "Petrobras",
+       "operator": "Shell Offshore Inc.",
        "rank": 1,
-       "share_of_region_pct": 92.2,
-       "liquids_kbd": 3347.831,
-       "gas_mmcfd": 5284.5,
-       "gas_kboed": 941.215,
-       "total_kboed": 4289.046,
+       "share_of_region_pct": 26.7,
+       "liquids_kbd": 519.291,
+       "gas_mmcfd": 555.2,
+       "gas_kboed": 92.535,
+       "total_kboed": 611.826,
        "months_covered": 12,
-       "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
-       "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)",
-       "note": "Yearly sum of ANP offshore (MAR) field-level file (m3 oil+condensate, thousand m3 gas). The file has no operator column: operator per field taken from the Dec 2023 per-well file (same field), or the ANP field register (current operator at 2026-12-18) for fields absent there; a field that changed operator during 2024-2025 would be misattributed (comparison Dec 2023 vs register showed no such change except renames and field ALBACORA, <0.1 percent). 1 m3 oil = 6.28981 bbl; 1000 m3 gas = 1 m3 oe."
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202025.pdf",
+       "source_locator": "Rank file, operator row 00689",
+       "note": "Operator entity as listed by BSEE (operator code 00689), not grouped by parent. Calendar year; Gulf OCS federal waters only. Liquids = crude oil + condensate (bbl). Gas = gas-well gas + casinghead gas (gross MCF produced, wet). 6 mcf = 1 boe."
       },
       {
-       "operator": "PRIO Tigris",
+       "operator": "BP Exploration & Production Inc.",
        "rank": 2,
-       "share_of_region_pct": 1.7,
-       "liquids_kbd": 78.536,
-       "gas_mmcfd": 5.8,
-       "gas_kboed": 1.033,
-       "total_kboed": 79.57,
+       "share_of_region_pct": 19.3,
+       "liquids_kbd": 396.757,
+       "gas_mmcfd": 267.8,
+       "gas_kboed": 44.637,
+       "total_kboed": 441.394,
        "months_covered": 12,
-       "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
-       "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)",
-       "note": "Yearly sum of ANP offshore (MAR) field-level file (m3 oil+condensate, thousand m3 gas). The file has no operator column: operator per field taken from the Dec 2023 per-well file (same field), or the ANP field register (current operator at 2026-12-18) for fields absent there; a field that changed operator during 2024-2025 would be misattributed (comparison Dec 2023 vs register showed no such change except renames and field ALBACORA, <0.1 percent). 1 m3 oil = 6.28981 bbl; 1000 m3 gas = 1 m3 oe."
+       "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202025.pdf",
+       "source_locator": "Rank file, operator row 02481",
+       "note": "Operator entity as listed by BSEE (operator code 02481), not grouped by parent. Calendar year; Gulf OCS federal waters only. Liquids = crude oil + condensate (bbl). Gas = gas-well gas + casinghead gas (gross MCF produced, wet). 6 mcf = 1 boe."
       }
      ],
-     "n_operators_listed": 10,
+     "n_operators_listed": 19,
      "all_other_operators": {
-      "liquids_kbd": 23.067,
-      "gas_mmcfd": 17,
-      "gas_kboed": 3.032,
-      "total_kboed": 26.099,
+      "note": "Sum of the remaining operator rows in the rank file. Listed + all other equals the rank-file sum, which differs from the published TOTAL row by oil +378226 bbl, gas +2274305 MCF (rank file pulled 16-DEC-2026, summary dated 01-DEC-2026).",
+      "liquids_kbd": 77.811,
+      "gas_mmcfd": 176.9,
+      "gas_kboed": 29.489,
+      "total_kboed": 107.3,
       "months_covered": 12,
-      "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
-      "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)",
-      "note": "Sum of all operators not listed (6). Listed + all other = 1.0000 (liquids) of the TOTAL row. Yearly sum of ANP offshore (MAR) field-level file (m3 oil+condensate, thousand m3 gas). The file has no operator column: operator per field taken from the Dec 2023 per-well file (same field), or the ANP field register (current operator at 2026-12-18) for fields absent there; a field that changed operator during 2024-2025 would be misattributed (comparison Dec 2023 vs register showed no such change except renames and field ALBACORA, <0.1 percent). 1 m3 oil = 6.28981 bbl; 1000 m3 gas = 1 m3 oe."
+      "source_url": "https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202025.pdf",
+      "source_locator": "Rank file, all operator rows not listed (29 operators)"
      },
      "region_total": {
-      "liquids_kbd": 3680.624,
-      "gas_mmcfd": 5466.2,
-      "gas_kboed": 973.568,
-      "total_kboed": 4654.191,
+      "liquids_kbd": 1946.864,
+      "gas_mmcfd": 2072.7,
+      "gas_kboed": 345.454,
+      "total_kboed": 2292.318,
       "months_covered": 12,
-      "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
-      "source_locator": "Yearly offshore (MAR) file, all fields, 12 months summed"
+      "source_url": "https://www.data.bsee.gov/Production/Files/Annual%20Production%202005%20-%20Present.pdf",
+      "source_locator": "Annual Summary of Production for Entire Region, row 2025"
      },
-     "region_total_note": "ANP published offshore (Mar) yearly total, summed from the field-level file (m3 x 6.28981 for liquids). Checked: sum of operator rows from the per-well/field method is 1.0000 of this total for liquids and 1.0000 for gas. Environment = Mar only (land excluded); pre-salt included.",
+     "region_total_note": "Published BSEE region total (TOTAL OIL = crude+condensate; TOTAL GAS = gas + casinghead). Checked: the sum of all operators in the Rank File Oil file differs by +0.053% (oil) and +0.301% (gas).",
      "source": {
-      "publisher": "Agencia Nacional do Petroleo, Gas Natural e Biocombustiveis (ANP), open data on gov.br",
-      "terms": "ANP open data; licence not recorded in worldenergydata (to confirm before release)",
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+      "terms": "US federal government work",
       "retrieved": "2026-12-18",
       "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
-      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+      "csv_sha256": "e61446896cb02fa2052a8f33d1be6e777fff35f0d2194cb8973026b05f8dec0c"
      }
     },
     "warnings": [
-     "Brazil operators are matched per field using the December 2023 ANP well file and, for missing fields, the ANP register. A transfer can assign production to the wrong operator.",
-     "Reuse terms for Brazil: ANP open data; licence not recorded in worldenergydata (to confirm before release)."
+     "The listed operators plus all other operators give 2294.392 kboe/d; the calculated region total is 2292.318 kboe/d. Shares use the region total."
     ],
     "references": [
-     "Agencia Nacional do Petroleo, Gas Natural e Biocombustiveis (ANP), open data on gov.br: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv (Yearly offshore (MAR) file, all fields, 12 months summed; retrieved 2026-12-18)",
-     "Operator rows: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv (retrieved 2026-12-18)",
+     "Bureau of Safety and Environmental Enforcement (BSEE): https://www.data.bsee.gov/Production/Files/Annual%20Production%202005%20-%20Present.pdf (Annual Summary of Production for Entire Region, row 2025; retrieved 2026-12-18)",
+     "Operator rows: https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202025.pdf (retrieved 2026-12-18)",
      "Table: worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv, loaded by worldenergydata.offshore_value_chain.production.load_operated"
     ]
    }
@@ -163,7 +162,7 @@
       "terms": "US federal government work",
       "retrieved": "2026-12-18",
       "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
-      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+      "csv_sha256": "e61446896cb02fa2052a8f33d1be6e777fff35f0d2194cb8973026b05f8dec0c"
      }
     },
     "warnings": [
@@ -187,7 +186,7 @@
     "result": {
      "region": "Norway",
      "year": 2019,
-     "basis": "operated: net saleable production before equity division. Each field’s full year is assigned to its operator on 31 December 2019, without grouping by parent company.",
+     "basis": "operated: net saleable production before equity division. Each field’s full year is assigned to its operator on 31 December 2019, or the last operator that year if none is listed on that date. Parent companies are kept separate.",
      "boe_rule": "1 thousand Sm3 = 6.2898 boe",
      "operators": [
       {
@@ -226,22 +225,21 @@
      },
      "region_total_note": "Published NCS annual production (norskpetroleum.no, data synchronised from Sodir; million Sm3 for liquids, billion Sm3 gas, 2 decimals, rounded). Checked: field-level FactPages sum oe = 216.10 vs published 216.09 million Sm3 oe.",
      "source": {
-      "publisher": "Norwegian Offshore Directorate (Sodir) FactPages",
-      "terms": "Norwegian Licence for Open Government Data (NLOD) per the publisher; not recorded in worldenergydata (to confirm before release)",
-      "required_attribution": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate.",
+      "publisher": "Norsk Petroleum",
+      "terms": "Norwegian Licence for Open Government Data (NLOD), https://data.norge.no/nlod/en/2.0. Norsk Petroleum requires the date, source and link for the regional table.",
+      "required_attribution": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. Regional total from Norsk Petroleum, retrieved 2026-12-18 https://www.norskpetroleum.no/en/facts/historical-production/",
       "retrieved": "2026-12-18",
       "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
-      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+      "csv_sha256": "e61446896cb02fa2052a8f33d1be6e777fff35f0d2194cb8973026b05f8dec0c"
      }
     },
     "warnings": [
      "The listed operators plus all other operators give 3723.821 kboe/d; the calculated region total is 3723.906 kboe/d. Shares use the region total.",
-     "After a transfer, the 31 December operator receives credit for production before the takeover.",
-     "Reuse terms for Norway: Norwegian Licence for Open Government Data (NLOD) per the publisher; not recorded in worldenergydata (to confirm before release)."
+     "After a transfer, the year-end operator receives credit for production before the takeover. Where the year-end record is missing, the table uses the last operator that year."
     ],
     "references": [
-     "Norwegian Offshore Directorate (Sodir) FactPages: https://www.norskpetroleum.no/en/facts/historical-production/ (Annual production table (Year, Oil, Condensate, NGL, Gas, Sum o.e.), year 2019; retrieved 2026-12-18)",
-     "Operator rows: https://factpages.sodir.no/public?/Factpages/external/tableview/field_production_yearly&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false (retrieved 2026-12-18)",
+     "Norsk Petroleum: https://www.norskpetroleum.no/en/facts/historical-production/ (Annual production table (Year, Oil, Condensate, NGL, Gas, Sum o.e.), year 2019; retrieved 2026-12-18)",
+     "Norwegian Offshore Directorate (Sodir) FactPages: https://factpages.sodir.no/public?/Factpages/external/tableview/field_production_yearly&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false (retrieved 2026-12-18)",
      "Table: worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv, loaded by worldenergydata.offshore_value_chain.production.load_operated"
     ]
    }
@@ -572,7 +570,7 @@
       "terms": "US federal government work",
       "retrieved": "2026-12-18",
       "table": "worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86",
-      "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21"
+      "csv_sha256": "e61446896cb02fa2052a8f33d1be6e777fff35f0d2194cb8973026b05f8dec0c"
      }
     },
     "warnings": [

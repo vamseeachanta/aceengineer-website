@@ -16,7 +16,6 @@
       "type": "string",
       "enum": [
         "US Gulf",
-        "Brazil",
         "Norway"
       ]
     },

@@ -1,9 +1,9 @@
 'use strict';
 
-// Offshore output of each operator in the US Gulf, Brazil or Norway for one year, with rank and share (issue #921).
+// Offshore output of each operator in the US Gulf or Norway for one year, with rank and share (issue #921).
 // ../data/offshore_operator_production.csv is a cut of the worldenergydata table
 // data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv (loaded by
-// worldenergydata.offshore_value_chain.production.load_operated): every row and value unchanged, the long notes moved
+// worldenergydata.offshore_value_chain.production.load_operated): released rows unchanged, with long notes moved
 // to the sidecar offshore_operator_production.json. scripts/mcp/build_offshore_operator_production.py makes the cut.
 // worldenergydata has no rank or share function, so this tool ranks the operator rows itself and divides by the
 // calculated region total row. Nothing is downloaded at run time, and a missing or altered table raises.
@@ -11,13 +11,14 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { PLAIN_NUMBER } = require('../coerce');
 const { validate } = require('../validate');
 const { RefusedInput } = require('./common');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const HEADER = 'region,operator,row_type,year,liquids_kbd,gas_mmcfd,gas_kboed,total_kboed,boe_rule,months_covered,'
   + 'source_url,source_locator,access_date,note_id';
-const REGIONS = ['US Gulf', 'Brazil', 'Norway'];
+const REGIONS = ['US Gulf', 'Norway'];
 const ROW_TYPES = new Set(['operator', 'other', 'region_total']);
 const VOLUMES = ['liquids_kbd', 'gas_mmcfd', 'gas_kboed', 'total_kboed'];
 let cached = null;
@@ -28,9 +29,10 @@ function cells(line) {
     .map(m => (m[1] === undefined ? m[2] : m[1].replace(/""/g, '"')));
 }
 
+// A CSV field containing a finite, nonnegative decimal. Reject non-text before conversion.
 function volume(text) {
-  const v = Number(text);
-  if (text === '' || !Number.isFinite(v) || v < 0) throw new Error('invalid volume in the operator production table');
+  const v = typeof text === 'string' && PLAIN_NUMBER.test(text) ? Number(text) : NaN;
+  if (!Number.isFinite(v) || v < 0) throw new Error('invalid volume in the operator production table');
   return v;
 }
 
@@ -85,8 +87,8 @@ const inputSchema = {
     region: {
       type: 'string',
       enum: REGIONS,
-      description: 'US Gulf (BSEE, federal OCS waters), Brazil (ANP offshore) or Norway (Sodir). One region per call: '
-        + 'the boe rules differ, so regions are never added together',
+      description: 'US Gulf (BSEE, federal OCS waters) or Norway (Sodir). One region per call. '
+        + 'The boe rules differ, so regions are never added together',
     },
     year: { type: 'integer', minimum: 1900, maximum: 2100, description: 'Calendar year' },
     operator: {
@@ -148,7 +150,8 @@ function compute(args) {
   const terms = description.regions[region];
   const basis = region === 'Norway'
     ? 'operated: net saleable production before equity division. Each field’s full year is assigned to its operator '
-      + `on 31 December ${year}, without grouping by parent company.`
+      + `on 31 December ${year}, or the last operator that year if none is listed on that date. `
+      + 'Parent companies are kept separate.'
     : description.basis;
   const conversion = region === 'US Gulf'
     ? 'BSEE publishes oil and gas volumes. To calculate operator and region totals, worldenergydata assumes 6 Mcf per boe.'
@@ -161,18 +164,15 @@ function compute(args) {
       + `calculated region total is ${total.total_kboed} kboe/d. Shares use the region total.`);
   }
   if (region === 'Norway') {
-    warnings.push('After a transfer, the 31 December operator receives credit for production before the takeover.');
-  } else if (region === 'Brazil' && year <= 2023) {
-    assumptions.push('ANP monthly records identify the operator of each well in each month.');
-  } else if (region === 'Brazil') {
-    warnings.push('Brazil operators are matched per field using the December 2023 ANP well file and, for missing '
-      + 'fields, the ANP register. A transfer can assign production to the wrong operator.');
+    warnings.push('After a transfer, the year-end operator receives credit for production before the takeover. '
+      + 'Where the year-end record is missing, the table uses the last operator that year.');
   }
-  if (/to confirm/.test(terms.terms)) warnings.push(`Reuse terms for ${region}: ${terms.terms}.`);
   const source = {
     publisher: terms.publisher,
     terms: terms.terms,
-    ...(terms.attribution ? { required_attribution: terms.attribution } : {}),
+    ...(terms.attribution ? {
+      required_attribution: `${terms.attribution} Regional total from ${terms.publisher}, retrieved ${total.access_date} ${total.source_url}`,
+    } : {}),
     retrieved: total.access_date,
     table: `worldenergydata ${description.derived_from} at ${description.worldenergydata_commit.slice(0, 12)}`,
     csv_sha256: description.csv_sha256,
@@ -194,7 +194,7 @@ function compute(args) {
       + 'table. Each share is the operator total divided by the calculated region total, in percent to one decimal.',
     references: [
       `${terms.publisher}: ${total.source_url} (${total.source_locator}; retrieved ${total.access_date})`,
-      `Operator rows: ${sel.find(r => r.row_type === 'operator').source_url} (retrieved ${total.access_date})`,
+      `${terms.operator_publisher || 'Operator rows'}: ${sel.find(r => r.row_type === 'operator').source_url} (retrieved ${total.access_date})`,
       `Table: worldenergydata ${description.derived_from}, loaded by worldenergydata.offshore_value_chain.production.load_operated`,
     ],
     assumptions,
@@ -212,10 +212,10 @@ function crossCheck() {
 
 module.exports = {
   name: 'offshore_operator_production',
-  title: 'Offshore output, rank and share of operators (US Gulf, Brazil, Norway)',
-  description: 'Liquids, gas and total output of each listed offshore operator in the US Gulf (BSEE), Brazil (ANP) or '
-    + 'Norway (Sodir) for one year from 2019 to 2025, with rank and share of the calculated region total. Operated '
-    + 'volumes are allocated before equity division. Norway assigns net saleable output to the year-end operator.',
+  title: 'Offshore output, rank and share of operators (US Gulf and Norway)',
+  description: 'Liquids, gas and total output by operator in the US Gulf or Norway for one year from 2019 to 2025, '
+    + 'with rank and share of the calculated region total. Operated volumes precede equity division. Norway uses '
+    + 'net saleable production and the last operator of the year.',
   inputSchema,
   crossCheck,
   compute,
@@ -227,27 +227,25 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'independent code',
-      comparator: 'scripts/mcp/build_offshore_operator_production.py, which reads the worldenergydata table with Python '
-        + 'csv and ranks it (issue 921 golden rows): Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, '
-        + 'total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d.',
+      comparator: 'scripts/mcp/build_offshore_operator_production.py ranks the worldenergydata CSV independently. '
+        + 'Using 6 Mcf per boe with BSEE 2025 volumes gives Shell Offshore Inc. 611.826 kboe/d, 26.7% of 2292.318 kboe/d.',
     },
     known_limits: [
       'Full production by operator before equity division, without grouping by parent company.',
       'US Gulf totals use the worldenergydata assumption of 6 Mcf per boe for BSEE oil and gas volumes.',
-      'Norway assigns each field’s net saleable production for the full year to its 31 December operator, even after a transfer.',
-      'Brazil uses monthly well operators in 2019–2023. Field matching in 2024–2025 can misattribute production after a transfer.',
+      'Norway assigns full-year net saleable production to the 31 December operator or the last operator that year if none is listed.',
+      'Norwegian operator data come from Sodir FactPages and regional totals from Norsk Petroleum. Retain the dated NLOD attribution and source links.',
       'The boe rules differ by region, so regions are never added together.',
-      'ANP and Sodir reuse terms are not recorded in worldenergydata and are to be confirmed before release.',
     ],
   },
-  example: { region: 'Brazil', year: 2025, top_n: 2 },
+  example: { region: 'US Gulf', year: 2025, top_n: 2 },
   catalog: {
     label: { text: 'offshore operator output', intro: 'rank offshore operators by output in a region and year' },
     page: {
-      summary: 'Liquids, gas and total output of offshore operators in the US Gulf, Brazil or Norway for one year, with '
+      summary: 'Liquids, gas and total output of offshore operators in the US Gulf or Norway for one year, with '
         + 'rank and share of the region total, from the regulators\' files.',
-      basis: 'BSEE rank files, ANP offshore production files and Sodir FactPages, pinned worldenergydata snapshot',
-      example: 'Which 2 operators produced the most offshore in Brazil in 2025, and what share of the region did each have?',
+      basis: 'BSEE rank files and annual summary, Sodir FactPages and Norsk Petroleum via worldenergydata',
+      example: 'Which 2 operators produced the most offshore in the US Gulf in 2025, and what share of the region did each have?',
     },
   },
 };

@@ -1,25 +1,36 @@
 /**
  * offshore_operator_production: tests specific to this tool. Shared checks run in mcp-server.test.js.
  * Expected numbers come from scripts/mcp/build_offshore_operator_production.py (Python csv over the worldenergydata
- * table, tests/js/fixtures/offshore-operator-production-expected.json) and the issue #921 golden rows, not from the tool.
+ * table, tests/js/fixtures/offshore-operator-production-expected.json) and BSEE's 2025 PDFs.
  */
 const { server } = require('./mcp-tools/_helpers');
-const { compute } = require('../../mcp-server/tools/offshore-operator-production');
+const { compute, example, inputSchema, loadTable } = require('../../mcp-server/tools/offshore-operator-production');
 const { RefusedInput } = require('../../mcp-server/tools/common');
-const { notes } = require('../../mcp-server/data/offshore_operator_production.json');
 const expected = require('./fixtures/offshore-operator-production-expected.json');
 
 const call = args => server().call('offshore_operator_production', args);
 const result = args => call(args).structuredContent.result;
 
 describe('offshore_operator_production golden rows (issue #921)', () => {
-  test('Brazil 2025 rank 1: 3,347.831 kb/d, 5,284.5 MMcf/d, 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d', () => {
-    const r = result({ region: 'Brazil', year: 2025, top_n: 2 });
-    expect(r.region_total.total_kboed).toBe(4654.191);
-    expect(r.operators[0]).toMatchObject({
-      rank: 1, liquids_kbd: 3347.831, gas_mmcfd: 5284.5, total_kboed: 4289.046, share_of_region_pct: 92.2,
-    });
-    expect(r.operators[1]).toMatchObject({ rank: 2, total_kboed: 79.57 });
+  test('the example reproduces the 2025 US Gulf rank file and annual summary', () => {
+    expect(example).toEqual({ region: 'US Gulf', year: 2025, top_n: 2 });
+    const r = result(example);
+    const total = (710605340 + 756543342 / 6) / 365000;
+    expect(r.region_total.total_kboed).toBeCloseTo(total, 3);
+    expect(r.operators).toHaveLength(2);
+    // BSEE PDRANKOP rows 00689 and 02481, barrels and Mcf before conversion.
+    for (const [rank, operator, oil, gas] of [
+      [1, 'Shell Offshore Inc.', 187946386 + 1594805, 7464298 + 195188383],
+      [2, 'BP Exploration & Production Inc.', 144816275, 97755578],
+    ]) {
+      const row = r.operators[rank - 1];
+      const production = (oil + gas / 6) / 365000;
+      expect(row).toMatchObject({ operator, rank, share_of_region_pct: Math.round(1000 * production / total) / 10 });
+      expect(row.liquids_kbd).toBeCloseTo(oil / 365000, 3);
+      expect(row.gas_mmcfd).toBeCloseTo(gas / 365000, 1);
+      expect(row.gas_kboed).toBeCloseTo(gas / 2190000, 3);
+      expect(row.total_kboed).toBeCloseTo(production, 3);
+    }
   });
 
   test.each(expected.cases.map(c => [c.label, c]))('%s matches the Python reading of the table', (label, c) => {
@@ -44,8 +55,8 @@ describe('offshore_operator_production source and allocation', () => {
 
   test('Norway keeps the source note for the selected operator and the remaining operators', () => {
     const r = result({ region: 'Norway', year: 2022, operator: 'OKEA ASA' });
-    expect(r.operators[0].note).toBe(notes.n62);
-    expect(r.all_other_operators.note).toBe(notes.n63);
+    expect(r.operators[0].note).toMatch(/^Net saleable volumes.*31 Dec 2022/);
+    expect(r.all_other_operators.note).toMatch(/^Sum of the remaining operators.*31 Dec 2022/);
   });
 
   test('Norway allocates the full year of net saleable production even after a transfer', () => {
@@ -56,11 +67,20 @@ describe('offshore_operator_production source and allocation', () => {
     expect(out.warnings.join(' ')).toMatch(/before the takeover/);
   });
 
-  test.each([2019, 2020, 2021, 2022, 2023])('Brazil %i uses the operator of each well each month', year => {
-    const out = call({ region: 'Brazil', year, operator: 'Petrobras' }).structuredContent;
-    expect(out.assumptions.join(' ')).toMatch(/operator of each well in each month/i);
-    expect(out.result.operators[0].note).toBe(notes.n40);
-    expect(out.warnings.join(' ')).not.toMatch(/matched per field|register/);
+  test.each([2020, 2023])('Norway %i explains the gap in year-end operator history', year => {
+    const out = compute({ region: 'Norway', year });
+    expect(out.result.basis).toMatch(/last operator.*none.*listed/i);
+    expect(out.warnings.join(' ')).toMatch(/last operator/i);
+  });
+
+  test('Norway identifies the publisher of each series and supplies dated attribution', () => {
+    const { result: r, references } = compute({ region: 'Norway', year: 2025 });
+    expect(r.source.publisher).toMatch(/Norsk Petroleum/);
+    expect(references[0]).toContain(`Norsk Petroleum: ${r.region_total.source_url}`);
+    expect(references[1]).toMatch(/Sodir.*factpages.sodir.no/);
+    expect(r.source.required_attribution).toContain(r.region_total.source_url);
+    expect(r.source.required_attribution).toContain(r.source.retrieved);
+    expect(r.source.terms).toContain('https://data.norge.no/nlod/en/2.0');
   });
 });
 
@@ -85,34 +105,56 @@ describe('offshore_operator_production limits', () => {
     expect(out.result.all_other_operators.total_kboed).toBe(103.792);
   });
 
-  test.each([2024, 2025])('Brazil %i warns about field matching and unconfirmed terms', year => {
-    const out = call({ region: 'Brazil', year }).structuredContent;
-    expect(out.result.operators[0].note).toBe(notes.n50);
-    expect(out.warnings.join(' ')).toMatch(/December 2023.*register/);
-    expect(out.warnings.join(' ')).toMatch(/matched per field/);
-    expect(out.warnings.join(' ')).toMatch(/to confirm before release/);
+  test.each([2019, 2020, 2021, 2022, 2023, 2024, 2025])('refuses Brazil %i before ranking', year => {
+    const args = { region: 'Brazil', year, top_n: 2 };
+    expect(() => compute(args)).toThrow(/region: must be one of/);
+    const out = call(args);
+    expect(out.isError).toBe(true);
+    expect(out.structuredContent).toBeUndefined();
+  });
+
+  test('only released regions and their notes are shipped', () => {
+    const { description, rows } = loadTable();
+    const regions = ['US Gulf', 'Norway'];
+    expect(inputSchema.properties.region.enum).toEqual(regions);
+    expect(Object.keys(description.regions)).toEqual(regions);
+    expect(new Set(rows.map(r => r.region))).toEqual(new Set(regions));
+    expect(new Set(rows.map(r => r.note_id))).toEqual(new Set(Object.keys(description.notes)));
+    expect(JSON.stringify([rows, description.notes, expected])).not.toMatch(/\bANP\b|gov\.br|Brazil/);
   });
 
   test('direct calls refuse invalid types in every field before ranking or slicing', () => {
-    const args = { region: 'Brazil', year: 2020, operator: 'Petrobras', top_n: 1 };
+    const args = { region: 'US Gulf', year: 2025, operator: 'Shell Offshore Inc.', top_n: 1 };
+    expect(compute(args).result.operators[0].operator).toBe(args.operator);
     for (const field of Object.keys(args)) {
-      for (const value of [true, false, null, NaN, Infinity, new Date(), { days: 1 }, { re: 2, im: 1 }, [null], '2x']) {
+      for (const value of [true, false, null, NaN, Infinity, new Date(), { days: 1 }, { re: 2, im: 1 }, [null], ' ', '2x', '2025-01-01']) {
         expect(() => compute({ ...args, [field]: value })).toThrow(RefusedInput);
       }
     }
   });
 
-  test('an altered table raises', () => {
+  test.each([
+    ['altered table', text => text.replace(',611.826,', ',611.827,'), /sha256/],
+    ['missing column', text => text.replace('gas_mmcfd,', ''), /header/],
+    ...['', ' ', 'NaN', '0x10', 'null', '1e500', '-1', '1+2i', '12:30'].map(value =>
+      [`invalid volume "${value}"`, text => text.replace(',611.826,', `,${value},`), /invalid volume/]),
+  ])('rejects %s', (label, edit, error) => {
     const fs = require('fs');
+    const crypto = require('crypto');
     const read = fs.readFileSync;
     jest.resetModules();
     const fresh = require('../../mcp-server/tools/offshore-operator-production');
+    const data = require('../../mcp-server/data/offshore_operator_production.json');
+    const csv = edit(read(require.resolve('../../mcp-server/data/offshore_operator_production.csv'), 'utf8'));
+    // Re-pin malformed inputs to exercise the parser, independently of the hash guard.
+    const csv_sha256 = label === 'altered table' ? data.csv_sha256 : crypto.createHash('sha256').update(csv).digest('hex');
     const spy = jest.spyOn(fs, 'readFileSync').mockImplementation((p, enc) => {
-      const text = read(p, enc);
-      return String(p).endsWith('offshore_operator_production.csv') ? text.replace(',4289.046,', ',4289.047,') : text;
+      if (String(p).endsWith(data.csv)) return csv;
+      if (String(p).endsWith('offshore_operator_production.json')) return JSON.stringify({ ...data, csv_sha256 });
+      return read(p, enc);
     });
     try {
-      expect(() => fresh.compute({ region: 'Brazil', year: 2025 })).toThrow(/sha256/);
+      expect(() => fresh.loadTable()).toThrow(error);
     } finally {
       spy.mockRestore();
     }

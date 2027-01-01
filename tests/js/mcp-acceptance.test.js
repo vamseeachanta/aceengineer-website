@@ -3,7 +3,7 @@
 const { Readable } = require('node:stream');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 const { loadQuestionFiles, LEGACY_IDS, GROUP_FILE } = require('../mcp-acceptance/questions.js');
-const { score, report, units } = require('../mcp-acceptance/score');
+const { score, report, units, quantities } = require('../mcp-acceptance/score');
 
 const files = loadQuestionFiles();
 const questions = files.flatMap(f => f.questions);
@@ -43,10 +43,25 @@ test.each([
   'days y⁻¹', 'days h⁻¹', 'days wk^-1', 'days min−1',
   'days (per month).', 'days every 30 days', 'days a calendar month', 'days (yr⁻¹)',
   'DAYS [ / week ]', 'days each calendar year', 'days every two weeks',
+  'days a fortnight.', 'days a quarter.', 'days for every 30 days.', 'days of calm per month.',
+  'days\nper month.', 'days of calm\r\nper month.', 'days\n/ year', 'days (of calm) per month.',
 ])('a rate in %s cannot establish the duration of one calm spell', unit => {
   const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
   expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: false });
 });
+
+test.each(['days* kg.', 'days *kg.', 'days*kg.', 'days * kg.', 'days\u00a0*kg.', 'days (on average)* kg.'])(
+  'inline multiplication survives in %s', unit => {
+    const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
+    expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: false });
+    expect(quantities(row.final)[1].suffix).toBe(unit);
+  });
+
+test.each(['*4.465 days*', '**4.465** *days*', '4.465 days *on average*', '4.465 *days* (per calm spell)'])(
+  'Markdown emphasis preserves the duration in %s', duration => {
+    const row = transcript('hs_persistence-1', `* Fraction: 0.776\n* Calm: ${duration}\n  * Storm: 1.292 days`);
+    expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+  });
 
 test.each([
   ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],
@@ -66,7 +81,6 @@ test.each([
 test('an en-dash range still reads as two positive numbers', () => {
   const row = transcript('box_hydro_coefficients-1', 'Heave added mass 65.06172 te (60\u201370 te), splash Cd 3.495.');
   expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: true });
-  const { quantities } = require('../mcp-acceptance/score');
   expect(quantities('60\u201370 te').map(q => q.value)).toEqual([60, 70]);
 });
 

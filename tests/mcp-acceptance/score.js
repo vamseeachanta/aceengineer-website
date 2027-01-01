@@ -7,17 +7,15 @@ const { isDeepStrictEqual } = require('node:util');
 const questions = new Map(require('./questions.js').loadQuestions().map(q => [q.id, q]));
 const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'trapHandled'];
 
-// Only hs_persistence asks for days. Check the text immediately after the unit, even inside brackets.
-const compoundDaySuffix = [
-  /[\/⁄∕·×⋅*^⁰¹²³⁴-⁹⁺⁻]|(?:x|times|squared|cubed|multiplied\s+by)\b|-\d/,
-  // "Every 30 days" introduces an interval. "Per calm spell" and "days each." describe one spell.
-  /(?:per\b|(?:each|every)(?=\s+\w))(?!\s+(?:calm\s+)?spell\b)/,
-  /(?:[-.]|an?\s+)?(?:calendar\s+)?(?:years?|yrs?|months?|mos?|weeks?|wks?|days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|[ywdhms])\b/,
-].map(pattern => pattern.source).join('|');
+// Only hs_persistence asks for days. A duration must end the phrase, even
+// when a rate wraps onto another line ("days of calm\nper month").
+const dayQualifier = /on\s+average|of\s+calm|each|(?:per|each|every)\s+(?:calm\s+)?spell/;
+// A closing bracket can wrap a qualifier. Look past it for punctuation or the next result.
+const phraseEnd = /[)\]]?\s*(?:$|[•,;:!?]|\.(?=\s|$)|and\b|\n[ \t]*(?:\d|\w+:|[-+]\s))/;
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
-  days: new RegExp(String.raw`^days?\b(?!\s*(?:[(\[]\s*)?(?:${compoundDaySuffix}))`, 'i'),
+  days: new RegExp(String.raw`^days?\b(?:\s+[(\[]?(?:${dayQualifier.source})\b)?(?=${phraseEnd.source})`, 'i'),
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
@@ -41,14 +39,16 @@ const units = {
   'm/s': /^(?:m\s*\/\s*s|met(?:er|re)s? per second)\b/,
 };
 
-// score checks that the final answer is a string.
+// Input is the final answer string checked by score. Empty text has no quantities.
 function quantities(text) {
-  // Keep spaced multiplication, including nonbreaking spaces, but leave line-leading Markdown bullets to be stripped.
-  const products = text.replace(/(?<=\S[\t\p{Zs}]+)\*(?=[\t\p{Zs}])/gu, '·');
+  // Mark bullet boundaries and strip paired emphasis. Keep inline multiplication
+  // with or without spaces on either side.
+  const plain = text.replace(/^[\t\p{Zs}]*\*(?=[\t\p{Zs}])/gmu, '•')
+    .replace(/(?<!\w)(\*{1,3})(?=\S)([^*\r\n]+)(?<=\S)\1(?!\w)/g, '$2')
+    .replace(/[\x60_]/g, '');
   // Unicode hyphens U+2010 to U+2013 (hyphen, non-breaking, figure dash, en dash), minus U+2212 and the small and
   // full-width hyphen-minus read as '-'. A range stays positive: in '60–70' the '-' follows a digit, so 70 has no sign.
-  const clean = products.replace(/[\x60*_]/g, '')
-    .replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-');
+  const clean = plain.replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),

@@ -227,6 +227,7 @@
       if (el) el.style.display = 'none';
     });
     (spec.chartIds || []).forEach(function (id) {
+      cancelPendingPlot(id);
       var el = doc.getElementById(id);
       if (!el) return;
       if (root.Plotly && typeof root.Plotly.purge === 'function') {
@@ -307,7 +308,29 @@
     el.setAttribute('data-verdict', passing ? 'pass' : 'fail');
   }
 
+  // A calculation can finish while the deferred chart library is downloading.
+  // Edits and recalculations must also invalidate any drawing still waiting for it.
+  var pendingPlots = new Map();
+
+  function cancelPendingPlot(id) {
+    if (!pendingPlots.has(id)) return;
+    root.document.removeEventListener('DOMContentLoaded', pendingPlots.get(id));
+    pendingPlots.delete(id);
+  }
+
+  function plotWhenReady(id, traces, layout, config) {
+    cancelPendingPlot(id);
+    if (root.Plotly) return root.Plotly.newPlot(id, traces, layout, config);
+    function draw() {
+      pendingPlots.delete(id);
+      if (root.Plotly) root.Plotly.newPlot(id, traces, layout, config);
+    }
+    pendingPlots.set(id, draw);
+    root.document.addEventListener('DOMContentLoaded', draw, { once: true });
+  }
+
   var api = {
+    plotWhenReady: plotWhenReady,
     check: check,
     read: read,
     refuse: refuse,

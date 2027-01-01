@@ -7,7 +7,7 @@
     "$.pad_width_m": {"type":"number","exclusiveMinimum":0,"maximum":100,"unit":"m"},
     "$.soil_allowable_bearing_kpa": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"kPa"},
     "$.soil_class": {"enum":[1,2,3,4,5],"unit":"-"},
-    "$.lateral_load": {"enum":["seismic","wind"]},
+    "$.lateral_load": {"enum":["seismic","wind"],"statedDefault":"seismic"},
     "$.lateral_force_kn": {"type":"number","minimum":0,"maximum":1000000,"unit":"kN","statedDefault":0},
     "$.sds": {"type":"number","minimum":0,"maximum":3,"unit":"g"},
     "$.force_height_m": {"type":"number","minimum":0,"maximum":100,"unit":"m","statedDefault":0},

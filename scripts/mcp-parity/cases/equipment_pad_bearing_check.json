@@ -143,7 +143,7 @@
  "not_compared": "sliding_basis (the engine words it as basis or note), warnings, assumptions, method, references and citations (text the tool writes).",
  "cases": [
   {
-   "label": "Synthetic 200 kN skid on a 4 m x 3 m pad on IBC class 3 gravel, Fp 60 kN (Eq. 13.3-3 floor) at 1.5 m, SDS 1.0 g (the tool example)",
+   "label": "Synthetic 200 kN skid on a 4 m x 3 m pad on IBC class 3 gravel, Fp 60 kN (Eq. 13.3-3 floor) at 1.5 m, SDS 1.0 g (historical engine case without mounting height)",
    "arguments": {
     "equipment_weight_kn": 200,
     "pad_length_m": 4,
@@ -174,7 +174,7 @@
    }
   },
   {
-   "label": "Class 5 clay: cohesion sliding capped at half the stability dead load, SDS 0.5 g",
+   "label": "Class 5 clay: cohesion governs below the half-dead-load cap, SDS 0.5 g",
    "arguments": {
     "equipment_weight_kn": 300,
     "pad_length_m": 3,

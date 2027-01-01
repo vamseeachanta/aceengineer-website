@@ -5,6 +5,7 @@
  * (2.4.1 (5) and (7); 2.4.5 (8) and (10), increased and reduced D), with IBC 2021 Table 1806.2 values in psf converted at
  * 1 psf = 0.0478802589803 kPa. No expected value is read from the tool or the digitalmodel port.
  */
+const { RefusedInput } = require('../../mcp-server/tools/common');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 const PSF = 0.45359237 * 9.80665 / 0.3048 ** 2 / 1000;
@@ -253,13 +254,22 @@ describe('equipment_pad_bearing_check', () => {
   test('every field refuses booleans, null, NaN, infinities, text, dates, arrays and objects', () => {
     // Number text such as '1' is read as a number since main's #925; text that is not a finite number is refused.
     const bad = [true, false, null, NaN, Infinity, -Infinity, '', 'NaN', 'Infinity', 'about 12', '1e3 kN', 'P1D', '1+2j',
-      '2026-01-01', '12:00', '2026-01-01T12:00:00Z', [], [1], {}];
+      '2026-01-01', '12:00', '2026-01-01T12:00:00Z', new Date(0), [], [1], {}, { masked: true }];
     for (const field of Object.keys(tool.inputSchema.properties)) {
+      const { call: checkField } = server();
       for (const value of bad) {
-        const reply = call('equipment_pad_bearing_check', { ...CASE, [field]: value });
+        const reply = checkField(tool.name, { ...CASE, [field]: value });
         expect([field, value, reply.isError]).toEqual([field, value, true]);
+        expect(() => tool.compute({ ...CASE, [field]: value })).toThrow(RefusedInput);
       }
     }
+  });
+
+  test('direct calls require all dimensions and SDS when seismic is implied', () => {
+    const { lateral_load, sds, ...pad } = CASE;
+    expect(() => tool.compute(pad)).toThrow(/sds: field required/);
+    const { pad_width_m, ...incomplete } = CASE;
+    expect(() => tool.compute(incomplete)).toThrow(/pad_width_m/);
   });
 
   test("number text is read as the number ('200' as 200), and is refused where the field is a choice", () => {
@@ -366,6 +376,33 @@ describe('equipment_pad_bearing_check printable report', () => {
   };
   const text = e => renderReport(JSON.stringify(e), { local: { commit: COMMIT, sourceDigest: null } })
     .match(/<main>([\s\S]+?)<\/main>/)[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+  test('an omitted load kind is reported as assumed seismic', () => {
+    const { lateral_load, anchor_spacing_m, mounting_height_m, ...args } = CASE;
+    const e = saved(args);
+    expect(e.result.lateral_load).toBe('seismic');
+    expect(text(e)).toContain('Kind of lateral force seismic Assumed');
+    expect(text(saved(CASE))).not.toContain('Kind of lateral force seismic Assumed');
+  });
+
+  test('acceptance of the soil class is an assumption without a code attribution', () => {
+    expect(saved(CASE).assumptions).toContain(
+      'It is assumed that the building official accepts the soil classification used for presumptive values.');
+  });
+
+  test('warnings request the missing mounting height and soil class once in plain language', () => {
+    const { mounting_height_m, soil_class, ...args } = CASE;
+    const t = text(saved({ ...args, soil_allowable_bearing_kpa: 150 }));
+    expect(t).toContain('Give equipment mounting height above the pad base.');
+    expect(t).toContain('Give the soil class for sliding resistance.');
+  });
+
+  test('a force at the pad base still demands sliding resistance but gives no overturning moment', () => {
+    const { force_height_m, mounting_height_m, anchor_spacing_m, ...args } = CASE;
+    const e = saved(args);
+    expect(e.result.within_limits).toBe(true);
+    expect(text(e)).toContain('no overturning moment, sliding ratio R_s/H 1.043');
+  });
 
   test('a negative resisting moment is not charted as a pass and the notice names the failed checks', () => {
     // Wind: reduced D = 0.6 x 120 = 72 kN. M_R = 72 x 2 / 2 - 0.6 x 100 x 1.3 = -6 kN m; M_OT = 0.6 x 20 x 1 = 12 kN m.

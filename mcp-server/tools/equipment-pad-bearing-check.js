@@ -1,5 +1,7 @@
 'use strict';
 
+const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 const { exceeds, below } = require('../limits');
 
 // Bearing, overturning, sliding and anchor demand of an equipment pad on soil under a seismic or wind lateral force.
@@ -46,12 +48,13 @@ const inputSchema = {
       type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[kPa]',
     },
     soil_class: { enum: [1, 2, 3, 4, 5], title: '[-]', description: '1 rock to 5 clay [-]' },
-    lateral_load: { enum: ['seismic', 'wind'] }, // default seismic
+    lateral_load: { enum: ['seismic', 'wind'], description: 'Default seismic' },
     lateral_force_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Nominal (unfactored) Fp/W, default 0 [kN]' },
     sds: { type: 'number', minimum: 0, maximum: 3, description: '[g]' },
     force_height_m: { type: 'number', minimum: 0, maximum: 100, title: 'Default 0 [m]', description: 'Force height above the pad base, default 0 [m]' },
     eccentricity_m: {
-      type: 'number', minimum: -50, maximum: 50, description: 'CG offset, + in force direction, default 0 [m]',
+      type: 'number', minimum: -50, maximum: 50, title: 'CG + in force direction, default 0 [m]',
+      description: 'CG offset, + in force direction, default 0 [m]',
     },
     pad_weight_kn: { type: 'number', minimum: 0, maximum: 1e6, description: 'Default 0 [kN]' },
     mounting_height_m: {
@@ -97,9 +100,12 @@ function pressure(p, m, length, width) {
   return { eccentricity_m: e, full_contact: false, q_max_kpa: null, q_min_kpa: null, contact_length_m: 0.0 };
 }
 
-// The MCP handler applies readTextValues, validate(inputSchema) and crossCheck before compute.
-// Only finite, in-range scalar numbers and the wind/seismic choice reach the calculation.
+// Direct calls take finite numbers in the schema ranges and the seismic or wind choice.
+// The MCP handler also reads numeric text before applying the same checks.
 function compute(a) {
+  const problem = validate(inputSchema, a) || crossCheck(a);
+  if (problem) throw new RefusedInput(problem);
+
   const we = a.equipment_weight_kn;
   const length = a.pad_length_m;
   const width = a.pad_width_m;
@@ -200,7 +206,7 @@ function compute(a) {
   let anchorTension = null;
   const d = a.anchor_spacing_m;
   if (d !== undefined && a.mounting_height_m === undefined) {
-    warnings.push('Anchor uplift withheld. Give mounting_height_m above the pad base.');
+    warnings.push('Anchor uplift withheld. Give mounting_height_m.');
   } else if (d !== undefined) {
     // Take moments at the equipment mount. Only equipment weight clamps the two lines at +/-d/2.
     const mAnchor = hF * (lever - a.mounting_height_m);
@@ -223,7 +229,7 @@ function compute(a) {
   if (failed.length) passes = false;
   else if (open.length) passes = null;
 
-  if (open.includes('sliding')) warnings.push('Sliding is not established: give soil_class for the IBC Table 1806.2 resistance');
+  if (open.includes('sliding')) warnings.push('Sliding is not established. Give the soil class for sliding resistance.');
   if (failed.includes('bearing') && utilisation === null) {
     warnings.push('The resultant lies outside the pad (e >= L / 2): no bearing under the governing combination');
   }
@@ -291,7 +297,7 @@ function compute(a) {
       'The mounting surface lies between the pad base and the force elevation. Both heights are measured from the pad base.',
       'Anchor lines are symmetric about the pad center. The equipment weight acts at eccentricity_m from that center.',
       'Redundancy factor 1.0 for nonstructural components (ASCE 7-16 13.3.1).',
-      'Presumptive soil values apply only where the building official accepts the soil classification (IBC 1806.2).',
+      'It is assumed that the building official accepts the soil classification used for presumptive values.',
     ],
     validity_range: [
       'Screening result, not a design or sign-off.',

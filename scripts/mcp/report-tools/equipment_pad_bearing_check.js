@@ -88,13 +88,14 @@ module.exports = {
     };
   },
   answer: (i, r, n) => {
-    const none = r.sliding_demand_kn === 0 && r.overturning_moment_knm === 0;
-    const ratio = v => (none ? 'none (no lateral demand)' : v == null ? 'not established' : n(v));
+    const overturning = r.overturning_resisting_moment_knm <= 0
+      ? `overturning ratio M_R/M_OT none (resisting moment ${n(r.overturning_resisting_moment_knm)} kN m, not positive)`
+      : r.overturning_moment_knm === 0 ? 'no overturning moment' : `overturning ratio M_R/M_OT ${n(r.overturning_ratio)}`;
+    const sliding = r.sliding_demand_kn === 0 ? 'none (no lateral demand)'
+      : r.sliding_ratio == null ? 'not established' : n(r.sliding_ratio);
     return `Peak bearing is ${r.bearing_q_max_kpa == null ? 'not established (resultant outside the pad)' : `${n(r.bearing_q_max_kpa)} kPa`} `
       + `against ${n(r.bearing_allowable_kpa)} kPa (bearing ratio ${r.bearing_utilisation == null ? 'none' : n(r.bearing_utilisation)}); `
-      + `overturning ratio M_R/M_OT ${r.overturning_resisting_moment_knm <= 0 && !none
-        ? `none (resisting moment ${n(r.overturning_resisting_moment_knm)} kN m, not positive)` : ratio(r.overturning_ratio)}, `
-      + `sliding ratio R_s/H ${ratio(r.sliding_ratio)}.`;
+      + `${overturning}, sliding ratio R_s/H ${sliding}.`;
   },
   primary: 'bearing_q_max_kpa',
 };

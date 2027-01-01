@@ -116,7 +116,7 @@
    }
   },
   {
-   "label": "Class 5 clay: cohesion sliding capped at half the stability dead load, SDS 0.5 g",
+   "label": "Class 5 clay: cohesion governs below the half-dead-load cap, SDS 0.5 g",
    "arguments": {
     "equipment_weight_kn": 300,
     "pad_length_m": 3,
@@ -214,7 +214,7 @@
      "soil_cohesion_kpa": null
     },
     "warnings": [
-     "Sliding is not established: give soil_class for the IBC Table 1806.2 resistance"
+     "Sliding is not established. Give the soil class for sliding resistance."
     ],
     "references": [
      "ASCE 7-16 2.4.5 (8) and (10) (ASD with seismic load effects; Ev and Eh per 12.4.2): (1.0 + 0.14 SDS) D + 0.7 Eh (increased D) and (0.6 - 0.14 SDS) D + 0.7 Eh (reduced D)",

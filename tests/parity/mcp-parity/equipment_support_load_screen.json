@@ -2,10 +2,10 @@
  "tool": "equipment_support_load_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "df44b175633c5dba1d584c8cc4b9e700e49a73d2",
+  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
-  "python": "3.12.3"
+  "generated": "2026-12-27",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.structural.equipment_support.equipment_support_load_screen"
@@ -189,7 +189,7 @@
     "cg_height_m": 1.0
    },
    "expected": {
-    "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "governing_beam_load_kn": 71.0,
     "governing_beam_moment_knm": 53.25,
     "governing_max_reaction_kn": 35.5,
@@ -203,7 +203,7 @@
     "combinations[0].max_reaction_kn": 25.0,
     "combinations[0].min_reaction_kn": 25.0,
     "combinations[0].horizontal_per_support_kn": 0.0,
-    "combinations[1].combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "combinations[1].combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "combinations[1].lateral_kn": 21.0,
     "combinations[1].beam_load_kn": 71.0,
     "combinations[1].light_beam_load_kn": 43.00000000000001,
@@ -211,7 +211,7 @@
     "combinations[1].max_reaction_kn": 35.5,
     "combinations[1].min_reaction_kn": 21.500000000000004,
     "combinations[1].horizontal_per_support_kn": 5.25,
-    "combinations[2].combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+    "combinations[2].combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
     "combinations[2].lateral_kn": 21.0,
     "combinations[2].beam_load_kn": 37.0,
     "combinations[2].light_beam_load_kn": 9.0,
@@ -272,7 +272,7 @@
     "cg_height_m": 5
    },
    "expected": {
-    "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "governing_beam_load_kn": 127.0,
     "governing_beam_moment_knm": 95.25,
     "governing_max_reaction_kn": 63.5,
@@ -286,7 +286,7 @@
     "combinations[0].max_reaction_kn": 25.0,
     "combinations[0].min_reaction_kn": 25.0,
     "combinations[0].horizontal_per_support_kn": 0.0,
-    "combinations[1].combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "combinations[1].combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "combinations[1].lateral_kn": 21.0,
     "combinations[1].beam_load_kn": 127.0,
     "combinations[1].light_beam_load_kn": -12.999999999999993,
@@ -294,7 +294,7 @@
     "combinations[1].max_reaction_kn": 63.5,
     "combinations[1].min_reaction_kn": -6.4999999999999964,
     "combinations[1].horizontal_per_support_kn": 5.25,
-    "combinations[2].combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+    "combinations[2].combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
     "combinations[2].lateral_kn": 21.0,
     "combinations[2].beam_load_kn": 93.0,
     "combinations[2].light_beam_load_kn": -47.0,
@@ -446,7 +446,7 @@
     "projected_area_m2": 3
    },
    "expected": {
-    "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "governing_beam_load_kn": 83.60000000000001,
     "governing_beam_moment_knm": 62.7,
     "governing_max_reaction_kn": 41.800000000000004,
@@ -476,7 +476,7 @@
     "combinations[2].max_reaction_kn": 15.699940573335203,
     "combinations[2].min_reaction_kn": 14.300059426664797,
     "combinations[2].horizontal_per_support_kn": 0.5249554300014027,
-    "combinations[3].combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "combinations[3].combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "combinations[3].lateral_kn": 42.0,
     "combinations[3].beam_load_kn": 83.60000000000001,
     "combinations[3].light_beam_load_kn": 27.60000000000001,
@@ -484,7 +484,7 @@
     "combinations[3].max_reaction_kn": 41.800000000000004,
     "combinations[3].min_reaction_kn": 13.800000000000004,
     "combinations[3].horizontal_per_support_kn": 10.5,
-    "combinations[4].combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+    "combinations[4].combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
     "combinations[4].lateral_kn": 42.0,
     "combinations[4].beam_load_kn": 52.4,
     "combinations[4].light_beam_load_kn": -3.6000000000000014,
@@ -545,7 +545,7 @@
     "cg_height_m": 1.0
    },
    "expected": {
-    "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "governing_beam_load_kn": 131.66666666666669,
     "governing_beam_moment_knm": 98.75000000000001,
     "governing_max_reaction_kn": 65.83333333333334,
@@ -559,7 +559,7 @@
     "combinations[0].max_reaction_kn": 25.0,
     "combinations[0].min_reaction_kn": 25.0,
     "combinations[0].horizontal_per_support_kn": 0.0,
-    "combinations[1].combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "combinations[1].combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "combinations[1].lateral_kn": 112.0,
     "combinations[1].beam_load_kn": 131.66666666666669,
     "combinations[1].light_beam_load_kn": -17.666666666666664,
@@ -567,7 +567,7 @@
     "combinations[1].max_reaction_kn": 65.83333333333334,
     "combinations[1].min_reaction_kn": -8.833333333333332,
     "combinations[1].horizontal_per_support_kn": 28.0,
-    "combinations[2].combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+    "combinations[2].combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
     "combinations[2].lateral_kn": 112.0,
     "combinations[2].beam_load_kn": 97.66666666666667,
     "combinations[2].light_beam_load_kn": -51.66666666666667,
@@ -613,7 +613,7 @@
    }
   },
   {
-   "label": "A992 at 65 ksi, 300 kN chiller on 6 m beams",
+   "label": "A913 Grade 65, 300 kN chiller on 6 m beams",
    "arguments": {
     "equipment_weight_kn": 300,
     "footprint_length_m": 3,
@@ -629,7 +629,7 @@
     "fy_ksi": 65
    },
    "expected": {
-    "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "governing_beam_load_kn": 218.25000000000003,
     "governing_beam_moment_knm": 245.53125000000003,
     "governing_max_reaction_kn": 109.12500000000001,
@@ -643,7 +643,7 @@
     "combinations[0].max_reaction_kn": 75.0,
     "combinations[0].min_reaction_kn": 75.0,
     "combinations[0].horizontal_per_support_kn": 0.0,
-    "combinations[1].combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "combinations[1].combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "combinations[1].lateral_kn": 62.99999999999999,
     "combinations[1].beam_load_kn": 218.25000000000003,
     "combinations[1].light_beam_load_kn": 123.75000000000003,
@@ -651,7 +651,7 @@
     "combinations[1].max_reaction_kn": 109.12500000000001,
     "combinations[1].min_reaction_kn": 61.875000000000014,
     "combinations[1].horizontal_per_support_kn": 15.749999999999998,
-    "combinations[2].combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+    "combinations[2].combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
     "combinations[2].lateral_kn": 62.99999999999999,
     "combinations[2].beam_load_kn": 116.25,
     "combinations[2].light_beam_load_kn": 21.750000000000007,
@@ -713,7 +713,7 @@
     "cg_height_m": 1.0
    },
    "expected": {
-    "governing_combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "governing_combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "governing_beam_load_kn": 3550.0000000000005,
     "governing_beam_moment_knm": 9762.500000000002,
     "governing_max_reaction_kn": 1775.0000000000002,
@@ -727,7 +727,7 @@
     "combinations[0].max_reaction_kn": 1250.0,
     "combinations[0].min_reaction_kn": 1250.0,
     "combinations[0].horizontal_per_support_kn": 0.0,
-    "combinations[1].combination": "ASCE 7-16 12.4.2.3 (5): (1.0 + 0.14 SDS) D + 0.7 Eh",
+    "combinations[1].combination": "ASCE 7-16 2.4.5 (8): (1.0 + 0.14 SDS) D + 0.7 Eh",
     "combinations[1].lateral_kn": 1050.0,
     "combinations[1].beam_load_kn": 3550.0000000000005,
     "combinations[1].light_beam_load_kn": 2150.0000000000005,
@@ -735,7 +735,7 @@
     "combinations[1].max_reaction_kn": 1775.0000000000002,
     "combinations[1].min_reaction_kn": 1075.0000000000002,
     "combinations[1].horizontal_per_support_kn": 262.5,
-    "combinations[2].combination": "ASCE 7-16 12.4.2.3 (8): (0.6 - 0.14 SDS) D + 0.7 Eh",
+    "combinations[2].combination": "ASCE 7-16 2.4.5 (10): (0.6 - 0.14 SDS) D + 0.7 Eh",
     "combinations[2].lateral_kn": 1050.0,
     "combinations[2].beam_load_kn": 1850.0,
     "combinations[2].light_beam_load_kn": 450.0,

@@ -6,6 +6,7 @@ module.exports = {
     pipe_outer_diameter_m: ['Pipe outside diameter with coating', 'D', 'm'],
     pipe_submerged_weight_n_per_m: ['Pipe submerged weight', 'w_s', 'N/m'],
     pipe_specific_gravity: ['Pipe specific gravity', 'SG_p', '—'],
+    implied_specific_gravity: ['Pipe specific gravity implied by submerged weight', 'SG_implied', '—'],
     trench_depth_m: ['Trench depth below the seabed', 'H_t', 'm'],
     trench_bottom_width_m: ['Trench bottom width', 'w', 'm'],
     trench_side_slope_h_per_v: ['Trench side slope, H:V', 's', '—'],
@@ -24,9 +25,9 @@ module.exports = {
     soil_specific_gravity: ['Specific gravity of displaced saturated backfill', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
-    f109_minimum_ratio: ['DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
-    f109_status: ['DNV-RP-F109 Sec. 3.3 flotation check'],
-    vertical_stability_in_water: ['Flotation in water, DNV-RP-F109 Sec. 3.2'],
+    f109_minimum_ratio: ['Assumed DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
+    f109_status: ['Assumed DNV-RP-F109 Sec. 3.3 flotation check'],
+    vertical_stability_in_water: ['Flotation in water, assumed DNV-RP-F109 Sec. 3.2'],
     safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
     sinking: ['Sinking in liquefied backfill'],
     uplift_shear_resistance: ['Uplift resistance (assumed F110 attributions)'],
@@ -70,8 +71,8 @@ module.exports = {
     still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
-    limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '
-      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are applied beside them.' },
+    limit: { none: 'The flotation factor and required download are inputs. The DNV-RP-F109 (October 2010) '
+      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are assumed.' },
     sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',
       vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
         pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },

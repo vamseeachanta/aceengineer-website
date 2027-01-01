@@ -237,6 +237,23 @@ module.exports = {
   source: 'mcp-server/tools/spudcan-clay-crust-punch-through.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel geotechnical.spudcan_clay_crust.stiff_over_soft_clay_screen (equal on every parity value), and '
+        + 'a hand check of the tool example by the weak-layer paper (2015) equation 6 with 4 alpha = 3: area pi / 4 x 12^2 = '
+        + '113.097 m2; N = 6.05 peak at the mudline 6.05 x 15 + 3 x 80 x 3 / 12 = 150.75 kPa, 17 049.423 kN; crust base '
+        + '6.05 x 15 + 7 x 3 = 111.75 kPa, 12 638.627 kN; N = 6.34 peak 155.1 kPa, spread 1.0289; 30 000 kN preload is '
+        + '1.7596 of the peak, so punch-through is flagged. With cone factor 1.7 the crust is 136 kPa and the peak 192.75 kPa, '
+        + '21 799.511 kN.',
+    },
+    known_limits: [
+      'No comparison with a measured field or centrifuge load-penetration curve is made: the check is of the equation, not of the method.',
+      'The ISO 19905-1:2016 and SNAME T&RB 5-5A stiff-over-soft formulations are not established, so no code spread is given.',
+      'The thin-crust cone factor range is quoted from digitalmodel #7713 and is marked TO CONFIRM; a factor above 1 raises the crust strength and the peak.',
+      'Constant crust strength; soft clay constant or linear in depth. Static and vertical only: no backflow, remoulding, cyclic loading or dynamic punch-through run.',
+    ],
+  },
   catalog: {
     label: { text: 'spudcan punch-through in a clay crust', intro: 'screen a jack-up spudcan on a stiff clay crust over soft clay' },
     page: {

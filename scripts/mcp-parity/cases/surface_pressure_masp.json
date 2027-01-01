@@ -1,0 +1,210 @@
+{
+ "tool": "surface_pressure_masp",
+ "ported_from": [
+  "digitalmodel.well.drilling.masp.masp_screen"
+ ],
+ "outputs": {
+  "bottom_hole_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "shut_in_surface_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic; digitalmodel sums the shut-in balance in decimal, so abs 1e-9 psi covers the float difference"
+  },
+  "mudline_differential_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "masp_partial_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "masp_full_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "masp_shoe_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "influx_volume_bbl": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "annulus_below_mudline_bbl": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "masp_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in the same order in both engines"
+  },
+  "mud_column_holds_well": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: boolean"
+  },
+  "shoe_broken_down": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: boolean"
+  },
+  "governing_case": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "exact: case name"
+  }
+ },
+ "cases": [
+  {
+   "label": "Deepwater well, the tool example: full evacuation governs (made up)",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   }
+  },
+  {
+   "label": "Influx that exactly balances the overbalance: zero shut-in pressure",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 4,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   }
+  },
+  {
+   "label": "Short influx: the mud column holds the well",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 500,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   }
+  },
+  {
+   "label": "Rig-floor datum 80 ft above sea level, 200 psi applied, open hole",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 80,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 14,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.33,
+    "applied_psi": 200,
+    "hole_in": 12.25,
+    "pipe_od_in": 0
+   }
+  },
+  {
+   "label": "Light mud, long gas influx and 3,000 psi applied: shut-in governs",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 10,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 14000,
+    "influx_ppg": 2,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.2,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 0.1,
+    "applied_psi": 3000,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   }
+  },
+  {
+   "label": "Workbook shoe offset of +1 ppg and mud above the fracture gradient",
+   "arguments": {
+    "water_depth_ft": 5000,
+    "air_gap_ft": 0,
+    "total_depth_ft": 20000,
+    "shoe_depth_ft": 15000,
+    "mud_ppg": 15.5,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 1000,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.5,
+    "fg_offset_ppg": 1,
+    "hc_fraction": 0.33,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   }
+  },
+  {
+   "label": "Shallow water, hydrocarbon fraction 1: partial equals full evacuation, the first case is named",
+   "arguments": {
+    "water_depth_ft": 300,
+    "air_gap_ft": 0,
+    "total_depth_ft": 12000,
+    "shoe_depth_ft": 6000,
+    "mud_ppg": 11,
+    "shoe_fg_ppg": 15,
+    "influx_height_ft": 200,
+    "influx_ppg": 3,
+    "seawater_ppg": 8.5,
+    "overbalance_ppg": 0.3,
+    "fg_offset_ppg": 0,
+    "hc_fraction": 1,
+    "applied_psi": 0,
+    "hole_in": 12.25,
+    "pipe_od_in": 5
+   }
+  }
+ ]
+}

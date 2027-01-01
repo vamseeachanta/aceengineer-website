@@ -2633,7 +2633,8 @@
         "Bottom-up selection on the fracture gradient only; other setting-depth criteria are not applied.",
         "Vertical well, static fluids; no riser margin, deviation, gas expansion or temperature.",
         "The kick volume of each seat is not computed here; casing_kick_tolerance does that for one section.",
-        "The rounded factor 0.052 psi/ft per ppg is used."
+        "The rounded factor 0.052 psi/ft per ppg is used.",
+        "A seat section shorter than 1 ft is refused (a screening choice). It stops seats converging on a depth where the fracture EMW only just meets MW + kick margin in ordinary profiles, not in all; it also refuses a sharp step in pore or fracture EMW within a few feet, or td_ft just below a seat depth, where the window stays open."
       ]
     },
     {

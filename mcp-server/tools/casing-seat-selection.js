@@ -12,7 +12,9 @@ const MAX_SECTIONS = 100; // digitalmodel select_casing_seats max_sections defau
 const MAX_KNOTS = 50;
 // Shortest fracture_gradient section this tool returns, a screening choice of this tool (no standard sets it). Where the
 // window is only exactly met at a depth, the seats converge on it geometrically and never pass it; with the 1e-9
-// tolerance the walk would jump that depth after dozens of seats. 1 ft refuses them first.
+// tolerance the walk would jump that depth after dozens of seats. 1 ft refuses them first in ordinary profiles, not in
+// all: where a section before the pinch is still over 1 ft long, the tolerance can jump it. 1 ft also refuses an open
+// window where pore or fracture EMW changes sharply within a few feet, or td_ft is just below a seat depth.
 const MIN_SECTION_FT = 1;
 // Depths and gradients in refusal text, without binary noise (12.600000000000001 -> 12.6).
 const shown = x => Number(x.toPrecision(12));
@@ -101,9 +103,10 @@ function compute(a) {
     if (bottom - shoe <= 1e-8) throw new RefusedInput(`The selection cannot move up from ${shown(bottom)} ft: check fracture_ppg there.`);
     const criterion = shoe === depths[0] ? 'profile_top' : 'fracture_gradient';
     if (criterion === 'fracture_gradient' && bottom - shoe < MIN_SECTION_FT) {
-      throw new RefusedInput(`The pore and fracture window closes near ${Number(shoe.toFixed(1))} ft: the section from `
-        + `${shown(bottom)} ft is shorter than ${MIN_SECTION_FT} ft, and the seats crowd onto that depth without passing it. `
-        + 'This tool refuses sections under 1 ft (a screening choice, not a standard). Check pore_ppg and fracture_ppg there.');
+      throw new RefusedInput(`The next seat above ${shown(bottom)} ft is at ${shown(shoe)} ft, less than ${MIN_SECTION_FT} ft `
+        + 'higher. This tool refuses sections under 1 ft (a screening choice, not a standard). This happens where the fracture '
+        + 'EMW only just meets MW + kick margin at a depth (the seats then converge on it), and also where pore or fracture EMW '
+        + 'changes sharply within a few feet or td_ft is just below a seat depth. Check pore_ppg, fracture_ppg and td_ft there.');
     }
     const peak = depths.some(d => shoe <= d && d <= bottom && exceeds(at(depths, pore, d) + trip, mud))
       || exceeds(at(depths, pore, shoe) + trip, mud);
@@ -146,7 +149,7 @@ function compute(a) {
     method: 'Bottom-up selection on a piecewise-linear pore and fracture EMW profile (no extrapolation). From each section bottom: '
       + 'MW = pore(bottom) + trip margin; required FG = MW + kick margin; the shoe is the shallowest depth below which FG >= '
       + 'required FG down to the bottom, found on the exact linear segments; FG within 1e-9 (relative) of the requirement holds '
-      + 'it. A seat section shorter than 1 ft is refused (a screening choice: the window closes there). Repeat from each shoe until the profile top holds the requirement (criterion profile_top, not a seat). A pore peak '
+      + 'it. A seat section shorter than 1 ft is refused (a screening choice of this tool, not a standard). Repeat from each shoe until the profile top holds the requirement (criterion profile_top, not a seat). A pore peak '
       + 'above the bottom that loses the trip margin is refused. For each seat: shoe margin = 0.052 D_shoe (FG_shoe - MW) psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) '
       + '/ D_bottom ppg.',
     references: [
@@ -206,6 +209,9 @@ module.exports = {
       'Vertical well, static fluids; no riser margin, deviation, gas expansion or temperature.',
       'The kick volume of each seat is not computed here; casing_kick_tolerance does that for one section.',
       'The rounded factor 0.052 psi/ft per ppg is used.',
+      'A seat section shorter than 1 ft is refused (a screening choice). It stops seats converging on a depth where the '
+        + 'fracture EMW only just meets MW + kick margin in ordinary profiles, not in all; it also refuses a sharp step in pore '
+        + 'or fracture EMW within a few feet, or td_ft just below a seat depth, where the window stays open.',
     ],
   },
   catalog: {

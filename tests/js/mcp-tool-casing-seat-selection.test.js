@@ -118,8 +118,26 @@ describe('casing_seat_selection', () => {
     const out = call({ depths_ft: [0, 5000, 10000], pore_ppg: [8.6, 9.3, 10.8], fracture_ppg: [11, 10.1, 13],
       td_ft: 10000, trip_margin_ppg: 0.3, kick_margin_ppg: 0.5 });
     expect(out.isError).toBe(true);
-    expect(out.content[0].text).toMatch(/shorter than 1 ft/);
-    expect(out.content[0].text).toMatch(/near 5000\.9 ft/);
+    // Exact: 5000 + 5000 x (15/29)^12 = 5001.8335 ft, then 5000 + 5000 x (15/29)^13 = 5000.9484 ft.
+    expect(out.content[0].text).toMatch(/next seat above 5001\.833\d* ft is at 5000\.948\d* ft, less than 1 ft higher/);
+  });
+
+  test('a sharp pore step with a wide window is refused by the 1 ft limit without claiming the window closes', () => {
+    // FG - pore >= 2 ppg everywhere against 1.0 ppg of margins. From TD pore 12, required 13: FG 11 -> 14 over
+    // 10000-10001 ft gives 10000 + 2/3 ft. There pore 9 + 3 x 2/3 = 11, required 12: 10000 + 1/3 ft, 1/3 ft higher.
+    const text = call({ depths_ft: [0, 10000, 10001, 15000], pore_ppg: [9, 9, 12, 12], fracture_ppg: [11, 11, 14, 14],
+      td_ft: 15000, trip_margin_ppg: 0.5, kick_margin_ppg: 0.5 }).content[0].text;
+    expect(text).toMatch(/next seat above 10000\.6666\d* ft is at 10000\.3333\d* ft, less than 1 ft higher/);
+    expect(text).toMatch(/changes sharply within a few feet/);
+    expect(text).not.toMatch(/window closes|crowd/);
+  });
+
+  test('method text and known limits state the 1 ft limit without claiming the window closes', () => {
+    const out = call(WELL).structuredContent;
+    expect(out.method.description).toMatch(/shorter than 1 ft is refused/);
+    expect(out.method.description).not.toMatch(/window closes/);
+    const tool = require('../../mcp-server/tools/casing-seat-selection');
+    expect(tool.evidence.known_limits.join(' ')).toMatch(/shorter than 1 ft.*not in all/);
   });
 
   test('the bottom-window refusal prints the requirement without float noise', () => {

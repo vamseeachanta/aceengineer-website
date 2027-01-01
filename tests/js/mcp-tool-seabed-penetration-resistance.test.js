@@ -48,6 +48,16 @@ describe('seabed_penetration_resistance', () => {
     expect(b).not.toMatch(/Nc = a \(z\/D\)\^b(?! for)/);
   });
 
+  // Second reader, round 6: the same point cited mcp-server/catalogue.json. The published catalogue must carry
+  // both branches too, so a stale catalogue cannot reintroduce the unqualified formula.
+  test('the published catalogue states both bearing-factor branches', () => {
+    const catalogue = require('../../mcp-server/catalogue.json');
+    const entry = catalogue.tools.find(t => t.name === 'seabed_penetration_resistance');
+    const a = entry.inputs.find(i => i.name === 'bearing_a').description;
+    expect(a).toMatch(/Nc = a \(z\/D\)\^b for z\/D >= 0\.1/);
+    expect(a).toMatch(/a 0\.1\^b \(10 z\/D\)\^0\.5 below/);
+  });
+
   test.each([[0.001, 167], [0.005, 100], [0.02, 40]])(
     'the normalised secant stiffness at z/D %s matches the paper value %s',
     (zOverD, published) => {

@@ -354,7 +354,8 @@ describe('write_report', () => {
     'damaged_ship_roll_screen linear_valid', 'equipment_support_load_screen uplift',
     'fatigue_margin_screen infinite_life', 'find_tool matches[i].inputs[i].required',
     'jtube_pull_in segments[i].intrados_contact', 'jtube_pull_in segments[i].extrados_contact',
-    'pipe_wall_thickness codes[i].mill_undertolerance_applied', 'riser_viv_screen escalation_required',
+    // Whether the cap 2 S t / D set the safe pressure: a flag; the screen is the verdict field.
+    'pipe_corrosion_b31g safe_pressure_capped', 'pipe_wall_thickness codes[i].mill_undertolerance_applied', 'riser_viv_screen escalation_required',
     'riser_viv_screen il_lock_in_unassessed', 'riser_viv_screen modes[i].cf_lock_in', 'riser_viv_screen modes[i].il_lock_in',
     'spudcan_clay_crust_punch_through capacity_drop',
     'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',

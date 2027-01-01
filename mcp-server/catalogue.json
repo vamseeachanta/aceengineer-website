@@ -5972,11 +5972,11 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "divisor of the failure pressure, from the user [-]"
+          "description": "factor of safety Fs dividing the failure pressure, 1 or more; Fs = 1 / design factor, so 1.39 for 0.72 [-]"
         }
       ],
       "method_references": [
-        "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701 (a US government report; no data bundled)"
+        "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
       ],
       "edition_basis": null,
       "status": "live",
@@ -5987,12 +5987,13 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The worldenergydata engine (_failure_pressure_b31g, _determine_verdict at main 63fa67f) and the hand evaluation of the issue case: OD 323.85 mm, wall 9.525 mm, 45 % deep, 150 mm long, SMYS 358.5 MPa: z = 150^2 / (323.85 x 9.525) = 7.294; M = sqrt(1 + 0.8 z) = 2.614; P_f = 1.1 x 358.5 x 2 x 9.525 / 323.85 x 0.7 / (1 - 0.3 / 2.614) = 18.343 MPa; safe 18.343 / 1.39 = 13.196 MPa, above MAOP 9.0 MPa: accept. No published worked example is pinned."
+        "comparator": "The worldenergydata engine (_failure_pressure_b31g, _determine_verdict at main 63fa67f) and the hand evaluation of the issue case: OD 323.85 mm, wall 9.525 mm, 45 % deep, 150 mm long, SMYS 358.5 MPa: z = 150^2 / (323.85 x 9.525) = 7.294; M = sqrt(1 + 0.8 z) = 2.614; P_f = 1.1 x 358.5 x 2 x 9.525 / 323.85 x 0.7 / (1 - 0.3 / 2.614) = 18.343 MPa, below the cap 2 x 358.5 x 9.525 / 323.85 = 21.088 MPa; safe 18.343 / 1.39 = 13.196 MPa, above MAOP 9.0 MPa: accept. The engine applies no cap; the cap is checked by hand. No published worked example is pinned."
       },
       "known_limits": [
         "Original B31G only: the modified criterion (0.85 shape factor, flow stress SMYS + 69 MPa, ORNL section 2.2.2) is not applied.",
         "One isolated axial defect under internal pressure; no interaction, no axial or bending load, no remaining life.",
-        "The verdict follows the user's safety factor; the tool qualifies no factor for a pipeline class."
+        "The verdict follows the user's safety factor; the tool qualifies no factor for a pipeline class.",
+        "T = 1: no temperature derating in the cap 2 S t F T / D."
       ]
     },
     {

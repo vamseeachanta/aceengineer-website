@@ -244,7 +244,11 @@ def pipe_corrosion_b31g(a):
 
     # Unrounded engine values: assess_ffs rounds both pressures to four places.
     pf = _failure_pressure_b31g(a["depth_pct_wall"], a["length_mm"], a["od_mm"], a["wall_mm"], a["smys_mpa"])
-    safe = pf / a["safety_factor"]  # assess_ffs: safe pressure = failure pressure / safety factor
+    # assess_ffs divides the failure pressure by the safety factor and applies no cap. ORNL/TM-2019/1192 equations 5
+    # and 6 cap P' at P = 2 S t F T / D (sections 2.4.1 and 3.5); with F = 1 / safety factor and T = 1 that is
+    # min(pf, 2 S t / D) / safety factor. The cap is the one step added to the engine; its verdict is the engine's.
+    intact = 2.0 * a["wall_mm"] / a["od_mm"] * a["smys_mpa"]
+    safe = min(pf, intact) / a["safety_factor"]
     return {"failure_pressure_mpa": pf, "safe_pressure_mpa": safe,
             "verdict": _determine_verdict(safe, a["maop_mpa"], a["depth_pct_wall"], pf)}
 

@@ -4,7 +4,7 @@
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
-  "pipe_corrosion_b31g": "The engine returns no length parameter, branch, Folias factor, flow stress or pressure ratio: length_parameter_z, branch, folias_factor, flow_stress_mpa and safe_pressure_to_maop are closed forms of the engine docstring, checked in tests/js/mcp-tool-pipe-corrosion-b31g.test.js.",
+  "pipe_corrosion_b31g": "The engine returns no length parameter, branch, Folias factor, flow stress, pressure ratio, cap or governing condition: length_parameter_z, branch, folias_factor, flow_stress_mpa, pressure_cap_mpa, safe_pressure_capped, governing_condition and safe_pressure_to_maop are closed forms of the engine docstring and ORNL/TM-2019/1192 equations 5 and 6, checked in tests/js/mcp-tool-pipe-corrosion-b31g.test.js. safe_pressure_mpa adds one step to the engine's failure pressure: the cap of equations 5 and 6, min(P_f, 2 SMYS t / D) / safety factor; the verdict is the engine's _determine_verdict on that safe pressure.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles."
  },
  "known_drift": {},
@@ -2401,7 +2401,7 @@
     "safe_pressure_mpa": {
      "rel": 1e-12,
      "abs": 0,
-     "basis": "same closed-form arithmetic in the same order"
+     "basis": "same closed-form arithmetic in the same order, with the ORNL equations 5 and 6 cap applied by the adapter"
     },
     "verdict": {
      "rel": 0,
@@ -2504,6 +2504,30 @@
       "smys_mpa": 448,
       "maop_mpa": 12,
       "safety_factor": 1.25
+     }
+    },
+    {
+     "label": "5 % deep, 400 mm long: the cap 2 SMYS t / D binds, accept",
+     "arguments": {
+      "od_mm": 323.85,
+      "wall_mm": 9.525,
+      "depth_pct_wall": 5,
+      "length_mm": 400,
+      "smys_mpa": 358.5,
+      "maop_mpa": 9.0,
+      "safety_factor": 1.39
+     }
+    },
+    {
+     "label": "5 % deep, 400 mm long, MAOP 15.5 MPa: repair under the cap (the uncapped 15.854 MPa would accept)",
+     "arguments": {
+      "od_mm": 323.85,
+      "wall_mm": 9.525,
+      "depth_pct_wall": 5,
+      "length_mm": 400,
+      "smys_mpa": 358.5,
+      "maop_mpa": 15.5,
+      "safety_factor": 1.39
      }
     }
    ]

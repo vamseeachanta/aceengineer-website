@@ -1,6 +1,6 @@
 {
  "tool": "pipe_corrosion_b31g",
- "review_basis": "failure_pressure_mpa and verdict are worldenergydata values, not the tool's: pipeline_safety.workflow._failure_pressure_b31g and _determine_verdict at worldenergydata main 63fa67f, called unrounded (assess_ffs rounds to 4 places). safe_pressure_mpa is the failure pressure divided by the safety factor, as in assess_ffs. length_parameter_z, branch, folias_factor, flow_stress_mpa and safe_pressure_to_maop are not returned by the engine; they are the closed forms of the engine docstring (ORNL/TM-2019/1192 equations 5, 6 and 8): z = L^2/(D t), long flaw when L > sqrt(20 D t), M = sqrt(1 + 0.8 z), flow stress 1.1 x SMYS. Hand check of the tool example: z = 22500 / 3084.67 = 7.294; M = 2.614; P_f = 23.197 x 0.7 / (1 - 0.3 / 2.614) = 18.343 MPa; 18.343 / 1.39 = 13.196 MPa >= MAOP 9.0 MPa: accept. The refusals are the engine's scope checks (depth 0 to 80 %, a positive bore).",
+ "review_basis": "failure_pressure_mpa is the worldenergydata value, not the tool's: pipeline_safety.workflow._failure_pressure_b31g at worldenergydata main 63fa67f (unchanged at 3456e1c), called unrounded (assess_ffs rounds to 4 places). safe_pressure_mpa is ORNL/TM-2019/1192 equations 5 and 6 with their cap (sections 2.4.1 and 3.5): P' = min(P_f, 2 SMYS t / D) / safety factor, F = 1 / safety factor and T = 1; the engine divides without the cap. The verdict is the engine's _determine_verdict on that safe pressure. length_parameter_z, branch, folias_factor, flow_stress_mpa, pressure_cap_mpa, safe_pressure_capped, governing_condition and safe_pressure_to_maop are not returned by the engine; they are closed forms of ORNL equations 5, 6 and 8: z = L^2/(D t), long flaw when L > sqrt(20 D t), M = sqrt(1 + 0.8 z), flow stress 1.1 x SMYS, cap 2 SMYS t / D / safety factor. Values are evaluated in Python, not by the tool. Hand check of the tool example: z = 22500 / 3084.67 = 7.294; M = 2.614; P_f = 23.197 x 0.7 / (1 - 0.3 / 2.614) = 18.343 MPa, below the cap 358.5 / 17 = 21.088 MPa (2t/D = 19.05 / 323.85 = 1/17); 18.343 / 1.39 = 13.196 MPa >= MAOP 9.0 MPa: accept. Cap case: 5 % deep, 400 mm long is a long flaw, P_f = 23.197 x 0.95 = 22.037 MPa > 21.088 MPa, so P' = 21.088 / 1.39 = 15.171 MPa, not 22.037 / 1.39 = 15.854 MPa. The refusals are the engine's scope checks (depth 0 to 80 %, a positive bore).",
  "cases": [
   {
    "label": "issue #914 case, short flaw: accept (the tool example)",
@@ -17,16 +17,19 @@
     "result": {
      "failure_pressure_mpa": 18.34271754553716,
      "safe_pressure_mpa": 13.196199673048318,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": false,
      "length_parameter_z": 7.294132235323294,
      "branch": "short flaw",
      "folias_factor": 2.614441773736534,
      "flow_stress_mpa": 394.35,
      "verdict": "accept",
+     "governing_condition": "safe pressure",
      "safe_pressure_to_maop": 1.4662444081164798
     },
     "warnings": [],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701 (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
     ]
    }
   },
@@ -45,16 +48,19 @@
     "result": {
      "failure_pressure_mpa": 12.758382352941178,
      "safe_pressure_mpa": 9.178692340245453,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": false,
      "length_parameter_z": 51.869384784521195,
      "branch": "long flaw",
      "folias_factor": null,
      "flow_stress_mpa": 394.35,
      "verdict": "repair",
+     "governing_condition": "safe pressure",
      "safe_pressure_to_maop": 0.9178692340245453
     },
     "warnings": [],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701 (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
     ]
    }
   },
@@ -73,18 +79,21 @@
     "result": {
      "failure_pressure_mpa": 13.599532155411136,
      "safe_pressure_mpa": 9.783836083029595,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": false,
      "length_parameter_z": 7.294132235323294,
      "branch": "short flaw",
      "folias_factor": 2.614441773736534,
      "flow_stress_mpa": 394.35,
      "verdict": "replace",
+     "governing_condition": "depth",
      "safe_pressure_to_maop": 1.0870928981143995
     },
     "warnings": [
      "A defect of 80 % of the wall or deeper is replace by this screen, whatever the pressure."
     ],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701 (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
     ]
    }
   },
@@ -102,17 +111,84 @@
    "outcome": {
     "result": {
      "failure_pressure_mpa": 23.197058823529414,
-     "safe_pressure_mpa": 16.688531527719004,
+     "safe_pressure_mpa": 15.171392297926367,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": true,
      "length_parameter_z": 7.294132235323294,
      "branch": "short flaw",
      "folias_factor": 2.614441773736534,
      "flow_stress_mpa": 394.35,
      "verdict": "accept",
-     "safe_pressure_to_maop": 1.8542812808576672
+     "governing_condition": "safe pressure",
+     "safe_pressure_to_maop": 1.685710255325152
     },
     "warnings": [],
     "references": [
-     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701 (a US government report; no data bundled)"
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+    ]
+   }
+  },
+  {
+   "label": "5 % deep, 400 mm long: safe pressure capped at 2 SMYS t / D / 1.39 = 15.171 MPa",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 5,
+    "length_mm": 400,
+    "smys_mpa": 358.5,
+    "maop_mpa": 9.0,
+    "safety_factor": 1.39
+   },
+   "outcome": {
+    "result": {
+     "failure_pressure_mpa": 22.037205882352943,
+     "safe_pressure_mpa": 15.171392297926367,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": true,
+     "length_parameter_z": 51.869384784521195,
+     "branch": "long flaw",
+     "folias_factor": null,
+     "flow_stress_mpa": 394.35,
+     "verdict": "accept",
+     "governing_condition": "safe pressure",
+     "safe_pressure_to_maop": 1.685710255325152
+    },
+    "warnings": [],
+    "references": [
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
+    ]
+   }
+  },
+  {
+   "label": "safety factor 1: safe pressure equals failure pressure, MAOP 18 MPa: accept with a warning",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 45,
+    "length_mm": 150,
+    "smys_mpa": 358.5,
+    "maop_mpa": 18,
+    "safety_factor": 1
+   },
+   "outcome": {
+    "result": {
+     "failure_pressure_mpa": 18.34271754553716,
+     "safe_pressure_mpa": 18.34271754553716,
+     "pressure_cap_mpa": 21.08823529411765,
+     "safe_pressure_capped": false,
+     "length_parameter_z": 7.294132235323294,
+     "branch": "short flaw",
+     "folias_factor": 2.614441773736534,
+     "flow_stress_mpa": 394.35,
+     "verdict": "accept",
+     "governing_condition": "safe pressure",
+     "safe_pressure_to_maop": 1.0190398636409532
+    },
+    "warnings": [
+     "A safety factor of 1 leaves no margin: the safe pressure is the failure pressure or the cap 2 S t / D."
+    ],
+    "references": [
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (a US government report; no data bundled)"
     ]
    }
   },

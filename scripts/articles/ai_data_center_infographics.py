@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUTS = Path(__file__).with_name("ai_data_center_inputs.json")
 ECONOMICS = Path(__file__).with_name("ai_data_center_economics.json")
 ECONOMICS_CSV = "data/modules/cost/curated/ai_campus_economics_inputs.csv"
+LNG_DATA = ROOT / "assets/articles/lng-export-terminals-megaproject-cost-and-constraints/data"
 SVG_DIR = ROOT / "assets/articles/ai-data-centers"
 PAGES = {
     1: "ai-data-center-megaproject-cost-and-constraints.html",
@@ -109,6 +110,9 @@ def refresh_economics(digitalmodel: Path, worldenergydata: Path) -> dict:
     from digitalmodel.power.datacenter import campus_economics
 
     inputs = campus_economics.load_inputs(worldenergydata / ECONOMICS_CSV)
+    # The comparison uses the same rounded median as the LNG payback article.
+    lng = json.loads((LNG_DATA / "lng_export_economics.json").read_text(encoding="utf-8"))
+    inputs["lng_capex_mm"] = lng["inputs"]["plant"]["capex_usd"]["value"] / 1e6
     result = campus_economics.run(inputs)
     del result["irr_by_revenue"]
     # Six decimals keep the file stable between machines.
@@ -587,6 +591,27 @@ def table_results(e: dict) -> str:
         f"and {new['8%']:.1f}, {new['10%']:.1f} and {new['12%']:.1f} at the late 2026 equipment cost.", "table-a10")
 
 
+def terminal_comparison(data: dict) -> str:
+    with (LNG_DATA / "lng_cost_reference_class.csv").open(newline="", encoding="utf-8") as handle:
+        costs = {r["LNG_PROJECT_ID"]: float(r["FID_COST_USD_MM"]) / 1000
+                 for r in csv.DictReader(handle) if r["FID_COST_USD_MM"]}
+    low, high = sorted((costs["louisiana_lng"], costs["rio_grande_lng_p1"]))
+    cases = data["bottom_up_usd_bn"]
+    return (f"{cases['low']['base'] / high:.1f} to {cases['high']['base'] / low:.1f} terminals "
+            f"of USD {low:.1f} to {high:.1f} billion")
+
+
+def terminal_row(e: dict) -> str:
+    lng = e["lng_terminal"]
+    npv = f"{lng['npv_usd_bn']['8%']:.1f}".replace("-", "−")
+    return (
+        f'<tr><td>LNG terminal, 10 mtpa</td><td>{npv}</td><td>{lng["irr"] * 100:.1f} %</td>'
+        f'<td style="text-align:left">USD {e["inputs"]["lng_capex_mm"] / 1000:.1f} billion; fee of USD 2.75 per MMBtu '
+        'on 90 % of output for 20 years; USD 0.81 operating cost <a href="#ref-118">[118]</a>; '
+        'capital phased as the facility here, first LNG after four years</td></tr>'
+    )
+
+
 BUILDERS = {1: part_1, 2: part_2, 3: part_3, 4: part_4, 5: part_5}
 MARK = re.compile(r"(<!-- infographic:start -->\n).*?(\n<!-- infographic:end -->)", re.S)
 
@@ -599,6 +624,7 @@ SLOTS = {
     "irr": (APPENDIX_A, fig_irr, "appendix-a-irr.svg"),
     "cash-flow": (APPENDIX_A, table_cash_flow, None),
     "results": (APPENDIX_A, table_results, None),
+    "lng-return": (APPENDIX_A, terminal_row, None),
 }
 
 
@@ -626,13 +652,19 @@ def main() -> int:
         page.write_text(html, encoding="utf-8")
         print(f"part {part}: {page.name}")
     economics = json.loads(ECONOMICS.read_text(encoding="utf-8"))
+    replacements = [
+        (APPENDIX_A, "terminals", terminal_comparison(data)),
+        (PAGES[1], "lng-irr", f"{economics['lng_terminal']['irr'] * 100:.1f} %"),
+    ]
     for name, (file, build, image) in SLOTS.items():
         body = build(economics)
         if image:
             (SVG_DIR / image).write_text(body + "\n", encoding="utf-8")
+        replacements.append((file, name, f"\n{body}\n"))
+    for file, name, body in replacements:
         page = ROOT / "content/blog" / file
-        slot = re.compile(rf"(<!-- slot:{name}:start -->\n).*?(<!-- slot:{name}:end -->)", re.S)
-        html, hits = slot.subn(lambda m: m.group(1) + body + "\n" + m.group(2), page.read_text(encoding="utf-8"))
+        slot = re.compile(rf"(<!-- slot:{name}:start -->).*?(<!-- slot:{name}:end -->)", re.S)
+        html, hits = slot.subn(lambda m: m.group(1) + body + m.group(2), page.read_text(encoding="utf-8"))
         if hits != 1:
             raise SystemExit(f"{page.name}: expected one slot {name}, found {hits}")
         page.write_text(html, encoding="utf-8")

@@ -75,7 +75,10 @@ function compute(args) {
 
   const warnings = [];
   if (args.mud_kn_m3 > 0 && args.mud_kn_m3 < args.water_kn_m3) {
-    warnings.push('The drilling fluid is lighter than seawater, so the bore contents reduce the tension.');
+    // Equal fluid heads can differ by a rounding error after multiplication.
+    const roundoff = Number.EPSILON * args.bore_area_m2 * args.water_kn_m3 * args.water_column_m;
+    const effect = Math.abs(contents) <= roundoff ? 'do not change' : contents < 0 ? 'reduce' : 'increase';
+    warnings.push(`The drilling fluid is lighter than seawater. At the given column heights, the bore contents ${effect} the tension.`);
   }
   if (args.mud_column_m < args.water_column_m) {
     warnings.push('The mud column is shorter than the seawater column. In a riser full of mud down to the point of consideration it is '
@@ -126,8 +129,11 @@ function compute(args) {
       args.f_wt === undefined && args.f_bt === undefined
         ? `f_wt = ${F_WT_HELD} and f_bt = ${F_BT_HELD} as held by digitalmodel; give f_wt and f_bt to use the values of the edition that applies.`
         : `f_wt = ${fwt} and f_bt = ${fbt}${args.f_wt === undefined || args.f_bt === undefined ? '; the factor not given is the one held by digitalmodel' : ', as given'}.`,
-      ...(fwt < F_WT_HELD || fbt > F_BT_HELD
-        ? [`f_wt below ${F_WT_HELD} and f_bt above ${F_BT_HELD} are for a riser accurately weighed and measured only (ABS GN 2017, eq. (3.2)).`]
+      ...(fwt < F_WT_HELD
+        ? [`Use f_wt below ${F_WT_HELD} only if the riser has been accurately weighed (ABS GN 2017, 3/3 iii).`]
+        : []),
+      ...(fbt > F_BT_HELD
+        ? [`Use f_bt above ${F_BT_HELD} only if the buoyancy material was weighed while submerged and compressed to the pressure at its rated water depth (ABS GN 2017, 3/3 iii).`]
         : []),
       'Ws is the weight in water of the riser below the slip ring, down to the point of consideration (usually the LMRP), '
         + 'flooded with seawater, so the fluid heads are counted once, in the contents term. Hm and Hw run to the same point.',
@@ -195,6 +201,19 @@ module.exports = {
   // digitalmodel cites the factors to the 1993 edition and the equations to the 2017 edition with its clause text unconfirmed.
   editionBasis: EDITION_NOT_ESTABLISHED,
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Hand check of the first golden case (review basis): Ws fwt = 4,200 kN, Bn fbt = 2,400 kN, contents term '
+        + '0.19 x (14 x 1520 - 10.05 x 1500) = 1,178.95 kN, T_SRmin = 2,978.95 kN; T_min = 2,978.95 x 6 / (0.9 x 5) x 1.02 = 4,051.372 kN; '
+        + 'with no unit lost 3,376.143 kN. The inputs are invented. No published worked example is pinned.',
+    },
+    known_limits: [
+      'Connected mode only: dynamic tension, stroke, recoil, riser angle and tensioner capacity are not checked.',
+      'The held tension factors fwt 1.05 and fbt 0.96 cite the 1993 first edition of API RP 16Q; the clause text of the 2017 edition is not confirmed.',
+      'Efficiency, fleet-angle factor and weights are user data; the result is only as good as those inputs.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     label: { text: 'drilling riser top tension', intro: 'find the minimum top tension of a drilling riser' },

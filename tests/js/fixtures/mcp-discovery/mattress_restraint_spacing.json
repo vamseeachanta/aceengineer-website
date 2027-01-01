@@ -1,0 +1,17 @@
+{
+  "guidance": ["Coulomb friction","static, peak loads"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["line_h_n_per_m","line_lift_n_per_m","line_w_n_per_m","line_mu","mat_w_kn","mat_h_kn","mat_lift_kn","mat_mu","safety_factor"]},
+    "$.line_h_n_per_m": {"type":"number","minimum":0,"maximum":1000000,"unit":"N/m"},
+    "$.line_lift_n_per_m": {"type":"number","minimum":0,"maximum":1000000,"unit":"N/m"},
+    "$.line_w_n_per_m": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"unit":"N/m"},
+    "$.line_mu": {"type":"number","minimum":0,"maximum":2,"unit":"-"},
+    "$.mat_w_kn": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kN"},
+    "$.mat_h_kn": {"type":"number","minimum":0,"maximum":100000,"unit":"kN"},
+    "$.mat_lift_kn": {"type":"number","minimum":0,"maximum":100000,"unit":"kN"},
+    "$.mat_mu": {"type":"number","minimum":0,"maximum":2,"unit":"-"},
+    "$.safety_factor": {"type":"number","exclusiveMinimum":0,"maximum":10,"unit":"-"},
+    "$.spacing_m": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"m"},
+    "$.line_type": {"type":"string","enum":["pipeline","cable"],"default":"pipeline"}
+  }
+}

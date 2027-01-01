@@ -184,6 +184,23 @@
     "load_mw": 0.3,
     "n_plus_k": 1
    }
+  },
+  {
+   "label": "Decimal ratings 10.1, 20.2 and 60.7 MW at 30.3 MW, N+1: zero margin in floating point passes (digitalmodel#8118)",
+   "arguments": {
+    "unit_ratings_mw": [
+     10.1,
+     20.2,
+     60.7
+    ],
+    "forced_outage_rates": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "load_mw": 30.3,
+    "n_plus_k": 1
+   }
   }
  ]
 }

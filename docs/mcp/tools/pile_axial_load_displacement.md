@@ -1,6 +1,12 @@
 # `pile_axial_load_displacement`
 
-`pile_axial_load_displacement` traces the axial load-displacement curve of a single pile in static compression. Each soil layer carries an API RP 2GEO Sec. 8.4 t-z curve built from the caller's peak unit shaft friction (clay: tmax at 0.01 D, then the residual ratio of 0.70 to 0.90 at 0.02 D; sand: tmax at 2.54 mm); the tip carries the Q-z curve to q A at 0.1 D. The digitalmodel load-transfer march starts at the tip, adds the friction of each element of at most 0.5 m and its elastic shortening under EA, and gives one curve point per tip displacement (40 points, log-spaced to 0.1 D). With `head_load_kn` the head displacement at that load is bisected on the rising branch; a load above the peak traced head load is not established. The static capacity method that gives tmax and q is not part of this tool. The inputs below are made up.
+`pile_axial_load_displacement` traces the axial load-displacement curve of a single pile in static compression. Sand uses the legacy linear t-z spring in digitalmodel. Friction rises to tmax at 2.54 mm and stays constant. The API RP 2GEO Sec. 8.4 attribution is assumed, not checked, for clay t-z and tip Q-z only. Clay reaches tmax at 0.01 D and a residual ratio of 0.70 to 0.90 at 0.02 D. The tip reaches q A at 0.1 D.
+
+The digitalmodel load-transfer march starts at the tip and adds the friction and elastic shortening of each element. Each layer has equal elements no longer than 0.5 m or 0.1/λ, whichever is smaller. Here λ = sqrt(k π D / EA) and k is the initial t-z slope. The tool refuses piles that need more than 3,000 elements.
+
+The tool reports 40 points at tip displacements spaced logarithmically from 1e-4 D to 0.1 D. It refines local peaks between samples and bisects the tip displacement on the first rising branch that reaches `head_load_kn`. Bisection stops when the bracket width falls to 1e-13 of its upper bound or after 200 steps. A load above the refined peak and a load the search cannot match within 1e-9 relative error both return `not established` with a null head displacement. The warning distinguishes the two cases.
+
+The caller supplies tmax and q. The inputs below are made up.
 
 Prompt:
 
@@ -377,4 +383,10 @@ Result:
 }
 ```
 
+Warning: The traced head load decreases as the clay t-z springs soften to the residual ratio beyond 0.01 D.
+
 The 25 m pile has 50 elements of 0.5 m. Under 5,000 kN the tip moves 0.007972 m (0.00664 D), so the tip carries 1,206.331 kN on the Q-z curve and the shaft carries 3,793.669 kN; the head settles 0.013873 m. The peak traced head load is 6,936.717 kN, at the last point (tip displacement 0.1 D): the clay shaft is at its residual, 0.8 x π x 1.2 x (5 x 15 + 10 x 35) = 1,281.770 kN, the sand shaft is fully mobilised, π x 1.2 x 10 x 60 = 2,261.947 kN, and the tip carries q A = 3,393.000 kN. It is below the sum of the peak shaft friction (3,864.159 kN) and q A because the clay has softened before the tip is fully mobilised.
+
+## Continual improvement
+
+Extend the comparison with digitalmodel to compressible piles that need shorter elements, including loads that barely move the tip.

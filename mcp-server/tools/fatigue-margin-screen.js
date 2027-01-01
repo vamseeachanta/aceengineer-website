@@ -2,7 +2,7 @@
 
 // Fatigue margin screen of an unwelded part: Goodman, Gerber and Soderberg factors of safety, Basquin life and
 // margin at a cycle count. Port of digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen (#8070, part of
-// digitalmodel#8062), with the same order of arithmetic. Material strengths are user inputs; no data are held.
+// digitalmodel#8062). Material strengths are user inputs; no data are held.
 
 const MARIN_KEYS = ['ka', 'kb', 'kc', 'kd', 'ke', 'kf'];
 const MARIN_NAMES = { ka: 'Surface', kb: 'Size', kc: 'Load', kd: 'Temperature', ke: 'Reliability', kf: 'Miscellaneous' };
@@ -14,29 +14,29 @@ const REFERENCES = [
   "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress",
 ];
 
-const strength = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 5000, description });
-const factor = description => ({ type: 'number', exclusiveMinimum: 0, maximum: 1, description });
+const strength = (description, title) => ({ type: 'number', exclusiveMinimum: 0, maximum: 5000, title, description });
+const factor = (description, title) => ({ type: 'number', exclusiveMinimum: 0, maximum: 1, title, description });
 
 const inputSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['stress_amplitude_mpa', 'mean_stress_mpa', 'ultimate_strength_mpa', 'endurance_limit_mpa'],
   properties: {
-    stress_amplitude_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 5000, description: 'Nominal alternating stress amplitude [MPa]' },
-    mean_stress_mpa: { type: 'number', minimum: -5000, maximum: 5000, description: 'Nominal mean stress, compression negative [MPa]' },
-    ultimate_strength_mpa: strength('Ultimate tensile strength Sut [MPa]'),
-    endurance_limit_mpa: strength("Uncorrected endurance limit Se' [MPa]"),
-    kt: { type: 'number', minimum: 1, maximum: 20, description: 'Stress concentration factor Kt, default 1 [dimensionless]' },
+    stress_amplitude_mpa: strength('Nominal alternating stress amplitude [MPa]', 'Nominal alternating [MPa]'),
+    mean_stress_mpa: { type: 'number', minimum: -5000, maximum: 5000, title: 'Nominal, compression negative [MPa]', description: 'Nominal mean stress, compression negative [MPa]' },
+    ultimate_strength_mpa: strength('Ultimate tensile strength Sut [MPa]', 'Tensile Sut [MPa]'),
+    endurance_limit_mpa: strength("Uncorrected endurance limit Se' [MPa]", "Uncorrected Se' [MPa]"),
+    kt: { type: 'number', minimum: 1, maximum: 20, title: 'Stress concentration, default 1 [dimensionless]', description: 'Stress concentration factor Kt, default 1 [dimensionless]' },
     surface_and_size_factors: {
       type: 'object',
       additionalProperties: false,
       description: 'Marin factors in (0, 1], 1 if missing',
-      properties: Object.fromEntries(MARIN_KEYS.map(k => [k, factor(`${MARIN_NAMES[k]} factor ${k} [dimensionless]`)])),
+      properties: Object.fromEntries(MARIN_KEYS.map(k => [k, factor(`${MARIN_NAMES[k]} factor ${k} [dimensionless]`, `${MARIN_NAMES[k]} [dimensionless]`)])),
     },
-    cycles: { type: 'number', exclusiveMinimum: 0, maximum: 1e12, description: 'Required cycles for the margin, default 1e6 [cycles]' },
-    yield_strength_mpa: strength('Yield strength Sy, for Soderberg and first-cycle yield [MPa]'),
-    notch_sensitivity: { type: 'number', minimum: 0, maximum: 1, description: 'Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]' },
-    fatigue_strength_fraction: factor('Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]'),
+    cycles: { type: 'number', exclusiveMinimum: 0, maximum: 1e12, title: 'For margin, default 1e6 [cycles]', description: 'Required cycles for the margin, default 1e6 [cycles]' },
+    yield_strength_mpa: strength('Yield strength Sy, for Soderberg and first-cycle yield [MPa]', 'Sy for Soderberg and first-cycle yield [MPa]'),
+    notch_sensitivity: { type: 'number', minimum: 0, maximum: 1, title: 'q, default 1 (Kf = Kt) [dimensionless]', description: 'Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]' },
+    fatigue_strength_fraction: factor('Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]', 'f of Sut at 1e3 cycles, default 0.9 [dimensionless]'),
   },
 };
 
@@ -68,6 +68,9 @@ function crossCheck(a) {
   const kf = 1.0 + q * (kt - 1.0);
   if (kf * a.mean_stress_mpa >= sut) {
     return 'mean_stress_mpa: mean stress (with Kf) reaches Sut: static failure, not a fatigue case';
+  }
+  if (a.mean_stress_mpa + a.stress_amplitude_mpa >= sut) {
+    return 'stress_amplitude_mpa: nominal tensile peak reaches or exceeds Sut, so fatigue life cannot be established';
   }
   return null;
 }
@@ -105,12 +108,17 @@ function compute(a) {
     nSod = sy !== null ? 1.0 / (sa / se + sm / sy) : null;
   }
 
+  const peakElastic = kt * (saNom + Math.abs(smNom));
   let nYield = null;
+  let nPeak = null;
   if (sy === null) {
     notEstablished.push('Soderberg factor and first-cycle yield: yield_strength_mpa not given');
   } else {
     nYield = sy / (sa + Math.abs(sm));
-    if (nYield < 1.0) warnings.push('first-cycle yield: sigma_max exceeds Sy');
+    nPeak = sy / peakElastic;
+    // Kt >= Kf, so this warning also covers every exceedance on the fatigue stresses.
+    if (nPeak < 1.0) warnings.push('First-cycle yield: the elastic peak stress (Kt times the nominal absolute peak) exceeds Sy. '
+      + 'Local yielding invalidates the elastic notch assumption.');
   }
 
   const fos = { goodman: nGood, gerber: nGerb, soderberg: nSod };
@@ -122,18 +130,22 @@ function compute(a) {
   // Basquin line through (1e3, f Sut) and (1e6, Se)
   const aB = (f * sut) ** 2 / se;
   const b = -Math.log10((f * sut) / se) / 3.0;
-  const sRev = sm > 0.0 ? sa / (1.0 - sm / sut) : sa;
+  // Resolve round-off at the two S-N endpoints before computing life and margin.
+  const atStress = (value, limit) => Math.abs(value - limit) <= 4 * Number.EPSILON * limit;
+  let sRev = sm > 0.0 ? sa * sut / (sut - sm) : sa;
+  if (atStress(sRev, se)) sRev = se;
+  else if (atStress(sRev, f * sut)) sRev = f * sut;
   const infinite = sRev <= se;
   let life = null;
   if (!infinite) {
-    life = (sRev / aB) ** (1.0 / b);
+    life = sRev === f * sut ? 1e3 : (sRev / aB) ** (1.0 / b);
     if (life < 1e3) warnings.push('Basquin life below 1e3 cycles: low-cycle regime, outside the high-cycle line');
   }
 
   let sf;
   if (nReq <= 1e6) {
     if (nReq < 1e3) warnings.push('cycles below 1e3: S-N line not valid; strength capped at f x Sut');
-    sf = aB * Math.max(nReq, 1e3) ** b;
+    sf = nReq <= 1e3 ? f * sut : nReq === 1e6 ? se : aB * nReq ** b;
   } else {
     sf = se;
     warnings.push('cycles above 1e6: Se taken as the fatigue strength (steels with a knee); '
@@ -153,6 +165,10 @@ function compute(a) {
       governing_criterion: governing,
       governing_factor_of_safety: fos[governing],
       first_cycle_yield_factor_of_safety: nYield,
+      first_cycle_yield_criterion: 'Langer line on the Kf-amplified stresses: n = Sy / (sigma_a + |sigma_m|)',
+      elastic_peak_stress_mpa: peakElastic,
+      elastic_peak_yield_factor_of_safety: nPeak,
+      elastic_peak_yield_criterion: 'n = Sy / (Kt (sigma_a,nom + |sigma_m,nom|)), the elastic peak, independent of the notch sensitivity',
       basquin: { a_mpa: aB, b, relation: 'Sf = a N^b, 1e3 <= N <= 1e6' },
       equivalent_reversed_stress_mpa: sRev,
       infinite_life: infinite,
@@ -165,7 +181,8 @@ function compute(a) {
     method: 'Stress-life method of Shigley Ch. 6. Corrected endurance limit Se = (product of Marin factors) x Se\'. '
       + 'Both stresses are multiplied by Kf = 1 + q (Kt - 1). Modified Goodman 1 / n = sa / Se + sm / Sut; Soderberg '
       + '1 / n = sa / Se + sm / Sy; Gerber n = (1/2) (Sut / sm)^2 (sa / Se) (-1 + sqrt(1 + (2 sm Se / (Sut sa))^2)); for a '
-      + 'compressive mean n = Se / sa (no benefit taken). The governing criterion is the lowest factor. Basquin line '
+      + 'compressive mean n = Se / sa (no benefit taken). The governing criterion is the lowest fatigue factor. '
+      + 'Yield is checked separately on the Kf stresses and the absolute elastic peak with Kt. Basquin line '
       + 'Sf = a N^b through (1e3, f Sut) and (1e6, Se); life from the Goodman equivalent reversed stress '
       + 'sigma_rev = sa / (1 - sm / Sut); margin of safety Sf(N) / sigma_rev - 1, with Sf = Se above 1e6 cycles.',
     references: [...REFERENCES],
@@ -200,11 +217,29 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'fatigue_margin_screen',
+  listTitle: 'Fatigue margin',
   title: 'Fatigue margin of an unwelded part (Goodman, Basquin)',
   description: 'Goodman, Gerber, Soderberg factors, S-N life and margin of an unwelded part (Shigley Ch. 6).',
   inputSchema,
   crossCheck,
   compute,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the golden reference case (the tool example), worked again in this batch: Se = 0.8 x 225 = '
+        + '180 MPa; Goodman n = 1 / (200/180 + 50/450) = 0.818; Soderberg n = 1 / (200/180 + 50/300) = 0.783 (governs); '
+        + 'sigma_rev = 200 / (1 - 50/450) = 225 MPa; Basquin a = 405^2 / 180 = 911.25 MPa, b = -log10(405/180) / 3 = -0.11739, '
+        + 'N = 1.494e5 cycles. The Shigley Ch. 6 closed forms are written by hand in the test of this tool; '
+        + 'the other golden values are digitalmodel fatigue.fatigue_margin.fatigue_margin_screen (review basis of the golden case). '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Unwelded parent material only: the mean-stress criteria do not apply to as-welded details.',
+      'Uniaxial stress with Kf on both the alternating and the mean stress; multiaxial and variable-amplitude loading are not covered.',
+      'Above 1e6 cycles Se is taken as the fatigue strength, which overstates the life of materials without an endurance limit.',
+      'Shigley Ch. 6 is cited at chapter level; equation numbers are not checked against the text.',
+    ],
+  },
   portedFrom: ['digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen'],
   source: 'mcp-server/tools/fatigue-margin-screen.js',
   links: {},

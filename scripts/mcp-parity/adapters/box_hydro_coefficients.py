@@ -22,5 +22,5 @@ def box_hydro_coefficients(a):
         out[f"added_inertia_{axis}_te_m2"] = added["dI"][axis]
         out[f"carot_{axis}"] = added["CArot"][axis]
         out[f"i_centre_{axis}_te_m2"] = inertia["I_centre"][axis]
-        out[f"i_cog_{axis}_te_m2"] = inertia["I_cog"][axis]
+        out[f"i_bottom_{axis}_te_m2"] = inertia["I_bottom"][axis]
     return out

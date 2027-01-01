@@ -1,0 +1,356 @@
+{
+ "tool": "fire_water_demand",
+ "review_basis": "Generated 2026-12-29 from digitalmodel, not from the tool: each result is process_piping.floater_screen.fire_water_demand(**arguments) at digitalmodel main 0824400f, run directly, keeping the zones, the demand, the two-path ring_main block (with its basis text) and the pump discharge pressure and head (null where the engine returns none). The warnings and references are the tool's own text. The refusal mirrors the engine ValueError 'hydrant_flow_m3_h must be positive'. Independent check: hand arithmetic and the line_pressure_drop tool in tests/js/mcp-tool-fire-water-demand.test.js (400 x 10 + 150 x 20 L/min = 420 m3/h; equal paths 210 m3/h each; laminar split in the inverse ratio of the lengths). Parity (scripts/mcp-parity/adapters/fire_water_demand.py) covers 6 cases.",
+ "cases": [
+  {
+   "label": "made-up two-zone deluge, 0.3 m ring main of 120 m and 360 m paths, 700 kPa remote (the tool example)",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.3,
+     "roughness_m": 0.000045,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 0.00000119,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15
+    },
+    "remote_pressure_required_kpa": 700
+   },
+   "outcome": {
+    "result": {
+     "zones": [
+      {
+       "name": "process deck",
+       "area_m2": 400,
+       "application_rate_lpm_m2": 10,
+       "flow_m3_h": 240
+      },
+      {
+       "name": "wellhead",
+       "area_m2": 150,
+       "application_rate_lpm_m2": 20,
+       "flow_m3_h": 180
+      }
+     ],
+     "deluge_flow_m3_h": 420,
+     "hydrant_flow_m3_h": 0,
+     "demand_m3_h": 420,
+     "ring_main": {
+      "status": "computed",
+      "path_a_flow_m3_h": 270.4911853578096,
+      "path_b_flow_m3_h": 149.50881464219037,
+      "path_a_velocity_m_s": 1.0629631904316421,
+      "path_b_velocity_m_s": 0.5875325157065318,
+      "path_a_velocity_check": {
+       "status": "not established",
+       "gap": "velocity limit by service not supplied"
+      },
+      "path_b_velocity_check": {
+       "status": "not established",
+       "gap": "velocity limit by service not supplied"
+      },
+      "minor_loss_k_a": 0,
+      "minor_loss_k_b": 0,
+      "head_loss_m": 0.37079150985033443,
+      "elevation_change_m": 15,
+      "basis": "one supply node and one remote offtake; both paths open"
+     },
+     "pump_discharge_pressure_kpa": 854.5043718740756,
+     "pump_head_m": 85.0099475180991
+    },
+    "warnings": [
+     "velocity check not established: velocity limit by service not supplied; no public table held"
+    ],
+    "references": [
+     "user basis project, rate table",
+     "Deluge demand = sum(area x application rate); rates from the caller's cited basis",
+     "Ring main split by equal Darcy-Weisbach head loss on the two paths (line_pressure_drop)"
+    ]
+   }
+  },
+  {
+   "label": "demand only, with 2 hydrants of 60 m3/h",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "hydrant_count": 2,
+    "hydrant_flow_m3_h": 60,
+    "hydrant_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    }
+   },
+   "outcome": {
+    "result": {
+     "zones": [
+      {
+       "name": "process deck",
+       "area_m2": 400,
+       "application_rate_lpm_m2": 10,
+       "flow_m3_h": 240
+      },
+      {
+       "name": "wellhead",
+       "area_m2": 150,
+       "application_rate_lpm_m2": 20,
+       "flow_m3_h": 180
+      }
+     ],
+     "deluge_flow_m3_h": 420,
+     "hydrant_flow_m3_h": 120,
+     "demand_m3_h": 540,
+     "ring_main": {
+      "status": "not established",
+      "gap": "ring_main not supplied"
+     },
+     "pump_discharge_pressure_kpa": null,
+     "pump_head_m": null
+    },
+    "warnings": [
+     "ring main and pump head not established: ring_main not supplied"
+    ],
+    "references": [
+     "user basis project, rate table",
+     "user basis project, rate table",
+     "Deluge demand = sum(area x application rate); rates from the caller's cited basis",
+     "Ring main split by equal Darcy-Weisbach head loss on the two paths (line_pressure_drop)"
+    ]
+   }
+  },
+  {
+   "label": "fittings K on both paths, a 2.5 m/s bound, unnamed zone, hydrants",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "area_m2": 800,
+      "application_rate_lpm_m2": 12.2
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "hydrant_count": 1,
+    "hydrant_flow_m3_h": 114,
+    "hydrant_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table",
+     "note": "made up"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.25,
+     "roughness_m": 0.000045,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 0.00000119,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": 15,
+     "minor_loss_k_a": 6,
+     "minor_loss_k_b": 11.5,
+     "velocity_limit_m_s": 2.5
+    },
+    "remote_pressure_required_kpa": 1000
+   },
+   "outcome": {
+    "result": {
+     "zones": [
+      {
+       "name": "zone 1",
+       "area_m2": 800,
+       "application_rate_lpm_m2": 12.2,
+       "flow_m3_h": 585.6
+      }
+     ],
+     "deluge_flow_m3_h": 585.6,
+     "hydrant_flow_m3_h": 114,
+     "demand_m3_h": 699.6,
+     "ring_main": {
+      "status": "computed",
+      "path_a_flow_m3_h": 431.64631852861277,
+      "path_b_flow_m3_h": 267.95368147138726,
+      "path_a_velocity_m_s": 2.4426184981776884,
+      "path_b_velocity_m_s": 1.5163076595855107,
+      "path_a_velocity_check": {
+       "status": "within",
+       "basis": "caller upper bound",
+       "limit_m_s": 2.5,
+       "margin_m_s": 0.05738150182231161,
+       "utilisation": 0.9770473992710753
+      },
+      "path_b_velocity_check": {
+       "status": "within",
+       "basis": "caller upper bound",
+       "limit_m_s": 2.5,
+       "margin_m_s": 0.9836923404144893,
+       "utilisation": 0.6065230638342043
+      },
+      "minor_loss_k_a": 6,
+      "minor_loss_k_b": 11.5,
+      "head_loss_m": 4.0463347390319,
+      "elevation_change_m": 15,
+      "basis": "one supply node and one remote offtake; both paths open"
+     },
+     "pump_discharge_pressure_kpa": 1191.4502570327404,
+     "pump_head_m": 118.53084332224442
+    },
+    "warnings": [],
+    "references": [
+     "user basis project, rate table",
+     "user basis project, rate table (made up)",
+     "Deluge demand = sum(area x application rate); rates from the caller's cited basis",
+     "Ring main split by equal Darcy-Weisbach head loss on the two paths (line_pressure_drop)"
+    ]
+   }
+  },
+  {
+   "label": "small bore, 1.2 m/s bound exceeded, a drop to the remote node",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "ring_main": {
+     "inner_diameter_m": 0.15,
+     "roughness_m": 0.000045,
+     "density_kg_m3": 1025,
+     "kinematic_viscosity_m2_s": 0.00000119,
+     "path_a_length_m": 120,
+     "path_b_length_m": 360,
+     "elevation_change_m": -4,
+     "velocity_limit_m_s": 1.2
+    },
+    "remote_pressure_required_kpa": 500
+   },
+   "outcome": {
+    "result": {
+     "zones": [
+      {
+       "name": "process deck",
+       "area_m2": 400,
+       "application_rate_lpm_m2": 10,
+       "flow_m3_h": 240
+      },
+      {
+       "name": "wellhead",
+       "area_m2": 150,
+       "application_rate_lpm_m2": 20,
+       "flow_m3_h": 180
+      }
+     ],
+     "deluge_flow_m3_h": 420,
+     "hydrant_flow_m3_h": 0,
+     "demand_m3_h": 420,
+     "ring_main": {
+      "status": "computed",
+      "path_a_flow_m3_h": 268.515866587436,
+      "path_b_flow_m3_h": 151.484133412564,
+      "path_a_velocity_m_s": 4.220802712690799,
+      "path_b_velocity_m_s": 2.381180111861897,
+      "path_a_velocity_check": {
+       "status": "exceeds",
+       "basis": "caller upper bound",
+       "limit_m_s": 1.2,
+       "margin_m_s": -3.0208027126907986,
+       "utilisation": 3.517335593908999
+      },
+      "path_b_velocity_check": {
+       "status": "exceeds",
+       "basis": "caller upper bound",
+       "limit_m_s": 1.2,
+       "margin_m_s": -1.1811801118618972,
+       "utilisation": 1.9843167598849143
+      },
+      "minor_loss_k_a": 0,
+      "minor_loss_k_b": 0,
+      "head_loss_m": 11.776444879769485,
+      "elevation_change_m": -4,
+      "basis": "one supply node and one remote offtake; both paths open"
+     },
+     "pump_discharge_pressure_kpa": 578.1673950096962,
+     "pump_head_m": 57.51869917137574
+    },
+    "warnings": [
+     "path a: velocity exceeds the selected upper bound",
+     "path b: velocity exceeds the selected upper bound"
+    ],
+    "references": [
+     "user basis project, rate table",
+     "Deluge demand = sum(area x application rate); rates from the caller's cited basis",
+     "Ring main split by equal Darcy-Weisbach head loss on the two paths (line_pressure_drop)"
+    ]
+   }
+  },
+  {
+   "label": "hydrants with no flow per hydrant are refused (the engine needs a positive flow)",
+   "arguments": {
+    "deluge_zones": [
+     {
+      "name": "process deck",
+      "area_m2": 400,
+      "application_rate_lpm_m2": 10
+     },
+     {
+      "name": "wellhead",
+      "area_m2": 150,
+      "application_rate_lpm_m2": 20
+     }
+    ],
+    "rate_basis": {
+     "standard": "user basis",
+     "edition": "project",
+     "clause": "rate table"
+    },
+    "hydrant_count": 2
+   },
+   "refused": "Input refused. hydrant_flow_m3_h must be positive when hydrant_count is positive. Received: hydrant_count 2. Correct the inputs named above and call again."
+  }
+ ]
+}

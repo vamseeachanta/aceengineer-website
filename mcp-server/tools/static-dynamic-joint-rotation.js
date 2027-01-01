@@ -158,7 +158,8 @@ function compute(a) {
       'Constant bore od_m - 2 wt_m along the stress joint; steel section only.',
     ],
     validity_range: [
-      'Rotations inside the joint table; the corrected dynamic rotation is refused outside it.',
+      'The tool refuses any dynamic rotation outside the table, including intermediate interpolation steps. '
+        + 'It does not check the pseudo-static or combined joint rotation against the table.',
       'Stress-joint stresses, von Mises and fatigue checks are not given here.',
     ],
     warnings,
@@ -176,6 +177,7 @@ const EXAMPLE = { od_m: 0.254, wt_m: 0.02, wt_top_m: 0.035, l1_m: 0.3, l_m: 3, t
 
 module.exports = {
   name: 'static_dynamic_joint_rotation',
+  listTitle: 'Flex joint rotation',
   title: 'Non-linear riser flex joint: pseudo-static and dynamic rotation and moment',
   description: 'Flex joint stiffness table: corrected rotations; series-spring correction, pre-run.',
   inputSchema,
@@ -186,6 +188,21 @@ module.exports = {
   source: 'mcp-server/tools/static-dynamic-joint-rotation.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'The synthetic workbook cases 4 and 5 of digitalmodel issue #7829, reproduced by digitalmodel '
+        + 'riser.flex_joint_profile to 1e-6 relative in its golden-case tests with the pre-run joint stiffness '
+        + 'inverted from the golden K (24 and 77 kN.m/deg), and digitalmodel parity at 69cf8e37 (4 cases). The tool example is case 4.',
+    },
+    known_limits: [
+      'No published flex-joint case or supplier calculation is compared; the workbook cases are synthetic.',
+      'The series-spring correction (1 + k_0/K)/(1 + k/K) is attributed by the workbook to a design manual that is not public; its source is not established.',
+      'The workbook\'s pre-run joint stiffness is not established: with k_0 as the pre-run stiffness, K differs from the golden K by about 6e-5 relative.',
+      'The joint table is interpolated linearly between points; the pseudo-static and combined rotations are not checked against the table range.',
+      'Constant bore, steel section only; stress-joint stresses, von Mises and fatigue are not given.',
+    ],
+  },
   catalog: {
     label: { text: 'non-linear flex-joint rotation', intro: 'correct joint rotations for a stiffness table' },
     page: {

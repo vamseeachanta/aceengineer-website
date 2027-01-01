@@ -78,11 +78,12 @@ describe('deckhand_status', () => {
     const { result } = envelope();
     const released = new Set(TOOLS.map(t => t.name));
     expect(result.in_proof.filter(row => released.has(row.tool))).toEqual([]);
-    // The committed snapshot (2026-12-25T13:04Z) lists 8 pull requests; #551, #553, #554 and #555 have merged since.
+    // The committed snapshot (2026-12-25T13:04Z) lists 8 pull requests; #551, #553, #554 and #555 have merged since,
+    // and #473 adds sea_state_response, a tool of this release: 8 - 5 = 3 remain.
     expect(result.in_proof.map(row => row.pull_request)).toEqual(
-      ['aceengineer-website#475', 'aceengineer-website#473', 'aceengineer-website#456', 'aceengineer-website#452']);
-    // All four opened 2026-12-20, 5 d 13 h 04 min before the snapshot: inside both windows.
-    expect(result.counts.in_proof).toEqual({ now: 4, entered_last_7_days: 4, entered_last_30_days: 4 });
+      ['aceengineer-website#475', 'aceengineer-website#456', 'aceengineer-website#452']);
+    // All three opened 2026-12-20, 5 d 13 h 04 min before the snapshot: inside both windows.
+    expect(result.counts.in_proof).toEqual({ now: 3, entered_last_7_days: 3, entered_last_30_days: 3 });
     // pipe_burst is live and in the snapshot's live rows; a stale pull request that adds it is still not in proof.
     const snap = require(SNAPSHOT);
     const saved = snap.in_proof;

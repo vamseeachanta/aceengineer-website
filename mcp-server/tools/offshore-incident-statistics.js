@@ -25,6 +25,14 @@ const UK_CATEGORIES = ['dangerous_occurrences_hydrocarbon_releases', 'dangerous_
 const US_PEOPLE = new Set(['fatalities', 'injuries']);
 const PERIOD_TYPES = new Set(['fiscal_year', 'fourth_quarter', 'calendar_year']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// BSEE footnote 1, attached to the Spills row of every year block on the listing (checked 1 Jan 2027). The table leaves
+// note empty for spills, so the tool adds the footnote to every spill period.
+const SPILL_NOTE = 'The numbers in the Spills column include spills of oil, drilling mud, and other chemicals.';
+const PERIOD_NAMES = {
+  fiscal_year: 'BSEE fiscal years (October to September, to FY2017)',
+  fourth_quarter: 'the October to December 2017 quarter',
+  calendar_year: 'calendar years (from 2018)',
+};
 let cached = null;
 
 // One CSV record per line; quoted fields may hold commas and doubled quotes.
@@ -72,7 +80,7 @@ function loadTables() {
       period_type: r.period_type,
       period_start: r.period_start,
       period_end: r.period_end,
-      note: r.note || null,
+      note: r.category === 'spills_1_bbl_or_more' ? [r.note, SPILL_NOTE].filter(Boolean).join(' ') : (r.note || null),
       source_url: r.source_url,
       workbook_url: r.workbook_url || null,
     };
@@ -109,9 +117,12 @@ function loadTables() {
 
 const yearField = side => ({
   type: 'integer',
+  title: `${side} year; 2017 = FY2017 + Q4 2017`,
   minimum: 1900,
   maximum: 2100,
-  description: `${side} year, inclusive; BSEE years to 2017 are fiscal (October to September)`,
+  description: `${side} year, inclusive. us_ocs: years to 2017 are BSEE fiscal years (October to September); 2017 also `
+    + 'selects the separate October to December 2017 quarter, so 2017 alone returns two periods covering 15 months; '
+    + 'years from 2018 are calendar years. uk: calendar years',
 });
 
 const inputSchema = {
@@ -122,11 +133,13 @@ const inputSchema = {
     region: {
       type: 'string',
       enum: ['us_ocs', 'uk'],
+      title: 'us_ocs (BSEE) or uk (HSE)',
       description: 'us_ocs: US outer continental shelf (BSEE); uk: UK offshore (HSE)',
     },
     category: {
       type: 'string',
       enum: [...US_CATEGORIES, ...UK_CATEGORIES],
+      title: 'Category of that region',
       description: 'us_ocs: the BSEE categories; uk: the series of HSE report figures 8 to 10. A category of the other region is refused',
     },
     start_year: yearField('First'),
@@ -159,8 +172,9 @@ function compute(args) {
   if (region === 'us_ocs') {
     const types = [...new Set(selected.map(r => r.period_type))];
     if (types.length > 1) {
-      warnings.push('The range mixes BSEE fiscal years (October to September, to FY2017), the October to December 2017 '
-        + 'quarter and calendar years (from 2018). Read each row with its period dates; do not treat the rows as equal years.');
+      const named = ['fiscal_year', 'fourth_quarter', 'calendar_year'].filter(t => types.includes(t)).map(t => PERIOD_NAMES[t]);
+      warnings.push(`The range mixes ${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}. Read each row with its `
+        + 'period dates; do not treat the rows as equal years.');
     }
     const differ = selected.filter(r => r.workbook_recount !== null && r.workbook_recount !== r.published_count);
     if (differ.length) {
@@ -199,11 +213,13 @@ function compute(args) {
       ? [`${entry.publisher}, ${entry.title}, ${entry.url} (retrieved ${entry.retrieved})`,
         'Table: worldenergydata data/modules/hse/incident_statistics/annual_counts.csv, built by worldenergydata.hse.incident_statistics']
       : [`${entry.publisher}, ${entry.title}, ${entry.url} (retrieved ${entry.retrieved}). ${entry.attribution}`,
-        'Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, transcribed from the count rows below report figures 8 to 10'],
+        'Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, built by scripts/hse/build_uk_offshore_statistics.py '
+          + 'from the count rows below report figures 8 to 10'],
     assumptions: [
       'Counts are as the authority publishes them; nothing is estimated, interpolated or forecast.',
       region === 'us_ocs'
-        ? 'BSEE counts incidents reported under its jurisdiction on the US outer continental shelf; its footnotes are kept in note.'
+        ? 'These are the counts BSEE publishes for the US outer continental shelf. Not every count is under BSEE jurisdiction '
+          + '(BSEE assigns some fatalities to the FAA or the USCG); BSEE footnotes, including that split, are kept in note.'
         : 'HSE counts UK offshore reports under its regime; category names follow the report figures.',
     ],
     validity_range: [
@@ -240,7 +256,8 @@ module.exports = {
     },
     known_limits: [
       'Counts, not rates: no work-hours are on file.',
-      'BSEE reports fiscal years to FY2017, then the 2017 fourth quarter, then calendar years.',
+      'BSEE reports fiscal years to FY2017, then the 2017 fourth quarter, then calendar years; the year 2017 returns both.',
+      'The counts are those BSEE publishes, not all under BSEE jurisdiction (2019 fatalities: two BSEE, two FAA, two USCG).',
       'US and UK categories differ and are not added together.',
       'The snapshot ends at the last year retrieved (BSEE 18 Dec 2026, HSE 21 Dec 2026); later revisions are not on file.',
     ],

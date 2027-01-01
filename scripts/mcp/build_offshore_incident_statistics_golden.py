@@ -21,6 +21,11 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "js" / "fixtures" / "mcp-golden" / "offshore_incident_statistics.json"
 SIDECAR = ROOT / "mcp-server" / "data" / "offshore_incident_statistics.json"
 PEOPLE = {"fatalities", "injuries"}
+# BSEE footnote 1 on the Spills row of every year block of the listing; the table leaves note empty for spills.
+SPILL_NOTE = "The numbers in the Spills column include spills of oil, drilling mud, and other chemicals."
+PERIOD_NAMES = [("fiscal_year", "BSEE fiscal years (October to September, to FY2017)"),
+                ("fourth_quarter", "the October to December 2017 quarter"),
+                ("calendar_year", "calendar years (from 2018)")]
 
 
 def us_rows(wed: Path) -> list[dict]:
@@ -36,7 +41,8 @@ def us_rows(wed: Path) -> list[dict]:
                 "period_type": r["period_type"],
                 "period_start": r["period_start"],
                 "period_end": r["period_end"],
-                "note": r["note"] or None,
+                "note": (" ".join(x for x in (r["note"], SPILL_NOTE) if x) if r["category"] == "spills_1_bbl_or_more"
+                         else r["note"] or None),
                 "source_url": r["source_url"],
                 "workbook_url": r["workbook_url"] or None,
             })
@@ -68,10 +74,12 @@ def outcome(tables, sidecar, region, category, start, end):
     entry = sidecar[region]
     warnings = []
     if region == "us_ocs":
-        if len({r["period_type"] for r in rows}) > 1:
+        types = {r["period_type"] for r in rows}
+        if len(types) > 1:
+            named = [name for t, name in PERIOD_NAMES if t in types]
             warnings.append(
-                "The range mixes BSEE fiscal years (October to September, to FY2017), the October to December 2017 "
-                "quarter and calendar years (from 2018). Read each row with its period dates; do not treat the rows as equal years.")
+                f"The range mixes {', '.join(named[:-1])} and {named[-1]}. "
+                "Read each row with its period dates; do not treat the rows as equal years.")
         differ = [r for r in rows if r["workbook_recount"] is not None and r["workbook_recount"] != r["published_count"]]
         if differ:
             warnings.append(
@@ -88,7 +96,8 @@ def outcome(tables, sidecar, region, category, start, end):
         source = {**{k: source[k] for k in ("publisher", "title", "url", "licence", "terms")}, "required_attribution": entry["attribution"],
                   "retrieved": entry["retrieved"], "csv_sha256": entry["csv_sha256"]}
         refs = [f"{entry['publisher']}, {entry['title']}, {entry['url']} (retrieved {entry['retrieved']}). {entry['attribution']}",
-                "Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, transcribed from the count rows below report figures 8 to 10"]
+                "Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, built by scripts/hse/build_uk_offshore_statistics.py "
+                "from the count rows below report figures 8 to 10"]
     if len(rows) > 1:
         warnings.append("Reporting rules and coverage change over time, so a change between years is not by itself a change in safety "
                         "performance. These are counts, not rates: no work-hours are on file.")
@@ -105,8 +114,12 @@ def outcome(tables, sidecar, region, category, start, end):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--worldenergydata", type=Path, required=True)
-    wed = parser.parse_args().worldenergydata
-    commit = subprocess.run(["git", "-C", str(wed), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    parser.add_argument("--commit", help="worldenergydata commit of the tables, when --worldenergydata is not a checkout "
+                        "(for example a folder holding the pinned copies, whose sha256 the sidecar records)")
+    opts = parser.parse_args()
+    wed = opts.worldenergydata
+    commit = opts.commit or subprocess.run(["git", "-C", str(wed), "rev-parse", "HEAD"], capture_output=True, text=True,
+                                           check=True).stdout.strip()
     tables = {"us_ocs": us_rows(wed), "uk": uk_rows(wed)}
     sidecar = json.loads(SIDECAR.read_text())
     good = [
@@ -114,6 +127,9 @@ def main() -> None:
         ("US lifting FY2007 (issue #916: 153)", ("us_ocs", "lifting", 2007, 2007)),
         ("US fatalities 2007 to 2009 (issue #916: FY2008 = 10, helicopter note)", ("us_ocs", "fatalities", 2007, 2009)),
         ("US fatalities 2016 to 2018, across the fiscal-to-calendar change", ("us_ocs", "fatalities", 2016, 2018)),
+        ("US lifting 2017 alone: FY2017 and the October to December 2017 quarter, 97 + 26 = 123", ("us_ocs", "lifting", 2017, 2017)),
+        ("US spills 2024 with BSEE footnote 1 (13)", ("us_ocs", "spills_1_bbl_or_more", 2024, 2024)),
+        ("US fatalities 2019, six counts of which BSEE assigns two to itself", ("us_ocs", "fatalities", 2019, 2019)),
         ("US injuries 2024 to 2025 (issue #916: 223 and 192)", ("us_ocs", "injuries", 2024, 2025)),
         ("UK hydrocarbon releases 2016 (issue #916: 61)", ("uk", "dangerous_occurrences_hydrocarbon_releases", 2016, 2016)),
         ("UK fatal injuries 2016 to 2025, with the provisional year", ("uk", "injuries_fatal", 2016, 2025)),

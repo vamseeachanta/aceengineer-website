@@ -4894,14 +4894,14 @@
           "type": "integer",
           "unit": null,
           "required": true,
-          "description": "First year, inclusive; BSEE years to 2017 are fiscal (October to September)"
+          "description": "First year, inclusive. us_ocs: years to 2017 are BSEE fiscal years (October to September); 2017 also selects the separate October to December 2017 quarter, so 2017 alone returns two periods covering 15 months; years from 2018 are calendar years. uk: calendar years"
         },
         {
           "name": "end_year",
           "type": "integer",
           "unit": null,
           "required": true,
-          "description": "Last year, inclusive; BSEE years to 2017 are fiscal (October to September)"
+          "description": "Last year, inclusive. us_ocs: years to 2017 are BSEE fiscal years (October to September); 2017 also selects the separate October to December 2017 quarter, so 2017 alone returns two periods covering 15 months; years from 2018 are calendar years. uk: calendar years"
         }
       ],
       "method_references": [
@@ -4921,7 +4921,8 @@
       },
       "known_limits": [
         "Counts, not rates: no work-hours are on file.",
-        "BSEE reports fiscal years to FY2017, then the 2017 fourth quarter, then calendar years.",
+        "BSEE reports fiscal years to FY2017, then the 2017 fourth quarter, then calendar years; the year 2017 returns both.",
+        "The counts are those BSEE publishes, not all under BSEE jurisdiction (2019 fatalities: two BSEE, two FAA, two USCG).",
         "US and UK categories differ and are not added together.",
         "The snapshot ends at the last year retrieved (BSEE 18 Dec 2026, HSE 21 Dec 2026); later revisions are not on file."
       ]

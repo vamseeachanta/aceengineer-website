@@ -5,6 +5,7 @@
  */
 const { server } = require('./mcp-tools/_helpers');
 
+const SPILL_NOTE = 'The numbers in the Spills column include spills of oil, drilling mud, and other chemicals.';
 const call = args => server().call('offshore_incident_statistics', args);
 const result = args => call(args).structuredContent.result;
 const one = (region, category, year, periodType) => {
@@ -43,6 +44,51 @@ describe('offshore_incident_statistics golden rows (issue #916)', () => {
 });
 
 describe('offshore_incident_statistics ranges', () => {
+  test('review round 2, point 1: 2019 fatalities are BSEE-published counts, not all under BSEE jurisdiction', () => {
+    const out = call({ region: 'us_ocs', category: 'fatalities', start_year: 2019, end_year: 2019 }).structuredContent;
+    expect(out.result.total_count).toBe(6);
+    expect(out.result.periods[0].note).toMatch(/Two fatalities under BSEE jurisdiction.*FAA.*USCG/);
+    const text = out.assumptions.join(' ');
+    expect(text).not.toMatch(/reported under its jurisdiction/);
+    expect(text).toMatch(/counts BSEE publishes/);
+    expect(text).toMatch(/Not every count is under BSEE jurisdiction/);
+  });
+
+  test('review round 2, point 2: every spill period keeps BSEE footnote 1 (oil, drilling mud and other chemicals)', () => {
+    const out = call({ region: 'us_ocs', category: 'spills_1_bbl_or_more', start_year: 2007, end_year: 2025 }).structuredContent;
+    expect(out.result.n_periods).toBe(20);
+    for (const row of out.result.periods) expect(row.note).toBe(SPILL_NOTE);
+    const y2024 = result({ region: 'us_ocs', category: 'spills_1_bbl_or_more', start_year: 2024, end_year: 2024 });
+    expect(y2024.total_count).toBe(13);
+    expect(y2024.periods[0].note).toBe(SPILL_NOTE);
+    // Other categories keep only their own footnotes.
+    expect(result({ region: 'us_ocs', category: 'lifting', start_year: 2024, end_year: 2024 }).periods[0].note).toBeNull();
+  });
+
+  test('review round 2, point 3: 2017 alone is FY2017 plus the 2017 quarter, and the warning names only those', () => {
+    const out = call({ region: 'us_ocs', category: 'lifting', start_year: 2017, end_year: 2017 }).structuredContent;
+    expect(out.result.periods.map(r => [r.period_type, r.published_count])).toEqual([['fiscal_year', 97], ['fourth_quarter', 26]]);
+    expect(out.result.total_count).toBe(123);
+    const mix = out.warnings.find(w => w.startsWith('The range mixes'));
+    expect(mix).toBe('The range mixes BSEE fiscal years (October to September, to FY2017) and the October to December 2017 '
+      + 'quarter. Read each row with its period dates; do not treat the rows as equal years.');
+    expect(mix).not.toMatch(/calendar/);
+    const quarterOn = call({ region: 'us_ocs', category: 'lifting', start_year: 2017, end_year: 2018 }).structuredContent;
+    expect(quarterOn.warnings.find(w => w.startsWith('The range mixes'))).toMatch(
+      /^The range mixes BSEE fiscal years \(October to September, to FY2017\), the October to December 2017 quarter and calendar years \(from 2018\)\./);
+    const yearText = require('../../mcp-server/tools/offshore-incident-statistics').inputSchema.properties.start_year.description;
+    expect(yearText).toMatch(/October to December 2017 quarter, so 2017 alone returns two periods covering 15 months/);
+    expect(yearText).toMatch(/from 2018 are calendar years/);
+  });
+
+  test('review round 2, point 4: the UK table is credited to scripts/hse/build_uk_offshore_statistics.py', () => {
+    const out = call({ region: 'uk', category: 'injuries_fatal', start_year: 2016, end_year: 2016 }).structuredContent;
+    expect(out.method.references.join(' ')).toMatch(/uk_offshore\/annual_counts\.csv, built by scripts\/hse\/build_uk_offshore_statistics\.py/);
+    const doc = require('fs').readFileSync(require('path').join(__dirname, '../../docs/mcp/tools/offshore_incident_statistics.md'), 'utf8');
+    expect(doc).toMatch(/uk_offshore\/annual_counts\.csv`, built by `scripts\/hse\/build_uk_offshore_statistics\.py`/);
+    expect(doc).not.toMatch(/and `data\/modules\/hse\/uk_offshore\/annual_counts\.csv`, built by `worldenergydata\.hse\.incident_statistics`/);
+  });
+
   test('2017 holds the fiscal year and the fourth quarter, in period order, with a mixed-period warning', () => {
     const out = call({ region: 'us_ocs', category: 'lifting', start_year: 2016, end_year: 2018 }).structuredContent;
     expect(out.result.periods.map(r => r.period_type)).toEqual(['fiscal_year', 'fiscal_year', 'fourth_quarter', 'calendar_year']);

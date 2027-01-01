@@ -346,6 +346,167 @@
    }
   },
   {
+   "label": "US lifting 2017 alone: FY2017 and the October to December 2017 quarter, 97 + 26 = 123",
+   "arguments": {
+    "region": "us_ocs",
+    "category": "lifting",
+    "start_year": 2017,
+    "end_year": 2017
+   },
+   "outcome": {
+    "result": {
+     "region": "us_ocs",
+     "category": "lifting",
+     "unit": "incidents",
+     "start_year": 2017,
+     "end_year": 2017,
+     "periods": [
+      {
+       "year": 2017,
+       "category": "lifting",
+       "published_count": 97,
+       "workbook_recount": 127,
+       "unit": "incidents",
+       "period_type": "fiscal_year",
+       "period_start": "2016-10-01",
+       "period_end": "2017-09-30",
+       "note": null,
+       "source_url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+       "workbook_url": "https://www.bsee.gov/sites/bsee.gov/files/incident-statistics/Incidents-FY-public-release/fy2017_public_release_2-22-2018.xlsx"
+      },
+      {
+       "year": 2017,
+       "category": "lifting",
+       "published_count": 26,
+       "workbook_recount": 26,
+       "unit": "incidents",
+       "period_type": "fourth_quarter",
+       "period_start": "2017-10-01",
+       "period_end": "2017-12-31",
+       "note": null,
+       "source_url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+       "workbook_url": "https://www.bsee.gov/sites/bsee.gov/files/cy2017-quarter4-public-release-3-2-2020.xlsx"
+      }
+     ],
+     "n_periods": 2,
+     "total_count": 123,
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+      "title": "Offshore Incident Statistics",
+      "url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+      "terms": "US federal government work; no licence statement found on the page (opened 30 Dec 2026)",
+      "retrieved": "2026-12-18",
+      "csv_sha256": "b9b7e491ccc4896648862de4b5140c0b5b6818670438a90b8510cf487d8684b0"
+     }
+    },
+    "warnings": [
+     "The range mixes BSEE fiscal years (October to September, to FY2017) and the October to December 2017 quarter. Read each row with its period dates; do not treat the rows as equal years.",
+     "For fiscal_year 2017 the recount of BSEE's own incident workbook differs from the count BSEE publishes. published_count is the published figure; workbook_recount is shown for reference.",
+     "Reporting rules and coverage change over time, so a change between years is not by itself a change in safety performance. These are counts, not rates: no work-hours are on file."
+    ],
+    "references": [
+     "Bureau of Safety and Environmental Enforcement (BSEE), Offshore Incident Statistics, https://www.bsee.gov/stats-facts/offshore-incident-statistics (retrieved 2026-12-18)",
+     "Table: worldenergydata data/modules/hse/incident_statistics/annual_counts.csv, built by worldenergydata.hse.incident_statistics"
+    ]
+   }
+  },
+  {
+   "label": "US spills 2024 with BSEE footnote 1 (13)",
+   "arguments": {
+    "region": "us_ocs",
+    "category": "spills_1_bbl_or_more",
+    "start_year": 2024,
+    "end_year": 2024
+   },
+   "outcome": {
+    "result": {
+     "region": "us_ocs",
+     "category": "spills_1_bbl_or_more",
+     "unit": "incidents",
+     "start_year": 2024,
+     "end_year": 2024,
+     "periods": [
+      {
+       "year": 2024,
+       "category": "spills_1_bbl_or_more",
+       "published_count": 13,
+       "workbook_recount": null,
+       "unit": "incidents",
+       "period_type": "calendar_year",
+       "period_start": "2024-01-01",
+       "period_end": "2024-12-31",
+       "note": "The numbers in the Spills column include spills of oil, drilling mud, and other chemicals.",
+       "source_url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+       "workbook_url": "https://www.bsee.gov/sites/bsee.gov/files/2026-04/cy-2024-excel-spreadsheet.xlsx"
+      }
+     ],
+     "n_periods": 1,
+     "total_count": 13,
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+      "title": "Offshore Incident Statistics",
+      "url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+      "terms": "US federal government work; no licence statement found on the page (opened 30 Dec 2026)",
+      "retrieved": "2026-12-18",
+      "csv_sha256": "b9b7e491ccc4896648862de4b5140c0b5b6818670438a90b8510cf487d8684b0"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Bureau of Safety and Environmental Enforcement (BSEE), Offshore Incident Statistics, https://www.bsee.gov/stats-facts/offshore-incident-statistics (retrieved 2026-12-18)",
+     "Table: worldenergydata data/modules/hse/incident_statistics/annual_counts.csv, built by worldenergydata.hse.incident_statistics"
+    ]
+   }
+  },
+  {
+   "label": "US fatalities 2019, six counts of which BSEE assigns two to itself",
+   "arguments": {
+    "region": "us_ocs",
+    "category": "fatalities",
+    "start_year": 2019,
+    "end_year": 2019
+   },
+   "outcome": {
+    "result": {
+     "region": "us_ocs",
+     "category": "fatalities",
+     "unit": "people",
+     "start_year": 2019,
+     "end_year": 2019,
+     "periods": [
+      {
+       "year": 2019,
+       "category": "fatalities",
+       "published_count": 6,
+       "workbook_recount": null,
+       "unit": "people",
+       "period_type": "calendar_year",
+       "period_start": "2019-01-01",
+       "period_end": "2019-12-31",
+       "note": "Two fatalities under BSEE jurisdiction. Two fatalities, resulting from a helicopter crash, are under FAA jurisdiction and two fatalities in a life capsule incident are under USCG jurisdiction.",
+       "source_url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+       "workbook_url": null
+      }
+     ],
+     "n_periods": 1,
+     "total_count": 6,
+     "source": {
+      "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+      "title": "Offshore Incident Statistics",
+      "url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+      "terms": "US federal government work; no licence statement found on the page (opened 30 Dec 2026)",
+      "retrieved": "2026-12-18",
+      "csv_sha256": "b9b7e491ccc4896648862de4b5140c0b5b6818670438a90b8510cf487d8684b0"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "Bureau of Safety and Environmental Enforcement (BSEE), Offshore Incident Statistics, https://www.bsee.gov/stats-facts/offshore-incident-statistics (retrieved 2026-12-18)",
+     "Table: worldenergydata data/modules/hse/incident_statistics/annual_counts.csv, built by worldenergydata.hse.incident_statistics"
+    ]
+   }
+  },
+  {
    "label": "US injuries 2024 to 2025 (issue #916: 223 and 192)",
    "arguments": {
     "region": "us_ocs",
@@ -453,7 +614,7 @@
     "warnings": [],
     "references": [
      "UK Health and Safety Executive, Offshore Statistics and Regulatory Activity Report 2025, https://www.hse.gov.uk/offshore/assets/docs/hsr2025.pdf (retrieved 2026-12-21). Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence.",
-     "Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, transcribed from the count rows below report figures 8 to 10"
+     "Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, built by scripts/hse/build_uk_offshore_statistics.py from the count rows below report figures 8 to 10"
     ]
    }
   },
@@ -613,7 +774,7 @@
     ],
     "references": [
      "UK Health and Safety Executive, Offshore Statistics and Regulatory Activity Report 2025, https://www.hse.gov.uk/offshore/assets/docs/hsr2025.pdf (retrieved 2026-12-21). Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence.",
-     "Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, transcribed from the count rows below report figures 8 to 10"
+     "Table: worldenergydata data/modules/hse/uk_offshore/annual_counts.csv, built by scripts/hse/build_uk_offshore_statistics.py from the count rows below report figures 8 to 10"
     ]
    }
   },

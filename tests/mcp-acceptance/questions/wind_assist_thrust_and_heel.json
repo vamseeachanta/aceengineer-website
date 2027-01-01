@@ -1,0 +1,36 @@
+[
+  {
+    "id": "wind_assist_thrust_and_heel-1",
+    "question": "Two rotor sails of 250 m² projected area each stand in a 10 m/s apparent wind on the beam, with the side force 15 m above the heel reference and standard air density. A made-up table (hand-calculation table, tool example) gives CL 2, 8 and 7 and CD 0.5, 2 and 6 at spin ratios 1, 2 and 3. Which spin ratio gives the most thrust, how much, and what is the worst heeling moment?",
+    "tools": [
+      "wind_assist_thrust_and_heel"
+    ],
+    "recorded": [
+      {
+        "name": "wind_assist_thrust_and_heel",
+        "arguments": {
+          "rig_type": "rotor_sail",
+          "area_m2": 250,
+          "count": 2,
+          "heel_lever_m": 15,
+          "table": [
+            { "setting": 1, "cl": 2, "cd": 0.5 },
+            { "setting": 2, "cl": 8, "cd": 2 },
+            { "setting": 3, "cl": 7, "cd": 6 }
+          ],
+          "table_source": "hand-calculation table (made up)",
+          "table_locator": "tool example",
+          "ship_speed_mps": 0,
+          "wind_reference": "apparent",
+          "wind_speed_mps": 10,
+          "wind_angle_deg": 90
+        }
+      }
+    ],
+    "numbers": [
+      { "source": "wind_assist_thrust_and_heel.result.best_thrust.thrust_n", "value": 245000, "tolerance": 1 },
+      { "source": "wind_assist_thrust_and_heel.result.best_thrust.setting", "value": 2, "tolerance": 0 },
+      { "source": "wind_assist_thrust_and_heel.result.worst_heel.heel_moment_nm", "value": 2756250, "tolerance": 1 }
+    ]
+  }
+]

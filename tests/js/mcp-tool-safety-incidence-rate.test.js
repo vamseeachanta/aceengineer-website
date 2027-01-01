@@ -94,4 +94,10 @@ describe('safety_incidence_rate', () => {
     expect(envelope.validity_range.join(' ')).toMatch(/no acceptance threshold/);
     expect(envelope.result).not.toHaveProperty('pass');
   });
+
+  test('the Cal/OSHA reference claims no revision year that could not be confirmed', () => {
+    const calosha = run(tool.example).method.references.find(r => r.startsWith('Cal/OSHA'));
+    expect(calosha).toMatch(/p\. 5/);
+    expect(calosha).not.toMatch(/\b(19|20)\d\d\b/);
+  });
 });

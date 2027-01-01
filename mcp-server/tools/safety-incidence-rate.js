@@ -94,7 +94,7 @@ function compute(args) {
     references: [
       `BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, "How to compute `
         + `incidence rates", ${BLS_URL} (US Government work, public domain)`,
-      'Cal/OSHA, Brief Guide to Recordkeeping Requirements, 2021 revision, p. 5, "Calculating Injury and Illness '
+      'Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, "Calculating Injury and Illness '
         + 'Incidence Rates", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf',
     ],
     assumptions: [

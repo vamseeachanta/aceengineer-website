@@ -1,0 +1,403 @@
+{
+ "tool": "lazy_wave_riser_shape",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "83ae3275cf7188ac24f595219f7cc28910d1fa5a",
+  "commit_is_origin_main": true,
+  "generated": "2027-01-01",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve"
+ ],
+ "outputs": {
+  "sag_bend_radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hog_bend_radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hangoff_to_buoyancy_arc_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hangoff_to_buoyancy_horizontal_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "buoyed_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "buoyed_horizontal_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "touchdown_arc_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "touchdown_horizontal_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_arc_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_horizontal_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "horizontal_force_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_force_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "top_tension_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_closure_error_m": {
+   "rel": 0,
+   "abs": 1e-09,
+   "basis": "closure residual of an exact construction: zero to rounding in both engines (engine refuses above 1e-6 m)"
+  },
+  "segments[].arc_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].horizontal_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].vertical_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].bend_radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].weight_n_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].segment": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up riser, 10 deg at hang-off, 1,500 m, sag 300 m, hog 500 m, 1,000 and 500 N/m uplift (the tool example)",
+   "arguments": {
+    "hangoff_angle_deg": 10,
+    "hangoff_to_seabed_m": 1500,
+    "sag_bend_above_seabed_m": 300,
+    "hog_bend_above_seabed_m": 500,
+    "bare_weight_n_m": 1000,
+    "buoyed_net_uplift_n_m": 500
+   },
+   "expected": {
+    "sag_bend_radius_m": 252.16597527672383,
+    "hog_bend_radius_m": 504.33195055344765,
+    "hangoff_to_buoyancy_arc_m": 1625.2108832251695,
+    "hangoff_to_buoyancy_horizontal_m": 793.8849482179421,
+    "buoyed_length_m": 1059.0422789664922,
+    "buoyed_horizontal_m": 910.9866366837408,
+    "touchdown_arc_m": 334.41456737112844,
+    "touchdown_horizontal_m": 275.9467322732621,
+    "total_arc_length_m": 3018.6677295627896,
+    "total_horizontal_distance_m": 1980.8183171749452,
+    "horizontal_force_n": 252165.97527672382,
+    "vertical_force_n": 1430104.3111130518,
+    "top_tension_n": 1452165.9752767235,
+    "vertical_closure_error_m": 0.0,
+    "segments[0].segment": "hangoff_to_sag_bend",
+    "segments[0].arc_length_m": 1430.1043111130518,
+    "segments[0].horizontal_distance_m": 614.3383621493338,
+    "segments[0].vertical_distance_m": 1200,
+    "segments[0].bend_radius_m": 252.16597527672383,
+    "segments[0].weight_n_m": 1000,
+    "segments[1].segment": "sag_bend_to_buoyancy_start",
+    "segments[1].arc_length_m": 195.10657211211765,
+    "segments[1].horizontal_distance_m": 179.5465860686083,
+    "segments[1].vertical_distance_m": 66.66666666666667,
+    "segments[1].bend_radius_m": 252.16597527672383,
+    "segments[1].weight_n_m": 1000,
+    "segments[2].segment": "buoyancy_start_to_hog_bend",
+    "segments[2].arc_length_m": 390.2131442242353,
+    "segments[2].horizontal_distance_m": 359.0931721372166,
+    "segments[2].vertical_distance_m": 133.33333333333334,
+    "segments[2].bend_radius_m": 504.33195055344765,
+    "segments[2].weight_n_m": -500,
+    "segments[3].segment": "hog_bend_to_buoyancy_end",
+    "segments[3].arc_length_m": 668.8291347422569,
+    "segments[3].horizontal_distance_m": 551.8934645465242,
+    "segments[3].vertical_distance_m": 333.3333333333333,
+    "segments[3].bend_radius_m": 504.33195055344765,
+    "segments[3].weight_n_m": -500,
+    "segments[4].segment": "buoyancy_end_to_touchdown",
+    "segments[4].arc_length_m": 334.41456737112844,
+    "segments[4].horizontal_distance_m": 275.9467322732621,
+    "segments[4].vertical_distance_m": 166.66666666666666,
+    "segments[4].bend_radius_m": 252.16597527672383,
+    "segments[4].weight_n_m": 1000
+   }
+  },
+  {
+   "label": "made-up deepwater riser, 12 deg, 2,200 m, sag 250 m, hog 420 m, 1,850 and 1,200 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 12,
+    "hangoff_to_seabed_m": 2200,
+    "sag_bend_above_seabed_m": 250,
+    "hog_bend_above_seabed_m": 420,
+    "bare_weight_n_m": 1850,
+    "buoyed_net_uplift_n_m": 1200
+   },
+   "expected": {
+    "sag_bend_radius_m": 511.8467125378967,
+    "hog_bend_radius_m": 789.0970151625908,
+    "hangoff_to_buoyancy_arc_m": 2678.1302257239763,
+    "hangoff_to_buoyancy_horizontal_m": 1411.988580580627,
+    "buoyed_length_m": 1099.7126862451762,
+    "buoyed_horizontal_m": 1017.283980219866,
+    "touchdown_arc_m": 443.24637735408265,
+    "touchdown_horizontal_m": 400.9609567379025,
+    "total_arc_length_m": 4221.089289323236,
+    "total_horizontal_distance_m": 2830.2335175383955,
+    "horizontal_force_n": 946916.4181951089,
+    "vertical_force_n": 4454891.492200198,
+    "top_tension_n": 4554416.418195108,
+    "vertical_closure_error_m": 0.0,
+    "segments[0].segment": "hangoff_to_sag_bend",
+    "segments[0].arc_length_m": 2408.04945524335,
+    "segments[0].horizontal_distance_m": 1153.0896582569949,
+    "segments[0].vertical_distance_m": 1950,
+    "segments[0].bend_radius_m": 511.8467125378967,
+    "segments[0].weight_n_m": 1850,
+    "segments[1].segment": "sag_bend_to_buoyancy_start",
+    "segments[1].arc_length_m": 270.08077048062614,
+    "segments[1].horizontal_distance_m": 258.89892232363206,
+    "segments[1].vertical_distance_m": 66.88524590163935,
+    "segments[1].bend_radius_m": 511.8467125378967,
+    "segments[1].weight_n_m": 1850,
+    "segments[2].segment": "buoyancy_start_to_hog_bend",
+    "segments[2].arc_length_m": 416.37452115763193,
+    "segments[2].horizontal_distance_m": 399.1358385822661,
+    "segments[2].vertical_distance_m": 103.11475409836065,
+    "segments[2].bend_radius_m": 789.0970151625908,
+    "segments[2].weight_n_m": -1200,
+    "segments[3].segment": "hog_bend_to_buoyancy_end",
+    "segments[3].arc_length_m": 683.3381650875442,
+    "segments[3].horizontal_distance_m": 618.1481416375998,
+    "segments[3].vertical_distance_m": 254.75409836065575,
+    "segments[3].bend_radius_m": 789.0970151625908,
+    "segments[3].weight_n_m": -1200,
+    "segments[4].segment": "buoyancy_end_to_touchdown",
+    "segments[4].arc_length_m": 443.24637735408265,
+    "segments[4].horizontal_distance_m": 400.9609567379025,
+    "segments[4].vertical_distance_m": 165.24590163934425,
+    "segments[4].bend_radius_m": 511.8467125378967,
+    "segments[4].weight_n_m": 1850
+   }
+  },
+  {
+   "label": "made-up shallow riser, 7 deg, 900 m, sag 120 m, hog 260 m, 650 and 300 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 7,
+    "hangoff_to_seabed_m": 900,
+    "sag_bend_above_seabed_m": 120,
+    "hog_bend_above_seabed_m": 260,
+    "bare_weight_n_m": 650,
+    "buoyed_net_uplift_n_m": 300
+   },
+   "expected": {
+    "sag_bend_radius_m": 108.25050593794774,
+    "hog_bend_radius_m": 234.5427628655534,
+    "hangoff_to_buoyancy_arc_m": 988.9897364890309,
+    "hangoff_to_buoyancy_horizontal_m": 397.2538656249542,
+    "buoyed_length_m": 571.8692143456645,
+    "buoyed_horizontal_m": 478.522518119271,
+    "touchdown_arc_m": 156.579522263443,
+    "touchdown_horizontal_m": 126.07830792082743,
+    "total_arc_length_m": 1717.4384730981385,
+    "total_horizontal_distance_m": 1001.8546916650527,
+    "horizontal_force_n": 70362.82885966603,
+    "vertical_force_n": 573059.2538854086,
+    "top_tension_n": 577362.8288596659,
+    "vertical_closure_error_m": 0.0,
+    "segments[0].segment": "hangoff_to_sag_bend",
+    "segments[0].arc_length_m": 881.6296213621671,
+    "segments[0].horizontal_distance_m": 302.47562672150264,
+    "segments[0].vertical_distance_m": 780,
+    "segments[0].bend_radius_m": 108.25050593794774,
+    "segments[0].weight_n_m": 650,
+    "segments[1].segment": "sag_bend_to_buoyancy_start",
+    "segments[1].arc_length_m": 107.36011512686375,
+    "segments[1].horizontal_distance_m": 94.77823890345152,
+    "segments[1].vertical_distance_m": 44.21052631578947,
+    "segments[1].bend_radius_m": 108.25050593794774,
+    "segments[1].weight_n_m": 650,
+    "segments[2].segment": "buoyancy_start_to_hog_bend",
+    "segments[2].arc_length_m": 232.61358277487145,
+    "segments[2].horizontal_distance_m": 205.3528509574783,
+    "segments[2].vertical_distance_m": 95.78947368421052,
+    "segments[2].bend_radius_m": 234.5427628655534,
+    "segments[2].weight_n_m": -300,
+    "segments[3].segment": "hog_bend_to_buoyancy_end",
+    "segments[3].arc_length_m": 339.2556315707931,
+    "segments[3].horizontal_distance_m": 273.16966716179274,
+    "segments[3].vertical_distance_m": 177.89473684210526,
+    "segments[3].bend_radius_m": 234.5427628655534,
+    "segments[3].weight_n_m": -300,
+    "segments[4].segment": "buoyancy_end_to_touchdown",
+    "segments[4].arc_length_m": 156.579522263443,
+    "segments[4].horizontal_distance_m": 126.07830792082743,
+    "segments[4].vertical_distance_m": 82.10526315789474,
+    "segments[4].bend_radius_m": 108.25050593794774,
+    "segments[4].weight_n_m": 650
+   }
+  },
+  {
+   "label": "made-up riser with strong buoyancy, 15 deg, 1,800 m, sag 200 m, hog 500 m, 900 and 2,700 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 15,
+    "hangoff_to_seabed_m": 1800,
+    "sag_bend_above_seabed_m": 200,
+    "hog_bend_above_seabed_m": 500,
+    "bare_weight_n_m": 900,
+    "buoyed_net_uplift_n_m": 2700
+   },
+   "expected": {
+    "sag_bend_radius_m": 558.7170979336797,
+    "hog_bend_radius_m": 186.2390326445599,
+    "hangoff_to_buoyancy_arc_m": 2634.749255517487,
+    "hangoff_to_buoyancy_horizontal_m": 1618.806152952013,
+    "buoyed_length_m": 432.56493894880043,
+    "buoyed_horizontal_m": 367.2194024571756,
+    "touchdown_arc_m": 748.106157874843,
+    "touchdown_horizontal_m": 615.7009319687113,
+    "total_arc_length_m": 3815.4203523411306,
+    "total_horizontal_distance_m": 2601.7264873779,
+    "horizontal_force_n": 502845.38814031176,
+    "vertical_force_n": 1876644.536891336,
+    "top_tension_n": 1942845.3881403117,
+    "vertical_closure_error_m": 0.0,
+    "segments[0].segment": "hangoff_to_sag_bend",
+    "segments[0].arc_length_m": 2085.160596545929,
+    "segments[0].horizontal_distance_m": 1132.8488775491974,
+    "segments[0].vertical_distance_m": 1600,
+    "segments[0].bend_radius_m": 558.7170979336797,
+    "segments[0].weight_n_m": 900,
+    "segments[1].segment": "sag_bend_to_buoyancy_start",
+    "segments[1].arc_length_m": 549.5886589715584,
+    "segments[1].horizontal_distance_m": 485.95727540281564,
+    "segments[1].vertical_distance_m": 225.0,
+    "segments[1].bend_radius_m": 558.7170979336797,
+    "segments[1].weight_n_m": 900,
+    "segments[2].segment": "buoyancy_start_to_hog_bend",
+    "segments[2].arc_length_m": 183.1962196571861,
+    "segments[2].horizontal_distance_m": 161.9857584676052,
+    "segments[2].vertical_distance_m": 75.0,
+    "segments[2].bend_radius_m": 186.2390326445599,
+    "segments[2].weight_n_m": -2700,
+    "segments[3].segment": "hog_bend_to_buoyancy_end",
+    "segments[3].arc_length_m": 249.36871929161433,
+    "segments[3].horizontal_distance_m": 205.2336439895704,
+    "segments[3].vertical_distance_m": 125.0,
+    "segments[3].bend_radius_m": 186.2390326445599,
+    "segments[3].weight_n_m": -2700,
+    "segments[4].segment": "buoyancy_end_to_touchdown",
+    "segments[4].arc_length_m": 748.106157874843,
+    "segments[4].horizontal_distance_m": 615.7009319687113,
+    "segments[4].vertical_distance_m": 375.0,
+    "segments[4].bend_radius_m": 558.7170979336797,
+    "segments[4].weight_n_m": 900
+   }
+  },
+  {
+   "label": "made-up near-vertical hang-off, 3 deg, 1,200 m, sag 150 m, hog 300 m, 1,200 and 400 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 3,
+    "hangoff_to_seabed_m": 1200,
+    "sag_bend_above_seabed_m": 150,
+    "hog_bend_above_seabed_m": 300,
+    "bare_weight_n_m": 1200,
+    "buoyed_net_uplift_n_m": 400
+   },
+   "expected": {
+    "sag_bend_radius_m": 57.987590029509334,
+    "hog_bend_radius_m": 173.962770088528,
+    "hangoff_to_buoyancy_arc_m": 1182.3329519880463,
+    "hangoff_to_buoyancy_horizontal_m": 274.0505574619135,
+    "buoyed_length_m": 586.6294071507683,
+    "buoyed_horizontal_m": 444.53236809207976,
+    "touchdown_arc_m": 119.67931527388681,
+    "touchdown_horizontal_m": 85.34862956209612,
+    "total_arc_length_m": 1888.6416744127014,
+    "total_horizontal_distance_m": 803.9315551160894,
+    "horizontal_force_n": 69585.1080354112,
+    "vertical_force_n": 1327762.9578540123,
+    "top_tension_n": 1329585.108035411,
+    "vertical_closure_error_m": 0.0,
+    "segments[0].segment": "hangoff_to_sag_bend",
+    "segments[0].arc_length_m": 1106.4691315450102,
+    "segments[0].horizontal_distance_m": 211.22173099331636,
+    "segments[0].vertical_distance_m": 1050,
+    "segments[0].bend_radius_m": 57.987590029509334,
+    "segments[0].weight_n_m": 1200,
+    "segments[1].segment": "sag_bend_to_buoyancy_start",
+    "segments[1].arc_length_m": 75.86382044303593,
+    "segments[1].horizontal_distance_m": 62.82882646859713,
+    "segments[1].vertical_distance_m": 37.5,
+    "segments[1].bend_radius_m": 57.987590029509334,
+    "segments[1].weight_n_m": 1200,
+    "segments[2].segment": "buoyancy_start_to_hog_bend",
+    "segments[2].arc_length_m": 227.59146132910783,
+    "segments[2].horizontal_distance_m": 188.48647940579139,
+    "segments[2].vertical_distance_m": 112.5,
+    "segments[2].bend_radius_m": 173.962770088528,
+    "segments[2].weight_n_m": -400,
+    "segments[3].segment": "hog_bend_to_buoyancy_end",
+    "segments[3].arc_length_m": 359.03794582166046,
+    "segments[3].horizontal_distance_m": 256.0458886862884,
+    "segments[3].vertical_distance_m": 225.0,
+    "segments[3].bend_radius_m": 173.962770088528,
+    "segments[3].weight_n_m": -400,
+    "segments[4].segment": "buoyancy_end_to_touchdown",
+    "segments[4].arc_length_m": 119.67931527388681,
+    "segments[4].horizontal_distance_m": 85.34862956209612,
+    "segments[4].vertical_distance_m": 75.0,
+    "segments[4].bend_radius_m": 57.987590029509334,
+    "segments[4].weight_n_m": 1200
+   }
+  }
+ ],
+ "not_compared": "hangoff_below_msl is a reporting datum that does not enter the geometry; the tool does not take it and the adapter passes 0. The engine's summary dict and to_legacy_dict are restatements of the compared values."
+}

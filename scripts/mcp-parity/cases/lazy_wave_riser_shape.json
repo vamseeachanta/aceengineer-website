@@ -1,0 +1,166 @@
+{
+ "tool": "lazy_wave_riser_shape",
+ "not_compared": "hangoff_below_msl is a reporting datum that does not enter the geometry; the tool does not take it and the adapter passes 0. The engine's summary dict and to_legacy_dict are restatements of the compared values.",
+ "ported_from": [
+  "digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve"
+ ],
+ "outputs": {
+  "sag_bend_radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hog_bend_radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hangoff_to_buoyancy_arc_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "hangoff_to_buoyancy_horizontal_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "buoyed_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "buoyed_horizontal_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "touchdown_arc_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "touchdown_horizontal_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_arc_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "total_horizontal_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "horizontal_force_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_force_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "top_tension_n": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vertical_closure_error_m": {
+   "rel": 0,
+   "abs": 1e-09,
+   "basis": "closure residual of an exact construction: zero to rounding in both engines (engine refuses above 1e-6 m)"
+  },
+  "segments[].arc_length_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].horizontal_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].vertical_distance_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].bend_radius_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].weight_n_m": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "segments[].segment": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "made-up riser, 10 deg at hang-off, 1,500 m, sag 300 m, hog 500 m, 1,000 and 500 N/m uplift (the tool example)",
+   "arguments": {
+    "hangoff_angle_deg": 10,
+    "hangoff_to_seabed_m": 1500,
+    "sag_bend_above_seabed_m": 300,
+    "hog_bend_above_seabed_m": 500,
+    "bare_weight_n_m": 1000,
+    "buoyed_net_uplift_n_m": 500
+   }
+  },
+  {
+   "label": "made-up deepwater riser, 12 deg, 2,200 m, sag 250 m, hog 420 m, 1,850 and 1,200 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 12,
+    "hangoff_to_seabed_m": 2200,
+    "sag_bend_above_seabed_m": 250,
+    "hog_bend_above_seabed_m": 420,
+    "bare_weight_n_m": 1850,
+    "buoyed_net_uplift_n_m": 1200
+   }
+  },
+  {
+   "label": "made-up shallow riser, 7 deg, 900 m, sag 120 m, hog 260 m, 650 and 300 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 7,
+    "hangoff_to_seabed_m": 900,
+    "sag_bend_above_seabed_m": 120,
+    "hog_bend_above_seabed_m": 260,
+    "bare_weight_n_m": 650,
+    "buoyed_net_uplift_n_m": 300
+   }
+  },
+  {
+   "label": "made-up riser with strong buoyancy, 15 deg, 1,800 m, sag 200 m, hog 500 m, 900 and 2,700 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 15,
+    "hangoff_to_seabed_m": 1800,
+    "sag_bend_above_seabed_m": 200,
+    "hog_bend_above_seabed_m": 500,
+    "bare_weight_n_m": 900,
+    "buoyed_net_uplift_n_m": 2700
+   }
+  },
+  {
+   "label": "made-up near-vertical hang-off, 3 deg, 1,200 m, sag 150 m, hog 300 m, 1,200 and 400 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 3,
+    "hangoff_to_seabed_m": 1200,
+    "sag_bend_above_seabed_m": 150,
+    "hog_bend_above_seabed_m": 300,
+    "bare_weight_n_m": 1200,
+    "buoyed_net_uplift_n_m": 400
+   }
+  }
+ ]
+}

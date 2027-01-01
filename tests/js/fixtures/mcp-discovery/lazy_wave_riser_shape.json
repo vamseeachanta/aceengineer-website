@@ -1,0 +1,12 @@
+{
+  "guidance": ["static lazy-wave","closed-form catenary"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["hangoff_angle_deg","hangoff_to_seabed_m","sag_bend_above_seabed_m","hog_bend_above_seabed_m","bare_weight_n_m","buoyed_net_uplift_n_m"]},
+    "$.hangoff_angle_deg": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":90,"unit":"deg"},
+    "$.hangoff_to_seabed_m": {"type":"number","exclusiveMinimum":0,"maximum":4000,"unit":"m"},
+    "$.sag_bend_above_seabed_m": {"type":"number","exclusiveMinimum":0,"maximum":4000,"unit":"m"},
+    "$.hog_bend_above_seabed_m": {"type":"number","exclusiveMinimum":0,"maximum":4000,"unit":"m"},
+    "$.bare_weight_n_m": {"type":"number","exclusiveMinimum":0,"maximum":50000,"unit":"N/m"},
+    "$.buoyed_net_uplift_n_m": {"type":"number","exclusiveMinimum":0,"maximum":50000,"unit":"N/m"}
+  }
+}

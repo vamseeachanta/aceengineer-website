@@ -1,0 +1,249 @@
+{
+ "tool": "lazy_wave_riser_shape",
+ "review_basis": "Generated 2027-01-01 from digitalmodel, not from the tool: each result is marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver().solve(LazyWaveConfiguration(...)) at digitalmodel main 83ae3275, run through scripts/mcp-parity/adapters/lazy_wave_riser_shape.py (weight_with_buoyancy = -buoyed_net_uplift_n_m; hangoff_below_msl 0, which does not enter the geometry). The references and warnings are the tool's own text. The refusal mirrors the engine LazyWaveConfigurationError for a hog bend at or below the sag bend. Independent check: closed forms S = sqrt(d (d + 2a)) in tests/js/mcp-tool-lazy-wave-riser-shape.test.js (a = 252.166 m, T = 1,452,166 N at the tool example). Parity covers 5 cases.",
+ "cases": [
+  {
+   "label": "made-up riser, 10 deg at hang-off, 1,500 m, sag 300 m, hog 500 m, 1,000 and 500 N/m uplift (the tool example)",
+   "arguments": {
+    "hangoff_angle_deg": 10,
+    "hangoff_to_seabed_m": 1500,
+    "sag_bend_above_seabed_m": 300,
+    "hog_bend_above_seabed_m": 500,
+    "bare_weight_n_m": 1000,
+    "buoyed_net_uplift_n_m": 500
+   },
+   "outcome": {
+    "result": {
+     "sag_bend_radius_m": 252.16597527672383,
+     "hog_bend_radius_m": 504.33195055344765,
+     "hangoff_to_buoyancy_arc_m": 1625.2108832251695,
+     "hangoff_to_buoyancy_horizontal_m": 793.8849482179421,
+     "buoyed_length_m": 1059.0422789664922,
+     "buoyed_horizontal_m": 910.9866366837408,
+     "touchdown_arc_m": 334.41456737112844,
+     "touchdown_horizontal_m": 275.9467322732621,
+     "total_arc_length_m": 3018.6677295627896,
+     "total_horizontal_distance_m": 1980.8183171749452,
+     "horizontal_force_n": 252165.97527672382,
+     "vertical_force_n": 1430104.3111130518,
+     "top_tension_n": 1452165.9752767235,
+     "vertical_closure_error_m": 0,
+     "segments": [
+      {
+       "segment": "hangoff_to_sag_bend",
+       "arc_length_m": 1430.1043111130518,
+       "horizontal_distance_m": 614.3383621493338,
+       "vertical_distance_m": 1200,
+       "bend_radius_m": 252.16597527672383,
+       "weight_n_m": 1000
+      },
+      {
+       "segment": "sag_bend_to_buoyancy_start",
+       "arc_length_m": 195.10657211211765,
+       "horizontal_distance_m": 179.5465860686083,
+       "vertical_distance_m": 66.66666666666667,
+       "bend_radius_m": 252.16597527672383,
+       "weight_n_m": 1000
+      },
+      {
+       "segment": "buoyancy_start_to_hog_bend",
+       "arc_length_m": 390.2131442242353,
+       "horizontal_distance_m": 359.0931721372166,
+       "vertical_distance_m": 133.33333333333334,
+       "bend_radius_m": 504.33195055344765,
+       "weight_n_m": -500
+      },
+      {
+       "segment": "hog_bend_to_buoyancy_end",
+       "arc_length_m": 668.8291347422569,
+       "horizontal_distance_m": 551.8934645465242,
+       "vertical_distance_m": 333.3333333333333,
+       "bend_radius_m": 504.33195055344765,
+       "weight_n_m": -500
+      },
+      {
+       "segment": "buoyancy_end_to_touchdown",
+       "arc_length_m": 334.41456737112844,
+       "horizontal_distance_m": 275.9467322732621,
+       "vertical_distance_m": 166.66666666666666,
+       "bend_radius_m": 252.16597527672383,
+       "weight_n_m": 1000
+      }
+     ]
+    },
+    "warnings": [
+     "static catenary screen: dynamic tension, vessel offset, current and bending stiffness are not included"
+    ],
+    "references": [
+     "Multi-segment closed-form catenary: sag, buoyed (hog) and touchdown segments sharing one horizontal force (digitalmodel digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve, ported from the legacy catenaryMethods sagHogEquation and lazyWaveCatenaryEquation)"
+    ]
+   }
+  },
+  {
+   "label": "made-up deepwater riser, 12 deg, 2,200 m, sag 250 m, hog 420 m, 1,850 and 1,200 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 12,
+    "hangoff_to_seabed_m": 2200,
+    "sag_bend_above_seabed_m": 250,
+    "hog_bend_above_seabed_m": 420,
+    "bare_weight_n_m": 1850,
+    "buoyed_net_uplift_n_m": 1200
+   },
+   "outcome": {
+    "result": {
+     "sag_bend_radius_m": 511.8467125378967,
+     "hog_bend_radius_m": 789.0970151625908,
+     "hangoff_to_buoyancy_arc_m": 2678.1302257239763,
+     "hangoff_to_buoyancy_horizontal_m": 1411.988580580627,
+     "buoyed_length_m": 1099.7126862451762,
+     "buoyed_horizontal_m": 1017.283980219866,
+     "touchdown_arc_m": 443.24637735408265,
+     "touchdown_horizontal_m": 400.9609567379025,
+     "total_arc_length_m": 4221.089289323236,
+     "total_horizontal_distance_m": 2830.2335175383955,
+     "horizontal_force_n": 946916.4181951089,
+     "vertical_force_n": 4454891.492200198,
+     "top_tension_n": 4554416.418195108,
+     "vertical_closure_error_m": 0,
+     "segments": [
+      {
+       "segment": "hangoff_to_sag_bend",
+       "arc_length_m": 2408.04945524335,
+       "horizontal_distance_m": 1153.0896582569949,
+       "vertical_distance_m": 1950,
+       "bend_radius_m": 511.8467125378967,
+       "weight_n_m": 1850
+      },
+      {
+       "segment": "sag_bend_to_buoyancy_start",
+       "arc_length_m": 270.08077048062614,
+       "horizontal_distance_m": 258.89892232363206,
+       "vertical_distance_m": 66.88524590163935,
+       "bend_radius_m": 511.8467125378967,
+       "weight_n_m": 1850
+      },
+      {
+       "segment": "buoyancy_start_to_hog_bend",
+       "arc_length_m": 416.37452115763193,
+       "horizontal_distance_m": 399.1358385822661,
+       "vertical_distance_m": 103.11475409836065,
+       "bend_radius_m": 789.0970151625908,
+       "weight_n_m": -1200
+      },
+      {
+       "segment": "hog_bend_to_buoyancy_end",
+       "arc_length_m": 683.3381650875442,
+       "horizontal_distance_m": 618.1481416375998,
+       "vertical_distance_m": 254.75409836065575,
+       "bend_radius_m": 789.0970151625908,
+       "weight_n_m": -1200
+      },
+      {
+       "segment": "buoyancy_end_to_touchdown",
+       "arc_length_m": 443.24637735408265,
+       "horizontal_distance_m": 400.9609567379025,
+       "vertical_distance_m": 165.24590163934425,
+       "bend_radius_m": 511.8467125378967,
+       "weight_n_m": 1850
+      }
+     ]
+    },
+    "warnings": [
+     "static catenary screen: dynamic tension, vessel offset, current and bending stiffness are not included"
+    ],
+    "references": [
+     "Multi-segment closed-form catenary: sag, buoyed (hog) and touchdown segments sharing one horizontal force (digitalmodel digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve, ported from the legacy catenaryMethods sagHogEquation and lazyWaveCatenaryEquation)"
+    ]
+   }
+  },
+  {
+   "label": "made-up shallow riser, 7 deg, 900 m, sag 120 m, hog 260 m, 650 and 300 N/m uplift",
+   "arguments": {
+    "hangoff_angle_deg": 7,
+    "hangoff_to_seabed_m": 900,
+    "sag_bend_above_seabed_m": 120,
+    "hog_bend_above_seabed_m": 260,
+    "bare_weight_n_m": 650,
+    "buoyed_net_uplift_n_m": 300
+   },
+   "outcome": {
+    "result": {
+     "sag_bend_radius_m": 108.25050593794774,
+     "hog_bend_radius_m": 234.5427628655534,
+     "hangoff_to_buoyancy_arc_m": 988.9897364890309,
+     "hangoff_to_buoyancy_horizontal_m": 397.2538656249542,
+     "buoyed_length_m": 571.8692143456645,
+     "buoyed_horizontal_m": 478.522518119271,
+     "touchdown_arc_m": 156.579522263443,
+     "touchdown_horizontal_m": 126.07830792082743,
+     "total_arc_length_m": 1717.4384730981385,
+     "total_horizontal_distance_m": 1001.8546916650527,
+     "horizontal_force_n": 70362.82885966603,
+     "vertical_force_n": 573059.2538854086,
+     "top_tension_n": 577362.8288596659,
+     "vertical_closure_error_m": 0,
+     "segments": [
+      {
+       "segment": "hangoff_to_sag_bend",
+       "arc_length_m": 881.6296213621671,
+       "horizontal_distance_m": 302.47562672150264,
+       "vertical_distance_m": 780,
+       "bend_radius_m": 108.25050593794774,
+       "weight_n_m": 650
+      },
+      {
+       "segment": "sag_bend_to_buoyancy_start",
+       "arc_length_m": 107.36011512686375,
+       "horizontal_distance_m": 94.77823890345152,
+       "vertical_distance_m": 44.21052631578947,
+       "bend_radius_m": 108.25050593794774,
+       "weight_n_m": 650
+      },
+      {
+       "segment": "buoyancy_start_to_hog_bend",
+       "arc_length_m": 232.61358277487145,
+       "horizontal_distance_m": 205.3528509574783,
+       "vertical_distance_m": 95.78947368421052,
+       "bend_radius_m": 234.5427628655534,
+       "weight_n_m": -300
+      },
+      {
+       "segment": "hog_bend_to_buoyancy_end",
+       "arc_length_m": 339.2556315707931,
+       "horizontal_distance_m": 273.16966716179274,
+       "vertical_distance_m": 177.89473684210526,
+       "bend_radius_m": 234.5427628655534,
+       "weight_n_m": -300
+      },
+      {
+       "segment": "buoyancy_end_to_touchdown",
+       "arc_length_m": 156.579522263443,
+       "horizontal_distance_m": 126.07830792082743,
+       "vertical_distance_m": 82.10526315789474,
+       "bend_radius_m": 108.25050593794774,
+       "weight_n_m": 650
+      }
+     ]
+    },
+    "warnings": [
+     "static catenary screen: dynamic tension, vessel offset, current and bending stiffness are not included"
+    ],
+    "references": [
+     "Multi-segment closed-form catenary: sag, buoyed (hog) and touchdown segments sharing one horizontal force (digitalmodel digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve, ported from the legacy catenaryMethods sagHogEquation and lazyWaveCatenaryEquation)"
+    ]
+   }
+  },
+  {
+   "label": "hog bend below the sag bend: refused (the engine raises LazyWaveConfigurationError)",
+   "arguments": {
+    "hangoff_angle_deg": 10,
+    "hangoff_to_seabed_m": 1500,
+    "sag_bend_above_seabed_m": 300,
+    "hog_bend_above_seabed_m": 250,
+    "bare_weight_n_m": 1000,
+    "buoyed_net_uplift_n_m": 500
+   },
+   "refused": "Input refused. hog_bend_above_seabed_m must exceed sag_bend_above_seabed_m: the hog bend is the crest of the wave and the sag bend its trough. Received: sag_bend_above_seabed_m 300 m; hog_bend_above_seabed_m 250 m. Correct the inputs named above and call again."
+  }
+ ]
+}

@@ -4122,6 +4122,74 @@
       "known_limits": null
     },
     {
+      "name": "lazy_wave_riser_shape",
+      "title": "Lazy-wave riser static shape",
+      "domain": "marine_ops",
+      "purpose": "Static lazy-wave riser shape: sag and hog bend radii, segment lengths, top tension; closed-form catenary.",
+      "inputs": [
+        {
+          "name": "hangoff_angle_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "Departure angle from vertical [deg]"
+        },
+        {
+          "name": "hangoff_to_seabed_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Hang-off to seabed, vertical [m]"
+        },
+        {
+          "name": "sag_bend_above_seabed_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Sag bend elevation [m]"
+        },
+        {
+          "name": "hog_bend_above_seabed_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Hog bend elevation [m]"
+        },
+        {
+          "name": "bare_weight_n_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "Submerged weight, bare riser [N/m]"
+        },
+        {
+          "name": "buoyed_net_uplift_n_m",
+          "type": "number",
+          "unit": "N/m",
+          "required": true,
+          "description": "Net uplift over buoyed length, = -w_b [N/m]"
+        }
+      ],
+      "method_references": [
+        "Multi-segment closed-form catenary: sag, buoyed (hog) and touchdown segments sharing one horizontal force (digitalmodel digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve, ported from the legacy catenaryMethods sagHogEquation and lazyWaveCatenaryEquation)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed form at the tool example: a = 1,200 cos 80 / (1 - cos 80) = 252.166 m, hog bend radius 504.332 m, T = w (a + d1) = 1,000 x 1,452.166 = 1,452,166 N; each segment checked with S = sqrt(d (d + 2a)). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Static, flexible-line catenary: no bending stiffness, current, offset or dynamics.",
+        "The sag and hog bend elevations are inputs, not the result of a buoyancy length.",
+        "No seabed contact: the touchdown is the vertex of the last segment."
+      ]
+    },
+    {
       "name": "line_pressure_drop",
       "title": "Line pressure drop",
       "domain": "process_piping",

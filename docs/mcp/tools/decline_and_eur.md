@@ -1,5 +1,16 @@
 # `decline_and_eur`
 
+Zero-rate months count toward elapsed time but are omitted from the fit. The
+initial rate refers to the start of `first_month`, even if the well was shut in.
+The tool refuses a harmonic fit if the reciprocal rate at that date is zero,
+negative or indistinguishable from zero after allowing for rounding in the
+slope and intercept. It also refuses either model if the fit shows no
+resolvable decline.
+
+The forecast stops before counting a month whose rate is at or below the
+economic limit. Rates up to four floating-point steps above the limit count
+as equal to it.
+
 Prompt:
 
 > Fit an exponential decline to the monthly average oil rates (bbl/day) listed below, starting in January 2020. Estimate the EUR to an economic limit of 50 bbl/day with a forecast cap of 600 months.

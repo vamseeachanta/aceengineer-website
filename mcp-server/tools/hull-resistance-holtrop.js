@@ -327,6 +327,8 @@ module.exports = {
   title: 'Calm-water hull resistance, Holtrop-Mennen',
   description: 'Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement '
     + 'hull at listed speeds. Fn above 0.4 is not established.',
+  listDescription: 'Holtrop-Mennen 1982 calm-water resistance RT (N) and effective power PE (kW) of a displacement '
+    + 'hull per speed. Fn above 0.4 not established.',
   inputSchema,
   crossCheck,
   compute,

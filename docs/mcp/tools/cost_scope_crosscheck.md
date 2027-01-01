@@ -18,11 +18,11 @@ How to read the reply:
 
 - Each published figure is restated from its own money year to USD of 2026 with two BLS producer price indices in equal weights. The 2026 index values are provisional.
 - Each range lists its `source_rows`. A cost row gives the published figure, `source_year`, `money_year`, factor, restated figure, source title, address, page and retrieval date. The range repeats the years in `source_years` and `source_money_years`.
-- A count or a length has no money year, so `money_year` is null in `quantity_checks`. `source_year` is null where the register states no cost year.
+- A count or a length has no money year, so `money_year` is null in `quantity_checks`. A separate measurement citation gives its own `source_year`. Otherwise the row uses the register cost year or null.
 - A range needs two independent sources. Otherwise the status is `no reference range` with the reason, and no number is given. On the data of 19 Dec 2026 this applies to manifolds, umbilicals, risers and operating cost per boe.
 - P10, P50 and P90 are given only for five or more point values. Published ranges and one-sided bounds are never reduced to a midpoint.
-- Do not add overlapping ranges. SURF equipment varies by award. Check each row’s `scope_note` and `derivation` for the included equipment and denominator. The 190 km pipeline award includes cables. The 2015 two-line award uses 52 km of export pipeline plus 3.6 km of condensate pipeline.
-- `span_position` places a USD quote against the range before rounding for display. It is not an acceptance, and the tool gives no PASS or FAIL. A quote in another currency is not compared.
+- Do not add overlapping ranges. SURF equipment varies by award. Check each row’s `scope_note` and `derivation` for the included equipment and denominator. The 2023 infield award uses 37 km of flowlines. Its 47 km of umbilicals are separate. The 190 km pipeline award includes cables. The 2015 two-line award uses 52 km of export pipeline plus 3.6 km of condensate pipeline.
+- `span_position` uses the largest published point or upper bound as the high end. A quote above that end can still fall below a one-sided lower bound. Check `row_positions` for the individual awards. The tool gives no PASS or FAIL. A quote in another currency is not compared.
 
 A quote more than 20 times outside the published figures per unit gives a unit warning, because that is more often thousands or billions entered as millions than a price. A scope with many quantities gives a long reply, because every source row is included.
 
@@ -81,12 +81,12 @@ Result:
         "low": 10.5928,
         "n_rows": 5,
         "n_sources": 5,
-        "open_ended_rows": 0,
+        "open_ended_rows": 1,
         "p10": null,
         "p50": null,
         "p90": null,
-        "percentile_basis": "not computed: 1 point value(s), 5 needed; ranges and one-sided bounds are never collapsed to a midpoint",
-        "point_rows": 1,
+        "percentile_basis": "not computed: 0 point value(s), 5 needed; ranges and one-sided bounds are never collapsed to a midpoint",
+        "point_rows": 0,
         "unit": "USD_MM_2026/tree",
         "money_year": 2026,
         "source_years": [
@@ -254,12 +254,12 @@ Result:
           "source_url": "https://www.offshore-technology.com/projects/jackstmalodeepwaterp/",
           "restated_usd_2026": {
             "high": null,
-            "low": null,
-            "value": 24.8219
+            "low": 24.8176,
+            "value": null
           },
           "published": {
-            "value": 19.17,
-            "low": null,
+            "value": null,
+            "low": 19.166666666666668,
             "high": null,
             "currency": "USD",
             "unit": "mm_each"
@@ -273,10 +273,10 @@ Result:
           "source_year": 2010,
           "retrieved": "2026-07-15",
           "source_context": "Jack/St. Malo (initial phase)",
-          "value_kind": "point",
+          "value_kind": "lower_bound",
           "scope_note": "12 subsea trees rated 15,000 psi + manifolds + engineering and project management",
-          "derivation": "RATE_VALUE = 230 / 12 (USD MM award / tree count)",
-          "notes": ""
+          "derivation": "RATE_LOW = 230 / 12 (USD MM / tree)",
+          "notes": "The award for 12 trees exceeds USD 230 million. The announcement gives no upper bound. https://ae.marketscreener.com/quote/stock/CAMERON-INTERNATIONAL-COR-11973/news/CAMERON-INTL-Cameron-Receives-Award-for-Subsea-Systems-from-Chevron-13301472/"
         }
       ],
       "selection": {
@@ -304,12 +304,12 @@ Result:
     }
   ],
   "source": {
-    "worldenergydata_commit": "412125b85d2afec99ee2def7134b7e22bdd2e8d2",
+    "worldenergydata_commit": "942a0d741ad85c8913fe3f39bdba62bcd98c003a",
     "tables": [
       {
         "table": "unit_rates",
         "addresses": [
-          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/unit_rates.csv"
+          "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/unit_rates.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -317,10 +317,10 @@ Result:
       {
         "table": "sanctioned_register",
         "addresses": [
-          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
-          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/americas-2016-2026.csv",
-          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
-          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/europe-2016-2026.csv"
+          "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
+          "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/americas-2016-2026.csv",
+          "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
+          "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/europe-2016-2026.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -328,7 +328,7 @@ Result:
       {
         "table": "field_opex",
         "addresses": [
-          "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/field_opex_observations.csv"
+          "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/field_opex_observations.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use'). FIELD_OPEX.md 'Terms of use': not yet checked for the candidate sources."

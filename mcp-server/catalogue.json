@@ -3313,8 +3313,16 @@
       "digitalmodel_source": [
         "digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the golden reference case (the tool example), worked again in this batch: Se = 0.8 x 225 = 180 MPa; Goodman n = 1 / (200/180 + 50/450) = 0.818; Soderberg n = 1 / (200/180 + 50/300) = 0.783 (governs); sigma_rev = 200 / (1 - 50/450) = 225 MPa; Basquin a = 405^2 / 180 = 911.25 MPa, b = -log10(405/180) / 3 = -0.11739, N = 1.494e5 cycles. The Shigley Ch. 6 closed forms are written by hand in the test of this tool; the other golden values are digitalmodel fatigue.fatigue_margin.fatigue_margin_screen (review basis of the golden case). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Unwelded parent material only: the mean-stress criteria do not apply to as-welded details.",
+        "Uniaxial stress with Kf on both the alternating and the mean stress; multiaxial and variable-amplitude loading are not covered.",
+        "Above 1e6 cycles Se is taken as the fatigue strength, which overstates the life of materials without an endurance limit.",
+        "Shigley Ch. 6 is cited at chapter level; equation numbers are not checked against the text."
+      ]
     },
     {
       "name": "fault_current_point_to_point",
@@ -5595,8 +5603,16 @@
         "digitalmodel.geotechnical.pile_load_transfer.tz_curve",
         "digitalmodel.geotechnical.pile_load_transfer.qz_curve"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the digitalmodel worked example in the golden cases (its #7316 test), worked again in this batch: D 1.5 m, 20 m of dense sand, EA 1.0e7 kN, head load 9241.7 kN. Tip z 0.00935 m = 0.00624 D; Qp = 8000 x 1.76715 = 14,137 kN; Q/Qp = 0.25 + 0.25 (0.00624 - 0.002) / 0.011 = 0.346, tip 4,895 kN; shaft sum of tmax x pi D x 1 m over the 20 layers = 4,346 kN, fully mobilised beyond 2.54 mm; head settlement 0.0249 m. The other golden values are digitalmodel geotechnical.pile_load_displacement (review basis of the golden case). No pile load test or published worked example is pinned."
+      },
+      "known_limits": [
+        "Static axial compression of one pile: cyclic degradation, residual driving stress, group effects and tension are not covered.",
+        "The clay t-z and tip Q-z curves cite API RP 2GEO Sec. 8.4 as assumed, not checked; sand uses the legacy linear spring to 2.54 mm.",
+        "tmax of each layer and the unit end bearing are inputs; the static capacity method that gives them is outside the tool.",
+        "One EA over the whole length; settlement acceptance is not established by the tool."
+      ]
     },
     {
       "name": "pipe_bending_external_pressure",
@@ -6219,6 +6235,66 @@
       ]
     },
     {
+      "name": "plane_stress_state",
+      "title": "Plane stress state at a point (principal stresses, Mohr's circle)",
+      "domain": "structural",
+      "purpose": "Principal stresses, max shear, von Mises and Tresca of a plane stress state (Mohr's circle). Allowable is your input; no verdict.",
+      "inputs": [
+        {
+          "name": "sigma_x_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Normal stress on x faces, tension positive [MPa]"
+        },
+        {
+          "name": "sigma_y_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "Normal stress on y faces, tension positive [MPa]"
+        },
+        {
+          "name": "tau_xy_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "In-plane shear stress [MPa]"
+        },
+        {
+          "name": "element_angle_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": false,
+          "description": "Optional counter-clockwise turn of the element from x [deg]"
+        },
+        {
+          "name": "allowable_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": false,
+          "description": "Optional allowable stress you supply [MPa]"
+        }
+      ],
+      "method_references": [
+        "Lord, J.K., Richardson, A., Davison, S. and Dillard, D.A. Strength of Materials, Engineering LibreTexts (CC BY-NC-SA 4.0), Chapter 12 'Stress Transformation': Sec. 12.2 Stress Transformation Equations, Sec. 12.3 Principal Stresses and Max/Min Shear Stress, Sec. 12.4 Mohr's Circle, Sec. 12.5 Mohr's Circle in 3D and Absolute Maximum Shear Stress. https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/12%3A_Stress_Transformation, retrieved 26 Dec 2026."
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.structural.stress.plane_stress.plane_stress_state"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example by hand (stress transformation and Mohr's circle): sigma 80 and 20 MPa, tau 40 MPa give centre 50, radius sqrt(30^2 + 40^2) = 50, principals 100 and 0 at 0.5 atan2(80, 60) = 26.565 deg and von Mises 100 MPa; turned 30 deg, 50 + 30 cos 60 + 40 sin 60 = 99.641 MPa and -30 sin 60 + 40 cos 60 = -5.981 MPa. Pure shear and equal biaxial cases by hand too; parity with digitalmodel structural.stress.plane_stress. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Plane stress at one point: through-thickness stresses are taken as zero, so thick walls are outside it.",
+        "Utilisation is the ratio to the caller's allowable only; no code check or pass or fail is made."
+      ]
+    },
+    {
       "name": "power_path_availability",
       "title": "Power path availability and loss-of-load probability",
       "domain": "power",
@@ -6363,8 +6439,15 @@
         "digitalmodel.field_development.production_profile.cumulative_production",
         "digitalmodel.field_development.production_schedule.estimated_ultimate_recovery"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The hand check of the first golden case, worked again in this batch (Y = 365.25 days): year 1 = 10000 Y / 2 = 1,826,250 bbl; years 2 and 3 = 3,652,500 bbl each; year 4 = 10000 Y (1 - 1/2) / ln 2 = 2,634,721.8 bbl; EUR = 9,131,250 + 10000 Y / ln 2 = 14,400,693.6 bbl. The second case scales a digitalmodel test to years: tail 10000 x 365.25 / 0.1 = 36,525,000 bbl, EUR 51,135,000 bbl. The other golden values are digitalmodel field_development.production_profile (review basis of the golden case). Inputs are invented; no published field profile is pinned."
+      },
+      "known_limits": [
+        "One oil profile for the whole field: water, gas, facility limits, downtime and the well-by-well schedule are not modelled.",
+        "Di is the nominal initial decline, not the effective yearly decline; an effective rate entered as Di gives a slower fall than intended.",
+        "A screening profile from the stated build-up, plateau and decline: not a reserves estimate or a reservoir forecast."
+      ]
     },
     {
       "name": "rainflow_cycle_count",
@@ -7655,8 +7738,17 @@
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.static_dynamic_joint_rotation"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The synthetic workbook cases 4 and 5 of digitalmodel issue #7829, reproduced by digitalmodel riser.flex_joint_profile to 1e-6 relative in its golden-case tests with the pre-run joint stiffness inverted from the golden K (24 and 77 kN.m/deg), and digitalmodel parity at 69cf8e37 (4 cases). The tool example is case 4."
+      },
+      "known_limits": [
+        "No published flex-joint case or supplier calculation is compared; the workbook cases are synthetic.",
+        "The series-spring correction (1 + k_0/K)/(1 + k/K) is attributed by the workbook to a design manual that is not public; its source is not established.",
+        "The workbook's pre-run joint stiffness is not established: with k_0 as the pre-run stiffness, K differs from the golden K by about 6e-5 relative.",
+        "The joint table is interpolated linearly between points; the pseudo-static and combined rotations are not checked against the table range.",
+        "Constant bore, steel section only; stress-joint stresses, von Mises and fatigue are not given."
+      ]
     },
     {
       "name": "stress_joint_profile",
@@ -7859,8 +7951,17 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The engine's hand-worked 5 m caisson (the digitalmodel #7318 test case), which is the tool example, with digitalmodel parity at adc01c81 (5 cases, tolerance 1e-9 relative) on the same equations. Hand check: Q = (995 + 35.446875) pi = 3,237.244 kN, required (3,237.244 - 500) / 19.244 = 142.237 kPa, allowable 9 x 2/3 x 30 + 495 / 6.125625 = 25,820/99 = 260.808 kPa."
+      },
+      "known_limits": [
+        "No published installation case or field record is compared; the example caisson and soil are invented.",
+        "The DNV-RP-E303 (2005) Appendix A equation and clause attribution is assumed from digitalmodel and has not been read against DNV.",
+        "Plain skirt only: inside ring stiffeners add bearing and change the inside shear, and are not modelled here (digitalmodel stiffened_caisson_installation covers them and is not ported), so the result does not apply to a stiffened skirt.",
+        "One penetration depth with depth-averaged strengths: the underpressure profile over the whole penetration, layered or sandy soil, set-up after a stop, cavitation and skirt buckling are not checked.",
+        "alpha and both Nc factors come from the user; no value is built in."
+      ]
     },
     {
       "name": "surface_pressure_masp",

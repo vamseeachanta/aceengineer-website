@@ -18,9 +18,9 @@
     'span-260': { kind: 'span', 's-speed': '0.80' },
   };
 
-  // A comma is read only as a thousands separator (1,500 or 2,500.5); any other comma, such as
-  // a decimal comma in 0,1, is refused by CalcInputs.check rather than read as another number.
-  var THOUSANDS = /^\d{1,3}(,\d{3})+(\.\d+)?$/;
+  // The first group must start with a nonzero digit. Leave 0,025 intact for CalcInputs.check
+  // to refuse, since removing the comma could turn a small gap into 25 metres.
+  var THOUSANDS = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;
   function reading(raw, spec) {
     var t = String(raw === undefined || raw === null ? '' : raw).trim();
     if (THOUSANDS.test(t)) t = t.replace(/,/g, '');
@@ -80,11 +80,38 @@
     var v = 100 * (1 - u / onset);
     return C.nonZeroText(v, v.toFixed(1), 6);
   }
-  function years(v) {
-    if (v === null || v === undefined) return 'not given';
-    if (!isFinite(v)) return 'unlimited';
-    if (v > 1e6) return 'more than 1,000,000 years';
-    return f(v, v < 10 ? 2 : v < 100 ? 1 : 0) + ' years';
+  // Format the validated riser result once for the sentence and the table. Life can be
+  // null (no estimate), Infinity (zero damage), or a finite number of years.
+  function years(r) {
+    var v = r.lifeYears, required = r.requiredYears, passing = r.answer !== 'act';
+    var req = exact(required);
+    var out = { life: 'not given', required: req + ' years', withinTolerance: false };
+    if (v === null) return out;
+    if (v > 1e6) {
+      out.life = Number.isFinite(v) ? 'more than 1,000,000 years' : 'unlimited';
+      return out;
+    }
+
+    // ratioText adds digits for a failing life. Fractional requirements can need more
+    // precision on either side of the limit, including a life that passes under T10.
+    var d = v < 10 ? 2 : v < 100 ? 1 : 0;
+    var t = C.nonZeroText(v, C.ratioText(v, passing, d, required, 1, true), 8);
+    d = (t.split('.')[1] || '').length;
+    while (d < 6 && (passing ? Number(t) < required : Number(t) >= required)) {
+      d += 1;
+      t = v.toFixed(d);
+    }
+    // Keep the original numbers when rounding obscures the comparison or the engine
+    // accepts a small shortfall within its relative tolerance.
+    var shownRequired = Number(req.replace(/,/g, ''));
+    out.withinTolerance = passing && v < required;
+    if (out.withinTolerance || (passing ? Number(t) < shownRequired : Number(t) >= shownRequired)) {
+      out.life = v + ' years';
+      out.required = required + ' years';
+    } else {
+      out.life = f(Number(t), d) + ' years';
+    }
+    return out;
   }
 
   function svg(name, attrs, text) {
@@ -149,29 +176,25 @@
       design_life_years: num('r-life', 0, 200, 'Design life', { openLow: true }), dff: num('r-dff', 0, 100, 'Design fatigue factor', { openLow: true }),
       power_in: num('r-powerin', 0, 1, 'Power-in fraction', { openLow: true, openHigh: true }),
     };
-    var r = V.riserScreen(a), s = r.shown, req = exact(r.requiredYears) + ' years';
-    // A life short of the requirement never prints as the requirement (199.96 is not "200").
-    var life = function () {
-      var v = r.lifeYears;
-      if (v === null || !isFinite(v) || v > 1e6) return years(v);
-      var d = v < 10 ? 2 : v < 100 ? 1 : 0;
-      // ...and a short life that is not zero never prints as 0.00 years.
-      var t = C.nonZeroText(v, C.ratioText(v, r.answer !== 'act', d, r.requiredYears, 1, true), 8);
-      return f(Number(t), (t.split('.')[1] || '').length) + ' years';
-    };
+    var r = V.riserScreen(a), s = r.shown;
+    // Use the same precision in the answer, chart and table, even just below the band edge.
+    var vrDigits = 2;
+    while (s.vrHigh < 1 && f(s.vrHigh, vrDigits) === f(1, vrDigits)) vrDigits += 1;
+    var vrHigh = f(s.vrHigh, vrDigits), vrRange = f(s.vrLow, vrDigits) + ' to ' + vrHigh;
+    var comparison = years(r), life = comparison.life, req = comparison.required;
     // No mode passes the power-in fraction: the screen counts no damage and estimates no life.
     var noneCounted = r.longPath && r.dominantMode === null && r.lifeYears !== null;
     var noneText = 'no cross-flow mode passes the power-in fraction of ' + exact(a.power_in) + ', so the screen counts no damage and gives no fatigue life';
     var text;
     if (r.answer === 'act') {
-      text = 'Act: the screen gives a cross-flow fatigue life of ' + life() + ' against the ' + req
+      text = 'Act: the screen gives a cross-flow fatigue life of ' + life + ' against the ' + req
         + ' required, in mode ' + r.dominantMode + '. Reduce the response (for example strakes over the length where mode '
         + r.dominantMode + ' draws energy, or more tension) and confirm with a full multimode VIV analysis.';
     } else if (r.answer === 'clear') {
       text = r.lockIn ? (noneCounted ? 'Clear: ' + r.lockIn + ' modes can lock in, but ' + noneText + '; no in-line lock-in is flagged.'
-        : 'Clear: the cross-flow life of ' + life() + ' meets the ' + req + ' required and no in-line lock-in is flagged.')
+        : 'Clear: the cross-flow life of ' + life + ' meets the ' + req + ' required and no in-line lock-in is flagged.')
         : 'Clear: no mode of this riser locks in at this current; at the fastest current, mode 1 has a reduced velocity of '
-          + f(s.vrHigh, 2) + ', below the lowest band edge of 1.';
+          + vrHigh + ', below the lowest band edge of 1.';
     } else {
       var why = {
         T1: 'the riser is too short (100 diameters or less) for the long-riser estimate, so the screen needs a modal stress the page does not have',
@@ -179,11 +202,12 @@
         T5: 'the Reynolds number is outside 300 to 10 million',
         T6: 'in-line lock-in is flagged and this screen does not assess in-line fatigue',
         T7: 'the dominant mode locks in where the response curve gives no amplitude',
-        T10: 'the dominant mode meets the life but uses more than 0.10 of the allowable damage',
+        T10: 'the dominant mode meets the life' + (comparison.withinTolerance ? ' within numerical tolerance' : '')
+          + ' but uses more than 0.10 of the allowable damage',
       }[r.reasons[0]] || 'the screen raises rule ' + r.reasons.join(', ');
       text = 'Needs a closer look: ' + r.lockIn + ' of ' + r.modesChecked + ' modes can lock in, and ' + why
         + (noneCounted ? '. ' + noneText.charAt(0).toUpperCase() + noneText.slice(1)
-          : r.longPath && r.lifeYears !== null ? '. The cross-flow estimate for mode ' + r.dominantMode + ' is ' + life() + ' against ' + req : '')
+          : r.longPath && r.lifeYears !== null ? '. The cross-flow estimate for mode ' + r.dominantMode + ' is ' + life + ' against ' + req : '')
         + '. Assess it with a full VIV analysis before closing the point.';
     }
     var label = 'Mode ' + s.mode + (s.vrHigh - s.vrLow > 1e-9 ? ', slowest to fastest current' : ' at this current');
@@ -192,18 +216,18 @@
       { lo: 4, hi: 8, fill: '#9fd6cd', inner: 'Screen amplitude curve 4 to 8, not verified' },
       { lo: 1.0, hi: 3.5, fill: '#f5c98f', op: 0.75, label: 'In-line 1 to 3.5', dy: 14 },
     ], s.vrLow, s.vrHigh, 20, label,
-      'Reduced velocity of mode ' + s.mode + ' from ' + f(s.vrLow, 2) + ' to ' + f(s.vrHigh, 2)
+      'Reduced velocity of mode ' + s.mode + ' from ' + vrRange
       + ', against the screen\'s lock-in bands: in-line 1 to 3.5, cross-flow 3 to 16, and its amplitude curve 4 to 8 (not verified; DNV-RP-C205 puts the largest response normally at 5 to 9).');
     var table = [
       ['Answer', WORD[r.answer] + ' (tool verdict ' + r.status + (r.reasons.length ? ', rule ' + r.reasons.join(', ') : '') + ')'],
       ['Path', r.longPath ? 'Long riser (longer than 100 diameters), power-in fraction ' + a.power_in : 'Short riser (100 diameters or less)'],
       ['Modes checked', String(r.modesChecked)],
       ['Modes that can lock in', r.lockIn + ' (cross-flow ' + r.cfCount + ', in-line ' + r.ilCount + ')'],
-      ['Mode shown on the chart', 'Mode ' + s.mode + ', ' + f(s.f, 4) + ' Hz, reduced velocity ' + f(s.vrLow, 2) + ' to ' + f(s.vrHigh, 2)],
+      ['Mode shown on the chart', 'Mode ' + s.mode + ', ' + f(s.f, 4) + ' Hz, reduced velocity ' + vrRange],
       ['Stress range, dominant mode', noneCounted ? 'none: no mode passes the power-in fraction'
         : r.stressRangeMpa === null ? 'not given' : f(r.stressRangeMpa, 2) + ' MPa (mode ' + r.dominantMode + ')'],
-      ['Cross-flow fatigue life', (noneCounted ? 'not estimated: no mode passes the power-in fraction of ' + exact(a.power_in) : life())
-        + ' against ' + req + ' (design life × DFF)'],
+      ['Cross-flow fatigue life', (noneCounted ? 'not estimated: no mode passes the power-in fraction of ' + exact(a.power_in) : life)
+        + ' against ' + req + ' (design life × DFF)' + (comparison.withinTolerance ? ', within numerical tolerance' : '')],
       ['Mass per metre and mass ratio', f(r.mass, 2) + ' kg/m with contents and added mass; ' + f(r.massRatio, 3)],
       ['Reynolds number at the fastest current', f(r.reynolds, 0)],
     ];

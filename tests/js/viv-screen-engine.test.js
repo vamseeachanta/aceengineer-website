@@ -10,6 +10,45 @@ const rec = require('./fixtures/viv-screen-comparisons.json');
 
 const close = (a, b) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1e-9 * Math.abs(b));
 
+describe('direct calls reject incomplete or non-numeric cases before giving a verdict', () => {
+  const riser = { ...rec.riser_defaults, ...rec.risers[0].inputs };
+  const span = { ...rec.span_defaults, length_m: 34, od_m: 0.2731, wall_m: 0.0127, speed_m_s: 0.1 };
+  const invalid = [NaN, Infinity, -Infinity, null, undefined, false, true, '', '1', '0,025', '1+2i',
+    new Date(0), new Int32Array([1]), { valueOf: () => 1 }, { value: 1, masked: true }];
+
+  describe.each([['riser', V.riserScreen, riser], ['span', V.spanScreen, span]])('%s', (_, screen, inputs) => {
+    test('an empty object cannot give a verdict', () => {
+      expect(() => screen({})).toThrow(/finite number/);
+    });
+    test.each(Object.keys(inputs).filter(key => key !== 'profile'))('%s must be a finite number', key => {
+      const { [key]: omitted, ...incomplete } = inputs;
+      expect(() => screen(incomplete)).toThrow(key);
+      for (const value of invalid) {
+        expect(() => screen({ ...inputs, [key]: value })).toThrow(key);
+      }
+    });
+  });
+
+  test.each(['depth', 'speed'])('checks every profile %s, including a fully missing column', column => {
+    const i = column === 'depth' ? 0 : 1;
+    const missing = riser.profile.map(pair => i === 0 ? [, pair[1]] : [pair[0]]);
+    expect(() => V.riserScreen({ ...riser, profile: missing })).toThrow(/profile/);
+    for (const value of invalid) {
+      const station = [1500, 0.1];
+      station[i] = value;
+      expect(() => V.riserScreen({ ...riser, profile: [[0, 1], station] })).toThrow(/profile/);
+    }
+  });
+
+  test.each([
+    ['absent', undefined], ['null', null], ['empty', []], ['text', '0 1'],
+    ['missing station', [[0, 1], , [100, 0.1]]], ['null station', [null]],
+    ['extra column', [[0, 1, 2]]], ['text station', ['01']],
+  ])('refuses an invalid profile (%s)', (_, profile) => {
+    expect(() => V.riserScreen({ ...riser, profile })).toThrow(/profile.*pair/);
+  });
+});
+
 describe('page riser screen against live riser_viv_screen calls', () => {
   test.each(rec.risers.map(r => [r.id, r]))('%s', (id, r) => {
     const p = V.riserScreen({ ...rec.riser_defaults, ...r.inputs });

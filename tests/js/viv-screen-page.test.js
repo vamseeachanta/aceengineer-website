@@ -79,6 +79,29 @@ describe('point 3: a worked-case button restores every input of its case', () =>
 });
 
 describe('point 4: commas and malformed text', () => {
+  test('0,025 cannot turn a 25 mm gap into 25 m and weaken the verdict', () => {
+    span();
+    set('s-speed', '0.25');
+    set('s-gap', '0.025');
+    expect(answer()).toMatch(/^Act: cross-flow vibration starts at 0\.198 m\/s/);
+    set('s-gap', '0,025');
+    expect(answer()).toContain('Use a point for decimals.');
+    expect($('viv-table').rows).toHaveLength(0);
+    expect($('viv-chart').children).toHaveLength(0);
+  });
+  test.each([
+    ['s-speed', '0,001'],
+    ['r-current', '0,002'],
+    ['r-current', '0 1.5\n0,500 0.1'],
+    ['r-tension', '0,500'],
+    ['r-tension', '02,500'],
+  ])('rejects a leading zero group in %s = %j', (id, value) => {
+    if (id === 's-speed') span();
+    set(id, value);
+    expect($('viv-answer').className).toContain('viv-error');
+    expect(answer()).toContain('Use a point for decimals.');
+    expect($('viv-table').rows).toHaveLength(0);
+  });
   test('a decimal comma is refused, not read as another number', () => {
     span();
     set('s-speed', '0.25');
@@ -111,6 +134,17 @@ describe('point 4: commas and malformed text', () => {
 });
 
 describe('point 5: printed numbers agree with the answer', () => {
+  test.each(['0.5469872', '0.5491839365951048'])('mode 1 stays below 1 at %s m/s on all three displays', speed => {
+    set('r-length', '30');
+    set('r-current', speed);
+    const velocity = answer().match(/reduced velocity of ([\d.]+), below the lowest band edge of 1/);
+    expect(velocity).not.toBeNull();
+    expect(Number(velocity[1])).toBeLessThan(1);
+    expect(Number(velocity[1])).toBeCloseTo(Number(speed) / (1.5443867733272207 * 0.3556), 3);
+    const range = velocity[1] + ' to ' + velocity[1];
+    expect(row('Mode shown on the chart')).toContain(range);
+    expect($('viv-chart').querySelector('svg').getAttribute('aria-label')).toContain(range);
+  });
   test('a current just below in-line onset is not printed as equal or 0 % below', () => {
     span();
     set('s-speed', '0.1055');
@@ -131,6 +165,22 @@ describe('point 5: printed numbers agree with the answer', () => {
     set('r-dff', '1.5');
     expect(answer()).toContain('against the 37.5 years required');
     expect(row('Cross-flow fatigue life')).toMatch(/against 37\.5 years/);
+  });
+  test.each([
+    ['7.562241', '0.997', 'meets the life', '756.4 years against 756.2241 years'],
+    ['7.56448234', '0.997', 'meets the life', '756.45 years against 756.448234 years'],
+    ['7.560000006', '0.9975911230123535', 'within numerical tolerance', '756.0000004 years against 756.0000006 years'],
+    ['7.56599999', '0.9968000151990796', 'Act', '756.599998 years against 756.599999 years'],
+  ])('life comparison respects the requirement of %s years times DFF', (design, exposure, verdict, comparison) => {
+    set('r-length', '2000');
+    set('r-tension', '3000');
+    set('r-current', '0 0.8\n2000 0.1');
+    set('r-exposure', exposure);
+    set('r-dff', '100');
+    set('r-life', design);
+    expect(answer()).toContain(verdict);
+    expect(answer().replace('against the ', 'against ')).toContain(comparison);
+    expect(row('Cross-flow fatigue life')).toContain(comparison);
   });
   test('a short life that is not zero is not printed as 0.00 years', () => {
     set('r-tension', '0');

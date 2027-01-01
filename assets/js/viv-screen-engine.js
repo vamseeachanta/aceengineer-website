@@ -15,6 +15,13 @@
 (function (root) {
   'use strict';
 
+  var C = typeof module !== 'undefined' && module.exports ? require('./calculator-inputs.js') : root.CalcInputs;
+  var PIPE_FIELDS = ['length_m', 'od_m', 'wall_m', 'youngs_modulus_mpa', 'steel_kg_m3', 'contents_kg_m3'];
+  var RISER_FIELDS = PIPE_FIELDS.concat(['tension_kn', 'ca', 'damping', 'nu_m2_s', 'exposure',
+    'design_life_years', 'dff', 'power_in']);
+  var SPAN_FIELDS = PIPE_FIELDS.concat(['speed_m_s', 'gap_m', 'structural_damping', 'hydro_damping',
+    'gamma_on_il', 'gamma_on_cf', 'gamma_k']);
+
   var RHO_W = 1025.0;
   var LIMIT_REL_TOL = 1e-9;
   function same(a, b) {
@@ -24,8 +31,10 @@
   function atMost(value, limit) { return value <= limit || same(value, limit); }
 
   // ---------------------------------------------------------------- riser
-  // Bands of the live tool (DNV-RP-C205, October 2010, Sec. 9.1.7, as the tool holds them).
+  // Cross-flow for low mass ratios (DNV-RP-C205, October 2010, Sec. 9.1.7).
   var CF_LOCK_IN_VR = [3.0, 16.0];
+  // Keep the live tool's in-line band for parity (#955). Sec. 9.6.3.2 gives
+  // 1.0 to 4.5 for steady current when Ks <= 1.8, as used in the article.
   var IL_LOCK_IN_VR = [1.0, 3.5];
   var CF_RESPONSE_VR = [4.0, 8.0];
   var SECONDS_PER_YEAR = 365.25 * 24.0 * 3600.0;
@@ -98,9 +107,28 @@
    * a: { length_m, od_m, wall_m, tension_kn, profile: [[depth_m, speed_m_s], ...],
    *      youngs_modulus_mpa, steel_kg_m3, contents_kg_m3, ca, damping, nu_m2_s,
    *      exposure, design_life_years, dff, power_in }
+   * Every field is required. Scalars must be finite JS numbers. The profile must be a
+   * nonempty array of pairs of finite numbers. The form also checks ranges and depth order.
    * Returns the tool's verdict fields, the tool inputs it implies (toolArgs) and the page answer.
    */
   function riserScreen(a) {
+    // CalcInputs.check accepts decimal text on the page. Direct calls require numbers.
+    RISER_FIELDS.forEach(function (key) {
+      if (!a || typeof a[key] !== 'number' || C.check(a[key], { label: key }).error) {
+        throw new TypeError(key + ' must be a finite number.');
+      }
+    });
+    if (!Array.isArray(a.profile) || !a.profile.length) {
+      throw new TypeError('profile must contain at least one depth and speed pair.');
+    }
+    // Index both coordinates explicitly. Array iteration methods skip missing elements.
+    for (var j = 0; j < a.profile.length; j += 1) {
+      var station = a.profile[j];
+      if (!Array.isArray(station) || station.length !== 2 ||
+          !Number.isFinite(station[0]) || !Number.isFinite(station[1])) {
+        throw new TypeError('profile[' + j + '] must be a pair of finite numbers (depth, speed).');
+      }
+    }
     var mass = riserMass(a.od_m, a.wall_m, a.steel_kg_m3, a.contents_kg_m3, a.ca);
     var D = a.od_m;
     var E = a.youngs_modulus_mpa * 1e6;
@@ -203,8 +231,14 @@
   /**
    * a: { length_m, od_m, wall_m, speed_m_s, youngs_modulus_mpa, steel_kg_m3, contents_kg_m3, gap_m,
    *      structural_damping, hydro_damping, gamma_on_il, gamma_on_cf, gamma_k }
+   * Every field must be a finite JS number. The form also checks ranges.
    */
   function spanScreen(a) {
+    SPAN_FIELDS.forEach(function (key) {
+      if (!a || typeof a[key] !== 'number' || C.check(a[key], { label: key }).error) {
+        throw new TypeError(key + ' must be a finite number.');
+      }
+    });
     var D = a.od_m, d = D - 2 * a.wall_m;
     var EI = a.youngs_modulus_mpa * 1e6 * Math.PI / 64.0 * (Math.pow(D, 4) - Math.pow(d, 4));
     var eOverD = a.gap_m / D;
